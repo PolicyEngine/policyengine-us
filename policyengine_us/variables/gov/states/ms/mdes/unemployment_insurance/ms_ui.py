@@ -23,8 +23,9 @@ class ms_ui(Variable):
     so year-by-year runs charge a second waiting week and can pay more than
     the § 71-5-507 total for one benefit year.
 
-    weeks_unemployed counts weeks of unemployment as § 71-5-11 Q(1) defines
-    them: weeks with no services and no wages payable, and weeks of less than
+    weeks_unemployed counts weeks of unemployment as § 71-5-11 Q defines
+    them. Q(1) is the general rule: weeks with no services and no wages
+    payable, and weeks of less than
     full-time work with wages payable below the weekly benefit amount plus $40
     (the amount as adjusted in § 71-5-505). Leave out weeks of voluntary
     employer payments "in lieu of the worker's regular wages" (full wage
@@ -35,7 +36,15 @@ class ms_ui(Variable):
     "may be considered 'unemployed'" but "would be required to report the
     gross amount of the voluntary payments to be treated as wages"; count such
     a week only if it qualifies with those payments included in
-    ms_ui_gross_weekly_earnings. The earnings input describes one
+    ms_ui_gross_weekly_earnings. Q(3)-(5) treat official administrative leave
+    separately. A week of employer-designated leave for a specified period,
+    with no apparent permanent separation, is not unemployment when the
+    employee "has received compensation equal to his or her standard
+    compensation" (Q(3)). An employee on such leave who "does not receive full
+    compensation" may be eligible "as partially unemployed for the wages they
+    are missing" (Q(4)) and must "report all compensation received" (Q(5));
+    count such a week and enter the leave pay in ms_ui_gross_weekly_earnings.
+    The earnings input describes one
     representative week of that unemployment, applied to every claimed week,
     so the waiting week and each paid week carry the same earnings; claims
     whose weeks have different earnings are not modeled. MDES Regulation
@@ -84,7 +93,7 @@ class ms_ui(Variable):
     definition_period = YEAR
     defined_for = "ms_ui_monetarily_eligible"
     reference = (
-        # PDF pages 9, 21, 84-86, 88
+        # PDF pages 9, 21-22, 84-86, 88
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=9",
         "https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/",
         "https://mdes.ms.gov/unemployment-claims/claims-information/interstate-claims/",

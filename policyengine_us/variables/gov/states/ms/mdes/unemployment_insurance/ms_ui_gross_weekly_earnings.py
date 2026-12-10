@@ -5,11 +5,12 @@ class ms_ui_gross_weekly_earnings(Variable):
     """Gross wages payable for a claimed week of total or part-total
     unemployment, used in the Miss. Code Ann. § 71-5-505(1) partial benefit
     reduction. Stored at the annual definition period but holds a single
-    WEEKLY figure: one representative week of unemployment as § 71-5-11 Q(1)
-    defines it (no services and no wages payable for the week, or less than
-    full-time work with wages payable below the weekly benefit amount plus
-    $40), applied to every claimed week, the waiting week included. Claims
-    whose weeks have different earnings are not modeled.
+    WEEKLY figure: one representative week of unemployment as § 71-5-11 Q
+    defines it (under Q(1), no services and no wages payable for the week, or
+    less than full-time work with wages payable below the weekly benefit
+    amount plus $40; under Q(3)-(5), also a week of partly paid official
+    administrative leave), applied to every claimed week, the waiting week
+    included. Claims whose weeks have different earnings are not modeled.
 
     Allocate earnings to weeks by the statute's shift-start rule: "the date of
     commencing a shift shall determine the week for which the earnings are
@@ -23,7 +24,9 @@ class ms_ui_gross_weekly_earnings(Variable):
     employer is legally required to make (only those it is not legally
     required to make are excluded). Include the gross amount of voluntary
     payments for partial wage substitution, which § 71-5-11 Q(1) says are
-    reported "to be treated as wages". Exclude pay that does not reduce
+    reported "to be treated as wages", and the compensation received for a
+    week of partly paid official administrative leave, which Q(5) requires
+    the employee to report. Exclude pay that does not reduce
     benefits: reserve "inactive duty training" or "unit training assembly"
     pay and jury duty pay (§ 71-5-505(1)), and vacation and holiday pay
     (Regulation 322.00). MDES's earnings-reporting page also tells claimants
