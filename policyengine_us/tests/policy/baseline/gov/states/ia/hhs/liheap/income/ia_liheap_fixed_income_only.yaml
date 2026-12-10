@@ -467,3 +467,44 @@
   output:
     # fixed 18,000; other sources max(3,000, 0) = 3,000 > 0, so false.
     ia_liheap_fixed_income_only: false
+
+- name: Social Security remains fixed income only when no FIP is paid
+  # $361 - ($4,212.12 / 12) = $9.99, so FIP and TANF pay $0 for the year.
+  # Social Security is the only income source (LIHEAP manual PDF p. 81).
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, social_security: 4_212.12}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        takes_up_tanf_if_eligible: true
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip: 0
+    tanf: 0
+    ia_liheap_fixed_income_only: true
+
+- name: Two Social Security payments leave an exact 10 dollar FIP grant
+  # $361 - ($368.40 + $3,843.60) / 12 = $10. Annual FIP and TANF pay $120.
+  # FIP is recorded as non-fixed income (LIHEAP manual PDF p. 98).
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, social_security: 368.40}
+      child: {age: 5, social_security: 3_843.60}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        takes_up_tanf_if_eligible: true
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_liheap_fixed_income_only: false
+    ia_fip: {2026-01: 10, 2026: 120}
+    tanf_if_takes_up: 120
+    tanf: 120
