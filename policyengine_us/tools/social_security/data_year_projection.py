@@ -130,13 +130,21 @@ The projection fails closed (``check_dataset_input``,
   without a data-year amount keeps a record on the reported route: a
   standalone year file stores so a record that was mixed in d, where the
   engine cannot see d;
+- with the switch on, a record with a data year and a negative or
+  non-finite survivor, dependent or disability amount, in t or in a data
+  year the dataset holds, raises: it would compare as no benefit and leave
+  the record unmixed. So does any record whose
+  ``social_security_retirement_worker_id`` is not text (bytes, which an h5
+  file returns for text, are decoded): a missing value or a number would
+  compare as a link and take the record out of the projection;
 - a record from an earlier data year whose cohort moves between d and t
   stands in for a different cohort in t, so a calendar-year input it holds
   in t belongs to d: ``birth_year`` other than t minus the age in t, a
   component's worker eligibility, entitlement or first COLA year,
   ``social_security_worker_computation_year``, or a household calculator
   birth, eligibility, entitlement or death date or year (fixed for all
-  years). It raises, whatever the switch, since the PIA-ratio and joint-COLA
+  years). Any nonzero year counts, a negative one too, as the levers read
+  it. It raises, whatever the switch, since the PIA-ratio and joint-COLA
   levers read those inputs. The cohort moves unless the age advances by
   exactly t - d: a fixed-age record moves t - d cohorts, and one whose age
   advances by other than t - d moves by the difference. A record whose age
@@ -246,9 +254,9 @@ four; nothing re-solves that factor against a smaller total. Outside Stage 1:
   record stays on the reported route for every component, since its
   retirement amount does not identify an own-worker PIA;
 - records with a data year and no data-year amount;
-- records linked to another worker, or with a supplied eligibility or
-  computation year (a record from an earlier data year whose cohort moves
-  raises instead, above);
+- records linked to another worker, or with a supplied (nonzero, as the
+  levers read it) eligibility or computation year (a record from an earlier
+  data year whose cohort moves raises instead, above);
 - records with a calculated source;
 - a supplied claim age outside 62 to 70, or after the last month of the
   record's year of age in d (12 x age + 11 months; one after that month of
@@ -904,20 +912,26 @@ CALENDAR_DATE_INPUTS = (
 
 
 def _supplied_dates(values):
-    """Whether each date input holds a date: a nonempty string, or a date
-    object, which core keeps in these object-backed holders and the levers
-    read through ``str``. None, NaN, NaT and empty strings or bytes count as
-    missing."""
+    """Whether each date input holds a value. Only None, NaN, NaT, pandas'
+    NA and empty strings or bytes count as missing. Everything else counts
+    as supplied, so the check fails closed: a date string; a date object,
+    which core keeps in these object-backed holders and the levers read
+    through ``str``; and the integer numpy makes of a date stored at
+    nanosecond or finer precision, as core casts it to an object."""
 
     def supplied(value):
+        if value is None:
+            return False
         if isinstance(value, bytes):
-            value = value.decode()
+            value = value.decode(errors="replace")
         if isinstance(value, str):
             return bool(value.strip())
-        if isinstance(value, (date, np.datetime64)):
-            # NaT, from numpy or pandas, is the one date unequal to itself.
+        # NaN and NaT, from numpy or pandas, are unequal to themselves, and
+        # pandas' NA has no truth value.
+        try:
             return not bool(value != value)
-        return False
+        except (TypeError, ValueError):
+            return False
 
     return np.array(
         [supplied(value) for value in np.asarray(values, dtype=object)],
@@ -943,9 +957,10 @@ def _carried_calendar_inputs(person, period, year, tagged, age_now, age_then):
     calendar = np.zeros(person.count, dtype=bool)
     if _has_input(simulation, "birth_year", period):
         birth = np.asarray(person("birth_year", period))
-        calendar |= (birth > 0) & (birth != t - age_now)
+        calendar |= (birth != 0) & (birth != t - age_now)
+    # Any nonzero year counts, as the levers read it: a negative year too.
     for name in CALENDAR_YEAR_INPUTS:
-        calendar |= np.asarray(person(name, period)) > 0
+        calendar |= np.asarray(person(name, period)) != 0
     for name in CALENDAR_DATE_INPUTS:
         if _has_input(simulation, name, period):
             calendar |= _supplied_dates(person(name, period))
@@ -1270,7 +1285,30 @@ def _baseline_pia(aime, first, second):
     )
 
 
-def _sibling_benefits(person, period, *, stored_only=False):
+def _worker_linked(values):
+    """Whether each record's benefit is on another worker's record: a
+    nonempty ``worker_id``. Bytes, which an h5 file returns for text, are
+    decoded. Any other value that is not text (None, NaN, pandas' NA or a
+    number) cannot show whether the record is linked; it would compare as a
+    link and silently take the record out of the projection, so it raises."""
+    links = []
+    for link in np.asarray(values, dtype=object):
+        if isinstance(link, bytes):
+            link = link.decode(errors="replace")
+        links.append(link)
+    unreadable = sum(not isinstance(link, str) for link in links)
+    if unreadable:
+        raise ValueError(
+            f"{unreadable} records hold a {PREFIX}_worker_id that is not text "
+            "(a missing value or a number). The data-year projection reads it "
+            "to tell whether a record's benefit is on another worker's record: "
+            "store '' for no link and the worker's id otherwise, or turn off "
+            "gov.simulation.project_reported_social_security_retirement."
+        )
+    return np.array([link != "" for link in links], dtype=bool)
+
+
+def _sibling_benefits(person, period, *, stored_only=False, checked=None):
     """Whether each record has a survivor, dependent or disability benefit in
     ``period``: a reported amount, a final override of the public amount, a
     stored benefit base, or a calculated source. With ``stored_only``, only
@@ -1278,14 +1316,25 @@ def _sibling_benefits(person, period, *, stored_only=False):
     holds. A stored input counts where core stores it under the key it reads
     ``period`` from (``_stored_for``): for a calendar year, an input for that
     year; for twelve months from July, a base stored for that period, which
-    core pays there."""
+    core pays there.
+
+    A negative or non-finite amount would compare as no benefit and leave a
+    record unmixed, so the ``checked`` records (those with a data year) raise
+    for one."""
     simulation = person.simulation
     mixed = np.zeros(person.count, dtype=bool)
+    invalid = np.zeros(person.count, dtype=bool)
+
+    def benefit(name):
+        values = np.asarray(person(name, period), dtype=float)
+        invalid[...] |= ~np.isfinite(values) | (values < 0)
+        return values > 0
+
     for other in ("survivors", "dependents", "disability"):
         public = f"social_security_{other}"
         reported = f"{public}_reported"
         if not stored_only or _stored_for(simulation, reported, period):
-            mixed |= np.asarray(person(reported, period)) > 0
+            mixed |= benefit(reported)
         # A final override (a public input the source routing left visible)
         # or a stored benefit base pays its own amount, whatever the reported
         # amount says. Only stored values count: the formulas behind both
@@ -1293,10 +1342,17 @@ def _sibling_benefits(person, period, *, stored_only=False):
         # here already read.
         for stored in (public, f"{public}_base"):
             if _stored_for(simulation, stored, period):
-                mixed |= np.asarray(person(stored, period)) > 0
+                mixed |= benefit(stored)
         source = f"{public}_source"
         if not stored_only or _stored_for(simulation, source, period):
             mixed |= person(source, period) != SocialSecurityBenefitSource.reported
+    if checked is not None and np.any(checked & invalid):
+        raise ValueError(
+            f"{int((checked & invalid).sum())} records with a "
+            "social_security_retirement_data_year hold a negative or non-finite "
+            f"survivor, dependent or disability amount for {to_period(period)}. "
+            "Reported Social Security benefits must be finite and nonnegative."
+        )
     return mixed
 
 
@@ -1377,16 +1433,20 @@ def projection_basis(person, period):
     stored = tagged & (amount > 0)
     age_now, age_then = _data_year_age(person, period)
     eligibility_now = t - age_now + 62
-    mixed = _sibling_benefits(person, period)
+    mixed = _sibling_benefits(person, period, checked=tagged)
     # A benefit in the data year mixes the data-year amount, where the dataset
     # holds that year.
     for y in np.unique(year[tagged & (year < t)]):
         y = int(y)
-        mixed |= (year == y) & _sibling_benefits(person, to_period(y), stored_only=True)
-    linked = person(f"{PREFIX}_worker_id", period) != ""
+        mixed |= (year == y) & _sibling_benefits(
+            person, to_period(y), stored_only=True, checked=tagged & (year == y)
+        )
+    linked = _worker_linked(person(f"{PREFIX}_worker_id", period))
+    # The levers take any nonzero year as supplied (``records.py``), so a
+    # negative year counts here too.
     supplied_year = (
-        np.asarray(person(f"{PREFIX}_worker_eligibility_year", period)) > 0
-    ) | (np.asarray(person("social_security_worker_computation_year", period)) > 0)
+        np.asarray(person(f"{PREFIX}_worker_eligibility_year", period)) != 0
+    ) | (np.asarray(person("social_security_worker_computation_year", period)) != 0)
     supplied_claim = np.asarray(person(f"{PREFIX}_claim_age_months", period), int)
     usable_claim = (supplied_claim == 0) | (
         (supplied_claim >= EARLIEST_CLAIM_MONTHS)

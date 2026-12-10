@@ -40,6 +40,7 @@ dataset routes. These household-situation tests check what neither can:
   data-year inputs.
 """
 
+from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
@@ -620,7 +621,7 @@ def test_missing_dates_do_not_count_as_supplied():
     )
 
     import pandas as pd
-    from datetime import date, datetime
+    from datetime import datetime
 
     values = np.array(
         [
@@ -636,6 +637,10 @@ def test_missing_dates_do_not_count_as_supplied():
             np.datetime64("1954-03-01"),
             np.datetime64("NaT"),
             pd.NaT,
+            pd.NA,
+            pd.Timestamp("1954-03-01"),
+            # What numpy makes of a nanosecond date cast to an object.
+            -499_824_000_000_000_000,
         ],
         dtype=object,
     )
@@ -652,15 +657,51 @@ def test_missing_dates_do_not_count_as_supplied():
         True,
         False,
         False,
+        False,
+        True,
+        True,
     ]
+    # Core casts a date column to an object array for these holders: numpy
+    # gives an integer for a date at nanosecond precision and None for NaT.
+    nanoseconds = np.array(["1954-03-01", "NaT"], dtype="datetime64[ns]")
+    assert list(_supplied_dates(nanoseconds.astype(object))) == [True, False]
 
 
-def test_a_date_object_counts_as_a_supplied_date(switched_system):
-    """Core keeps a date object set for the household calculator's birth
-    date, and the levers read it, so it guards a fixed-age record from an
-    earlier data year as a date string does."""
-    from datetime import date
+@pytest.mark.parametrize(
+    "birth_date",
+    [
+        np.array([date(1954, 3, 1)], dtype=object),
+        np.array(["1954-03-01"], dtype="datetime64[D]"),
+        # Core casts this to an object array, in which numpy makes the date
+        # an integer.
+        np.array(["1954-03-01"], dtype="datetime64[ns]"),
+    ],
+    ids=["date_object", "datetime64_day", "datetime64_nanosecond"],
+)
+def test_a_date_object_counts_as_a_supplied_date(switched_system, birth_date):
+    """Core keeps a date set for the household calculator's birth date as an
+    object: a date object, or an integer for a date at nanosecond
+    precision. Either guards a fixed-age record from an earlier data year as
+    a date string does."""
+    from policyengine_us import Simulation
 
+    simulation = Simulation(
+        situation={
+            "people": {"p": {"age": {2029: 70}, **DATA_YEAR_ONLY}},
+            "households": {"h": {"members": ["p"]}},
+        },
+        tax_benefit_system=switched_system,
+    )
+    simulation.set_input("ss_calculator_birth_date", "eternity", birth_date)
+    with pytest.raises(ValueError, match="calendar-year input in 2029"):
+        simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2029
+        )
+
+
+def test_a_missing_nanosecond_date_does_not_guard_a_record(switched_system):
+    """NaT at nanosecond precision becomes None as core stores it, so it
+    holds no date and the same record is projected."""
     from policyengine_us import Simulation
 
     simulation = Simulation(
@@ -673,12 +714,11 @@ def test_a_date_object_counts_as_a_supplied_date(switched_system):
     simulation.set_input(
         "ss_calculator_birth_date",
         "eternity",
-        np.array([date(1954, 3, 1)], dtype=object),
+        np.array(["NaT"], dtype="datetime64[ns]"),
     )
-    with pytest.raises(ValueError, match="calendar-year input in 2029"):
-        simulation.calculate(
-            "social_security_retirement_projected_from_data_year", 2029
-        )
+    assert simulation.calculate(
+        "social_security_retirement_projected_from_data_year", 2029
+    ).tolist() == [True]
 
 
 def test_only_calendar_year_inputs_count_as_years_held():
@@ -1346,17 +1386,33 @@ def test_a_household_override_reaching_past_9999_pays_as_before():
     assert paid.tolist() == pytest.approx([26_000])
 
 
-def test_a_household_base_for_two_days_past_9999_pays_as_before():
-    """Core stores a base for the two days from December 31, 9999, whose end
-    is a date Python cannot build. With the switch off and no data-year
-    input, the base pays as stored, as on main."""
-    from policyengine_us import Simulation
+@pytest.mark.parametrize(
+    "key, last",
+    [
+        # Core can hold this key for a variable whose input handler stores
+        # exact keys, but its end is a date past 9999, which Python cannot
+        # build. (The benefit base divides its input by period, and core
+        # refuses the mid-month year that makes.)
+        ("day:9999-12-31:2", 9999),
+        ("year:9999:2", 9999),
+        ("year:9999", 9999),
+        ("year:2029:2", 2030),
+        ("year:2029-07", 2030),
+        ("month:2029-12:2", 2030),
+        ("2029", 2029),
+    ],
+)
+def test_the_last_year_a_period_touches_stops_at_9999(key, last):
+    """The multi-year check reads the switch for each calendar year a period
+    touches. A period that ends after 9999 ends in 9999 for it, and any
+    other ends in the year of its last day."""
+    from policyengine_core.periods import period as to_period
 
-    key = "day:9999-12-31:2"
-    simulation = Simulation(situation=situation({"p": {}}))
-    simulation.set_input("social_security_retirement_base", key, np.array([26_000.0]))
-    paid = simulation.calculate("social_security_retirement_base", key)
-    assert paid.tolist() == pytest.approx([26_000])
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _last_year,
+    )
+
+    assert _last_year(to_period(key)) == last
 
 
 def test_an_abolished_multi_year_base_pays_the_default_with_the_switch_on(
@@ -1433,8 +1489,6 @@ def test_a_twin_core_ignores_forms_no_pair_as_a_dataset_loads(
     its reported twin. With the switch on the pair raises in either column
     order. Core stores nothing for a neutralized twin, or for one set for a
     period after the variable's end, so then neither order raises."""
-    from datetime import date
-
     from policyengine_us import Simulation
     from policyengine_us.tools.social_security_inputs import (
         _initial_social_security_writes,
@@ -1497,6 +1551,122 @@ def test_a_claim_up_to_the_last_month_of_the_year_of_age_is_covered(
     else:
         with pytest.raises(ValueError, match="does not cover them"):
             simulation.calculate("social_security_retirement", 2029)
+
+
+@pytest.mark.parametrize(
+    "link, projected",
+    [("", True), (b"", True), ("p", False), (b"p", False)],
+    ids=["no_link", "no_link_as_bytes", "link", "link_as_bytes"],
+)
+def test_a_worker_link_read_back_as_bytes_is_decoded(link, projected, switched_system):
+    """An h5 file returns text as bytes, which core keeps in this
+    object-backed holder. An empty link in bytes is no link, so the record
+    is projected; a nonempty one links it and takes it out of the
+    projection, as text does."""
+    simulation = _household({"p": DATA_YEAR_ONLY}, True, switched_system)
+    simulation.set_input(
+        "social_security_retirement_worker_id", 2029, np.array([link], dtype=object)
+    )
+    assert simulation.calculate(
+        "social_security_retirement_projected_from_data_year", 2029
+    ).tolist() == [projected]
+
+
+@pytest.mark.parametrize("link", [None, np.nan, 7], ids=["none", "nan", "number"])
+def test_a_worker_link_that_is_not_text_raises(link, switched_system):
+    """A missing value or a number cannot show whether a record is linked,
+    and would compare as a link, silently taking the record out of the
+    projection. It raises."""
+    simulation = _household({"p": DATA_YEAR_ONLY}, True, switched_system)
+    simulation.set_input(
+        "social_security_retirement_worker_id", 2029, np.array([link], dtype=object)
+    )
+    with pytest.raises(ValueError, match="worker_id that is not text"):
+        simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2029
+        )
+
+
+INVALID_SIBLING_AMOUNT = "negative or non-finite survivor, dependent or disability"
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        {"social_security_survivors_reported": {2029: -1}},
+        {"social_security_dependents_reported": {2029: float("inf")}},
+        {"social_security_disability_base": {2029: -1}},
+        # A negative amount in the data year would leave the record unmixed
+        # there, to be projected.
+        {"social_security_survivors_reported": {2024: -1}},
+    ],
+    ids=["reported", "infinite", "stored_base", "in_the_data_year"],
+)
+def test_a_negative_sibling_amount_on_a_record_with_a_data_year_raises(
+    inputs, switched_system
+):
+    """A negative or non-finite survivor, dependent or disability amount
+    would compare as no benefit and leave the record unmixed, so a record
+    with a data year raises for one."""
+    simulation = _household({"p": {**DATA_YEAR_ONLY, **inputs}}, True, switched_system)
+    with pytest.raises(ValueError, match=INVALID_SIBLING_AMOUNT):
+        simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2029
+        )
+
+
+def test_a_negative_sibling_amount_without_a_data_year_is_not_checked(
+    switched_system,
+):
+    """The check covers records with a data year only: a record without one
+    is not projected, and its amounts pay as on main. Its neighbour with a
+    data year is projected."""
+    people = {
+        "p": DATA_YEAR_ONLY,
+        "q": {"social_security_survivors_reported": {2029: -1}},
+    }
+    simulation = _household(people, True, switched_system)
+    assert simulation.calculate(
+        "social_security_retirement_projected_from_data_year", 2029
+    ).tolist() == [True, False]
+
+
+@pytest.mark.parametrize(
+    "name, supplied",
+    [
+        ("social_security_retirement_entitlement_year", {2029: -1}),
+        ("ss_calculator_death_year", {"eternity": -1}),
+    ],
+)
+def test_a_negative_calendar_year_input_is_guarded(name, supplied, switched_system):
+    """The levers take any nonzero year as supplied, so a negative one on a
+    fixed-age record from an earlier data year raises, as a positive one
+    does."""
+    simulation = _household(
+        {"p": {**DATA_YEAR_ONLY, name: supplied}}, True, switched_system
+    )
+    with pytest.raises(ValueError, match="calendar-year input in 2029"):
+        simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2029
+        )
+
+
+def test_a_negative_worker_eligibility_year_counts_as_supplied(switched_system):
+    """The levers take any nonzero year as supplied, so a negative worker
+    eligibility year takes a record out of the projection, as a positive one
+    does. The record's age advances by the years since its data year, so its
+    cohort does not move and the calendar-year guard does not apply."""
+    people = {
+        "p": {
+            **DATA_YEAR_ONLY,
+            "social_security_retirement_data_year_age": {2029: 65},
+            "social_security_retirement_worker_eligibility_year": {2029: -1},
+        }
+    }
+    simulation = _household(people, True, switched_system)
+    assert simulation.calculate(
+        "social_security_retirement_projected_from_data_year", 2029
+    ).tolist() == [False]
 
 
 PROJECTION_OUTPUT = "an output of the Social Security"
