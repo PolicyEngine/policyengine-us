@@ -69,3 +69,40 @@
     # 185% threshold: $539.275
     # Gross income $400/month <= $539.275 → passes
     ny_tanf_gross_income_eligible: true
+
+- name: A June 2015 case compares gross income with 185 percent of unrounded need.
+  period: 2015-06
+  input:
+    state_code:
+      2015: NY
+    spm_unit_size:
+      2015: 2
+    is_tanf_enrolled: true
+    tanf_gross_earned_income: 539
+  output:
+    # Lines 24-25 of the budget form: $291.50 x 1.85 = $539.275.
+    ny_tanf_gross_income_eligible: true
+
+- name: A dependent student's wages do not count in the gross income test.
+  period: 2022-01
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 16
+        employment_income_before_lsr: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+  output:
+    # $1,000 would exceed $539.275.
+    ny_tanf_gross_earned_income: [0, 0]
+    ny_tanf_gross_income_eligible: true
