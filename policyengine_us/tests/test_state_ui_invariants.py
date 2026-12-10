@@ -437,12 +437,12 @@ PROGRAMS_WITHOUT_FIXTURE = {}
 # them. If a list no longer matches, a program's input may use a name the
 # suffixes above do not know: add the suffix, or update the list.
 PROGRAMS_WITHOUT = {
-    "high_quarter": {"ar_ui", "nc_ui", "nj_unemployment_insurance", "oh_ui"},
+    "high_quarter": {"ar_ui", "nc_ui", "nj_unemployment_insurance", "oh_ui", "wv_ui"},
     "base_period": set(),
     "weekly_earnings": set(),
     "weekly_benefit": set(),
     "weekly_payable": {"nj_unemployment_insurance"},
-    "maximum": {"nj_unemployment_insurance", "ny_ui"},
+    "maximum": {"ny_ui"},
 }
 # Programs that have each input few programs have, or a dependency allowance,
 # which a test reads only where it is found.
