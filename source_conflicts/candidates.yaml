@@ -10907,6 +10907,221 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:military-retirement-and-survivor-exemptions-same-return
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Can one Montana return take both the working military retiree subtraction and the military survivor benefit subtraction,
+    or only the one whose box the filer marks on Form WMRE?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(3)(n), (8)(a) and (9)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1510(1) and (2)
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/ad7e9270-84be-418c-b856-f0fd2d4cdf3d/document/ee199d7f-bc90-4ecb-8520-65350d960926
+  - kind: form
+    citation: 2025 Form WMRE, taxpayer boxes and Part I, PDF page 1
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=1
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Taxpayer Information, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: (3)(n)(i) and (3)(n)(ii) are two subtractions joined by "and", each "subject to subsection (9)", and (8)(a) caps
+      only "the subtraction in subsection (3)(n)(i)". No provision makes a filer choose between them, so a return with an
+      eligible retiree's pay and an eligible survivor's benefits takes both. ARM 42.15.1510(1) and (2) state the two exclusions
+      separately.
+    other: The form says "Mark the appropriate box" (Military Retiree, or Beneficiary Receiving Military Survivor Benefits)
+      and "complete either Part II or Part III, as appropriate". Its instructions say "If you mark the Military Retiree box,
+      complete Parts I and II. If you mark the Beneficiary Receiving Military Survivor Benefits box, complete Parts I and
+      III" and "If filing jointly and both spouses qualify for the exemption, complete only one form", which gives a return
+      one of the two amounts.
+  example: In 2026 a head with $20,000 of military retired pay and $5,000 of business income, whose spouse has $10,000 of
+    survivor benefits, subtracts min(0.5 × 20,000, 5,000) + 0.5 × 10,000 = $10,000 under the statute. One form with one box
+    gives $5,000, from either Part II or Part III.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: PE-US adds the two amounts on the return (mt_military_retirement_exemption.py). The cases "Retirement pay and survivor
+    benefits on one return each get their exemption" and "A retiree who is also a survivor takes both exemptions beside an
+    ineligible spouse" in mt_military_retirement_exemption.yaml pin the reading. Neither the form nor its instructions addresses
+    a return that holds both retired pay and survivor benefits.
+- id: us-mt:military-retirement-exemption-business-loss-floor
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does a net loss from a business, a partnership or S corporation, or a farm reduce the Montana source wage income
+    that limits the working military retiree subtraction, or does each source count as at least zero?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(a)(i) and (8)(b)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: form
+    citation: 2025 Form WMRE, Part II, lines 2 to 6, PDF page 1
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=1
+  readings:
+    statute: (8)(a)(i) caps the subtraction at "the amount of Montana source wage income on the return", which (8)(b) defines
+      as wages and other compensation, "net income from a trade, business, profession, or occupation" and "net income from
+      farming activities". It does not say whether a net loss in one of these reduces the others.
+    other: Form WMRE lines 3, 4 and 5 each say "If zero or less, enter 0", and line 6 adds lines 2 through 5, so a loss in
+      one source reduces no other source. Line 3 takes Form 1040 Schedule 1 line 3, which nets every sole proprietorship on
+      the return before the floor applies.
+  example: A 2026 retiree with $30,000 of military retired pay, $6,000 of wages and a $4,000 business loss subtracts min(0.5
+    × 30,000, 6,000) = $6,000 under the form. Netting the loss against the wages would give $2,000.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: PE-US sums each of the four sources over the head and spouse and floors each sum at zero (mt_military_retirement_exemption.py).
+    The cases "A business loss does not reduce wages in the earned income limit" and "A loss in one sole proprietorship offsets
+    income from another before the floor" in mt_military_retirement_exemption.yaml pin the reading.
+- id: us-mt:military-retirement-exemption-first-eligibility-year
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: When does the five-year exemption window begin for a taxpayer who lived in Montana before July 1, 2023
+    and first received a military pension after 2024?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(9)(a)(ii) and (9)(b)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Exemption, PDF page 2
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=2
+  readings:
+    statute: A retiree who established Montana residency before receiving a pension and remained a resident first meets
+      (9)(a)(ii) in the year the pension begins. Subsection (9)(b) gives the retiree five consecutive years from first
+      eligibility.
+    other: The instructions give eligible retirees who lived in Montana before July 1, 2023 a five-year window starting
+      in 2024 and ending in 2028. A literal reading applies that window even when the retiree's first pension arrives later.
+  example: A Montana resident since 2020 first receives a military pension in 2025. For 2029 the retiree has $30,000 of
+    pension income and $50,000 of qualifying wages. Under the statute, 2029 is the fifth year and the subtraction is
+    min(0.5 × $30,000, $50,000) = $15,000. Under the booklet's fixed window, the subtraction is $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption_first_year.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: The case "A first pension in 2025 starts the five-year eligibility window" in mt_military_retirement_exemption.yaml
+    pins the statute's reading with a first eligible year of 2025. The booklet excerpt is in
+    source_conflicts/sources/us-mt/form-wmre-2025.txt.
+- id: us-mt:military-retirement-exemption-schedule-e-income
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the Montana source wage income that limits the working military retiree subtraction count all of Form 1040
+    Schedule 1 line 5 (rents, royalties, estates and trusts as well as partnerships and S corporations), or only net income
+    from a trade, business, profession or occupation?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(b)
+    url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1501(2)
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3
+  - kind: form
+    citation: 2025 Form WMRE, Part II, line 4, PDF page 1
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=1
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, line 4, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: MCA 15-30-2120(8)(b) counts net income from a Montana business. ARM 42.15.1501(2) excludes passive activity
+      under 26 USC 469(c), so only nonpassive partnership or S corporation income counts toward Form WMRE line 4.
+    other: The line 4 instruction directs a resident actively engaged in a partnership or S corporation to enter Form
+      1040 Schedule 1 line 5. That line also carries rental real estate, royalties, estates, trusts and Form 4835 farm
+      rent. The full-line reading counts all those amounts for an active owner.
+  example: In 2026 a retiree actively engaged in a Montana partnership receives $30,000 of military retired pay and
+    $10,000 of nonpassive partnership income. The retiree also receives $10,000 each of passive rent, Form 4835 farm rent
+    and estate income, with no other earnings. The statute gives min(0.5 × $30,000, $10,000) = $10,000. The full-line
+    reading gives min(0.5 × $30,000, $40,000) = $15,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_nonpassive_partnership_s_corp_income.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: The estimate excludes reported passive partnership and S corporation income and uses a separate entry for
+    nonpassive Montana rental business income. Unclassified rents, royalties, Form 4835 rent and estate income remain
+    outside the estimate. Enter the statutory cap in mt_military_retirement_montana_source_wage_income_override if the
+    estimate omits qualifying income or includes income that does not qualify. The cases "Only active Montana partnership
+    income counts from Schedule 1 line 5", "Rents, royalties, farm rent and estate income are not earned income", "Passive
+    partnership and S corporation income does not count" and "Nonpassive Montana rental business income raises the wage cap"
+    in mt_military_retirement_exemption.yaml pin the reading.
+- id: us-mt:military-retirement-exemption-wage-location
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the Montana source wage income that limits a full-year resident's working military retiree subtraction count
+    only wages for services performed in Montana and business or farm income from activity carried on in Montana, or all of
+    the return's wages and business income wherever the work is done?
+  sources:
+  - kind: statute
+    citation: MCA 15-30-2120(8)(a)(i) and (8)(b)
+    url: https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+  - kind: regulation
+    citation: ARM 42.15.1501(2), effective January 25, 2025
+    url: https://rules.mt.gov/api/policy-library-public/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/3e7310ba-441e-4b10-ac7a-48770622f709/document/87309b9d-15b9-4c4a-b962-91c8ebd32ad3
+  - kind: instructions
+    citation: 2025 Form WMRE instructions, Exemption, PDF page 2, and Part II, lines 2 to 5, PDF page 3
+    url: https://revenue.mt.gov/files/Forms/Montana-Working-Military-Retirement-and-Survivor-Benefit-Exemption.pdf#page=3
+  readings:
+    statute: (8)(a)(i) caps the subtraction at "the amount of Montana source wage income on the return", and (8)(b) defines
+      that term as "wages, salary, tips, and other compensation for services performed in the state", "net income from a
+      trade, business, profession, or occupation carried on in the state" and "net income from farming activities carried
+      on in the state". ARM 42.15.1501(2) keeps that definition and adds that it "is not the same as the definition of Montana
+      source income in 15-30-2101, MCA". A resident's wages for work done in another state, and income from a business or
+      farm carried on there, stay out.
+    other: The line 2 instruction says "Residents enter the total wages included on Form 1040, line 1z", line 3 takes "the
+      total business income included on Form 1040, Schedule 1, line 3", and lines 4 and 5 take Schedule 1 lines 5 and 11, with
+      no test of where the work is done or the business is carried on. Only part-year residents enter "the Montana source wages
+      earned while working in Montana as a resident". The Exemption section on PDF page 2 restates the statute's test, "Wages,
+      salary, and tips from compensation performed in Montana".
+  example: A full-year resident in 2026 with $30,000 of military retired pay, $1,000 of wages for work in Montana and $39,000
+    of wages for a job performed in North Dakota subtracts min(0.5 × 30,000, 1,000) = $1,000 under the statute and min(0.5
+    × 30,000, 40,000) = $15,000 under the line 2 instruction alone. A retiree with no Montana work at all subtracts $0 under
+    both, since the Part II instructions on PDF page 3 say such a retiree does "not qualify for this exemption".
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/mt/tax/income/subtractions/military_retirement/earned_income_sources.yaml
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_montana_source_wage_income_override.py
+    - policyengine_us/variables/gov/states/mt/tax/income/subtractions/military_retirement/mt_military_retirement_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10713
+  state: ruled
+  note: Ruled for MCA 15-30-2120(8)(b). A tax-year entry in mt_military_retirement_montana_source_wage_income_override
+    sets the return's cap. The estimate uses Montana wages when supplied, otherwise federal wages including taxable
+    employer dependent care benefits. It deducts reported
+    passive Schedule C and partnership or S corporation income and includes reported nonpassive Montana rental business
+    income. It floors each combined source at zero. Without sourcing and participation entries, the estimate can count
+    out-of-state wages and passive income or miss qualifying income. Use the return-level entry for other adjustments,
+    such as multistate business income or passive farming. PE-US uses Schedule F income, which goes on federal Schedule 1
+    line 6. The printed WMRE line 5 instruction points to Schedule 1 line 11, which reports educator expenses. In the
+    example, an entry of $1,000 for Montana wages gives a $1,000 exemption. If all employee wages are from outside
+    Montana, enter $0 for Montana wages. If no wages, business income or farm income qualifies, the statutory amount
+    on the return is $0. With neither a person-level nor a return-level entry, the estimate yields $15,000 in both
+    commuter examples because it lacks work location.
+    "Out-of-state wages do not count when Montana wages are zero" and "Passive Schedule C income does not count toward
+    the wage cap" in mt_military_retirement_exemption.yaml cover the inputs.
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:
