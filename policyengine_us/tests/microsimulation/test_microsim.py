@@ -300,9 +300,8 @@ def test_default_dataset_has_no_modeled_state_unemployment_compensation():
     The whole population is checked, with no subsample, because a build that
     gains wage-history inputs for a few records would be missed by a sample.
     The assertion counts people with a nonzero modeled amount, unweighted. If
-    this fails, the build now feeds modeled UI into every program that counts
-    unemployment compensation for people with no reported compensation, and
-    that aggregate effect needs review.
+    this assertion fails, check whether any affected person reports zero
+    unemployment compensation to determine the downstream impact.
     """
     import numpy as np
 

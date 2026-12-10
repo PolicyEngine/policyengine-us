@@ -23,8 +23,9 @@ class mn_ui(Variable):
     waiting week. Splitting payments across calendar years is not modeled.
     The weekly benefit caps and the qualifying-wage threshold are sourced for
     accounts effective from October 27, 2024 through October 30, 2027. An
-    earlier account, whose benefit year ends before 2026, uses the October
-    27, 2024 amounts.
+    account effective from January 1, 2015 through October 26, 2024, whose
+    benefit year ends before 2026, uses the October 27, 2024 amounts; earlier
+    dates are outside model coverage.
 
     Microsimulation limitation: the wage inputs default to 0 and are not
     imputed in the national dataset, so the program is inert in dataset runs.

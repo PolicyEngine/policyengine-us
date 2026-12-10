@@ -7,7 +7,10 @@ class ri_ui_dependent_allowance(Variable):
     label = "Rhode Island UI weekly dependent allowance"
     unit = USD
     definition_period = YEAR
-    reference = "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-6.htm"
+    reference = (
+        "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-6.htm",
+        "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-14.htm",
+    )
     defined_for = StateCode.RI
 
     def formula(person, period, parameters):
@@ -21,13 +24,15 @@ class ri_ui_dependent_allowance(Variable):
         # § 28-44-6(b)(1) pays the allowance to an individual to whom benefits
         # are payable, for that individual's own children, and (b)(5) lets
         # only one claimant take each dependent. A person claims when
-        # monetarily eligible, unemployed past the waiting week, and owed a
-        # weekly benefit before the allowance. Give the count to the head if
-        # claiming, otherwise to a claiming spouse.
+        # monetarily eligible, unemployed past the waiting week, and earning
+        # less than the weekly benefit rate, which a week needs to serve as
+        # the waiting week (§ 28-44-14(a)) and which leaves a weekly benefit
+        # payable. Give the count to the head if claiming, otherwise to a
+        # claiming spouse.
         eligible = person("ri_ui_monetarily_eligible", period)
         weeks = person("weeks_unemployed", period)
-        base_payable = person("ri_ui_weekly_base_payable", period)
-        claiming = eligible & (weeks > ui.waiting_weeks) & (base_payable > 0)
+        earnings = person("ri_ui_gross_weekly_earnings", period)
+        claiming = eligible & (weeks > ui.waiting_weeks) & (earnings < wba)
         head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
         receives = where(tax_unit.any(head & claiming), head, spouse & claiming)

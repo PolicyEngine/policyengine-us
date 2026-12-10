@@ -6,10 +6,16 @@ class ri_ui(Variable):
 
     Dependents' allowance: the model counts the tax unit's dependents under 18
     and gives them to the tax unit head when the head is claiming (monetarily
-    eligible, unemployed past the waiting week, and owed a weekly benefit),
-    otherwise to a claiming spouse, so only a person to whom benefits are
-    payable takes the allowance, and only one claimant takes it for each
-    dependent (§ 28-44-6(b)(1), (b)(5)).
+    eligible, unemployed past the waiting week, and earning less than the
+    weekly benefit rate), otherwise to a claiming spouse, so only a person to
+    whom benefits are payable takes the allowance, and only one claimant takes
+    it for each dependent (§ 28-44-6(b)(1), (b)(5)).
+
+    Waiting week: § 28-44-14(a) lets a week serve only if the claimant is
+    totally unemployed in it or "has earned remuneration for services
+    performed in an amount less than his or her weekly benefit rate". The
+    model applies one weekly earnings amount to every week, including the
+    waiting week, so earnings at or above the rate pay nothing.
 
     Not modeled: alternate and extended base periods; non-monetary eligibility;
     disqualifications; pension, severance, and workers' compensation offsets;
@@ -42,7 +48,16 @@ class ri_ui(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ri.dlt.unemployment_insurance
-        weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
+        wba = person("ri_ui_weekly_benefit_amount", period)
+        earnings = person("ri_ui_gross_weekly_earnings", period)
+        # § 28-44-14(c) pays benefits only for weeks after a waiting week,
+        # which needs earnings below the weekly benefit rate (§ 28-44-14(a)).
+        waiting_week_served = earnings < wba
+        weeks = where(
+            waiting_week_served,
+            max_(person("weeks_unemployed", period) - p.waiting_weeks, 0),
+            0,
+        )
         mba = person("ri_ui_maximum_benefit_amount", period)
         # § 28-44-9 caps total benefit dollars, not the count of paid weeks.
         # Dependents' allowances are expressly in addition to that total, so
@@ -53,13 +68,16 @@ class ri_ui(Variable):
         weekly = person("ri_ui_weekly_payable", period)
         dependent_weekly = weekly - base_weekly
         base_total = min_(base_weekly * weeks, mba)
-        # § 28-44-6(b)(1) pays the allowance only for weeks in which benefits
+        # § 28-44-6(b)(1) pays the allowance for each week in which benefits
         # are payable, so it stops once the maximum benefit amount is used up.
-        # A final partial payment counts as that fraction of a week.
-        paid_weeks = np.divide(
-            base_total,
-            base_weekly,
-            out=np.zeros_like(base_total),
-            where=base_weekly > 0,
+        # A final week paid only the rest of that amount still counts as one.
+        weeks_to_exhaust = np.ceil(
+            np.divide(
+                mba,
+                base_weekly,
+                out=np.zeros_like(mba),
+                where=base_weekly > 0,
+            )
         )
-        return base_total + dependent_weekly * paid_weeks
+        payable_weeks = min_(weeks, weeks_to_exhaust)
+        return base_total + dependent_weekly * payable_weeks
