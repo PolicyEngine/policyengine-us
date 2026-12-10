@@ -4,7 +4,8 @@
 # $24,200 for 2026.
 
 # Wages below the taxable wage base are all taxable, so these claimants
-# have equal taxable and total wages.
+# have equal taxable and total wages, in the base period and in the high
+# quarter.
 # (A): 1,500 >= 1,500 and 1,500 >= 1.5 x 900 = 1,350.
 - name: Taxable wages exactly at the standard minimum
   period: 2026
@@ -14,6 +15,7 @@
         ok_ui_base_period_taxable_wages: 1_500
         ok_ui_base_period_wages: 1_500
         ok_ui_high_quarter_wages: 900
+        ok_ui_high_quarter_taxable_wages: 900
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: true}
 
@@ -27,6 +29,7 @@
         ok_ui_base_period_taxable_wages: 1_499.99
         ok_ui_base_period_wages: 1_499.99
         ok_ui_high_quarter_wages: 900
+        ok_ui_high_quarter_taxable_wages: 900
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: false}
 
@@ -39,6 +42,7 @@
         ok_ui_base_period_taxable_wages: 6_000
         ok_ui_base_period_wages: 6_000
         ok_ui_high_quarter_wages: 4_000
+        ok_ui_high_quarter_taxable_wages: 4_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: true}
 
@@ -52,6 +56,7 @@
         ok_ui_base_period_taxable_wages: 5_999.99
         ok_ui_base_period_wages: 5_999.99
         ok_ui_high_quarter_wages: 4_000
+        ok_ui_high_quarter_taxable_wages: 4_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: false}
 
@@ -65,6 +70,7 @@
         ok_ui_base_period_taxable_wages: 24_200
         ok_ui_base_period_wages: 24_200
         ok_ui_high_quarter_wages: 20_000
+        ok_ui_high_quarter_taxable_wages: 20_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: true}
 
@@ -77,10 +83,13 @@
         ok_ui_base_period_taxable_wages: 24_199.99
         ok_ui_base_period_wages: 24_199.99
         ok_ui_high_quarter_wages: 20_000
+        ok_ui_high_quarter_taxable_wages: 20_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: false}
 
 # (B)(1) "Taxable wages of any amount": 0.01 > 0, and 24,200 >= 24,200.
+# The only taxable cent falls in one quarter, so the high quarter's taxable
+# wages are also $0.01.
 - name: One cent of taxable wages meets the alternative test
   period: 2026
   input:
@@ -89,6 +98,7 @@
         ok_ui_base_period_taxable_wages: 0.01
         ok_ui_base_period_wages: 24_200
         ok_ui_high_quarter_wages: 20_000
+        ok_ui_high_quarter_taxable_wages: 0.01
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: true}
 
@@ -103,3 +113,129 @@
         ok_ui_high_quarter_wages: 20_000
     households: {household: {members: [person], state_code: OK}}
   output: {ok_ui_monetarily_eligible: false}
+
+# The base-period total is $4,600, but 4 x $0 = $0. A four-quarter base
+# period with positive wages cannot have a highest-total-wage quarter of $0,
+# so the wage record is inconsistent and $0 is payable.
+- name: Zero high-quarter wages with positive base-period wages are inconsistent
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 4_600
+        ok_ui_base_period_wages: 4_600
+        ok_ui_high_quarter_wages: 0
+        ok_ui_high_quarter_taxable_wages: 0
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
+
+# Base-period taxable wages of $1,501 exceed total wages of $1,500 by $1.
+# The inconsistent wage record fails before either 2-207 test, so $0 is payable.
+- name: Base-period taxable wages cannot exceed base-period total wages
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 1_501
+        ok_ui_base_period_wages: 1_500
+        ok_ui_high_quarter_wages: 900
+        ok_ui_high_quarter_taxable_wages: 900
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
+
+# High-quarter taxable wages of $901 exceed high-quarter total wages of $900
+# by $1. The inconsistent wage record fails, so $0 is payable.
+- name: High-quarter taxable wages cannot exceed high-quarter total wages
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 1_500
+        ok_ui_base_period_wages: 1_500
+        ok_ui_high_quarter_wages: 900
+        ok_ui_high_quarter_taxable_wages: 901
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
+
+# High-quarter total wages of $1,501 exceed base-period total wages of $1,500
+# by $1. The inconsistent wage record fails, so $0 is payable.
+- name: High-quarter total wages cannot exceed base-period total wages
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 1_500
+        ok_ui_base_period_wages: 1_500
+        ok_ui_high_quarter_wages: 1_501
+        ok_ui_high_quarter_taxable_wages: 1_000
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
+
+# High-quarter taxable wages of $1,501 exceed base-period taxable wages of
+# $1,500 by $1. The inconsistent wage record fails, so $0 is payable.
+- name: High-quarter taxable wages cannot exceed base-period taxable wages
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 1_500
+        ok_ui_base_period_wages: 3_000
+        ok_ui_high_quarter_wages: 2_000
+        ok_ui_high_quarter_taxable_wages: 1_501
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
+
+# Four quarters with a highest quarter of $1,000 can contain at most
+# 4 x $1,000 = $4,000, less than the reported $4,000.01 base-period total.
+# The inconsistent wage record fails, so $0 is payable.
+- name: Base-period wages cannot exceed four times high-quarter wages
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 4_000.01
+        ok_ui_base_period_wages: 4_000.01
+        ok_ui_high_quarter_wages: 1_000
+        ok_ui_high_quarter_taxable_wages: 1_000
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
+
+# High-quarter taxable wages are the taxable wages of the quarter in which
+# taxable wages were highest, so they are at least one-fourth of
+# base-period taxable wages: $4,600 > 4 x $0 = $0, an impossible record.
+- name: Zero high-quarter taxable wages with positive base-period taxable wages are inconsistent
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 4_600
+        ok_ui_base_period_wages: 4_600
+        ok_ui_high_quarter_wages: 2_300
+        ok_ui_high_quarter_taxable_wages: 0
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
+
+# Four quarters of $1,150, all taxable: $4,600 = 4 x $1,150 sits exactly on
+# both quarter lines, so the record is consistent. 2-207(A): $4,600 >= $1,500
+# and $4,600 >= 1.5 x $1,150 = $1,725. WBA = floor(1,150 / 23) = $50;
+# maximum benefit amount = min(16 x 50 = 800, 14,000, 0.475 x 4,600 =
+# 2,185) = $800; (3 - 1) x $50 = $100 after the waiting week.
+- name: Base-period taxable wages of four times the high quarter are consistent
+  period: 2026
+  input:
+    people:
+      person:
+        ok_ui_base_period_taxable_wages: 4_600
+        ok_ui_base_period_wages: 4_600
+        ok_ui_high_quarter_wages: 1_150
+        ok_ui_high_quarter_taxable_wages: 1_150
+        weeks_unemployed: 3
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_monetarily_eligible: true, ok_ui: 100}

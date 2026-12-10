@@ -12,6 +12,18 @@ class ok_ui_monetarily_eligible(Variable):
     amount of taxable wages that applies to any calendar year in which the
     claim for unemployment benefits was filed": the taxable wage base of
     1-201(48) and 1-223, $24,200 for 2026.
+
+    Before applying either statutory test, the model checks that the four
+    direct wage inputs can describe a four-quarter base period. Taxable wages
+    cannot exceed total wages, either high-quarter amount cannot exceed its
+    corresponding base-period amount, high-quarter taxable wages cannot
+    exceed high-quarter total wages, and the highest total-wage quarter must
+    be at least one-fourth of base-period total wages. High-quarter taxable
+    wages are the taxable wages of the quarter in which taxable wages were
+    highest (2-104(A)), so they must also be at least one-fourth of
+    base-period taxable wages. Neither high-quarter amount can therefore be
+    zero when its base-period amount is positive. This is an input
+    consistency check, not an additional statutory eligibility test.
     """
 
     value_type = bool
@@ -29,6 +41,15 @@ class ok_ui_monetarily_eligible(Variable):
         taxable = person("ok_ui_base_period_taxable_wages", period)
         total = person("ok_ui_base_period_wages", period)
         high = person("ok_ui_high_quarter_wages", period)
+        high_taxable = person("ok_ui_high_quarter_taxable_wages", period)
+        consistent_wage_record = (
+            (high_taxable <= high)
+            & (high <= total)
+            & (total <= 4 * high)
+            & (taxable <= total)
+            & (high_taxable <= taxable)
+            & (taxable <= 4 * high_taxable)
+        )
         standard_test = (taxable >= p.minimum_taxable_wages) & (
             total >= p.high_quarter_multiple * high
         )
@@ -37,4 +58,4 @@ class ok_ui_monetarily_eligible(Variable):
             period
         ).gov.states.ok.tax.payroll.unemployment.taxable_wage_base
         alternative_wage_test = (taxable > 0) & (total >= taxable_wage_base)
-        return standard_test | alternative_wage_test
+        return consistent_wage_record & (standard_test | alternative_wage_test)

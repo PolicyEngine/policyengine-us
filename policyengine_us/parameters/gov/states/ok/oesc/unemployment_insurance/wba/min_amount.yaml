@@ -1,10 +1,8 @@
 description: Oklahoma sets the minimum weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
   # 40 O.S. 2-104(A): if the amount "is less than Sixteen Dollars ($16.00),
-  # it shall be increased to Sixteen Dollars ($16.00)". Dated from July 1,
-  # 2017, when Laws 2017, c. 345, the section's latest amendment, took effect;
-  # the amount may be older, and its enactment date is unverified.
-  2017-07-01: 16
+  # it shall be increased to Sixteen Dollars ($16.00)".
+  2026-01-01: 16
 metadata:
   unit: currency-USD
   period: week

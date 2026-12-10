@@ -2,10 +2,8 @@ description: Oklahoma requires total base-period wages to equal at least this mu
 values:
   # 40 O.S. 2-207(A)(2): "Total wages of not less than one and one-half
   # (1 1/2) times the amount of wages during that quarter of the individual's
-  # base period in which the wages were highest." Dated from November 1, 2018,
-  # when Laws 2018, c. 14, the section's latest amendment, took effect; the
-  # multiple may be older, and its enactment date is unverified.
-  2018-11-01: 1.5
+  # base period in which the wages were highest."
+  2026-01-01: 1.5
 metadata:
   unit: /1
   period: year
