@@ -23,13 +23,18 @@ class de_ui(Variable):
     benefit amount plus the greater of $10 or 50% of it. A full-time week is
     not a week of unemployment and belongs in neither weeks_unemployed nor
     de_ui_gross_weekly_earnings, which describes the wages of a
-    representative claimed week. For a claimant who stays with the same
-    employer, 19 DE Admin. Code 1202 § 22.1 defines a partially unemployed
-    individual as one who "worked less than his or her regular full-time
-    hours because of the lack of full-time work". A reduced week counts only
-    if it falls short of the claimant's regular hours for lack of work; a
-    week of an as-needed job worked on its usual terms does not qualify on
-    those facts alone and belongs in neither input.
+    representative claimed week. Count every otherwise qualifying week under
+    § 3302(26). That includes a week after a layoff from a full-time job in
+    which the claimant continues unchanged work at a separate part-time job;
+    the wages payable from that job go in de_ui_gross_weekly_earnings
+    (Delaware DOL employer FAQs). A cut in a claimant's established
+    part-time hours can also qualify (Annand v. Unemployment Insurance Appeal
+    Board, Del. Super. Ct. 2011). 19 DE Admin. Code 1202 § 22.1 supplies the
+    definition for the partial claim procedure of a worker still attached to
+    the employer: a "partially unemployed individual" is "still employed by
+    his or her employer but worked less than his or her regular full-time
+    hours because of the lack of full-time work". Ordinary fluctuations in an
+    as-needed schedule do not establish eligibility by themselves.
 
     Each set of inputs describes one claim whose benefit year the simulated
     calendar year covers, starting from the full maximum benefit amount.
@@ -84,6 +89,12 @@ class de_ui(Variable):
         "https://delcode.delaware.gov/title19/c033/sc01/index.html",
         "https://legis.delaware.gov/SessionLaws/Chapter?id=16195",
         "https://labor.delaware.gov/divisions/unemployment-insurance/claimant-faqs/",
+        # 19 DE Admin. Code 1202 § 22.1, partially unemployed individual
+        "https://regulations.delaware.gov/api/AdminCode/title19/1202/d27f654d-b58c-4057-95cc-ff7e8c264e59#page=10",
+        # Partial benefits after a full-time layoff with a continuing part-time job
+        "https://labor.delaware.gov/divisions/unemployment-insurance/employer-faqs/",
+        # Annand v. Unemployment Insurance Appeal Board (2011), reduced part-time hours
+        "https://courts.delaware.gov/opinions/download.aspx?ID=157380#page=4",
     )
 
     def formula(person, period, parameters):
