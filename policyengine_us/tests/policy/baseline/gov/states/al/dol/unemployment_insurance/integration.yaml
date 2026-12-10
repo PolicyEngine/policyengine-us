@@ -2,6 +2,9 @@
 # End-to-end scenarios verifying al_ui together with all intermediate
 # variables. Each case documents the full chain: monetary eligibility ->
 # WBA -> max_weeks -> MBA -> partial weekly benefit -> annual benefit.
+# payable_weeks = min(max(0, weeks_unemployed - 1), 52 - 1): the 1-week waiting
+# week comes off, and max_weeks does not cap the weeks paid; it only sets the
+# dollar MBA (§ 25-4-74(a)) that caps the annual benefit.
 # References:
 #   Code of Alabama §§ 25-4-72, 25-4-74, 25-4-77:
 #     https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/
@@ -36,14 +39,14 @@
         # Unrounded WBA = 384.62; rounded then capped at 275.
         al_ui_unrounded_wba: 384.62
         al_ui_weekly_benefit_amount: 275
-        # UR (2024-01) = 0.029 -> max_weeks = 14.
+        # July-September 2023 UR = (2.4% + 2.5% + 2.6%) / 3 = 2.5% -> max_weeks = 14.
         al_ui_max_weeks: 14
         # MBA = min(14 * 275, 0.25 * 40,000) = min(3,850, 10,000) = 3,850.
         al_ui_maximum_benefit_amount: 3_850
         # No earnings -> full WBA per week.
         al_ui_partial_weekly_benefit: 275
-        # payable_weeks = min(max(0, 20 - 1), 14) = 14.
-        # Annual = 275 * 14 = 3,850 (matches MBA).
+        # payable_weeks = min(max(0, 20 - 1), 51) = 19.
+        # Annual = min(275 * 19, 3,850) = min(5,225, 3,850) = 3,850 (the MBA).
         al_ui: 3_850
 
 - name: Case 2, minimum-benefit claimant - unrounded WBA just above $44.50.
@@ -76,8 +79,8 @@
         # MBA = min(14 * 46, 0.25 * 4,000) = min(644, 1,000) = 644.
         al_ui_maximum_benefit_amount: 644
         al_ui_partial_weekly_benefit: 46
-        # payable_weeks = min(max(0, 14 - 1), 14) = 13.
-        # Annual = 46 * 13 = 598; MBA 644 not binding.
+        # payable_weeks = min(max(0, 14 - 1), 51) = 13.
+        # Annual = min(46 * 13, 644) = min(598, 644) = 598; MBA not binding.
         al_ui: 598
 
 - name: Case 3, monetarily ineligible - only 1 quarter with wages.
@@ -162,8 +165,8 @@
         al_ui_maximum_benefit_amount: 3_850
         # Partial weekly benefit = 275 - (150 - 91.67) = 216.67, rounded to $217.
         al_ui_partial_weekly_benefit: 217
-        # payable_weeks = min(max(0, 15 - 1), 14) = 14.
-        # Annual = 217 * 14 = 3,038 (below MBA 3,850).
+        # payable_weeks = min(max(0, 15 - 1), 51) = 14.
+        # Annual = min(217 * 14, 3,850) = min(3,038, 3,850) = 3,038.
         al_ui: 3_038
 
 - name: Case 6, MBA capped by BPW/4 - low-wage but eligible long-claim.
@@ -196,8 +199,8 @@
         # MBA = min(14 * 100, 0.25 * 5,000) = min(1,400, 1,250) = 1,250.
         al_ui_maximum_benefit_amount: 1_250
         al_ui_partial_weekly_benefit: 100
-        # payable_weeks = min(max(0, 15 - 1), 14) = 14.
-        # Annual = 100 * 14 = 1,400 -> capped at MBA 1,250.
+        # payable_weeks = min(max(0, 15 - 1), 51) = 14.
+        # Annual = min(100 * 14, 1,250) = min(1,400, 1,250) = 1,250 (the MBA).
         al_ui: 1_250
 
 - name: Case 7, short claim - waiting week subtracted, well below MBA cap.
@@ -228,8 +231,8 @@
         # MBA = min(14 * 200, 0.25 * 18,000) = min(2,800, 4,500) = 2,800.
         al_ui_maximum_benefit_amount: 2_800
         al_ui_partial_weekly_benefit: 200
-        # payable_weeks = min(max(0, 6 - 1), 14) = 5.
-        # Annual = 200 * 5 = 1,000 (well below MBA 2,800).
+        # payable_weeks = min(max(0, 6 - 1), 51) = 5.
+        # Annual = min(200 * 5, 2,800) = 1,000 (well below MBA 2,800).
         al_ui: 1_000
 
 - name: Case 8, two AL unemployed earners in one household - both receive al_ui.
@@ -260,13 +263,14 @@
   output:
     people:
       person1:
-        # WBA = 275 capped; max_weeks 14; payable = min(14-1, 14) = 13.
-        # Annual = 275 * 13 = 3,575; MBA = 3,850 (not binding).
+        # WBA = 275 capped; payable = min(max(0, 14 - 1), 51) = 13.
+        # Annual = min(275 * 13, 3,850) = min(3,575, 3,850) = 3,575.
         al_ui_weekly_benefit_amount: 275
         al_ui: 3_575
       person2:
-        # WBA = 200; max_weeks 14; payable = min(10-1, 14) = 9.
-        # Annual = 200 * 9 = 1,800; MBA = min(2800, 4500) = 2800 (not binding).
+        # WBA = 200; payable = min(max(0, 10 - 1), 51) = 9.
+        # MBA = min(14 * 200, 0.25 * 18,000) = min(2,800, 4,500) = 2,800.
+        # Annual = min(200 * 9, 2,800) = min(1,800, 2,800) = 1,800.
         al_ui_weekly_benefit_amount: 200
         al_ui: 1_800
 
@@ -335,7 +339,7 @@
         # al_ui = 275 * max(0, 14 - 1) = 3,575.
         al_ui: 3_575
 
-- name: Case 12, long claim - upper week clamp binds at max_weeks.
+- name: Case 12, long claim - 14 full-WBA weeks use up the MBA exactly.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -357,15 +361,14 @@
       person1:
         al_ui_monetarily_eligible: true
         al_ui_weekly_benefit_amount: 275
-        # UR (2024-01) = 0.029 -> max_weeks = 14.
+        # July-September 2023 UR = (2.4% + 2.5% + 2.6%) / 3 = 2.5% -> max_weeks = 14.
         al_ui_max_weeks: 14
         # MBA = min(14 * 275, 0.25 * 40,000) = min(3,850, 10,000) = 3,850.
         al_ui_maximum_benefit_amount: 3_850
         al_ui_partial_weekly_benefit: 275
-        # payable_weeks = min(max(0, 15 - 1), 14) = min(14, 14) = 14.
-        # The 15 - 1 = 14 waiting-week reduction ties the 14-week upper clamp,
-        # so the clamp binds. Annual = 275 * 14 = 3,850 (equals MBA, so the
-        # MBA cap is not additionally binding here).
+        # payable_weeks = min(max(0, 15 - 1), 51) = 14.
+        # Annual = min(275 * 14, 3,850) = min(3,850, 3,850) = 3,850: 14 weeks
+        # at the full WBA use up the MBA exactly.
         al_ui: 3_850
 
 - name: Case 13, AL UI feeds unemployment compensation income flows.
@@ -456,7 +459,9 @@
     al_ui_weekly_earnings: 0
     weeks_unemployed: 20
   output:
-    # UR (2023-01) = 0.023 -> max_weeks = 14; al_ui = 275 * 14 = 3,850.
+    # July-September 2022 UR = (2.6% + 2.6% + 2.5%) / 3 = 2.57% -> max_weeks 14;
+    # MBA = min(14 * 275, 0.25 * 40,000) = 3,850; payable_weeks =
+    # min(max(0, 20 - 1), 51) = 19; al_ui = min(275 * 19, 3,850) = 3,850.
     al_ui: 3_850
     modeled_state_unemployment_compensation: 0
     total_unemployment_compensation: 0

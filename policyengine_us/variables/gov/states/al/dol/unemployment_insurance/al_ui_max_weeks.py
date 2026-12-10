@@ -13,6 +13,12 @@ class al_ui_max_weeks(Variable):
     )
     defined_for = StateCode.AL
 
+    # Code of Ala. § 25-4-74(a) uses these 14 to 20 weeks only as the multiple
+    # of the weekly benefit amount in the dollar maximum benefit amount
+    # (al_ui_maximum_benefit_amount). They do not cap the number of weeks
+    # paid: a partially unemployed claimant keeps drawing reduced payments
+    # until that dollar balance is used up or the benefit year ends.
+
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance
         rate = person("al_ui_state_average_unemployment_rate", period)

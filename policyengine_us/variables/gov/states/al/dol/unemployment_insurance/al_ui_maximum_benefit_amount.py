@@ -15,10 +15,12 @@ class al_ui_maximum_benefit_amount(Variable):
 
     # Statutory formula per Code of Ala. § 25-4-74(a): the maximum benefit
     # amount is the lesser of max-weeks x WBA and one-fourth of base-period
-    # wages. This encoding follows the USDOL Comparison of State UI Laws, which
-    # is authoritative over the BRR handbook's simplified gloss; where the two
-    # disagree the statute/USDOL reading governs and should not be "corrected"
-    # to match the handbook.
+    # wages. It is the "total amount of benefits" payable in the benefit year,
+    # so al_ui caps the dollar total at this amount rather than capping the
+    # number of weeks paid. This encoding follows the USDOL Comparison of State
+    # UI Laws, which is authoritative over the BRR handbook's simplified gloss;
+    # where the two disagree the statute/USDOL reading governs and should not
+    # be "corrected" to match the handbook.
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance
