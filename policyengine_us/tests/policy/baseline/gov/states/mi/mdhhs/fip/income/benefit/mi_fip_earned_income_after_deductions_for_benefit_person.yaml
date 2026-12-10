@@ -91,3 +91,13 @@
     # 20% deduction (pre-2011) = $300 * 0.2 = $60
     # Countable = $500 - $200 - $60 = $240
     mi_fip_earned_income_after_deductions_for_benefit_person: 240
+
+- name: Issuance budget drops cents on gross earnings
+  period: 2026-01
+  input:
+    age: 35
+    tanf_gross_earned_income: 796.75
+    state_code: MI
+  output:
+    # $796 gross less $200 leaves $596. Subtract $298 on line D6.
+    mi_fip_earned_income_after_deductions_for_benefit_person: 298
