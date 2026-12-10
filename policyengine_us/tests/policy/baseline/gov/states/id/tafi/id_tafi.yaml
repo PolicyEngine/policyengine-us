@@ -101,3 +101,90 @@
   output:
     id_tafi: 309
     # Work Incentive: 1,027 - 300 = 727, capped at 309
+
+- name: Grant from earned income is rounded down to a whole dollar
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 2_412
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    # $2,412 / 12 x 60% = $120.60. Round $309 - $120.60 = $188.40 down to $188.
+    id_tafi_countable_earned_income: 120.60
+    id_tafi_grant_standard: 188.40
+    id_tafi: 188
+
+- name: Grants below ten dollars are withheld and ten dollars is payable
+  period: 2026-01
+  input:
+    people:
+      parent_below:
+        age: 30
+        social_security: 3_600
+      child_below:
+        age: 10
+      parent_at_minimum:
+        age: 30
+        social_security: 3_588
+      child_at_minimum:
+        age: 10
+    spm_units:
+      below_minimum:
+        members: [parent_below, child_below]
+      at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+    households:
+      household_below:
+        members: [parent_below, child_below]
+        state_code: ID
+      household_at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+        state_code: ID
+  output:
+    # $309 - $3,600 / 12 = $9. $309 - $3,588 / 12 = $10.
+    id_tafi_grant_standard: [9, 10]
+    id_tafi_eligible: [true, true]
+    id_tafi: [0, 10]
+
+- name: Exact whole-dollar earned-income grant pays at the minimum
+  period: 2026-01
+  input:
+    people:
+      parent_at_minimum:
+        age: 30
+        employment_income_before_lsr: 5_964
+        social_security: 9.60
+      child_at_minimum:
+        age: 10
+      parent_below:
+        age: 30
+        employment_income_before_lsr: 5_964.24
+        social_security: 9.48
+      child_below:
+        age: 10
+    spm_units:
+      at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+      below_minimum:
+        members: [parent_below, child_below]
+    households:
+      household_at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+        state_code: ID
+      household_below:
+        members: [parent_below, child_below]
+        state_code: ID
+  output:
+    # $309 - $497 x 60% - $0.80 = $10.
+    # $309 - $497.02 x 60% - $0.79 = $9.998, which rounds down to $9.
+    id_tafi: [10, 0]
