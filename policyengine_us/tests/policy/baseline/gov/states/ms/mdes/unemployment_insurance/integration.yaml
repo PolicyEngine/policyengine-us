@@ -1,0 +1,176 @@
+# Integration tests for Mississippi Unemployment Insurance (ms_ui).
+# End-to-end households checking ms_ui with its intermediate variables.
+# Miss. Code Ann. §§ 71-5-503 (WBA = floor(HQW / 26), $30 minimum, $235
+# maximum), 71-5-505(1) ($40 earnings disregard, one-week waiting period),
+# 71-5-507 (MBA = floor(min(26 x WBA, BPW / 3))), 71-5-511(d)-(e) (waiting
+# week; BPW >= 40 x WBA, wages in 2 quarters, HQW >= $780).
+
+- name: Case 1, single adult at the maximum weekly benefit amount exhausts benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        ms_ui_high_quarter_wages: 12_000
+        ms_ui_base_period_wages: 40_000
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = min(floor($12,000 / 26) = floor(461.54) = $461, $235) = $235.
+        ms_ui_weekly_benefit_amount: 235
+        # BPW $40,000 >= 40 x $235 = $9,400; HQW >= $780; 4 quarters -> eligible.
+        ms_ui_monetarily_eligible: true
+        # MBA = floor(min(26 x $235 = $6,110, $40,000 / 3 = $13,333.33)) = $6,110.
+        ms_ui_maximum_benefit_amount: 6_110
+        ms_ui_weekly_payable: 235
+        # Paid weeks = 27 - 1 = 26; min($235 x 26 = $6,110, $6,110) = $6,110.
+        ms_ui: 6_110
+
+- name: Case 2, married couple with one partial claimant and one ineligible spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        ms_ui_high_quarter_wages: 3_900
+        ms_ui_base_period_wages: 12_000
+        ms_ui_quarters_with_wages: 3
+        ms_ui_gross_weekly_earnings: 120
+        weeks_unemployed: 30
+      person2:
+        age: 38
+        ms_ui_high_quarter_wages: 700
+        ms_ui_base_period_wages: 1_500
+        ms_ui_quarters_with_wages: 3
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($3,900 / 26) = $150.
+        ms_ui_weekly_benefit_amount: 150
+        # BPW $12,000 >= 40 x $150 = $6,000; HQW >= $780; 3 quarters -> eligible.
+        ms_ui_monetarily_eligible: true
+        # MBA = floor(min(26 x $150 = $3,900, $12,000 / 3 = $4,000)) = $3,900.
+        ms_ui_maximum_benefit_amount: 3_900
+        # Weekly payable = $150 - ($120 - $40) = $70.
+        ms_ui_weekly_payable: 70
+        # Paid weeks = 30 - 1 = 29 (more than 26); min($70 x 29 = $2,030, $3,900) = $2,030.
+        ms_ui: 2_030
+      person2:
+        # floor($700 / 26) = floor(26.92) = $26 < $30 minimum -> 0.
+        ms_ui_weekly_benefit_amount: 0
+        # HQW $700 < $780 -> ineligible.
+        ms_ui_monetarily_eligible: false
+        ms_ui: 0
+
+- name: Case 3, low-wage claimant at the qualifying amount, capped at one-third of base period wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 23
+        ms_ui_high_quarter_wages: 1_300
+        ms_ui_base_period_wages: 2_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($1,300 / 26) = $50.
+        ms_ui_weekly_benefit_amount: 50
+        # BPW $2,000 >= 40 x $50 = $2,000; HQW $1,300 >= $780; 2 quarters -> eligible.
+        ms_ui_monetarily_eligible: true
+        # MBA = floor(min(26 x $50 = $1,300, $2,000 / 3 = $666.67)) = $666.
+        ms_ui_maximum_benefit_amount: 666
+        # Paid weeks = 20 - 1 = 19; min($50 x 19 = $950, $666) = $666.
+        ms_ui: 666
+
+- name: Case 4, single parent with earnings at the disregard and a child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 34
+        ms_ui_high_quarter_wages: 5_200
+        ms_ui_base_period_wages: 18_000
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 40
+        weeks_unemployed: 15
+        is_tax_unit_dependent: false
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($5,200 / 26) = $200; Mississippi has no dependents' allowance.
+        ms_ui_weekly_benefit_amount: 200
+        # BPW $18,000 >= 40 x $200 = $8,000; HQW >= $780; 4 quarters -> eligible.
+        ms_ui_monetarily_eligible: true
+        # MBA = floor(min(26 x $200 = $5,200, $18,000 / 3 = $6,000)) = $5,200.
+        ms_ui_maximum_benefit_amount: 5_200
+        # Weekly payable = $200 - max($40 - $40, 0) = $200.
+        ms_ui_weekly_payable: 200
+        # Paid weeks = 15 - 1 = 14; min($200 x 14 = $2,800, $5,200) = $2,800.
+        ms_ui: 2_800
+      person2:
+        # No wages -> ineligible -> $0.
+        ms_ui_monetarily_eligible: false
+        ms_ui: 0
+
+- name: Case 5, the same wages outside Mississippi give no Mississippi benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        ms_ui_high_quarter_wages: 12_000
+        ms_ui_base_period_wages: 40_000
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    people:
+      person1:
+        # ms_ui_monetarily_eligible is defined only for Mississippi -> false -> $0.
+        ms_ui_monetarily_eligible: false
+        ms_ui: 0

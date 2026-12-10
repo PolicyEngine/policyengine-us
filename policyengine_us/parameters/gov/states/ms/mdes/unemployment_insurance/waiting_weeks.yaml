@@ -1,0 +1,19 @@
+description: Mississippi requires this many unpaid waiting weeks before benefits are payable under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-505(1) ("For weeks beginning on or after July 1,
+  # 1991 ... a waiting period of one (1) week") and § 71-5-511(d). MDES states
+  # the waiting week is not paid.
+  1991-07-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Mississippi UI waiting weeks
+  reference:
+    - title: "Miss. Code Ann. §§ 71-5-505(1), 71-5-511(d), Mississippi Employment Security Law (MDES compilation) #page 85,88"
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+    - title: MDES Benefit Eligibility Requirements
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/
+    - title: MDES Unemployment FAQs
+      href: https://mdes.ms.gov/unemployment-faqs/

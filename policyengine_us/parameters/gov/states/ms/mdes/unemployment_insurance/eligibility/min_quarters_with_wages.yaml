@@ -1,0 +1,20 @@
+description: Mississippi requires wages in at least this many base period quarters for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-511(e) requires wages "during at least two (2)
+  # quarters of his base period" for benefit years beginning after July 1, 1982.
+  1982-07-02: 2
+
+metadata:
+  unit: int
+  period: year
+  label: Mississippi UI minimum base period quarters with wages
+  reference:
+    - title: Miss. Code Ann. § 71-5-511(e), Mississippi Employment Security Law (MDES compilation)
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=88
+    - title: MDES Benefit Eligibility Requirements
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/
+    - title: MDES UI Claimant Handbook
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/ui-claimant-handbook/
+    - title: MDES Unemployment FAQs
+      href: https://mdes.ms.gov/unemployment-faqs/

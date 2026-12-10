@@ -1,0 +1,253 @@
+# Tests for the annual Mississippi UI benefit.
+# ms_ui = min(weekly payable x max(weeks_unemployed - 1 waiting week, 0), MBA).
+# Miss. Code Ann. § 71-5-505(1) and § 71-5-511(d): one unpaid waiting week.
+# § 71-5-507 caps only the dollar total ("a total amount of regular benefits
+# equal to twenty-six (26) times his weekly benefit amount or one-third ( ⅓ )
+# of his total wages ... whichever is the lesser"), not the count of weeks.
+# Unless noted: HQW $2,600, BPW $10,400, 4 quarters -> WBA $100, eligible,
+# MBA = min(26 x $100 = $2,600, $10,400 / 3 = $3,466.67) = $2,600.
+
+- name: Case 1, ten weeks claimed with no earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        ms_ui_weekly_payable: 100
+        ms_ui_maximum_benefit_amount: 2_600
+        # Paid weeks = 10 - 1 waiting week = 9; min($100 x 9 = $900, $2,600) = $900.
+        ms_ui: 900
+
+- name: Case 2, only the waiting week claimed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Paid weeks = max(1 - 1, 0) = 0 -> $0.
+        ms_ui: 0
+
+- name: Case 3, no weeks claimed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Paid weeks = max(0 - 1, 0) = 0 -> $0.
+        ms_ui: 0
+
+- name: Case 4, twenty-seven weeks claimed exhaust the maximum benefit amount exactly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Paid weeks = 27 - 1 = 26; min($100 x 26 = $2,600, $2,600) = $2,600.
+        ms_ui: 2_600
+
+- name: Case 5, thirty weeks claimed are capped at the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Paid weeks = 30 - 1 = 29; min($100 x 29 = $2,900, $2,600) = $2,600.
+        ms_ui: 2_600
+
+- name: Case 6, partial claimant keeps drawing beyond 26 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 90
+        weeks_unemployed: 40
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Weekly payable = $100 - ($90 - $40) = $50.
+        ms_ui_weekly_payable: 50
+        # Paid weeks = 40 - 1 = 39 (more than 26); min($50 x 39 = $1,950, $2,600) = $1,950.
+        ms_ui: 1_950
+
+- name: Case 7, partial claimant for a full benefit year stays under the cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 90
+        weeks_unemployed: 52
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Weekly payable $50; paid weeks = 52 - 1 = 51; min($50 x 51 = $2,550, $2,600) = $2,550.
+        ms_ui: 2_550
+
+- name: Case 8, one-third of base period wages caps the annual benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Eligible: BPW $4,000 >= 40 x $100 = $4,000; HQW >= $780; 2 quarters.
+        ms_ui_monetarily_eligible: true
+        # MBA = floor(min($2,600, $4,000 / 3 = $1,333.33)) = $1,333.
+        ms_ui_maximum_benefit_amount: 1_333
+        # Paid weeks = 19; min($100 x 19 = $1,900, $1,333) = $1,333.
+        ms_ui: 1_333
+
+- name: Case 9, monetarily ineligible claimant gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 779
+        ms_ui_base_period_wages: 3_000
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # HQW $779 < $780 -> ineligible -> $0.
+        ms_ui_monetarily_eligible: false
+        ms_ui: 0
+
+- name: Case 10, earnings at the weekly benefit amount plus $40 in every week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 140
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Weekly payable = $100 - ($140 - $40) = $0 -> $0 x 19 = $0.
+        ms_ui_weekly_payable: 0
+        ms_ui: 0
+
+- name: Case 11, maximum weekly benefit amount for 26 claimed weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 10_000
+        ms_ui_base_period_wages: 36_000
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = min(floor($10,000 / 26) = $384, $235) = $235.
+        ms_ui_weekly_benefit_amount: 235
+        # MBA = floor(min(26 x $235 = $6,110, $36,000 / 3 = $12,000)) = $6,110.
+        ms_ui_maximum_benefit_amount: 6_110
+        # Paid weeks = 26 - 1 = 25; min($235 x 25 = $5,875, $6,110) = $5,875.
+        ms_ui: 5_875

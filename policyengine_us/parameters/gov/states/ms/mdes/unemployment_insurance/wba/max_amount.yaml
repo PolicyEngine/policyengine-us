@@ -1,0 +1,23 @@
+description: Mississippi sets the maximum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-503 sets the maximum at 60% of the state average
+  # weekly wage, which "shall not exceed Two Hundred Thirty-five Dollars
+  # ($235.00) for any benefit year that begins on or after July 1, 2009."
+  # MDES publishes $235 as the maximum "at this time"; the annual 60% figure is
+  # not modeled separately.
+  2009-07-01: 235
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Mississippi UI maximum weekly benefit amount
+  reference:
+    - title: Miss. Code Ann. § 71-5-503, Mississippi Employment Security Law (MDES compilation)
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=84
+    - title: MDES Benefit Eligibility Requirements
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/
+    - title: MDES Table of Weekly Benefit Amounts and Maximum Amounts, form UI-505.A (R-7/2009)
+      href: https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf#page=1
+    - title: MDES Unemployment FAQs
+      href: https://mdes.ms.gov/unemployment-faqs/

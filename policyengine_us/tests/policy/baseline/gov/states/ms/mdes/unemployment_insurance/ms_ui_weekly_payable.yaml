@@ -1,0 +1,191 @@
+# Tests for the Mississippi UI weekly payable amount (Miss. Code Ann. § 71-5-505(1)).
+# Payable = floor(max(WBA - max(gross weekly earnings - $40, 0), 0)).
+# The payment reaches $0 when earnings reach WBA + $40, the part-total
+# unemployment limit in MDES Regulation 313.00.
+# Unless noted: HQW $2,600, BPW $10,400, 4 quarters -> WBA = floor($2,600 / 26)
+# = $100; eligible (BPW $10,400 >= 40 x $100 = $4,000; HQW >= $780; 4 quarters).
+
+- name: Case 1, no earnings - full weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        ms_ui_weekly_benefit_amount: 100
+        # $100 - max($0 - $40, 0) = $100.
+        ms_ui_weekly_payable: 100
+
+- name: Case 2, earnings exactly at the $40 disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 40
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # $100 - max($40 - $40, 0) = $100 - $0 = $100.
+        ms_ui_weekly_payable: 100
+
+- name: Case 3, earnings one dollar above the disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 41
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # $100 - ($41 - $40) = $100 - $1 = $99.
+        ms_ui_weekly_payable: 99
+
+- name: Case 4, cents in earnings round the payment down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 85.5
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # $100 - ($85.50 - $40) = $100 - $45.50 = $54.50 -> next lower dollar $54.
+        ms_ui_weekly_payable: 54
+
+- name: Case 5, earnings one dollar below the weekly benefit amount plus $40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 139
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # $100 - ($139 - $40) = $100 - $99 = $1.
+        ms_ui_weekly_payable: 1
+
+- name: Case 6, earnings equal to the weekly benefit amount plus $40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 140
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # $100 - ($140 - $40) = $100 - $100 = $0.
+        ms_ui_weekly_payable: 0
+
+- name: Case 7, earnings well above the weekly benefit amount plus $40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # max($100 - ($200 - $40), 0) = max(-$60, 0) = $0.
+        ms_ui_weekly_payable: 0
+
+- name: Case 8, maximum weekly benefit amount with part-time earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 6_110
+        ms_ui_base_period_wages: 20_000
+        ms_ui_quarters_with_wages: 4
+        ms_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($6,110 / 26) = $235; eligible (BPW $20,000 >= $9,400).
+        ms_ui_weekly_benefit_amount: 235
+        # $235 - ($100 - $40) = $235 - $60 = $175.
+        ms_ui_weekly_payable: 175
+
+- name: Case 9, monetarily ineligible claimant gets no weekly payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 2_600
+        ms_ui_quarters_with_wages: 1
+        ms_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA $100; BPW $2,600 < 40 x $100 = $4,000 and 1 quarter < 2 -> ineligible.
+        ms_ui_monetarily_eligible: false
+        # defined_for ms_ui_monetarily_eligible -> $0.
+        ms_ui_weekly_payable: 0

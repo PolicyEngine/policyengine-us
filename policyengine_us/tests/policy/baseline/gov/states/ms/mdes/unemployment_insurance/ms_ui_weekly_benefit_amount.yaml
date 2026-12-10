@@ -1,0 +1,163 @@
+# Tests for the Mississippi UI weekly benefit amount (Miss. Code Ann. § 71-5-503).
+# WBA = floor(high-quarter wages / 26), capped at $235; an amount that
+# computes below the $30 minimum entitles the individual to no benefits (0).
+# Rows cited as "chart" come from the MDES Table of Weekly Benefit Amounts and
+# Maximum Amounts, form UI-505.A (R-7/2009),
+# https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf (column A -> column B).
+
+- name: Case 1, high-quarter wages one dollar below $780 compute below the minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 779
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($779 / 26) = floor(29.96) = $29 < $30 minimum -> no benefits -> 0.
+        ms_ui_weekly_benefit_amount: 0
+
+- name: Case 2, high-quarter wages of $780 give the $30 minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 780
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($780 / 26) = floor(30.00) = $30 >= $30 minimum.
+        # Chart row "780.00 - 805.99 30.00".
+        ms_ui_weekly_benefit_amount: 30
+
+- name: Case 3, top of the first chart row rounds down to $30.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 805.99
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($805.99 / 26) = floor(30.9996) = $30 (next lower dollar).
+        # Chart row "780.00 - 805.99 30.00".
+        ms_ui_weekly_benefit_amount: 30
+
+- name: Case 4, bottom of the second chart row gives $31.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 806
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($806 / 26) = floor(31.00) = $31. Chart row "806.00 - 831.99 31.00".
+        ms_ui_weekly_benefit_amount: 31
+
+- name: Case 5, mid-range high-quarter wages round down to $100.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_625.99
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($2,625.99 / 26) = floor(100.9996) = $100.
+        # Chart row "2600.00 - 2625.99 100.00".
+        ms_ui_weekly_benefit_amount: 100
+
+- name: Case 6, one cent below the maximum row gives $234.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 6_109.99
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($6,109.99 / 26) = floor(234.9996) = $234.
+        # Chart row "6084.00 - 6109.99 234.00".
+        ms_ui_weekly_benefit_amount: 234
+
+- name: Case 7, high-quarter wages of $6,110 reach the $235 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 6_110
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($6,110 / 26) = $235 = $235 maximum. Chart row "6110.00 & Above 235.00".
+        ms_ui_weekly_benefit_amount: 235
+
+- name: Case 8, high earner capped at the $235 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 20_000
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($20,000 / 26) = floor(769.23) = $769 -> min($769, $235) = $235.
+        ms_ui_weekly_benefit_amount: 235
+
+- name: Case 9, no high-quarter wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # floor($0 / 26) = $0 < $30 minimum -> 0.
+        ms_ui_weekly_benefit_amount: 0
