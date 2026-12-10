@@ -117,6 +117,23 @@
     ga_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: Idaho UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: ID
+    id_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Idaho UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: ID
+    weeks_unemployed: 20
+  output:
+    id_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: Illinois UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -132,6 +149,23 @@
     weeks_unemployed: 20
   output:
     il_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Indiana UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: IN
+    in_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Indiana UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: IN
+    weeks_unemployed: 20
+  output:
+    in_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: Kansas UI counts toward modeled state unemployment compensation in 2026
@@ -151,6 +185,23 @@
     ks_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: Kentucky UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Kentucky UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: KY
+    weeks_unemployed: 20
+  output:
+    ky_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: Louisiana UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -166,6 +217,23 @@
     weeks_unemployed: 20
   output:
     la_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Maine UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: ME
+    me_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Maine UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: ME
+    weeks_unemployed: 20
+  output:
+    me_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: Maryland UI counts toward modeled state unemployment compensation in 2026
@@ -253,6 +321,57 @@
     mo_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: Nebraska UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: NE
+    ne_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Nebraska UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: NE
+    weeks_unemployed: 20
+  output:
+    ne_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: New Hampshire UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: New Hampshire UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: NH
+    weeks_unemployed: 20
+  output:
+    nh_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: New Mexico UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: NM
+    nm_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: New Mexico UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: NM
+    weeks_unemployed: 20
+  output:
+    nm_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: North Carolina UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -321,6 +440,23 @@
     or_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: Rhode Island UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Rhode Island UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: RI
+    weeks_unemployed: 20
+  output:
+    ri_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: South Carolina UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -387,6 +523,23 @@
     weeks_unemployed: 20
   output:
     tx_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Vermont UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: VT
+    vt_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Vermont UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: VT
+    weeks_unemployed: 20
+  output:
+    vt_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: Virginia UI counts toward modeled state unemployment compensation in 2026

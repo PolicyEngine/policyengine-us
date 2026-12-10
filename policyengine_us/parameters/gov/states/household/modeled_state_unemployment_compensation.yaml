@@ -29,28 +29,37 @@ values:
     - dc_ui
     - fl_ui
     - ga_ui
+    - id_ui
     - il_ui
+    - in_ui
     - ks_ui
+    - ky_ui
     - la_ui
     - ma_ui
     - md_ui
+    - me_ui
     - mi_ui
     - mn_ui
     - mo_ui
     - nc_ui
     - nd_ui
+    - ne_ui
+    - nh_ui
     - nj_unemployment_insurance
+    - nm_ui
     - ny_ui
     - oh_ui
     - ok_ui
     - or_ui
     - pa_uc
+    - ri_ui
     - sc_ui
     - sd_ui
     - tn_ui
     - tx_ui
     - ut_ui
     - va_ui
+    - vt_ui
     - wa_ui
     - wi_ui
     - wy_ui

@@ -2869,6 +2869,17 @@ programs:
     parameter_prefix: gov.states.ga.dol.unemployment_insurance
     verified_years: "2026"
 
+  - id: id_ui
+    name: Idaho Unemployment Insurance
+    full_name: Idaho Unemployment Insurance
+    category: Benefits
+    agency: Idaho Department of Labor
+    status: complete
+    coverage: ID
+    variable: id_ui
+    parameter_prefix: gov.states.id.dol.unemployment_insurance
+    verified_years: "2026"
+
   - id: il_ui
     name: Illinois Unemployment Insurance
     full_name: Illinois Unemployment Insurance
@@ -2878,6 +2889,17 @@ programs:
     coverage: IL
     variable: il_ui
     parameter_prefix: gov.states.il.ides.unemployment_insurance
+    verified_years: "2026"
+
+  - id: in_ui
+    name: Indiana Unemployment Insurance
+    full_name: Indiana Unemployment Insurance
+    category: Benefits
+    agency: Indiana Department of Workforce Development
+    status: complete
+    coverage: IN
+    variable: in_ui
+    parameter_prefix: gov.states.in.dwd.unemployment_insurance
     verified_years: "2026"
 
   - id: ks_ui
@@ -2891,6 +2913,17 @@ programs:
     parameter_prefix: gov.states.ks.dol.unemployment_insurance
     verified_years: "2026"
 
+  - id: ky_ui
+    name: Kentucky Unemployment Insurance
+    full_name: Kentucky Unemployment Insurance
+    category: Benefits
+    agency: Kentucky Education and Labor Cabinet
+    status: complete
+    coverage: KY
+    variable: ky_ui
+    parameter_prefix: gov.states.ky.elc.unemployment_insurance
+    verified_years: "2026"
+
   - id: la_ui
     name: Louisiana Unemployment Insurance
     full_name: Louisiana Unemployment Insurance
@@ -2900,6 +2933,17 @@ programs:
     coverage: LA
     variable: la_ui
     parameter_prefix: gov.states.la.lwc.unemployment_insurance
+    verified_years: "2026"
+
+  - id: me_ui
+    name: Maine Unemployment Insurance
+    full_name: Maine Unemployment Insurance
+    category: Benefits
+    agency: Maine Department of Labor
+    status: complete
+    coverage: ME
+    variable: me_ui
+    parameter_prefix: gov.states.me.dol.unemployment_insurance
     verified_years: "2026"
 
   - id: md_ui
@@ -2957,6 +3001,39 @@ programs:
     parameter_prefix: gov.states.mo.dolir.unemployment_insurance
     verified_years: "2026"
 
+  - id: ne_ui
+    name: Nebraska Unemployment Insurance
+    full_name: Nebraska Unemployment Insurance
+    category: Benefits
+    agency: Nebraska Department of Labor
+    status: complete
+    coverage: NE
+    variable: ne_ui
+    parameter_prefix: gov.states.ne.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nh_ui
+    name: New Hampshire Unemployment Insurance
+    full_name: New Hampshire Unemployment Insurance
+    category: Benefits
+    agency: New Hampshire Employment Security
+    status: complete
+    coverage: NH
+    variable: nh_ui
+    parameter_prefix: gov.states.nh.nhes.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nm_ui
+    name: New Mexico Unemployment Insurance
+    full_name: New Mexico Unemployment Insurance
+    category: Benefits
+    agency: New Mexico Department of Workforce Solutions
+    status: complete
+    coverage: NM
+    variable: nm_ui
+    parameter_prefix: gov.states.nm.dws.unemployment_insurance
+    verified_years: "2026"
+
   - id: nc_ui
     name: North Carolina Unemployment Insurance
     full_name: North Carolina Unemployment Insurance
@@ -3001,6 +3078,17 @@ programs:
     parameter_prefix: gov.states.or.oed.unemployment_insurance
     verified_years: "2026"
 
+  - id: ri_ui
+    name: Rhode Island Unemployment Insurance
+    full_name: Rhode Island Unemployment Insurance
+    category: Benefits
+    agency: Rhode Island Department of Labor and Training
+    status: complete
+    coverage: RI
+    variable: ri_ui
+    parameter_prefix: gov.states.ri.dlt.unemployment_insurance
+    verified_years: "2026"
+
   - id: sc_ui
     name: South Carolina Unemployment Insurance
     full_name: South Carolina Unemployment Insurance
@@ -3043,6 +3131,17 @@ programs:
     coverage: TX
     variable: tx_ui
     parameter_prefix: gov.states.tx.twc.unemployment_insurance
+    verified_years: "2026"
+
+  - id: vt_ui
+    name: Vermont Unemployment Insurance
+    full_name: Vermont Unemployment Insurance
+    category: Benefits
+    agency: Vermont Department of Labor
+    status: complete
+    coverage: VT
+    variable: vt_ui
+    parameter_prefix: gov.states.vt.dol.unemployment_insurance
     verified_years: "2026"
 
   - id: va_ui
