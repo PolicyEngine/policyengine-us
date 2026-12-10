@@ -1,3 +1,15 @@
+## [2.202.0] - 2026-12-10
+
+### Added
+
+- Add CBO's February 2026 Social Security baseline tables by beneficiary type (OASI outlays, beneficiaries and average monthly benefits; DI outlays, beneficiaries, disabled-worker awards and exits, and average monthly benefits, 2025-2036) as calibration parameters under calibration.gov.cbo.oasdi, for scoring only. Counts, averages and flows are marked national_total: false, and nothing may uprate by a series so marked: building the system rejects a parameter that uprates by one, reading relative and self references as core does; registering a variable that uprates by one raises, including a variable a reform registers after the build; calculating one raises, whichever simulation class core or this package builds, unless core's fast cache already holds the result; building the system rejects a variable or dataset column that would grow by, refresh or build a marked per-capita series; deriving a reform system raises if a per-capita series the default build made has since been marked itself, and checks a marker on its total as it applies the reform; and dataset extension rejects a column that uprates by a marked series, or by a national total whose per-capita series is marked. Nothing reads them yet.
+
+### Fixed
+
+- Correct the source notes in calibration.gov.cbo.social_security: values through 2023 are SSA calendar-year payments, and 2024 and 2025 are CBO fiscal-year actuals, not SSA actuals and CBO projections. Drop the June 2024 CBO workbook citation, which no value comes from. Values are unchanged.
+- Count SSI, child support, veterans benefits and Social Security of household members aged 18 and older, and TAFDC and EAEDC grants, in full as Massachusetts LIHEAP income, in place of IRS gross income. Capital gains, estate and trust income and miscellaneous income no longer count.
+
+
 ## [2.201.4] - 2026-12-10
 
 ### Changed
