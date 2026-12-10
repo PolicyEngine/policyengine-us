@@ -14,7 +14,6 @@ class wy_power_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # Income eligible if countable income < payment standard
-        # (i.e., household would receive a positive benefit)
         # Note: The "Maximum Earned Income Limit" in Table II equals
         # payment_standard + earned_income_disregard, which is the
         # break-even point for earned-income-only households.
