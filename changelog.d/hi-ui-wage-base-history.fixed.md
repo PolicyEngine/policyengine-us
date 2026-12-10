@@ -1,1 +1,1 @@
-Backfill Hawaii's employer unemployment insurance taxable wage bases to 1970 and correct the 2015 new-employer rate to 3% under schedule D.
+Backfill Hawaii's employer unemployment insurance taxable wage bases to 1970 and correct its 2015 new-employer rate to 3%. Use the published 2015–2017 UI wage bases for Alaska, New Jersey and Rhode Island and Alaska's average employer rates for those years.

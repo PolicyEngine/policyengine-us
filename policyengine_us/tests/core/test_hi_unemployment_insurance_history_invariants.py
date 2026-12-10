@@ -39,11 +39,10 @@ The tests read only parameters, so they build no simulation:
    to the nearest hundred dollars. With the stored wage input, that gives
    $34,920 for 2010. DLIR's $34,900 is consistent with rounding the 90%
    result. Its evaluation leaves the rounding order unspecified.
-   Source conflict candidate us-hi:ui-taxable-wage-base-2010-rounding records
-   the difference and the unverified 2010 notice figure.
-5. Federal floor: the base never falls below the highest federal unemployment
-   tax base enacted by the end of its year, and 1991 meets the $7,000 federal
-   base.
+   The 2010 calculation is conditional on the unverified notice figure.
+5. Federal floor: the base never falls below the federal unemployment tax
+   base in force for wages paid that calendar year, and 1991 meets the
+   $7,000 federal base.
 6. New employers: from 2015, the default rate equals the rate that HRS
    383-68 sets for a .0000 reserve ratio on the year's schedule, as HRS
    383-66(a)(2) assigns to new employers.
@@ -58,8 +57,6 @@ from hypothesis import strategies as st
 from policyengine_us.system import system
 
 HI = system.parameters.gov.states.hi.tax.payroll.unemployment
-FUTA = system.parameters.gov.irs.payroll.federal_unemployment
-
 # DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December
 # 2019, Appendix B, Total and Taxable Wages (1970 to 2020), and DLIR, Tax Rate
 # Schedule and Weekly Benefit Amount (2020 to 2026).
@@ -125,8 +122,8 @@ WAGE_BASE = {
 FIRST_YEAR = min(WAGE_BASE)
 LAST_YEAR = max(WAGE_BASE)
 
-# HRS 383-61(c) sets 2010 at 90% of the rounded average annual wage. DLIR's
-# $34,900 is consistent with rounding the 90% result.
+# HRS 383-61(c) sets 2010 at 90% of the rounded average annual wage.
+# The $34,920 reading is conditional on the unverified $38,750.59 wage input.
 STATUTE_READING = {2010: 34_920}
 
 # The evaluation's Appendix B, Ratio of Current to Adequate Reserve Fund. The
@@ -288,16 +285,18 @@ def _subsection_d_share(ratio):
     return Decimal("0.5")
 
 
-def _highest_federal_base_enacted(year):
-    # 26 U.S.C. 3306(b)(1). Public Law 91-373 (August 10, 1970) raised the base
-    # from $3,000 to $4,200, Public Law 94-566 (October 20, 1976) to $6,000,
-    # and Public Law 97-248 (September 3, 1982) to $7,000 for remuneration paid
-    # after 1982.
-    if year < 1976:
+def _federal_wage_base(year):
+    # 26 U.S.C. 3306(b)(1), amendment and effective-date notes.
+    # https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleC-chap23-sec3306.htm
+    # P.L. 91-373 §302, P.L. 94-566 §211(a), (d)(1), and P.L. 97-248
+    # §271(a), (d)(1) apply to wages paid after 1971, 1977 and 1982 respectively.
+    if year < 1972:
+        return 3_000
+    if year < 1978:
         return 4_200
-    if year < 1982:
+    if year < 1983:
         return 6_000
-    return FUTA.taxable_wage_base(f"{year}-01-01")
+    return 7_000
 
 
 def test_tables_cover_every_year():
@@ -350,8 +349,14 @@ def test_special_years_follow_subsections_c_and_d():
 
 def test_wage_base_stays_at_or_above_the_federal_base():
     for year in range(FIRST_YEAR, LAST_YEAR + 1):
-        assert _base(year) >= _highest_federal_base_enacted(year), year
-    assert _base(1991) == _highest_federal_base_enacted(1991) == 7_000
+        assert _base(year) >= _federal_wage_base(year), year
+    assert _base(1991) == _federal_wage_base(1991) == 7_000
+
+
+def test_federal_base_changes_in_the_first_applicable_calendar_year():
+    assert [_federal_wage_base(year) for year in (1971, 1972)] == [3_000, 4_200]
+    assert [_federal_wage_base(year) for year in (1977, 1978)] == [4_200, 6_000]
+    assert [_federal_wage_base(year) for year in (1982, 1983)] == [6_000, 7_000]
 
 
 def test_new_employer_rate_is_the_zero_reserve_rate_of_the_schedule():

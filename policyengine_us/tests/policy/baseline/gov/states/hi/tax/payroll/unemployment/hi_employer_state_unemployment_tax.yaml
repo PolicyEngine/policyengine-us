@@ -1,10 +1,12 @@
-- name: Hawaii 2010 taxes wages up to 90% of the $38,800 average annual wage.
+- name: Hawaii 2010 uses the provisional statutory wage base.
   period: 2010
   absolute_error_margin: 0.01
   input:
     state_code: HI
     employment_income: 40_000
   output:
+    # If the unverified average was $38,750.59, it rounds to $38,800.
+    # HRS 383-61(b)–(c): min($40,000, $38,800 × 90%) = $34,920.
     taxable_earnings_for_state_unemployment_tax: 34_920
 
 - name: Hawaii 2015, its 3% new-employer rate on the $40,900 wage base.
@@ -162,6 +164,19 @@
     hi_employer_state_unemployment_tax: 900
     employer_state_unemployment_tax: 900
 
+- name: Hawaii 2015 caps each worker's UI wages in a mixed population.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: [HI, HI, HI, HI, GU]
+    employment_income: [0, 40_899, 40_900, 40_901, 40_901]
+  output:
+    # DLIR trust fund evaluation, PDF p. 29: min(wages, $40,900).
+    # At schedule D's 3%, $40,899 × .03 = $1,226.97 and $40,900 × .03 = $1,227.
+    # Guam is outside this model's UI jurisdictions, so both outputs are zero.
+    taxable_earnings_for_state_unemployment_tax: [0, 40_899, 40_900, 40_900, 0]
+    hi_employer_state_unemployment_tax: [0, 1_226.97, 1_227, 1_227, 0]
+
 - name: Hawaii 2018 taxes every dollar of wages below the wage base.
   period: 2018
   absolute_error_margin: 0.01
@@ -185,7 +200,7 @@
   absolute_error_margin: 0.01
   # Annual wages exceed each cap in DLIR's trust fund evaluation (PDF p. 29).
   # In 1970, min($100,000, $5,500) = $5,500.
-  # Under HRS 383-61(b) and (c), min($100,000, 90% of $38,800) = $34,920 in 2010.
+  # For 2010, min($100,000, 90% of $38,800) = $34,920 if the stored wage input is correct.
   input:
     state_code:
       1970: HI
