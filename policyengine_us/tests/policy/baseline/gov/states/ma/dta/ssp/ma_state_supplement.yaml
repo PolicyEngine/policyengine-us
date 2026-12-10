@@ -49,3 +49,72 @@
   output:
     ssi_claim_is_joint: [true, true, false]
     ma_state_supplement: [100.86, 100.86, 128.82]
+
+# Under 106 CMR 327.120 and 327.320, denial of SSI for excess resources
+# also precludes SSP. 20 CFR 416.1205 sets the couple limit at $3,000.
+# https://www.mass.gov/doc/chapter-327-state-supplement-program-0/download#page=8
+# https://www.ssa.gov/OP_Home/cfr20/416/416-1205.htm
+- name: Joint aged claim exceeds the SSI resource limit by one dollar.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 70
+        is_tax_unit_head: true
+        ssi_countable_resources: 1_501
+        # Supply the maximum to exercise the payment formula's own gate,
+        # rather than relying on the maximum formula's eligibility mask.
+        ma_maximum_state_supplement: 100.86
+      spouse_2:
+        age: 70
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 1_500
+        ma_maximum_state_supplement: 100.86
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+  output:
+    ssi_claim_is_joint: [true, true]
+    meets_ssi_resource_test: [false, false]
+    ma_state_supplement: [0, 0]
+
+# At the inclusive $3,000 resource limit, the 2026 full-cost aged couple
+# state supplement is $100.86 per spouse with no countable income.
+# https://www.mass.gov/doc/federal-and-state-payment-levels-for-calendar-year-cy-2026/download#page=1
+- name: Joint aged claim at the SSI resource limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 70
+        is_tax_unit_head: true
+        ssi_countable_resources: 1_500
+      spouse_2:
+        age: 70
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 1_500
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+  output:
+    ssi_claim_is_joint: [true, true]
+    meets_ssi_resource_test: [true, true]
+    ma_state_supplement: [100.86, 100.86]
