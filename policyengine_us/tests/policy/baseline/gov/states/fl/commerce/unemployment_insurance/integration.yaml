@@ -1,0 +1,133 @@
+# Full Florida household tests for the regular UI formula chain.
+# Fla. Stat. §§ 443.091(1)(f)-(g), 443.111(2)-(5), 443.036(44)(a).
+
+# Eligible: 4 >= 2 wage quarters; 20,000 >= max(3,400, 1.5×7,150).
+# WBA = 7,150/26 = 275. 2026 duration = 12 weeks.
+# MBA = min(20,000/4, 6,325, 12×275) = 3,300.
+# No earnings; 20 - 1 = 19 weeks; 19×275 = 5,225, capped at MBA 3,300.
+- name: Full benefit subject to 2026 duration cap
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        fl_ui_high_quarter_wages: 7_150
+        fl_ui_base_period_wages: 20_000
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_monetarily_eligible: true
+        fl_ui_weekly_benefit_amount: 275
+        fl_ui_max_weeks: 12
+        fl_ui_maximum_benefit_amount: 3_300
+        fl_ui_weekly_payable: 275
+        fl_ui: 3_300
+
+# Eligible: 2 wage quarters, BPW $3,400 >= 1.5×2,000 = 3,000.
+# WBA = floor(2,000/26) = 76. MBA = min(850, 6,325, 912) = 850.
+# 13 - 1 = 12 weeks × 76 = 912, capped at MBA $850.
+- name: Low base period wages limit total benefits
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 28
+        fl_ui_high_quarter_wages: 2_000
+        fl_ui_base_period_wages: 3_400
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_monetarily_eligible: true
+        fl_ui_weekly_benefit_amount: 76
+        fl_ui_max_weeks: 12
+        fl_ui_maximum_benefit_amount: 850
+        fl_ui_weekly_payable: 76
+        fl_ui: 850
+
+# Eligible: 2 quarters, 12,000 >= 1.5×8,000 = 12,000 exactly.
+# WBA = min(floor(8,000/26), 275) = 275. MBA = min(3,000, 6,325,
+# 12×275) = 3,000. Earnings $100 => partial payable 275-(100-58)=233.
+# Six weeks less one waiting week = 5; 5×233 = 1,165.
+- name: Exactly meets wage ratio and receives partial UI
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        fl_ui_high_quarter_wages: 8_000
+        fl_ui_base_period_wages: 12_000
+        fl_ui_quarters_with_wages: 2
+        fl_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 6
+      person2:
+        age: 10
+    households:
+      household:
+        members: [person1, person2]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_monetarily_eligible: true
+        fl_ui_weekly_benefit_amount: 275
+        fl_ui_max_weeks: 12
+        fl_ui_maximum_benefit_amount: 3_000
+        fl_ui_weekly_payable: 233
+        fl_ui: 1_165
+      person2:
+        fl_ui_monetarily_eligible: false
+        fl_ui: 0
+
+# Ineligible: 3,399 < 3,400 required; no UI even if 12 weeks claimed.
+- name: Insufficient total wages
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        fl_ui_high_quarter_wages: 2_000
+        fl_ui_base_period_wages: 3_399
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_monetarily_eligible: false
+        fl_ui_weekly_benefit_amount: 0
+        fl_ui_maximum_benefit_amount: 0
+        fl_ui_weekly_payable: 0
+        fl_ui: 0
+
+# All wage/quarter inputs default to zero; monetarily ineligible.
+- name: Default inputs do not impute UI
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    people:
+      person1:
+        fl_ui_monetarily_eligible: false
+        fl_ui: 0

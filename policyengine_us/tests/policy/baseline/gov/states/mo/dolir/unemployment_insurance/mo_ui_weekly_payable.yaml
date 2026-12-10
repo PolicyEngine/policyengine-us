@@ -1,0 +1,144 @@
+# RSMo § 288.060.3 disregards the greater of $20 and 20% of the WBA.
+# The weekly payment is the WBA less earnings above the disregard, rounded down.
+
+# WBA = 4% * ($1,500 + $500) / 2 = $40. Disregard = max($20, $8) = $20.
+# $20 earnings are fully disregarded, so the payment is $40.
+- name: Earnings equal the fixed disregard
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 1_500
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 3
+        mo_ui_gross_weekly_earnings: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    people:
+      person1:
+        mo_ui_weekly_payable: 40
+
+# WBA = 4% * ($1,500 + $500) / 2 = $40. Disregard = max($20, $8) = $20.
+# $21 earnings reduce the payment by $1, leaving $39.
+- name: Earnings one dollar above the fixed disregard
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 1_500
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 3
+        mo_ui_gross_weekly_earnings: 21
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    people:
+      person1:
+        mo_ui_weekly_payable: 39
+
+# WBA = 4% * ($1,500 + $500) / 2 = $40. Disregard = max($20, $8) = $20.
+# $59 earnings exceed the WBA but remain below the $60 cutoff in § 288.030.1(28).
+# The payment is $40 - ($59 - $20) = $1.
+- name: Earnings above the weekly benefit but below the cutoff
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 1_500
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 3
+        mo_ui_gross_weekly_earnings: 59
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    people:
+      person1:
+        mo_ui_weekly_payable: 1
+
+# WBA = 4% * ($1,500 + $500) / 2 = $40. Disregard = max($20, $8) = $20.
+# At $60 earnings the payment reaches $40 - ($60 - $20) = $0.
+- name: Earnings equal the weekly benefit plus the disregard
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 1_500
+        mo_ui_second_high_quarter_wages: 500
+        mo_ui_base_period_wages: 2_250
+        mo_ui_quarters_with_wages: 3
+        mo_ui_gross_weekly_earnings: 60
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    people:
+      person1:
+        mo_ui_weekly_payable: 0
+
+# DES Part-Time Work example: https://labor.mo.gov/des/unemployed-workers/help-topics
+# WBA = 4% * ($7,000 + $6,950) / 2 = $279. Disregard = max($20, $55.80) = $55.80.
+# Earnings = 12 * $8.50 = $102. Payment = floor($279 - ($102 - $55.80)) = $232.
+- name: DES worked partial benefit example
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 7_000
+        mo_ui_second_high_quarter_wages: 6_950
+        mo_ui_base_period_wages: 13_950
+        mo_ui_quarters_with_wages: 2
+        mo_ui_gross_weekly_earnings: 102
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    people:
+      person1:
+        mo_ui_weekly_payable: 232
+
+# WBA = 4% * ($3,000 + $2,400) / 2 = $108. The disregard is $21.60.
+# The exact reduction is $128.60 - $21.60 = $107, leaving $1 after rounding.
+- name: Fractional earnings leave exactly one payable dollar
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 3_000
+    mo_ui_second_high_quarter_wages: 2_400
+    mo_ui_base_period_wages: 5_400
+    mo_ui_quarters_with_wages: 2
+    mo_ui_gross_weekly_earnings: 128.60
+  output:
+    mo_ui_weekly_payable: 1
+
+# WBA = 4% * ($7,000 + $6,950) / 2 = $279. Disregard = max($20, $55.80) = $55.80.
+# Payment = floor($279 - ($102.25 - $55.80)) = floor($232.55) = $232.
+- name: Gross earnings include cents before the benefit is rounded down
+  period: 2026
+  input:
+    people:
+      person1:
+        mo_ui_high_quarter_wages: 7_000
+        mo_ui_second_high_quarter_wages: 6_950
+        mo_ui_base_period_wages: 13_950
+        mo_ui_quarters_with_wages: 2
+        mo_ui_gross_weekly_earnings: 102.25
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    people:
+      person1:
+        mo_ui_weekly_payable: 232

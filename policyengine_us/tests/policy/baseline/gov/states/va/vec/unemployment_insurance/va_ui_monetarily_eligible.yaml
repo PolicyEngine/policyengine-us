@@ -1,0 +1,57 @@
+# Va. Code §§ 60.2-602 and 60.2-612(A)(1).
+# https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-602/
+# https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-612/
+
+# § 60.2-612(A)(1): $1,500 + $1,499.99 = $2,999.99 < $3,000.
+- name: Two quarters of wages one cent below the minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_499.99
+        va_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: false
+
+# § 60.2-612(A)(1): $1,500 + $1,500 = $3,000 and 2 >= 2 quarters.
+- name: Two quarters of wages exactly at the minimum
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_500
+        va_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: true
+
+# § 60.2-612(A)(1): $5,000 + $0 >= $3,000, but 1 < 2 quarters.
+- name: Wages above the minimum in just one quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        va_ui_high_quarter_wages: 5_000
+        va_ui_second_high_quarter_wages: 0
+        va_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_monetarily_eligible: false
