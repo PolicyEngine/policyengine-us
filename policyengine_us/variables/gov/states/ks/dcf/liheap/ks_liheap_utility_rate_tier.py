@@ -20,6 +20,7 @@ class ks_liheap_utility_rate_tier(Variable):
     possible_values = KSLIEAPUtilityRateTier
     default_value = KSLIEAPUtilityRateTier.E
     definition_period = YEAR
+    defined_for = StateCode.KS
     label = "Kansas LIEAP utility rate tier"
     documentation = "Utility range tier of the household's primary heating fuel provider in the Kansas LIEAP benefit matrix. Kansas groups fuel providers into tiers A (lowest rates) through J (highest rates) from a periodic rate survey. The tier is a provider attribute the model cannot derive, so it is an input defaulting to the midpoint tier E. The other-fuel matrix has no tier."
     reference = (

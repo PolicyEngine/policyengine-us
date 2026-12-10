@@ -1,14 +1,14 @@
-description: Minnesota reduces itemized deductions by this fraction of the excess of adjusted gross income above the lower threshold.
+description: Minnesota applies this rate to adjusted gross income above the lower threshold to compute the preliminary reduction of itemized deductions, and reduces itemized deductions by the lesser of that preliminary reduction and the alternate amount. When the alternate reduction switch is on, Minnesota applies this rate only to adjusted gross income up to the higher threshold, applies the higher rate above it, and reduces itemized deductions by the full alternate amount once adjusted gross income exceeds the alternate income threshold.
 values:
   2021-01-01: 0.03
 
 metadata:
   period: year
   unit: /1
-  label: Minnesota itmeized deductions lower excess AGI fraction
+  label: Minnesota itemized deductions lower excess AGI fraction
   reference:
   - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (a)(1)
-    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.5
+    href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.2
   - title: 2021 Minnesota Schedule M1SA form, Worksheet for Line 26
     href: https://taxsim.nber.org/historical_state_tax_forms/MN/2021/m1sa_21.pdf#page=7
   - title: 2022 Minnesota Schedule M1SA form, Worksheet for Line 26

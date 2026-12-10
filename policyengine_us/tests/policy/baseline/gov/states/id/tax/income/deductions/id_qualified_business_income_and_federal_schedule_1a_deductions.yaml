@@ -35,7 +35,8 @@
     tip_income_deduction: 0
     overtime_income_deduction: 0
     additional_senior_deduction: 3_300
-    auto_loan_interest_deduction: 6_000
+    # Section 163(h)(4)(A) ends after 2028, so $0 of the $10,000 is deductible.
+    auto_loan_interest_deduction: 0
     id_qualified_business_income_and_federal_schedule_1a_deductions: 0
 
 - name: Idaho includes the computed federal tips and overtime deductions in 2028.

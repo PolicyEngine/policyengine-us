@@ -16,9 +16,10 @@ class wi_homestead_income(Variable):
         # PDF pages 8, 12-13: claimant/spouse household, qualifying repayments,
         # and exclusion of children's social security and SSI.
         "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleH-inst.pdf#page=8",
-        # PDF pages 13-14: lines 9d-9j and 11b, nontaxable income added to
-        # Wisconsin income.
-        "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=13",
+        # PDF pages 11-14: line 8c, the medical care insurance subtraction
+        # (pages 11-12), and lines 9d-9j and 11b, nontaxable income added to
+        # Wisconsin income (pages 13-14).
+        "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=11",
     )
     defined_for = StateCode.WI
 
@@ -46,6 +47,12 @@ class wi_homestead_income(Variable):
             tax_unit, period, ["social_security"]
         )
         income += min_(net_social_security, 0)
+        # Household income starts from Wisconsin adjusted gross income
+        # (71.52(6)), which is net of the medical care insurance subtraction,
+        # and 71.52(6) does not add it back. The sources start from federal
+        # adjusted gross income, so take the subtraction out here (2025
+        # Schedule H instructions, page 12, line 8c and Examples 1 and 2).
+        income = income - tax_unit("wi_medical_care_insurance_subtraction", period)
         disqualified_losses = tax_unit("wi_homestead_disqualified_losses", period)
         # The $500 deduction is for each dependent under IRC 152; a return on
         # which the claimant (or, if joint, either spouse) can be claimed as a

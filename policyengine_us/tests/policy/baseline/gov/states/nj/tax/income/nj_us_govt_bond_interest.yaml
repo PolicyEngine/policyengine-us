@@ -12,4 +12,4 @@
         members: [person1]
         state_code: NJ
   output:
-    nj_agi_subtractions: 5_000
+    nj_subtractions: 5_000
