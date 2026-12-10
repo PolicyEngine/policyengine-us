@@ -39,11 +39,12 @@
   output:
     is_aca_ptc_immigration_status_eligible: true
 
-# Timeline tests for Biden rule (2024-11-01) making DACA eligible
-- name: In 2025, DACA is eligible (Biden rule in effect).
+# California was outside the Kansas v. United States injunction on January 1, 2025.
+- name: DACA meets the immigration requirement in California on January 1, 2025.
   period: 2025
   input:
     immigration_status: DACA
+    state_code: CA
   output:
     is_aca_ptc_immigration_status_eligible: true
 
@@ -52,6 +53,7 @@
   period: 2026
   input:
     immigration_status: DACA
+    state_code: CA
   output:
     is_aca_ptc_immigration_status_eligible: false
 
@@ -88,5 +90,22 @@
   period: 2027
   input:
     immigration_status: PAROLED_ONE_YEAR
+  output:
+    is_aca_ptc_immigration_status_eligible: false
+
+# 90 FR 27193 n. 270 identifies Texas and Kentucky as injunction states.
+- name: DACA fails the immigration requirement in Texas on January 1, 2025.
+  period: 2025
+  input:
+    immigration_status: DACA
+    state_code: TX
+  output:
+    is_aca_ptc_immigration_status_eligible: false
+
+- name: DACA fails the immigration requirement in Kentucky on January 1, 2025.
+  period: 2025
+  input:
+    immigration_status: DACA
+    state_code: KY
   output:
     is_aca_ptc_immigration_status_eligible: false

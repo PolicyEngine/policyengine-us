@@ -15,17 +15,15 @@ class ma_part_c_agi(Variable):
     defined_for = StateCode.MA
 
     def formula(tax_unit, period, parameters):
-        # Schedule B applies a short-term loss first against up to $2,000 of
-        # dividends (line 20). Only the rest (line 21) offsets long-term
+        # Schedule B applies a Part A net loss first against up to $2,000
+        # of dividends (line 20). Only the rest (line 21) offsets Part C
         # gains (line 22 and Schedule D, lines 14 and 15).
-        short_term_capital_gains = add(tax_unit, period, ["short_term_capital_gains"])
-        short_term_capital_loss = max_(0, -short_term_capital_gains)
+        part_a_net_gain = tax_unit("ma_part_a_net_capital_gains", period)
+        part_a_loss = max_(0, -part_a_net_gain)
         loss_against_dividends = tax_unit(
             "ma_short_term_loss_against_dividends", period
         )
-        remaining_short_term_loss = short_term_capital_loss - loss_against_dividends
-        # Massachusetts Schedule D, line 13: long-term gains and losses,
-        # capital gain distributions without a federal Schedule D (line 6)
-        # and Form 4797, Part II (line 7).
+        remaining_part_a_loss = part_a_loss - loss_against_dividends
+        # Massachusetts Schedule D, line 13 excludes collectible gains.
         long_term_capital_gains = tax_unit("ma_long_term_capital_gains", period)
-        return max_(0, long_term_capital_gains - remaining_short_term_loss)
+        return max_(0, long_term_capital_gains - remaining_part_a_loss)
