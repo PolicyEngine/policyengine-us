@@ -1,0 +1,139 @@
+# The $5,328 high-quarter floor is not met even though base wages exceed
+# 1.5 * $5,327.99 = $7,991.985.
+- name: High quarter wages just below the minimum
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 5_327.99
+        mi_ui_base_period_wages: 7_992
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# UIA Eligibility Requirements worked example:
+# https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements
+# $5,328 * 1.5 = $7,992. Both wage requirements and two quarters are met.
+- name: Regular test at both wage thresholds
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 5_328
+        mi_ui_base_period_wages: 7_992
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: true
+
+# $7,991.99 falls just short of 1.5 * $5,328 = $7,992 and is
+# below the alternate earnings qualifier of $26,677.60.
+- name: Base period wages just below the regular ratio threshold
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 5_328
+        mi_ui_base_period_wages: 7_991.99
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# $26,677.59 is just below 20 * $1,333.88 = $26,677.60 and also
+# below 1.5 * $20,000 = $30,000.
+- name: Base period wages just below the alternate earnings qualifier
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 26_677.59
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# UIA Eligibility Requirements alternate earnings qualifier worked example:
+# https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements
+# 20 * $1,333.88 = $26,677.60. Even though 1.5 * $20,000 = $30,000,
+# the alternate test is met with wages in two quarters.
+- name: Base period wages at the alternate earnings qualifier
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 20_000
+        mi_ui_base_period_wages: 26_677.60
+        mi_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: true
+
+# $30,000 exceeds $26,677.60 but one quarter is less than two;
+# $30,000 also fails the regular ratio ($30,000 * 1.5 = $45,000).
+- name: Alternate wages test with only one quarter of wages
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        mi_ui_high_quarter_wages: 30_000
+        mi_ui_base_period_wages: 30_000
+        mi_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
+
+# $0 is below the $5,328 high-quarter minimum and $26,677.60 alternate
+# qualifier, and zero quarters are below the two-quarter minimum.
+- name: No wages supplied
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    people:
+      person1:
+        mi_ui_monetarily_eligible: false
