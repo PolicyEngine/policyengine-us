@@ -1,3 +1,12 @@
+## [2.205.0] - 2026-12-10
+
+### Added
+
+- Add California unemployment insurance benefits.
+- Add Maryland unemployment insurance benefits.
+- Add Wisconsin unemployment insurance benefits.
+
+
 ## [2.204.0] - 2026-12-10
 
 ### Added
