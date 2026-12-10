@@ -1,3 +1,58 @@
+- name: Rhode Island applies its 2015 new-employer UI rate to the ordinary wage base.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 100_000
+  output:
+    # min(100,000, 21,200) = 21,200; 21,200 × 0.0274 = 580.88.
+    taxable_earnings_for_state_unemployment_tax: 21_200
+    employer_state_unemployment_tax_default_rate: 0.0274
+    ri_employer_state_unemployment_tax: 580.88
+    employer_state_unemployment_tax: 580.88
+
+- name: Rhode Island applies its 2016 new-employer UI rate to the ordinary wage base.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 100_000
+  output:
+    # min(100,000, 22,000) = 22,000; 22,000 × 0.0227 = 499.40.
+    taxable_earnings_for_state_unemployment_tax: 22_000
+    employer_state_unemployment_tax_default_rate: 0.0227
+    ri_employer_state_unemployment_tax: 499.40
+    employer_state_unemployment_tax: 499.40
+
+- name: Rhode Island applies its 2017 new-employer UI rate to the ordinary wage base.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 100_000
+  output:
+    # min(100,000, 22,400) = 22,400; 22,400 × 0.0183 = 409.92.
+    taxable_earnings_for_state_unemployment_tax: 22_400
+    employer_state_unemployment_tax_default_rate: 0.0183
+    ri_employer_state_unemployment_tax: 409.92
+    employer_state_unemployment_tax: 409.92
+
+- name: Rhode Island uses the higher 2017 wage base for the highest experience bracket.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 100_000
+    # Schedule H applies this UI rate at a reserve-account percentage of -24% or less.
+    employer_state_unemployment_tax_rate_override: 0.0959
+  output:
+    # min(100,000, 22,400 + 1,500) = 23,900.
+    taxable_earnings_for_state_unemployment_tax: 23_900
+    # 23,900 × 0.0959 = 2,292.01; 23,900 × 0.0021 = 50.19.
+    ri_employer_state_unemployment_tax: 2_292.01
+    employer_state_unemployment_tax: 2_292.01
+    ri_employer_job_development_fund_tax: 50.19
+
 - name: Rhode Island 2018, its 1.5% new-employer rate on the $23,000 wage base.
   period: 2018
   absolute_error_margin: 0.01

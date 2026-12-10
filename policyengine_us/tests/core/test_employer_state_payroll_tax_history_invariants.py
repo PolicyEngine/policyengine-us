@@ -17,9 +17,9 @@ Three tests run without a simulation:
    month, and so do New Jersey's employer TDI and workforce fund rates, Rhode
    Island's Job Development Fund rate and 2019 adjustment, and Alaska's
    employee contribution rate. Alaska, Hawaii, Minnesota, New Jersey and
-   Rhode Island have published pre-2018 wage bases. Alaska and Hawaii also
-   have pre-2018 employer rates. Other wage bases use their January 2018
-   values in 2015–2017.
+   Rhode Island have published pre-2018 wage bases. Alaska, Hawaii and Rhode
+   Island also have pre-2018 employer rates. Histories without published
+   pre-2018 entries use their January 2018 values in 2015–2017.
 2. Dates: rates applied by calendar quarter begin at quarter starts. The
    Georgia rate at initial coverage is selected by month and starts on a
    month boundary.
@@ -673,9 +673,12 @@ PRE_2018_WAGE_BASE = {
 # Alaska actuarial study Table 1.3 gives the 2015–2017 average employer rates.
 # Hawaii's new employers use the .0000 reserve ratio rate on schedule D in
 # 2015 and schedule C in 2016 and 2017 (HRS 383-66(a)(2) and 383-68(d)).
+# Rhode Island Division of Taxation, Q1 2016 (p. 5) and Q1 2017 (p. 7),
+# publishes the new-employer rates separately from the Job Development Fund.
 PRE_2018_RATE = {
     "AK": {2015: 0.0153, 2016: 0.0128, 2017: 0.0101},
     "HI": {2015: 0.03, 2016: 0.024, 2017: 0.024},
+    "RI": {2015: 0.0274, 2016: 0.0227, 2017: 0.0183},
 }
 
 # New Jersey Department of Labor and Workforce Development, rate information:
@@ -732,10 +735,9 @@ def _rate_in_month(code, year, month):
     # Georgia SB 160 applies to employers first covered from May 2023.
     if code == "GA" and year == 2023 and month >= 5:
         return 0.0264
-    if year < FIRST_PUBLISHED_YEAR:
-        # Undated history follows the January 2018 rate before its first entry.
-        return _quarterly_rates(code, year)[0]
-    return _quarterly_rates(code, year)[(month - 1) // 3]
+    # Use the January 2018 rate where the earlier history has no dated rate.
+    quarter = (month - 1) // 3 if year >= FIRST_PUBLISHED_YEAR else 0
+    return _quarterly_rates(code, year)[quarter]
 
 
 def _wage_base(code, year):
