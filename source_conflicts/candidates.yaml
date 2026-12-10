@@ -9233,8 +9233,8 @@ candidates:
     citation: MDES, Rapid Response Resource Book (June 2023), Filing for Benefits while Working Part-Time, PDF page 21
     url: https://mdes.ms.gov/media/409515/rapidresponseresourcebookv42_06012023_web.pdf#page=21
   - kind: guidance
-    citation: MDES, Rapid Response Resource Book (January 2025), part-time earnings, PDF page 20
-    url: https://mdes.ms.gov/media/444391/rapidresponseresourcebook_web.pdf#page=20
+    citation: MDES, Rapid Response Resource Book (January 2025), part-time earnings, PDF pages 20-21
+    url: https://mdes.ms.gov/media/444391/rapidresponseresourcebook_web.pdf#page=21
   readings:
     statute: 'Each eligible individual is paid "his weekly benefit amount less that part of his wages, if any, payable to him with respect to such week which is in excess of Forty Dollars ($40.00)", computed to the next lower dollar.'
     other: 'The 2023 guide says partial benefits are figured "by taking two-thirds of your gross earnings for the week claimed and deducting that amount from your Weekly Benefit Rate", and its example deducts $40 from a $200 rate for $60 of earnings.'
@@ -9246,7 +9246,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12124
   state: unreviewed
-  note: The guide MDES links now, dated January 2025, says "Any earnings over $40 will be deducted from your weekly benefit amount" (PDF page 20), as do the MDES FAQ and earnings page, so the two-thirds method appears only in the 2023 guide, which remains online. ms_ui_weekly_payable applies the $40 disregard.
+  note: The guide MDES links now, dated January 2025, says "Any earnings over $40 will be deducted from your weekly benefit amount" (PDF page 21), as do the MDES FAQ and earnings page, so the two-thirds method appears only in the 2023 guide, which remains online. ms_ui_weekly_payable applies the $40 disregard.
 - id: us-mt:529-joint-cap-single-contributor
   program: income-tax
   years:
