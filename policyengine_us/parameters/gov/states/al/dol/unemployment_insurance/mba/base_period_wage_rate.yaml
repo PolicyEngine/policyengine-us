@@ -1,0 +1,12 @@
+description: Alabama limits total Unemployment Insurance benefits to this share of base-period wages.
+values:
+  2020-01-01: 0.25
+metadata:
+  unit: /1
+  period: year
+  label: Alabama UI base-period wage share
+  reference:
+    - title: Code of Alabama 1975, Section 25-4-74
+      href: https://alaleg.gov/code-of-alabama?section=25-4-74
+    - title: Alabama Department of Workforce, Unemployment FAQ
+      href: https://workforce.alabama.gov/unemployment/faq/

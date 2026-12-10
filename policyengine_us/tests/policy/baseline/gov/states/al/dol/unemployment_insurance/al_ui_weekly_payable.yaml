@@ -1,0 +1,21 @@
+# WBA is $200; exactly one-third ($66.666...) is fully disregarded.
+- name: at disregard
+  period: 2026
+  input:
+    people: {claimant: {al_ui_high_quarter_wages: 5_200, al_ui_second_high_quarter_wages: 5_200, al_ui_base_period_wages: 15_600, al_ui_gross_weekly_earnings: 66.6666667}}
+    households: {household: {members: [claimant], state_code: AL}}
+  output: {al_ui_weekly_payable: 200}
+# WBA is $200; disregard is $66.67. $100 earnings gives $166.67, nearest $167.
+- name: above disregard
+  period: 2026
+  input:
+    people: {claimant: {al_ui_high_quarter_wages: 5_200, al_ui_second_high_quarter_wages: 5_200, al_ui_base_period_wages: 15_600, al_ui_gross_weekly_earnings: 100}}
+    households: {household: {members: [claimant], state_code: AL}}
+  output: {al_ui_weekly_payable: 167}
+# Earnings equal WBA, so section 25-4-71 does not deem the claimant partially unemployed.
+- name: earnings at wba
+  period: 2026
+  input:
+    people: {claimant: {al_ui_high_quarter_wages: 5_200, al_ui_second_high_quarter_wages: 5_200, al_ui_base_period_wages: 15_600, al_ui_gross_weekly_earnings: 200}}
+    households: {household: {members: [claimant], state_code: AL}}
+  output: {al_ui_weekly_payable: 0}

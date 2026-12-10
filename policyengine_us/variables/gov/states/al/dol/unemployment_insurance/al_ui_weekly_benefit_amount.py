@@ -7,14 +7,26 @@ class al_ui_weekly_benefit_amount(Variable):
     label = "Alabama UI weekly benefit amount"
     unit = USD
     definition_period = YEAR
-    reference = "https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-72/"
     defined_for = StateCode.AL
+    reference = "https://alaleg.gov/code-of-alabama?section=25-4-72"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance.wba
-        unrounded_wba = person("al_ui_unrounded_wba", period)
-        monetarily_eligible = person("al_ui_monetarily_eligible", period)
-        # NOTE: § 25-4-72(b)(1) half-down rounding: ties at $0.50 round DOWN.
-        # np.ceil(x - 0.5): 100.50 -> 100, 100.51 -> 101.
-        rounded_wba = np.ceil(unrounded_wba - 0.5)
-        return min_(rounded_wba, p.max) * monetarily_eligible
+        # Section 25-4-72(b): use integer cents and round dollar ties down.
+        wage_cents = np.round(
+            (
+                person("al_ui_high_quarter_wages", period)
+                + person("al_ui_second_high_quarter_wages", period)
+            )
+            * 100
+        ).astype(int)
+        raw_cents = wage_cents / p.divisor
+        # One precision unit less than 50 cents preserves the exact-tie drop.
+        rounded_dollars = np.floor(
+            (wage_cents + p.divisor * 50 - 1) / (p.divisor * 100)
+        )
+        return where(
+            raw_cents <= p.minimum_raw_amount * 100,
+            0,
+            min_(rounded_dollars, p.max_amount),
+        )

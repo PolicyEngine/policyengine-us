@@ -1,0 +1,15 @@
+description: Alabama uses this average of July through September seasonally adjusted statewide unemployment rates to set total Unemployment Insurance benefits.
+values:
+  # Q3 2025: (3.0% + 2.9% + 2.8%) / 3 = 2.9%.
+  2026-01-01: 0.029
+  # Q3 2026: (3.4% + 3.4% + 3.5%) / 3 = 3.433...%.
+  2027-01-01: 0.0343333333
+metadata:
+  unit: /1
+  period: year
+  label: Alabama UI average third-quarter unemployment rate
+  reference:
+    - title: Code of Alabama 1975, Section 25-4-74
+      href: https://alaleg.gov/code-of-alabama?section=25-4-74
+    - title: Alabama Department of Workforce monthly unemployment rate news releases
+      href: https://workforce.alabama.gov/news/2026/11/alabamas-prime-age-labor-force-participation-rate-increases-in-october/

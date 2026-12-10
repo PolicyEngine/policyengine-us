@@ -1,0 +1,12 @@
+description: Alabama requires the unrounded weekly benefit calculation to exceed this amount under Unemployment Insurance.
+values:
+  2020-01-01: 44.5
+metadata:
+  unit: currency-USD
+  period: year
+  label: Alabama UI minimum raw weekly amount
+  reference:
+    - title: Code of Alabama 1975, Section 25-4-72
+      href: https://alaleg.gov/code-of-alabama?section=25-4-72
+    - title: Alabama Department of Workforce, Unemployment FAQ
+      href: https://workforce.alabama.gov/unemployment/faq/

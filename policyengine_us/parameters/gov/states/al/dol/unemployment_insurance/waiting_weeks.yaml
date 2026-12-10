@@ -1,40 +1,12 @@
-description: Alabama excludes this many initial weeks from compensability under the Unemployment Compensation program.
-
+description: Alabama requires this many unpaid waiting weeks under Unemployment Insurance.
 values:
-  # Benefit years effective on or after 2012-08-01 serve the unpaid waiting
-  # week in the first compensable week (§ 25-4-73(c) as amended by SB 300
-  # (2012)). For benefit years effective 2008-07-06 through 2012-07-31, HB 428
-  # (2008) placed it after the 13th compensable week of paid benefits and
-  # before the 14th, so the 14th payable week went unpaid. Just before
-  # 2008-07-06 Alabama had no waiting week (U.S. DOL's January 2008
-  # comparison lists it among states without one), but the rule has changed
-  # over time (three waiting weeks in 1938, per SSA's historical comparison).
-  # A backdating pass must model the 14th-week rule for 2008-07-06 through
-  # 2012-07-31, may add a 0-week tier for the years immediately before it,
-  # and needs date-specific sources for anything earlier. The 2020 COVID-era
-  # waiver of the waiting week is not modeled.
   2020-01-01: 1
-
 metadata:
   unit: week
   period: year
   label: Alabama UI waiting weeks
   reference:
-    - title: Code of Alabama § 25-4-73(c), as amended by HB 19 (2015)
-      href: https://alaleg.gov/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=3
-    - title: Code of Alabama § 25-4-73(c), as amended by SB 300 (2012)
-      href: https://alaleg.gov/files/pdf/SearchableInstruments/2012RS/PrintFiles/SB300-Enr.pdf#page=3
-    - title: "Code of Alabama § 25-4-73(c), as amended by HB 428 (2008) #page 29-30"
-      href: https://alaleg.gov/files/pdf/SearchableInstruments/2008RS/PrintFiles/HB428-Enr.pdf#page=29
-    - title: Alabama Department of Labor, Will my employees have a Waiting Week?
-      href: https://adol.alabama.gov/faq/will-my-employees-have-a-waiting-week/
-    - title: Alabama UC Benefit Rights and Responsibilities Handbook
-      href: https://labor.alabama.gov/docs/guides/uc_brr.pdf#page=9
-    - title: Ala. Admin. Code Chapter 480-4-3 — Benefits (waiting-week rule)
-      href: https://admincode.legislature.state.al.us/administrative-code/480-4-3
-    - title: Social Security Bulletin, October 1985, Table 1 (Alabama waiting period 3 weeks in 1938, 0 in 1985)
-      href: https://www.ssa.gov/policy/docs/ssb/v48n10/v48n10p22.pdf#page=4
-    - title: U.S. DOL, Significant Provisions of State UI Laws, January 2008 (no Alabama waiting week)
-      href: https://oui.doleta.gov/unemploy/content/sigpros/2000-2009/January2008.asp
-    - title: U.S. DOL Comparison of State UI Laws 2023, Table 3-7
-      href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=17
+    - title: Code of Alabama 1975, Section 25-4-73
+      href: https://alaleg.gov/code-of-alabama?section=25-4-73
+    - title: Alabama Department of Workforce, Unemployment FAQ
+      href: https://workforce.alabama.gov/unemployment/faq/

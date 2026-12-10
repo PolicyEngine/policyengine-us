@@ -1,0 +1,25 @@
+description: Alabama sets this full-benefit-week multiple from its average third-quarter seasonally adjusted unemployment rate under Unemployment Insurance.
+brackets:
+  - threshold: {2020-01-01: 0}
+    amount: {2020-01-01: 14}
+  - threshold: {2020-01-01: 0.07}
+    amount: {2020-01-01: 15}
+  - threshold: {2020-01-01: 0.075}
+    amount: {2020-01-01: 16}
+  - threshold: {2020-01-01: 0.08}
+    amount: {2020-01-01: 17}
+  - threshold: {2020-01-01: 0.085}
+    amount: {2020-01-01: 18}
+  - threshold: {2020-01-01: 0.09}
+    amount: {2020-01-01: 19}
+  - threshold: {2020-01-01: 0.095}
+    amount: {2020-01-01: 20}
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: week
+  period: year
+  label: Alabama UI full-benefit weeks by unemployment rate
+  reference:
+    - title: Code of Alabama 1975, Section 25-4-74
+      href: https://alaleg.gov/code-of-alabama?section=25-4-74
