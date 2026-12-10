@@ -25058,3 +25058,82 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
+- id: us-az:ui-partial-benefit-half-dollar
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Arizona pay the full weekly benefit to a claimant who earns $160.50 in a week, as the statute's half-dollar rounding gives, or reduce the benefit once earnings pass $160.49?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 23-779(C)
+    url: https://www.azleg.gov/ars/23/00779.htm
+  - kind: guidance
+    citation: Arizona DES, Important Change to Arizona's Unemployment Insurance Program, Effective July 1, 2022, Change 2 (Internet Archive copy of August 14, 2026)
+    url: https://web.archive.org/web/20260814160818/https://des.az.gov/services/employment/unemployment-individual/important-changes-july-1-2022
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2026, p. 1
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2026.pdf#page=1
+  readings:
+    statute: The benefit is the weekly benefit amount less the part of the week's wages "that is in excess of $160", and a benefit that is not a whole dollar is "rounded to the nearest dollar, with an even one-half dollar being rounded to the next higher multiple of $1." Earnings of $160.50 leave $319.50 of a $320 benefit, which rounds back to $320.
+    other: Change 2 of the DES notice says claimants "can now earn up to $160.49/week and still receive their full weekly benefits" and adds "If claimants earn more than $160.49 in a week, their benefit amount will be reduced." DOL's July 2026 table lists $160.49 as Arizona's weekly earnings disregarded.
+  example: With highest-quarter wages of $8,000 (a $320 weekly benefit) and $160.50 in weekly earnings, the statute pays $320, while Change 2's $160.49 limit reduces the payment below $320.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui_weekly_payable.py
+    - policyengine_us/parameters/gov/states/az/des/unemployment_insurance/partial/disregard.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12104
+  state: ruled
+  note: The same DES notice's FAQ says "you can earn up to $160.50/week and still receive the full weekly benefit amount", and DES's claimant guide (UIB-1240A, PDF page 11) says "we round $.50 or more to the next higher dollar". Both match the statute.
+- id: us-az:ui-maximum-award-rounding
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When one-third of base-period wages is not a whole dollar, does Arizona hold the benefit-year award at exactly one-third or round it to the nearest dollar?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 23-780(B)
+    url: https://www.azleg.gov/ars/23/00780.htm
+  - kind: guidance
+    citation: Arizona DES, Unemployment Insurance Common Terms and Abbreviations, Maximum Benefit Award (Internet Archive copy of October 30, 2025)
+    url: https://web.archive.org/web/20251030203738/https://des.az.gov/services/employment/unemployment-employer/unemployment-insurance-common-terms-and-abbreviations
+  readings:
+    statute: Notwithstanding the 24 or 26 weekly benefits in subsection (A), "an individual may not receive more than one-third of the individual's base period earnings in a benefit year." The section sets no rounding for the award.
+    other: The glossary says that if the maximum award "is not a multiple of one dollar, it will be rounded to the nearest dollar, with an even one-half dollar being rounded to the next higher multiple of one dollar."
+  example: Base-period wages of $9,001.50 with a $320 weekly benefit give a one-third limit of $3,000.50. The statute holds the award at $3,000.50, while the glossary rounds it to $3,001, 50 cents above the statutory limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/des/unemployment_insurance/az_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12104
+  state: ruled
+  note: The glossary entry still describes the award with "twenty-six times the weekly benefit amount", the rule before July 2022. DES's claimant guide (UIB-1240A, PDF page 10) says "The maximum amount payable is one-third of your total base period wages." and gives no rounding.
+- id: us-az:ui-duration-at-five-percent
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When the prior calendar quarter's average unemployment rate is exactly 5%, does Arizona's benefit-year award use 26 or 24 weekly benefits?
+  sources:
+  - kind: statute
+    citation: A.R.S. § 23-780(A) and (C)
+    url: https://www.azleg.gov/ars/23/00780.htm
+  - kind: guidance
+    citation: Arizona DES, Important Change to Arizona's Unemployment Insurance Program, Effective July 1, 2022, Frequently Asked Questions (Internet Archive copy of August 14, 2026)
+    url: https://web.archive.org/web/20260814160818/https://des.az.gov/services/employment/unemployment-individual/important-changes-july-1-2022
+  readings:
+    statute: Paragraph (A)(1) gives 26 times the weekly benefit amount if the rate "is five percent or more", and paragraph (A)(2) gives 24 times if it "is less than five percent".
+    other: A DES FAQ answer raises the maximum to 26 weeks "If the unemployment rate averages higher than 5% for the previous quarter", which leaves a quarter at exactly 5% at 24 weeks.
+  example: With a quarter averaging exactly 5.0%, a $320 weekly benefit and $30,000 in base-period wages, the statute gives an $8,320 award (26 × $320, below the $10,000 one-third limit), while the FAQ reading gives $7,680 (24 × $320).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/az/des/unemployment_insurance/duration/weeks.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12104
+  state: ruled
+  note: Another FAQ answer on the same page keeps the award at 24 weeks unless the rate "averages 5% or above over 3 months", and DES's claimant guide (UIB-1240A, PDF page 10) and DOL's July 2026 table follow the statute. Every quarterly average the model uses for 2026 (4.13% to 4.9%) is below 5%, so the choice changes no 2026 result.
