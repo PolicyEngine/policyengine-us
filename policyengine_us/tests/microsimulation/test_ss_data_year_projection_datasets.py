@@ -152,6 +152,25 @@ def single_year(year, person_columns, reweighted=None, ages=AGES):
     )
 
 
+def test_a_worker_link_column_in_bytes_raises(switched_system):
+    """A dataset can hand a text column back as bytes, as an h5 file does.
+    The levers read links only as text, so with the switch on such a column
+    raises rather than reading every record as linked."""
+    from policyengine_us import Microsimulation
+
+    columns = {
+        **DATA_YEAR_COLUMNS,
+        "social_security_retirement_worker_id": [b""] * len(AGES),
+    }
+    sim = Microsimulation(
+        dataset=single_year(2026, columns, reweighted=True),
+        tax_benefit_system=switched_system,
+        dataset_end_year=2026,
+    )
+    with pytest.raises(ValueError, match="worker_id that is not text"):
+        sim.calculate("social_security_retirement", 2026)
+
+
 def load_like_policyengine_py(dataset, **kwargs):
     """Load ``dataset`` in the order policyengine.py's US model does from
     version 6.19.0 (``src/policyengine/tax_benefit_models/us/model.py``): a

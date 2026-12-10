@@ -134,9 +134,10 @@ The projection fails closed (``check_dataset_input``,
   non-finite survivor, dependent or disability amount, in t or in a data
   year the dataset holds, raises: it would compare as no benefit and leave
   the record unmixed. So does any record whose
-  ``social_security_retirement_worker_id`` is not text (bytes, which an h5
-  file returns for text, are decoded): a missing value or a number would
-  compare as a link and take the record out of the projection;
+  ``social_security_retirement_worker_id`` is not text: bytes (as an h5
+  file returns text, and which the levers refuse), a missing value or a
+  number would compare as a link and take the record out of the
+  projection;
 - a record from an earlier data year whose cohort moves between d and t
   stands in for a different cohort in t, so a calendar-year input it holds
   in t belongs to d: ``birth_year`` other than t minus the age in t, a
@@ -913,7 +914,7 @@ CALENDAR_DATE_INPUTS = (
 
 def _supplied_dates(values):
     """Whether each date input holds a value. Only None, NaN, NaT, pandas'
-    NA and empty strings or bytes count as missing. Everything else counts
+    NA and empty or whitespace-only strings or bytes count as missing. Everything else counts
     as supplied, so the check fails closed: a date string; a date object,
     which core keeps in these object-backed holders and the levers read
     through ``str``; and the integer numpy makes of a date stored at
@@ -1287,22 +1288,22 @@ def _baseline_pia(aime, first, second):
 
 def _worker_linked(values):
     """Whether each record's benefit is on another worker's record: a
-    nonempty ``worker_id``. Bytes, which an h5 file returns for text, are
-    decoded. Any other value that is not text (None, NaN, pandas' NA or a
-    number) cannot show whether the record is linked; it would compare as a
-    link and silently take the record out of the projection, so it raises."""
-    links = []
-    for link in np.asarray(values, dtype=object):
-        if isinstance(link, bytes):
-            link = link.decode(errors="replace")
-        links.append(link)
+    nonempty ``worker_id``. Only text is read, as the levers read it (they
+    compare ``str`` of each link with the person ids, so they refuse bytes).
+    Any other value (bytes, which an h5 file returns for text, None, NaN,
+    pandas' NA or a number) cannot show here whether the record is linked;
+    it would compare as a link and silently take the record out of the
+    projection, so it raises."""
+    links = np.asarray(values, dtype=object)
     unreadable = sum(not isinstance(link, str) for link in links)
     if unreadable:
         raise ValueError(
             f"{unreadable} records hold a {PREFIX}_worker_id that is not text "
-            "(a missing value or a number). The data-year projection reads it "
-            "to tell whether a record's benefit is on another worker's record: "
-            "store '' for no link and the worker's id otherwise, or turn off "
+            "(bytes, as an h5 file returns text, a missing value or a "
+            "number). The data-year projection reads it to tell whether a "
+            "record's benefit is on another worker's record, and the "
+            "Social Security levers read links only as text: leave the input "
+            "out, store each link as text ('' for none), or turn off "
             "gov.simulation.project_reported_social_security_retirement."
         )
     return np.array([link != "" for link in links], dtype=bool)

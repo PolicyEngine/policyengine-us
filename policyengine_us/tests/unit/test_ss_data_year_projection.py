@@ -1554,15 +1554,11 @@ def test_a_claim_up_to_the_last_month_of_the_year_of_age_is_covered(
 
 
 @pytest.mark.parametrize(
-    "link, projected",
-    [("", True), (b"", True), ("p", False), (b"p", False)],
-    ids=["no_link", "no_link_as_bytes", "link", "link_as_bytes"],
+    "link, projected", [("", True), ("p", False)], ids=["no_link", "link"]
 )
-def test_a_worker_link_read_back_as_bytes_is_decoded(link, projected, switched_system):
-    """An h5 file returns text as bytes, which core keeps in this
-    object-backed holder. An empty link in bytes is no link, so the record
-    is projected; a nonempty one links it and takes it out of the
-    projection, as text does."""
+def test_a_worker_link_in_text_links_a_record(link, projected, switched_system):
+    """An empty link is no link, so the record is projected; a link to a
+    person takes it out of the projection, as the levers read it."""
     simulation = _household({"p": DATA_YEAR_ONLY}, True, switched_system)
     simulation.set_input(
         "social_security_retirement_worker_id", 2029, np.array([link], dtype=object)
@@ -1572,12 +1568,25 @@ def test_a_worker_link_read_back_as_bytes_is_decoded(link, projected, switched_s
     ).tolist() == [projected]
 
 
-@pytest.mark.parametrize("link", [None, np.nan, 7], ids=["none", "nan", "number"])
-def test_a_worker_link_that_is_not_text_raises(link, switched_system):
-    """A missing value or a number cannot show whether a record is linked,
-    and would compare as a link, silently taking the record out of the
-    projection. It raises."""
-    simulation = _household({"p": DATA_YEAR_ONLY}, True, switched_system)
+@pytest.mark.parametrize(
+    "link",
+    [None, np.nan, 7, b"", b"p", b"\xff"],
+    ids=["none", "nan", "number", "empty_bytes", "bytes", "invalid_bytes"],
+)
+@pytest.mark.parametrize("record", ["data_year", "public_only"])
+def test_a_worker_link_that_is_not_text_raises(link, record, switched_system):
+    """A missing value, a number or bytes (as an h5 file returns text)
+    cannot show whether a record is linked, and would compare as a link,
+    silently taking the record out of the projection or, for a record
+    stored only in public form, out of the check that it has a data year.
+    The levers read links only as text, so bytes raise there too. With the
+    switch on, each raises for any record."""
+    inputs = (
+        DATA_YEAR_ONLY
+        if record == "data_year"
+        else {"social_security_retirement_reported": {2029: 20_000}}
+    )
+    simulation = _household({"p": inputs}, True, switched_system)
     simulation.set_input(
         "social_security_retirement_worker_id", 2029, np.array([link], dtype=object)
     )
@@ -1597,8 +1606,9 @@ INVALID_SIBLING_AMOUNT = "negative or non-finite survivor, dependent or disabili
         {"social_security_dependents_reported": {2029: float("inf")}},
         {"social_security_disability_base": {2029: -1}},
         # A negative amount in the data year would leave the record unmixed
-        # there, to be projected.
-        {"social_security_survivors_reported": {2024: -1}},
+        # there, to be projected. The zero for 2029 stops core carrying it
+        # into the scoring year, so only the data year's check can raise.
+        {"social_security_survivors_reported": {2024: -1, 2029: 0}},
     ],
     ids=["reported", "infinite", "stored_base", "in_the_data_year"],
 )
@@ -1609,7 +1619,8 @@ def test_a_negative_sibling_amount_on_a_record_with_a_data_year_raises(
     would compare as no benefit and leave the record unmixed, so a record
     with a data year raises for one."""
     simulation = _household({"p": {**DATA_YEAR_ONLY, **inputs}}, True, switched_system)
-    with pytest.raises(ValueError, match=INVALID_SIBLING_AMOUNT):
+    year = 2024 if 2024 in next(iter(inputs.values())) else 2029
+    with pytest.raises(ValueError, match=f"{INVALID_SIBLING_AMOUNT} amount for {year}"):
         simulation.calculate(
             "social_security_retirement_projected_from_data_year", 2029
         )
