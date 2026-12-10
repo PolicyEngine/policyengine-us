@@ -1,0 +1,39 @@
+description: Colorado uses these natural gas flat rates as estimated heating costs when no approved vendor provides actual prior-season costs under the Low-income Energy Assistance Program.
+HOUSE_MODULAR:
+  2025-11-01: 571
+  2026-11-01: 594
+MOBILE_HOME:
+  2025-11-01: 506
+  2026-11-01: 514
+DUPLEX_TRIPLEX_FOURPLEX:
+  2025-11-01: 446
+  2026-11-01: 455
+TOWNHOUSE:
+  2025-11-01: 416
+  2026-11-01: 429
+APARTMENT_CONDO:
+  2025-11-01: 314
+  2026-11-01: 317
+HOTEL_MOTEL:
+  2025-11-01: 331
+CABIN:
+  2025-11-01: 530
+  2026-11-01: 554
+TINY_HOME:
+  2025-11-01: 774
+  2026-11-01: 650
+CAMPER_RV:
+  2025-11-01: 431
+  2026-11-01: 559
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado LEAP natural gas flat rate
+  breakdown:
+    - co_leap_dwelling_type
+  reference:
+    - title: Colorado 2026–27 LEAP Training Operations Manual, LEAP 2026–2027 Rates handout, Flat Rates, Natural Gas column
+      href: https://drive.google.com/file/d/1Mi5cX6cmtm9u0hX1GkMFpg7M-bIzjg3J/view#page=5
+    - title: Colorado FY2026 LEAP benefit methodology and annual rates, LEAP 2025–2026 Rates handout, Flat Rates, Natural Gas column
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heat-Crisis_2026.pdf#page=5
