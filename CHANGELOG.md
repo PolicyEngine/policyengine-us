@@ -1,3 +1,30 @@
+## [2.214.1] - 2026-12-10
+
+### Fixed
+
+- Correct the Illinois AABD monthly coal allowance for five- and six-person Area 1 households to $24.20.
+
+
+## [2.214.0] - 2026-12-10
+
+### Added
+
+- Add Delaware unemployment insurance benefits.
+- Add Hawaii unemployment insurance benefits.
+
+### Fixed
+
+- Capped Alabama unemployment insurance at the maximum benefit amount in dollars, as Ala. Code § 25-4-74(a) sets, instead of at 14 to 20 weeks, so partially unemployed claimants keep drawing reduced payments until that amount or the benefit year runs out.
+
+
+## [2.213.1] - 2026-12-10
+
+### Fixed
+
+- Capped New Jersey unemployment insurance at the maximum total benefits in N.J.S.A. 43:21-3(d), base weeks (up to 26) times the weekly benefit rate, instead of limiting paid weeks, so partial claimants keep drawing reduced payments until that balance or the 52-week benefit year runs out. The maximum now applies only to monetarily eligible claimants, and partial benefits subtract wages with cents and round the payment down to a whole dollar, as N.J.S.A. 43:21-3(b) directs.
+- Apply Ohio HEAP's PIPP Plus award reduction for households enrolled in the Percentage of Income Payment Plan Plus.
+
+
 ## [2.213.0] - 2026-12-10
 
 ### Added
