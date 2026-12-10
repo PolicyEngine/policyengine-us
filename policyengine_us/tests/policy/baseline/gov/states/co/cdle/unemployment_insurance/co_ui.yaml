@@ -1,0 +1,121 @@
+# § 8-73-107(1)(d) was repealed effective July 7, 2025; the legislative
+# revisor notice confirms no waiting week for claims effective July 6,
+# 2025 or later:
+# https://content.leg.colorado.gov/agencies/office-legislative-legal-services/notices-revisor-statutes
+
+# Eligible claimant, WBA $300 and MBA $7,800; zero weeks -> $0.
+# One claimed week is paid in full -> min(1 * $300, $7,800) = $300.
+- name: No waiting week for a 2026 claim
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      zero_weeks:
+        age: 35
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 300
+        co_ui_maximum_benefit_amount: 7_800
+        weeks_unemployed: 0
+      one_week:
+        age: 35
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 300
+        co_ui_maximum_benefit_amount: 7_800
+        weeks_unemployed: 1
+    households:
+      zero_household:
+        members: [zero_weeks]
+        state_code: CO
+      one_household:
+        members: [one_week]
+        state_code: CO
+  output:
+    people:
+      zero_weeks:
+        co_ui: 0
+      one_week:
+        co_ui: 300
+
+# § 8-73-104(1) limits the dollar total, not weeks of partial benefits.
+# WBA $400 with MBA $10,400 and earnings $350 gives payable $250.
+# Thirty partial weeks pay 30 * $250 = $7,500, below MBA.
+# Fifty partial weeks yield $12,500, which is capped to $10,400.
+- name: Partial claims beyond 26 weeks remain subject to the dollar cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 250
+        co_ui_maximum_benefit_amount: 10_400
+        weeks_unemployed: 30
+      capped:
+        age: 35
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 250
+        co_ui_maximum_benefit_amount: 10_400
+        weeks_unemployed: 50
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      capped_household:
+        members: [capped]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui: 7_500
+      capped:
+        co_ui: 10_400
+
+# § 8-73-101(1) rounds each actual weekly payment down to whole
+# dollars. The last week's payment cannot include the fractional
+# remainder of the statutory MBA: floor(min(20 * $767, $21,944 / 3))
+# = floor($7,314.6667) = $7,314.
+- name: Final weekly payment rounded down when the MBA is exhausted
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 767
+        co_ui_maximum_benefit_amount: 7_314.6667
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    people:
+      claimant:
+        co_ui: 7_314
+
+# § 8-70-111(1): an ordinary benefit year is 52 calendar weeks.
+# An odd WBA of $101 with weekly earnings of $100.99 yields
+# floor($101 - ($100.99 - $50.50)) = $50. The benefit-year dollar
+# cap is 26 * $101 = $2,626. 52 weeks * $50 = $2,600, so a
+# requested 53rd week does not pay the remaining $26.
+- name: Partial benefits cannot exceed the ordinary benefit year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        co_ui_monetarily_eligible: true
+        co_ui_weekly_payable: 50
+        co_ui_maximum_benefit_amount: 2_626
+        weeks_unemployed: 53
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    people:
+      claimant:
+        co_ui: 2_600

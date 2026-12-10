@@ -1,0 +1,16 @@
+- name: Waiting week is unpaid
+  period: 2026
+  input: {or_ui_base_period_hours: 500, or_ui_base_period_wages: 24_000, weeks_unemployed: 1, state_code: OR}
+  # max(1 claimed - 1 waiting, 0) * $300 = $0.
+  output: {or_ui: 0}
+- name: Full claimant capped by MBA
+  period: 2026
+  input: {or_ui_base_period_hours: 500, or_ui_base_period_wages: 41_600, weeks_unemployed: 30, state_code: OR}
+  # 29 paid*$520=$15,080, capped at min(26*$520,$41,600/3)=$13,520.
+  output: {or_ui: 13_520}
+- name: Partial claimant can claim beyond 26 weeks until dollar cap
+  period: 2026
+  input: {or_ui_base_period_hours: 500, or_ui_base_period_wages: 41_600, or_ui_gross_weekly_earnings: 400, weeks_unemployed: 30, state_code: OR}
+  # disregard=max($163,$173.33)=$173.33; weekly=floor(520-(400-173.33))=$293.
+  # 29 paid weeks*$293=$8,497, below $13,520 MBA; weeks are not capped at 26.
+  output: {or_ui: 8_497}

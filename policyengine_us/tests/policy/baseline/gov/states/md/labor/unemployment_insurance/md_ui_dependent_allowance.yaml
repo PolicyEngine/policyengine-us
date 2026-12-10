@@ -1,0 +1,145 @@
+# At age 15 a dependent qualifies for $8. At age 16 a dependent adds $0.
+- name: Only the dependent younger than 16 qualifies
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 38
+        md_ui_weekly_benefit_amount: 100
+      younger_child:
+        age: 15
+      older_child:
+        age: 16
+    tax_units:
+      tax_unit:
+        members: [claimant, younger_child, older_child]
+    households:
+      household:
+        members: [claimant, younger_child, older_child]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_dependent_allowance: 8
+
+# Six dependents receive the same amount as five: 5 × $8 = $40.
+- name: Dependents allowance is limited to five children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        md_ui_weekly_benefit_amount: 100
+      child_1:
+        age: 15
+      child_2:
+        age: 13
+      child_3:
+        age: 11
+      child_4:
+        age: 9
+      child_5:
+        age: 7
+      child_6:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [claimant, child_1, child_2, child_3, child_4, child_5, child_6]
+    households:
+      household:
+        members: [claimant, child_1, child_2, child_3, child_4, child_5, child_6]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_dependent_allowance: 40
+
+# One child qualifies for $8, limited to $430 - $425 = $5.
+- name: Dependents allowance is limited by the maximum weekly benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        md_ui_weekly_benefit_amount: 425
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_dependent_allowance: 5
+
+# One child yields $8 in total. The tax-unit head receives $8, the spouse $0.
+- name: Two claimants receive only one allowance for the same child
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        md_ui_weekly_benefit_amount: 100
+        weeks_unemployed: 1
+      spouse:
+        age: 38
+        md_ui_weekly_benefit_amount: 120
+        weeks_unemployed: 1
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    people:
+      head:
+        md_ui_dependent_allowance: 8
+      spouse:
+        md_ui_dependent_allowance: 0
+
+# The spouse is the only claimant and receives 1 × $8. The head receives $0.
+- name: Claiming spouse receives allowance when the head has no claim weeks
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        md_ui_weekly_benefit_amount: 100
+        weeks_unemployed: 0
+      spouse:
+        age: 38
+        md_ui_weekly_benefit_amount: 120
+        weeks_unemployed: 1
+      child:
+        age: 10
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    people:
+      head:
+        md_ui_dependent_allowance: 0
+      spouse:
+        md_ui_dependent_allowance: 8

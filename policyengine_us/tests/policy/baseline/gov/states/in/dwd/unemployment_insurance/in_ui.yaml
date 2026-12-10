@@ -1,0 +1,68 @@
+# A claim of one week is wholly within the waiting period.
+# floor($4,200 / 52 × 47%) = $37, paid for max(1 - 1, 0) = 0 weeks.
+- name: Waiting week pays no benefits
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_high_quarter_wages: 2_000
+    in_ui_base_period_wages: 4_200
+    in_ui_last_two_quarters_wages: 2_500
+    weeks_unemployed: 1
+  output:
+    in_ui: 0
+
+# $4,200 and $2,500 meet the wage minimums, and $4,200 >= 1.5 × $2,000.
+# floor($4,200 / 52 × 47%) = $37. Two weeks less one waiting week pay $37.
+- name: First payable week after the waiting period
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_high_quarter_wages: 2_000
+    in_ui_base_period_wages: 4_200
+    in_ui_last_two_quarters_wages: 2_500
+    weeks_unemployed: 2
+  output:
+    in_ui: 37
+
+# floor($22,200 / 52 × 47%) = $200. Partial weekly benefits equal
+# $200 - ($130 - $100) = $170. MBA = min(26 × $200, 28% × $22,200)
+# = min($5,200, $6,216) = $5,200. IC 22-4-12-4(a) caps the dollar total,
+# not the weeks, so the 39 weeks after waiting pay
+# min(39 × $170, $5,200) = min($6,630, $5,200) = $5,200.
+- name: Partial benefits stop at the maximum benefit amount
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_high_quarter_wages: 7_000
+    in_ui_base_period_wages: 22_200
+    in_ui_last_two_quarters_wages: 11_000
+    in_ui_gross_weekly_earnings: 130
+    weeks_unemployed: 40
+  output:
+    in_ui: 5_200
+
+# Partial benefits continue past 26 weeks while the MBA has room.
+# (31 - 1) × $170 = $5,100, below the $5,200 MBA.
+- name: Partial benefits continue past 26 weeks below the maximum benefit amount
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_payable: 170
+    in_ui_maximum_benefit_amount: 5_200
+    weeks_unemployed: 31
+  output:
+    in_ui: 5_100
+
+# Isolate the annual cap using an overridden MBA. Partial benefits
+# of $170 × (13 - 1) = $2,040 are limited to the $1,800 MBA.
+- name: The maximum benefit amount caps annual payments
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_payable: 170
+    in_ui_maximum_benefit_amount: 1_800
+    weeks_unemployed: 13
+  output:
+    in_ui: 1_800
