@@ -15020,6 +15020,85 @@ candidates:
     through gov.states.tn.tax.property.elderly_property_tax_relief.nontaxable_income.sources. PolicyEngine has
     recorded no ruling. The rule text was read on Cornell LII; the Secretary of State''s copy refused automated
     access.'
+- id: us-tn:ui-base-period-forty-times-equality
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does a Tennessee claimant whose base-period wages equal exactly 40 times the weekly benefit amount meet the base-period wage test?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-301(d)(3)(B) (2025 code bill, volume 2, page 292)
+    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Do I Qualify?
+    url: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
+  readings:
+    statute: The test bars benefits only when base-period earnings "are less than forty (40) times the claimant’s weekly benefit amount", so earnings equal to 40 times the weekly benefit pass it.
+    other: TDLWD's page says total base-period wages "must be more than forty (40) times the weekly benefit amount", which excludes equality.
+  example: A claimant with two highest quarters of $800 and $780 averages $790, which gives a $55 weekly benefit. With $2,200 of base-period wages (40 × $55), the statute makes the claimant eligible for a $660 maximum benefit (12 × $55), while the TDLWD wording makes the claimant ineligible.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/tn/dlwd/unemployment_insurance/eligibility/base_period_wba_multiplier.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+  state: ruled
+  note: The same TDLWD page states the outside-quarter test as "greater than or equal to", which matches the statute's "less than" wording in § 50-7-301(d)(3)(C).
+- id: us-tn:ui-duration-weeks-table
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: How many weeks of regular benefits does Tennessee allow at each state average unemployment rate, and what is the most it allows?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-301(d)(2) (2025 code bill, volume 2, page 292)
+    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Do I Qualify?, duration of benefits table
+    url: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Apply for Benefits
+    url: https://www.tn.gov/workforce/unemployment/apply-for-benefits.html
+  readings:
+    statute: A claimant receives "Twelve (12) weeks, if the state average unemployment rate is at or below five and five-tenths percent (5.5%)", one more week "for each five-tenths percent (0.5%) increment in the state’s average unemployment rate above five and five-tenths percent (5.5%)", and "Up to a maximum of twenty (20) weeks if the state’s average unemployment rate exceeds nine percent (9%)."
+    other: The Do I Qualify table gives 12 weeks at a rate of 4.5% or below, 13 at 5%, 14 at 5.5%, and one more week for each further half point, reaching 21 at 9% and 24 at 10.5%. The Apply for Benefits page instead says claimants are "only eligible for a maximum of 12 weeks of unemployment insurance in a year if the state average unemployment rate is at or below 5.5%", as the statute does.
+  example: At a 5.5% rate, a claimant with a $325 weekly benefit receives 12 weeks and a $3,900 maximum benefit under the statute, and 14 weeks and $4,550 under the Do I Qualify table. At 2026's 3.6% rate both give 12 weeks.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/tn/dlwd/unemployment_insurance/duration/weeks_by_unemployment_rate.yaml
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+  state: ruled
+  note: The statute doesn't say whether part of a 0.5-point increment adds a week. The code counts any part, so 5.6% gives 13 weeks and 9.1% gives 20; the table's at-or-below rate bins also count a partial increment. The 2026 rate values are proxies (3.6% for September 2025 and for May 2026), because § 50-7-301(d)(4) sets no reference months or effective dates for the department's biannual determination.
+- id: us-tn:ui-partial-earnings-equal-to-benefit
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Tennessee pay a partial benefit for a week in which the claimant's earnings equal exactly the weekly benefit amount?
+  sources:
+  - kind: statute
+    citation: Tenn. Code Ann. § 50-7-211(a), quoted in a 2014 state audit finding on TDLWD, PDF page 46
+    url: https://www.capitol.tn.gov/Archives/Joint/committees/gov-opps/com/Pages%20from%202014%20findings%20for%20LWD.pdf#page=46
+  - kind: guidance
+    citation: Tennessee Department of Labor and Workforce Development, Certify Weekly
+    url: https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html
+  readings:
+    statute: An individual is unemployed in a week of less than full-time work only "if the wages payable to the individual with respect to the week are less than the individual’s weekly benefit amount", so earnings equal to the weekly benefit end eligibility for that week.
+    other: TDLWD tells claimants "If you earn more than your weekly benefit amount, your benefits will stop." The page names no other point where benefits stop, so taking that sentence as the cutoff, a week with earnings equal to the weekly benefit still draws a partial payment.
+  example: A claimant with a $325 weekly benefit earns $325 in a week. The statute pays $0. Under the TDLWD wording the week is paid as partial unemployment, $325 minus earnings above the $81.25 disregard ($243.75), or $81.25 rounded down to $81.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+  state: ruled
 - id: us-tx:ccs-board-psoc-before-tx3c
   program: child-care-assistance
   years:
@@ -25058,82 +25137,56 @@ candidates:
     of the adult (is_child_of_medicaid_caretaker, which leaves out a foster child unless the state counts any
     adult''s care). The ruling holds that claiming the child can show care but cannot be required. PE-US does not yet
     reach a child who lives with the adult and files their own return.'
-- id: us-tn:ui-base-period-forty-times-equality
+- id: us-tx:ui-benefit-rounding
   program: unemployment-insurance
   years:
     from: 2026
     type: calendar
-  question: Does a Tennessee claimant whose base-period wages equal exactly 40 times the weekly benefit amount meet the base-period wage test?
+  question: Does Texas round a claimant's fractional weekly benefit, partial benefit and maximum benefit amount up to the next dollar, or to the nearest dollar?
   sources:
   - kind: statute
-    citation: Tenn. Code Ann. § 50-7-301(d)(3)(B) (2025 code bill, volume 2, page 292)
-    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
-  - kind: guidance
-    citation: Tennessee Department of Labor and Workforce Development, Do I Qualify?
-    url: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
+    citation: Tex. Labor Code § 207.006
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.006
+  - kind: manual
+    citation: TWC, Unemployment Benefits Handbook, page 11
+    url: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11
+  - kind: calculator
+    citation: TWC public benefit estimate calculator script
+    url: https://efte.twc.texas.gov/cbtax.js
   readings:
-    statute: The test bars benefits only when base-period earnings "are less than forty (40) times the claimant’s weekly benefit amount", so earnings equal to 40 times the weekly benefit pass it.
-    other: TDLWD's page says total base-period wages "must be more than forty (40) times the weekly benefit amount", which excludes equality.
-  example: A claimant with two highest quarters of $800 and $780 averages $790, which gives a $55 weekly benefit. With $2,200 of base-period wages (40 × $55), the statute makes the claimant eligible for a $660 maximum benefit (12 × $55), while the TDLWD wording makes the claimant ineligible.
+    statute: A benefit rate or benefit payable that is not a multiple of $1 "is increased to the next multiple of $1."
+    other: The handbook tells claimants to divide high-quarter wages by 25 and round to the nearest dollar, and the calculator rounds the weekly and partial benefit estimates to the nearest dollar.
+  example: High-quarter wages of $2,505 give $100.20, which the statute raises to a $101 weekly benefit and the handbook rounds to $100.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_monetarily_eligible.py
-    - policyengine_us/parameters/gov/states/tn/dlwd/unemployment_insurance/eligibility/base_period_wba_multiplier.yaml
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_benefit_amount.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_maximum_benefit_amount.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
   state: ruled
-  note: The same TDLWD page states the outside-quarter test as "greater than or equal to", which matches the statute's "less than" wording in § 50-7-301(d)(3)(C).
-- id: us-tn:ui-duration-weeks-table
+- id: us-tx:ui-partial-earnings-reported-in-dollars
   program: unemployment-insurance
   years:
     from: 2026
     type: calendar
-  question: How many weeks of regular benefits does Tennessee allow at each state average unemployment rate, and what is the most it allows?
+  question: Does Texas subtract a partially unemployed claimant's earnings with cents, or the earnings rounded down to whole dollars?
   sources:
   - kind: statute
-    citation: Tenn. Code Ann. § 50-7-301(d)(2) (2025 code bill, volume 2, page 292)
-    url: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
-  - kind: guidance
-    citation: Tennessee Department of Labor and Workforce Development, Do I Qualify?, duration of benefits table
-    url: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
-  - kind: guidance
-    citation: Tennessee Department of Labor and Workforce Development, Apply for Benefits
-    url: https://www.tn.gov/workforce/unemployment/apply-for-benefits.html
+    citation: Tex. Labor Code § 207.003(b)(2)
+    url: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.003
+  - kind: instructions
+    citation: TWC, How to Calculate and Report Earnings, page 6
+    url: https://www.twc.texas.gov/files/jobseekers/calculate-report-earnings-twc.pdf#page=6
   readings:
-    statute: A claimant receives "Twelve (12) weeks, if the state average unemployment rate is at or below five and five-tenths percent (5.5%)", one more week "for each five-tenths percent (0.5%) increment in the state’s average unemployment rate above five and five-tenths percent (5.5%)", and "Up to a maximum of twenty (20) weeks if the state’s average unemployment rate exceeds nine percent (9%)."
-    other: The Do I Qualify table gives 12 weeks at a rate of 4.5% or below, 13 at 5%, 14 at 5.5%, and one more week for each further half point, reaching 21 at 9% and 24 at 10.5%. The Apply for Benefits page instead says claimants are "only eligible for a maximum of 12 weeks of unemployment insurance in a year if the state average unemployment rate is at or below 5.5%", as the statute does.
-  example: At a 5.5% rate, a claimant with a $325 weekly benefit receives 12 weeks and a $3,900 maximum benefit under the statute, and 14 weeks and $4,550 under the Do I Qualify table. At 2026's 3.6% rate both give 12 weeks.
+    statute: Subtract "the amount of the wages earned by the individual during the benefit period", cents included.
+    other: Claimants report gross earnings in whole dollars, rounded down.
+  example: With a $75 weekly benefit and $93.80 in earnings, the statute leaves nothing payable, while $93 reported earnings leave a $1 payment.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/tn/dlwd/unemployment_insurance/duration/weeks_by_unemployment_rate.yaml
-    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_max_weeks.py
+    - policyengine_us/variables/gov/states/tx/twc/unemployment_insurance/tx_ui_weekly_payable.py
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12106
-  state: ruled
-  note: The statute doesn't say whether part of a 0.5-point increment adds a week. The code counts any part, so 5.6% gives 13 weeks and 9.1% gives 20; the table's at-or-below rate bins also count a partial increment. The 2026 rate values are proxies (3.6% for September 2025 and for May 2026), because § 50-7-301(d)(4) sets no reference months or effective dates for the department's biannual determination.
-- id: us-tn:ui-partial-earnings-equal-to-benefit
-  program: unemployment-insurance
-  years:
-    from: 2026
-    type: calendar
-  question: Does Tennessee pay a partial benefit for a week in which the claimant's earnings equal exactly the weekly benefit amount?
-  sources:
-  - kind: statute
-    citation: Tenn. Code Ann. § 50-7-211(a), quoted in a 2014 state audit finding on TDLWD, PDF page 46
-    url: https://www.capitol.tn.gov/Archives/Joint/committees/gov-opps/com/Pages%20from%202014%20findings%20for%20LWD.pdf#page=46
-  - kind: guidance
-    citation: Tennessee Department of Labor and Workforce Development, Certify Weekly
-    url: https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html
-  readings:
-    statute: An individual is unemployed in a week of less than full-time work only "if the wages payable to the individual with respect to the week are less than the individual’s weekly benefit amount", so earnings equal to the weekly benefit end eligibility for that week.
-    other: TDLWD tells claimants "If you earn more than your weekly benefit amount, your benefits will stop." The page names no other point where benefits stop, so taking that sentence as the cutoff, a week with earnings equal to the weekly benefit still draws a partial payment.
-  example: A claimant with a $325 weekly benefit earns $325 in a week. The statute pays $0. Under the TDLWD wording the week is paid as partial unemployment, $325 minus earnings above the $81.25 disregard ($243.75), or $81.25 rounded down to $81.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/states/tn/dlwd/unemployment_insurance/tn_ui_weekly_payable.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12106
+    - https://github.com/PolicyEngine/policyengine-us/pull/12084
   state: ruled
