@@ -1,0 +1,41 @@
+# ORC 4141.01(O)(2): total qualifying-week remuneration divided by
+# qualifying weeks, rounded down to the next whole dollar.
+# https://codes.ohio.gov/ohio-revised-code/section-4141.01
+
+# floor($7,039.80 / 20) = floor($351.99) = $351.
+- name: Average weekly wage below the eligibility threshold
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 20
+    oh_ui_base_period_wages: 7_039.80
+  output:
+    oh_ui_average_weekly_wage: 351
+
+# floor($7,040 / 20) = $352.
+- name: Average weekly wage exactly at eligibility threshold
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 20
+    oh_ui_base_period_wages: 7_040
+  output:
+    oh_ui_average_weekly_wage: 352
+
+# floor($12,345.67 / 20) = floor($617.2835) = $617.
+- name: Fractional average weekly wage rounded down
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 20
+    oh_ui_base_period_wages: 12_345.67
+  output:
+    oh_ui_average_weekly_wage: 617
+
+# No qualifying weeks or wages result in zero, not division by zero.
+- name: No base period wages or qualifying weeks
+  period: 2026
+  input:
+    state_code: OH
+  output:
+    oh_ui_average_weekly_wage: 0
