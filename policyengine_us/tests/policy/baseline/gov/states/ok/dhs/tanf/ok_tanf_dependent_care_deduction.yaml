@@ -261,3 +261,51 @@
     # With only unit-level subsidy data, the model apportions net expenses:
     # $140 * ($75 / $175) = $60, below the included child's $175 cap.
     ok_tanf_dependent_care_deduction: 60
+
+- name: Unit-level gross child care is imputed across children
+  period: 2026-01
+  input:
+    people:
+      included_child:
+        age: 8
+        is_tax_unit_dependent: true
+      excluded_child:
+        age: 10
+        is_tax_unit_dependent: true
+        ssi: 500
+        ok_ssp: 0
+    spm_units:
+      family:
+        members: [included_child, excluded_child]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+    households:
+      home: {members: [included_child, excluded_child], state_code: OK}
+  output:
+    # Monthly net care is $1,200 / 12 - $0 = $100. Imputation assigns
+    # $100 / 2 = $50 to each child. Only one child is included, so the
+    # deduction is min($100 * ($50 / $100), $175) = $50.
+    ok_tanf_dependent_care_deduction: 50
+
+- name: Net-only child care uses the aggregate expense
+  period: 2026-01
+  input:
+    people:
+      included_child:
+        age: 8
+        is_tax_unit_dependent: true
+      excluded_child:
+        age: 10
+        is_tax_unit_dependent: true
+        ssi: 500
+        ok_ssp: 0
+    spm_units:
+      family:
+        members: [included_child, excluded_child]
+        childcare_expenses: 1_200
+    households:
+      home: {members: [included_child, excluded_child], state_code: OK}
+  output:
+    # No modeled pre-subsidy costs means the fallback share is 1.
+    # The deduction is min(($1,200 / 12) * 1, $175) = $100.
+    ok_tanf_dependent_care_deduction: 100

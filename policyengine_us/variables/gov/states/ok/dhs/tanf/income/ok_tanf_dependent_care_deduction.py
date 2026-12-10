@@ -8,10 +8,12 @@ class ok_tanf_dependent_care_deduction(Variable):
     unit = USD
     definition_period = MONTH
     documentation = (
-        "Child care for excluded assistance unit members is not deductible. "
-        "With only unit-level net expenses, the model uses the share of "
-        "pre-subsidy expenses attributed to included members; without any "
-        "such attribution, it uses the aggregate net expense."
+        "The deduction uses the included members' share of net child care "
+        "expenses, based on reported person-level pre-subsidy costs or the "
+        "upstream equal split of unit-level pre-subsidy costs among children. "
+        "If modeled person-level pre-subsidy costs have no positive total, "
+        "the deduction uses the unit's net expense. The included-member cap "
+        "applies in either case."
     )
     reference = (
         # PDF pages 565-566
@@ -47,8 +49,8 @@ class ok_tanf_dependent_care_deduction(Variable):
         person_childcare_expenses = person("pre_subsidy_childcare_expenses", period)
         total_childcare_expenses = spm_unit.sum(person_childcare_expenses)
         included_childcare_expenses = spm_unit.sum(person_childcare_expenses * member)
-        # Subsidies are modeled at the SPM-unit level. Apportion net expenses
-        # using pre-subsidy shares, retaining unattributed aggregate inputs.
+        # Apportion unit-level net expenses by reported or imputed shares.
+        # Use the full net expense when pre-subsidy costs have no positive total.
         included_share = np.divide(
             included_childcare_expenses,
             total_childcare_expenses,
