@@ -1,5 +1,6 @@
 description: Wyoming limits the maximum weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  2023-07-02: 595
   2024-07-07: 624
   2025-07-06: 651
   2026-07-05: 671
@@ -14,6 +15,8 @@ metadata:
       href: https://wyoleg.gov/InterimCommittee/2025/10-202510166-05DWSMemoandAttachments.pdf#page=16
     - title: Wyoming DWS Unemployment Insurance claimant FAQ
       href: https://dws.wyo.gov/dws-division/unemployment-insurance/claimants/faq2/
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2024
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=5
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2025
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf#page=5
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2026

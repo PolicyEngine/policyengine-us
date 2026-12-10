@@ -1,4 +1,6 @@
-# W.S. 27-3-306(d); DWS memo EG-25-030 gives the $4,900 minimum for 2025-26.
+# W.S. 27-3-306(d). DWS memo EG-25-030 gives the $4,900 minimum "for 2025".
+# The parameter applies it from July 6, 2025, and an annual period uses the
+# amount in force on January 1, so period 2026 uses $4,900.
 - name: Base wages one dollar below the minimum
   period: 2026
   input:
@@ -39,4 +41,46 @@
     wy_ui_wages_since_prior_benefit_year: 2_184
   output:
     # WBA $273; 8 * $273 = $2,184.
+    wy_ui_monetarily_eligible: true
+
+- name: Base wages one dollar below the 2024-25 minimum
+  period: 2025
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_699
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # January 1, 2025 minimum: $4,700, derived from the $624 maximum WBA.
+    # $4,699 < $4,700, so ineligible.
+    wy_ui_monetarily_eligible: false
+
+- name: Base wages equal to the 2024-25 minimum
+  period: 2025
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_700
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $4,700 equals the minimum and $4,700 >= 1.4 * $3,000 = $4,200.
+    wy_ui_monetarily_eligible: true
+
+- name: Base wages one dollar below the 2026-27 minimum
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_049
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # January 1, 2027 minimum: $5,050, derived from the $671 maximum WBA.
+    # $5,049 < $5,050, so ineligible.
+    wy_ui_monetarily_eligible: false
+
+- name: Base wages equal to the 2026-27 minimum
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_050
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $5,050 equals the minimum and $5,050 >= 1.4 * $3,000 = $4,200.
     wy_ui_monetarily_eligible: true

@@ -1,5 +1,7 @@
 description: Wyoming limits the maximum benefit amount to this share of base period wages under the Unemployment Insurance program.
 values:
+  # Placeholder start date before the modeled years: no public source found
+  # dates this rate in W.S. 27-3-304.
   1985-01-01: 0.3
 metadata:
   unit: /1

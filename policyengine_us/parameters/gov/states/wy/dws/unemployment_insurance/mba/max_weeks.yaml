@@ -1,5 +1,7 @@
 description: Wyoming limits the maximum benefit amount to this multiple of the weekly benefit amount under the Unemployment Insurance program.
 values:
+  # Placeholder start date before the modeled years: no public source found
+  # dates this limit in W.S. 27-3-304.
   1985-01-01: 26
 metadata:
   unit: week
