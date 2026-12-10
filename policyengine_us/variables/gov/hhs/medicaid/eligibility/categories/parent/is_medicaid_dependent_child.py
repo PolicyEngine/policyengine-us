@@ -23,10 +23,11 @@ class is_medicaid_dependent_child(Variable):
         p = parameters(period).gov.hhs.medicaid.eligibility.categories.parent
         state = person.household("state_code_str", period)
         # A dependent child is under the state's age limit (the 42 CFR
-        # 435.4 under-18 floor; Georgia and Kansas operate under-19 rules)
-        # or, in states electing the 42 CFR 435.4 student option per their
-        # state plan S25 page or manual, an 18-year-old full-time student
-        # under the student age limit. The is_full_time_student proxy is
+        # 435.4 under-18 floor, or 19 where the state's own rules cover
+        # any child under 19; see age_limit.yaml) or, in states electing
+        # the 42 CFR 435.4 student option per their state plan S25 page
+        # or manual, an 18-year-old full-time student under the student
+        # age limit. The is_full_time_student proxy is
         # broader than the regulation's "full-time student in a secondary
         # school (or ... vocational or technical training)" - it also
         # captures full-time college students. It is not gated on
