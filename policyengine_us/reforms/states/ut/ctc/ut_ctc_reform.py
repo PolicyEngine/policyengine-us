@@ -17,7 +17,14 @@ def create_ut_ctc() -> Reform:
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ut.tax.income.credits.ctc
             person = tax_unit.members
-            ctc_eligible_child = person("ctc_qualifying_child", period)
+            # Same child test as the baseline ut_ctc_potential: any section
+            # 24 credit, including the credit for other dependents
+            # (IRC 24(h)(4)(C)), with a filer SSN or ITIN (IRC 24(e)(2)).
+            child = person("ctc_qualifying_child_ignoring_filer_identification", period)
+            filer_has_tin = person.tax_unit(
+                "filer_meets_ctc_identification_requirements", period
+            )
+            ctc_eligible_child = child & filer_has_tin
             age = person("age", period)
             ut_child_age_eligible = p.child_age_threshold.calc(age)
             return tax_unit.sum(ctc_eligible_child & ut_child_age_eligible)
@@ -34,10 +41,13 @@ def create_ut_ctc() -> Reform:
             p = parameters(period).gov.contrib.states.ut.ctc
             eligible_children = tax_unit("ut_ctc_eligible_children", period)
             base_amount = p.amount * eligible_children
-            relevant_income = add(
+            # The baseline's modified adjusted gross income (Utah Code
+            # 59-10-1047(1)(d)): total income plus the claimant's and
+            # spouse's tax-exempt interest, with nothing subtracted.
+            relevant_income = tax_unit_non_dep_add(
                 tax_unit,
                 period,
-                ["tax_exempt_interest_income", "ut_taxable_income"],
+                ["ut_total_income", "tax_exempt_interest_income"],
             )
             filing_status = tax_unit("filing_status", period)
             reduction_start = p.reduction.start[filing_status]
@@ -104,7 +114,7 @@ def create_ut_ctc_reform(parameters, period, bypass: bool = False):
     reform_active = False
     current_period = period_(period)
 
-    for _ in range(5):
+    for _ in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

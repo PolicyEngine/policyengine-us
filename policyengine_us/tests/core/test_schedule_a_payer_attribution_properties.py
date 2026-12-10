@@ -4,8 +4,8 @@ IRC 213(a) allows medical expenses the taxpayer paid for the taxpayer, the
 spouse and dependents. Premium inputs sit on the person who paid them, so a
 parent-paid policy covering a dependent is the parent's input, and a
 dependent's premium input is the dependent's own payment. Other medical
-expenses sit on the person cared for, including amounts the parents paid on a
-dependent's behalf, so every member's count.
+expenses record the person cared for. The subtotal includes every member's
+reported costs because the input does not identify who paid.
 
 Hypothesis draws batches of single and joint returns with one or two
 dependents, premiums and other medical expenses on every member, and a
@@ -111,7 +111,7 @@ def _variant(case, variant):
 
 
 def _simulation(cases, year):
-    people, tax_units, households, marital_units = {}, {}, {}, {}
+    people, tax_units, spm_units, households, marital_units = {}, {}, {}, {}, {}
     rows = []
     for state in STATES[year]:
         for case_index, case in enumerate(cases):
@@ -133,6 +133,7 @@ def _simulation(cases, year):
                             "is_tax_unit_spouse": index == spouse,
                             "is_tax_unit_dependent": not filer,
                             "employment_income": case["income"] if index == 0 else 0,
+                            "ssi": 0,
                             "medicare_enrolled": False,
                             "health_insurance_premiums": paid,
                             "other_medical_expenses": case["other"][index],
@@ -147,6 +148,8 @@ def _simulation(cases, year):
                     "members": names,
                     "self_employed_health_insurance_ald": {year: case["deduction"]},
                 }
+                # The generated households have only wage income.
+                spm_units[unit] = {"members": names, "tanf": {year: 0}}
                 households[unit] = {"members": names, "state_code": {year: state}}
                 rows.append((state, case_index, variant))
     simulation = Simulation(
@@ -154,6 +157,7 @@ def _simulation(cases, year):
         situation={
             "people": people,
             "tax_units": tax_units,
+            "spm_units": spm_units,
             "households": households,
             "marital_units": marital_units,
         },
