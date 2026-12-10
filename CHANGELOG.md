@@ -1,3 +1,10 @@
+## [2.217.0] - 2026-12-10
+
+### Added
+
+- Add the Georgia Power Income-Qualified Discount, a monthly electricity bill discount for Georgia Power customers.
+
+
 ## [2.216.0] - 2026-12-10
 
 ### Added
