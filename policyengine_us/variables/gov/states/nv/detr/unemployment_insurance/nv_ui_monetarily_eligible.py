@@ -35,8 +35,10 @@ def _cent_range(amount):
 
 def _at_least(left, left_factor, right, right_factor):
     """left * left_factor >= right * right_factor in exact integers, using
-    Python integers where an int64 product could overflow."""
+    Python integers where an int64 factor or product could overflow."""
     largest = max(
+        abs(left_factor),
+        abs(right_factor),
         int(np.abs(left).max(initial=0)) * abs(left_factor),
         int(np.abs(right).max(initial=0)) * abs(right_factor),
     )

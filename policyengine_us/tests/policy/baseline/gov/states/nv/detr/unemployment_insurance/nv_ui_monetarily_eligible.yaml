@@ -296,3 +296,24 @@
         # $786,431.985. $786,431.96 is stored as $786,431.9375, whose cent
         # range tops out at $786,431.96, and 2 quarters fall short of 3.
         nv_ui_monetarily_eligible: false
+
+- name: Case 16, a base period total stored between two cents uses the cents on either side.
+  period: 2026
+  input:
+    people:
+      person1:
+        nv_ui_high_quarter_wages: 10_000.04
+        # The float32 sum of quarters of $10,000.04 and $5,000.02, which
+        # float32 stores as no whole cent.
+        nv_ui_base_period_wages: 15_000.060546875
+        nv_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: NV
+  output:
+    people:
+      person1:
+        # The base period range is $15,000.06 to $15,000.07, and 1.5 x
+        # $10,000.04 = $15,000.06, so the multiple test passes.
+        nv_ui_monetarily_eligible: true
