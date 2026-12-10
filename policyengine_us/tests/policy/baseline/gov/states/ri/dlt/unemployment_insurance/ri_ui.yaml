@@ -164,3 +164,38 @@
         ri_ui: 0
       child:
         ri_ui: 0
+
+# A maximum benefit amount that is an exact multiple of a cents-valued weekly
+# base. WBA floor(.0385 * ($3,500 + $1,650) / 2 = $99.14) = $99; earnings of
+# $98.30 are below it, so the waiting week is served. Disregard floor(49.5) =
+# $49; base $99 - ($98.30 - $49) = $49.70; allowance floor(15 * 49.70 / 99 =
+# 7.53) = $7. MBA floor(min(33% * $7,531 = $2,485.23, 26 * $99 = $2,574)) =
+# $2,485 = 50 * $49.70, so benefits are payable for exactly 50 of the 59
+# weeks after the waiting week: $2,485 + 50 * $7 = $2,835.
+- name: Allowance weeks stop at an exact multiple of a cents-valued weekly base
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 3_500
+        ri_ui_second_high_quarter_wages: 1_650
+        ri_ui_base_period_wages: 7_531
+        ri_ui_gross_weekly_earnings: 98.30
+        weeks_unemployed: 60
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 99
+        ri_ui_maximum_benefit_amount: 2_485
+        ri_ui_weekly_base_payable: 49.70
+        ri_ui: 2_835

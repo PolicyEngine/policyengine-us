@@ -71,13 +71,14 @@ class ri_ui(Variable):
         # § 28-44-6(b)(1) pays the allowance for each week in which benefits
         # are payable, so it stops once the maximum benefit amount is used up.
         # A final week paid only the rest of that amount still counts as one.
-        weeks_to_exhaust = np.ceil(
-            np.divide(
-                mba,
-                base_weekly,
-                out=np.zeros_like(mba),
-                where=base_weekly > 0,
-            )
+        # Divide whole cents as integers: a float32 quotient can land just
+        # above a whole number of weeks ($2,485 / $49.70) and add a week.
+        mba_cents = np.round(np.asarray(mba, dtype=np.float64) * 100).astype(np.int64)
+        base_cents = np.round(np.asarray(base_weekly, dtype=np.float64) * 100).astype(
+            np.int64
+        )
+        weeks_to_exhaust = np.where(
+            base_cents > 0, -(-mba_cents // np.maximum(base_cents, 1)), 0
         )
         payable_weeks = min_(weeks, weeks_to_exhaust)
         return base_total + dependent_weekly * payable_weeks
