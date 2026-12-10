@@ -1,3 +1,10 @@
+## [2.212.1] - 2026-12-10
+
+### Fixed
+
+- Medicaid's medically needy category now uses each state's own child age limit and each state's deprivation rule for parents and caretaker relatives.
+
+
 ## [2.212.0] - 2026-12-10
 
 ### Added
