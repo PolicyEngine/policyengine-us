@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
 
 
 class medicaid_magi_person(Variable):
@@ -16,6 +17,9 @@ class medicaid_magi_person(Variable):
         "Social Security taxability do not shift Medicaid MAGI between spouses. "
         "Dependents' known benefits are not allocated to filers; the dependent "
         "filing rule in medicaid_household_income determines whether they count. "
+        "When a dependent's supplied person total is zero but a benefit "
+        "component is explicitly reported, use those reported components "
+        "for Medicaid MAGI. "
         "The Alaska dividend paid with taxable energy relief follows the "
         "receipt-month rule in medicaid_adjusted_gross_income_person. "
         "This amount is not floored at zero, so one household member's loss "
@@ -58,11 +62,51 @@ class medicaid_magi_person(Variable):
                     total = total - taxable
                     reported_ss = max_(0, person("social_security", period))
                     dependent_ss = where(share == 0, reported_ss, 0)
+                    dependent_in_total = dependent_ss
+                    missing_dependent = (share == 0) & (reported_ss == 0)
+                    simulation = person.simulation
+                    if np.any(missing_dependent) and has_input_for_period(
+                        simulation, "social_security", period
+                    ):
+                        # Supplying the person total for one member can mask
+                        # component inputs for another (the unsupplied total
+                        # defaults to zero). Recover explicitly reported
+                        # dependent components, without adding them again to
+                        # a nonzero person total or estimating benefits.
+                        component_ss = 0 * reported_ss
+                        for component in SOCIAL_SECURITY_COMPONENTS:
+                            # Initial public inputs are routed through the
+                            # component's reported source by SSA compatibility.
+                            # A later explicit public override takes precedence.
+                            recorded = simulation._get_recorded_input_array(
+                                component, period
+                            )
+                            if recorded is None:
+                                recorded = simulation._get_recorded_input_array(
+                                    f"{component}_reported", period
+                                )
+                            if recorded is not None:
+                                known_missing = missing_dependent & (recorded != 0)
+                                if np.any(known_missing):
+                                    component_ss += where(
+                                        known_missing, person(component, period), 0
+                                    )
+                        dependent_ss = where(
+                            missing_dependent, max_(0, component_ss), dependent_ss
+                        )
+                        # A supplied tax-unit aggregate includes the child's
+                        # known amount. A calculated aggregate instead sums
+                        # the person totals, in which the recovered component
+                        # was missing, so don't subtract it from the filers.
+                        if has_input_for_period(
+                            simulation, "tax_unit_social_security", period
+                        ) or has_input_for_period(simulation, addition, period):
+                            dependent_in_total = dependent_ss
                     total_ss = max_(
                         0,
                         amount
                         + person.tax_unit.sum(where(share > 0, taxable, 0))
-                        - person.tax_unit.sum(dependent_ss),
+                        - person.tax_unit.sum(dependent_in_total),
                     )
                     own_ss = where(share > 0, reported_ss, 0)
                     filers_own_ss = person.tax_unit.sum(own_ss)

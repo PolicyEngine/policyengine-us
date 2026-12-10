@@ -236,3 +236,23 @@
     # the child need not file. Household = $64,800 + $3,200 = $68,000.
     medicaid_magi_person: [64_800, 3_200, 10_000]
     medicaid_household_income: [68_000, 68_000, 68_000]
+
+- name: A child's separately reported benefit does not reduce a computed filer aggregate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *joint_residual_household
+    tax_units:
+      joint:
+        members: [head, spouse, child]
+        tax_unit_is_filer: true
+  output:
+    # With no tax-unit total input, the computed aggregate is just the
+    # filers' $6,000 + $4,000 = $10,000; it omits the child's separately
+    # reported survivor benefit. Do not deduct that $10,000 from filers.
+    # 26 USC 36B(d)(2)(B)(iii), PDF p. 5: include the full benefit in each
+    # recipient's MAGI. Head = $60,000 + $6,000; spouse = $4,000; child =
+    # $10,000. Under 42 CFR 435.603(d)(2)(i), PDF p. 1, the child need not
+    # file so the household counts $66,000 + $4,000 + $0 = $70,000.
+    medicaid_magi_person: [66_000, 4_000, 10_000]
+    medicaid_household_income: [70_000, 70_000, 70_000]
