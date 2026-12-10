@@ -9,6 +9,7 @@ class is_qi_eligible(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.125",
         "https://www.law.cornell.edu/cfr/text/42/435.123",
+        "https://www.law.cornell.edu/cfr/text/42/406.5",
         "https://www.law.cornell.edu/cfr/text/42/406.20",
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
