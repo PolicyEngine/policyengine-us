@@ -76,8 +76,9 @@ class nv_ui_monetarily_eligible(Variable):
     $131,072, float32 storage cannot always tell adjacent cents apart, so
     each wage stands for the range of cents float32 stores as its value, and
     the test passes when a compatible pair of cent amounts meets the 1 1/2
-    times line. A claimant within a cent or two of the line at those wage
-    levels can therefore pass.
+    times line. A claimant slightly short of the line can therefore pass:
+    by up to two cents with base-period wages below $262,144, and by more
+    where float32 spacing widens at higher wages.
 
     The model computes this only for people in Nevada households. A claim
     filed from another state against Nevada wages (an interstate claim with
