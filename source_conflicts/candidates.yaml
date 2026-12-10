@@ -18148,6 +18148,35 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-ut:fep-gross-income-limit-cents
+  program: tanf
+  years:
+    from: 2012
+    type: calendar
+  question: Does Utah FEP use the exact 185% gross income ceiling or the whole-dollar limit displayed in DWS Table 1?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R986-200-239(1), September 15, 2022 Utah State Bulletin, printed page 120
+    url: https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126
+  - kind: manual
+    citation: Utah DWS current Table 1, effective October 1, 2022, two-person row
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_1_-_Financial_Monthly_Income_Limits_and_Assistance_Amounts.htm
+  - kind: manual
+    citation: Utah DWS obsolete Table 1, May 2012 through September 2022, two-person row
+    capture: source_conflicts/sources/us-ut/dws-fep-obsolete-table-1-two-person.txt
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_Tables%2c_Appendices%2c_and_Charts/Table_1/Obsolete_Table_1_(05_01_12_to_09_30_22).htm
+  readings:
+    statute: The regulation uses an inclusive limit of 185% of the Standard Needs Budget. DWS manual section 610-2 also uses this formula.
+    other: Both tables show a two-person gross income limit of $843 on a $456 Standard Needs Budget.
+  example: A two-person household with $843.60 gross countable income passes the test under the formula and exceeds the displayed limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/fep/eligibility/ut_fep_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11382
+  state: unreviewed
+  note: PolicyEngine US applies the regulation. The threshold is $456 times 1.85, or $843.60.
 - id: us-ut:ctc-modified-agi-other-state-bond-interest
   program: income-tax
   years:
