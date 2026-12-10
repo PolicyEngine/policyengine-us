@@ -13,7 +13,10 @@ class mi_ui(Variable):
     hold delays payment but does not forfeit a week, so no waiting week is
     deducted. Dependency is approximated from household structure; prior
     support history and exclusive designation of dependents at claim filing
-    are not observed. The 2027 state average weekly wage and 2028 and later
+    are not observed. Kinship is not observed: parents of the spouse,
+    siblings and other tax dependents are counted under the child or parent
+    tests, and a spouse with no employment income is treated as supported.
+    The 2027 state average weekly wage and 2028 and later
     inflation adjustments are not yet published. Unpublished values carry forward.
     One new claim in the model
     year and constant weekly earnings are assumed.
