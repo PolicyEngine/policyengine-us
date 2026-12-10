@@ -1,0 +1,51 @@
+- name: Eligible full-benefit claimant reaches the maximum benefit amount
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400
+        ar_ui_quarters_with_wages: 2
+        weeks_unemployed: 14  # 13 payable weeks * $100, capped at 12 * $100.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person:
+        ar_ui_monetarily_eligible: true
+        ar_ui_weekly_benefit_amount: 100
+        ar_ui_maximum_benefit_amount: 1_200
+        ar_ui_weekly_payable: 100
+        ar_ui: 1_200
+
+- name: Ineligible claimant receives no annual benefit
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 2_834
+        ar_ui_quarters_with_wages: 2
+        weeks_unemployed: 12
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person:
+        ar_ui_monetarily_eligible: false
+        ar_ui: 0
+
+- name: Partial claimant receives reduced weekly payments after waiting week
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400
+        ar_ui_quarters_with_wages: 2
+        ar_ui_gross_weekly_earnings: 60  # WBA $100, disregard $40, payable $80.
+        weeks_unemployed: 5  # (5 - 1) * $80 = $320.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person:
+        ar_ui_weekly_payable: 80
+        ar_ui: 320

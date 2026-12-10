@@ -31,11 +31,25 @@ values:
     - alimony_expense_ald # line 19a
     - traditional_ira_deduction # line 20, the deductible amount
     - student_loan_interest_ald # line 21
+  2025-01-01:
+    - educator_expense_ald # line 11, capped per eligible educator
+    - health_savings_account_ald # line 13
+    # MI-1040CR line 30 includes the qualifying Schedule 1 line 14 amount.
+    - mi_qualifying_moving_expense_adjustment
+    - self_employment_tax_ald # line 15
+    - self_employed_pension_contribution_ald # line 16
+    - self_employed_health_insurance_ald # line 17
+    - early_withdrawal_penalty # line 18
+    - alimony_expense_ald # line 19a
+    - traditional_ira_deduction # line 20, the deductible amount
+    - student_loan_interest_ald # line 21
 metadata:
   unit: list
   period: year
   label: Michigan household resources adjustments
   reference:
+  - title: MCL 206.510(1)
+    href: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-510
   - title: Michigan 2020 Individual Income Tax Instructions, MI-1040CR line 30
     href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2020/Book_MI-1040_instructions_only.pdf#page=28
   - title: Michigan Treasury FAQ, charitable contribution deductions from AGI and total household resources (2020 and 2021)
@@ -46,3 +60,5 @@ metadata:
     href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf#page=32
   - title: 2025 Schedule 1 (Form 1040), Part II, Adjustments to Income
     href: https://www.irs.gov/pub/irs-prior/f1040s1--2025.pdf#page=2
+  - title: 2026 Schedule 1 (Form 1040), Part II, line 14
+    href: https://www.irs.gov/pub/irs-prior/f1040s1--2026.pdf#page=2
