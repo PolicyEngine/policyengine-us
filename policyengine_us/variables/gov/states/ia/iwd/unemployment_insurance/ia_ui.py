@@ -14,7 +14,7 @@ class ia_ui(Variable):
     # non-monetary eligibility, disqualifications, and offsets; business-closing
     # benefits; Extended Benefits and training extensions; work sharing; and
     # part-time-worker provisions. Iowa has no waiting week, so none is deducted.
-    # Microsimulation limitation: wage, quarter, weekly-earnings, and weeks-
+    # Microsimulation limitation: quarterly wage, weekly-earnings, and weeks-
     # unemployed inputs default to 0 and are not imputed, so this program is
     # inert in dataset runs unless the household calculator supplies them.
 

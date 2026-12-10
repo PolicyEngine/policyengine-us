@@ -1,3 +1,4 @@
+- name: Baseline claimant
   period: 2026
   input:
     people:
@@ -6,7 +7,6 @@
         ia_ui_high_quarter_wages: 4_600
         ia_ui_second_high_quarter_wages: 2_000
         ia_ui_base_period_wages: 8_000
-        ia_ui_quarters_with_wages: 2
     tax_units:
       tax_unit:
         members: [claimant]

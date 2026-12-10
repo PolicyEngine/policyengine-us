@@ -9,7 +9,12 @@ metadata:
       href: https://www.legis.iowa.gov/docs/code/2026/96.4.pdf
     - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
       href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+    - title: Iowa Workforce Development - Iowans' Unemployment Benefits To Increase Starting July 7 (2024)
+      href: https://workforce.iowa.gov/announcement/2024-07-05/iowans-unemployment-benefits-increase-starting-july-7
 
 values:
+  # 3.5% of the 2023 average annual wage ($59,134.62, from IWD's 2024
+  # announcement) is $2,069.71, rounded to the nearest $10.
+  2024-07-07: 2_070
   2025-07-06: 2_140
   2026-07-05: 2_210
