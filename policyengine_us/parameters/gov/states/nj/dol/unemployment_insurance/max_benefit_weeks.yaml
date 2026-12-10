@@ -5,10 +5,8 @@ metadata:
   period: year
   label: New Jersey UI maximum total benefits in weeks of the weekly benefit rate
   reference:
-    - title: N.J.S.A. 43:21-3(d)(1)(B)(i) - Maximum total benefits equal to base weeks times the weekly benefit rate
+    - title: "N.J.S.A. 43:21-3(d)(1)(B)(i) and (d)(2) - Maximum total benefits #page 12-13"
       href: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=12
-    - title: N.J.S.A. 43:21-3(d)(2) - Maximum total benefits
-      href: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=13
     - title: NJ Division of Unemployment Insurance - How we calculate benefits
       href: https://www.nj.gov/labor/myunemployment/before/about/calculator/
 

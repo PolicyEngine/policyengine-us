@@ -11392,7 +11392,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
   state: open
-  note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_unemployment_insurance_weekly_gross_wages under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit.
+  note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_unemployment_insurance_weekly_gross_wages under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit. Section 43:21-19(m)(2) defines remuneration "as used in this subsection", that is, for whether a week counts as unemployment, and section 43:21-3(b) reduces the payment by any remuneration, exempting only self-employment pay. So below the limit, excluding board pay from the payment rests on the regulation, the NJDOL calculator and the act's synopsis rather than on section 43:21-3(b).
 - id: us-nm:ccap-income-ceilings
   program: child-care-assistance
   years:
