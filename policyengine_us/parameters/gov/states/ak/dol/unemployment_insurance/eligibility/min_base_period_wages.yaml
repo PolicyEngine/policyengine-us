@@ -1,9 +1,16 @@
 description: Alaska requires at least this amount of base-period wages for Unemployment Insurance eligibility.
 values:
-  2025-01-01: 2_500
+  2008-01-01: 1_000
+  2009-01-01: 2_500
 metadata:
   unit: currency-USD
   label: Alaska UI minimum base-period wages
   reference:
     - title: Alaska Statutes § 23.20.350(a), (d)
       href: https://www.akleg.gov/basis/statutes.asp#23.20.350
+    - title: SLA 2008, ch. 45 (SB 120), effective January 1, 2009, per USDOL Report on State Legislation No. 3 (2008)
+      href: https://webarchive.library.unt.edu/eot2008/20090511174506/http://workforcesecurity.doleta.gov/unemploy/content/strpt08-3.asp
+    - title: Alaska DOLWD news release 08-87, Unemployment Maximum Benefit to Increase Jan. 1 (2008)
+      href: https://labor.alaska.gov/news/2008/news08-87.pdf
+    - title: Alaska Statutes § 23.20.350(a), (d), text current through December 2007; 2008-01-01 is the earliest verified date, not the enactment date
+      href: https://web.archive.org/web/20231002182142/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section350.htm

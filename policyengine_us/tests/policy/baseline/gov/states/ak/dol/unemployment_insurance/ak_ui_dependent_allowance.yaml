@@ -3,7 +3,7 @@
   period: 2026
   input:
     people:
-      claimant: {age: 35, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 2}
+      claimant: {age: 35, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3}
       child1: {age: 4, is_tax_unit_dependent: true}
       child2: {age: 10, is_tax_unit_dependent: true}
       child3: {age: 15, is_tax_unit_dependent: true}

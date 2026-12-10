@@ -1,6 +1,6 @@
 description: Alaska increases the weekly benefit amount by this amount for each wage-schedule increment under Unemployment Insurance.
 values:
-  2025-01-01: 2
+  2008-01-01: 2
 metadata:
   unit: currency-USD
   label: Alaska UI weekly benefit schedule increment
@@ -8,3 +8,5 @@ metadata:
   reference:
     - title: Alaska Statutes § 23.20.350(d)
       href: https://www.akleg.gov/basis/statutes.asp#23.20.350
+    - title: Alaska Statutes § 23.20.350(d), text current through December 2007; 2008-01-01 is the earliest verified date, not the enactment date
+      href: https://web.archive.org/web/20231002182142/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section350.htm

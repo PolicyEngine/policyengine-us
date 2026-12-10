@@ -1,5 +1,5 @@
 # WBA $116 + $0 allowance, ratio 2.5 -> 22 weeks: $116 * 22 = $2,552.
 - name: Maximum benefit amount
   period: 2026
-  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 2}
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3}
   output: {ak_ui_maximum_benefit_amount: 2_552}

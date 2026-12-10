@@ -1,15 +1,15 @@
 # One claimed week is the unpaid waiting week: max((1 - 1), 0) * $116 = $0.
 - name: Waiting week
   period: 2026
-  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 2, weeks_unemployed: 1}
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3, weeks_unemployed: 1}
   output: {ak_ui: 0}
-# Full benefits: 23 claimed - 1 waiting = 22 paid; $116 * 22 = $2,552 MBA.
+# 30 claimed - 1 waiting = 29 payable; 29 * $116 = $3,364, capped at the $2,552 MBA (22 * $116).
 - name: Maximum benefit cap
   period: 2026
-  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 2, weeks_unemployed: 30}
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3, weeks_unemployed: 30}
   output: {ak_ui: 2_552}
 # Partial claimant exceeds 22 nominal weeks: (30 - 1) * $26 = $754, below $2,552 MBA.
 - name: Partial claimant can claim beyond maximum-weeks count
   period: 2026
-  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 2, ak_ui_gross_weekly_earnings: 170, weeks_unemployed: 30}
+  input: {state_code: AK, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3, ak_ui_gross_weekly_earnings: 170, weeks_unemployed: 30}
   output: {ak_ui: 754}
