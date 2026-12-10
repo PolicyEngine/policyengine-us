@@ -1,0 +1,14 @@
+description: Massachusetts limits cash contributions to 50-percent limit organizations to this fraction of the contribution base.
+metadata:
+  unit: /1
+  period: year
+  label: Massachusetts cash charitable contribution limit
+  reference:
+    - title: Massachusetts General Laws chapter 62, section 1(c)
+      href: https://www.mass.gov/info-details/mass-general-laws-c62-ss-1
+    - title: Massachusetts General Laws chapter 62, section 3(B)(a)(13)
+      href: https://www.mass.gov/info-details/mass-general-laws-c62-ss-3
+    - title: 26 U.S.C. § 170(b)(1)(A) and (G)(i), 2023 edition
+      href: https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+values:
+  2026-01-01: 0.5

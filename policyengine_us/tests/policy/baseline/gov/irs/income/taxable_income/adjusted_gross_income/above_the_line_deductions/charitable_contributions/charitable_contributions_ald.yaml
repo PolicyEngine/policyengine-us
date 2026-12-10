@@ -99,6 +99,7 @@
 - name: Case 11, no above-the-line deduction in 2021; 170(p) takes it from AGI instead.
   period: 2021
   input:
+    adjusted_gross_income: 1_000
     charitable_cash_donations: 500
     filing_status: SINGLE
     tax_unit_itemizes: false

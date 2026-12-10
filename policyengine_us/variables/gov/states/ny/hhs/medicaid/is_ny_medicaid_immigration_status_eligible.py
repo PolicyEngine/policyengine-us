@@ -7,6 +7,8 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
     label = "Eligible for New York state-funded Medicaid by immigration status"
     definition_period = YEAR
     reference = (
+        "https://www.nysenate.gov/legislation/laws/SOS/366",
+        "https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/16ma004.htm",
         "https://www.health.ny.gov/health_care/medicaid/publications/gis/18ma005.htm",
         "https://www.cms.gov/files/document/ny-1332-waiver_updated-application12182023.pdf#page=24",
         "https://info.nystateofhealth.ny.gov/sites/default/files/June%20Webinar%20-%20NY%20State%20of%20Health%20Changes%20for%202026.pdf#page=15",
@@ -14,23 +16,38 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
     documentation = """
     New York gives state-funded Medicaid to residents it treats as
     permanently residing under color of law, Deferred Action for Childhood
-    Arrivals recipients among them. The Essential Plan was due to take
-    those aged 19 to 64 with income up to 250% of the poverty level from
-    August 1, 2024, so from then on this route covers DACA recipients
-    under 19 or aged 65 or older. This variable is YEAR-defined and reads
-    its parameters at January 1, so every DACA recipient passes through
-    2024. The model does not apply the return of some adults to Medicaid
-    on July 1, 2026.
+    Arrivals recipients among them. Seniors aged 65 or older with Temporary
+    Protected Status or lawful permanent residence pass the state-funded
+    test when they fail the federal immigration test. The Essential Plan
+    was due to take DACA recipients aged 19 to 64 with income up to 250% of
+    the poverty level from August 1, 2024, so from then on this route covers
+    DACA recipients under 19 or aged 65 or older. This variable is YEAR-defined
+    and reads its parameters at January 1, so every DACA recipient passes
+    through 2024. The model does not apply the return of some adults to
+    Medicaid on July 1, 2026.
     """
     defined_for = StateCode.NY
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ny.hhs.medicaid
         immigration_status = person("immigration_status", period)
+        immigration_status_str = immigration_status.decode_to_str()
         state_funded_status = np.isin(
-            immigration_status.decode_to_str(),
+            immigration_status_str,
             p.state_funded_immigration_statuses,
         )
+        # NY Social Services Law § 366(1)(g)(4)(a) uses the same age-65
+        # threshold as the Medicaid aged group. Aliessa and GIS 16 MA/004
+        # establish the route for these statuses before that provision.
+        aged = person("is_ssi_aged", period)
+        state_funded_senior_status = np.isin(
+            immigration_status_str, p.state_funded_senior_immigration_statuses
+        )
+        federally_eligible = person(
+            "is_federal_medicaid_immigration_status_eligible", period
+        )
+        senior_eligible = aged & state_funded_senior_status & ~federally_eligible
+
         # The Essential Plan was due to take DACA recipients aged 19 to 64
         # with income up to 250% of the poverty level. The test reads age
         # alone. It cannot read Essential Plan eligibility, which itself
@@ -39,4 +56,6 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
         daca = immigration_status == immigration_status.possible_values.DACA
         age = person("age", period)
         in_essential_plan_ages = p.daca_in_essential_plan.calc(age).astype(bool)
-        return state_funded_status & ~(daca & in_essential_plan_ages)
+        return senior_eligible | (
+            state_funded_status & ~(daca & in_essential_plan_ages)
+        )

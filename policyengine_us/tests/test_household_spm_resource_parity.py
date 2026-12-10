@@ -15,9 +15,9 @@ Seven invariants hold for every input.
    with the reason the SPM leaves it out. spm_unit_taxes subtracts the tax on
    all of them, so a source missing from resources costs the family the tax
    without the income (#9919).
-5. A dollar of market income, or of a loss, moves both totals by a dollar, and
-   cash income never lowers the SPM net income of a family with no
-   means-tested benefits to lose.
+5. A dollar of market income, or of a loss, moves both market income totals
+   by a dollar. Cash income reaches SPM net income after accounting for
+   changes in benefits, taxes and expenses.
 6. The head and spouse together hold a tax unit's whole Form 4797 amount, with
    its sign, and gross income holds its positive part.
 7. Every member of state_property_tax_credits moves both net incomes by the
@@ -160,6 +160,7 @@ CASH_PAYMENTS = [
     ("nj_property_tax_relief", "tax_unit", "NJ", 2026),
     ("ny_drive_clean_rebate", "household", "NY", 2026),
     # Property tax and rent refunds paid outside the income tax.
+    ("co_ptc_rebate", "tax_unit", "CO", 2026),
     ("mn_homestead_credit_refund", "tax_unit", "MN", 2026),
     ("mt_property_tax_rebate", "tax_unit", "MT", 2024),
     ("nd_renters_refund", "tax_unit", "ND", 2026),
@@ -203,6 +204,8 @@ PROPERTY_TAX_CREDITS_IN_INCOME_TAX = {
     "refundable.yaml",
     "wi_property_tax_credit": "parameters/gov/states/wi/tax/income/credits/"
     "non_refundable.yaml",
+    "wi_veterans_property_tax_credit": "parameters/gov/states/wi/tax/income/credits/"
+    "refundable.yaml",
     "wv_homestead_excess_property_tax_credit": "parameters/gov/states/wv/tax/"
     "income/credits/refundable.yaml",
 }
@@ -254,12 +257,11 @@ def household_members(year):
     return (members | nested) - {"household_state_benefits", "household_local_benefits"}
 
 
-def spm_members():
+def spm_members(year):
+    """spm_unit_benefits: its parameter list and what its formula appends."""
     source = PACKAGE / "variables/household/income/spm_unit/spm_unit_benefits.py"
-    text = source.read_text()
-    listed = set(re.findall(r'^\s+"([a-z0-9_]+)",', text, re.M))
-    appended = set(re.findall(r'BENEFITS\.append\("([a-z0-9_]+)"\)', text))
-    return listed | appended
+    appended = set(re.findall(r'\.append\("([a-z0-9_]+)"\)', source.read_text()))
+    return block_for("spm_unit_benefits", year) | appended
 
 
 def person_market_members():
@@ -270,7 +272,7 @@ def person_market_members():
 @pytest.mark.parametrize("year", YEARS)
 def test_benefit_lists_differ_only_where_documented(year):
     household = {name for name in household_members(year) if not is_child_care(name)}
-    spm = {name for name in spm_members() if not is_child_care(name)}
+    spm = {name for name in spm_members(year) if not is_child_care(name)}
 
     household_extra = household - spm - set(HOUSEHOLD_ONLY)
     spm_extra = spm - household - set(SPM_ONLY)
@@ -303,14 +305,17 @@ def test_every_gross_income_source_reaches_spm_resources_or_is_documented():
     )
     assert (counted | left_out) - sources == set(), "stale entries above"
 
-    resources = person_market_members() | spm_members()
-    uncounted = {
-        source: resource
-        for source, resource in GROSS_INCOME_IN_RESOURCES.items()
-        if resource not in resources
-    }
-    assert uncounted == {}, f"mapped to a variable SPM resources lack: {uncounted}"
-    assert not left_out & resources
+    for year in YEARS:
+        resources = person_market_members() | spm_members(year)
+        uncounted = {
+            source: resource
+            for source, resource in GROSS_INCOME_IN_RESOURCES.items()
+            if resource not in resources
+        }
+        assert uncounted == {}, (
+            f"{year}: mapped to a variable SPM resources lack: {uncounted}"
+        )
+        assert not left_out & resources, year
 
 
 def market_situation(name, entity, amount, year=2026, state="TX"):
@@ -347,19 +352,31 @@ def test_market_income_moves_both_totals_dollar_for_dollar(source, magnitude, lo
 # Texas taxes no income; Minnesota taxes the winnings too.
 @example(source=GAMBLING_WINNINGS, amount=30_000, state="TX")
 @example(source=GAMBLING_WINNINGS, amount=30_000, state="MN")
-def test_cash_income_never_lowers_spm_net_income(source, amount, state):
-    """The tax on a source never exceeds the source in SPM resources.
-
-    Before #9919 the SPM subtracted the tax on partnership income without
-    counting the income, so this net change was negative.
-    """
+# One dollar over $500,000 triggers $50 of Connecticut tax recapture.
+@example(source=GAMBLING_WINNINGS, amount=1, state="CT")
+def test_cash_income_contributes_to_spm_net_income(source, amount, state):
+    """SPM counts the cash even when taxes or expenses rise by more, and
+    counts it once: at these earnings no benefit responds, so a source that
+    also reached spm_unit_benefits would fail."""
+    year = 2026
     name, entity, _ = source
-    zero = Simulation(situation=market_situation(name, entity, 0, state=state))
-    paid = Simulation(situation=market_situation(name, entity, amount, state=state))
-    change = total(paid, ["spm_unit_net_income"], 2026) - total(
-        zero, ["spm_unit_net_income"], 2026
+    zero = Simulation(situation=market_situation(name, entity, 0, year, state))
+    paid = Simulation(situation=market_situation(name, entity, amount, year, state))
+    baseline_market_income = total(zero, ["spm_unit_market_income"], year)
+    benefit_names = ["spm_unit_benefits", "acp", "ebb"]
+    assert total(paid, benefit_names, year) == pytest.approx(
+        total(zero, benefit_names, year), abs=TOLERANCE
     )
-    assert -TOLERANCE <= change <= amount + TOLERANCE
+    for simulation, cash in ((zero, 0), (paid, amount)):
+        benefits = total(simulation, ["spm_unit_benefits", "acp", "ebb"], year)
+        taxes = total(simulation, ["spm_unit_taxes"], year)
+        expenses = total(simulation, ["spm_unit_spm_expenses"], year)
+        # Use the model's single precision for the resource total and deductions.
+        resources = np.float32(baseline_market_income + cash + benefits)
+        expected = resources - np.float32(taxes) - np.float32(expenses)
+        assert total(simulation, ["spm_unit_net_income"], year) == pytest.approx(
+            expected, abs=TOLERANCE
+        )
 
 
 @settings(max_examples=10, deadline=None)

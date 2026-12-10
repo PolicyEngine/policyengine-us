@@ -6,6 +6,7 @@ from policyengine_us.data.dataset_schema import (
 )
 from policyengine_us.tools.per_capita_uprating import (
     DERIVED_FROM,
+    check_no_scoring_only_uprating,
     check_per_capita_series_is_current,
     is_national_total_path,
     per_capita_path,
@@ -31,6 +32,11 @@ _EXACT_YEAR_COLA_OVERRIDES = (
     "ss_calculator_cola_override",
 )
 
+# Exact-year derived population aggregates depend on a single year's baseline
+# enrollment and weighting, so generated future years drop them to force
+# recomputation rather than silently carrying base-year values forward.
+_EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
+
 MICRODATA_UPRATING_OVERRIDES = {
     "american_opportunity_credit": DEFAULT_MICRODATA_UPRATING,
     "cdcc_relevant_expenses": DEFAULT_MICRODATA_UPRATING,
@@ -47,7 +53,7 @@ MICRODATA_UPRATING_OVERRIDES = {
     "partnership_self_employment_net_earnings": "calibration.gov.irs.soi.self_employment_income",
     "person_weight": "calibration.gov.census.populations.total",
     "pre_tax_contributions": DEFAULT_MICRODATA_UPRATING,
-    "rent": "gov.bls.cpi.cpi_u",
+    "rent": "gov.bls.cpi.cpi_u_less_food_and_energy",
     "savers_credit": DEFAULT_MICRODATA_UPRATING,
     "self_employment_income": "calibration.gov.irs.soi.self_employment_income",
     "self_employed_health_insurance_ald": DEFAULT_MICRODATA_UPRATING,
@@ -111,9 +117,12 @@ def extend_single_year_dataset(
     covered by the CPI-U parameter (gov.bls.cpi.cpi_u).
 
     Variables without an uprating parameter are carried forward unchanged,
-    except the four component COLA overrides and ``ss_calculator_cola_override``.
-    Those exact-year decisions become automatic (``-1``) in generated rows;
-    the supplied base year and legacy COLA-withheld booleans are preserved.
+    except the four component COLA overrides and ``ss_calculator_cola_override``
+    (which become automatic ``-1`` in generated rows; the supplied base year
+    and legacy COLA-withheld booleans are preserved) and exact-year derived
+    population-aggregate columns such as ``medicaid_slcsp_relative_cost_index``
+    (which are dropped in generated years so they are recomputed rather than
+    carried forward stale).
     """
     if system is None:
         from policyengine_us.system import system as _system
@@ -139,6 +148,9 @@ def extend_single_year_dataset(
         for name in _EXACT_YEAR_COLA_OVERRIDES:
             if name in next_year.person:
                 next_year.person[name] = -1
+        for name in _EXACT_YEAR_DERIVED_COLUMNS:
+            if name in next_year.person:
+                del next_year.person[name]
         datasets.append(next_year)
 
     multi_year_dataset = USMultiYearDataset(datasets=datasets)
@@ -204,7 +216,9 @@ def _apply_single_year_uprating(current, previous, system):
             if uprating_path is None:
                 continue
 
-            param = _resolve_uprating_parameter(system.parameters, uprating_path)
+            param = _resolve_uprating_parameter(
+                system.parameters, uprating_path, user=f"Dataset column {col}"
+            )
             if param is None:
                 continue
 
@@ -227,7 +241,7 @@ def _apply_single_year_uprating(current, previous, system):
             current_df[col] = prev_df[col] * factor
 
 
-def _resolve_uprating_parameter(parameters, path):
+def _resolve_uprating_parameter(parameters, path, user="A dataset column"):
     """Resolve an uprating path, using the per-capita series for a national
     total.
 
@@ -235,11 +249,17 @@ def _resolve_uprating_parameter(parameters, path):
     uses the total's per-capita sibling (see ``per_capita_uprating``). The
     overrides above name national totals and resolve through here. A tree
     that holds the total but not its sibling raises: falling back to the
-    total would quietly count population growth twice.
+    total would quietly count population growth twice. A series marked
+    ``national_total: false``, a count or an average kept for scoring, raises
+    too: the column would otherwise grow with a head count or an average. So
+    does a national total whose per-capita sibling, the series the column
+    grows by, is so marked. ``user`` names the column in that error.
     """
-    if is_national_total_path(path):
+    check_no_scoring_only_uprating(parameters, {user: path})
+    if is_national_total_path(path, parameters):
         if _resolve_parameter(parameters, path) is None:
             return None
+        check_no_scoring_only_uprating(parameters, {user: per_capita_path(path)})
         per_capita = _resolve_parameter(parameters, per_capita_path(path))
         if per_capita is None:
             raise ValueError(

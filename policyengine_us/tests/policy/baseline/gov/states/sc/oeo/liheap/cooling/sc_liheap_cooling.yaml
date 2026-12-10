@@ -2,8 +2,11 @@
 # 3.3-3.6 and 11.5; 2026 Benefit Matrix; OEO 2024 Administrative Guide,
 # Section 3A.
 # FY2026 allows two awards in the program year, so cooling is paid in full.
-# FY2027 allows one, so in 2027 cooling pays only its excess over the heating
-# award.
+# FY2027 allows one service in the calendar year (plan items 1.1 and 11.5),
+# so in 2027 a household receives the heating award or the cooling award: the
+# award for the season in which it takes its service
+# (sc_liheap_service_season, HEATING by default). A household that does not
+# qualify for heating takes the cooling award.
 # FY2026 heating: base 200, elderly 75, disabled 50, child 50, veteran 50, low
 # income 175, energy burden 175, gas, oil, kerosene or propane fuel 75,
 # maximum 850.
@@ -197,7 +200,7 @@
     # 850 + 775.
     liheap: 1_625
 
-- name: Case 4, each FY2027 supplement applies alone, and the equal electric-heat heating award leaves no cooling excess.
+- name: Case 4, each FY2027 supplement applies alone, and households served in the heating season receive no cooling award.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -290,10 +293,9 @@
     # 300 + 200 = 500; heating 300 + 200 = 500.
     # FY2027 heating amounts (plan items 2.3, 2.5 and 2.6).
     sc_liheap: [350, 350, 350, 350, 450, 500]
-    # FY2027 plan items 1.1 and 11.5 allow one award in the 2027 program year,
-    # so cooling pays only its excess over the heating award: 350 - 350 = 0,
-    # and so on. Each heating award equals the cooling award, so cooling pays
-    # 0.
+    # FY2027 plan items 1.1 and 11.5 allow one service in the 2027 program
+    # year. These households take it in the heating season (the default), so
+    # cooling pays 0.
     sc_liheap_cooling: [0, 0, 0, 0, 0, 0]
 
 - name: Case 5, all FY2027 cooling supplements reach the 850 cooling maximum, which the heating award already pays.
@@ -328,13 +330,13 @@
     # 1_000, the heating maximum.
     # The FY2027 heating maximum is 1_000.
     sc_liheap: 1_000
-    # One award is allowed in the 2027 program year, and the 850 cooling award
-    # does not exceed the 1_000 heating award.
+    # One service is allowed in the 2027 program year, and the household
+    # takes it in the heating season.
     sc_liheap_cooling: 0
-    # The total is the larger award: 1_000.
+    # The total is the heating award: 1_000.
     liheap: 1_000
 
-- name: Case 6, in 2027 one award is allowed, so cooling pays only its excess over the heating award.
+- name: Case 6, in 2027 one service is allowed, so households served in the heating season receive no cooling award.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -369,19 +371,16 @@
         state_code: SC
   output:
     # Household 1: 20_800 > 9_965.40, and 2_400 < 20_800 * 0.2 = 4_160.
-    # Heating 300 + 150 gas = 450; cooling award 300, below the heating
-    # award, so cooling pays 0.
+    # Heating 300 + 150 gas = 450; the cooling award would be 300.
     # Household 2, aged 62: 9_600 <= 9_965.40, and 1_800 < 9_600 * 0.2 =
     # 1_920. Heating 300 + 50 elderly + 150 low income + 150 gas = 650;
-    # cooling award 300 + 50 + 150 = 500, below the heating award, so
-    # cooling pays 0.
+    # the cooling award would be 300 + 50 + 150 = 500.
     sc_liheap_cooling_eligible: [true, true]
     # FY2027 heating amounts: 300 + 150 gas = 450; 300 + 50 + 150 + 150 = 650.
     sc_liheap: [450, 650]
-    # Each cooling award (300; 500) is below the heating award (450; 650),
-    # so cooling pays 0.
+    # Both take their one service in the heating season, so cooling pays 0.
     sc_liheap_cooling: [0, 0]
-    # One award a year: the total is the larger award.
+    # One service a year: the total is the heating award.
     liheap: [450, 650]
 
 - name: Case 7, a mixed-status household's cooling award is prorated to its eligible members.
@@ -544,8 +543,8 @@
         members: [person8]
         state_code: SC
   output:
-    # No heating award, so the one-award rule leaves the whole cooling award:
-    # 2027 cooling = cooling award - 0 heating.
+    # No heating eligibility, so the one service is the cooling award, paid
+    # in full.
     sc_liheap: [0, 0, 0, 0, 0, 0, 0]
     # Household 1, base only: 20_800 > 9_965.40, and 1_800 < 4_160: 300.
     # Household 2, elderly: 24_000 > 9_965.40, and 1_800 < 4_800: 300 + 50 =
@@ -594,7 +593,7 @@
     # 350 + 275 = 625.
     liheap: 625
 
-- name: Case 11, FY2027 allows one service, so the same household receives the larger FY2027 heating award.
+- name: Case 11, FY2027 allows one service, so the same household served in the heating season receives only the FY2027 heating award.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -620,7 +619,133 @@
     # 2_400 < 3_600, so no burden supplement.
     # Heating: 300 + 50 elderly + 150 natural gas = 500.
     sc_liheap: 500
-    # Cooling award 300 + 50 elderly = 350, below the 500 heating award, so
-    # cooling pays max(350 - 500, 0) = 0.
+    # The household takes its one service in the heating season (the
+    # default), so cooling pays 0.
     sc_liheap_cooling: 0
     liheap: 500
+
+- name: Case 12, FY2027 households served in the cooling season receive the full cooling award and no heating award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        # Does not receive SSI.
+        ssi: 0
+      person2:
+        age: 64
+        is_disabled: true
+        is_veteran: true
+        social_security_disability: 9_600
+        # Does not receive SSI.
+        ssi: 0
+      person3:
+        age: 4
+      person4:
+        age: 40
+        employment_income_before_lsr: 20_800
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        pre_subsidy_electricity_expense: 1_500
+        has_cooling_expense: true
+        sc_liheap_service_season: COOLING
+      spm_unit2:
+        members: [person2, person3]
+        heating_type: NATURAL_GAS
+        gas_expense: 600
+        pre_subsidy_electricity_expense: 1_800
+        has_cooling_expense: true
+        sc_liheap_service_season: COOLING
+      # Applies in the cooling season but has no cooling costs, so it is not
+      # cooling eligible and keeps its heating award.
+      spm_unit3:
+        members: [person4]
+        heating_type: NATURAL_GAS
+        gas_expense: 600
+        pre_subsidy_electricity_expense: 1_800
+        has_cooling_expense: false
+        sc_liheap_service_season: COOLING
+    households:
+      household1:
+        members: [person1]
+        state_code: SC
+      household2:
+        members: [person2, person3]
+        state_code: SC
+      household3:
+        members: [person4]
+        state_code: SC
+  output:
+    # Household 1 (Case 11's household): 18_000 > 9_965.40, and 2_400 <
+    # 18_000 * 0.2 = 3_600. Cooling 300 + 50 elderly = 350.
+    # Household 2 (Case 5's household): 9_600 <= 13_031.70, and 2_400 >=
+    # 9_600 * 0.2 = 1_920. Cooling 300 + 50 + 50 + 50 + 50 + 150 + 200 = 850,
+    # the cooling maximum.
+    # Household 3: heating 300 + 150 natural gas = 450.
+    sc_liheap_cooling_eligible: [true, true, false]
+    sc_liheap_cooling_season_service: [true, true, false]
+    sc_liheap_cooling: [350, 850, 0]
+    sc_liheap: [0, 0, 450]
+    # One service a year: 350, 850 and 450.
+    liheap: [350, 850, 450]
+
+- name: Case 13, FY2027 cooling-season renter with energy in the rent receives the cooling energy-burden supplement.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 20_800
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heat_expense_included_in_rent: true
+        # 4_160 a year, 346.67 a month.
+        sc_liheap_energy_cost_in_rent: 4_160
+        has_cooling_expense: true
+        sc_liheap_service_season: COOLING
+    households:
+      household:
+        members: [person1]
+        state_code: SC
+  output:
+    # 20_800 > 9_965.40, and the in-rent energy cost of 4_160 >= 20_800 * 0.2
+    # = 4_160: cooling 300 base + 200 burden = 500 (plan items 3.3 and 3.5).
+    sc_liheap_cooling: 500
+    sc_liheap: 0
+    liheap: 500
+
+- name: Case 14, FY2026 allows two services, so the service season does not change either award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        social_security_retirement: 18_000
+        # Does not receive SSI.
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        pre_subsidy_electricity_expense: 1_500
+        has_cooling_expense: true
+        sc_liheap_service_season: COOLING
+    households:
+      household:
+        members: [person1]
+        state_code: SC
+  output:
+    # As Case 10: heating 200 + 75 elderly + 75 natural gas = 350; cooling
+    # 200 + 75 elderly = 275.
+    sc_liheap: 350
+    sc_liheap_cooling: 275
+    liheap: 625

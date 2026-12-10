@@ -2,7 +2,10 @@
 # under the state's age limit qualifies for the adult group only if the
 # child has Medicaid, CHIP, Marketplace or other minimum essential coverage.
 # New Jersey's state plan S32 page sets the age at under 21; Colorado's sets
-# it at under 19.
+# it at under 19. Cases 8 and 9 cover the twelve other states whose pages
+# select under 21, on each side of the age. Cases 10 and 11 do the same for
+# New York and Alaska. Cases 12 and 13 cover Hawaii's change from under 21
+# to under 19.
 
 # Issue 10776: a Household API partner reported this household (a parent
 # with $24,000 of employment income and a 10-year-old) in New Jersey for
@@ -195,3 +198,613 @@
   output:
     meets_medicaid_adult_group_child_coverage_requirement: [false, true]
     is_adult_for_medicaid: [false, true]
+
+# Twelve more state plans select "Under age 21" on the Adult Group page:
+# Connecticut (CT-14-015-MM1), the District of Columbia (DC-22-0014), Iowa
+# (IA-14-0007-MM1), Maryland (MD-17-0003), Maine (ME-18-0006), Minnesota
+# (MN-13-0027-MM1), North Carolina (NC-23-0030), North Dakota
+# (ND-13-0017-MM1), Ohio (OH-16-0030), Pennsylvania (PA-14-0046), Virginia
+# (VA-18-0004) and Vermont (VT-13-0002-MM1). Each household is Case 5's with
+# the student aged 20, so an age limit of 19 or 20 would not reach the
+# parent.
+- name: Case 8, parents of an uninsured 20-year-old in the twelve other under-21 states fail the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ct:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ct:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_dc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_dc:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ia:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ia:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_md:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_md:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_me:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_me:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_mn:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_mn:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nc:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nd:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nd:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_oh:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_oh:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_pa:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_pa:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_va:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_va:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_vt:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_vt:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ct:
+        members: [parent_ct, child_ct]
+      tax_unit_dc:
+        members: [parent_dc, child_dc]
+      tax_unit_ia:
+        members: [parent_ia, child_ia]
+      tax_unit_md:
+        members: [parent_md, child_md]
+      tax_unit_me:
+        members: [parent_me, child_me]
+      tax_unit_mn:
+        members: [parent_mn, child_mn]
+      tax_unit_nc:
+        members: [parent_nc, child_nc]
+      tax_unit_nd:
+        members: [parent_nd, child_nd]
+      tax_unit_oh:
+        members: [parent_oh, child_oh]
+      tax_unit_pa:
+        members: [parent_pa, child_pa]
+      tax_unit_va:
+        members: [parent_va, child_va]
+      tax_unit_vt:
+        members: [parent_vt, child_vt]
+    spm_units:
+      spm_unit_ct:
+        members: [parent_ct, child_ct]
+      spm_unit_dc:
+        members: [parent_dc, child_dc]
+      spm_unit_ia:
+        members: [parent_ia, child_ia]
+      spm_unit_md:
+        members: [parent_md, child_md]
+      spm_unit_me:
+        members: [parent_me, child_me]
+      spm_unit_mn:
+        members: [parent_mn, child_mn]
+      spm_unit_nc:
+        members: [parent_nc, child_nc]
+      spm_unit_nd:
+        members: [parent_nd, child_nd]
+      spm_unit_oh:
+        members: [parent_oh, child_oh]
+      spm_unit_pa:
+        members: [parent_pa, child_pa]
+      spm_unit_va:
+        members: [parent_va, child_va]
+      spm_unit_vt:
+        members: [parent_vt, child_vt]
+    families:
+      family_ct:
+        members: [parent_ct, child_ct]
+      family_dc:
+        members: [parent_dc, child_dc]
+      family_ia:
+        members: [parent_ia, child_ia]
+      family_md:
+        members: [parent_md, child_md]
+      family_me:
+        members: [parent_me, child_me]
+      family_mn:
+        members: [parent_mn, child_mn]
+      family_nc:
+        members: [parent_nc, child_nc]
+      family_nd:
+        members: [parent_nd, child_nd]
+      family_oh:
+        members: [parent_oh, child_oh]
+      family_pa:
+        members: [parent_pa, child_pa]
+      family_va:
+        members: [parent_va, child_va]
+      family_vt:
+        members: [parent_vt, child_vt]
+    households:
+      household_ct:
+        members: [parent_ct, child_ct]
+        state_code: CT
+      household_dc:
+        members: [parent_dc, child_dc]
+        state_code: DC
+      household_ia:
+        members: [parent_ia, child_ia]
+        state_code: IA
+      household_md:
+        members: [parent_md, child_md]
+        state_code: MD
+      household_me:
+        members: [parent_me, child_me]
+        state_code: ME
+      household_mn:
+        members: [parent_mn, child_mn]
+        state_code: MN
+      household_nc:
+        members: [parent_nc, child_nc]
+        state_code: NC
+      household_nd:
+        members: [parent_nd, child_nd]
+        state_code: ND
+      household_oh:
+        members: [parent_oh, child_oh]
+        state_code: OH
+      household_pa:
+        members: [parent_pa, child_pa]
+        state_code: PA
+      household_va:
+        members: [parent_va, child_va]
+        state_code: VA
+      household_vt:
+        members: [parent_vt, child_vt]
+        state_code: VT
+  output:
+    # Each pair is a parent, then the 20-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [false, true, false, true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false, true]
+    is_adult_for_medicaid:
+      [false, true, false, true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false, true]
+
+# Case 8's households with the student aged 21, the first age the limit does
+# not reach. An age limit above 21 would bar these parents.
+- name: Case 9, parents of an uninsured 21-year-old in the twelve other under-21 states meet the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ct:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ct:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_dc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_dc:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ia:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ia:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_md:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_md:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_me:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_me:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_mn:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_mn:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nc:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nc:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_nd:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_nd:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_oh:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_oh:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_pa:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_pa:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_va:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_va:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_vt:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_vt:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ct:
+        members: [parent_ct, child_ct]
+      tax_unit_dc:
+        members: [parent_dc, child_dc]
+      tax_unit_ia:
+        members: [parent_ia, child_ia]
+      tax_unit_md:
+        members: [parent_md, child_md]
+      tax_unit_me:
+        members: [parent_me, child_me]
+      tax_unit_mn:
+        members: [parent_mn, child_mn]
+      tax_unit_nc:
+        members: [parent_nc, child_nc]
+      tax_unit_nd:
+        members: [parent_nd, child_nd]
+      tax_unit_oh:
+        members: [parent_oh, child_oh]
+      tax_unit_pa:
+        members: [parent_pa, child_pa]
+      tax_unit_va:
+        members: [parent_va, child_va]
+      tax_unit_vt:
+        members: [parent_vt, child_vt]
+    spm_units:
+      spm_unit_ct:
+        members: [parent_ct, child_ct]
+      spm_unit_dc:
+        members: [parent_dc, child_dc]
+      spm_unit_ia:
+        members: [parent_ia, child_ia]
+      spm_unit_md:
+        members: [parent_md, child_md]
+      spm_unit_me:
+        members: [parent_me, child_me]
+      spm_unit_mn:
+        members: [parent_mn, child_mn]
+      spm_unit_nc:
+        members: [parent_nc, child_nc]
+      spm_unit_nd:
+        members: [parent_nd, child_nd]
+      spm_unit_oh:
+        members: [parent_oh, child_oh]
+      spm_unit_pa:
+        members: [parent_pa, child_pa]
+      spm_unit_va:
+        members: [parent_va, child_va]
+      spm_unit_vt:
+        members: [parent_vt, child_vt]
+    families:
+      family_ct:
+        members: [parent_ct, child_ct]
+      family_dc:
+        members: [parent_dc, child_dc]
+      family_ia:
+        members: [parent_ia, child_ia]
+      family_md:
+        members: [parent_md, child_md]
+      family_me:
+        members: [parent_me, child_me]
+      family_mn:
+        members: [parent_mn, child_mn]
+      family_nc:
+        members: [parent_nc, child_nc]
+      family_nd:
+        members: [parent_nd, child_nd]
+      family_oh:
+        members: [parent_oh, child_oh]
+      family_pa:
+        members: [parent_pa, child_pa]
+      family_va:
+        members: [parent_va, child_va]
+      family_vt:
+        members: [parent_vt, child_vt]
+    households:
+      household_ct:
+        members: [parent_ct, child_ct]
+        state_code: CT
+      household_dc:
+        members: [parent_dc, child_dc]
+        state_code: DC
+      household_ia:
+        members: [parent_ia, child_ia]
+        state_code: IA
+      household_md:
+        members: [parent_md, child_md]
+        state_code: MD
+      household_me:
+        members: [parent_me, child_me]
+        state_code: ME
+      household_mn:
+        members: [parent_mn, child_mn]
+        state_code: MN
+      household_nc:
+        members: [parent_nc, child_nc]
+        state_code: NC
+      household_nd:
+        members: [parent_nd, child_nd]
+        state_code: ND
+      household_oh:
+        members: [parent_oh, child_oh]
+        state_code: OH
+      household_pa:
+        members: [parent_pa, child_pa]
+        state_code: PA
+      household_va:
+        members: [parent_va, child_va]
+        state_code: VA
+      household_vt:
+        members: [parent_vt, child_vt]
+        state_code: VT
+  output:
+    # Each pair is a parent, then the 21-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement:
+      [true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true]
+    is_adult_for_medicaid:
+      [true, true, true, true, true, true, true, true, true, true, true, true,
+      true, true, true, true, true, true, true, true, true, true, true, true]
+
+# New York's statute (N.Y. Social Services Law 366(1)(b)(1)(v)) and Alaska's
+# Adult Group page (AK-15-0006) set the age at under 21. Each household is
+# Case 5's with the student aged 20. In Alaska the parent's $1,000 Permanent
+# Fund Dividend also counts as income, and $25,000 is 92% of Alaska's 2026
+# poverty guideline for two people ($19,950 + $7,100 = $27,050).
+- name: Case 10, parents of an uninsured 20-year-old in New York and Alaska fail the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ny:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ny:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ak:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ak:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ny:
+        members: [parent_ny, child_ny]
+      tax_unit_ak:
+        members: [parent_ak, child_ak]
+    households:
+      household_ny:
+        members: [parent_ny, child_ny]
+        state_code: NY
+      household_ak:
+        members: [parent_ak, child_ak]
+        state_code: AK
+  output:
+    # Each pair is a parent, then the 20-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true, false, true]
+    is_adult_for_medicaid: [false, true, false, true]
+
+# Case 10's households with the student aged 21, the first age the limit does
+# not reach.
+- name: Case 11, parents of an uninsured 21-year-old in New York and Alaska meet the requirement.
+  period: 2026
+  input:
+    people:
+      parent_ny:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ny:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+      parent_ak:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child_ak:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_ny:
+        members: [parent_ny, child_ny]
+      tax_unit_ak:
+        members: [parent_ak, child_ak]
+    households:
+      household_ny:
+        members: [parent_ny, child_ny]
+        state_code: NY
+      household_ak:
+        members: [parent_ak, child_ak]
+        state_code: AK
+  output:
+    # Each pair is a parent, then the 21-year-old.
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true, true, true]
+    is_adult_for_medicaid: [true, true, true, true]
+
+# Hawaii's Adult Group page (HI-13-0007-MM1) selects under 21. Hawaii
+# Administrative Rules 17-1718-10(b), effective November 10, 2016, sets the
+# age at under 19. The model reads the age at the start of the year, so 2016
+# is the last year at under 21 and 2017 the first at under 19. $24,000 is
+# 130% of Hawaii's poverty guideline for two people in 2016 ($18,430) and
+# 129% in 2017 ($13,860 + $4,810 = $18,670), under the adult group's 138%
+# limit.
+- name: Case 12, a Hawaii parent of an uninsured 20-year-old fails the requirement in 2016.
+  period: 2016
+  input:
+    people:
+      parent:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
+    is_adult_for_medicaid: [false, true]
+
+- name: Case 13, a Hawaii parent of an uninsured 19-year-old meets the requirement in 2017.
+  period: 2017
+  input:
+    people:
+      parent:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 24_000
+      child:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        takes_up_medicaid_if_eligible: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: HI
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, true]

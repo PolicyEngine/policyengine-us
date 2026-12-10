@@ -1,8 +1,10 @@
 import hashlib
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import lru_cache, wraps
 from pathlib import Path
+from policyengine_core.reforms import Reform as CoreReform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
 from policyengine_us.parameters.gov.irs.uprating import (
@@ -46,15 +48,31 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
-from .tools.period_branch import delete_input_values
 from .tools.social_security_inputs import (
     install_social_security_input_compatibility,
     migrate_social_security_inputs,
 )
 from .tools.section_911 import validate_section_911_batch_inputs
+from .tools.ltss_home_share_inputs import install_ltss_home_share_sync
+from .tools.ltss_inputs import (
+    LTSS_DERIVED_PRECISION_KEYS as _LTSS_DERIVED_PRECISION_KEYS,
+    LTSS_EXPLICIT_MARKER_PAIRS as _LTSS_EXPLICIT_MARKER_PAIRS,
+    LTSS_PRECISION_MAP as _LTSS_PRECISION_MAP,
+    LTSS_PRECISION_PAIRS as _LTSS_PRECISION_PAIRS,
+    install_ltss_input_sync,
+)
+from .tools.unemployment_compensation_inputs import install_start_month_validation
+from .tools.ltss_mn_inputs import (
+    install_ltss_mn_input_hooks,
+    preprocess_ltss_mn_situation,
+)
 from .tools.per_capita_uprating import (
+    NATIONAL_TOTAL_MARKER,
+    ScoringOnlyUpratingError,
     add_per_capita_parameters_for_parameter_uprating,
     add_per_capita_uprating,
+    carries_marker_itself,
+    check_no_scoring_only_uprating,
     derived_per_capita_series,
     detached_copy,
     is_national_total_path,
@@ -78,10 +96,15 @@ from policyengine_us.spm import (
     bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    parameters_without_detaching,
     plain_policy_copy,
 )
 
 install_social_security_input_compatibility()
+install_start_month_validation()
+install_ltss_home_share_sync()
+install_ltss_input_sync()
+install_ltss_mn_input_hooks()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -134,6 +157,1149 @@ class UnreformedBuild:
     variables: dict
 
 
+def _sync_ltss_set_input(sim, base_set_input, variable_name, period, value):
+    # Precision residuals and determination provenance are synchronized via
+    # install_ltss_input_sync() across all Core and US Simulation paths.
+    return None
+
+
+_PENDING_LTCI_MULTIDIM = ContextVar("_pe_us_pending_ltci_multidim", default=None)
+_CSRA_SENTINEL_PERIOD = ContextVar("_ltss_csra_sentinel_period", default=None)
+_IN_CSRA_BUILD = ContextVar("_ltss_in_csra_build", default=False)
+_IN_CSRA_CALC = ContextVar("_ltss_in_csra_calc", default=False)
+
+
+def _core_latest_input_key(p_obj, def_period="month"):
+    from policyengine_core import periods as pe_periods
+
+    try:
+        from policyengine_core.simulations import simulation as _pe_sim_mod
+
+        if hasattr(_pe_sim_mod, "_latest_input_key"):
+            return _pe_sim_mod._latest_input_key(p_obj, def_period)
+    except Exception:
+        pass
+    return (
+        p_obj.unit == def_period,
+        p_obj.start,
+        p_obj.stop,
+        pe_periods.unit_weight(p_obj.unit),
+        str(p_obj),
+    )
+
+
+def _resolve_param_node(parameters, param_path):
+    node = parameters
+    for part in str(param_path).split("."):
+        node = getattr(node, part)
+    return node
+
+
+def _core_uprating_factor(
+    parameters, uprating_path, src_start, dst_start, user="A variable"
+):
+    if not uprating_path or parameters is None:
+        return 1.0
+    # Outside the try below, which turns any failure into no uprating. Core
+    # sets ``uprating`` as a string; anything else fails in the try, as before.
+    if isinstance(uprating_path, str):
+        check_no_scoring_only_uprating(parameters, {user: uprating_path})
+    try:
+        from policyengine_core.simulations import simulation as _pe_sim_mod
+
+        uprating_param = _resolve_param_node(parameters, uprating_path)
+
+        def _idx_val(inst):
+            if hasattr(_pe_sim_mod, "_uprating_index_value"):
+                return _pe_sim_mod._uprating_index_value(uprating_param, inst)
+            val = uprating_param(inst)
+            if val is not None:
+                return val
+            defined = [
+                v_at
+                for v_at in getattr(uprating_param, "values_list", [])
+                if v_at.value is not None
+            ]
+            if not defined:
+                return None
+            inst_s = str(inst)
+            for v_at in defined:
+                if v_at.instant_str <= inst_s:
+                    return v_at.value
+            return defined[-1].value
+
+        v_src = _idx_val(src_start)
+        v_dst = _idx_val(dst_start)
+        if v_src is None or v_dst is None or v_src == 0:
+            return 1.0
+        return float(v_dst) / float(v_src)
+    except Exception:
+        return 1.0
+
+
+def _is_valid_ltci_axis(ax, n_people):
+    import math
+    import numpy as np
+
+    ax_i = ax.get("index", 0)
+    if (
+        not isinstance(ax_i, (int, np.integer))
+        or isinstance(ax_i, bool)
+        or not (0 <= int(ax_i) < n_people)
+    ):
+        return False
+    cnt = ax.get("count")
+    if not isinstance(cnt, (int, np.integer)) or isinstance(cnt, bool) or int(cnt) < 1:
+        return False
+    try:
+        mn = float(ax["min"])
+        mx = float(ax["max"])
+        if not (math.isfinite(mn) and math.isfinite(mx)):
+            return False
+    except Exception:
+        return False
+    return True
+
+
+def _install_ltci_multidim_hook():
+    from policyengine_core.simulations.simulation import Simulation as CoreSimBuild
+    from policyengine_core.simulations.simulation_builder import SimulationBuilder
+
+    orig_build = SimulationBuilder.build_from_entities
+    if not getattr(orig_build, "_clears_ltci_multidim", False):
+
+        @wraps(orig_build)
+        def wrapped_build_from_entities(self, *args, **kwargs):
+            raw_input = args[1] if len(args) > 1 else kwargs.get("input_dict")
+            tok_b = _IN_CSRA_BUILD.set(True)
+            try:
+                sim = orig_build(self, *args, **kwargs)
+            finally:
+                _IN_CSRA_BUILD.reset(tok_b)
+                _PENDING_LTCI_MULTIDIM.set(None)
+                _CSRA_SENTINEL_PERIOD.set(None)
+            if sim is not None:
+                sim._ltss_init_done = True
+                if isinstance(raw_input, dict):
+                    try:
+                        import copy
+
+                        sim._ltss_builder_input = copy.deepcopy(raw_input)
+                        sim._ltss_builder_default_period = getattr(
+                            self, "default_period", None
+                        )
+                    except Exception:
+                        pass
+            return sim
+
+        wrapped_build_from_entities._clears_ltci_multidim = True
+        SimulationBuilder.build_from_entities = wrapped_build_from_entities
+
+    orig_build_vars = getattr(SimulationBuilder, "build_from_variables", None)
+    if callable(orig_build_vars) and not getattr(
+        orig_build_vars, "_tracks_ltss_csra_build", False
+    ):
+
+        @wraps(orig_build_vars)
+        def wrapped_build_from_variables(self, *args, **kwargs):
+            tok_bv = _IN_CSRA_BUILD.set(True)
+            try:
+                sim = orig_build_vars(self, *args, **kwargs)
+            finally:
+                _IN_CSRA_BUILD.reset(tok_bv)
+                _CSRA_SENTINEL_PERIOD.set(None)
+            if sim is not None:
+                sim._ltss_init_done = True
+                # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
+                # as explicit so later Holder.set_input / delete_arrays on July
+                # never misclassify an explicit August input as synthetic carry.
+                try:
+                    import numpy as _np_bv
+
+                    _ltci_h_bv = sim.get_holder(
+                        "medicaid_ltss_long_term_care_insurance_income"
+                    )
+                    _mk_h_bv = sim.get_holder(
+                        "medicaid_ltss_ltci_explicit_input_marker"
+                    )
+                    if _ltci_h_bv is not None and _mk_h_bv is not None:
+                        _bn_bv = getattr(sim, "branch_name", "default")
+                        _raw_set_bv = orig_h_set_input
+                        _mk_in_ps_bv = set(
+                            _mk_h_bv.get_input_periods(branch_name=_bn_bv)
+                        )
+                        for _p_bv in list(
+                            _ltci_h_bv.get_input_periods(branch_name=_bn_bv)
+                        ):
+                            # Preserve caller-supplied explicit marker masks (e.g.
+                            # [True, False] on the month OR covering annual period)
+                            # rather than overwriting them with all-True.
+                            if _p_bv in _mk_in_ps_bv or any(
+                                _mp_bv.start <= _p_bv.start
+                                and _mp_bv.stop >= _p_bv.stop
+                                for _mp_bv in _mk_in_ps_bv
+                            ):
+                                continue
+                            _arr_bv = _ltci_h_bv.get_array(_p_bv, branch_name=_bn_bv)
+                            if _arr_bv is not None:
+                                _raw_set_bv(
+                                    _mk_h_bv,
+                                    _p_bv,
+                                    _np_bv.ones(_arr_bv.shape, dtype=bool),
+                                    branch_name=_bn_bv,
+                                )
+                except Exception:
+                    pass
+            return sim
+
+        wrapped_build_from_variables._tracks_ltss_csra_build = True
+        SimulationBuilder.build_from_variables = wrapped_build_from_variables
+
+    orig_build_ds = getattr(CoreSimBuild, "build_from_dataset", None)
+    if callable(orig_build_ds) and not getattr(
+        orig_build_ds, "_tracks_ltss_csra_build", False
+    ):
+
+        @wraps(orig_build_ds)
+        def wrapped_build_from_dataset(self, *args, **kwargs):
+            tok_bd = _IN_CSRA_BUILD.set(True)
+            try:
+                res_ds = orig_build_ds(self, *args, **kwargs)
+            finally:
+                _IN_CSRA_BUILD.reset(tok_bd)
+                _CSRA_SENTINEL_PERIOD.set(None)
+            self._ltss_init_done = True
+            if res_ds is not None and res_ds is not self:
+                res_ds._ltss_init_done = True
+            return res_ds
+
+        wrapped_build_from_dataset._tracks_ltss_csra_build = True
+        CoreSimBuild.build_from_dataset = wrapped_build_from_dataset
+
+    from policyengine_core.holders.holder import Holder
+
+    orig_get_array = Holder.get_array
+    if not getattr(orig_get_array, "_ltss_csra_resolved_cache", False):
+
+        @wraps(orig_get_array)
+        def wrapped_get_array(self, period, branch_name="default"):
+            if (
+                not self.variable.is_neutralized
+                and getattr(self.variable, "name", None) == "medicaid_ltss_csra"
+            ):
+                sim_g = getattr(self, "simulation", None)
+                from policyengine_core import periods as pe_periods
+
+                p_key = (
+                    pe_periods.period(period)
+                    if not isinstance(period, pe_periods.Period)
+                    else period
+                )
+                rcache = (
+                    getattr(sim_g, "_ltss_csra_resolved_cache", None)
+                    if sim_g is not None
+                    else None
+                )
+                if isinstance(rcache, dict) and rcache:
+                    entry = rcache.get((id(self), branch_name, p_key))
+                    if entry is not None:
+                        cached_epoch, cached_branch, cached_arr = entry
+                        cur_epoch = (
+                            getattr(sim_g, "_input_epoch", None),
+                            getattr(sim_g, "_inputs_set", None),
+                            getattr(sim_g, "_ltss_csra_del_epoch", 0),
+                        )
+                        bs_fn = getattr(self, "_branch_storing", None)
+                        cur_branch = (
+                            bs_fn(p_key, branch_name) if callable(bs_fn) else None
+                        )
+                        if cached_epoch == cur_epoch and cur_branch == cached_branch:
+                            return cached_arr
+                        rcache.pop((id(self), branch_name, p_key), None)
+                if (
+                    not _IN_CSRA_CALC.get()
+                    and not _IN_CSRA_BUILD.get()
+                    and sim_g is not None
+                    and getattr(sim_g, "branch_name", "default") == branch_name
+                ):
+                    raw_arr = orig_get_array(self, p_key, branch_name=branch_name)
+                    if raw_arr is not None:
+                        try:
+                            exp_h = sim_g.get_holder(
+                                "medicaid_ltss_csra_explicit_input_marker"
+                            )
+                            exp_arr = (
+                                orig_get_array(exp_h, p_key, branch_name=branch_name)
+                                if exp_h is not None
+                                else None
+                            )
+                            if exp_arr is not None:
+                                import numpy as _np_ga
+
+                                exp_b = _np_ga.asarray(exp_arr, dtype=bool)
+                                if not _np_ga.all(exp_b):
+                                    tok_g = _IN_CSRA_CALC.set(True)
+                                    try:
+                                        return sim_g.calculate(
+                                            "medicaid_ltss_csra", p_key
+                                        )
+                                    finally:
+                                        _IN_CSRA_CALC.reset(tok_g)
+                        except Exception:
+                            pass
+                    return raw_arr
+            return orig_get_array(self, period, branch_name=branch_name)
+
+        wrapped_get_array._ltss_csra_resolved_cache = True
+        Holder.get_array = wrapped_get_array
+
+    _LTSS_SPARSE_MARKER_MAP = {
+        "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
+        "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+        "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+        "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+        "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+        "ky_medicaid_ltss_receives_magi_medicaid": "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker",
+        "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
+        "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
+    }
+
+    def _pop_exact_derived_period(dh, p_d, t_bn, all_in_ps):
+        """Evict ONLY the exact derived period `p_d` on `t_bn` without touching
+        overlapping explicit inputs (on disk or in memory), without modifying
+        raw derived=False entries, and without calling `set_input`."""
+        if p_d in all_in_ps:
+            return
+        exact_key = f"{t_bn}:{p_d}"
+        mem = getattr(dh, "_memory_storage", None)
+        if mem is not None and isinstance(getattr(mem, "_arrays", None), dict):
+            if exact_key in mem._arrays:
+                is_der_fn = getattr(mem, "is_derived", None)
+                is_der_val = (
+                    bool(is_der_fn(p_d, t_bn))
+                    if callable(is_der_fn)
+                    else not (
+                        isinstance(getattr(mem, "_inputs", None), set)
+                        and exact_key in mem._inputs
+                    )
+                )
+                if is_der_val:
+                    stop_sh = getattr(mem, "_stop_sharing", None)
+                    if callable(stop_sh):
+                        try:
+                            stop_sh()
+                        except Exception:
+                            pass
+                    mem._arrays.pop(exact_key, None)
+                    for fn_name in (
+                        "_stop_sharing_dropped_keys",
+                        "_unmark_dropped_keys",
+                        "_forget_dropped_numbers",
+                    ):
+                        fn = getattr(mem, fn_name, None)
+                        if callable(fn):
+                            try:
+                                fn()
+                            except Exception:
+                                pass
+        disk = getattr(dh, "_disk_storage", None)
+        if disk is not None and hasattr(disk, "has"):
+            try:
+                is_der_d = getattr(disk, "is_derived", None)
+                if disk.has(p_d, t_bn) and (
+                    not callable(is_der_d) or bool(is_der_d(p_d, t_bn))
+                ):
+                    disk_files = getattr(disk, "_files", None)
+                    exact_disk_key = f"{t_bn}_{p_d}"
+                    if isinstance(disk_files, dict) and exact_disk_key in disk_files:
+                        disk_files.pop(exact_disk_key, None)
+                        fn_forget = getattr(disk, "_forget_dropped_keys", None)
+                        if callable(fn_forget):
+                            fn_forget()
+            except Exception:
+                pass
+
+    def _invalidate_csra_sim_caches(holder_obj, branch_name="default"):
+        sim_i = getattr(holder_obj, "simulation", None)
+        if sim_i is None:
+            return
+        # Collect inherited branch names read-only (because a child branch's
+        # cloned Holder._memory_storage may still store derived parent arrays
+        # under ancestor branch keys), while ONLY mutating `sim_i`'s own
+        # caches and holders — NEVER evicting `parent_branch`'s stored results!
+        target_bns = {branch_name}
+        cur_s = sim_i
+        seen_ids = set()
+        while cur_s is not None and id(cur_s) not in seen_ids:
+            seen_ids.add(id(cur_s))
+            cur_bn = getattr(cur_s, "branch_name", "default")
+            if cur_bn is not None:
+                target_bns.add(cur_bn)
+            cur_s = getattr(cur_s, "parent_branch", None)
+        rc = getattr(sim_i, "_ltss_csra_resolved_cache", None)
+        if isinstance(rc, dict):
+            rc.clear()
+        fc = getattr(sim_i, "_fast_cache", None)
+        if isinstance(fc, dict):
+            fc.clear()
+        # Clear any derived-only cached periods across all instantiated LTSS
+        # holders ON `sim_i` ONLY (including intermediate countable_income /
+        # countable_resources / mmmna / csra / eligibility outputs) using
+        # exact-key eviction so overlapping explicit inputs (disk or memory)
+        # and ancestor branch objects are NEVER touched or rewritten.
+        dep_holders = {}
+        for pop_obj in getattr(sim_i, "populations", {}).values():
+            for v_k, h_obj in getattr(pop_obj, "_holders", {}).items():
+                if "medicaid_ltss" in v_k and h_obj is not None:
+                    dep_holders[id(h_obj)] = h_obj
+        for dep_v in (
+            "monthly_age",
+            "is_child_of_medicaid_caretaker",
+            "medicaid_ltss_csra",
+            "medicaid_ltss_csra_resource_eligible",
+            "medicaid_ltss_home_equity_eligible",
+            "medicaid_ltss_financial_pathway",
+            "medicaid_ltss_countable_income",
+            "medicaid_ltss_individual_countable_income",
+            "medicaid_ltss_countable_resources",
+            "medicaid_ltss_mmmna",
+            "is_medicaid_ltss_income_eligible",
+            "is_medicaid_ltss_financial_threshold_eligible",
+        ):
+            try:
+                dh = sim_i.get_holder(dep_v)
+            except Exception:
+                dh = None
+            if dh is not None:
+                dep_holders[id(dh)] = dh
+        for dh in dep_holders.values():
+            all_in_ps = set()
+            for t_bn in target_bns:
+                try:
+                    all_in_ps.update(dh.get_input_periods(branch_name=t_bn))
+                except Exception:
+                    pass
+            for t_bn in target_bns:
+                try:
+                    in_ps = set(dh.get_input_periods(branch_name=t_bn))
+                    kn_ps = set(dh.get_known_periods(branch_name=t_bn))
+                except Exception:
+                    continue
+                to_del = kn_ps - in_ps - all_in_ps
+                if not to_del:
+                    continue
+                for p_d in to_del:
+                    _pop_exact_derived_period(dh, p_d, t_bn, all_in_ps)
+
+    def _drop_unmarked_later_ltci_carry(holder_obj, period, branch_name="default"):
+        """On direct Holder.set_input / Holder.delete_arrays for LTCI, drop any
+        later-period arrays synthesized by Core carry-forward (whose explicit
+        marker is absent or all-False) so August+ recalculates from the updated
+        or deleted July input."""
+        if (
+            getattr(getattr(holder_obj, "variable", None), "name", None)
+            != "medicaid_ltss_long_term_care_insurance_income"
+        ):
+            return
+        sim_l = getattr(holder_obj, "simulation", None)
+        if sim_l is None:
+            return
+        try:
+            import numpy as _np_lc
+            from policyengine_core import periods as _pe_lc
+
+            mk_h_l = sim_l.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+            src_p_l = _pe_lc.period(period) if period is not None else None
+            mk_ps_l = (
+                set(mk_h_l.get_input_periods(branch_name=branch_name))
+                if mk_h_l is not None
+                else set()
+            )
+            for lp_l in list(holder_obj.get_input_periods(branch_name=branch_name)):
+                if src_p_l is not None and lp_l.start <= src_p_l.stop:
+                    continue
+                lp_has_any_exp = False
+                if mk_h_l is not None:
+                    if lp_l in mk_ps_l:
+                        m_a = mk_h_l.get_array(lp_l, branch_name=branch_name)
+                        lp_has_any_exp = m_a is not None and bool(
+                            _np_lc.any(_np_lc.asarray(m_a, dtype=bool))
+                        )
+                    elif lp_l.unit == "month" and lp_l.size == 1:
+                        for mp_l in mk_ps_l:
+                            if mp_l.start <= lp_l.start and mp_l.stop >= lp_l.stop:
+                                m_a = mk_h_l.get_array(mp_l, branch_name=branch_name)
+                                if m_a is not None and bool(
+                                    _np_lc.any(_np_lc.asarray(m_a, dtype=bool))
+                                ):
+                                    lp_has_any_exp = True
+                                    break
+                if not lp_has_any_exp:
+                    orig_h_del(holder_obj, lp_l, branch_name=branch_name)
+        except Exception:
+            pass
+
+    orig_h_set_input = Holder.set_input
+    if not getattr(orig_h_set_input, "_ltss_csra_cache_inv", False):
+
+        def _is_noop_h_write(sim_n, h_n, p_n, arr_n, bn_n):
+            if sim_n is None or h_n is None:
+                return False
+            if getattr(h_n.variable, "is_neutralized", False):
+                return False
+            v_nm = getattr(h_n.variable, "name", None)
+            if not isinstance(v_nm, str) or (
+                not v_nm.startswith("medicaid_ltss_") and "_medicaid_ltss_" not in v_nm
+            ):
+                return False
+            if v_nm in (
+                "medicaid_ltss_csra",
+                "medicaid_ltss_is_hospital_inpatient",
+                "medicaid_ltss_long_term_care_insurance_income",
+                "medicaid_ltss_home_ownership_share",
+                "medicaid_ltss_home_ownership_share_numerator",
+                "medicaid_ltss_home_ownership_share_denominator",
+            ):
+                return False
+            try:
+                import numpy as _np_noop
+                from policyengine_core import periods as _pe_noop
+
+                p_o = p_n if isinstance(p_n, _pe_noop.Period) else _pe_noop.period(p_n)
+                if p_o not in h_n.get_input_periods(branch_name=bn_n):
+                    return False
+                prev_v = h_n.get_array(p_o, branch_name=bn_n)
+                if prev_v is None:
+                    return False
+                prev_a = _np_noop.asarray(prev_v)
+                new_a = _np_noop.asarray(arr_n)
+                if new_a.ndim == 0 and prev_a.ndim > 0:
+                    new_a = _np_noop.broadcast_to(new_a, prev_a.shape)
+                if prev_a.shape != new_a.shape:
+                    return False
+                if _np_noop.issubdtype(prev_a.dtype, _np_noop.floating):
+                    new_cast = new_a.astype(prev_a.dtype, copy=False)
+                    if not _np_noop.array_equal(prev_a, new_cast, equal_nan=True):
+                        return False
+                    # If float64 has non-zero precision beyond float32, do not
+                    # treat as a no-op in case a residual carrier tracks it.
+                    if _np_noop.issubdtype(new_a.dtype, _np_noop.floating):
+                        arr64 = new_a.astype(_np_noop.float64, copy=False)
+                        if not _np_noop.array_equal(
+                            arr64, new_cast.astype(_np_noop.float64), equal_nan=True
+                        ):
+                            return False
+                elif not _np_noop.array_equal(prev_a, new_a):
+                    return False
+                from policyengine_us.tools.ltss_inputs import (
+                    LTSS_EXPLICIT_MARKER_MAP as _LTSS_EM_NOOP,
+                    LTSS_PRECISION_MAP as _LTSS_PM_NOOP,
+                    _compute_residual_f32 as _calc_res_noop,
+                )
+
+                if v_nm in _LTSS_PM_NOOP:
+                    res_h = sim_n.get_holder(_LTSS_PM_NOOP[v_nm])
+                    prev_lo = (
+                        res_h.get_array(p_o, branch_name=bn_n)
+                        if res_h is not None
+                        and p_o in res_h.get_input_periods(branch_name=bn_n)
+                        else None
+                    )
+                    if prev_lo is None:
+                        return False
+                    new_lo = _calc_res_noop(new_a)
+                    if not _np_noop.array_equal(
+                        _np_noop.asarray(prev_lo),
+                        _np_noop.asarray(new_lo),
+                        equal_nan=True,
+                    ):
+                        return False
+                for mk_nm in (
+                    _LTSS_SPARSE_MARKER_MAP.get(v_nm),
+                    _LTSS_EM_NOOP.get(v_nm),
+                ):
+                    if (
+                        mk_nm is not None
+                        and mk_nm in sim_n.tax_benefit_system.variables
+                    ):
+                        mk_h = sim_n.get_holder(mk_nm)
+                        if mk_h is None or p_o not in mk_h.get_input_periods(
+                            branch_name=bn_n
+                        ):
+                            return False
+                        mk_a = mk_h.get_array(p_o, branch_name=bn_n)
+                        if mk_a is None or not bool(
+                            _np_noop.all(_np_noop.asarray(mk_a, dtype=bool))
+                        ):
+                            return False
+                return True
+            except Exception:
+                return False
+
+        @wraps(orig_h_set_input)
+        def wrapped_h_set_input(self, period, array, branch_name="default"):
+            v_name_s = getattr(self.variable, "name", None)
+            sim_s = getattr(self, "simulation", None)
+            is_live_rt = (
+                not _IN_CSRA_BUILD.get()
+                and sim_s is not None
+                and (
+                    getattr(sim_s, "_ltss_init_done", False)
+                    or getattr(sim_s, "parent_branch", None) is not None
+                )
+            )
+            is_noop_h = is_live_rt and _is_noop_h_write(
+                sim_s, self, period, array, branch_name
+            )
+            res = orig_h_set_input(self, period, array, branch_name=branch_name)
+            # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
+            # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
+            if getattr(self.variable, "is_neutralized", False):
+                return res
+            if is_noop_h:
+                return res
+            if is_live_rt:
+                # Batch 6 R60 P2 #4 & R66 P2 #1: direct Holder.set_input writes on
+                # age, pregnancy, ABD, or LTSS inputs must record _ltss_set_inputs
+                # identically to Simulation.set_input and clear stale derived caches.
+                try:
+                    from policyengine_core import periods as _pe_h_set
+
+                    _p_h_set = _pe_h_set.period(period)
+                    _rec_h = getattr(self, "_ltss_set_inputs", None)
+                    self._ltss_set_inputs = (
+                        frozenset(_rec_h) if _rec_h is not None else frozenset()
+                    ) | {(branch_name, _p_h_set)}
+                except Exception:
+                    pass
+                if v_name_s in (
+                    "is_ssi_aged_blind_disabled",
+                    "is_in_foster_care",
+                    "is_child_of_medicaid_caretaker",
+                    "current_pregnancy_month",
+                    "pregnant_months",
+                    "medicaid_ltss_pregnancy_months",
+                    "is_pregnant",
+                    "monthly_age",
+                ):
+                    _invalidate_csra_sim_caches(self, branch_name=branch_name)
+                elif v_name_s in (
+                    "age",
+                    "birth_year",
+                    "social_security_birth_month",
+                    "social_security_birth_day",
+                ):
+                    # Evict derived monthly_age and final pathway/eligibility
+                    # outputs on direct Holder.set_input(age/birth_year) without
+                    # prematurely clearing unrelated income-holder derived caches
+                    # before Simulation.set_input's own disk-preserving cleanup.
+                    _fc_a = getattr(sim_s, "_fast_cache", None)
+                    if isinstance(_fc_a, dict):
+                        _fc_a.clear()
+                    _bns_a = {branch_name, getattr(sim_s, "branch_name", "default")}
+                    _anc_a = sim_s
+                    _seen_anc_a = set()
+                    while _anc_a is not None and id(_anc_a) not in _seen_anc_a:
+                        _seen_anc_a.add(id(_anc_a))
+                        _abn_a = getattr(_anc_a, "branch_name", None)
+                        if _abn_a is not None:
+                            _bns_a.add(_abn_a)
+                        _anc_a = getattr(_anc_a, "parent_branch", None)
+                    for _dv_a in (
+                        "age",
+                        "birth_year",
+                        "social_security_birth_month",
+                        "social_security_birth_day",
+                        "monthly_age",
+                        "is_aged",
+                        "is_ssi_aged",
+                        "is_ssi_disabled",
+                        "is_ssi_aged_blind_disabled",
+                        "is_child_of_medicaid_caretaker",
+                        "is_medicaid_aged_blind_disabled",
+                        "medicaid_ltss_financial_pathway",
+                        "is_medicaid_ltss_income_eligible",
+                        "medicaid_ltss_csra_resource_eligible",
+                        "medicaid_ltss_home_equity_eligible",
+                        "is_medicaid_ltss_financial_threshold_eligible",
+                    ):
+                        try:
+                            _dh_a = sim_s.get_holder(_dv_a)
+                        except Exception:
+                            _dh_a = None
+                        if _dh_a is None:
+                            continue
+                        _in_a = set()
+                        for _bn_i in _bns_a:
+                            try:
+                                _in_a.update(_dh_a.get_input_periods(branch_name=_bn_i))
+                            except Exception:
+                                pass
+                        for _bn_i in _bns_a:
+                            try:
+                                _kn_a = set(_dh_a.get_known_periods(branch_name=_bn_i))
+                            except Exception:
+                                continue
+                            for _pd_a in _kn_a - _in_a:
+                                _pop_exact_derived_period(_dh_a, _pd_a, _bn_i, _in_a)
+            marker_v_s = _LTSS_SPARSE_MARKER_MAP.get(v_name_s)
+            if marker_v_s is not None:
+                # Batch 6 R60 P2 #3 & R64 P2 #3: only synthesize all-True
+                # explicit marker on live post-init writes (never during flat
+                # dataset or variable-map loading, regardless of input key
+                # order) for ALL sparse LTSS flags (including CSRA and KY/OK/AR
+                # timing markers).
+                if is_live_rt:
+                    try:
+                        exp_h_s = sim_s.get_holder(marker_v_s)
+                        if exp_h_s is not None and not exp_h_s.variable.is_neutralized:
+                            import numpy as _np_set
+
+                            orig_h_set_input(
+                                exp_h_s,
+                                period,
+                                _np_set.ones(self.population.count, dtype=bool),
+                                branch_name=branch_name,
+                            )
+                    except Exception:
+                        pass
+                    _drop_unmarked_later_ltci_carry(
+                        self, period, branch_name=branch_name
+                    )
+                _invalidate_csra_sim_caches(self, branch_name=branch_name)
+            elif isinstance(v_name_s, str) and (
+                v_name_s.startswith("medicaid_ltss_") or "_medicaid_ltss_" in v_name_s
+            ):
+                _invalidate_csra_sim_caches(self, branch_name=branch_name)
+            return res
+
+        wrapped_h_set_input._ltss_csra_cache_inv = True
+        Holder.set_input = wrapped_h_set_input
+
+    orig_h_del = Holder.delete_arrays
+    if not getattr(orig_h_del, "_ltss_csra_cache_inv", False):
+
+        @wraps(orig_h_del)
+        def wrapped_h_del(self, period=None, *args, **kwargs):
+            res = orig_h_del(self, period, *args, **kwargs)
+            bn_d = args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
+            # Batch 6 R70 P2 #2: discard deleted (branch, period) entries from
+            # _ltss_set_inputs so deleting a named-branch ABD override restores
+            # sparse parent/root eligibility instead of treating it as explicit.
+            _rec_d = getattr(self, "_ltss_set_inputs", None)
+            if _rec_d:
+                try:
+                    if period is None:
+                        self._ltss_set_inputs = frozenset(
+                            e for e in _rec_d if e[0] != bn_d
+                        )
+                    else:
+                        from policyengine_core import periods as _pe_h_del
+
+                        _p_h_del = _pe_h_del.period(period)
+                        self._ltss_set_inputs = frozenset(
+                            e
+                            for e in _rec_d
+                            if not (
+                                e[0] == bn_d
+                                and e[1].start >= _p_h_del.start
+                                and e[1].stop <= _p_h_del.stop
+                            )
+                        )
+                except Exception:
+                    pass
+            sim_d = getattr(self, "simulation", None)
+            if sim_d is not None:
+                # Batch 6 R60 P2 #1: bump _ltss_csra_del_epoch and clear
+                # _ltss_csra_resolved_cache on ANY holder deletion (e.g.,
+                # deleting a snapshot cents override to expose a dollar snapshot)
+                # so clones never inherit stale resolved CSRA arrays.
+                sim_d._ltss_csra_del_epoch = (
+                    getattr(sim_d, "_ltss_csra_del_epoch", 0) + 1
+                )
+                rc_d = getattr(sim_d, "_ltss_csra_resolved_cache", None)
+                if isinstance(rc_d, dict) and rc_d:
+                    rc_d.clear()
+            v_name_d = getattr(self.variable, "name", None)
+            marker_v_d = _LTSS_SPARSE_MARKER_MAP.get(v_name_d)
+            if marker_v_d is not None:
+                _drop_unmarked_later_ltci_carry(self, period, branch_name=bn_d)
+                try:
+                    exp_h_d = (
+                        sim_d.get_holder(marker_v_d) if sim_d is not None else None
+                    )
+                    if exp_h_d is not None:
+                        orig_h_del(exp_h_d, period, branch_name=bn_d)
+                except Exception:
+                    pass
+                _invalidate_csra_sim_caches(self, branch_name=bn_d)
+            elif v_name_d in (
+                "is_ssi_aged_blind_disabled",
+                "is_in_foster_care",
+                "is_child_of_medicaid_caretaker",
+                "current_pregnancy_month",
+                "pregnant_months",
+                "medicaid_ltss_pregnancy_months",
+                "is_pregnant",
+                "monthly_age",
+                "age",
+                "birth_year",
+                "social_security_birth_month",
+                "social_security_birth_day",
+            ) or (
+                isinstance(v_name_d, str)
+                and (
+                    v_name_d.startswith("medicaid_ltss_")
+                    or "_medicaid_ltss_" in v_name_d
+                )
+            ):
+                if (
+                    v_name_d
+                    in (
+                        "age",
+                        "birth_year",
+                        "social_security_birth_month",
+                        "social_security_birth_day",
+                    )
+                    and sim_d is not None
+                ):
+                    _bns_da = {bn_d, getattr(sim_d, "branch_name", "default")}
+                    _anc_da = sim_d
+                    _seen_anc_da = set()
+                    while _anc_da is not None and id(_anc_da) not in _seen_anc_da:
+                        _seen_anc_da.add(id(_anc_da))
+                        _abn_da = getattr(_anc_da, "branch_name", None)
+                        if _abn_da is not None:
+                            _bns_da.add(_abn_da)
+                        _anc_da = getattr(_anc_da, "parent_branch", None)
+                    for _dv_da in (
+                        "age",
+                        "birth_year",
+                        "social_security_birth_month",
+                        "social_security_birth_day",
+                        "monthly_age",
+                        "is_aged",
+                        "is_ssi_aged",
+                        "is_ssi_disabled",
+                        "is_ssi_aged_blind_disabled",
+                        "is_child_of_medicaid_caretaker",
+                        "is_medicaid_aged_blind_disabled",
+                    ):
+                        try:
+                            _dh_da = sim_d.get_holder(_dv_da)
+                        except Exception:
+                            _dh_da = None
+                        if _dh_da is None:
+                            continue
+                        _in_da = set()
+                        for _bn_i in _bns_da:
+                            try:
+                                _in_da.update(
+                                    _dh_da.get_input_periods(branch_name=_bn_i)
+                                )
+                            except Exception:
+                                pass
+                        for _bn_i in _bns_da:
+                            try:
+                                _kn_da = set(
+                                    _dh_da.get_known_periods(branch_name=_bn_i)
+                                )
+                            except Exception:
+                                continue
+                            for _pd_da in _kn_da - _in_da:
+                                _pop_exact_derived_period(_dh_da, _pd_da, _bn_i, _in_da)
+                _invalidate_csra_sim_caches(self, branch_name=bn_d)
+            return res
+
+        wrapped_h_del._ltss_csra_cache_inv = True
+        Holder.delete_arrays = wrapped_h_del
+
+    from policyengine_core.simulations.simulation import Simulation as CoreSimClone
+
+    orig_sim_calc_priv = getattr(CoreSimClone, "_calculate", None)
+    if callable(orig_sim_calc_priv) and not getattr(
+        orig_sim_calc_priv, "_tracks_ltss_csra_calc", False
+    ):
+
+        @wraps(orig_sim_calc_priv)
+        def wrapped_sim_calc_priv(self, *args, **kwargs):
+            tok_c = _IN_CSRA_CALC.set(True)
+            try:
+                return orig_sim_calc_priv(self, *args, **kwargs)
+            finally:
+                _IN_CSRA_CALC.reset(tok_c)
+
+        wrapped_sim_calc_priv._tracks_ltss_csra_calc = True
+        CoreSimClone._calculate = wrapped_sim_calc_priv
+
+    orig_sim_clone = CoreSimClone.clone
+    if not getattr(orig_sim_clone, "_clones_ltss_csra_resolved_cache", False):
+
+        @wraps(orig_sim_clone)
+        def wrapped_sim_clone(self, *args, **kwargs):
+            cloned = orig_sim_clone(self, *args, **kwargs)
+            src_rc = getattr(self, "_ltss_csra_resolved_cache", None)
+            new_rc = {}
+            if isinstance(src_rc, dict) and src_rc:
+                src_h = None
+                dst_h = None
+                try:
+                    src_h = self.get_holder("medicaid_ltss_csra")
+                    dst_h = cloned.get_holder("medicaid_ltss_csra")
+                except Exception:
+                    pass
+                if src_h is not None and dst_h is not None:
+                    src_hid = id(src_h)
+                    dst_hid = id(dst_h)
+                    src_epoch = (
+                        getattr(self, "_input_epoch", None),
+                        getattr(self, "_inputs_set", None),
+                        getattr(self, "_ltss_csra_del_epoch", 0),
+                    )
+                    dst_epoch = (
+                        getattr(cloned, "_input_epoch", None),
+                        getattr(cloned, "_inputs_set", None),
+                        getattr(cloned, "_ltss_csra_del_epoch", 0),
+                    )
+                    bs_src = getattr(src_h, "_branch_storing", None)
+                    bs_dst = getattr(dst_h, "_branch_storing", None)
+                    for (hid, bn_c, pk_c), (
+                        entry_epoch,
+                        entry_bs,
+                        arr_c,
+                    ) in src_rc.items():
+                        if hid != src_hid:
+                            continue
+                        if entry_epoch != src_epoch:
+                            continue
+                        if callable(bs_src) and bs_src(pk_c, bn_c) != entry_bs:
+                            continue
+                        import numpy as _np_csra
+
+                        arr_cp = _np_csra.array(arr_c, copy=True)
+                        arr_cp.setflags(write=False)
+                        new_rc[(dst_hid, bn_c, pk_c)] = (
+                            dst_epoch,
+                            bs_dst(pk_c, bn_c) if callable(bs_dst) else None,
+                            arr_cp,
+                        )
+            cloned._ltss_csra_resolved_cache = new_rc
+            return cloned
+
+        wrapped_sim_clone._clones_ltss_csra_resolved_cache = True
+        CoreSimClone.clone = wrapped_sim_clone
+
+    orig_expand = SimulationBuilder.expand_axes
+    if getattr(orig_expand, "_reconciles_ltci_multidim", False):
+        return
+
+    @wraps(orig_expand)
+    def wrapped_expand_axes(self, *args, **kwargs):
+        pending_payload = _PENDING_LTCI_MULTIDIM.get()
+        sentinel_p = _CSRA_SENTINEL_PERIOD.get()
+        if pending_payload is None:
+            result_np = orig_expand(self, *args, **kwargs)
+            if sentinel_p is not None:
+                _CSRA_SENTINEL_PERIOD.set(None)
+                _csra_ph = self.input_buffer.get(
+                    "medicaid_ltss_va_aid_and_attendance_income"
+                )
+                if isinstance(_csra_ph, dict) and sentinel_p in _csra_ph:
+                    _csra_ph.pop(sentinel_p, None)
+                    if not _csra_ph:
+                        self.input_buffer.pop(
+                            "medicaid_ltss_va_aid_and_attendance_income", None
+                        )
+            return result_np
+        _PENDING_LTCI_MULTIDIM.set(None)
+        expected_sig, pending = pending_payload
+        result = orig_expand(self, *args, **kwargs)
+        if sentinel_p is not None:
+            _CSRA_SENTINEL_PERIOD.set(None)
+            _csra_ph2 = self.input_buffer.get(
+                "medicaid_ltss_va_aid_and_attendance_income"
+            )
+            if isinstance(_csra_ph2, dict) and sentinel_p in _csra_ph2:
+                _csra_ph2.pop(sentinel_p, None)
+                if not _csra_ph2:
+                    self.input_buffer.pop(
+                        "medicaid_ltss_va_aid_and_attendance_income", None
+                    )
+        import numpy as np
+
+        ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+        marker_key = "medicaid_ltss_ltci_explicit_input_marker"
+        if ltci_key not in getattr(self, "variable_entities", {}):
+            return result
+        axes = getattr(self, "axes", None) or []
+        entity = self.get_variable_entity(ltci_key)
+        step = int(self.entity_counts[entity.plural])
+        actual_sig = (
+            len(axes),
+            tuple(int(dim[0]["count"]) for dim in axes if dim),
+            step,
+        )
+        if actual_sig != expected_sig:
+            return result
+        cell_count = 1
+        for dim in axes:
+            if dim:
+                cell_count *= int(dim[0]["count"])
+        variable = entity.get_variable(ltci_key)
+        has_marker = entity.get_variable(marker_key) is not None
+        if len(axes) > 1:
+            linspaces = [
+                np.linspace(0, int(dim[0]["count"]) - 1, num=int(dim[0]["count"]))
+                for dim in axes
+            ]
+            meshes = [m.reshape(cell_count) for m in np.meshgrid(*linspaces)]
+        else:
+            meshes = [np.arange(cell_count, dtype=np.float64)]
+
+        def _eval_axis_grid(dim_i, ax_min, ax_max, ax_cnt):
+            if ax_cnt <= 1:
+                return np.full(cell_count, float(ax_min), dtype=np.float64)
+            return float(ax_min) + meshes[dim_i] * (
+                float(ax_max) - float(ax_min)
+            ) / float(ax_cnt - 1)
+
+        cleanup_sentinels = []
+        for entry in pending:
+            if entry[0] == "cleanup_sentinel":
+                cleanup_sentinels.append(entry[1])
+                continue
+            if entry[0] == "check_consistent":
+                _, p_idx_chk, po_chk, spec_chk, cov_chk = entry
+                if spec_chk[0] == "static":
+                    exp_vals = np.full(cell_count, float(spec_chk[1]), dtype=np.float64)
+                else:
+                    _, d_chk, mn_chk, mx_chk, cnt_chk = spec_chk
+                    exp_vals = _eval_axis_grid(d_chk, mn_chk, mx_chk, cnt_chk)
+                cov_sum_chk = np.zeros(cell_count, dtype=np.float64)
+                for mp_chk in cov_chk:
+                    arr_chk = self.get_input(ltci_key, str(mp_chk))
+                    if arr_chk is None:
+                        continue
+                    if arr_chk.size == step:
+                        cov_sum_chk += float(arr_chk[p_idx_chk])
+                    else:
+                        cov_sum_chk += np.asarray(
+                            arr_chk[p_idx_chk::step], dtype=np.float64
+                        )
+                if not np.all(np.abs(exp_vals - cov_sum_chk) <= 1e-3):
+                    raise ValueError(
+                        f"Inconsistent input: variable {ltci_key} has already been set for all months contained in period {po_chk}, and value {exp_vals} provided for {po_chk} doesn't match the total ({cov_sum_chk})."
+                    )
+                continue
+            if entry[0] == "synth_carry":
+                _, p_idx_c, win_src, dst_mp, factor_c = entry
+                src_kind = win_src[0]
+                if src_kind == "buffer_month":
+                    src_arr = self.get_input(ltci_key, str(win_src[1]))
+                    if src_arr is None:
+                        continue
+                    if src_arr.size == step:
+                        src_vals = np.full(
+                            cell_count, float(src_arr[p_idx_c]), dtype=np.float64
+                        )
+                    else:
+                        src_vals = np.asarray(src_arr[p_idx_c::step], dtype=np.float64)
+                elif src_kind in ("axis_1mo", "axis_raw"):
+                    dim_c, mn_c, mx_c, cnt_c = win_src[1]
+                    src_vals = _eval_axis_grid(dim_c, mn_c, mx_c, cnt_c)
+                elif src_kind == "axis_div":
+                    dim_c, mn_c, mx_c, cnt_c, cov_c, n_rem_c = win_src[1]
+                    ann_vals = _eval_axis_grid(dim_c, mn_c, mx_c, cnt_c)
+                    cov_sum_c = np.zeros(cell_count, dtype=np.float64)
+                    for mp_c in cov_c:
+                        c_arr = self.get_input(ltci_key, str(mp_c))
+                        if c_arr is None:
+                            continue
+                        if c_arr.size == step:
+                            cov_sum_c += float(c_arr[p_idx_c])
+                        else:
+                            cov_sum_c += np.asarray(
+                                c_arr[p_idx_c::step], dtype=np.float64
+                            )
+                    src_vals = (ann_vals - cov_sum_c) / float(n_rem_c)
+                else:
+                    continue
+                carried_vals = src_vals * float(factor_c)
+                dst_str = str(dst_mp)
+                dst_arr = self.get_input(ltci_key, dst_str)
+                if dst_arr is None:
+                    dst_arr = variable.default_array(cell_count * step)
+                else:
+                    dst_arr = np.array(dst_arr, copy=True)
+                    if dst_arr.size == step:
+                        dst_arr = np.tile(dst_arr, cell_count)
+                dst_arr[p_idx_c::step] = carried_vals.astype(dst_arr.dtype)
+                self.input_buffer.setdefault(ltci_key, {})[dst_str] = dst_arr
+                if has_marker:
+                    m_arr = self.get_input(marker_key, dst_str)
+                    if m_arr is not None:
+                        if m_arr.size == step:
+                            m_arr = np.tile(m_arr, cell_count)
+                        else:
+                            m_arr = np.array(m_arr, copy=True)
+                        m_arr[p_idx_c::step] = False
+                        self.input_buffer.setdefault(marker_key, {})[dst_str] = m_arr
+                continue
+            p_idx, _yp, annual_spec, covered_months, rem_months = entry
+            if not rem_months:
+                continue
+            if annual_spec[0] == "static":
+                annual_vals = np.full(
+                    cell_count, float(annual_spec[1]), dtype=np.float64
+                )
+            else:
+                _, dim_i, ax_min, ax_max, ax_cnt = annual_spec
+                annual_vals = _eval_axis_grid(dim_i, ax_min, ax_max, ax_cnt)
+            covered_sum = np.zeros(cell_count, dtype=np.float64)
+            for mp in covered_months:
+                arr = self.get_input(ltci_key, str(mp))
+                if arr is None:
+                    continue
+                if arr.size == step:
+                    covered_sum += float(arr[p_idx])
+                else:
+                    covered_sum += np.asarray(arr[p_idx::step], dtype=np.float64)
+            rem_vals = (annual_vals - covered_sum) / float(len(rem_months))
+            for rm in rem_months:
+                rm_str = str(rm)
+                arr = self.get_input(ltci_key, rm_str)
+                if arr is None:
+                    arr = variable.default_array(cell_count * step)
+                elif arr.size == step:
+                    arr = np.tile(arr, cell_count)
+                else:
+                    arr = np.array(arr, copy=True)
+                arr[p_idx::step] = rem_vals.astype(arr.dtype)
+                self.input_buffer.setdefault(ltci_key, {})[rm_str] = arr
+                if has_marker:
+                    m_arr = self.get_input(marker_key, rm_str)
+                    if m_arr is None:
+                        m_arr = np.zeros(cell_count * step, dtype=bool)
+                    elif m_arr.size == step:
+                        m_arr = np.tile(m_arr, cell_count)
+                    else:
+                        m_arr = np.array(m_arr, copy=True)
+                    m_arr[p_idx::step] = True
+                    self.input_buffer.setdefault(marker_key, {})[rm_str] = m_arr
+        for sentinel_p in cleanup_sentinels:
+            if ltci_key in self.input_buffer:
+                self.input_buffer[ltci_key].pop(sentinel_p, None)
+                if not self.input_buffer[ltci_key]:
+                    self.input_buffer.pop(ltci_key, None)
+        return result
+
+    wrapped_expand_axes._reconciles_ltci_multidim = True
+    SimulationBuilder.expand_axes = wrapped_expand_axes
+
+
+_install_ltci_multidim_hook()
+
+
 class CountryTaxBenefitSystem(TaxBenefitSystem):
     """
     The tax-benefit system for the United States.
@@ -154,6 +1320,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
     variables_dir = COUNTRY_DIR / "variables"
     _social_security_input_compatibility = True
+    _ltss_home_share_sync = True
+    _ltss_input_sync = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",
@@ -163,7 +1331,1767 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     modelled_policies = COUNTRY_DIR / "programs.yaml"
 
     def preprocess_situation(self, situation, default_period=None):
-        return infer_missing_marital_units(situation, default_period, self)
+        _PENDING_LTCI_MULTIDIM.set(None)
+        import math
+        import numpy as np
+
+        situation = infer_missing_marital_units(situation, default_period, self)
+        people = situation.get("people")
+        if isinstance(people, dict):
+            from policyengine_core import periods as pe_periods
+
+            def _parse_period(raw_p):
+                if raw_p is None:
+                    return None
+                try:
+                    return pe_periods.period(str(raw_p))
+                except Exception:
+                    return None
+
+            default_period_obj = _parse_period(default_period)
+            if default_period_obj is not None and str(default_period_obj) != str(
+                default_period
+            ):
+                from policyengine_core.periods import ETERNITY as _PE_ETERNITY
+
+                canon_dp = str(default_period_obj)
+                for ent_plural in (
+                    "people",
+                    "households",
+                    "families",
+                    "tax_units",
+                    "marital_units",
+                    "spm_units",
+                ):
+                    ent_dict = situation.get(ent_plural)
+                    if not isinstance(ent_dict, dict):
+                        continue
+                    for inst_data in ent_dict.values():
+                        if not isinstance(inst_data, dict):
+                            continue
+                        for k_var, raw_v in list(inst_data.items()):
+                            if (
+                                k_var == "members"
+                                or raw_v is None
+                                or isinstance(raw_v, dict)
+                            ):
+                                continue
+                            v_obj = self.variables.get(k_var)
+                            if (
+                                v_obj is not None
+                                and getattr(v_obj, "definition_period", None)
+                                != _PE_ETERNITY
+                            ):
+                                inst_data[k_var] = {canon_dp: raw_v}
+            num_key = "medicaid_ltss_home_ownership_share_numerator"
+            den_key = "medicaid_ltss_home_ownership_share_denominator"
+            ord_key = "medicaid_ltss_home_ownership_share"
+            if any(
+                isinstance(p_data, dict) and num_key in p_data
+                for p_data in people.values()
+            ):
+                for p_data in people.values():
+                    if not isinstance(p_data, dict):
+                        continue
+                    for k_var in (num_key, den_key, ord_key):
+                        raw_d = p_data.get(k_var)
+                        if isinstance(raw_d, dict):
+                            canon_d = {}
+                            needs_canon = False
+                            for k, v in raw_d.items():
+                                pk = _parse_period(k)
+                                ck = str(pk) if pk is not None else str(k)
+                                if ck != str(k):
+                                    needs_canon = True
+                                canon_d[ck] = v
+                            if needs_canon:
+                                p_data[k_var] = canon_d
+
+            axes_raw = situation.get("axes")
+            if isinstance(axes_raw, (list, tuple)):
+                norm_axes = []
+                for ax_group in axes_raw:
+                    if isinstance(ax_group, (list, tuple)):
+                        norm_group = []
+                        for ax in ax_group:
+                            if isinstance(ax, dict):
+                                ax_copy = dict(ax)
+                                raw_ax_p = ax_copy.get("period")
+                                if raw_ax_p is None and default_period is not None:
+                                    pk = _parse_period(default_period)
+                                    if pk is not None:
+                                        ax_copy["period"] = str(pk)
+                                elif raw_ax_p is not None:
+                                    pk = _parse_period(raw_ax_p)
+                                    if pk is not None and str(pk) != str(raw_ax_p):
+                                        ax_copy["period"] = str(pk)
+                                norm_group.append(ax_copy)
+                            else:
+                                norm_group.append(ax)
+                        norm_axes.append(norm_group)
+                    else:
+                        norm_axes.append(ax_group)
+                situation["axes"] = norm_axes
+
+            def _tag_omitted_sparse_zero_default_inputs(
+                var_name, omitted_sentinel=-0.0
+            ):
+                per_person_periods = {}
+                all_periods = set()
+                person_keys = list(people.keys())
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or var_name not in p_data:
+                        per_person_periods[pid] = set()
+                        continue
+                    raw_val = p_data[var_name]
+                    if raw_val is None:
+                        per_person_periods[pid] = set()
+                        continue
+                    if isinstance(raw_val, dict):
+                        ps = set()
+                        for k, v in list(raw_val.items()):
+                            if v is None:
+                                continue
+                            pk = _parse_period(k)
+                            if pk is not None:
+                                canon = str(pk)
+                                ps.add(canon)
+                                if canon != str(k):
+                                    raw_val[canon] = raw_val.pop(k)
+                        per_person_periods[pid] = ps
+                        all_periods.update(ps)
+                    elif default_period_obj is not None:
+                        canon = str(default_period_obj)
+                        per_person_periods[pid] = {canon}
+                        all_periods.add(canon)
+                    else:
+                        per_person_periods[pid] = set()
+                axes = situation.get("axes")
+                if isinstance(axes, (list, tuple)):
+                    for ax_group in axes:
+                        if not isinstance(ax_group, (list, tuple)):
+                            continue
+                        for ax in ax_group:
+                            if isinstance(ax, dict) and ax.get("name") == var_name:
+                                ax_p = _parse_period(ax.get("period") or default_period)
+                                ax_idx = ax.get("index", 0)
+                                if (
+                                    ax_p is not None
+                                    and isinstance(ax_idx, (int, np.integer))
+                                    and not isinstance(ax_idx, bool)
+                                    and 0 <= int(ax_idx) < len(person_keys)
+                                ):
+                                    canon = str(ax_p)
+                                    all_periods.add(canon)
+                                    per_person_periods.setdefault(
+                                        person_keys[int(ax_idx)], set()
+                                    ).add(canon)
+                if not all_periods:
+                    return
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict):
+                        continue
+                    missing = all_periods - per_person_periods.get(pid, set())
+                    if not missing:
+                        continue
+                    raw_val = p_data.get(var_name)
+                    if isinstance(raw_val, dict):
+                        target_d = raw_val
+                    elif raw_val is not None and default_period_obj is not None:
+                        target_d = {str(default_period_obj): raw_val}
+                    else:
+                        target_d = {}
+                    for p_str in missing:
+                        target_d[p_str] = omitted_sentinel
+                    p_data[var_name] = target_d
+
+            def _mark_explicit_sparse_inputs(var_name, marker_name):
+                per_person_periods = {}
+                all_periods = set()
+                person_keys = list(people.keys())
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or var_name not in p_data:
+                        per_person_periods[pid] = set()
+                        continue
+                    raw_val = p_data[var_name]
+                    if raw_val is None:
+                        per_person_periods[pid] = set()
+                        continue
+                    if isinstance(raw_val, dict):
+                        ps = set()
+                        for k, v in list(raw_val.items()):
+                            if v is None:
+                                continue
+                            pk = _parse_period(k)
+                            if pk is not None:
+                                canon = str(pk)
+                                ps.add(canon)
+                                if canon != str(k):
+                                    raw_val[canon] = raw_val.pop(k)
+                        per_person_periods[pid] = ps
+                        all_periods.update(ps)
+                    elif default_period_obj is not None:
+                        canon = str(default_period_obj)
+                        per_person_periods[pid] = {canon}
+                        all_periods.add(canon)
+                    else:
+                        per_person_periods[pid] = set()
+                axes = situation.get("axes")
+                if isinstance(axes, (list, tuple)):
+                    for ax_group in axes:
+                        if not isinstance(ax_group, (list, tuple)):
+                            continue
+                        for ax in ax_group:
+                            if isinstance(ax, dict) and ax.get("name") == var_name:
+                                ax_p = _parse_period(ax.get("period") or default_period)
+                                ax_idx = ax.get("index", 0)
+                                if (
+                                    ax_p is not None
+                                    and isinstance(ax_idx, (int, np.integer))
+                                    and not isinstance(ax_idx, bool)
+                                    and 0 <= int(ax_idx) < len(person_keys)
+                                ):
+                                    canon = str(ax_p)
+                                    all_periods.add(canon)
+                                    per_person_periods.setdefault(
+                                        person_keys[int(ax_idx)], set()
+                                    ).add(canon)
+                if not all_periods:
+                    return
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or marker_name in p_data:
+                        continue
+                    supplied = per_person_periods.get(pid, set())
+                    p_data[marker_name] = {
+                        p_str: (1 if p_str in supplied else 0) for p_str in all_periods
+                    }
+
+            _mark_explicit_sparse_inputs(
+                "medicaid_ltss_home_ownership_share",
+                "medicaid_ltss_home_ownership_share_explicit_marker",
+            )
+            _mark_explicit_sparse_inputs(
+                "medicaid_ltss_home_ownership_share_numerator",
+                "medicaid_ltss_home_ownership_share_numerator_explicit_marker",
+            )
+            _mark_explicit_sparse_inputs(
+                "medicaid_ltss_home_ownership_share_denominator",
+                "medicaid_ltss_home_ownership_share_denominator_explicit_marker",
+            )
+            for ssi_key in ("ssi_earned_income", "ssi_unearned_income"):
+                _tag_omitted_sparse_zero_default_inputs(ssi_key, omitted_sentinel=-0.0)
+
+            init_key = "medicaid_ltss_is_initial_eligibility_determination"
+            marker_key = "nm_medicaid_ltss_explicit_initial_determination"
+            axes = situation.get("axes")
+            swept_init_targets = []
+            swept_precision_targets = {k: set() for k, _ in _LTSS_PRECISION_PAIRS}
+            swept_explicit_targets = {k: set() for k, _ in _LTSS_EXPLICIT_MARKER_PAIRS}
+            if isinstance(axes, (list, tuple)):
+                person_keys = list(people.keys())
+                for dim in axes:
+                    if not isinstance(dim, (list, tuple)):
+                        continue
+                    for ax in dim:
+                        if not isinstance(ax, dict):
+                            continue
+                        ax_name = ax.get("name")
+                        ax_idx = ax.get("index", 0)
+                        ax_p = ax.get("period") or default_period
+                        if (
+                            ax_p is not None
+                            and isinstance(ax_idx, (int, np.integer))
+                            and not isinstance(ax_idx, bool)
+                            and 0 <= int(ax_idx) < len(person_keys)
+                        ):
+                            target = (person_keys[int(ax_idx)], str(ax_p))
+                            if ax_name == init_key:
+                                swept_init_targets.append(target)
+                            if ax_name in swept_precision_targets:
+                                swept_precision_targets[ax_name].add(target)
+                            if ax_name in swept_explicit_targets:
+                                swept_explicit_targets[ax_name].add(target)
+            if swept_init_targets or any(
+                isinstance(p_data, dict) and init_key in p_data
+                for p_data in people.values()
+            ):
+                for p_data in people.values():
+                    if not isinstance(p_data, dict) or init_key not in p_data:
+                        continue
+                    if marker_key in p_data:
+                        continue
+                    raw_init = p_data.get(init_key)
+                    if isinstance(raw_init, dict):
+                        marker_dict = {}
+                        for p_str, val in raw_init.items():
+                            if val is None:
+                                continue
+                            marker_dict[str(p_str)] = 1 if bool(val) else -1
+                        if marker_dict:
+                            p_data[marker_key] = marker_dict
+                    elif raw_init is not None and default_period is not None:
+                        p_data[marker_key] = {
+                            str(default_period): 1 if bool(raw_init) else -1
+                        }
+                for pid, ax_p_str in swept_init_targets:
+                    p_data = people.get(pid)
+                    if not isinstance(p_data, dict):
+                        continue
+                    existing = p_data.get(marker_key)
+                    if isinstance(existing, dict):
+                        existing.setdefault(ax_p_str, 1)
+                    elif existing is None:
+                        p_data[marker_key] = {ax_p_str: 1}
+            for base_key, m_key in _LTSS_EXPLICIT_MARKER_PAIRS:
+                swept_m = swept_explicit_targets[base_key]
+                if not swept_m and not any(
+                    isinstance(p_data, dict) and base_key in p_data
+                    for p_data in people.values()
+                ):
+                    continue
+                for pid, p_data in people.items():
+                    if (
+                        not isinstance(p_data, dict)
+                        or base_key not in p_data
+                        or m_key in p_data
+                    ):
+                        continue
+                    raw_val = p_data.get(base_key)
+                    if isinstance(raw_val, dict):
+                        m_dict = {
+                            str(p_str): True
+                            for p_str, v in raw_val.items()
+                            if v is not None
+                        }
+                        if m_dict:
+                            p_data[m_key] = m_dict
+                    elif raw_val is not None and default_period is not None:
+                        p_data[m_key] = {str(default_period): True}
+                for pid, ax_p_str in swept_m:
+                    p_data = people.get(pid)
+                    if not isinstance(p_data, dict):
+                        continue
+                    existing_m = p_data.get(m_key)
+                    if isinstance(existing_m, dict):
+                        existing_m.setdefault(ax_p_str, True)
+                    elif existing_m is None:
+                        p_data[m_key] = {ax_p_str: True}
+            for base_key, res_key in _LTSS_PRECISION_PAIRS:
+                if not any(
+                    isinstance(p_data, dict) and base_key in p_data
+                    for p_data in people.values()
+                ):
+                    continue
+                swept_set = swept_precision_targets[base_key]
+                force_write = (
+                    (base_key in _LTSS_DERIVED_PRECISION_KEYS)
+                    or (
+                        base_key
+                        in (
+                            "medicaid_ltss_home_market_value",
+                            "medicaid_ltss_home_encumbrances",
+                        )
+                    )
+                    or bool(swept_set)
+                )
+                for pid, p_data in people.items():
+                    if (
+                        not isinstance(p_data, dict)
+                        or base_key not in p_data
+                        or res_key in p_data
+                    ):
+                        continue
+                    raw_val = p_data.get(base_key)
+                    if isinstance(raw_val, dict):
+                        res_dict = {}
+                        any_nonzero = False
+                        for p_str, v in raw_val.items():
+                            if (
+                                v is None
+                                or isinstance(v, bool)
+                                or (pid, str(p_str)) in swept_set
+                            ):
+                                continue
+                            try:
+                                if isinstance(v, str):
+                                    from policyengine_core.tools import eval_expression
+
+                                    fv = float(eval_expression(v))
+                                else:
+                                    fv = float(v)
+                            except Exception:
+                                continue
+                            if not math.isfinite(fv):
+                                continue
+                            lo = float(np.float32(fv - float(np.float32(fv))))
+                            res_dict[str(p_str)] = lo
+                            if lo != 0.0:
+                                any_nonzero = True
+                        if res_dict and (any_nonzero or force_write):
+                            p_data[res_key] = res_dict
+                    elif (
+                        raw_val is not None
+                        and not isinstance(raw_val, bool)
+                        and default_period is not None
+                        and (pid, str(default_period)) not in swept_set
+                    ):
+                        try:
+                            if isinstance(raw_val, str):
+                                from policyengine_core.tools import eval_expression
+
+                                fv = float(eval_expression(raw_val))
+                            else:
+                                fv = float(raw_val)
+                        except Exception:
+                            fv = float("nan")
+                        if math.isfinite(fv):
+                            lo = float(np.float32(fv - float(np.float32(fv))))
+                            if lo != 0.0 or force_write:
+                                p_data[res_key] = {str(default_period): lo}
+        people = situation.get("people")
+        if isinstance(people, dict):
+            import numpy as np
+            from policyengine_core import periods as pe_periods
+
+            sparse_marker_pairs = (
+                ("medicaid_ltss_csra", "medicaid_ltss_csra_explicit_input_marker"),
+                (
+                    "ar_medicaid_ltss_is_month_of_institutional_entry",
+                    "ar_medicaid_ltss_entry_month_explicit_marker",
+                ),
+                (
+                    "ok_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ok_medicaid_ltss_minor_separation_explicit_marker",
+                ),
+                (
+                    "ky_medicaid_ltss_is_month_of_separation_from_parents",
+                    "ky_medicaid_ltss_minor_separation_explicit_marker",
+                ),
+                (
+                    "ky_medicaid_ltss_is_month_of_institutional_separation",
+                    "ky_medicaid_ltss_institutional_separation_explicit_marker",
+                ),
+                (
+                    "ky_medicaid_ltss_receives_magi_medicaid",
+                    "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker",
+                ),
+                (
+                    "medicaid_ltss_long_term_care_insurance_income",
+                    "medicaid_ltss_ltci_explicit_input_marker",
+                ),
+                (
+                    "medicaid_ltss_is_initial_eligibility_determination",
+                    "medicaid_ltss_initial_determination_explicit_marker",
+                ),
+            )
+            axes = situation.get("axes")
+            axes_list = None
+            axes_changed = False
+            if isinstance(axes, (list, tuple)):
+                axes_list = [
+                    [dict(ax) if isinstance(ax, dict) else ax for ax in dim]
+                    if isinstance(dim, (list, tuple))
+                    else dim
+                    for dim in axes
+                ]
+            person_keys = list(people.keys())
+            # Isolate per-person annual vs monthly LTCI inputs so another
+            # household's monthly input never alters an applicant's annual
+            # division (set_input_divide_by_period) or shadows an annual input
+            # under a formula-free set_input=None reform.
+            ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+            ltci_var = self.variables.get(ltci_key)
+            ltci_set_input = getattr(ltci_var, "set_input", None)
+            ltci_set_input_name = getattr(ltci_set_input, "__name__", "")
+
+            def _ltci_period_months(p_obj_in):
+                if p_obj_in.unit == "month" and p_obj_in.size >= 1:
+                    fm = p_obj_in.first_month
+                    return [fm.offset(i, "month") for i in range(p_obj_in.size)]
+                if p_obj_in.unit == "year" and p_obj_in.size >= 1:
+                    fm = p_obj_in.first_month
+                    return [fm.offset(i, "month") for i in range(12 * p_obj_in.size)]
+                return []
+
+            def _ltci_canon_period(raw_p_in):
+                # Core's SimulationBuilder round-trips period keys through str(),
+                # which normalizes e.g. "month:2026-01:12" to "2026" (unit="year")
+                # while keeping "month:2026-06:2" as unit="month".
+                return pe_periods.period(str(pe_periods.period(str(raw_p_in))))
+
+            def _ltci_is_divided(p_obj_in):
+                # Core invokes set_input_divide_by_period to split a multi-month
+                # period into monthly subperiods only when the variable's
+                # definition_period is MONTH and the input period unit differs
+                # (e.g. YEAR -> 12 months). For an annual-flow reform
+                # (definition_period == YEAR), sub-year periods like
+                # month:2026-01:2 map to a single annual period and must NOT
+                # be rewritten into separate monthly keys.
+                ltci_def_unit = getattr(ltci_var, "definition_period", "month")
+                return (
+                    ltci_set_input_name == "set_input_divide_by_period"
+                    and ltci_def_unit == "month"
+                    and p_obj_in.unit != "month"
+                    and len(_ltci_period_months(p_obj_in)) > 1
+                )
+
+            # Unconditionally canonicalize LTCI axis period strings (e.g.
+            # "year:2026:1" -> "2026") and reject out-of-range person indices
+            # (even when count=1, where NumPy would otherwise silently accept an
+            # empty slice and corrupt monthly carry/division).
+            n_people_ltci = len(people)
+            if axes_list is not None:
+                for dim in axes_list:
+                    if not isinstance(dim, list):
+                        continue
+                    for ax in dim:
+                        if isinstance(ax, dict) and ax.get("name") == ltci_key:
+                            ax_i_chk = ax.get("index", 0)
+                            if isinstance(ax_i_chk, bool):
+                                raise ValueError(
+                                    f"Axis index {ax_i_chk!r} must be an integer, not bool, on {ltci_key}"
+                                )
+                            if isinstance(ax_i_chk, (int, np.integer)) and not (
+                                0 <= int(ax_i_chk) < n_people_ltci
+                            ):
+                                raise ValueError(
+                                    f"Axis index {ax_i_chk} out of range for {n_people_ltci} people on {ltci_key}"
+                                )
+                            raw_ax_p = ax.get("period")
+                            if raw_ax_p is not None:
+                                try:
+                                    canon_ax_p = str(_ltci_canon_period(raw_ax_p))
+                                    if str(raw_ax_p) != canon_ax_p:
+                                        ax["period"] = canon_ax_p
+                                        axes_changed = True
+                                except Exception:
+                                    pass
+
+            ltci_month_periods = set()
+            ltci_divided_periods = set()
+            ltci_nondiv_multi_periods = set()
+
+            for pid, p_data in people.items():
+                if not isinstance(p_data, dict) or ltci_key not in p_data:
+                    continue
+                raw_v = p_data[ltci_key]
+                raw_keys = (
+                    list(raw_v.keys())
+                    if isinstance(raw_v, dict)
+                    else (
+                        [str(default_period)]
+                        if raw_v is not None and default_period is not None
+                        else []
+                    )
+                )
+                for raw_p in raw_keys:
+                    if isinstance(raw_v, dict) and raw_v[raw_p] is None:
+                        continue
+                    try:
+                        p_obj = _ltci_canon_period(raw_p)
+                        ms_p = _ltci_period_months(p_obj)
+                        if len(ms_p) == 1:
+                            ltci_month_periods.add(ms_p[0])
+                        elif len(ms_p) > 1:
+                            if _ltci_is_divided(p_obj):
+                                ltci_divided_periods.add(p_obj)
+                            else:
+                                ltci_nondiv_multi_periods.add(p_obj)
+                    except Exception:
+                        pass
+            if axes_list is not None:
+                for dim in axes_list:
+                    if not isinstance(dim, list):
+                        continue
+                    for ax in dim:
+                        if (
+                            isinstance(ax, dict)
+                            and ax.get("name") == ltci_key
+                            and _is_valid_ltci_axis(ax, n_people_ltci)
+                        ):
+                            ax_p = ax.get("period") or default_period
+                            if ax_p is not None:
+                                try:
+                                    p_obj = _ltci_canon_period(ax_p)
+                                    ms_p = _ltci_period_months(p_obj)
+                                    if len(ms_p) == 1:
+                                        ltci_month_periods.add(ms_p[0])
+                                    elif len(ms_p) > 1:
+                                        if _ltci_is_divided(p_obj):
+                                            ltci_divided_periods.add(p_obj)
+                                        else:
+                                            ltci_nondiv_multi_periods.add(p_obj)
+                                except Exception:
+                                    pass
+
+            # Transitive closure of divided (year-unit) LTCI periods
+            # intersecting any 1-month LTCI input/axis or another distinct
+            # divided period. Same-unit multi-month inputs (e.g.
+            # month:2026-06:2) and set_input=None multi-month inputs are
+            # never divided — they are preserved intact and synthesized via
+            # exact Core carry/uprating for any target 1-month period written
+            # by another applicant.
+            affected_divided = set()
+            if ltci_divided_periods and (
+                ltci_month_periods
+                or len(ltci_divided_periods) >= 2
+                or (n_people_ltci >= 2 and ltci_nondiv_multi_periods)
+            ):
+                div_months_map = {
+                    mp: set(_ltci_period_months(mp)) for mp in ltci_divided_periods
+                }
+                affected_months = set(ltci_month_periods)
+                div_list = list(ltci_divided_periods)
+                # When multiple applicants supply divided LTCI inputs in
+                # different periods (e.g. A in 2025, B in 2026), Core's zero
+                # padding on B's later year overwrites A's carry/uprating
+                # unless both divided periods are isolated into monthly rows.
+                if n_people_ltci >= 2 and (
+                    len(ltci_divided_periods) >= 2 or ltci_nondiv_multi_periods
+                ):
+                    for mp_div in ltci_divided_periods:
+                        affected_divided.add(mp_div)
+                        affected_months.update(div_months_map[mp_div])
+                for idx_i, mp_i in enumerate(div_list):
+                    ms_i = div_months_map[mp_i]
+                    for mp_j in div_list[idx_i + 1 :]:
+                        if ms_i & div_months_map[mp_j]:
+                            affected_divided.add(mp_i)
+                            affected_divided.add(mp_j)
+                            affected_months.update(ms_i)
+                            affected_months.update(div_months_map[mp_j])
+                changed_aff = True
+                while changed_aff:
+                    changed_aff = False
+                    for mp_div in ltci_divided_periods:
+                        if mp_div in affected_divided:
+                            continue
+                        ms_m = div_months_map[mp_div]
+                        if ms_m & affected_months:
+                            affected_divided.add(mp_div)
+                            affected_months.update(ms_m)
+                            changed_aff = True
+
+            ltci_sentinel_periods = set()
+            ltci_carry_synthetic_pairs = set()
+            need_ltci_isolation = (
+                ltci_set_input_name == "set_input_divide_by_period"
+                or ltci_set_input is None
+            ) and (
+                bool(affected_divided)
+                or (
+                    bool(ltci_month_periods)
+                    and (bool(ltci_divided_periods) or bool(ltci_nondiv_multi_periods))
+                )
+                or (bool(ltci_nondiv_multi_periods) and len(people) > 1)
+            )
+            if need_ltci_isolation:
+                from policyengine_core import tools as _pe_tools
+
+                def _ltci_eval_float(raw_num):
+                    if isinstance(raw_num, str):
+                        raw_num = _pe_tools.eval_expression(raw_num)
+                    return float(raw_num)
+
+                ltci_v = self.variables.get(ltci_key)
+                ltci_has_adds_subs = ltci_v is not None and bool(
+                    getattr(ltci_v, "adds", None) or getattr(ltci_v, "subtracts", None)
+                )
+                ltci_can_uprate = (
+                    ltci_v is not None
+                    and getattr(ltci_v, "uprating", None) is not None
+                    and not ltci_has_adds_subs
+                )
+                ltci_can_carry = (
+                    bool(getattr(self, "auto_carry_over_input_variables", True))
+                    and ltci_v is not None
+                    and getattr(ltci_v, "calculate_output", None) is None
+                    and not ltci_has_adds_subs
+                )
+
+                # Collect valid LTCI axes per person across dimensions.
+                # Invalid / out-of-range axes are left untouched for Core to reject.
+                person_1mo_axes = {}
+                person_divided_axes = {}
+                person_divided_axis_order = {}
+                person_unaff_div_axes = {}
+                person_nondiv_axes = {}
+                axis_entries_by_dim = {}
+                if axes_list is not None:
+                    for dim_i, dim in enumerate(axes_list):
+                        if not isinstance(dim, list):
+                            continue
+                        for ax_pos, ax in enumerate(dim):
+                            if not (
+                                isinstance(ax, dict)
+                                and ax.get("name") == ltci_key
+                                and _is_valid_ltci_axis(ax, n_people_ltci)
+                            ):
+                                continue
+                            ax_p_r = ax.get("period") or default_period
+                            try:
+                                ax_p_o = _ltci_canon_period(ax_p_r)
+                            except Exception:
+                                continue
+                            ax_i = int(ax.get("index", 0))
+                            ms_a = _ltci_period_months(ax_p_o)
+                            ax_mn = float(ax["min"])
+                            ax_mx = float(ax["max"])
+                            ax_cnt = int(ax["count"])
+                            if len(ms_a) == 1:
+                                person_1mo_axes.setdefault(ax_i, {})[ms_a[0]] = (
+                                    dim_i,
+                                    ax_mn,
+                                    ax_mx,
+                                    ax_cnt,
+                                )
+                            elif _ltci_is_divided(ax_p_o):
+                                span_a = tuple(ms_a)
+                                if ax_p_o in affected_divided:
+                                    # Preserve first insertion position on repeated
+                                    # axes (matches Core's dict key ordering).
+                                    person_divided_axis_order.setdefault(
+                                        ax_i, {}
+                                    ).setdefault(span_a, (dim_i, ax_pos))
+                                    person_divided_axes.setdefault(ax_i, {})[span_a] = (
+                                        ax_p_o,
+                                        dim_i,
+                                        ax_pos,
+                                        ax,
+                                    )
+                                    axis_entries_by_dim.setdefault(dim_i, set()).add(
+                                        ax_pos
+                                    )
+                                else:
+                                    person_unaff_div_axes.setdefault(ax_i, {})[
+                                        span_a
+                                    ] = (
+                                        ax_p_o,
+                                        dim_i,
+                                        ax_pos,
+                                        ax_mn,
+                                        ax_mx,
+                                        ax_cnt,
+                                    )
+                            elif len(ms_a) > 1:
+                                person_nondiv_axes.setdefault(ax_i, {})[ax_p_o] = (
+                                    dim_i,
+                                    ax_mn,
+                                    ax_mx,
+                                    ax_cnt,
+                                )
+
+                pending_multidim = []
+                used_sentinel_months = {str(p_m) for p_m in ltci_month_periods}
+                rewritten_months = set()
+                person_cand_by_period = {}
+
+                def _alloc_sentinel():
+                    for s_yr in range(1800, 1850):
+                        for s_mo in range(1, 13):
+                            cand = f"{s_yr:04d}-{s_mo:02d}"
+                            if cand not in used_sentinel_months:
+                                used_sentinel_months.add(cand)
+                                ltci_sentinel_periods.add(cand)
+                                return cand
+                    return "1899-12"
+
+                for p_idx, (pid, p_data) in enumerate(people.items()):
+                    if not isinstance(p_data, dict):
+                        person_cand_by_period[p_idx] = {}
+                        continue
+                    has_static = ltci_key in p_data
+                    out_d = {}
+                    if has_static:
+                        raw_v = p_data[ltci_key]
+                        if isinstance(raw_v, dict):
+                            out_d = dict(raw_v)
+                        elif raw_v is not None and default_period is not None:
+                            out_d = {str(default_period): raw_v}
+                    p_1mo_ax = person_1mo_axes.get(p_idx, {})
+                    p_div_ax = person_divided_axes.get(p_idx, {})
+                    p_div_ax_ord = person_divided_axis_order.get(p_idx, {})
+                    p_unaff_ax = person_unaff_div_axes.get(p_idx, {})
+                    p_nondiv_ax = person_nondiv_axes.get(p_idx, {})
+
+                    static_1mo = {}
+                    static_div = {}
+                    static_div_keys = {}
+                    static_div_order = {}
+                    unaff_static_div = {}
+                    unaff_static_div_order = {}
+                    static_nondiv_multi = {}
+                    for order_pos, (k_orig, v_orig) in enumerate(list(out_d.items())):
+                        if v_orig is None:
+                            continue
+                        try:
+                            po_orig = _ltci_canon_period(k_orig)
+                        except Exception:
+                            continue
+                        ms_o = _ltci_period_months(po_orig)
+                        try:
+                            val_f = _ltci_eval_float(v_orig)
+                        except Exception:
+                            continue
+                        if len(ms_o) == 1:
+                            static_1mo[ms_o[0]] = (k_orig, val_f)
+                        elif _ltci_is_divided(po_orig):
+                            span_o = tuple(ms_o)
+                            if po_orig in affected_divided:
+                                static_div[span_o] = (po_orig, k_orig, val_f)
+                                static_div_keys.setdefault(span_o, []).append(k_orig)
+                                static_div_order.setdefault(span_o, order_pos)
+                            else:
+                                unaff_static_div[span_o] = (po_orig, ms_o, val_f)
+                                unaff_static_div_order.setdefault(span_o, order_pos)
+                        elif len(ms_o) > 1:
+                            static_nondiv_multi[po_orig] = val_f
+
+                    covered_months = set(static_1mo.keys()) | set(p_1mo_ax.keys())
+                    dynamic_months = set(p_1mo_ax.keys())
+                    static_month_vals = {
+                        mp_k: val_k
+                        for mp_k, (_, val_k) in static_1mo.items()
+                        if mp_k not in p_1mo_ax
+                    }
+
+                    # Per-person isolated input candidate pool for exact Core
+                    # carry/uprating synthesis.
+                    cands = {}
+                    for mp_k, (_, val_k) in static_1mo.items():
+                        cands[mp_k] = ("static", val_k)
+                    for mp_k, ax_spec_1 in p_1mo_ax.items():
+                        cands[mp_k] = ("axis_1mo", ax_spec_1)
+                    for po_s, val_s in static_nondiv_multi.items():
+                        cands[po_s] = ("static", val_s)
+                    for po_a, ax_spec_nd in p_nondiv_ax.items():
+                        cands[po_a] = ("axis_raw", ax_spec_nd)
+
+                    # Track unaffected earlier/other divided inputs (both static
+                    # and axis, e.g. 2025 annual sweep $12k-$24k) as read-only
+                    # carry/uprating sources in shortest-first order.
+                    if unaff_static_div or p_unaff_ax:
+                        u_queue = []
+                        for span_ua, (
+                            po_ua,
+                            dim_ua,
+                            pos_ua,
+                            mn_ua,
+                            mx_ua,
+                            cnt_ua,
+                        ) in p_unaff_ax.items():
+                            ord_ua = (
+                                unaff_static_div_order[span_ua]
+                                if span_ua in unaff_static_div_order
+                                else (100000 + dim_ua * 1000 + pos_ua)
+                            )
+                            u_queue.append(
+                                (
+                                    len(span_ua),
+                                    ord_ua,
+                                    "axis",
+                                    list(span_ua),
+                                    (dim_ua, mn_ua, mx_ua, cnt_ua),
+                                )
+                            )
+                        for span_us, (
+                            _po_us,
+                            ms_us,
+                            val_us,
+                        ) in unaff_static_div.items():
+                            if span_us in p_unaff_ax:
+                                continue
+                            u_queue.append(
+                                (
+                                    len(span_us),
+                                    unaff_static_div_order[span_us],
+                                    "static",
+                                    ms_us,
+                                    val_us,
+                                )
+                            )
+                        u_queue.sort(key=lambda item: (item[0], item[1]))
+                        for _un, _uo, u_kind, u_ms, u_pay in u_queue:
+                            u_cov = [m for m in u_ms if m in covered_months]
+                            u_rem = [m for m in u_ms if m not in covered_months]
+                            if not u_rem:
+                                continue
+                            covered_months.update(u_rem)
+                            if u_kind == "static":
+                                if axes_list and any(
+                                    m in dynamic_months for m in u_cov
+                                ):
+                                    dynamic_months.update(u_rem)
+                                    for um in u_rem:
+                                        cands[um] = (
+                                            "axis_div",
+                                            (
+                                                0,
+                                                float(u_pay),
+                                                float(u_pay),
+                                                1,
+                                                u_cov,
+                                                len(u_rem),
+                                            ),
+                                        )
+                                else:
+                                    u_cov_sum = sum(
+                                        static_month_vals.get(m, 0.0) for m in u_cov
+                                    )
+                                    u_per_mo = (float(u_pay) - u_cov_sum) / float(
+                                        len(u_rem)
+                                    )
+                                    for um in u_rem:
+                                        static_month_vals[um] = u_per_mo
+                                        cands[um] = ("static", u_per_mo)
+                            else:
+                                dim_ua, mn_ua, mx_ua, cnt_ua = u_pay
+                                dynamic_months.update(u_rem)
+                                for um in u_rem:
+                                    cands[um] = (
+                                        "axis_div",
+                                        (
+                                            dim_ua,
+                                            mn_ua,
+                                            mx_ua,
+                                            cnt_ua,
+                                            u_cov,
+                                            len(u_rem),
+                                        ),
+                                    )
+
+                    modified = False
+                    if static_div or p_div_ax:
+                        queue = []
+                        for span_a, (po_a, dim_i, ax_pos_a, ax_obj) in p_div_ax.items():
+                            if span_a in static_div:
+                                for rk in static_div_keys.get(span_a, ()):
+                                    out_d.pop(rk, None)
+                                modified = True
+                            ms_a = list(span_a)
+                            first_dim_a, first_pos_a = p_div_ax_ord.get(
+                                span_a, (dim_i, ax_pos_a)
+                            )
+                            ord_a = (
+                                static_div_order[span_a]
+                                if span_a in static_div_order
+                                else (100000 + first_dim_a * 1000 + first_pos_a)
+                            )
+                            queue.append(
+                                (
+                                    len(ms_a),
+                                    ord_a,
+                                    "axis",
+                                    po_a,
+                                    ms_a,
+                                    dim_i,
+                                    (ax_pos_a, ax_obj),
+                                )
+                            )
+                        for span_s, (po_s, k_s, val_s) in static_div.items():
+                            if span_s in p_div_ax:
+                                continue
+                            ms_s = list(span_s)
+                            queue.append(
+                                (
+                                    len(ms_s),
+                                    static_div_order[span_s],
+                                    "static",
+                                    po_s,
+                                    ms_s,
+                                    None,
+                                    (span_s, k_s, val_s),
+                                )
+                            )
+                        queue.sort(key=lambda item: (item[0], item[1]))
+
+                        for _n, _ord, kind, po_e, ms_e, dim_e, payload in queue:
+                            cov_for_e = [m for m in ms_e if m in covered_months]
+                            rem_for_e = [m for m in ms_e if m not in covered_months]
+                            covered_months.update(rem_for_e)
+                            if kind == "static":
+                                span_s, k_s, val_s = payload
+                                needs_dynamic = bool(
+                                    axes_list
+                                    and any(m in dynamic_months for m in cov_for_e)
+                                )
+                                if not rem_for_e:
+                                    # Check consistency against covered months
+                                    # without leaking cross-person zeros.
+                                    for rk in static_div_keys.get(span_s, (k_s,)):
+                                        out_d.pop(rk, None)
+                                    modified = True
+                                    if needs_dynamic:
+                                        pending_multidim.append(
+                                            (
+                                                "check_consistent",
+                                                p_idx,
+                                                po_e,
+                                                ("static", float(val_s)),
+                                                cov_for_e,
+                                            )
+                                        )
+                                    else:
+                                        cov_sum = sum(
+                                            static_month_vals.get(m, 0.0)
+                                            for m in cov_for_e
+                                        )
+                                        if abs(float(val_s) - cov_sum) > 1e-3:
+                                            raise ValueError(
+                                                f"Inconsistent input: variable {ltci_key} has already been set for all months contained in period {po_e}, and value {val_s} provided for {po_e} doesn't match the total ({cov_sum})."
+                                            )
+                                    continue
+                                for rk in static_div_keys.get(span_s, (k_s,)):
+                                    out_d.pop(rk, None)
+                                modified = True
+                                for rm in rem_for_e:
+                                    rewritten_months.add(rm)
+                                if needs_dynamic:
+                                    dynamic_months.update(rem_for_e)
+                                    pending_multidim.append(
+                                        (
+                                            p_idx,
+                                            po_e,
+                                            ("static", float(val_s)),
+                                            cov_for_e,
+                                            rem_for_e,
+                                        )
+                                    )
+                                    for rm in rem_for_e:
+                                        cands[rm] = ("buffer_month", rm)
+                                else:
+                                    cov_sum = sum(
+                                        static_month_vals.get(m, 0.0) for m in cov_for_e
+                                    )
+                                    per_mo = (float(val_s) - cov_sum) / float(
+                                        len(rem_for_e)
+                                    )
+                                    for rm in rem_for_e:
+                                        out_d[str(rm)] = per_mo
+                                        static_month_vals[rm] = per_mo
+                                        cands[rm] = ("static", per_mo)
+                            else:
+                                ax_pos_e, ax_obj_e = payload
+                                if not rem_for_e:
+                                    # Verify fully-covered axis consistency post-grid
+                                    # without leaking cross-person zeros into Core.
+                                    pending_multidim.append(
+                                        (
+                                            "check_consistent",
+                                            p_idx,
+                                            po_e,
+                                            (
+                                                "axis",
+                                                dim_e,
+                                                float(ax_obj_e["min"]),
+                                                float(ax_obj_e["max"]),
+                                                int(ax_obj_e["count"]),
+                                            ),
+                                            cov_for_e,
+                                        )
+                                    )
+                                    continue
+                                for rm in rem_for_e:
+                                    rewritten_months.add(rm)
+                                dynamic_months.update(rem_for_e)
+                                pending_multidim.append(
+                                    (
+                                        p_idx,
+                                        po_e,
+                                        (
+                                            "axis",
+                                            dim_e,
+                                            float(ax_obj_e["min"]),
+                                            float(ax_obj_e["max"]),
+                                            int(ax_obj_e["count"]),
+                                        ),
+                                        cov_for_e,
+                                        rem_for_e,
+                                    )
+                                )
+                                for rm in rem_for_e:
+                                    cands[rm] = ("buffer_month", rm)
+
+                    if modified:
+                        p_data[ltci_key] = out_d
+                    person_cand_by_period[p_idx] = cands
+
+                # Unified exact Core carry/uprating synthesis for every 1-month
+                # period that will exist in the LTCI holder (explicit 1-month
+                # inputs/axes OR rewritten divided months), matching Core's
+                # Simulation._calculate precedence, uprating factor, carry flag,
+                # and active-formula precedence.
+                ltci_def_unit = getattr(ltci_v, "definition_period", "month")
+                all_target_1mo = (
+                    set(ltci_month_periods) | set(rewritten_months)
+                    if ltci_def_unit == "month"
+                    else set()
+                )
+                if (
+                    ltci_def_unit == "month"
+                    and n_people_ltci >= 2
+                    and ltci_nondiv_multi_periods
+                ):
+                    for pm_nd in ltci_nondiv_multi_periods:
+                        if pm_nd.unit == "month" and pm_nd.size > 1:
+                            all_target_1mo.update(_ltci_period_months(pm_nd))
+                # If a variable uprates and any person supplies a month-unit
+                # input (single-month or multi-month span), Core's monthly
+                # uprating would outrank another person's newer raw non-month
+                # (e.g. annual) input unless that non-month input's months are
+                # also materialized for per-person carry isolation.
+                if (
+                    ltci_def_unit == "month"
+                    and n_people_ltci >= 2
+                    and ltci_can_uprate
+                    and all_target_1mo
+                ):
+                    earliest_1mo_start = min(m_it.start for m_it in all_target_1mo)
+                    for p_cands_i in person_cand_by_period.values():
+                        for cp_i in p_cands_i:
+                            if cp_i.unit != "month" and cp_i.stop >= earliest_1mo_start:
+                                all_target_1mo.update(_ltci_period_months(cp_i))
+                if (
+                    ltci_def_unit == "month"
+                    and all_target_1mo
+                    and (ltci_can_uprate or ltci_can_carry)
+                ):
+                    synth_targets = sorted(
+                        (tm for tm in all_target_1mo if ltci_v.get_formula(tm) is None),
+                        key=lambda m_it: m_it.start,
+                    )
+                    for p_idx, (pid, p_data) in enumerate(people.items()):
+                        if not isinstance(p_data, dict):
+                            continue
+                        cands_map = person_cand_by_period.get(p_idx, {})
+                        if not cands_map:
+                            continue
+                        own_1mo = {
+                            cp
+                            for cp in cands_map
+                            if cp.unit == "month" and cp.size == 1
+                        }
+                        cands_items = list(cands_map.items())
+                        p_dict = None
+                        for tm in synth_targets:
+                            if tm in own_1mo:
+                                continue
+                            win_p = None
+                            win_src = None
+                            factor = 1.0
+                            if ltci_can_uprate:
+                                earlier_same_unit = [
+                                    (cp, csrc)
+                                    for cp, csrc in cands_items
+                                    if cp.unit == "month" and cp.start < tm.start
+                                ]
+                                if earlier_same_unit:
+                                    win_p, win_src = max(
+                                        earlier_same_unit,
+                                        key=lambda it: _core_latest_input_key(
+                                            it[0], "month"
+                                        ),
+                                    )
+                                    factor = _core_uprating_factor(
+                                        self.parameters,
+                                        ltci_v.uprating,
+                                        win_p.start,
+                                        tm.start,
+                                        user=f"Variable {ltci_v.name}",
+                                    )
+                            if win_p is None and ltci_can_carry:
+                                carry_cands = [
+                                    (cp, csrc)
+                                    for cp, csrc in cands_items
+                                    if cp.start <= tm.start
+                                ]
+                                if carry_cands:
+                                    win_p, win_src = max(
+                                        carry_cands,
+                                        key=lambda it: _core_latest_input_key(
+                                            it[0], "month"
+                                        ),
+                                    )
+                                    factor = 1.0
+                            if win_p is None:
+                                continue
+                            tm_s = str(tm)
+                            if win_src[0] == "static":
+                                if p_dict is None:
+                                    cur_v = p_data.get(ltci_key)
+                                    if isinstance(cur_v, dict):
+                                        p_dict = dict(cur_v)
+                                    elif (
+                                        cur_v is not None and default_period is not None
+                                    ):
+                                        p_dict = {str(default_period): cur_v}
+                                    else:
+                                        p_dict = {}
+                                p_dict[tm_s] = float(win_src[1]) * float(factor)
+                                ltci_carry_synthetic_pairs.add((pid, tm_s))
+                            elif axes_list:
+                                pending_multidim.append(
+                                    ("synth_carry", p_idx, win_src, tm, factor)
+                                )
+                                ltci_carry_synthetic_pairs.add((pid, tm_s))
+                        if p_dict is not None:
+                            p_data[ltci_key] = p_dict
+
+                if axes_list is not None and any(axis_entries_by_dim.values()):
+                    new_axes = []
+                    old_dim_to_new_dim = {}
+                    for dim_i, dim in enumerate(axes_list):
+                        if not isinstance(dim, list):
+                            old_dim_to_new_dim[dim_i] = len(new_axes)
+                            new_axes.append(dim)
+                            continue
+                        drop_positions = axis_entries_by_dim.get(dim_i, set())
+                        if not drop_positions:
+                            old_dim_to_new_dim[dim_i] = len(new_axes)
+                            new_axes.append(dim)
+                            continue
+                        new_dim = []
+                        dropped_axes = []
+                        for ax_pos, ax in enumerate(dim):
+                            if ax_pos not in drop_positions:
+                                new_dim.append(ax)
+                            else:
+                                dropped_axes.append(ax)
+                        if not new_dim and dropped_axes:
+                            ref_ax = dropped_axes[0]
+                            dim_cnt = int(ref_ax.get("count", 1))
+                            has_pending_for_dim = any(
+                                (
+                                    e[0]
+                                    not in (
+                                        "cleanup_sentinel",
+                                        "synth_carry",
+                                        "check_consistent",
+                                    )
+                                    and e[2][0] == "axis"
+                                    and e[2][1] == dim_i
+                                )
+                                or (
+                                    e[0] == "check_consistent"
+                                    and e[3][0] == "axis"
+                                    and e[3][1] == dim_i
+                                )
+                                or (
+                                    e[0] == "synth_carry"
+                                    and e[2][0] in ("axis_1mo", "axis_raw", "axis_div")
+                                    and e[2][1][0] == dim_i
+                                )
+                                for e in pending_multidim
+                            )
+                            if dim_cnt > 1 or has_pending_for_dim:
+                                sentinel_str = _alloc_sentinel()
+                                const_ax = dict(ref_ax)
+                                const_ax["period"] = sentinel_str
+                                const_ax["min"] = 0.0
+                                const_ax["max"] = 0.0
+                                new_dim.append(const_ax)
+                                pending_multidim.append(
+                                    ("cleanup_sentinel", sentinel_str)
+                                )
+                            else:
+                                axes_changed = True
+                                continue
+                        old_dim_to_new_dim[dim_i] = len(new_axes)
+                        new_axes.append(new_dim)
+                        axes_changed = True
+                    if pending_multidim:
+                        remapped_pending = []
+                        for entry in pending_multidim:
+                            if entry[0] == "cleanup_sentinel":
+                                remapped_pending.append(entry)
+                            elif entry[0] == "check_consistent":
+                                _, p_idx_e, po_e, spec_e, cov_e = entry
+                                if spec_e[0] == "axis":
+                                    _, old_d, ax_mn, ax_mx, ax_c = spec_e
+                                    new_d = old_dim_to_new_dim.get(old_d, old_d)
+                                    spec_e = ("axis", new_d, ax_mn, ax_mx, ax_c)
+                                remapped_pending.append(
+                                    ("check_consistent", p_idx_e, po_e, spec_e, cov_e)
+                                )
+                            elif entry[0] == "synth_carry":
+                                _, p_idx_e, win_src_e, tm_e, fac_e = entry
+                                if win_src_e[0] in ("axis_1mo", "axis_raw", "axis_div"):
+                                    spec_t = win_src_e[1]
+                                    new_d = old_dim_to_new_dim.get(spec_t[0], spec_t[0])
+                                    win_src_e = (win_src_e[0], (new_d,) + spec_t[1:])
+                                remapped_pending.append(
+                                    ("synth_carry", p_idx_e, win_src_e, tm_e, fac_e)
+                                )
+                            elif entry[2][0] == "axis":
+                                p_idx_e, yp_e, spec_e, cov_e, rem_e = entry
+                                _, old_d, ax_mn, ax_mx, ax_c = spec_e
+                                new_d = old_dim_to_new_dim.get(old_d, old_d)
+                                remapped_pending.append(
+                                    (
+                                        p_idx_e,
+                                        yp_e,
+                                        ("axis", new_d, ax_mn, ax_mx, ax_c),
+                                        cov_e,
+                                        rem_e,
+                                    )
+                                )
+                            else:
+                                remapped_pending.append(entry)
+                        pending_multidim = remapped_pending
+                    if axes_changed:
+                        situation = dict(situation)
+                        if new_axes:
+                            situation["axes"] = new_axes
+                        else:
+                            situation.pop("axes", None)
+                        axes_list = new_axes if new_axes else None
+                if pending_multidim and axes_list:
+                    expected_sig = (
+                        len(axes_list),
+                        tuple(
+                            int(dim[0]["count"])
+                            for dim in axes_list
+                            if isinstance(dim, list) and dim
+                        ),
+                        len(people),
+                    )
+                    _install_ltci_multidim_hook()
+                    _PENDING_LTCI_MULTIDIM.set((expected_sig, pending_multidim))
+
+            for var_key, marker_key in sparse_marker_pairs:
+                all_periods = set()
+                person_periods = {}
+                for pid, p_data in people.items():
+                    if not isinstance(p_data, dict) or var_key not in p_data:
+                        continue
+                    raw_v = p_data[var_key]
+                    supplied = set()
+                    if isinstance(raw_v, dict):
+                        for raw_p, v in raw_v.items():
+                            if v is None:
+                                continue
+                            try:
+                                cp_s = str(pe_periods.period(str(raw_p)))
+                            except Exception:
+                                cp_s = str(raw_p)
+                            if (
+                                var_key == ltci_key
+                                and (pid, cp_s) in ltci_carry_synthetic_pairs
+                            ):
+                                continue
+                            supplied.add(cp_s)
+                    elif raw_v is not None and default_period is not None:
+                        try:
+                            supplied.add(str(pe_periods.period(str(default_period))))
+                        except Exception:
+                            supplied.add(str(default_period))
+                    person_periods[pid] = supplied
+                    all_periods.update(supplied)
+                if axes_list is not None:
+                    for dim in axes_list:
+                        if not isinstance(dim, list):
+                            continue
+                        for ax in dim:
+                            if isinstance(ax, dict) and ax.get("name") == var_key:
+                                ax_p = ax.get("period") or default_period
+                                ax_idx = ax.get("index", 0)
+                                if (
+                                    ax_p is not None
+                                    and isinstance(ax_idx, (int, np.integer))
+                                    and not isinstance(ax_idx, bool)
+                                    and 0 <= int(ax_idx) < len(person_keys)
+                                ):
+                                    try:
+                                        cp = str(pe_periods.period(str(ax_p)))
+                                    except Exception:
+                                        cp = str(ax_p)
+                                    if (
+                                        var_key == ltci_key
+                                        and cp in ltci_sentinel_periods
+                                    ):
+                                        continue
+                                    all_periods.add(cp)
+                                    person_periods.setdefault(
+                                        person_keys[int(ax_idx)], set()
+                                    ).add(cp)
+                if all_periods:
+                    expanded_periods = set(all_periods)
+                    if var_key == ltci_key and ltci_carry_synthetic_pairs:
+                        for _, synth_tm_s in ltci_carry_synthetic_pairs:
+                            expanded_periods.add(synth_tm_s)
+                    multi_strs_to_drop = set()
+                    if (
+                        var_key == ltci_key
+                        and ltci_set_input_name == "set_input_divide_by_period"
+                    ):
+                        parsed_all = {}
+                        for cp in all_periods:
+                            try:
+                                parsed_all[cp] = pe_periods.period(cp)
+                            except Exception:
+                                pass
+                        has_any_1mo = any(
+                            p_o.unit == "month" and p_o.size == 1
+                            for p_o in parsed_all.values()
+                        )
+                        if has_any_1mo:
+                            for m_cp, m_po in parsed_all.items():
+                                if m_po.unit != "month":
+                                    ms_c = _ltci_period_months(m_po)
+                                    if len(ms_c) > 1:
+                                        multi_strs_to_drop.add(m_cp)
+                                        for m_obj in ms_c:
+                                            expanded_periods.add(str(m_obj))
+                            expanded_periods -= multi_strs_to_drop
+                    elif var_key == "medicaid_ltss_csra":
+                        parsed_all = {}
+                        for cp in all_periods:
+                            try:
+                                parsed_all[cp] = pe_periods.period(cp)
+                            except Exception:
+                                pass
+                        # Always expand every non-single-month CSRA span (both in
+                        # people dicts and standalone axes) so per-person span
+                        # precedence never depends on another person's inputs,
+                        # dict key order, period aliases, or null entries.
+                        for m_cp, m_po in parsed_all.items():
+                            if m_po.unit != "month" or m_po.size > 1:
+                                ms_c = _ltci_period_months(m_po)
+                                if len(ms_c) > 1:
+                                    multi_strs_to_drop.add(m_cp)
+                                    for m_obj in ms_c:
+                                        expanded_periods.add(str(m_obj))
+                        if multi_strs_to_drop:
+                            expanded_periods -= multi_strs_to_drop
+                        def_cp_str = None
+                        if default_period is not None:
+                            try:
+                                def_cp_str = str(pe_periods.period(str(default_period)))
+                            except Exception:
+                                def_cp_str = str(default_period)
+                        people_keys_c = list(people.keys())
+                        # Track the narrowest fixed-input span (dur_days, -start_ord)
+                        # per (person_index, month_str) so broader CSRA axes never
+                        # overwrite narrower fixed awards on the same person.
+                        fixed_best_span = {}
+                        for p_idx_c, pid_c in enumerate(people_keys_c):
+                            p_data_c = people.get(pid_c)
+                            if not isinstance(p_data_c, dict):
+                                continue
+                            if var_key not in p_data_c:
+                                continue
+                            raw_vc = p_data_c.get(var_key)
+                            if raw_vc is None:
+                                p_data_c.pop(var_key, None)
+                                continue
+                            if not isinstance(raw_vc, dict):
+                                if def_cp_str is not None:
+                                    raw_vc = {def_cp_str: raw_vc}
+                                else:
+                                    continue
+                            resolved_items = []
+                            unparsed_vc = {}
+                            for rk_c, rv_c in raw_vc.items():
+                                if rv_c is None:
+                                    continue
+                                try:
+                                    ck_o = pe_periods.period(str(rk_c))
+                                except Exception:
+                                    unparsed_vc[rk_c] = rv_c
+                                    continue
+                                dur_days = (
+                                    (ck_o.stop.date - ck_o.start.date).days
+                                    if hasattr(ck_o.stop, "date")
+                                    and hasattr(ck_o.start, "date")
+                                    else 9999
+                                )
+                                start_ord = ck_o.start.year * 12 + ck_o.start.month
+                                resolved_items.append(
+                                    (dur_days, -start_ord, ck_o, rv_c)
+                                )
+                            # Narrowest span wins (single-month -> multi-month -> annual;
+                            # latest start wins ties); canonical month keys everywhere.
+                            resolved_items.sort(key=lambda it: (it[0], it[1]))
+                            new_vc = dict(unparsed_vc)
+                            for dur_d, neg_so, ck_o, rv_c in resolved_items:
+                                span_key = (dur_d, neg_so)
+                                if ck_o.unit == "month" and ck_o.size == 1:
+                                    m_s = str(ck_o)
+                                    if m_s not in new_vc:
+                                        new_vc[m_s] = rv_c
+                                        fixed_best_span[(p_idx_c, m_s)] = span_key
+                                else:
+                                    for m_obj in _ltci_period_months(ck_o):
+                                        m_s = str(m_obj)
+                                        if m_s not in new_vc:
+                                            new_vc[m_s] = rv_c
+                                            fixed_best_span[(p_idx_c, m_s)] = span_key
+                            p_data_c[var_key] = new_vc
+                        if multi_strs_to_drop and axes_list is not None:
+                            # Precompute the winning CSRA axis span per
+                            # (person_index, month_str) across ALL dimensions so
+                            # parallel/overlapping axes resolve narrowest-first
+                            # independently of declaration order and never
+                            # overwrite a narrower fixed input on the same person.
+                            ax_best_rank = {}
+                            ax_seq = 0
+                            for dim_c in axes_list:
+                                if not isinstance(dim_c, list):
+                                    continue
+                                for ax_c in dim_c:
+                                    if (
+                                        isinstance(ax_c, dict)
+                                        and ax_c.get("name") == var_key
+                                    ):
+                                        ax_seq += 1
+                                        ax_p_c = ax_c.get("period") or default_period
+                                        try:
+                                            ax_po_c = pe_periods.period(str(ax_p_c))
+                                        except Exception:
+                                            continue
+                                        ax_dur = (
+                                            (
+                                                ax_po_c.stop.date - ax_po_c.start.date
+                                            ).days
+                                            if hasattr(ax_po_c.stop, "date")
+                                            and hasattr(ax_po_c.start, "date")
+                                            else 9999
+                                        )
+                                        ax_so = (
+                                            ax_po_c.start.year * 12
+                                            + ax_po_c.start.month
+                                        )
+                                        ax_idx_c = int(ax_c.get("index", 0))
+                                        ax_rank = (ax_dur, -ax_so, -ax_seq)
+                                        ms_ax = (
+                                            [ax_po_c]
+                                            if (
+                                                ax_po_c.unit == "month"
+                                                and ax_po_c.size == 1
+                                            )
+                                            else _ltci_period_months(ax_po_c)
+                                        )
+                                        for m_obj in ms_ax:
+                                            k_am = (ax_idx_c, str(m_obj))
+                                            cur_r = ax_best_rank.get(k_am)
+                                            if cur_r is None or ax_rank < cur_r:
+                                                ax_best_rank[k_am] = ax_rank
+                            new_csra_axes = []
+                            csra_ax_changed = False
+                            ax_seq = 0
+                            for dim_c in axes_list:
+                                if not isinstance(dim_c, list):
+                                    new_csra_axes.append(dim_c)
+                                    continue
+                                new_dim_c = []
+                                for ax_c in dim_c:
+                                    if (
+                                        isinstance(ax_c, dict)
+                                        and ax_c.get("name") == var_key
+                                    ):
+                                        ax_seq += 1
+                                        ax_p_c = ax_c.get("period") or default_period
+                                        try:
+                                            ax_po_c = pe_periods.period(str(ax_p_c))
+                                            ax_cp_c = str(ax_po_c)
+                                        except Exception:
+                                            ax_po_c = None
+                                            ax_cp_c = str(ax_p_c)
+                                        if (
+                                            ax_po_c is not None
+                                            and ax_cp_c in multi_strs_to_drop
+                                        ):
+                                            ax_dur = (
+                                                (
+                                                    ax_po_c.stop.date
+                                                    - ax_po_c.start.date
+                                                ).days
+                                                if hasattr(ax_po_c.stop, "date")
+                                                and hasattr(ax_po_c.start, "date")
+                                                else 9999
+                                            )
+                                            ax_so = (
+                                                ax_po_c.start.year * 12
+                                                + ax_po_c.start.month
+                                            )
+                                            ax_idx_c = int(ax_c.get("index", 0))
+                                            ax_span = (ax_dur, -ax_so)
+                                            ax_rank = (ax_dur, -ax_so, -ax_seq)
+                                            for m_obj in _ltci_period_months(ax_po_c):
+                                                m_s = str(m_obj)
+                                                k_am = (ax_idx_c, m_s)
+                                                fix_sp = fixed_best_span.get(k_am)
+                                                if (
+                                                    fix_sp is not None
+                                                    and fix_sp < ax_span
+                                                ):
+                                                    continue
+                                                if ax_best_rank.get(k_am) != ax_rank:
+                                                    continue
+                                                ax_copy = dict(ax_c)
+                                                ax_copy["period"] = m_s
+                                                new_dim_c.append(ax_copy)
+                                            csra_ax_changed = True
+                                            continue
+                                    new_dim_c.append(ax_c)
+                                if not new_dim_c and dim_c:
+                                    # Batch 6 R60 P1 #1: Every month in this
+                                    # CSRA axis dimension was shadowed by
+                                    # narrower sweeps or fixed awards. Keep a
+                                    # zero-effect placeholder on a monthly-reset
+                                    # sentinel (1900-01, cleaned up right after
+                                    # expand_axes) so Core preserves the exact
+                                    # Cartesian dimension count without EVER
+                                    # overwriting winning CSRA sweeps or Core
+                                    # expression strings like "45000 + 1".
+                                    ax0 = dim_c[0]
+                                    ax_const = dict(ax0)
+                                    va_used_ps = set()
+
+                                    def _add_va_used(p_raw_u):
+                                        if p_raw_u is None:
+                                            return
+                                        s_u = str(p_raw_u).strip()
+                                        if not s_u:
+                                            return
+                                        va_used_ps.add(s_u)
+                                        try:
+                                            p_u = pe_periods.period(s_u)
+                                            va_used_ps.add(str(p_u))
+                                            cur_d = p_u.start
+                                            stop_d = p_u.stop
+                                            if cur_d is not None and stop_d is not None:
+                                                y_u, m_u = cur_d.year, cur_d.month
+                                                ey_u, em_u = stop_d.year, stop_d.month
+                                                steps_u = 0
+                                                while (y_u, m_u) <= (
+                                                    ey_u,
+                                                    em_u,
+                                                ) and steps_u < 240:
+                                                    va_used_ps.add(
+                                                        f"{y_u:04d}-{m_u:02d}"
+                                                    )
+                                                    m_u += 1
+                                                    if m_u > 12:
+                                                        m_u = 1
+                                                        y_u += 1
+                                                    steps_u += 1
+                                        except Exception:
+                                            pass
+
+                                    for _d_chk in axes_list:
+                                        if isinstance(_d_chk, list):
+                                            for _a_chk in _d_chk:
+                                                if (
+                                                    isinstance(_a_chk, dict)
+                                                    and _a_chk.get("name")
+                                                    == "medicaid_ltss_va_aid_and_attendance_income"
+                                                ):
+                                                    _ap_chk = (
+                                                        _a_chk.get("period")
+                                                        or default_period
+                                                    )
+                                                    _add_va_used(_ap_chk)
+                                    for _pd_chk in people.values():
+                                        if isinstance(_pd_chk, dict):
+                                            _va_v = _pd_chk.get(
+                                                "medicaid_ltss_va_aid_and_attendance_income"
+                                            )
+                                            if isinstance(_va_v, dict):
+                                                for _vk in _va_v:
+                                                    _add_va_used(_vk)
+                                            elif _va_v is not None:
+                                                _add_va_used(default_period)
+                                    sent_p = None
+                                    for _yr_s in range(1900, 1800, -1):
+                                        for _mo_s in range(1, 13):
+                                            _cand_s = f"{_yr_s:04d}-{_mo_s:02d}"
+                                            if _cand_s not in va_used_ps:
+                                                sent_p = _cand_s
+                                                break
+                                        if sent_p is not None:
+                                            break
+                                    if sent_p is None:
+                                        sent_p = "1800-01"
+                                    ax_const["name"] = (
+                                        "medicaid_ltss_va_aid_and_attendance_income"
+                                    )
+                                    ax_const["period"] = sent_p
+                                    ax_const["min"] = 0.0
+                                    ax_const["max"] = 0.0
+                                    new_dim_c.append(ax_const)
+                                    _CSRA_SENTINEL_PERIOD.set(sent_p)
+                                new_csra_axes.append(new_dim_c)
+                            if csra_ax_changed:
+                                axes_list = new_csra_axes
+                                axes_changed = True
+                    for pid, p_data in people.items():
+                        if not isinstance(p_data, dict):
+                            continue
+                        supplied = person_periods.get(pid, set())
+                        if (
+                            var_key in (ltci_key, "medicaid_ltss_csra")
+                            and multi_strs_to_drop
+                        ):
+                            supplied_expanded = {
+                                sp_s
+                                for sp_s in supplied
+                                if sp_s not in multi_strs_to_drop
+                            }
+                            for sp_s in supplied:
+                                if sp_s in multi_strs_to_drop:
+                                    try:
+                                        sp_o = pe_periods.period(sp_s)
+                                        for m_obj in _ltci_period_months(sp_o):
+                                            supplied_expanded.add(str(m_obj))
+                                    except Exception:
+                                        pass
+                        else:
+                            supplied_expanded = supplied
+                        m_dict = {}
+                        explicit_m_keys = set()
+                        raw_m_val = p_data.get(marker_key)
+                        if isinstance(raw_m_val, (bool, np.bool_)):
+                            for cp in expanded_periods:
+                                m_dict[cp] = bool(raw_m_val)
+                                explicit_m_keys.add(cp)
+                        elif isinstance(raw_m_val, dict):
+                            # Expand annual/multi-month explicit marker keys
+                            # first, then let exact month keys override them.
+                            _exact_m_entries = []
+                            for mk_k, mk_v in raw_m_val.items():
+                                if mk_v is None:
+                                    continue
+                                try:
+                                    mk_p = pe_periods.period(str(mk_k))
+                                    mk_ck = str(mk_p)
+                                except Exception:
+                                    mk_p = None
+                                    mk_ck = str(mk_k)
+                                if mk_p is not None and (
+                                    mk_p.unit != pe_periods.MONTH or mk_p.size != 1
+                                ):
+                                    for m_obj in _ltci_period_months(mk_p):
+                                        ms = str(m_obj)
+                                        m_dict[ms] = bool(mk_v)
+                                        explicit_m_keys.add(ms)
+                                else:
+                                    _exact_m_entries.append((mk_ck, mk_v))
+                            for mk_ck, mk_v in _exact_m_entries:
+                                m_dict[mk_ck] = mk_v
+                                explicit_m_keys.add(mk_ck)
+                        for cp in expanded_periods:
+                            if cp not in explicit_m_keys:
+                                m_dict[cp] = cp in supplied_expanded
+                        p_data[marker_key] = m_dict
+            if axes_changed and axes_list is not None:
+                situation["axes"] = axes_list
+        situation = _mark_ltss_explicit_marital_separation_inputs(
+            situation, default_period
+        )
+        return preprocess_ltss_mn_situation(
+            situation, default_period, tax_benefit_system=self
+        )
 
     def __init__(
         self,
@@ -225,7 +3153,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         total_uprated_variables = {
             name: variable.clone()
             for name, variable in variables_before_reforms.items()
-            if is_national_total_path(variable.uprating)
+            if is_national_total_path(variable.uprating, self.parameters)
         }
         series_before = derived_per_capita_series(self.parameters)
         series_copies = {
@@ -394,13 +3322,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
 
         Edits written directly into this system's objects, bypassing the
         methods that mark parameters modified, carry over into the derived
-        system (see ``can_derive_reform_systems``).
+        system (see ``can_derive_reform_systems``). The exception is a
+        per-capita series the build added or refreshed: derivation removes or
+        restores it, so a ``national_total: false`` marker written onto it
+        would not reach the derived system. Such a system raises instead of
+        deriving, whatever the reform, since what the reform uprates by is
+        not known before it is applied. A marker on the series' total, or on
+        a node above, stays in the copied tree, where the per-capita step
+        judges it against what the reformed system uprates by.
         """
         if not self.can_derive_reform_systems():
             raise ValueError(
                 "Only a system built without a reform, and unchanged since, "
                 "can derive reform systems; build CountryTaxBenefitSystem("
                 "reform=...) instead."
+            )
+        build = self._unreformed_build
+        # Derivation removes or restores these series below, before
+        # ``add_per_capita_uprating`` checks them, so check a marker on the
+        # series themselves here. One on a total or a node above stays in the
+        # copy, for the per-capita step to check.
+        current = parameters_without_detaching(self)
+        marked = sorted(
+            path
+            for path in build.per_capita_series_added
+            | build.per_capita_series_replaced.keys()
+            if carries_marker_itself(current, path)
+        )
+        if marked:
+            raise ScoringOnlyUpratingError(
+                f"{', '.join(marked)}: a per-capita series this system built "
+                f"now carries '{NATIONAL_TOTAL_MARKER}: false'. Nothing may "
+                "uprate by a series so marked, and deriving a reform system "
+                "would remove or replace the series before the per-capita step "
+                "checks it. Mark its total instead."
             )
         derived = plain_policy_copy(self)
         derived._unreformed_build = None
@@ -411,7 +3366,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # that another system reads this tree and any tracer a traced request
         # wrote there. A tree loaded from files has no mark (which reads as
         # unshared) and no tracer.
-        build = self._unreformed_build
         parameters = self.parameters.clone()
         parameters.__dict__.pop(SHARED_TREE_MARK, None)
         parameters.trace = False
@@ -448,7 +3402,55 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         derived._apply_reforms(reform, start_instant)
         return derived
 
+    def load_variable(self, variable_class, update=False):
+        """Register a variable, and reject one that uprates by a scoring-only
+        series (``check_no_scoring_only_uprating``).
+
+        Every registration passes through here, including a reform applied to
+        a running simulation or with ``apply_reform_set`` after the build,
+        neither of which reaches ``add_per_capita_uprating``. The check reads
+        the tree without the copy-on-write barrier, so a variable-only reform
+        still clones nothing. A rejected variable leaves the registry as it
+        was.
+        """
+        name = variable_class.__name__
+        replaced = self.variables.get(name)
+        variable = super().load_variable(variable_class, update)
+        if not variable.uprating:
+            return variable
+        parameters = parameters_without_detaching(self)
+        if parameters is None:
+            # Variables load before parameters during construction;
+            # ``add_per_capita_uprating`` checks them at the end of the build.
+            return variable
+        try:
+            check_no_scoring_only_uprating(
+                parameters, {f"Variable {name}": variable.uprating}
+            )
+        except ValueError:
+            if replaced is None:
+                del self.variables[name]
+            else:
+                self.variables[name] = replaced
+            raise
+        return variable
+
     def modify_parameters(self, modifier_function):
+        """Apply ``modifier_function`` as core does, then rebuild the
+        per-capita series a built system uprates by.
+
+        Core hands the modifier the live tree and keeps no copy, so a
+        modifier the per-capita step rejects (``ScoringOnlyUpratingError``)
+        has already changed it, and core's ``Simulation.apply_reform`` then
+        skips rebinding holders and clearing cached results, as it does for
+        any reform that raises. The rejected policy is neither the policy
+        before the reform nor the reform: build a new simulation. A
+        simulation that borrowed the shared default tree gets a private copy
+        as the reform first writes, so the shared tree is not changed, and
+        every calculation that runs still checks its variable's uprating
+        (``ScoringOnlyUpratingCheck``), so nothing calculates by a marked
+        series.
+        """
         result = super().modify_parameters(modifier_function)
         # Reforms applied after init (core's Simulation applies the reform
         # once more) must reach the derived per-capita series too.
@@ -470,7 +3472,7 @@ def _move_inputs_to_pre_response_variables(simulation):
         for known_period in holder.get_known_periods():
             array = holder.get_array(known_period)
             simulation.set_input(pre_response, known_period, array)
-            delete_input_values(holder, known_period)
+            holder.delete_arrays(known_period)
 
 
 def _sync_input_variables(simulation):
@@ -508,10 +3510,11 @@ def _sync_input_variables(simulation):
 def _rebuild_baseline_branch(simulation):
     """Branch a reformed simulation's baseline again, after the moves.
 
-    Core branches the baseline while it constructs a reformed simulation,
-    before the wrappers move inputs and backfill ``state_code``. The branch
-    therefore kept ``employment_income`` and ``weekly_hours_worked`` as
-    inputs, left ``employment_income_before_lsr`` and
+    Core branches the baseline while it constructs a reformed simulation
+    (from Core 3.41.0, when migrate_social_security_inputs first reads
+    ``baseline``), before the wrappers move inputs and backfill
+    ``state_code``. The branch therefore kept ``employment_income`` and
+    ``weekly_hours_worked`` as inputs, left ``employment_income_before_lsr`` and
     ``weekly_hours_worked_before_lsr`` empty, and kept the stale
     ``input_variables``. Its TANF counted no earnings, and the baseline
     marginal tax rate that labor supply responses compare against erased
@@ -529,10 +3532,21 @@ def _rebuild_baseline_branch(simulation):
     rebuilt.tracer = simulation.tracer
     rebuilt.tax_benefit_system = baseline.tax_benefit_system
     # Cloning bound holders to reform variables. Restoring policy must also
-    # restore those bindings and remove inputs that exist only in the reform.
+    # restore those bindings and drop holders and inputs the baseline policy
+    # cannot use, as core does for the baseline it builds.
     rebuilt._rebind_holders()
+    # As core's own baseline, this one runs under another system than the
+    # simulation whose list of input variables it copied, so it keeps its own.
+    rebuilt.input_variables = list(rebuilt.input_variables)
     rebuilt._isolate_parameter_tracing()
     simulation.baseline = rebuilt
+    # The rebuilt arm keeps that branch's policy and so its SPM provider.
+    # Before Core 3.41.0, Core's ``__init__`` built the branch, and the SPM
+    # mixin then told its provider which counties were not supplied as text.
+    # From 3.41.0 Core builds it only when something first reads ``baseline``
+    # (here, migrate_social_security_inputs), after the mixin has recorded
+    # them, so the arm accepted a mistyped county the reform arm rejects.
+    rebuilt._record_county_input_types()
 
 
 def _backfill_state_code_from_str(simulation):
@@ -564,7 +3578,607 @@ def _backfill_state_code_from_str(simulation):
         state_code_str.delete_arrays(known_period)
 
 
-class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
+def _mark_ltss_explicit_marital_separation_inputs(situation, default_period=None):
+    """Mark persons/periods where sparse LTSS inputs (marital_separation,
+    monthly_age) were explicitly provided.
+
+    Without explicit-input markers, passing
+    ``medicaid_ltss_is_month_of_marital_separation=False`` for one couple pads
+    other couples with ``False``, and passing ``monthly_age`` for one person
+    pads omitted adults with ``0`` while explicit ``monthly_age=0`` infants
+    must not be overwritten by annual ``age``'s default of ``40``.
+    """
+    if not isinstance(situation, dict):
+        return situation
+    people = situation.get("people")
+    if not isinstance(people, dict):
+        return situation
+    sparse_pairs = (
+        (
+            "medicaid_ltss_is_month_of_marital_separation",
+            "medicaid_ltss_marital_separation_explicit_marker",
+        ),
+        (
+            "monthly_age",
+            "medicaid_ltss_monthly_age_explicit_marker",
+        ),
+    )
+    axes = situation.get("axes")
+    active_pairs = []
+    for src_var, marker_var in sparse_pairs:
+        has_axis = isinstance(axes, (list, tuple)) and any(
+            isinstance(ax, dict) and ax.get("name") == src_var
+            for dim in axes
+            if isinstance(dim, (list, tuple))
+            for ax in dim
+        )
+        has_input = any(
+            isinstance(person_data, dict) and src_var in person_data
+            for person_data in people.values()
+        )
+        if has_axis or has_input:
+            active_pairs.append((src_var, marker_var, has_axis))
+    if not active_pairs:
+        return situation
+    situation = deepcopy(situation)
+    person_keys = list(situation["people"].keys())
+    for src_var, marker_var, has_axis in active_pairs:
+        for person_data in situation["people"].values():
+            if not isinstance(person_data, dict) or src_var not in person_data:
+                continue
+            raw_val = person_data[src_var]
+            if raw_val is None:
+                continue
+            if isinstance(raw_val, dict):
+                non_null_keys = [k for k, v in raw_val.items() if v is not None]
+                if not non_null_keys:
+                    continue
+                marker_map = person_data.get(marker_var)
+                if not isinstance(marker_map, dict):
+                    marker_map = {}
+                    person_data[marker_var] = marker_map
+                for pkey in non_null_keys:
+                    marker_map[pkey] = True
+            elif default_period is not None:
+                person_data[marker_var] = {str(default_period): True}
+            else:
+                person_data[marker_var] = True
+        if has_axis:
+            import numbers
+
+            for dim in situation["axes"]:
+                if not isinstance(dim, (list, tuple)):
+                    continue
+                for ax in dim:
+                    if not isinstance(ax, dict) or ax.get("name") != src_var:
+                        continue
+                    ax_idx = ax.get("index", 0)
+                    if ax_idx is None:
+                        ax_idx = 0
+                    ax_p = ax.get("period") or default_period
+                    if (
+                        isinstance(ax_idx, numbers.Integral)
+                        and not isinstance(ax_idx, bool)
+                        and 0 <= int(ax_idx) < len(person_keys)
+                    ):
+                        p_data = situation["people"][person_keys[int(ax_idx)]]
+                        if isinstance(p_data, dict):
+                            if ax_p is not None:
+                                marker_map = p_data.get(marker_var)
+                                if not isinstance(marker_map, dict):
+                                    marker_map = {}
+                                    p_data[marker_var] = marker_map
+                                marker_map[str(ax_p)] = True
+                            else:
+                                p_data[marker_var] = True
+    return situation
+
+
+_LTSS_SEP_INVALIDATION_VARS = (
+    "medicaid_ltss_va_aid_and_attendance_income",
+    "medicaid_ltss_excluded_impairment_related_work_expenses",
+    "medicaid_ltss_gross_earned_income",
+    "medicaid_ltss_gross_unearned_income",
+    "medicaid_ltss_qit_adjusted_earned_income",
+    "medicaid_ltss_qit_adjusted_unearned_income",
+    "medicaid_ltss_qit_adjusted_needs_based_income",
+    "medicaid_ltss_qit_adjusted_income",
+    "ia_medicaid_ltss_mait_invalid",
+    "ok_medicaid_ltss_income_trust_invalid",
+    "co_medicaid_ltss_income_trust_invalid",
+    "or_medicaid_ltss_income_trust_invalid",
+    "medicaid_ltss_special_income_limit",
+    "medicaid_ltss_financial_pathway",
+    "medicaid_ltss_assistance_unit_size",
+    "medicaid_ltss_individual_countable_income",
+    "medicaid_ltss_couple_countable_income",
+    "medicaid_ltss_countable_income",
+    "is_medicaid_ltss_income_eligible",
+    "medicaid_ltss_countable_resources",
+    "medicaid_ltss_community_spouse_countable_resources",
+    "medicaid_ltss_csra",
+    "medicaid_ltss_csra_resource_eligible",
+    "medicaid_ltss_home_equity_eligible",
+    "medicaid_ltss_mmmna",
+    "is_medicaid_ltss_financial_threshold_eligible",
+)
+
+from contextvars import ContextVar as _LtssContextVar
+
+_IN_LTSS_INVALIDATION = _LtssContextVar("_in_ltss_invalidation", default=False)
+
+
+def _invalidate_ltss_sep_dependents(simulation, period=None, exclude_var=None):
+    if _IN_LTSS_INVALIDATION.get():
+        return
+    inv_tok = _IN_LTSS_INVALIDATION.set(True)
+    try:
+        from policyengine_core import periods as pe_periods
+
+        period_obj = None
+        if period is not None:
+            try:
+                period_obj = pe_periods.period(period)
+            except Exception:
+                period_obj = period
+        branch_name = getattr(simulation, "branch_name", "default")
+        get_vis = getattr(simulation, "_get_visible_branch_names", None)
+        visible_branches = list(get_vis()) if callable(get_vis) else [branch_name]
+        _fast_cache = getattr(simulation, "_fast_cache", None)
+        # Clear carried-over and spanning non-input arrays (including annual
+        # aggregates and earlier same-year months reading the annual aggregate)
+        # on exclude_var itself (e.g., deleting July LTCI or resources). For
+        # lifetime (ETERNITY) inputs (e.g., disability before age 65), clear
+        # every cached year regardless of the dated mutation period.
+        excl_var_obj = (
+            simulation.tax_benefit_system.variables.get(exclude_var)
+            if exclude_var is not None
+            else None
+        )
+        if (
+            period_obj is None
+            or getattr(excl_var_obj, "definition_period", None) == pe_periods.ETERNITY
+            or getattr(period_obj, "unit", None) == pe_periods.ETERNITY
+        ):
+            cutoff_start = None
+        else:
+            cutoff_start = period_obj.this_year.start
+
+        # O(1) fast path for non-LTSS households: if this simulation explicitly
+        # recorded false for both LTSS flags (fresh simulations initialize both
+        # to False; legacy pickled simulations without these attributes fall
+        # through to scan existing holders), skip holder scanning completely.
+        if (
+            hasattr(simulation, "_ltss_ever_computed")
+            and hasattr(simulation, "_ltss_has_any_input")
+            and not (simulation._ltss_ever_computed or simulation._ltss_has_any_input)
+        ):
+            return
+
+        # Only inspect already-instantiated LTSS holders on this simulation
+        # (never scan all 8,000+ tax_benefit_system.variables when no LTSS
+        # holder has been touched — keeps non-LTSS counterfactuals O(1)).
+        ltss_holders = []
+        for pop in getattr(simulation, "populations", {}).values():
+            holders_map = getattr(pop, "_holders", None)
+            if not isinstance(holders_map, dict):
+                continue
+            for v_name, h_obj in list(holders_map.items()):
+                if (
+                    "medicaid_ltss" in v_name
+                    and v_name != exclude_var
+                    and not v_name.endswith("_explicit_marker")
+                ):
+                    ltss_holders.append((v_name, h_obj))
+        has_any_ltss_holder = bool(ltss_holders)
+        if not has_any_ltss_holder and (
+            exclude_var is None
+            or all(
+                exclude_var not in (getattr(p, "_holders", None) or {})
+                for p in getattr(simulation, "populations", {}).values()
+            )
+        ):
+            return
+
+        def _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name=None):
+            var_name = h_obj.variable.name
+            sp_fn = getattr(h_obj, "_storage_period", None)
+            st_p = sp_fn(inp_p) if callable(sp_fn) else inp_p
+            # Use ONLY this simulation/branch's own replay snapshot (copied at
+            # get_branch time) so post-branch writes on a live parent never
+            # promote a child's older raw disk cache into a replayable input.
+            uik = getattr(simulation, "_user_input_keys", None)
+            if uik is None or (
+                (var_name, vis_b, st_p) not in uik
+                and (var_name, vis_b, inp_p) not in uik
+            ):
+                return False
+            stores_ui = getattr(h_obj, "_stores_user_input", None)
+            if callable(stores_ui):
+                return bool(stores_ui(inp_p, vis_b, storage_name=storage_name))
+            return True
+
+        def _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
+            mem = getattr(h_obj, "_memory_storage", None)
+            disk = getattr(h_obj, "_disk_storage", None)
+            if mem is None and disk is None:
+                return False
+            if _is_recorded_user_input(
+                h_obj, inp_p, vis_b, storage_name="memory"
+            ) or _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk"):
+                return False
+            has_raw_here = any(
+                st is not None
+                and st.has(inp_p, vis_b)
+                and not st.is_derived(inp_p, vis_b)
+                for st in (mem, disk)
+            )
+            if not has_raw_here:
+                return False
+            try:
+                start_i = visible_branches.index(vis_b) + 1
+            except ValueError:
+                start_i = 0
+            return any(
+                _is_recorded_user_input(h_obj, inp_p, anc_b, storage_name="disk")
+                or _is_recorded_user_input(h_obj, inp_p, anc_b, storage_name="memory")
+                for anc_b in visible_branches[start_i:]
+            )
+
+        def _get_saved_slot(h_obj, inp_p, vis_b):
+            """Return (arr, is_user_input) preferring genuine user inputs over raw caches."""
+            if _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
+                return None, False
+            get_stored = getattr(h_obj, "get_stored_input", None)
+            if _is_recorded_user_input(h_obj, inp_p, vis_b):
+                if callable(get_stored):
+                    val = get_stored(inp_p, vis_b)
+                    if val is not None:
+                        return val, True
+                for loc, st_obj in (
+                    ("memory", getattr(h_obj, "_memory_storage", None)),
+                    ("disk", getattr(h_obj, "_disk_storage", None)),
+                ):
+                    if st_obj is not None and _is_recorded_user_input(
+                        h_obj, inp_p, vis_b, storage_name=loc
+                    ):
+                        val = st_obj.get(inp_p, vis_b)
+                        if val is not None:
+                            return val, True
+            for st_obj in (
+                getattr(h_obj, "_memory_storage", None),
+                getattr(h_obj, "_disk_storage", None),
+            ):
+                if (
+                    st_obj is not None
+                    and st_obj.has(inp_p, vis_b)
+                    and not st_obj.is_derived(inp_p, vis_b)
+                ):
+                    val = st_obj.get(inp_p, vis_b)
+                    if val is not None:
+                        return val, False
+            return None, False
+
+        def _get_all_stored_input_periods(h_obj, vis_b):
+            periods = set(h_obj.get_input_periods(branch_name=vis_b))
+            for loc, st_obj in (
+                ("memory", getattr(h_obj, "_memory_storage", None)),
+                ("disk", getattr(h_obj, "_disk_storage", None)),
+            ):
+                if st_obj is None:
+                    continue
+                known_bp = getattr(st_obj, "get_known_branch_periods", None)
+                if callable(known_bp):
+                    cand_ps = [p_s for sb, p_s in known_bp() if sb == vis_b]
+                else:
+                    cand_ps = list(st_obj.get_known_periods(vis_b))
+                for p_s in cand_ps:
+                    if p_s in periods:
+                        continue
+                    if _is_recorded_user_input(h_obj, p_s, vis_b, storage_name=loc):
+                        periods.add(p_s)
+                    elif st_obj.has(p_s, vis_b) and not st_obj.is_derived(p_s, vis_b):
+                        periods.add(p_s)
+            return periods
+
+        def _has_shadowing_memory_cache(h_obj, inp_p, vis_b):
+            if _is_shadowing_ancestor_disk_input(h_obj, inp_p, vis_b):
+                return True
+            mem = getattr(h_obj, "_memory_storage", None)
+            disk = getattr(h_obj, "_disk_storage", None)
+            if mem is None or disk is None:
+                return False
+            return (
+                mem.has(inp_p, vis_b)
+                and not mem.is_derived(inp_p, vis_b)
+                and not _is_recorded_user_input(
+                    h_obj, inp_p, vis_b, storage_name="memory"
+                )
+                and _is_recorded_user_input(h_obj, inp_p, vis_b, storage_name="disk")
+            )
+
+        def _restore_saved_slots(h_obj, saved_slots, vis_b):
+            for inp_p, (arr_c, is_ui) in saved_slots.items():
+                if is_ui:
+                    h_obj.set_input(inp_p, arr_c, branch_name=vis_b)
+                else:
+                    h_obj.put_in_cache(arr_c, inp_p, branch_name=vis_b, derived=False)
+
+        if (
+            exclude_var is not None
+            and period_obj is not None
+            and exclude_var in simulation.tax_benefit_system.variables
+        ):
+            self_h = simulation.get_holder(exclude_var)
+            if self_h is not None:
+                self_inputs = set(self_h.get_input_periods(branch_name=branch_name))
+                if isinstance(_fast_cache, dict):
+                    for k in [
+                        ck
+                        for ck in list(_fast_cache.keys())
+                        if isinstance(ck, tuple)
+                        and len(ck) >= 2
+                        and ck[0] == exclude_var
+                        and ck[1] not in self_inputs
+                        and (cutoff_start is None or ck[1].stop >= cutoff_start)
+                    ]:
+                        _fast_cache.pop(k, None)
+                for vis_branch in visible_branches:
+                    vis_self_in = set(self_h.get_input_periods(branch_name=vis_branch))
+                    all_self_in = _get_all_stored_input_periods(self_h, vis_branch)
+                    self_to_del = [
+                        p_k
+                        for p_k in list(
+                            self_h.get_known_periods(branch_name=vis_branch)
+                        )
+                        if (
+                            p_k not in vis_self_in
+                            or _has_shadowing_memory_cache(self_h, p_k, vis_branch)
+                        )
+                        and (cutoff_start is None or p_k.stop >= cutoff_start)
+                    ]
+                    if not self_to_del:
+                        continue
+                    saved_self_in = {}
+                    for inp_p in all_self_in:
+                        if any(
+                            inp_p.start <= td.stop and td.start <= inp_p.stop
+                            for td in self_to_del
+                        ):
+                            arr_c, is_ui = _get_saved_slot(self_h, inp_p, vis_branch)
+                            if arr_c is not None:
+                                saved_self_in[inp_p] = (arr_c.copy(), is_ui)
+                    for kp in self_to_del:
+                        self_h.delete_arrays(kp, branch_name=vis_branch)
+                    _restore_saved_slots(self_h, saved_self_in, vis_branch)
+        if not ltss_holders:
+            return
+        for dep_var, holder in ltss_holders:
+            if holder is None:
+                continue
+            input_periods = set(holder.get_input_periods(branch_name=branch_name))
+            if isinstance(_fast_cache, dict):
+                for k in [
+                    ck
+                    for ck in list(_fast_cache.keys())
+                    if isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and ck[0] == dep_var
+                    and ck[1] not in input_periods
+                    and (cutoff_start is None or ck[1].stop >= cutoff_start)
+                ]:
+                    _fast_cache.pop(k, None)
+            for vis_branch in visible_branches:
+                vis_inputs = set(holder.get_input_periods(branch_name=vis_branch))
+                all_vis_inputs = _get_all_stored_input_periods(holder, vis_branch)
+                to_delete = [
+                    kp
+                    for kp in list(holder.get_known_periods(branch_name=vis_branch))
+                    if (
+                        kp not in vis_inputs
+                        or _has_shadowing_memory_cache(holder, kp, vis_branch)
+                    )
+                    and (cutoff_start is None or kp.stop >= cutoff_start)
+                ]
+                if not to_delete:
+                    continue
+                saved_inputs = {}
+                for inp_p in all_vis_inputs:
+                    if any(
+                        inp_p.start <= td.stop and td.start <= inp_p.stop
+                        for td in to_delete
+                    ):
+                        arr, is_ui = _get_saved_slot(holder, inp_p, vis_branch)
+                        if arr is not None:
+                            saved_inputs[inp_p] = (arr.copy(), is_ui)
+                for td in to_delete:
+                    holder.delete_arrays(td, branch_name=vis_branch)
+                _restore_saved_slots(holder, saved_inputs, vis_branch)
+    finally:
+        _IN_LTSS_INVALIDATION.reset(inv_tok)
+
+
+_LTSS_EXPLICIT_MARKER_MAP = {
+    "medicaid_ltss_is_month_of_marital_separation": (
+        "medicaid_ltss_marital_separation_explicit_marker"
+    ),
+    "monthly_age": "medicaid_ltss_monthly_age_explicit_marker",
+}
+
+
+def _sync_ltss_marital_separation_set_input(
+    simulation, variable_name, period, value, raw_set_input=None
+):
+    if _IN_LTSS_INVALIDATION.get():
+        return
+    if (
+        isinstance(variable_name, str)
+        and "medicaid_ltss" in variable_name
+        and not variable_name.endswith("_explicit_marker")
+    ):
+        simulation._ltss_has_any_input = True
+    marker_var = (
+        _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
+        if isinstance(variable_name, str)
+        else None
+    )
+    if marker_var is not None:
+        import numpy as np
+
+        arr = np.asarray(value)
+        marker_val = np.ones(arr.shape, dtype=bool) if arr.ndim > 0 else True
+        if marker_var in simulation.tax_benefit_system.variables:
+            mk_tok = _IN_LTSS_INVALIDATION.set(True)
+            try:
+                simulation.set_input(marker_var, period, marker_val)
+            finally:
+                _IN_LTSS_INVALIDATION.reset(mk_tok)
+            input_variables = getattr(simulation, "input_variables", None)
+            if input_variables is not None:
+                added = [
+                    vn
+                    for vn in (variable_name, marker_var)
+                    if vn not in input_variables
+                ]
+                if added:
+                    simulation.input_variables = [*input_variables, *added]
+        fc = getattr(simulation, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for ck in [
+                k
+                for k in list(fc.keys())
+                if isinstance(k, tuple)
+                and len(k) >= 2
+                and k[0] in (variable_name, marker_var)
+            ]:
+                fc.pop(ck, None)
+        _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
+    elif isinstance(variable_name, str) and "medicaid_ltss" in variable_name:
+        _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
+
+
+def _sync_ltss_marital_separation_delete_arrays(simulation, variable_name, period=None):
+    if not isinstance(variable_name, str):
+        return
+    marker_var = _LTSS_EXPLICIT_MARKER_MAP.get(variable_name)
+    if marker_var is None and "medicaid_ltss" not in variable_name:
+        return
+    from policyengine_core import periods as pe_periods
+
+    if marker_var is not None:
+        if marker_var in simulation.tax_benefit_system.variables:
+            marker_holder = simulation.get_holder(marker_var)
+            if marker_holder is not None:
+                get_vis = getattr(simulation, "_get_visible_branch_names", None)
+                vis_branches = (
+                    list(get_vis())
+                    if callable(get_vis)
+                    else [getattr(simulation, "branch_name", "default")]
+                )
+                if period is None:
+                    for vis_b in vis_branches:
+                        marker_holder.delete_arrays(branch_name=vis_b)
+                else:
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                    for vis_b in vis_branches:
+                        marker_holder.delete_arrays(p_obj, branch_name=vis_b)
+            _fast_cache = getattr(simulation, "_fast_cache", None)
+            if isinstance(_fast_cache, dict):
+                p_obj = None
+                if period is not None:
+                    try:
+                        p_obj = pe_periods.period(period)
+                    except Exception:
+                        p_obj = period
+                for k in [
+                    ck
+                    for ck in list(_fast_cache.keys())
+                    if isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and ck[0] in (variable_name, marker_var)
+                    and (
+                        p_obj is None
+                        or (ck[1].start <= p_obj.stop and p_obj.start <= ck[1].stop)
+                    )
+                ]:
+                    _fast_cache.pop(k, None)
+    else:
+        _fast_cache = getattr(simulation, "_fast_cache", None)
+        if isinstance(_fast_cache, dict):
+            p_obj = None
+            if period is not None:
+                try:
+                    p_obj = pe_periods.period(period)
+                except Exception:
+                    p_obj = period
+            for k in [
+                ck
+                for ck in list(_fast_cache.keys())
+                if isinstance(ck, tuple)
+                and len(ck) >= 2
+                and ck[0] == variable_name
+                and (
+                    p_obj is None
+                    or (ck[1].start <= p_obj.stop and p_obj.start <= ck[1].stop)
+                )
+            ]:
+                _fast_cache.pop(k, None)
+    _invalidate_ltss_sep_dependents(simulation, period, exclude_var=variable_name)
+
+
+def _check_calculated_uprating(policy, variable_name):
+    """Raise if ``variable_name`` uprates by a scoring-only series.
+
+    Reads the tree without the copy-on-write barrier, so it clones nothing.
+    Core sets ``uprating`` as a string; anything else is left to core.
+    """
+    uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+    if isinstance(uprating, str) and uprating:
+        check_no_scoring_only_uprating(
+            parameters_without_detaching(policy),
+            {f"Variable {variable_name}": uprating},
+        )
+
+
+def _check_ltci_uprating_before_writing(simulation, variable_name):
+    """Raise before ``set_input`` writes long-term care insurance income if
+    the variable uprates by a scoring-only series. The sync after the write
+    uprates later months by that path outside ``_calculate``, in a handler
+    that swallows every error, so the check runs first, leaving the input as
+    it was."""
+    if variable_name == "medicaid_ltss_long_term_care_insurance_income":
+        _check_calculated_uprating(simulation.tax_benefit_system, variable_name)
+
+
+class ScoringOnlyUpratingCheck:
+    """Check a variable's ``uprating`` each time core's ``_calculate`` runs
+    for it.
+
+    Core reads ``uprating`` only in ``_calculate``, so this check holds
+    whatever registered the variable or set its ``uprating``. Registration
+    through ``CountryTaxBenefitSystem.load_variable`` is checked already, but
+    a core ``Reform`` instance, such as the one ``apply_reform`` returns for a
+    reform's import path, registers variables through core's own loader, and
+    a simulation accepts that system. The check runs as ``_calculate``
+    starts, so a holder or macro-cache read inside it is checked; a result
+    core's fast cache already holds is returned by ``calculate`` before
+    ``_calculate`` runs, unchecked, as for any change to a variable after
+    calculation.
+    Core's own simulation classes get the same check from
+    ``_install_scoring_only_uprating_check``.
+    """
+
+    def _calculate(self, variable_name, *args, **kwargs):
+        _check_calculated_uprating(self.tax_benefit_system, variable_name)
+        return super()._calculate(variable_name, *args, **kwargs)
+
+
+class Simulation(
+    ScoringOnlyUpratingCheck, TobCalculationMixin, SPMSimulationMixin, CoreSimulation
+):
     """
     A simulation of the tax-benefit system for the United States,
     defined against the base simulation class in the -core package.
@@ -587,6 +4201,8 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
     default_input_period = CURRENT_YEAR
 
     def __init__(self, *args, **kwargs):
+        self._ltss_ever_computed = False
+        self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
@@ -611,6 +4227,1837 @@ class Simulation(TobCalculationMixin, SPMSimulationMixin, CoreSimulation):
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        _fill_ltci_reformed_missing_rows(self, super().set_input)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        if _is_ignored_ltss_set_input(self, variable_name, period):
+            super().set_input(variable_name, period, value)
+            return
+        _check_ltci_uprating_before_writing(self, variable_name)
+        _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
+        if not _ltci_set_input_per_person(
+            self, super().set_input, variable_name, period, value
+        ):
+            super().set_input(variable_name, period, value)
+        if _is_noop_s:
+            return
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, pe_periods.period(period))}
+            except Exception:
+                pass
+        _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
+        _after_ltss_set_input(self, super().set_input, variable_name, period)
+
+
+def _is_noop_ltss_sim_set_input(simulation, variable_name, period, value):
+    """Return True when writing ``value`` to an existing LTSS input period is
+    an exact no-op (including scalar broadcast and already-explicit marker), so
+    ``Simulation.set_input`` preserves ``_input_epoch`` and warmed caches."""
+    if _IN_CSRA_BUILD.get():
+        return False
+    if not (
+        getattr(simulation, "_ltss_init_done", False)
+        or getattr(simulation, "parent_branch", None) is not None
+    ):
+        return False
+    if not isinstance(variable_name, str) or (
+        not variable_name.startswith("medicaid_ltss_")
+        and "_medicaid_ltss_" not in variable_name
+    ):
+        return False
+    if variable_name in (
+        "medicaid_ltss_csra",
+        "medicaid_ltss_is_hospital_inpatient",
+        "medicaid_ltss_long_term_care_insurance_income",
+        "medicaid_ltss_home_ownership_share",
+        "medicaid_ltss_home_ownership_share_numerator",
+        "medicaid_ltss_home_ownership_share_denominator",
+        "medicaid_ltss_setting",
+        "wy_medicaid_ltss_imd_has_pre_age_21_service_days",
+    ):
+        return False
+    try:
+        import numpy as _np_noop
+        from policyengine_core import periods as _pe_noop
+
+        bn = simulation.branch_name
+        h_n = simulation.get_holder(variable_name)
+        if h_n is None or getattr(h_n.variable, "is_neutralized", False):
+            return False
+        p_o = period if isinstance(period, _pe_noop.Period) else _pe_noop.period(period)
+        if p_o not in h_n.get_input_periods(branch_name=bn):
+            return False
+        prev_v = h_n.get_array(p_o, branch_name=bn)
+        if prev_v is None:
+            return False
+        prev_a = _np_noop.asarray(prev_v)
+        new_a = _np_noop.asarray(value)
+        if new_a.ndim == 0 and prev_a.ndim > 0:
+            new_a = _np_noop.broadcast_to(new_a, prev_a.shape)
+        if prev_a.shape != new_a.shape:
+            return False
+        if _np_noop.issubdtype(prev_a.dtype, _np_noop.floating):
+            new_cast = new_a.astype(prev_a.dtype, copy=False)
+            if not _np_noop.array_equal(prev_a, new_cast, equal_nan=True):
+                return False
+            if _np_noop.issubdtype(new_a.dtype, _np_noop.floating):
+                arr64 = new_a.astype(_np_noop.float64, copy=False)
+                if not _np_noop.array_equal(
+                    arr64, new_cast.astype(_np_noop.float64), equal_nan=True
+                ):
+                    return False
+        elif not _np_noop.array_equal(prev_a, new_a):
+            return False
+        from policyengine_us.tools.ltss_inputs import (
+            LTSS_EXPLICIT_MARKER_MAP as _LTSS_EM_NOOP,
+            LTSS_PRECISION_MAP as _LTSS_PM_NOOP,
+            _compute_residual_f32 as _calc_res_noop,
+        )
+
+        if variable_name in _LTSS_PM_NOOP:
+            res_h = simulation.get_holder(_LTSS_PM_NOOP[variable_name])
+            prev_lo = (
+                res_h.get_array(p_o, branch_name=bn)
+                if res_h is not None and p_o in res_h.get_input_periods(branch_name=bn)
+                else None
+            )
+            if prev_lo is None:
+                return False
+            new_lo = _calc_res_noop(new_a)
+            if not _np_noop.array_equal(
+                _np_noop.asarray(prev_lo),
+                _np_noop.asarray(new_lo),
+                equal_nan=True,
+            ):
+                return False
+        for mk_nm in (
+            _LTSS_EXPLICIT_MARKERS.get(variable_name),
+            _LTSS_EM_NOOP.get(variable_name),
+            _LTSS_EXPLICIT_MARKER_MAP.get(variable_name),
+        ):
+            if mk_nm is not None and mk_nm in simulation.tax_benefit_system.variables:
+                mk_h = simulation.get_holder(mk_nm)
+                if mk_h is None or p_o not in mk_h.get_input_periods(branch_name=bn):
+                    return False
+                mk_a = mk_h.get_array(p_o, branch_name=bn)
+                if mk_a is None or not bool(
+                    _np_noop.all(_np_noop.asarray(mk_a, dtype=bool))
+                ):
+                    return False
+        return True
+    except Exception:
+        return False
+
+
+def _is_ignored_ltss_set_input(simulation, variable_name, period):
+    """Return True when Core's Holder.set_input ignores the write (neutralized,
+    deleted, or expired before period.start) so US wrappers leave markers,
+    _inputs_set, and macro_cache_read untouched."""
+    tbs = getattr(simulation, "tax_benefit_system", None)
+    if tbs is None:
+        return False
+    v_obj = tbs.variables.get(variable_name)
+    if v_obj is None:
+        return False
+    if getattr(v_obj, "is_neutralized", False) or getattr(v_obj, "is_deleted", False):
+        return True
+    v_end = getattr(v_obj, "end", None)
+    if v_end is not None:
+        try:
+            from policyengine_core import periods as pe_periods
+
+            if str(v_end) < str(pe_periods.period(period).start):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+_LTSS_EXPLICIT_MARKERS = {
+    "medicaid_ltss_csra": "medicaid_ltss_csra_explicit_input_marker",
+    "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+    "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+    "ky_medicaid_ltss_receives_magi_medicaid": "ky_medicaid_ltss_receives_magi_medicaid_explicit_marker",
+    "medicaid_ltss_long_term_care_insurance_income": "medicaid_ltss_ltci_explicit_input_marker",
+    "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
+}
+
+
+def _ltci_set_input_per_person(
+    simulation, super_set_input, variable_name, period, value
+):
+    """Handle multi-month set_input_divide_by_period on LTCI per person when
+    synthetic (non-explicit) monthly rows from another applicant would otherwise
+    trigger a spurious Inconsistent input error in Core."""
+    ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+    mk_key = "medicaid_ltss_ltci_explicit_input_marker"
+    if variable_name != ltci_key or not (
+        getattr(simulation, "_ltss_init_done", False)
+        or getattr(simulation, "parent_branch", None) is not None
+    ):
+        return False
+    tbs = getattr(simulation, "tax_benefit_system", None)
+    if tbs is None:
+        return False
+    ltci_v = tbs.variables.get(ltci_key)
+    if ltci_v is None or mk_key not in tbs.variables:
+        return False
+    if (
+        getattr(ltci_v, "definition_period", "month") != "month"
+        or getattr(getattr(ltci_v, "set_input", None), "__name__", "")
+        != "set_input_divide_by_period"
+    ):
+        return False
+    from policyengine_core import periods as pe_periods
+
+    p_obj = pe_periods.period(period)
+    if p_obj.unit == "month":
+        return False
+    ltci_h = simulation.get_holder(ltci_key)
+    mk_h = simulation.get_holder(mk_key)
+    if ltci_h is None or mk_h is None:
+        return False
+    import numpy as np
+
+    bn = simulation.branch_name
+
+    from policyengine_core.holders.helpers import (
+        get_stored_input as _core_get_stored_input,
+    )
+
+    def _own_branch_input_periods(holder_obj, b_name):
+        refresh_only = getattr(holder_obj, "_ltss_formula_refresh_only", ())
+        out_ps = set()
+        used_storage = False
+        for storage in (
+            getattr(holder_obj, "_memory_storage", None),
+            getattr(holder_obj, "_disk_storage", None),
+        ):
+            if storage is None:
+                continue
+            get_kbp = getattr(storage, "get_known_branch_periods", None)
+            if callable(get_kbp):
+                used_storage = True
+                is_der = getattr(storage, "is_derived", None)
+                for sb, sp in get_kbp():
+                    if (
+                        sb == b_name
+                        and (b_name, sp) not in refresh_only
+                        and not (callable(is_der) and is_der(sp, b_name))
+                    ):
+                        if _core_get_stored_input(holder_obj, sp, b_name) is None:
+                            continue
+                        out_ps.add(sp)
+        if not used_storage:
+            if b_name == "default":
+                return {
+                    sp
+                    for sp in holder_obj.get_input_periods(branch_name=b_name)
+                    if (b_name, sp) not in refresh_only
+                }
+            return set()
+        return out_ps
+
+    def _own_branch_input_array(holder_obj, p_in, b_name):
+        return _core_get_stored_input(holder_obj, p_in, b_name)
+
+    after_inst = p_obj.start.offset(p_obj.size, p_obj.unit)
+    sub_months = []
+    cur_m = p_obj.start.period(pe_periods.MONTH)
+    while cur_m.start < after_inst:
+        sub_months.append(cur_m)
+        cur_m = cur_m.offset(1)
+    if not sub_months:
+        return False
+    # Identify formula-refresh-only sub-months on this branch, but defer
+    # deleting them until validation succeeds and restore them if Core's
+    # super_set_input rejects the write.
+    refresh_only_set = getattr(ltci_h, "_ltss_formula_refresh_only", None)
+    refresh_only_months = (
+        {sm_ro for sm_ro in sub_months if (bn, sm_ro) in refresh_only_set}
+        if refresh_only_set
+        else set()
+    )
+    # Match Core's set_input_divide_by_period / get_stored_input: only inspect
+    # inputs stored directly on this branch (bn), never inherited parent inputs.
+    ltci_in_ps = _own_branch_input_periods(ltci_h, bn) - refresh_only_months
+    mk_in_ps = _own_branch_input_periods(mk_h, bn) - refresh_only_months
+
+    n_persons = simulation.populations[ltci_v.entity.key].count
+
+    def _effective_mk_for_sm(sm_p):
+        eff = np.zeros(n_persons, dtype=bool)
+        found = False
+        if sm_p in mk_in_ps:
+            m_arr = _own_branch_input_array(mk_h, sm_p, bn)
+            if m_arr is not None:
+                eff = eff | np.asarray(m_arr, dtype=bool)
+                found = True
+        for mp_c in mk_in_ps:
+            if (
+                mp_c.unit != "month"
+                and mp_c.start <= sm_p.start
+                and mp_c.stop >= sm_p.stop
+            ):
+                m_arr = _own_branch_input_array(mk_h, mp_c, bn)
+                if m_arr is not None:
+                    eff = eff | np.asarray(m_arr, dtype=bool)
+                    found = True
+        return eff if found else None
+
+    has_mixed_synth = False
+    for sm in sub_months:
+        if sm in ltci_in_ps:
+            m_bool = _effective_mk_for_sm(sm)
+            if m_bool is not None and not np.all(m_bool):
+                has_mixed_synth = True
+                break
+    if not has_mixed_synth and not refresh_only_months:
+        return False
+    if (
+        getattr(simulation, "read_only", False)
+        or ltci_h.variable.is_neutralized
+        or (ltci_h.variable.end is not None and p_obj.start.date > ltci_h.variable.end)
+    ):
+        return False
+    # Validate value using Core's own expression evaluator and NaN/array checks
+    # BEFORE deleting refresh_only_months or mutating branch state, so rejected
+    # inputs (e.g. NaN or invalid expressions) never touch delete_arrays,
+    # _inputs_set, _input_epoch, or macro_cache_read.
+    val_eval = value
+    if ltci_h.variable.value_type in (float, int) and isinstance(val_eval, str):
+        from policyengine_core import tools as _pe_tools
+
+        val_eval = _pe_tools.eval_expression(val_eval)
+    val_arr = ltci_h._to_array(val_eval, validate_nan=True)
+
+    if not has_mixed_synth:
+        saved_refresh = []
+        for sm_ro in sub_months:
+            if sm_ro in refresh_only_months:
+                s_ltci = _own_branch_input_array(ltci_h, sm_ro, bn)
+                s_mk = _own_branch_input_array(mk_h, sm_ro, bn)
+                saved_refresh.append(
+                    (
+                        sm_ro,
+                        None if s_ltci is None else np.array(s_ltci, copy=True),
+                        None if s_mk is None else np.array(s_mk, copy=True),
+                    )
+                )
+                ltci_h.delete_arrays(sm_ro, branch_name=bn)
+                mk_h.delete_arrays(sm_ro, branch_name=bn)
+                refresh_only_set.discard((bn, sm_ro))
+        try:
+            super_set_input(ltci_key, p_obj, value)
+        except Exception:
+            for sm_ro, s_ltci, s_mk in saved_refresh:
+                if s_ltci is not None:
+                    ltci_h.set_input(sm_ro, s_ltci, branch_name=bn)
+                if s_mk is not None:
+                    mk_h.set_input(sm_ro, s_mk, branch_name=bn)
+                refresh_only_set.add((bn, sm_ro))
+            raise
+        return True
+
+    existing_vals = {}
+    existing_exp = {}
+    for sm in sub_months:
+        if sm in ltci_in_ps:
+            v_sm = _own_branch_input_array(ltci_h, sm, bn)
+            if v_sm is not None:
+                existing_vals[sm] = np.array(v_sm, copy=True)
+                m_sm_eff = _effective_mk_for_sm(sm)
+                existing_exp[sm] = (
+                    m_sm_eff.copy()
+                    if m_sm_eff is not None
+                    else np.ones(n_persons, dtype=bool)
+                )
+
+    new_vals = {
+        sm: (
+            existing_vals[sm].copy()
+            if sm in existing_vals
+            else ltci_h.default_array().copy()
+        )
+        for sm in sub_months
+    }
+    new_exp = {
+        sm: (
+            existing_exp[sm].copy()
+            if sm in existing_exp
+            else np.zeros(n_persons, dtype=bool)
+        )
+        for sm in sub_months
+    }
+    touched_months = set()
+    for i in range(n_persons):
+        exp_ms = [sm for sm in sub_months if sm in existing_exp and existing_exp[sm][i]]
+        unexp_ms = [sm for sm in sub_months if sm not in exp_ms]
+        rem_i = np.asarray(val_arr[i], dtype=val_arr.dtype)
+        for sm in exp_ms:
+            rem_i = rem_i - existing_vals[sm][i]
+        if unexp_ms:
+            div_i = rem_i / len(unexp_ms)
+            for sm in unexp_ms:
+                new_vals[sm][i] = div_i
+                new_exp[sm][i] = True
+                touched_months.add(sm)
+        elif rem_i != 0:
+            raise ValueError(
+                "Inconsistent input: variable {0} has already been set for all months contained in period {1}, and value {2} provided for {1} doesn't match the total ({3}). This error may also be thrown if you try to call set_input twice for the same variable and period.".format(
+                    ltci_key, p_obj, val_arr, val_arr - rem_i
+                )
+            )
+    if refresh_only_months:
+        for sm_ro in refresh_only_months:
+            ltci_h.delete_arrays(sm_ro, branch_name=bn)
+            mk_h.delete_arrays(sm_ro, branch_name=bn)
+            refresh_only_set.discard((bn, sm_ro))
+    if simulation.start_instant is None or simulation.start_instant > p_obj.start:
+        simulation.start_instant = p_obj.start
+    _fc_ltci = getattr(simulation, "_fast_cache", None)
+    for sm in sub_months:
+        if sm in touched_months:
+            # Call Holder.set_input directly (matching Core's
+            # set_input_divide_by_period) so midyear variable.end does not
+            # silently drop post-end sub-months of an accepted annual write.
+            ltci_h.set_input(sm, new_vals[sm], bn)
+            mk_h.set_input(sm, new_exp[sm], bn)
+            if isinstance(_fc_ltci, dict):
+                _fc_ltci.pop((ltci_key, sm), None)
+                _fc_ltci.pop((mk_key, sm), None)
+    if isinstance(_fc_ltci, dict):
+        _fc_ltci.pop((ltci_key, p_obj), None)
+        _fc_ltci.pop((mk_key, p_obj), None)
+    try:
+        from policyengine_core.holders.helpers import _drop_calculated_overlapping
+
+        _drop_calculated_overlapping(ltci_h, p_obj, bn)
+        _drop_calculated_overlapping(mk_h, p_obj, bn)
+    except Exception:
+        pass
+    return True
+
+
+def _fill_ltci_reformed_missing_rows(simulation, super_set_input):
+    """When LTCI preprocessing expanded one applicant's multi-month input into
+    monthly arrays while a reform defines a formula or adds/subtracts on
+    medicaid_ltss_long_term_care_insurance_income, fill rows that did not
+    explicitly supply that month (explicit_input_marker == False) from the
+    reformed formula instead of Core's default-value zero padding."""
+    ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+    mk_key = "medicaid_ltss_ltci_explicit_input_marker"
+    tbs = getattr(simulation, "tax_benefit_system", None)
+    if tbs is None:
+        return False
+    ltci_v = tbs.variables.get(ltci_key)
+    if ltci_v is None or mk_key not in tbs.variables:
+        return False
+    has_adds_subs = bool(
+        getattr(ltci_v, "adds", None) or getattr(ltci_v, "subtracts", None)
+    )
+    if not has_adds_subs and not getattr(ltci_v, "formulas", None):
+        return False
+    updated_any = False
+    try:
+        import inspect
+        import numpy as np
+
+        bn = simulation.branch_name
+        ltci_h = simulation.get_holder(ltci_key)
+        mk_h = simulation.get_holder(mk_key)
+        if ltci_h is None or mk_h is None:
+            return False
+        mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
+        person = simulation.populations[ltci_v.entity.key]
+        parameters = simulation.tax_benefit_system.parameters
+        default_val = float(getattr(ltci_v, "default_value", 0.0) or 0.0)
+        for lp in sorted(
+            ltci_h.get_input_periods(branch_name=bn), key=lambda p_it: p_it.start
+        ):
+            m_bool = np.zeros(person.count, dtype=bool)
+            has_m_info = False
+            if lp in mk_in_ps:
+                m_arr = mk_h.get_array(lp, branch_name=bn)
+                if m_arr is not None:
+                    m_bool = m_bool | np.asarray(m_arr, dtype=bool)
+                    has_m_info = True
+            if lp.unit == "month" and lp.size == 1 and ltci_v.set_input is not None:
+                for mp in mk_in_ps:
+                    if (
+                        mp.unit != "month"
+                        and mp.start <= lp.start
+                        and mp.stop >= lp.stop
+                    ):
+                        mp_arr = mk_h.get_array(mp, branch_name=bn)
+                        if mp_arr is not None:
+                            m_bool = m_bool | np.asarray(mp_arr, dtype=bool)
+                            has_m_info = True
+            if not has_m_info or not np.any(m_bool) or np.all(m_bool):
+                continue
+            vfn = ltci_v.get_formula(lp)
+            if vfn is None and not has_adds_subs:
+                continue
+            lp_arr = ltci_h.get_array(lp, branch_name=bn)
+            if lp_arr is None:
+                continue
+            def_for = getattr(ltci_v, "defined_for", None)
+            df_mask = None
+            if def_for is not None:
+                df_raw = simulation.calculate(def_for, lp, map_to=ltci_v.entity.key)
+                df_np = np.asarray(df_raw)
+                df_mask = df_np.astype(bool) if df_np.dtype == bool else (df_np > 0)
+            if df_mask is not None and not np.any(df_mask & (~m_bool)):
+                fn_vals = np.full(person.count, default_val, dtype=np.float32)
+            else:
+                from policyengine_core.simulations.simulation import (
+                    _formula_simulation,
+                )
+
+                tok_ltci = _formula_simulation.set(simulation)
+                try:
+                    raw_v = simulation._run_formula(ltci_v, person, lp)
+                finally:
+                    _formula_simulation.reset(tok_ltci)
+                if raw_v is None:
+                    fn_vals = np.full(person.count, default_val, dtype=np.float32)
+                else:
+                    fn_vals = np.broadcast_to(
+                        np.asarray(raw_v, dtype=np.float32), (person.count,)
+                    ).copy()
+            if df_mask is not None:
+                fn_vals = np.where(df_mask, fn_vals, np.float32(default_val))
+            was_own_branch_in = False
+            try:
+                from policyengine_core.holders.helpers import (
+                    get_stored_input as _ref_gsi,
+                )
+
+                was_own_branch_in = _ref_gsi(ltci_h, lp, bn) is not None
+            except Exception:
+                pass
+            upd_arr = np.array(lp_arr, copy=True)
+            upd_arr[~m_bool] = fn_vals[~m_bool].astype(upd_arr.dtype)
+            super_set_input(ltci_key, lp, upd_arr)
+            super_set_input(mk_key, lp, m_bool)
+            if bn != "default" and not was_own_branch_in:
+                ro_set = getattr(ltci_h, "_ltss_formula_refresh_only", None)
+                if not isinstance(ro_set, set):
+                    ro_set = set()
+                    ltci_h._ltss_formula_refresh_only = ro_set
+                ro_set.add((bn, lp))
+            updated_any = True
+    except Exception:
+        pass
+    return updated_any
+
+
+def _after_ltss_set_input(simulation, super_set_input, variable_name, period):
+    """Shared LTSS post-set_input marker sync and cache invalidation for Simulation & Microsimulation."""
+    if _IN_CSRA_BUILD.get():
+        return
+    if not (
+        getattr(simulation, "_ltss_init_done", False)
+        or getattr(simulation, "parent_branch", None) is not None
+    ):
+        return
+    from policyengine_core import periods as pe_periods
+
+    p_obj = pe_periods.period(period)
+    try:
+        holder = simulation.get_holder(variable_name)
+        if holder is not None and getattr(holder.variable, "is_neutralized", False):
+            return
+        if holder is not None:
+            rec = getattr(holder, "_ltss_set_inputs", None)
+            holder._ltss_set_inputs = (
+                frozenset(rec) if rec is not None else frozenset()
+            ) | {(simulation.branch_name, p_obj)}
+            ro_s = getattr(holder, "_ltss_formula_refresh_only", None)
+            if isinstance(ro_s, set):
+                ro_s.discard((simulation.branch_name, p_obj))
+    except Exception:
+        pass
+    if variable_name == "medicaid_ltss_csra":
+        rcache_clr = getattr(simulation, "_ltss_csra_resolved_cache", None)
+        if isinstance(rcache_clr, dict):
+            rcache_clr.clear()
+    if variable_name in _LTSS_EXPLICIT_MARKERS:
+        try:
+            import numpy as np
+
+            n_persons = simulation.populations["person"].count
+            super_set_input(
+                _LTSS_EXPLICIT_MARKERS[variable_name],
+                period,
+                np.ones(n_persons, dtype=bool),
+            )
+        except Exception:
+            pass
+    # Keep synthesized LTCI carry-forward months (where explicit_input_marker
+    # is False for a row) synchronized when an earlier month is updated via
+    # set_input, matching Core's natural carry-forward and uprating on isolated rows.
+    ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+    if variable_name == ltci_key:
+        # The sync below uprates by the variable's ``uprating`` and swallows
+        # every error; ``set_input`` checked that path before writing
+        # (``_check_ltci_uprating_before_writing``).
+        try:
+            import numpy as np
+
+            bn = simulation.branch_name
+            ltci_h = simulation.get_holder(variable_name)
+            mk_h = simulation.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+            ltci_v = simulation.tax_benefit_system.variables.get(variable_name)
+            can_upr = (
+                ltci_v is not None
+                and getattr(ltci_v, "uprating", None) is not None
+                and not getattr(ltci_v, "adds", None)
+                and not getattr(ltci_v, "subtracts", None)
+            )
+            can_car = (
+                bool(
+                    getattr(
+                        simulation.tax_benefit_system,
+                        "auto_carry_over_input_variables",
+                        True,
+                    )
+                )
+                and ltci_v is not None
+                and getattr(ltci_v, "calculate_output", None) is None
+                and not getattr(ltci_v, "adds", None)
+                and not getattr(ltci_v, "subtracts", None)
+            )
+            if ltci_h is not None and mk_h is not None and (can_upr or can_car):
+                is_single_month = p_obj.unit == "month" and p_obj.size == 1
+                direct_arr = ltci_h.get_array(p_obj, branch_name=bn)
+                if direct_arr is not None:
+                    src_p = p_obj
+                    src_arr = direct_arr
+                    is_raw_multi = not is_single_month
+                else:
+                    src_p = p_obj.last_month
+                    src_arr = ltci_h.get_array(src_p, branch_name=bn)
+                    is_raw_multi = False
+                if src_arr is not None:
+                    src_np = np.asarray(src_arr, dtype=np.float64)
+                    mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
+                    all_in_ps = list(ltci_h.get_input_periods(branch_name=bn))
+                    src_key = _core_latest_input_key(src_p, "month")
+
+                    def _ltci_mk_mask_for(op_item):
+                        mask_o = np.zeros(src_np.shape, dtype=bool)
+                        found_o = False
+                        if op_item in mk_in_ps:
+                            om_arr = mk_h.get_array(op_item, branch_name=bn)
+                            if om_arr is not None:
+                                mask_o = mask_o | np.asarray(om_arr, dtype=bool)
+                                found_o = True
+                        if (
+                            op_item.unit == "month"
+                            and op_item.size == 1
+                            and ltci_v.set_input is not None
+                        ):
+                            for mp_item in mk_in_ps:
+                                if (
+                                    mp_item.start <= op_item.start
+                                    and mp_item.stop >= op_item.stop
+                                ):
+                                    mp_arr = mk_h.get_array(mp_item, branch_name=bn)
+                                    if mp_arr is not None:
+                                        mask_o = mask_o | np.asarray(mp_arr, dtype=bool)
+                                        found_o = True
+                        return mask_o if found_o else None
+
+                    later_ps = sorted(
+                        (
+                            lp
+                            for lp in all_in_ps
+                            if lp.unit == "month"
+                            and lp.size == 1
+                            and (
+                                lp.start >= src_p.start
+                                if is_raw_multi
+                                else lp.start > src_p.start
+                            )
+                        ),
+                        key=lambda lp: lp.start,
+                    )
+                    active_rows = np.ones(src_np.shape, dtype=bool)
+                    for lp in later_ps:
+                        if not np.any(active_rows):
+                            break
+                        lp_mk = _ltci_mk_mask_for(lp)
+                        m_bool = (
+                            lp_mk
+                            if lp_mk is not None
+                            else np.zeros(src_np.shape, dtype=bool)
+                        )
+                        synth_rows = active_rows & (~m_bool)
+                        src_is_upr = (
+                            can_upr and src_p.unit == "month" and src_p.start < lp.start
+                        )
+                        if not (src_is_upr or can_car):
+                            continue
+                        for op in all_in_ps:
+                            if op == src_p or op == lp:
+                                continue
+                            op_is_upr = (
+                                can_upr and op.unit == "month" and op.start < lp.start
+                            )
+                            op_key = _core_latest_input_key(op, "month")
+                            op_beats_src = (
+                                (op_is_upr and not src_is_upr)
+                                or (op_is_upr and src_is_upr and op_key > src_key)
+                                or (
+                                    can_car
+                                    and (not op_is_upr)
+                                    and (not src_is_upr)
+                                    and op.start <= lp.start
+                                    and op_key > src_key
+                                )
+                            )
+                            if op_beats_src:
+                                op_mk = _ltci_mk_mask_for(op)
+                                if op_mk is not None:
+                                    synth_rows = synth_rows & (~op_mk)
+                                else:
+                                    synth_rows = np.zeros_like(synth_rows, dtype=bool)
+                        if np.any(synth_rows) and ltci_v.get_formula(lp) is None:
+                            lp_arr = ltci_h.get_array(lp, branch_name=bn)
+                            if lp_arr is not None:
+                                # Core only uprates same-unit (month->month) carry;
+                                # cross-unit raw annual/multi-unit carry uses factor 1.0.
+                                fac = (
+                                    _core_uprating_factor(
+                                        simulation.tax_benefit_system.parameters,
+                                        ltci_v.uprating,
+                                        src_p.start,
+                                        lp.start,
+                                        user=f"Variable {ltci_v.name}",
+                                    )
+                                    if (
+                                        can_upr
+                                        and src_p.unit == "month"
+                                        and src_p.start < lp.start
+                                    )
+                                    else 1.0
+                                )
+                                upd_arr = np.array(lp_arr, copy=True)
+                                upd_arr[synth_rows] = (src_np[synth_rows] * fac).astype(
+                                    upd_arr.dtype
+                                )
+                                _tok_synth = _IN_CSRA_BUILD.set(True)
+                                try:
+                                    super_set_input(variable_name, lp, upd_arr)
+                                finally:
+                                    _IN_CSRA_BUILD.reset(_tok_synth)
+                        if _core_latest_input_key(lp, "month") > src_key:
+                            active_rows = active_rows & (~m_bool)
+        except Exception:
+            pass
+    tbs = simulation.tax_benefit_system
+    tbs_vars = tbs.variables
+    ltci_v_ref = tbs_vars.get(ltci_key)
+    ltci_is_reformed_formula = (
+        variable_name != ltci_key
+        and ltci_v_ref is not None
+        and (
+            bool(getattr(ltci_v_ref, "formulas", None))
+            or bool(getattr(ltci_v_ref, "adds", None))
+            or bool(getattr(ltci_v_ref, "subtracts", None))
+        )
+    )
+    if (
+        "medicaid_ltss" not in variable_name
+        and not ltci_is_reformed_formula
+        and hasattr(simulation, "_ltss_ever_computed")
+        and hasattr(simulation, "_ltss_has_any_input")
+        and not (simulation._ltss_ever_computed or simulation._ltss_has_any_input)
+    ):
+        return
+    _ltss_cache_n = len(tbs_vars)
+    _cached_ltss = getattr(tbs, "_cached_all_ltss_dep_names", None)
+    if _cached_ltss is None or _cached_ltss[0] != _ltss_cache_n:
+        _all_ltss_tuple = tuple(
+            v_name
+            for v_name in tbs_vars
+            if "medicaid_ltss" in v_name
+            and not v_name.endswith("_explicit_marker")
+            and not v_name.endswith("_explicit_input_marker")
+        )
+        tbs._cached_all_ltss_dep_names = (_ltss_cache_n, _all_ltss_tuple)
+    else:
+        _all_ltss_tuple = _cached_ltss[1]
+    all_ltss_deps = [v_name for v_name in _all_ltss_tuple if v_name != variable_name]
+
+    def _existing_holder(v_name):
+        v_obj = tbs_vars.get(v_name)
+        if v_obj is None:
+            return None
+        pop = simulation.populations.get(v_obj.entity.key)
+        if pop is None:
+            return None
+        return getattr(pop, "_holders", {}).get(v_name)
+
+    _in_active_formula = False
+    try:
+        from policyengine_core.simulations.simulation import (
+            _formula_simulation as _fs_inv,
+        )
+
+        _in_active_formula = _fs_inv.get() is not None
+    except Exception:
+        pass
+    _ltss_upstream_non_ltss = (
+        "age",
+        "birth_year",
+        "social_security_birth_month",
+        "social_security_birth_day",
+        "monthly_age",
+        "is_ssi_aged_blind_disabled",
+        "is_in_foster_care",
+        "is_child_of_medicaid_caretaker",
+        "current_pregnancy_month",
+        "pregnant_months",
+        "is_pregnant",
+        "state_code",
+        "state_code_str",
+        "county",
+        "county_str",
+        "county_fips",
+    )
+    should_invalidate = (
+        "medicaid_ltss" in variable_name
+        or ltci_is_reformed_formula
+        or variable_name in _ltss_upstream_non_ltss
+    )
+    # For general non-LTSS upstream inputs (e.g., interest_income, state_fips,
+    # unemployment_compensation) on a top-level root simulation where Core does
+    # not perform branch dependency invalidation, invalidate cached LTSS outputs.
+    # On child branches (where Core's selective _drop_values_that_may_depend_on
+    # already drops true dependents while preserving unrelated older caches) or
+    # inside active formula evaluations, do not blindly evict unrelated LTSS caches.
+    if (
+        not should_invalidate
+        and getattr(simulation, "parent_branch", None) is None
+        and not _in_active_formula
+    ):
+        branch = simulation.branch_name
+        fc = getattr(simulation, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for ck in fc:
+                if (
+                    isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and isinstance(ck[0], str)
+                    and "medicaid_ltss" in ck[0]
+                ):
+                    should_invalidate = True
+                    break
+        if not should_invalidate:
+            for dep_v in all_ltss_deps:
+                dh = _existing_holder(dep_v)
+                if dh is not None and dh.get_known_periods(branch_name=branch):
+                    should_invalidate = True
+                    break
+    if should_invalidate:
+        branch_cur = simulation.branch_name
+        touched_deps = set(all_ltss_deps)
+        branch_has_computed_ltss = False
+        fc = getattr(simulation, "_fast_cache", None)
+        if isinstance(fc, dict):
+            for ck in fc:
+                if (
+                    isinstance(ck, tuple)
+                    and len(ck) >= 2
+                    and isinstance(ck[0], str)
+                    and "medicaid_ltss" in ck[0]
+                ):
+                    branch_has_computed_ltss = True
+                    break
+        if not branch_has_computed_ltss:
+            for dep_v in all_ltss_deps:
+                dh = _existing_holder(dep_v)
+                if dh is None:
+                    continue
+                mem_st = getattr(dh, "_memory_storage", None)
+                disk_st = getattr(dh, "_disk_storage", None)
+                for kp in dh.get_known_periods(branch_name=branch_cur):
+                    if (
+                        mem_st is not None
+                        and mem_st.has(kp, branch_cur)
+                        and mem_st.is_derived(kp, branch_cur)
+                    ) or (
+                        disk_st is not None
+                        and disk_st.has(kp, branch_cur)
+                        and disk_st.is_derived(kp, branch_cur)
+                    ):
+                        branch_has_computed_ltss = True
+                        break
+                if branch_has_computed_ltss:
+                    break
+        if branch_has_computed_ltss:
+            for pop in getattr(simulation, "populations", {}).values():
+                for h_name in getattr(pop, "_holders", {}):
+                    if h_name != variable_name and not h_name.endswith(
+                        "_explicit_marker"
+                    ):
+                        touched_deps.add(h_name)
+            if isinstance(fc, dict):
+                for ck in list(fc.keys()):
+                    if (
+                        isinstance(ck, tuple)
+                        and len(ck) >= 2
+                        and isinstance(ck[0], str)
+                        and ck[0] != variable_name
+                        and not ck[0].endswith("_explicit_marker")
+                    ):
+                        touched_deps.add(ck[0])
+        _invalidate_ltss_computed_dependents(
+            simulation, variable_name, p_obj, list(touched_deps)
+        )
+    if ltci_is_reformed_formula:
+        if _fill_ltci_reformed_missing_rows(simulation, super_set_input):
+            _invalidate_ltss_computed_dependents(
+                simulation, ltci_key, p_obj, list(all_ltss_deps)
+            )
+
+
+_INITIAL_DEFAULT_FLAG_MARKERS = {
+    "ar_medicaid_ltss_is_month_of_institutional_entry": "ar_medicaid_ltss_entry_month_explicit_marker",
+    "ok_medicaid_ltss_is_month_of_separation_from_parents": "ok_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_separation_from_parents": "ky_medicaid_ltss_minor_separation_explicit_marker",
+    "ky_medicaid_ltss_is_month_of_institutional_separation": "ky_medicaid_ltss_institutional_separation_explicit_marker",
+    "medicaid_ltss_is_initial_eligibility_determination": "medicaid_ltss_initial_determination_explicit_marker",
+}
+
+
+def _resolve_sparse_initial_flag(simulation, variable_name, period, raw):
+    """Evaluate current variable semantics for persons who omitted a sparse timing flag."""
+    marker_name = _INITIAL_DEFAULT_FLAG_MARKERS.get(variable_name)
+    if marker_name is None:
+        return raw
+    variable = simulation.tax_benefit_system.variables.get(variable_name)
+    if (
+        variable is None
+        or getattr(variable, "is_neutralized", False)
+        or getattr(variable, "is_deleted", False)
+    ):
+        return raw
+    try:
+        ab = simulation.tax_benefit_system.parameters(period).gov.abolitions
+        if variable_name in ab and bool(ab[variable_name]):
+            return raw
+    except Exception:
+        pass
+    branch = getattr(simulation, "branch_name", "default")
+    flag_h = simulation.get_holder(variable_name)
+    marker_h = simulation.get_holder(marker_name)
+    if flag_h is None or marker_h is None:
+        return raw
+    flag_inputs = set(flag_h.get_input_periods(branch_name=branch))
+    marker_inputs = set(marker_h.get_input_periods(branch_name=branch))
+    if not marker_inputs:
+        return raw
+    import numpy as np
+
+    period_is_input = period in flag_inputs
+    if period_is_input:
+        if period not in marker_inputs:
+            return raw
+        explicit_mask = np.asarray(
+            simulation.calculate(marker_name, period), dtype=bool
+        )
+        if np.all(explicit_mask):
+            return raw
+    else:
+        # When period has no direct input on a formula-free variable with
+        # auto_carry_over_input_variables, Core carried over from the latest
+        # earlier input period, which may be sparsely padded for omitted rows.
+        has_active_calc = (
+            variable.get_formula(period) is not None
+            or bool(getattr(variable, "adds", None))
+            or bool(getattr(variable, "subtracts", None))
+            or variable.calculate_output is not None
+        )
+        if has_active_calc or not getattr(
+            simulation.tax_benefit_system,
+            "auto_carry_over_input_variables",
+            False,
+        ):
+            return raw
+        if not any(
+            kp.start <= period.start and kp in marker_inputs for kp in flag_inputs
+        ):
+            return raw
+        explicit_mask = np.zeros(raw.shape, dtype=bool)
+    in_flight = getattr(simulation, "_ltss_sparse_flag_in_flight", None)
+    if in_flight is None:
+        in_flight = set()
+        simulation._ltss_sparse_flag_in_flight = in_flight
+    key = (variable_name, period)
+    if key in in_flight:
+        return raw
+    in_flight.add(key)
+    try:
+        if variable.end is not None and str(variable.end) < str(period.start):
+            fallback = simulation._cast_formula_result(flag_h.default_array(), variable)
+        else:
+            df_mask = None
+            if variable.defined_for is not None:
+                df_var = simulation.tax_benefit_system.get_variable(
+                    variable.defined_for
+                )
+                if df_var is not None:
+                    variable.check_defined_for_variable(df_var)
+                df_mask = (
+                    simulation.calculate(
+                        variable.defined_for, period, map_to=variable.entity.key
+                    )
+                    > 0
+                )
+                if np.all(~df_mask):
+                    fallback = simulation._cast_formula_result(
+                        flag_h.default_array(), variable
+                    )
+                    return np.where(explicit_mask, raw, fallback)
+            from policyengine_core.simulations.simulation import _formula_simulation
+
+            population = simulation.get_variable_population(variable_name)
+            token = _formula_simulation.set(simulation)
+            try:
+                fb_raw = simulation._run_formula(variable, population, period)
+            finally:
+                _formula_simulation.reset(token)
+            if fb_raw is None:
+                fb_raw = flag_h.default_array()
+                if (
+                    getattr(
+                        simulation.tax_benefit_system,
+                        "auto_carry_over_input_variables",
+                        False,
+                    )
+                    and variable.calculate_output is None
+                ):
+                    earlier_inputs = sorted(
+                        (
+                            kp
+                            for kp in flag_h.get_input_periods(branch_name=branch)
+                            if kp != period and kp.start <= period.start
+                        ),
+                        key=lambda p: (
+                            p.unit == variable.definition_period,
+                            p.start,
+                            p.stop,
+                        ),
+                        reverse=True,
+                    )
+                    if earlier_inputs:
+                        fb_arr = np.array(fb_raw, copy=True)
+                        resolved = np.array(explicit_mask, dtype=bool, copy=True)
+                        marker_inputs = set(
+                            marker_h.get_input_periods(branch_name=branch)
+                        )
+                        for kp in earlier_inputs:
+                            if np.all(resolved):
+                                break
+                            kp_vals = flag_h.get_array(kp, branch_name=branch)
+                            if kp_vals is None:
+                                continue
+                            if kp in marker_inputs:
+                                kp_exp = np.asarray(
+                                    marker_h.get_array(kp, branch_name=branch),
+                                    dtype=bool,
+                                )
+                            else:
+                                kp_exp = np.ones(fb_arr.shape, dtype=bool)
+                            take = (~resolved) & kp_exp
+                            if np.any(take):
+                                fb_arr = np.where(take, kp_vals, fb_arr)
+                                resolved = resolved | take
+                        fb_raw = fb_arr
+            if df_mask is not None:
+                fb_raw = np.where(df_mask, fb_raw, variable.default_value)
+            fallback = simulation._cast_formula_result(fb_raw, variable)
+        return np.where(explicit_mask, raw, fallback)
+    finally:
+        in_flight.discard(key)
+
+
+def _resolve_sparse_ltci_unmaterialized(simulation, period, raw):
+    """Match isolated Core fallback per person for unmaterialized LTCI months.
+
+    When mixed-person LTCI situations synthesize monthly carry values for one
+    person alongside another person's raw non-month (e.g., annual) inputs under
+    uprating, Core's cross-period fallback on later unmaterialized months
+    (such as January of the next year) would otherwise pick a synthetic month
+    and uprate it instead of carrying the person's explicit annual input.
+    """
+    import numpy as np
+
+    ltci_key = "medicaid_ltss_long_term_care_insurance_income"
+    ltci_v = simulation.tax_benefit_system.variables.get(ltci_key)
+    if (
+        ltci_v is None
+        or getattr(ltci_v, "is_neutralized", False)
+        or getattr(ltci_v, "is_deleted", False)
+    ):
+        return raw
+    ltci_end = getattr(ltci_v, "end", None)
+    if ltci_end is not None and str(ltci_end) < str(period.start):
+        return raw
+    try:
+        ab = simulation.tax_benefit_system.parameters(period).gov.abolitions
+        if ltci_key in ab and bool(ab[ltci_key]):
+            return raw
+    except Exception:
+        pass
+    if (
+        getattr(ltci_v, "definition_period", None) != period.unit
+        or ltci_v.get_formula(period) is not None
+        or bool(getattr(ltci_v, "adds", None))
+        or bool(getattr(ltci_v, "subtracts", None))
+    ):
+        return raw
+    can_upr = getattr(ltci_v, "uprating", None) is not None
+    can_car = (
+        bool(
+            getattr(
+                simulation.tax_benefit_system,
+                "auto_carry_over_input_variables",
+                True,
+            )
+        )
+        and getattr(ltci_v, "calculate_output", None) is None
+    )
+    if not (can_upr or can_car):
+        return raw
+    ltci_h = simulation.get_holder(ltci_key)
+    mk_h = simulation.get_holder("medicaid_ltss_ltci_explicit_input_marker")
+    if ltci_h is None or mk_h is None:
+        return raw
+    bn = getattr(simulation, "branch_name", "default")
+    ltci_in_ps = list(ltci_h.get_input_periods(branch_name=bn))
+    if not ltci_in_ps:
+        return raw
+    mk_in_ps = set(mk_h.get_input_periods(branch_name=bn))
+    if not mk_in_ps:
+        return raw
+    has_sparse = False
+    mk_cache = {}
+    for kp in ltci_in_ps:
+        if kp in mk_in_ps:
+            m_arr = mk_h.get_array(kp, branch_name=bn)
+            if m_arr is not None:
+                m_bool = np.asarray(m_arr, dtype=bool)
+                mk_cache[kp] = m_bool
+                if not np.all(m_bool):
+                    has_sparse = True
+        elif kp.unit == "month" and kp.size == 1:
+            cov_m = [
+                mp for mp in mk_in_ps if mp.start <= kp.start and mp.stop >= kp.stop
+            ]
+            if cov_m:
+                m_comb = np.zeros(raw.shape, dtype=bool)
+                for mp in cov_m:
+                    m_arr = mk_h.get_array(mp, branch_name=bn)
+                    if m_arr is not None:
+                        m_comb = m_comb | np.asarray(m_arr, dtype=bool)
+                mk_cache[kp] = m_comb
+                if not np.all(m_comb):
+                    has_sparse = True
+            else:
+                # Synthesized carry-forward period without any explicit marker.
+                mk_cache[kp] = np.zeros(raw.shape, dtype=bool)
+                has_sparse = True
+    if period in ltci_in_ps:
+        cur_mk = mk_cache.get(period)
+        if cur_mk is not None and np.all(cur_mk):
+            return raw
+        if not has_sparse:
+            return raw
+    elif not has_sparse:
+        return raw
+    default_val = float(getattr(ltci_v, "default_value", 0.0) or 0.0)
+    out = np.full(raw.shape, default_val, dtype=np.float64)
+    resolved = np.zeros(raw.shape, dtype=bool)
+    if period in ltci_in_ps:
+        cur_mk = mk_cache.get(period)
+        if cur_mk is not None and np.any(cur_mk):
+            out = np.where(cur_mk, np.asarray(raw, dtype=np.float64), out)
+            resolved = resolved | cur_mk
+    all_true = np.ones(raw.shape, dtype=bool)
+    if can_upr:
+        upr_ps = sorted(
+            (kp for kp in ltci_in_ps if kp.unit == "month" and kp.start < period.start),
+            key=lambda p: _core_latest_input_key(p, "month"),
+            reverse=True,
+        )
+        for kp in upr_ps:
+            if np.all(resolved):
+                break
+            kp_exp = mk_cache.get(kp, all_true)
+            take = (~resolved) & kp_exp
+            if np.any(take):
+                kp_vals = ltci_h.get_array(kp, branch_name=bn)
+                if kp_vals is not None:
+                    fac = _core_uprating_factor(
+                        simulation.tax_benefit_system.parameters,
+                        ltci_v.uprating,
+                        kp.start,
+                        period.start,
+                        user=f"Variable {ltci_v.name}",
+                    )
+                    out = np.where(
+                        take, np.asarray(kp_vals, dtype=np.float64) * fac, out
+                    )
+                    resolved = resolved | take
+    if can_car and not np.all(resolved):
+        car_ps = sorted(
+            (kp for kp in ltci_in_ps if kp != period and kp.start <= period.start),
+            key=lambda p: _core_latest_input_key(p, "month"),
+            reverse=True,
+        )
+        for kp in car_ps:
+            if np.all(resolved):
+                break
+            kp_exp = mk_cache.get(kp, all_true)
+            take = (~resolved) & kp_exp
+            if np.any(take):
+                kp_vals = ltci_h.get_array(kp, branch_name=bn)
+                if kp_vals is not None:
+                    out = np.where(take, np.asarray(kp_vals, dtype=np.float64), out)
+                    resolved = resolved | take
+    def_for = getattr(ltci_v, "defined_for", None)
+    if def_for is not None:
+        df_raw = simulation.calculate(def_for, period, map_to=ltci_v.entity.key)
+        df_np = np.asarray(df_raw)
+        df_mask = df_np.astype(bool) if df_np.dtype == bool else (df_np > 0)
+        out = np.where(df_mask, out, default_val)
+    return out.astype(raw.dtype)
+
+
+def _install_sparse_initial_flag_hook():
+    orig_calc = CoreSimulation._calculate
+    if getattr(orig_calc, "_resolves_ltss_sparse_initial_flags", False):
+        return
+
+    from functools import wraps
+
+    @wraps(orig_calc)
+    def _calculate_with_sparse_initial_flags(self, variable_name, period=None):
+        result = orig_calc(self, variable_name, period)
+        if (
+            period is not None
+            and variable_name == "medicaid_ltss_csra"
+            and getattr(period, "unit", None) == "month"
+        ):
+            import numpy as np
+
+            csra_v = self.tax_benefit_system.variables.get("medicaid_ltss_csra")
+            csra_h = self.get_holder("medicaid_ltss_csra")
+            csra_active = (
+                csra_v is not None
+                and not getattr(csra_v, "is_neutralized", False)
+                and not getattr(csra_v, "is_deleted", False)
+                and (
+                    getattr(csra_v, "end", None) is None
+                    or str(getattr(csra_v, "end", None)) >= str(period.start)
+                )
+            )
+            if csra_active:
+                try:
+                    ab = self.tax_benefit_system.parameters(period).gov.abolitions
+                    if "medicaid_ltss_csra" in ab and bool(ab["medicaid_ltss_csra"]):
+                        csra_active = False
+                except Exception:
+                    pass
+            bn = getattr(self, "branch_name", "default")
+            if (
+                csra_active
+                and csra_h is not None
+                and "medicaid_ltss_csra_cents" in self.tax_benefit_system.variables
+                and "medicaid_ltss_csra_explicit_input_marker"
+                in self.tax_benefit_system.variables
+            ):
+                csra_in_ps = set(csra_h.get_input_periods(branch_name=bn))
+                mk_csra_h = self.get_holder("medicaid_ltss_csra_explicit_input_marker")
+                mk_csra_in_ps = (
+                    set(mk_csra_h.get_input_periods(branch_name=bn))
+                    if mk_csra_h is not None
+                    else set()
+                )
+
+                def _csra_period_key(cp_k):
+                    try:
+                        from policyengine_core.simulations.simulation import (
+                            _latest_input_key,
+                        )
+
+                        return _latest_input_key(cp_k, csra_v.definition_period)
+                    except Exception:
+                        return (
+                            cp_k.unit == csra_v.definition_period,
+                            cp_k.start,
+                            cp_k.stop,
+                            str(cp_k),
+                        )
+
+                def _csra_uprating_val(param_u, inst_u):
+                    try:
+                        from policyengine_core.simulations.simulation import (
+                            _uprating_index_value,
+                        )
+
+                        return _uprating_index_value(param_u, inst_u)
+                    except Exception:
+                        v_u = param_u(inst_u)
+                        if v_u is not None:
+                            return v_u
+                        defs_u = [
+                            v_i
+                            for v_i in getattr(param_u, "values_list", [])
+                            if v_i.value is not None
+                        ]
+                        if not defs_u:
+                            return None
+                        i_s = str(inst_u)
+                        for v_i in defs_u:
+                            if v_i.instant_str <= i_s:
+                                return v_i.value
+                        return defs_u[-1].value
+
+                def _csra_defined_for_mask():
+                    if getattr(csra_v, "defined_for", None) is None:
+                        return None
+                    df_var = self.tax_benefit_system.get_variable(csra_v.defined_for)
+                    if df_var is not None and hasattr(
+                        csra_v, "check_defined_for_variable"
+                    ):
+                        csra_v.check_defined_for_variable(df_var)
+                    return (
+                        np.asarray(
+                            self.calculate(
+                                csra_v.defined_for,
+                                period,
+                                map_to=csra_v.entity.key,
+                            )
+                        )
+                        > 0
+                    )
+
+                def _exp_mask_c(cp_i, shape_c):
+                    if cp_i in mk_csra_in_ps:
+                        m_a = mk_csra_h.get_array(cp_i, branch_name=bn)
+                        if m_a is not None:
+                            return np.asarray(m_a, dtype=bool)
+                    if (
+                        getattr(cp_i, "unit", None) == "year"
+                        and cp_i.first_month in mk_csra_in_ps
+                    ):
+                        m_a = mk_csra_h.get_array(cp_i.first_month, branch_name=bn)
+                        if m_a is not None:
+                            return np.asarray(m_a, dtype=bool)
+                    return np.ones(shape_c, dtype=bool)
+
+                def _reconstruct_csra_carry(up_to_p, shape_c, default_c):
+                    out_c = np.full(shape_c, default_c, dtype=np.float64)
+                    found_c = np.zeros(shape_c, dtype=bool)
+
+                    if csra_v.uprating is not None:
+                        if hasattr(csra_v, "check_uprating_value_type"):
+                            csra_v.check_uprating_value_type()
+                        from policyengine_core.parameters import get_parameter
+
+                        upr_param = get_parameter(
+                            self.tax_benefit_system.parameters, csra_v.uprating
+                        )
+                        val_cur = _csra_uprating_val(upr_param, up_to_p.start)
+                        upr_ps = sorted(
+                            (
+                                cp
+                                for cp in csra_in_ps
+                                if cp.unit == csra_v.definition_period
+                                and cp.start < up_to_p.start
+                            ),
+                            key=_csra_period_key,
+                            reverse=True,
+                        )
+                        for cp in upr_ps:
+                            if np.all(found_c):
+                                break
+                            c_arr = csra_h.get_array(cp, branch_name=bn)
+                            if c_arr is None:
+                                continue
+                            take_c = (~found_c) & _exp_mask_c(cp, shape_c)
+                            if np.any(take_c):
+                                val_last = _csra_uprating_val(upr_param, cp.start)
+                                if val_last is None or val_cur is None or val_last == 0:
+                                    u_fac = 1.0
+                                else:
+                                    u_fac = float(val_cur) / float(val_last)
+                                out_c = np.where(
+                                    take_c,
+                                    (
+                                        np.asarray(c_arr, dtype=np.float32)
+                                        * np.float32(u_fac)
+                                    ).astype(np.float64),
+                                    out_c,
+                                )
+                                found_c = found_c | take_c
+
+                    if (
+                        not np.all(found_c)
+                        and getattr(
+                            self.tax_benefit_system,
+                            "auto_carry_over_input_variables",
+                            True,
+                        )
+                        and getattr(csra_v, "calculate_output", None) is None
+                    ):
+                        cand_ps = sorted(
+                            (
+                                cp
+                                for cp in csra_in_ps
+                                if cp.start <= up_to_p.start
+                                and (
+                                    cp != up_to_p or cp.unit != csra_v.definition_period
+                                )
+                            ),
+                            key=_csra_period_key,
+                            reverse=True,
+                        )
+                        for cp in cand_ps:
+                            if np.all(found_c):
+                                break
+                            c_arr = csra_h.get_array(cp, branch_name=bn)
+                            if c_arr is None:
+                                continue
+                            take_c = (~found_c) & _exp_mask_c(cp, shape_c)
+                            if np.any(take_c):
+                                out_c = np.where(
+                                    take_c,
+                                    np.asarray(c_arr, dtype=np.float64),
+                                    out_c,
+                                )
+                                found_c = found_c | take_c
+                    return out_c
+
+                if period in csra_in_ps and period in mk_csra_in_ps:
+                    explicit_dollar_mask = np.asarray(
+                        self.calculate(
+                            "medicaid_ltss_csra_explicit_input_marker", period
+                        ),
+                        dtype=bool,
+                    )
+                    if not np.all(explicit_dollar_mask):
+                        df_mask = _csra_defined_for_mask()
+                        need_formula = (
+                            ~explicit_dollar_mask
+                            if df_mask is None
+                            else ((~explicit_dollar_mask) & df_mask)
+                        )
+                        if not np.any(need_formula):
+                            f_arr = np.full(
+                                result.shape,
+                                float(csra_v.default_value),
+                                dtype=np.float64,
+                            )
+                        else:
+                            person_pop = self.populations[csra_v.entity.key]
+                            raw_f = self._run_formula(csra_v, person_pop, period)
+                            if raw_f is not None:
+                                f_arr = np.broadcast_to(
+                                    np.asarray(raw_f, dtype=np.float64),
+                                    result.shape,
+                                )
+                            else:
+                                f_arr = _reconstruct_csra_carry(
+                                    period,
+                                    result.shape,
+                                    float(csra_v.default_value),
+                                )
+                        if df_mask is not None:
+                            f_arr = np.where(
+                                df_mask, f_arr, float(csra_v.default_value)
+                            )
+                        resolved = np.where(
+                            explicit_dollar_mask,
+                            np.asarray(result, dtype=np.float64),
+                            f_arr,
+                        ).astype(result.dtype)
+                        resolved = np.array(resolved, copy=True)
+                        resolved.setflags(write=False)
+                        if (
+                            csra_v.get_formula(period) is None
+                            and not getattr(csra_v, "adds", None)
+                            and not getattr(csra_v, "subtracts", None)
+                        ):
+                            try:
+                                csra_h.put_in_cache(resolved, period, bn, derived=True)
+                            except Exception:
+                                pass
+                        rcache = getattr(self, "_ltss_csra_resolved_cache", None)
+                        if not isinstance(rcache, dict):
+                            rcache = {}
+                            self._ltss_csra_resolved_cache = rcache
+                        bs_fn_c = getattr(csra_h, "_branch_storing", None)
+                        rcache[(id(csra_h), bn, period)] = (
+                            (
+                                getattr(self, "_input_epoch", None),
+                                getattr(self, "_inputs_set", None),
+                                getattr(self, "_ltss_csra_del_epoch", 0),
+                            ),
+                            bs_fn_c(period, bn) if callable(bs_fn_c) else None,
+                            resolved,
+                        )
+                        fc = getattr(self, "_fast_cache", None)
+                        if isinstance(fc, dict):
+                            fc[(variable_name, period)] = resolved
+                        return resolved
+                elif (
+                    period not in csra_in_ps
+                    and csra_in_ps
+                    and mk_csra_in_ps
+                    and csra_v.get_formula(period) is None
+                    and not getattr(csra_v, "adds", None)
+                    and not getattr(csra_v, "subtracts", None)
+                    and getattr(csra_v, "calculate_output", None) is None
+                ):
+                    earlier_in = [
+                        cp
+                        for cp in csra_in_ps
+                        if cp.start <= period.start
+                        and (cp != period or cp.unit != csra_v.definition_period)
+                    ]
+                    if earlier_in:
+                        has_sparse_prior = any(
+                            not np.all(_exp_mask_c(cp, result.shape))
+                            for cp in earlier_in
+                        )
+                        if has_sparse_prior:
+                            df_mask = _csra_defined_for_mask()
+                            resolved64 = _reconstruct_csra_carry(
+                                period,
+                                result.shape,
+                                float(csra_v.default_value),
+                            )
+                            if df_mask is not None:
+                                resolved64 = np.where(
+                                    df_mask,
+                                    resolved64,
+                                    float(csra_v.default_value),
+                                )
+                            resolved = resolved64.astype(result.dtype)
+                            resolved = np.array(resolved, copy=True)
+                            resolved.setflags(write=False)
+                            try:
+                                csra_h.put_in_cache(resolved, period, bn, derived=True)
+                            except Exception:
+                                pass
+                            fc = getattr(self, "_fast_cache", None)
+                            if isinstance(fc, dict):
+                                fc[(variable_name, period)] = resolved
+                            return resolved
+        if (
+            period is not None
+            and variable_name == "medicaid_ltss_long_term_care_insurance_income"
+            and getattr(period, "unit", None) == "month"
+            and getattr(period, "size", None) == 1
+        ):
+            import numpy as np
+
+            resolved = _resolve_sparse_ltci_unmaterialized(self, period, result)
+            if not np.array_equal(resolved, result):
+                resolved = np.array(resolved, copy=True)
+                resolved.setflags(write=False)
+                ltci_h = self.get_holder(variable_name)
+                if ltci_h is not None:
+                    bn = getattr(self, "branch_name", "default")
+                    if period not in set(ltci_h.get_input_periods(branch_name=bn)):
+                        try:
+                            ltci_h.put_in_cache(resolved, period, bn, derived=True)
+                        except Exception:
+                            pass
+                fc = getattr(self, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    fc[(variable_name, period)] = resolved
+            return resolved
+        if (
+            period is not None
+            and variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
+            and getattr(period, "unit", None) == "month"
+        ):
+            import numpy as np
+
+            resolved = _resolve_sparse_initial_flag(self, variable_name, period, result)
+            if not np.array_equal(resolved, result):
+                resolved = np.array(resolved, copy=True)
+                resolved.setflags(write=False)
+                flag_h = self.get_holder(variable_name)
+                if flag_h is not None:
+                    bn = getattr(self, "branch_name", "default")
+                    if period not in set(flag_h.get_input_periods(branch_name=bn)):
+                        try:
+                            flag_h.put_in_cache(resolved, period, bn, derived=True)
+                        except Exception:
+                            pass
+                fc = getattr(self, "_fast_cache", None)
+                if isinstance(fc, dict):
+                    fc[(variable_name, period)] = resolved
+            elif isinstance(resolved, np.ndarray) and resolved.flags.writeable:
+                resolved = np.array(resolved, copy=True)
+                resolved.setflags(write=False)
+            return resolved
+        return result
+
+    _calculate_with_sparse_initial_flags._resolves_ltss_sparse_initial_flags = True
+    CoreSimulation._calculate = _calculate_with_sparse_initial_flags
+
+
+_install_sparse_initial_flag_hook()
+
+
+def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps):
+    """Invalidate cached computed LTSS values overlapping p_obj while preserving explicit inputs."""
+    if getattr(simulation, "parent_branch", None) is not None:
+        simulation._drop_values_that_may_depend_on(variable_name, p_obj)
+    branch = simulation.branch_name
+    _fast_cache = getattr(simulation, "_fast_cache", None)
+    user_input_keys = getattr(simulation, "_user_input_keys", None)
+
+    def _delete_periods_preserving_inputs(holder_obj, var_key, to_del, inputs_set):
+        if not to_del:
+            return
+        stores_ui = getattr(holder_obj, "_stores_user_input", None)
+        mem_st = getattr(holder_obj, "_memory_storage", None)
+        disk_st = getattr(holder_obj, "_disk_storage", None)
+
+        def _branch_owns_period(inp_p):
+            return (mem_st is not None and mem_st.has(inp_p, branch)) or (
+                disk_st is not None and disk_st.has(inp_p, branch)
+            )
+
+        def _read_exact_branch_user_input(inp_p):
+            if callable(stores_ui):
+                for loc, st_obj in (("memory", mem_st), ("disk", disk_st)):
+                    if (
+                        st_obj is not None
+                        and st_obj.has(inp_p, branch)
+                        and stores_ui(inp_p, branch, storage_name=loc)
+                    ):
+                        val = st_obj.get(inp_p, branch)
+                        if val is not None:
+                            return val
+                return None
+            for st_obj in (mem_st, disk_st):
+                if (
+                    st_obj is not None
+                    and st_obj.has(inp_p, branch)
+                    and not st_obj.is_derived(inp_p, branch)
+                ):
+                    val = st_obj.get(inp_p, branch)
+                    if val is not None:
+                        return val
+            return None
+
+        def _read_exact_branch_raw(inp_p):
+            for st_obj in (mem_st, disk_st):
+                if (
+                    st_obj is not None
+                    and st_obj.has(inp_p, branch)
+                    and not st_obj.is_derived(inp_p, branch)
+                ):
+                    val = st_obj.get(inp_p, branch)
+                    if val is not None:
+                        return val
+            return None
+
+        saved_inputs = {}
+        saved_raw_caches = {}
+        for inp_p in inputs_set:
+            if not _branch_owns_period(inp_p):
+                continue
+            if not any(
+                inp_p.start <= td.stop and td.start <= inp_p.stop for td in to_del
+            ):
+                continue
+            is_user_input = (
+                (var_key, branch, inp_p) in user_input_keys
+                if isinstance(user_input_keys, set)
+                else True
+            )
+            if is_user_input:
+                arr = _read_exact_branch_user_input(inp_p)
+                if arr is not None:
+                    saved_inputs[inp_p] = arr.copy()
+                else:
+                    raw_arr = _read_exact_branch_raw(inp_p)
+                    if raw_arr is not None:
+                        saved_raw_caches[inp_p] = raw_arr.copy()
+            else:
+                arr = _read_exact_branch_raw(inp_p)
+                if arr is not None:
+                    saved_raw_caches[inp_p] = arr.copy()
+        anc_branches = []
+        _pb_del = getattr(simulation, "parent_branch", None)
+        while _pb_del is not None:
+            _pbn_del = getattr(_pb_del, "branch_name", None)
+            if _pbn_del and _pbn_del != branch and _pbn_del not in anc_branches:
+                anc_branches.append(_pbn_del)
+            _pb_del = getattr(_pb_del, "parent_branch", None)
+        if branch != "default" and "default" not in anc_branches:
+            anc_branches.append("default")
+        from policyengine_core import periods as _pe_del
+
+        for kp in to_del:
+            holder_obj.delete_arrays(kp, branch_name=branch)
+            for _abn in anc_branches:
+                if kp in holder_obj.get_input_periods(branch_name=_abn):
+                    continue
+                if mem_st is not None and mem_st.has(kp, _abn):
+                    _p_ex = (
+                        _pe_del.period(_pe_del.ETERNITY)
+                        if getattr(mem_st, "is_eternal", False)
+                        else _pe_del.period(kp)
+                    )
+                    _is_ui_m = callable(stores_ui) and stores_ui(
+                        kp, _abn, storage_name="memory"
+                    )
+                    if not _is_ui_m and mem_st.is_derived(kp, _abn):
+                        mem_st._arrays.pop(f"{_abn}:{_p_ex}", None)
+                        for _fn_n in (
+                            "_stop_sharing_dropped_keys",
+                            "_unmark_dropped_keys",
+                            "_forget_dropped_numbers",
+                        ):
+                            _fn = getattr(mem_st, _fn_n, None)
+                            if callable(_fn):
+                                _fn()
+                if disk_st is not None and disk_st.has(kp, _abn):
+                    _p_ex = (
+                        _pe_del.period(_pe_del.ETERNITY)
+                        if getattr(disk_st, "is_eternal", False)
+                        else _pe_del.period(kp)
+                    )
+                    _is_ui_d = callable(stores_ui) and stores_ui(
+                        kp, _abn, storage_name="disk"
+                    )
+                    if not _is_ui_d and disk_st.is_derived(kp, _abn):
+                        disk_st._files.pop(f"{_abn}_{_p_ex}", None)
+                        _fn_d = getattr(disk_st, "_forget_dropped_keys", None)
+                        if callable(_fn_d):
+                            _fn_d()
+            if _fast_cache is not None:
+                _fast_cache.pop((var_key, kp), None)
+        for inp_p, inp_arr in saved_inputs.items():
+            if not _branch_owns_period(inp_p):
+                _tok_rest = _IN_CSRA_BUILD.set(True)
+                try:
+                    holder_obj.set_input(inp_p, inp_arr, branch_name=branch)
+                finally:
+                    _IN_CSRA_BUILD.reset(_tok_rest)
+        for inp_p, cache_arr in saved_raw_caches.items():
+            if not _branch_owns_period(inp_p):
+                holder_obj.put_in_cache(cache_arr, inp_p, branch)
+
+    # Also clear carried-over non-input arrays for later months on variable_name
+    # itself (e.g., setting July home_market_value after August was cached from June),
+    # while preserving explicit future monthly inputs enclosed by cached annual sums.
+    self_h = simulation.get_holder(variable_name)
+    is_eternal_trigger = (
+        self_h is not None
+        and getattr(self_h.variable, "definition_period", None) == "eternity"
+    )
+    if self_h is not None and not is_eternal_trigger:
+        self_inputs = set(self_h.get_input_periods(branch_name=branch))
+        is_sparse_flag = variable_name in _INITIAL_DEFAULT_FLAG_MARKERS
+        if _fast_cache is not None:
+            for k in [
+                ck
+                for ck in list(_fast_cache.keys())
+                if ck[0] == variable_name
+                and (is_sparse_flag or ck[1] not in self_inputs)
+                and ck[1].start >= p_obj.start
+            ]:
+                _fast_cache.pop(k, None)
+        self_to_delete = [
+            p_k
+            for p_k in list(self_h.get_known_periods(branch_name=branch))
+            if p_k not in self_inputs and p_k.start >= p_obj.start
+        ]
+        _delete_periods_preserving_inputs(
+            self_h, variable_name, self_to_delete, self_inputs
+        )
+    tbs_vars_inv = simulation.tax_benefit_system.variables
+    for dep in deps:
+        if dep == variable_name:
+            continue
+        dep_var = tbs_vars_inv.get(dep)
+        if dep_var is None:
+            continue
+        dep_pop = simulation.populations.get(dep_var.entity.key)
+        if dep_pop is None:
+            continue
+        dep_h = getattr(dep_pop, "_holders", {}).get(dep)
+        if dep_h is None:
+            continue
+        mem_s = getattr(dep_h, "_memory_storage", None)
+        disk_s = getattr(dep_h, "_disk_storage", None)
+        if not (
+            getattr(mem_s, "_arrays", None)
+            or getattr(disk_s, "_files", None)
+            or getattr(disk_s, "_data", None)
+        ):
+            continue
+        input_periods = set(dep_h.get_input_periods(branch_name=branch))
+        is_dep_sparse_flag = (
+            dep in _INITIAL_DEFAULT_FLAG_MARKERS or dep == "medicaid_ltss_csra"
+        )
+        if _fast_cache is not None:
+            fc_keys = [
+                k
+                for k in list(_fast_cache.keys())
+                if k[0] == dep
+                and (is_dep_sparse_flag or k[1] not in input_periods)
+                and (
+                    is_eternal_trigger
+                    or (k[1].start <= p_obj.stop and p_obj.start <= k[1].stop)
+                    or k[1].start >= p_obj.start
+                )
+            ]
+            for k in fc_keys:
+                _fast_cache.pop(k, None)
+        if (
+            getattr(dep_h.variable, "definition_period", None) == "eternity"
+            and input_periods
+        ):
+            continue
+        to_delete = [
+            kp
+            for kp in list(dep_h.get_known_periods())
+            if kp not in input_periods
+            and (
+                is_eternal_trigger
+                or (kp.start <= p_obj.stop and p_obj.start <= kp.stop)
+                or kp.start >= p_obj.start
+            )
+        ]
+        _delete_periods_preserving_inputs(dep_h, dep, to_delete, input_periods)
 
 
 def _download_or_explain(dataset_str, download):
@@ -731,7 +6178,12 @@ def _is_hdfstore_format(file_path):
         return False
 
 
-class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulation):
+class Microsimulation(
+    ScoringOnlyUpratingCheck,
+    TobCalculationMixin,
+    SPMSimulationMixin,
+    CoreMicrosimulation,
+):
     """
     A microsimulation of the tax-benefit system for the United States,
     defined against the base microsimulation class in the -core package.
@@ -755,14 +6207,15 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
     default_tax_benefit_system = CountryTaxBenefitSystem
     default_tax_benefit_system_instance = system
     default_dataset = DEFAULT_DATASET
-    # Microdata stays in its base year: core labels a dataset without its own
-    # year with the default input period, and values are not uprated for it.
-    default_dataset_year = _DEFAULT_TIME_PERIOD
     default_role = "member"
     default_calculation_period = _DEFAULT_TIME_PERIOD
+    # Microdata stays in its base year: core labels a dataset without its own
+    # year with the default input period, and values are not uprated for it.
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
+        self._ltss_ever_computed = False
+        self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
             "start_instant", DEFAULT_START_DATE
         )
@@ -782,8 +6235,6 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
             # variable-centric loader.
             dataset = self.default_dataset
             kwargs["dataset"] = dataset
-        if dataset is not None and isinstance(dataset, str) and "cps_2023" in dataset:
-            self.default_input_period = 2023
 
         # Dataset interception for entity-level HDFStore format.
         #
@@ -841,6 +6292,281 @@ class Microsimulation(TobCalculationMixin, SPMSimulationMixin, CoreMicrosimulati
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
         _rebuild_baseline_branch(self)
+        _fill_ltci_reformed_missing_rows(self, super().set_input)
+        self._ltss_init_done = True
+
+    def set_input(self, variable_name, period, value):
+        if _is_ignored_ltss_set_input(self, variable_name, period):
+            super().set_input(variable_name, period, value)
+            return
+        _check_ltci_uprating_before_writing(self, variable_name)
+        _is_noop_s = _is_noop_ltss_sim_set_input(self, variable_name, period, value)
+        if not _ltci_set_input_per_person(
+            self, super().set_input, variable_name, period, value
+        ):
+            super().set_input(variable_name, period, value)
+        if _is_noop_s:
+            return
+        if getattr(self, "_ltss_init_done", False) or (
+            getattr(self, "parent_branch", None) is not None
+        ):
+            from policyengine_core import periods as pe_periods
+
+            try:
+                holder = self.get_holder(variable_name)
+                if holder is not None:
+                    rec = getattr(holder, "_ltss_set_inputs", None)
+                    holder._ltss_set_inputs = (
+                        frozenset(rec) if rec is not None else frozenset()
+                    ) | {(self.branch_name, pe_periods.period(period))}
+            except Exception:
+                pass
+        _sync_ltss_set_input(self, super().set_input, variable_name, period, value)
+        _after_ltss_set_input(self, super().set_input, variable_name, period)
+
+
+def _install_ltss_core_delete_hook():
+    from functools import wraps
+    from policyengine_core.holders import Holder
+
+    orig_put_in_cache = Holder.put_in_cache
+    if not getattr(orig_put_in_cache, "_tracks_ltss_sep_computed", False):
+
+        @wraps(orig_put_in_cache)
+        def _put_in_cache_tracking_ltss_sep(
+            holder, value, period, branch_name="default", derived=False
+        ):
+            v_name = holder.variable.name
+            if "medicaid_ltss" in v_name and not v_name.endswith("_explicit_marker"):
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    if derived:
+                        sim._ltss_ever_computed = True
+                    else:
+                        sim._ltss_has_any_input = True
+            return orig_put_in_cache(
+                holder, value, period, branch_name=branch_name, derived=derived
+            )
+
+        _put_in_cache_tracking_ltss_sep._tracks_ltss_sep_computed = True
+        Holder.put_in_cache = _put_in_cache_tracking_ltss_sep
+
+    orig_holder_set = Holder._set
+    if not getattr(orig_holder_set, "_tracks_ltss_sep_computed", False):
+
+        @wraps(orig_holder_set)
+        def _holder_set_tracking_ltss_sep(holder, *args, **kwargs):
+            v_name = holder.variable.name
+            if "medicaid_ltss" in v_name and not v_name.endswith("_explicit_marker"):
+                sim = getattr(holder, "simulation", None)
+                if sim is not None:
+                    derived = kwargs.get("derived", False)
+                    if not derived and len(args) >= 4:
+                        derived = bool(args[3])
+                    if derived:
+                        sim._ltss_ever_computed = True
+                    else:
+                        sim._ltss_has_any_input = True
+            return orig_holder_set(holder, *args, **kwargs)
+
+        _holder_set_tracking_ltss_sep._tracks_ltss_sep_computed = True
+        Holder._set = _holder_set_tracking_ltss_sep
+
+    orig_get_branch = CoreSimulation.get_branch
+    if not getattr(orig_get_branch, "_copies_ltss_sep_flags", False):
+
+        @wraps(orig_get_branch)
+        def _get_branch_copying_ltss_sep(self, *args, **kwargs):
+            br = orig_get_branch(self, *args, **kwargs)
+            if hasattr(self, "_ltss_ever_computed"):
+                br._ltss_ever_computed = bool(
+                    getattr(br, "_ltss_ever_computed", False)
+                    or self._ltss_ever_computed
+                )
+            if hasattr(self, "_ltss_has_any_input"):
+                br._ltss_has_any_input = bool(
+                    getattr(br, "_ltss_has_any_input", False)
+                    or self._ltss_has_any_input
+                )
+            return br
+
+        _get_branch_copying_ltss_sep._copies_ltss_sep_flags = True
+        CoreSimulation.get_branch = _get_branch_copying_ltss_sep
+
+    orig_set = CoreSimulation.set_input
+    if not getattr(orig_set, "_syncs_ltss_marital_sep", False):
+
+        @wraps(orig_set)
+        def _set_input_with_ltss_sync(self, variable_name, period, value):
+            _is_ignored = _is_ignored_ltss_set_input(self, variable_name, period)
+            _is_noop = (not _is_ignored) and _is_noop_ltss_sim_set_input(
+                self, variable_name, period, value
+            )
+            result = orig_set(self, variable_name, period, value)
+            if not _is_ignored and not _is_noop:
+                _sync_ltss_marital_separation_set_input(
+                    self, variable_name, period, value, raw_set_input=orig_set
+                )
+            return result
+
+        _set_input_with_ltss_sync._syncs_ltss_marital_sep = True
+        CoreSimulation.set_input = _set_input_with_ltss_sync
+
+    orig_del = CoreSimulation.delete_arrays
+    if not getattr(orig_del, "_invalidates_ltss_dependents", False):
+
+        @wraps(orig_del)
+        def _delete_arrays_with_ltss_sync(self, variable, period=None):
+            result = orig_del(self, variable, period)
+            _sync_ltss_marital_separation_delete_arrays(self, variable, period)
+            return result
+
+        _delete_arrays_with_ltss_sync._invalidates_ltss_dependents = True
+        CoreSimulation.delete_arrays = _delete_arrays_with_ltss_sync
+
+    orig_calc = CoreSimulation._calculate
+    if not getattr(orig_calc, "_resolves_ltss_sparse_marital_sep", False):
+
+        @wraps(orig_calc)
+        def _calculate_with_ltss_sparse_marital_sep(self, variable_name, period=None):
+            result = orig_calc(self, variable_name, period)
+            if (
+                variable_name != "medicaid_ltss_is_month_of_marital_separation"
+                or period is None
+                or str(getattr(period, "unit", "")) != "month"
+                or "medicaid_ltss_marital_separation_explicit_marker"
+                not in self.tax_benefit_system.variables
+            ):
+                return result
+            var_obj = self.tax_benefit_system.variables.get(variable_name)
+            if (
+                var_obj is None
+                or getattr(var_obj, "is_neutralized", False)
+                or getattr(var_obj, "is_deleted", False)
+            ):
+                return result
+            try:
+                ab = self.tax_benefit_system.parameters(period).gov.abolitions
+                if variable_name in ab and bool(ab[variable_name]):
+                    return result
+            except Exception:
+                pass
+            base_var = system.variables.get(variable_name)
+            defined_for_mask = None
+            if base_var is not None:
+                var_end = getattr(var_obj, "end", None)
+                if var_end is not None and period.start.date > var_end:
+                    import numpy as np
+
+                    def_val = bool(getattr(var_obj, "default_value", False))
+                    exp_res = np.full(np.asarray(result).shape, def_val, dtype=bool)
+                    exp_res.setflags(write=False)
+                    fc = getattr(self, "_fast_cache", None)
+                    if isinstance(fc, dict) and (variable_name, period) in fc:
+                        fc[(variable_name, period)] = exp_res
+                    return exp_res
+                if getattr(var_obj, "adds", None) != getattr(
+                    base_var, "adds", None
+                ) or getattr(var_obj, "subtracts", None) != getattr(
+                    base_var, "subtracts", None
+                ):
+                    return result
+                v_fn = var_obj.get_formula(period)
+                b_fn = base_var.get_formula(period)
+                if v_fn is not b_fn and (
+                    v_fn is None
+                    or b_fn is None
+                    or getattr(v_fn, "__code__", None)
+                    != getattr(b_fn, "__code__", None)
+                ):
+                    return result
+            import numpy as np
+
+            bn = getattr(self, "branch_name", "default")
+            mk_h = self.get_holder("medicaid_ltss_marital_separation_explicit_marker")
+            if mk_h is None or not mk_h.get_input_periods(branch_name=bn):
+                return result
+            exp_mask = np.asarray(
+                self.calculate(
+                    "medicaid_ltss_marital_separation_explicit_marker", period
+                ),
+                dtype=bool,
+            )
+            if np.all(exp_mask):
+                return result
+            # Only evaluate `defined_for` when omitted rows actually need fallback.
+            defined_for = getattr(var_obj, "defined_for", None)
+            if defined_for is not None:
+                defined_for_mask = np.asarray(
+                    self.calculate(defined_for, period, map_to=var_obj.entity.key) > 0,
+                    dtype=bool,
+                )
+            # Mixed sparse batch: omitted rows default to institutional admission month,
+            # applying any active `defined_for` mask to omitted rows while preserving
+            # Core's direct-input precedence on explicit rows.
+            fallback = np.asarray(
+                self.calculate(
+                    "medicaid_ltss_is_month_of_institutional_admission", period
+                ),
+                dtype=bool,
+            )
+            if defined_for_mask is not None:
+                fallback = np.where(
+                    defined_for_mask,
+                    fallback,
+                    bool(getattr(var_obj, "default_value", False)),
+                )
+            resolved = np.where(exp_mask, np.asarray(result, dtype=bool), fallback)
+            resolved.setflags(write=False)
+            fc = getattr(self, "_fast_cache", None)
+            if isinstance(fc, dict) and (variable_name, period) in fc:
+                fc[(variable_name, period)] = resolved
+            return resolved
+
+        _calculate_with_ltss_sparse_marital_sep._resolves_ltss_sparse_marital_sep = True
+        CoreSimulation._calculate = _calculate_with_ltss_sparse_marital_sep
+
+
+_install_ltss_core_delete_hook()
+
+
+def _is_us_system(system):
+    """Whether ``system`` is this package's system or a core ``Reform`` of one."""
+    while isinstance(system, CoreReform):
+        system = system.baseline
+    return isinstance(system, CountryTaxBenefitSystem)
+
+
+def _install_scoring_only_uprating_check():
+    """Check ``uprating`` on core's own simulation classes too.
+
+    Core's ``SimulationBuilder`` (which the YAML test runner uses), its
+    ``Simulation`` and ``Microsimulation`` and ``IndividualSim`` calculate a
+    US system, or a core ``Reform`` of one, without
+    ``ScoringOnlyUpratingCheck``. This runs the same check for them, and
+    skips this package's classes, which run it already. Installed after the
+    package's other ``_calculate`` patches, so it runs before them.
+    """
+    original = CoreSimulation._calculate
+    if getattr(original, "_checks_scoring_only_uprating", False):
+        return
+
+    @wraps(original)
+    def _calculate(self, variable_name, *args, **kwargs):
+        if not isinstance(self, ScoringOnlyUpratingCheck):
+            policy = self.tax_benefit_system
+            uprating = getattr(policy.variables.get(variable_name), "uprating", None)
+            # Most variables have no uprating: test the system only for one
+            # that does, since this runs on every fresh calculation.
+            if isinstance(uprating, str) and uprating and _is_us_system(policy):
+                _check_calculated_uprating(policy, variable_name)
+        return original(self, variable_name, *args, **kwargs)
+
+    _calculate._checks_scoring_only_uprating = True
+    CoreSimulation._calculate = _calculate
+
+
+_install_scoring_only_uprating_check()
 
 
 class IndividualSim(CoreIndividualSim):  # Deprecated
