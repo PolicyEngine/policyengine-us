@@ -1,1 +1,1 @@
-Count the unemployment insurance programs of California, Colorado, Georgia, Maryland, Massachusetts, Michigan, Minnesota, North Carolina, Ohio, Tennessee, Texas and Wisconsin in modeled state unemployment compensation from 2026.
+Count the unemployment insurance programs of California, Colorado, District of Columbia, Georgia, Kansas, Louisiana, Maryland, Massachusetts, Michigan, Minnesota, North Carolina, North Dakota, Ohio, Oregon, South Dakota, Tennessee, Texas and Wisconsin in modeled state unemployment compensation from 2026.

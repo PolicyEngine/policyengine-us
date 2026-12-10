@@ -2814,6 +2814,17 @@ programs:
     parameter_prefix: gov.states.co.cdle.unemployment_insurance
     verified_years: "2026"
 
+  - id: dc_ui
+    name: District of Columbia Unemployment Insurance
+    full_name: District of Columbia Unemployment Insurance
+    category: Benefits
+    agency: District of Columbia Department of Employment Services
+    status: complete
+    coverage: DC
+    variable: dc_ui
+    parameter_prefix: gov.states.dc.does.unemployment_insurance
+    verified_years: "2026"
+
   - id: ga_ui
     name: Georgia Unemployment Insurance
     full_name: Georgia Unemployment Insurance
@@ -2823,6 +2834,28 @@ programs:
     coverage: GA
     variable: ga_ui
     parameter_prefix: gov.states.ga.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ks_ui
+    name: Kansas Unemployment Insurance
+    full_name: Kansas Unemployment Insurance
+    category: Benefits
+    agency: Kansas Department of Labor
+    status: complete
+    coverage: KS
+    variable: ks_ui
+    parameter_prefix: gov.states.ks.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: la_ui
+    name: Louisiana Unemployment Insurance
+    full_name: Louisiana Unemployment Insurance
+    category: Benefits
+    agency: Louisiana Workforce Commission
+    status: complete
+    coverage: LA
+    variable: la_ui
+    parameter_prefix: gov.states.la.lwc.unemployment_insurance
     verified_years: "2026"
 
   - id: md_ui
@@ -2880,6 +2913,17 @@ programs:
     parameter_prefix: gov.states.nc.des.unemployment_insurance
     verified_years: "2026"
 
+  - id: nd_ui
+    name: North Dakota Unemployment Insurance
+    full_name: North Dakota Unemployment Insurance
+    category: Benefits
+    agency: Job Service North Dakota
+    status: complete
+    coverage: ND
+    variable: nd_ui
+    parameter_prefix: gov.states.nd.jsnd.unemployment_insurance
+    verified_years: "2026"
+
   - id: oh_ui
     name: Ohio Unemployment Insurance
     full_name: Ohio Unemployment Insurance
@@ -2889,6 +2933,28 @@ programs:
     coverage: OH
     variable: oh_ui
     parameter_prefix: gov.states.oh.odjfs.unemployment_insurance
+    verified_years: "2026"
+
+  - id: or_ui
+    name: Oregon Unemployment Insurance
+    full_name: Oregon Unemployment Insurance
+    category: Benefits
+    agency: Oregon Employment Department
+    status: complete
+    coverage: OR
+    variable: or_ui
+    parameter_prefix: gov.states.or.oed.unemployment_insurance
+    verified_years: "2026"
+
+  - id: sd_ui
+    name: South Dakota Unemployment Insurance
+    full_name: South Dakota Unemployment Insurance
+    category: Benefits
+    agency: South Dakota Department of Labor and Regulation
+    status: complete
+    coverage: SD
+    variable: sd_ui
+    parameter_prefix: gov.states.sd.dlr.unemployment_insurance
     verified_years: "2026"
 
   - id: tn_ui

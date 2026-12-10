@@ -24,17 +24,23 @@ values:
     - al_ui
     - ca_ui
     - co_ui
+    - dc_ui
     - ga_ui
+    - ks_ui
+    - la_ui
     - ma_ui
     - md_ui
     - mi_ui
     - mn_ui
     - nc_ui
+    - nd_ui
     - nj_unemployment_insurance
     - ny_ui
     - oh_ui
     - ok_ui
+    - or_ui
     - pa_uc
+    - sd_ui
     - tn_ui
     - tx_ui
     - ut_ui

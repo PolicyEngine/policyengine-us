@@ -32,6 +32,23 @@
     co_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: District of Columbia UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: DC
+    dc_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: District of Columbia UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: DC
+    weeks_unemployed: 20
+  output:
+    dc_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: Georgia UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -47,6 +64,40 @@
     weeks_unemployed: 20
   output:
     ga_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Kansas UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: KS
+    ks_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Kansas UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: KS
+    weeks_unemployed: 20
+  output:
+    ks_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Louisiana UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: LA
+    la_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Louisiana UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: LA
+    weeks_unemployed: 20
+  output:
+    la_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: Maryland UI counts toward modeled state unemployment compensation in 2026
@@ -134,6 +185,23 @@
     nc_ui: 0
     modeled_state_unemployment_compensation: 0
 
+- name: North Dakota UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: ND
+    nd_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: North Dakota UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: ND
+    weeks_unemployed: 20
+  output:
+    nd_ui: 0
+    modeled_state_unemployment_compensation: 0
+
 - name: Ohio UI counts toward modeled state unemployment compensation in 2026
   period: 2026
   input:
@@ -149,6 +217,40 @@
     weeks_unemployed: 20
   output:
     oh_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Oregon UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: OR
+    or_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Oregon UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: OR
+    weeks_unemployed: 20
+  output:
+    or_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: South Dakota UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: SD
+    sd_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: South Dakota UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: SD
+    weeks_unemployed: 20
+  output:
+    sd_ui: 0
     modeled_state_unemployment_compensation: 0
 
 - name: Tennessee UI counts toward modeled state unemployment compensation in 2026
