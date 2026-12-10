@@ -1,1 +1,1 @@
-Applied Oklahoma's TANF applicant net-income test from December 2023 and used assistance-unit income and the children-only payment standard where applicable.
+Apply Oklahoma's TANF applicant net-income test from October 2015, use Schedule IX-B for children-only units from July 2023, and correct the gross-income test, SSI and SSP exclusions, and dependent care deduction.

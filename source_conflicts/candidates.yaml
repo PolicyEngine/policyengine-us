@@ -11712,6 +11712,45 @@ candidates:
   note: The model takes the federal in-kind support and maintenance value, so it follows POMS. The NOTE in _ok_ssp_income.py
     adds that federal SSI also runs a couple computation for an aged, blind or disabled spouse who is not eligible
     (issue 10243), so the deeming value applies even when 317:35-5-42(m)(4) deems nothing.
+- id: us-ok:tanf-gross-income-limit
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does Oklahoma apply a strict gross income test at 185 percent of the need standard for the applicable
+    assistance unit schedule, the printed whole-dollar maximum, or Schedule IX-A for every assistance unit?
+  sources:
+  - kind: regulation
+    citation: OAC 340:10-3-27
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+  - kind: instructions
+    citation: OAC 340:10-3-27 Instructions to Staff, item 1, and staff income conversion instructions (PDF pp. 27, 36, 41)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+  - kind: form
+    citation: Oklahoma TANF State Plan, July 1, 2023 Appendix C-1, Schedule IX-A and IX-B
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+  readings:
+    statute: The regulation defines the limit as 185 percent of the State Standard of Need and denies or closes the
+      case when gross income meets or exceeds it. Schedule IX-A supplies the need amounts for units with an adult,
+      and IX-B supplies the need amounts for units with no adult in the assistance payment.
+    other: The staff instructions point to IX-A alone. The applicable Appendix C-1 schedule also publishes a
+      whole-dollar gross column with an inclusive heading, and several IX-B amounts differ from the calculated limits.
+  example: A two-person unit with an adult passes at $923.10 under the $499 times 1.85 cutoff of $923.15.
+    Two children with $800 fail under IX-B ($380 times 1.85 equals $703) and would pass under IX-A.
+    Four children with $1,275 pass under the calculated IX-B cutoff of $1,278.35 and would fail under
+    the printed $1,270 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11385
+  state: ruled
+  note: The regulation's express percentage and denial at equality govern. The specific need standard schedules
+    determine which amounts the regulation multiplies, with IX-B used from the July 2023 appendix date.
+    The rounding instructions for converting specified pay frequencies concern income amounts and do not round the
+    limit. Captures are in source_conflicts/sources/us-ok/tanf-gross-income-rule.txt and
+    source_conflicts/sources/us-ok/tanf-schedule-ix-2023-07.txt.
 - id: us-or:2026-standard-deduction-agency-figures
   program: income-tax
   years:

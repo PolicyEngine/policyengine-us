@@ -7,10 +7,13 @@ class ok_tanf_income_eligible(Variable):
     label = "Oklahoma TANF income eligible"
     definition_period = MONTH
     documentation = (
-        "Applicants must also have countable income below their assistance unit's "
-        "payment standard beginning with the December 2023 State Plan."
+        "Applicants must have countable income below their assistance unit's "
+        "payment standard. The model applies this test starting with the first "
+        "full month after the documented September 2015 rule revision."
     )
     reference = (
+        # PDF pages 25-27
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=25",
         "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=561",
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
     )
@@ -24,7 +27,12 @@ class ok_tanf_income_eligible(Variable):
         member = person("ok_tanf_is_assistance_unit_member", period)
         unit_size = spm_unit("spm_unit_size", period) - spm_unit.sum(~member)
         need_standard = p.need_standard.calc(unit_size)
-        gross_income_limit = need_standard * p.gross_income_limit_rate
+        if p.child_only_need_standard.thresholds:
+            need_standard = where(
+                spm_unit("ok_tanf_has_adult", period),
+                need_standard,
+                p.child_only_need_standard.calc(unit_size),
+            )
 
         # Gross income test uses gross income (before disregards)
         gross_income = spm_unit.sum(
@@ -35,7 +43,11 @@ class ok_tanf_income_eligible(Variable):
             )
         )
 
-        gross_income_eligible = gross_income <= gross_income_limit
+        # Compare at cent precision to exclude equality despite float storage.
+        gross_income = np.round(gross_income.astype(np.float64), 2)
+        gross_income_limit = np.round(need_standard * p.gross_income_limit_rate, 2)
+        # Candidate: us-ok:tanf-gross-income-limit
+        gross_income_eligible = gross_income < gross_income_limit
 
         if not p.applicant_net_income_test:
             return gross_income_eligible
