@@ -8,32 +8,36 @@ class nj_unemployment_insurance(Variable):
     unit = USD
     documentation = (
         "Annualized New Jersey unemployment insurance benefit amount. Each set "
-        "of inputs describes one regular claim, using the rates for the year "
-        "in which the claim starts, and the result estimates the benefits paid "
-        "over that claim's benefit year. Within-year dynamics are approximated "
-        "through weeks_claimed and weekly claiming inputs rather than modeled "
-        "week by week. New Jersey limits the dollar total of benefits in a "
+        "of inputs describes one regular claim whose benefit year starts in "
+        "the simulated year, and the result estimates the benefits paid over "
+        "that claim's benefit year. The model reads parameters on January 1 "
+        "of the simulated year, so the claim uses that year's maximum weekly "
+        "benefit rate and monetary thresholds, which New Jersey changes each "
+        "January 1. Within-year dynamics are approximated through "
+        "weeks_claimed and weekly claiming inputs rather than modeled week by "
+        "week: nj_unemployment_insurance_weekly_gross_wages is one constant "
+        "amount for a representative claimed week, applied to every week "
+        "claimed. New Jersey limits the dollar total of benefits in a "
         "benefit year, not the number of weeks paid, so a partially unemployed "
         "claimant keeps drawing reduced payments past 26 weeks until the "
         "maximum benefit amount is used up or the 364-day benefit year ends. "
         "Set nj_unemployment_insurance_working_less_than_full_time when the "
         "claimant works not more than 80 percent of the hours customary for "
         "the claimant's occupation, profession, trade or industry in each week "
-        "claimed (N.J.A.C. 12:17-6.2(b)). Not modeled: allocating a claim's "
-        "payments across calendar years, payments made on the claim before "
-        "the period, requalification for a successive benefit year, "
-        "eligibility through 770 hours of agricultural work, extended "
-        "benefits, and combined unemployment and disability benefits in one "
-        "benefit year."
+        "claimed (N.J.A.C. 12:17-6.2(b)). The household's state of residence "
+        "stands in for the liable state, the state whose covered wages "
+        "support the claim. Not modeled: allocating a claim's payments across "
+        "calendar years, payments made on the claim before the period, "
+        "requalification for a successive benefit year, eligibility through "
+        "770 hours of agricultural work, extended benefits, combined "
+        "unemployment and disability benefits in one benefit year, emergency "
+        "(COVID-era) waivers, interstate and combined-wage claims, and rules "
+        "for other special classes of workers."
     )
     definition_period = YEAR
     reference = (
+        # PDF pages 10, 12-13, 17, 36, 125
         "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=10",
-        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=12",
-        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=13",
-        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=17",
-        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=36",
-        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=125",
         "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_regs.pdf#page=72",
         "https://www.nj.gov/labor/myunemployment/before/about/calculator/",
         "https://www.nj.gov/labor/myunemployment/help/faqs/reducebenefits.shtml",
@@ -63,7 +67,9 @@ class nj_unemployment_insurance(Variable):
         # omitted) or $5, whichever is greater. The weekly benefit rate is a
         # whole dollar amount, so floor(1.2 * rate) - rate equals the floored
         # 20%; it avoids flooring 1.2 - 1 = 0.19999... times a multiple of $5
-        # to a dollar less in float64.
+        # to a dollar less in float64. N.J.A.C. 12:17-7.1(c) instead pays 120%
+        # of the rate minus the remuneration; the code follows the statute.
+        # Candidate: us-nj:ui-partial-benefit-regulation-formula
         earnings_disregard = max_(
             np.floor(weekly_benefit * p.partial_benefit_rate_multiplier)
             - weekly_benefit,

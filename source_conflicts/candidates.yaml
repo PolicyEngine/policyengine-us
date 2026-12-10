@@ -11340,6 +11340,59 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
   state: unreviewed
+- id: us-nj:ui-partial-benefit-regulation-formula
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does New Jersey pay a partially unemployed claimant the weekly benefit rate less remuneration above the greater of 20% of that rate (fractional dollar omitted) or $5, rounded down to a whole dollar, as N.J.S.A. 43:21-3(b) directs, or 120% of the weekly benefit rate minus the remuneration, as N.J.A.C. 12:17-7.1(c) states?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-3(b), P.L.2024, c.102, s.1
+    url: https://pub.njleg.state.nj.us/Bills/2024/PL24/102_.HTM
+  - kind: regulation
+    citation: N.J.A.C. 12:17-7.1(c)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_regs.pdf#page=72
+  readings:
+    statute: Pay the weekly benefit rate less remuneration "in excess of 20% of his weekly benefit rate (fractional part of a dollar omitted) or $5.00, whichever is the greater", with the amount "computed to the next lower multiple of $1.00".
+    other: The payment "shall equal the difference between 120 percent of the established weekly benefit rate (which includes any determined dependency allowance) and the individual's remuneration earned during the week claimed", with no fractional-dollar omission, $5 floor or rounding down to a whole dollar.
+  example: A 2026 claimant with 20 base weeks at $474 and one dependent has a $284 basic rate and a $303 weekly benefit rate with the dependency allowance. With $100.50 of remuneration in a week, the statute pays floor($303 - ($100.50 - $60)) = $262, while the regulation pays 120% of $303 minus $100.50 = $263.10, or $263 rounded down.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12116
+  state: open
+  note: Project lead ruling pending. A state regulation that flatly contradicts its statute is not followed automatically, so PE-US follows the statute meanwhile. The 2026 one-dependent case in integration.yaml pins the $262 payment.
+- id: us-nj:ui-election-board-pay-limit
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: From July 22, 2026, does county board of elections pay for election-day work reduce a New Jersey claimant's benefits once the board's compensation to the worker exceeds $1,000 in the calendar year, as amended N.J.S.A. 43:21-19(m)(2) provides, or never reduce them, as N.J.A.C. 12:17-8.12(b) and the NJDOL benefit calculator page state?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 43:21-19(m)(2), as amended by P.L.2026, c.47, s.1, approved and effective July 22, 2026
+    url: https://pub.njleg.state.nj.us/Bills/2026/AL26/47_.PDF#page=15
+  - kind: regulation
+    citation: N.J.A.C. 12:17-8.12(b)
+    url: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_regs.pdf#page=76
+  - kind: guidance
+    citation: NJDOL Division of Unemployment Insurance, Benefit Calculator, How we calculate partial Unemployment Insurance benefits
+    url: https://www.nj.gov/labor/myunemployment/before/about/calculator/
+  readings:
+    statute: Remuneration excludes money a county board of elections pays a temporary board worker for work on an election day, during the early voting period or during the period for processing mail-in ballots, "provided that the compensation paid to the individual by the county board of elections does not exceed $1,000 in a calendar year", so the exclusion does not apply once the board pays more.
+    other: The regulation says the amount of benefits "shall not be reduced, as result of election day work at the polls", and the calculator page says election-day earnings for a county board need not be reported and do not reduce the weekly benefit, with no dollar limit in either.
+  example: A claimant with a $300 weekly benefit rate whom a county board of elections pays $1,200 for mail-in ballot processing, early voting and general election work in October and November 2026, $250 of it for election-day work in a claimed week, is paid floor($300 - ($250 - $60)) = $110 for that week under the amended statute, while the regulation and calculator page pay the full $300.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance_weekly_gross_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12116
+  state: open
+  note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_unemployment_insurance_weekly_gross_wages under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit.
 - id: us-nm:ccap-income-ceilings
   program: child-care-assistance
   years:

@@ -14,8 +14,8 @@ class nj_unemployment_insurance_maximum_benefit_amount(Variable):
     )
     definition_period = YEAR
     reference = (
+        # PDF pages 12-13
         "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=12",
-        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=13",
         "https://www.nj.gov/labor/myunemployment/before/about/calculator/",
     )
     # N.J.S.A. 43:21-3(d)(1)(B)(i) sets this amount for an individual "for

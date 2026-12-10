@@ -732,6 +732,47 @@
         nj_unemployment_insurance_maximum_benefit_amount: 6000
         nj_unemployment_insurance: 2590
 
+# Candidate: us-nj:ui-partial-benefit-regulation-formula
+- name: NJ UI partial benefit with a dependent follows N.J.S.A. 43:21-3(b), not the 120 percent formula in N.J.A.C. 12:17-7.1(c) (2026)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person:
+        age: 38
+        nj_unemployment_insurance_base_period_weeks: 20
+        nj_unemployment_insurance_base_period_wages: 9_480
+        nj_unemployment_insurance_qualifying_dependents: 1
+        nj_unemployment_insurance_weeks_claimed: 1
+        nj_unemployment_insurance_weekly_gross_wages: 100.50
+        nj_unemployment_insurance_working_less_than_full_time: true
+    tax_units:
+      tax_unit:
+        members: [person]
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: NJ
+  output:
+    people:
+      person:
+        # 20 base weeks at $474, above the 2026 $310 base-week amount.
+        # avg weekly wage = $9,480 / 20 = $474
+        # WBR = floor($474 * 60%) = floor($284.40) = $284
+        # One dependent adds 7%: floor($284 * 1.07) = floor($303.88) = $303
+        # Disregard = max(floor($303 * 20%), $5) = floor($60.60) = $60
+        # N.J.S.A. 43:21-3(b): floor($303 - ($100.50 - $60)) = floor($262.50) = $262
+        # N.J.A.C. 12:17-7.1(c) would give 120% * $303 - $100.50 = $263.10.
+        # Maximum benefit amount = min(20, 26) * $303 = $6,060; 1 week * $262 stays below it
+        nj_unemployment_insurance_eligible: true
+        nj_unemployment_insurance_weekly_benefit_rate: 284
+        nj_unemployment_insurance_weekly_benefit: 303
+        nj_unemployment_insurance_maximum_benefit_amount: 6060
+        nj_unemployment_insurance: 262
+
 #######################################
 # DOLLAR CAP - PARTIAL CLAIMANTS PAST 26 WEEKS
 # N.J.S.A. 43:21-3(d) limits the dollar total, so reduced partial payments
