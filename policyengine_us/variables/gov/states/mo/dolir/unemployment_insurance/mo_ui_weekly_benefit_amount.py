@@ -21,6 +21,5 @@ class mo_ui_weekly_benefit_amount(Variable):
             second_high_quarter_wages.astype(np.float64) * 100
         )
         average_wages = (high_quarter_cents + second_high_quarter_cents) / (2 * 100)
-        # Candidate: us-mo:ui-weekly-benefit-rounding
         weekly_benefit = np.floor(p.rate * max_(average_wages, 0))
         return min_(weekly_benefit, p.max_amount)
