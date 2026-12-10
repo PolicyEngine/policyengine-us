@@ -292,9 +292,9 @@ def test_default_dataset_has_no_modeled_state_unemployment_compensation():
     reported. Those programs need wage-history and claim inputs (base-period
     wages, high-quarter wages, credit weeks, weeks claimed) that default to 0
     and that `populace_us_2024` does not carry, so routing income flows through
-    the total leaves population results unchanged. 2025 is checked because its
-    modeled list holds every program (AL, NJ, NY, OK, PA, UT); earlier years
-    hold a subset.
+    the total leaves population results unchanged. 2026 is checked because its
+    modeled list holds every program (AL, NJ, NY, OK, PA and UT, plus the states
+    added from 2026); earlier years hold a subset.
 
     The whole population is checked, with no subsample, because a build that
     gains those inputs for a few records would be missed by a sample. Only this
@@ -308,11 +308,11 @@ def test_default_dataset_has_no_modeled_state_unemployment_compensation():
 
     simulation = Microsimulation()  # populace_us_2024, full population.
     modeled = np.asarray(
-        simulation.calculate("modeled_state_unemployment_compensation", 2025)
+        simulation.calculate("modeled_state_unemployment_compensation", 2026)
     )
     nonzero = int((modeled != 0).sum())
     assert nonzero == 0, (
-        f"populace_us_2024 (certified default build), 2025: {nonzero} of "
+        f"populace_us_2024 (certified default build), 2026: {nonzero} of "
         f"{modeled.size} people have nonzero modeled state unemployment "
         f"compensation (unweighted total {modeled.sum():,.0f})."
     )

@@ -20,6 +20,25 @@ values:
     - ok_ui
     - pa_uc
     - ut_ui
+  2026-01-01:
+    - al_ui
+    - ca_ui
+    - co_ui
+    - ga_ui
+    - ma_ui
+    - md_ui
+    - mi_ui
+    - mn_ui
+    - nc_ui
+    - nj_unemployment_insurance
+    - ny_ui
+    - oh_ui
+    - ok_ui
+    - pa_uc
+    - tn_ui
+    - tx_ui
+    - ut_ui
+    - wi_ui
 metadata:
   unit: list
   period: year

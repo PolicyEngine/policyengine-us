@@ -1,0 +1,211 @@
+- name: California UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: California UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: CA
+    weeks_unemployed: 20
+  output:
+    ca_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Colorado UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: CO
+    co_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Colorado UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: CO
+    weeks_unemployed: 20
+  output:
+    co_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Georgia UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Georgia UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: GA
+    weeks_unemployed: 20
+  output:
+    ga_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Maryland UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: MD
+    md_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Maryland UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: MD
+    weeks_unemployed: 20
+  output:
+    md_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Massachusetts UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Massachusetts UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: MA
+    weeks_unemployed: 20
+  output:
+    ma_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Michigan UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Michigan UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: MI
+    weeks_unemployed: 20
+  output:
+    mi_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Minnesota UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: MN
+    mn_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Minnesota UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: MN
+    weeks_unemployed: 20
+  output:
+    mn_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: North Carolina UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: North Carolina UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: NC
+    weeks_unemployed: 20
+  output:
+    nc_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Ohio UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Ohio UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: OH
+    weeks_unemployed: 20
+  output:
+    oh_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Tennessee UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: TN
+    tn_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Tennessee UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: TN
+    weeks_unemployed: 20
+  output:
+    tn_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Texas UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Texas UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: TX
+    weeks_unemployed: 20
+  output:
+    tx_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Wisconsin UI counts toward modeled state unemployment compensation in 2026
+  period: 2026
+  input:
+    state_code: WI
+    wi_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 1_000
+
+- name: Wisconsin UI is zero with default wage inputs
+  period: 2026
+  input:
+    state_code: WI
+    weeks_unemployed: 20
+  output:
+    wi_ui: 0
+    modeled_state_unemployment_compensation: 0
+
+- name: Programs added from 2026 do not count in 2025
+  period: 2025
+  input:
+    state_code: CA
+    ca_ui: 1_000
+  output:
+    modeled_state_unemployment_compensation: 0

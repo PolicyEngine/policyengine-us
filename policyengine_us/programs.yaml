@@ -2792,6 +2792,138 @@ programs:
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
 
+  - id: ca_ui
+    name: California Unemployment Insurance
+    full_name: California Unemployment Insurance
+    category: Benefits
+    agency: California Employment Development Department
+    status: complete
+    coverage: CA
+    variable: ca_ui
+    parameter_prefix: gov.states.ca.edd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: co_ui
+    name: Colorado Unemployment Insurance
+    full_name: Colorado Unemployment Insurance
+    category: Benefits
+    agency: Colorado Department of Labor and Employment
+    status: complete
+    coverage: CO
+    variable: co_ui
+    parameter_prefix: gov.states.co.cdle.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ga_ui
+    name: Georgia Unemployment Insurance
+    full_name: Georgia Unemployment Insurance
+    category: Benefits
+    agency: Georgia Department of Labor
+    status: complete
+    coverage: GA
+    variable: ga_ui
+    parameter_prefix: gov.states.ga.dol.unemployment_insurance
+    verified_years: "2026"
+
+  - id: md_ui
+    name: Maryland Unemployment Insurance
+    full_name: Maryland Unemployment Insurance
+    category: Benefits
+    agency: Maryland Department of Labor
+    status: complete
+    coverage: MD
+    variable: md_ui
+    parameter_prefix: gov.states.md.labor.unemployment_insurance
+    verified_years: "2026"
+
+  - id: ma_ui
+    name: Massachusetts Unemployment Insurance
+    full_name: Massachusetts Unemployment Insurance
+    category: Benefits
+    agency: Massachusetts Department of Unemployment Assistance
+    status: complete
+    coverage: MA
+    variable: ma_ui
+    parameter_prefix: gov.states.ma.dua.unemployment_insurance
+    verified_years: "2026"
+
+  - id: mi_ui
+    name: Michigan Unemployment Insurance
+    full_name: Michigan Unemployment Insurance
+    category: Benefits
+    agency: Michigan Unemployment Insurance Agency
+    status: complete
+    coverage: MI
+    variable: mi_ui
+    parameter_prefix: gov.states.mi.uia.unemployment_insurance
+    verified_years: "2026"
+
+  - id: mn_ui
+    name: Minnesota Unemployment Insurance
+    full_name: Minnesota Unemployment Insurance
+    category: Benefits
+    agency: Minnesota Department of Employment and Economic Development
+    status: complete
+    coverage: MN
+    variable: mn_ui
+    parameter_prefix: gov.states.mn.deed.unemployment_insurance
+    verified_years: "2026"
+
+  - id: nc_ui
+    name: North Carolina Unemployment Insurance
+    full_name: North Carolina Unemployment Insurance
+    category: Benefits
+    agency: North Carolina Division of Employment Security
+    status: complete
+    coverage: NC
+    variable: nc_ui
+    parameter_prefix: gov.states.nc.des.unemployment_insurance
+    verified_years: "2026"
+
+  - id: oh_ui
+    name: Ohio Unemployment Insurance
+    full_name: Ohio Unemployment Insurance
+    category: Benefits
+    agency: Ohio Department of Job and Family Services
+    status: complete
+    coverage: OH
+    variable: oh_ui
+    parameter_prefix: gov.states.oh.odjfs.unemployment_insurance
+    verified_years: "2026"
+
+  - id: tn_ui
+    name: Tennessee Unemployment Insurance
+    full_name: Tennessee Unemployment Insurance
+    category: Benefits
+    agency: Tennessee Department of Labor and Workforce Development
+    status: complete
+    coverage: TN
+    variable: tn_ui
+    parameter_prefix: gov.states.tn.dlwd.unemployment_insurance
+    verified_years: "2026"
+
+  - id: tx_ui
+    name: Texas Unemployment Insurance
+    full_name: Texas Unemployment Insurance
+    category: Benefits
+    agency: Texas Workforce Commission
+    status: complete
+    coverage: TX
+    variable: tx_ui
+    parameter_prefix: gov.states.tx.twc.unemployment_insurance
+    verified_years: "2026"
+
+  - id: wi_ui
+    name: Wisconsin Unemployment Insurance
+    full_name: Wisconsin Unemployment Insurance
+    category: Benefits
+    agency: Wisconsin Department of Workforce Development
+    status: complete
+    coverage: WI
+    variable: wi_ui
+    parameter_prefix: gov.states.wi.dwd.unemployment_insurance
+    verified_years: "2026"
+
   - id: tx_fpp_benefit
     name: Texas FPP
     full_name: Texas Family Planning Program
