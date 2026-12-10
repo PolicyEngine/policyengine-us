@@ -37,8 +37,10 @@ class va_ui_max_weeks(Variable):
             thresholds = np.rint(anchor[:, None] * factors) + 0.01
             for row_anchor, weeks, threshold in p.duration.printed_thresholds:
                 thresholds[anchor == row_anchor, weeks - min_weeks - 1] = threshold
-            # Section 607 specifies a maximum. Select the greatest qualifying
-            # duration when the printed January intervals overlap.
+            # Thresholds rise with duration, so the greatest one met marks the
+            # cell. The January $390 row's 25-week cell prints 23,593.01; read
+            # it as the 32,593.01 that Tables A, B and D print for that row.
+            # Candidate: us-va:ui-january-2026-duration-misprint
             meets_threshold = base_wages[in_month, None] >= thresholds
             extra_weeks = np.max(where(meets_threshold, additional_weeks, 0), axis=1)
             # At exactly the first Column A minimum, VEC awards 12 weeks.

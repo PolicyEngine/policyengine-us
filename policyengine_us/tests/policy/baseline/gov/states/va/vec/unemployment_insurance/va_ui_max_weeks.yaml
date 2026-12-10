@@ -46,9 +46,10 @@
   output:
     va_ui_max_weeks: 26
 
-# January's $390 row ($8,500 + $8,425 = $16,925) lists 25 weeks from
-# $23,593.01, overlapping 17 weeks. Use the larger qualifying award.
-- name: January printed 25-week threshold overlapping shorter durations
+# January's $390 row ($8,500 + $8,425 = $16,925) prints 23,593.01 in its
+# 25-week cell; Tables A, B and D print 32,593.01 for that row. $23,593.01
+# falls in the $22,936.01–$24,143.00 cell, so 17 weeks.
+- name: January $390 row ignores the misprinted 25-week cell
   period: 2026
   input:
     state_code: VA
@@ -56,6 +57,34 @@
     va_ui_second_high_quarter_wages: 8_425
     va_ui_quarters_with_wages: 3
     va_ui_base_period_wages: 23_593.01
+    va_ui_claim_effective_month: 6
+  output:
+    va_ui_max_weeks: 17
+
+# January's $390 row: $32,593.00 is the last cent of the 24-week cell,
+# $31,386.01–$32,593.00.
+- name: January $390 row below the 25-week threshold
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 8_500
+    va_ui_second_high_quarter_wages: 8_425
+    va_ui_quarters_with_wages: 4
+    va_ui_base_period_wages: 32_593
+    va_ui_claim_effective_month: 6
+  output:
+    va_ui_max_weeks: 24
+
+# January's $390 row: $32,593.01 starts the 25-week cell,
+# $32,593.01–$33,800.00.
+- name: January $390 row at the 25-week threshold
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 8_500
+    va_ui_second_high_quarter_wages: 8_425
+    va_ui_quarters_with_wages: 4
+    va_ui_base_period_wages: 32_593.01
     va_ui_claim_effective_month: 6
   output:
     va_ui_max_weeks: 25

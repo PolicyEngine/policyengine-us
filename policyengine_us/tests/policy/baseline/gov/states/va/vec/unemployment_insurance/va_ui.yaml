@@ -28,8 +28,8 @@
 
 # § 60.2-602(C): $25,000 + $20,000 is in the $430 row, and $65,000
 # of base-period wages falls in the 26-week column. §§ 60.2-607 and
-# 60.2-612(A)(9): min(28 - 1, 26) = 26 payable weeks and
-# min($430 × 26, $430 × 26) = $11,180.
+# 60.2-612(A)(9): 28 - 1 = 27 payable weeks and
+# min($430 × 27, $430 × 26) = min($11,610, $11,180) = $11,180.
 - name: Fully unemployed claimant reaches the first-half benefit year cap
   period: 2026
   input:
@@ -49,3 +49,33 @@
     people:
       claimant:
         va_ui: 11_180
+
+# § 60.2-602(C): January, $1,500 + $1,500 gives $112, and $3,000 of
+# base-period wages gives 12 weeks, so § 60.2-607 caps the year at
+# $112 × 12 = $1,344. § 60.2-603(A): $111 - $100 = $11, so $112 - $11 =
+# $101 payable. § 60.2-612(A)(9): 14 - 1 = 13 weeks paid, and the dollar
+# cap lets the reduced payments run past 12 weeks:
+# min($101 × 13, $1,344) = min($1,313, $1,344) = $1,313.
+- name: Partial claimant draws reduced payments past the maximum weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        va_ui_high_quarter_wages: 1_500
+        va_ui_second_high_quarter_wages: 1_500
+        va_ui_base_period_wages: 3_000
+        va_ui_quarters_with_wages: 2
+        va_ui_gross_weekly_earnings: 111
+        weeks_unemployed: 14
+    households:
+      household:
+        members: [claimant]
+        state_code: VA
+  output:
+    people:
+      claimant:
+        va_ui_max_weeks: 12
+        va_ui_maximum_benefit_amount: 1_344
+        va_ui_weekly_payable: 101
+        va_ui: 1_313

@@ -38,7 +38,8 @@
 # wages reaches 26 weeks, and the maximum is $430 × 26 = $11,180.
 # § 60.2-603(A): $220.25 - $100 = $120.25, rounded up to $121.
 # The weekly amount is $430 - $121 = $309. § 60.2-612(A)(9):
-# min(30 - 1, 26) = 26 weeks paid, so min($309 × 26, $11,180) = $8,034.
+# 30 - 1 = 29 weeks paid. § 60.2-607 caps the year in dollars, so
+# min($309 × 29, $11,180) = min($8,961, $11,180) = $8,961.
 - name: First-half claimant with part-time earnings and a long spell
   period: 2026
   input:
@@ -64,7 +65,7 @@
         va_ui_max_weeks: 26
         va_ui_maximum_benefit_amount: 11_180
         va_ui_weekly_payable: 309
-        va_ui: 8_034
+        va_ui: 8_961
 
 # § 60.2-612(A)(1): $5,000 + $0 >= $3,000, but 1 < 2 wage quarters,
 # so $0 is payable even with 10 weeks claimed under § 60.2-603(A).

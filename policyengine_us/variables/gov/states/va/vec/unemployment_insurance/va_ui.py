@@ -9,9 +9,8 @@ class va_ui(Variable):
     offsets for pensions, severance, and workers' compensation; Extended
     Benefits, training extensions, and work sharing; the waiting-week waiver
     for employer closure or bankruptcy with unpaid final wages; separate
-    weekly wage amounts and allocation across week boundaries; carrying a
-    claim across calendar years and additional reduced-payment weeks that
-    may be possible before the claim balance is exhausted.
+    weekly wage amounts and allocation across week boundaries; and carrying
+    a claim across calendar years.
 
     Microsimulation limitation: the wage inputs default to zero and are
     not imputed in the national dataset, so the program is inert in dataset
@@ -34,8 +33,9 @@ class va_ui(Variable):
     def formula_2026(person, period, parameters):
         p = parameters(period).gov.states.va.vec.unemployment_insurance
         weekly_payable = person("va_ui_weekly_payable", period)
-        max_weeks = person("va_ui_max_weeks", period)
         maximum_benefit = person("va_ui_maximum_benefit_amount", period)
         weeks_unemployed = person("weeks_unemployed", period)
-        weeks_paid = clip(weeks_unemployed - p.duration.waiting_weeks, 0, max_weeks)
+        # Section 607 caps the benefit year in dollars, so reduced partial
+        # payments can run past the maximum weeks until that amount is paid.
+        weeks_paid = max_(weeks_unemployed - p.duration.waiting_weeks, 0)
         return min_(weekly_payable * weeks_paid, maximum_benefit)
