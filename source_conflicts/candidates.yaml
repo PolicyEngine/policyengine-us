@@ -6,7 +6,8 @@
 #
 # pe_us.follows: statute | conflicting-source (against the statute; the
 # 2026-10-19 rule calls for a model change) | gap-fill (the statute is silent
-# and the code follows the form) | not-modelled | unknown.
+# or leaves a true tie and the code follows the administering agency's form,
+# instructions or guidance) | not-modelled | unknown.
 # state: ruled (PolicyEngine has picked) | open (asked, not yet decided) |
 # unreviewed.
 version: 1

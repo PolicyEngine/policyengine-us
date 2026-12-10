@@ -1,6 +1,7 @@
 description: Taxpayers leave Alaska's energy relief payment out of federal gross income, if this is true.
 
 values:
+  # Candidate: us:ak-energy-relief-2022-gross-income
   2022-01-01: true
   # Alaska paid no energy relief with the 2023 dividend. It paid the relief that
   # the Legislature added in 2023 with the 2024 dividend, so any payment that a

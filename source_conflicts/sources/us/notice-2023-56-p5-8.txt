@@ -1,0 +1,7 @@
+Source: https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=5
+Retrieved: 2026-12-10 UTC
+Sections 3.03 and 3.04, PDF pp. 5-8. Manually transcribed selected paragraphs from the corresponding official IRS Internal Revenue Bulletin HTML (https://www.irs.gov/irb/2023-38_IRB#NOT-2023-56); tags omitted.
+
+To qualify for the general welfare exclusion, State payments must (1) be paid from a governmental fund, (2) be for the promotion of general welfare (that is, based on the need of the individual or family receiving such payments), and (3) not represent compensation for services absent a specific Federal income tax exclusion. See Notice 2003-18, 2003-14 I.R.B. 699, and Rev. Rul. 76-229, 1976-2 C.B. 16.
+
+The remaining criteria for disaster relief payments under § 139(b)(4) are that the payments be made “in connection with” a qualified disaster and that they are made in order to “promote the general welfare.” In the context of a qualified disaster such as the COVID-19 pandemic, payments made in connection with the disaster are presumed to be made in order to promote the general welfare (that is, based on individual or family need) for all individuals affected by the disaster. See Notice 2002-76, 2002-2 C.B. 917. As in the case of the general welfare exclusion outside of § 139(b)(4), payments cannot represent compensation for services.
