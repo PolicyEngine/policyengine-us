@@ -3125,6 +3125,63 @@ candidates:
   note: PE-US applies 100% for 2025, 85% for 2026 to 2028 and 100% from 2029. The Attorney General concluded that
     H.J.Res. 142 did not repeal the temporary act, and OTR's FAQ and the 2025 D-40 booklet both use 100% for 2025.
     A later FY2027 Budget Support Act could change 2026 onward.
+- id: us-dc:gac-child-gross-earnings
+  program: gac
+  years:
+    from: 1999
+    type: calendar
+  question: Does the GAC gross income screen count a child's earnings before the student disregards?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.05a(c), (e), and (f)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a
+  - kind: statute
+    citation: D.C. Code § 4-205.05(3) and (4)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
+  - kind: statute
+    citation: D.C. Code § 4-205.10(a) and (b)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.10
+  - kind: manual
+    citation: D.C. DHS ESA Policy Manual, PDF pages 320, 323, and 328
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=323
+  readings:
+    statute: GAC follows the TANF gross screen. Count the child's earnings before applying the separate student disregard.
+    other: The ESA manual generally excludes a GAC child's earnings when determining eligibility and benefits, except for married children.
+  example: An otherwise eligible unmarried child with $505 in monthly wages and no other income fails the statutory $504 gross screen in January 2026. The manual's approach yields a $504 grant.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11421
+  state: ruled
+- id: us-dc:gac-recurring-workers-compensation
+  program: gac
+  years:
+    from: 1999
+    type: calendar
+  question: Does GAC count recurring workers' compensation as income?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.05(4)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
+  - kind: statute
+    citation: D.C. Code § 4-205.05a(c) and (g)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a
+  - kind: manual
+    citation: D.C. DHS ESA Policy Manual, section 4.57, PDF page 279
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=279
+  readings:
+    statute: Count recurring workers' compensation as income. A nonrecurring lump sum is a resource.
+    other: The ESA manual lists GAC as inapplicable in its workers' compensation guidance.
+  example: A child whose only income is $100 of recurring compensation in January 2026 has $100 countable income and a $404 grant under the statute and the model's zero optional disregard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/income/dc_gac_countable_unearned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11421
+  state: ruled
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
