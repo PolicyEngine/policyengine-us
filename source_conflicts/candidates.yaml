@@ -2958,6 +2958,91 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:ui-minimum-weekly-benefit-2024
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does Connecticut's $40 minimum weekly benefit rate apply to every benefit year that begins in 2024, as CT DOL
+    lists it, or only to a benefit year "commencing on January 1, 2024", a Monday on which no benefit year can begin?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. 31-231a(a)(2) and (b)(2)
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231a
+  - kind: statute
+    citation: Conn. Gen. Stat. 31-230(a)
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-230
+  - kind: guidance
+    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, Appendix C, weekly benefit rate
+    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  - kind: guidance
+    citation: CT DOL, Getting to Unemployment Trust Fund Solvency, UI benefit changes effective January 1, 2024
+    url: https://portal.ct.gov/dol/Getting-to-Unemployment-Trust-Fund-Solvency
+  readings:
+    statute: 'Subdivisions (a)(2) and (b)(2) set the $40 floor for "the individual''s benefit year commencing on January
+      1, 2024". Section 31-230(a) starts a benefit year "with the beginning of the week" of the claim and runs it
+      "through the Saturday of the fifty-first week following", so a benefit year begins on a Sunday, and January 1,
+      2024 was a Monday. Read literally, no benefit year gets the $40 floor, and the $15 floor of subdivision (b)(1)
+      stays for benefit years that begin in 2024.'
+    other: 'CT DOL lists the minimum by calendar year: "2024 $40 x 40 = $1600", then $42 for 2025 and $44 for 2026.'
+  example: A claimant whose benefit year begins on Sunday, March 3, 2024, with $2,000 of base-period wages, all in one
+    quarter, has a rate of $1,000 / 26 = $38.46, rounded down to $38. CT DOL's floor raises it to $40 and requires $1,600
+    of base-period wages; the literal reading keeps $38 and requires $1,520. With $1,000 in one quarter the rate is $19,
+    and the claimant is ineligible under CT DOL's floor ($1,000 is below 40 x $40 = $1,600) but receives $19 a week
+    under the literal reading ($1,000 is at least 40 x $19 = $760).
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ct/dol/unemployment_insurance/wba/min_amount.yaml
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12139
+  state: open
+  note: PE-US applies CT DOL's calendar-year reading, $40 for every 2024 period (min_amount.yaml, dated January 1, 2024;
+    tests ct_ui_weekly_benefit_amount.yaml Case 12 and ct_ui_monetarily_eligible.yaml Cases 9 and 10). CT DOL's reform
+    notice lists the change among the UI benefit changes "effective January 1, 2024". The model has no claim start date
+    and looks up rates on January 1 of each period (ct_ui.py). The canon that reads timing rules so they can operate,
+    and the agency's reading where the text leaves a tie, favor the calendar-year reading. If the literal reading held,
+    the prior-year rate that subdivision (b)(3) adjusts for 2025 could also start from $15 rather than $40. PolicyEngine
+    has not ruled.
+- id: us-ct:ui-nonworking-spouse-unemployed
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Connecticut pay the $15 dependency allowance for a spouse who works but is pregnant or has a long-term
+    disability, as Regs. Conn. State Agencies 31-222-15 lists those conditions as alternatives, or only for a spouse
+    who is unemployed, as CT DOL's benefits guide says?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. 31-234
+    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+  - kind: regulation
+    citation: Regs. Conn. State Agencies 31-222-15, official eRegulations text, page 1
+    url: https://eregulations.ct.gov/eRegsPortal/Browse/getDocument?guid=%7B99EC8E8A-0D2B-4A9D-80F1-D6A758B50077%7D#page=1
+  - kind: guidance
+    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, dependency allowance
+    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
+  readings:
+    regulation: 'A non-working spouse is one "who has not been gainfully employed for hire at any time during the
+      three-month period preceding the beginning of the benefit year, or who has a mental or physical disability that
+      is expected to continue for a long or indefinite time or who is pregnant." Section 31-234 pays the allowance for
+      a "nonworking spouse, as defined by regulation".'
+    other: 'The guide pays it "if, at the beginning of your benefit year, your spouse is unemployed, lives in the same
+      household with you and either has not worked during the past three months or is pregnant or has a mental or
+      physical disability expected to last for a long or indefinite time."'
+  example: A claimant with a $500 weekly rate whose pregnant spouse earns $30,000 a year gets a $15 weekly allowance
+    under the regulation and none under the guide, $390 over 26 weeks.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12139
+  state: unreviewed
+  note: PE-US applies the regulation's definition, which section 31-234 incorporates, and does not add the guide's
+    unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The official regulation text gives "Effective
+    October 31, 1967"; the years start with the guide version checked in December 2026.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:
