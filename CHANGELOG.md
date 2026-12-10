@@ -1,3 +1,10 @@
+## [2.212.0] - 2026-12-10
+
+### Added
+
+- Add Mississippi unemployment insurance benefits.
+
+
 ## [2.211.5] - 2026-12-10
 
 ### Fixed
