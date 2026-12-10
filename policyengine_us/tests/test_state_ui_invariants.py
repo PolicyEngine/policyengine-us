@@ -41,17 +41,13 @@ the cap test lifts the maximum benefit amount.
    its weekly benefit rate less earnings above the partial benefit credit,
    and never less than zero; the credit is the greater of half that rate and
    $100, rounded up to a whole dollar (Labor Law §§ 525 and 590(5)(c)). The
-   model still applies hours tiers, so New York raises
-   KnownNewYorkEarningsDefect, a strict expected failure until the model is
-   rebuilt. The invariant needs no dependents: the Maine and Massachusetts
+   invariant needs no dependents: the Maine and Massachusetts
    models pay a dependency allowance for each week paid until the regular
    balance runs out, so with dependents a reduced weekly payment can stretch
    the balance over more weeks and raise the annual total.
 5. Hours worked. Where a program has a weekly-hours input, the weekly payable
    amount is never negative or non-finite, never rises with hours, is
-   positive at zero hours and zero at 168 hours. New York is left out:
-   NYSDOL no longer bases partial benefits on hours worked, so the test does
-   not treat its model's hours tiers as correct.
+   positive at zero hours and zero at 168 hours.
 6. Dollar cap. With zero weekly earnings, no dependents and 52 weeks claimed,
    the claimant is eligible, the maximum benefit amount is positive, the annual
    benefit with that amount lifted exceeds it, and the annual benefit equals it
@@ -61,7 +57,7 @@ the cap test lifts the maximum benefit amount.
    DURATION_DEFINED_CAPS names programs whose maximum is the duration times the
    weekly benefit amount, so only the upper bound is checked. A 52-week claim
    with the fixture's own wages and earnings, and no dependents, must also stay
-   within the maximum. New York has no maximum benefit amount variable.
+   within the maximum.
    PARTIAL_CAP_CLAIMS lists partial claims whose reduced weekly
    payments continue past the duration that sets the maximum; each must reach
    the maximum, and exceed it with the maximum lifted.
@@ -444,12 +440,12 @@ PROGRAMS_WITHOUT = {
     "weekly_earnings": set(),
     "weekly_benefit": set(),
     "weekly_payable": {"nj_unemployment_insurance"},
-    "maximum": {"ny_ui"},
+    "maximum": set(),
 }
 # Programs that have each input few programs have, or a dependency allowance,
 # which a test reads only where it is found.
 PROGRAMS_WITH = {
-    "weekly_hours": {"ny_ui", "ut_ui"},
+    "weekly_hours": {"ut_ui"},
     "base_period_hours": {"or_ui", "wa_ui"},
     "dependents": {"nj_unemployment_insurance"},
     "allowances": set(
@@ -646,10 +642,6 @@ class KnownPositivePayment(Exception):
     """A KNOWN_HIGH_QUARTER_DEFECTS case paid, as listed."""
 
 
-class KnownNewYorkEarningsDefect(Exception):
-    """New York did not apply the statutory partial-benefit earnings rule."""
-
-
 def programs_with(role):
     return [
         pytest.param(program, id=program["id"])
@@ -685,20 +677,7 @@ def earnings_cases():
     for program in PROGRAMS:
         if not (program["benefit"] and program["weekly_earnings"]):
             continue
-        marks = []
-        if program["id"] == "ny_ui":
-            marks.append(
-                pytest.mark.xfail(
-                    raises=KnownNewYorkEarningsDefect,
-                    strict=True,
-                    reason=(
-                        "The model applies hours tiers while NYSDOL now applies "
-                        "Labor Law 590(5)(c) and 525; rebuilding the New York "
-                        "model will remove this marker."
-                    ),
-                )
-            )
-        params.append(pytest.param(program, id=program["id"], marks=marks))
+        params.append(pytest.param(program, id=program["id"]))
     return params
 
 
@@ -1050,10 +1029,9 @@ def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_
             for point, actual, statutory in zip(points, series, expected)
             if actual != pytest.approx(statutory, abs=TOLERANCE)
         ]
-        if mismatches:
-            raise KnownNewYorkEarningsDefect(
-                f"ny_ui_weekly_payable differs from statute: {mismatches[:5]}"
-            )
+        assert not mismatches, (
+            f"ny_ui_weekly_payable differs from statute: {mismatches[:5]}"
+        )
     reduced = [
         p for p, value in zip(points, series) if TOLERANCE < value < full - TOLERANCE
     ]
@@ -1065,7 +1043,7 @@ def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_
 
 @pytest.mark.parametrize(
     "program",
-    [p for p in programs_with("weekly_hours") if p.values[0]["id"] != "ny_ui"],
+    programs_with("weekly_hours"),
 )
 def test_weekly_hours_never_raise_the_payment(program, tax_benefit_system):
     require_fixture(program)
