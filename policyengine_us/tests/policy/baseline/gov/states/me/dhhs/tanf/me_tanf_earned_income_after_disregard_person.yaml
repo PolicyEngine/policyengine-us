@@ -30,3 +30,182 @@
     # person4: ($109 - $108) * 0.5 = $0.50
     # person5: ($500 - $108) * 0.5 = $196
     me_tanf_earned_income_after_disregard_person: [0, 0, 0, 0.5, 196]
+
+- name: Wages of a dependent full-time secondary student are excluded.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        immigration_status: CITIZEN
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 7_200
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        me_tanf_standard_of_need: 769
+        me_tanf_maximum_benefit: 669
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Chapter III B(2)(f) excludes all $7,200 / 12 = $600 of monthly wages.
+    me_tanf_earned_income_after_disregard_person: [0, 0]
+    me_tanf_countable_earned_income: 0
+    me_tanf_countable_income: 0
+    # Two-person grant: min($669, $769 - $0) = $669.
+    me_tanf: 669
+
+- name: Student wage exclusion depends on age, dependency and school and work status.
+  period: 2026-01
+  input:
+    people:
+      part_time_student:
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        weekly_hours_worked_before_lsr: 34
+        employment_income_before_lsr: 7_200
+        self_employment_income_before_lsr: 6_000
+      part_time_student_working_full_time:
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        weekly_hours_worked_before_lsr: 35
+        employment_income_before_lsr: 7_200
+      full_time_high_school_student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        weekly_hours_worked_before_lsr: 35
+        employment_income_before_lsr: 7_200
+      part_time_high_school_student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        weekly_hours_worked_before_lsr: 34
+        employment_income_before_lsr: 7_200
+      older_high_school_student:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 7_200
+      nonstudent:
+        age: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 7_200
+      minor_parent_student:
+        age: 17
+        is_parent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        is_tax_unit_dependent: false
+        employment_income_before_lsr: 7_200
+      infant: {age: 0}
+    spm_units:
+      first_unit:
+        members: [part_time_student, part_time_student_working_full_time, full_time_high_school_student, part_time_high_school_student, older_high_school_student, nonstudent]
+      minor_parent_unit:
+        members: [minor_parent_student, infant]
+    households:
+      household:
+        members:
+          - part_time_student
+          - part_time_student_working_full_time
+          - full_time_high_school_student
+          - part_time_high_school_student
+          - older_high_school_student
+          - nonstudent
+          - minor_parent_student
+          - infant
+        state_code: ME
+  output:
+    # The first student retains only $500 of monthly self-employment income.
+    # ($500 - $108) * 0.5 = $196. The full-time 18-year-old's wages are excluded.
+    # The other wage earners, including the caretaker, count $246 each.
+    # The infant has no earnings.
+    me_tanf_earned_income_after_disregard_person: [196, 246, 0, 246, 246, 246, 246, 0]
+
+- name: A dependent student can have a separate tax unit.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 35, immigration_status: CITIZEN}
+      teen:
+        age: 17
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: false
+        is_in_k12_school: true
+        employment_income_before_lsr: 7_200
+    spm_units:
+      assistance: {members: [mother, teen]}
+    tax_units:
+      mother: {members: [mother]}
+      teen: {members: [teen]}
+    households:
+      home: {members: [mother, teen], state_code: ME}
+  output:
+    # The teen is a child in the assistance unit. All $7,200 / 12 is excluded.
+    me_tanf_earned_income_after_disregard_person: [0, 0]
+
+- name: Age alone does not establish full-time enrollment.
+  period: 2026-01
+  input:
+    people:
+      dropout:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 7_200
+      part_time_college:
+        age: 17
+        is_tax_unit_dependent: true
+        is_part_time_college_student: true
+        weekly_hours_worked_before_lsr: 35
+        employment_income_before_lsr: 7_200
+      college_and_secondary:
+        age: 18
+        is_full_time_college_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 7_200
+      college_working_part_time:
+        age: 17
+        is_part_time_college_student: true
+        weekly_hours_worked_before_lsr: 34.99
+        employment_income_before_lsr: 7_200
+    households:
+      home:
+        members: [dropout, part_time_college, college_and_secondary, college_working_part_time]
+        state_code: ME
+  output:
+    # The first three count ($7,200 / 12 - $108) * 0.5 = $246 each.
+    # The last student qualifies and excludes all $600 of monthly wages.
+    me_tanf_earned_income_after_disregard_person: [246, 246, 246, 0]
+
+- name: A qualifying student's wage correction does not offset self-employment.
+  period: 2026-01
+  input:
+    state_code: ME
+    age: 17
+    is_tax_unit_dependent: true
+    is_full_time_student: true
+    employment_income_before_lsr: -1_200
+    sstb_self_employment_income_before_lsr: 6_000
+  output:
+    # Discard the -$100 wage component. ($6,000 / 12 - $108) * 0.5 = $196.
+    me_tanf_earned_income_after_disregard_person: 196
