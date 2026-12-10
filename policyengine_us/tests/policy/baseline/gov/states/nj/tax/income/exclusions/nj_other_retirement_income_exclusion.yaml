@@ -657,3 +657,157 @@
         state_code: NJ
   output:
     nj_other_retirement_income_exclusion: 0
+
+- name: Partnership income over $3,000 blocks the unclaimed exclusion, 2026
+  # Worksheet D lines 4-8 add NJ-1040 lines 15, 18, 21 and 22; N.J.S.A.
+  # 54A:6-15(a)(1) counts income from categories a., b., k. and p. Line 27 is
+  # $50,000, so the maximum exclusion is $75,000, but line 8 is $10,000, more
+  # than $3,000, so there is no line 28b exclusion. Taxable income is $50,000
+  # less the $1,000 personal and $1,000 age 65 exemptions, $48,000. Tax:
+  # 1.4% x 20,000 + 1.75% x 15,000 + 3.5% x 5,000 + 5.525% x 8,000 =
+  # 280 + 262.50 + 175 + 442 = $1,159.50.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 40_000
+        partnership_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 0
+    nj_taxable_income: 48_000
+    nj_main_income_tax: 1_159.5
+
+- name: Partnership income of exactly $3,000 keeps the unclaimed exclusion, 2026
+  # Line 8 is $3,000, not more than $3,000. The exclusion is the smaller of
+  # the $75,000 maximum and the filer's $43,000 of income.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 40_000
+        partnership_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 43_000
+    nj_taxable_income: 0
+
+- name: S corporation income of $3,001 blocks the unclaimed exclusion, 2026
+  # Worksheet D line 7 is NJ-1040 line 22 (category p).
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 40_000
+        s_corp_income: 3_001
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 0
+
+- name: A business loss does not offset wages in the $3,000 earnings test, 2026
+  # Line 5 is NJ-1040 line 18, which reports a net business loss as zero
+  # (N.J.S.A. 54A:5-2), so line 8 is the $5,000 of wages, more than $3,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 20_000
+        employment_income: 5_000
+        self_employment_income: -4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 0
+
+- name: Farm income counts as business profits in the earnings test, 2026
+  # NJ-1040 line 18 includes net farm profits (category b): $4,000 is more
+  # than $3,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 65
+        taxable_interest_income: 20_000
+        farm_operations_income: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 0
+
+- name: A partnership loss does not offset wages in the earnings test, 2021
+  # $2,000 of wages and a $5,000 partnership loss: line 21 is zero, so line
+  # 8 is $2,000 and the filer keeps the exclusion, which is the smaller of
+  # the $75,000 maximum and the $22,000 of income.
+  period: 2021
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 70
+        taxable_interest_income: 20_000
+        employment_income: 2_000
+        partnership_income: -5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_income_exclusion: 22_000
