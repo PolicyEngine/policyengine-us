@@ -1115,6 +1115,35 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the sheet from 2025-11-01; obtain the plan URL and verify dates and waiver conditions.
+- id: us-ar:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does Arkansas end a claimant's regular benefits after 12 paid weeks, or only when payments reach the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: Arkansas Act 196 of 2023, § 2, Ark. Code § 11-10-504(a)(2)
+    url: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT196.pdf#page=2
+  - kind: statute
+    citation: Ark. Code § 11-10-504(b)
+    url: https://getpocketlaw.com/law/state_arkansas/section-11-10-504-maximum-benefits-payable_5b409d20ca01
+  - kind: manual
+    citation: Arkansas Division of Reemployment, Your Unemployment Insurance Information Handbook (January 2026), page 6
+    url: https://dws.arkansas.gov/wp-content/uploads/UI-Handbook-2026-Final.pdf#page=6
+  readings:
+    statute: 'For initial claims filed on or after January 1, 2024, "the maximum potential benefits of an insured worker in a benefit year shall be the amount equal to the lesser of:" 12 times the weekly benefit amount or one-third of base-period wages, and § 11-10-504(b) raises that total to "the next higher multiple of his or her weekly benefit amount." The section caps the dollar total and sets no number of paid weeks, so reduced partial payments continue until they reach the cap.'
+    other: 'The claimant handbook says "You may qualify for up to 12 weeks per claim." Read as a limit on paid weeks, it ends payments after 12 paid weeks even when partial payments leave part of the maximum benefit amount unpaid.'
+  example: Base-period wages of $10,400 give a $100 weekly benefit and a $1,200 maximum benefit amount, the lesser of 12 × $100 and one-third of $10,400 = $3,466.67. With $90 in weekly earnings, each paid week pays $100 − ($90 − $40) = $50. Over 20 claimed weeks, 19 after the waiting week, the statute pays 19 × $50 = $950, while a 12-week limit stops payments at 12 × $50 = $600.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ar/dws/unemployment_insurance/ar_ui.py
+    - policyengine_us/variables/gov/states/ar/dws/unemployment_insurance/ar_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12120
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose 12 full payments reach the 12 × weekly benefit cap. They differ only when partial earnings reduce the weekly payment below the weekly benefit. The same handbook's glossary, page 17, defines the maximum benefit amount as "The total amount of benefits you may receive during the benefit year."
 - id: us-az:claim-of-right-addback-condition
   program: income-tax
   years:
@@ -17505,6 +17534,32 @@ candidates:
     as an overridable proxy, read together with is_veteran in wa_pte_categorical_eligible; it over-includes a veteran
     whose disability is not service-connected. SSDI receipt requires insured status and an application under
     42 U.S.C. 423(a); Washington imports only the disability definition.
+- id: us-wa:ui-requalification-trigger
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington apply the six-times requalification test to every claimant whose prior benefit year has expired, or only when the new base year includes wages earned before the prior benefit year began?
+  sources:
+  - kind: statute
+    citation: RCW 50.04.030
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=50.04.030
+  - kind: regulation
+    citation: WAC 192-110-110
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=192-110-110
+  readings:
+    statute: A benefit year cannot be established without wages since the relevant separation of "not less than six times the weekly benefit amount computed for the individual's new benefit year", but only "if the base year wages include wages earned prior to the establishment of a prior benefit year".
+    other: The rule says "Once your current benefit year expires, you are not eligible for a new benefit year unless you have returned to work and earned at least six times the weekly benefit amount on your new claim", with no condition on when the base-year wages were earned.
+  example: A claimant files a claim in January 2025 while still working reduced hours, separates in December 2025 and files again in July 2026. The new base year runs from April 2025 through March 2026, after the prior benefit year began. With 1,000 base-year hours, a $540 weekly benefit and no work since December, the statute allows the new claim, while the rule, read literally, requires $3,240 (6 × $540) of new earnings and denies it.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_monetarily_eligible.py
+    - policyengine_us/variables/gov/states/wa/esd/unemployment_insurance/wa_ui_base_period_includes_pre_claim_wages.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12092
+  state: ruled
+  note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
 - id: us-wi:age-65-exemption-claimable-filer
   program: income-tax
   years:
