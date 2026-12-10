@@ -7764,6 +7764,35 @@ candidates:
   note: 'PE-US follows the rule: the deduction also covers each incapacitated adult needing care, at the $175 tier
     (me_tanf_child_care_deduction.py). The formula cites 22 M.R.S. §3762(3)(B)(7-D) for the per-child amounts; if
     that statute''s child-only scope is verified, the statute-first rule requires removing the adult-care deduction.'
+- id: us-me:ui-benefit-duration
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: calendar
+  question: Does Maine end a claimant's regular benefits after 26 paid weeks, or only when payments reach the maximum benefit amount?
+  sources:
+  - kind: statute
+    citation: 26 MRSA § 1191(4)
+    url: https://www.legislature.maine.gov/statutes/26/title26sec1191.html
+  - kind: guidance
+    citation: Maine Department of Labor, Unemployment Claims FAQ, How Long May I Receive Benefits?
+    url: https://www.maine.gov/unemployment/claimsfaq/
+  - kind: manual
+    citation: Maine Department of Labor, Unemployment Insurance Guide (2018)
+    url: https://www.maine.gov/unemployment/docs/2018/UIGuide2018.pdf
+  readings:
+    statute: Subsection 4 caps "The maximum amount of benefits that may be paid to any eligible individual with respect to any benefit year, whether for total or partial unemployment" at the lesser of 26 times the weekly benefit amount and one-third of base-period wages. Sections 1191 and 1192-A set no limit on the number of weeks of regular benefits, so reduced partial payments continue within the benefit year until they reach the cap.
+    other: MDOL's claims FAQ says the length of time a claimant may receive benefits "is limited to a maximum of 26 weeks of regular unemployment benefits." Read as a limit on paid weeks, it ends payments after 26 paid weeks even when partial payments leave part of the maximum benefit amount unpaid.
+  example: High-quarter and second-high-quarter wages of $8,800 each give a $400 weekly benefit, and base-period wages of $35,200 give a $10,400 maximum benefit amount, the lesser of 26 × $400 and one-third of $35,200 = $11,733. With $323 in weekly earnings and the $123 disregard in effect from June 1, 2025, each paid week pays $400 − ($323 − $123) = $200. Over 40 claimed weeks, 39 after the waiting week, the statute pays 39 × $200 = $7,800, while a 26-week limit stops payments at 26 × $200 = $5,200.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui.py
+    - policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui_maximum_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12129
+  state: ruled
+  note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. They differ only when partial earnings reduce the weekly payment below the weekly benefit. MDOL's 2018 guide says "You may be eligible for up to 26 full benefit payments during your Benefit Year", which counts full payments as the statute's dollar cap does, and DOL's Significant Provisions, July 2026, lists 15 to 26 benefit weeks payable for Maine. Under the statute reading the dependents' allowance also continues past 26 paid weeks, since § 1191(6) pays it "for each week of that unemployment".
 - id: us-mi:claim-of-right-credit-amount-and-threshold
   program: income-tax
   years:
