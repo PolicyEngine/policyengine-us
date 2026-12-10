@@ -6775,6 +6775,9 @@ candidates:
   - kind: statute
     citation: Minn. Stat. 256B.055, subdivision 3a
     url: https://www.revisor.mn.gov/statutes/cite/256B.055
+  - kind: statute
+    citation: Laws of Minnesota 2013, chapter 108, article 1, section 9
+    url: https://www.revisor.mn.gov/laws/2013/0/Session+Law/Chapter/108/
   - kind: manual
     citation: Minnesota Health Care Programs Eligibility Policy Manual 2.2.2.1, published 06/03/2026
     url: https://hcopub.dhs.state.mn.us/epm/2_2_2_1.htm
@@ -6806,9 +6809,11 @@ candidates:
   note: 'PolicyEngine follows Minn. Stat. 256B.055, subdivision 3a: Minnesota''s age limit is 19 from 2014, so any child
     under 19 is a dependent child, whether or not an 18-year-old attends school. The student option stays true, as S25
     elects it, and adds no one while the age limit is 19. Ruled 2026-12-09 by the project lead: the student option
-    follows S25 (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Only the
-    current statute was read (subdivision 3a last amended by Laws 2013, chapter 108, article 1, section 9), and the
-    model applies the same reading to every year from 2014. Cases 13 and 15 of is_parent_for_medicaid_nfc.yaml pin this reading.'
+    follows S25 (pull request 11889) and the plain age follows the state text, 19 (pull request 12047). Laws 2013,
+    chapter 108, article 1, section 9 put "under the age of 19" into subdivision 3a in place of "under the age of 18,
+    or age 18 if a full-time student in a secondary school", and is "effective January 1, 2014, or upon federal
+    approval, whichever is later", so the model applies this reading from 2014. Whether that federal approval
+    condition was met was not checked. Cases 13 and 15 of is_parent_for_medicaid_nfc.yaml pin this reading.'
 - id: us-mt:medicaid-parent-dependent-child-age
   program: medicaid
   years:
