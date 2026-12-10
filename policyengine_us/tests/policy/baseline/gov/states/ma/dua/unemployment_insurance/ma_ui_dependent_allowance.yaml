@@ -87,3 +87,62 @@
         ma_ui_dependent_allowance: 0
       spouse:
         ma_ui_dependent_allowance: 25
+
+# § 29(c) covers only the claimant's children. A disabled 75-year-old
+# dependent parent of a 45-year-old claimant is older than the claimant,
+# so 0 × $25 = $0.
+- name: A disabled dependent parent does not earn a child allowance
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+        is_tax_unit_head: true
+        ma_ui_monetarily_eligible: true
+        ma_ui_base_period_wages: 20_000
+      parent:
+        age: 75
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [claimant, parent]
+    households:
+      household:
+        members: [claimant, parent]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_dependent_allowance: 0
+
+# Without parent ids, a disabled 40-year-old dependent younger than the
+# 65-year-old claimant still counts as a child: 1 × $25 = $25.
+- name: A disabled adult child without parent ids still earns the allowance
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 65
+        is_tax_unit_head: true
+        ma_ui_monetarily_eligible: true
+        ma_ui_base_period_wages: 20_000
+      child:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_dependent_allowance: 25

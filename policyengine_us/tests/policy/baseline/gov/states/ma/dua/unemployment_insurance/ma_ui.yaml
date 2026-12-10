@@ -48,3 +48,29 @@
     weeks_unemployed: 31
   output:
     ma_ui: 2_268
+
+# § 30(a) limits dollars, not weeks. (40 - 1) × $100 = $3,900, below the
+# $9,000 benefit credit. A 30-week limit would have paid 30 × $100 = $3,000.
+- name: A partial claimant is paid past 30 weeks while the credit lasts
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_weekly_payable: 100
+    ma_ui_maximum_benefit_amount: 9_000
+    weeks_unemployed: 40
+  output:
+    ma_ui: 3_900
+
+# A 52-week benefit year less the waiting week leaves 51 paid weeks:
+# 51 × $100 = $5,100, below the $9,000 benefit credit.
+- name: Payments stop when the benefit year ends
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_weekly_payable: 100
+    ma_ui_maximum_benefit_amount: 9_000
+    weeks_unemployed: 52
+  output:
+    ma_ui: 5_100

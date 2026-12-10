@@ -95,3 +95,37 @@
         ma_ui_dependent_allowance: 25
         ma_ui_weekly_payable: 265
         ma_ui: 1_325
+
+# The partial example above over 40 claimed weeks. min(36% × $24,040,
+# 30 × $270) = $8,100 lasts ceil($8,100 / $240) = 34 weeks, so the
+# maximum is $8,100 + 34 × $25 = $8,950. 39 paid weeks × $265 = $10,335
+# exceed it, so $8,950 is paid. A 30-week limit would have paid $7,950.
+- name: A partial claimant with one child is paid until the credit runs out
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 36
+        ma_ui_high_quarter_wages: 7_020
+        ma_ui_second_high_quarter_wages: 7_020
+        ma_ui_base_period_wages: 24_040
+        ma_ui_quarters_with_wages: 4
+        ma_ui_gross_weekly_earnings: 120
+        weeks_unemployed: 40
+      child:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: MA
+  output:
+    people:
+      claimant:
+        ma_ui_monetarily_eligible: true
+        ma_ui_max_weeks: 30
+        ma_ui_weekly_payable: 265
+        ma_ui_maximum_benefit_amount: 8_950
+        ma_ui: 8_950
