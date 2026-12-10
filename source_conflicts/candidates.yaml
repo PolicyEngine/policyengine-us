@@ -2847,43 +2847,6 @@ candidates:
   note: PE-US applies the regulation's definition, which section 31-234 incorporates, and does not add the guide's
     unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The official regulation text gives "Effective
     October 31, 1967"; the years start with the guide version checked in December 2026.
-- id: us-ct:ui-dependency-allowance-child-in-parents-place
-  program: unemployment-insurance
-  years:
-    from: 2026
-    type: calendar
-  question: Does Connecticut pay the $15 dependency allowance for a child for whom the claimant is legal guardian or
-    acts in place of a parent, as CT DOL's benefits guide allows, or only for the claimant's children or stepchildren,
-    as Conn. Gen. Stat. 31-234 says?
-  sources:
-  - kind: statute
-    citation: Conn. Gen. Stat. 31-234
-    url: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
-  - kind: guidance
-    citation: CT DOL, A Guide to Collecting Benefits in Connecticut, dependency allowance
-    url: https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut
-  readings:
-    statute: 'Section 31-234 pays the allowance "for each of such individual''s children or stepchildren" who at the
-      beginning of the benefit year were wholly or mainly supported by the individual and meet the age, student or
-      handicap test.'
-    other: 'The guide allows a claim for "a child, within the restrictions, for whom you are not the natural parent or
-      stepparent" when the claimant acts "as a legal guardian for a child, or act in the place of a mother or father"
-      and is the whole or main support of that child.'
-  example: A claimant with a $500 weekly rate who is the legal guardian and sole support of a 10-year-old niece gets
-    no allowance for her under the statute and $15 a week under the guide, $390 over 26 weeks.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/states/ct/dol/unemployment_insurance/ct_ui_dependent_allowance.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/12139
-  state: unreviewed
-  note: PE-US counts a dependent whose parent ids name the tax-unit head or spouse and, following the statute, does not
-    count one whose two ids name other parents (ct_ui_dependent_allowance.yaml Case 17, the niece in the example) or
-    who carries a filer's parent id (Case 15) or whose id names another member of the tax unit (Case 18). Any other
-    dependent, with one id or none, falls back to a test of age and relationship and counts when younger than the
-    older filer and not marked as a filer's parent or grandparent (Case 16). That fallback can count the niece in the example and other younger tax dependents without verifying
-    guardianship, acting in place of a parent, or actual support.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:

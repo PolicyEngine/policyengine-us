@@ -15,28 +15,34 @@ class ct_ui_dependent_allowance(Variable):
     Allowances are paid for at most five dependents and may not exceed the
     whole dollars in 100% of the total unemployment benefit rate.
 
-    Children and stepchildren. A child counts when it is a dependent in the
-    claimant's tax unit, is the child or stepchild of the tax-unit head or
-    spouse, and is under 18, under 21 and a full-time student
-    (is_full_time_student), or disabled. parent_1_id and parent_2_id name
+    Children. Vaccarella v. Fusari, 365 F. Supp. 1164, 1170 (D. Conn. 1973)
+    (three-judge court), declared that the word "children" in § 31-234
+    "includes those to whom the statute's eligible individual stand in loco
+    parentis", and CT DOL's benefits guide tells a claimant who acts "as a
+    legal guardian for a child, or act in the place of a mother or father"
+    and is that child's whole or main support to submit a Dependency form.
+    A child counts when it is a dependent in the claimant's tax unit, is
+    under 18, under 21 and a full-time student (is_full_time_student), or
+    disabled, and is the claimant's child, stepchild or a person to whom the
+    claimant stands in loco parentis.
+    ct_ui_claimant_in_loco_parentis marks the last, whatever the person's
+    parent ids name. Otherwise parent_1_id and parent_2_id decide: they name
     natural, adoptive and step parents alike, and 0 means unknown. A
     dependent is a child or stepchild when either id names the head or
-    spouse. It is not when its two ids name two other parents, or when it
+    spouse. It is not when its two ids name two other parents; when it
     carries a parent id of the head or spouse, which makes it a filer's
-    sibling or half-sibling. Any other dependent, with one id or none, is
-    treated as a child when younger than the older of the head and spouse
-    and not marked as a parent or grandparent of either
+    sibling or half-sibling; or when an id names a tax-unit member whose own
+    parent_1_id or parent_2_id names the head or spouse, which makes it the
+    filers' grandchild. Any other dependent, with one id or none, is treated
+    as a child when younger than the older of the head and spouse and not
+    marked as a parent or grandparent of either
     (is_parent_of_filer_or_spouse, is_grandparent_of_filer_or_spouse). So a
-    single mother's child whose only id names the absent father counts. A
-    dependent whose id names another member of the tax unit, such as a
-    grandchild whose parent is the claimant's dependent daughter, does not
-    fall back. The fallback still counts a younger dependent who is not a
-    child, such as a grandchild, niece or nephew, when its ids are
-    incomplete, share no parent id with a filer and name no other member of
-    the tax unit; supply both parent ids to exclude such a dependent. CT DOL's benefits guide also accepts a child for whom the
-    claimant acts "as a legal guardian" or "in the place of a mother or
-    father"; when both ids name other parents, the model follows § 31-234's
-    "children or stepchildren" and does not count such a child.
+    single mother's child whose only id names the absent father counts, and
+    so does one whose only id names a live-in father who is her tax
+    dependent. The fallback still counts a younger dependent who is not a
+    child, such as a grandchild, niece or nephew, whose ids are incomplete
+    and pass these tests; supply both parent ids to exclude such a
+    dependent.
 
     Nonworking spouse. § 31-234 pays the allowance for a "nonworking spouse,
     as defined by regulation". Regs., Conn. State Agencies § 31-222-15
@@ -83,6 +89,7 @@ class ct_ui_dependent_allowance(Variable):
     defined_for = "ct_ui_monetarily_eligible"
     reference = (
         "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234",
+        "https://web.archive.org/web/20241110022841/https://law.justia.com/cases/federal/district-courts/FSupp/365/1164/1414386/",
         "https://eregulations.ct.gov/eRegsPortal/Browse/getDocument?guid=%7B99EC8E8A-0D2B-4A9D-80F1-D6A758B50077%7D#page=1",
         "https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut",
         "https://portal.ct.gov/DOLUI/reemployct-claimantfaqs",
@@ -98,11 +105,13 @@ class ct_ui_dependent_allowance(Variable):
         disabled = person("is_disabled", period)
         age = person("age", period)
 
-        # § 31-234 counts the claimant's "children or stepchildren". Parent
-        # ids name natural, adoptive and step parents, and 0 means unknown,
-        # so an id that names the head or spouse marks a child or stepchild
-        # of the couple.
-        # Candidate: us-ct:ui-dependency-allowance-child-in-parents-place
+        # § 31-234 counts the claimant's "children or stepchildren", and
+        # Vaccarella v. Fusari reads "children" to include those to whom the
+        # claimant stands in loco parentis, whatever their parent ids name.
+        in_loco_parentis = person("ct_ui_claimant_in_loco_parentis", period)
+        # Parent ids name natural, adoptive and step parents, and 0 means
+        # unknown, so an id that names the head or spouse marks a child or
+        # stepchild of the couple.
         first, second = tax_unit_parent_indices(person, period)
         names_filer = np.where(first >= 0, head_or_spouse[first], False) | np.where(
             second >= 0, head_or_spouse[second], False
@@ -125,28 +134,32 @@ class ct_ui_dependent_allowance(Variable):
                     & (own_id != 0)
                     & ((own_id == parent_1[safe]) | (own_id == parent_2[safe]))
                 )
-        # An id that names another member of the tax unit identifies a parent
-        # who is present and is not a filer, such as a dependent daughter of
-        # the claimant, so the dependent is not the filers' child.
-        names_other_member = np.where(
-            first >= 0, ~head_or_spouse[first], False
-        ) | np.where(second >= 0, ~head_or_spouse[second], False)
-        # With one id or none, no parent shared with a filer and no parent in
-        # the tax unit, a dependent younger than the older filer and not
+        # An id that names a tax-unit member whose own parent id names the
+        # head or spouse identifies a child of the filers as the dependent's
+        # parent, so the dependent is the filers' grandchild. An id that
+        # names any other member, such as a live-in father who is the
+        # claimant's tax dependent, does not block the fallback.
+        names_filers_child = np.where(first >= 0, names_filer[first], False) | np.where(
+            second >= 0, names_filer[second], False
+        )
+        # With one id or none, no parent shared with a filer and no parent who
+        # is a filer's child, a dependent younger than the older filer and not
         # marked as a filer's parent or grandparent stands in for a child.
         filer_age = tax_unit.max(where(head_or_spouse, age, 0))
         unlinked_child = (
             ~both_parents_known
             & ~shares_filer_parent
-            & ~names_other_member
+            & ~names_filers_child
             & (age < filer_age)
             & ~person("is_parent_of_filer_or_spouse", period)
             & ~person("is_grandparent_of_filer_or_spouse", period)
         )
         is_dependent = person("is_tax_unit_dependent", period)
-        child_or_stepchild = is_dependent & (names_filer | unlinked_child)
+        claimant_child = is_dependent & (
+            in_loco_parentis | names_filer | unlinked_child
+        )
         student = person("is_full_time_student", period)
-        qualifying_child = child_or_stepchild & (
+        qualifying_child = claimant_child & (
             (age < p.age_limit.child)
             | ((age < p.age_limit.student) & student)
             | disabled

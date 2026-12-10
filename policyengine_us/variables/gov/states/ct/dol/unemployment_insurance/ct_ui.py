@@ -27,12 +27,10 @@ class ct_ui(Variable):
     amount, so a counted partial week can pay $0 and no benefit is paid once
     the maximum is used up.
 
-    Weekly benefits are paid for every week in weeks_unemployed up to the 52
-    weeks of a benefit year: § 31-230(a) runs the benefit year from the week
-    of the claim "through the Saturday of the fifty-first week following".
-    Chapter 567 contains no waiting-period provision, and U.S. DOL's
-    Comparison of State UI Laws (Table 3-7) lists no waiting period for
-    Connecticut, so no week is deducted. § 31-231b separately limits the
+    The model counts up to 52 weeks in a standard benefit year. Chapter 567
+    contains no waiting-period provision, and U.S. DOL's Comparison of State
+    UI Laws (Table 3-7) lists no waiting period for Connecticut, so no week
+    is deducted. § 31-231b separately limits the
     dollar total of benefits, not the number of weeks paid, so a partial
     claimant keeps drawing reduced benefits beyond 26 weeks until twenty-six
     times the rate is used up or the benefit year ends; CT DOL's benefits

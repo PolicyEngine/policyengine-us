@@ -1,11 +1,15 @@
 # Tests for the Connecticut UI weekly dependency allowance.
 # Conn. Gen. Stat. § 31-234: $15 a week for a nonworking spouse and for each
 # child or stepchild under 18, under 21 and a full-time student, or disabled;
-# at most five dependents; total no more than 100% of the rate. A child is a
-# tax-unit dependent whose parent ids name the head or spouse. A dependent
-# whose two ids name other parents, or who carries a filer's parent id, is
-# not; any other dependent, with one id or none, is a child when younger
-# than the older filer and not marked as a filer's parent or grandparent.
+# at most five dependents; total no more than 100% of the rate. Vaccarella v.
+# Fusari, 365 F. Supp. 1164, 1170 (D. Conn. 1973), reads "children" to include
+# those to whom the claimant stands in loco parentis. A child is a tax-unit
+# dependent marked ct_ui_claimant_in_loco_parentis or whose parent ids name
+# the head or spouse. A dependent whose two ids name other parents, who
+# carries a filer's parent id, or whose id names a tax-unit member whose own
+# id names a filer (a grandchild) is not; any other dependent, with one id or
+# none, is a child when younger than the older filer and not marked as a
+# filer's parent or grandparent.
 # A parent id of 0 means unknown. Nonworking spouse per Regs.,
 # Conn. State Agencies § 31-222-15 (not employed in the prior three months,
 # disabled, or pregnant). If both spouses receive benefits, neither counts the
@@ -605,7 +609,7 @@
         # rate.
         ct_ui_dependent_allowance: 15
 
-- name: Case 17, a niece whose two parent ids name other parents does not count.
+- name: Case 17, a niece whose two parent ids name other parents, and to whom the claimant does not stand in loco parentis, does not count.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -623,6 +627,7 @@
         parent_1_id: 201
         parent_2_id: 202
         is_tax_unit_dependent: true
+        ct_ui_claimant_in_loco_parentis: false
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -633,9 +638,10 @@
   output:
     people:
       person1:
-        # Both ids name absent parents (201 and 202), neither the claimant,
-        # so the niece is not a child or stepchild under § 31-234 -> $0.
-        # Without ids the fallback would count her ($15).
+        # The claimant does not stand in loco parentis to the niece, and both
+        # ids name absent parents (201 and 202), neither the claimant, so she
+        # is not the claimant's child under § 31-234 -> $0. Without ids the
+        # fallback would count her ($15); Case 20 is the guardian.
         ct_ui_dependent_allowance: 0
 
 - name: Case 18, a grandchild whose only parent id names the claimant's dependent daughter does not count.
@@ -673,6 +679,99 @@
         # The daughter's id names the claimant, so she is a child, but at 20
         # she is neither under 18 nor shown as a full-time student or
         # disabled, so she does not qualify. The grandchild's only id names
-        # the daughter, a member of the tax unit who is not a filer, so the
-        # fallback does not apply. No qualifying dependents: $0.
+        # the daughter, a tax-unit member whose own id names the claimant, so
+        # the grandchild is the claimant's grandchild and the fallback does
+        # not apply. No qualifying dependents: $0.
         ct_ui_dependent_allowance: 0
+
+- name: Case 19, a child whose only parent id names a live-in father who is the claimant's tax dependent counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        # Unmarried father with no income who lives with the claimant all
+        # year and is her qualifying-relative dependent.
+        age: 34
+        person_id: 2
+        is_tax_unit_dependent: true
+        employment_income: 0
+      person3:
+        age: 8
+        person_id: 3
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # The child's only id names the father, a tax-unit member whose own
+        # ids name no filer, so the child is not a filer's grandchild. The
+        # second id is 0, no id is shared with the claimant (she has none),
+        # and 8 < 32 with no parent or grandparent mark, so the fallback
+        # counts a child under 18. The father is 34, not younger than the
+        # claimant, so he is not a child, and the claimant is unmarried, so
+        # there is no nonworking spouse. 1 x $15 = $15, below the $500 rate.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, 26 x $500 = $13,000) = $13,000.
+        # Allowance: $15 x min(26, ceil($13,000 / $500) = 26) = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
+      person2:
+        # No wages, so not monetarily eligible -> $0.
+        ct_ui_dependent_allowance: 0
+
+- name: Case 20, a niece whose two parent ids name other parents counts when the claimant is her legal guardian and sole support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      person2:
+        age: 10
+        person_id: 2
+        parent_1_id: 201
+        parent_2_id: 202
+        is_tax_unit_dependent: true
+        ct_ui_claimant_in_loco_parentis: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # Case 17's facts, but the claimant is the niece's legal guardian and
+        # stands in loco parentis to her. Vaccarella v. Fusari reads
+        # § 31-234's "children" to include her, whatever her parent ids
+        # (201 and 202) name. She is a tax-unit dependent under 18 ->
+        # 1 x $15 = $15, below the $500 rate.
+        ct_ui_dependent_allowance: 15
+        # Benefits: min($500 x 26 = $13,000, 26 x $500 = $13,000) = $13,000.
+        # Allowance: $15 x min(26, ceil($13,000 / $500) = 26) = $390.
+        # Total: $13,000 + $390 = $13,390.
+        ct_ui: 13_390
