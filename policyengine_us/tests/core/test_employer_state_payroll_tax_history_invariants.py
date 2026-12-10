@@ -16,9 +16,10 @@ Three tests run without a simulation:
    default rate and taxable wage base equal the published value for that
    month, and so do New Jersey's employer TDI and workforce fund rates, Rhode
    Island's Job Development Fund rate and 2019 adjustment, and Alaska's
-   employee contribution rate. Alaska, Hawaii and Minnesota have published
-   pre-2018 wage bases, and Hawaii has published pre-2018 default rates.
-   Other wage bases use their January 2018 values in 2015–2017.
+   employee contribution rate. Alaska, Hawaii, Minnesota, New Jersey and
+   Rhode Island have published pre-2018 wage bases. Alaska and Hawaii also
+   have pre-2018 employer rates. Other wage bases use their January 2018
+   values in 2015–2017.
 2. Dates: rates applied by calendar quarter begin at quarter starts. The
    Georgia rate at initial coverage is selected by month and starts on a
    month boundary.
@@ -659,15 +660,23 @@ PUBLISHED_SUTA = {
 # END PUBLISHED_SUTA
 
 # Alaska actuarial study Table 1.3, Hawaii DLIR trust fund evaluation
-# Appendix B, and Minnesota DEED history of tax rate factors.
+# Appendix B, Minnesota DEED history of tax rate factors, New Jersey's rate
+# information and the U.S. Department of Labor's January 2015–2017 reports
+# for Rhode Island (page 4 in each edition).
 PRE_2018_WAGE_BASE = {
     "AK": {2015: 38_700, 2016: 39_700, 2017: 39_800},
     "HI": {2015: 40_900, 2016: 42_200, 2017: 44_000},
     "MN": {2015: 30_000, 2016: 31_000, 2017: 32_000},
+    "NJ": {2015: 32_000, 2016: 32_600, 2017: 33_500},
+    "RI": {2015: 21_200, 2016: 22_000, 2017: 22_400},
 }
+# Alaska actuarial study Table 1.3 gives the 2015–2017 average employer rates.
 # Hawaii's new employers use the .0000 reserve ratio rate on schedule D in
 # 2015 and schedule C in 2016 and 2017 (HRS 383-66(a)(2) and 383-68(d)).
-PRE_2018_RATE = {"HI": {2015: 0.03, 2016: 0.024, 2017: 0.024}}
+PRE_2018_RATE = {
+    "AK": {2015: 0.0153, 2016: 0.0128, 2017: 0.0101},
+    "HI": {2015: 0.03, 2016: 0.024, 2017: 0.024},
+}
 
 # New Jersey Department of Labor and Workforce Development, rate information:
 # new-employer TDI rate and workforce development and supplemental workforce
@@ -703,7 +712,7 @@ def _published(code, year):
 
 
 def _quarterly_rates(code, year):
-    rate, _ = _published(code, year)
+    rate = PRE_2018_RATE.get(code, {}).get(year, _published(code, year)[0])
     return rate if isinstance(rate, tuple) else (rate,) * 4
 
 
@@ -720,14 +729,12 @@ def _annual_ui_tax(code, year, wages):
 
 
 def _rate_in_month(code, year, month):
-    if year in PRE_2018_RATE.get(code, {}):
-        return PRE_2018_RATE[code][year]
     # Georgia SB 160 applies to employers first covered from May 2023.
     if code == "GA" and year == 2023 and month >= 5:
         return 0.0264
     if year < FIRST_PUBLISHED_YEAR:
-        # Backdating copies the first stored value to earlier years.
-        return _quarterly_rates(code, FIRST_PUBLISHED_YEAR)[0]
+        # Undated history follows the January 2018 rate before its first entry.
+        return _quarterly_rates(code, year)[0]
     return _quarterly_rates(code, year)[(month - 1) // 3]
 
 
