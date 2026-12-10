@@ -8,6 +8,16 @@ class ut_ui_monetarily_eligible(Variable):
     (§ 35A-4-201(16)) and 1.5 times high-quarter wages, and wages must have
     been paid in at least two base-period quarters, the DWS test that
     § 35A-4-403(1)(f)(i) implies.
+
+    The formula also checks that the wage inputs could describe a real
+    four-quarter base period. A record with wages in at least two quarters
+    must have positive high-quarter wages; the quarter count, an integer
+    input, must be from zero through four; and base-period wages cannot exceed
+    the number of wage-paying quarters times high-quarter wages because no
+    contributing quarter exceeds the highest quarter. The statutory 1.5-times
+    test, together with positive high-quarter wages, already implies that
+    high-quarter wages do not exceed base-period wages, so no separate check
+    of that redundant identity is needed.
     """
 
     value_type = bool
@@ -24,11 +34,25 @@ class ut_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ut.dws.unemployment_insurance.eligibility
-        bpw = person("ut_ui_base_period_wages", period)
-        hqw = person("ut_ui_high_quarter_wages", period)
+        bpw_cents = np.round(
+            person("ut_ui_base_period_wages", period).astype(np.float64) * 100
+        ).astype(int)
+        hqw_cents = np.round(
+            person("ut_ui_high_quarter_wages", period).astype(np.float64) * 100
+        ).astype(int)
         quarters = person("ut_ui_quarters_with_wages", period)
+        minimum_bpw_cents = np.round(np.float64(p.min_base_period_wages) * 100).astype(
+            int
+        )
+        multiple_basis_points = np.round(
+            np.float64(p.high_quarter_wage_multiple) * 10_000
+        ).astype(int)
         return (
-            (bpw >= p.min_base_period_wages)
-            & (bpw >= p.high_quarter_wage_multiple * hqw)
+            (bpw_cents >= minimum_bpw_cents)
+            & (bpw_cents * 10_000 >= hqw_cents * multiple_basis_points)
             & (quarters >= p.min_quarters_with_wages)
+            & (hqw_cents > 0)
+            & (quarters >= 0)
+            & (quarters <= 4)
+            & (bpw_cents <= quarters * hqw_cents)
         )

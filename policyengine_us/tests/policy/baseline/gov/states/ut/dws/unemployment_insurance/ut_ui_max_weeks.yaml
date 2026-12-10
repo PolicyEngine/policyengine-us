@@ -1,17 +1,18 @@
 # Utah Code § 35A-4-401(4)(b): potential duration =
 # floor(floor(27% x BPW) / WBA), not less than 10 nor more than 26 weeks.
-# Unless noted: HQW $5,200 -> WBA = floor(5,200 / 26) - 5 = $195; 2 quarters.
+# Unless noted: HQW $5,200 -> WBA = floor(5,200 / 26) - 5 = $195.
 
 - name: Potential duration at ten weeks, interior and capped at 26
   period: 2026
   input:
     state_code: [UT, UT, UT]
     ut_ui_high_quarter_wages: [5_200, 5_200, 5_200]
-    ut_ui_base_period_wages: [7_800, 12_000, 25_000]
-    ut_ui_quarters_with_wages: [2, 2, 2]
+    ut_ui_base_period_wages: [7_800, 12_000, 20_800]
+    ut_ui_quarters_with_wages: [2, 3, 4]
   output:
-    # floor(.27 x 7,800) = 2,106 / 195 = 10.8 -> 10 (the formula, not the floor);
-    # 3,240 / 195 = 16.6 -> 16; 6,750 / 195 = 34.6 -> 34, capped at 26.
+    # Capacity: 7,800 <= 2 x 5,200; 12,000 <= 3 x 5,200; and 20,800 =
+    # 4 x 5,200. floor(.27 x 7,800) = 2,106 / 195 = 10.8 -> 10;
+    # 3,240 / 195 = 16.6 -> 16; 5,616 / 195 = 28.8 -> 28, capped at 26.
     ut_ui_max_weeks: [10, 16, 26]
 
 - name: Twenty-seven percent drops cents before dividing, just below and at 26 weeks
@@ -20,8 +21,9 @@
     state_code: [UT, UT, UT, UT]
     ut_ui_high_quarter_wages: [5_200, 5_200, 5_200, 5_200]
     ut_ui_base_period_wages: [18_777.77, 18_777.78, 19_499.99, 19_500]
-    ut_ui_quarters_with_wages: [2, 2, 2, 2]
+    ut_ui_quarters_with_wages: [4, 4, 4, 4]
   output:
+    # Each BPW is <= 4 x HQW = $20,800.
     # 26 x 195 = 5,070 and 27 x 195 = 5,265.
     # .27 x 18,777.77 = 5,069.9979 -> 5,069; 5,069 / 195 = 25.99 -> 25.
     # .27 x 18,777.78 = 5,070.0006 -> 5,070; 5,070 / 195 = 26.

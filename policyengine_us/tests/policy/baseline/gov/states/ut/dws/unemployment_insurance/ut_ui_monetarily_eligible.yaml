@@ -28,12 +28,13 @@
   period: 2026
   input:
     state_code: [UT, UT, UT]
-    ut_ui_high_quarter_wages: [1_375, 1_375, 1_375]
+    ut_ui_high_quarter_wages: [1_375, 2_750, 1_375]
     ut_ui_base_period_wages: [5_500, 5_500, 5_500]
     ut_ui_quarters_with_wages: [4, 2, 0]
   output:
-    # 5,500 >= 5,500 and 5,500 >= 1.5 x 1,375 = 2,062.50; quarters 4 and 2
-    # pass, 0 fails.
+    # First: 5,500 = 4 x 1,375 and 5,500 >= 1.5 x 1,375 = 2,062.50.
+    # Second: 5,500 = 2 x 2,750 and 5,500 >= 1.5 x 2,750 = 4,125.
+    # Both pass; the third has 0 quarters and fails.
     ut_ui_monetarily_eligible: [true, true, false]
 
 - name: Default inputs and a non-Utah resident are not eligible
@@ -47,3 +48,34 @@
     # $0 < $5,500. The Idaho resident's wages would qualify in Utah, but the
     # variable is defined for Utah only.
     ut_ui_monetarily_eligible: [false, false]
+
+- name: Impossible wage records are rejected and pay no annual benefit
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [0, 6_000, 2_750, 2_749.99]
+    ut_ui_base_period_wages: [5_500, 5_500, 5_500, 5_500]
+    ut_ui_quarters_with_wages: [2, 2, 5, 2]
+    weeks_unemployed: [2, 2, 2, 2]
+  output:
+    # Case 1: HQW $0 is not positive, despite BPW $5,500 and 2 quarters.
+    # Case 2: HQW $6,000 > BPW $5,500 (and 1.5 x $6,000 = $9,000).
+    # Case 3: 5 quarters is one above the four-quarter base-period maximum.
+    # Case 4: 2 x $2,749.99 = $5,499.98 < BPW $5,500 by $0.02.
+    ut_ui_monetarily_eligible: [false, false, false, false]
+    # Each record is ineligible, so 1 otherwise payable week x any WBA = $0.
+    ut_ui: [0, 0, 0, 0]
+
+- name: Wage records at every consistency boundary remain eligible
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [1_375, 2_750]
+    ut_ui_base_period_wages: [5_500, 5_500]
+    ut_ui_quarters_with_wages: [4, 2]
+  output:
+    # Case 1: 4 quarters is the maximum and 4 x $1,375 = BPW $5,500;
+    # $5,500 >= 1.5 x $1,375 = $2,062.50.
+    # Case 2: 2 quarters is the statutory minimum and 2 x $2,750 = BPW $5,500;
+    # $5,500 >= 1.5 x $2,750 = $4,125.
+    ut_ui_monetarily_eligible: [true, true]

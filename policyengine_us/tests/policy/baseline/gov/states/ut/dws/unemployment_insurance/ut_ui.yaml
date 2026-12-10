@@ -8,10 +8,11 @@
     state_code: [UT, UT, UT, UT]
     ut_ui_high_quarter_wages: [5_200, 5_200, 5_200, 5_200]
     ut_ui_base_period_wages: [12_000, 12_000, 12_000, 12_000]
-    ut_ui_quarters_with_wages: [2, 2, 2, 2]
+    ut_ui_quarters_with_wages: [3, 3, 3, 3]
     weeks_unemployed: [0, 1, 2, 30]
   output:
-    # WBA $195, MBA $3,120: no weeks; the waiting week alone pays zero; one
+    # BPW $12,000 <= 3 x HQW $5,200 = $15,600. WBA $195, MBA $3,120: no
+    # weeks; the waiting week alone pays zero; one
     # payment; 29 x 195 = 5,655, capped at MBA.
     ut_ui: [0, 0, 195, 3_120]
 
