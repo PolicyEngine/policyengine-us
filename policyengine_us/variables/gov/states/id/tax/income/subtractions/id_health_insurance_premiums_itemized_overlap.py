@@ -1,0 +1,39 @@
+from policyengine_us.model_api import *
+
+
+class id_health_insurance_premiums_itemized_overlap(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Idaho qualifying health premiums used in the itemized deduction"
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.ID
+    reference = (
+        "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022P/",
+        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49",
+    )
+
+    def formula(tax_unit, period, parameters):
+        filer_premiums = tax_unit_non_dep_sum(
+            "medical_expense_health_insurance_premiums", tax_unit, period
+        )
+        simulation = tax_unit.simulation
+        # A supplied Schedule A subtotal and its reported exclusion describe
+        # the actual claim. Otherwise use the exclusion that the model derives.
+        if has_input_for_period(
+            simulation, "itemized_medical_expenses", period
+        ) and has_input_for_period(
+            simulation, "itemized_medical_expenses_applied_exclusion", period
+        ):
+            excluded = tax_unit("itemized_medical_expenses_applied_exclusion", period)
+        else:
+            excluded = tax_unit("itemized_medical_expenses_excluded_premiums", period)
+        schedule_a_premiums = max_(0, filer_premiums - max_(0, excluded))
+        medical_deduction = tax_unit(
+            "id_health_insurance_premiums_medical_deduction", period
+        )
+        # Form 39R line 8 is the lesser of lines 1 and 6. Itemizing can only
+        # reduce the subtraction by the premiums still available after line 9.
+        line_8 = min_(schedule_a_premiums, max_(0, medical_deduction))
+        qualifying = tax_unit("id_qualified_health_insurance_premiums", period)
+        return min_(line_8, qualifying)

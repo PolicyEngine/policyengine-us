@@ -368,7 +368,7 @@
   # Line 6: $3,500 of Schedule A premiums + $500 of bills the filer paid
   # for the child - 7.5% of $30,000 AGI = $1,750.
   # Idaho itemizes: $20,000 interest + $1,750 exceeds $15,750 + $1,750.
-  # Premium subtraction: $3,000 - min($3,000, $1,750) = $1,250.
+  # Line 8: min($3,500, $1,750) = $1,750. Subtraction: $3,000 - $1,750 = $1,250.
   period: 2025
   input:
     people:
@@ -400,11 +400,87 @@
     id_itemizes: true
     id_health_insurance_premiums_subtraction: 1_250
 
+- name: Form 39R line 8 uses premiums claimed on Schedule A
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # Line 6: $1,000 of Schedule A premiums + $5,000 of child bills paid by the
+  # filer - 7.5% of $40,000 AGI = $3,000. Line 8: min($1,000, $3,000) = $1,000.
+  # Units a and b subtract $4,000 - $1,000 = $3,000. Both $20,000 and $17,000
+  # exceed $15,750 + $1,000. Taxable income is $40,000 minus $3,000 and the
+  # itemized deductions: $17,000 and $20,000, respectively.
+  # Unit c has only $500 of available Idaho premiums. It subtracts $0,
+  # itemizes because $16,500 > $15,750 + $500, and has $23,500 taxable income.
+  period: 2025
+  input:
+    people:
+      a_head: &line_8_head
+        age: 40
+        is_tax_unit_head: true
+        health_insurance_premiums: 1_000
+      a_child: &line_8_child
+        age: 10
+        is_tax_unit_dependent: true
+        other_medical_expenses: 5_000
+      b_head: {<<: *line_8_head}
+      b_child: {<<: *line_8_child}
+      c_head: {<<: *line_8_head}
+      c_child: {<<: *line_8_child}
+    tax_units:
+      a: &line_8_unit
+        members: [a_head, a_child]
+        adjusted_gross_income: 40_000
+        standard_deduction: 15_750
+        id_itemized_deductions: 20_000
+        id_qualified_health_insurance_premiums: 4_000
+      b:
+        <<: *line_8_unit
+        members: [b_head, b_child]
+        id_itemized_deductions: 17_000
+      c:
+        <<: *line_8_unit
+        members: [c_head, c_child]
+        id_itemized_deductions: 16_500
+        id_qualified_health_insurance_premiums: 500
+    households:
+      a: {members: [a_head, a_child], state_code: ID}
+      b: {members: [b_head, b_child], state_code: ID}
+      c: {members: [c_head, c_child], state_code: ID}
+  output:
+    id_health_insurance_premiums_medical_deduction: [3_000, 3_000, 3_000]
+    id_itemizes: [true, true, true]
+    id_health_insurance_premiums_subtraction: [3_000, 3_000, 0]
+    id_taxable_income: [17_000, 20_000, 23_500]
+
+- name: Form 39R line 8 uses the exclusion reported with the actual Schedule A subtotal
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # Actual line 1 premiums: $2,500 paid - $500 excluded = $2,000. The modeled
+  # exclusion is min($10,000 of earnings, $1,500 SE premiums, $2,500 paid)
+  # = $1,500 and would instead leave $1,000 of premiums.
+  # Line 6: $6,000 - 7.5% of $40,000 = $3,000. Line 8: min($2,000, $3,000).
+  # Idaho itemizes because $20,000 > $15,750 + $2,000. The supplied Idaho
+  # amount already reflects line 9, so the subtraction is $4,000 - $2,000.
+  period: 2025
+  input:
+    state_code: ID
+    adjusted_gross_income: 40_000
+    total_self_employment_income: 10_000
+    self_employed_health_insurance_premiums: 1_500
+    health_insurance_premiums: 2_500
+    itemized_medical_expenses: 6_000
+    itemized_medical_expenses_applied_exclusion: 500
+    id_qualified_health_insurance_premiums: 4_000
+    standard_deduction: 15_750
+    id_itemized_deductions: 20_000
+  output:
+    itemized_medical_expenses_excluded_premiums: 1_500
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 2_000
+
 - name: Derived claimant medical overlap uses premiums excluding pretax payroll payments
   # Pretax payroll premiums are separate; remove only the Schedule 1 amount.
   # Qualified premiums: $6,000 - $1,000 = $5,000; floor: $30,000 * 7.5% = $2,250.
   # Federal medical: $6,000 - $1,000 + $500 - $2,250 = $3,250.
-  # Claimant overlap: min($5,000 in qualified premiums, $3,250 on Schedule A).
+  # Line 8: min($5,000 of Schedule A premiums, $3,250 medical deduction).
   # Itemized route: $20,000 + ($5,000 - $3,250) = $21,750, exceeding
   # standard route $15,750 + $5,000 = $20,750; subtraction remains $1,750.
   period: 2025
