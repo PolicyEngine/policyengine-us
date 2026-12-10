@@ -68,7 +68,11 @@ def _msp_payment_allocation(person, month):
     # the marker without changing the dollar amount.
     marker._record_store(month, next_sequence_number())
     abolished = simulation.tax_benefit_system.parameters(month).gov.abolitions
-    if marker.variable.is_neutralized or abolished[MSP_PAYMENT_ALLOCATION]:
+    # Check membership first, as system.py does: CI found no abolition
+    # parameter for this marker in some simulations.
+    if marker.variable.is_neutralized or (
+        MSP_PAYMENT_ALLOCATION in abolished and abolished[MSP_PAYMENT_ALLOCATION]
+    ):
         return None
 
     payment_holder = simulation.get_holder("msp")
