@@ -12219,6 +12219,36 @@ candidates:
     coverage is state-funded. N.J.A.C. 10:79 governs the NJ FamilyCare-Children's Program under N.J.S.A. 30:4D and
     P.L.1997, c.272, so its citizenship rule reaches children at Medicaid and CHIP income levels. Both chapters were
     read as published through 57 N.J.R. (June 16, 2025).
+- id: us-nj:property-tax-deduction-separate-renters
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+    note: First tax year with a property tax deduction cap in the PolicyEngine parameter series.
+  question: Does the half-share of New Jersey's renter property tax deduction apply to married taxpayers who
+    file separately and maintain distinct principal residences?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:3A-18(a)–(b), as amended by P.L. 2018, c. 45, § 2
+    url: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
+  - kind: worksheet
+    citation: 2021 NJ-1040 instructions, Worksheet H, line 2
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=30
+  readings:
+    statute: Each separately filing spouse may deduct half of the capped renter deduction, including spouses
+      who maintain distinct principal residences.
+    other: Worksheet H uses the $7,500 cap for separate filers who maintain the same principal residence and
+      otherwise uses $15,000.
+  example: A separate filer with $180,000 in wages and $100,000 in rent for a distinct New Jersey home in 2026
+    can deduct $7,500 under the statute and $15,000 under the worksheet reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/property_tax/nj_potential_property_tax_deduction.py
+    prs: []
+  state: ruled
+  note: The statutory half-share dates to P.L. 1996, c. 60, § 4(b). For the agency reading, see the Worksheet H
+    excerpt in source_conflicts/sources/us-nj/nj-1040-instructions-2021-worksheet-h-line-2.txt.
 - id: us-me:medicaid-noncitizen-children-chip-band
   program: medicaid
   years:
