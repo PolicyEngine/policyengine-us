@@ -531,14 +531,9 @@ def add_per_capita_uprating(
     # Series derived earlier, by a previous call or for parameter uprating:
     # refresh them from their totals, whether or not a variable still uprates
     # by them, since a formula can read one directly.
-    totals.update(
-        series.metadata[DERIVED_FROM]
-        for series in existing_series.values()
-    )
+    totals.update(series.metadata[DERIVED_FROM] for series in existing_series.values())
     if not add_missing:
-        totals = {
-            path for path in totals if derived_series_path(parameters, path)
-        }
+        totals = {path for path in totals if derived_series_path(parameters, path)}
     # A series a variable already reads is not a new one: put it back where a
     # reform left the tree without it. Every system sharing the variable
     # needs it already, so no reader gains a dependency.

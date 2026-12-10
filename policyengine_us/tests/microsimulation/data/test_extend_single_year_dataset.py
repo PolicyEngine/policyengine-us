@@ -1938,9 +1938,7 @@ class TestEveryIndexInTheAddedYears:
         )
         assert list(values["some_income"]) == [2024, 2025, 2026, 2027]
         assert values["some_income"][2026] == [0.0, 0.0]
-        assert values["some_income"][2027] == pytest.approx(
-            [126.0, -50.4], rel=1e-12
-        )
+        assert values["some_income"][2027] == pytest.approx([126.0, -50.4], rel=1e-12)
         assert list(values["other_income"]) == [2024, 2025, 2026]
         assert values["other_income"][2026] == pytest.approx([12.1, 24.2], rel=1e-12)
 
@@ -2045,9 +2043,7 @@ class TestEveryIndexInTheAddedYears:
             end_year=2026,
         )
         assert list(values["some_income"]) == [2024, 2025, 2026, 2027]
-        assert values["some_income"][2027] == pytest.approx(
-            [126.0, -50.4], rel=1e-12
-        )
+        assert values["some_income"][2027] == pytest.approx([126.0, -50.4], rel=1e-12)
         assert list(values["other_income"]) == [2024, 2025, 2026, 2027, 2028]
         assert values["other_income"][2027] == [0.0, 0.0]
         assert values["other_income"][2028] == pytest.approx(
@@ -2104,9 +2100,7 @@ class TestEveryIndexInTheAddedYears:
             end_year=2026,
         )
         assert list(values["some_income"]) == [2024, 2025, 2026, 2027]
-        assert values["some_income"][2027] == pytest.approx(
-            [126.0, -50.4], rel=1e-12
-        )
+        assert values["some_income"][2027] == pytest.approx([126.0, -50.4], rel=1e-12)
         assert list(values["other_income"]) == [2024, 2025, 2026, 2027, 2028]
         assert values["other_income"][2028] == pytest.approx(
             [14.641, 29.282], rel=1e-12
@@ -2134,9 +2128,7 @@ class TestEveryIndexInTheAddedYears:
             end_year=2026,
         )
         assert list(values["some_income"]) == [2024, 2025, 2026, 2027]
-        assert values["some_income"][2027] == pytest.approx(
-            [126.0, -50.4], rel=1e-12
-        )
+        assert values["some_income"][2027] == pytest.approx([126.0, -50.4], rel=1e-12)
         assert list(values["other_income"]) == [2024, 2025, 2026, 2027, 2028]
         assert values["other_income"][2028] == pytest.approx(
             [14.641, 29.282], rel=1e-12
@@ -2152,10 +2144,14 @@ class TestEveryIndexInTheAddedYears:
             end_year=2024,
         )
         assert list(values["some_income"]) == [2024, 2025]
-        assert values["some_income"][2024] == values["some_income"][2025] == [
-            100.0,
-            -40.0,
-        ]
+        assert (
+            values["some_income"][2024]
+            == values["some_income"][2025]
+            == [
+                100.0,
+                -40.0,
+            ]
+        )
         assert list(values["other_income"]) == [2024]
 
     def test_a_column_whose_index_cannot_be_resolved_is_left_to_aging(self):

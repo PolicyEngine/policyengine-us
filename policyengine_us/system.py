@@ -3842,7 +3842,9 @@ def refresh_per_capita_series_after_reform(policy, tree_before=None) -> bool:
         if not isinstance(policy, CountryTaxBenefitSystem):
             # A core ``Reform`` instance's class has no ``load_variable``
             # hook, so point the inputs its reforms declare here.
-            _retarget_inputs_in_place(policy, total_uprated_inputs(policy.variables, tree))
+            _retarget_inputs_in_place(
+                policy, total_uprated_inputs(policy.variables, tree)
+            )
         # A policyengine-us system's inputs were pointed at the per-capita
         # series as they loaded (``load_variable``).
         return False
@@ -3916,7 +3918,8 @@ def refresh_stale_per_capita_series(policy) -> bool:
         # ``load_variable`` hook saw (a core ``Reform`` instance's), or that
         # loaded before the tree had the total's series.
         left = _retarget_inputs_in_place(
-            policy, total_uprated_inputs(policy.variables, _tree_without_detaching(policy))
+            policy,
+            total_uprated_inputs(policy.variables, _tree_without_detaching(policy)),
         )
         # It can also hold an input already pointed at a series its tree
         # lacks: core applies a ``reform=`` passed with a core ``Reform``
