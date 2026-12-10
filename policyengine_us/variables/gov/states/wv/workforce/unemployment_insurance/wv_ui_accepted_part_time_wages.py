@@ -17,6 +17,7 @@ class wv_ui_accepted_part_time_wages(Variable):
     published guidance describes.
     """
 
+    # Candidate: us-wv:ui-part-time-employment-earnings-reduction
     value_type = float
     entity = Person
     label = "West Virginia UI weekly wages from accepted part-time employment"

@@ -4,7 +4,9 @@
 # wages; class N starts at $2,200 + $150 x (N - 1). The weekly rate is
 # column (C). Base period wages of $62,650 or more get $662.
 # A YEAR run reads the table on January 1: 2025 on uses the SB 841 table;
-# 2024 uses WorkForce's May 2023 table (Rev. 5.23), which has the same rows.
+# 2024 uses WorkForce's May 2023 table (Rev. 5.23), which matches, row for row,
+# the encoded July 2024 table; that table follows the agency tables in three
+# SB 841 rows (see rate_table.yaml and the us-wv:ui-rate-table-* candidates).
 # Reference: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
 # https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
 

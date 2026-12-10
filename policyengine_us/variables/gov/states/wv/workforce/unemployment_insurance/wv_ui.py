@@ -35,9 +35,11 @@ class wv_ui(Variable):
     changes keep their true effective dates, so a YEAR run applies them from
     the next year. The SB 841 benefit table and the accepted part-time
     employment rule, both effective July 1, 2024, apply from 2025. A 2024 run
-    uses WorkForce West Virginia's May 2023 benefit table (Rev. 5.23), which
-    matches the SB 841 table row for row and is dated January 1, 2024
-    because it prints no effective date. The rate table starts in 2024, so
+    uses WorkForce West Virginia's May 2023 benefit table (Rev. 5.23), dated
+    January 1, 2024 because it prints no effective date. It matches, row for
+    row, the encoded July 2024 table, which follows the agency tables in
+    three SB 841 rows (see rate_table.yaml and the us-wv:ui-rate-table-*
+    candidates). The rate table starts in 2024, so
     the model covers 2024 onward; the eligibility, waiting-week and
     maximum-benefit parameters carry their historical start dates.
 

@@ -7,8 +7,10 @@ class wv_ui_weekly_benefit_amount(Variable):
     A YEAR run reads the table in force on January 1 of the year. For 2024
     that is WorkForce West Virginia's May 2023 table (Rev. 5.23), which the
     parameter dates January 1, 2024 because it prints no effective date; the
-    SB 841 table, effective July 1, 2024, applies from 2025. The two tables
-    match row for row. The parameter holds no table before 2024, so the
+    SB 841 table, effective July 1, 2024, applies from 2025. The May 2023
+    table matches, row for row, the encoded July 2024 table, which follows
+    the agency tables in three SB 841 rows (see rate_table.yaml and the
+    us-wv:ui-rate-table-* candidates). The parameter holds no table before 2024, so the
     model covers 2024 onward.
     """
 

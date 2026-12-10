@@ -4,6 +4,7 @@ values:
   # §21A-6-1d(g), added by SB 841 (2024); §21A-6-1d(k) makes the section
   # effective July 1, 2024. A YEAR run reads this on January 1, so the
   # exception applies from the 2025 period onward.
+  # Candidate: us-wv:ui-part-time-employment-earnings-reduction
   0000-01-01: false
   2024-07-01: true
 
