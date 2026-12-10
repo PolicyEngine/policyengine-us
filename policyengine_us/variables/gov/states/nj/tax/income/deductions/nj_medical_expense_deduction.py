@@ -50,7 +50,7 @@ class nj_medical_expense_deduction(Variable):
             dependent_exclusion = tax_unit(
                 "itemized_medical_expenses_excluded_dependent_premiums", period
             )
-            # The premium-only marker also means no dependent premiums remain.
+            # The filer-only marker also means no dependent premiums remain.
             dependent_exclusion = where(
                 tax_unit("itemized_medical_expenses_filer_only", period),
                 0,

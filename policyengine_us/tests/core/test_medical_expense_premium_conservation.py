@@ -403,7 +403,7 @@ def test_nj_excludes_dependents_own_premiums_and_deductions(reference_system, me
 
     # Worksheet F lines 1 and 5 exclude the dependents' own premiums and
     # their separate deductions.
-    # https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=25
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
     np.testing.assert_array_equal(nj_deduction, parent_paid + other)
 
 
