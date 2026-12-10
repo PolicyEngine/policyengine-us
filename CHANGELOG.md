@@ -1,3 +1,10 @@
+## [2.217.2] - 2026-12-10
+
+### Fixed
+
+- Count SLMB and QI as Medicare Savings Program tiers only for a person entitled to Medicare Part A, and pay Medicare Savings Program amounts only for a person enrolled in Medicare.
+
+
 ## [2.217.1] - 2026-12-10
 
 ### Fixed
