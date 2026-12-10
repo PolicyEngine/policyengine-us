@@ -97,9 +97,14 @@
     is_medicare_eligible: true
     medicare_enrolled: true
   output:
-    # $31,764.35 (the 2034 CMS value grown at the 2031-2032 rate) - $156.27
-    # - $4,652 - $809.85 - $431.59.
-    cbo_medicare_benefit: 25_714.64
+    # CMS NHE Table 17: 2034 spending is $30,129, and 2031-2032 growth is
+    # 26,552 / 25,185 - 1. Glide 1/16 of the way to the 2050 growth rate
+    # of 1.038 * 0.999 - 1 (2026 Trustees Report, file pages 29 and 180).
+    # $30,129 * (1 + (26,552 / 25,185 - 1) * 15/16
+    # + (1.038 * 0.999 - 1) / 16) = $31,731.74.
+    medicare_gross_cost: 31_731.74
+    # $31,731.74 - $156.27 - $4,652 - $809.85 - $431.59 = $25,682.03.
+    cbo_medicare_benefit: 25_682.03
 
 - name: Case 5, not enrolled.
   period: 2025
