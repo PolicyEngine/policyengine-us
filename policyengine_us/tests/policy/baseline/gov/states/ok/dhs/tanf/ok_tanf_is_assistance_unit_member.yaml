@@ -40,14 +40,14 @@
   input:
     people:
       parent:
-        age: 67
+        age: {2025: 67}
         receives_ssi: true
         ssi: 0
-        taxable_pension_income: 3_600
+        taxable_pension_income: {2025: 3_600}
       older_child:
-        age: 10
+        age: {2025: 10}
       younger_child:
-        age: 8
+        age: {2025: 8}
     spm_units:
       family:
         members: [parent, older_child, younger_child]
@@ -55,10 +55,12 @@
     households:
       home:
         members: [parent, older_child, younger_child]
-        state_code: OK
+        state_code: {2025: OK}
   output:
     ok_tanf_is_assistance_unit_member: [false, true, true]
     # Reported receipt excludes the parent's $3,600 / 12 = $300 pension.
-    # Two children with $0 + $0 countable income receive $205 - $0 = $205.
+    # Two children have $0 + $0 countable income and an IX-B standard of $205.
     ok_tanf_countable_income: 0
+    ok_tanf_payment_standard: 205
+    # $205 - $0 = $205.
     ok_tanf: 205

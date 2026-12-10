@@ -87,14 +87,16 @@
   period: 2023-07
   input:
     people:
-      child1: {age: 10}
-      child2: {age: 8}
-      caregiver: {age: 60}
+      child1: {age: {2023: 10}}
+      child2: {age: {2023: 8}}
+      caregiver: {age: {2023: 60}}
     spm_units:
-      family: {members: [child1, child2], is_tanf_enrolled: false}
+      family:
+        members: [child1, child2]
+        is_tanf_enrolled: {"2023-06": false, "2023-07": false}
       nonapplicant: {members: [caregiver]}
     households:
-      home: {members: [child1, child2, caregiver], state_code: OK}
+      home: {members: [child1, child2, caregiver], state_code: {2023: OK}}
   output:
     spm_units:
       family:
