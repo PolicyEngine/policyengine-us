@@ -1,1 +1,0 @@
-Use the 12 months ending March 31 for both sides of the fixed 2016 C-CPI-U/CPI ratio in projected HSA contribution limits under 26 U.S.C. § 223(g), including the family limit used to uprate payroll HSA contributions.

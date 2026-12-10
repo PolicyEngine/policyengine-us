@@ -1,3 +1,43 @@
+## [2.213.0] - 2026-12-10
+
+### Added
+
+- Add West Virginia unemployment insurance benefits.
+
+### Fixed
+
+- Applied the Medicaid adult group child coverage requirement to a parent whose co-resident child names them through the parent ids and files their own return.
+
+
+## [2.212.1] - 2026-12-10
+
+### Fixed
+
+- Medicaid's medically needy category now uses each state's own child age limit and each state's deprivation rule for parents and caretaker relatives.
+
+
+## [2.212.0] - 2026-12-10
+
+### Added
+
+- Add Mississippi unemployment insurance benefits.
+
+
+## [2.211.5] - 2026-12-10
+
+### Fixed
+
+- `Microsimulation` now ages a single-year dataset on the system it runs on, so a reform to an uprating parameter (such as `calibration.gov.irs.soi.social_security`, `gov.ssa.uprating` or the population series) moves the dataset's stored years. Derived `_per_capita` uprating series are rebuilt after reforms applied through `apply_reform_set`, `Simulation.apply_reform` or a supplied `Reform` instance, and are undefined rather than held flat where their total or the population is undefined. An input a reform declares with a national-total uprating now uprates per capita in a household `Simulation` too, whether the reform is passed as `reform=`, applied with `apply_reform` or built into a supplied `Reform` instance, as it already did in `CountryTaxBenefitSystem(reform=...)` and the dataset extension. A dict reform that sets a national total from one date with no end no longer fails the check that the series is current.
+- Corrected which states cover pregnant women, children, and parents and caretaker relatives under the Medicaid medically needy pathway, citing each state's own source.
+
+
+## [2.211.4] - 2026-12-10
+
+### Fixed
+
+- Use the 12 months ending March 31 for both sides of the fixed 2016 C-CPI-U/CPI ratio in projected HSA contribution limits under 26 U.S.C. § 223(g), including the family limit used to uprate payroll HSA contributions.
+
+
 ## [2.211.3] - 2026-12-10
 
 ### Fixed
