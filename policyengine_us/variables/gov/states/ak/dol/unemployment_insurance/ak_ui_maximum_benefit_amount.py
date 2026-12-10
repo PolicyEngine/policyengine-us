@@ -9,6 +9,9 @@ class ak_ui_maximum_benefit_amount(Variable):
     definition_period = YEAR
     defined_for = "ak_ui_monetarily_eligible"
     reference = (
+        # AS 23.20.350(e) and (f)
+        "https://www.akleg.gov/basis/statutes.asp#23.20.350",
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.075",
         "https://labor.alaska.gov/unemployment/calculator/js/benefits-2026.js?q=111326",
     )
 

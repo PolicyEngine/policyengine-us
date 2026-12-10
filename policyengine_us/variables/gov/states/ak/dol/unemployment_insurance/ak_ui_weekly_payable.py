@@ -9,8 +9,8 @@ class ak_ui_weekly_payable(Variable):
     definition_period = YEAR
     defined_for = "ak_ui_monetarily_eligible"
     reference = (
-        "https://web.archive.org/web/20231002185824id_/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section360.htm",
-        "https://web.archive.org/web/20231003175857id_/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section505.htm",
+        "https://www.akleg.gov/basis/statutes.asp#23.20.360",
+        "https://www.akleg.gov/basis/statutes.asp#23.20.505",
     )
 
     def formula(person, period, parameters):

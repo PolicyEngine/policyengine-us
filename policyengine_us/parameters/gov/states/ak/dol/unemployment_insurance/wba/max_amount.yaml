@@ -1,12 +1,12 @@
 description: Alaska limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
-  2026-01-01: 370
+  2025-01-01: 370
 metadata:
   unit: currency-USD
   label: Alaska UI maximum weekly benefit amount
   period: week
   reference:
-    - title: Alaska Statutes § 23.20.350
-      href: https://web.archive.org/web/20260115235544id_/https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-350/
+    - title: Alaska Statutes § 23.20.350(d)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.350
     - title: Alaska DOLWD Unemployment Insurance General Information
       href: https://labor.alaska.gov/unemployment/ui-general-info.htm

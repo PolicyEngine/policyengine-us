@@ -1,11 +1,11 @@
 description: Alaska reduces weekly Unemployment Insurance benefits by this share of earnings above the disregard.
 values:
-  2026-01-01: 0.75
+  2025-01-01: 0.75
 metadata:
   unit: /1
   label: Alaska UI partial-benefit reduction rate
   reference:
     - title: Alaska Statutes § 23.20.360
-      href: https://web.archive.org/web/20231002185824id_/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section360.htm
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.360
     - title: Alaska DOLWD Benefit Policy Manual
       href: https://labor.alaska.gov/unemployment/policy/Misc.html?q=110626

@@ -1,11 +1,11 @@
 description: Alaska limits partial-unemployment weekly earnings to this multiple of the weekly benefit amount, before adding the disregard.
 values:
-  2026-01-01: 1.3333333333333333
+  2025-01-01: 1.3333333333333333
 metadata:
   unit: /1
   label: Alaska UI partial-unemployment earnings limit multiplier
   reference:
-    - title: Alaska Statutes § 23.20.505
-      href: https://web.archive.org/web/20231003175857id_/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section505.htm
+    - title: Alaska Statutes § 23.20.505(a)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.505
     - title: Alaska DOLWD Unemployment Insurance Definitions
       href: https://labor.alaska.gov/unemployment/ui-defined.htm

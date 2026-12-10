@@ -1,9 +1,9 @@
 description: Alaska increases the weekly benefit amount for each increment of this amount in adjusted base-period wages under Unemployment Insurance.
 values:
-  2026-01-01: 250
+  2025-01-01: 250
 metadata:
   unit: currency-USD
   label: Alaska UI base-period wage schedule increment
   reference:
-    - title: Alaska Statutes § 23.20.350
-      href: https://web.archive.org/web/20260115235544id_/https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-350/
+    - title: Alaska Statutes § 23.20.350(d)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.350

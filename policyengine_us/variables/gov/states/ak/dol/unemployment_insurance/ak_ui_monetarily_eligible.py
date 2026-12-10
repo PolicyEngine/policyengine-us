@@ -7,9 +7,7 @@ class ak_ui_monetarily_eligible(Variable):
     label = "Alaska UI monetary eligibility"
     definition_period = YEAR
     defined_for = StateCode.AK
-    reference = (
-        "https://web.archive.org/web/20260115235544id_/https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-350/",
-    )
+    reference = ("https://www.akleg.gov/basis/statutes.asp#23.20.350",)
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.eligibility

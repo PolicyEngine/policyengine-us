@@ -10,6 +10,12 @@ class ak_ui(Variable):
     dependents; custody and support tests; mid-year dependent changes; and the
     conditionally effective 2027 benefit schedule and dependent allowance.
 
+    Dependent approximation: the head and the spouse each count every
+    tax-unit dependent under 18. The law limits dependents to the claimant's
+    unmarried child, stepchild, legally adopted child, or legal ward, so the
+    model also counts dependent grandchildren, siblings, or other relatives
+    without a court-ordered guardianship, and does not test marital status.
+
     Microsimulation limitation: wage, quarter, weekly-earnings, and claimed-week
     inputs default to zero and are not imputed, so this program is inert in
     dataset runs unless those inputs are supplied.
@@ -22,8 +28,8 @@ class ak_ui(Variable):
     definition_period = YEAR
     defined_for = "ak_ui_monetarily_eligible"
     reference = (
-        "https://web.archive.org/web/20260115235544id_/https://codes.findlaw.com/ak/title-23-labor-and-workers-compensation/ak-st-sect-23-20-350/",
-        "https://web.archive.org/web/20231003162315id_/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section375.htm",
+        "https://www.akleg.gov/basis/statutes.asp#23.20.350",
+        "https://www.akleg.gov/basis/statutes.asp#23.20.375",
     )
 
     def formula(person, period, parameters):

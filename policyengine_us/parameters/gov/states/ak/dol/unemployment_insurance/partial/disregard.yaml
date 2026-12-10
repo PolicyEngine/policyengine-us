@@ -1,12 +1,12 @@
 description: Alaska disregards this amount of weekly earnings when calculating partial Unemployment Insurance benefits.
 values:
-  2026-01-01: 50
+  2025-01-01: 50
 metadata:
   unit: currency-USD
   label: Alaska UI weekly earnings disregard
   period: week
   reference:
     - title: Alaska Statutes § 23.20.360
-      href: https://web.archive.org/web/20231002185824id_/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section360.htm
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.360
     - title: Alaska DOLWD Benefit Policy Manual
       href: https://labor.alaska.gov/unemployment/policy/Misc.html?q=110626

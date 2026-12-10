@@ -13,3 +13,18 @@
     households:
       household: {members: [claimant, child1, child2, child3, child4], state_code: AK}
   output: {ak_ui_dependent_allowance: [72, 0, 0, 0, 0]}
+# Both parents the children live with may claim them (Benefit Policy Manual
+# 120 A): the younger spouse, not the tax-unit head, claims 2 * $24 = $48.
+- name: Spouse claimant receives the allowance for the couple's children
+  period: 2026
+  input:
+    people:
+      head: {age: 40}
+      spouse: {age: 35, ak_ui_base_period_wages: 10_000, ak_ui_high_quarter_wages: 4_000, ak_ui_quarters_with_wages: 3}
+      child1: {age: 6, is_tax_unit_dependent: true}
+      child2: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [head, spouse, child1, child2]}
+    households:
+      household: {members: [head, spouse, child1, child2], state_code: AK}
+  output: {ak_ui_dependent_allowance: [0, 48, 0, 0]}
