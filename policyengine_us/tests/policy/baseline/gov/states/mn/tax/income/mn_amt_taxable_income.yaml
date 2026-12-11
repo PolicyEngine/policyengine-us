@@ -252,3 +252,48 @@
     # Federal deduction: min(400, 350) = 350, all early childhood.
     mn_early_childhood_educator_expense_addition: 350
     mn_amt_taxable_income: 100_350
+
+# Minn. Stat. 290.091, subd. 2(a), clause (iv) subtracts the amounts
+# subtracted under 290.0132. The public pension subtraction starts in 2023, so
+# it does not reduce AMT income before then.
+- name: Minnesota AMT income keeps public pension income in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: true
+        taxable_public_pension_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    adjusted_gross_income: 30_000
+    mn_amt_taxable_income: 30_000
+
+- name: Minnesota AMT income subtracts the public pension subtraction from 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        is_tax_unit_head: true
+        taxable_public_pension_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # The 2023 single cap is 12,500, and AGI is below the phaseout
+    # threshold: 30,000 - 12,500 = 17,500.
+    mn_public_pension_subtraction: 12_500
+    mn_amt_taxable_income: 17_500

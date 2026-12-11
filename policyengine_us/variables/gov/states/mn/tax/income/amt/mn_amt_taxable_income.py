@@ -69,6 +69,11 @@ class mn_amt_taxable_income(Variable):
         ]
         amt_adds = add(tax_unit, period, AMT_ADDITIONS)
         # 290.091, subd. 2(a), clauses (i), (ii) and (iv); M1MT lines 14-18.
+        # Each clause takes the amount subtracted under 290.0132, so only the
+        # subtractions Minnesota allows that year count, as in
+        # mn_marriage_credit_earned_income (the public pension subtraction
+        # starts in 2023).
+        subtractions = parameters(period).gov.states.mn.tax.income.subtractions.sources
         AMT_SUBTRACTIONS = [
             # M1MT line 17 (M1M line 16)
             "us_govt_interest",
@@ -84,5 +89,9 @@ class mn_amt_taxable_income(Variable):
             # calculate
             "mn_subtractions_included_in_amt",
         ]
-        amt_subs = add(tax_unit, period, AMT_SUBTRACTIONS)
+        amt_subs = add(
+            tax_unit,
+            period,
+            [name for name in AMT_SUBTRACTIONS if name in subtractions],
+        )
         return fagi + charitable_addition + amt_adds - some_itm_deds - amt_subs
