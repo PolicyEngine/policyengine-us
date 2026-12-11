@@ -387,6 +387,65 @@
     wa_eceap:
       2026-01: [0, 1_303.17]
 
+- name: A child's net Social Security repayment still counts in the ECEAP lookback.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 29, 2026: 30}
+        employment_income: {2025: 30_000, 2026: 80_000}
+        social_security: {2025: 5_000, 2026: 0}
+      child:
+        age: {2025: 3, 2026: 4}
+        social_security: {2025: -2_000, 2026: 0}
+    spm_units:
+      unit: {members: [parent, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # PAO-45(4)(h) excludes benefits issued in a child's name; a net
+    # repayment is not a benefit, so it still counts, as on main.
+    # $30,000 wages + $5,000 - $2,000 = $33,000 < $34,103.82.
+    # The four-year-old's January slot is $15,638 / 12 = $1,303.17.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
+    wa_eceap_income_eligible:
+      2026-01: [true, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17]
+
+- name: A directly supplied income-year child status excludes the benefit without an age.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: {2025: 35_000, 2026: 80_000}
+        social_security: {2025: 5_000, 2026: 0}
+      sibling:
+        age: 18
+        is_child: {2025: true}
+        social_security: {2025: 20_000, 2026: 0}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, sibling, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [parent, sibling, child]}
+    households:
+      home: {members: [parent, sibling, child], state_code: WA}
+  output:
+    # PAO-45(1), (4)(h): the sibling's 2025 is_child input marks a child, so
+    # their benefit is excluded. $35,000 + $5,000 + $0 = $40,000 < $42,128.25.
+    # Slot: $15,638 / 12 = $1,303.17.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+    wa_eceap:
+      2026-01: [0, 0, 1_303.17]
+
 - name: Neither family member reports a prior-year age, so the child's lookback benefit counts.
   period: 2026
   absolute_error_margin: 0.01
