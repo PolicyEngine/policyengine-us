@@ -471,11 +471,6 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "wages, and the WBA reads adjusted wages. Zero high-quarter wages "
         "leave the wages unadjusted, so they pass.",
     ),
-    "de_ui": (
-        BOTH,
-        "The WBA clips zero two-quarter wages up to the $20 minimum, and "
-        "eligibility reads only base-period wages and that WBA.",
-    ),
     "fl_ui": (
         BOTH,
         "Eligibility reads base-period wages, quarter counts and a ratio that "
