@@ -499,11 +499,6 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "the WBA comes from base-period wages. The hours route, which needs "
         "no high-quarter wages, is not tested.",
     ),
-    "wy_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA rises to the minimum.",
-    ),
 }
 # Programs with an hours route that needs no high-quarter wages, with the
 # reason. The contradictory-input test zeroes their base-period hours, so the
