@@ -53,4 +53,21 @@ class ok_federal_eitc(Variable):
         reduction = tax_unit("ok_federal_eitc_reduction", period)
         # Credit is limited by both phase-in and phase-out
         limitation = max_(0, maximum - reduction)
-        return min_(phased_in, limitation) * takes_up_eitc
+        current_year_credit = min_(phased_in, limitation)
+        # Pub. L. 116-260, div. EE, sec. 211(a), one of the 2020 requirements
+        # 68 O.S. 2357.43 adopts: when earned income is less than the
+        # preceding year's, the filer may elect to compute the credit with the
+        # preceding year's earned income. Form 511-EIC lines 15-20 carry the
+        # 2025 and 2026 columns for this.
+        earnings = tax_unit("eitc_earned_income", period)
+        prior_earnings = tax_unit("tax_unit_earned_income_last_year", period)
+        prior_year_credit = tax_unit(
+            "ok_federal_eitc_with_prior_year_earned_income", period
+        )
+        may_elect = prior_earnings > earnings
+        credit = where(
+            may_elect,
+            max_(current_year_credit, prior_year_credit),
+            current_year_credit,
+        )
+        return credit * takes_up_eitc

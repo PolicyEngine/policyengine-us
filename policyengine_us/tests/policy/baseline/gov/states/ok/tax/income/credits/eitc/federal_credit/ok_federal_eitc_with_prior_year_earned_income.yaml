@@ -1,0 +1,50 @@
+# 2020 values (Rev. Proc. 2019-44 sec. 3.07; 26 U.S.C. 32(b)(1)):
+# one child: maximum $3,584, phase-in 34%, phase-out 15.98% from $19,330
+# ($25,220 joint); two children: maximum $5,920, phase-in 40%.
+
+- name: Prior-year earnings on the plateau give the maximum
+  period: 2026
+  input:
+    tax_unit_earned_income_last_year: 12_000
+    adjusted_gross_income: 5_000
+    eitc_child_count: 1
+    state_code: OK
+  output:
+    # Phase-in: min($3,584, $12,000 x 0.34 = $4,080) = $3,584.
+    # Phase-out income: max($12,000, $5,000) = $12,000 < $19,330, no reduction.
+    ok_federal_eitc_with_prior_year_earned_income: 3_584
+
+- name: Phase-out tests this year's AGI with the prior-year earnings
+  period: 2026
+  input:
+    tax_unit_earned_income_last_year: 12_000
+    adjusted_gross_income: 25_000
+    eitc_child_count: 1
+    state_code: OK
+  output:
+    # Phase-in: $3,584 (as above).
+    # Reduction: 0.1598 x (max($12,000, $25,000) - $19,330) = 0.1598 x $5,670
+    # = $906.066; $3,584 - $906.066 = $2,677.934.
+    ok_federal_eitc_with_prior_year_earned_income: 2_677.934
+
+- name: Phase-out tests prior-year earnings when they exceed this year's AGI
+  period: 2026
+  input:
+    tax_unit_earned_income_last_year: 30_000
+    adjusted_gross_income: 5_000
+    eitc_child_count: 1
+    state_code: OK
+  output:
+    # Reduction: 0.1598 x ($30,000 - $19,330) = 0.1598 x $10,670 = $1,705.066.
+    # $3,584 - $1,705.066 = $1,878.934.
+    ok_federal_eitc_with_prior_year_earned_income: 1_878.934
+
+- name: No prior-year earnings, no credit
+  period: 2026
+  input:
+    tax_unit_earned_income_last_year: 0
+    adjusted_gross_income: 5_000
+    eitc_child_count: 1
+    state_code: OK
+  output:
+    ok_federal_eitc_with_prior_year_earned_income: 0
