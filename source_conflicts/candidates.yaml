@@ -21325,6 +21325,74 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12131
   state: ruled
   note: DOL's Significant Provisions, July 2026, lists 11-26 benefit weeks for Wyoming. Base-period wages of exactly 1.4 times high-quarter wages give 30% × 1.4 ÷ 4% = 10.5 weeks, which the statute's round-up makes 11, so DOL's floor is consistent with the statute's reading.
+- id: us-wy:ui-min-weekly-benefit-july-2023
+  program: unemployment-insurance
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: Is Wyoming's minimum weekly benefit for benefit years beginning July 2, 2023 to July 6, 2024 the $43 that DOL's January 2024 summary of state laws lists, or the $50 that DWS's July 2023 memo gives for fiscal year 2024?
+  sources:
+  - kind: statute
+    citation: W.S. 27-3-303(a)
+    url: https://wyoleg.gov/statutes/compress/title27.pdf#page=37
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2024, Wyoming row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=5
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, effective July 2023, Wyoming row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=6
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-6 (printed page 3-17), Wyoming row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/complete.pdf#page=79
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2023, Wyoming row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2023.pdf#page=6
+  - kind: agency-practice
+    citation: Wyoming Department of Workforce Services memo to the Joint Appropriations Committee RSC-23-024 (July 10, 2023), Table 1, Wyoming UI Benefit Levels by Fiscal Year
+    url: https://wyoleg.gov/InterimCommittee/2023/02-2023071010-02_UITrustFundJuly2023JACMemo.pdf#page=2
+  readings:
+    statute: 'No statute sets the amount. W.S. 27-3-303(a) bounds the weekly benefit by 55% of the statewide weekly wage and says only that "The minimum and maximum weekly benefit paid under this subsection to any individual applies only to the benefit year beginning on or after July 1."'
+    other: DOL's tables effective July 2023 and January 2024 give Wyoming a minimum weekly benefit of $43 and a maximum of $595, and DOL's 2023 Comparison of State UI Laws, Table 3-6, gives Wyoming's maximum and minimum as 55% and 4% of the state average weekly wage, effective the first Sunday in July. DWS's memo, Table 1, gives a minimum weekly benefit of $40 for FY2023 and $50 for FY2024, with the same $595 maximum for FY2024.
+  example: An eligible claimant with $4,500 of base-period wages earned evenly, $1,125 a quarter, in a benefit year beginning July 2, 2023 gets 4% of $1,125 = $45 a week with the $43 minimum, and $50 with DWS's $50 minimum.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/min_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12131
+    - https://github.com/PolicyEngine/policyengine-us/pull/12243
+  state: unreviewed
+  note: PE-US takes the $43 from DOL's January 2024 table, which DOL's table effective July 2023 matches (min_amount.yaml, on main since PE-US PR 12131; the July 2, 2023 date is PE-US's reading of W.S. 27-3-303(a)). PE-US PR 12243 found the difference and keeps $43, which DOL's reported formula corroborates. DOL's 2023 Comparison of State UI Laws, which DOL issues for informational, reference and research purposes only, reports in Table 3-6 that Wyoming's minimum is 4% of the state average weekly wage. The memo gives Wyoming's 2022 average annual wage as $56,322.59, a statewide weekly wage of $1,083.13 (one fifty-second of it, as the definitions in W.S. 27-3-303(a) imply). 55% of that, rounded down, is the $595 maximum both sources give, and 4% of it is $43.33, or $43 rounded down the same way. That rounding is an inference, since the table states no rounding rule for the minimum. Under the same 4% rate and rounding, $50 would need a weekly wage of at least $1,250, and the memo gives no calculation for its $50. 4% of the statewide weekly wage implied by each year's maximum, rounded down, likewise gives the $45, $47 and $48 PE-US holds for later years and the $40 that DOL's January 2023 table and the memo publish for FY2023. The last benefit year on this schedule can begin June 30, 2024 and run to June 28, 2025, or to July 5, 2025 in the 53-week case of W.S. 27-3-102(a)(iii)(B), so the readings differ for weeks paid from July 2023 to mid-2025. The FY2023 figures in the same DWS table, $40 and $560, match DOL's January 2023 table. Captures of the six texts are in source_conflicts/sources/us-wy/ (wyo-stat-27-3-303-title27-p37-38.txt, dol-significant-provisions-2024-01-p5.txt, dol-significant-provisions-2023-07-p6.txt, dol-comparison-2023-table-3-6-p79.txt, dol-significant-provisions-2023-01-p6.txt and dws-memo-rsc-23-024-2023-07-10-p2.txt).
+- id: us-wy:ui-max-weekly-benefit-july-5-2026
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2027
+    type: calendar
+  question: Does a Wyoming benefit year that begins Sunday, July 5, 2026 take the new $671 maximum weekly benefit, as the statute's rule for benefit years beginning on or after July 1 and the claimant FAQ's date give it, or the $651 that DWS's October 2025 memo gives "for July 6, 2025 – July 5, 2026", if that end date is inclusive?
+  sources:
+  - kind: statute
+    citation: W.S. 27-3-303(a), with 27-3-102(a)(iii)(A) and (xix)
+    url: https://wyoleg.gov/statutes/compress/title27.pdf#page=37
+  - kind: guidance
+    citation: Wyoming Department of Workforce Services, Unemployment Insurance claimant FAQ
+    url: https://dws.wyo.gov/dws-division/unemployment-insurance/claimants/faq2/
+  - kind: agency-practice
+    citation: Wyoming Department of Workforce Services memo to the Legislative Service Office EG-25-030 (October 2, 2025), Attachment B, Wyoming Unemployment Insurance Benefit Scenarios, file page 16
+    url: https://wyoleg.gov/InterimCommittee/2025/10-202510166-05DWSMemoandAttachments.pdf#page=16
+  readings:
+    statute: '"The minimum and maximum weekly benefit paid under this subsection to any individual applies only to the benefit year beginning on or after July 1." A benefit year begins with the first week of a claim series (27-3-102(a)(iii)(A)) and a week begins on Sunday (27-3-102(a)(xix)), so the first benefit year on or after July 1, 2026 begins Sunday, July 5, and takes the new maximum. The statute sets the rule; the FAQ supplies the amount and the date: "As of July 5, 2026, the weekly benefit can range from a minimum of $48 to a maximum of $671."'
+    other: 'The memo gives the maximum as "$651 for July 6, 2025 – July 5, 2026". Read with an inclusive end date, that keeps a benefit year beginning July 5, 2026 at $651. Read with an exclusive end date, the memo agrees with the statute and the FAQ.'
+  example: High-quarter wages of $26,572 give 4% = $1,062.88, rounded down to $1,062. A benefit year beginning Sunday, July 5, 2026 gets a $671 weekly benefit under the statute and the FAQ, and $651 under an inclusive reading of the memo's end date, $20 a week less.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/max_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12243
+  state: unreviewed
+  note: The YAML cases "Maximum WBA for benefit years beginning June 28 and July 5, 2026" (wy_ui_weekly_benefit_amount.yaml) and "Benefit years beginning June 28 and July 5, 2026 take different limits" (wy_ui.yaml) pin the statute's reading at day 186. The benefit year beginning July 5, 2026 runs to July 3, 2027 (52 weeks; to July 10, 2027 in the 53-week case of W.S. 27-3-102(a)(iii)(B)), so the readings differ for weeks paid in either year. The last benefit year on the old schedule began Sunday, June 28, 2026, and its first week ran through Saturday, July 4, so the memo's July 5 is most likely an exclusive end date. The memo predates the July 2026 adjustment. The Axiom corpus holds none of the three texts; captures are in source_conflicts/sources/us-wy/ (wyo-stat-27-3-102-title27-p14-18.txt, wyo-stat-27-3-303-title27-p37-38.txt, dws-memo-eg-25-030-2025-10-02-p16.txt and dws-ui-claimant-faq-2026-12-11.txt).
 - id: us:additional-child-credit-2021-abode-section-911
   program: income-tax
   years:
