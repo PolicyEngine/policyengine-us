@@ -1,5 +1,8 @@
 description: Oregon sets this amount as the monthly community-based care room and board standard under the State Supplemental Payment program.
 values:
+  # Historical OAR 461-155-0270 standards.
+  2024-01-01: 733
+  2025-01-01: 752
   2026-01-01: 773
 
 metadata:
@@ -9,5 +12,7 @@ metadata:
   reference:
     - title: OAR 461-155-0270
       href: https://ch461rules.odhs.oregon.gov/rules/461-155-0270.pdf
+    - title: "OAR 461-155-0270, historical 2024 and 2025 rules #page 1-2"
+      href: https://ch461rules.odhs.oregon.gov/historical/461-155-0270_history.pdf#page=1
     - title: OEP-PT-25-045, January 2026 standards
       href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt25045.pdf#page=7
