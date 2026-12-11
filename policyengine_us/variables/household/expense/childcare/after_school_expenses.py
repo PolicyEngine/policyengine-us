@@ -9,10 +9,12 @@ class after_school_expenses(Variable):
     uprating = "gov.bls.cpi.cpi_u_less_food_and_energy"
     unit = USD
     documentation = (
-        "Separately billed after-school care, before subsidies. If you supply "
-        "childcare_expenses as a unit's total out-of-pocket payment, include "
-        "after-school care in that amount and leave this at zero. For SPM "
-        "expenses, a unit with a nonzero after-school bill nets subsidies "
-        "against its gross regular and after-school bills instead of a "
-        "supplied childcare_expenses."
+        "Separately billed after-school care, before subsidies. "
+        "For household SPM calculations, enter regular care costs before "
+        "subsidies in spm_unit_pre_subsidy_childcare_expenses or "
+        "pre_subsidy_childcare_expenses. Enter after-school costs before "
+        "subsidies in after_school_expenses. The SPM expense subtracts "
+        "modeled subsidies from the combined bills. To set the capped work "
+        "and child care expense directly, supply "
+        "spm_unit_capped_work_childcare_expenses."
     )

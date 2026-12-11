@@ -9,15 +9,16 @@ The Census Bureau's SPM technical documentation (last updated 2026-09-15):
   school lunch, WIC, energy assistance, internet assistance and housing
   assistance. Child care is not among them.
 
-So a subsidy reaches the SPM once, as a lower expense. With E the pre-subsidy
-expense, S the subsidy, W work expenses and C the earnings cap:
+So a subsidy reaches the SPM once, as a lower expense. With E the combined
+regular and after-school bills before subsidies, S the subsidy, W work
+expenses and C the earnings cap:
 
     expense(S) = min(W + max(E - S, 0), C)
 
-A unit with a child takes E from its members' pre_subsidy_childcare_expenses,
-which an input can set apart from the unit's amount, and a direct
-childcare_expenses input replaces max(E - S, 0) altogether. These properties
-cover units that leave both to their formulas.
+A unit with a child sums its members' pre_subsidy_childcare_expenses for
+regular care. A unit without children uses its unit-level regular care bill.
+A direct spm_unit_capped_work_childcare_expenses input overrides the expense.
+These properties cover units that calculate the expense.
 
 For every SPM unit:
 

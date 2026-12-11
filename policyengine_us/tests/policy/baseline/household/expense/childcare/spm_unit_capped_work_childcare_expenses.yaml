@@ -1,3 +1,5 @@
+# Census SPM technical documentation, PDF p. 17.
+# https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
 - name: Combined work and childcare expenses are capped at the lower earner
   period: 2024
   absolute_error_margin: 0.001
@@ -223,7 +225,7 @@
     # work expenses.
     spm_unit_capped_work_childcare_expenses: 500
 
-- name: A separate after-school bill uses gross bills even with a direct out-of-pocket input
+- name: The SPM nets subsidies against both regular and after-school bills
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -246,7 +248,6 @@
         spm_unit_work_expenses: 0
         spm_unit_pre_subsidy_childcare_expenses: 14_000
         child_care_subsidies: 10_000
-        childcare_expenses: 6_000
   output:
     # min(0 + max(14,000 + 3,000 - 10,000, 0), 30,000) = 7,000.
     spm_unit_capped_work_childcare_expenses: 7_000
@@ -273,9 +274,10 @@
         members: [parent, child]
         state_code: CO
   output:
-    # 8 CCR 1403-1 section 3.124(P), PDF pp. 83-85, and parent-fee case 17.
+    # 8 CCR 1403-1 sections 3.124(P) and (W), PDF pp. 83-85, and parent-fee case 17.
     # https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=83
-    # Monthly fee: floor(253 * 0.55) = 139. Annual aid: 3,000 - 12 * 139 = 1,332.
+    # January fee: floor(253 * 0.55) = 139. The fixture holds this fee
+    # constant for 12 months, so its annual aid is 3,000 - 12 * 139 = 1,332.
     child_care_subsidies: 1_332
     # min(0 + max(3,000 - 1,332, 0), 40,000) = 1,668.
     spm_unit_capped_work_childcare_expenses: 1_668
@@ -297,7 +299,7 @@
     # min(0 + max(3,000 - 0, 0), 40,000) = 3,000.
     spm_unit_capped_work_childcare_expenses: 3_000
 
-- name: Colorado SPM uses each unit's own after-school bill and net care input
+- name: Colorado SPM uses each unit's own regular and after-school gross bills
   period: 2026
   input:
     people:
@@ -308,7 +310,8 @@
     spm_units:
       first_family:
         members: [first_parent, first_child]
-        childcare_expenses: 6_000
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 0
         spm_unit_work_expenses: 0
         spm_unit_head_spouse_earned_cap: 40_000
       second_family:
@@ -325,11 +328,43 @@
         members: [second_parent, second_child]
         state_code: CO
   output:
-    # Census SPM technical documentation, PDF p. 17.
-    # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
-    # First: min(0 + 6,000, 40,000) = 6,000 from the supplied payment.
+    # First: min(0 + max(6,000 + 0 - 0, 0), 40,000) = 6,000.
     # Second: min(0 + max(0 + 3,000 - 1,332, 0), 40,000) = 1,668.
     spm_unit_capped_work_childcare_expenses: [6_000, 1_668]
+
+- name: The SPM uses both units' regular gross bills when one supplies childcare_expenses
+  period: 2026
+  input:
+    people:
+      first_parent: {age: 35}
+      first_child: {age: 8}
+      second_parent: {age: 35}
+      second_child: {age: 8}
+    spm_units:
+      first_family:
+        members: [first_parent, first_child]
+        childcare_expenses: 6_000
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 1_332
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+      second_family:
+        members: [second_parent, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      first_home:
+        members: [first_parent, first_child]
+      second_home:
+        members: [second_parent, second_child]
+  output:
+    # Core fills the second unit's missing row with the default of 0.
+    childcare_expenses: [6_000, 0]
+    # First: min(0 + max(6,000 + 0 - 1,332, 0), 40,000) = 4,668.
+    # Second: min(0 + max(3,000 + 0 - 0, 0), 40,000) = 3,000.
+    spm_unit_capped_work_childcare_expenses: [4_668, 3_000]
 
 - name: SPM uses the annual gross bill when a registration reimbursement is entered in January
   period: 2026
@@ -377,7 +412,7 @@
     # min(0 + max(14,400 + 75 - 10,658, 0), 18,000) = 3,817.
     spm_unit_capped_work_childcare_expenses: 3_817
 
-- name: A unit with a child that gives only an out-of-pocket amount counts it
+- name: A directly supplied capped SPM expense overrides the calculated amount
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -388,8 +423,9 @@
         is_household_head: true
         is_tax_unit_head: true
       child:
-        age: 3
+        age: 8
         is_tax_unit_dependent: true
+        after_school_expenses: 3_000
     tax_units:
       tax_unit:
         members: [head, child]
@@ -397,10 +433,13 @@
       spm_unit:
         members: [head, child]
         spm_unit_work_expenses: 0
-        childcare_expenses: 6_000
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 1_332
+        spm_unit_head_spouse_earned_cap: 30_000
+        spm_unit_capped_work_childcare_expenses: 6_000
   output:
-    # The pre-subsidy amount is left at 0. Main's formula read only that
-    # amount, so it gave 0 here.
+    # Calculated expense: min(0 + max(6,000 + 3,000 - 1,332, 0), 30,000) = 7,668.
+    # A directly supplied capped expense sets it to 6,000.
     spm_unit_capped_work_childcare_expenses: 6_000
 
 - name: A unit with no child ignores an out-of-pocket amount
@@ -424,10 +463,10 @@
         child_care_subsidies: 1_500
         childcare_expenses: 6_000
   output:
-    # 4,000 - 1,500; the 6,000 is ignored.
+    # min(0 + max(4,000 - 1,500, 0), 9,000) = 2,500.
     spm_unit_capped_work_childcare_expenses: 2_500
 
-- name: A member's pre-subsidy amount replaces the unit's for a unit with a child
+- name: A unit with a child uses the member's regular bill for SPM
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -450,11 +489,11 @@
         spm_unit_work_expenses: 1_000
         spm_unit_head_spouse_earned_cap: 20_000
         spm_unit_pre_subsidy_childcare_expenses: 10_000
+        childcare_expenses: 10_000
         child_care_subsidies: 0
   output:
-    # childcare_expenses sums the members' pre-subsidy amounts, so the child's
-    # 6,000 replaces the unit's 10,000: 1,000 + 6,000. Main's formula read the
-    # unit's amount and gave 1,000 + 10,000 = 11,000.
+    # The child's person-level bill determines the unit's regular bill.
+    # min(1,000 + max(6,000 - 0, 0), 20,000) = 7,000.
     spm_unit_capped_work_childcare_expenses: 7_000
 
 - name: A pre-subsidy amount given for one of two children replaces the unit's amount
@@ -485,11 +524,9 @@
         spm_unit_pre_subsidy_childcare_expenses: 10_000
         child_care_subsidies: 0
   output:
-    # Given for one member, pre_subsidy_childcare_expenses is an input for
-    # every member, so the second child counts 0 rather than a share of the
-    # unit's 10,000. So childcare_expenses is 6,000, and the expense is
-    # 1,000 + 6,000 = 7,000, under the 20,000 cap. Main's formula read the
-    # unit's amount and gave 1,000 + 10,000 = 11,000.
+    # Core fills the parent and second child's missing person-level inputs
+    # with zero. The regular bill is 0 + 6,000 + 0 = 6,000.
+    # The SPM deduction is min(1,000 + max(6,000 - 0, 0), 20,000) = 7,000.
     pre_subsidy_childcare_expenses: [0, 6_000, 0]
     childcare_expenses: 6_000
     spm_unit_capped_work_childcare_expenses: 7_000
@@ -538,7 +575,7 @@
     # min(1,000 + max(-500, 0), 20,000) = 1,000.
     spm_unit_capped_work_childcare_expenses: 1_000
 
-- name: A negative direct childcare input cannot offset work expenses
+- name: A negative gross childcare bill cannot offset work expenses
   period: 2026
   input:
     people:
@@ -547,7 +584,8 @@
     spm_units:
       unit:
         members: [parent, child]
-        childcare_expenses: -500
+        spm_unit_pre_subsidy_childcare_expenses: -500
+        child_care_subsidies: 0
         spm_unit_work_expenses: 1_000
         spm_unit_head_spouse_earned_cap: 20_000
   output:
