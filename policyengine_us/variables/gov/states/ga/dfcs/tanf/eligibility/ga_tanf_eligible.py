@@ -10,6 +10,9 @@ class ga_tanf_eligible(Variable):
         "https://rules.sos.ga.gov/gac/290-2-28",
         "https://dfcs.georgia.gov/services/temporary-assistance-needy-families/tanf-eligibility-requirements",
         "https://pamms.dhs.ga.gov/dfcs/tanf/",
+        # O.C.G.A. 49-4-181(6) and 49-4-184(a)(1), as amended by 2023 House
+        # Bill 129 #page 3,6
+        "https://www.legis.ga.gov/api/legislation/document/20232024/217346#page=3",
     )
     defined_for = StateCode.GA
 
@@ -20,13 +23,11 @@ class ga_tanf_eligible(Variable):
         # who meets the citizenship requirement.
         child_or_pregnant = person("is_person_demographic_tanf_eligible", period)
         meets_citizenship = person("is_citizen_or_legal_immigrant", period.this_year)
-        # Section 1205: the unborn child of a pregnant head of household is in
-        # the unit even when she is not, so her pregnancy establishes the case.
-        is_pregnant = person("is_pregnant", period.this_year)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        has_eligible_child = spm_unit.any(
-            (child_or_pregnant & meets_citizenship) | (is_pregnant & head_or_spouse)
-        )
+        # O.C.G.A. 49-4-184(a)(1): a family with no minor child is eligible
+        # only when the applicant is a pregnant woman, so a pregnancy
+        # establishes the case through the woman herself. An unborn child
+        # does not establish it for a woman who is outside the unit.
+        has_eligible_child = spm_unit.any(child_or_pregnant & meets_citizenship)
         has_members = spm_unit("ga_tanf_assistance_unit_size", period) > 0
         income_eligible = spm_unit("ga_tanf_income_eligible", period)
         resources_eligible = spm_unit("ga_tanf_resources_eligible", period)
