@@ -476,22 +476,6 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "Eligibility reads base-period wages and the wages outside the high "
         "quarter, and the WBA clips a zero prior weekly wage up to the minimum.",
     ),
-    "ks_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "la_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA comes from base-period wages.",
-    ),
-    "mn_ui": (
-        BOTH,
-        "The first-account fixture qualifies on base-period wages (a "
-        "subsequent account qualifies on subsequent covered wages), and the "
-        "WBA is the larger of the base-period and high-quarter amounts.",
-    ),
     "or_ui": (
         BOTH,
         "With base-period hours at zero, the wage route qualifies: it reads "
