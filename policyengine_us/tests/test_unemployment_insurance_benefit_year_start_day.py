@@ -26,6 +26,8 @@ Invariants:
 6. A comparison made inside read() gives each person what a comparison of
    their float32 wages with their own date's threshold gives, whatever dates
    the rest of the population has.
+7. Any sequence of dates: a Python list of dates or ISO strings gives the
+   same per-person result as the NumPy array of those dates.
 """
 
 import datetime
@@ -96,8 +98,9 @@ class _Parameters:
         return datetime.date.fromisoformat(instant)
 
 
-# What read() returns at one date, by kind; the ordinal (about 740,000) times
-# a weight up to 40 fits int32 and float32 exactly.
+# What read() returns at one date, by kind. The ordinal (about 740,000) times
+# a weight up to 40 fits int32; the float32 kind casts it deliberately, and
+# the reference applies the same cast.
 _PER_PERSON = {
     "int64": lambda value, weights: value * weights.astype(np.int64),
     "int32": lambda value, weights: (value * weights).astype(np.int32),
@@ -148,6 +151,29 @@ def test_one_date_returns_the_read_itself(year, day, size):
     dates = benefit_year_start_dates(np.full(size, day), period)
     sentinel = object()
     assert read_at_dates(dates, _Parameters(), lambda tree: sentinel) is sentinel
+
+
+@settings(max_examples=100, deadline=None)
+@given(year=YEARS, days=DAYS, as_text=st.booleans())
+def test_a_list_of_dates_matches_the_array(year, days, as_text):
+    dates = benefit_year_start_dates(np.array(days), period=make_period(year))
+    as_list = [str(date) if as_text else date for date in dates.tolist()]
+
+    def read(tree):
+        return tree.toordinal()
+
+    expected = np.broadcast_to(read_at_dates(dates, _Parameters(), read), dates.shape)
+    actual = np.broadcast_to(read_at_dates(as_list, _Parameters(), read), dates.shape)
+    assert actual.tolist() == expected.tolist()
+    for index, date in enumerate(dates.tolist()):
+        assert actual[index] == date.toordinal()
+
+
+def test_two_listed_dates_get_their_own_values():
+    values = {"2026-01-01": 4_900, "2026-07-05": 5_050}
+    dates = [datetime.date(2026, 1, 1), datetime.date(2026, 7, 5)]
+    result = read_at_dates(dates, values.__getitem__, lambda tree: tree)
+    assert np.broadcast_to(result, (2,)).tolist() == [4_900, 5_050]
 
 
 def test_empty_dates_need_the_wrapper():

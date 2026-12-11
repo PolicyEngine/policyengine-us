@@ -45,14 +45,24 @@ def benefit_year_start_dates(days, period):
 def read_at_dates(dates, parameters, read):
     """Return each person's ``read`` of the parameter tree at their date.
 
-    ``dates`` holds one date per person and must not be empty; it can be any
-    date the law keys a rule to, such as a filing date. ``read`` receives the
-    parameter tree at one date and returns a scalar or an array with one value
-    per person. Each distinct date is looked up once. When everyone shares one
+    ``dates`` holds one date per person, as a NumPy array or any sequence of
+    dates or ISO date strings, and must not be empty. It can be any date the
+    law keys a rule to, such as a filing date. ``read`` receives the parameter
+    tree at one date and returns a scalar or an array with one value per
+    person. Each distinct date is looked up once. When everyone shares one
     date, the result is that one ``read`` unchanged, which may be a scalar, so
     broadcast the result rather than index it.
+
+    Finish each person's arithmetic and comparisons inside ``read`` (for
+    example, compare wages with the threshold there), and return values of one
+    type from every date. Each person then gets exactly what a formula reading
+    their date gives, including Core's float32 arithmetic, whatever dates the
+    rest of the population has. A Python float returned for a population with
+    several dates becomes a float64 array, and a comparison with float32
+    inputs made outside ``read`` can then differ at amounts in cents.
     """
-    if np.size(dates) == 0:
+    dates = np.asarray(dates, dtype="datetime64[D]")
+    if dates.size == 0:
         raise ValueError("read_at_dates needs at least one date.")
     result = None
     for date in np.unique(dates):
@@ -70,13 +80,9 @@ def read_at_benefit_year_start(person, period, parameters, read):
     law keys to the filing or determination date need that date, passed to
     ``read_at_dates``.
 
-    Finish each person's arithmetic and comparisons inside ``read`` (for
-    example, compare wages with the threshold there), and return values of one
-    type from every date. Each person then gets exactly what a formula reading
-    their date gives, including Core's float32 arithmetic, whatever dates the
-    rest of the population has. A Python float returned for a population with
-    several dates becomes a float64 array, and a comparison with float32
-    inputs made outside ``read`` can then differ at amounts in cents.
+    ``read`` follows the contract of ``read_at_dates``: finish each person's
+    arithmetic and comparisons inside it, and return values of one type from
+    every date.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     if np.size(days) == 0:

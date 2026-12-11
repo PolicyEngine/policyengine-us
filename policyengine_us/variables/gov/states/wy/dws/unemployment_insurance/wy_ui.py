@@ -14,10 +14,11 @@ class wy_ui(Variable):
     year (W.S. 27-3-402(c)). All three are read on the day of the modeled
     period that unemployment_insurance_benefit_year_start_day gives. Left at
     zero, that day is the period's first day (January 1 for a calendar-year
-    period), so a benefit year that began from the first Sunday of July onward
-    reads the earlier amounts unless the input is set (day 186 for a benefit
-    year beginning Sunday, July 5, 2026). A benefit year that began in an
-    earlier period also reads the amounts in force on the period's first day.
+    period). In a period that starts before a July change, a benefit year that
+    began on or after the change reads the earlier amounts unless the input is
+    set; in calendar year 2026, a benefit year beginning Sunday, July 5 is day
+    186. A benefit year that began before the period starts also reads the
+    amounts in force on the period's first day.
 
     Not modeled: alternate and extended base periods, the workers' compensation
     base period, non-monetary eligibility, disqualifications, pension, severance,
