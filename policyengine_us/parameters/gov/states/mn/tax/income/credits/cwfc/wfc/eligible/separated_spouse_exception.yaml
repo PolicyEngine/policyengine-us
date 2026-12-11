@@ -6,6 +6,7 @@ values:
   # change took effect, and ARPA sec. 9623(c) applies the IRC 32(d)(2)
   # exception to taxable years beginning after December 31, 2020.
   # Candidate: us-mn:wfc-separated-spouse-exception-2021-2022
+  2013-01-01: false
   2021-01-01: true
 
 metadata:

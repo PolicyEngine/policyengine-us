@@ -227,7 +227,7 @@
     people:
       person1:
         is_tax_unit_head: true
-        age: 30
+        age: 45
         employment_income: 20_000
         is_separated: true
       person2:
@@ -247,14 +247,67 @@
 
 - name: 2021 unmarried head of household filer with the same household is eligible
   # Contrast case: an unmarried filer needs no exception, so the same
-  # filer aged 30 meets the childless age test.
+  # filer aged 45 meets the childless age test.
   period: 2021
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 20_000
+      person2:
+        is_tax_unit_dependent: true
+        age: 20
+        is_full_time_student: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_wfc_eligible: true
+
+- name: 2020 separate filer living apart from the spouse with a qualifying child is ineligible
+  # The IRC 32(d)(2) separated-spouse exception applies to taxable years
+  # beginning after December 31, 2020 (ARPA sec. 9623(c)), so before 2021
+  # every married filer filing separately is barred.
+  period: 2020
   input:
     people:
       person1:
         is_tax_unit_head: true
         age: 30
         employment_income: 20_000
+        is_separated: true
+      person2:
+        is_tax_unit_dependent: true
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_wfc_eligible: false
+
+- name: 2020 separated head of household filer without an EITC qualifying child is eligible
+  # Before ARPA, IRC 32(d) read marital status under all of IRC 7703, so a
+  # married filer living apart who files as head of household under IRC
+  # 7703(b) counts as unmarried and needs no exception.
+  period: 2020
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 20_000
+        is_separated: true
       person2:
         is_tax_unit_dependent: true
         age: 20
