@@ -5,7 +5,7 @@ class mn_cdcc_dependent_count(Variable):
     value_type = float
     entity = TaxUnit
     label = "Minnesota child and dependent care expense credit dependent count"
-    unit = USD
+    unit = "person"
     definition_period = YEAR
     reference = (
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf",

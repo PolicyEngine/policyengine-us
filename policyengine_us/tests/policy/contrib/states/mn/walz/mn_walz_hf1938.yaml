@@ -27,6 +27,78 @@
   output:
     mn_cdcc: 0
 
+- name: CDCC with reform applies to a separate filer living apart from the spouse in 2023
+  # The restored pre-2023 credit is the IRC 21 credit (Minn. Stat. 290.067,
+  # subd. 1(a)), so IRC 21(e)(4) treats a separate filer who lived apart from
+  # the spouse for the last six months as unmarried.
+  # Expenses: min(9,000, 2 x 3,000) = 6,000. AGI 20,050: 35% - 3 points =
+  # 32%. Credit: 6,000 x 0.32 = 1,920, below the phaseout threshold.
+  absolute_error_margin: 0.01
+  period: 2023
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 70_000
+        is_separated: true
+      person2:
+        age: 9
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        tax_unit_childcare_expenses: 9_000
+        filing_status: SEPARATE
+        adjusted_gross_income: 20_050
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MN
+  output:
+    cdcc_filing_status_eligible: true
+    mn_cdcc: 1_920
+
+- name: CDCC with reform subtracts excluded dependent care benefits in 2023
+  # IRC 21(c): excluded benefits of min(2,000 benefits, 5,000 expenses, 5,000
+  # cap, 40,000 earnings) = 2,000 reduce the expense limit to
+  # 3,000 - 2,000 = 1,000, and the expenses to 5,000 - 2,000 = 3,000.
+  # Eligible expenses: min(1,000, 3,000) = 1,000. AGI 38,000 (wages net of
+  # the excluded benefits): 35% - 12 points = 23%. Credit: 1,000 x 0.23 = 230,
+  # against 3,000 x 0.23 = 690 without the reduction.
+  absolute_error_margin: 0.01
+  period: 2023
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 2_000
+      person2:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_childcare_expenses: 5_000
+        dependent_care_assistance_qualified_expenses: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    dependent_care_assistance_exclusion: 2_000
+    adjusted_gross_income: 38_000
+    mn_cdcc: 230
+
 - name: WFC check in 2023 with reform
   absolute_error_margin: 0.5
   period: 2023
