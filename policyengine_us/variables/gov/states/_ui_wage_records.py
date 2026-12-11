@@ -7,8 +7,10 @@ two consecutive quarters' wages C and the number of base-period quarters with
 wages Q. Some combinations of these inputs cannot come from any real wage
 record, such as zero wages in every quarter with positive base-period wages. A
 model that reads only some of the inputs can pay a benefit on such a record.
-ui_wage_record_fits rejects those records. It tests whether the inputs are
-consistent with each other; it is not a statutory eligibility condition.
+ui_wage_record_fits rejects those records. It checks the necessary
+conditions listed below for a four-quarter record with wages; it is not a
+statutory eligibility condition. Inputs are real numbers in dollars, except
+the count Q.
 
 The check assumes a base period of four calendar quarters, as the standard
 and alternative base periods are. A base period extended beyond four quarters,
@@ -22,14 +24,15 @@ only: a record that meets them all need not be possible.
   with no wages fails too, since such a claimant qualifies in no state.
 - H <= B <= 4H, since B adds four quarters, none above H.
 - With S: 0 <= S <= H, H + S <= B and B <= H + 3S, since the two other
-  quarters are each at most S. S = 0 means wages in one quarter, so B = H.
+  quarters are each at most S. S = 0 means wages in one quarter, so B = H
+  (in read cents; see below).
 - With C: H <= C, since the highest quarter and a neighbour form a
   consecutive pair; C <= H + S (or C <= 2H without S), since no two quarters
   add to more than the two highest; C <= B; and B <= 2C, since q1 + q2 and
   q3 + q4 are both consecutive pairs.
 - With Q, counting the quarters with any wages: Q is a whole number from 0 to
   4, and B <= Q x H, since each quarter with wages has at most H. Q = 1 means
-  B = H, and with B >= H > 0, Q = 0 fails.
+  B = H (in read cents), and with B >= H > 0, Q = 0 fails.
 
 Pass S, C or Q when a formula behind the state's eligibility test or benefit
 reads it, and leave it out otherwise. A passed input is part of the record,
@@ -45,7 +48,9 @@ reading is off by at most e = floor(0.5 + 50 x spacing) cents, where spacing
 is the float32 gap at the stored value in dollars: one cent from $131,072, two
 from $262,144, three from $524,288 and six from $1,048,576. Reading keeps
 order and equality, so an identity between two inputs (H <= B, S <= H,
-H <= C, C <= B and B = H) is checked exactly. An identity with a sum or a
+H <= C, C <= B and B = H) is checked exactly on the read cents. Amounts that
+float32 stores alike read alike: with S = 0 or Q = 1, B of $150,000.24 and H
+of $150,000.23 count as equal. An identity with a sum or a
 multiple, L <= R, passes when L - R in read cents is at most the sum over its
 inputs of |coefficient| x e. Below $131,072 every identity is therefore exact,
 and above it no real whole-cent record is rejected. The bound holds for
@@ -69,28 +74,36 @@ def _as_ints(values):
 def nearest_cents(amount):
     """Read stored float32 dollar amounts once, as whole cents.
 
-    Returns Python integers. A non-finite amount reads as zero, and
-    ui_wage_record_fits rejects it separately.
+    Returns Python integers. A non-finite amount reads as zero cents; _read
+    flags it invalid, and for B and H the checks H >= 1 cent and H <= B
+    reject it.
     """
-    stored = np.asarray(amount, dtype=np.float32)
-    finite = np.where(np.isfinite(stored), stored, np.float32(0))
-    return _as_ints(np.round(finite.astype(np.float64) * 100))
+    with np.errstate(all="ignore"):
+        stored = np.asarray(amount, dtype=np.float32)
+        finite = np.where(np.isfinite(stored), stored, np.float32(0))
+        return _as_ints(np.round(finite.astype(np.float64) * 100))
 
 
 def reading_error_cents(amount):
-    """Most whole cents that nearest_cents can be off for a whole-cent amount."""
-    stored = np.asarray(amount, dtype=np.float32)
-    finite = np.where(np.isfinite(stored), np.abs(stored), np.float32(0))
-    spacing = np.spacing(finite).astype(np.float64)
-    spacing = np.where(np.isfinite(spacing), spacing, _TOP_SPACING)
-    return _as_ints(np.floor(0.5 + 50 * spacing))
+    """Most whole cents that nearest_cents can be off for a whole-cent amount.
+
+    np.spacing underflows at zero and overflows at the largest float32, so
+    its warnings are off here; the largest value takes _TOP_SPACING.
+    """
+    with np.errstate(all="ignore"):
+        stored = np.asarray(amount, dtype=np.float32)
+        finite = np.where(np.isfinite(stored), np.abs(stored), np.float32(0))
+        spacing = np.spacing(finite).astype(np.float64)
+        spacing = np.where(np.isfinite(spacing), spacing, _TOP_SPACING)
+        return _as_ints(np.floor(0.5 + 50 * spacing))
 
 
 def _read(amount):
     """(cents, reading error in cents, whether the amount is finite and >= 0).
 
-    NumPy floating-point warnings are off here: a non-finite amount, a
-    signalling NaN included, is handled by the validity flag.
+    A non-finite amount reads as zero cents with the flag False. NumPy
+    floating-point warnings are off here: a non-finite amount, a signalling
+    NaN included, is handled by the validity flag.
     """
     with np.errstate(all="ignore"):
         stored = np.asarray(amount, dtype=np.float32)

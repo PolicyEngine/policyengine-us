@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 
 from policyengine_us.variables.gov.states._ui_wage_records import (
+    nearest_cents,
     reading_error_cents,
     ui_wage_record_fits,
 )
@@ -127,6 +128,19 @@ def test_reading_error_is_zero_below_the_float32_cent_limit():
     assert reading_error_cents(stored(104_857_600)).tolist() == 6
 
 
+def test_reading_error_at_the_float32_extremes_raises_no_warning():
+    # np.spacing underflows at zero and overflows at the largest float32.
+    top = np.finfo(np.float32).max
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        assert reading_error_cents(np.float32(0)).tolist() == 0
+        assert reading_error_cents(top).tolist() == 50 * 2**104
+        assert reading_error_cents(np.array([0, top], dtype=np.float32)).tolist() == [
+            0,
+            50 * 2**104,
+        ]
+
+
 def test_high_earner_with_equal_quarters_fits():
     # Four quarters of $41,666.67 make $166,666.68, which float32 stores as
     # $166,666.6875. Read as 16,666,669 cents, it exceeds 4 x 4,166,667 by one
@@ -150,6 +164,14 @@ def test_high_wages_past_the_reading_error_fail():
     # B reads 64,321,644, eight cents over H + 3S = 64,321,636, against
     # errors of 3 (B) + 1 (H) + 3 x 1 (S) = 7 cents.
     assert fits([64_321_644], [25_000_000], [13_107_212]).tolist() == [False]
+    # B reads 16,666,670, two cents over 2C = 16,666,668, against B's one-cent
+    # error; C is below $131,072 and has none.
+    assert fits([16_666_670], [5_000_000], c=[8_333_334]).tolist() == [False]
+    # H + S = 16,666,668 is two cents over B, read as 16,666,666 with a
+    # one-cent error; H and S have none.
+    assert fits([16_666_666], [8_333_334], [8_333_334]).tolist() == [False]
+    # B reads 16,666,670, two cents over Q x H = 2 x 8,333,334.
+    assert fits([16_666_670], [8_333_334], q=[2]).tolist() == [False]
 
 
 def test_two_input_identities_are_exact_at_high_wages():
@@ -165,6 +187,8 @@ def test_two_input_identities_are_exact_at_high_wages():
     assert fits([26_214_405], [13_107_202], [13_107_203]).tolist() == [False]
     # C one cent above B, with B = H.
     assert fits([13_107_202], [13_107_202], c=[13_107_203]).tolist() == [False]
+    # H one cent above C ($131,072.03 against $131,072.02).
+    assert fits([20_000_000], [13_107_203], c=[13_107_202]).tolist() == [False]
 
 
 # Impossible records one cent outside each identity, beside the record on its
@@ -322,6 +346,19 @@ def test_non_finite_inputs_fail_without_warnings(name, value, record):
     with warnings.catch_warnings(), np.errstate(all="raise"):
         warnings.simplefilter("error")
         assert ui_wage_record_fits(**inputs).tolist() == [False]
+
+
+@pytest.mark.parametrize("name", INPUT_NAMES[:4])
+@pytest.mark.parametrize("record", VALID_RECORDS, ids=["two_quarters", "one_quarter"])
+def test_amounts_beyond_float32_fail_without_warnings(name, record):
+    # A float64 amount above float32's range overflows to infinity when read.
+    inputs = {k: np.asarray([v], dtype=np.float64) for k, v in record.items()}
+    inputs[name] = np.float64([1e39])
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        assert ui_wage_record_fits(**inputs).tolist() == [False]
+        assert nearest_cents(np.float64([1e39])).tolist() == [0]
+        assert reading_error_cents(np.float64([1e39])).tolist() == [0]
 
 
 def test_huge_records_fit_without_overflow():
