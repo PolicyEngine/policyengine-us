@@ -298,3 +298,75 @@
         il_ui_dependent_allowance: 0
       spouse:
         il_ui_dependent_allowance: 47
+
+# § 401(I)(C): a spouse is a nonworking spouse only when ineligible by reason
+# of § 500(E). This spouse meets § 500(E) ($10,000 >= $1,600 and $6,000 >=
+# $440) but leaves second-highest quarter wages at zero, which fails the
+# wage-record check. The spouse is not a nonworking spouse.
+- name: A spouse who meets the wage tests with an impossible record is not a dependent
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        il_ui_high_quarter_wages: 1_160
+        il_ui_second_high_quarter_wages: 440
+        il_ui_base_period_wages: 1_600
+      spouse:
+        age: 38
+        il_ui_high_quarter_wages: 4_000
+        il_ui_base_period_wages: 10_000
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      claimant_return:
+        members: [claimant]
+      spouse_return:
+        members: [spouse]
+    households:
+      family:
+        members: [claimant, spouse]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_dependent_allowance: 0
+      spouse:
+        il_ui_meets_wage_tests: true
+        il_ui_monetarily_eligible: false
+
+# The claimant meets § 500(E) ($10,000 >= $1,600, all of it outside a $0 high
+# quarter), but zero high-quarter wages with positive base-period wages cannot
+# come from a real record, so the claimant is ineligible. The spouse has no
+# wages, a nonworking spouse, yet no allowance is paid: the weekly payable and
+# the annual benefit apply only to an eligible claimant.
+- name: An ineligible claimant with a nonworking spouse is paid nothing
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        il_ui_high_quarter_wages: 0
+        il_ui_base_period_wages: 10_000
+        weeks_unemployed: 26
+      spouse:
+        age: 38
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      claimant_return:
+        members: [claimant]
+      spouse_return:
+        members: [spouse]
+    households:
+      family:
+        members: [claimant, spouse]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        il_ui_monetarily_eligible: false
+        il_ui_weekly_payable: 0
+        il_ui: 0

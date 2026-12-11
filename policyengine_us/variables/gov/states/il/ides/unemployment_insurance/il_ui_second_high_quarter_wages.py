@@ -5,6 +5,9 @@ class il_ui_second_high_quarter_wages(Variable):
     """Insured wages paid in the second-highest-wage quarter of the base period.
 
     This is a direct input that PolicyEngine cannot derive from annual data.
+    Like base-period wages, it leaves out wages already used to establish a
+    prior claim on which benefits were paid (820 ILCS 405/237(A)). It equals
+    high-quarter wages when two quarters tie.
     """
 
     value_type = float

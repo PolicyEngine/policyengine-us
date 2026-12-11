@@ -465,11 +465,6 @@ BOTH = (FIXTURE_WAGES, HIGH_WAGES)
 # pay and the reason. Those cases must fail; once a model is fixed, remove its
 # entry.
 KNOWN_HIGH_QUARTER_DEFECTS = {
-    "il_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and the wages outside the high "
-        "quarter, and the WBA clips a zero prior weekly wage up to the minimum.",
-    ),
     "or_ui": (
         BOTH,
         "With base-period hours at zero, the wage route qualifies: it reads "
