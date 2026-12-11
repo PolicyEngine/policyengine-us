@@ -1,4 +1,4 @@
-description: The Department of Housing and Urban Development requires families to pay at least this minimum monthly rent toward total tenant payment.
+description: The Department of Housing and Urban Development requires families to pay at least this minimum monthly rent toward total tenant payment; the amount is fixed for Section 8 programs other than vouchers and moderate rehabilitation and assumed for the other programs.
 values:
   # HUD sets $25 a month for the Section 8 programs other than vouchers and
   # moderate rehabilitation (24 CFR 5.630(a)(3)). For public housing,
