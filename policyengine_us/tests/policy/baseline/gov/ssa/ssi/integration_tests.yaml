@@ -418,3 +418,57 @@
     # Note: Compare to Case 9 - child allocation ($483) reduces deemed income,
     # changing result from $0 to $234/month
     ssi: [0, 234, 0]
+
+- name: Case 11 - Section 1619(a) continuing recipient earning above SGA keeps a reduced benefit
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        employment_income: 1_600 * 12  # $1,600/month
+        ssi_section_1619a_continuing_recipient: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # $1,600/month exceeds the 2024 non-blind SGA amount of $1,550/month,
+    # but section 1619(a) keeps a continuing recipient disabled for SSI.
+    ssi_engaged_in_sga: true
+    is_ssi_disabled: true
+    is_ssi_eligible: true
+    # Countable earned income: ($1,600 - $20 - $65) / 2 = $757.50/month = $9,090/year
+    ssi_countable_income: 9_090
+    # Individual FBR: $943/month = $11,316/year
+    ssi_amount_if_eligible: 11_316
+    # SSI benefit: $11,316 - $9,090 = $2,226/year
+    ssi: 2_226
+
+- name: Case 12 - Applicant with the same earnings above SGA is not SSI disabled
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        employment_income: 1_600 * 12  # $1,600/month
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # Without section 1619(a) continuation, earnings above SGA at initial
+    # eligibility mean the person is not disabled for SSI.
+    ssi_engaged_in_sga: true
+    is_ssi_disabled: false
+    is_ssi_eligible: false
+    ssi: 0

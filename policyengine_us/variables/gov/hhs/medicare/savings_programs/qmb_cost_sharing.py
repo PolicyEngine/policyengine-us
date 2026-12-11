@@ -28,8 +28,11 @@ class qmb_cost_sharing(Variable):
             parameters(period).calibration.gov.hhs.medicare.per_capita_cost
             / MONTHS_IN_YEAR
         )
+        # Medicare charges cost sharing only to a person enrolled in Medicare.
+        enrolled = person("medicare_enrolled", period.this_year)
         return (
             (category == MSPCategory.QMB)
+            * enrolled
             * monthly_medicare_cost
             * p.qmb.cost_sharing_rate
         )
