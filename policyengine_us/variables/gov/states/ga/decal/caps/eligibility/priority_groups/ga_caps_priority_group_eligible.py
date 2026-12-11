@@ -16,7 +16,8 @@ class ga_caps_priority_group_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ga.decal.caps.priority_groups
+        caps = parameters(period).gov.states.ga.decal.caps
+        p = caps.priority_groups
         if not p.in_effect:
             return np.ones_like(spm_unit("spm_unit_size", period.this_year), dtype=bool)
         person = spm_unit.members
@@ -40,20 +41,27 @@ class ga_caps_priority_group_eligible(Variable):
             family_child & (protective_care | disability | pre_k)
         )
         # Groups that turn on a parent: minor parents (7.14) and student parents
-        # (7.16). is_full_time_student stands in for enrollment in the listed
-        # programs, as it does in ga_caps_activity_eligible.
-        minor_parent = person("age", period.this_year) <= p.minor_parent_age
-        student_parent = (
-            person("is_full_time_student", period.this_year)
-            & p.student_parent_in_effect
-        )
-        parent_group = spm_unit.any(
+        # (7.16). A parent has a child of their own in the household. Where the
+        # household reports no such child, the filer or spouse on a tax return that
+        # carries one of the family's children stands in, so a relative who files
+        # alone isn't a parent.
+        is_parent = person("is_parent", period.this_year) | (
             person("is_tax_unit_head_or_spouse", period.this_year)
-            & (minor_parent | student_parent)
+            & person.tax_unit.any(family_child)
         )
+        minor_parent = person("age", period.this_year) <= p.minor_parent_age
+        # 7.16 sets no minimum course load, so full-time and part-time students
+        # stand in for enrollment in the listed programs. Adult education and
+        # vocational training outside college have no input.
+        student = person("is_full_time_student", period.this_year) | person(
+            "is_part_time_college_student", period.this_year
+        )
+        student_parent = student & p.student_parent_in_effect
+        parent_group = spm_unit.any(is_parent & (minor_parent | student_parent))
         # 7.12 and Appendix A: gross applicable income against an annual chart built
-        # on the guideline year very_low_income_fpg_year_lag carries. Round to cents
-        # so floating-point noise can't move a family at the limit.
+        # on the year's guideline from the update month on; earlier months keep the
+        # prior year's. Round to cents so floating-point noise can't move a family at
+        # the limit.
         annual_income = np.round(
             spm_unit("ga_caps_countable_income", period) * MONTHS_IN_YEAR, 2
         )
@@ -64,7 +72,7 @@ class ga_caps_priority_group_eligible(Variable):
             state_group,
             period,
             parameters,
-            year_lag=p.very_low_income_fpg_year_lag,
+            year_lag=int(period.start.month < caps.fpg_update_month),
         )
         very_low_income_limit = np.round(guideline * p.very_low_income_fpg_rate, 2)
         very_low_income = (
@@ -79,19 +87,20 @@ class ga_caps_priority_group_eligible(Variable):
             spm_unit.any(person("is_experiencing_domestic_violence", period.this_year))
             & p.domestic_violence_in_effect
         )
-        # 7.10 covers a declared natural disaster in the previous 24 months, and
-        # 7.13 covers families in the DFCS Grandparents Raising Grandchildren
-        # program. The general inputs stand in for both; the model can't date the
-        # disaster or tell program enrollment apart.
+        # 7.10 covers a declared natural disaster in the previous 24 months. The
+        # general input stands in; the model can't date the disaster.
         natural_disaster = spm_unit.household(
             "is_affected_by_natural_disaster", period.this_year
         )
-        grandparents_raising_grandchildren = spm_unit.any(
-            person("is_grandparent_raising_grandchild", period.this_year)
+        # 7.13 covers families in the DFCS Grandparents Raising Grandchildren
+        # program.
+        grandparents_raising_grandchildren = spm_unit(
+            "ga_caps_grandparents_raising_grandchildren", period
         )
         # is_tanf_enrolled stands in for families in TANF employment services
-        # (7.9); the group excludes payees outside those services, and the model
-        # can't tell them apart.
+        # (7.9). The group excludes payees outside those services and includes
+        # families referred within 60 days of leaving TANF for work; the model can
+        # tell neither apart, so it counts the first and misses the second.
         return (
             child_group
             | parent_group

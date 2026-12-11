@@ -207,7 +207,7 @@
     people:
       person1:
         is_grandparent_raising_grandchild: true
-        age: 30
+        age: 58
         weekly_hours_worked_before_lsr: 0
         immigration_status: CITIZEN
       person2:
@@ -220,6 +220,7 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 2_000
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -235,7 +236,7 @@
     people:
       person1:
         is_grandparent_raising_grandchild: true
-        age: 30
+        age: 58
         weekly_hours_worked_before_lsr: 0
         immigration_status: CITIZEN
       person2:
@@ -248,6 +249,7 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 5_000
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -498,3 +500,74 @@
           2025: GA
   output:
     ga_caps_eligible: true
+
+- name: A grandmother aged 50 with no disability gets no activity waiver.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        is_grandparent_raising_grandchild: true
+        age: 50
+        weekly_hours_worked_before_lsr: 0
+        immigration_status: CITIZEN
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_countable_income: 2_000
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # DFCS limits its program to grandparents aged 55 or older or with a disability,
+    # so the waiver in CAPS/00-7, 7.13 doesn't reach her. TANF still places the
+    # family in a priority group.
+    ga_caps_grandparents_raising_grandchildren: false
+    ga_caps_priority_group_eligible: true
+    ga_caps_activity_eligible: false
+    ga_caps_eligible: false
+
+- name: July 2024, a foster child's Pre-K history does not make the enrolled family need a group.
+  period: 2024-07
+  input:
+    people:
+      person1:
+        age:
+          2024: 30
+        weekly_hours_worked_before_lsr:
+          2024: 40
+        immigration_status:
+          2024: CITIZEN
+      person2:
+        age:
+          2024: 2
+        immigration_status:
+          2024: CITIZEN
+      person3:
+        age:
+          2024: 6
+        immigration_status:
+          2024: CITIZEN
+        is_in_foster_care: true
+        ga_caps_pre_k_at_previous_determination: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_countable_income: 2_000
+        ga_caps_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2024: GA
+  output:
+    # CAPS/00-5, 5.4.1: the child in DFCS custody is a family unit of one with its
+    # own determination, so the family's own case keeps the redetermination exemption.
+    ga_caps_family_eligible: true
