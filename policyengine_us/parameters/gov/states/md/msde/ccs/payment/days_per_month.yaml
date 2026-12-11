@@ -1,0 +1,11 @@
+description: Maryland bases monthly Child Care Scholarship provider payments on this many days.
+values:
+  2010-01-04: 21.69
+
+metadata:
+  unit: day
+  period: month
+  label: Maryland CCS days per month for provider payments
+  reference:
+    - title: COMAR 13A.14.06.11 A(2)(b)
+      href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11

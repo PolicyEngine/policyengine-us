@@ -8792,20 +8792,23 @@ candidates:
     other: COMAR 13A.14.06.12 still prints regional weekly copayment tables by income level and child order.
   example: md_ccs_weekly_copay.yaml Case 1 (January 2025, one child in full-time care, $50,000 income) gives $3
     a week. COMAR's level A amounts for three units of care run from $4.03 to $7.22 for a youngest child 24 months
-    or older and from $2.42 to $4.33 for a second or third child.
+    or older and from $2.42 to $4.33 for a second or third child. The Region V case in the same test file
+    gives $6 for two children in full-time care at $3 each under the flat schedule.
   pe_us:
     follows: unknown
     code:
     - policyengine_us/parameters/gov/states/md/msde/ccs/copay/weekly_amount.yaml
+    - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_scheduled_weekly_copay.py
     - policyengine_us/variables/gov/states/md/msde/ccs/md_ccs_weekly_copay.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/7889
+    - https://github.com/PolicyEngine/policyengine-us/pull/11525
   state: unreviewed
   note: 'The model follows MSDE''s flat maximums. If those are the levels in effect, the model meets the cap, and
     restoring COMAR''s tables would raise most copays. If COMAR''s tables are, some flat amounts exceed them: Region
     V''s level A second-child amount is $2.42 for three units and about $0.81 for one, against $3 and $1. From May
     2022 to May 2024 no statute is supplied. The bulletin''s amounts are maximums and some families pay $0, while
-    the model charges the maximum, subject to the 7 percent federal cap. The parameter starts 2022-05-01; the bulletin
+    the model charges the maximum, subject to the modeled family income cap. The parameter starts 2022-05-01; the bulletin
     dates the change May 23, 2022.'
 - id: us-md:dependent-exemption-chart-10a
   program: income-tax
