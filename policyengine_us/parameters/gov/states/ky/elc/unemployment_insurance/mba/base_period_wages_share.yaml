@@ -1,0 +1,10 @@
+description: Kentucky limits the maximum benefit amount to this share of base-period wages under the Unemployment Insurance program.
+values:
+  2026-01-01: 0.3333333333
+metadata:
+  unit: /1
+  period: year
+  label: Kentucky UI maximum benefit base-period wages share
+  reference:
+    - title: KRS 341.380(4)
+      href: https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=53243#page=2

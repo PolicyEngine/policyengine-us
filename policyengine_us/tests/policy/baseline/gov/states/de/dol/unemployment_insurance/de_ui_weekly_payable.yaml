@@ -1,0 +1,153 @@
+# Delaware UI weekly payable amount, 19 Del. C. § 3313(m):
+# WBA - max(earnings - max($10, 50% x WBA), 0), rounded down to the next whole
+# dollar, floored at zero. Under § 3302(26) a week with wages of at least
+# WBA + max($10, 50% x WBA) is not a week of unemployment; the formula gives 0.
+# Cases 1-7: WBA = floor(9,200 / 46) = 200; disregard = max(10, 0.5 x 200) = 100.
+
+- name: Case 1, no earnings pays the full weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 0
+  output:
+    # 200 - max(0 - 100, 0) = 200.
+    de_ui_weekly_payable: 200
+
+- name: Case 2, earnings equal to the disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 100
+  output:
+    # 200 - max(100 - 100, 0) = 200.
+    de_ui_weekly_payable: 200
+
+- name: Case 3, earnings one dollar above the disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 101
+  output:
+    # 200 - (101 - 100) = 199.
+    de_ui_weekly_payable: 199
+
+- name: Case 4, partial week with earnings of $250.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 250
+  output:
+    # 200 - (250 - 100) = 50.
+    de_ui_weekly_payable: 50
+
+- name: Case 5, earnings one dollar below the unemployment threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 299
+  output:
+    # Threshold = 200 + 100 = 300; 200 - (299 - 100) = 1.
+    de_ui_weekly_payable: 1
+
+- name: Case 6, earnings equal to the weekly benefit amount plus the disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 300
+  output:
+    # 300 is not less than 200 + 100, so not unemployed (§ 3302(26));
+    # 200 - (300 - 100) = 0.
+    de_ui_weekly_payable: 0
+
+- name: Case 7, earnings well above the threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+    de_ui_gross_weekly_earnings: 400
+  output:
+    # max(200 - (400 - 100), 0) = max(-100, 0) = 0.
+    de_ui_weekly_payable: 0
+
+- name: Case 8, handbook earnings allowance example.
+  # UI Claimant Handbook, Earnings Allowance (file page 17): WBA $100, gross
+  # income $60, earnings allowance $50, $10 deducted, adjusted check $90.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 2_300
+    de_ui_second_high_quarter_wages: 2_300
+    de_ui_base_period_wages: 9_000
+    de_ui_gross_weekly_earnings: 60
+  output:
+    # WBA = floor(4,600 / 46) = 100; disregard = max(10, 0.5 x 100) = 50.
+    # 100 - (60 - 50) = 90.
+    de_ui_weekly_payable: 90
+
+- name: Case 9, half-dollar disregard rounds the payment down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 2_323
+    de_ui_second_high_quarter_wages: 2_323
+    de_ui_base_period_wages: 9_000
+    de_ui_gross_weekly_earnings: 60
+  output:
+    # WBA = floor(4,646 / 46) = 101; disregard = max(10, 0.5 x 101) = 50.50.
+    # 101 - (60 - 50.50) = 91.50 -> rounded down = 91.
+    de_ui_weekly_payable: 91
+
+- name: Case 10, minimum weekly benefit amount with the $10 disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 220
+    de_ui_base_period_wages: 720
+    de_ui_gross_weekly_earnings: 15
+  output:
+    # WBA = 20; disregard = max(10, 0.5 x 20 = 10) = 10; 20 - (15 - 10) = 15.
+    de_ui_weekly_payable: 15
+
+- name: Case 11, monetarily ineligible claimant receives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 219
+    de_ui_base_period_wages: 719
+    de_ui_gross_weekly_earnings: 0
+  output:
+    # 719 < 720 floor -> ineligible -> defined_for gives 0.
+    de_ui_weekly_payable: 0

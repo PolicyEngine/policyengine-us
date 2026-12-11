@@ -1,0 +1,221 @@
+description: New Hampshire sets this weekly benefit amount based on annual base-period earnings under the Unemployment Insurance program.
+brackets:
+  - threshold:
+      2007-07-01: 2_800
+    amount:
+      2007-07-01: 32
+  - threshold:
+      2007-07-01: 3_100
+    amount:
+      2007-07-01: 35
+  - threshold:
+      2007-07-01: 3_400
+    amount:
+      2007-07-01: 39
+  - threshold:
+      2007-07-01: 3_900
+    amount:
+      2007-07-01: 45
+  - threshold:
+      2007-07-01: 4_200
+    amount:
+      2007-07-01: 48
+  - threshold:
+      2007-07-01: 4_500
+    amount:
+      2007-07-01: 52
+  - threshold:
+      2007-07-01: 4_800
+    amount:
+      2007-07-01: 55
+  - threshold:
+      2007-07-01: 5_100
+    amount:
+      2007-07-01: 59
+  - threshold:
+      2007-07-01: 5_600
+    amount:
+      2007-07-01: 64
+  - threshold:
+      2007-07-01: 6_100
+    amount:
+      2007-07-01: 69
+  - threshold:
+      2007-07-01: 6_600
+    amount:
+      2007-07-01: 75
+  - threshold:
+      2007-07-01: 7_000
+    amount:
+      2007-07-01: 80
+  - threshold:
+      2007-07-01: 7_400
+    amount:
+      2007-07-01: 83
+  - threshold:
+      2007-07-01: 7_800
+    amount:
+      2007-07-01: 88
+  - threshold:
+      2007-07-01: 8_200
+    amount:
+      2007-07-01: 92
+  - threshold:
+      2007-07-01: 8_600
+    amount:
+      2007-07-01: 96
+  - threshold:
+      2007-07-01: 9_000
+    amount:
+      2007-07-01: 101
+  - threshold:
+      2007-07-01: 9_500
+    amount:
+      2007-07-01: 105
+  - threshold:
+      2007-07-01: 10_000
+    amount:
+      2007-07-01: 110
+  - threshold:
+      2007-07-01: 10_500
+    amount:
+      2007-07-01: 115
+  - threshold:
+      2007-07-01: 11_000
+    amount:
+      2007-07-01: 120
+  - threshold:
+      2007-07-01: 11_500
+    amount:
+      2007-07-01: 126
+  - threshold:
+      2007-07-01: 12_500
+    amount:
+      2007-07-01: 137
+  - threshold:
+      2007-07-01: 13_500
+    amount:
+      2007-07-01: 148
+  - threshold:
+      2007-07-01: 14_500
+    amount:
+      2007-07-01: 159
+  - threshold:
+      2007-07-01: 15_500
+    amount:
+      2007-07-01: 167
+  - threshold:
+      2007-07-01: 16_500
+    amount:
+      2007-07-01: 178
+  - threshold:
+      2007-07-01: 17_500
+    amount:
+      2007-07-01: 188
+  - threshold:
+      2007-07-01: 18_500
+    amount:
+      2007-07-01: 199
+  - threshold:
+      2007-07-01: 19_500
+    amount:
+      2007-07-01: 206
+  - threshold:
+      2007-07-01: 20_500
+    amount:
+      2007-07-01: 217
+  - threshold:
+      2007-07-01: 21_500
+    amount:
+      2007-07-01: 227
+  - threshold:
+      2007-07-01: 22_500
+    amount:
+      2007-07-01: 238
+  - threshold:
+      2007-07-01: 23_500
+    amount:
+      2007-07-01: 249
+  - threshold:
+      2007-07-01: 24_500
+    amount:
+      2007-07-01: 254
+  - threshold:
+      2007-07-01: 25_500
+    amount:
+      2007-07-01: 265
+  - threshold:
+      2007-07-01: 26_500
+    amount:
+      2007-07-01: 275
+  - threshold:
+      2007-07-01: 27_500
+    amount:
+      2007-07-01: 286
+  - threshold:
+      2007-07-01: 28_500
+    amount:
+      2007-07-01: 290
+  - threshold:
+      2007-07-01: 29_500
+    amount:
+      2007-07-01: 301
+  - threshold:
+      2007-07-01: 30_500
+    amount:
+      2007-07-01: 311
+  - threshold:
+      2007-07-01: 31_500
+    amount:
+      2007-07-01: 321
+  - threshold:
+      2007-07-01: 32_500
+    amount:
+      2007-07-01: 331
+  - threshold:
+      2007-07-01: 33_500
+    amount:
+      2007-07-01: 342
+  - threshold:
+      2007-07-01: 34_500
+    amount:
+      2007-07-01: 352
+  - threshold:
+      2007-07-01: 35_500
+    amount:
+      2007-07-01: 362
+  - threshold:
+      2007-07-01: 36_500
+    amount:
+      2007-07-01: 372
+  - threshold:
+      2007-07-01: 37_500
+    amount:
+      2007-07-01: 383
+  - threshold:
+      2007-07-01: 38_500
+    amount:
+      2007-07-01: 394
+  - threshold:
+      2007-07-01: 39_500
+    amount:
+      2007-07-01: 405
+  - threshold:
+      2007-07-01: 40_500
+    amount:
+      2007-07-01: 416
+  - threshold:
+      2007-07-01: 41_500
+    amount:
+      2007-07-01: 427
+metadata:
+  type: single_amount
+  threshold_unit: currency-USD
+  amount_unit: currency-USD
+  period: week
+  label: New Hampshire UI weekly benefit amount schedule
+  reference:
+    - title: New Hampshire Revised Statutes Annotated § 282-A:25
+      href: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-25.htm
+    - title: NHES 0177, Benefit Amount Schedule
+      href: https://mm.nh.gov/files/uploads/nhes/documents/nhes0177.pdf#page=1

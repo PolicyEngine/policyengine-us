@@ -1,25 +1,49 @@
 #!/usr/bin/env python
 """Plan the Rest Python tests over parallel CI shards, and run one shard.
 
-`make test-other-python-rest` runs one pytest process per group in
-REST_PYTHON_GROUPS (Makefile): modules that retain full systems sit in their
-own groups, so no process outgrows the 16 GB runner. CI used to run those
-groups on two runners, the second waiting for the first. By October 2026 one
+`make test-other-python-rest` runs the groups in REST_PYTHON_GROUPS
+(Makefile), one pytest process each, except social-security-inputs, which runs
+two, one for test_social_security_inputs.py and one for
+test_ss_pia_ratio_inputs.py. With REST_REPORT_DIR set, each process writes its
+own JUnit and GNU time reports there; unset, it writes none. Modules that
+retain full systems sit in their own groups, so no process outgrows the 16 GB
+runner. CI used to run those groups on two runners, the second waiting for the
+first. By October 2026 one
 file, test_behavioral_response_measurement_copies.py (27 minutes), had taken
 the core group to 50 minutes and the two runners to 130 (CI run 40014592006),
 the longest path of every PR.
 
-`plan` reads the groups from the Makefile and pytest's own collection, and
-each file's time from the JUnit reports of a recent CI run. A group longer
-than the target splits into chunks of about the target, longest files first,
-each chunk keeping the group's file order. Chunks and whole groups then go to
-the least-loaded shard, longest first, over as few shards as keep each shard
-near the target, or near its own longest chunk when that is longer, so a
-chunk past the target runs alone instead of setting every shard's length. A
-process still runs files of one group only, so none holds more than its group
-did. A file without a recorded time counts as its group's median. Without any
-reports every file counts the same, and the plan still runs each file once,
-only less evenly.
+`plan` reads the groups from make's dry run, one per pytest command and named
+by its JUnit report, and their files from pytest's own collection, and
+each file's time from the JUnit reports of a recent CI run. A file without a
+recorded time counts as its group's median, as the median of all the groups'
+recorded files when its group has none, or as DEFAULT_FILE_SECONDS when no
+file has a time. Without any reports every file thus counts the same, and the
+plan still runs each file once, only less evenly.
+
+A group longer than the target splits into at most as many chunks as it
+takes targets to cover its time, and never more chunks than it has files. A
+file never splits, so a chunk can run past the target, and a one-file group
+stays whole however long it runs. The group's files go to its chunks longest
+first, each to the least-loaded chunk (the lowest-numbered on a tie), and each
+chunk keeps the group's file order. Files whose reports record zero seconds
+can all land in one chunk and leave another empty; an empty chunk is dropped,
+so the group then runs as fewer chunks. Each
+chunk or whole group runs as one pytest process, so a process runs files of
+one group only, and none holds more than its group did.
+
+The processes go to the least-loaded shard, longest first. Each shard may run
+MAKESPAN_TOLERANCE times the target, or times its own longest process when
+that is longer. A process past the target thus sets only its own shard's
+bound, not every shard's, and a short process can still share its shard while
+the total stays within that bound. The planner tries shard counts from
+make_plan's min_shards up and keeps the first at which every shard runs within
+its bound. The counts stop at a cap, max_shards or the number of processes,
+whichever is fewer but never under one, and start at the cap when min_shards
+is larger. The plan command uses the defaults, MIN_SHARDS and MAX_SHARDS. Only
+a plan stopped at its cap with fewer shards than processes can leave a shard's
+processes past its bound; with max_shards of zero the cap is one shard. The variables YAML joins the least-loaded shard afterwards,
+outside the bound check, so it can push that shard past its bound.
 
 `run` runs one shard's processes in turn, each with its own JUnit and GNU
 time report when given a report directory, and fails if any of them fails.
@@ -47,17 +71,27 @@ REPO = Path(__file__).resolve().parents[2]
 # takes about 70, so the Python shards finish well inside it.
 TARGET_MINUTES = 25
 # Bounds on the shard count whatever the reports say: missing or tiny times
-# cannot pile every group onto one runner.
+# cannot pile every group onto one runner. With these defaults, a plan with
+# fewer processes than MIN_SHARDS starts at one shard per process (a smaller
+# max_shards starts it at max_shards, and never under one), and then gives
+# each process its own shard unless processes with zero estimates tie onto
+# one shard; a shard left empty fails check_plan. With a positive per-process overhead, as by
+# default, no estimate is zero. These are the defaults of
+# make_plan's min_shards and max_shards, which the plan command uses.
 MIN_SHARDS = 4
 MAX_SHARDS = 12
-# A plan whose longest shard is within this of the bound is good enough;
-# another runner would only shave a minute or two.
+# A shard may run up to this many times its baseline: the target, or its own
+# longest process when that is longer. A shard past it makes the planner try
+# one more shard, up to the cap. The tolerance limits only how far a shard may
+# run past its baseline, not how much one more shard would save.
 MAKESPAN_TOLERANCE = 1.05
 # Interpreter start, model import and collection, per process, when no
 # report measures it (CI run 40014592006: 50-105 s per group).
 DEFAULT_PROCESS_SECONDS = 60
-# Per file when no report covers any file of the group: the Rest groups
-# averaged 27 s per file in CI run 40014592006.
+# Per file when no planned file in any group has a recorded time: the Rest
+# groups averaged 27 s per file in CI run 40014592006. Otherwise a file without
+# a time takes its group's median, or the median of all recorded files when its
+# group has none (estimates).
 DEFAULT_FILE_SECONDS = 30
 DEFAULT_VARIABLES_SECONDS = 90
 
@@ -214,7 +248,7 @@ def read_timings(directory, files):
 
 def estimates(groups, seconds):
     """Seconds per file: its recorded time, else its group's median, else the
-    median over all groups, else DEFAULT_FILE_SECONDS."""
+    median of all the groups' recorded files, else DEFAULT_FILE_SECONDS."""
     recorded = [seconds[f] for files in groups.values() for f in files if f in seconds]
     fallback = statistics.median(recorded) if recorded else DEFAULT_FILE_SECONDS
     result = {}
@@ -241,10 +275,17 @@ def longest_first(items, bins, weight):
 
 
 def chunk_group(group, files, cost, target_seconds):
-    """Split a group longer than the target into chunks of about the target.
+    """Split a group longer than the target into at most as many chunks as it
+    takes targets to cover its time, and no more chunks than it has files.
 
-    Each chunk keeps the group's file order, so a chunk's process meets its
-    files in the order the whole group's process did.
+    The files go to the chunks longest first, each to the least-loaded, the
+    lowest-numbered on a tie. A file never splits, so a chunk can run past the
+    target, and a one-file group stays whole however long it runs. Files with
+    zero recorded seconds can leave a chunk empty, and an empty chunk is
+    dropped: times of 4,500, 0 and 0 seconds against a 1,500-second target make
+    three bins but two chunks. Each chunk keeps the group's file order,
+    so a chunk's process meets its files in the order the whole group's process
+    did.
     """
     total = sum(cost[f] for f in files)
     count = max(1, min(len(files), math.ceil(total / target_seconds)))
@@ -258,14 +299,23 @@ def chunk_group(group, files, cost, target_seconds):
 
 
 def shard_bound(shard, target, weight):
-    """How long a shard may run: the target, or its longest process when that
-    is longer, within MAKESPAN_TOLERANCE.
+    """How long a shard may run: MAKESPAN_TOLERANCE times the target, or times
+    the shard's own longest process when that is longer.
 
     A bound set by the longest process in the whole plan let every shard run
     that long. On 2026-12-09 one 63-minute file stretched the plan to five
     shards of 63 minutes each, and slower runners pushed them past the
-    90-minute timeout. A process longer than the target now runs alone while
-    the other shards keep to the target.
+    90-minute timeout. Each shard's bound now depends only on its own
+    processes, whatever the other shards hold: a shard whose processes all run
+    within the target may run 1.05 times the target, and a shard holding a
+    longer process may run 1.05 times its own longest process. A short process
+    can share the long one's shard while the total stays within that bound:
+    processes of 1,560, 1,500, 1,500, 1,500 and four of 61 seconds fit on four
+    shards, the 1,560-second process beside a 61-second one at 1,621 seconds,
+    within its bound of 1,638. make_plan keeps each shard's processes within
+    this bound unless the count stops at its cap with fewer shards than
+    processes, and the variables YAML, added afterwards, can still take a shard
+    past it.
     """
     longest = max((weight(process) for process in shard), default=0)
     return MAKESPAN_TOLERANCE * max(target, longest)
@@ -282,10 +332,14 @@ def make_plan(
 ):
     """Shards of processes that run every group's files once.
 
-    Each process runs files of one group, in that group's order. The shard
-    count is the smallest in [min_shards, max_shards] whose every shard is
-    within its shard_bound: the target, or its own longest process when that
-    is longer. The variables YAML runs on the least-loaded shard.
+    Each process runs files of one group, in that group's order. Counts run up
+    to a cap, max_shards or the number of processes, whichever is fewer but at
+    least one, from min_shards, or from the cap when min_shards is larger. Each
+    count deals the processes longest first, and the first at which every shard
+    is within its shard_bound is kept. At the cap the plan is returned even when
+    a shard is past its bound, which can happen only when the cap is fewer than
+    the processes: max_shards of zero still gives one shard. The bound check leaves out the variables YAML, which then joins
+    the least-loaded shard.
     """
     seconds = seconds or {}
     overhead = DEFAULT_PROCESS_SECONDS if overhead is None else overhead
@@ -302,6 +356,7 @@ def make_plan(
     if not processes:
         raise ValueError("no test files to plan")
     weight = lambda process: process["seconds"]  # noqa: E731
+    # The count stops at this cap even when no count meets the bounds.
     upper = max(1, min(max_shards, len(processes)))
     count = min(min_shards, upper)
     while True:
@@ -312,6 +367,8 @@ def make_plan(
         ):
             break
         count = count + 1
+    # The variables YAML joins after the bound check, so it can take its shard
+    # past the bound.
     lightest = min(range(count), key=lambda i: (loads[i], i))
     loads[lightest] = loads[lightest] + variables
     order = {p["name"]: i for i, p in enumerate(processes)}

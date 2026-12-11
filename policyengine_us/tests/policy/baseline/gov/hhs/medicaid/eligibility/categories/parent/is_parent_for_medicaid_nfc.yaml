@@ -176,3 +176,1037 @@
     is_parent_for_medicaid_nfc: [true, true, false, false]
     is_parent_for_medicaid:
       2026-04: [false, false, false, false]
+
+# Issue 11099: each state below checks the 18-year-old full-time student
+# option on its approved state plan S25 page (student_option.yaml lists
+# the transmittal numbers), so a parent living only with an 18-year-old
+# full-time secondary-school student cares for a dependent child. The
+# case tests the non-financial criteria and carries no income.
+- name: Case 7, parents living with an 18-year-old full-time secondary-school student in AK, AZ, CA, CO, CT, DC, DE, HI, IA, ID, LA, MD, ME, MI, MN, MT, NE, NH, NM, NV, NY, OR, PA, RI, SD, UT, VA and VT meet the parent criteria.
+  period: 2026
+  input:
+    people:
+      parent_ak:
+        age: 45
+        is_tax_unit_head: true
+      student_ak:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_az:
+        age: 45
+        is_tax_unit_head: true
+      student_az:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ca:
+        age: 45
+        is_tax_unit_head: true
+      student_ca:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_co:
+        age: 45
+        is_tax_unit_head: true
+      student_co:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ct:
+        age: 45
+        is_tax_unit_head: true
+      student_ct:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_dc:
+        age: 45
+        is_tax_unit_head: true
+      student_dc:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_de:
+        age: 45
+        is_tax_unit_head: true
+      student_de:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_hi:
+        age: 45
+        is_tax_unit_head: true
+      student_hi:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ia:
+        age: 45
+        is_tax_unit_head: true
+      student_ia:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_id:
+        age: 45
+        is_tax_unit_head: true
+      student_id:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_la:
+        age: 45
+        is_tax_unit_head: true
+      student_la:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_md:
+        age: 45
+        is_tax_unit_head: true
+      student_md:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_me:
+        age: 45
+        is_tax_unit_head: true
+      student_me:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mi:
+        age: 45
+        is_tax_unit_head: true
+      student_mi:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mn:
+        age: 45
+        is_tax_unit_head: true
+      student_mn:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_mt:
+        age: 45
+        is_tax_unit_head: true
+      student_mt:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ne:
+        age: 45
+        is_tax_unit_head: true
+      student_ne:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_nh:
+        age: 45
+        is_tax_unit_head: true
+      student_nh:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_nm:
+        age: 45
+        is_tax_unit_head: true
+      student_nm:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_nv:
+        age: 45
+        is_tax_unit_head: true
+      student_nv:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ny:
+        age: 45
+        is_tax_unit_head: true
+      student_ny:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_or:
+        age: 45
+        is_tax_unit_head: true
+      student_or:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_pa:
+        age: 45
+        is_tax_unit_head: true
+      student_pa:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ri:
+        age: 45
+        is_tax_unit_head: true
+      student_ri:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_sd:
+        age: 45
+        is_tax_unit_head: true
+      student_sd:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_ut:
+        age: 45
+        is_tax_unit_head: true
+      student_ut:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_va:
+        age: 45
+        is_tax_unit_head: true
+      student_va:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      parent_vt:
+        age: 45
+        is_tax_unit_head: true
+      student_vt:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit_ak:
+        members: [parent_ak, student_ak]
+      tax_unit_az:
+        members: [parent_az, student_az]
+      tax_unit_ca:
+        members: [parent_ca, student_ca]
+      tax_unit_co:
+        members: [parent_co, student_co]
+      tax_unit_ct:
+        members: [parent_ct, student_ct]
+      tax_unit_dc:
+        members: [parent_dc, student_dc]
+      tax_unit_de:
+        members: [parent_de, student_de]
+      tax_unit_hi:
+        members: [parent_hi, student_hi]
+      tax_unit_ia:
+        members: [parent_ia, student_ia]
+      tax_unit_id:
+        members: [parent_id, student_id]
+      tax_unit_la:
+        members: [parent_la, student_la]
+      tax_unit_md:
+        members: [parent_md, student_md]
+      tax_unit_me:
+        members: [parent_me, student_me]
+      tax_unit_mi:
+        members: [parent_mi, student_mi]
+      tax_unit_mn:
+        members: [parent_mn, student_mn]
+      tax_unit_mt:
+        members: [parent_mt, student_mt]
+      tax_unit_ne:
+        members: [parent_ne, student_ne]
+      tax_unit_nh:
+        members: [parent_nh, student_nh]
+      tax_unit_nm:
+        members: [parent_nm, student_nm]
+      tax_unit_nv:
+        members: [parent_nv, student_nv]
+      tax_unit_ny:
+        members: [parent_ny, student_ny]
+      tax_unit_or:
+        members: [parent_or, student_or]
+      tax_unit_pa:
+        members: [parent_pa, student_pa]
+      tax_unit_ri:
+        members: [parent_ri, student_ri]
+      tax_unit_sd:
+        members: [parent_sd, student_sd]
+      tax_unit_ut:
+        members: [parent_ut, student_ut]
+      tax_unit_va:
+        members: [parent_va, student_va]
+      tax_unit_vt:
+        members: [parent_vt, student_vt]
+    households:
+      household_ak:
+        members: [parent_ak, student_ak]
+        state_code: AK
+      household_az:
+        members: [parent_az, student_az]
+        state_code: AZ
+      household_ca:
+        members: [parent_ca, student_ca]
+        state_code: CA
+      household_co:
+        members: [parent_co, student_co]
+        state_code: CO
+      household_ct:
+        members: [parent_ct, student_ct]
+        state_code: CT
+      household_dc:
+        members: [parent_dc, student_dc]
+        state_code: DC
+      household_de:
+        members: [parent_de, student_de]
+        state_code: DE
+      household_hi:
+        members: [parent_hi, student_hi]
+        state_code: HI
+      household_ia:
+        members: [parent_ia, student_ia]
+        state_code: IA
+      household_id:
+        members: [parent_id, student_id]
+        state_code: ID
+      household_la:
+        members: [parent_la, student_la]
+        state_code: LA
+      household_md:
+        members: [parent_md, student_md]
+        state_code: MD
+      household_me:
+        members: [parent_me, student_me]
+        state_code: ME
+      household_mi:
+        members: [parent_mi, student_mi]
+        state_code: MI
+      household_mn:
+        members: [parent_mn, student_mn]
+        state_code: MN
+      household_mt:
+        members: [parent_mt, student_mt]
+        state_code: MT
+      household_ne:
+        members: [parent_ne, student_ne]
+        state_code: NE
+      household_nh:
+        members: [parent_nh, student_nh]
+        state_code: NH
+      household_nm:
+        members: [parent_nm, student_nm]
+        state_code: NM
+      household_nv:
+        members: [parent_nv, student_nv]
+        state_code: NV
+      household_ny:
+        members: [parent_ny, student_ny]
+        state_code: NY
+      household_or:
+        members: [parent_or, student_or]
+        state_code: OR
+      household_pa:
+        members: [parent_pa, student_pa]
+        state_code: PA
+      household_ri:
+        members: [parent_ri, student_ri]
+        state_code: RI
+      household_sd:
+        members: [parent_sd, student_sd]
+        state_code: SD
+      household_ut:
+        members: [parent_ut, student_ut]
+        state_code: UT
+      household_va:
+        members: [parent_va, student_va]
+        state_code: VA
+      household_vt:
+        members: [parent_vt, student_vt]
+        state_code: VT
+  output:
+    # Each pair is the parent, then the student, in the order of the
+    # households above.
+    is_parent_for_medicaid_nfc:
+      [
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false, true, false
+      ]
+
+# Issue 10775: each state below checks the 42 CFR 435.4 paragraph (3)
+# any-adult option on its approved state plan S25 page
+# (any_adult_option.yaml lists the transmittal numbers), so an unrelated
+# adult caring for a child in foster care is the child's caretaker.
+- name: Case 8, unrelated adults caring for a foster child in Colorado, Delaware, Hawaii, Iowa, Pennsylvania, Rhode Island and Vermont count as caretakers.
+  period: 2026
+  input:
+    people:
+      foster_parent_co:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_co:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_de:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_de:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_hi:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_hi:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_ia:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_ia:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_pa:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_pa:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_ri:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_ri:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+      foster_parent_vt:
+        age: 40
+        is_tax_unit_head: true
+      foster_child_vt:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit_co:
+        members: [foster_parent_co, foster_child_co]
+      tax_unit_de:
+        members: [foster_parent_de, foster_child_de]
+      tax_unit_hi:
+        members: [foster_parent_hi, foster_child_hi]
+      tax_unit_ia:
+        members: [foster_parent_ia, foster_child_ia]
+      tax_unit_pa:
+        members: [foster_parent_pa, foster_child_pa]
+      tax_unit_ri:
+        members: [foster_parent_ri, foster_child_ri]
+      tax_unit_vt:
+        members: [foster_parent_vt, foster_child_vt]
+    households:
+      household_co:
+        members: [foster_parent_co, foster_child_co]
+        state_code: CO
+      household_de:
+        members: [foster_parent_de, foster_child_de]
+        state_code: DE
+      household_hi:
+        members: [foster_parent_hi, foster_child_hi]
+        state_code: HI
+      household_ia:
+        members: [foster_parent_ia, foster_child_ia]
+        state_code: IA
+      household_pa:
+        members: [foster_parent_pa, foster_child_pa]
+        state_code: PA
+      household_ri:
+        members: [foster_parent_ri, foster_child_ri]
+        state_code: RI
+      household_vt:
+        members: [foster_parent_vt, foster_child_vt]
+        state_code: VT
+  output:
+    # Each pair is the foster parent, then the foster child, in the order
+    # of the households above.
+    is_child_of_medicaid_caretaker:
+      [
+        false, true, false, true, false, true, false, true, false, true,
+        false, true, false, true
+      ]
+    is_parent_for_medicaid_nfc:
+      [
+        true, false, true, false, true, false, true, false, true, false,
+        true, false, true, false
+      ]
+
+# Iowa's S25 selected no caretaker relative option until IA-15-0005
+# checked the any-adult option effective April 1, 2015. The yearly
+# parameter takes its January 1 value, so 2015 still excludes the foster
+# child and 2016 is the first year the election applies.
+- name: Case 9, Iowa did not count an unrelated adult caring for a foster child as a caretaker in 2015.
+  period: 2015
+  input:
+    people:
+      foster_parent:
+        age: 40
+        is_tax_unit_head: true
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [foster_parent, foster_child]
+    households:
+      household:
+        members: [foster_parent, foster_child]
+        state_code: IA
+  output:
+    is_child_of_medicaid_caretaker: [false, false]
+    is_parent_for_medicaid_nfc: [false, false]
+
+# South Dakota had not adopted the adult group in 2022, so the student
+# option decides coverage: the 18-year-old is a dependent child, which
+# places the parent in the parent and caretaker relative group. Part-time
+# work: 15 hours a week at South Dakota's 2022 minimum wage of $9.95
+# (15 x 52 x 9.95 = $7,761). $7,761 / $18,310 (2022 poverty guideline for
+# two) = 42.4%, at or below South Dakota's 0.57 parent limit and 1.87
+# older-child limit.
+- name: Case 10, a South Dakota parent of an 18-year-old full-time secondary-school student qualifies in the parent group in 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 7_761
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: SD
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+# Colorado's any-adult election places a foster parent in the parent and
+# caretaker relative group, which comes before the adult group in
+# medicaid_category. Part-time work: 15 hours a week at Colorado's 2026
+# minimum wage of $15.16 (15 x 52 x 15.16 = $11,824.80). $11,824.80 /
+# $21,640 (2026 poverty guideline for two) = 54.6%, at or below
+# Colorado's 0.73 parent limit and 1.47 older-child limit.
+- name: Case 11, a Colorado foster parent working part time qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      foster_parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 11_824.8
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [foster_parent, foster_child]
+    households:
+      household:
+        members: [foster_parent, foster_child]
+        state_code: CO
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+# Hawaii covers a caretaker of any child under 19 with no student
+# condition (HAR 17-1717-10(a)), so an 18-year-old who has left school
+# is a dependent child. Part-time work: 20 hours a week at Hawaii's 2026
+# minimum wage of $16.00 (20 x 52 x 16 = $16,640). $16,640 / $24,890
+# (2026 Hawaii poverty guideline for two) = 66.9%, at or below Hawaii's
+# 1.10 parent limit and 3.13 older-child limit.
+- name: Case 12, a Hawaii parent whose only child is an 18-year-old who is not a student qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 16_640
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student]
+    households:
+      household:
+        members: [parent, non_student]
+        state_code: HI
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+# Minnesota covers a caretaker relative of any child under 19 with no
+# student condition (Minn. Stat. 256B.055, subd. 3a). Full-time work at
+# Minnesota's 2026 minimum wage of $11.41 (2,080 x 11.41 = $23,732.80).
+# $23,732.80 / $21,640 (2026 poverty guideline for two) = 109.7%, at or
+# below Minnesota's 1.38 parent limit and 2.80 older-child limit.
+- name: Case 13, a Minnesota parent whose only child is an 18-year-old who is not a student qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 23_732.8
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student]
+    households:
+      household:
+        members: [parent, non_student]
+        state_code: MN
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+# Montana covers a caretaker relative of any child under 19 with no
+# student condition (ARM 37.82.701(1)(k); FMA 201-1). Part-time work: 10
+# hours a week at Montana's 2026 minimum wage of $10.85 (10 x 52 x 10.85
+# = $5,642). $5,642 / $21,640 (2026 poverty guideline for two) = 26.1%,
+# at or below Montana's 0.29 parent limit and 1.48 older-child limit.
+- name: Case 14, a Montana parent whose only child is an 18-year-old who is not a student qualifies in the parent group.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 5_642
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, non_student]
+    households:
+      household:
+        members: [parent, non_student]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+# Minnesota's limit is "under the age of 19" (Minn. Stat. 256B.055,
+# subd. 3a), so a 19-year-old is not a dependent child. The student
+# option covers 18-year-olds only, so full-time study does not change
+# that. Same parent and wages as Case 13.
+- name: Case 15, a Minnesota parent whose only child is a 19-year-old full-time student does not meet the parent criteria.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 23_732.8
+      student:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: MN
+  output:
+    is_parent_for_medicaid_nfc: [false, false]
+
+# Alabama's S25 (AL 14-0005-MM1) eliminated the deprivation requirement
+# from 2014-07-01. One parent works full time (40 hours x 52 weeks) at the
+# federal minimum wage of $7.25, which Alabama does not raise; the other
+# parent cares for the children at home.
+- name: Case 16, Alabama counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 31
+        employment_income: 15_080
+      person2:
+        age: 29
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+      person4:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: AL
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Kansas's S25 (KS-14-0002-MM1, then KS-14-0021-MM1) eliminated the
+# deprivation requirement from 2014-01-01. One parent works full time at
+# Kansas's $7.25 minimum wage (2,080 x 7.25); the other parent cares for
+# the children at home.
+- name: Case 17, Kansas counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 34
+        employment_income: 15_080
+      person2:
+        age: 32
+      person3:
+        age: 3
+        is_tax_unit_dependent: true
+      person4:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: KS
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Mississippi's S25 keeps deprivation but counts a two-parent household as
+# under-employed whenever its income is within the group's standard, so the
+# requirement excludes no household that passes the income test. One
+# parent works full time at the federal minimum wage of $7.25, which
+# Mississippi does not raise; the other parent cares for the children.
+- name: Case 18, Mississippi counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 27
+        employment_income: 15_080
+      person2:
+        age: 26
+      person3:
+        age: 2
+        is_tax_unit_dependent: true
+      person4:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: MS
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# North Carolina's S25 (NC-13-0014-MM1) has eliminated the deprivation
+# requirement since 2014-01-01, so 2022 two-parent households qualify on
+# non-financial criteria. One parent works full time at North Carolina's
+# $7.25 minimum wage; the other parent cares for the children at home.
+- name: Case 19, North Carolina counted both married parents before its 2023 expansion.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 15_080
+      person2:
+        age: 33
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+      person4:
+        age: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: NC
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# South Carolina's S25 (SC-13-0014-MM1) eliminated the deprivation
+# requirement from 2014-01-01. One parent works full time at the federal
+# minimum wage of $7.25, which South Carolina does not raise:
+# $15,080 / $33,000 (2026 poverty guideline for four) = 45.7%, below the
+# 67% parent limit, so both parents qualify for the parent group.
+- name: Case 20, South Carolina counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 33
+        employment_income: 15_080
+      person2:
+        age: 30
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+      person4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: SC
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid: [true, true, false, false]
+
+# South Dakota's S25 (SD-13-0015-MM) eliminated the deprivation
+# requirement from 2014-01-01. One parent works full time at South
+# Dakota's 2026 minimum wage of $11.85 (2,080 x 11.85); the other parent
+# cares for the children at home.
+- name: Case 21, South Dakota counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income: 24_648
+      person2:
+        age: 35
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 13
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: SD
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Tennessee's S25 (TN-14-0005-MM1, then TN-21-0010) eliminated the
+# deprivation requirement from 2014-01-01. One parent works full time at
+# the federal minimum wage of $7.25, which Tennessee does not raise; the
+# other parent cares for the children at home.
+- name: Case 22, Tennessee counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 15_080
+      person2:
+        age: 31
+      person3:
+        age: 2
+        is_tax_unit_dependent: true
+      person4:
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TN
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# Wisconsin's S25 (WI-13-021-MM1 through WI 14-011-MM1) eliminated the
+# deprivation requirement from 2014-01-01. One parent works full time at
+# Wisconsin's $7.25 minimum wage: $15,080 / $33,000 (2026 poverty
+# guideline for four) = 45.7%, below the 100% parent limit, so both
+# parents qualify for the parent group.
+- name: Case 23, Wisconsin counts both married parents in a two-parent household.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_080
+      person2:
+        age: 34
+      person3:
+        age: 7
+        is_tax_unit_dependent: true
+      person4:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WI
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+    is_parent_for_medicaid: [true, true, false, false]
+
+# The disaster relief amendment WY-22-0002 removed Wyoming's deprivation
+# requirement from 2021-10-01, and WY-22-0004 made that permanent from
+# 2022-04-01, so the requirement no longer applies on 2022-01-01. One
+# parent works full time at the federal minimum wage of $7.25, which
+# applies over Wyoming's $5.15 state rate.
+- name: Case 24, Wyoming counts both married parents from the start of 2022.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 41
+        employment_income: 15_080
+      person2:
+        age: 37
+      person3:
+        age: 9
+        is_tax_unit_dependent: true
+      person4:
+        age: 15
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WY
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false, false]
+
+# AL 13-0021-MM1 kept the deprivation requirement from 2014-01-01 until
+# AL 14-0005-MM1 eliminated it from 2014-07-01. The parameter is read on
+# January 1, so the model applies the requirement to all of 2014. Both
+# parents work full time at the federal minimum wage of $7.25 (2,080 x
+# 7.25 each), so neither is unemployed under the 42 CFR 435.4 test of
+# under 100 hours a month.
+- name: Case 25, Alabama still required deprivation for a two-parent household in 2014.
+  period: 2014
+  input:
+    people:
+      person1:
+        age: 31
+        employment_income: 15_080
+      person2:
+        age: 29
+        employment_income: 15_080
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+      person4:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: AL
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
+
+# WY-13-0008-MM1 kept Wyoming's deprivation requirement until the disaster
+# relief amendment WY-22-0002 removed it from 2021-10-01. The parameter is
+# read on January 1, so the model applies the requirement to all of 2021.
+# Both parents work full time at the federal minimum wage of $7.25, which
+# applies over Wyoming's $5.15 state rate (2,080 x 7.25 each), so neither
+# is unemployed under the 42 CFR 435.4 test of under 100 hours a month.
+- name: Case 26, Wyoming still required deprivation for a two-parent household in 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income: 15_080
+      person2:
+        age: 36
+        employment_income: 15_080
+      person3:
+        age: 6
+        is_tax_unit_dependent: true
+      person4:
+        age: 11
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WY
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false, false]
