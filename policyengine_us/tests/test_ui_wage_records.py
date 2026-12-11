@@ -86,13 +86,14 @@ def real_records():
 REAL = real_records()
 
 
-def fits(b, h, s=None, c=None, q=None):
+def fits(b, h, s=None, c=None, q=None, n=4):
     return ui_wage_record_fits(
         stored(b),
         stored(h),
         None if s is None else stored(s),
         None if c is None else stored(c),
         None if q is None else np.asarray(q, dtype=np.int32),
+        max_base_period_quarters=n,
     )
 
 
@@ -118,6 +119,77 @@ def test_every_real_record_fits(supplied):
     assert not len(rejected), (
         f"Real records rejected (cents B, H, S, C, Q): {rejected[:5]}"
     )
+
+
+def long_records(length, count):
+    """(B, H, Q) in cents for records of `length` quarters of whole cents."""
+    rng = np.random.default_rng(length)
+    rows = []
+    for _ in range(count):
+        wages = [int(rng.choice(QUARTER_CENTS)) for _ in range(length)]
+        wages[0] = wages[0] or 1
+        rows.append(wages)
+    for _ in range(count):
+        wages = [int(x) for x in rng.integers(0, 2_000_000_00, length)]
+        wages[int(rng.integers(0, length))] = max(wages) or 1
+        rows.append(wages)
+    rows.append([41_666_67] * length)
+    return np.array(
+        [(sum(w), max(w), sum(x > 0 for x in w)) for w in rows], dtype=np.int64
+    )
+
+
+@pytest.mark.parametrize("length", range(1, 9))
+def test_extended_base_period_records_fit(length):
+    # A state that extends the base period by up to four quarters passes 8.
+    b, h, q = long_records(length, 1_000).T
+    assert fits(b, h, n=8).all()
+    assert fits(b, h, q=q, n=8).all()
+
+
+def test_extended_base_period_bounds():
+    # B <= 8H and Q <= 8 with eight quarters; four is the default.
+    assert fits([800_000], [100_000], n=8).tolist() == [True]
+    assert fits([800_001], [100_000], n=8).tolist() == [False]
+    assert fits([800_000], [100_000], q=[8], n=8).tolist() == [True]
+    assert fits([100_000], [100_000], q=[9], n=8).tolist() == [False]
+    assert fits([500_001], [100_000], q=[5], n=8).tolist() == [False]
+    assert fits([100_001], [100_000], q=[1], n=8).tolist() == [False]
+    assert fits([500_000], [100_000]).tolist() == [False]
+    assert fits([500_000], [100_000], q=[5]).tolist() == [False]
+    assert fits([500_000], [100_000], q=[5], n=5).tolist() == [True]
+    assert fits([500_000], [100_000], n=np.int64(5)).tolist() == [True]
+    # Above $131,072 the bound allows the reading error: eight quarters of
+    # $41,666.67 make $333,333.36, read within 2 cents.
+    assert fits([33_333_336], [4_166_667], q=[8], n=8).tolist() == [True]
+    assert fits([33_333_350], [4_166_667], n=8).tolist() == [False]
+
+
+def test_default_is_four_quarters():
+    b, h, s, c, q = REAL.T
+    assert (fits(b, h, s, c, q) == fits(b, h, s, c, q, n=4)).all()
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [dict(s=[50_000]), dict(c=[100_000]), dict(s=[50_000], c=[100_000])],
+    ids=["second", "consecutive", "both"],
+)
+def test_second_and_consecutive_quarters_need_four_quarters(inputs):
+    with pytest.raises(ValueError):
+        fits([150_000], [100_000], n=8, **inputs)
+
+
+@pytest.mark.parametrize("n", [0, -4])
+def test_base_period_needs_a_quarter(n):
+    with pytest.raises(ValueError):
+        fits([100_000], [100_000], n=n)
+
+
+@pytest.mark.parametrize("n", [4.0, 4.5, True, np.True_, "4", None])
+def test_base_period_length_is_a_whole_number(n):
+    with pytest.raises(TypeError):
+        fits([100_000], [100_000], n=n)
 
 
 def test_reading_error_is_zero_below_the_float32_cent_limit():

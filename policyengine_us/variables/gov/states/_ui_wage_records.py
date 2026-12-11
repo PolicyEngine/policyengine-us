@@ -8,30 +8,32 @@ wages Q. Some combinations of these inputs cannot come from any real wage
 record, such as zero wages in every quarter with positive base-period wages. A
 model that reads only some of the inputs can pay a benefit on such a record.
 ui_wage_record_fits rejects those records. It checks the necessary
-conditions listed below for a four-quarter record with wages; it is not a
-statutory eligibility condition. Inputs are real numbers in dollars, except
-the count Q.
+conditions listed below for a record with wages; it is not a statutory
+eligibility condition. Inputs are real numbers in dollars, except the count Q.
 
-The check assumes a base period of four calendar quarters, as the standard
-and alternative base periods are. A base period extended beyond four quarters,
-which some states allow a claimant who could not work for a time, is not
-modeled, and its wages can exceed 4H. Write the four quarters' wages, in
-calendar order, as q1, q2, q3 and q4, each at least zero. Every real record
-with wages then satisfies these identities. They are necessary conditions
-only: a record that meets them all need not be possible.
+The base period spans at most n calendar quarters, where n is
+max_base_period_quarters: four by default, as the standard and alternative
+base periods are. A state whose law extends the base period past four
+quarters, as some do for a claimant who could not work for a time, passes the
+most quarters the extended period can span. Then only B <= nH and the range
+of Q widen, and S and C, whose identities below assume four quarters, cannot
+be passed. Write the quarters' wages, in calendar order, as q1 to qn, each at
+least zero. Every real record with wages then satisfies these identities.
+They are necessary conditions only: a record that meets them all need not be
+possible.
 
 - H > 0. Positive base-period wages need a positive highest quarter. A record
   with no wages fails too, since such a claimant qualifies in no state.
-- H <= B <= 4H, since B adds four quarters, none above H.
-- With S: 0 <= S <= H, H + S <= B and B <= H + 3S, since the two other
-  quarters are each at most S. S = 0 means wages in one quarter, so B = H
-  (in read cents; see below).
-- With C: H <= C, since the highest quarter and a neighbour form a
+- H <= B <= nH, since B adds n quarters, none above H.
+- With S (n = 4): 0 <= S <= H, H + S <= B and B <= H + 3S, since the two
+  other quarters are each at most S. S = 0 means wages in one quarter, so
+  B = H (in read cents; see below).
+- With C (n = 4): H <= C, since the highest quarter and a neighbour form a
   consecutive pair; C <= H + S (or C <= 2H without S), since no two quarters
   add to more than the two highest; C <= B; and B <= 2C, since q1 + q2 and
   q3 + q4 are both consecutive pairs.
 - With Q, counting the quarters with any wages: Q is a whole number from 0 to
-  4, and B <= Q x H, since each quarter with wages has at most H. Q = 1 means
+  n, and B <= Q x H, since each quarter with wages has at most H. Q = 1 means
   B = H (in read cents), and with B >= H > 0, Q = 0 fails.
 
 Pass S, C or Q when a formula behind the state's eligibility test or benefit
@@ -118,6 +120,7 @@ def ui_wage_record_fits(
     second_high_quarter_wages=None,
     highest_two_consecutive_quarter_wages=None,
     quarters_with_wages=None,
+    max_base_period_quarters=4,
 ):
     """False where each person's wage inputs cannot come from a real base
     period with wages, under the identities in the module docstring. True
@@ -126,14 +129,29 @@ def ui_wage_record_fits(
     Pass base-period and high-quarter wages, and the second-highest quarter's
     wages, the highest two consecutive quarters' wages and the number of
     base-period quarters with any wages where a formula behind the state's
-    eligibility test or benefit reads them. Leave the others out. Returns a
-    bool array.
+    eligibility test or benefit reads them. Leave the others out. Pass
+    max_base_period_quarters only where the state's law can extend the base
+    period past four quarters. Returns a bool array.
     """
+    n = max_base_period_quarters
+    if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)):
+        raise TypeError("max_base_period_quarters must be a whole number")
+    n = int(n)
+    if n < 1:
+        raise ValueError("max_base_period_quarters must be at least 1")
+    if n != 4 and (
+        second_high_quarter_wages is not None
+        or highest_two_consecutive_quarter_wages is not None
+    ):
+        raise ValueError(
+            "The second-quarter and consecutive-quarter identities assume a "
+            "four-quarter base period"
+        )
     # A non-finite or negative B or H reads as at most zero cents, so H >= 1
     # cent and H <= B reject it without a validity flag.
     b, b_error, _ = _read(base_period_wages)
     h, h_error, _ = _read(high_quarter_wages)
-    fits = (h >= 1) & (h <= b) & (b - 4 * h <= b_error + 4 * h_error)
+    fits = (h >= 1) & (h <= b) & (b - n * h <= b_error + n * h_error)
     # The two highest quarters, for C <= H + S, or C <= 2H without S.
     top_two, top_two_error = 2 * h, 2 * h_error
 
@@ -164,7 +182,7 @@ def ui_wage_record_fits(
         with np.errstate(all="ignore"):
             count = np.asarray(quarters_with_wages, dtype=np.float64)
             finite = np.where(np.isfinite(count), count, -1.0)
-            whole = (finite == np.round(finite)) & (finite >= 0) & (finite <= 4)
+            whole = (finite == np.round(finite)) & (finite >= 0) & (finite <= n)
         q = _as_ints(np.where(whole, finite, 0.0))
         fits = (
             fits & whole & (b - q * h <= b_error + q * h_error) & ((q != 1) | (b == h))
