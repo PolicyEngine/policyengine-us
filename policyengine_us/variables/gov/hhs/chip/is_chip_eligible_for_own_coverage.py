@@ -11,7 +11,14 @@ class is_chip_eligible_for_own_coverage(Variable):
         "from-conception-to-end-of-pregnancy (FCEP) option covers the unborn "
         "child, not the pregnant person, so eligibility under it is left out. "
         "The model records that eligibility on the pregnant person because it "
-        "has no unborn-child entity."
+        "has no unborn-child entity. When the pregnant person reports no other "
+        "coverage, the model shows the unborn child's CHIP and her premium tax "
+        "credit as both available, as CMS SHO #14-002 allows where a state "
+        "does not limit unborn-child CHIP on the woman's other creditable "
+        "coverage. A reported Marketplace plan turns the unborn child option "
+        "off (has_chip_disqualifying_health_coverage), so after enrollment "
+        "she has one or the other. Limits individual states set are not "
+        "modeled."
     )
     reference = (
         # CMS SHO #14-002: because unborn child coverage covers the unborn

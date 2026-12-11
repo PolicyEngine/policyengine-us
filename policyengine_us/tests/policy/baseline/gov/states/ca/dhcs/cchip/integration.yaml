@@ -279,7 +279,7 @@
     ca_cchip_eligible: [false, false, false]
     chip_category: [NONE, PREGNANT_FCEP, NONE]
     chip: [0, 13_119.89, 0]
-    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002, page 5).
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
     is_aca_ptc_eligible: [true, true, false]
 
 - name: Case 8, Santa Clara County child with employer coverage gets no CCHIP.
@@ -458,7 +458,7 @@
     # income test (80,000 exceeds 1.85 x FPG for four) with no Medi-Cal,
     # SNAP or TANF categorical path.
     wic: [0, 0, 0]
-    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002, page 5).
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
     is_aca_ptc_eligible: [true, true, false]
 
 - name: Case 12, pregnant-parent household preserves Medi-Cal, CARE and WIC for child age 3.
@@ -506,7 +506,7 @@
     # The 3-year-old is WIC categorically eligible through Medi-Cal enrollment;
     # the pregnant spouse is above the WIC income limit with no categorical path.
     wic_category: [NONE, PREGNANT, CHILD]
-    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002, page 5).
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
     is_aca_ptc_eligible: [true, true, false]
 
 # Cases 13 to 18 sit at the published monthly Medi-Cal child ceiling for three
@@ -819,7 +819,7 @@
     ca_cchip_eligible: [false, false, false]
     chip_category: [NONE, NONE, PREGNANT_FCEP]
     chip: [0, 0, 13_119.89]
-    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002, page 5).
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
     is_aca_ptc_eligible: [true, true, true]
 
 - name: Case 21, pregnant parent with employer insurance is excluded from MCAP while the child receives Medi-Cal.

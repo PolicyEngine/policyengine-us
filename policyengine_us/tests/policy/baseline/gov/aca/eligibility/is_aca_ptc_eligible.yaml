@@ -1095,7 +1095,7 @@
     aca_ptc_income_eligible: false
     is_aca_ptc_eligible: [false]
 
-# CMS SHO #14-002, page 5: CHIP coverage under the unborn child option covers
+# CMS SHO #14-002: CHIP coverage under the unborn child option covers
 # the unborn child, so it "does not result in the pregnant woman's
 # ineligibility for an APTC". The model records that eligibility on the
 # pregnant person, as chip_category PREGNANT_FCEP.
@@ -1128,3 +1128,18 @@
     is_chip_eligible: true
     is_chip_eligible_for_own_coverage: false
     is_aca_ptc_eligible: true
+
+# Standard pregnancy CHIP is the pregnant person's own coverage, so it still
+# bars the credit (26 CFR 1.36B-2(c)(2)(i)).
+- name: A pregnant person eligible for standard pregnancy CHIP cannot get the premium tax credit.
+  period: 2025
+  input:
+    chip_category: PREGNANT_STANDARD
+    is_medicaid_eligible: false
+    is_aca_eshi_eligible: false
+    is_medicare_eligible: false
+    aca_magi_fraction: 2.0
+  output:
+    is_chip_eligible: true
+    is_chip_eligible_for_own_coverage: true
+    is_aca_ptc_eligible: false
