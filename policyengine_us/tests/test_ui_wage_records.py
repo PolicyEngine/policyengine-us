@@ -7,6 +7,7 @@ outside an identity must fail below $131,072, where float32 holds every cent.
 """
 
 import itertools
+import warnings
 
 import numpy as np
 import pytest
@@ -34,6 +35,8 @@ QUARTER_CENTS = [
     262_144_03,
     999_999_99,
     1_048_576_07,
+    10_000_000_01,
+    999_999_999_99,
 ]
 OPTIONAL = ("second", "consecutive", "quarters")
 
@@ -70,7 +73,7 @@ def real_records():
         quarters = [int(rng.choice(QUARTER_CENTS)) for _ in range(4)]
         if any(quarters):
             records.append(record(quarters))
-    for scale in (10_000_00, 200_000_00, 2_000_000_00):
+    for scale in (10_000_00, 200_000_00, 2_000_000_00, 1_000_000_000_00):
         for _ in range(4_000):
             quarters = [int(x) for x in rng.integers(0, scale, 4)]
             quarters[int(rng.integers(0, 4))] = max(quarters) or 1
@@ -133,6 +136,13 @@ def test_high_earner_with_equal_quarters_fits():
     ]
 
 
+def test_high_wages_past_the_reading_error_fail():
+    # $166,666.70 is stored as $166,666.703125 and read as 16,666,670 cents,
+    # two cents over 4 x 4,166,667. Base-period wages have a one-cent reading
+    # error and high-quarter wages none, so the record fails.
+    assert fits([16_666_670], [4_166_667]).tolist() == [False]
+
+
 # Impossible records one cent outside each identity, beside the record on its
 # boundary, all below $131,072. Amounts in cents: (B, H, S, C, Q).
 BOUNDARIES = {
@@ -177,13 +187,21 @@ BOUNDARIES = {
         (12_000_00, 5_000_00, None, 6_000_00, None),
         (12_000_01, 5_000_00, None, 6_000_00, None),
     ),
-    "base at most quarters times high": (
-        (10_000_00, 5_000_00, None, None, 2),
-        (10_000_01, 5_000_00, None, None, 2),
-    ),
     "one quarter means base equals high": (
         (5_000_00, 5_000_00, None, None, 1),
         (5_000_01, 5_000_00, None, None, 1),
+    ),
+    "base at most two quarters times high": (
+        (10_000_00, 5_000_00, None, None, 2),
+        (10_000_01, 5_000_00, None, None, 2),
+    ),
+    "base at most three quarters times high": (
+        (15_000_00, 5_000_00, None, None, 3),
+        (15_000_01, 5_000_00, None, None, 3),
+    ),
+    "a zero second quarter means base equals high": (
+        (5_000_00, 5_000_00, 0, None, None),
+        (5_000_01, 5_000_00, 0, None, None),
     ),
     "at most four quarters": (
         (20_000_00, 5_000_00, None, None, 4),
@@ -203,10 +221,24 @@ def test_one_cent_outside_each_identity_fails(identity):
     assert fits(*one(outside)).tolist() == [False], outside
 
 
-def test_zero_or_missing_optional_inputs_add_no_identity():
-    # A zero second quarter, consecutive pair or quarter count is read as not
-    # supplied, so these records are checked on B and H alone.
-    assert fits([20_000_00], [5_000_00], [0], [0], [0]).tolist() == [True]
+def test_missing_optional_inputs_add_no_identity():
+    # An input left out adds no identity, so this record is checked on B and
+    # H alone.
+    assert fits([20_000_00], [5_000_00]).tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        # Base-period wages above the high quarter need a second quarter, a
+        # consecutive pair and a quarter count above zero.
+        (12_000_00, 8_000_00, 0, None, None),
+        (5_000_00, 5_000_00, None, 0, None),
+        (5_000_00, 5_000_00, None, None, 0),
+    ],
+)
+def test_passed_zero_is_a_real_zero(values):
+    assert fits(*one(values)).tolist() == [False]
 
 
 @pytest.mark.parametrize(
@@ -220,6 +252,72 @@ def test_zero_or_missing_optional_inputs_add_no_identity():
 )
 def test_negative_inputs_fail(values):
     assert fits(*one(values)).tolist() == [False]
+
+
+def test_fractions_below_a_cent_and_of_a_quarter_fail():
+    dollars = np.float32([100])
+    # A negative second quarter that rounds to zero cents is still negative.
+    assert ui_wage_record_fits(dollars, dollars, np.float32([-0.004])).tolist() == [
+        False
+    ]
+    for count in (-0.5, 0.5, 2.5):
+        assert ui_wage_record_fits(
+            dollars, dollars, quarters_with_wages=np.float64([count])
+        ).tolist() == [False]
+
+
+INPUT_NAMES = (
+    "base_period_wages",
+    "high_quarter_wages",
+    "second_high_quarter_wages",
+    "highest_two_consecutive_quarter_wages",
+    "quarters_with_wages",
+)
+VALID = dict(zip(INPUT_NAMES, (10_000.0, 5_000.0, 5_000.0, 10_000.0, 2)))
+
+
+@pytest.mark.parametrize("name", INPUT_NAMES)
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
+def test_non_finite_inputs_fail_without_warnings(name, value):
+    inputs = {k: np.asarray([v], dtype=np.float32) for k, v in VALID.items()}
+    assert ui_wage_record_fits(**inputs).tolist() == [True]
+    inputs[name] = np.asarray([value], dtype=np.float32)
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        assert ui_wage_record_fits(**inputs).tolist() == [False]
+
+
+def test_huge_records_fit_without_overflow():
+    # Four quarters of 2**78 dollars, and four of a quarter of float32's
+    # largest finite value, are real records whose error budgets pass int64.
+    for quarter in (np.float32(2.0**78), np.finfo(np.float32).max / 4):
+        quarter = np.float32(quarter)
+        with warnings.catch_warnings(), np.errstate(all="raise"):
+            warnings.simplefilter("error")
+            result = ui_wage_record_fits(
+                np.float32([4 * np.float64(quarter)]),
+                np.float32([quarter]),
+                np.float32([quarter]),
+                np.float32([2 * np.float64(quarter)]),
+                np.int32([4]),
+            )
+        assert result.tolist() == [True]
+
+
+def test_scalar_and_empty_inputs():
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        scalar = ui_wage_record_fits(100.0, 100.0, 0.0, 100.0, 1)
+        empty = ui_wage_record_fits(
+            np.zeros(0, np.float32),
+            np.zeros(0, np.float32),
+            np.zeros(0, np.float32),
+            np.zeros(0, np.float32),
+            np.zeros(0, np.int32),
+        )
+    assert scalar.shape == () and bool(scalar)
+    assert not bool(ui_wage_record_fits(400.01, 100.0))
+    assert empty.shape == (0,) and empty.dtype == bool
 
 
 def test_zero_quarters_with_positive_base_period_wages_fail():
@@ -238,12 +336,12 @@ def test_no_wages_fail():
 
 
 def test_each_person_is_checked_on_their_own_inputs():
-    # One person supplies only B and H, another all inputs.
+    # Wages in one quarter; one cent over B <= H + 3S; four quarters.
     result = fits(
-        [20_000_00, 14_000_01],
-        [5_000_00, 5_000_00],
-        [0, 3_000_00],
-        [0, 8_000_00],
-        [0, 4],
+        [5_000_00, 14_000_01, 14_000_00],
+        [5_000_00, 5_000_00, 5_000_00],
+        [0, 3_000_00, 3_000_00],
+        [5_000_00, 8_000_00, 8_000_00],
+        [1, 4, 4],
     )
-    assert result.tolist() == [True, False]
+    assert result.tolist() == [True, False, True]
