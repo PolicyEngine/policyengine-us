@@ -1,9 +1,10 @@
 """Tests of the shared state UI wage-record consistency check.
 
 Real records come from four quarters of whole-cent wages, stored as float32
-the way PolicyEngine Core stores float inputs. Every real record must fit,
-with any combination of the optional inputs. Impossible records one cent
-outside an identity must fail below $131,072, where float32 holds every cent.
+the way PolicyEngine Core stores float inputs. Every real record with wages
+must fit, with any combination of the optional inputs. Impossible records one
+cent outside an identity must fail below $131,072, where rounding the stored
+value recovers every cent.
 """
 
 import itertools
@@ -141,6 +142,29 @@ def test_high_wages_past_the_reading_error_fail():
     # two cents over 4 x 4,166,667. Base-period wages have a one-cent reading
     # error and high-quarter wages none, so the record fails.
     assert fits([16_666_670], [4_166_667]).tolist() == [False]
+    # C reads 16,666,670, two cents over H + S = 16,666,668, against C's
+    # one-cent error.
+    assert fits([16_666_670], [8_333_334], [8_333_334], [16_666_670]).tolist() == [
+        False
+    ]
+    # B reads 64,321,644, eight cents over H + 3S = 64,321,636, against
+    # errors of 3 (B) + 1 (H) + 3 x 1 (S) = 7 cents.
+    assert fits([64_321_644], [25_000_000], [13_107_212]).tolist() == [False]
+
+
+def test_two_input_identities_are_exact_at_high_wages():
+    # Reading keeps order and equality. $131,072.03 reads 13,107,203 cents
+    # and $131,072.02 reads 13,107,202, so a high quarter one cent above
+    # base-period wages fails although both have a one-cent reading error.
+    assert fits([13_107_202], [13_107_203]).tolist() == [False]
+    # Wages in one quarter (S = 0 or Q = 1) need B = H exactly.
+    assert fits([13_107_202], [13_107_200], s=[0]).tolist() == [False]
+    assert fits([13_107_202], [13_107_200], q=[1]).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], [0], [13_107_202], [1]).tolist() == [True]
+    # S one cent above H ($131,072.03 against $131,072.02), with B = H + S.
+    assert fits([26_214_405], [13_107_202], [13_107_203]).tolist() == [False]
+    # C one cent above B, with B = H.
+    assert fits([13_107_202], [13_107_202], c=[13_107_203]).tolist() == [False]
 
 
 # Impossible records one cent outside each identity, beside the record on its
@@ -273,15 +297,28 @@ INPUT_NAMES = (
     "highest_two_consecutive_quarter_wages",
     "quarters_with_wages",
 )
-VALID = dict(zip(INPUT_NAMES, (10_000.0, 5_000.0, 5_000.0, 10_000.0, 2)))
+# Wages in two quarters, and wages in one quarter (where S = 0).
+VALID_RECORDS = [
+    dict(zip(INPUT_NAMES, (10_000.0, 5_000.0, 5_000.0, 10_000.0, 2))),
+    dict(zip(INPUT_NAMES, (5_000.0, 5_000.0, 0.0, 5_000.0, 1))),
+]
+
+
+# A signalling NaN, which warns when widened to float64 unless masked first.
+SIGNALLING_NAN = np.array([0x7F800001], dtype=np.uint32).view(np.float32)
 
 
 @pytest.mark.parametrize("name", INPUT_NAMES)
-@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
-def test_non_finite_inputs_fail_without_warnings(name, value):
-    inputs = {k: np.asarray([v], dtype=np.float32) for k, v in VALID.items()}
+@pytest.mark.parametrize(
+    "value",
+    [np.float32(np.nan), np.float32(np.inf), np.float32(-np.inf), SIGNALLING_NAN[0]],
+    ids=["nan", "inf", "-inf", "signalling_nan"],
+)
+@pytest.mark.parametrize("record", VALID_RECORDS, ids=["two_quarters", "one_quarter"])
+def test_non_finite_inputs_fail_without_warnings(name, value, record):
+    inputs = {k: np.asarray([v], dtype=np.float32) for k, v in record.items()}
     assert ui_wage_record_fits(**inputs).tolist() == [True]
-    inputs[name] = np.asarray([value], dtype=np.float32)
+    inputs[name] = np.full(1, value, dtype=np.float32)
     with warnings.catch_warnings(), np.errstate(all="raise"):
         warnings.simplefilter("error")
         assert ui_wage_record_fits(**inputs).tolist() == [False]
