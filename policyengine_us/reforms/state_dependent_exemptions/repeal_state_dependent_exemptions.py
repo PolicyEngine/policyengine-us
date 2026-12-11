@@ -19,6 +19,21 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
 
         return formula
 
+    def keep_ks_stillbirth_exemptions_formula(variable):
+        def formula(tax_unit, period, parameters):
+            if not repeal_in_effect(parameters, period):
+                return variable.get_formula(period)(tax_unit, period, parameters)
+            # K.S.A. 79-32,121(a)(4)(A) gives the newborn exemption as an
+            # additional exemption for a dependent, so the repeal drops it. The
+            # (a)(4)(B) stillbirth exemption goes to the parent and stays, as
+            # Michigan's stillborn exemption does.
+            p = parameters(period).gov.states.ks.tax.income.exemptions.unborn_child
+            if not p.in_effect:
+                return 0
+            return p.amount * tax_unit("tax_unit_stillborn_children", period)
+
+        return formula
+
     class hi_regular_exemptions(Variable):
         value_type = float
         entity = TaxUnit
@@ -390,40 +405,6 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 adult_count + hoh_bonus
             ) * exemption.personal + additional_count * exemption.additional
 
-    class ks_exemptions(Variable):
-        value_type = float
-        entity = TaxUnit
-        label = "Kansas exemptions amount"
-        unit = USD
-        definition_period = YEAR
-        reference = "https://law.justia.com/codes/kansas/chapter-79/article-32/section-79-32-121/"
-        defined_for = StateCode.KS
-
-        def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states.ks.tax.income.exemptions
-            veteran_exemptions_count = add(
-                tax_unit,
-                period,
-                ["ks_disabled_veteran_exemptions_eligible_person"],
-            )
-            veterans_exemption_amount = (
-                veteran_exemptions_count * p.disabled_veteran.base
-            )
-            if p.by_filing_status.in_effect:
-                filing_status = tax_unit("filing_status", period)
-                base_amount = p.by_filing_status.amount[filing_status]
-                head_of_household = (
-                    filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
-                )
-                hoh_additional = (
-                    head_of_household * p.by_filing_status.hoh_additional_amount
-                )
-                return base_amount + veterans_exemption_amount + hoh_additional
-            # K.S.A. 79-32,121(a) with IRC 151(d)(2): each filer whom no one
-            # else may claim keeps an exemption, as in ks_count_exemptions.
-            adults = tax_unit("head_spouse_count_not_dependent_elsewhere", period)
-            return adults * p.consolidated.amount + veterans_exemption_amount
-
     class ma_income_tax_exemption_threshold(Variable):
         value_type = float
         entity = TaxUnit
@@ -596,12 +577,24 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                     self.get_variable("in_adoption_exemption")
                 )
 
+            class ks_dependent_exemptions(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("ks_dependent_exemptions")
+                )
+
+            class ks_unborn_child_exemptions(Variable):
+                formula = keep_ks_stillbirth_exemptions_formula(
+                    self.get_variable("ks_unborn_child_exemptions")
+                )
+
             for variable in (
                 de_dependent_personal_credit_units,
                 mi_dependent_exemptions,
                 ma_part_b_dependent_exemption,
                 in_additional_exemptions,
                 in_adoption_exemption,
+                ks_dependent_exemptions,
+                ks_unborn_child_exemptions,
             ):
                 self.update_variable(variable)
             self.update_variable(hi_regular_exemptions)
@@ -617,7 +610,6 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             self.update_variable(ca_exemptions)
             self.update_variable(ga_exemptions)
             self.update_variable(in_base_exemptions)
-            self.update_variable(ks_exemptions)
             self.update_variable(ma_income_tax_exemption_threshold)
             self.update_variable(wi_base_exemption)
             self.update_variable(ia_exemption_credit)
