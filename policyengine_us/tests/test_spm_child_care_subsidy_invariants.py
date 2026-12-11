@@ -15,9 +15,9 @@ expenses and C the earnings cap:
 
     expense(S) = min(W + max(E - S, 0), C)
 
-Every unit uses its unit-level spm_unit_pre_subsidy_childcare_expenses for
-regular care; person-level pre_subsidy_childcare_expenses does not reach the
-SPM expense.
+Every unit uses its unit-level spm_unit_pre_subsidy_childcare_expenses as the
+regular bill. Person-level pre_subsidy_childcare_expenses is not read as the
+regular bill, though state programs can read it to set the subsidy.
 A direct spm_unit_capped_work_childcare_expenses input overrides the expense.
 These properties cover units that calculate the expense.
 
@@ -31,8 +31,9 @@ For every SPM unit:
    subsidy leaves spm_unit_benefits unchanged and raises spm_unit_net_income
    by exactly expense(0) - expense(S). So this direct effect is never negative
    and never exceeds the subsidy.
-4. A subsidy of zero leaves the expense at min(W + max(E, 0), C), the formula
-   before this rule, in every state.
+4. A subsidy of zero leaves the expense at min(W + max(E, 0), C) in every
+   state. With no separate after-school bill, that is the formula before this
+   rule.
 5. No program is counted twice. From 2024, the shared spm_unit_benefits
    formula excludes every child care subsidy, and all of them reach
    child_care_subsidies. household_state_benefits counts them only through
