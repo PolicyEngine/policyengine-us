@@ -811,7 +811,7 @@
     # Child with a disability: limit max(1,300.00, 957.67) = $1,300.00.
     # Sibling, Zone 1 center toddler: 248 * 52 / 12 = $1,074.67.
     # min(2,600.00, 1,300.00 + 1,074.67) = $2,374.67
-    # Fee for three at 20,000 / 27,320 = 73% of the guideline: 5%, $82.33.
+    # Fee for three at 20,000 / 26,650 = 75% of the 2025 guideline: 5%, $82.33.
     # 2,374.67 - 82.33 = $2,292.33
     ga_caps: 2_292.33
 
