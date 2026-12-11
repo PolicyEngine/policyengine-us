@@ -1,5 +1,6 @@
-# Qualified immigration statuses: citizens, LPRs, and humanitarian statuses
-# approximating PRUCOL are eligible; UNDOCUMENTED, DACA, and TPS are not.
+# Qualified immigration statuses include citizens, LPRs, and statuses
+# approximating PRUCOL. Section 4.4.3 of the revised standards expressly
+# includes DACA recipients.
 - name: Citizens are eligible
   period: 2026-01
   input:
@@ -40,12 +41,56 @@
   output:
     ca_marin_general_relief_immigration_status_eligible_person: false
 
-- name: DACA recipients are ineligible
+- name: DACA recipients are eligible under the revised standards
   period: 2026-01
   input:
     in_marin: true
     immigration_status: DACA
   output:
+    ca_marin_general_relief_immigration_status_eligible_person: true
+
+- name: New DACA applicant qualifies in July 2025
+  period: 2025-07
+  input:
+    people:
+      person1:
+        age:
+          2025: 30
+        immigration_status:
+          2025: DACA
+    households:
+      household:
+        members: [person1]
+        county_str:
+          2025: MARIN_COUNTY_CA
+        state_code_str:
+          2025: CA
+    tax_units:
+      tax_unit:
+        members: [person1]
+    families:
+      family:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+  output:
+    # Revised standards sections 4.4.3 (DACA) and 1.3 (single maximum aid).
+    ca_marin_general_relief_immigration_status_eligible_person: true
+    ca_marin_general_relief_eligible: true
+    ca_marin_general_relief: 387
+
+- name: Preserve the earlier modeled PRUCOL status list in June 2025
+  period: 2025-06
+  input:
+    in_marin:
+      2025: true
+    immigration_status:
+      2025: DACA
+    age:
+      2025: 30
+  output:
+    # The older standards do not enumerate DACA; keep the prior approximation.
     ca_marin_general_relief_immigration_status_eligible_person: false
 
 - name: TPS holders are ineligible

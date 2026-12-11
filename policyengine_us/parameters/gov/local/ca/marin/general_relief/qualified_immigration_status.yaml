@@ -1,5 +1,18 @@
 description: Marin County considers these statuses as qualified immigrants under the General Relief program.
 values:
+  # Section II.E of the earlier standards names PRUCOL without enumerating
+  # specific statuses. Preserve the prior modeled approximation.
+  2025-01-01:
+    - CITIZEN
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - CUBAN_HAITIAN_ENTRANT
+    - DEPORTATION_WITHHELD
+    - CONDITIONAL_ENTRANT
+    - PAROLED_ONE_YEAR
+  # Section 4.4.3 of the revised standards explicitly includes DACA in PRUCOL.
+  # The revised standards apply to new applicants from July 1, 2025.
   2025-07-01:
     - CITIZEN
     - LEGAL_PERMANENT_RESIDENT
@@ -9,15 +22,15 @@ values:
     - DEPORTATION_WITHHELD
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
-    # The Standards require US citizenship, legal permanent residency, or
-    # permanently residing in the United States under color of law (PRUCOL).
-    # We do not track a PRUCOL flag at the moment, so PRUCOL is approximated
-    # with the available humanitarian statuses above. UNDOCUMENTED, DACA, and
-    # TPS are excluded.
+    - DACA
 metadata:
   unit: list
   period: year
   label: Marin County General Relief qualified immigration statuses
   reference:
+    - title: Marin County General Relief Standards of Aid and Regulations, Section 4.4.3 PRUCOL
+      href: https://marin.granicus.com/MetaViewer.php?clip_id=12591&meta_id=1377147&view_id=33#page=19
+    - title: Marin County, County General Relief Transitions to Board-Approved Standards of Aid Regulations (effective July 1, 2025)
+      href: https://www.marincounty.gov/news-releases/county-general-relief-transitions-board-approved-standards-aid-regulations
     - title: Marin County General Relief Program Policies and Standards, Section II.E Citizenship
       href: https://marin.granicus.com/DocumentViewer.php?file=marin_ce4ed1aaf509aaf7176c360d26f8f1c6.pdf#page=10
