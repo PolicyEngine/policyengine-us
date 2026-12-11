@@ -15,7 +15,7 @@ class wa_eceap_child_support_paid(Variable):
         "with different parents or guardians apply from the same SPM unit, "
         "the deduction applies to the shared family income, not separately "
         "to each applicant. Per-applicant assessment is tracked in "
-        "PER_APPLICANT_ISSUE."
+        "https://github.com/PolicyEngine/policyengine-us/issues/12304."
     )
     reference = (
         "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=45",
