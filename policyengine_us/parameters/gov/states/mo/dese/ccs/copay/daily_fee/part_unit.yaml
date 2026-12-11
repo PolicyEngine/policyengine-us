@@ -9,51 +9,53 @@ metadata:
   period: day
   label: Missouri Child Care Subsidy part unit daily sliding fee
   reference:
+    - title: October 2023 Child Care Eligibility Income Guidelines and Sliding Fee Chart
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2023/09/October%202023%20Child%20Care%20Subsidy%20Income%20Limits%20and%20Sliding%20Fee%20Chart%20DESE_0.pdf
     - title: November 2025 Child Care Eligibility Income Guidelines and Sliding Fee Chart
       href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/10/10.2025%20Income%20Eligibility%20Table%20%282%29.pdf#page=1
 
 brackets:
   - threshold:
-      2025-10-01: 0
+      2023-10-01: 0
     amount:
-      2025-10-01: 0
+      2023-10-01: 0
   - threshold:
-      2025-10-01: 1
+      2023-10-01: 1
     amount:
-      2025-10-01: 0.25
+      2023-10-01: 0.25
   - threshold:
-      2025-10-01: 2
+      2023-10-01: 2
     amount:
-      2025-10-01: 0.35
+      2023-10-01: 0.35
   - threshold:
-      2025-10-01: 3
+      2023-10-01: 3
     amount:
-      2025-10-01: 0.45
+      2023-10-01: 0.45
   - threshold:
-      2025-10-01: 4
+      2023-10-01: 4
     amount:
-      2025-10-01: 0.9
+      2023-10-01: 0.9
   - threshold:
-      2025-10-01: 5
+      2023-10-01: 5
     amount:
-      2025-10-01: 1.35
+      2023-10-01: 1.35
   - threshold:
-      2025-10-01: 6
+      2023-10-01: 6
     amount:
-      2025-10-01: 1.8
+      2023-10-01: 1.8
   - threshold:
-      2025-10-01: 7
+      2023-10-01: 7
     amount:
-      2025-10-01: 2.25
+      2023-10-01: 2.25
   - threshold:
-      2025-10-01: 8
+      2023-10-01: 8
     amount:
-      2025-10-01: 2.5
+      2023-10-01: 2.5
   - threshold:
-      2025-10-01: 9
+      2023-10-01: 9
     amount:
-      2025-10-01: 2.9
+      2023-10-01: 2.9
   - threshold:
-      2025-10-01: 10
+      2023-10-01: 10
     amount:
-      2025-10-01: 3.3
+      2023-10-01: 3.3
