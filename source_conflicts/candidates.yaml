@@ -10036,6 +10036,54 @@ candidates:
     Form SSA-1099 box 5; neither source says how to split the subtractions. Military retirement pay is not among the
     credit's income sources because PE-US subtracts all of it under subd. 21. Open PR 10722 adds a 2025 test that counts
     $35,000 of a spouse's taxable title II benefits; under this reading Minnesota subtracts all of them at that income.
+- id: us-mn:wfc-separated-spouse-exception-2021-2022
+  program: income-tax
+  years:
+    from: 2021
+    to: 2022
+    type: tax
+  question: Can a married filer filing separately who meets the federal separated-spouse exception claim the 2021 or
+    2022 working family credit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0671, subd. 1(a) (2021 and 2022 editions)
+    url: https://www.revisor.mn.gov/statutes/2022/cite/290.0671#stat.290.0671.1
+  - kind: statute
+    citation: Laws 2023, ch. 1, sec. 5 (Minn. Stat. 290.01, subd. 31, and its effective date)
+    url: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/1/#laws.0.5.0
+  - kind: statute
+    citation: American Rescue Plan Act of 2021, sec. 9623(a) and (c), PDF pages 150-151
+    url: https://www.congress.gov/117/bills/hr1319/BILLS-117hr1319enr.pdf#page=151
+  - kind: instructions
+    citation: 2021 Schedule M1WFC instructions, "Am I eligible?", PDF page 2
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1wfc_21.pdf#page=2
+  - kind: instructions
+    citation: 2022 Schedule M1WFC instructions, "Am I eligible?", PDF page 2
+    url: https://www.revenue.state.mn.us/sites/default/files/2025-06/m1wfc-22-0.pdf#page=2
+  readings:
+    statute: 'Subdivision 1(a) says that "to receive a credit, a taxpayer must be eligible for a credit under section 32
+      of the Internal Revenue Code". Laws 2023, ch. 1, sec. 5 moved the Internal Revenue Code date in 290.01, subd. 31
+      to December 15, 2022, and "the changes incorporated by federal changes are effective retroactively at the same
+      time the changes were effective for federal purposes." ARPA sec. 9623 added the IRC 32(d)(2) separated-spouse
+      rule, and sec. 9623(c) says "the amendments made by this section shall apply to taxable years beginning after
+      December 31, 2020." A separate filer who lived with a qualifying child for more than half the year and apart from
+      the spouse for the last six months is therefore eligible from 2021.'
+    other: 'Both schedules (Rev. 1/23) list, under "You are not eligible if any of these apply", the line "Your filing
+      status is Married Filing Separately", with no exception.'
+  example: In 2022, a separate filer aged 30 with $20,000 of wages and a 5-year-old qualifying child, who lived apart from
+    the spouse all year, is eligible under the statute and ineligible under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mn/tax/income/credits/cwfc/wfc/eligible/separated_spouse_exception.yaml
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/mn_wfc_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12316
+  state: unreviewed
+  note: Laws 2023, ch. 1 was signed on January 12, 2023, the month both schedules were revised. The exception also
+    governs a separated filer who files as head of household under IRC 7703(b), because IRC 32(d)(2)(A) determines
+    marital status under IRC 7703(a) alone; without a qualifying child that filer is now ineligible for 2021 and 2022
+    too, while the instructions allow head of household filers.
 - id: us-mn:liheap-plan-income-checklist
   program: liheap
   years:
