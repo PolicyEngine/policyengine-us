@@ -69,9 +69,9 @@
         members: [person1, person2]
         state_code: FL
   output:
-    # Max OSS (Redesign, C) = $368.80/month (= 2 * $184.40; 2024-06 Appendix A-12).
-    # Per person = $368.80 / 2 = $184.40/month (same as individual cap).
-    fl_oss_max_oss: [184.40, 184.40]
+    # DCF Appendix A-12 (01/01/2026), January 2025 column: $386.80/couple.
+    # Per person = $386.80 / 2 = $193.40/month.
+    fl_oss_max_oss: [193.40, 193.40]
 
 - name: Case 4, Protected couple max OSS Jan 2025.
   period: 2025-01
@@ -106,3 +106,34 @@
     # Annual per person = $345 * 12 = $4,140.
     # Monthly output = $4,140 / 12 = $345.
     fl_oss_max_oss: [345, 345]
+
+- name: Case 5, Redesign couple max OSS Jan 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+        age: 70
+        is_ssi_eligible: true
+        ssi_claim_is_joint: true
+      person2:
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+        age: 68
+        is_ssi_eligible: true
+        ssi_claim_is_joint: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: FL
+  output:
+    # DCF Appendix A-12 (01/01/2026), January 2026 column: $386.80/couple.
+    fl_oss_max_oss: [193.40, 193.40]

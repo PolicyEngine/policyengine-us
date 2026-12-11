@@ -2,6 +2,8 @@ description: Florida limits the couple Redesign payment to this amount under the
 values:
   2011-01-01: 156.8
   2024-07-01: 368.8
+  # Appendix A-12 (01/01/2026) gives the same couple cap for 2025 and 2026.
+  2025-01-01: 386.8
 
 metadata:
   unit: currency-USD
@@ -12,3 +14,5 @@ metadata:
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/fl.html
     - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2024-07-01 — Redesign Max OSS $156.80(C) at Jan 2023 / Jan 2024 = 2×$78.40; $368.80(C) at Jul 2024 = 2×$184.40)
       href: https://www.myflfamilies.com/sites/default/files/2024-06/Appendix%20A-12.pdf
+    - title: FL DCF Appendix A-12, State Funded Programs Eligibility Standards (01/01/2026), OSS Redesign Standards
+      href: https://ffic.myflfamilies.com/manual/essfiles/30456.pdf#page=1
