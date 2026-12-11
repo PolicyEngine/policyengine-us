@@ -38,9 +38,9 @@
     filing_status: SINGLE
     adjusted_gross_income: 1_206_050
     interest_deduction: 10_000
-    medical_expense_deduction: 400
-    # Minnesota's own casualty loss (Schedule M1SA line 19) is exempt from the
-    # reduction, as medical expenses are.
+    # Minnesota's own medical deduction (M1SA line 4) and casualty loss
+    # (Schedule M1SA line 19) are exempt from the reduction.
+    mn_medical_expense_deduction: 400
     mn_casualty_loss_deduction: 200
     state_code: MN
   output:
@@ -477,3 +477,55 @@
     mn_taxable_income: 178_000
     mn_amt: 0
     mn_income_tax: 12340.99
+
+# Minn. Stat. 290.0122, subd. 6, and 2026 Schedule M1SA lines 1-4: Minnesota
+# deducts medical expenses above 10% of AGI, not the federal 7.5%.
+# https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1
+- name: Medical expenses between 7.5% and 10% of AGI give no Minnesota medical deduction
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    itemized_medical_expenses: 9_000
+    interest_deduction: 10_000
+    state_code: MN
+  output:
+    # Federal: 9,000 - 7.5% x 100,000 = 1,500. Minnesota: 9,000 - 10,000 < 0,
+    # so 0. AGI is below the limitation threshold, so the total is the
+    # 10,000 of interest alone.
+    medical_expense_deduction: 1_500
+    mn_medical_expense_deduction: 0
+    mn_itemized_deductions: 10_000
+
+- name: Medical expenses above 10% of AGI give the Minnesota medical deduction
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    itemized_medical_expenses: 14_000
+    interest_deduction: 10_000
+    state_code: MN
+  output:
+    # Federal: 14,000 - 7,500 = 6,500. Minnesota: 14,000 - 10,000 = 4,000.
+    # Total: 10,000 + 4,000 = 14,000.
+    medical_expense_deduction: 6_500
+    mn_medical_expense_deduction: 4_000
+    mn_itemized_deductions: 14_000
+
+- name: The Minnesota medical deduction stays out of the itemized deduction limitation
+  absolute_error_margin: 0.01
+  period: 2022
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 1_206_050
+    itemized_medical_expenses: 150_000
+    interest_deduction: 10_000
+    state_code: MN
+  output:
+    # Minnesota medical: 150,000 - 10% x 1,206,050 = 29,395. The reduction
+    # applies to the 10,000 of interest only: 80% x 10,000 = 8,000.
+    # Total: 10,000 + 29,395 - 8,000 = 31,395.
+    mn_medical_expense_deduction: 29_395
+    mn_itemized_deductions: 31_395

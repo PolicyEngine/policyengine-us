@@ -141,3 +141,114 @@
     charitable_deduction: 3_500
     mn_charitable_deduction: 3_000
     mn_amt_taxable_income: 96_500
+
+# Minn. Stat. 290.091, subd. 2(a)(2)(ii) keeps the medical deduction allowed
+# in federal alternative minimum taxable income (the federal 7.5% floor),
+# while 2026 M1MT line 9 takes the Minnesota amount (10% floor) from M1SA
+# line 4. The model follows the statute (candidate
+# us-mn:amt-medical-expense-floor).
+- name: Minnesota AMT income keeps the federal medical deduction when expenses are between 7.5% and 10% of AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income: 100_000
+    itemized_medical_expenses: 9_000
+    mn_itemizing: true
+    state_code: MN
+  output:
+    # Federal: 9,000 - 7,500 = 1,500; Minnesota itemized amount 0.
+    # AMT income: 100,000 - 1,500 = 98,500.
+    medical_expense_deduction: 1_500
+    mn_medical_expense_deduction: 0
+    mn_amt_taxable_income: 98_500
+
+- name: Minnesota AMT income keeps the federal medical deduction when expenses exceed 10% of AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income: 100_000
+    itemized_medical_expenses: 14_000
+    mn_itemizing: true
+    state_code: MN
+  output:
+    # Federal: 14,000 - 7,500 = 6,500 (Minnesota: 4,000).
+    # AMT income: 100,000 - 6,500 = 93,500.
+    medical_expense_deduction: 6_500
+    mn_medical_expense_deduction: 4_000
+    mn_amt_taxable_income: 93_500
+
+# Minn. Stat. 290.091, subd. 2(a)(6), as amended by Laws 2026, ch. 128, art. 1,
+# sec. 27; 2026 M1MT line 4 (PDF p. 2).
+# https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=2
+- name: Minnesota AMT income adds the additions that M1MT line 4 takes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income: 200_000
+    mn_additions_included_in_amt: 5_000
+    mn_other_additions: 1_000
+    state_code: MN
+  output:
+    # The regular additions take both inputs: 5,000 + 1,000 = 6,000.
+    mn_additions: 6_000
+    # AMT income takes only the M1MT line 4 additions: 200,000 + 5,000.
+    mn_amt_taxable_income: 205_000
+
+# Minn. Stat. 290.091, subd. 2(a), clauses (ii) and (iv); 2026 M1MT lines 15,
+# 16 and 18 (PDF pp. 1-2).
+- name: Minnesota AMT income subtracts the state refund and the M1MT line 18 subtractions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_tax_unit_head: true
+        salt_refund_income: 1_000
+        military_service_income: 3_000
+        taxable_public_pension_income: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 60_000
+        mn_subtractions_included_in_amt: 2_000
+        mn_other_subtractions: 500
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_active_duty_military_pay_subtraction: 3_000
+    # AGI 60,000 is below the 2026 pension phase-out threshold, and 4,000 is
+    # below the cap.
+    mn_public_pension_subtraction: 4_000
+    # Line 15 (1,000) + line 18 (3,000 + 4,000 + 2,000) = 10,000. The 500 of
+    # other subtractions stays out: 60,000 - 10,000 = 50,000.
+    mn_amt_taxable_income: 50_000
+
+# Schedule M1NC line 1 add-back. Section 290.091 starts from federal AMT
+# income under the Internal Revenue Code as amended through May 1, 2026
+# (290.01, subd. 31), so AMT income includes it too; 2026 M1MT line 4 does not
+# list M1M line 11 (candidate us-mn:amt-early-childhood-educator-addition).
+- name: Minnesota AMT income adds back the early childhood educator deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        educator_expense: 400
+        early_childhood_educator_expense: 400
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Federal deduction: min(400, 350) = 350, all early childhood.
+    mn_early_childhood_educator_expense_addition: 350
+    mn_amt_taxable_income: 100_350
