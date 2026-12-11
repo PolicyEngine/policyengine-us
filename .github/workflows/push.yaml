@@ -512,8 +512,7 @@ jobs:
     needs: ReleaseLock
     name: Full Suite - Microsimulation
     runs-on: ubuntu-latest
-    # The pull request job's limit: see python-tests.yaml.
-    timeout-minutes: 75
+    timeout-minutes: 60
     if: |
       (github.repository == 'PolicyEngine/policyengine-us')
       && (github.event.head_commit.message == 'Update PolicyEngine US')

@@ -176,10 +176,7 @@ jobs:
   Microsimulation:
     name: Full Suite - Microsimulation
     runs-on: ubuntu-latest
-    # 31-34 minutes on main in December 2026. The Social Security projection
-    # tests add about 27 (1,611 s on run 48860954088, which hit the old
-    # 60-minute limit with every test passed).
-    timeout-minutes: 75
+    timeout-minutes: 60
     env:
       PYTHONUNBUFFERED: 1
       PYTEST_ADDOPTS: "--durations=25 -p no:unraisableexception -p no:threadexception"
