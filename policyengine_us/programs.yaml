@@ -3079,6 +3079,17 @@ programs:
     parameter_prefix: gov.states.mo.dolir.unemployment_insurance
     verified_years: "2026"
 
+  - id: mt_ui
+    name: Montana Unemployment Insurance
+    full_name: Montana Unemployment Insurance
+    category: Benefits
+    agency: Montana Department of Labor and Industry
+    status: complete
+    coverage: MT
+    variable: mt_ui
+    parameter_prefix: gov.states.mt.dli.unemployment_insurance
+    verified_years: "2026"
+
   - id: ne_ui
     name: Nebraska Unemployment Insurance
     full_name: Nebraska Unemployment Insurance

@@ -1,3 +1,54 @@
+## [2.221.0] - 2026-12-11
+
+### Added
+
+- Add a shared unemployment insurance benefit-year start day input, and read Wyoming's minimum and maximum weekly benefit and minimum base-period wages on the day the claimant's benefit year begins, for benefit years beginning within the modeled period and on or after July 2, 2023.
+
+
+## [2.220.4] - 2026-12-11
+
+### Changed
+
+- Rebuild Oklahoma unemployment insurance benefits from statute.
+
+
+## [2.220.3] - 2026-12-11
+
+### Fixed
+
+- Correct Georgia CAPS reimbursement rates for Bryan and Dawson counties by assigning them to Zone 2. List Ben Hill, Johnson, and Toombs explicitly in Zone 3.
+
+
+## [2.220.2] - 2026-12-11
+
+### Changed
+
+- Rebuild Pennsylvania unemployment insurance benefits from statute and reject inconsistent base-year wage records.
+
+
+## [2.220.1] - 2026-12-11
+
+### Changed
+
+- Count Montana unemployment insurance in modeled state unemployment compensation from 2026.
+- Rebuild New York unemployment insurance benefits from statute.
+
+### Fixed
+
+- Connecticut unemployment insurance now rejects wage records that no real base period could produce.
+
+
+## [2.220.0] - 2026-12-11
+
+### Added
+
+- Kansas exemption for a dependent born during the year and for a stillbirth, from tax year 2025.
+
+### Fixed
+
+- Kansas income tax: treat a federal surviving spouse as head of household for the standard deduction and 529 subtraction cap, start the top bracket at $46,000 (joint) and $23,000 (other filers), count personal property taxes in itemized deductions, and add 2026 booklet references.
+
+
 ## [2.219.0] - 2026-12-11
 
 ### Added
