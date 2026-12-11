@@ -1,31 +1,72 @@
-- name: Filers who is eligible with taxable property value of $40,000 can get the senior citizens tax credit of $20,000.
+# W. Va. Code §11-21-21(a)(2) and (b)(2)(B) limit the credit to
+# the taxes paid on the first $20,000 of taxable homestead assessment.
+- name: Case 1, eligible filer with $40,000 of taxable assessment at a 1% levy.
   period: 2022
   input:
     wv_taxable_property_value: 40_000
     wv_sctc_eligible: true
+    wv_sctc_property_tax_paid_on_covered_value: 200
   output:
-    wv_sctc: 20_000
-    
-- name: Filers who is ineligible with taxable property value of $20,000 can get the senior citizens tax credit of 0.
+    wv_sctc: 200
+
+- name: Case 2, ineligible filer at the assessment cap receives no credit.
   period: 2022
   input:
     wv_taxable_property_value: 20_000
     wv_sctc_eligible: false
+    wv_sctc_property_tax_paid_on_covered_value: 200
   output:
     wv_sctc: 0
 
-- name: Filers who is eligible with taxable property value of $7,000 can get the senior citizens tax credit of $10,000.
+- name: Case 3, eligible filer with $7,000 of taxable assessment at a 1% levy.
   period: 2022
   input:
     wv_taxable_property_value: 7_000
     wv_sctc_eligible: true
+    wv_sctc_property_tax_paid_on_covered_value: 70
   output:
-    wv_sctc: 7_000
+    wv_sctc: 70
 
-- name: Filers who is ineligible with taxable property value of $7,000 can get the senior citizens tax credit of 0.
+- name: Case 4, ineligible filer below the assessment cap receives no credit.
   period: 2022
   input:
     wv_taxable_property_value: 7_000
     wv_sctc_eligible: false
+    wv_sctc_property_tax_paid_on_covered_value: 70
+  output:
+    wv_sctc: 0
+
+- name: Case 5, only half of the $400 payment is on the covered assessment.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 14_000
+        assessed_property_value: 60_000
+        real_estate_taxes: 400
+    tax_units:
+      tax_unit:
+        members: [person1]
+        # $400 paid on $40,000 after exemption at a uniform 1% levy.
+        # Tax on the first $20,000 is $200, reported on SCTC-A.
+        wv_sctc_property_tax_paid_on_covered_value: 200
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_sctc_eligible: true
+    wv_taxable_property_value: 40_000
+    wv_sctc: 200
+    wv_refundable_credits: 200
+
+- name: Case 6, an assessment without a tax payment generates no credit.
+  period: 2026
+  input:
+    age: 70
+    employment_income: 14_000
+    assessed_property_value: 60_000
+    state_code: WV
   output:
     wv_sctc: 0

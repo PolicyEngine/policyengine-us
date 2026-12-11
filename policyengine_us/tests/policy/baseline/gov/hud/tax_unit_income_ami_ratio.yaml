@@ -1,0 +1,143 @@
+# Los Angeles County (FIPS 06037) has a four-person AMI of $98,200 in HUD's
+# FY2024 income limits.
+
+- name: Case 1, four-person tax unit at exactly 80% of AMI.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 78_560
+      person2:
+        age: 40
+      person3:
+        age: 8
+      person4:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        county_fips: "06037"
+  output:
+    # Four-person factor is 100%, so the adjusted AMI is $98,200.
+    # $78,560 / $98,200 = 0.8.
+    tax_unit_income_ami_ratio: 0.8
+    # 42 U.S.C. 18795a(c)(4)(A): income not less than 80% of AMI gets 50%.
+    high_efficiency_electric_home_rebate_percent_covered: 0.5
+
+- name: Case 2, four-person tax unit at exactly 150% of AMI.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 147_300
+      person2:
+        age: 40
+      person3:
+        age: 8
+      person4:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        county_fips: "06037"
+  output:
+    # $147,300 / $98,200 = 1.5.
+    tax_unit_income_ami_ratio: 1.5
+    # 42 U.S.C. 18795a(c)(4)(A)(i): not greater than 150% of AMI gets 50%.
+    high_efficiency_electric_home_rebate_percent_covered: 0.5
+
+- name: Case 3, one-person tax unit uses the 70% family-size factor.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 54_992
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        county_fips: "06037"
+  output:
+    # Adjusted AMI: $98,200 * 70% = $68,740.
+    # $54,992 / $68,740 = 0.8.
+    tax_unit_income_ami_ratio: 0.8
+
+- name: Case 4, six-person tax unit adds 8% per person above four.
+  period: 2024
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 56_956
+      person2:
+        age: 40
+      person3:
+        age: 12
+      person4:
+        age: 10
+      person5:
+        age: 8
+      person6:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4, person5, person6]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        county_fips: "06037"
+  output:
+    # Factor: 100% + 2 * 8% = 116%; adjusted AMI: $98,200 * 116% = $113,912.
+    # $56,956 / $113,912 = 0.5.
+    tax_unit_income_ami_ratio: 0.5
+
+- name: Case 5, missing county has no AMI, so the ratio falls back to zero.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+  output:
+    tax_unit_income_ami_ratio: 0
+
+- name: Case 6, an entered ratio overrides the formula.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 200_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        tax_unit_income_ami_ratio: 0.5
+    households:
+      household:
+        members: [person1]
+        county_fips: "06037"
+  output:
+    tax_unit_income_ami_ratio: 0.5
+    # Below 80% of AMI, the rebate covers 100% of costs.
+    high_efficiency_electric_home_rebate_percent_covered: 1

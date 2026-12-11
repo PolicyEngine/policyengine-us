@@ -31,6 +31,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        ga_caps_priority_group_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 10_000
     households:
       household:
@@ -63,6 +64,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        ga_caps_priority_group_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 10_000
     households:
       household:
@@ -96,6 +98,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        ga_caps_priority_group_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 10_000
     households:
       household:
@@ -129,6 +132,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        ga_caps_priority_group_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 10_000
     households:
       household:
@@ -168,6 +172,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        ga_caps_priority_group_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 20_000
     households:
       household:
@@ -180,8 +185,9 @@
     ga_caps_family_fee: 82.33
     # Zone 1 center, full time: infant $260/week, preschool $221/week
     ga_caps_maximum_weekly_benefit: [0, 260, 221]
-    # maximum = 481 * 52 / 12 = $2,084.33; charges = 20,000 / 12 = $1,666.67
-    # CAPS payment = min(1,666.67, 2,084.33) - 82.33 = $1,584.33
+    # charges = 20,000 / 12 = $1,666.67, split evenly: $833.33 for each child,
+    # below both maximums ($1,126.67 and $957.67)
+    # CAPS payment = 833.33 + 833.33 - 82.33 = $1,584.33
     ga_caps: 1_584.33
     # weighted rate = (260 * 0.10 + 221 * 0.05) / 481 = 0.07703
     # add-on = 1,584.33 * 0.07703 = $122.04

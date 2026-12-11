@@ -1,4 +1,4 @@
-- name: Dependent child's public pension does not reduce the filer's Nebraska AGI
+- name: Dependent child's CSRS annuity does not reduce the filer's Nebraska AGI
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -11,6 +11,7 @@
         is_tax_unit_dependent: false
       child:
         age: 10
+        csrs_retirement_pay: 10_000
         taxable_public_pension_income: 10_000
         is_tax_unit_head: false
         is_tax_unit_spouse: false
@@ -103,26 +104,30 @@
     ne_subtractions: 0
     ne_agi: 50_000
 
-- name: Only the head's and spouse's public pensions and state tax refunds are subtracted
+- name: Only the head's and spouse's CSRS annuities and state tax refunds are subtracted
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       head:
         age: 67
+        csrs_retirement_pay: 20_000
         taxable_public_pension_income: 20_000
+        taxable_interest_income: 3_000
         salt_refund_income: 1_000
         is_tax_unit_head: true
         is_tax_unit_spouse: false
         is_tax_unit_dependent: false
       spouse:
         age: 65
+        csrs_retirement_pay: 5_000
         taxable_public_pension_income: 5_000
         is_tax_unit_head: false
         is_tax_unit_spouse: true
         is_tax_unit_dependent: false
       child:
         age: 16
+        csrs_retirement_pay: 10_000
         taxable_public_pension_income: 10_000
         salt_refund_income: 2_000
         is_tax_unit_head: false
@@ -142,7 +147,110 @@
         members: [head, spouse, child]
         state_code: NE
   output:
-    # Head's pension 20,000 + spouse's pension 5,000 + head's refund 1,000
-    # + tax-unit US government interest 3,000. The child's 10,000 pension and
-    # 2,000 refund are not in the couple's federal AGI.
+    # Head's CSRS annuity 20,000 + spouse's CSRS annuity 5,000 + head's refund
+    # 1,000 + tax-unit US government interest 3,000. The child's 10,000 annuity
+    # and 2,000 refund are not in the couple's federal AGI.
+    ne_csrs_retirement_subtraction: 25_000
     ne_subtractions: 29_000
+    ne_agi: 0
+
+- name: State and local public pensions remain taxable in Nebraska
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        taxable_public_pension_income: 40_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # Neb. Rev. Stat. § 77-2716(20) exempts federal CSRS annuities only;
+    # state and local government pensions remain taxable.
+    adjusted_gross_income: 40_000
+    ne_csrs_retirement_subtraction: 0
+    ne_subtractions: 0
+    ne_agi: 40_000
+
+- name: Nebraska CSRS subtraction is bounded by taxable_public_pension_income in federal AGI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 50_000
+        csrs_retirement_pay: 25_000
+        taxable_public_pension_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    adjusted_gross_income: 70_000
+    ne_csrs_retirement_subtraction: 20_000
+    ne_subtractions: 20_000
+    ne_agi: 50_000
+
+- name: Standalone csrs_retirement_pay without taxable_public_pension_income does not shelter wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 50_000
+        csrs_retirement_pay: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    adjusted_gross_income: 50_000
+    ne_csrs_retirement_subtraction: 0
+    ne_subtractions: 0
+    ne_agi: 50_000
+
+- name: CSRS annuities remain taxable in Nebraska before 2024 (pre-LB 754)
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        csrs_retirement_pay: 40_000
+        taxable_public_pension_income: 40_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    adjusted_gross_income: 40_000
+    ne_subtractions: 0
+    ne_agi: 40_000
