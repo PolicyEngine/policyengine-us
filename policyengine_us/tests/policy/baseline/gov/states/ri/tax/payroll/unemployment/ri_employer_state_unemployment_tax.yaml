@@ -37,6 +37,22 @@
     ri_employer_state_unemployment_tax: 409.92
     employer_state_unemployment_tax: 409.92
 
+- name: Rhode Island uses the higher 2016 wage base for the highest experience bracket.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 100_000
+    # Schedule H applies this UI rate at a reserve-account percentage of -24% or less.
+    employer_state_unemployment_tax_rate_override: 0.0979
+  output:
+    # min(100,000, 22,000 + 1,500) = 23,500.
+    taxable_earnings_for_state_unemployment_tax: 23_500
+    # 23,500 × 0.0979 = 2,300.65; 23,500 × 0.0021 = 49.35.
+    ri_employer_state_unemployment_tax: 2_300.65
+    employer_state_unemployment_tax: 2_300.65
+    ri_employer_job_development_fund_tax: 49.35
+
 - name: Rhode Island uses the higher 2017 wage base for the highest experience bracket.
   period: 2017
   absolute_error_margin: 0.01
@@ -76,6 +92,22 @@
     employer_state_unemployment_tax_default_rate: 0.0117
     ri_employer_state_unemployment_tax: 276.12
     employer_state_unemployment_tax: 276.12
+
+- name: Rhode Island uses the higher 2019 wage base for the highest experience bracket.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    employment_income: 100_000
+    # Schedule H applies this UI rate at a reserve-account percentage of -24% or less.
+    employer_state_unemployment_tax_rate_override: 0.0941
+  output:
+    # min(100,000, 23,600 + 1,500) = 25,100.
+    taxable_earnings_for_state_unemployment_tax: 25_100
+    # 25,100 × 0.0941 = 2,361.91; 25,100 × (0.0021 + 0.0008) = 72.79.
+    ri_employer_state_unemployment_tax: 2_361.91
+    employer_state_unemployment_tax: 2_361.91
+    ri_employer_job_development_fund_tax: 72.79
 
 - name: Rhode Island 2020, its 1.06% new-employer rate on the $24,000 wage base.
   period: 2020
