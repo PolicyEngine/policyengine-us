@@ -90,3 +90,109 @@
     in_lake_county_residential_income_tax_credit: 150
     in_homeowners_property_tax_deduction: 0
     in_agi: 18_300
+
+- name: 2015 Indiana AGI Worksheet adds the unemployment deduction back
+  period: 2015
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+        unemployment_compensation: 6_000
+        real_estate_taxes: 1_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: LAKE_COUNTY_IN
+  output:
+    # 20,000 federal AGI; unemployment deduction = 6,000 - 0.5 * (20,000 -
+    # 12,000) = 2,000; IT-40 line 7 = 20,000 - 2,000 - 1,000 exemption =
+    # 17,000. Worksheet line 15 adds the 2,000 back: 19,000, above $18,599.
+    in_unemployment_compensation_deduction: 2_000
+    in_lake_county_residential_income_tax_credit_income: 19_000
+    in_lake_county_residential_income_tax_credit_eligible: false
+    in_lake_county_residential_income_tax_credit: 0
+    # Without the credit the filer keeps the homeowner's deduction.
+    in_homeowners_property_tax_deduction: 1_200
+    in_agi: 15_800
+
+- name: 2015 Indiana AGI Worksheet below $18,000 gives the full credit
+  period: 2015
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 13_000
+        unemployment_compensation: 3_000
+        real_estate_taxes: 1_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: LAKE_COUNTY_IN
+  output:
+    # 16,000 federal AGI; unemployment deduction = 3,000 - 0.5 * (16,000 -
+    # 12,000) = 1,000; worksheet: 16,000 - 1,000 - 1,000 exemption + 1,000 =
+    # 15,000, under $18,000, so min(1,200, 300) = 300.
+    in_lake_county_residential_income_tax_credit_income: 15_000
+    in_lake_county_residential_income_tax_credit: 300
+    in_homeowners_property_tax_deduction: 0
+
+- name: From 2017 Indiana income still comes before the IC 6-3-2 deductions
+  period: 2017
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+        unemployment_compensation: 6_000
+        real_estate_taxes: 1_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: LAKE_COUNTY_IN
+  output:
+    # IC 6-3.1-20-1 is unchanged, so the 2,000 unemployment deduction stays
+    # in Indiana income: 20,000 - 1,000 exemption = 19,000. The 2017 booklet's
+    # Modified Indiana AGI (IT-40 line 7 = 17,000) would give a $300 credit
+    # (candidate us-in:lake-county-credit-income-before-agi-deductions).
+    in_lake_county_residential_income_tax_credit_income: 19_000
+    in_lake_county_residential_income_tax_credit: 0
+    in_homeowners_property_tax_deduction: 1_200
+
+- name: 2026 Indiana income adds back the unemployment deduction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 14_000
+        unemployment_compensation: 6_000
+        real_estate_taxes: 1_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: LAKE_COUNTY_IN
+  output:
+    # 20,000 federal AGI - 1,000 exemption = 19,000; the 2,000 unemployment
+    # deduction is taken from adjusted gross income, so it stays in.
+    in_unemployment_compensation_deduction: 2_000
+    in_lake_county_residential_income_tax_credit_income: 19_000
+    in_lake_county_residential_income_tax_credit: 0
+    in_homeowners_property_tax_deduction: 1_200
+    in_agi: 15_800
