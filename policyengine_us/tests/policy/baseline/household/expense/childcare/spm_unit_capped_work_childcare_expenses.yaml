@@ -223,7 +223,7 @@
     # work expenses.
     spm_unit_capped_work_childcare_expenses: 500
 
-- name: A direct out-of-pocket amount replaces the amount net of subsidies
+- name: A direct out-of-pocket amount replaces regular and separate bills net of aid
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -234,8 +234,9 @@
         is_household_head: true
         is_tax_unit_head: true
       child:
-        age: 3
+        age: 8
         is_tax_unit_dependent: true
+        after_school_expenses: 3_000
     tax_units:
       tax_unit:
         members: [head, child]
@@ -247,7 +248,83 @@
         child_care_subsidies: 10_000
         childcare_expenses: 6_000
   output:
+    # 0 work expenses + 6,000 supplied net care under the earnings cap.
     spm_unit_capped_work_childcare_expenses: 6_000
+
+- name: Colorado SPM deducts the parent-paid share of separately entered after-school care
+  period: 2026
+  input: &colorado_after_school
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 40_000
+      child:
+        age: 8
+        after_school_expenses: 3_000
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        co_child_care_subsidies: 1_332
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # 8 CCR 1403-1 section 3.124(P), PDF pp. 83-85, and parent-fee case 17.
+    # https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=83
+    # Monthly fee: floor(253 * 0.55) = 139. Annual aid: 3,000 - 12 * 139 = 1,332.
+    child_care_subsidies: 1_332
+    # min(0 + max(3,000 - 1,332, 0), 40,000) = 1,668.
+    spm_unit_capped_work_childcare_expenses: 1_668
+
+- name: Colorado SPM deducts the full separate after-school bill when aid is zero
+  period: 2026
+  input:
+    <<: *colorado_after_school
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        co_child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+  output:
+    # The only subsidy is set to $0.
+    child_care_subsidies: 0
+    # min(0 + max(3,000 - 0, 0), 40,000) = 3,000.
+    spm_unit_capped_work_childcare_expenses: 3_000
+
+- name: Minnesota SPM nets the registration payment against the separate registration bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 18_000}
+      child: {age: 1}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        mn_ccap_registration_fee:
+          2026-01: 50
+        mn_child_care_subsidies: 10_658
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 18_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: MN
+  output:
+    # Minn. Stat. 142E.17 subd. 1(j)-(k) and CCAP Policy Manual section 9.3.6.
+    # https://www.revisor.mn.gov/statutes/cite/142E.17#stat.142E.17.1
+    # https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CCAP_090306#_top
+    # Hold ordinary aid at 884 per month (state CCAP integration case 11).
+    # 12 * 884 + 50 for January's separately billed registration = 10,658.
+    child_care_subsidies: 10_658
+    # min(0 + max(14,400 + 50 - 10,658, 0), 18,000) = 3,792.
+    spm_unit_capped_work_childcare_expenses: 3_792
 
 - name: A unit with a child that gives only an out-of-pocket amount counts it
   period: 2026

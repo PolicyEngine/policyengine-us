@@ -46,10 +46,31 @@ class spm_unit_capped_work_childcare_expenses(Variable):
             )
             subsidies = spm_unit("child_care_subsidies", period)
             has_child = add(spm_unit, period, ["is_child"]) > 0
+            child_expenses = spm_unit("childcare_expenses", period)
+            # Colorado CCAP covers after-school care and Minnesota CCAP pays
+            # separately billed registration fees. Include both before netting
+            # aid, while honoring a supplied out-of-pocket amount.
+            separate_expenses = add(
+                spm_unit, period, ["after_school_expenses", "mn_ccap_registration_fee"]
+            )
+            has_separate_expenses = separate_expenses != 0
+            if (
+                (has_child & has_separate_expenses).any()
+                and simulation._get_recorded_input_array("childcare_expenses", period)
+                is None
+            ):
+                regular_expenses = add(
+                    spm_unit, period, ["pre_subsidy_childcare_expenses"]
+                )
+                child_expenses = where(
+                    has_separate_expenses,
+                    regular_expenses + separate_expenses - subsidies,
+                    child_expenses,
+                )
             out_of_pocket_expenses = where(
                 has_child,
-                spm_unit("childcare_expenses", period),
-                pre_subsidy_expenses - subsidies,
+                child_expenses,
+                pre_subsidy_expenses + separate_expenses - subsidies,
             )
         earned_cap = spm_unit("spm_unit_head_spouse_earned_cap", period)
         return min_(work_expenses + max_(out_of_pocket_expenses, 0), earned_cap)
