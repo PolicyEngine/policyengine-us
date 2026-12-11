@@ -1,6 +1,6 @@
 # Sources: EP-300 Sections 300.08-300.12 and the FY2026 benefit matrix.
 # Page numbers are those of EP-300 Change 2-2026 (May 1, 2026) for FY2026
-# cases and of Change 04-2026 (October 1, 2026) for the FY2027 case.
+# cases and of Change 5-2026 (December 1, 2026) for the FY2027 case.
 - name: Case 1, vulnerability by housing arrangement, with nothing for a South Carolina household.
   # EP-300.08 (page 9). One-person households with no income are in the lower
   # band: $400 (page 19).
@@ -294,24 +294,21 @@
     nc_lieap_eligible: true
     nc_lieap: 400
 
-- name: Case 9, FY2027 one-person households under and over the resource limits.
-  # Cited from EP-300, Change 04-2026 (October 1, 2026).
-  # The resource waiver ends June 30, 2026 (EP-300.11, page 18): $3,000, or
-  # $4,500 with a member aged 60 or older or disabled. FY2027 limits use the
-  # 2026 guideline of $15,960 (limits on pages 14-15, payment bands on page
-  # 20).
+- name: Case 9, FY2027 one-person households under and over the waived resource limits.
+  # EP-300, Change 5-2026 (December 1, 2026), Section 300.11 (page 18):
+  # resources are not countable through June 30, 2027. FY2027 income limits
+  # use the 2026 guideline of $15,960 (limits on pages 14-15, payment bands
+  # on pages 20-21).
   # Households 1 and 2, age 45: wages $11.00 x 20 hours x 52 = 11_440
   #   ($953.33 a month); 20% deduction = 2_288 -> nc_lieap_income 9_152
   #   ($762.67). Limit 15_960 x 1.3 = 20_748 -> $1,729. Lower band ends at
   #   $865 -> $400 when eligible.
-  #   Household 1: $2,400 in the bank <= $3,000 -> eligible, $400.
-  #   Household 2: $3,600 in the bank > $3,000 -> ineligible, $0.
+  #   Households 1 and 2 receive $400 regardless of their bank balances.
   # Households 3 and 4, age 67: Social Security retirement of $1,400 a month
   #   = 16_800; medical deduction 1_020 -> nc_lieap_income 15_780 ($1,315).
   #   Limit 15_960 x 1.5 = 23_940 -> $1,995. Special lower band ends at $998
   #   -> $300 when eligible.
-  #   Household 3: $3,600 in the bank <= $4,500 -> eligible, $300.
-  #   Household 4: $4,200 in the bank + $600 cash = $4,800 > $4,500 -> $0.
+  #   Households 3 and 4 receive $300 regardless of their bank and cash assets.
   period: 2027
   input:
     state_code: [NC, NC, NC, NC]
@@ -331,8 +328,8 @@
     nc_lieap_income: [9_152, 9_152, 15_780, 15_780]
     nc_lieap_income_limit: [20_748, 20_748, 23_940, 23_940]
     has_heating_expense: [true, true, true, true]
-    nc_lieap_eligible: [true, false, true, false]
-    nc_lieap: [400, 0, 300, 0]
+    nc_lieap_eligible: [true, true, true, true]
+    nc_lieap: [400, 400, 300, 300]
 
 - name: Case 10, Special Assistance In-Home counts as unearned income.
   # FNS 300.02 "Special Assistance (SA)" is countable unearned income (page
