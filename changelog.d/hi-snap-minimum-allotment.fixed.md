@@ -1,1 +1,0 @@
-Correct the ongoing SNAP minimum to $39 in Alaska Rural 1 and $35 in Guam for FY2025, and to $41 in Hawaii for FY2026. Apply Hawaii's February 2025 removal of the SNAP broad-based categorical eligibility net income test and its published gross income limits effective October 2026. Exclude empty SNAP units from the federal minimum.
