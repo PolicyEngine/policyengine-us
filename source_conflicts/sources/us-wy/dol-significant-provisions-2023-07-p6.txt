@@ -1,0 +1,70 @@
+Source: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=6
+Page 6, text extracted with pdftotext (poppler), layout mode.
+
+                                                     BENEFITS                                              COVERAGE               TAXES
+                                                                                                                                      Minimum
+                                             Weekly Benefit                                                   Size of                     &
+        Earnings/                                                              Calculation of
+                          Computation of       Amount1             Weekly                        Benefit      Payroll      Wages      Maximum
+      Employment                                                                Maximum                                                Rates3
+                          Weekly Benefit                          Earnings                      Weeks       (Length of    Subject to
+     Needed in Base                                                               Benefit
+                            Amount                               Disregarded                    Payable2   Employment/       Tax        New
+     Period to Qualify                       Mini-       Maxi-                   Amount
+                                                                                                           Wages Paid)                Employer
+                                             mum         mum
+                                                                                                                                        Rate4
+                                                                                                                                     0.00%
+     1.4 x HQW; at                                                             Lesser of 30%                                         8.50%
+WY   least 8% of         4% HQW             $43         $595     50% WBA       BPW or 26 x      11-26      Any size       $29,100
+     statewide AAW                                                             WBA                                                   IndAvg%
+
+
+
+ This report summarizes key data points from state Unemployment Insurance laws and regulations. This does not include extensions or
+ special programs. It is one of three regularly provided reports from the Office of Unemployment Insurance (OUI) Division of Legislation. It
+ may be used in conjunction with the Report on State Legislation and the Comparison of State Unemployment Insurance Laws available
+ online at https://oui.doleta.gov/unemploy/statelaws.asp#RecentStatelaw. This report is issued solely for informational, reference, and
+ research purposes. It is not an official interpretation of state UI laws. The state laws and regulations should be consulted for the full
+ text.
+
+ KEY:
+ Avg     Average                     AAW      Average Annual Wage          AWW     Average Weekly Wage         BP     Base Period
+ BPW     Base Period Wages           CQ       Calendar Quarter             CY      Calendar Year               Dep(s) Dependent(s)
+ DA      Dependents Allowance        HQ       High Quarter                 HQW     High Quarter Wages          IndAvg Industry Average
+ TWB     Taxable Wage Base           Qtrs     Quarters                     WBA     Weekly Benefit Amount
+
+ FOOTNOTES:
+ 1 When a range is provided, higher includes dependents’ allowance; the higher figure for both the minimum and maximum WBAs includes
+
+ the dependents’ allowance for the maximum number of dependents.
+ 2 This does not include additional weeks of benefits that some states pay under limited circumstances, such as high unemployment,
+
+ continuation of approved training, or workforce dislocations. See Chapter 4 of the Comparison of State Unemployment Insurance Laws.
+ 3 Rates apply only to experience rated employers and do not include surtaxes, penalties, surcharges, or applicable non UI taxes.
+
+ See Tables 2-11 and 2-16 in Chapter 2 of the Comparison of State Unemployment Insurance Laws.
+ 4 New employer rate shown is the base rate. Higher rates may apply depending on industry classification and/or other factors in state law.
+ 5 Number of weeks is dependent on BPW and the state’s unemployment rate.
+ 6 The lower amount shown is based on HQWs and the higher amount shown is based on total BPWs.
+ 7 Rate year is July 1 through June 30. All other states have a rate year of January 1 through December 31.
+ 8 Tax rate shown is reduced in some circumstances due to certain UI Administration or non-UI taxes paid (see state law for details).
+ 9 Uniform number of weeks is dependent on the state’s unemployment rate.
+ 10 The minimum WBA is the lesser of the estimated weekly wage or $323. The estimated weekly wage is calculated by taking the 2 HQW
+
+ in the BP, divided by two; multiplied by 4; divided by 52 weeks.
+
+ For state specific information concerning waiting week and base periods, see Chapter 3 of the Comparison of State Unemployment
+ Insurance Laws.
+
+ Any comments or corrections may be directed to one of the following OUI staff: Tiffany Agnew at 202-693-2998, and Nazriet Gebremeskel
+ at 202-693-3182.
+
+ State-specific information on filing a UI claim, employment assistance, or employer information is available online at
+ https://www.careeronestop.org/localhelp/unemploymentbenefits/unemployment-benefits.aspx.
+
+
+
+
+                                                                      6
+
