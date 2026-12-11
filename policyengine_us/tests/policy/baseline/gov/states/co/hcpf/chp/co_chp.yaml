@@ -123,3 +123,29 @@
     is_pregnant: true
   output:
     co_chp: 900
+
+- name: Pregnancy copay waiver applies at 263% of the federal poverty level
+  period: 2026
+  input:
+    state_code: CO
+    age: 25
+    is_pregnant: true
+    is_medicaid_eligible: false
+    medicaid_income_level: 2.63
+    er_visit_expense: 100
+  output:
+    co_chp_eligible: true
+    co_chp: 100
+
+- name: Pregnancy copay waiver does not apply above the CHP+ income limit
+  period: 2026
+  input:
+    state_code: CO
+    age: 25
+    is_pregnant: true
+    is_medicaid_eligible: false
+    medicaid_income_level: 2.70
+    er_visit_expense: 100
+  output:
+    co_chp_eligible: false
+    co_chp: 0
