@@ -17,11 +17,10 @@ class wy_ui(Variable):
     period). In a period that starts before a July change, a benefit year that
     began on or after the change reads the earlier amounts unless the input is
     set; in calendar year 2026, a benefit year beginning Sunday, July 5 is day
-    186. A benefit year that began before the period starts and is still open
-    takes a negative day, counted back from the period's first day; in
-    calendar year 2027, a benefit year that began Sunday, June 28, 2026 is
-    day -187 and keeps the amounts in force then. Left at zero, it reads the
-    amounts in force on the period's first day.
+    186. A benefit year that began before the period starts also reads the
+    amounts in force on the period's first day, and the W.S. 27-3-304 cap
+    applies in full to each period, without benefits paid earlier in the
+    same benefit year.
 
     Not modeled: alternate and extended base periods, the workers' compensation
     base period, non-monetary eligibility, disqualifications, pension, severance,

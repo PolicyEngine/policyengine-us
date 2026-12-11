@@ -1,18 +1,5 @@
 Source: https://wyoleg.gov/InterimCommittee/2025/10-202510166-05DWSMemoandAttachments.pdf#page=16
-Page 16, text extracted with pdftotext (poppler), layout mode.
-
-                                State of Wyoming
-                    Department of Workforce Services
-                                       Office of the Director
-                                      5221 Yellowstone Road
-                                    Cheyenne, Wyoming 82002                         Elizabeth Gagen, J.D.
-Mark Gordon                                                                                Director
-                                 307-777-8650 ▪ Fax: 307-777-5857
-  Governor                                                                               Jason Wolfe
-                                           dws.wyo.gov                                  Deputy Director
-
-
-
+Page 16, text extracted with pdftotext (poppler), layout mode; the agency letterhead above the attachment's title is omitted.
 
                     Wyoming Unemployment Insurance Benefit Scenarios
 
