@@ -42,10 +42,11 @@ def benefit_year_start_dates(days, period):
     days also give the first day for now; they are reserved for benefit years
     that began in an earlier period. Days past the end give the last day. It
     serves any day-of-period input, such as a benefit-year start or a filing
-    day. It reads any array of integer days, an ndarray subclass included, as
-    plain integers, but a masked array with a masked day raises ValueError.
-    For a non-empty array it returns the plain one-dimensional
-    ``datetime64[D]`` array ``read_at_dates`` takes.
+    day. It reads a single day or a one-dimensional array of integer days, an
+    ndarray subclass included, as plain integers. An array with more than one
+    dimension, which does not give one day per person, or a masked array with
+    a masked day raises ValueError. For a non-empty array it returns the plain
+    one-dimensional ``datetime64[D]`` array ``read_at_dates`` takes.
     """
     first = np.datetime64(period.start.date, "D")
     last = np.datetime64(period.stop.date, "D")
@@ -54,7 +55,10 @@ def benefit_year_start_dates(days, period):
     # plain array, after making sure no mask hides one.
     if np.ma.is_masked(days):
         raise ValueError("benefit_year_start_dates needs a day for every person.")
-    days = np.asarray(days).ravel()
+    days = np.asarray(days)
+    if days.ndim > 1:
+        raise ValueError("benefit_year_start_dates needs one day per person.")
+    days = days.reshape(-1)
     # Clip before subtracting, so the smallest integer cannot wrap around.
     offsets = clip(days, 1, last_offset + 1) - 1
     return first + offsets.astype("timedelta64[D]")
@@ -112,9 +116,16 @@ def read_at_benefit_year_start(person, period, parameters, read):
 
     ``read`` follows the contract of ``read_at_dates``: finish each person's
     arithmetic and comparisons inside it, and return values of one type from
-    every date. A simulation with no people reads ``parameters(period)``.
+    every date. A simulation with no people reads ``parameters(period)``. Days
+    in any shape but one dimension raise ValueError before any lookup.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
+    # Core checks only an input's length, so an (N, 2) or (N, 0) array can
+    # reach here; refuse it before the empty-population shortcut.
+    if np.ndim(days) != 1:
+        raise ValueError(
+            "unemployment_insurance_benefit_year_start_day needs one day per person."
+        )
     if np.size(days) == 0:
         return read(parameters(period))
     dates = benefit_year_start_dates(days, period)

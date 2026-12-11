@@ -13,7 +13,8 @@ Invariants:
    day for now; they are reserved for benefit years that began in an earlier
    period, and a later change may give them that meaning. Days given as an
    ndarray subclass, such as an unmasked masked array, read as plain days;
-   a masked day raises ValueError.
+   a masked day, or days in more than one dimension, raise ValueError before
+   any lookup.
 2. Dates stay in the period: a day after the period's last day, up to the
    largest int32, gives its last day; days 1 to the period's length map one
    to one onto its dates. This holds for rolling years such as year:2026-02.
@@ -314,6 +315,32 @@ def test_a_masked_day_is_refused():
     days = np.ma.masked_array(np.array([0, 186], dtype=np.int32), mask=[False, True])
     with pytest.raises(ValueError):
         benefit_year_start_dates(days, make_period(2026))
+
+
+def test_a_single_day_gives_one_date():
+    dates = benefit_year_start_dates(np.int32(186), make_period(2026))
+    assert [str(date) for date in dates] == ["2026-07-05"]
+
+
+_NOT_ONE_DAY_PER_PERSON = [
+    np.array([[179, 186]], dtype=np.int32),
+    np.array([[179, 186], [179, 186]], dtype=np.int32),
+    np.zeros((2, 0), dtype=np.int32),
+    np.zeros((2, 1), dtype=np.int32),
+]
+
+
+@pytest.mark.parametrize("days", _NOT_ONE_DAY_PER_PERSON)
+def test_days_in_other_shapes_are_refused(days):
+    # Core checks only an input's length, so these reach a formula.
+    with pytest.raises(ValueError):
+        benefit_year_start_dates(days, make_period(2026))
+    parameters = _Parameters()
+    with pytest.raises(ValueError):
+        read_at_benefit_year_start(
+            lambda variable, at: days, make_period(2026), parameters, str
+        )
+    assert parameters.calls == []
 
 
 # Thresholds in cents that float32 cannot hold exactly, by date.

@@ -19,8 +19,9 @@ class wy_ui(Variable):
     set; in calendar year 2026, a benefit year beginning Sunday, July 5 is day
     186. The amounts begin with benefit years starting July 2, 2023, and
     PolicyEngine-US's CountryTaxBenefitSystem copies each parameter's first
-    value back to January 1, 2015, so a start day before July 2, 2023, which
-    only a 2023 period can give, reads the July 2, 2023 amounts. Separately,
+    value back to January 1, 2015, so a start from January 1, 2015 through
+    July 1, 2023, in any period that reaches those dates, reads the July 2,
+    2023 amounts. Separately,
     the input cannot yet give a benefit year that began before the period
     starts: negative days are reserved for that and read the period's first
     day for now. The W.S. 27-3-304 cap applies in full to each period,
@@ -46,8 +47,9 @@ class wy_ui(Variable):
         "and maximum weekly benefit and the minimum base-period wages are "
         "read on the day unemployment_insurance_benefit_year_start_day gives, "
         "which covers benefit years beginning within the modeled period and "
-        "on or after July 2, 2023; an earlier start in a 2023 period reads "
-        "the July 2, 2023 amounts. A benefit year that began before the "
+        "on or after July 2, 2023; a start from January 1, 2015 through "
+        "July 1, 2023 reads the July 2, 2023 amounts. A benefit year that "
+        "began before the "
         "period cannot be given yet, and the benefit-year maximum applies in "
         "full to each period."
     )
