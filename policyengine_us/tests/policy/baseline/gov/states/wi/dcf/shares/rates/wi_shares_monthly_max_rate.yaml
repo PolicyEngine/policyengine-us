@@ -97,3 +97,42 @@
     # Licensed family hourly 8.15 x 131 part-time monthly hours = 1,067.65,
     # not the certified hourly (7.34) x 131.
     wi_shares_monthly_max_rate: 1_067.65
+
+- name: Case 6, Milwaukee County licensed family full-time maximums before and after the October 2025 increase.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 0
+        childcare_hours_per_week: 40
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+      person2:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+      person3:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+  output:
+    wi_shares_monthly_max_rate:
+      # 2022-2024 WI CCDF State Plan section 4.3.1 (PDF pp. 104-105).
+      2025-01: [1_196.17, 1_039.42, 957.24]
+      2025-09: [1_196.17, 1_039.42, 957.24]
+      # Statewide maximum rate table effective 10/1/2025, PDF p. 33.
+      2025-10: [1_304.44, 1_187.91, 1_087.04]
