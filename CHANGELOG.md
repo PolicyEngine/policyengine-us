@@ -1,3 +1,149 @@
+## [2.218.1] - 2026-12-11
+
+### Fixed
+
+- Apply North Dakota's FY2027 LIHEAP income limits (60% of the FY2027 state median income) from October 1, 2026.
+
+
+## [2.218.0] - 2026-12-10
+
+### Added
+
+- Add regression tests that run over every state unemployment insurance program. Each benefit is defined for its state's monetary eligibility variable (Utah gates through its weekly benefit amount) and pays nothing when that eligibility fails or the claimant has no wages. For a claimant without dependents, neither the annual benefit nor the weekly payable amount turns negative or rises as weekly earnings rise, both reach zero at high earnings, and some earnings pay a reduced amount before higher earnings end the payment. New York's weekly payable amount is also checked against the earnings rule of Labor Law §§ 525 and 590(5)(c), which NYSDOL now applies instead of hours worked; the model still applies hours tiers, so that check is a strict expected failure, and the hours test leaves New York out rather than treat those tiers as correct. With dependents, the Maine and Massachusetts models can pay more in a year as earnings rise. Where a program has a maximum benefit amount, a 52-week claim stays within it, both with no earnings and with the YAML claimant's own wages and earnings, and with no earnings reaches it where the dollar cap is separate from the duration limit; an Alabama partial claim keeps drawing reduced payments until it reaches the maximum; a claim of no weeks pays nothing. Another test checks that zero wages in every quarter with positive base-period wages pay nothing and lists the 15 states whose models still pay as expected failures. Each state's eligible household comes from its own YAML tests, so a state added later is covered without edits.
+
+### Changed
+
+- Count the unemployment insurance programs of Alaska, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, District of Columbia, Florida, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky, Louisiana, Maine, Maryland, Massachusetts, Michigan, Minnesota, Mississippi, Missouri, Nebraska, Nevada, New Hampshire, New Mexico, North Carolina, North Dakota, Ohio, Oregon, Rhode Island, South Carolina, South Dakota, Tennessee, Texas, Vermont, Virginia, Washington, West Virginia, Wisconsin and Wyoming in modeled state unemployment compensation from 2026.
+
+### Fixed
+
+- Apply Minnesota's $3,700 unemployment insurance qualifying-wage threshold, rather than $3,900, to accounts effective from October 27, 2024 through October 25, 2025. In Rhode Island unemployment insurance, pay nothing when constant weekly earnings reach the weekly benefit rate, since no week then serves as the waiting week; count a final week that the maximum benefit amount cuts short as a whole week for the dependents' allowance; stop overstating annual benefits when a claim with a rounded partial-week dependents' allowance uses up the maximum benefit amount; prorate the unrounded dependents' allowance for a partial week and round it down once, rather than before and after proration; and, assuming both spouses' claims start together, pay a claiming spouse the dependents' allowance in the spouse's payable weeks after the head's end, rather than withholding it for the whole claim whenever the head claims.
+
+
+## [2.217.3] - 2026-12-10
+
+### Fixed
+
+- Count two-parent households in the Medicaid parent group in Alabama, Kansas, Mississippi, North Carolina, South Carolina, South Dakota, Tennessee, Wisconsin and Wyoming, sourcing each state's deprivation election from its approved state plan page S25.
+
+
+## [2.217.2] - 2026-12-10
+
+### Fixed
+
+- Count SLMB and QI as Medicare Savings Program tiers only for a person entitled to Medicare Part A, and pay Medicare Savings Program amounts only for a person enrolled in Medicare.
+
+
+## [2.217.1] - 2026-12-10
+
+### Fixed
+
+- Set the Medicaid parent group's dependent child age limit to 19 in Hawaii, Minnesota and Montana, following each state's own rule.
+
+
+## [2.217.0] - 2026-12-10
+
+### Added
+
+- Add the Georgia Power Income-Qualified Discount, a monthly electricity bill discount for Georgia Power customers.
+
+
+## [2.216.0] - 2026-12-10
+
+### Added
+
+- Add Nevada unemployment insurance benefits.
+
+### Fixed
+
+- Keep SSI disability status for section 1619(a) continuing recipients who earn above the substantial gainful activity amount, through a new input that defaults to false, and keep that group out of the Montana state supplement, which does not supplement section 1619(a) payments.
+
+
+## [2.215.0] - 2026-12-10
+
+### Added
+
+- Add Connecticut unemployment insurance benefits.
+
+### Changed
+
+- Date Ohio's 2026 unemployment insurance references and cite the Vermont act that bars a lower maximum weekly benefit.
+
+
+## [2.214.1] - 2026-12-10
+
+### Fixed
+
+- Correct the Illinois AABD monthly coal allowance for five- and six-person Area 1 households to $24.20.
+
+
+## [2.214.0] - 2026-12-10
+
+### Added
+
+- Add Delaware unemployment insurance benefits.
+- Add Hawaii unemployment insurance benefits.
+
+### Fixed
+
+- Capped Alabama unemployment insurance at the maximum benefit amount in dollars, as Ala. Code § 25-4-74(a) sets, instead of at 14 to 20 weeks, so partially unemployed claimants keep drawing reduced payments until that amount or the benefit year runs out.
+
+
+## [2.213.1] - 2026-12-10
+
+### Fixed
+
+- Capped New Jersey unemployment insurance at the maximum total benefits in N.J.S.A. 43:21-3(d), base weeks (up to 26) times the weekly benefit rate, instead of limiting paid weeks, so partial claimants keep drawing reduced payments until that balance or the 52-week benefit year runs out. The maximum now applies only to monetarily eligible claimants, and partial benefits subtract wages with cents and round the payment down to a whole dollar, as N.J.S.A. 43:21-3(b) directs.
+- Apply Ohio HEAP's PIPP Plus award reduction for households enrolled in the Percentage of Income Payment Plan Plus.
+
+
+## [2.213.0] - 2026-12-10
+
+### Added
+
+- Add West Virginia unemployment insurance benefits.
+
+### Fixed
+
+- Applied the Medicaid adult group child coverage requirement to a parent whose co-resident child names them through the parent ids and files their own return.
+
+
+## [2.212.1] - 2026-12-10
+
+### Fixed
+
+- Medicaid's medically needy category now uses each state's own child age limit and each state's deprivation rule for parents and caretaker relatives.
+
+
+## [2.212.0] - 2026-12-10
+
+### Added
+
+- Add Mississippi unemployment insurance benefits.
+
+
+## [2.211.5] - 2026-12-10
+
+### Fixed
+
+- `Microsimulation` now ages a single-year dataset on the system it runs on, so a reform to an uprating parameter (such as `calibration.gov.irs.soi.social_security`, `gov.ssa.uprating` or the population series) moves the dataset's stored years. Derived `_per_capita` uprating series are rebuilt after reforms applied through `apply_reform_set`, `Simulation.apply_reform` or a supplied `Reform` instance, and are undefined rather than held flat where their total or the population is undefined. An input a reform declares with a national-total uprating now uprates per capita in a household `Simulation` too, whether the reform is passed as `reform=`, applied with `apply_reform` or built into a supplied `Reform` instance, as it already did in `CountryTaxBenefitSystem(reform=...)` and the dataset extension. A dict reform that sets a national total from one date with no end no longer fails the check that the series is current.
+- Corrected which states cover pregnant women, children, and parents and caretaker relatives under the Medicaid medically needy pathway, citing each state's own source.
+
+
+## [2.211.4] - 2026-12-10
+
+### Fixed
+
+- Use the 12 months ending March 31 for both sides of the fixed 2016 C-CPI-U/CPI ratio in projected HSA contribution limits under 26 U.S.C. § 223(g), including the family limit used to uprate payroll HSA contributions.
+
+
+## [2.211.3] - 2026-12-10
+
+### Fixed
+
+- Plan the Rest Python shards, in pull requests and on main, from the latest release runs whose Rest shard jobs all succeeded and whose timing reports all downloaded, even when a later job such as Publish failed.
+
+
 ## [2.211.2] - 2026-12-10
 
 ### Fixed

@@ -1,0 +1,98 @@
+# Delaware UI monetary eligibility, 19 Del. C. § 3315(6)a.:
+# base-period wages (BPW) >= 36 x the weekly benefit amount (WBA), or short of
+# that by no more than $180 (WBA then reduced), and never below $720.
+# Shortfall = max(36 x WBA - BPW, 0); eligible if shortfall <= 180 and
+# BPW >= 720.
+#
+# Real base-period wages include the 2 highest quarters, and 1/46 of those
+# wages sets the WBA, so the 36-times test binds only when the $20 minimum
+# raises the WBA. Cases 5 to 7 enter base-period wages below the two-quarter
+# total to isolate the 36-times test and the $180 tolerance.
+
+- name: Case 1, typical claimant meets the 36-times test.
+  period: 2026
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+  output:
+    # WBA = floor(9,200 / 46) = 200; 36 x 200 = 7,200 <= 15,000 -> shortfall 0.
+    # 15,000 >= 720 -> eligible.
+    de_ui_monetarily_eligible: true
+
+- name: Case 2, base-period wages exactly at the $720 floor.
+  period: 2026
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 220
+    de_ui_base_period_wages: 720
+  output:
+    # WBA = max(floor(720 / 46) = 15, 20) = 20; 36 x 20 = 720 -> shortfall 0.
+    # 720 >= 720 -> eligible.
+    de_ui_monetarily_eligible: true
+
+- name: Case 3, base-period wages one dollar below the $720 floor.
+  period: 2026
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 500
+    de_ui_second_high_quarter_wages: 219
+    de_ui_base_period_wages: 719
+  output:
+    # WBA = max(floor(719 / 46) = 15, 20) = 20; shortfall = 720 - 719 = 1 <= 180,
+    # but 719 < 720 floor -> ineligible.
+    de_ui_monetarily_eligible: false
+
+- name: Case 4, no base-period wages.
+  period: 2026
+  input:
+    state_code: DE
+  output:
+    # WBA = 20; shortfall = 720 - 0 = 720 > 180, and 0 < 720 -> ineligible.
+    de_ui_monetarily_eligible: false
+
+- name: Case 5, base-period wages exactly 36 times the weekly benefit amount.
+  period: 2026
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_200
+  output:
+    # WBA = 200; 36 x 200 = 7,200; shortfall = 0 -> eligible.
+    de_ui_monetarily_eligible: true
+
+- name: Case 6, shortfall equal to the $180 tolerance.
+  period: 2026
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_020
+  output:
+    # WBA = 200; shortfall = 7,200 - 7,020 = 180 <= 180; 7,020 >= 720 -> eligible.
+    de_ui_monetarily_eligible: true
+
+- name: Case 7, shortfall one dollar over the $180 tolerance.
+  period: 2026
+  input:
+    state_code: DE
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 7_019
+  output:
+    # WBA = 200; shortfall = 7,200 - 7,019 = 181 > 180 -> ineligible.
+    de_ui_monetarily_eligible: false
+
+- name: Case 8, claimant outside Delaware.
+  period: 2026
+  input:
+    state_code: TX
+    de_ui_high_quarter_wages: 5_000
+    de_ui_second_high_quarter_wages: 4_200
+    de_ui_base_period_wages: 15_000
+  output:
+    # defined_for = StateCode.DE -> false outside Delaware.
+    de_ui_monetarily_eligible: false
