@@ -7,9 +7,16 @@ class in_civil_service_annuity_deduction(Variable):
     label = "Indiana civil service annuity deduction"
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "Schedule 2 code 601. A surviving spouse has no age requirement. No "
+        "input splits a person's own federal annuity from a survivor annuity, "
+        "so a surviving spouse's whole taxable federal pension is treated as "
+        "a survivor annuity."
+    )
     reference = (
-        "https://iga.in.gov/laws/2024/ic/titles/6#6-3-2-3.7",
-        "https://forms.in.gov/Download.aspx?id=16915#page=19",
+        "https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-3.7",
+        # PDF pages 19-20
+        "https://forms.in.gov/Download.aspx?id=17336#page=19",
     )
     defined_for = StateCode.IN
 
@@ -21,9 +28,13 @@ class in_civil_service_annuity_deduction(Variable):
             .tax.income.deductions.civil_service_annuity
         )
         age = person("age", period)
-        meets_age = age >= p.min_age
+        # IC 6-3-2-3.7(b): the age test does not apply to the annuitant's
+        # surviving spouse.
+        surviving_spouse = person("is_surviving_spouse", period)
+        meets_age = (age >= p.min_age) | surviving_spouse
         # IC 6-3-2-3.7 allows a deduction for a federal civil service annuity
-        # included in federal AGI, up to $16,000 per qualifying individual (age 62+),
+        # included in federal AGI, up to $16,000 per qualifying individual (age
+        # 62+ or a surviving spouse),
         # minus Social Security and railroad retirement benefits.
         # Bounding by taxable_public_pension_income ensures the deduction does not
         # exceed the public pension included in federal AGI and that taxpayers without

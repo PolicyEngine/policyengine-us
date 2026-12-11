@@ -6296,6 +6296,40 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10196
   state: ruled
   note: Ruled in November 2026 as built, in line with the Massachusetts ruling on a similar reference.
+- id: us-in:disability-retirement-agi-excess-per-spouse
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: On a joint return where both spouses qualify for Indiana's disability retirement deduction, is the federal
+    AGI excess over $15,000 subtracted from each spouse's deduction, or once from the combined deduction as Schedule
+    IT-2440 computes it?
+  sources:
+  - kind: statute
+    citation: IC 6-3-2-9(a)-(b), STEPS THREE and FOUR
+    url: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-9
+  - kind: form
+    citation: 2026 Schedule IT-2440, lines 2-6 and line 4 instructions
+    url: https://forms.in.gov/Download.aspx?id=17334#page=1
+  - kind: guidance
+    citation: Income Tax Information Bulletin 70 (November 2022), Computation of Disability Deduction
+    url: https://www.in.gov/dor/files/reference/ib70.pdf#page=2
+  readings:
+    statute: Each individual who qualifies is entitled to a deduction equal to STEP ONE less STEP TWO and STEP THREE,
+      where STEP THREE is the excess of the individual's federal adjusted gross income over $15,000 ($7,500 married
+      filing separately). On a joint return that federal AGI is the joint AGI, so each qualifying spouse's deduction is
+      reduced by the full excess. Bulletin 70 restates the steps per individual.
+    other: Schedule IT-2440 adds both spouses' payments (line 2), subtracts each spouse's excess over $100 a week
+      (lines 3A, 3B) and the federal AGI excess once (line 4), and floors only the total (line 6).
+  example: A joint return with $6,000 and $4,000 of full-year disability pay and $16,000 federal AGI deducts (5,200 -
+    1,000) + (4,000 - 1,000) = $7,200 under the statute, and 10,000 - (800 + 0 + 1,000) = $8,200 on Schedule IT-2440.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/deductions/in_disability_retirement_deduction.py
+  state: unreviewed
+  note: The code reduces each qualifying spouse's deduction by the joint federal AGI excess, as it did before this
+    entry. The two readings differ only when both spouses qualify and federal AGI exceeds $15,000.
 - id: us-in:liheap-income-floor-vs-smi-limit
   program: liheap
   years:

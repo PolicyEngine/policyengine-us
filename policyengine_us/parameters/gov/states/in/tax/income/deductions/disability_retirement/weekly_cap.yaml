@@ -1,0 +1,12 @@
+description: Indiana limits the disability retirement deduction to this amount of disability pay per week of the taxable year.
+values:
+  2021-01-01: 100
+metadata:
+  unit: currency-USD
+  period: week
+  label: Indiana disability retirement deduction weekly cap
+  reference:
+    - title: IC 6-3-2-9(b), STEP TWO
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-9
+    - title: 2026 Schedule IT-2440, line 3 and worksheet
+      href: https://forms.in.gov/Download.aspx?id=17334#page=2
