@@ -1,5 +1,7 @@
 - name: Default is zero.
   period: 2021
+  input:
+    state_code: MD
   output:
     md_income_tax_before_credits: 0
 
