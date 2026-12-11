@@ -151,8 +151,9 @@
     ga_caps_family_eligible: false
     ga_caps_eligible: true
     # Expenses of $2,000 a month split evenly: $1,000 for each child.
-    # DFCS child: min(1,000, 957.67) = $957.67, with no fee. The sibling gets nothing.
-    ga_caps: 957.67
+    # DFCS child: the center's $1,000 charge, above the $957.67 state maximum
+    # (Manual 10.7.4.2), with no fee. The sibling gets nothing.
+    ga_caps: 1_000
 
 - name: A child in DFCS custody doesn't waive the income test for a working, enrolled family.
   period: 2026-01
@@ -198,8 +199,8 @@
     ga_caps_activity_eligible: true
     ga_caps_family_eligible: false
     ga_caps_eligible: true
-    # Only the DFCS child's care: min(1,000, 957.67) = $957.67, with no fee.
-    ga_caps: 957.67
+    # Only the DFCS child's care: the center's $1,000 charge, with no fee.
+    ga_caps: 1_000
 
 - name: The family's own case pays its fee while the DFCS child's care owes none.
   period: 2026-01
@@ -245,5 +246,38 @@
     # monthly fee = 32 * 52 / 12 = $138.67
     ga_caps_family_fee: 138.67
     # Family's case: min(2,000 - 1,000, 957.67) - 138.67 = $819.00
-    # DFCS child: min(1,000, 957.67) = $957.67
-    ga_caps: 1_776.67
+    # DFCS child: the center's $1,000 charge
+    ga_caps: 1_819
+
+- name: A child in DFCS custody in informal care stays at the state maximum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: CITIZEN
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        ga_caps_provider_type: INFORMAL
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_eligible: true
+    # Manual 10.7.4.1: informal care, Zone 1 preschool, 180 * 52 / 12 = $780.00,
+    # below the $1,000 charge.
+    ga_caps: 780
