@@ -9,7 +9,7 @@ class lifeline(Variable):
     definition_period = YEAR
     unit = USD
     defined_for = "is_lifeline_eligible"
-    reference = "https://www.law.cornell.edu/cfr/text/47/54.403"
+    reference = "https://www.ecfr.gov/current/title-47/section-54.403"
 
     def formula(spm_unit, period, parameters):
         # NB: Only one Lifeline benefit is available per SPM unit, per:
@@ -17,7 +17,9 @@ class lifeline(Variable):
         p = parameters(period).gov
         base_amount = p.fcc.lifeline.amount.standard
         household = spm_unit.household
-        is_rural_tribal = and_(household, period, ["is_rural", "is_on_tribal_land"])
+        # 47 CFR 54.403(a)(3) and 54.400(e): Tribal residence, not
+        # rural residence, qualifies eligible households for the supplement.
+        is_on_tribal_land = household("is_on_tribal_land", period)
         state_code = household("state_code_str", period)
 
         # Check for state-specific Lifeline programs
@@ -33,7 +35,7 @@ class lifeline(Variable):
 
         federal_monthly_amount = (
             base_amount
-            + is_rural_tribal * p.fcc.lifeline.amount.rural_tribal_supplement
+            + is_on_tribal_land * p.fcc.lifeline.amount.rural_tribal_supplement
         )
         # Get TX supplement for the specific month (now properly defined as MONTH period)
         tx_supplement = spm_unit("tx_lifeline_supplement", period.first_month)
