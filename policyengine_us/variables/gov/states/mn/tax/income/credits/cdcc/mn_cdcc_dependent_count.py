@@ -10,29 +10,19 @@ class mn_cdcc_dependent_count(Variable):
     reference = (
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf",
-        "https://www.revisor.mn.gov/statutes/cite/290.067",
+        # Who is a qualifying person?
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=3",
+        "https://www.revisor.mn.gov/statutes/2024/cite/290.067#stat.290.067.1",
+        "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1",
         "https://www.law.cornell.edu/uscode/text/26/21#b_1",
     )
     defined_for = "mn_cdcc_eligible"
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.mn.tax.income.credits.cdcc
-        person = tax_unit.members
-        # calculate number of qualifying dependents
-        # ... children
-        age = person("age", period)
-        qualifies_by_age = age < p.child_age
-        # ... disability: a dependent, or the taxpayer's spouse, who cannot
-        # care for themselves (IRC 21(b)(1)(B)-(C)). On a joint return either
-        # spouse can be the other's qualifying spouse, and, as in the federal
-        # count_cdcc_eligible, the couple counts at most one such spouse.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        disabled = person("is_incapable_of_self_care", period)
-        qualifies_by_disability = ~head_or_spouse & disabled
-        has_spouse = tax_unit.any(person("is_tax_unit_spouse", period))
-        qualifying_spouse = has_spouse & tax_unit.any(
-            head_or_spouse & disabled & ~qualifies_by_age
-        )
-        return tax_unit.sum(qualifies_by_age | qualifies_by_disability) + (
-            qualifying_spouse
-        )
+        # Minn. Stat. 290.067 takes "qualifying individual" from IRC 21(b)(1):
+        # through 2025 by computing the credit under IRC 21 (subd. 1(a)), and
+        # from 2026 by definition (subd. 1(c)(2)). Its only change, leaving a
+        # Minnesota family investment program grant out of the child's
+        # support test, concerns dependency, which the model takes as an
+        # input. The federal count applies IRC 21(b)(1) and 21(e)(5).
+        return tax_unit("count_cdcc_eligible", period)

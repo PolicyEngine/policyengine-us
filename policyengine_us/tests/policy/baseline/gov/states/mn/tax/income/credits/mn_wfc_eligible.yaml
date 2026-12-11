@@ -63,3 +63,150 @@
         state_code: MN
   output:
     mn_wfc_eligible: false  # US EITC property income eligibility rules apply
+
+- name: 2026 separate filer living apart from the spouse with a qualifying child is eligible
+  # Minn. Stat. 290.0671, subd. 1(a) requires federal EIC eligibility, and
+  # IRC 32(d)(2) treats this filer as unmarried; 2026 Schedule M1CWFC,
+  # page 3, Exception for Those Who are Married and Filing Separately.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 30
+        employment_income: 20_000
+        is_separated: true
+      person2:
+        is_tax_unit_dependent: true
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_wfc_eligible: true
+    # 1 qualifying child * $1,800 (2026 Schedule M1CWFC, page 3).
+    mn_cwfc_ctc_amount: 1_800
+
+- name: 2026 legally separated separate filer with a qualifying child is eligible
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 30
+        employment_income: 20_000
+        is_separated: false
+      person2:
+        is_tax_unit_dependent: true
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+        eitc_legal_separation_and_apart_at_year_end: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_wfc_eligible: true
+
+- name: 2026 separate filer living with the spouse is ineligible
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 30
+        employment_income: 20_000
+        is_separated: false
+      person2:
+        is_tax_unit_dependent: true
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_wfc_eligible: false
+    mn_cwfc_ctc_amount: 0
+
+- name: 2026 separate filer living apart without a qualifying child is ineligible
+  # IRC 32(d)(2)(B)(ii) requires a qualifying child who lived with the filer
+  # for more than half the year.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 30
+        employment_income: 20_000
+        is_separated: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_wfc_eligible: false
+
+- name: 2025 separate filer living apart from the spouse with a qualifying child is eligible
+  # 2025 Schedule M1CWFC, page 4, Exception for Those Who are Married and
+  # Filing Separately.
+  period: 2025
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 30
+        employment_income: 20_000
+        is_separated: true
+      person2:
+        is_tax_unit_dependent: true
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_wfc_eligible: true
+
+- name: 2022 separate filers remain ineligible
+  # The 2021-2022 Schedule M1WFC was not checked, so the model keeps the bar.
+  period: 2022
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 30
+        employment_income: 20_000
+        is_separated: true
+      person2:
+        is_tax_unit_dependent: true
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_wfc_eligible: false

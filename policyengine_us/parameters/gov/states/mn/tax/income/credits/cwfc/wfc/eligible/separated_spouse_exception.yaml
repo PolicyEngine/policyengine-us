@@ -1,0 +1,28 @@
+description: Minnesota lets a married filer filing separately claim the working family credit and child tax credit under the federal earned income credit's separated-spouse exception if this is true.
+values:
+  # Minn. Stat. 290.0671, subd. 1(a) requires eligibility for the federal
+  # earned income credit, whose IRC 32(d)(2) exception the 2023-2026
+  # Schedule M1CWFC instructions apply. The 2021-2022 Schedule M1WFC was not
+  # checked, so those years keep the model's prior bar on every separate filer.
+  2021-01-01: false
+  2023-01-01: true
+
+metadata:
+  period: year
+  unit: bool
+  label: Minnesota working family credit separated-spouse exception
+  reference:
+  - title: Minnesota Statutes 290.0671 MINNESOTA WORKING FAMILY CREDIT, Subd. 1(a)
+    href: https://www.revisor.mn.gov/statutes/cite/290.0671#stat.290.0671.1
+  - title: Minnesota Statutes 290.0661 MINNESOTA CHILD TAX CREDIT, Subd. 2
+    href: https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.2
+  - title: 26 U.S. Code § 32(d)(2)
+    href: https://www.law.cornell.edu/uscode/text/26/32#d_2
+  - title: 2023 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-23.pdf#page=2
+  - title: 2024 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-24.pdf#page=3
+  - title: 2025 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=4
+  - title: 2026 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cwfc-26_0.pdf#page=3
