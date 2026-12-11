@@ -21,8 +21,15 @@
 #   AMT exemption 93,000 (phase-out starts at 515,950); 26% up to 252,500 of
 #   AMT income less the exemption, 28% above.
 #
-# Add-on = max(0, tax without itemized deductions - tax with them
-#   - 0.22 x itemized deductions before the section 68 reduction).
+# Add-on = max(0, (regular tax + AMT) without itemized deductions
+#   - (regular tax + AMT) with them
+#   - 0.22 x itemized deductions before the section 68 reduction),
+#   added after the AMT, so the AMT is not reduced by it.
+#
+# In every case the AMT is 0 with and without itemized deductions, so the
+# benefit is the change in regular tax. Without them, AMT income is 180,000
+# and the tentative minimum tax 0.26 x 87,000 = 22,620 is below the regular
+# tax of 18,549 + 0.24 x 70,875 = 35,559.
 #
 # These cases test the switch that compares tax liabilities, so they set
 # gov.simulation.branch_to_determine_itemization to true (CI's
