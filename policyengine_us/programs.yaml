@@ -2783,8 +2783,8 @@ programs:
     verified_years: "2026"
 
   - id: ok_ui
-    name: theirs Unemployment Insurance
-    full_name: theirs Unemployment Insurance
+    name: Oklahoma Unemployment Insurance
+    full_name: Oklahoma Unemployment Insurance
     category: Benefits
     agency: Oklahoma Employment Security Commission
     status: complete
