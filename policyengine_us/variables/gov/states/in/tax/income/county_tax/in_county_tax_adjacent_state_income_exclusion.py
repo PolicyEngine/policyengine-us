@@ -33,7 +33,8 @@ class in_county_tax_adjacent_state_income_exclusion(Variable):
         person = tax_unit.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         deductions = p.deductions.deductions
-        deduction_in_excluded_income = 0
+        excluded_tip_deduction = 0
+        excluded_overtime_deduction = 0
         if "in_tip_income_deduction" in deductions:
             qualified_tips = tax_unit.sum(
                 person("tip_income", period)
@@ -52,7 +53,7 @@ class in_county_tax_adjacent_state_income_exclusion(Variable):
                     where=qualified_tips > 0,
                 ),
             )
-            deduction_in_excluded_income += (
+            excluded_tip_deduction = (
                 tax_unit("in_tip_income_deduction", period) * tip_share
             )
         if "in_overtime_income_deduction" in deductions:
@@ -71,8 +72,10 @@ class in_county_tax_adjacent_state_income_exclusion(Variable):
                     where=qualified_overtime > 0,
                 ),
             )
-            deduction_in_excluded_income += (
+            excluded_overtime_deduction = (
                 tax_unit("in_overtime_income_deduction", period) * overtime_share
             )
-        exclusion = max_(0, income - deduction_in_excluded_income)
+        exclusion = max_(
+            0, income - excluded_tip_deduction - excluded_overtime_deduction
+        )
         return where(eligible_county, exclusion, 0)
