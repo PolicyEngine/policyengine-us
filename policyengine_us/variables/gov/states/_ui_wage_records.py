@@ -12,19 +12,19 @@ conditions listed below for a record with wages; it is not a statutory
 eligibility condition. Inputs are real numbers in dollars, except the count Q.
 
 The base period spans at most n calendar quarters, where n is
-max_base_period_quarters: four by default, as the standard and alternative
-base periods are. A state whose law extends the base period past four
+max_base_period_quarters, a whole number from 1 to 64: four by default, as
+the standard and alternative base periods are. A state whose law extends the base period past four
 quarters, as some do for a claimant who could not work for a time, passes the
 most quarters the extended period can span. Then only B <= nH and the range
-of Q widen, and S and C, whose identities below assume four quarters, cannot
-be passed. Write the quarters' wages, in calendar order, as q1 to qn, each at
+of Q change, and S and C, whose identities below assume four quarters, cannot
+be passed with any n other than four. Write the quarters' wages, in calendar order, as q1 to qn, each at
 least zero. Every real record with wages then satisfies these identities.
 They are necessary conditions only: a record that meets them all need not be
 possible.
 
 - H > 0. Positive base-period wages need a positive highest quarter. A record
   with no wages fails too, since such a claimant qualifies in no state.
-- H <= B <= nH, since B adds n quarters, none above H.
+- H <= B <= nH, since B adds up to n quarters, none above H.
 - With S (n = 4): 0 <= S <= H, H + S <= B and B <= H + 3S, since the two
   other quarters are each at most S. S = 0 means wages in one quarter, so
   B = H (in read cents; see below).
@@ -40,7 +40,8 @@ Pass S, C or Q when a formula behind the state's eligibility test or benefit
 reads it, and leave it out otherwise. A passed input is part of the record,
 so its zero is a real zero: with B > H, S = 0 fails, because the formulas
 would compute a benefit from a record that cannot exist. An input left out
-adds no identity. A negative or non-finite input fails.
+adds no identity. A wage input that is negative or non-finite once converted
+to float32 fails.
 
 PolicyEngine Core stores float inputs as float32. Rounding a stored value to
 the nearest cent recovers every whole-cent amount below $131,072 exactly, but
@@ -56,8 +57,8 @@ of $150,000.23 count as equal. An identity with a sum or a
 multiple, L <= R, passes when L - R in read cents is at most the sum over its
 inputs of |coefficient| x e. Below $131,072 every identity is therefore exact,
 and above it no real whole-cent record is rejected. The bound holds for
-amounts under $1 trillion, which reach float32 through float64; above that,
-float64's own rounding can add a cent. The arithmetic uses Python integers,
+amounts under $2 trillion, which reach float32 through float64; far above
+that, float64's own rounding can add a cent. The arithmetic uses Python integers,
 so it cannot overflow.
 """
 
@@ -67,6 +68,9 @@ _to_int = np.frompyfunc(int, 1, 1)
 # The float32 gap at its largest finite value, which np.spacing reports as
 # infinite because the next value up is infinity.
 _TOP_SPACING = 2.0**104
+# The longest base period the check accepts, in quarters. Any count up to it
+# compares exactly with a float64 quarter count.
+_MOST_QUARTERS = 64
 
 
 def _as_ints(values):
@@ -134,11 +138,13 @@ def ui_wage_record_fits(
     period past four quarters. Returns a bool array.
     """
     n = max_base_period_quarters
-    if isinstance(n, (bool, np.bool_)) or not isinstance(n, (int, np.integer)):
-        raise TypeError("max_base_period_quarters must be a whole number")
+    if isinstance(n, (bool, np.bool_, np.timedelta64)) or not isinstance(
+        n, (int, np.integer)
+    ):
+        raise TypeError("max_base_period_quarters must be an integer scalar")
     n = int(n)
-    if n < 1:
-        raise ValueError("max_base_period_quarters must be at least 1")
+    if not 1 <= n <= _MOST_QUARTERS:
+        raise ValueError(f"max_base_period_quarters must be from 1 to {_MOST_QUARTERS}")
     if n != 4 and (
         second_high_quarter_wages is not None
         or highest_two_consecutive_quarter_wages is not None

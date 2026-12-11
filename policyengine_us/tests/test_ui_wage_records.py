@@ -1,7 +1,8 @@
 """Tests of the shared state UI wage-record consistency check.
 
-Real records come from four quarters of whole-cent wages, stored as float32
-the way PolicyEngine Core stores float inputs. Every real record with wages
+Real records come from four quarters of whole-cent wages (and, for the
+max_base_period_quarters tests, one to eight quarters), stored as float32 the
+way PolicyEngine Core stores float inputs. Every real record with wages
 must fit, with any combination of the optional inputs. Impossible records one
 cent outside an identity must fail below $131,072, where rounding the stored
 value recovers every cent.
@@ -166,8 +167,43 @@ def test_extended_base_period_bounds():
 
 
 def test_default_is_four_quarters():
-    b, h, s, c, q = REAL.T
-    assert (fits(b, h, s, c, q) == fits(b, h, s, c, q, n=4)).all()
+    # Called without the argument and with 4, at and above the bound.
+    b = stored([400_000, 400_001, 500_000])
+    h = stored([100_000, 100_000, 100_000])
+    q = np.int32([4, 4, 5])
+    for count in (None, q):
+        default = ui_wage_record_fits(b, h, quarters_with_wages=count)
+        assert default.tolist() == [True, False, False]
+        explicit = ui_wage_record_fits(
+            b, h, quarters_with_wages=count, max_base_period_quarters=4
+        )
+        assert explicit.tolist() == default.tolist()
+
+
+@pytest.mark.parametrize("n", [1, 2, 3, 12, 64])
+def test_other_limits(n):
+    assert fits([n * 100_000], [100_000], n=n).tolist() == [True]
+    assert fits([n * 100_000 + 1], [100_000], n=n).tolist() == [False]
+    assert fits([n * 100_000], [100_000], q=[n], n=n).tolist() == [True]
+    assert fits([100_000], [100_000], q=[n + 1], n=n).tolist() == [False]
+
+
+def test_exact_checks_and_rounding_with_eight_quarters():
+    # H <= B and Q = 1 stay exact above $131,072.
+    assert fits([13_107_202], [13_107_203], n=8).tolist() == [False]
+    assert fits([13_107_203], [13_107_202], q=[1], n=8).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], q=[1], n=8).tolist() == [True]
+    # Five quarters of $131,072.07 need the full allowance: B's error plus
+    # Q x H's (the coefficient follows Q and n, not four).
+    assert fits([65_536_035], [13_107_207], q=[5], n=8).tolist() == [True]
+    assert fits([65_536_035], [13_107_207], n=5).tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "n", [np.int8(8), np.int32(8), np.uint8(8), np.uint64(8)], ids=str
+)
+def test_numpy_integer_limits(n):
+    assert fits([800_000], [100_000], q=[8], n=n).tolist() == [True]
 
 
 @pytest.mark.parametrize(
@@ -180,13 +216,23 @@ def test_second_and_consecutive_quarters_need_four_quarters(inputs):
         fits([150_000], [100_000], n=8, **inputs)
 
 
-@pytest.mark.parametrize("n", [0, -4])
+@pytest.mark.parametrize("n", [3, 5])
+def test_second_and_consecutive_quarters_need_exactly_four(n):
+    with pytest.raises(ValueError):
+        fits([150_000], [100_000], s=[50_000], n=n)
+
+
+@pytest.mark.parametrize("n", [0, -4, 65, 2**53])
 def test_base_period_needs_a_quarter(n):
     with pytest.raises(ValueError):
         fits([100_000], [100_000], n=n)
 
 
-@pytest.mark.parametrize("n", [4.0, 4.5, True, np.True_, "4", None])
+@pytest.mark.parametrize(
+    "n",
+    [4.0, 4.5, True, np.True_, "4", None, np.array(4), np.timedelta64(4, "ns")],
+    ids=repr,
+)
 def test_base_period_length_is_a_whole_number(n):
     with pytest.raises(TypeError):
         fits([100_000], [100_000], n=n)
