@@ -11,7 +11,9 @@ Invariants:
    day, the instant an annual period reads. For a calendar year that is
    January 1. Negative days, down to the smallest int32, also give the first
    day for now; they are reserved for benefit years that began in an earlier
-   period, and a later change may give them that meaning.
+   period, and a later change may give them that meaning. Days given as an
+   ndarray subclass, such as an unmasked masked array, read as plain days;
+   a masked day raises ValueError.
 2. Dates stay in the period: a day after the period's last day, up to the
    largest int32, gives its last day; days 1 to the period's length map one
    to one onto its dates. This holds for rolling years such as year:2026-02.
@@ -279,6 +281,39 @@ def test_empty_population_reads_the_period():
         "read",
         ("tree", period),
     )
+
+
+class _Days(np.ndarray):
+    """An ndarray subclass, which Core keeps when it is given as input."""
+
+
+@pytest.mark.parametrize(
+    "days",
+    [
+        np.array([0, 186], dtype=np.int32).view(_Days),
+        np.ma.masked_array(np.array([0, 186], dtype=np.int32), mask=False),
+    ],
+)
+def test_day_subclasses_read_as_plain_days(days):
+    period = make_period(2026)
+    dates = benefit_year_start_dates(days, period)
+    assert type(dates) is np.ndarray
+    assert [str(date) for date in dates] == ["2026-01-01", "2026-07-05"]
+
+    def person(variable, at):
+        return days
+
+    def parameters(instant):
+        return instant
+
+    result = read_at_benefit_year_start(person, period, parameters, str)
+    assert np.broadcast_to(result, (2,)).tolist() == ["2026-01-01", "2026-07-05"]
+
+
+def test_a_masked_day_is_refused():
+    days = np.ma.masked_array(np.array([0, 186], dtype=np.int32), mask=[False, True])
+    with pytest.raises(ValueError):
+        benefit_year_start_dates(days, make_period(2026))
 
 
 # Thresholds in cents that float32 cannot hold exactly, by date.

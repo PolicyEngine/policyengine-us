@@ -17,13 +17,14 @@ class wy_ui(Variable):
     period). In a period that starts before a July change, a benefit year that
     began on or after the change reads the earlier amounts unless the input is
     set; in calendar year 2026, a benefit year beginning Sunday, July 5 is day
-    186. The amounts begin with benefit years starting July 2, 2023, and each
-    first amount is copied back to earlier dates, so a benefit year that
-    began before July 2, 2023, inside the period or not, reads the July 2,
-    2023 amounts. The input cannot yet give a benefit year that began before
-    the period starts (negative days are reserved for that and read the
-    period's first day for now), and the W.S. 27-3-304 cap applies in full to
-    each period, without benefits paid earlier in the same benefit year.
+    186. The amounts begin with benefit years starting July 2, 2023, and
+    PolicyEngine-US's CountryTaxBenefitSystem copies each parameter's first
+    value back to January 1, 2015, so a start day before July 2, 2023, which
+    only a 2023 period can give, reads the July 2, 2023 amounts. Separately,
+    the input cannot yet give a benefit year that began before the period
+    starts: negative days are reserved for that and read the period's first
+    day for now. The W.S. 27-3-304 cap applies in full to each period,
+    without benefits paid earlier in the same benefit year.
 
     Not modeled: alternate and extended base periods, the workers' compensation
     base period, non-monetary eligibility, disqualifications, pension, severance,
@@ -40,6 +41,16 @@ class wy_ui(Variable):
     value_type = float
     entity = Person
     label = "Wyoming Unemployment Insurance"
+    documentation = (
+        "Annual Wyoming regular unemployment insurance benefits. The minimum "
+        "and maximum weekly benefit and the minimum base-period wages are "
+        "read on the day unemployment_insurance_benefit_year_start_day gives, "
+        "which covers benefit years beginning within the modeled period and "
+        "on or after July 2, 2023; an earlier start in a 2023 period reads "
+        "the July 2, 2023 amounts. A benefit year that began before the "
+        "period cannot be given yet, and the benefit-year maximum applies in "
+        "full to each period."
+    )
     unit = USD
     definition_period = YEAR
     defined_for = "wy_ui_monetarily_eligible"

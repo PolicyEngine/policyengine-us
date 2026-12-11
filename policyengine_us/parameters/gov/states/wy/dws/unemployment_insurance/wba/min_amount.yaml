@@ -9,9 +9,10 @@ values:
   # cause (DWS rules, chapter 20, section 1(a)). So each amount is dated the
   # first Sunday in July, the earliest start of an effective first week on or
   # after July 1.
-  # DOL's January 2024 table gives $43 for the benefit year beginning July 2,
-  # 2023, while DWS's July 2023 memo RSC-23-024 gives $50 for FY2024. The
-  # difference is recorded in source_conflicts/candidates.yaml.
+  # DOL's July 2023 and January 2024 tables give a $43 minimum, which this
+  # file dates from July 2, 2023, while DWS's July 2023 memo RSC-23-024 gives
+  # $50 for FY2024. The difference is recorded in
+  # source_conflicts/candidates.yaml as us-wy:ui-min-weekly-benefit-july-2023.
   2023-07-02: 43
   2024-07-07: 45
   2025-07-06: 47
@@ -27,6 +28,8 @@ metadata:
       href: https://wyoleg.gov/AgencyRules/ARR23-051.pdf#page=24
     - title: Wyoming DWS Unemployment Insurance claimant FAQ
       href: https://dws.wyo.gov/dws-division/unemployment-insurance/claimants/faq2/
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2023
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=6
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2024
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=5
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2025

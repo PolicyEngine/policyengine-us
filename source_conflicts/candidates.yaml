@@ -20988,12 +20988,15 @@ candidates:
   - kind: guidance
     citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2024, Wyoming row
     url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=5
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, effective July 2023, Wyoming row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=6
   - kind: agency-practice
     citation: Wyoming Department of Workforce Services memo to the Joint Appropriations Committee RSC-23-024 (July 10, 2023), Table 1, Wyoming UI Benefit Levels by Fiscal Year
     url: https://wyoleg.gov/InterimCommittee/2023/02-2023071010-02_UITrustFundJuly2023JACMemo.pdf#page=2
   readings:
     statute: 'No statute sets the amount. W.S. 27-3-303(a) bounds the weekly benefit by 55% of the statewide weekly wage and says only that "The minimum and maximum weekly benefit paid under this subsection to any individual applies only to the benefit year beginning on or after July 1."'
-    other: DOL's January 2024 table gives Wyoming a minimum weekly benefit of $43 and a maximum of $595. DWS's memo, Table 1, gives a minimum weekly benefit of $40 for FY2023 and $50 for FY2024, with the same $595 maximum for FY2024.
+    other: DOL's tables effective July 2023 and January 2024 give Wyoming a minimum weekly benefit of $43 and a maximum of $595. DWS's memo, Table 1, gives a minimum weekly benefit of $40 for FY2023 and $50 for FY2024, with the same $595 maximum for FY2024.
   example: An eligible claimant with $4,500 of base-period wages earned evenly, $1,125 a quarter, in a benefit year beginning July 2, 2023 gets 4% of $1,125 = $45 a week with the $43 minimum, and $50 with DWS's $50 minimum.
   pe_us:
     follows: gap-fill
@@ -21003,7 +21006,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12131
     - https://github.com/PolicyEngine/policyengine-us/pull/12243
   state: unreviewed
-  note: PE-US takes the $43 from DOL's January 2024 table (min_amount.yaml, on main since PE-US #12131; the July 2, 2023 date is PE-US's reading of W.S. 27-3-303(a)). PE-US #12243 found the difference and keeps $43, for a reason inferred, not published. The memo gives Wyoming's 2022 average annual wage as $56,322.59, a statewide weekly wage of $1,083.13 (one fifty-second of it, as the definitions in W.S. 27-3-303(a) imply). 55% of that, rounded down, is the $595 maximum both sources give, and 4% of it, rounded down, is $43. In every other year PE-US holds, the minimum is 4% of the statewide weekly wage implied by the maximum, rounded down ($40, $45, $47 and $48), while $50 would need a weekly wage of at least $1,250. The last benefit year on this schedule can begin June 30, 2024 and run to June 28, 2025 (52 weeks), so the readings differ for weeks paid from July 2023 to mid-2025. The FY2023 figures in the same DWS table, $40 and $560, match DOL's January 2023 table. Captures of the three texts are in source_conflicts/sources/us-wy/ (wyo-stat-27-3-303-title27-p37-38.txt, dol-significant-provisions-2024-01-p5.txt and dws-memo-rsc-23-024-2023-07-10-p2.txt).
+  note: PE-US takes the $43 from DOL's January 2024 table, which DOL's table effective July 2023 matches (min_amount.yaml, on main since PE-US #12131; the July 2, 2023 date is PE-US's reading of W.S. 27-3-303(a)). PE-US #12243 found the difference and keeps $43, for a reason inferred, not published. The memo gives Wyoming's 2022 average annual wage as $56,322.59, a statewide weekly wage of $1,083.13 (one fifty-second of it, as the definitions in W.S. 27-3-303(a) imply). 55% of that, rounded down, is the $595 maximum both sources give, and 4% of it, rounded down, is $43. In each later year PE-US holds, the minimum is 4% of the statewide weekly wage implied by the maximum, rounded down ($45, $47 and $48), as is the $40 that DOL's January 2023 table and the memo publish for FY2023; $50 would need a weekly wage of at least $1,250. The last benefit year on this schedule can begin June 30, 2024 and run to June 28, 2025 (52 weeks), so the readings differ for weeks paid from July 2023 to mid-2025. The FY2023 figures in the same DWS table, $40 and $560, match DOL's January 2023 table. Captures of the four texts are in source_conflicts/sources/us-wy/ (wyo-stat-27-3-303-title27-p37-38.txt, dol-significant-provisions-2024-01-p5.txt, dol-significant-provisions-2023-07-p6.txt and dws-memo-rsc-23-024-2023-07-10-p2.txt).
 - id: us-wy:ui-max-weekly-benefit-july-5-2026
   program: unemployment-insurance
   years:

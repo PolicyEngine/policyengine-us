@@ -42,14 +42,21 @@ def benefit_year_start_dates(days, period):
     days also give the first day for now; they are reserved for benefit years
     that began in an earlier period. Days past the end give the last day. It
     serves any day-of-period input, such as a benefit-year start or a filing
-    day. For a non-empty array of integer days it returns the one-dimensional
+    day. It reads any array of integer days, an ndarray subclass included, as
+    plain integers, but a masked array with a masked day raises ValueError.
+    For a non-empty array it returns the plain one-dimensional
     ``datetime64[D]`` array ``read_at_dates`` takes.
     """
     first = np.datetime64(period.start.date, "D")
     last = np.datetime64(period.stop.date, "D")
     last_offset = (last - first).astype(int)
+    # Core keeps an ndarray subclass given as input, so read the days as a
+    # plain array, after making sure no mask hides one.
+    if np.ma.is_masked(days):
+        raise ValueError("benefit_year_start_dates needs a day for every person.")
+    days = np.asarray(days).ravel()
     # Clip before subtracting, so the smallest integer cannot wrap around.
-    offsets = clip(np.ravel(days), 1, last_offset + 1) - 1
+    offsets = clip(days, 1, last_offset + 1) - 1
     return first + offsets.astype("timedelta64[D]")
 
 
