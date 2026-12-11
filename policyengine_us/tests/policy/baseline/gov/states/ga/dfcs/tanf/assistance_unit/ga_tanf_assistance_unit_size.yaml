@@ -83,7 +83,7 @@
   output:
     ga_tanf_assistance_unit_size: 4
 
-- name: Case 5, the unborn child of a parent outside the unit does not count.
+- name: Case 5, the unborn child of a pregnant head of household outside the unit counts.
   period: 2025-01
   input:
     people:
@@ -101,4 +101,32 @@
         members: [person1, person2]
         state_code: GA
   output:
-    ga_tanf_assistance_unit_size: 1
+    # Section 1205 leaves out the unborn child of an ineligible pregnant
+    # person only when she is not the head of household.
+    # Child (1) + unborn child (1) = 2
+    ga_tanf_assistance_unit_size: 2
+
+- name: Case 6, the unborn child of a pregnant dependent outside the unit does not count.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 17
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The pregnant 17-year-old fails the citizenship rule and is not the
+    # head of household, so neither she nor her unborn child is in the unit.
+    # Parent (1) + child (1) = 2
+    ga_tanf_assistance_unit_size: 2
