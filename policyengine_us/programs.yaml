@@ -3309,16 +3309,16 @@ programs:
     variable: tx_fpp_benefit
     parameter_prefix: gov.states.tx.fpp
 
-  - id: pa_uc
-    name: Pennsylvania Unemployment Compensation
-    full_name: Pennsylvania Unemployment Compensation
+  - id: pa_ui
+    name: Pennsylvania Unemployment Insurance
+    full_name: Pennsylvania Unemployment Insurance
     category: Benefits
     agency: PA Department of Labor & Industry
     status: complete
     coverage: PA
-    variable: pa_uc
-    parameter_prefix: gov.states.pa.dli.unemployment_compensation
-    verified_years: "2025"
+    variable: pa_ui
+    parameter_prefix: gov.states.pa.dli.unemployment_insurance
+    verified_years: "2026"
 
   - id: tx_dart_benefit
     name: Texas DART

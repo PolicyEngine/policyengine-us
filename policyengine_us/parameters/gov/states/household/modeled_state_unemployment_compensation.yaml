@@ -17,7 +17,6 @@ values:
     - al_ui
     - nj_unemployment_insurance
     - ok_ui
-    - pa_uc
     - ut_ui
   2026-01-01:
     - ak_ui
@@ -58,7 +57,7 @@ values:
     - oh_ui
     - ok_ui
     - or_ui
-    - pa_uc
+    - pa_ui
     - ri_ui
     - sc_ui
     - sd_ui

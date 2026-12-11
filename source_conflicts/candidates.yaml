@@ -28815,6 +28815,64 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-pa:ui-dependent-allowance-both-spouses
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When both spouses qualify for Pennsylvania unemployment compensation with overlapping benefit years, does only one of them receive the dependents' allowance, or may each claim the allowance for up to two different children?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(3), 43 P.S. § 804(e)(3), in L&I's 2022 reprint of the law (marked not an official copy), PDF page 159
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=159
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Calculating the Weekly Benefit Rate (UC benefit guide), Allowance for Dependents
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html
+  readings:
+    statute: Section 404(e)(3) pays "five dollars ($5) for a dependent spouse or a dependent child if such eligible employe has no spouse, plus three dollars ($3) for one other dependent child" and adds "If both a husband and wife qualify for benefit rights with overlapping benefit years, only one of them shall be entitled to the additional allowances provided in this paragraph."
+    other: The guide says "If both spouses file claims with overlapping benefit years, one spouse may not claim the same child or children as the other spouse. However, each spouse may claim up to two different children."
+  example: Two spouses who both qualify in 2026, each with a $393 weekly benefit rate, support two children under 18. Under the model's reading of the statute one spouse receives $5 + $3 = $8 a week and the other nothing. Under the guide each spouse claims a different child and receives $5, $10 a week in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: ruled
+  note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-pa:ui-benefit-table-repeated-588-rate
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's 2026 benefit table pay $588 on two highest-quarterly-wage lines, as the published table does, or extend Part B from the statutory $561 line in one-dollar steps, which pays $1 more for highest quarterly wages of $14,963 to $15,387?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(1) and (e)(2)(i)(B)(I)-(III), 43 P.S. § 804(e)(1)-(2), in L&I's 2022 reprint of the law (marked not an official copy), PDF pages 152-153
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=152
+  - kind: regulation
+    citation: 34 Pa. Code § 65.112(a)(3)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/034/chapter65/s65.112.html
+  - kind: regulation
+    citation: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026), Doc. No. 26-88
+    url: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Am I Eligible for UC?, Financial Charts footnote
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html
+  readings:
+    statute: The section 404(e)(1) table ends "$14,263 or more", $561. To extend it, "Part A shall be extended as much as necessary by adding twenty-five dollars ($25) to each amount of the preceding line" and "Part B shall be extended in increments of one dollar ($1)". 34 Pa. Code § 65.112(a)(3) also says Part B "shall be extended in increments of $1.00". Extended this way, the line beginning $14,963 pays $589 and the line beginning $15,363 reaches the $605 maximum.
+    other: The 2026 table prints "$14,938—$14,962 | $588" and "$14,963—$14,987 | $588", then rises $1 a line to "$15,363—$15,387 | $604" and "$15,388 or more | $605". L&I's chart footnote says that "to accommodate the 2% benefit reduction required under Act 144" the rates $98 through $588 "now correspond to two different ranges of the Highest Quarterly Wage".
+  example: A claimant with highest quarterly wages of $15,000 (line $14,988-$15,012) and enough base-year wages has a $589 weekly benefit rate under the published table and $590 under a one-dollar-a-line extension; at $15,370 the table pays $604 and the extension $605. Qualifying wages are the same on both readings because Part C follows the Part A line.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_interval.yaml
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_offset.yaml
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: open
+  note: The model reproduces the published table, which repeats a rate on one line in every 50. The statutory table enacted by Act 144 of 2016 already repeats $98, $147, $196, $245, $294, $343, $392, $441, $490 and $539 on two lines each, and the published extension above $561 continues that spacing with $588. Section 404(e)(2)(i) has the table "extended or contracted annually, automatically by regulations promulgated by the secretary"; the 2025 notice (54 Pa.B. 8560) printed the same table and said it was "being adopted by this notice and will be codified in 34 Pa. Code Chapter 65, Appendix A". Under the source-conflict principles a regulation binds and a flat contradiction of its statute goes to the project lead for a ruling. PolicyEngine follows the adopted table, which section 404(e)(2)(i) has the secretary promulgate by regulation. Whether a state agency's legislative rule governs where it departs from its statute is an open methodology question for PolicyEngine; this entry stays open until that is settled.
 - id: us-ny:ui-partial-benefit-hours-tiers
   program: unemployment-insurance
   years:
