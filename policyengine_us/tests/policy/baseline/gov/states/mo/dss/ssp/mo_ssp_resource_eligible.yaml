@@ -300,7 +300,7 @@
     people:
       person1:
         age: 70
-        ssi_countable_resources: 1_000
+        ssi_countable_resources: 6_500
         mo_ssp_living_arrangement: RCF_LEVEL_I
       person2:
         age: 70
@@ -320,10 +320,8 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Combined $1,500 exceeds the encoded $999.99 individual limit but not the
-    # $2,000 couple limit. Those rows are out of date: DSS applied $5,909.25
-    # and $11,818.45 in January 2025 (Appendix J, 07/2024). The result is the
-    # same under either limit.
+    # Combined $7,000 exceeds the $5,909.25 individual limit but not the
+    # $11,818.45 couple limit in effect in January 2025.
     mo_ssp_resource_eligible: [true, true]
 
 - name: Case 14, resources of unmarried household members are not pooled.
@@ -425,3 +423,150 @@
           2026: MO
   output:
     mo_ssp_resource_eligible: [true, true, true]
+
+# MO DHSS June 14, 2024 resource-limit notice and DSS FY2026 Programs Book,
+# with SNC subject to the corresponding MHABD resource limits (Appendix K).
+# The July 2024 maxima are $5,909.25 and $11,818.45.
+- name: SNC individual meets the resource limit effective July 2024.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 5_909.25
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    mo_ssp_resource_eligible:
+      2024-06: false
+      2024-07: true
+
+- name: SNC individual at the FY2025 resource limit remains eligible through June.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 5_909.25
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    mo_ssp_resource_eligible:
+      2025-01: true
+      2025-06: true
+
+- name: SNC individual one cent over the FY2025 resource limit becomes eligible in July 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 5_909.26
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    mo_ssp_resource_eligible:
+      2025-06: false
+      2025-07: true
+
+- name: SNC couple one cent below the FY2025 resource limit is eligible in early 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 8_000
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+      person2:
+        age: 70
+        ssi_countable_resources: 3_818.44
+        mo_ssp_living_arrangement: NONE
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # $8,000 + $3,818.44 = $11,818.44, below the $11,818.45 couple ceiling.
+    mo_ssp_resource_eligible:
+      2025-01: [true, true]
+      2025-06: [true, true]
+
+- name: SNC couple one cent over the FY2025 resource limit becomes eligible in July 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 8_000
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+      person2:
+        age: 70
+        ssi_countable_resources: 3_818.46
+        mo_ssp_living_arrangement: NONE
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # $8,000 + $3,818.46 = $11,818.46, above the $11,818.45 couple ceiling.
+    mo_ssp_resource_eligible:
+      2025-06: [false, true]
+      2025-07: [true, true]
+
+- name: SNC couple one cent below the resource limit effective July 2024 is eligible.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 8_000
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+      person2:
+        age: 70
+        ssi_countable_resources: 3_818.44
+        mo_ssp_living_arrangement: NONE
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MO
+  output:
+    # $8,000 + $3,818.44 = $11,818.44, below the $11,818.45 couple ceiling.
+    mo_ssp_resource_eligible:
+      2024-06: [false, true]
+      2024-07: [true, true]
