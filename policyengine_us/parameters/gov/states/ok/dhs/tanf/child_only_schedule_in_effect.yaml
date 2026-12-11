@@ -1,0 +1,15 @@
+description: Oklahoma uses the Schedule IX-B standards for Temporary Assistance for Needy Families units containing only children when this is true.
+
+values:
+  0000-01-01: false
+  2023-07-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Oklahoma TANF children-only Schedule IX-B in effect
+  reference:
+    - title: Oklahoma TANF State Plan, Appendix C-1, Schedule IX-B
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    - title: OKDHS Appendix C-1, Schedule IX-B
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=5

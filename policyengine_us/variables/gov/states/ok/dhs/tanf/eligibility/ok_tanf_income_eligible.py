@@ -20,14 +20,17 @@ class ok_tanf_income_eligible(Variable):
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ok.dhs.tanf.income
+        tanf = parameters(period).gov.states.ok.dhs.tanf
+        p = tanf.income
 
         # Per OAC 340:10-3-27: Gross income limit = 185% of State Standard of Need
         person = spm_unit.members
         member = person("ok_tanf_is_assistance_unit_member", period)
         unit_size = spm_unit("spm_unit_size", period) - spm_unit.sum(~member)
         need_standard = p.need_standard.calc(unit_size)
-        if p.child_only_need_standard.thresholds:
+        # Schedule IX-B brackets backfill before July 2023, so a dated switch
+        # starts the children-only standards.
+        if tanf.child_only_schedule_in_effect:
             need_standard = where(
                 spm_unit("ok_tanf_has_adult", period),
                 need_standard,
