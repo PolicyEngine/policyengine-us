@@ -10021,9 +10021,10 @@ candidates:
     other: Schedule M1MA line 1 leaves out subtracted military wages, but line 3 takes the taxable pensions on Form 1040
       lines 4b and 5b (less railroad retirement benefits) and line 4 takes the taxable Social Security on Form 1040
       line 6b, before the Minnesota subtractions.
-  example: In 2026, a couple with $100,000 of wages and $40,000 of the other spouse's taxable Social Security has AGI of
-    $140,000 and an $8,000 Social Security subtraction. Under the statute the spouse counts $32,000 and the credit is
-    $19.00. Counting the $40,000 on Schedule M1MA line 4 in the same calculation gives $135.00.
+  example: In 2026, a couple with $100,000 of wages and $48,000 of the other spouse's Social Security disability
+    benefits, $40,800 of them taxable, has AGI of $140,800 and an $8,160 Social Security subtraction. Under the statute
+    the spouse counts $32,640 and the credit is $28.28. Counting the $40,800 on Schedule M1MA line 4 in the same
+    calculation gives $146.60.
   pe_us:
     follows: statute
     code:

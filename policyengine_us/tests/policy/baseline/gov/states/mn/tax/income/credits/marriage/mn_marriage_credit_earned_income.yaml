@@ -3,6 +3,9 @@
 # taxable income", so the amounts Minnesota subtracts do not count.
 # 2026 single rates: 5.35% to $33,310, then 6.80%. Joint rates: 5.35% to
 # $48,700, then 6.80%. Half the joint standard deduction: $15,300.
+# Social Security enters as gross benefits (disability benefits at 40,
+# retirement benefits at 67), so taxable_social_security follows IRC 86 with
+# the joint base amounts of $32,000 and $44,000.
 
 - name: Minnesota subtracts all of the spouse's taxable Social Security
   absolute_error_margin: 0.01
@@ -16,7 +19,7 @@
       spouse:
         is_tax_unit_spouse: true
         age: 40
-        taxable_social_security: 35_000
+        social_security_disability: 40_000
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -25,11 +28,15 @@
         members: [head, spouse]
         state_code: MN
   output:
-    # AGI 95,000 is not above the 110,780 joint phaseout threshold, so the
-    # subtraction is all 35,000 of taxable benefits and the spouse counts 0.
-    mn_social_security_subtraction: 35_000
+    # Provisional income 60,000 + 0.5 x 40,000 = 80,000. Taxable benefits are
+    # the lesser of 0.85 x 40,000 = 34,000 and
+    # 0.85 x (80,000 - 44,000) + 6,000 = 36,600, or 34,000.
+    taxable_social_security: [0, 34_000]
+    # AGI 94,000 is not above the 110,780 joint phaseout threshold, so the
+    # subtraction is all 34,000 of taxable benefits and the spouse counts 0.
+    mn_social_security_subtraction: 34_000
     mn_marriage_credit_earned_income: [60_000, 0]
-    # Joint taxable income 95,000 - 35,000 - 30,600 = 29,400 is taxed at
+    # Joint taxable income 94,000 - 34,000 - 30,600 = 29,400 is taxed at
     # 5.35% either way, so the credit is 0.
     mn_taxable_income: 29_400
     mn_marriage_credit: 0
@@ -46,7 +53,7 @@
       spouse:
         is_tax_unit_spouse: true
         age: 40
-        taxable_social_security: 40_000
+        social_security_disability: 48_000
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -55,22 +62,26 @@
         members: [head, spouse]
         state_code: MN
   output:
-    # AGI 140,000 exceeds 110,780 by 29,220, or 8 increments of 4,000, so the
-    # simplified subtraction is 40,000 x (1 - 0.8) = 8,000. The alternate one
-    # is 5,840 - 0.2 x (100,000 - 88,630) = 3,566. The greater is 8,000.
-    mn_social_security_subtraction: 8_000
-    # The spouse counts 40,000 - 8,000 = 32,000.
-    mn_marriage_credit_earned_income: [100_000, 32_000]
-    # Joint taxable income: 140,000 - 8,000 - 30,600 = 101,400.
-    # Joint tax: 0.0535 x 48,700 + 0.068 x 52,700 = 6,189.05.
-    # Lesser earner: 32,000 - 15,300 = 16,700, taxed 0.0535 x 16,700 = 893.45.
-    # Remainder: 101,400 - 16,700 = 84,700, taxed
+    # Provisional income 100,000 + 0.5 x 48,000 = 124,000, so taxable
+    # benefits reach the 85% cap: 0.85 x 48,000 = 40,800.
+    taxable_social_security: [0, 40_800]
+    # AGI 140,800 exceeds 110,780 by 30,020, or 8 increments of 4,000, so the
+    # simplified subtraction is 40,800 x (1 - 0.8) = 8,160. The alternate one
+    # is 5,840 - 0.2 x (100,000 + 0.5 x 48,000 - 88,630) = 5,840 - 7,074,
+    # floored at 0. The greater is 8,160.
+    mn_social_security_subtraction: 8_160
+    # The spouse counts 40,800 - 8,160 = 32,640.
+    mn_marriage_credit_earned_income: [100_000, 32_640]
+    # Joint taxable income: 140,800 - 8,160 - 30,600 = 102,040.
+    # Joint tax: 0.0535 x 48,700 + 0.068 x 53,340 = 6,232.57.
+    # Lesser earner: 32,640 - 15,300 = 17,340, taxed 0.0535 x 17,340 = 927.69.
+    # Remainder: 102,040 - 17,340 = 84,700, taxed
     # 0.0535 x 33,310 + 0.068 x 51,390 = 5,276.605.
-    # Credit: 6,189.05 - 893.45 - 5,276.605 = 18.995.
-    # Counting the federal taxable 40,000 (Schedule M1MA line 4) would give
-    # 6,189.05 - 1,321.45 - 4,732.605 = 135.00.
-    mn_taxable_income: 101_400
-    mn_marriage_credit: 18.995
+    # Credit: 6,232.57 - 927.69 - 5,276.605 = 28.275.
+    # Counting the federal taxable 40,800 (Schedule M1MA line 4) would give
+    # 6,232.57 - 1,364.25 - 4,721.725 = 146.595.
+    mn_taxable_income: 102_040
+    mn_marriage_credit: 28.275
 
 - name: The Social Security subtraction is shared by each spouse's taxable benefits
   absolute_error_margin: 0.01
@@ -79,13 +90,13 @@
     people:
       head:
         is_tax_unit_head: true
-        age: 40
+        age: 67
         employment_income: 70_000
-        taxable_social_security: 20_000
+        social_security_retirement: 20_000
       spouse:
         is_tax_unit_spouse: true
-        age: 40
-        taxable_social_security: 30_000
+        age: 67
+        social_security_retirement: 30_000
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -94,13 +105,17 @@
         members: [head, spouse]
         state_code: MN
   output:
-    # AGI 120,000 exceeds 110,780 by 9,220, or 3 increments of 4,000, so the
-    # simplified subtraction is 50,000 x 0.7 = 35,000. The alternate one is
-    # 5,840 (70,000 is below 88,630). Minnesota subtracts 35,000 / 50,000 = 70%
-    # of each spouse's benefits: head 70,000 + 0.3 x 20,000 = 76,000; spouse
-    # 0.3 x 30,000 = 9,000.
-    mn_social_security_subtraction: 35_000
-    mn_marriage_credit_earned_income: [76_000, 9_000]
+    # Provisional income 70,000 + 0.5 x 50,000 = 95,000, so taxable benefits
+    # reach the 85% cap: 0.85 x 50,000 = 42,500, split by each spouse's
+    # benefits: head 17,000, spouse 25,500.
+    taxable_social_security: [17_000, 25_500]
+    # AGI 112,500 exceeds 110,780 by 1,720, or 1 increment of 4,000, so the
+    # simplified subtraction is 42,500 x 0.9 = 38,250. The alternate one is
+    # 5,840 - 0.2 x (70,000 + 25,000 - 88,630) = 4,566. Minnesota subtracts
+    # 38,250 / 42,500 = 90% of each spouse's taxable benefits:
+    # head 70,000 + 0.1 x 17,000 = 71,700; spouse 0.1 x 25,500 = 2,550.
+    mn_social_security_subtraction: 38_250
+    mn_marriage_credit_earned_income: [71_700, 2_550]
 
 - name: Subtracted military pay does not count
   absolute_error_margin: 0.01
@@ -192,7 +207,7 @@
       spouse:
         is_tax_unit_spouse: true
         age: 40
-        taxable_social_security: 30_000
+        social_security_disability: 30_000
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -201,8 +216,12 @@
         members: [head, spouse]
         state_code: MN
   output:
-    # 50,000 of other income is below the 80,270 joint income amount, so the
-    # alternate subtraction is the full 5,290. The spouse counts
-    # 30,000 - 5,290 = 24,710.
+    # Provisional income 50,000 + 0.5 x 30,000 = 65,000. Taxable benefits are
+    # the lesser of 0.85 x 30,000 = 25,500 and
+    # 0.85 x (65,000 - 44,000) + 6,000 = 23,850, or 23,850.
+    taxable_social_security: [0, 23_850]
+    # 50,000 of other income plus half of the 30,000 of benefits is 65,000,
+    # below the 80,270 joint income amount, so the alternate subtraction is
+    # the full 5,290. The spouse counts 23,850 - 5,290 = 18,560.
     mn_social_security_subtraction: 5_290
-    mn_marriage_credit_earned_income: [50_000, 24_710]
+    mn_marriage_credit_earned_income: [50_000, 18_560]
