@@ -10,6 +10,12 @@ class mn_standard_deduction(Variable):
     reference = (
         "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf",
+        "https://www.revisor.mn.gov/statutes/cite/290.0123",
+        # 2026 Form M1 instructions: Standard Deduction Table and Worksheet
+        # for Line 4 - Dependent Standard Deduction (page 13), Worksheets A
+        # and B for Line 4 (page 14).
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=14",
     )
     defined_for = StateCode.MN
 
@@ -24,7 +30,27 @@ class mn_standard_deduction(Variable):
         base_amt = p.base[filing_status]
         aged_blind_count = tax_unit("aged_blind_count", period)
         extra_amt = aged_blind_count * p.extra[filing_status]
-        std_ded = base_amt + extra_amt
+        unlimited_std_ded = base_amt + extra_amt
+        # Minn. Stat. 290.0123, subd. 3: when another taxpayer can claim the
+        # filer (or, on a joint return, either spouse) as a dependent, the
+        # whole standard deduction, aged and blind amounts included, is
+        # limited to the greater of a minimum amount or earned income plus
+        # an additional amount, but not more than the subdivision 1,
+        # clause (3) amount (the single base amount).
+        dependent_elsewhere = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+        earned_income = tax_unit("standard_deduction_worksheet_earned_income", period)
+        dependent_limit = max_(
+            p.dependent.amount,
+            min_(
+                earned_income + p.dependent.additional_earned_income,
+                p.base.SINGLE,
+            ),
+        )
+        std_ded = where(
+            dependent_elsewhere,
+            min_(unlimited_std_ded, dependent_limit),
+            unlimited_std_ded,
+        )
         alternate_reduction_amount = p.reduction.alternate.rate * std_ded
         if p.reduction.alternate_reduction_applies:
             higher_reduction_threshold = p.reduction.agi_threshold.high[filing_status]
