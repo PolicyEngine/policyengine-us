@@ -36,3 +36,115 @@
         state_code: ID
   output:
     id_chip_premium: 360
+
+# Idaho CHIP State Plan ID-21-0006, section 8.2.1 (PDF page 114):
+# https://www.medicaid.gov/CHIP/Downloads/ID/ID-21-0006.pdf#page=114
+# Monthly premiums per child: $0 through 142% FPL, $10 above 142%
+# and below 150% FPL, and $15 starting at 150% FPL.
+- name: Idaho CHIP has no premium at exactly 142 percent FPL
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.42
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 0
+
+- name: Idaho CHIP charges ten dollars monthly just above 142 percent FPL
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.420001
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 120 # $10 * 12
+
+- name: Idaho CHIP charges ten dollars monthly just below 150 percent FPL
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.499999
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 120 # $10 * 12
+
+- name: Idaho CHIP charges fifteen dollars monthly at exactly 150 percent FPL
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.50
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 180 # $15 * 12
+
+- name: Idaho CHIP charges fifteen dollars monthly at 151 percent FPL
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.51
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 180 # $15 * 12
+
+- name: Idaho CHIP premium at 150 percent FPL is calculated for eight eligible children
+  period: 2026
+  input:
+    people:
+      c1: {is_chip_eligible_child: true}
+      c2: {is_chip_eligible_child: true}
+      c3: {is_chip_eligible_child: true}
+      c4: {is_chip_eligible_child: true}
+      c5: {is_chip_eligible_child: true}
+      c6: {is_chip_eligible_child: true}
+      c7: {is_chip_eligible_child: true}
+      c8: {is_chip_eligible_child: true}
+    tax_units:
+      tax_unit:
+        members: [c1, c2, c3, c4, c5, c6, c7, c8]
+        tax_unit_medicaid_income_level: 1.50
+    households:
+      household:
+        members: [c1, c2, c3, c4, c5, c6, c7, c8]
+        state_code: ID
+  output:
+    id_chip_premium: 1_440 # $15 * 8 * 12

@@ -8,6 +8,10 @@ metadata:
   reference:
     - title: Idaho CHIP Title XXI State Plan fact sheet (CMS)
       href: https://www.medicaid.gov/CHIP/Downloads/ID/IDCurrentFactsheet.pdf
+    - title: Idaho CHIP State Plan (ID-21-0006), section 8.2.1
+      href: https://www.medicaid.gov/CHIP/Downloads/ID/ID-21-0006.pdf#page=114
+    - title: Idaho HB 345 (2025), section 10
+      href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0345.pdf#page=10
 brackets:
   - threshold:
       2021-01-01: -.inf
@@ -15,9 +19,14 @@ brackets:
       2021-01-01: 0
   - threshold:
       2021-01-01: 1.34
+      # First full calendar year after HB 345 sunsets IDAPA 16.03.18.
+      # State Plan section 8.2.1 applies this tier strictly above 142%.
+      2026-01-01: 1.42
     amount:
       2021-01-01: 10
   - threshold:
       2021-01-01: 1.51
+      # State Plan section 8.2.1 applies this tier at or above 150%.
+      2026-01-01: 1.50
     amount:
       2021-01-01: 15
