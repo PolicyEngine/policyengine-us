@@ -543,17 +543,17 @@
         members: [parent, child1, child2]
         state_code: GA
   output:
-    # SIMPLIFIED IMPLEMENTATION: Uses spm_unit_size (counts all 3 members)
-    # (does not exclude SSI recipients from assistance unit)
-    # SSI is correctly excluded from countable income
+    # Section 1205: the child who receives SSI is outside the assistance
+    # unit, which leaves the parent and one child
+    ga_tanf_assistance_unit_size: 2
     ga_tanf_countable_income: 0
-    ga_tanf_standard_of_need: 424
+    ga_tanf_standard_of_need: 356
     ga_tanf_income_eligible: true
     ga_tanf_resources_eligible: true
     ga_tanf_eligible: true
-    ga_tanf_family_maximum: 280
-    ga_tanf: 280
-    # Benefit = MIN(424 - 0, 280) = 280
+    ga_tanf_family_maximum: 235
+    ga_tanf: 235
+    # Benefit = MIN(356 - 0, 235) = 235
 
 - name: Case 17, applicant whose child support exceeds the standard of need is ineligible.
   period: 2025-01
@@ -678,5 +678,234 @@
     # Gross: 600 <= 784.40
     # Net: 600 >= Standard of Need (424)
     ga_tanf_income_eligible: false
+    ga_tanf_eligible: false
+    ga_tanf: 0
+
+- name: Case 20, pregnant parent with two children forms a unit of four.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+      person2:
+        age: 6
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1645 example: "pregnant mom and 2 children. This would be an
+    # AU of 4 with an SON = 500. TANF benefit = $330."
+    ga_tanf_assistance_unit_size: 4
+    ga_tanf_standard_of_need: 500
+    ga_tanf_family_maximum: 330
+    ga_tanf_eligible: true
+    ga_tanf: 330
+
+- name: Case 21, working parent allocates income to a spouse who fails the citizenship rule.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+      person4:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false, true, true]
+    ga_tanf_assistance_unit_size: 3
+    # Section 1626: the spouse has no income, so nothing is deemed
+    ga_tanf_deemed_income: 0
+    # Section 1635: standard of need for one person
+    ga_tanf_ineligible_member_allocation: 235
+    # Gross: 700 - 235 = 465 <= 784.40
+    # Net: 700 - 250 - 235 = 215 < 424
+    ga_tanf_countable_income: 215
+    ga_tanf_standard_of_need: 424
+    ga_tanf_income_eligible: true
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 280
+    ga_tanf: 209
+    # Benefit = MIN(424 - 215, 280) = 209
+
+- name: Case 22, two parents who fail the citizenship rule have their surplus deemed to their children.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income_before_lsr: 9_600  # $800/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+      person4:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [false, false, true, true]
+    ga_tanf_assistance_unit_size: 2
+    # Section 1626: 800 - 250 = 550, less the standard of need for the two
+    # parents (356) = 194
+    ga_tanf_deemed_income: 194
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 194
+    ga_tanf_standard_of_need: 356
+    # Gross: 194 <= 658.60
+    # Net: 194 < 356
+    ga_tanf_income_eligible: true
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 235
+    ga_tanf: 162
+    # Benefit = MIN(356 - 194, 235) = 162
+
+- name: Case 23, an 18-year-old who is not in school is outside the unit and their wages do not count.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 42
+      person2:
+        age: 18
+        employment_income_before_lsr: 7_200  # $600/month
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1305: a dependent child must be under 18, or under 19 if a
+    # full-time student
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 0
+    ga_tanf_standard_of_need: 356
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 235
+    ga_tanf: 235
+
+- name: Case 24, a parent whose only child fails the citizenship rule is ineligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 7
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false]
+    ga_tanf_eligible: false
+    ga_tanf: 0
+
+- name: Case 25, a parent whose only child receives SSI is eligible alone.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 7
+        receives_ssi: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1335: the caretaker is eligible; the SSI child is not in the
+    # unit
+    ga_tanf_is_assistance_unit_member: [true, false]
+    ga_tanf_assistance_unit_size: 1
+    ga_tanf_standard_of_need: 235
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 155
+    ga_tanf: 155
+
+- name: Case 25a, a pregnant parent outside the unit has her unborn child and her child in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1205: the parent fails the citizenship rule; her unborn child
+    # stays in the unit because she is the head of household
+    ga_tanf_is_assistance_unit_member: [false, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_deemed_income: 0
+    ga_tanf_standard_of_need: 356
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 235
+    # MIN(356 - 0, 235) = 235
+    ga_tanf: 235
+
+- name: Case 25b, a pregnant applicant who fails the citizenship rule and has no children is ineligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # O.C.G.A. 49-4-184(a)(1): with no minor child, the family is eligible
+    # only through the pregnant woman, and she is outside the unit
+    ga_tanf_is_assistance_unit_member: [false]
     ga_tanf_eligible: false
     ga_tanf: 0

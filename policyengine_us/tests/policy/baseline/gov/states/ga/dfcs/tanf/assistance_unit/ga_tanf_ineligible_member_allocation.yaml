@@ -1,0 +1,122 @@
+# Georgia DFCS TANF Policy Manual, Sections 1626 (Budgeting the Income of an
+# Ineligible Parent) and 1635 (Allocation to an Ineligible Spouse and/or Child)
+
+- name: Case 1, spouse who fails the citizenship rule and has no income.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Standard of need for one person
+    ga_tanf_ineligible_member_allocation: 235
+
+- name: Case 2, a spouse with a surplus of their own gets no allocation.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        employment_income_before_lsr: 12_000  # $1,000/month
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1626: 1,000 - 250 - 235 = 515 surplus
+    ga_tanf_deemed_income: 515
+    ga_tanf_ineligible_member_allocation: 0
+
+- name: Case 3, a child who fails the citizenship rule.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 9
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_ineligible_member_allocation: 235
+
+- name: Case 4, a spouse and a child who both fail the citizenship rule.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 9
+        immigration_status: UNDOCUMENTED
+      person4:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    # Standard of need for two people
+    ga_tanf_ineligible_member_allocation: 356
+
+- name: Case 5, no allocation to a child who receives SSI or is past the age limit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 42
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 18
+      person3:
+        age: 10
+        receives_ssi: true
+      person4:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    ga_tanf_ineligible_member_allocation: 0

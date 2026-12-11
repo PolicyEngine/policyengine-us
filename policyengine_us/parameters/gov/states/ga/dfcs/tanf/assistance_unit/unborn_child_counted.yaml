@@ -1,0 +1,16 @@
+description: Georgia counts an unborn child in the assistance unit under the Temporary Assistance for Needy Families program if this is true.
+
+values:
+  1997-07-01: false
+  # House Bill 129 (2023) took effect for TANF on July 1, 2023.
+  2023-07-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Georgia TANF unborn child counted in the assistance unit
+  reference:
+    - title: Georgia DFCS TANF Manual Transmittal 72, cover letter (April 18, 2023)
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1
+    - title: PAMMS TANF Policy Manual - Section 1205 Assistance Units
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1205/

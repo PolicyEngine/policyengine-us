@@ -1,0 +1,110 @@
+# Georgia DFCS TANF Policy Manual, Section 1626 (Budgeting the Income of an
+# Ineligible Parent)
+
+- name: Case 1, surplus of a single ineligible parent.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 6_000  # $500/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 500 - 250 = 250, less the standard of need for one (235) = 15
+    ga_tanf_deemed_income: 15
+
+- name: Case 2, a deficit deems nothing.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_800  # $400/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 400 - 250 = 150 < 235
+    ga_tanf_deemed_income: 0
+
+- name: Case 3, the needs count includes a dependent outside the unit who receives SSI.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 10_800  # $900/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+        receives_ssi: true
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # 900 - 250 = 650, less the standard of need for two (356) = 294
+    ga_tanf_deemed_income: 294
+
+- name: Case 4, child support paid outside the home reduces the surplus.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 10_800  # $900/month
+        child_support_expense: 1_200  # $100/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # 900 - 250 = 650, less 235 and 100 = 315
+    ga_tanf_deemed_income: 315
+
+- name: Case 5, a parent in the unit has no income deemed.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 10_800  # $900/month
+      person2:
+        age: 10
+        receives_ssi: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_deemed_income: 0

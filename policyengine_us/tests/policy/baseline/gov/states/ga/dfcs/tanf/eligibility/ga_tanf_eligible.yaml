@@ -1,7 +1,7 @@
 - name: Both income and resources eligible.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_person_demographic_tanf_eligible: true
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: true
@@ -12,7 +12,7 @@
 - name: Income eligible but resources ineligible.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_person_demographic_tanf_eligible: true
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: true
@@ -23,7 +23,7 @@
 - name: Resources eligible but income ineligible.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_person_demographic_tanf_eligible: true
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: false
@@ -34,7 +34,7 @@
 - name: Both income and resources ineligible.
   period: 2025-01
   input:
-    is_demographic_tanf_eligible: true
+    is_person_demographic_tanf_eligible: true
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: false

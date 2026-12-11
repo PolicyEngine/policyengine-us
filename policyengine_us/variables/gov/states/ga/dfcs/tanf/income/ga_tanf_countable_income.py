@@ -10,29 +10,27 @@ class ga_tanf_countable_income(Variable):
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1615/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1626/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1635/",
     )
     defined_for = StateCode.GA
 
     def formula(spm_unit, period, parameters):
-        # PAMMS 1605 Step 8: "Allow all applicable earned income deductions
-        # to the gross countable earned income of each employed individual
-        # to determine the net earned income"
-        # PAMMS 1615: "Deductions are applied in the order listed:
-        # 1. $250 standard work expense, 2. Dependent care"
-
-        # Sum person-level earned income after work expense disregard
-        earned_after_disregard = add(
-            spm_unit, period, ["ga_tanf_earned_income_after_disregard"]
-        )
-
-        # Apply childcare deduction to earned income only
-        childcare_deduction = spm_unit("ga_tanf_childcare_deduction", period)
-        net_earned = max_(earned_after_disregard - childcare_deduction, 0)
-
-        # PAMMS 1605 Step 9: "Add the unearned income of all individuals
-        # to the net earned income to determine the net countable income"
-        # PAMMS 1605: "Deductions are not allowed to unearned income"
-        unearned = add(spm_unit, period, ["ga_tanf_gross_unearned_income"])
-
-        # Net countable income = net earned + unearned
-        return net_earned + unearned
+        person = spm_unit.members
+        member = person("ga_tanf_is_assistance_unit_member", period)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        earned = person("ga_tanf_earned_income_after_disregard", period) * member
+        unearned = person("ga_tanf_gross_unearned_income", period) * member
+        childcare = spm_unit("ga_tanf_childcare_deduction", period)
+        # Section 1635: a parent or spouse in the unit first meets the needs
+        # of an ineligible spouse or child, after the earned income
+        # deductions.
+        responsible_net = max_(
+            spm_unit.sum(earned * head_or_spouse) - childcare, 0
+        ) + spm_unit.sum(unearned * head_or_spouse)
+        allocation = spm_unit("ga_tanf_ineligible_member_allocation", period)
+        other_net = spm_unit.sum((earned + unearned) * ~head_or_spouse)
+        # Section 1626: an ineligible parent's surplus counts as unearned
+        # income of the unit.
+        deemed = spm_unit("ga_tanf_deemed_income", period)
+        return max_(responsible_net - allocation, 0) + other_net + deemed
