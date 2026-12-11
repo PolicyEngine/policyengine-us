@@ -755,7 +755,95 @@
   output:
     ga_caps_eligible: true
     ga_caps_family_fee: 82.33
-    # 800.00 a month splits evenly across both children, $400.00 each, which
-    # is below the state maximum of $957.67, so the maximum stays the limit.
+    # The 15-year-old is too old for CAPS, so the whole 800.00 a month is the
+    # 4-year-old's charge. It is below the state maximum of $957.67, so the
+    # maximum stays the limit.
     # min(800.00, 957.67) - 82.33 = $717.67
     ga_caps: 717.67
+
+- name: Case 17, an older sibling outside CAPS takes no share of the bill for the child with a disability.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 20_000
+        immigration_status: CITIZEN
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+        is_disabled: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+      person3:
+        age: 15
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_pre_subsidy_childcare_expenses: 15_600
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_eligible: true
+    ga_caps_family_fee: 82.33
+    # The whole bill is the 4-year-old's charge: 300 a week = $1,300.00 a month,
+    # above the state maximum of $957.67.
+    # 1,300.00 - 82.33 = $1,217.67
+    ga_caps: 1_217.67
+
+- name: Case 18, each child's reported bill sets that child's charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 20_000
+        immigration_status: CITIZEN
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+        is_disabled: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+        pre_subsidy_childcare_expenses: 18_200
+      person3:
+        age: 2
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+        pre_subsidy_childcare_expenses: 10_400
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_pre_subsidy_childcare_expenses: 28_600
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_eligible: true
+    ga_caps_family_fee: 82.33
+    # Child with a disability: 350 a week = $1,516.67 a month, paid in full.
+    # Sibling: 200 a week = $866.67, below the toddler maximum of $1,074.67.
+    # 1,516.67 + 866.67 - 82.33 = $2,301.00
+    # An even split of the $2,383.33 total would lower the first child's limit
+    # to $1,191.67 and pay $2,184.00.
+    ga_caps: 2_301
