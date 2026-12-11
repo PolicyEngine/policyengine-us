@@ -1,3 +1,10 @@
+## [2.222.4] - 2026-12-11
+
+### Fixed
+
+- Use the prior-year poverty guideline for Georgia CAPS family fees in January and February from 2022 onward and apply exact fee cutoffs from September 2018.
+
+
 ## [2.222.3] - 2026-12-11
 
 ### Fixed
