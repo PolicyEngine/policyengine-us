@@ -156,3 +156,32 @@
     ok_subtractions: 0
     # 12,000 military + 8,000 CSRS + 0 remaining pension.
     ok_adjustments: 20_000
+
+- name: Taxable Social Security is applied after Oklahoma AGI under 68 O.S. 2358(E)(9)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 66
+        employment_income: 25_000
+        taxable_social_security: 5_000
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [grandparent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [grandparent, child]
+        state_code: OK
+  output:
+    adjusted_gross_income: 30_000
+    ok_subtractions: 0
+    ok_adjustments: 5_000
+    # 30,000 federal AGI; Form 511 line 7 would show 25,000.
+    ok_agi: 30_000
+    ok_federal_ctc: 1_700
+    # 5% x 1,700 x 1 = 85 (form ratio 25,000 / 30,000 gives 70.83).
+    ok_child_care_child_tax_credit: 85

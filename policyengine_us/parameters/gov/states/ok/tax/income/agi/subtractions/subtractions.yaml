@@ -2,7 +2,6 @@ description: Oklahoma applies the following subtractions to federal adjusted gro
 values:
   2021-01-01:
     - us_govt_interest
-    - taxable_social_security
     - salt_refund_income
     - ok_other_subtractions
 
