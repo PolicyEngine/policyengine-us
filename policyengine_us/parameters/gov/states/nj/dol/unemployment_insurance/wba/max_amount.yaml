@@ -1,0 +1,24 @@
+description: New Jersey limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-3(c)(1) caps the weekly benefit rate at 56 2/3% of the
+  # Statewide average weekly remuneration, and (c)(3) makes each year's figure
+  # "effective as to benefit determinations in the calendar year following".
+  # NJDOL publishes the result for claims commencing on or after January 1:
+  # 2026 rests on the $1,598.66 average weekly wage for 2024
+  # (1,598.66 x 17/30 = 905.91, rounded down to $905).
+  2025-01-01: 875
+  2026-01-01: 905
+  2027-01-01: 937
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: New Jersey UI maximum weekly benefit amount
+  reference:
+    - title: N.J.S.A. 43:21-3(c)(1) and (c)(3)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJDOL rate information, contributions, and due dates
+      href: https://www.nj.gov/labor/ea/employer-services/rate-info/
+    - title: NJDOL, New Benefit Rates for 2026 (December 29, 2025)
+      href: https://www.nj.gov/labor/lwdhome/press/2025/20251229_newbenefitrates2026.shtml

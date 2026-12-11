@@ -28,9 +28,6 @@ class nm_medical_expense_exemption(Variable):
         "included in AGI. Premium inputs use payer attribution: each person "
         "reports premiums that person paid, including family coverage regardless "
         "of whom it covers. "
-        "With a computed subtotal, a supplied applied exclusion covers the "
-        "filers' premiums only, so the model also restores the dependents' "
-        "computed medical exclusion, as Montana does."
     )
 
     def formula(tax_unit, period, parameters):
@@ -49,19 +46,6 @@ class nm_medical_expense_exemption(Variable):
                 "itemized_medical_expenses_applied_exclusion",
             ],
         )
-        # PIT-ADJ line 18 counts costs "for the care of any combination of
-        # you, your spouse, or your dependents". A supplied exclusion beside a
-        # computed subtotal covers the filers only, so restore the
-        # dependents' computed exclusion as well, as Montana does.
-        simulation = tax_unit.simulation
-        if not has_input_for_period(
-            simulation, "itemized_medical_expenses", period
-        ) and has_input_for_period(
-            simulation, "itemized_medical_expenses_applied_exclusion", period
-        ):
-            medical_expense = medical_expense + tax_unit(
-                "itemized_medical_expenses_excluded_dependent_premiums", period
-            )
         # NMSA 7-2-5.9(A) allows the exemption to "any individual sixty-five
         # years of age or older" for expenses paid "for that individual or
         # for the individual's spouse or dependent", and PIT-ADJ line 18 asks
@@ -84,6 +68,7 @@ class nm_medical_expense_exemption(Variable):
         # NMSA 7-2-5.9(A) and 7-2-2(I) allow $3,000 per qualifying payer.
         paid = person("nm_qualifying_medical_expenses_paid", period)
         # Only reports for this tax year establish who paid the expenses.
+        simulation = tax_unit.simulation
         have_payer_data = has_input_for_period(
             simulation, "nm_qualifying_medical_expenses_paid", period
         ) & tax_unit.all(~eligible_filer | (paid >= 0))

@@ -1,14 +1,16 @@
-description: Oklahoma disregards this amount of weekly earnings before reducing the partial weekly benefit under the Unemployment Insurance program.
-
+description: Oklahoma disregards this amount of weekly earnings before reducing the weekly benefit amount under the Unemployment Insurance program.
 values:
-  1994-07-01: 100
-
+  # 40 O.S. 2-105: for "any week ending after July 1, 1994", the benefit is
+  # the weekly benefit amount "less that part of the wages, if any, payable to
+  # the individual with respect to such week which is in excess of One Hundred
+  # Dollars ($100.00)". 40 O.S. 1-217(B)(1) and (C) count a week of less than
+  # full-time work as unemployment only while wages are "less than his or her
+  # weekly benefit amount plus One Hundred Dollars ($100.00)".
+  1994-07-02: 100
 metadata:
   unit: currency-USD
   period: week
-  label: Oklahoma UI partial benefit earnings disregard
+  label: Oklahoma UI partial-benefit earnings disregard
   reference:
-    - title: 40 O.S. §2-105
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=51
-    - title: 40 O.S. §2-105
-      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=77165
+    - title: "40 O.S. §§ 1-217 and 2-105 #page 45,56"
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=45

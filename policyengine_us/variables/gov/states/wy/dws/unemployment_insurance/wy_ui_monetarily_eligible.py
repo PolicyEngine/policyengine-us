@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    read_at_benefit_year_start,
+)
 
 
 class wy_ui_monetarily_eligible(Variable):
@@ -8,15 +11,30 @@ class wy_ui_monetarily_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.WY
     reference = (
+        # PDF pages 40, 57
         "https://wyoleg.gov/statutes/compress/title27.pdf#page=40",
         "https://wyoleg.gov/InterimCommittee/2025/10-202510166-05DWSMemoandAttachments.pdf#page=3",
+        "https://wyoleg.gov/AgencyRules/ARR23-051.pdf#page=25",
     )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wy.dws.unemployment_insurance.eligibility
         base_period_wages = max_(person("wy_ui_base_period_wages", period), 0)
         high_quarter_wages = max_(person("wy_ui_high_quarter_wages", period), 0)
-        meets_wage_floor = base_period_wages >= p.min_base_period_wages
+
+        # W.S. 27-3-402(c): "A monetary determination at the beginning of a
+        # benefit year shall specify if the claimant earned wages in amounts
+        # required by W.S. 27-3-306(d)", and DWS rules, chapter 20, section
+        # 4(b)(ii), test those wages "as of the effective date of the claim".
+        # So the wage floor is read on the day the claimant's benefit year
+        # begins.
+        def meets_wage_floor_on(q):
+            eligibility = q.gov.states.wy.dws.unemployment_insurance.eligibility
+            return base_period_wages >= eligibility.min_base_period_wages
+
+        meets_wage_floor = read_at_benefit_year_start(
+            person, period, parameters, meets_wage_floor_on
+        )
         # Base period wages of 1.4 times high quarter wages cannot come from a
         # single quarter, so this test also covers the DWS two-quarter rule.
         meets_high_quarter_test = (

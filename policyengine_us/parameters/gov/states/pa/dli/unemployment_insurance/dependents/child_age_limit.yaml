@@ -1,0 +1,19 @@
+description: Pennsylvania counts a child toward the dependents' allowance while the child is below this age under the Unemployment Insurance program.
+
+values:
+  # Section 404(e)(3): "dependent child" means a child or stepchild "wholly or
+  # chiefly supported by such employe, and under eighteen years of age, or if
+  # eighteen years of age and over, because of physical or mental infirmity, is
+  # unable to engage in any gainful occupation." The infirmity exception is not
+  # modeled. The definition predates 2026; January 1, 2026 starts the model's
+  # coverage.
+  2026-01-01: 18
+
+metadata:
+  unit: year
+  label: Pennsylvania UI dependent child age limit
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law § 404(e)(3), 43 P.S. § 804(e)(3) (L&I 2022 reprint, not an official copy)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=159
+    - title: PA L&I, Calculating the Weekly Benefit Rate (UC benefit guide), Allowance for Dependents
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html

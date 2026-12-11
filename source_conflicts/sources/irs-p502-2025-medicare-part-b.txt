@@ -1,0 +1,6 @@
+Source: https://www.irs.gov/pub/irs-prior/p502--2025.pdf
+Extraction: Excerpt of the official PDF, text inspected on December 10, 2026. Soft hyphen in expense removed.
+
+PDF page 8:
+Medicare Part B is a supplemental medical insurance.
+Premiums you pay for Medicare Part B are a medical expense.

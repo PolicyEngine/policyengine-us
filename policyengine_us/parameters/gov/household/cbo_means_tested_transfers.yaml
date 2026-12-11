@@ -1,10 +1,7 @@
 description: Means-tested transfers included in CBO household income after transfers and taxes.
-# CBO also counts the Affordable Care Act's cost-sharing subsidies, which the
-# model does not value, and low-income subsidies for Medicare Part D. The model
-# has no Part D low-income subsidy variable: social insurance benefits value
-# Medicare at average spending per enrollee, which includes the subsidy, so
-# the subsidy sits there spread over every enrollee rather than here for the
-# people who receive it.
+# CBO also counts the Affordable Care Act's cost-sharing subsidies. This
+# list includes Medicare Part D Extra Help; ACA cost-sharing subsidies
+# lack a modeled value.
 values:
   0000-01-01:
     - medicaid
@@ -17,6 +14,7 @@ values:
     - reduced_price_school_meals
     - spm_unit_energy_subsidy
     - general_assistance
+    - part_d_lis
     # CBO names child nutrition programs without listing them. WIC is section
     # 17 of the Child Nutrition Act of 1966 (42 U.S.C. 1786, in the Child
     # Nutrition chapter of Title 42), so this list counts it there.
@@ -93,6 +91,10 @@ metadata:
       href: https://www.cbo.gov/publication/61911
     - title: Congressional Budget Office, Reconciling the Official Poverty Measure and CBO's Distributional Analysis of Household Income, Including In-Kind Transfers
       href: https://www.cbo.gov/publication/61157
+    # CBO counts the Medicare Part D low-income subsidy as a means-tested
+    # transfer, not as Medicare (see cbo_medicare_benefit).
+    - title: Congressional Budget Office, Sensitivity of the Distribution of Household Income to the Treatment of Health Insurance From 1979 to 2021 (January 2026)
+      href: https://www.cbo.gov/publication/61910
     - title: 42 U.S. Code § 1786 - Special supplemental nutrition program for women, infants, and children
       href: https://www.law.cornell.edu/uscode/text/42/1786
     - title: 42 U.S. Code § 1396a(a)(10)(E) - Medicare cost-sharing for qualified Medicare beneficiaries
