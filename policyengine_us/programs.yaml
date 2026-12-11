@@ -2376,15 +2376,15 @@ programs:
 
   # --- State programs ---
   - id: al_ui
-    name: Alabama UI
-    full_name: Alabama Unemployment Compensation
+    name: Alabama Unemployment Insurance
+    full_name: Alabama Unemployment Insurance
     category: Benefits
-    agency: State
+    agency: Alabama Department of Workforce
     status: complete
     coverage: AL
     variable: al_ui
     parameter_prefix: gov.states.al.dol.unemployment_insurance
-    verified_years: "2024"
+    verified_years: "2026"
 
   - id: co_oap
     name: Colorado OAP

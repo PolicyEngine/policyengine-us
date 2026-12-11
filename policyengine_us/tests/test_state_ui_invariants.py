@@ -552,13 +552,12 @@ PARTIAL_BENEFIT_INPUTS = {}
 # fixture's claim reaches its duration limit before its dollar cap. In each,
 # the wage-based ceiling binds below the duration-limited amount.
 CAP_CLAIMS = {
-    # 2024: the WBA is ceil((2,613 + 2,613) / 52 - 0.5) = $100, so 14 weeks
+    # 2026: the WBA is ceil((2,613 + 2,613) / 52 - 0.5) = $100, so 14 weeks
     # pay $1,400, above the maximum of 25% x $5,400 = $1,350.
     "al_ui": {
         "al_ui_high_quarter_wages": 2_613,
         "al_ui_second_high_quarter_wages": 2_613,
         "al_ui_base_period_wages": 5_400,
-        "al_ui_quarters_with_wages": 3,
     },
     # 2026: the WBA is 4.25% x $10,000 = $425, so 16 weeks pay $6,800, above
     # the maximum of floor($15,001 / 3) = $5,000.
@@ -571,7 +570,7 @@ CAP_CLAIMS = {
 # Partial claims that must still reach the dollar cap, because reduced weekly
 # payments continue past the duration that sets the maximum benefit amount.
 PARTIAL_CAP_CLAIMS = {
-    # 2024 (the fixture's year): CAP_CLAIMS' wages give a $100 WBA and a
+    # 2026 (the fixture's year): CAP_CLAIMS' wages give a $100 WBA and a
     # $1,350 maximum. $60 of weekly earnings less the one-third disregard
     # ($33.33) leaves $26.67, so each week pays round($100 - $26.67) = $73.
     # 20 weeks less the waiting week pay 19 x $73 = $1,387, so the claim
@@ -579,7 +578,7 @@ PARTIAL_CAP_CLAIMS = {
     # §§ 25-4-73(a) and 25-4-74(a)).
     "al_ui": {
         **CAP_CLAIMS["al_ui"],
-        "al_ui_weekly_earnings": 60,
+        "al_ui_gross_weekly_earnings": 60,
         "weeks_unemployed": 20,
     },
 }
