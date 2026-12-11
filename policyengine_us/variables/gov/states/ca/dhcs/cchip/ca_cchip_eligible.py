@@ -63,8 +63,10 @@ class ca_cchip_eligible(Variable):
             "has_chip_disqualifying_health_coverage", period
         )
         # The county handbook also excludes children with employer coverage
-        # available, with no affordability test; the ACA affordable offer input
-        # is the closest available proxy.
+        # available, with no affordability test. offered_aca_disqualifying_esi
+        # is now calculated from the offer inputs and the federal affordability
+        # test (or supplied), so this proxy excludes a child only when the
+        # parent's offer passes the federal affordability line.
         offered_esi = person("offered_aca_disqualifying_esi", period)
         return (
             in_cchip_county

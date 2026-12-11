@@ -293,3 +293,142 @@
     # ((c)(3)(vii)(A)).
     offered_aca_disqualifying_esi: false
     is_aca_eshi_eligible: true
+
+# Before 2023, (c)(3)(v)(A)(2) tested a related individual against the
+# employee's self-only contribution (26 CFR 1.36B-2, 2022 edition); the family
+# contribution test applies to taxable years beginning after December 31, 2022
+# (1.36B-2(e)(5), T.D. 9968). The 2022 percentage is 0.0961 (Rev. Proc.
+# 2021-36) and the 2023 percentage is 0.0912 (Rev. Proc. 2022-34).
+- name: Case 14, in 2022 an affordable self-only contribution bars the spouse and child even when family coverage costs more than the line.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 8_000
+      person2:
+        age: 38
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # aca_magi = 50,000; line = 0.0961 x 50,000 = 4,805.
+    # Employee: self-only 2,000 <= 4,805, affordable.
+    # Spouse and child (pre-2023 rule): self-only 2,000 <= 4,805, so the
+    # plan is affordable for them too; the family cost of 8,000 is not used.
+    aca_magi: 50_000
+    offered_aca_disqualifying_esi: [true, true, true]
+    is_aca_eshi_eligible: [true, true, true]
+
+- name: Case 15, from 2023 the same offer bars only the employee because family coverage costs more than the line.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 8_000
+      person2:
+        age: 38
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # aca_magi = 50,000; line = 0.0912 x 50,000 = 4,560.
+    # Employee: self-only 2,000 <= 4,560, affordable.
+    # Spouse and child: family 8,000 > 4,560, unaffordable.
+    aca_magi: 50_000
+    offered_aca_disqualifying_esi: [true, false, false]
+    is_aca_eshi_eligible: [true, false, false]
+
+- name: Case 16, in 2022 an offer without family coverage still does not bar the spouse or child.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: false
+      person2:
+        age: 38
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Employee: self-only 2,000 <= 4,805 (0.0961 x 50,000), affordable.
+    # The spouse and child cannot enroll in the plan, so they are not
+    # related individuals ((c)(3)(i)(A)) under the pre-2023 rule either.
+    offered_aca_disqualifying_esi: [true, false, false]
+    is_aca_eshi_eligible: [true, false, false]
+
+- name: Case 17, a dependent parent the family plan does not cover is not barred while the spouse and child are.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 1_200
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 3_000
+      person2:
+        age: 43
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 60
+        is_tax_unit_dependent: true
+        esi_family_coverage_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    # aca_magi = 50,000; line = 0.0996 x 50,000 = 4,980.
+    # Employee: self-only 1,200 <= 4,980, affordable.
+    # Spouse and child: family 3,000 <= 4,980, affordable.
+    # Parent: may not enroll in the plan, so not a related individual
+    # ((c)(3)(i)(A)); family coverage counts only members "who are offered
+    # coverage" ((c)(3)(v)(A)(2)).
+    aca_magi: 50_000
+    offered_aca_disqualifying_esi: [true, true, true, false]
+    is_aca_eshi_eligible: [true, true, true, false]

@@ -1,0 +1,1 @@
+offered_aca_disqualifying_esi is now calculated from the employer offer inputs, so a value supplied for one year no longer carries forward to later years, and a value supplied for anyone replaces the calculation for everyone in that year.
