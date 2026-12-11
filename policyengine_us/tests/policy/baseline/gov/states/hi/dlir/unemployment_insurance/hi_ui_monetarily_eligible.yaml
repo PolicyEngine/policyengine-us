@@ -457,3 +457,71 @@
         hi_ui_monetarily_eligible: true
         hi_ui_weekly_benefit_amount: 868
         hi_ui: 21_700
+
+- name: Case 22, base-period wages equal high-quarter wages in two paid quarters.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # Ceiling($30,000 / 21) is $1,429, capped at $868. B >= 26 x $868 =
+        # $22,568 and 2 >= 2 pass the statutory tests. A second paid quarter
+        # adds at least a cent, so B = H is no real record and both payments
+        # are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 23, three paid quarters with one cent outside the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000.01
+        hi_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # Two quarters besides the high quarter hold at least a cent each, so
+        # B >= $30,000.02 and both payments are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 24, three paid quarters with two cents outside the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000.02
+        hi_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # A cent in each of two more quarters. B >= $22,568 and 3 >= 2. After
+        # the waiting week, the benefit is 25 x $868 = $21,700.
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 868
+        hi_ui: 21_700
