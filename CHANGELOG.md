@@ -1,3 +1,11 @@
+## [2.221.4] - 2026-12-11
+
+### Changed
+
+- Rebuild Alabama unemployment insurance benefits from statute and reject
+  internally impossible base-period wage records.
+
+
 ## [2.221.3] - 2026-12-11
 
 ### Fixed
