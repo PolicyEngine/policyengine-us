@@ -1,0 +1,28 @@
+# 42 U.S.C. 426(b): a person entitled to Social Security disability benefits for
+# 24 calendar months is entitled to Medicare Part A.
+- name: Case 1, disability benefits for 24 months meet the entitlement.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 24
+  output:
+    meets_medicare_disability_entitlement: true
+
+- name: Case 2, disability benefits for 23 months do not meet the entitlement.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 23
+  output:
+    meets_medicare_disability_entitlement: false
+
+- name: Case 3, no disability benefit does not meet the entitlement.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 0
+    months_receiving_social_security_disability: 30
+  output:
+    meets_medicare_disability_entitlement: false

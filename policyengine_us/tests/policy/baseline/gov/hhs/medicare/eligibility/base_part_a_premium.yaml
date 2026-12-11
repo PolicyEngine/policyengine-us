@@ -220,3 +220,26 @@
     medicare_quarters_of_coverage: 20
   output:
     base_part_a_premium: 12_288  # $1,024 * 12 months
+
+# 42 U.S.C. 426(b): the disability route has no quarters of coverage test, so no
+# Part A premium is owed. Without the route, 0 quarters would pay $565 a month in
+# 2026 and 35 quarters $311.
+- name: 2026 Part A premium is zero on the disability route with no quarters.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 30
+    medicare_quarters_of_coverage: 0
+  output:
+    base_part_a_premium: 0
+
+- name: 2026 Part A premium is zero on the disability route with 35 quarters.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 30
+    medicare_quarters_of_coverage: 35
+  output:
+    base_part_a_premium: 0

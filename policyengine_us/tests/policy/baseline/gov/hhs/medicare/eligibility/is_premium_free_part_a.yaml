@@ -1,0 +1,52 @@
+- name: Case 1, 40 quarters of coverage at 65 is premium-free.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 40
+  output:
+    is_premium_free_part_a: true
+
+- name: Case 2, 39 quarters of coverage at 65 is not premium-free.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+  output:
+    is_premium_free_part_a: false
+
+# 42 U.S.C. 426(b) entitles a person to Part A after 24 months of disability
+# benefits and has no quarters of coverage test.
+- name: Case 3, disability route with no quarters of coverage is premium-free.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 30
+    medicare_quarters_of_coverage: 0
+  output:
+    is_medicare_eligible: true
+    is_premium_free_part_a: true
+
+# Before the 24th month the person is not on Medicare at all.
+- name: Case 4, disability benefits for 23 months is not premium-free.
+  period: 2026
+  input:
+    age: 45
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 23
+    medicare_quarters_of_coverage: 0
+  output:
+    is_medicare_eligible: false
+    is_premium_free_part_a: false
+
+# The disability route has no age limit in the model. From 65 the person is
+# entitled under 42 U.S.C. 426(a).
+- name: Case 5, disability route at 66 with 20 quarters of coverage is premium-free.
+  period: 2026
+  input:
+    age: 66
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 30
+    medicare_quarters_of_coverage: 20
+  output:
+    is_premium_free_part_a: true

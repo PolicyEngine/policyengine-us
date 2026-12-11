@@ -66,7 +66,7 @@ where `baseline_computed_premium_sum` is evaluated under the CPS reference year'
 | Component | Variable | Entity | Status |
 |---|---|---|---|
 | CHIP premium | `chip_premium` | TaxUnit | 17 states encoded with the federal 5 % income cap applied to modeled premiums (see [CHIP](../programs/chip.qmd)) |
-| Medicare Part A | `medicare_part_a_premium` | Person | Rules-based (full/reduced premium by quarters of coverage, net of QMB coverage via `msp_part_a_premium_coverage`) |
+| Medicare Part A | `medicare_part_a_premium` | Person | Rules-based (full/reduced premium by quarters of coverage, none on the disability route, net of QMB coverage via `msp_part_a_premium_coverage`) |
 | Medicare Part B | `medicare_part_b_premium` | Person | Rules-based (base + IRMAA tiers) |
 | Medicare Part D IRMAA | `income_adjusted_part_d_premium_surcharge` | Person | Rules-based (IRMAA tiers on prior-prior-year MAGI); the base Part D plan premium is not modeled |
 | Marketplace net premium | `marketplace_net_premium` | TaxUnit | `SLCSP × benchmark_ratio − used_PTC`; benchmark ratio imputed per-household via CPS back-out |
