@@ -30,3 +30,28 @@
     premium_tax_credit_in_force: 1_000
   output:
     household_net_income_including_health_benefits: 3_000 + 1_500 - 1_000
+
+- name: Extra Help counts once with health benefits already in net income.
+  period: 2026
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    gov.household.household_benefits: [household_health_benefits]
+    gov.household.household_health_benefits: [part_d_lis]
+    part_d_lis: 1_254
+    state_code: TX
+    medicare_enrolled: true
+    medicare_part_b_enrolled: false
+    medicaid_cost: 0
+    msp_cost: 0
+    chip: 0
+    household_market_income: 0
+    household_refundable_tax_credits: 0
+    household_tax_before_refundable_credits: 0
+    household_health_costs: 0
+    assigned_aca_ptc: 0
+    premium_tax_credit_in_force: 0
+  output:
+    # $1,254 in net income + $1,254 in health value - $1,254 overlap.
+    household_net_income: 1_254
+    healthcare_benefit_value: 1_254
+    household_net_income_including_health_benefits: 1_254

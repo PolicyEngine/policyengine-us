@@ -9,16 +9,18 @@ class fl_ui(Variable):
     enter only through the MBA: no separate week count limits payments, so
     weekly payments continue until the MBA is paid out.
 
-    Not modeled: alternate and extended base periods; non-monetary
-    eligibility (including the less-than-full-time requirement for partial
-    unemployment), disqualifications, requalification for a subsequent
-    benefit year (§ 443.091(2)), offsets for pensions, severance and workers'
-    compensation, child support withholding, Extended Benefits, training
-    extensions, work sharing (short-time compensation), combined-wage
-    claims, allocation of irregular pay to weeks and quarters, and multiple
-    spells or claims spanning benefit years. Assumes one claim established
-    in the modeled calendar year and constant weekly earnings during the
-    unemployment spell.
+    Florida has one base period of four quarters (§ 443.036(7)) and no
+    alternative or extended base period.
+
+    Not modeled: non-monetary eligibility (including the less-than-full-time
+    requirement for partial unemployment), disqualifications, requalification
+    for a subsequent benefit year (§ 443.091(2)), offsets for pensions,
+    severance and workers' compensation, child support withholding, Extended
+    Benefits, training extensions, work sharing (short-time compensation),
+    combined-wage claims, allocation of irregular pay to weeks and quarters,
+    and multiple spells or claims spanning benefit years. Assumes one claim
+    established in the modeled calendar year and constant weekly earnings
+    during the unemployment spell.
 
     Microsim limitation: the wage and quarter inputs default to 0 and are
     not imputed in the national dataset, so the program is inert in dataset
