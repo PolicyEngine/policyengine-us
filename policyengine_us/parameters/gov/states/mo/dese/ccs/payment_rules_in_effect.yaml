@@ -1,0 +1,12 @@
+description: Missouri Child Care Subsidy applies modeled bill allocation and child-level payment rules during the FFY 2025-2027 state plan.
+values:
+  2015-01-01: false
+  2024-10-01: true
+  2027-10-01: false
+metadata:
+  label: Missouri Child Care Subsidy FFY 2025-2027 payment rules in effect
+  unit: bool
+  period: month
+  reference:
+    - title: "Missouri FFY 2025-2027 CCDF State Plan, Amendment 2 #page 1,19-20,26,52-55"
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/04/ACF-118%20CCDF%20FFY%202025-2027%20For%20Missouri%20-%20Approved%203.26.2026.pdf#page=1

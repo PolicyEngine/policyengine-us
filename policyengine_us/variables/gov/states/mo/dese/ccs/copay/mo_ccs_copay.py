@@ -12,12 +12,14 @@ class mo_ccs_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.MO
     reference = (
-        "https://web.archive.org/web/20211208060516id_/https://dese.mo.gov/childhood/quality-programs/child-care-subsidy/child-care-manual/2025/010",
+        # PDF pages 65–66
+        "https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/07/Missouri%20FFY%202022-2024%20CCDF%20Plan%20Amendment%202.pdf#page=65",
         "https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/10/10.2025%20Income%20Eligibility%20Table%20%282%29.pdf#page=1",
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mo.dese.ccs.copay
+        p_ccs = parameters(period).gov.states.mo.dese.ccs
+        p = p_ccs.copay
         adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
 
         # The sliding fee tier is read from the household-size ladder by
@@ -64,8 +66,8 @@ class mo_ccs_copay(Variable):
         is_eligible_child = person("mo_ccs_eligible_child", period)
         is_special_needs = person("mo_ccs_special_needs", period)
         days = person("childcare_attending_days_per_month", period.this_year)
-        in_care = is_eligible_child & ~is_special_needs & (days > 0)
-        monthly_fee = spm_unit.sum(daily_fee * days * in_care)
+        pays_sliding_fee = is_eligible_child & ~is_special_needs & (days > 0)
+        monthly_fee = spm_unit.sum(daily_fee * days * pays_sliding_fee)
 
         # Households whose only income is Temporary Assistance, or whose gross
         # income is below the state median income floor, pay only the minimum
@@ -74,6 +76,18 @@ class mo_ccs_copay(Variable):
         gross_income = spm_unit("mo_ccs_countable_income", period)
         smi_floor = spm_unit("hhs_smi", period) * p.smi_minimum_rate
         is_tanf = spm_unit("is_tanf_enrolled", period)
-        pays_minimum = is_tanf | (gross_income < smi_floor)
+        # Countable income excludes Temporary Assistance.
+        tanf_only = is_tanf & (gross_income == 0)
+        pays_minimum = tanf_only | (gross_income < smi_floor)
+        # At least one child in care must be subject to the sliding fee.
+        pays_minimum &= spm_unit.any(pays_sliding_fee) | (
+            not p_ccs.payment_rules_in_effect
+        )
         minimum_fee = p.minimum_annual_fee / MONTHS_IN_YEAR
-        return where(pays_minimum, minimum_fee, monthly_fee)
+        protective_child = is_eligible_child & person(
+            "mo_ccs_protective_services", period
+        )
+        waives_fee = p.protective_services_family_fee_waiver & spm_unit.any(
+            protective_child
+        )
+        return where(waives_fee, 0, where(pays_minimum, minimum_fee, monthly_fee))
