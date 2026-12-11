@@ -1,9 +1,9 @@
-description: Missouri provides these daily reimbursement rates to a group home serving a child with special needs under the Child Care Subsidy program.
+description: Missouri provides these daily protective-services reimbursement rates to a group home serving a child in the legal custody of the Children's Division under the Child Care Subsidy program.
 metadata:
   propagate_metadata_to_children: true
   period: day
   unit: currency-USD
-  label: Missouri Child Care Subsidy group home daily special needs rates
+  label: Missouri Child Care Subsidy group home daily protective-services rates
   breakdown:
     - mo_ccs_region
     - mo_ccs_age_group
@@ -13,6 +13,8 @@ metadata:
       href: https://dese.mo.gov/sites/g/files/zuston521/files/media/file/2025/12/2025%20Rates%20Held%20Harmless%202.0.xlsx
     - title: FFY 2025-2027 CCDF State Plan, Amendment 2, Section 4.3.3 (children with special needs 25% rate differential)
       href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/04/ACF-118%20CCDF%20FFY%202025-2027%20For%20Missouri%20-%20Approved%203.26.2026.pdf#page=52
+    - title: FY 2026 Missouri House Bill 2, Section 2.370 (market rate for children in legal custody)
+      href: https://documents.house.mo.gov/billtracking/bills251/hlrbillspdf/0002H.06T.pdf#page=34
 
 DENSE_URBAN:
   INFANT_TODDLER:
