@@ -384,3 +384,37 @@
   output:
     aca_tax_family_size: 1
     is_aca_ptc_eligible: [true, false]
+
+# 26 CFR 1.36B-2(b)(6): the reform keeps the baseline below-FPL advance
+# payment exception. Its own scale is false below 1.00 (0.89 is below it), so
+# only the exception makes this filer eligible. Its contribution schedule
+# interpolates thresholds 0, 1.0 and 100 over amounts 0, 0 and 3.96, so the
+# rate at 0.89 is 0.
+- name: Reform preserves below-FPL advance payment exception (2026)
+  period: 2026
+  reforms: policyengine_us.reforms.aca.aca_ptc_simplified_bracket.aca_ptc_simplified_bracket
+  input:
+    gov.contrib.aca.ptc_simplified_bracket.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_chip_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 0.89
+        aca_advance_ptc_paid_on_eligible_estimate: true
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: true
+    pays_aca_premium: [true]
+    is_aca_ptc_eligible: [true]
+    aca_required_contribution_percentage: 0
