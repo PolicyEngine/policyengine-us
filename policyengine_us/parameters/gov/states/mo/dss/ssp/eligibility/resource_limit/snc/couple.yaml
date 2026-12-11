@@ -1,6 +1,9 @@
 description: Missouri limits couple resources to this amount under the Supplemental Nursing Care program.
 values:
   2011-01-01: 2_000
+  # $11,452 in July 2023, increased by 3.2% and rounded to the nearest
+  # nickel under RSMo § 208.010(2)(7); also published in the FY2026 DSS book.
+  2024-07-01: 11_818.45
   2025-07-01: 12_137.55
   2026-07-01: 12_441
 metadata:
@@ -10,6 +13,14 @@ metadata:
   reference:
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 — Missouri
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/mo.html
+    - title: RSMo § 208.010(2)(7) — Resource limits and annual adjustment
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
+    - title: MO DMH DBH Policy and Procedure Manual § 8.3 — July 2023 asset limits
+      href: https://dmh.mo.gov/sites/g/files/zuston541/files/media/pdf/2026/04/DBH%20Policy%20Procedure%20Manual%204.28.26.pdf#page=43
+    - title: BLS Consumer Price Index, July 2023 — 3.2% annual CPI-U increase
+      href: https://www.bls.gov/news.release/archives/cpi_08102023.htm
+    - title: MO DSS FY2026 Programs Book — SAB couple resource limit
+      href: https://oa.mo.gov/sites/default/files/FY26_DSS_Programs_Book.pdf#page=245
     - title: MO DSS MHABD Appendix J (07/2025) — SNC couple resource maximum $12,137.55 effective 07-01-25
       href: https://web.archive.org/web/20250831223642id_/https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=4
     - title: MO DSS MHABD Appendix J (10/2026) — SNC couple resource maximum $12,441 effective 07-01-26
