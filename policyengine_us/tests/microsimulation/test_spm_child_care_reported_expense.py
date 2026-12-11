@@ -83,8 +83,9 @@ def test_reform_moves_the_reported_expense_by_the_change_in_subsidy():
 
     reported = baseline["spm_unit_pre_subsidy_childcare_expenses"]
     assert (reformed["child_care_subsidies"] == FLAT_SUBSIDY).all()
-    # The slice has to hold units the old rule got wrong: the model pays them a
-    # subsidy and they reported paying, so it netted one from the other.
+    # Include units with both a reported payment and a modeled subsidy.
+    # The previous SPM rule added the full reported payment to work expenses
+    # before applying the earnings cap.
     paid = (baseline["child_care_subsidies"] > 0) & (reported > 0)
     assert paid.any()
     np.testing.assert_allclose(
