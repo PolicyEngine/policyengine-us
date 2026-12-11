@@ -1755,7 +1755,7 @@ programs:
         variable: vt_liheap
         parameter_prefix: gov.states.vt.dcf.liheap
         verified_years: "2026"
-        notes: FY2026 regular heating with an estimated 51% payment rate, which DCF does not publish; later years carry it forward, so they omit the larger 2026-27 oil and kerosene benefit. Vermont offers no cooling assistance, late-application proration of the regular benefit is not modeled, and crisis, Heat and Eat and weatherization are out of scope.
+        notes: FY2026 regular heating uses the November 12, 2025 issuance payment rate of 48% as a seasonal proxy; DCF can adjust the rate between issuances. Later years retain the unverified 51% estimate and omit the larger 2026-27 oil and kerosene benefit. Vermont offers no cooling assistance, late-application proration of the regular benefit is not modeled, and crisis, Heat and Eat and weatherization are out of scope.
       - state: WA
         status: partial
         name: Washington LIHEAP
