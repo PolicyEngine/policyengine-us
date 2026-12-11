@@ -1,0 +1,14 @@
+description: Missouri increases the applicable income-maintenance base rate by this fraction for group home care for a child with special needs.
+values:
+  2021-07-01: 0.25
+metadata:
+  unit: /1
+  period: year
+  label: Missouri group home income-maintenance special-needs differential
+  reference:
+    - title: FY 2022 DESE Budget Request, Child Care Subsidy Program
+      href: https://oa.mo.gov/sites/default/files/FY_2022_DESE_Budget_Request_Gov_Rec_Book_3.pdf#page=200
+    - title: FY 2026 DESE Programs Book, Child Care Subsidy (Income Maintenance)
+      href: https://oa.mo.gov/sites/default/files/FY_2026_DESE_Gov_Rec_Programs_Book.pdf#page=354
+    - title: Missouri Child Care Subsidy Rates and Sliding Fees
+      href: https://dese.mo.gov/childhood/child-care-subsidy/child-care-subsidy-rates-and-sliding-fees

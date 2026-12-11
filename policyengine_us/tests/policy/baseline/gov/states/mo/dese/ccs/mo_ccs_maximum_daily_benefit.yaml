@@ -4,7 +4,9 @@
 #   type x region x age group x time category. This variable returns the gross
 #   base rate; the transitional funding multiplier (80/60/50%) is applied
 #   downstream in mo_ccs, not here.
-# Rates from 2025 Rates Held Harmless 2.0 (Daytime Rates 2025), effective 2025-10-01.
+# Rates from 2025 Rates Held Harmless 2.0 (Daytime Rates 2025), effective 2025-10-01,
+# except earlier group-home full-day income-maintenance rates from the 2024
+# Missouri Child Care Market Rate Survey (Tables 4-7).
 # Test period 2025-01 uses 2025 FPG, matching the Nov-2025 chart dollar bands.
 
 # === Provider type coverage (Region 1 dense urban, infant/toddler, full time) ===
@@ -150,8 +152,8 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Group home, dense urban, infant/toddler, full time = $72/day.
-    mo_ccs_maximum_daily_benefit: [0, 72]
+    # FY25 survey Table 5, MSA002C1 (Jackson County), $59.09/day.
+    mo_ccs_maximum_daily_benefit: [0, 59.09]
 
 # === Region coverage (licensed center, preschool, full time) ===
 - name: Case 6, licensed center metro preschool full time.
@@ -653,7 +655,7 @@
     # (PS market $70 + 25%) = $87.5/day (base would be $40).
     mo_ccs_maximum_daily_benefit: [0, 87.5]
 
-- name: Case 22, group home special-needs preschool uses the PS column.
+- name: Case 22, group home special-needs preschool uses the enhanced base rate.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -680,9 +682,9 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Group home, dense urban, preschool, full time special-needs
-    # (PS market $66 + 25%) = $82.5/day (base would be $50).
-    mo_ccs_maximum_daily_benefit: [0, 82.5]
+    # FY25 survey Table 6, MSA002C1 base $50, plus the 25% enhancement
+    # from the FY26 DESE Programs Book (Income Maintenance), PDF p. 354.
+    mo_ccs_maximum_daily_benefit: [0, 62.5]
 
 # === Region x age rate-matrix cells outside Region 1 (school age and infant
 #     in Regions 2/3/5, which previously had no coverage) ===
@@ -930,10 +932,9 @@
         state_code: MO
         county: ADAIR_COUNTY_MO
   output:
-    # Group home, micropolitan (Region 4), school age, full time special-needs
-    # = $50/day (group_home/special_needs.yaml MICROPOLITAN/SCHOOL_AGE/
-    # FULL_TIME).
-    mo_ccs_maximum_daily_benefit: [0, 50]
+    # FY25 survey Table 7, MSA008M1 (Adair County) base $19.80,
+    # enhanced by 25% = $24.75/day.
+    mo_ccs_maximum_daily_benefit: [0, 24.75]
 
 - name: Case 31, registered center rural special-needs preschool full time.
   period: 2025-01
@@ -1034,3 +1035,142 @@
     # needs column. Licensed center, dense urban, preschool, full time =
     # $89.4625/day, matching Case 13.
     mo_ccs_maximum_daily_benefit: [0, 89.4625]
+
+- name: Group home full-day rate changes in October 2025, not January.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: GROUP_HOME
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      unit:
+        members: [parent, child]
+        state_code: MO
+        county: JACKSON_COUNTY_MO
+  output:
+    # Table 5 of the FY25 survey gives MSA002C1 $59.09/day.
+    # Carry this rate through September; DESE's rates notice specifies
+    # October services as the start of the new five-region schedule.
+    # The October value preserves the existing held-harmless table entry.
+    mo_ccs_maximum_daily_benefit:
+      2025-06: [0, 59.09]
+      2025-09: [0, 59.09]
+      2025-10: [0, 72]
+
+- name: FY25 group home base in St. Louis city differs from Jackson County.
+  period: 2024-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 30}
+      infant:
+        age: {2024: 1}
+        is_tax_unit_dependent: {2024: true}
+        immigration_status: {2024: CITIZEN}
+        childcare_hours_per_day: {2024: 8}
+        mo_ccs_provider_type: GROUP_HOME
+      preschooler:
+        age: {2024: 3}
+        is_tax_unit_dependent: {2024: true}
+        immigration_status: {2024: CITIZEN}
+        is_disabled: {2024: true}
+        childcare_hours_per_day: {2024: 8}
+        mo_ccs_provider_type: GROUP_HOME
+    tax_units:
+      unit:
+        members: [parent, infant, preschooler]
+    households:
+      unit:
+        members: [parent, infant, preschooler]
+        state_code: {2024: MO}
+        county: {2024: ST_LOUIS_CITY_MO}
+  output:
+    # FY25 survey Table 5: MSA001C1 infant rate $60 (Jackson is MSA002C1).
+    # Table 6: preschool base $26.10 plus 25% = $32.625.
+    mo_ccs_maximum_daily_benefit: [0, 60, 32.625]
+
+- name: FY25 group home micropolitan infant full time.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: GROUP_HOME
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      unit:
+        members: [parent, child]
+        state_code: MO
+        county: ADAIR_COUNTY_MO
+  output:
+    # FY25 survey Table 5, MSA008M1, $36/day.
+    mo_ccs_maximum_daily_benefit: [0, 36]
+
+- name: Group home distinguishes special-needs enhancement from foster-custody rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      ordinary:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: GROUP_HOME
+      disabled:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_disabled: true
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: GROUP_HOME
+      noncustodial_protective:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        receives_or_needs_protective_services: true
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: GROUP_HOME
+      foster:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: GROUP_HOME
+    tax_units:
+      unit:
+        members: [parent, ordinary, disabled, noncustodial_protective, foster]
+    households:
+      unit:
+        members: [parent, ordinary, disabled, noncustodial_protective, foster]
+        state_code: MO
+        county: JACKSON_COUNTY_MO
+  output:
+    # Isolate the income-maintenance enhancement: 1.25 * the existing
+    # $50 preschool base (DESE FY26 Programs Book, p. 354).
+    # Foster care still uses the existing $82.50 protective-services table.
+    # The 2025 workbook's dollar cells are not re-audited in this case.
+    mo_ccs_maximum_daily_benefit: [0, 50, 62.5, 62.5, 82.5]
