@@ -25,7 +25,15 @@ class spm_unit_capped_work_childcare_expenses(Variable):
         "simulation built from a marked snapshot or situation follows the "
         "same rule. Dataset simulations with a baseline arm cannot be dumped "
         "because Core restores only one arm. A dataset simulation without "
-        "an arm keeps its reported expenses when restored."
+        "an arm keeps its reported expenses when restored.\n\n"
+        "For a household situation, a unit without children subtracts "
+        "subsidies from its unit-level bill and any separate after-school "
+        "bill. A unit with children and a nonzero total after_school_expenses "
+        "subtracts subsidies from its person-level regular and after-school "
+        "bills, even if childcare_expenses was supplied. With children and "
+        "no after-school bill, the unit uses its supplied or computed "
+        "childcare_expenses. Child care expenses are floored at zero before "
+        "adding work expenses and applying the earnings cap."
     )
     reference = "https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17"
 
@@ -38,39 +46,20 @@ class spm_unit_capped_work_childcare_expenses(Variable):
         if holds_dataset_inputs(simulation):
             out_of_pocket_expenses = reported_childcare_expenses(spm_unit, period)
         else:
-            # childcare_expenses holds the out-of-pocket amount, but it
-            # allocates expenses to children, so a unit with no child nets its
-            # own expenses here.
-            pre_subsidy_expenses = spm_unit(
-                "spm_unit_pre_subsidy_childcare_expenses", period
-            )
-            subsidies = spm_unit("child_care_subsidies", period)
             has_child = add(spm_unit, period, ["is_child"]) > 0
-            child_expenses = spm_unit("childcare_expenses", period)
-            # Colorado CCAP covers after-school care and Minnesota CCAP pays
-            # separately billed registration fees. Include both before netting
-            # aid, while honoring a supplied out-of-pocket amount.
-            separate_expenses = add(
-                spm_unit, period, ["after_school_expenses", "mn_ccap_registration_fee"]
-            )
-            has_separate_expenses = separate_expenses != 0
-            if (
-                has_child & has_separate_expenses
-            ).any() and simulation._get_recorded_input_array(
-                "childcare_expenses", period
-            ) is None:
-                regular_expenses = add(
-                    spm_unit, period, ["pre_subsidy_childcare_expenses"]
-                )
-                child_expenses = where(
-                    has_separate_expenses,
-                    regular_expenses + separate_expenses - subsidies,
-                    child_expenses,
-                )
-            out_of_pocket_expenses = where(
+            after_school_expenses = add(spm_unit, period, ["after_school_expenses"])
+            subsidies = spm_unit("child_care_subsidies", period)
+            regular_expenses = where(
                 has_child,
-                child_expenses,
-                pre_subsidy_expenses + separate_expenses - subsidies,
+                add(spm_unit, period, ["pre_subsidy_childcare_expenses"]),
+                spm_unit("spm_unit_pre_subsidy_childcare_expenses", period),
+            )
+            # The shared expense covers regular care for units with children.
+            # Net the gross bills when there is a separate bill or no child.
+            out_of_pocket_expenses = where(
+                has_child & (after_school_expenses == 0),
+                spm_unit("childcare_expenses", period),
+                regular_expenses + after_school_expenses - subsidies,
             )
         earned_cap = spm_unit("spm_unit_head_spouse_earned_cap", period)
         return min_(work_expenses + max_(out_of_pocket_expenses, 0), earned_cap)

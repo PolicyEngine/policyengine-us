@@ -223,7 +223,7 @@
     # work expenses.
     spm_unit_capped_work_childcare_expenses: 500
 
-- name: A direct out-of-pocket amount replaces regular and separate bills net of aid
+- name: A separate after-school bill uses gross bills even with a direct out-of-pocket input
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -248,8 +248,8 @@
         child_care_subsidies: 10_000
         childcare_expenses: 6_000
   output:
-    # 0 work expenses + 6,000 supplied net care under the earnings cap.
-    spm_unit_capped_work_childcare_expenses: 6_000
+    # min(0 + max(14,000 + 3,000 - 10,000, 0), 30,000) = 7,000.
+    spm_unit_capped_work_childcare_expenses: 7_000
 
 - name: Colorado SPM deducts the parent-paid share of separately entered after-school care
   period: 2026
@@ -297,19 +297,53 @@
     # min(0 + max(3,000 - 0, 0), 40,000) = 3,000.
     spm_unit_capped_work_childcare_expenses: 3_000
 
-- name: Minnesota SPM nets the registration payment against the separate registration bill
+- name: Colorado SPM uses each unit's own after-school bill and net care input
   period: 2026
   input:
     people:
-      parent: {age: 30, employment_income_before_lsr: 18_000}
+      first_parent: {age: 35}
+      first_child: {age: 8}
+      second_parent: {age: 35}
+      second_child: {age: 8, after_school_expenses: 3_000}
+    spm_units:
+      first_family:
+        members: [first_parent, first_child]
+        childcare_expenses: 6_000
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+      second_family:
+        members: [second_parent, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        child_care_subsidies: 1_332
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      first_home:
+        members: [first_parent, first_child]
+        state_code: CO
+      second_home:
+        members: [second_parent, second_child]
+        state_code: CO
+  output:
+    # Census SPM technical documentation, PDF p. 17.
+    # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
+    # First: min(0 + 6,000, 40,000) = 6,000 from the supplied payment.
+    # Second: min(0 + max(0 + 3,000 - 1,332, 0), 40,000) = 1,668.
+    spm_unit_capped_work_childcare_expenses: [6_000, 1_668]
+
+- name: SPM uses the annual gross bill when a registration reimbursement is entered in January
+  period: 2026
+  input: &minnesota_gross_bill
+    people:
+      parent: {age: 30}
       child: {age: 1}
     spm_units:
       family:
         members: [parent, child]
-        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        spm_unit_pre_subsidy_childcare_expenses: 14_450
         mn_ccap_registration_fee:
           2026-01: 50
-        mn_child_care_subsidies: 10_658
+        child_care_subsidies: 10_658
         spm_unit_work_expenses: 0
         spm_unit_head_spouse_earned_cap: 18_000
     households:
@@ -317,14 +351,31 @@
         members: [parent, child]
         state_code: MN
   output:
-    # Minn. Stat. 142E.17 subd. 1(j)-(k) and CCAP Policy Manual section 9.3.6.
+    # The annual gross bill includes the $50 provider fee. The fixed annual
+    # subsidy includes the $50 reimbursement under Minn. Stat. 142E.17 subd. 1(j)-(k).
     # https://www.revisor.mn.gov/statutes/cite/142E.17#stat.142E.17.1
-    # https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CCAP_090306#_top
-    # Hold ordinary aid at 884 per month (state CCAP integration case 11).
-    # 12 * 884 + 50 for January's separately billed registration = 10,658.
-    child_care_subsidies: 10_658
     # min(0 + max(14,400 + 50 - 10,658, 0), 18,000) = 3,792.
     spm_unit_capped_work_childcare_expenses: 3_792
+
+- name: SPM uses the actual registration fee in the annual gross bill when reimbursement is partial
+  period: 2026
+  input:
+    <<: *minnesota_gross_bill
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_475
+        mn_ccap_registration_fee:
+          2026-12: 50
+        child_care_subsidies: 10_658
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 18_000
+  output:
+    # The provider bills $75 in December. The $50 reimbursement is part of
+    # the fixed $10,658 annual subsidy under Minn. Stat. 142E.17 subd. 1(j)-(k).
+    # https://www.revisor.mn.gov/statutes/cite/142E.17#stat.142E.17.1
+    # min(0 + max(14,400 + 75 - 10,658, 0), 18,000) = 3,817.
+    spm_unit_capped_work_childcare_expenses: 3_817
 
 - name: A unit with a child that gives only an out-of-pocket amount counts it
   period: 2026
