@@ -464,24 +464,11 @@ BOTH = (FIXTURE_WAGES, HIGH_WAGES)
 # Programs that still pay on contradictory wage inputs, with the cases that
 # pay and the reason. Those cases must fail; once a model is fixed, remove its
 # entry.
-KNOWN_HIGH_QUARTER_DEFECTS = {
-    "or_ui": (
-        BOTH,
-        "With base-period hours at zero, the wage route qualifies: it reads "
-        "base-period wages and a ratio that zero high-quarter wages pass, and "
-        "the WBA comes from base-period wages. The hours route, which needs "
-        "no high-quarter wages, is not tested.",
-    ),
-}
+KNOWN_HIGH_QUARTER_DEFECTS = {}
 # Programs with an hours route that needs no high-quarter wages, with the
 # reason. The contradictory-input test zeroes their base-period hours, so the
 # wage route is the one tested; other programs keep the fixture's hours.
-HOURS_ROUTES = {
-    "or_ui": (
-        "or_ui_monetarily_eligible accepts the wage route or the hours route, "
-        "and the hours route reads only base-period hours."
-    ),
-}
+HOURS_ROUTES = {}
 # Inputs that put a program's weekly earnings on its partial-benefit path.
 # Without them the program pays nothing on any earnings, so the earnings grid
 # checks nothing.
