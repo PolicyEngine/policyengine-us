@@ -7,7 +7,11 @@ class nm_property_tax_rebate(Variable):
     label = "New Mexico property tax rebate"
     unit = USD
     definition_period = YEAR
-    reference = "https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503750/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgDsAgJQAaZNlKEIARUSFcAT2gBydRIiEwuBIuVrN23fpABlPKQBCagEoBRADKOAagEEAcgGFHE0jAAI2hSdjExIA"
+    reference = (
+        # PDF pages 17-21: NMSA 1978, Section 7-2-18.
+        "https://www.nmlegis.gov/Sessions/03%20Regular/FinalVersions/HB0282.pdf#page=17",
+        "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf#page=84",
+    )
     defined_for = StateCode.NM
     defined_for = "nm_property_tax_rebate_eligible"
 
@@ -23,6 +27,9 @@ class nm_property_tax_rebate(Variable):
         agi = tax_unit("nm_modified_gross_income", period)
         max_liability = p.max_property_tax_liability.calc(agi, right=True)
         rebate = max_(0, rent_and_ptax - max_liability)
-        # Maximum amount is based on filing status
         filing_status = tax_unit("filing_status", period)
+        # NMSA 7-2-18(E) and PIT-RC line 17c require separate filers
+        # to halve the excess before applying the cap in subsection (H).
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        rebate = where(separate, rebate / 2, rebate)
         return min_(rebate, p.max_amount[filing_status])
