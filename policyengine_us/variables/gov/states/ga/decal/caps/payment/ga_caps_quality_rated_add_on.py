@@ -25,19 +25,9 @@ class ga_caps_quality_rated_add_on(Variable):
         p = parameters(period).gov.states.ga.decal.caps.quality_rated
         person = spm_unit.members
 
-        # The family fee is not split by child, so one rate applies to the whole
-        # CAPS payment, weighted by the maximum weekly benefit of each child the
-        # payment covers: the children on the family's own case and the children
-        # in DFCS custody.
-        family_eligible = spm_unit("ga_caps_family_eligible", period)
-        family_child = (
-            person("ga_caps_eligible_child", period)
-            & ~person("is_in_foster_care", period)
-            & spm_unit.project(family_eligible)
-        )
-        covered_child = family_child | person("ga_caps_dfcs_custody_child", period)
-        max_weekly = person("ga_caps_maximum_weekly_benefit", period) * covered_child
-        sum_max_weekly = spm_unit.sum(max_weekly)
+        # CCDF Plan 4.3.3 bases the add-on on the net payment made to each
+        # provider, the base payment less the family fee, so each child's payment
+        # takes the rate of that child's own provider.
         quality_rating = person("ga_caps_quality_rating", period)
         star_count = select(
             [
@@ -49,12 +39,5 @@ class ga_caps_quality_rated_add_on(Variable):
             default=0,
         )
         add_on_rate = p.bonus_rate.calc(star_count)
-        weighted_add_on = spm_unit.sum(max_weekly * add_on_rate)
-        effective_add_on_rate = np.divide(
-            weighted_add_on,
-            sum_max_weekly,
-            out=np.zeros_like(weighted_add_on),
-            where=sum_max_weekly > 0,
-        )
-        caps_payment = spm_unit("ga_caps", period)
-        return caps_payment * effective_add_on_rate
+        child_payment = person("ga_caps_child_payment", period)
+        return spm_unit.sum(child_payment * add_on_rate)

@@ -1,6 +1,7 @@
 # GA CAPS Quality Rated add-on (DECAL's Commitment to Quality payment)
-# Add-on = CAPS payment * rate: 0% with no rating or 1 star, 5% at 2 stars,
-# 10% at 3 stars. It is paid to the provider and is not part of ga_caps.
+# Add-on = each child's CAPS payment * the rate of that child's provider: 0%
+# with no rating or 1 star, 5% at 2 stars, 10% at 3 stars. It is paid to the
+# provider and is not part of ga_caps. There is no add-on before October 2024.
 #
 # Cases 1 to 4 use the household of ga_caps.yaml Cases 2 to 4:
 #   FPG family of 2: $21,640; 20,000 / 21,640 = 0.9242 -> 5% fee rate
@@ -189,6 +190,129 @@
     # below both maximums ($1,126.67 and $957.67)
     # CAPS payment = 833.33 + 833.33 - 82.33 = $1,584.33
     ga_caps: 1_584.33
-    # weighted rate = (260 * 0.10 + 221 * 0.05) / 481 = 0.07703
-    # add-on = 1,584.33 * 0.07703 = $122.04
-    ga_caps_quality_rated_add_on: 122.04
+    # The fee comes off each child's payment in proportion: $792.17 for each.
+    # add-on = 792.17 * 0.10 + 792.17 * 0.05 = $118.83
+    ga_caps_quality_rated_add_on: 118.83
+
+- name: Case 6, two children in DFCS custody at providers with different ratings and bills.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        immigration_status: CITIZEN
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: THREE_STAR
+        pre_subsidy_childcare_expenses: 15_600
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        ga_caps_provider_type: FAMILY
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: TWO_STAR
+        pre_subsidy_childcare_expenses: 7_800
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_pre_subsidy_childcare_expenses: 23_400
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    # Each child in DFCS custody is paid the provider's charge, with no fee:
+    # 300 a week = $1,300.00 and 150 a week = $650.00 a month.
+    ga_caps_child_payment: [0, 1_300, 650]
+    ga_caps: 1_950
+    # add-on = 1,300.00 * 0.10 + 650.00 * 0.05 = $162.50
+    ga_caps_quality_rated_add_on: 162.5
+
+- name: Case 7, September 2024, no add-on before the first full month.
+  period: 2024-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2024: 45
+        immigration_status:
+          2024: CITIZEN
+      person2:
+        age:
+          2024: 4
+        immigration_status:
+          2024: CITIZEN
+        is_in_foster_care: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: THREE_STAR
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2024: 15_600
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2024: GA
+        county_str:
+          2024: FULTON_COUNTY_GA
+  output:
+    # A child in DFCS custody at a center is paid the $1,300.00 charge.
+    ga_caps: 1_300
+    # The first service week that earns the add-on began September 30, 2024.
+    ga_caps_quality_rated_add_on: 0
+
+- name: Case 8, October 2024, the add-on starts.
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2024: 45
+        immigration_status:
+          2024: CITIZEN
+      person2:
+        age:
+          2024: 4
+        immigration_status:
+          2024: CITIZEN
+        is_in_foster_care: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: THREE_STAR
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses:
+          2024: 15_600
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2024: GA
+        county_str:
+          2024: FULTON_COUNTY_GA
+  output:
+    ga_caps: 1_300
+    # add-on = 1,300.00 * 0.10 = $130.00
+    ga_caps_quality_rated_add_on: 130

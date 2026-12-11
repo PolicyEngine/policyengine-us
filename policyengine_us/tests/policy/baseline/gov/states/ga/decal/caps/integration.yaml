@@ -200,7 +200,7 @@
     ga_caps: 346.67
 
     # === Add-on paid to the provider ===
-    # rate = (160 * 0.10) / 160 = 0.10
+    # 3-star provider: 10% of the child's payment
     # add-on = 346.67 * 0.10 = $34.67 (was inside the $381.33 benefit)
     ga_caps_quality_rated_add_on: 34.67
 
@@ -309,7 +309,7 @@
     ga_caps: 564.00
 
     # === Add-on paid to the provider ===
-    # weighted rate = (130*0.05 + 53*0.05) / 183 = 0.05
+    # both children's providers have 2 stars: 5% of each child's payment
     # add-on = $564.00 * 0.05 = $28.20
     ga_caps_quality_rated_add_on: 28.20
 
@@ -503,9 +503,12 @@
     ga_caps: 1_137.11
 
     # === Add-on paid to the provider ===
-    # weighted rate = (84*0 + 180*0.05 + 260*0.05) / 524 = 0.04198
-    # add-on = $1,137.11 * 0.04198 = $47.74
-    ga_caps_quality_rated_add_on: 47.74
+    # the fee comes off each child's payment in proportion:
+    # $1,137.11 / $1,475.11 = 77.09% of each child's base
+    # person3 (no add-on rate): $364.00 * 0.7709 = $280.59
+    # person4 and person5 (5% each): $555.56 * 0.7709 = $428.26
+    # add-on = 2 * $428.26 * 0.05 = $42.83
+    ga_caps_quality_rated_add_on: 42.83
 
 - name: Case 9, enrolled family between 50 and 85 percent SMI.
   period: 2026-01
@@ -567,7 +570,7 @@
     ga_caps: 784.33
 
     # === Add-on paid to the provider ===
-    # rate = ($248 * 0.10) / $248 = 0.10
+    # 3-star provider: 10% of the child's payment
     # add-on = $784.33 * 0.10 = $78.43 (was inside the $862.77 benefit)
     ga_caps_quality_rated_add_on: 78.43
 
@@ -713,7 +716,7 @@
     # monthly charge = 5,000 / 12 = $416.67
     # net = max($416.67 - $82.33, 0) = $334.33
     ga_caps: 334.33
-    # Add-on paid to the provider: rate = ($94 * 0.05) / $94 = 0.05
+    # Add-on paid to the provider: 5% of the child's payment
     # add-on = $334.33 * 0.05 = $16.72
     ga_caps_quality_rated_add_on: 16.72
 

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ga.decal.caps.payment.ga_caps_provider_type import (
-    GACAPSProviderType,
-)
 
 
 class ga_caps(Variable):
@@ -16,71 +13,7 @@ class ga_caps(Variable):
         "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=27",
         "https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=2",
     )
-
-    def formula(spm_unit, period, parameters):
-        person = spm_unit.members
-        weekly_to_monthly = WEEKS_IN_YEAR / MONTHS_IN_YEAR
-
-        max_weekly = person("ga_caps_maximum_weekly_benefit", period)
-
-        # CAPS/00-5, 5.4.1 and CAPS/00-7, 7.5: each child in DFCS custody forms a
-        # family unit of one and owes no family fee. The SPM unit's expenses split
-        # evenly across its children in pre_subsidy_childcare_expenses, which sets
-        # each such child's share.
-        dfcs_child = person("ga_caps_dfcs_custody_child", period)
-        child_expense = person("pre_subsidy_childcare_expenses", period)
-        # Manual 10.7.4.2 and 10.7.4.3: for a child in DFCS custody or a child with
-        # a disability CAPS reimburses up to the provider's published rate, so the
-        # state maximum doesn't limit that child. 10.7.4.1 keeps informal providers
-        # at the maximum unless DECAL approves a negotiated rate, which isn't
-        # modeled. The child's even share of the SPM unit's expenses stands in for
-        # the published rate, and never lowers the child's limit below the state
-        # maximum.
-        max_monthly = max_weekly * weekly_to_monthly
-        published_rate_limit = max_(child_expense, max_monthly)
-        licensed_provider = (
-            person("ga_caps_provider_type", period) != GACAPSProviderType.INFORMAL
-        )
-        dfcs_limit = where(licensed_provider, published_rate_limit, max_monthly)
-        dfcs_payment = spm_unit.sum(min_(child_expense, dfcs_limit) * dfcs_child)
-        dfcs_expenses = spm_unit.sum(child_expense * dfcs_child)
-
-        # The family's own case covers its other eligible children against the rest
-        # of the SPM unit's expenses, less the family fee.
-        family_eligible = spm_unit("ga_caps_family_eligible", period)
-        family_child = (
-            person("ga_caps_eligible_child", period)
-            & ~person("is_in_foster_care", period)
-            & spm_unit.project(family_eligible)
-        )
-        # Manual 10.5.1 issues each scholarship for an individual child, and 9.6.1
-        # pays the lesser of that child's maximum rate and the provider's published
-        # rate, so the maximum applies child by child. We only know the SPM unit's
-        # total expenses, so the family's bill splits evenly across the children on
-        # its case and each child's share stands in for the published rate.
-        expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        family_expenses = max_(expenses - dfcs_expenses, 0)
-        family_child_count = spm_unit.sum(family_child)
-        family_share = np.divide(
-            family_expenses,
-            family_child_count,
-            out=np.zeros_like(family_expenses),
-            where=family_child_count > 0,
-        )
-        child_share = spm_unit.project(family_share)
-        # A child with a disability at a licensed provider is paid the whole share
-        # (10.7.4.3). is_disabled stands in for the documented disability that
-        # affects learning (CAPS/00-7, 7.7).
-        published_rate_child = (
-            family_child & person("is_disabled", period.this_year) & licensed_provider
-        )
-        child_payment = where(
-            published_rate_child, child_share, min_(child_share, max_monthly)
-        )
-        family_base = spm_unit.sum(child_payment * family_child)
-        family_fee = spm_unit("ga_caps_family_fee", period)
-        family_net = max_(family_base - family_fee, 0)
-        # The Quality Rated add-on is paid to the provider and does not lower the
-        # family's child care bill, so it is not part of this benefit. See
-        # ga_caps_quality_rated_add_on.
-        return family_net + dfcs_payment
+    # The Quality Rated add-on is paid to the provider and does not lower the
+    # family's child care bill, so it is not part of this benefit. See
+    # ga_caps_quality_rated_add_on.
+    adds = ["ga_caps_child_payment"]
