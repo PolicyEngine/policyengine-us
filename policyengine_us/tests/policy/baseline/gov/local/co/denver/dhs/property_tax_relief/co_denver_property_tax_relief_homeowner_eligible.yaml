@@ -63,3 +63,34 @@
     county_fips: "08031"
   output:
     co_denver_property_tax_relief_homeowner_eligible: true
+
+- name: Case 6, 62-year-old homeowner at Denver's 2025 published income limit.
+  period: 2025
+  input:
+    age: 62
+    is_disabled: false
+    tax_unit_dependents: 0
+    co_denver_property_tax_relief_income: 72_950
+    real_estate_taxes: 1_000
+    rent: 0
+    in_denver: true
+    county_fips: "08031"
+  output:
+    # At the published one-person 80% AMI limit, the rebate is the $372 base.
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief: 372
+
+- name: Case 7, otherwise eligible homeowner one dollar above the 2025 limit.
+  period: 2025
+  input:
+    age: 70
+    is_disabled: false
+    tax_unit_dependents: 0
+    co_denver_property_tax_relief_income: 72_951
+    real_estate_taxes: 1_000
+    rent: 0
+    in_denver: true
+    county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief: 0
