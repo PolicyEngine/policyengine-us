@@ -390,10 +390,12 @@
     ga_tanf_standard_of_need: 424
     ga_tanf_income_eligible: true
     ga_tanf_resources_eligible: true
-    ga_tanf_eligible: true
+    # Section 1319: both able-bodied parents are in the home and neither
+    # has a recent connection to the work force
+    ga_tanf_deprivation_eligible: false
+    ga_tanf_eligible: false
     ga_tanf_family_maximum: 280
-    ga_tanf: 280
-    # Benefit = MIN(424 - 0, 280) = 280
+    ga_tanf: 0
 
 - name: Case 13a, two parent household both working each receive work expense deduction.
   period: 2025-01
@@ -780,10 +782,12 @@
     # Gross: 194 <= 658.60
     # Net: 194 < 356
     ga_tanf_income_eligible: true
-    ga_tanf_eligible: true
+    # Chart 1319.1: neither parent can supply the recent connection, so
+    # deprivation is not established
+    ga_tanf_deprivation_eligible: false
+    ga_tanf_eligible: false
     ga_tanf_family_maximum: 235
-    ga_tanf: 162
-    # Benefit = MIN(356 - 194, 235) = 162
+    ga_tanf: 0
 
 - name: Case 23, an 18-year-old who is not in school is outside the unit and their wages do not count.
   period: 2025-01
@@ -909,3 +913,65 @@
     ga_tanf_is_assistance_unit_member: [false]
     ga_tanf_eligible: false
     ga_tanf: 0
+
+- name: Case 26, a single parent who fails the citizenship rule has surplus deemed to the children.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income_before_lsr: 9_600  # $800/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 9
+      person3:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_assistance_unit_size: 2
+    # Section 1626: 800 - 250 = 550, less the standard of need for one
+    # (235) = 315
+    ga_tanf_deemed_income: 315
+    # Section 1315: one parent in the home
+    ga_tanf_deprivation_eligible: true
+    ga_tanf_countable_income: 315
+    ga_tanf_standard_of_need: 356
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 235
+    ga_tanf: 41
+    # Benefit = MIN(356 - 315, 235) = 41
+
+- name: Case 27, two parents qualify through unemployment compensation.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        unemployment_compensation: 2_400  # $200/month
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1319: unemployment compensation establishes the recent
+    # connection
+    ga_tanf_deprivation_eligible: true
+    ga_tanf_countable_income: 200
+    ga_tanf_standard_of_need: 424
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 280
+    ga_tanf: 224
+    # Benefit = MIN(424 - 200, 280) = 224

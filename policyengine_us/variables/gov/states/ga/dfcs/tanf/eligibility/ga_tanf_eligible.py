@@ -29,6 +29,13 @@ class ga_tanf_eligible(Variable):
         # does not establish it for a woman who is outside the unit.
         has_eligible_child = spm_unit.any(child_or_pregnant & meets_citizenship)
         has_members = spm_unit("ga_tanf_assistance_unit_size", period) > 0
+        deprived = spm_unit("ga_tanf_deprivation_eligible", period)
         income_eligible = spm_unit("ga_tanf_income_eligible", period)
         resources_eligible = spm_unit("ga_tanf_resources_eligible", period)
-        return has_eligible_child & has_members & income_eligible & resources_eligible
+        return (
+            has_eligible_child
+            & has_members
+            & deprived
+            & income_eligible
+            & resources_eligible
+        )

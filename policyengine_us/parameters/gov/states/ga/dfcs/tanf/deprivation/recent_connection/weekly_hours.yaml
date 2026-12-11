@@ -1,0 +1,14 @@
+description: Georgia treats a parent who works at least this many hours a week as having a recent connection to the work force under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-07-01: 20
+
+metadata:
+  unit: hour
+  period: week
+  label: Georgia TANF recent connection weekly hours
+  reference:
+    - title: PAMMS TANF Policy Manual - Section 1319 Deprivation Based on Recent Connection to the Work Force
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1319/
+    - title: Georgia TANF State Plan Renewal, Federal Fiscal Year 2026
+      href: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=27
