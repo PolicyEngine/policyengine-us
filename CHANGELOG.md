@@ -1,3 +1,13 @@
+## [2.222.2] - 2026-12-11
+
+### Fixed
+
+- Colorado unemployment insurance now rejects wage records that no real base period could produce.
+- Delaware unemployment insurance now rejects wage records that no real base period could produce.
+- Florida unemployment insurance now rejects wage records that no real base period could produce.
+- Hawaii unemployment insurance now rejects wage records that no real base period could produce.
+
+
 ## [2.222.1] - 2026-12-11
 
 ### Fixed
