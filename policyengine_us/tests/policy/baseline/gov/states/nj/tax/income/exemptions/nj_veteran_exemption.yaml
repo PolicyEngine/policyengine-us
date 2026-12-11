@@ -152,6 +152,30 @@
   output:
     nj_veteran_exemption: 0
 
+- name: Single veteran gets no exemption in 2016, before P.L.2016, c.57 created it.
+  # The exemption starts with taxable years beginning on or after January 1,
+  # 2017. Taxable income is 60,000 less the 1,000 regular exemption = 59,000;
+  # the 2016 single schedule gives 280 + 262.50 + 175 + 0.05525 x 19,000 =
+  # 1,767.25.
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 40
+        is_veteran: true
+        employment_income: 60_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_veteran_exemption: 0
+    nj_taxable_income: 59_000
+    nj_main_income_tax: 1_767.25
+
 - name: Single veteran gets $3,000 in 2018, before P.L.2019, c.146.
   period: 2018
   absolute_error_margin: 0

@@ -1,4 +1,4 @@
-description: New Jersey provides this exemption amount per honorably discharged veteran filer or spouse.
+description: New Jersey provides this exemption amount when the filer (the head of the tax unit) is an honorably discharged veteran.
 metadata:
   period: year
   unit: currency-USD
@@ -21,5 +21,6 @@ metadata:
     - title: 2026 NJ-1040 Instructions (Line 9)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=8
 values:
+  2016-01-01: 0
   2017-01-01: 3_000
   2019-01-01: 6_000
