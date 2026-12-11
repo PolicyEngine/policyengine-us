@@ -19,8 +19,11 @@ class id_salt_deduction(Variable):
         ]
         # Federal Schedule A line 5b - State and local real estate taxes
         # Federal Schedule A line 5c - State and local personal property taxes
-        real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        salt_and_real_estate_tax = state_and_local_tax + real_estate_taxes
-        salt_above_cap = salt_and_real_estate_tax > cap
-        reduced_cap = max_(cap - real_estate_taxes, 0)
-        return where(salt_above_cap, reduced_cap, state_and_local_tax)
+        property_taxes = add(
+            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        )
+        salt_above_cap = state_and_local_tax + property_taxes > cap
+        # When line 5d exceeds the limit, subtract lines 5b and 5c from line 5e.
+        salt_deducted = tax_unit("salt_deduction", period)
+        deductible_income_tax = max_(0, salt_deducted - property_taxes)
+        return where(salt_above_cap, deductible_income_tax, state_and_local_tax)
