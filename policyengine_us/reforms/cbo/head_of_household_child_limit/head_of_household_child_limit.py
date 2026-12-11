@@ -84,6 +84,10 @@ def create_head_of_household_child_limit() -> Reform:
             # the spouse is absent for the last six months. IRC 2(c) carries
             # that rule over, so such a filer who loses head of household
             # status under this reform files as single, not separately.
+            # The child test is is_qualifying_child_dependent, an age-only
+            # test (under 19, or a student under 24), so a separated filer
+            # living only with a disabled adult child still files separately,
+            # as in baseline.
             resident_child = person("is_qualifying_child_dependent", period) & person(
                 "eitc_child_lived_with_taxpayer_more_than_half_year", period
             )

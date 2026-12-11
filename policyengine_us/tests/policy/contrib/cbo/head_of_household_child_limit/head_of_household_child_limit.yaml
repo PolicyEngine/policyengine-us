@@ -227,6 +227,11 @@
         members: [person1, person3]
       spm_unit2:
         members: [person2]
+    families:
+      family1:
+        members: [person1, person3]
+      family2:
+        members: [person2]
     households:
       household1:
         members: [person1, person3]
@@ -274,6 +279,11 @@
       spm_unit1:
         members: [person1, person3]
       spm_unit2:
+        members: [person2]
+    families:
+      family1:
+        members: [person1, person3]
+      family2:
         members: [person2]
     households:
       household1:
@@ -552,3 +562,110 @@
     # SINGLE.
     head_of_household_eligible: false
     filing_status: SINGLE
+
+- name: Case 19, separated filer whose spouse lived apart files separately when the 17-year-old child did not live with the filer for more than half the year.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 46
+        employment_income: 45_000
+        is_tax_unit_head: true
+        is_separated: true
+      person2:
+        age: 47
+        employment_income: 40_000
+        is_tax_unit_head: true
+        is_separated: true
+      person3:
+        age: 17
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+        eitc_spouses_lived_apart_last_six_months: true
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit1:
+        members: [person1, person3]
+      spm_unit2:
+        members: [person2]
+    families:
+      family1:
+        members: [person1, person3]
+      family2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1, person3]
+      household2:
+        members: [person2]
+  output:
+    # As Case 9, but the child did not live in the filer's home for more
+    # than half the year, so IRC 7703(b)(1) fails: the filer is not
+    # considered unmarried and files separately, not as single.
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+- name: Case 20, separated filer whose spouse lived apart files separately when the only dependent is a parent.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 46
+        employment_income: 45_000
+        is_tax_unit_head: true
+        is_separated: true
+      person2:
+        age: 47
+        employment_income: 40_000
+        is_tax_unit_head: true
+        is_separated: true
+      person3:
+        age: 72
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        social_security_retirement: 12_000
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+        eitc_spouses_lived_apart_last_six_months: true
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit1:
+        members: [person1, person3]
+      spm_unit2:
+        members: [person2]
+    families:
+      family1:
+        members: [person1, person3]
+      family2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1, person3]
+      household2:
+        members: [person2]
+  output:
+    # IRC 7703(b)(1) needs a child of the filer living in the home; a
+    # dependent parent is not a qualifying child dependent, so the filer is
+    # not considered unmarried and files separately, not as single.
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
