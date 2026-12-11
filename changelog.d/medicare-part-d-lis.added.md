@@ -1,1 +1,0 @@
-Model Medicare Part D Extra Help as a CBO means-tested transfer and household health benefit from 2006. Apply federal deeming and carryover or test income and CPI-indexed resources. Value enrollment using the Trustees' average subsidy, prorated for a first award with a known application month.
