@@ -9910,6 +9910,48 @@ candidates:
   note: Ruled 2026-11-02 for the department's page. The statute leaves the date open, the page answers it directly, and
     the M1M line only tells filers what to enter. PE-US data hold no grade, so the formula imputes it from age and keeps
     an override.
+- id: us-mn:marriage-credit-earned-income-state-subtractions
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the marriage credit count a spouse's Social Security benefits and pensions that Minnesota subtracts
+    from taxable income?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subd. 1(b) and (d)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675#stat.290.0675.1
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subds. 11, 12, 21, 26 and 34
+    url: https://www.revisor.mn.gov/statutes/cite/290.0132
+  - kind: form
+    citation: 2026 Schedule M1MA, lines 1 through 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1
+  - kind: instructions
+    citation: 2026 Schedule M1MA instructions, lines 1, 3 and 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=2
+  readings:
+    statute: Each spouse counts earned income, pension income and Social Security benefits only "to the extent included
+      in Minnesota taxable income", so amounts removed by the military pay, military retirement, Social Security and
+      public pension subtractions do not count.
+    other: Schedule M1MA line 1 leaves out subtracted military wages, but line 3 takes the taxable pensions on Form 1040
+      lines 4b and 5b (less railroad retirement benefits) and line 4 takes the taxable Social Security on Form 1040
+      line 6b, before the Minnesota subtractions.
+  example: In 2026, a couple with $100,000 of wages and $40,000 of the other spouse's taxable Social Security has AGI of
+    $140,000 and an $8,000 Social Security subtraction. Under the statute the spouse counts $32,000 and the credit is
+    $19.00. Counting the $40,000 on Schedule M1MA line 4 in the same calculation gives $135.00.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/marriage/mn_marriage_credit_earned_income.py
+    prs: []
+  state: open
+  note: The subd. 1(b) wording predates Laws 2023, ch. 1, sec. 17, which only changed the earned income cross-reference,
+    so it covers every modelled year. PE-US splits the joint Social Security and public pension subtractions between
+    the spouses in proportion to each spouse's taxable amount, as Schedule M1MA line 4 splits joint taxable benefits by
+    Form SSA-1099 box 5; neither source says how to split the subtractions. Military retirement pay is not among the
+    credit's income sources because PE-US subtracts all of it under subd. 21. Open PR 10722 adds a 2025 test that counts
+    $35,000 of a spouse's taxable title II benefits; under this reading Minnesota subtracts all of them at that income.
 - id: us-mn:liheap-plan-income-checklist
   program: liheap
   years:
