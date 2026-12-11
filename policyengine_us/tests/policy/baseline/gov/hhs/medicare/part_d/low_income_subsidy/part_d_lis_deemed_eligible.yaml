@@ -147,3 +147,25 @@
     part_d_lis_deemed_eligible: false
     part_d_lis_eligible: false
     part_d_lis: 0
+
+- name: Reported Title XIX Medicaid confers Extra Help in 2017.
+  period: 2017
+  input:
+    state_code: TX
+    age: 70
+    immigration_status: CITIZEN
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: true
+    il_hbi_eligible: false
+    ri_medicaid_state_funded_postpartum_eligible: false
+    ssi: 0
+    msp_eligible: false
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # 1 Title XIX enrollee qualifies under 42 CFR 423.773(c)(1)(i), PDF p. 3.
+    # $2,156 x 12/12 = $2,156 (2026 Medicare Trustees, Table IV.B9, PDF p. 158).
+    part_d_lis_deemed_eligible: true
+    part_d_lis: 2_156

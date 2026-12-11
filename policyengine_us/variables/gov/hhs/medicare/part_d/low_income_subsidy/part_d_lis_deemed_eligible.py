@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
     lis_residence_eligible,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
 )
 
 
@@ -14,8 +18,10 @@ class part_d_lis_deemed_eligible(Variable):
         "Supplemental Security Income recipients, and participants in a "
         "Medicare Savings Program (QMB, SLMB or QI). Current MSP eligibility "
         "serves as a proxy when participation is unconfirmed; this route uses "
-        "the separate Extra Help take-up input. Deeming from July through "
-        "December also applies in the following year."
+        "the separate Extra Help take-up input. Before 2015, this proxy uses "
+        "supplied MSP eligibility because the modeled screening parameters "
+        "are unavailable. Deeming from July through December also applies in "
+        "the following year."
     )
     definition_period = YEAR
     reference = (
@@ -35,5 +41,13 @@ class part_d_lis_deemed_eligible(Variable):
         if not (in_jurisdiction & ~known).any():
             return in_jurisdiction & known
 
-        msp = add(person, period, ["msp_eligible"]) > 0
+        if period.start.year < FIRST_MODELED_YEAR:
+            # Modeled MSP eligibility needs federal Medicaid screening parameters.
+            msp = person.filled_array(False)
+            for month in period.get_subperiods(MONTH):
+                reported = monthly_input(person, month, "msp_eligible")
+                if reported is not None:
+                    msp |= reported
+        else:
+            msp = add(person, period, ["msp_eligible"]) > 0
         return in_jurisdiction & (known | msp)

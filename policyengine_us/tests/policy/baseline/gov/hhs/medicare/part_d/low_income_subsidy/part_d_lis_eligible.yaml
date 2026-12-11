@@ -255,3 +255,26 @@
     # Puerto Rico creates no 2025 Extra Help determination. In Texas,
     # $50,000 exceeds both the $23,940 income and $18,090 resource limits.
     part_d_lis_eligible: false
+
+- name: Reported 2006 Medicaid deeming carries into 2007.
+  period: 2007
+  input:
+    state_code: {2006: TX, 2007: TX}
+    age: 70
+    immigration_status: CITIZEN
+    medicare_enrolled: {2006: true, 2007: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2006: true, 2007: false}
+    il_hbi_eligible: {2006: false, 2007: false}
+    ri_medicaid_state_funded_postpartum_eligible: {2006: false, 2007: false}
+    ssi: {2006: 0, 2007: 0}
+    msp_eligible: false
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # 1 reported Title XIX enrollee in the second half of 2006 carries over
+    # for all 12 months of 2007 (42 CFR 423.773(c)(2)(ii), PDF p. 3).
+    # $1,820 x 12/12 = $1,820 (2016 Medicare Trustees, Table IV.B9, PDF p. 154).
+    part_d_lis_deemed_in_second_half: {2006: true}
+    part_d_lis: 1_820

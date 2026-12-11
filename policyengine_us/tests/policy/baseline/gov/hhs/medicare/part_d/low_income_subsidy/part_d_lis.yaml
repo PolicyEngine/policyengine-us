@@ -10,7 +10,7 @@
     # 1 recipient x $1,817, 2016 Medicare Trustees report, Table IV.B9, PDF p. 154.
     part_d_lis: 1_817
 
-- name: A Texas Part D enrollee qualifies for the 2012 average through the means tests.
+- name: A 2012 means-tested Extra Help award needs no MSP eligibility override.
   period: 2012
   input:
     state_code: TX
@@ -20,11 +20,12 @@
       2012: true
     medicare_part_d_enrolled: true
     medicaid_enrolled: false
-    msp_eligible: false
     ssi: 0
     takes_up_part_d_lis_if_eligible: true
   output:
-    # $0 < $11,170 x 150% = $16,755 and $0 <= $11,570 + $1,500 = $13,070.
+    # 42 CFR 423.773(a) and (d), PDF pp. 2–3, set the outer means tests.
+    # $0 < $11,170 x 150% = $16,755 (2012 HHS guideline) and
+    # $0 <= $11,570 + $1,500 = $13,070 (POMS HI 03030.025, table C).
     part_d_lis_eligible: true
     part_d_lis_enrolled: true
     # 1 recipient x $2,045, 2021 Medicare Trustees report, Table IV.B9, PDF p. 157.
@@ -137,3 +138,25 @@
     # Prior July–December deeming already covers all of 2026 ($1,254 x 12/12).
     part_d_lis_enrolled: true
     part_d_lis: 1_254
+
+- name: Reported MSP eligibility provides an Extra Help pathway in 2012.
+  period: 2012
+  input:
+    state_code: TX
+    age: 70
+    medicare_enrolled: {2011: false, 2012: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    ssi: 0
+    msp_eligible: {2012-07: true}
+    part_d_lis_countable_income: 50_000
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: true
+  output:
+    # $50,000 exceeds both $11,170 x 150% and $11,570 + $1,500.
+    # The supplied MSP eligibility proxies participation (42 CFR 423.773(c)(1),
+    # PDF p. 3). With LIS take-up, the full-year average is 1 x $2,045
+    # (2021 Medicare Trustees report, Table IV.B9, PDF p. 157).
+    part_d_lis_deemed_eligible: true
+    part_d_lis_automatic_enrollment: false
+    part_d_lis: 2_045
