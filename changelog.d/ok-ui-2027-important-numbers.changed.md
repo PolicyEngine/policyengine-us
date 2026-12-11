@@ -1,0 +1,1 @@
+Update Oklahoma unemployment insurance values for 2027 from the Oklahoma Employment Security Commission's Important Numbers for 2027: taxable wage base $24,400, maximum weekly benefit $703, maximum benefit amount $11,248, and the 50% base-period wages share for a year with no conditional factor.

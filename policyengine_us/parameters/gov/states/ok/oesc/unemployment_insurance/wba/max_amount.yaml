@@ -6,6 +6,7 @@ values:
   2024-01-01: 519
   2025-01-01: 541
   2026-01-01: 649
+  2027-01-01: 703
 
 metadata:
   unit: currency-USD
@@ -28,3 +29,5 @@ metadata:
       href: https://oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4
     - title: OESC Important Numbers for 2026
       href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+    - title: OESC Important Numbers for 2027
+      href: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1

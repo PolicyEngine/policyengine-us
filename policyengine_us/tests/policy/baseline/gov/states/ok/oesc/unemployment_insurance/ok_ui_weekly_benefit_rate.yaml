@@ -1,6 +1,6 @@
 # Tests for Oklahoma UI weekly benefit amount (40 O.S. §2-104(A), §2-102).
 # Formula: WBA = clamp(floor(HQW_taxable / 23), [min=$16, max=annual_cap]).
-# Annual max WBA: 2022=$476, 2023=$493, 2024=$519, 2025=$541, 2026=$649.
+# Annual max WBA: 2022=$476, 2023=$493, 2024=$519, 2025=$541, 2026=$649, 2027=$703.
 # Min WBA $16 has been the statutory floor since 1980.
 # Reference: 40 O.S. §2-104(A), §2-102; OESC Important Numbers.
 
@@ -282,3 +282,21 @@
         # floor(-$1,000 / 23) = floor(-$43.48) = -$44; max(-$44, $16) = $16;
         # min($16, $541) = $16. The $16 min_amount floor absorbs negative HQW.
         ok_ui_weekly_benefit_rate: 16
+
+- name: Case 15, high HQW clamped to 2027 maximum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        ok_ui_high_quarter_taxable_wages: 20_000
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    people:
+      person1:
+        # floor($20,000 / 23) = $869 > $703 (2027 max) -> clamped to $703.
+        ok_ui_weekly_benefit_rate: 703
