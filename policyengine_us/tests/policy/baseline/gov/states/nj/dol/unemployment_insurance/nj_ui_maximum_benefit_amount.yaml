@@ -1,0 +1,172 @@
+# N.J.S.A. 43:21-3(d): base weeks times the weekly benefit rate, at most 26
+# times that rate. The NJDOL benefit calculator page gives the Steve and
+# Rebecca examples and the 2026 maximum of $23,530 ($905 x 26).
+
+- name: Agency example, twenty base weeks at a $200 rate give $4,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6_666.67
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 6,666.67 / 20 = 333.3335; 0.6 x 333.3335 = 200.0001 -> 200.
+        nj_ui_weekly_benefit_amount: 200
+        # 20 x 200 = 4,000.
+        nj_ui_maximum_benefit_amount: 4_000
+
+- name: Twenty five base weeks stay below the 26 times limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 25
+        nj_ui_base_period_wages: 12_500
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 12,500 / 25 = 500 -> rate 300; 25 x 300 = 7,500.
+        nj_ui_maximum_benefit_amount: 7_500
+
+- name: Twenty six base weeks reach the 26 times limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 13_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 13,000 / 26 = 500 -> rate 300; 26 x 300 = 7,800.
+        nj_ui_maximum_benefit_amount: 7_800
+
+- name: Twenty seven base weeks are held to the 26 times limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 27
+        nj_ui_base_period_wages: 13_500
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 13,500 / 27 = 500 -> rate 300; min(27, 26) x 300 = 7,800.
+        nj_ui_maximum_benefit_amount: 7_800
+
+- name: Agency example, fifty base weeks at a $300 rate give $7,800.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 50
+        nj_ui_base_period_wages: 25_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 25,000 / 50 = 500 -> rate 300; min(50, 26) x 300 = 7,800.
+        nj_ui_maximum_benefit_amount: 7_800
+
+- name: The 2026 maximum rate gives the $23,530 agency maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 52
+        nj_ui_base_period_wages: 100_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 100,000 / 52 = 1,923.08; 0.6 x 1,923.08 = 1,153.85 -> 905 (maximum).
+        nj_ui_weekly_benefit_amount: 905
+        # 26 x 905 = 23,530.
+        nj_ui_maximum_benefit_amount: 23_530
+
+- name: The dependency allowance is part of the rate the base weeks multiply.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 9_480
+        nj_ui_dependent_count: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 9,480 / 20 = 474; 0.6 x 474 = 284.4 -> 284; floor(284 x 1.07 =
+        # 303.88) = 303; 20 x 303 = 6,060.
+        nj_ui_maximum_benefit_amount: 6_060
+
+- name: An alternative earnings claimant's base weeks set the total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 15
+        nj_ui_base_period_wages: 15_500
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # Eligible on 15,500 >= 15,500; 15,500 / 15 = 1,033.33; 0.6 x
+        # 1,033.33 = 620 -> 620; 15 x 620 = 9,300.
+        nj_ui_maximum_benefit_amount: 9_300
+
+- name: An ineligible claimant has no maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 5_890
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 5,890 = 19 x 310, but 19 < 20 and 5,890 < 15,500: ineligible.
+        nj_ui_maximum_benefit_amount: 0

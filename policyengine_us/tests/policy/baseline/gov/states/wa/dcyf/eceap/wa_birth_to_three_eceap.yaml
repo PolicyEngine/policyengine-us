@@ -1,5 +1,6 @@
 - name: Eligible 2-year-old receives the Birth to Three per-slot value.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -93,3 +94,35 @@
         state_code: OR
   output:
     wa_birth_to_three_eceap: [0, 0]
+
+- name: Birth to Three slot value begins with the July 2026 income expansion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 40_000
+        is_single_parent_household: false
+      child:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        is_snap_eligible: false
+        snap: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # June limit is $21,640 × 130% = $28,132. July is $139,313 × 68% × 50% = $47,366.42.
+    # The monthly slot is $23,645 / 12 = $1,970.42. Six months total $11,822.50.
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0]
+      2026-07: [0, 1_970.42]
+      2026: [0, 11_822.50]
