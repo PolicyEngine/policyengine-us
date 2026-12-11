@@ -10,6 +10,7 @@ class aca_required_contribution_percentage(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/36B#b_3_A",
         "https://www.ecfr.gov/current/title-26/section-1.36B-3#p-1.36B-3(g)(1)",
+        "https://www.irs.gov/pub/irs-prior/i8962--2014.pdf#page=7",
     )
 
     def formula(tax_unit, period, parameters):
@@ -57,11 +58,14 @@ class aca_required_contribution_percentage(Variable):
         interpolated = initial + position * (final - initial)
         # 26 CFR 1.36B-3(g)(1): the applicable percentage "increases on a
         # sliding scale in a linear manner and is rounded to the nearest
-        # one-hundredth of one percent". Form 8962's Table 2 rounds a half
-        # step up (301% of the 2023 guideline gives 6.03% for 2024), so round
-        # half up. Inputs are stored in single precision, so a half step such
-        # as 6.335% can arrive just under it; rates between whole points
-        # never fall within 0.0001 of a half step otherwise.
+        # one-hundredth of one percent". A half step rounds up: in
+        # 1.36B-3(g)(3) Example 1, 275% falls halfway between 8.05 and 9.5
+        # (8.775) and the applicable percentage is 8.78. Form 8962's Table 2
+        # does the same (301% of the 2023 guideline gives 6.03% for 2024).
+        # Inputs are stored in single precision, so a half step such as
+        # 6.335% can arrive just under it; at whole percentage points of the
+        # poverty line, rates never fall within 0.0001 of a half step
+        # otherwise.
         hundredths_of_a_percent = interpolated * 10_000
         applicable_figure = np.floor(hundredths_of_a_percent + 0.5 + 1e-4) / 10_000
 

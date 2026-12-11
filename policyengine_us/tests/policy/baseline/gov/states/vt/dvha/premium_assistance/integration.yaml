@@ -49,7 +49,7 @@
     aca_magi: 39_000
     aca_magi_fraction: 2.49
     is_aca_ptc_eligible: true
-    aca_required_contribution_percentage: 0.08403
+    aca_required_contribution_percentage: 0.0840
     slcsp: 15_588
     aca_ptc: 12_312
     vt_premium_assistance_eligible: true
@@ -344,7 +344,7 @@
     aca_magi: 28_200
     aca_magi_fraction: 1.80
     is_aca_ptc_eligible: true
-    aca_required_contribution_percentage: 0.05636
+    aca_required_contribution_percentage: 0.0564
     slcsp: 15_588
     aca_ptc: 13_997.52
     vt_premium_assistance_eligible: true
