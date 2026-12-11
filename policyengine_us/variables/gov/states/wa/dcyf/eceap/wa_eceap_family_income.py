@@ -16,8 +16,8 @@ def eceap_countable_family_income(
 
     # PAO-45(4)(h): Social Security issued in a child's name is excluded.
     # Child status is is_child in the income year. For a prior-year lookback,
-    # supply income-year ages or is_child: an omitted age defaults to 40, so
-    # that person's benefit counts. Inferring income-year status from later
+    # supply income-year ages or is_child: absent an is_child input, an
+    # omitted age defaults to 40, so that person's benefit counts. Inferring income-year status from later
     # ages is tracked in PolicyEngine/policyengine-us#12304. Only a child's
     # positive benefit is excluded; a net repayment still counts, as before.
     is_child = person("is_child", period)
