@@ -234,6 +234,19 @@ amount:
     2024-03-01: 2200
     2025-03-01: 2212
     2026-03-01: 2227
+additional_person:
+  description: Mississippi increases the monthly parent and caretaker Medicaid base income standard by this amount per additional household member beyond the state plan table, before the MAGI disregard.
+  values:
+    2014-01-01: 78
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Mississippi Medicaid parent additional person base income limit
+    reference:
+      - title: Mississippi Medicaid State Plan S14-1, additional incremental amount (effective January 1, 2014)
+        href: https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=3
+      - title: Mississippi DOM Income Limits for Medicaid and CHIP Programs (effective March 1, 2026)
+        href: https://www.medicaid.ms.gov/sites/dom/files/Eligibility/MAGI%20Income%20Limits%202026.website%20version.pdf#page=1
 max_household_size:
   description: Mississippi publishes verified parent Medicaid income limits through this household size in the source charts.
   # This bounds the verified table route, not legal household eligibility.

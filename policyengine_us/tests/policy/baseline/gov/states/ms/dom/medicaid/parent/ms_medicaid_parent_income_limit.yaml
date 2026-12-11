@@ -1,0 +1,135 @@
+# Mississippi state plan S14-1 (base standard $775 for size eight,
+# $78 for each additional person):
+# https://www.medicaid.ms.gov/sites/dom/files/State%20Plan/Section-8-MAGI-updated-12.14.23.pdf#page=3
+# 2026 income chart and 42 CFR 435.603(d)(4) (5% FPG disregard):
+# https://www.medicaid.ms.gov/sites/dom/files/Eligibility/MAGI%20Income%20Limits%202026.website%20version.pdf#page=1
+# https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2
+# 2026 FPG for size 21 = $55,720 + 13 * $5,680 = $129,560.
+# https://www.govinfo.gov/content/pkg/FR-2026-01-15/pdf/2026-00755.pdf#page=2
+# The monthly combined standard is $775 + 13 * $78 + $540
+# (5% of $129,560 / 12, rounded) = $2,329.
+- name: Mississippi size-21 parent at the extended income ceiling
+  period: 2026
+  absolute_error_margin: 0.0000001
+  input: &large_household
+    people: &large_family
+      parent: &parent
+        age: 30
+        own_children_in_household: 20
+        is_tax_unit_dependent: false
+        immigration_status_str: CITIZEN
+        employment_income: 27948
+      child01: &child
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+      child02: *child
+      child03: *child
+      child04: *child
+      child05: *child
+      child06: *child
+      child07: *child
+      child08: *child
+      child09: *child
+      child10: *child
+      child11: *child
+      child12: *child
+      child13: *child
+      child14: *child
+      child15: *child
+      child16: *child
+      child17: *child
+      child18: *child
+      child19: *child
+      child20: *child
+    tax_units:
+      unit:
+        members: &members [parent, child01, child02, child03, child04, child05, child06, child07, child08, child09, child10, child11, child12, child13, child14, child15, child16, child17, child18, child19, child20]
+    families:
+      family:
+        members: *members
+    spm_units:
+      unit:
+        members: *members
+    households:
+      home:
+        members: *members
+        state_code: MS
+  output:
+    people:
+      parent:
+        medicaid_household_size: 21
+        medicaid_household_income: 27948
+        ms_medicaid_parent_income_limit: 0.215714727
+        is_parent_for_medicaid_fc: true
+        is_parent_for_medicaid: true
+
+- name: Mississippi size-21 parent one dollar per month above the extended income ceiling
+  period: 2026
+  absolute_error_margin: 0.0000001
+  input:
+    <<: *large_household
+    people:
+      <<: *large_family
+      parent:
+        <<: *parent
+        employment_income: 27960
+  output:
+    people:
+      parent:
+        medicaid_household_size: 21
+        medicaid_household_income: 27960
+        ms_medicaid_parent_income_limit: 0.215714727
+        is_parent_for_medicaid_fc: false
+        is_parent_for_medicaid: false
+
+# 2025 FPG for size 21 = $15,650 + 20 * $5,500 = $125,650.
+# https://www.govinfo.gov/content/pkg/FR-2025-01-17/html/2025-01377.htm
+# The monthly ceiling is $775 + 13 * $78 + $524 = $2,313.
+- name: Mississippi size-21 parent at the previous year's extended income ceiling
+  period: 2025
+  absolute_error_margin: 0.0000001
+  input:
+    <<: *large_household
+    people:
+      <<: *large_family
+      parent:
+        <<: *parent
+        employment_income: 27756
+  output:
+    people:
+      parent:
+        ms_medicaid_parent_income_limit: 0.220899324
+        is_parent_for_medicaid_fc: true
+        is_parent_for_medicaid: true
+
+# Check the largest tabulated size and two sizes above it together.
+# Size 20: $775 + 12 * $78 + $516 = $2,227; FPG $123,880.
+# Size 22: $775 + 14 * $78 + $564 = $2,431; FPG $135,240.
+# Size 23: $775 + 15 * $78 + $587 = $2,532; FPG $140,920.
+- name: Mississippi income limits extend the table with size-specific disregards
+  period: 2026
+  absolute_error_margin: 0.0000001
+  input:
+    people:
+      size20:
+        medicaid_household_size: 20
+      size22:
+        medicaid_household_size: 22
+      size23:
+        medicaid_household_size: 23
+    households:
+      listed:
+        members: [size20]
+        state_code: MS
+      extended1:
+        members: [size22]
+        state_code: MS
+      extended2:
+        members: [size23]
+        state_code: MS
+  output:
+    ms_medicaid_parent_income_limit:
+      - 0.215724895
+      - 0.215705413
+      - 0.215611695
