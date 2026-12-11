@@ -1,3 +1,15 @@
+## [2.222.5] - 2026-12-11
+
+### Fixed
+
+- Kansas unemployment insurance now rejects wage records that no real base period could produce.
+- Louisiana unemployment insurance now rejects wage records that no real base period could produce.
+- Minnesota unemployment insurance now rejects wage records that no real base period could produce.
+- Rhode Island unemployment insurance now rejects wage records that no real base period could produce.
+- Texas unemployment insurance now rejects wage records that no real base period could produce.
+- Wyoming unemployment insurance now rejects wage records that no real base period could produce.
+
+
 ## [2.222.4] - 2026-12-11
 
 ### Fixed
