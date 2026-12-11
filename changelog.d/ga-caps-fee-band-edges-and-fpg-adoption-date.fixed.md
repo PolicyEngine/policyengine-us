@@ -1,1 +1,1 @@
-Preserve cents at Georgia CAPS family fee cutoffs and use the March 2 poverty guideline update in the March 2026 calculation.
+Use the prior-year poverty guideline for Georgia CAPS family fees in January and February and apply exact fee cutoffs from March 2022.

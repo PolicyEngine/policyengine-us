@@ -635,3 +635,170 @@
     # $21,639 is below $21,640.
     # floor(21,639 * 0.05 / 52) = $20/week. 20 * 52 / 12 = $86.67/month.
     ga_caps_family_fee: {2026-11: 86.67}
+
+- name: Case 20, the 2025 chart assigns 5 percent at the guideline and 7 percent above it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_cutoff:
+        age: 30
+        employment_income: 21_150
+      child_at_cutoff:
+        age: 4
+      parent_above_cutoff:
+        age: 30
+        employment_income: 21_151
+      child_above_cutoff:
+        age: 4
+    spm_units:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+    households:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+        state_code: GA
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+        state_code: GA
+  output:
+    # The chart effective March 1, 2025 gives $20/week at $21,150
+    # and $28/week at $21,151. Multiply by 52 / 12 for monthly fees.
+    ga_caps_family_fee:
+      2025-03: [86.67, 121.33]
+      2025-11: [86.67, 121.33]
+
+- name: Case 21, the fee uses supplied monthly countable income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+        ga_caps_countable_income:
+          2026-11: 1_804
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # $1,804 * 12 = $21,648, above the two-person guideline of $21,640.
+    # floor(21,648 * 0.07 / 52) = $29/week. 29 * 52 / 12 = $125.67/month.
+    ga_caps_family_fee:
+      2026-11: 125.67
+
+- name: Case 22, January and February 2027 use the 2026 guideline.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 21_641
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # $21,641 exceeds the 2026 two-person guideline of $21,640,
+    # so the rate is 7 percent.
+    # floor(21,641 * 0.07 / 52) = $29/week. 29 * 52 / 12 = $125.67/month.
+    ga_caps_family_fee:
+      2027-01: 125.67
+      2027-02: 125.67
+
+- name: Case 23, the 2025 guideline first applies to the March family fee.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 20_800
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_caps_family_fee:
+      # $20,800 exceeds the 2024 guideline of $20,440.
+      # floor(20,800 * 0.07 / 52) = $28/week, or $121.33/month.
+      2025-01: 121.33
+      2025-02: 121.33
+      # $20,800 is below the 2025 guideline of $21,150.
+      # floor(20,800 * 0.05 / 52) = $20/week, or $86.67/month.
+      2025-03: 86.67
+
+- name: Case 24, the October 2024 chart assigns 5 percent at the 2024 guideline and 7 percent above it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_cutoff:
+        age: 30
+        employment_income: 20_440
+      child_at_cutoff:
+        age: 4
+      parent_above_cutoff:
+        age: 30
+        employment_income: 20_441
+      child_above_cutoff:
+        age: 4
+    spm_units:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+    households:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+        state_code: GA
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+        state_code: GA
+  output:
+    # February 2025 uses the 2024 two-person guideline of $20,440.
+    # floor(20,440 * 0.05 / 52) = $19/week. 19 * 52 / 12 = $82.33/month.
+    # floor(20,441 * 0.07 / 52) = $27/week. 27 * 52 / 12 = $117/month.
+    ga_caps_family_fee:
+      2025-02: [82.33, 117]
+
+- name: Case 25, abolished employment income is left out of the fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.employment_income: true
+    people:
+      parent:
+        age: 30
+        employment_income: 21_641
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # With no countable income, the fee is zero.
+    ga_caps_family_fee:
+      2026-11: 0

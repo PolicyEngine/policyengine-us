@@ -7,27 +7,37 @@ metadata:
   label: Georgia CAPS family fee rate by FPL ratio
   reference:
     - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 2, 2026)
-      href: https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf#page=1
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 1, 2022)
+      href: https://web.archive.org/web/20220704003411id_/https://www.caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 1, 2023)
+      href: https://web.archive.org/web/20230519025227id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective October 1, 2024)
+      href: https://web.archive.org/web/20250303061202id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
+    - title: Georgia CAPS Appendix D - Family Fee Assessment Chart (effective March 1, 2025)
+      href: https://web.archive.org/web/20250311073629/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf
     - title: Georgia CCDF State Plan FFY 2025-2027, Section 3.2.1 (Family Co-payment Calculation)
       href: https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=48
 
+# Each chart from March 1, 2022 on puts income of exactly 10, 50 or 100 percent
+# of the guideline in the lower band. No earlier chart was read.
 brackets:
   - threshold:
-      2026-03-02: 0
+      2022-03-01: 0
     amount:
-      2026-03-02: 0
+      2022-03-01: 0
   - threshold:
       2015-01-01: 0.1001
-      2026-01-01: 0.1
+      2022-03-01: 0.1
     amount:
-      2026-03-02: 0.03
+      2022-03-01: 0.03
   - threshold:
       2015-01-01: 0.5001
-      2026-01-01: 0.5
+      2022-03-01: 0.5
     amount:
-      2026-03-02: 0.05
+      2022-03-01: 0.05
   - threshold:
       2015-01-01: 1.0001
-      2026-01-01: 1
+      2022-03-01: 1
     amount:
-      2026-03-02: 0.07
+      2022-03-01: 0.07

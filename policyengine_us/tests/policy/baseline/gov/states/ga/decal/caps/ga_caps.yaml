@@ -570,7 +570,7 @@
     ga_caps:
       2026-11: 307.67
 
-- name: The March fee represents an assessment on or after March 2.
+- name: The 2026 guideline applies to the fee from March.
   period: 2026
   absolute_error_margin: 0.01
   input: &guideline_transition_household
@@ -617,7 +617,7 @@
       # ($100 - $20) * 52 / 12 = $346.67/month under the 2026 guideline.
       2026-04: 346.67
 
-- name: The March subsidy deducts the fee for an assessment on or after March 2.
+- name: The March subsidy deducts the fee under the 2026 guideline.
   period: 2026
   absolute_error_margin: 0.01
   input: *guideline_transition_household
