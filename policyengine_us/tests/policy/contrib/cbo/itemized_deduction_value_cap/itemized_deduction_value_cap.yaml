@@ -2,9 +2,11 @@
 # limit the tax benefit of itemized deductions to 22 percent of their total value.
 #
 # Every case is a single filer aged 40 in Texas with wages and home mortgage
-# interest only. salt_deduction is set to 0 so the sales tax table adds no
-# deduction. With no qualified business income, capital gains or personal
-# exemption, taxable income is wages less the deduction taken.
+# interest, except that Case 15 adds rental income that is qualified business
+# income and Case 16 adds long-term capital gains. salt_deduction is set to 0
+# so the sales tax table adds no deduction. In the other cases, with no
+# qualified business income, capital gains or personal exemption, taxable
+# income is wages less the deduction taken.
 #
 # 2027 single parameter values (top of each bracket, tax at that top):
 #   10% to 12,800 (1,280); 12% to 52,025 (5,987); 22% to 109,125 (18,549);
