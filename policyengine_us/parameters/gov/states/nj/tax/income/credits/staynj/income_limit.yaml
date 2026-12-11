@@ -1,7 +1,7 @@
 description: New Jersey limits the Stay NJ Property Tax Credit program to filers with income below this amount.
 values:
   2024-01-01: 500_000
-  2025-01-01: 200_000.01
+  2025-01-01: 200_000
   2026-01-01: 500_000
 
 metadata:
@@ -19,6 +19,4 @@ metadata:
 # uses. Tax year 2024 (paid in 2026) and tax year 2026 onward follow the
 # permanent P.L.2024, c.88 limit ("less than $500,000"). The FY2027
 # Appropriations Act set "not in excess of $200,000" for tax year 2025 (paid in
-# 2027) only. nj_staynj_eligible uses a strict "less than" test, so the 2025
-# value carries a one-cent offset ($200,000.01) to keep income of exactly
-# $200,000 eligible.
+# 2027) only. income_limit_inclusive selects the comparison for each year.

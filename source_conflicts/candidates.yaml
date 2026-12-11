@@ -29554,6 +29554,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/nj/tax/income/credits/staynj/income_limit.yaml
+    - policyengine_us/parameters/gov/states/nj/tax/income/credits/staynj/income_limit_inclusive.yaml
     - policyengine_us/variables/gov/states/nj/tax/income/credits/staynj/nj_staynj_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12187

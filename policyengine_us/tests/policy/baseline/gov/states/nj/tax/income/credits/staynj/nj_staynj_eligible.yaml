@@ -30,6 +30,29 @@
   output:
     nj_staynj_eligible: true
 
+- name: 2026 income one dollar below the $500,000 limit is eligible (less than $500,000).
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 65
+        employment_income: 499_999
+        real_estate_taxes: 10_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    nj_staynj_eligible: true
+
 - name: 2026 income at the $500,000 limit is ineligible.
   period: 2026
   input:
@@ -100,6 +123,29 @@
         state_fips: 34
   output:
     nj_staynj_eligible: true
+
+- name: Tax year 2025 income one cent over $200,000 is ineligible (in excess of $200,000).
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        employment_income: 200_000.01
+        real_estate_taxes: 10_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    nj_staynj_eligible: false
 
 - name: Tax year 2025 income just over $200,000 is ineligible.
   period: 2025
