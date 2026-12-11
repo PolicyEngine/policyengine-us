@@ -1,0 +1,355 @@
+- name: Social Security issued to a child is excluded from ECEAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: {age: 4, social_security: 20_000}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # PAO-44/45, PDF pp. 48-49: $30,000 wages + $0 of the child's $20,000.
+    # $30,000 < $139,313 × 0.68 × 0.36 = $34,103.82 (January 2026).
+    # The four-year-old's monthly slot is $15,638 / 12 = $1,303.17.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    wa_eceap_family_income: 30_000
+    wa_eceap_eligible:
+      2026-01: [false, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17]
+
+- name: Both adults' Social Security counts and the child's does not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, employment_income: 10_000, social_security: 12_000}
+      father: {age: 29, social_security: 6_000}
+      child: {age: 4, social_security: 20_000}
+    spm_units:
+      unit: {members: [mother, father, child], tanf: 0}
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [father]}
+    households:
+      home: {members: [mother, father, child], state_code: WA}
+  output:
+    # PAO-44/45, PDF pp. 48-49: $10,000 wages + $12,000 + $6,000 adult
+    # Social Security + $0 child Social Security = $28,000, below the three-
+    # person limit of $139,313 × 0.84 × 0.36 = $42,128.25. Slot: $15,638 / 12.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    wa_eceap_family_income: 28_000
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+    wa_eceap:
+      2026-01: [0, 0, 1_303.17]
+
+- name: Court-ordered child support paid reduces ECEAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 50_000
+        child_support_expense: 25_000
+        wa_eceap_child_support_paid: 20_000
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $50,000 wages minus $20,000 actually paid is $30,000. The order was $25,000.
+    # $30,000 < $139,313 × 0.68 × 0.36 = $34,103.82 (January 2026).
+    # The slot is $15,638 / 12 = $1,303.17.
+    # https://www.dcyf.wa.gov/sites/default/files/forms/05-006.pdf#page=8
+    wa_eceap_family_income: 30_000
+    wa_eceap_eligible:
+      2026-01: [false, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17]
+
+- name: Qualifying support exceeding wages reduces ECEAP income to zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 5_000
+        child_support_expense: 5_100
+        wa_eceap_child_support_paid: 5_100
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # max($5,000 wages - $5,100 qualifying support paid, $0) = $0.
+    # $0 < $139,313 × 0.68 × 0.36 = $34,103.82 (January 2026).
+    # The slot is $15,638 / 12 = $1,303.17.
+    wa_eceap_family_income: 0
+    wa_eceap_eligible:
+      2026-01: [false, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17]
+
+- name: Social Security issued to a parent counts as ECEAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000, social_security: 20_000}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $30,000 wages + $20,000 adult Social Security = $50,000.
+    # $50,000 > $139,313 × 0.68 × 0.50 = $47,366.42 (January risk ceiling),
+    # and therefore exceeds both income limits. The slot is $0.
+    wa_eceap_family_income: 50_000
+    wa_eceap_eligible:
+      2026-01: [false, false]
+    wa_eceap:
+      2026-01: [0, 0]
+
+- name: ECEAP counts mixed cash income and excludes SNAP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 24_000
+        self_employment_income: 4_000
+        unemployment_compensation: 2_000
+        interest_income: 1_000
+        child_support_received: 1_500
+      child: {age: 4}
+      sibling: {age: 7}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 2_500, snap: 1_200}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $24,000 + $4,000 + $2,000 + $1,000 + $1,500 + $2,500 = $35,000.
+    # SNAP contributes $0. $35,000 < $139,313 × 0.84 × 0.36 = $42,128.25.
+    # Only the four-year-old meets the age test: $15,638 / 12 = $1,303.17.
+    wa_eceap_family_income: 35_000
+    wa_eceap_eligible:
+      2026-01: [false, true, false]
+    wa_eceap:
+      2026-01: [0, 1_303.17, 0]
+
+- name: An unpaid child support order leaves income above the January 2026 limit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 35_000, child_support_expense: 2_000}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $35,000 wages - $0 qualifying support paid = $35,000.
+    # $35,000 > $139,313 × 0.68 × 0.36 = $34,103.82 in January 2026.
+    wa_eceap_family_income: 35_000
+    wa_eceap_income_eligible:
+      2026-01: [false, false]
+
+- name: Two qualifying payers put ECEAP income exactly at the standard limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a:
+        age: 17
+        employment_income: 38_152.68
+        social_security: 2_000
+        child_support_expense: 3_000
+        wa_eceap_child_support_paid: 3_000
+      parent_b:
+        age: 30
+        employment_income: 9_000
+        social_security: 1_000
+        ssi: 2_000
+        child_support_expense: 2_000
+        wa_eceap_child_support_paid: 2_000
+      applicant: {age: 4, social_security: 20_000}
+      adult_sibling: {age: 18, social_security: 5_000}
+    spm_units:
+      unit: {members: [parent_a, parent_b, applicant, adult_sibling], tanf: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, applicant, adult_sibling]}
+    households:
+      home: {members: [parent_a, parent_b, applicant, adult_sibling], state_code: WA}
+  output:
+    # $38,152.68 + $9,000 wages + $1,000 + $5,000 adult Social Security
+    # + $2,000 SSI - $3,000 - $2,000 paid = $50,152.68. Social Security issued
+    # to the 17- and 4-year-olds is excluded, but the 17-year-old's payment is
+    # reported because she is a parent of the applicant. January's four-person
+    # limit is $139,313 × 0.36 = $50,152.68. Slot: $15,638 / 12 = $1,303.17.
+    wa_eceap_family_income: 50_152.68
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true, true]
+    wa_eceap_eligible:
+      2026-01: [false, false, true, false]
+    wa_eceap:
+      2026-01: [0, 0, 1_303.17, 0]
+
+- name: A signed child support amount cannot increase ECEAP income.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        child_support_expense: -1_000
+        wa_eceap_child_support_paid: -1_000
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $30,000 wages - max(-$1,000, $0) = $30,000.
+    wa_eceap_family_income: 30_000
+
+- name: ECEAP floors a family business loss at zero.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, self_employment_income: -1_000}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # max(-$1,000 net self-employment income - $0 payments, $0) = $0.
+    wa_eceap_family_income: 0
+
+- name: A separately filing co-resident parent's support qualifies.
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, employment_income: 50_000}
+      father: {age: 29, child_support_expense: 10_000, wa_eceap_child_support_paid: 10_000}
+      applicant: {age: 4}
+    spm_units:
+      unit: {members: [mother, father, applicant], tanf: 0}
+    tax_units:
+      first: {members: [mother, applicant]}
+      second: {members: [father]}
+    households:
+      home: {members: [mother, father, applicant], state_code: WA}
+  output:
+    # $50,000 mother's wages - $10,000 father's qualifying payments = $40,000.
+    # $40,000 < $139,313 × 0.84 × 0.36 = $42,128.25 for standard eligibility.
+    wa_eceap_family_income: 40_000
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+
+- name: Previous-year qualifying payments and adult Social Security count in the lookback.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 29, 2026: 30}
+        employment_income: {2025: 39_000, 2026: 80_000}
+        social_security: {2025: 5_000, 2026: 0}
+        wa_eceap_child_support_paid: {2025: 10_000, 2026: 0}
+      child:
+        age: {2025: 3, 2026: 4}
+        social_security: {2025: 20_000, 2026: 0}
+    spm_units:
+      unit: {members: [parent, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2025: ID, 2026: WA}}
+  output:
+    # $39,000 wages + $5,000 adult Social Security - $10,000 support paid
+    # = $34,000 in the 2025 income year, ignoring the child's $20,000 benefits.
+    # $34,000 < $139,313 × 0.68 × 0.36 = $34,103.82 in January 2026, even
+    # though the family's 2026 annual income is $80,000 + $0 - $0 = $80,000.
+    # PAO-45(1), PDF p. 49. The family has moved to WA by application time.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
+    wa_eceap_family_income:
+      2025: 34_000
+      2026: 80_000
+    wa_eceap_income_eligible:
+      2026-01: [true, true]
+
+- name: Reported family totals bypass the ordinary support and Social Security adjustments.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 80_000, social_security: 10_000, wa_eceap_child_support_paid: 20_000}
+      child: {age: 4, social_security: 5_000}
+    spm_units:
+      unit:
+        members: [parent, child]
+        tanf: 0
+        wa_eceap_family_income: 35_000
+        wa_eceap_application_family_income_cents: {2026-02: 3_000_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # Supplied annual income $35,000 is already countable; $35,000 > the
+    # January/February two-person limit $139,313 × 0.68 × 0.36 = $34,103.82.
+    # The verified February lookback supersedes $35,000 with $3,000,000 / 100
+    # = $30,000, below the limit. Neither override is adjusted again.
+    wa_eceap_income_eligible:
+      2026-01: [false, false]
+      2026-02: [true, true]
+
+- name: Prior-year Social Security uses reported application ages when historical ages are missing.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: {2025: 25_000, 2026: 80_000}
+        social_security: {2025: 5_000, 2026: 0}
+      child:
+        age: 4
+        social_security: {2025: 20_000, 2026: 0}
+    spm_units:
+      unit: {members: [parent, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # $25,000 prior-year wages + $5,000 adult Social Security + $0 of the
+    # child's $20,000 in Social Security = $30,000, below January's
+    # $139,313 × 0.68 × 0.36 = $34,103.82. With no reported prior age,
+    # the applicant's age of four proxies for child status in 2025.
+    wa_eceap_income_eligible:
+      2026-01: [true, true]

@@ -51,8 +51,7 @@
     # $50,000 in wages minus $50,000 in qualifying support paid is $0.
     # $0 <= ($15,960 + $5,680) × 1.30 = $28,132 in January 2026.
     # The 2-year-old qualifies for $23,645 / 12 = $1,970.42 for one month.
-    wa_eceap_applicant_family_income:
-      2026-01: [0, 0]
+    wa_eceap_family_income: 0
     wa_birth_to_three_eceap_income_eligible:
       2026-01: [true, true]
     wa_birth_to_three_eceap_eligible:

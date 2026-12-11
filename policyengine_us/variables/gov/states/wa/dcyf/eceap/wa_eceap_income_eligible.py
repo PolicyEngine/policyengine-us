@@ -7,8 +7,8 @@ from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_application_fam
 from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_care_arrangement import (
     WAECEAPCareArrangement,
 )
-from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_is_parent_or_guardian import (
-    eceap_parent_or_guardian_links,
+from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_family_income import (
+    eceap_countable_family_income,
 )
 
 
@@ -51,56 +51,7 @@ def eceap_has_prior_income(person, prior_year, parameters):
     return False
 
 
-def eceap_income_excluding_unrelated_children(
-    person, income_year, parameters, unrelated
-):
-    spm_unit = person.spm_unit
-    sources = parameters(income_year).gov.states.wa.dcyf.eceap.income_sources
-    income = 0
-    for name in sources:
-        variable = person.entity.get_variable(name, check_existence=True)
-        if variable.entity.is_person:
-            amount = spm_unit.sum(where(unrelated, 0, add(person, income_year, [name])))
-        else:
-            amount = add(spm_unit, income_year, [name])
-        income = income + amount
-    return income.astype(np.float32)
-
-
-def eceap_ordinary_income(person, year, income_year, parameters, unrelated):
-    spm_unit = person.spm_unit
-    income = spm_unit("wa_eceap_family_income", income_year)
-    if has_input_for_period(person.simulation, "wa_eceap_family_income", income_year):
-        # A supplied annual SPM total already represents countable income.
-        return income
-    if unrelated.any():
-        income = eceap_income_excluding_unrelated_children(
-            person, income_year, parameters, unrelated
-        )
-
-    applicants = person("age", year) < 6
-    # PAO-44 and PAO-45 count these amounts for the child's own parents or
-    # guardians. A child can be a parent of another applicant in the home.
-    parent_adjustment = person("social_security", income_year) - max_(
-        person("wa_eceap_child_support_paid", income_year), 0
-    )
-    if not parent_adjustment.any() or not applicants.any():
-        return income
-    adjustment = np.zeros_like(income)
-    for member, matched in eceap_parent_or_guardian_links(person, year, applicants):
-        adjustment += where(matched & ~unrelated[member], parent_adjustment[member], 0)
-
-    # Preserve the income-test result reported for other members of a family
-    # with a single applicant. Applications always keep their own adjustment.
-    adjustment = where(
-        ~applicants & (spm_unit.sum(applicants) == 1),
-        spm_unit.sum(adjustment),
-        adjustment,
-    )
-    return income + adjustment
-
-
-def eceap_income_and_size(person, period, parameters):
+def eceap_income_and_basis(person, period, parameters, uses_fpg):
     year = period.this_year
     spm_unit = person.spm_unit
     prior_year = year.offset(-1, YEAR)
@@ -112,16 +63,22 @@ def eceap_income_and_size(person, period, parameters):
     )
     reported_cents = spm_unit("wa_eceap_application_family_income_cents", period)
     has_exact_income = reported_cents != UNREPORTED_INCOME
+    income = where(
+        has_exact_income,
+        reported_cents / 100,
+        spm_unit("wa_eceap_family_income", income_year),
+    )
 
     p = parameters(period).gov.states.wa.dcyf.eceap
     policy = p.income
     spm_size = spm_unit("spm_unit_size", year)
     size = spm_size
-    care = person("wa_eceap_care_arrangement", period)
-    unspecified_care = care == WAECEAPCareArrangement.UNSPECIFIED
-    legacy_kinship = unspecified_care & person("wa_eceap_kinship_care", year)
     unrelated = family_of_one = np.zeros(person.count, dtype=bool)
+    unrelated_children = 0
     if policy.foster_child_family_of_one:
+        care = person("wa_eceap_care_arrangement", period)
+        unspecified_care = care == WAECEAPCareArrangement.UNSPECIFIED
+        legacy_kinship = unspecified_care & person("wa_eceap_kinship_care", year)
         unrelated_foster = (care == WAECEAPCareArrangement.UNRELATED_FOSTER_CARE) | (
             unspecified_care & ~legacy_kinship & person("is_in_foster_care", period)
         )
@@ -139,11 +96,35 @@ def eceap_income_and_size(person, period, parameters):
         # is outside the ordinary family assessment.
         size = where(family_of_one, 1, max_(1, spm_size - unrelated_children))
 
-    ordinary_income = eceap_ordinary_income(
-        person, year, income_year, parameters, unrelated
+    # Age is an annual input, defaulting to 40 if absent. Use the income-year
+    # child status when reported and application-year status if neither age
+    # nor child status was supplied for the income year in the simulation.
+    use_application_age = income_year != year and not any(
+        has_input_for_period(person.simulation, name, income_year)
+        for name in ("age", "is_child")
     )
-    income = where(has_exact_income, reported_cents / 100, ordinary_income)
-    if family_of_one.any():
+    needs_adjusted_income = (
+        ((unrelated_children > 0) | use_application_age)
+        & ~family_of_one
+        & ~has_exact_income
+    )
+    if needs_adjusted_income.any() and not has_input_for_period(
+        person.simulation, "wa_eceap_family_income", income_year
+    ):
+        income = where(
+            needs_adjusted_income,
+            eceap_countable_family_income(
+                spm_unit,
+                person,
+                income_year,
+                parameters,
+                unrelated,
+                child_period=year if use_application_age else income_year,
+            ),
+            income,
+        )
+
+    if policy.foster_child_family_of_one:
         grant = (
             person("wa_eceap_care_grant_cents", period) / 100
             if policy.count_care_grant
@@ -152,25 +133,20 @@ def eceap_income_and_size(person, period, parameters):
         income = where(family_of_one, grant, income)
         has_exact_income = has_exact_income | family_of_one
 
-    # PAO-44(2)(b) selects payments for this child in the income lookback.
-    # The application month determines which payments the standards count.
-    if legacy_kinship.any():
-        sources = p.kinship_care_income_sources
-        kinship_income = add(person, income_year, sources) if len(sources) else 0
-        income = where(legacy_kinship, kinship_income, income)
-        has_exact_income &= ~legacy_kinship
-    return income, size, has_exact_income
-
-
-def eceap_income_and_basis(person, period, parameters, uses_fpg):
-    income, size, has_exact_income = eceap_income_and_size(person, period, parameters)
-    year = period.this_year
-    spm_unit = person.spm_unit
+        # PAO-44(2)(b): for an unspecified monthly arrangement and a reported
+        # kinship flag, calculate the child's applicable payments. The
+        # application month selects the sources. Do not use child-specific
+        # income before the family-of-one size rule applies.
+        if legacy_kinship.any():
+            sources = p.kinship_care_income_sources
+            kinship_income = add(person, income_year, sources) if len(sources) else 0
+            income = where(legacy_kinship, kinship_income, income)
+            has_exact_income &= ~legacy_kinship
 
     if uses_fpg:
         state_group = person.household("state_group_str", year)
         basis = where(
-            size == spm_unit("spm_unit_size", year),
+            size == spm_size,
             spm_unit("spm_unit_fpg", year),
             fpg(size, state_group, year, parameters),
         )
@@ -203,9 +179,13 @@ class wa_eceap_income_eligible(Variable):
         "Monthly application income test. Use a verified lookback income if "
         "provided, otherwise read the previous calendar year when historical "
         "inputs exist in the simulation. With one year of data, the application "
-        "year's income proxies for the lookback. Apply the care arrangement in "
-        "the application month. Verified income and care grants use exact "
-        "cents, while legacy income uses float32 precision."
+        "year's income proxies for the lookback. If age and child status are "
+        "not reported anywhere in the simulation for the income year, use "
+        "application-year child status to exclude children's Social Security. "
+        "Report verified income for families with incomplete prior-year "
+        "records. Apply the care arrangement in the application month. "
+        "Verified income and care grants use exact cents, while calculated "
+        "annual income uses float32 precision."
     )
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",

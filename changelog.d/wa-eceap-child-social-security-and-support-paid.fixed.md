@@ -1,1 +1,1 @@
-Calculate Washington ECEAP income per applicant, excluding child Social Security under the ordinary rules, deducting qualifying support paid by the applicant's parents or guardians, and applying kinship care rules to the child in care.
+Exclude children's Social Security from Washington ECEAP shared family income, deduct qualifying court-ordered support paid, and count applicable kinship payments for children assessed as a family of one.
