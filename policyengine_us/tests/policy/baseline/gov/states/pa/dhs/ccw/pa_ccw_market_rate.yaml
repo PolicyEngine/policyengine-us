@@ -213,3 +213,45 @@
     # 2023 rate (effective 2023-03-01, still active in 2024-01)
     # Region 1, CENTER, INFANT, FT = $46.51/day
     pa_ccw_market_rate: [0, 46.51]
+
+- name: Region 1 center full-time rates at 12, 24 and 36 months.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+      child1:
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        pa_ccw_provider_type: CENTER
+        childcare_hours_per_day: 8
+      child2:
+        age: 2
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        pa_ccw_provider_type: CENTER
+        childcare_hours_per_day: 8
+      child3:
+        age: 3
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        pa_ccw_provider_type: CENTER
+        childcare_hours_per_day: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: PA
+        pa_ccw_region: 1
+  output:
+    # 2025 PA Child Care Market Rate Survey Summary Report, Appendix Table B1:
+    # Region 1 center full-time MCCA for infant, younger toddler, older toddler.
+    pa_ccw_market_rate: [0, 51.13, 48.70, 46.38]

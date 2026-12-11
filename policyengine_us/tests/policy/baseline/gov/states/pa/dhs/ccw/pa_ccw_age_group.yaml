@@ -1,7 +1,8 @@
 # Unit tests for pa_ccw_age_group
-# Derived from age via bracket parameter
-# Infant: 0-11 months, Young Toddler: 12-23 months,
-# Old Toddler: 24-35 months, Pre-School: 36-59 months, School Age: 60+ months
+# PA FFY 2025-2027 CCDF State Plan, Section 4.2.1(e)(iii):
+# Infant: 0-12 months, Young Toddler: 13-24 months,
+# Old Toddler: 25-36 months, Pre-School: 37 months to kindergarten.
+# The model uses 60 months as the kindergarten-entry proxy.
 
 - name: Case 1, infant under 12 months.
   period: 2025-01
@@ -16,7 +17,7 @@
   output:
     pa_ccw_age_group: [INFANT]
 
-- name: Case 2, young toddler at 12 months.
+- name: Case 2, infant at 12 months.
   period: 2025-01
   input:
     people:
@@ -27,9 +28,9 @@
         members: [person1]
         state_code: PA
   output:
-    pa_ccw_age_group: [YOUNG_TODDLER]
+    pa_ccw_age_group: [INFANT]
 
-- name: Case 3, old toddler at 24 months.
+- name: Case 3, young toddler at 24 months.
   period: 2025-01
   input:
     people:
@@ -40,9 +41,9 @@
         members: [person1]
         state_code: PA
   output:
-    pa_ccw_age_group: [OLD_TODDLER]
+    pa_ccw_age_group: [YOUNG_TODDLER]
 
-- name: Case 4, pre school at 3 years.
+- name: Case 4, old toddler at 36 months.
   period: 2025-01
   input:
     people:
@@ -53,7 +54,7 @@
         members: [person1]
         state_code: PA
   output:
-    pa_ccw_age_group: [PRE_SCHOOL]
+    pa_ccw_age_group: [OLD_TODDLER]
 
 - name: Case 5, school age at 5 years.
   period: 2025-01
@@ -80,3 +81,42 @@
         state_code: PA
   output:
     pa_ccw_age_group: [SCHOOL_AGE]
+
+- name: Care levels transition at 13, 25 and 37 months.
+  period: 2026-01
+  input:
+    people:
+      infant:
+        age: 1
+      young_toddler:
+        age: 1.0833333333333333 # 13 months
+      young_toddler_end:
+        age: 2
+      old_toddler:
+        age: 2.0833333333333333 # 25 months
+      old_toddler_end:
+        age: 3
+      preschool:
+        age: 3.0833333333333333 # 37 months
+      preschool_end:
+        age: 4.916666666666667 # 59 months
+    households:
+      household:
+        members:
+          - infant
+          - young_toddler
+          - young_toddler_end
+          - old_toddler
+          - old_toddler_end
+          - preschool
+          - preschool_end
+        state_code: PA
+  output:
+    pa_ccw_age_group:
+      - INFANT
+      - YOUNG_TODDLER
+      - YOUNG_TODDLER
+      - OLD_TODDLER
+      - OLD_TODDLER
+      - PRE_SCHOOL
+      - PRE_SCHOOL
