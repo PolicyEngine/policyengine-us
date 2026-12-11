@@ -14,13 +14,16 @@ class vt_liheap(Variable):
         "https://legislature.vermont.gov/statutes/section/33/026/02605",
         # PDF pages 6-9
         "https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/ESD-Procedure-P2914D.pdf#page=6",
+        # PDF pages 2, 4-5
+        "https://outside.vermont.gov/agency/AHSHSB/Orders/Documents/2026/FH-A-11-25-1310%20Order.pdf#page=2",
     )
     documentation = (
         "Annual Seasonal Fuel Assistance benefit, verified for the 2025-26 "
-        "heating season (model year 2026). Model year 2027 carries the estimated "
-        "payment rate forward and omits the larger 2026-27 oil and kerosene "
-        "benefit; it and earlier years are unverified estimates. The payment rate "
-        "is an estimate because DCF does not publish it. Applications are assumed "
+        "heating season (model year 2026), using the November 12, 2025 issuance "
+        "payment rate of 48% as a seasonal proxy. DCF can adjust the rate between "
+        "issuances. Model year 2027 retains the prior 51% estimate and omits the "
+        "larger 2026-27 oil and kerosene benefit; it and earlier years are "
+        "unverified estimates. Applications are assumed "
         "to arrive outside December to February, so the 80%, 60% and 40% "
         "late-application reductions are not applied. Roomer or boarder "
         "households ($21) and excludable members have no inputs, and annual "
