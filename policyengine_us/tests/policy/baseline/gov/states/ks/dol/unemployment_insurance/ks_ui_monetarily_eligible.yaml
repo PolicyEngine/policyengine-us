@@ -157,6 +157,67 @@
     # min(16 x $637 = $10,192, floor($20,000.01 / 3)) = $6,666.
     ks_ui: 6_666
 
+- name: base-period wages equal high-quarter wages in two paid quarters
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # WBA = min($850, $637) = $637; B >= 30 x $637 = $19,110 and 2 >= 2
+    # pass the statutory tests. A second paid quarter adds at least a cent,
+    # so B = H is no real record and both payments are $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: three paid quarters with one cent outside the high quarter
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 20_000.01
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # Two quarters besides the high quarter hold at least a cent each, so
+    # B >= $20,000.02 and both payments are $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: three paid quarters with two cents outside the high quarter
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 20_000.02
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # A cent in each of two more quarters. WBA = $637; B >= $19,110; 3 >= 2.
+    ks_ui_weekly_benefit_amount: 637
+    ks_ui_monetarily_eligible: true
+    # min(16 x $637 = $10,192, floor($20,000.02 / 3)) = $6,666.
+    ks_ui: 6_666
+
 - name: base-period wages one cent below high-quarter wages
   period: 2026
   input:
