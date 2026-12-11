@@ -1,0 +1,295 @@
+# 26 CFR 1.36B-2(c)(3)(i)(A): an employee who may enroll in an eligible
+# employer-sponsored plan, and a related individual, are eligible for that
+# coverage (barring the premium tax credit) only if the plan is affordable and
+# provides minimum value ((c)(3)(vi)).
+# (c)(3)(v)(A)(1): affordable for the employee if the self-only required
+# contribution does not exceed the required contribution percentage of the
+# applicable taxpayer's household income (aca_magi).
+# (c)(3)(v)(A)(2): affordable for a related individual if the employee's family
+# required contribution does not exceed that percentage. Family is the tax unit
+# (1.36B-1(d)).
+# gov.aca.esi_affordability_percentage: 2024 0.0839 (Rev. Proc. 2023-29),
+# 2026 0.0996 (Rev. Proc. 2025-25).
+# Every case uses wages only, so aca_magi = AGI = wages of the head and spouse.
+
+- name: Case 1, no employer offer with default inputs is not disqualifying.
+  period: 2026
+  input:
+    employment_income: 50_000
+  output:
+    offered_aca_disqualifying_esi: false
+    is_aca_eshi_eligible: false
+
+- name: Case 2, self-only contribution equal to 9.96% of household income is affordable in 2026.
+  period: 2026
+  input:
+    employment_income: 50_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_980
+  output:
+    # aca_magi = 50,000; line = 0.0996 x 50,000 = 4,980.
+    # 4,980 does not exceed 4,980, so the offer is affordable; minimum value
+    # defaults to true.
+    aca_magi: 50_000
+    offered_aca_disqualifying_esi: true
+    is_aca_eshi_eligible: true
+
+- name: Case 3, self-only contribution one cent over 9.96% of household income is unaffordable in 2026.
+  period: 2026
+  input:
+    employment_income: 50_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_980.01
+  output:
+    # Line = 0.0996 x 50,000 = 4,980; 4,980.01 exceeds it.
+    offered_aca_disqualifying_esi: false
+    is_aca_eshi_eligible: false
+
+- name: Case 4, self-only contribution equal to 8.39% of household income is affordable in 2024.
+  period: 2024
+  input:
+    employment_income: 50_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_195
+  output:
+    # aca_magi = 50,000; line = 0.0839 x 50,000 = 4,195.
+    # 4,195 does not exceed 4,195, so the offer is affordable.
+    aca_magi: 50_000
+    offered_aca_disqualifying_esi: true
+    is_aca_eshi_eligible: true
+
+- name: Case 5, self-only contribution one cent over 8.39% of household income is unaffordable in 2024.
+  period: 2024
+  input:
+    employment_income: 50_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_195.01
+  output:
+    # Line = 0.0839 x 50,000 = 4,195; 4,195.01 exceeds it. The same
+    # contribution would be affordable at 2026's 9.96% (line 4,980), so the
+    # year's percentage decides the result.
+    offered_aca_disqualifying_esi: false
+    is_aca_eshi_eligible: false
+
+- name: Case 6, a plan without minimum value bars neither the employee nor the family.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 0
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 0
+        esi_provides_minimum_value: false
+      person2:
+        age: 38
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Both contributions (0) are under the line (0.0996 x 50,000 = 4,980),
+    # but (c)(3)(i)(A) also requires minimum value.
+    offered_aca_disqualifying_esi: [false, false, false]
+    is_aca_eshi_eligible: [false, false, false]
+
+- name: Case 7, a family contribution equal to the line bars the spouse and child.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 1_200
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 4_980
+      person2:
+        age: 38
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # aca_magi = 50,000; line = 0.0996 x 50,000 = 4,980.
+    # Employee: self-only 1,200 <= 4,980, affordable.
+    # Spouse and child: family 4,980 <= 4,980, affordable.
+    aca_magi: 50_000
+    offered_aca_disqualifying_esi: [true, true, true]
+    is_aca_eshi_eligible: [true, true, true]
+
+- name: Case 8, a plan affordable for self-only but not family coverage bars only the employee.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 1_200
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 4_980.01
+      person2:
+        age: 38
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Line = 0.0996 x 50,000 = 4,980.
+    # Employee: self-only 1,200 <= 4,980, affordable.
+    # Spouse and child: family 4,980.01 > 4,980, unaffordable.
+    offered_aca_disqualifying_esi: [true, false, false]
+    is_aca_eshi_eligible: [true, false, false]
+
+- name: Case 9, an offer without family coverage does not bar the spouse even at a zero family contribution.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 1_200
+        esi_family_coverage_offered: false
+        esi_family_required_contribution: 0
+      person2:
+        age: 38
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Employee: self-only 1,200 <= 4,980 (0.0996 x 50,000), affordable.
+    # The spouse and child are not offered coverage, so they are not
+    # related individuals who may enroll.
+    offered_aca_disqualifying_esi: [true, false, false]
+    is_aca_eshi_eligible: [true, false, false]
+
+- name: Case 10, the spouse's family offer bars the head and child, tested against joint household income.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 40_000
+      person2:
+        age: 38
+        employment_income: 10_000
+        offered_esi: true
+        esi_self_only_required_contribution: 1_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 3_000
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # aca_magi = 40,000 + 10,000 = 50,000; line = 0.0996 x 50,000 = 4,980.
+    # Spouse (employee): self-only 1,000 <= 4,980, affordable, although it
+    # exceeds 9.96% of the spouse's own wages (0.0996 x 10,000 = 996).
+    # Head and child: family 3,000 <= 4,980, affordable.
+    aca_magi: 50_000
+    offered_aca_disqualifying_esi: [true, true, true]
+    is_aca_eshi_eligible: [true, true, true]
+
+- name: Case 11, a dependent's own family offer does not bar the head or spouse.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 50_000
+      person2:
+        age: 43
+      person3:
+        age: 17
+        employment_income: 5_000
+        offered_esi: true
+        esi_self_only_required_contribution: 0
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # The dependent's self-only contribution of 0 is affordable, so the
+    # dependent is barred. Family offers count only for an employee who is
+    # the tax unit head or spouse, so the parents are not barred.
+    offered_aca_disqualifying_esi: [false, false, true]
+    is_aca_eshi_eligible: [false, false, true]
+
+- name: Case 12, an employee's family offer does not bar a household member in another tax unit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 0
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 0
+      person2:
+        age: 30
+        employment_income: 20_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # Related individuals are members of the employee's family, the tax unit
+    # (1.36B-1(d)). The other filer is outside it, so only the employee is
+    # barred; outside the family only enrollment bars ((c)(4)(i)).
+    offered_aca_disqualifying_esi: [true, false]
+    is_aca_eshi_eligible: [true, false]
+
+- name: Case 13, an enrolled employee with an unaffordable offer stays ESI-eligible.
+  period: 2026
+  input:
+    employment_income: 50_000
+    has_esi: true
+    offered_esi: true
+    esi_self_only_required_contribution: 6_000
+  output:
+    # Self-only 6,000 > 4,980 (0.0996 x 50,000): the offer alone does not
+    # bar the credit, but enrollment does regardless of affordability
+    # ((c)(3)(vii)(A)).
+    offered_aca_disqualifying_esi: false
+    is_aca_eshi_eligible: true
