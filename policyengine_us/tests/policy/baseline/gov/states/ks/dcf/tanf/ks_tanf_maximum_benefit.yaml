@@ -6,8 +6,8 @@
 # Shared family of 3:     Group I=349, II=352, III=359, IV=375.
 # Groups I, II, III are listed; Group IV (Douglas, Harvey, Johnson) is the
 # default. A household with no county specified resolves to a Group I county.
-# SSI recipients are excluded from the assistance unit size; is_shared_living
-# (default false) selects the shared standard.
+# SSI recipients are excluded from the assistance unit size. Excluded
+# residents trigger Table II unless a Table I exception applies.
 
 # --- County tiers, family of 3 (basic $294) ---
 - name: Case 1, family of 3, Group I rural county (no county specified).
@@ -219,8 +219,8 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    # Counted size = 3 - 1 SSI = 2; 217 + 92 = 309
-    ks_tanf_maximum_benefit: 309
+    # 3 - 1 SSI recipient = 2 members. Appendix F-5, column I, gives $263.
+    ks_tanf_maximum_benefit: 263
 
 - name: Case 10, SSI recipient excluded, Group IV (Johnson).
   period: 2025-01
@@ -245,8 +245,8 @@
         state_code: KS
         county: JOHNSON_COUNTY_KS
   output:
-    # Counted size = 4 - 1 SSI = 3; 294 + 135 = 429
-    ks_tanf_maximum_benefit: 429
+    # 4 - 1 SSI recipient = 3 members. Appendix F-5, column V, gives $375.
+    ks_tanf_maximum_benefit: 375
 
 - name: Case 11, family of 8, Group I, multiple additional persons.
   period: 2025-01
@@ -356,3 +356,44 @@
   output:
     # Shared living, Group I: 421 + 61 = 482
     ks_tanf_maximum_benefit: 482
+
+- name: January payment standard includes a child with later reported SSI
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        receives_ssi:
+          2026-12: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KS
+        county: ALLEN_COUNTY_KS
+        is_shared_living: false
+  output:
+    # 2 people - 0 January SSI recipients = 2. KEESM F-4, p. 1: $309.
+    ks_tanf_maximum_benefit: 309
+
+- name: Switch to Table II when SSI excludes the only child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30}
+      child:
+        age: 8
+        ssi: {2026-02: 100}
+        ks_tanf_ssi_exclusion_notice_date: {2026-02: "2026-01-21"}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    # January, 2 members: F-4 gives $309. January 22-31 gives 10 clear days.
+    # February, 2 - 1 = 1 member: no Table I exception, so F-5 gives $168.
+    ks_tanf_maximum_benefit: {2026-01: 309, 2026-02: 168}
