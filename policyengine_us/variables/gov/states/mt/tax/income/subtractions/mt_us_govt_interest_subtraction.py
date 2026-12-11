@@ -1,4 +1,13 @@
+from policyengine_core.data_storage.store_history import next_sequence_number
+
 from policyengine_us.model_api import *
+
+
+def _has_supplied_input(simulation, period, name):
+    holder = simulation.get_holder(name)
+    # Record the presence check so Core can invalidate a cached subtraction.
+    holder._record_store(period, next_sequence_number())
+    return period in holder.get_input_periods(simulation.branch_name)
 
 
 class mt_us_govt_interest_subtraction(Variable):
@@ -20,9 +29,12 @@ class mt_us_govt_interest_subtraction(Variable):
         )
         classified_interest = max_(0, person("us_govt_interest_person", period))
         simulation = person.simulation
-        agi_holder = simulation.get_holder("adjusted_gross_income")
-        # Supplied AGI can include interest without separate income components.
-        if period not in agi_holder.get_input_periods(simulation.branch_name):
+        supplied_agi = _has_supplied_input(simulation, period, "adjusted_gross_income")
+        # Use the classified amount when supplied AGI lacks interest or dividend inputs.
+        if not supplied_agi or (
+            _has_supplied_input(simulation, period, "taxable_interest_income")
+            and _has_supplied_input(simulation, period, "dividend_income")
+        ):
             # Match the interest and dividend sources included by irs_gross_income.
             interest = max_(0, person("taxable_interest_income", period))
             dividends = max_(0, person("dividend_income", period))
