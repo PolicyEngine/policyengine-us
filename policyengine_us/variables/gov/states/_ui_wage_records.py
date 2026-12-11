@@ -54,13 +54,13 @@ Texas benefit wage credits leave out wages that qualified an earlier claim
 (Texas Labor Code section 207.004(b)), while its high quarter keeps them
 (section 207.002(a)). For such a claimant, pass
 base_period_wages_can_fall_short as True, or as a bool array with one entry per
-claimant. B is then at most the base-period total, so the identities that bound
-B from below (H <= B, H + S <= B, C <= B and H + (Q - 1) cents <= B) are
-dropped, S = 0, Q = 1 or n = 1 bounds B by H (in read cents) rather than
-fixing it, and Q = 1 no longer means S = 0. Every identity that bounds B from above, and every identity without B,
-still applies. There Q may count the quarters that hold B's wages, as Texas
-counts quarters with benefit wage credits, or every quarter with wages: the
-identities kept hold for either count.
+claimant. B can then be smaller than the base-period total, so the checks
+on its lower bounds (H <= B, H + S <= B, C <= B and H + (Q - 1) cents <= B)
+do not apply. With S = 0, Q = 1 or n = 1, the check still requires B <= H
+in read cents. Q = 1 can coexist with S > 0 when the second-highest quarter
+contributes no benefit wage credits. The remaining identities apply whether
+Q counts quarters with benefit wage credits, as in Texas, or all quarters
+with wages.
 
 PolicyEngine Core stores float inputs as float32. Rounding a stored value to
 the nearest cent recovers every whole-cent amount below $131,072 exactly, but
