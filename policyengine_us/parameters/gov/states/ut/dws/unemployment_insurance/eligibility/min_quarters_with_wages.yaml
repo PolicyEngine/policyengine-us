@@ -1,16 +1,19 @@
-description: Utah sets the minimum number of base-period quarters with wages to this threshold under the Unemployment Insurance program.
+description: Utah requires wages in at least this many base period quarters for monetary eligibility under the Unemployment Insurance program.
 
 values:
-  2024-01-01: 2
+  # DWS states the two-quarter requirement. It follows from Utah Code
+  # § 35A-4-403(1)(f)(i): base period wages of at least 1.5 times high quarter
+  # wages require wages outside the high quarter.
+  2026-01-01: 2
 
 metadata:
-  unit: /1
+  unit: int
   period: year
   label: Utah UI minimum quarters with wages
   reference:
-    - title: Utah DWS Claimant Guide (Jan 2025)
-      href: https://jobs.utah.gov/ui/jobseeker/claimantguide.pdf#page=6
-    - title: Utah Code § 35A-4-403(1)(f)
-      href: https://le.utah.gov/xcode/Title35A/Chapter4/35A-4-S403.html
-    - title: Utah Admin Code R994-401-201
-      href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R994-401-201
+    - title: Utah Code § 35A-4-403(1)(f)(i)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html
+    - title: Utah DWS Unemployment Insurance FAQ
+      href: https://jobs.utah.gov/ui/FAQ.html
+    - title: Utah DWS Claimant Guide, Unemployment Benefits, form 04-02-0926 (August 2026)
+      href: https://jobs.utah.gov/ui/jobseeker/claimantguide.pdf#page=8

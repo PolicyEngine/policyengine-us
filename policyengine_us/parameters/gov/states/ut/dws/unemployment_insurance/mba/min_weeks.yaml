@@ -1,0 +1,19 @@
+description: Utah sets potential duration to at least this many weeks under the Unemployment Insurance program.
+
+values:
+  # Utah Code § 35A-4-401(4)(b): potential duration is "not less than 10 nor
+  # more than 26".
+  # The date is the effective date of the cited version of Utah Code § 35A-4-401
+  # (2013 H.B. 25, Laws ch. 255) and marks the start of parameter coverage, not
+  # the date the rule was enacted, which is unverified.
+  2013-05-14: 10
+
+metadata:
+  unit: week
+  period: year
+  label: Utah UI minimum potential duration
+  reference:
+    - title: Utah Code § 35A-4-401(4)(b)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+    - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126 (Internet Archive copy of July 1, 2026)
+      href: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
