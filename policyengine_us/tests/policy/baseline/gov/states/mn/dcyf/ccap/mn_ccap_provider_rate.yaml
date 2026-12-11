@@ -241,3 +241,74 @@
         county: MILWAUKEE_COUNTY_WI
   output:
     mn_ccap_provider_rate: 0
+
+- name: October 2023 full-day schedule still applies in December 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 0
+        childcare_hours_per_week: 30
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 16
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    households:
+      household:
+        members: [child]
+        state_code: MN
+        county: AITKIN_COUNTY_MN
+  output:
+    # DHS-6441E, PDF p. 2: Aitkin family infant $40/day and $185/week.
+    # $40 * 16 = $640, below the monthly weekly cap.
+    mn_ccap_provider_rate:
+      2024-12: 640
+
+- name: January 2025 month-start rates precede the January 6 schedule change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      family_daily:
+        age: 0
+        childcare_hours_per_week: 30
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 16
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+      center_daily:
+        age: 0
+        childcare_hours_per_week: 30
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 16
+        mn_ccap_provider_type: CHILD_CARE_CENTER
+      family_weekly:
+        age: 0
+        childcare_hours_per_week: 45
+        childcare_hours_per_day: 9
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+      center_hourly:
+        age: 0
+        childcare_hours_per_week: 20
+        childcare_hours_per_day: 5
+        mn_ccap_provider_type: CHILD_CARE_CENTER
+      lnl_hourly:
+        age: 6
+        childcare_hours_per_week: 40
+        childcare_hours_per_day: 8
+        mn_ccap_provider_type: LEGAL_NON_LICENSED
+    households:
+      household:
+        members: [family_daily, center_daily, family_weekly, center_hourly, lnl_hourly]
+        state_code: MN
+        county: AITKIN_COUNTY_MN
+  output:
+    # DHS-6441E, PDF p. 2, applies through January 5:
+    # $40/day, $38/day, $185/week, $4/hour, and $2.70/hour respectively.
+    # DHS-6441F, PDF p. 5, applies from January 6:
+    # $45/day, $52/day, $205/week, $5.85/hour, and $3.15/hour.
+    # The monthly model samples the schedule at the beginning of the month.
+    # Daily amounts are multiplied by 16 days; weekly and hourly amounts
+    # use 52/12 weeks per month, with no binding payment caps here.
+    mn_ccap_provider_rate:
+      2025-01: [640, 608, 801.67, 346.67, 468]
+      2025-02: [720, 832, 888.33, 507, 546]
