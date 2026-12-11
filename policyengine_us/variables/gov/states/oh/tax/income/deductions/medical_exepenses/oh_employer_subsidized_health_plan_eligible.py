@@ -14,10 +14,15 @@ class oh_employer_subsidized_health_plan_eligible(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        # Enrolled in, or offered, employer coverage.
-        has_employer_coverage = person("has_esi", period) | person(
-            "offered_aca_disqualifying_esi", period
-        )
+        # Enrolled in, or offered, employer coverage. Ohio bars eligibility to
+        # participate with no affordability test, so read the raw offer and a
+        # supplied (not the calculated) offered_aca_disqualifying_esi.
+        offered = person("offered_esi", period)
+        if has_input_for_period(
+            tax_unit.simulation, "offered_aca_disqualifying_esi", period
+        ):
+            offered = offered | person("offered_aca_disqualifying_esi", period)
+        has_employer_coverage = person("has_esi", period) | offered
         contribution = person(
             "employer_contribution_to_health_insurance_premiums_category",
             period,

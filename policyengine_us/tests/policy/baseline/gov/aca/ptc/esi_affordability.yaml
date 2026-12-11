@@ -1,0 +1,129 @@
+# Issue #12326 example, 2026, Harris County, Texas: a head with an employer
+# plan (enrolled, $1,200 a year pre-tax for self-only coverage), a spouse with
+# no income who is not on the plan, and children aged 4 and 9.
+# aca_magi = wages 45,000 - pre-tax premiums 1,200 = 43,800.
+# Line = 0.0996 (2026 required contribution percentage, Rev. Proc. 2025-25)
+# x 43,800 = 4,362.48 (26 CFR 1.36B-2(c)(3)(v)(A)).
+
+- name: Case 1, an affordable family contribution bars the spouse, so the household gets no premium tax credit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 45_000
+        pre_tax_health_insurance_premiums: 1_200
+        has_esi: true
+        offered_esi: true
+        esi_self_only_required_contribution: 1_200
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 3_600
+      person2:
+        age: 38
+        has_esi: false
+      person3:
+        age: 4
+      person4:
+        age: 9
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    families:
+      family:
+        members: [person1, person2, person3, person4]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+        county_fips: "48201"
+  output:
+    aca_magi: 43_800
+    # Head: self-only 1,200 <= 4,362.48. Spouse and children: family
+    # 3,600 (8.22% of 43,800) <= 4,362.48. All are barred.
+    offered_aca_disqualifying_esi: [true, true, true, true]
+    is_aca_eshi_eligible: [true, true, true, true]
+    # ESI eligibility is ineligible coverage for every member, so no member
+    # is a Marketplace enrollee and the credit is 0.
+    is_aca_ptc_eligible: [false, false, false, false]
+    aca_ptc: 0
+
+- name: Case 2, a family contribution one cent over the line leaves the spouse eligible for the premium tax credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 45_000
+        pre_tax_health_insurance_premiums: 1_200
+        has_esi: true
+        offered_esi: true
+        esi_self_only_required_contribution: 1_200
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 4_362.49
+      person2:
+        age: 38
+        has_esi: false
+      person3:
+        age: 4
+      person4:
+        age: 9
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    families:
+      family:
+        members: [person1, person2, person3, person4]
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+        county_fips: "48201"
+  output:
+    aca_magi: 43_800
+    # Head: self-only 1,200 <= 4,362.48, and enrolled (has_esi).
+    # Spouse and children: family 4,362.49 > 4,362.48, not barred.
+    offered_aca_disqualifying_esi: [true, false, false, false]
+    is_aca_eshi_eligible: [true, false, false, false]
+    # The spouse (136% FPL, no Texas Medicaid pathway) is a Marketplace
+    # enrollee, as in the issue's current-model run; the enrolled head is not.
+    people:
+      person1:
+        is_aca_ptc_eligible: false
+      person2:
+        is_aca_ptc_eligible: true
+    # The spouse is the only enrollee: the head has ESI and the children
+    # are eligible for Medicaid or CHIP, as in the issue's example.
+    # Benchmark: Harris County is Texas rating area 10
+    # (aca_rating_areas.csv); gov.aca.state_rating_area_cost TX area 10 in
+    # 2026 = 408 a month; gov.aca.age_curves.default at age 38 = 1.6288.
+    # 12 x 408 x 1.6288 = 7,974.6048.
+    # Income fraction: 2025 guideline for 4 = 15,650 + 3 x 5,500 = 32,150;
+    # floor(100 x 43,800 / 32,150) / 100 = 1.36.
+    # Applicable percentage (gov.aca.required_contribution_percentage,
+    # 1.33 to 1.50 bracket, 0.0314 to 0.0419):
+    # 0.0314 + (1.36 - 1.33) / (1.50 - 1.33) x (0.0419 - 0.0314)
+    # = 0.0332529.
+    # Contribution: 43,800 x 0.0332529 = 1,456.4788.
+    # aca_ptc = 7,974.6048 - 1,456.4788 = 6,518.126.
+    aca_ptc: 6_518.13
