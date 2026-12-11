@@ -886,6 +886,20 @@ def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
         assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
 
 
+def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():
+    # The annual benefit overview describes the same reading but does not
+    # hold a deciding line, so it is not in the candidate's pe_us.code list.
+    global_id = "us-ok:ui-taxable-wage-base-2026"
+    _, entries = _load()
+    if global_id in entries:
+        return
+    path = (
+        REPO_ROOT
+        / "policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui.py"
+    )
+    assert global_id not in path.read_text(encoding="utf-8"), path
+
+
 def test_candidate_fields():
     problems = []
     for item in _candidates():
