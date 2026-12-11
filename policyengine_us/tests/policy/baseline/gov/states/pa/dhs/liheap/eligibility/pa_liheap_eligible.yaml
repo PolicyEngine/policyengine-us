@@ -257,3 +257,24 @@
         state_code: NJ
   output:
     pa_liheap_eligible: false
+
+# DHS's published income requirements effective February 1, 2026, set the
+# one-person ceiling at $23,940. Section 601.31(1) includes income at the ceiling.
+- name: Case 11, midseason higher income limit admits new applicants and remains inclusive.
+  period: year:2026-02
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA, PA]
+    age: [40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN]
+    is_tax_unit_dependent: [false, false, false]
+    ssi: [0, 0, 0]
+    employment_income: [23_700, 23_940, 23_941]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+    pa_tanf: [0, 0, 0]
+  output:
+    pa_liheap_household_size: [1, 1, 1]
+    pa_liheap_income: [23_700, 23_940, 23_941]
+    pa_liheap_income_limit: [23_940, 23_940, 23_940]
+    pa_liheap_eligible: [true, true, false]
