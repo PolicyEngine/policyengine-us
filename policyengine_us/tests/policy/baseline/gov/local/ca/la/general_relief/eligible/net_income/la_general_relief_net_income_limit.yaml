@@ -33,3 +33,31 @@
     la_general_relief_recipient: true
   output:
     la_general_relief_net_income_limit: 621
+
+- name: Married recipient in 2025
+  period: 2025-01
+  input:
+    in_la: true
+    is_married: true
+    la_general_relief_recipient: true
+  output:
+    # County Code section 2.102.100: $375 grant plus $400 maximum disregard for one earner.
+    la_general_relief_net_income_limit: 775
+
+- name: Single recipient in 2026
+  period: 2026-06
+  input:
+    in_la: {2026: true}
+    is_married: {2026: false}
+    la_general_relief_recipient: {2026: true}
+  output:
+    la_general_relief_net_income_limit: 621
+
+- name: Married applicant in 2026
+  period: 2026-06
+  input:
+    in_la: {2026: true}
+    is_married: {2026: true}
+    la_general_relief_recipient: {2026: false}
+  output:
+    la_general_relief_net_income_limit: 375
