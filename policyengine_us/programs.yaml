@@ -678,6 +678,29 @@ programs:
     verified_start_year: 2024
     notes: 2014 PTC calculations use supplied MAGI and coverage eligibility; 2014-2017 benchmark premiums use estimates from 2018 rating-area premiums.
 
+  - id: medicare_part_d_lis
+    name: Medicare Part D Extra Help
+    full_name: Medicare Part D Low-Income Subsidy (Extra Help)
+    category: Healthcare
+    agency: HHS
+    status: partial
+    coverage: US
+    variable: part_d_lis
+    parameter_prefix: gov.hhs.medicare.part_d.low_income_subsidy
+    verified_start_year: 2006
+    notes: >-
+      Models eligibility (countable income below 150% of the poverty
+      guideline and resources within the CPI-indexed limits, or deemed
+      eligibility through full-benefit federal Medicaid, SSI, Medicare
+      Savings Programs, or a prior July–December determination). Part D
+      enrollees with qualifying Medicaid, SSI, reported Medicare Savings
+      Program participation, or carryover receive the subsidy automatically.
+      Using current Medicare Savings Program eligibility as a proxy or
+      qualifying through the income and resource tests requires LIS take-up,
+      which defaults to true. Valuation uses the Trustees' average payment
+      per subsidy enrollee, prorated for a first application with a known
+      start month.
+
   - id: tanf
     name: TANF
     full_name: Temporary Assistance for Needy Families
@@ -2377,15 +2400,15 @@ programs:
 
   # --- State programs ---
   - id: al_ui
-    name: Alabama UI
-    full_name: Alabama Unemployment Compensation
+    name: Alabama Unemployment Insurance
+    full_name: Alabama Unemployment Insurance
     category: Benefits
-    agency: State
+    agency: Alabama Department of Workforce
     status: complete
     coverage: AL
     variable: al_ui
     parameter_prefix: gov.states.al.dol.unemployment_insurance
-    verified_years: "2024"
+    verified_years: "2026"
 
   - id: co_oap
     name: Colorado OAP
@@ -2751,16 +2774,16 @@ programs:
     parameter_prefix: gov.states.nj.dobi.njhps
     verified_start_year: 2026
 
-  - id: nj_unemployment_insurance
+  - id: nj_ui
     name: New Jersey Unemployment Insurance
     full_name: New Jersey Unemployment Insurance
     category: Benefits
     agency: NJ Department of Labor and Workforce Development
-    status: complete
+    status: partial
     coverage: NJ
-    variable: nj_unemployment_insurance
+    variable: nj_ui
     parameter_prefix: gov.states.nj.dol.unemployment_insurance
-    verified_years: "2024-2026"
+    verified_years: "2026"
 
   - id: ny_drive_clean_rebate
     name: NY Drive Clean Rebate
@@ -2795,15 +2818,15 @@ programs:
     verified_years: "2026-2027"
 
   - id: ut_ui
-    name: Utah UI
+    name: Utah Unemployment Insurance
     full_name: Utah Unemployment Insurance
     category: Benefits
-    agency: State
-    status: complete
+    agency: Utah Department of Workforce Services
+    status: partial
     coverage: UT
-    verified_years: "2024-2026"
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
+    verified_years: "2026"
 
   - id: ak_ui
     name: Alaska Unemployment Insurance
