@@ -1,5 +1,7 @@
 - name: Default person is 18 and out of school, therefore ineligible for TANF
   period: 2022
+  input:
+    state_code: IL
   output:
     il_tanf_eligible_child: false
 
