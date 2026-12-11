@@ -1,0 +1,59 @@
+# 26 CFR 1.36B-2(b)(6)(i): a taxpayer whose household income for the year is
+# less than 100 percent of the poverty line is treated as an applicable
+# taxpayer if, among other conditions, (B) an Exchange estimated at enrollment
+# that household income would be 100 to 400 percent of the poverty line and
+# (C) advance credit payments were authorized and paid for one or more months.
+# aca_advance_ptc_paid_on_eligible_estimate records (B) and (C); the exception
+# holds when that input is true and aca_magi_fraction is below 1.
+
+- name: Case 1, advance payments on an eligible estimate and income below the poverty line.
+  period: 2026
+  input:
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    # $14,000 / $15,650 (2025 guideline for one, used for 2026) = 0.8945,
+    # truncated to 0.89.
+    aca_magi_fraction: 0.89
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: true
+
+- name: Case 2, income exactly at the poverty line is not below it.
+  period: 2026
+  input:
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    # $15,650 / $15,650 = 1.00: the standard 100 to 400 percent test applies.
+    aca_magi_fraction: 1.0
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: false
+
+- name: Case 3, income at the Exchange estimate is above the poverty line.
+  period: 2026
+  input:
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    # $30,000 / $15,650 = 1.9169, truncated to 1.91.
+    aca_magi_fraction: 1.91
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: false
+
+- name: Case 4, no advance payments on an eligible estimate.
+  period: 2026
+  input:
+    aca_advance_ptc_paid_on_eligible_estimate: false
+    aca_magi_fraction: 0.89
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: false
+
+- name: Case 5, the input defaults to false.
+  period: 2026
+  input:
+    aca_magi_fraction: 0.89
+  output:
+    aca_advance_ptc_paid_on_eligible_estimate: false
+    aca_ptc_below_fpl_advance_payment_exception: false
+
+- name: Case 6, the rule applies from the first year of the credit.
+  period: 2014
+  input:
+    aca_advance_ptc_paid_on_eligible_estimate: true
+    aca_magi_fraction: 0.75
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: true

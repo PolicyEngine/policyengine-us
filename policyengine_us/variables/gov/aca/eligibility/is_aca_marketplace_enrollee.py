@@ -44,23 +44,23 @@ class is_aca_marketplace_enrollee(Variable):
         # The Medicaid coverage gap: under the premium tax credit's income
         # floor, income-ineligible under the eligibility scale itself, with no
         # Medicaid pathway (already required by ineligible_coverage above: a
-        # non-expansion state, or a status bar), and without the below-poverty
-        # exception for lawfully present immigrants, which 26 U.S.C.
-        # 36B(c)(1)(B) carried until P.L. 119-21 repealed it from 2026. The
-        # scale's own result is read, not just its threshold, so a reform that
-        # makes the first bracket income-eligible reopens the credit here
-        # instead of being blocked by a threshold that did not move. The model
-        # assumes nobody in that gap buys the full-price benchmark plan;
-        # charging it made a Wyoming adult at $0 of income pay $11,769 a year
-        # (policyengine-us #9472). Only the floor is gated: above the
-        # eligibility ceiling, where the 2026 subsidy cliff returns, full
-        # price is what an enrollee pays.
+        # non-expansion state, or a status bar), and without either
+        # below-poverty exception: for lawfully present immigrants (26 CFR
+        # 1.36B-2(b)(5)), which 26 U.S.C. 36B(c)(1)(B) carried until P.L.
+        # 119-21 repealed it from 2026, or for advance credit payments made on
+        # an Exchange estimate of 100 to 400 percent of the poverty line (26
+        # CFR 1.36B-2(b)(6)). The scale's own result is read, not just its
+        # threshold, so a reform that makes the first bracket income-eligible
+        # reopens the credit here instead of being blocked by a threshold that
+        # did not move. The model assumes nobody in that gap buys the
+        # full-price benchmark plan; charging it made a Wyoming adult at $0 of
+        # income pay $11,769 a year (policyengine-us #9472). Only the floor is
+        # gated: above the eligibility ceiling, where the 2026 subsidy cliff
+        # returns, full price is what an enrollee pays.
         income_eligibility = p.ptc_income_eligibility
         magi_frac = person.tax_unit("aca_magi_fraction", period)
         floor = income_eligibility.thresholds[1]
-        below_fpl_exception = person.tax_unit(
-            "aca_ptc_below_fpl_immigration_exception", period
-        )
+        below_fpl_exception = person.tax_unit("aca_ptc_below_fpl_exception", period)
         in_coverage_gap = (
             (magi_frac < floor)
             & ~income_eligibility.calc(magi_frac)
