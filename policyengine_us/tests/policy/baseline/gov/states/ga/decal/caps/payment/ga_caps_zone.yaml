@@ -116,7 +116,7 @@
   output:
     ga_caps_zone: ZONE_3
 
-- name: Bryan and Dawson use Zone 2 after the Appendix C effective date.
+- name: Bryan and Dawson use Zone 2 under Appendix C.
   period: 2026-11
   input:
     people:
@@ -153,9 +153,9 @@
         county: {"2026": TOOMBS_COUNTY_GA}
   output:
     ga_caps_zone:
-      # March uses the parameter value on March 1.
-      2026-03: [ZONE_3, ZONE_3, ZONE_3, ZONE_3, ZONE_3]
-      # Appendix C, page 2: Bryan and Dawson are Zone 2.
+      # Appendix C: Bryan and Dawson are Zone 2.
       # Ben Hill, Johnson, and Toombs are Zone 3.
+      # The zone lists did not change on March 2, 2026.
+      2026-03: [ZONE_2, ZONE_2, ZONE_3, ZONE_3, ZONE_3]
       2026-04: [ZONE_2, ZONE_2, ZONE_3, ZONE_3, ZONE_3]
       2026-11: [ZONE_2, ZONE_2, ZONE_3, ZONE_3, ZONE_3]
