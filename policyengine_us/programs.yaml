@@ -2794,15 +2794,15 @@ programs:
     verified_years: "2026-2027"
 
   - id: ut_ui
-    name: Utah UI
+    name: Utah Unemployment Insurance
     full_name: Utah Unemployment Insurance
     category: Benefits
-    agency: State
-    status: complete
+    agency: Utah Department of Workforce Services
+    status: partial
     coverage: UT
-    verified_years: "2024-2026"
     variable: ut_ui
     parameter_prefix: gov.states.ut.dws.unemployment_insurance
+    verified_years: "2026"
 
   - id: ak_ui
     name: Alaska Unemployment Insurance

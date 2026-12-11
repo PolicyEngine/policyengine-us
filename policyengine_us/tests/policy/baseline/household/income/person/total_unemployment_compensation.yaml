@@ -207,7 +207,8 @@
   # Modeled UI is fully taxable, so the
   # ut_homeowner_renter_relief_nontaxable_income: 0 assertion below cannot tell
   # total UC from reported UC; this case covers total and taxable UC only.
-  period: 2024
+  # Rebuilt Utah UI begins in 2026.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     age: 35
@@ -215,14 +216,15 @@
     ut_ui_base_period_wages: 80_000
     ut_ui_high_quarter_wages: 25_000
     ut_ui_quarters_with_wages: 4
-    ut_ui_weeks_unemployed: 26
+    weeks_unemployed: 26
     ut_ui_gross_weekly_earnings: 0
-    ut_ui_weekly_hours_worked: 0
   output:
-    ut_ui: 19_396
-    total_unemployment_compensation: 19_396
-    taxable_unemployment_compensation: 19_396
-    # Nontaxable UC = max(0, 19,396 - 19,396) = 0.
+    # WBA = min(floor(25,000 / 26) - 5 = 956, 806) = $806; 25 payable weeks
+    # after the waiting week = $20,150, below the MBA of 806 x 26 = $20,956.
+    ut_ui: 20_150
+    total_unemployment_compensation: 20_150
+    taxable_unemployment_compensation: 20_150
+    # Nontaxable UC = max(0, 20,150 - 20,150) = 0.
     ut_homeowner_renter_relief_nontaxable_income: 0
 
 - name: Case 8, 2020 tuition deduction cap with tax-exempt UC.

@@ -28891,6 +28891,66 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ut:ui-2026-maximum-wba
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Is Utah's maximum weekly benefit amount for benefit years beginning in 2026 $806, as the January 2026 benefit schedule prints, or $801, as the Department of Workforce Services FAQ says?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(b)(ii), read with §§ 35A-4-201(11), (12) and (16) and 35A-4-208(2)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 1 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Frequently Asked Questions, question 12
+    url: https://jobs.utah.gov/ui/FAQ.html
+  - kind: guidance
+    citation: Utah DWS, Tax Rates, What is the Current Taxable Wage Base? (Internet Archive copy of October 29, 2026)
+    url: https://web.archive.org/web/20261029072651/https://jobs.utah.gov/ui/employer/Public/Questions/TaxRates.aspx
+  readings:
+    statute: The weekly benefit "may not exceed 62.5% of the insured average fiscal year weekly wage during the preceding fiscal year minus $5, disregarding any fraction of $1." DWS has not published the fiscal year 2025 wage, but the same wage sets the 2026 monetary base period wage requirement (8%, "rounded up to the next higher multiple of $100", § 35A-4-201(16)), which DWS publishes as $5,500, and the 2026 taxable wage base (75%, "rounded to the next higher multiple of $100", § 35A-4-208(2)), which DWS publishes as $50,700. Those figures place the wage at $67,500 to $67,600, so the statutory maximum is $806 or $807. A $801 maximum would need a wage below $67,142.40.
+    other: The FAQ says claimants receive "up to $801 for new claims effective on or after January 1, 2026." The schedule prints "Maximum weekly benefit amount (WBA) $806" and a $20,956 maximum benefit amount, 26 times $806.
+  example: High-quarter wages of $22,000 give floor(22,000 / 26) - $5 = $841 before the cap, so the weekly benefit is $806 under the schedule and $801 under the FAQ; 26 weeks pay $20,956 or $20,826.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ut/dws/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: PolicyEngine uses the schedule's $806, the one published figure within the statutory range. The US DOL Significant Provisions of State UI Laws, July 2026, page 5, also lists $806. The FAQ gave $801 in Internet Archive captures of January 22, July 2 and November 2, 2026. DWS's Benefit Schedule computation page (https://jobs.utah.gov/UI/Employer/Public/Questions/TaxableWageBase.aspx, still showing 2007) derives the maximum weekly benefit, the monetary requirement and the taxable wage base from one average annual wage.
+- id: us-ut:ui-2026-benefit-schedule-misprint
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For a benefit year beginning in 2026, does a claimant with high-quarter wages of $20,332.00 to $20,357.99 get the $777 weekly benefit that 1/26 minus $5 gives, or the $778 that the only benefit schedule row covering those wages prints?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(a)(ii)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 2 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
+  readings:
+    statute: The weekly benefit is "an amount equal to 1/26th minus $5, disregarding any fraction of $1," of high-quarter wages, so $20,332.00 gives $782 - $5 = $777, and each further $26 adds $1, up to $804 for $21,034.00 to $21,059.99.
+    other: The schedule's 28 rows from "20332.00 to 20383 | 778" through "21034.00 to 21085 | 805" each print a whole-dollar upper bound $51 above the lower bound, running into the next row, and a weekly benefit $1 above 1/26 minus $5 at the lower bound. No row prints $777, and the row before ends at $20,331.99.
+  example: High-quarter wages of $20,340 and base-period wages of $80,000 give floor(20,340 / 26) - $5 = $777 a week and 26 weeks (floor($21,600 / $777) = 27, capped at 26), a $20,202 maximum benefit amount. The schedule's $778 gives $20,228.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.py
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: Read by the first row that covers the wages, the overlapping bounds give the statutory amount for whole-dollar wages from $20,358 through $21,085, so that reading differs from the statute only for $20,332.00 to $20,357.99 and for the cents just above the misprinted rows' whole-dollar upper bounds from $20,383 through $21,059 (for example $20,383.50, statute $778, next row $779). Read by lower bound, all 28 rows are $1 above the statute. The rows "21060.00 to 21085.99 | 805" and "21086.00 and above | 806" and the other rows match the formula, except "17316.00 to 17314.99 | 661", whose upper bound falls below its lower bound, so no row covers $17,316.00 to $17,341.99; its $661 matches the formula. The January 2025 schedule (form 04-13-0125, https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2) ended with "20332.00 and above | 777".
 - id: us-ok:ui-2026-handbook-example-maximum
   program: unemployment-insurance
   years:
