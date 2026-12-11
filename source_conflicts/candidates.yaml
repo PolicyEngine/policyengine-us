@@ -2861,6 +2861,40 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:chet-surviving-spouse-cap
+  program: income-tax
+  years:
+    from: 2022
+    type: tax
+  question: Does a qualifying surviving spouse receive the individual or joint-return CHET contribution subtraction cap?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701a
+    url: https://www.cga.ct.gov/2025/pub/chap_229.htm#sec_12-701a
+  - kind: instructions
+    citation: 2022 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/DRS/Forms/2022/Income/2022-CT-1040-Instructions_1222.pdf#page=9
+  - kind: instructions
+    citation: 2025 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=9
+  - kind: guidance
+    citation: IRS Publication 17 (2025), Qualifying Surviving Spouse
+    url: https://www.irs.gov/publications/p17
+  readings:
+    statute: Section 12-701a limits the subtraction to $5,000 per individual taxpayer and $10,000 for taxpayers
+      who file jointly. A qualifying surviving spouse files an individual return, even though they use joint tax rates.
+    other: The CT-1040 instructions, Schedule 1 Line 48, allow the $10,000 cap for qualifying surviving spouses as
+      well as joint filers.
+  example: A qualifying surviving spouse contributing $7,000 to CHET in 2025 can subtract $5,000 under the statute
+    or $7,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/tuition/cap.yaml
+    prs: []
+  state: unreviewed
+  note: The CHET correction retains the existing $5,000 cap under the standing statute-first rule; no case-specific
+    ruling is claimed. The 2022 and 2025 instructions establish the disagreement. Earlier instructions were not checked.
 - id: us-ct:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
