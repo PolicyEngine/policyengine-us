@@ -19861,6 +19861,91 @@ candidates:
     statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
     and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
     by a $25 increase to all weekly benefit amounts in the new system".
+- id: us-wa:eceap-2024-25-income-basis
+  program: eceap
+  years:
+    from: 2024
+    to: 2025
+    type: program
+    note: DCYF standards year July 1, 2024 through June 30, 2025
+  question: Which income limits govern preschool and Birth to Three ECEAP in the 2024–25 standards year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), sections 3 and 5, PDF pages 6–7 and 8–9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6
+  - kind: regulation
+    citation: Former WAC 110-425-0080(1) and 110-425-0083(1), as filed in WSR 19-24-014
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2019/24/19-24-014.htm
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, PAO-38(1)(a), (1)(f), (6)(a) and PAO-39(1)(a), PDF pages 47–48
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=47
+  readings:
+    statute: Use federal poverty guidelines. Preschool uses 110 percent for standard eligibility, above 110 through 130 percent for space-available enrollment, and above 130 through 200 percent with a risk factor for space-available enrollment. Birth to Three uses 130 percent.
+    other: The manual uses state median income. Preschool uses 36 percent for standard eligibility and above 36 through 50 percent with a prioritization factor for space-available enrollment. Birth to Three uses 50 percent.
+  example: In June 2025 a three-person family's $40,000 is over the Birth to Three statutory limit of ($15,650 + 2 × $5,500) × 1.30 = $34,645 and below the manual's $131,054 × 0.84 × 0.50 = $55,042.68 using the model's FY 2025 SMI basis. A child age two with no other pathway fails the statutory test and meets the manual's income test. For a preschool child with a risk factor, $34,646 is above the statutory $34,645 income ceiling and within the risk band. Under the manual's $131,054 × 0.84 × 0.36 = $39,630.73 income ceiling, the same child qualifies by income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_risk_factor_eligible.py
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/birth_to_three_eceap/wa_birth_to_three_eceap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+  note: PolicyEngine applies the statutory limits and combines the two lower preschool income bands when estimating application eligibility as space is available.
+- id: us-wa:eceap-2024-basic-food-start
+  program: eceap
+  years:
+    from: 2024
+    to: 2024
+    type: calendar
+    note: July 1 through October 31, 2024
+  question: When does Basic Food first qualify a child for preschool or Birth to Three ECEAP during the 2024–25 standards year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), sections 3(1)(c) and 5(5), PDF pages 6 and 9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, introduction, PAO-38(6)(f) and PAO-39(1)(b), PDF pages 6 and 47–48
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=6
+  readings:
+    statute: Both pathways begin November 1, 2024. The preschool pathway is space-available and applies to children not already eligible under RCW 43.216.505.
+    other: The manual is effective July 1, 2024 and lists current Basic Food eligibility or receipt without specifying a delayed start for either pathway.
+  example: In October 2024 a two-person family at $60,000 is over the Birth to Three limit of ($15,060 + $5,380) × 1.30 = $26,572. With Basic Food and no other qualifying circumstance, a child age two fails the statutory test in October and qualifies in November. The manual lists that path throughout its standards year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_meets_basic_food_requirement.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+- id: us-wa:eceap-2024-25-birth-to-three-age
+  program: eceap
+  years:
+    from: 2024
+    to: 2025
+    type: program
+    note: DCYF standards year July 1, 2024 through June 30, 2025
+  question: Does Birth to Three ECEAP apply its under-36-month age test at application or on August 31 of the school year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), section 5(5), PDF page 9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=9
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, PAO-38(6), PDF page 47
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=47
+  readings:
+    statute: A child applying for Birth to Three ECEAP must be under 36 months old to qualify. The provision gives no school-year age date.
+    other: The manual tests whether the child is less than 36 months old by August 31 of the school year.
+  example: A child who turned three in October 2024 is already 36 months old for a November 2024 application and fails the statutory age test. The child was under 36 months on August 31 and meets the manual's age test for the 2024–25 school year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/birth_to_three_eceap/wa_birth_to_three_eceap_age_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+  note: The model evaluates age for new applications. The separate rule governing continued enrollment is outside the application age test.
 - id: us-wa:liheap-minimum-benefit-cost-cap
   program: liheap
   years:
