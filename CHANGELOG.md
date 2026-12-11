@@ -1,3 +1,14 @@
+## [2.221.2] - 2026-12-11
+
+### Changed
+
+- Rebuild Utah unemployment insurance benefits from statute.
+
+### Fixed
+
+- Fix Utah unemployment insurance monetary eligibility for impossible wage records.
+
+
 ## [2.221.1] - 2026-12-11
 
 ### Changed
