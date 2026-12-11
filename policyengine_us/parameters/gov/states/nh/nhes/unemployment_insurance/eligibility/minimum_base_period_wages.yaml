@@ -1,0 +1,12 @@
+description: New Hampshire sets this minimum base-period wage amount for Unemployment Insurance eligibility.
+values:
+  2007-07-01: 2800
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Hampshire UI minimum base-period wages
+  reference:
+    - title: New Hampshire Revised Statutes Annotated § 282-A:25
+      href: https://gc.nh.gov/rsa/html/XXIII/282-A/282-A-25.htm
+    - title: NH Employment Security, Unemployment Eligibility
+      href: https://www.nhes.nh.gov/individuals/unemployment-eligibility

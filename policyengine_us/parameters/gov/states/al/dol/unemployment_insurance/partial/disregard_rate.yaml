@@ -1,6 +1,7 @@
 description: Alabama excludes this share of the weekly benefit amount from countable earnings before reducing partial unemployment benefits under the Unemployment Compensation program.
 
 values:
+  # Candidate: us-al:ui-partial-earnings-disregard
   2020-01-01: 0.3333333333  # One-third of WBA per § 25-4-73 (amended 2015).
 
 metadata:
@@ -8,7 +9,7 @@ metadata:
   period: year
   label: Alabama UI partial unemployment earnings disregard rate
   reference:
-    - title: Code of Alabama § 25-4-73
-      href: https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-73/
+    - title: Code of Alabama § 25-4-73(a), as amended by HB 19 (2015)
+      href: https://alaleg.gov/files/pdf/SearchableInstruments/2015RS/PrintFiles/HB19-Enr.pdf#page=2
     - title: U.S. DOL Comparison of State UI Laws 2023, Table 3-8
       href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=20

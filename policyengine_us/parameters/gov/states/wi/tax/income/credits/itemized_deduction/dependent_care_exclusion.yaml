@@ -1,0 +1,20 @@
+description: Wisconsin limits the dependent care assistance exclusion to this amount by filing status.
+metadata:
+  unit: currency-USD
+  period: year
+  label: Wisconsin dependent care assistance exclusion cap
+  breakdown: filing_status
+  propagate_metadata_to_children: true
+  reference:
+    - title: Wisconsin Tax Bulletin 234, item 2
+      href: https://www.revenue.wi.gov/WisconsinTaxBulletin/234-07-31-WTB.pdf#page=2
+SINGLE:
+  2017-01-01: 5000
+JOINT:
+  2017-01-01: 5000
+SEPARATE:
+  2017-01-01: 2500
+HEAD_OF_HOUSEHOLD:
+  2017-01-01: 5000
+SURVIVING_SPOUSE:
+  2017-01-01: 5000

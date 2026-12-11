@@ -42,6 +42,7 @@
       person1:
         age: 35
         employment_income: 80_000
+        charitable_cash_donations: 1_500
       person2:
         age: 10
         is_tax_unit_dependent: true
@@ -49,7 +50,6 @@
     tax_units:
       tax_unit:
         members: [person1, person2]
-        charitable_deduction: 1_500
         tax_unit_childcare_expenses: 5_000
         cdcc: 1_200
     households:

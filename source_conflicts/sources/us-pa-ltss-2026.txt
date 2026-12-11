@@ -1,0 +1,107 @@
+Sources:
+1. Pennsylvania DHS Long-Term Care Handbook: Chapter 440.422, Chapter 440.7, Chapter 440.93, Chapter 440 Appendix A (updated Dec. 1, 2026), Chapter 468.21, Chapter 468.22, Chapter 468 Appendix A (updated Dec. 1, 2026)
+   URLs: http://services.dpw.state.pa.us/oimpolicymanuals/ltc/440_Appendix_A.htm
+         http://services.dpw.state.pa.us/oimpolicymanuals/ltc/468_Appendix_A.htm
+         http://services.dpw.state.pa.us/oimpolicymanuals/ltc/440_4_Real_Property.htm
+         http://services.dpw.state.pa.us/oimpolicymanuals/ltc/468_2_MA_LTC_Eligibility_Step_1.htm
+2. 55 Pa. Code §§ 141.81, 178.11, 178.12, 178.62, 178.121, 178.124, 181.11, 181.12, 181.14, 181.452; 62 P.S. § 441.3 (Act 42 of 2005, P.L. 177, No. 42)
+   URLs: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.11.html&d=reduce
+         https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.12.html
+         https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html
+         https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1967/0/0021..PDF#page=74
+Retrieved: 2026-12-04
+
+=== PA LTC Handbook Chapter 440.422 (Excess Home Equity) ===
+The limitation of home equity value equal to or less than the excess home equity limit in Chapter 468 Appendix A applies to:
+- Applicants who apply for payment of LTC services on or after March 5, 2007
+- Recipients, at each eligibility renewal, who applied for LTC services on or after March 5, 2007.
+The limitation of home equity value equal to or less than the excess home equity limit does not apply to:
+- Applicants and recipients whose spouse lives in the home.
+- Applicants and recipients whose child is under the age of 21 and lives in the home.
+- Applicants and recipients whose child is blind or meets Social Security's definition of permanently and totally disabled.
+- Recipients who were receiving MA LTC services before March 5, 2007 and who have otherwise remained continuously eligible for MA LTC services since March 5, 2007.
+
+=== PA LTC Handbook Chapter 440.7 & Chapter 440 Appendix A (Updated Dec. 1, 2026) ===
+Compare the individual's total resources to the NMP resource limit if his or her gross monthly income is less than or equal to 300% of the Federal Benefit Rate (FBR). If the individual's gross monthly income is more than 300% of the FBR, compare the person's total resources to the MNO limit.
+NOTE: The $6,000 resource disregard is only for NMP applicants and recipients whose LTC eligibility is determined using the special gross monthly income limit of 300% of the FBR. The $6,000 resource disregard does not apply to MNO categories.
+LTC Resource Limits:
+- NMP: $2,000 (plus a $6,000 Disregard)
+- MNO: $2,400
+Spousal Impoverishment - Spousal Share:
+- Effective 1/1/2026: Minimum $32,532 | Maximum $162,660
+- Effective 1/1/2027: Minimum $33,744 | Maximum $168,720
+
+=== PA LTC Handbook Chapter 468 Appendix A (Updated Dec. 1, 2026) ===
+- NMP-SSI Related Monthly Special Gross Income Limit (300% FBR): Effective 1/1/2026: $2,982.00 | Effective 1/1/2027: $3,087.00
+- MNO 6-Month Limit - 1 Person: $2,550.00 ($425.00/month)
+- Minimum Monthly Maintenance Needs Allowance (MinMMNA): Effective 7/1/2025: $2,644.00 | Effective 7/1/2026: $2,705.00
+- Maximum Monthly Maintenance Needs Allowance (MaxMMNA): Effective 1/1/2026: $4,066.50 | Effective 1/1/2027: $4,218.00
+- Excess Monthly Shelter Standard: Effective 7/1/2025: $794.00 | Effective 7/1/2026: $812.00
+- Excess Home Equity Limit: Effective 1/1/2026: $752,000 | Effective 1/1/2027: $780,000
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 178.62a (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.62a.html)
+§ 178.62a. Clarification of disqualification for payment of long-term care services due to substantial home equity—statement of policy.
+(a) Consistent with section 1917(f) of the Social Security Act (42 U.S.C.A. § 1396p(f)), regarding liens, adjustments and recoveries, and transfers of assets, effective for an application made on or after March 3, 2007, an individual with equity value in the home in excess of $500,000 is ineligible for payment of long-term care services unless one of the following circumstances exist:
+(1) The home is the residence of the community spouse.
+(2) The home is the residence of a child who is under 21 years of age or a child who is blind or permanently and totally disabled as defined in section 1611(a)(3) of the Social Security Act (42 U.S.C.A. § 1382c(a)(3)), regarding definitions.
+(d) Consistent with section 1917(f)(1)(C) of the Social Security Act, the dollar amount specified in subsection (a) shall be increased, beginning January 1, 2011, from year to year based on the percentage increase in the Consumer Price Index for all urban consumers (all items; United States city average), rounded to the nearest $1,000.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code Chapter 181, Appendix F (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/055_0181.pdf#page=84)
+APPENDIX F
+SIX-MONTH PERIOD MEDICALLY NEEDY INCOME LIMITS (MNIL)
+1 PERSON: $2,450
+2 PERSONS: $2,650
+3 PERSONS: $2,800
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.14(e)(7) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html)
+(7) For an applicant/recipient receiving skilled nursing care or intermediate care, the projected cost of his care, for a period not to exceed 6 months, at the private rate for the appropriate level of care anticipated to be received by the applicant/recipient in the skilled nursing or intermediate care facility.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.131(b)(1)-(2) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.131.html)
+(b) First $20 of income in a month other than income based on need. The first $20 of income received in a calendar month by an applicant/recipient group is deducted after allowable expense deductions in subsection (a) are deducted. The application of the deduction is as follows:
+(1) The deduction does not apply to unearned income based on need and funded in whole or in part by the Federal government or by a nongoverment agency.
+(2) The deduction applies to income based on need and funded wholly by the State.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.101 (https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/s181.101.html&d=reduce)
+§ 181.101. Benefits, dividends and interest.
+Annuities, pensions and other periodic payments which include, but are not limited to, private pensions, social security benefits including Part B Medicare premiums, disability benefits, veterans benefits, worker’s compensation, railroad retirement, unemployment insurance benefits, dividends, interest and royalties are counted as unearned income.
+Contrast Social Security Act § 1612(b)(23) (42 U.S.C. § 1382a(b)(23)), 20 CFR § 416.1124(c)(22), and 42 CFR § 435.831(b)(2), which exclude interest and dividends earned on countable resources under the federal SSI income methodology governing Pennsylvania's ABD medically needy spenddown.
+
+---
+VERBATIM CAPTURE: Pennsylvania Medicaid State Plan, Supplement 1 to Attachment 2.6-A, Page 3 (TN No. 90-01, Approved 8/10/98, Effective Jan. 1, 1990; PDF p. 56, https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=56)
+The MNIL for one person is 96% of the MNIL for a household of two persons. The AFDC payment for one person is based on the needs of a child who is not responsible for shelter expenses and is not living alone. The MNIL for one person is based on the needs of an adult who is living alone, who is responsible for housing expenses, and does not benefit from the economics of scale applicable to households. The amount used for the needs of one adult is reasonably related (96%) to the needs of an adult living with one child.
+TN No. 90-01 | Approval Date 8/10/98 | Effective Date January 1, 1990 | Supersedes TN No. 88-08.
+(Retained for medically needy groups in SPA PA-14-0012 superseding table; matches PA DHS's active $2,550 six-month / $425/month 1-person MNIL alongside the $2,650 two-person MNIL, 2,550/2,650 = 96.23%.)
+
+---
+VERBATIM CAPTURE: Pennsylvania Medicaid State Plan, Supplement 1 to Attachment 2.6-A, Page 6 (TN No. 88-05, Approved Jan. 13, 1992, Effective April 1, 1988; PDF p. 59)
+The MNIL for one person is 92% of the MNIL for a household of two persons. ... The amount used for the needs of one adult is reasonably related (92%) to the needs of an adult living with one child.
+TN No. 88-05 | Approval Date JAN 13, 1992 | Effective Date April 1, 1988.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.132(5) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.132.html) — Post-65 Blind Work Expenses (complete text of paragraph (5))
+(5) Earned income of a blind applicant/recipient used to pay expenses attributable to earning the income.
+Earned income of an applicant/recipient who is blind and under 65 years of age which is used to pay expenses reasonably attributable to the earning of the income. This exclusion is given to an applicant/recipient who is blind and 65 years of age or older if he had received MA benefits as a blind recipient in at least one of the 12 consecutive months prior to the month that he reached 65 years of age. This exclusion is also given to an applicant/recipient who is blind and 65 years of age or older if it can be determined that the person should have been determined eligible for MA benefits as a blind MA recipient in at least one of the 24 consecutive months prior to the month that he reached 65 years of age and was denied. An employed applicant/recipient who is blind and under 65 years of age is entitled to deductions from his earned income for the following expenses:
+(i) Transportation expenses which include cane travel instruction, a guide dog and the dog’s upkeep expenses, and public transportation such as bus or cab fare. If the transportation is provided by private automobile, the deduction is the actual cost up to 15¢ per mile.
+(ii) Job performance expenses such as, but not limited to, braille instruction, child care costs if not otherwise provided, equipment needed on the job, lunches, optical aids, uniforms and care of the uniforms, a wheelchair if necessary due to disability, translation of materials into braille and a reader.
+(iii) Job improvement expenses which include, but are not limited to, stenotype instruction for a blind typist, key punch training and computer program training courses.
+[End of 55 Pa. Code § 181.132(5).]
+(Omits federal blindness-based SSI payment history for the month before age 65 under 42 U.S.C. § 1382a(b)(4)(A), 20 CFR § 416.1112(c)(8), and 42 CFR § 435.831(b).)
+(Note: TN No. 88-05 above matches the older un-updated 55 Pa. Code Chapter 181 Appendix F figure of $2,450 six-month 1-person MNIL alongside $2,650 two-person MNIL, 2,450/2,650 = 92.45%.)
+
+---
+VERBATIM CAPTURE: 62 P.S. § 441.3 (Act of June 13, 1967, P.L. 31, No. 21, § 441.3, added July 7, 2005, P.L. 177, No. 42, https://www.legis.state.pa.us/WU01/LI/LI/US/PDF/1967/0/0021..PDF#page=74) — Statutory Three-Month Pre-Application Cutoff for Deductible Medical Expenses
+Section 441.3. Use of Medical Expenses to Establish Eligibility for Medical Assistance.--Notwithstanding any other provision of law to the contrary, in determining eligibility for retroactive and prospective medical assistance, only medical expenses incurred on or after the first day of the third month before the month of application may be deducted from countable income, provided that the expenses were not previously deducted in determining eligibility for medical assistance and are not subject to payment by another party, including medical assistance.
+
+---
+VERBATIM CAPTURE: 55 Pa. Code § 181.14(d)(1) (https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.14.html) — Older Regulation Omitting Statutory Three-Month Pre-Application Cutoff
+(d) Deductible medical expenses include:
+(1) Unpaid medical expenses, including those reasonably expected to be incurred, which meet the requirements in this paragraph. The unpaid medical expenses:
+(i) Are not subject to payment by a third-party.
+(ii) Are not to be paid for under the MNO-MA Program once MNO-MA is authorized.
+(iii) Are the legal obligation of the applicant/recipient.
+(iv) Have not previously been used as a deduction in the determination of eligibility for a prior authorization of MA.

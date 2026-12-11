@@ -1,3 +1,58 @@
+# A $120 annual GAC payment is the only state benefit in these cases.
+# Each total is $120 + $0 from other state programs = $120.
+- name: DC GAC counts once in household state benefits in 2023
+  period: 2023
+  input: &dc_gac_only
+    age: 40
+    state_code: DC
+    dc_gac: 120
+  output:
+    household_state_benefits: 120
+
+- name: DC GAC counts once in household state benefits in 2024
+  period: 2024
+  input: *dc_gac_only
+  output:
+    household_state_benefits: 120
+
+- name: DC GAC counts once in household state benefits in 2025
+  period: 2025
+  input: *dc_gac_only
+  output:
+    household_state_benefits: 120
+
+- name: DC GAC reaches household benefits once through state benefits in 2026
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 40
+        employment_income: 4_000
+        wic: 0
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        wic: 0
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # One eligible child receives $504 * 12 = $6,048, all from GAC.
+    dc_gac: 6_048
+    tanf: 0
+    snap: 4_578
+    household_state_benefits: 6_048
+    # $6,048 in state benefits + $4,578 SNAP = $10,626.
+    household_benefits: 10_626
+
 - name: NC SCCA flows into household state benefits from 2024
   period: 2024
   input:

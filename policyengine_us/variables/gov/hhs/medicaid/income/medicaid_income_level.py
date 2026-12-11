@@ -20,7 +20,9 @@ class medicaid_income_level(Variable):
         return income / fpg(size, state_group, period, parameters)
 
 
-def medicaid_income_eligible(person, period, parameters, income_limit):
+def medicaid_income_eligible(
+    person, period, parameters, income_limit, *, florida_category=None
+):
     """Apply one monthly whole-dollar ceiling convention in every state.
 
     The MAGI standards are inclusive: household income "at or below" the
@@ -60,15 +62,56 @@ def medicaid_income_eligible(person, period, parameters, income_limit):
     """
     income = person("medicaid_income_level", period)
 
+    household_size = person("medicaid_household_size", period)
     annual_fpg = fpg(
-        person("medicaid_household_size", period),
+        household_size,
         person.household("state_group_str", period),
         period,
         parameters,
     )
+    monthly_limit = annual_fpg * income_limit / MONTHS_IN_YEAR
+    if florida_category is not None:
+        # Use the year-end schedule for this annual income test.
+        florida = parameters(period.stop).gov.states.fl.dcf.medicaid.income_limits
+        if florida.schedule_available:
+            state = person.household("state_code_str", period)
+            uses_florida_schedule = (state == "FL") & (
+                household_size >= florida.min_household_size
+            )
+            table_size = np.clip(
+                household_size, florida.min_household_size, florida.max_household_size
+            )
+            additional_people = max_(household_size - florida.max_household_size, 0)
+            listed_fpl = florida.fpl[table_size]
+            monthly_fpl = listed_fpl + additional_people * florida.additional_person.fpl
+            additional_person = getattr(florida.additional_person, florida_category)
+
+            # The table already includes each listed row's disregards. Extend
+            # them using Appendix A-7's separate whole-dollar round-ups.
+            magi_disregard = np.ceil(monthly_fpl * 5 / 100)
+            florida_limit = (
+                getattr(florida, florida_category)[table_size]
+                + additional_people * additional_person
+                + magi_disregard
+                - np.ceil(listed_fpl * 5 / 100)
+            )
+            if florida_category != "older_child":
+                florida_limit += np.ceil(monthly_fpl * 6 / 100) - np.ceil(
+                    listed_fpl * 6 / 100
+                )
+            elif (
+                "is_pregnant_for_medicaid"
+                in parameters(period).gov.hhs.medicaid.eligibility.categories.covered
+            ):
+                # 42 CFR 435.603(d)(4) reserves the MAGI disregard for the
+                # highest applicable standard. Pregnancy has the higher cutoff.
+                florida_limit -= where(
+                    person("is_pregnant_for_medicaid_nfc", period), magi_disregard, 0
+                )
+            monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(annual_fpg * income_limit / MONTHS_IN_YEAR, 2))
+    monthly_limit = np.ceil(np.round(monthly_limit, 2))
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
