@@ -1,0 +1,163 @@
+description: Missouri provides these historical full-day base reimbursement rates to registered child care centers under the Child Care Subsidy program.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: day
+  label: Missouri Child Care Subsidy FY2025 registered center full-day base rates
+  reference:
+    - title: "2024 Missouri Child Care Market Rate Survey, Tables 5-7, Religious Organization/Nursery School, FY25 Rate #page 11-17"
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/02/2024_MO_DESE_MRS_Report_FINAL_0.pdf#page=11
+    - title: FFY 2025-2027 CCDF State Plan draft, Section 5.1(b), license-exempt center-based care
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2024/04/CCDF_Plan_for_Missouri_for_FFY_2025-2027%20-%20FINAL%20PRE%20PRINT%20FOR%20WEBSITE.pdf#page=63
+
+MSA001C1:
+  INFANT_TODDLER:
+    2024-07-01: 70
+  PRESCHOOL:
+    2024-07-01: 35
+  SCHOOL_AGE:
+    2024-07-01: 32.47
+
+MSA001N1:
+  INFANT_TODDLER:
+    2024-07-01: 48.6
+  PRESCHOOL:
+    2024-07-01: 24.06
+  SCHOOL_AGE:
+    2024-07-01: 22.56
+
+MSA001N2:
+  INFANT_TODDLER:
+    2024-07-01: 43
+  PRESCHOOL:
+    2024-07-01: 29
+  SCHOOL_AGE:
+    2024-07-01: 30.8
+
+MSA002C1:
+  INFANT_TODDLER:
+    2024-07-01: 62.31
+  PRESCHOOL:
+    2024-07-01: 35.35
+  SCHOOL_AGE:
+    2024-07-01: 28
+
+MSA002N1:
+  INFANT_TODDLER:
+    2024-07-01: 43.22
+  PRESCHOOL:
+    2024-07-01: 30
+  SCHOOL_AGE:
+    2024-07-01: 27.38
+
+MSA002N2:
+  INFANT_TODDLER:
+    2024-07-01: 70
+  PRESCHOOL:
+    2024-07-01: 30.27
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA003C1:
+  INFANT_TODDLER:
+    2024-07-01: 50
+  PRESCHOOL:
+    2024-07-01: 35.94
+  SCHOOL_AGE:
+    2024-07-01: 20
+
+MSA003N1:
+  INFANT_TODDLER:
+    2024-07-01: 42.75
+  PRESCHOOL:
+    2024-07-01: 31.02
+  SCHOOL_AGE:
+    2024-07-01: 16.35
+
+MSA003N2:
+  INFANT_TODDLER:
+    2024-07-01: 45
+  PRESCHOOL:
+    2024-07-01: 24
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA004C1:
+  INFANT_TODDLER:
+    2024-07-01: 49
+  PRESCHOOL:
+    2024-07-01: 34.2
+  SCHOOL_AGE:
+    2024-07-01: 25
+
+MSA005C1:
+  INFANT_TODDLER:
+    2024-07-01: 70
+  PRESCHOOL:
+    2024-07-01: 30.27
+  SCHOOL_AGE:
+    2024-07-01: 20
+
+MSA005N1:
+  INFANT_TODDLER:
+    2024-07-01: 70
+  PRESCHOOL:
+    2024-07-01: 30.27
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA006C1:
+  INFANT_TODDLER:
+    2024-07-01: 70
+  PRESCHOOL:
+    2024-07-01: 25
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA006N1:
+  INFANT_TODDLER:
+    2024-07-01: 70
+  PRESCHOOL:
+    2024-07-01: 30.27
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA007C1:
+  INFANT_TODDLER:
+    2024-07-01: 43
+  PRESCHOOL:
+    2024-07-01: 25
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA007N1:
+  INFANT_TODDLER:
+    2024-07-01: 40
+  PRESCHOOL:
+    2024-07-01: 24
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA008M1:
+  INFANT_TODDLER:
+    2024-07-01: 39.89
+  PRESCHOOL:
+    2024-07-01: 26.3
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA008M2:
+  INFANT_TODDLER:
+    2024-07-01: 70
+  PRESCHOOL:
+    2024-07-01: 30.27
+  SCHOOL_AGE:
+    2024-07-01: 26
+
+MSA009R1:
+  INFANT_TODDLER:
+    2024-07-01: 36
+  PRESCHOOL:
+    2024-07-01: 22.5
+  SCHOOL_AGE:
+    2024-07-01: 20.27

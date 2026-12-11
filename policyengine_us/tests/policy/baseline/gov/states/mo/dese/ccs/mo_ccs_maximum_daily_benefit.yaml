@@ -5,7 +5,8 @@
 #   base rate; the transitional funding multiplier (80/60/50%) is applied
 #   downstream in mo_ccs, not here.
 # Rates from 2025 Rates Held Harmless 2.0 (Daytime Rates 2025), effective 2025-10-01.
-# Test period 2025-01 uses 2025 FPG, matching the Nov-2025 chart dollar bands.
+# Registered center current-schedule cases calculate October 2025 explicitly.
+# Historical registered center full-day cases use the FY2025 rates below.
 
 # === Provider type coverage (Region 1 dense urban, infant/toddler, full time) ===
 - name: Case 1, licensed center dense urban infant full time.
@@ -38,7 +39,7 @@
     mo_ccs_maximum_daily_benefit: [0, 96]
 
 - name: Case 2, registered center dense urban infant full time.
-  period: 2025-01
+  period: 2025
   absolute_error_margin: 0.01
   input:
     people:
@@ -50,7 +51,7 @@
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         childcare_hours_per_day: 8
-        mo_ccs_provider_type: REGISTERED_CENTER
+        mo_ccs_provider_type: {2025-10: REGISTERED_CENTER}
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -64,7 +65,8 @@
         county: JACKSON_COUNTY_MO
   output:
     # Registered center, dense urban, infant/toddler, full time = $84/day.
-    mo_ccs_maximum_daily_benefit: [0, 84]
+    mo_ccs_maximum_daily_benefit:
+      2025-10: [0, 84]
 
 - name: Case 3, six-or-fewer license-exempt dense urban infant full time.
   period: 2025-01
@@ -561,7 +563,7 @@
 # provider_rate() reads each provider's special_needs column independently, so
 # each provider type needs PS coverage (RI CCAP dimension-coverage lesson).
 - name: Case 19, registered center special-needs preschool uses the PS column.
-  period: 2025-01
+  period: 2025
   absolute_error_margin: 0.01
   input:
     people:
@@ -574,7 +576,7 @@
         immigration_status: CITIZEN
         is_disabled: true
         childcare_hours_per_day: 8
-        mo_ccs_provider_type: REGISTERED_CENTER
+        mo_ccs_provider_type: {2025-10: REGISTERED_CENTER}
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -589,7 +591,8 @@
   output:
     # Registered center, dense urban, preschool, full time special-needs
     # (PS market $68 + 25%) = $85/day (base would be $40.25).
-    mo_ccs_maximum_daily_benefit: [0, 85]
+    mo_ccs_maximum_daily_benefit:
+      2025-10: [0, 85]
 
 - name: Case 20, six-or-fewer special-needs school age uses the PS column.
   period: 2025-01
@@ -775,7 +778,7 @@
 
 # === Half/part time coverage on a second provider type and region ===
 - name: Case 26, registered center urban infant half time.
-  period: 2025-01
+  period: 2025
   absolute_error_margin: 0.01
   input:
     people:
@@ -787,7 +790,7 @@
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         childcare_hours_per_day: 4
-        mo_ccs_provider_type: REGISTERED_CENTER
+        mo_ccs_provider_type: {2025-10: REGISTERED_CENTER}
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -802,10 +805,11 @@
   output:
     # 4 hours/day -> half time. Registered center, urban (Region 3),
     # infant/toddler, half time = $52.50/day.
-    mo_ccs_maximum_daily_benefit: [0, 52.5]
+    mo_ccs_maximum_daily_benefit:
+      2025-10: [0, 52.5]
 
 - name: Case 27, registered center urban infant part time.
-  period: 2025-01
+  period: 2025
   absolute_error_margin: 0.01
   input:
     people:
@@ -817,7 +821,7 @@
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         childcare_hours_per_day: 2
-        mo_ccs_provider_type: REGISTERED_CENTER
+        mo_ccs_provider_type: {2025-10: REGISTERED_CENTER}
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -832,7 +836,8 @@
   output:
     # 2 hours/day -> part time. Registered center, urban (Region 3),
     # infant/toddler, part time = $35/day.
-    mo_ccs_maximum_daily_benefit: [0, 35]
+    mo_ccs_maximum_daily_benefit:
+      2025-10: [0, 35]
 
 # === Special-needs (PS) rate column in each region outside Region 1 ===
 # provider.special_needs is read per region, so each rate region (Metro/Urban/
@@ -936,7 +941,7 @@
     mo_ccs_maximum_daily_benefit: [0, 50]
 
 - name: Case 31, registered center rural special-needs preschool full time.
-  period: 2025-01
+  period: 2025
   absolute_error_margin: 0.01
   input:
     people:
@@ -949,7 +954,7 @@
         immigration_status: CITIZEN
         is_disabled: true
         childcare_hours_per_day: 8
-        mo_ccs_provider_type: REGISTERED_CENTER
+        mo_ccs_provider_type: {2025-10: REGISTERED_CENTER}
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -965,7 +970,8 @@
     # Registered center, rural (Region 5 default), preschool, full time
     # special-needs = $47.625/day (registered_center/special_needs.yaml RURAL/
     # PRESCHOOL/FULL_TIME).
-    mo_ccs_maximum_daily_benefit: [0, 47.625]
+    mo_ccs_maximum_daily_benefit:
+      2025-10: [0, 47.625]
 
 # === Special-needs criteria other than verified disability also use the
 #     special-needs (+25%) rate column (5 CSR 25-200.050(11)). Same provider/
@@ -1034,3 +1040,139 @@
     # needs column. Licensed center, dense urban, preschool, full time =
     # $89.4625/day, matching Case 13.
     mo_ccs_maximum_daily_benefit: [0, 89.4625]
+
+# DESE's 2024 Market Rate Survey Tables 4-7 (PDF pages 10-17) give the
+# FY25 Rate column for religious organizations/nursery schools by region.
+# The five-region table replaces those rates for October 2025 services.
+- name: FY2025 registered center rates in Jackson County before October
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: {2025-01: REGISTERED_CENTER, 2025-09: REGISTERED_CENTER, 2025-10: REGISTERED_CENTER}
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_disabled: true
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: {2025-01: REGISTERED_CENTER, 2025-09: REGISTERED_CENTER, 2025-10: REGISTERED_CENTER}
+      school_child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: {2025-01: REGISTERED_CENTER, 2025-09: REGISTERED_CENTER, 2025-10: REGISTERED_CENTER}
+      foster_child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_in_foster_care: {2025-01: true, 2025-09: true, 2025-10: true}
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: {2025-01: REGISTERED_CENTER, 2025-09: REGISTERED_CENTER, 2025-10: REGISTERED_CENTER}
+    tax_units:
+      tax_unit:
+        members: [parent, infant, preschooler, school_child, foster_child]
+    spm_units:
+      spm_unit:
+        members: [parent, infant, preschooler, school_child, foster_child]
+    households:
+      household:
+        members: [parent, infant, preschooler, school_child, foster_child]
+        state_code: MO
+        county: JACKSON_COUNTY_MO
+  output:
+    # Jackson (MSA002C1): $62.31 infant, $35.35 preschool x 1.25
+    # special-needs enhancement = $44.1875, and $28 school age.
+    # Preserve the existing custody fallback ($105), whose historical
+    # schedule was not verified. October remains the five-region table.
+    mo_ccs_maximum_daily_benefit:
+      2025-01: [0, 62.31, 44.1875, 28, 105]
+      2025-09: [0, 62.31, 44.1875, 28, 105]
+      2025-10: [0, 84, 85, 34.24, 105]
+
+- name: FY2025 registered center infants in distinct historical regions
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      st_louis_parent:
+        age: 30
+        employment_income: 18_000
+      st_louis_child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: REGISTERED_CENTER
+      jackson_parent:
+        age: 30
+        employment_income: 18_000
+      jackson_child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: REGISTERED_CENTER
+    tax_units:
+      st_louis:
+        members: [st_louis_parent, st_louis_child]
+      jackson:
+        members: [jackson_parent, jackson_child]
+    spm_units:
+      st_louis:
+        members: [st_louis_parent, st_louis_child]
+      jackson:
+        members: [jackson_parent, jackson_child]
+    households:
+      st_louis:
+        members: [st_louis_parent, st_louis_child]
+        state_code: MO
+        county: ST_LOUIS_CITY_MO
+      jackson:
+        members: [jackson_parent, jackson_child]
+        state_code: MO
+        county: JACKSON_COUNTY_MO
+  output:
+    # Table 5: MSA001C1 $70, MSA002C1 $62.31, though both are
+    # in the same dense urban region under the October 2025 schedule.
+    mo_ccs_maximum_daily_benefit: [0, 70, 0, 62.31]
+
+- name: July 2024 registered center rural special-needs preschool
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_disabled: true
+        childcare_hours_per_day: 8
+        mo_ccs_provider_type: {2024-07: REGISTERED_CENTER}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MO
+        county: BARRY_COUNTY_MO
+  output:
+    # MSA009R1, Table 6: $22.50 x 1.25 = $28.125.
+    mo_ccs_maximum_daily_benefit:
+      2024-07: [0, 28.125]

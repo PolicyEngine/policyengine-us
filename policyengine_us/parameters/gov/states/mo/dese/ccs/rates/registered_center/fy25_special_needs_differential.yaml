@@ -1,0 +1,12 @@
+description: Missouri enhances the applicable income-maintenance base rate for registered centers serving a child with special needs by this fraction.
+values:
+  2024-07-01: 0.25
+metadata:
+  unit: /1
+  period: month
+  label: Missouri Child Care Subsidy FY2025 registered center special-needs enhancement
+  reference:
+    - title: FY 2026 DESE Programs Book, Child Care Subsidy (Income Maintenance)
+      href: https://oa.mo.gov/sites/default/files/FY_2026_DESE_Gov_Rec_Programs_Book.pdf#page=354
+    - title: FFY 2025-2027 CCDF State Plan, Section 4.3.3
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2024/04/CCDF_Plan_for_Missouri_for_FFY_2025-2027%20-%20FINAL%20PRE%20PRINT%20FOR%20WEBSITE.pdf#page=52
