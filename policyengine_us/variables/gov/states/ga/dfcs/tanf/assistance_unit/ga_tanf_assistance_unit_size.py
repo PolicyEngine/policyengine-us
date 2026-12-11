@@ -1,0 +1,25 @@
+from policyengine_us.model_api import *
+
+
+class ga_tanf_assistance_unit_size(Variable):
+    value_type = int
+    entity = SPMUnit
+    label = "Georgia TANF assistance unit size"
+    definition_period = MONTH
+    reference = (
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1205/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1",
+    )
+    defined_for = StateCode.GA
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ga.dfcs.tanf.assistance_unit
+        person = spm_unit.members
+        member = person("ga_tanf_is_assistance_unit_member", period)
+        size = spm_unit.sum(member)
+        if p.unborn_child_counted:
+            # Section 1205: the unit includes a pregnant member's unborn
+            # children.
+            unborn = person("current_pregnancies", period.this_year)
+            return size + spm_unit.sum(unborn * member)
+        return size

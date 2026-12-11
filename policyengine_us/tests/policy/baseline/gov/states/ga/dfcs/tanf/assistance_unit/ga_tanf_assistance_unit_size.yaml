@@ -1,0 +1,104 @@
+# Georgia DFCS TANF Policy Manual, Section 1205 (Assistance Units), and
+# Manual Transmittal 72 (House Bill 129, effective July 1, 2023)
+
+- name: Case 1, parent and two children.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_assistance_unit_size: 3
+
+- name: Case 2, an unborn child counts from July 2023.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+      person2:
+        age: 6
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_assistance_unit_size: 4
+
+- name: Case 3, an unborn child does not count before July 2023.
+  period: 2023-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+      person2:
+        age: 6
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_assistance_unit_size: 3
+
+- name: Case 4, expected twins count as two.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        current_pregnancies: 2
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_assistance_unit_size: 4
+
+- name: Case 5, the unborn child of a parent outside the unit does not count.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_assistance_unit_size: 1

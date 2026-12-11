@@ -2,7 +2,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 1
+    ga_tanf_assistance_unit_size: 1
   output:
     # Standard of need: $235
     # Gross income ceiling: 235 * 1.85 = 434.75
@@ -12,7 +12,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 3
+    ga_tanf_assistance_unit_size: 3
   output:
     # Standard of need: $424
     # Gross income ceiling: 424 * 1.85 = 784.4
@@ -22,7 +22,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 11
+    ga_tanf_assistance_unit_size: 11
   output:
     # Standard of need: $860
     # Gross income ceiling: 860 * 1.85 = 1591
@@ -32,7 +32,7 @@
   period: 2025-01
   input:
     state_code: GA
-    spm_unit_size: 12
+    ga_tanf_assistance_unit_size: 12
   output:
     # Standard of need: $884 (860 + 24)
     # Gross income ceiling: 884 * 1.85 = 1635.4
@@ -42,6 +42,6 @@
   period: 2025-01
   input:
     state_code: FL
-    spm_unit_size: 3
+    ga_tanf_assistance_unit_size: 3
   output:
     ga_tanf_gross_income_ceiling: 0

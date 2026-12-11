@@ -1,0 +1,103 @@
+# Georgia DFCS TANF Policy Manual, Sections 1205 (Assistance Units) and 1305 (Age)
+
+- name: Case 1, a child who receives SSI is outside the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 10
+        receives_ssi: true
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+
+- name: Case 2, a parent who fails the citizenship rule is outside the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [false, true, true]
+
+- name: Case 3, a lawful permanent resident parent is in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, true]
+
+- name: Case 4, an 18-year-old dependent who is not in school is outside the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 42
+      person2:
+        age: 18
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+
+- name: Case 5, an 18-year-old dependent in secondary school is in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 42
+      person2:
+        age: 18
+        is_in_secondary_school: true
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, true, true]
