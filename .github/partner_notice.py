@@ -4,6 +4,11 @@ The Partner API impact notice workflow runs this on each push to a PR that
 changes policyengine_us/tests/policy/baseline/partners/**. Each run reads the
 state the PR's previous run saved and returns the state for the next run.
 
+A partner file counts only when the PR's branch edited it. GitHub lists a PR's
+files against its base branch, so a stacked PR that merges main before its base
+does lists main's partner changes too; those match the branch's merge base with
+main and are left out.
+
 - With SLACK_PARTNER_BOT_TOKEN and SLACK_PARTNER_CHANNEL_ID, the first push
   starts a thread and every push in the next 24 hours replies in it; a later
   push starts a new thread.
@@ -28,6 +33,36 @@ import urllib.request
 WINDOW = timedelta(hours=24)
 MAX_LISTED = 20
 POST_MESSAGE = "https://slack.com/api/chat.postMessage"
+PARTNERS = "policyengine_us/tests/policy/baseline/partners/"
+
+
+def merge_base_blobs(tree: dict | None) -> dict[str, str] | None:
+    """Partner files' blobs at the merge base, from GitHub's tree of the folder."""
+    if tree is None or tree.get("truncated"):
+        return None
+    return {
+        PARTNERS + entry["path"]: entry["sha"]
+        for entry in tree["tree"]
+        if entry["type"] == "blob"
+    }
+
+
+def edited(pr_files: list[dict], merge_base: dict[str, str] | None) -> list[str]:
+    """The listed partner files that differ from the merge base with main.
+
+    Without the merge base, every listed file counts.
+    """
+    if merge_base is None:
+        return sorted({file["filename"] for file in pr_files})
+    return sorted(
+        {
+            file["filename"]
+            for file in pr_files
+            # A removed file's sha is the blob it had, not one the head has.
+            if (None if file["status"] == "removed" else file["sha"])
+            != merge_base.get(file["filename"])
+        }
+    )
 
 
 def escape(text: str) -> str:
@@ -137,13 +172,25 @@ def notify(state, files, pr, env, now, send=send):
 
 def main(argv: list[str] | None = None, env: dict | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--files", required=True, help="the PR's partner files")
+    parser.add_argument(
+        "--files", required=True, help="the PR's partner files, as JSON lines"
+    )
+    parser.add_argument(
+        "--merge-base-tree", help="the partner folder's tree at the merge base"
+    )
     parser.add_argument("--state", required=True, help="state file to read and write")
     args = parser.parse_args(argv)
     env = dict(os.environ) if env is None else env
-    files = sorted(set(Path(args.files).read_text().split()))
+    pr_files = [
+        json.loads(line) for line in Path(args.files).read_text().splitlines() if line
+    ]
+    tree_path = Path(args.merge_base_tree) if args.merge_base_tree else None
+    tree = (
+        json.loads(tree_path.read_text()) if tree_path and tree_path.exists() else None
+    )
+    files = edited(pr_files, merge_base_blobs(tree))
     if not files:
-        print("The PR changes no partner files.")
+        print("The PR edits no partner files.")
         return 0
     state_path = Path(args.state)
     state = json.loads(state_path.read_text()) if state_path.exists() else None

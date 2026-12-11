@@ -104,6 +104,59 @@ def test_long_file_lists_are_cut_at_twenty():
     assert "...and 5 more" in text
 
 
+def listed_file(filename, sha, status="modified"):
+    return {"filename": filename, "status": status, "sha": sha}
+
+
+def test_only_files_that_differ_from_the_merge_base_with_main_count():
+    merge_base = notice.merge_base_blobs(
+        {
+            "truncated": False,
+            "tree": [
+                {"path": "a.yaml", "type": "blob", "sha": "1"},
+                {"path": "b.yaml", "type": "blob", "sha": "2"},
+                {"path": "folder", "type": "tree", "sha": "3"},
+            ],
+        }
+    )
+    C = "policyengine_us/tests/policy/baseline/partners/c.yaml"
+    # A stacked PR that merged main before its base did lists main's change.
+    assert notice.edited([listed_file(A, "1")], merge_base) == []
+    assert notice.edited([listed_file(A, "9"), listed_file(B, "2")], merge_base) == [A]
+    assert notice.edited([listed_file(C, "4", "added")], merge_base) == [C]
+    assert notice.edited([listed_file(B, "2", "removed")], merge_base) == [B]
+    # The base branch has a file that neither main nor the PR's head has.
+    assert notice.edited([listed_file(C, "4", "removed")], merge_base) == []
+
+
+def test_every_listed_file_counts_without_the_merge_base():
+    files = [listed_file(B, "2"), listed_file(A, "1")]
+    assert notice.merge_base_blobs(None) is None
+    assert notice.merge_base_blobs({"truncated": True, "tree": []}) is None
+    assert notice.edited(files, None) == [A, B]
+
+
+def test_main_posts_nothing_when_main_brought_every_listed_file(tmp_path, capsys):
+    files = tmp_path / "partner-files.jsonl"
+    files.write_text('{"filename": "%s", "status": "modified", "sha": "1"}\n' % A)
+    tree = tmp_path / "merge-base-tree.json"
+    tree.write_text(
+        '{"truncated": false, "tree": [{"path": "a.yaml", "type": "blob", "sha": "1"}]}'
+    )
+    state = tmp_path / "notice-state" / "state.json"
+    argv = [
+        "--files",
+        str(files),
+        "--merge-base-tree",
+        str(tree),
+        "--state",
+        str(state),
+    ]
+    assert notice.main(argv, {**WEBHOOK}) == 0
+    assert "The PR edits no partner files." in capsys.readouterr().out
+    assert not state.exists()
+
+
 def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():
     workflow = yaml.safe_load(WORKFLOW.read_text())
     # PyYAML reads the bare `on` key as True.

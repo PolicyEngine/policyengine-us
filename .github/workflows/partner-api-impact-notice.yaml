@@ -30,15 +30,28 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+      # GitHub lists a PR's files against its base branch, so a stacked PR that
+      # merges main before its base does lists main's partner changes as its
+      # own. The partner folder at the branch's merge base with main tells the
+      # two apart; without it, every listed partner file is reported.
       - name: Find changed partner tests
         env:
           GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
+          partners=policyengine_us/tests/policy/baseline/partners
           gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" \
-            --jq '.[].filename' > pr-files.txt
-          grep '^policyengine_us/tests/policy/baseline/partners/' pr-files.txt \
-            > partner-files.txt || true
+            --jq ".[] | select(.filename | startswith(\"${partners}/\")) | {filename, status, sha}" \
+            > partner-files.jsonl
+          if ! { merge_base=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${DEFAULT_BRANCH}...${HEAD_SHA}?per_page=1" \
+              --jq '.merge_base_commit.sha') &&
+            gh api "repos/${GITHUB_REPOSITORY}/git/trees/${merge_base}:${partners}?recursive=1" \
+              > merge-base-tree.json; }; then
+            rm -f merge-base-tree.json
+            echo "::warning::Could not read the partner folder at the merge base; reporting every listed partner file."
+          fi
       # The PR's last notice: when its thread started and which files it listed.
       - name: Restore the last notice
         env:
@@ -61,7 +74,9 @@ jobs:
           SLACK_PARTNER_BOT_TOKEN: ${{ secrets.SLACK_PARTNER_BOT_TOKEN }}
           SLACK_PARTNER_CHANNEL_ID: ${{ vars.SLACK_PARTNER_CHANNEL_ID }}
           SLACK_PARTNER_WEBHOOK_URL: ${{ secrets.SLACK_PARTNER_WEBHOOK_URL }}
-        run: python3 .github/partner_notice.py --files partner-files.txt --state notice-state/state.json
+        run: >-
+          python3 .github/partner_notice.py --files partner-files.jsonl
+          --merge-base-tree merge-base-tree.json --state notice-state/state.json
       - name: Save this notice
         if: steps.notice.outputs.saved == 'true'
         uses: actions/upload-artifact@v4
