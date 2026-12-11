@@ -3,7 +3,8 @@
 The Partner API impact notice workflow runs this on each push to a PR that
 targets main, and when a PR is retargeted to main, if GitHub lists a file under
 policyengine_us/tests/policy/baseline/partners/** among its changes. A listed
-file that matches main is left out: it is not the PR's own edit. Each run reads
+file that merging the PR would leave as main has it is left out, and a PR that
+conflicts with main waits for the push that resolves the conflict. Each run reads
 the state the PR's previous run saved and returns the state for the next run.
 
 - With SLACK_PARTNER_BOT_TOKEN and SLACK_PARTNER_CHANNEL_ID, the first push
@@ -51,19 +52,38 @@ def blobs(history: str, ref: str, paths: list[str]) -> dict[str, bytes]:
     }
 
 
+class MergeConflict(Exception):
+    """The PR cannot merge into main as it stands."""
+
+
+def proposed_merge(history: str) -> str:
+    """The tree merging the PR into main would leave."""
+    result = subprocess.run(
+        ["git", "-C", history, "merge-tree", "--write-tree"]
+        + ["refs/partner-notice/main", "refs/partner-notice/head"],
+        stdout=subprocess.PIPE,
+        timeout=60,
+    )
+    if result.returncode == 1:
+        raise MergeConflict
+    result.check_returncode()
+    return result.stdout.decode("ascii").split()[0]
+
+
 def without_main_copies(changes: list[dict], history: str) -> list[dict]:
-    """Filter changes that leave every path as main has it.
+    """Filter changes whose every path the merge would leave as main has it.
 
     A PR that moves onto main after its parent PR is squash-merged lists the
-    parent's partner changes until it merges main.
+    parent's partner changes until it merges main, even where main has since
+    changed the same file again.
     """
     paths = sorted({path for change in changes for path in change["paths"]})
-    head = blobs(history, "refs/partner-notice/head", paths)
+    merged = blobs(history, proposed_merge(history), paths)
     main = blobs(history, "refs/partner-notice/main", paths)
     return [
         change
         for change in changes
-        if any(head.get(path) != main.get(path) for path in change["paths"])
+        if any(merged.get(path) != main.get(path) for path in change["paths"])
     ]
 
 
@@ -187,6 +207,10 @@ def main(argv: list[str] | None = None, env: dict | None = None) -> int:
     if changes and (history := env.get("PARTNER_HISTORY")):
         try:
             changes = without_main_copies(changes, history)
+        except MergeConflict:
+            # Resolving the conflict takes a push, which runs the notice again.
+            print("The PR conflicts with main. The notice waits for a mergeable push.")
+            return 0
         except (OSError, subprocess.SubprocessError, ValueError):
             print(
                 "::warning::Could not compare the PR with main. Reporting all listed partner changes."

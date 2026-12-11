@@ -293,7 +293,7 @@ def test_a_pr_on_main_drops_a_squash_merged_parents_changes(
     gone = f"{folder}/gone.yaml"
     write(
         {
-            A: "Common version\n",
+            A: "one\ntwo\nthree\nfour\nfive\n",
             B: "Common version\n",
             gone: "Removed by the parent\n",
             moved_out: "Moved out by the parent\n",
@@ -302,7 +302,7 @@ def test_a_pr_on_main_drops_a_squash_merged_parents_changes(
     )
     git("commit", "-m", "Common history")
     git("switch", "-c", "parent")
-    write({A: "Parent version\n"})
+    write({A: "Parent's one\ntwo\nthree\nfour\nfive\n"})
     git("rm", gone)
     git("mv", "docs/in.yaml", moved_in)
     git("mv", moved_out, "docs/out.yaml")
@@ -311,6 +311,9 @@ def test_a_pr_on_main_drops_a_squash_merged_parents_changes(
     git("switch", "main")
     git("merge", "--squash", "parent")
     git("commit", "-m", "Parent PR, squash-merged")
+    # Main then changes another line of a test the parent changed.
+    write({A: "Parent's one\ntwo\nthree\nfour\nMain's five\n"})
+    git("commit", "-m", "Later edit on main")
     git("update-ref", "refs/partner-notice/main", "main")
     git("update-ref", "refs/partner-notice/head", "child")
 
@@ -331,6 +334,14 @@ def test_a_pr_on_main_drops_a_squash_merged_parents_changes(
     git("update-ref", "refs/partner-notice/head", "child")
     files = write_changes(tmp_path, [*inherited, {"partner": B, "paths": [B]}])
     assert notified(run_notice(tmp_path, monkeypatch, files, **env)[0]) == [B]
+
+    # A PR that conflicts with main waits for the push that resolves it.
+    write({A: "Parent's one\ntwo\nthree\nfour\nChild's five\n"})
+    git("commit", "-m", "Child edit that conflicts with main")
+    git("update-ref", "refs/partner-notice/head", "child")
+    capsys.readouterr()
+    assert run_notice(tmp_path, monkeypatch, files, **env)[0] == []
+    assert "The PR conflicts with main." in capsys.readouterr().out
 
 
 def test_unavailable_history_keeps_partner_notice(tmp_path, monkeypatch, capsys):

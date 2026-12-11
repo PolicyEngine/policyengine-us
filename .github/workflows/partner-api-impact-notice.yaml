@@ -68,8 +68,9 @@ jobs:
           fi
       # A PR that moves onto the default branch after its parent PR is
       # squash-merged lists the parent's partner changes until it merges main.
-      # Fetch both trees, without checking out the PR's files, to compare them.
-      - name: Fetch the PR and default branch trees
+      # Fetch both histories, without checking out the PR's files, so the
+      # notice can compare the result of merging the PR with main.
+      - name: Fetch the PR and default branch history
         id: partner-history
         if: steps.partner-files.outputs.head != ''
         env:
@@ -80,12 +81,12 @@ jobs:
           history="$RUNNER_TEMP/partner-history"
           if git init --bare --quiet "$history" &&
             git -C "$history" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" &&
-            timeout 90s git -C "$history" fetch --atomic --quiet --no-tags --depth=1 --filter=blob:none origin \
+            timeout 90s git -C "$history" fetch --atomic --quiet --no-tags --filter=blob:none origin \
               "${HEAD_SHA}:refs/partner-notice/head" \
               "refs/heads/${DEFAULT_BRANCH}:refs/partner-notice/main"; then
             printf 'path=%s\n' "$history" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::Could not fetch the PR and default branch trees. Reporting all listed partner changes."
+            echo "::warning::Could not fetch the PR and default branch history. Reporting all listed partner changes."
           fi
       # Use the trusted pull_request_target checkout for the notice helper.
       - name: Checkout repo
