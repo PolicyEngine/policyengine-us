@@ -33,3 +33,16 @@
     state_code: NJ
   output:
     nj_taking_property_tax_deduction: false
+
+- name: Single filer above $5 million in 2017 chooses the property tax credit
+  period: 2017
+  input:
+    nj_property_tax_deduction_eligible: true
+    nj_potential_property_tax_deduction: 500
+    nj_taxable_income_before_property_tax_deduction: 10_000_000
+    filing_status: SINGLE
+    state_code: NJ
+  output:
+    # 2017 NJ-1040 Worksheet G and Table A: .0897 * $500 = $44.85,
+    # less than the $50 credit. The 2018 rate would save $53.75.
+    nj_taking_property_tax_deduction: false

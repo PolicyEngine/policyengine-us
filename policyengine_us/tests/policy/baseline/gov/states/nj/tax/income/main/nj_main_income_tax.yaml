@@ -83,3 +83,102 @@
     nj_agi: 54_000
     nj_taxable_income: 53_000
     nj_main_income_tax: 1_435.75
+
+- name: Single filer above $5 million in the first modeled year
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: SINGLE
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(b)(5): 29,723.75 + .0897 * 9,500,000.
+    nj_main_income_tax: 881_873.75
+
+- name: Separate filer above $5 million before the 2018 bracket
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: SEPARATE
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(b)(5): 29,723.75 + .0897 * 9,500,000.
+    nj_main_income_tax: 881_873.75
+
+- name: Single filer at the future $5 million threshold
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 5_000_000
+    filing_status: SINGLE
+    state_code: NJ
+  output:
+    # 2017 NJ-1040 Table A: .0897 * 5,000,000 - 15,126.25.
+    nj_main_income_tax: 433_373.75
+
+- name: Single filer above $5 million before the 2018 bracket
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: SINGLE
+    state_code: NJ
+  output:
+    # 2017 NJ-1040 Table A: .0897 * 10,000,000 - 15,126.25.
+    nj_main_income_tax: 881_873.75
+
+- name: Joint filers above $5 million before the 2018 bracket
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # 2017 NJ-1040 Table B: .0897 * 10,000,000 - 17,042.50.
+    nj_main_income_tax: 879_957.50
+
+- name: Head of household above $5 million before the 2018 bracket
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    # 2017 NJ-1040 Table B: .0897 * 10,000,000 - 17,042.50.
+    nj_main_income_tax: 879_957.50
+
+- name: Surviving spouse above $5 million before the 2018 bracket
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: NJ
+  output:
+    # 2017 NJ-1040 Table B: .0897 * 10,000,000 - 17,042.50.
+    nj_main_income_tax: 879_957.50
+
+- name: Single filer above $5 million when the 2018 bracket takes effect
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: SINGLE
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(b)(6): 433,373.75 + .1075 * 5,000,000.
+    nj_main_income_tax: 970_873.75
+
+- name: Joint filers above $5 million when the 2018 bracket takes effect
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    nj_taxable_income: 10_000_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(6): 431,457.50 + .1075 * 5,000,000.
+    nj_main_income_tax: 968_957.50

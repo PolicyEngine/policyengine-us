@@ -5,6 +5,10 @@ metadata:
   rate_unit: /1
   label: New Jersey State income tax rates for head of household filers
   reference:
+    - title: P.L. 2018, c. 45, sections 10 and 12 (N.J.S.A. 54A:2-1)
+      href: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
+    - title: 2017 NJ-1040 Tax Rate Schedules
+      href: https://www.nj.gov/njbonds/treasury/taxation/pdf/17njtaxratesch.pdf
     - title: 2022 New Jersey Revised Statutes - Title 54A - New Jersey Gross Income Tax Act Section 54A:2-1 - Imposition of tax
       href: https://law.justia.com/codes/new-jersey/2022/title-54a/section-54a-2-1/
     - title: New Jersey 2022 Individual Income Tax Form 1040ME, Tax Table for individuals earning less than $100k
@@ -121,6 +125,8 @@ brackets:
       2018-01-01: 0.0897
       2020-01-01: 0.0897
   - threshold:
+      # P.L. 2018, c. 45 adds this bracket starting in tax year 2018.
+      1991-01-01: .inf
       2018-01-01: 5_000_000
       2020-01-01: 1_000_000
     rate:
