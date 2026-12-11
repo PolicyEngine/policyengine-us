@@ -1,0 +1,87 @@
+# New York Tax Law § 801(a) and DTF's MCTMT employer tables 1a-2b:
+# https://www.nysenate.gov/legislation/laws/TAX/801
+# https://www.tax.ny.gov/bus/mctmt/emp.htm
+
+- name: Zone 1 before the July 2025 rate reduction.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 400_000
+  output:
+    # Four quarters at 0.23%.
+    ny_mctmt_total_employer_tax: 3_680
+
+- name: Zone 2 before the July 2025 rate reduction.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 400_000
+  output:
+    ny_mctmt_total_employer_tax: 3_680
+
+- name: Zone 1 rate changes in July 2025 at the upper end of the lowest taxable bracket.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 375_000
+  output:
+    # 375,000 * (2 * 0.0011 + 2 * 0.00055).
+    ny_mctmt_total_employer_tax: 1_237.5
+
+- name: Zone 2 rate changes in July 2025 in the middle bracket.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 400_000
+  output:
+    # 400,000 * (2 * 0.0023 + 2 * 0.00115).
+    ny_mctmt_total_employer_tax: 2_760
+
+- name: The new top rate applies for only two quarters of 2025 in both zones.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 3_000_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 3_000_000
+  output:
+    # Zone 1: 3,000,000 * (2 * 0.006 + 2 * 0.00895) = 89,700.
+    # Zone 2: 3,000,000 * (2 * 0.0034 + 2 * 0.00635) = 58,500.
+    ny_mctmt_total_employer_tax: 148_200
+
+- name: The threshold of $312,500 is exclusive in all 2025 quarters.
+  period: 2025
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 312_500
+  output:
+    ny_mctmt_total_employer_tax: 0
+
+- name: The new top rates apply for all four quarters of 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 3_000_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 3_000_000
+  output:
+    # 4 * 3,000,000 * (0.00895 + 0.00635).
+    ny_mctmt_total_employer_tax: 183_600
+
+# Before July 2023, the highest MCTD rate was 0.34%.
+# https://www.tax.ny.gov/pdf/2012/mctmt/mta305i_412.pdf#page=3
+# https://www.tax.ny.gov/legal/2023/pit-corp-changes.htm
+- name: The pre-zone MCTD schedule applies in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 1_000_000
+  output:
+    # 4 * 1,000,000 * 0.0034.
+    ny_mctmt_total_employer_tax: 13_600
+
+- name: Zone 1's higher rate starts in July 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 1_000_000
+  output:
+    # 1,000,000 * (2 * 0.0034 + 2 * 0.006).
+    ny_mctmt_total_employer_tax: 18_800

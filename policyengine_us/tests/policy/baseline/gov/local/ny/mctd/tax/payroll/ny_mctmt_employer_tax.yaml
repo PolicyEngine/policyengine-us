@@ -1,0 +1,51 @@
+# New York Tax Law § 801(a) and DTF's MCTMT employer tables 1a-2b:
+# https://www.nysenate.gov/legislation/laws/TAX/801
+# https://www.tax.ny.gov/bus/mctmt/emp.htm
+# Annual wages are assumed to accrue evenly across all four quarters.
+
+- name: Zone 1 worker's attributed employer tax before the rate reduction.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_quarterly_payroll_expense_override: 400_000
+  output:
+    # 100,000 * 0.0023.
+    ny_mctmt_employer_tax: 230
+
+- name: Zone 1 worker's attributed employer tax reflects the midyear change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_quarterly_payroll_expense_override: 400_000
+  output:
+    # 50,000 * (0.0023 + 0.00115).
+    ny_mctmt_employer_tax: 172.5
+
+- name: Zone 2 worker's attributed employer tax reflects the midyear change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: WESTCHESTER_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_quarterly_payroll_expense_override: 3_000_000
+  output:
+    # 50,000 * (0.0034 + 0.00635).
+    ny_mctmt_employer_tax: 487.5
+
+- name: Zone 1 worker's attributed employer tax uses the full-year top rate in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_quarterly_payroll_expense_override: 3_000_000
+  output:
+    ny_mctmt_employer_tax: 895
