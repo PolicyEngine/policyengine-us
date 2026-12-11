@@ -499,11 +499,6 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "the WBA comes from base-period wages. The hours route, which needs "
         "no high-quarter wages, is not tested.",
     ),
-    "ri_ui": (
-        (HIGH_WAGES,),
-        "The alternate test reads only base-period wages, so high ones "
-        "qualify, and the WBA clips zero quarter wages up to the minimum.",
-    ),
     "tx_ui": (
         BOTH,
         "The WBA clips zero high-quarter wages up to the minimum, and "
