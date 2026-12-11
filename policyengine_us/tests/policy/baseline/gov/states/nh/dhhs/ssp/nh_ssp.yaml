@@ -1074,3 +1074,58 @@
     # He-W 654.02(e)(1) combines gross earnings: (1,410.07 - 85) * 0.5 = 662.53;
     # 662.53 + 878.47 - 20 = 1,521, above the 1,492 two-person standard.
     nh_ssp: [0, 0]
+
+- name: Case 62, 2025 independent couple with a needy essential person.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        nh_ssp_has_essential_person: true
+      person2:
+        age: 70
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code: NH
+  output:
+    nh_ssp_assistance_group_size: [3, 3]
+    nh_ssp_eligible: [true, true]
+    # SSA 2025 couple rate: $1,450 / 2 = $725 each.
+    ssi: [725, 725]
+    # He-W 654.16(b)(3): $1,450 - $25 = $1,425.
+    nh_ssp_countable_income: [1_425, 1_425]
+    # DHHS February 2025 Budget Briefing Book, PDF page 23: $1,934.
+    # He-W 670.03(a): ($1,934 - $1,425) / 2 recipients = $254.50.
+    nh_ssp: [254.5, 254.5]
+
+- name: Case 63, December 2025 three-person grant below the minimum.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2025: 70
+        nh_ssp_has_essential_person: true
+        nh_ssp_essential_person_countable_income: 508
+      person2:
+        age:
+          2025: 70
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2025: NH
+  output:
+    # $1,450 SSI + $508 essential person income - $25 disregard.
+    nh_ssp_countable_income: [1_933, 1_933]
+    # $1,934 - $1,933 = $1, below the He-W 670.03(a)(4) minimum of $2.
+    nh_ssp: [0, 0]
