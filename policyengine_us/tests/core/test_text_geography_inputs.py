@@ -4,13 +4,17 @@ from copy import copy
 from decimal import Decimal
 from fractions import Fraction
 
+import h5py
 import numpy as np
 import pandas as pd
 import pytest
 from policyengine_core.errors import ReadOnlySimulationError
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
-from policyengine_us.spm import TEXT_GEOGRAPHY_INPUT_FORMS
+from policyengine_us.spm import (
+    TEXT_GEOGRAPHY_INPUT_FORMS,
+    validate_text_geography_input,
+)
 
 
 YEAR = 2024
@@ -115,3 +119,14 @@ def test_mixed_text_numeric_sequence_is_not_coerced_to_text():
 
 def test_text_geography_inventory_covers_household_geography_strings():
     assert set(TEXT_GEOGRAPHY_INPUT_FORMS) == set(TEXT_VALUES)
+
+
+def test_validate_text_geography_accepts_hdf5_strings_and_rejects_hdf5_numbers():
+    with h5py.File("geography", "w", driver="core", backing_store=False) as dataset:
+        fixed = dataset.create_dataset("fixed", data=np.array([b"02134"], dtype="S5"))
+        vlen = dataset.create_dataset("vlen", data=["02134"], dtype=h5py.string_dtype())
+        numeric = dataset.create_dataset("numeric", data=np.array([2134]))
+        validate_text_geography_input("zip_code", fixed)
+        validate_text_geography_input("zip_code", vlen)
+        with pytest.raises(ValueError, match=r"^zip_code must be supplied as"):
+            validate_text_geography_input("zip_code", numeric)

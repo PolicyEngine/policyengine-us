@@ -113,9 +113,16 @@ def validate_text_geography_input(variable_name, value):
         # Preserve county_fips's lazy, typed SPM_GEOGRAPHY_REQUIRED receipt.
         return
 
+    import h5py
     import numpy as np
     import pandas as pd
 
+    if isinstance(value, h5py.Dataset):
+        # Read the HDF5 value in its stored dtype before NumPy object coercion.
+        # Fixed-width text can skip validation without loading its contents.
+        if value.dtype.kind == "S":
+            return
+        value = value[()]
     if isinstance(value, np.ndarray) and value.dtype.kind in ("S", "U"):
         return
     for item in np.asarray(value, dtype=object).reshape(-1):
