@@ -3,6 +3,7 @@
 The Partner API impact notice workflow runs this on each push to a PR that
 changes policyengine_us/tests/policy/baseline/partners/**. Each run reads the
 state the PR's previous run saved and returns the state for the next run.
+For stacked PRs, Git history helps distinguish upstream merges from PR edits.
 
 - With SLACK_PARTNER_BOT_TOKEN and SLACK_PARTNER_CHANNEL_ID, the first push
   starts a thread and every push in the next 24 hours replies in it; a later
@@ -21,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import urllib.request
 
@@ -28,6 +30,59 @@ import urllib.request
 WINDOW = timedelta(hours=24)
 MAX_LISTED = 20
 POST_MESSAGE = "https://slack.com/api/chat.postMessage"
+
+
+def git(history: str, *args: str) -> bytes:
+    return subprocess.run(
+        ["git", "--literal-pathspecs", "-C", history, *args],
+        check=True,
+        stdout=subprocess.PIPE,
+        timeout=30,
+    ).stdout
+
+
+def without_main_imports(changes: list[dict], history: str) -> list[dict]:
+    """Filter paths changed only by an automatic merge from main's history."""
+    paths = sorted({path for change in changes for path in change["paths"]})
+    commits = git(
+        history,
+        "rev-list",
+        "--first-parent",
+        "--parents",
+        "refs/partner-notice/base..refs/partner-notice/head",
+    ).decode("ascii")
+    mainline = set(
+        git(history, "rev-list", "--first-parent", "refs/partner-notice/main")
+        .decode("ascii")
+        .splitlines()
+    )
+    inherited = set()
+    edited = set()
+
+    def diff_paths(*args: str) -> set[str]:
+        output = git(history, *args, "--no-renames", "--name-only", "-z", "--", *paths)
+        return {os.fsdecode(path) for path in output.split(b"\0") if path}
+
+    for line in commits.splitlines():
+        commit, parent, *merged = line.split()
+        touched = diff_paths("diff", parent, commit)
+        if len(merged) == 1 and merged[0] in mainline and touched:
+            inherited.update(touched)
+            # Replay the merge so automatic combinations of both sides are
+            # omitted while edits made during conflict resolution are kept.
+            edited.update(
+                diff_paths("show", "--format=", "--diff-merges=remerge", commit)
+            )
+        else:
+            edited.update(touched)
+
+    return [
+        change
+        for change in changes
+        if not (
+            inherited.issuperset(change["paths"]) and edited.isdisjoint(change["paths"])
+        )
+    ]
 
 
 def escape(text: str) -> str:
@@ -140,13 +195,21 @@ def main(argv: list[str] | None = None, env: dict | None = None) -> int:
     parser.add_argument(
         "--files",
         required=True,
-        help="the PR's partner file paths as JSON strings, one per line",
+        help="the PR's partner file changes as JSON lines",
     )
     parser.add_argument("--state", required=True, help="state file to read and write")
     args = parser.parse_args(argv)
     env = dict(os.environ) if env is None else env
     with Path(args.files).open(encoding="utf-8") as paths:
-        files = sorted({json.loads(line) for line in paths})
+        changes = [json.loads(line) for line in paths]
+    if changes and (history := env.get("PARTNER_HISTORY")):
+        try:
+            changes = without_main_imports(changes, history)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            print(
+                "::warning::Could not inspect PR history. Reporting all listed partner changes."
+            )
+    files = sorted({change["partner"] for change in changes})
     if not files:
         print("The PR changes no partner files.")
         return 0
