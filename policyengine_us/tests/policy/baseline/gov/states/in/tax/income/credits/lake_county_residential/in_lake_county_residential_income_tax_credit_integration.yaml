@@ -1,0 +1,92 @@
+- name: Lake County homeowner claims the credit and gives up the homeowner's deduction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_000
+        real_estate_taxes: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: LAKE_COUNTY_IN
+  output:
+    # 15,000 federal AGI - 1,000 personal exemption = 14,000
+    in_lake_county_residential_income_tax_credit_income: 14_000
+    in_homeowners_property_tax_deduction: 0
+    in_agi: 14_000
+    # min(1,000 property tax, 300 maximum) = 300
+    in_lake_county_residential_income_tax_credit: 300
+
+- name: The same homeowner in Marion County keeps the homeowner's deduction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 15_000
+        real_estate_taxes: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    in_homeowners_property_tax_deduction: 1_000
+    # 15,000 - 1,000 deduction - 1,000 exemption = 13,000
+    in_agi: 13_000
+    in_lake_county_residential_income_tax_credit: 0
+
+- name: Eligibility uses income before the homeowner's deduction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 19_700
+        real_estate_taxes: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: LAKE_COUNTY_IN
+  output:
+    # 19,700 - 1,000 exemption = 18,700, at or above the 18,600 limit, so the
+    # filer keeps the deduction even though Indiana AGI after it is 17,700.
+    in_lake_county_residential_income_tax_credit_income: 18_700
+    in_lake_county_residential_income_tax_credit_eligible: false
+    in_homeowners_property_tax_deduction: 1_000
+    in_agi: 17_700
+    in_lake_county_residential_income_tax_credit: 0
+
+- name: Credit in the phase-out range counts as a refundable credit
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 19_300
+        real_estate_taxes: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+        county_str: LAKE_COUNTY_IN
+  output:
+    # 19,300 - 1,000 exemption = 18,300; 0.5 * (18,600 - 18,300) = 150
+    in_lake_county_residential_income_tax_credit: 150
+    in_homeowners_property_tax_deduction: 0
+    in_agi: 18_300

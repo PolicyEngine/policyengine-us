@@ -1,0 +1,32 @@
+description: Indiana caps the Lake County residential income tax credit at this amount, by filing status.
+metadata:
+  period: year
+  unit: currency-USD
+  label: Indiana Lake County residential income tax credit maximum amount
+  breakdown:
+    - filing_status
+  reference:
+    - title: IC 6-3.1-20-4 Entitlement to credit
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3.1-20-4
+    - title: IC 6-3.1-20-5 Amount of credit
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3.1-20-5
+    - title: 2015 IT-40 Income Tax Form Instruction Booklet, Schedule 5 Lake County Residential Income Tax Credit, pg. 38
+      href: https://forms.in.gov/Download.aspx?id=12512#page=38
+    - title: 2021 IT-40 Income Tax Form Instruction Booklet, Schedule 5 line 6, pg. 42
+      href: https://forms.in.gov/Download.aspx?id=15122#page=42
+    - title: 2026 IT-40 Income Tax Form Instruction Booklet, Schedule 5 line 7, pg. 31
+      href: https://forms.in.gov/Download.aspx?id=17336#page=31
+# IC 6-3.1-20-5(b)(1). From 2021, IC 6-3.1-20-5(e) halves the amount for a
+# married individual filing a separate return (P.L.146-2020); the 2015 and 2020
+# booklets apply the same amounts to every filing status.
+SINGLE:
+  2015-01-01: 300
+JOINT:
+  2015-01-01: 300
+HEAD_OF_HOUSEHOLD:
+  2015-01-01: 300
+SURVIVING_SPOUSE:
+  2015-01-01: 300
+SEPARATE:
+  2015-01-01: 300
+  2021-01-01: 150
