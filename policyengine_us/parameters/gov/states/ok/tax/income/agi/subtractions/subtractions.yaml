@@ -5,6 +5,7 @@ values:
     - taxable_social_security
     - ok_pension_subtraction
     - ok_military_retirement_exclusion
+    - ok_civil_service_retirement_exclusion
     - salt_refund_income
     - ok_other_subtractions
 

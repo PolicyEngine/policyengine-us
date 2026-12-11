@@ -1,0 +1,17 @@
+description: Oklahoma exempts this share of federal civil service retirement benefits paid in lieu of Social Security.
+values:
+  2007-01-01: 0.2
+  2008-01-01: 0.4
+  2009-01-01: 0.6
+  2010-01-01: 0.8
+  2011-01-01: 1
+
+metadata:
+  unit: /1
+  period: year
+  label: Oklahoma federal civil service retirement in lieu of Social Security exclusion rate
+  reference:
+    - title: 68 O.S. § 2358(E)(18), federal civil service retirement paid in lieu of Social Security
+      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+    - title: 2026 Form 511 instructions, Schedule 511-A line A3
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=15

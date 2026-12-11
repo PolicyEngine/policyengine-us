@@ -1,0 +1,94 @@
+# 68 O.S. § 2358(E)(18)(e) and Schedule 511-A line A3: federal civil service
+# (CSRS) retirement benefits paid in lieu of Social Security are 100% excluded
+# to the extent included in federal AGI, apart from the $10,000 line A5 and A6
+# retirement exclusion.
+
+- name: A $40,000 CSRS annuity is fully excluded, not capped at $10,000
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        taxable_public_pension_income: 40_000
+        csrs_retirement_pay: 40_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # Line A3: 100% x 40,000 = 40,000 (the model allowed 10,000 through the
+    # pension subtraction before).
+    ok_civil_service_retirement_exclusion: 40_000
+    # Line A5 leaves out the 40,000 already excluded on line A3.
+    ok_pension_subtraction: 0
+    ok_subtractions: 40_000
+
+- name: CSRS annuity plus another public pension uses both lines
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        taxable_public_pension_income: 40_000
+        csrs_retirement_pay: 25_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # Line A3: 25,000. Line A5: min(10,000, 40,000 - 25,000) = 10,000.
+    ok_civil_service_retirement_exclusion: 25_000
+    ok_pension_subtraction: 10_000
+    ok_subtractions: 35_000
+
+- name: Exclusion is limited to the CSRS amount included in federal AGI
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        taxable_public_pension_income: 20_000
+        csrs_retirement_pay: 30_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # min(30,000, 20,000 taxable) = 20,000; nothing is left for line A5.
+    ok_civil_service_retirement_exclusion: 20_000
+    ok_pension_subtraction: 0
+
+- name: A dependent's CSRS annuity is not in the filer's federal AGI
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+      parent:
+        age: 80
+        is_tax_unit_dependent: true
+        taxable_public_pension_income: 4_000
+        csrs_retirement_pay: 4_000
+    tax_units:
+      tax_unit:
+        members: [head, parent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, parent]
+        state_code: OK
+  output:
+    ok_civil_service_retirement_exclusion: 0
