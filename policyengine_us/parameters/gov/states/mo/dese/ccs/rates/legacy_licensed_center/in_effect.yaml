@@ -1,0 +1,15 @@
+description: Missouri uses the historical licensed center full-time rate schedule for these months under the Child Care Subsidy program.
+values:
+  2015-01-01: false
+  2024-07-01: true
+  # The replacement schedule applies to services in October 2025.
+  2025-10-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Missouri CCS historical licensed center schedule in effect
+  reference:
+    - title: Missouri Child Care Market Rate Survey Report, Section III
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/02/2024_MO_DESE_MRS_Report_FINAL_0.pdf#page=11
+    - title: Missouri DESE Child Care Subsidy Rates and Sliding Fees
+      href: https://dese.mo.gov/childhood/child-care-subsidy/child-care-subsidy-rates-and-sliding-fees

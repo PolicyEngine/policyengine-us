@@ -69,11 +69,13 @@
     mo_ccs_eligible_child:
     - false
     - true
+    # DESE Market Rate Survey, Table 6: MSA002C1 preschool base $42.
+    # FY2026 DESE budget, p. 354: plus 25% = $52.50.
     mo_ccs_maximum_daily_benefit:
     - 0
-    - 89.4625
+    - 52.5
     mo_ccs_copay: 0
-    mo_ccs: 1_789.25
+    mo_ccs: 1_050
     mo_ccs_special_needs:
     - false
     - true
@@ -222,9 +224,9 @@
     # ceiling, 18 is not under 18 -> not eligible.
     mo_ccs_eligible_child: [true, false]
 
-# Cases 8 and 9: a parent working 35 hours a week in Jackson County (Dense
-# Urban region), with children in full-time (8 hours a day) licensed-center
-# care for 20 days a month. FFY 2025 guidelines give a monthly FPG of
+# Cases 8 and 9: a parent working 35 hours a week in Jackson County (MSA002C1
+# in the pre-October 2025 rate schedule), with children in full-time
+# (8 hours a day) licensed-center care for 20 days a month. FFY 2025 guidelines give a monthly FPG of
 # 21_150 / 12 = 1_762.50 for two people and 26_650 / 12 = 2_220.83 for three.
 - name: Case 8, MO court-supervised 15-year-old gets the special-needs rate with no sliding fee.
   period: 2025-01
@@ -264,16 +266,16 @@
     mo_ccs_income_eligible: true
     mo_ccs_eligible: true
     mo_ccs_age_group: [SCHOOL_AGE, SCHOOL_AGE]
-    # Licensed center, Dense Urban, School Age, Full Time special-needs
-    # column = 68.75 (the base column would pay 36).
-    mo_ccs_maximum_daily_benefit: [0, 68.75]
+    # DESE Market Rate Survey, Table 7: MSA002C1 school-age base $36.05.
+    # FY2026 DESE budget, p. 354: plus 25% = $45.0625.
+    mo_ccs_maximum_daily_benefit: [0, 45.0625]
     # The only child in care has special needs, so no sliding fee is charged;
     # 2_000 is above the 25% SMI floor (105_825 x 0.68 / 12 x 0.25 = 1_499.19),
     # so the minimum annual fee does not apply either.
     mo_ccs_copay: 0
-    # min(68.75 x 20 = 1_375, 30_000 / 12 = 2_500) = 1_375.
+    # min(45.0625 x 20 = 901.25, 30_000 / 12 = 2_500) = 901.25.
     # 2_000 / 1_762.50 = 1.13 FPG -> full funding rate 1.
-    mo_ccs: 1_375
+    mo_ccs: 901.25
 
 - name: Case 9, MO sibling of a court-supervised child still pays the sliding fee.
   period: 2025-01
@@ -319,16 +321,16 @@
     mo_ccs_income_eligible: true
     mo_ccs_eligible: true
     mo_ccs_age_group: [SCHOOL_AGE, SCHOOL_AGE, PRESCHOOL]
-    # Court-supervised child: special-needs School Age, Full Time = 68.75.
-    # Sibling: base Preschool, Full Time = 50.
-    mo_ccs_maximum_daily_benefit: [0, 68.75, 50]
+    # Court-supervised child: special-needs School Age, Full Time = 45.0625.
+    # Sibling: FY25 MSA002C1 preschool base = 42.
+    mo_ccs_maximum_daily_benefit: [0, 45.0625, 42]
     # Size-3 ladder: 2_500 falls in the [1_482.0001, 3_331.0001) band -> tier 7
     # -> $5 per full unit. Only the sibling is charged: 5 x 20 = 100. 2_500
     # is above the 25% SMI floor (105_825 x 0.84 / 12 x 0.25 = 1_851.94).
     mo_ccs_copay: 100
     # Each child's share of expenses is 36_000 / 2 / 12 = 1_500 per month.
-    # Court-supervised child: min(68.75 x 20 = 1_375, 1_500) = 1_375.
-    # Sibling: min(50 x 20 = 1_000, 1_500) = 1_000.
+    # Court-supervised child: min(45.0625 x 20 = 901.25, 1_500) = 901.25.
+    # Sibling: min(42 x 20 = 840, 1_500) = 840.
     # 2_500 / 2_220.83 = 1.13 FPG -> full funding rate 1.
-    # 1 x max(1_375 + 1_000 - 100, 0) = 2_275.
-    mo_ccs: 2_275
+    # 1 x max(901.25 + 840 - 100, 0) = 1_641.25.
+    mo_ccs: 1_641.25

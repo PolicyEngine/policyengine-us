@@ -1,0 +1,12 @@
+description: Missouri enhances the historical Child Care Subsidy base rate by this share for a child with special needs.
+values:
+  2024-07-01: 0.25
+metadata:
+  unit: /1
+  period: day
+  label: Missouri CCS historical special-needs rate differential
+  reference:
+    - title: Missouri FY2026 DESE Budget, Child Care Subsidy (Income Maintenance) program description
+      href: https://oa.mo.gov/sites/default/files/FY_2026_DESE_Gov_Rec_Programs_Book.pdf#page=354
+    - title: Missouri DESE Child Care Subsidy Rates and Sliding Fees
+      href: https://dese.mo.gov/childhood/child-care-subsidy/child-care-subsidy-rates-and-sliding-fees
