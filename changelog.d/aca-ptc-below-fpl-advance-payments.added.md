@@ -1,0 +1,1 @@
+Treat a taxpayer whose income for the year ends below the poverty line as an applicable taxpayer for the premium tax credit when advance payments were made on an Exchange estimate of 100 to 400 percent of the poverty line (26 CFR 1.36B-2(b)(6)).

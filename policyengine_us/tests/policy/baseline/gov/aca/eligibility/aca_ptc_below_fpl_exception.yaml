@@ -1,0 +1,75 @@
+# A taxpayer below 100 percent of the poverty line is treated as an applicable
+# taxpayer under 26 CFR 1.36B-2(b)(5) (lawfully present immigrant not eligible
+# for Medicaid; through 2025, when P.L. 119-21 repealed 26 U.S.C. 36B(c)(1)(B))
+# or 1.36B-2(b)(6) (advance credit payments on an Exchange estimate of 100 to
+# 400 percent).
+
+- name: Case 1, the lawfully present immigrant exception alone.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: TPS
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_basic_health_program_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 0.75
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    aca_ptc_below_fpl_immigration_exception: true
+    aca_ptc_below_fpl_advance_payment_exception: false
+    aca_ptc_below_fpl_exception: true
+
+- name: Case 2, the advance payment exception alone.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 0.89
+        aca_advance_ptc_paid_on_eligible_estimate: true
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    aca_ptc_below_fpl_immigration_exception: false
+    aca_ptc_below_fpl_advance_payment_exception: true
+    aca_ptc_below_fpl_exception: true
+
+- name: Case 3, neither exception applies.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 0.89
+        aca_advance_ptc_paid_on_eligible_estimate: false
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    aca_ptc_below_fpl_immigration_exception: false
+    aca_ptc_below_fpl_advance_payment_exception: false
+    aca_ptc_below_fpl_exception: false

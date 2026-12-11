@@ -54,13 +54,12 @@ def create_aca_ptc_additional_bracket() -> Reform:
             separate = fstatus == fstatus.possible_values.SEPARATE
 
             # Override only income eligibility to use the reform's bracket,
-            # preserving the baseline below-FPL immigration exception.
+            # preserving the baseline below-FPL exceptions (26 CFR
+            # 1.36B-2(b)(5) and (b)(6)).
             p = parameters(period).gov.contrib.aca.ptc_additional_bracket
             magi_frac = person.tax_unit("aca_magi_fraction", period)
             standard_income_eligible = p.income_eligibility.calc(magi_frac)
-            below_fpl_exception = person.tax_unit(
-                "aca_ptc_below_fpl_immigration_exception", period
-            )
+            below_fpl_exception = person.tax_unit("aca_ptc_below_fpl_exception", period)
             is_income_eligible = standard_income_eligible | below_fpl_exception
 
             # The reform leaves 26 U.S.C. 36B(c)(1)(D) in place: someone
