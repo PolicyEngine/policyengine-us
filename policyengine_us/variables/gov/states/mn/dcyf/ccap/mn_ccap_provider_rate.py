@@ -15,13 +15,18 @@ class mn_ccap_provider_rate(Variable):
     definition_period = MONTH
     defined_for = "mn_ccap_eligible_child"
     reference = (
-        # DHS-6441F standard maximum rates.
+        # DHS-6441E standard maximum rates, PDF pages 2-31.
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6441E-ENG#page=2",
+        # DHS-6441F standard maximum rates, PDF pages 5-34.
         "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6441F-ENG#page=5",
         # Minn. Stat. 142E.17 subd. 1(f), 2(b) — daily and weekly payment caps.
         "https://www.revisor.mn.gov/statutes/cite/142E.17",
     )
 
     def formula(person, period, parameters):
+        # Attendance is represented by aggregate hours and days, not dated service
+        # periods. Use the rates in effect at the start of the model month;
+        # the January 6, 2025 update is first reflected in February.
         p = parameters(period).gov.states.mn.dcyf.ccap.rates
         provider_type = person("mn_ccap_provider_type", period)
         age_group = person("mn_ccap_age_group", period)
