@@ -36,3 +36,12 @@
     child_support_received: 2_400  # $200/month
   output:
     ga_tanf_gross_unearned_income: 0
+
+- name: Case 5, workers' compensation counts.
+  period: 2025-01
+  input:
+    state_code: GA
+    workers_compensation: 7_200  # $600/month
+  output:
+    # Chart 1530.1: Worker's Compensation is included.
+    ga_tanf_gross_unearned_income: 600
