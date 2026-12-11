@@ -1,0 +1,14 @@
+description: New York City pays the assessed child care assistance copayment for families using ACS vouchers or NYCPS Extended Day and Year contracted seats if this is true.
+values:
+  2024-10-01: false
+  2026-09-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: New York City CCAP family share subsidy in effect
+  reference:
+    - title: NYC Mayor's Office, August 13, 2026, child care copayment subsidy announcement
+      href: https://www.nyc.gov/mayors-office/news/2026/08/mayor-mamdani-announces-city-will-cover-all-out-of-pocket-child-
+    - title: NYC311 Child Care Financial Assistance, Family Copay
+      href: https://portal.311.nyc.gov/article/?kanumber=KA-03118
