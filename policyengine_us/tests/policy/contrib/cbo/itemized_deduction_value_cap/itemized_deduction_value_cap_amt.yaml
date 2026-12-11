@@ -1,0 +1,85 @@
+# CBO, Options for Reducing the Deficit: 2027 to 2036, Option 40, alternative 3:
+# limit the tax benefit of itemized deductions to 22 percent of their total value.
+#
+# The cases are split across three files so each stays within the per-file
+# reform-combo budget in tests/code_health/test_reform_combo_budget.py:
+#   itemized_deduction_value_cap.yaml: the add-on itself;
+#   itemized_deduction_value_cap_switch.yaml: the switch between itemizing
+#     and the standard deduction;
+#   itemized_deduction_value_cap_amt.yaml: the add-on under the AMT.
+#
+# Both cases are the Case 1 filer of itemized_deduction_value_cap.yaml (single,
+# aged 40, Texas, 260,000 of wages and 50,000 of home mortgage interest,
+# salt_deduction 0) with the AMT exemption set to 0 so the AMT binds. With no
+# qualified business income, capital gains or personal exemption, taxable
+# income is wages less the deduction taken.
+#
+# 2027 single parameter values (top of each bracket, tax at that top):
+#   10% to 12,800 (1,280); 12% to 52,025 (5,987); 22% to 109,125 (18,549);
+#   24% to 208,325 (42,357); 32% to 264,550 (60,349);
+#   35% to 661,375 (199,237.75); 37% above.
+#   Standard deduction 16,600. Section 68 rate 2/37 of the lesser of the
+#   itemized deductions and taxable income before them above 661,375.
+#   AMT exemption 93,000 (phase-out starts at 515,950); 26% up to 252,500 of
+#   AMT income less the exemption, 28% above.
+#
+# Add-on = max(0, tax without itemized deductions - tax with them
+#   - 0.22 x itemized deductions before the section 68 reduction).
+#
+# Both cases itemize under either setting of
+# gov.simulation.branch_to_determine_itemization.
+#
+# Float values above 131,072 are stored to the nearest 0.016 dollars, so the
+# cases allow 0.1 dollars. Any margin below 1 still checks the booleans.
+
+- name: Case 1, when the AMT binds it falls by the add-on and total tax is unchanged.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    # Under 2027 law the 93,000 exemption keeps a filer with only wages and
+    # mortgage interest off the AMT, so this case zeroes it to make the AMT bind.
+    gov.irs.income.amt.exemption.amount.SINGLE: 0
+    age: 40
+    employment_income: 260_000
+    home_mortgage_interest: 50_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # As in Case 1 of itemized_deduction_value_cap.yaml: regular tax 42,893
+    # and add-on 5,000.
+    itemized_deduction_value_cap_tax: 5_000
+    # Itemizing: 54,600 (below). Standard deduction: regular tax 53,581;
+    # AMT income 243,400 + 16,600 = 260,000, tentative minimum tax
+    # 0.26 x 252,500 + 0.28 x 7,500 = 67,750, so 67,750.
+    tax_unit_itemizes: true
+    # AMT income = taxable income 210,000 (mortgage interest stays deductible).
+    # Tentative minimum tax 0.26 x 210,000 = 54,600.
+    # The add-on is regular tax: 54,600 - (42,893 + 5,000) = 6,707,
+    # 5,000 less than the 11,707 of Case 2.
+    alternative_minimum_tax: 6_707
+    # 42,893 + 5,000 + 6,707 = 54,600.
+    income_tax_before_credits: 54_600
+
+- name: Case 2, with the reform off the Case 1 filer pays the full AMT.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: false
+    gov.irs.income.amt.exemption.amount.SINGLE: 0
+    age: 40
+    employment_income: 260_000
+    home_mortgage_interest: 50_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    itemized_deduction_value_cap_tax: 0
+    tax_unit_itemizes: true
+    # 54,600 - 42,893 = 11,707.
+    alternative_minimum_tax: 11_707
+    # 42,893 + 11,707 = 54,600.
+    income_tax_before_credits: 54_600

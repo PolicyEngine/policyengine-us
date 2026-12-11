@@ -1,9 +1,16 @@
 # CBO, Options for Reducing the Deficit: 2027 to 2036, Option 40, alternative 3:
 # limit the tax benefit of itemized deductions to 22 percent of their total value.
 #
+# The cases are split across three files so each stays within the per-file
+# reform-combo budget in tests/code_health/test_reform_combo_budget.py:
+#   itemized_deduction_value_cap.yaml: the add-on itself;
+#   itemized_deduction_value_cap_switch.yaml: the switch between itemizing
+#     and the standard deduction;
+#   itemized_deduction_value_cap_amt.yaml: the add-on under the AMT.
+#
 # Every case is a single filer aged 40 in Texas with wages and home mortgage
-# interest, except that Case 15 adds rental income that is qualified business
-# income and Case 16 adds long-term capital gains. salt_deduction is set to 0
+# interest, except that Case 10 adds rental income that is qualified business
+# income and Case 11 adds long-term capital gains. salt_deduction is set to 0
 # so the sales tax table adds no deduction. In the other cases, with no
 # qualified business income, capital gains or personal exemption, taxable
 # income is wages less the deduction taken.
@@ -20,11 +27,9 @@
 # Add-on = max(0, tax without itemized deductions - tax with them
 #   - 0.22 x itemized deductions before the section 68 reduction).
 #
-# Cases 6, 13 and 14 test the switch that compares tax liabilities, so they
-# set gov.simulation.branch_to_determine_itemization to true (CI's
-# update_itemization.sh turns it off). Every other case itemizes, or not,
-# under either setting: its itemized deductions are well above or below the
-# 16,600 standard deduction.
+# Every case here itemizes, or not, under either setting of
+# gov.simulation.branch_to_determine_itemization: its itemized deductions are
+# well above or below the 16,600 standard deduction.
 #
 # Float values above 131,072 are stored to the nearest 0.016 dollars, so the
 # cases allow 0.1 dollars. Any margin below 1 still checks the booleans.
@@ -168,35 +173,7 @@
     alternative_minimum_tax: 0
     income_tax_before_credits: 40_493
 
-- name: Case 6, an itemizer just above the standard deduction in the 24 percent bracket switches to the standard deduction.
-  period: 2027
-  absolute_error_margin: 0.1
-  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
-  input:
-    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
-    gov.simulation.branch_to_determine_itemization: true
-    age: 40
-    employment_income: 180_000
-    home_mortgage_interest: 17_500
-    salt_deduction: 0
-    filing_status: SINGLE
-    state_code: TX
-  output:
-    # With every amount in the 24% bracket, itemizing D saves 0.22 x D after
-    # the add-on and the standard deduction saves 0.24 x 16,600 = 3,984, so
-    # the filer switches when D < 16,600 x 0.24 / 0.22 = 18,109.09.
-    # Itemizing: tax on 162,500 = 18,549 + 0.24 x 53,375 = 31,359, plus an
-    # add-on of (0.24 - 0.22) x 17,500 = 350: 31,709.
-    # Standard deduction: tax on 163,400 = 18,549 + 0.24 x 54,275 = 31,575.
-    tax_unit_itemizes: false
-    itemized_deduction_value_cap_tax: 0
-    taxable_income: 163_400
-    # AMT income 163,400 + 16,600 = 180,000; 0.26 x (180,000 - 93,000) =
-    # 22,620 < regular tax.
-    alternative_minimum_tax: 0
-    income_tax_before_credits: 31_575
-
-- name: Case 7, a filer who takes the standard deduction pays no add-on.
+- name: Case 6, a filer who takes the standard deduction pays no add-on.
   period: 2027
   absolute_error_margin: 0.1
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
@@ -221,7 +198,7 @@
     alternative_minimum_tax: 0
     income_tax_before_credits: 53_581
 
-- name: Case 8, with the reform off the Case 1 filer pays no add-on and current-law tax.
+- name: Case 7, with the reform off the Case 1 filer pays no add-on and current-law tax.
   period: 2027
   absolute_error_margin: 0.1
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
@@ -240,7 +217,7 @@
     # Tax on 210,000: 42,357 + 0.32 x 1,675 = 42,893.
     income_tax_before_credits: 42_893
 
-- name: Case 9, a 28 percent cap rate shrinks the Case 1 add-on to 4 percent of the deductions.
+- name: Case 8, a 28 percent cap rate shrinks the Case 1 add-on to 4 percent of the deductions.
   period: 2027
   absolute_error_margin: 0.1
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
@@ -262,58 +239,7 @@
     # 42,893 + 2,000 = 44,893.
     income_tax_before_credits: 44_893
 
-- name: Case 10, when the AMT binds it falls by the add-on and total tax is unchanged.
-  period: 2027
-  absolute_error_margin: 0.1
-  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
-  input:
-    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
-    # Under 2027 law the 93,000 exemption keeps a filer with only wages and
-    # mortgage interest off the AMT, so this case zeroes it to make the AMT bind.
-    gov.irs.income.amt.exemption.amount.SINGLE: 0
-    age: 40
-    employment_income: 260_000
-    home_mortgage_interest: 50_000
-    salt_deduction: 0
-    filing_status: SINGLE
-    state_code: TX
-  output:
-    # As in Case 1: regular tax 42,893 and add-on 5,000.
-    itemized_deduction_value_cap_tax: 5_000
-    # Itemizing: 54,600 (below). Standard deduction: regular tax 53,581;
-    # AMT income 243,400 + 16,600 = 260,000, tentative minimum tax
-    # 0.26 x 252,500 + 0.28 x 7,500 = 67,750, so 67,750.
-    tax_unit_itemizes: true
-    # AMT income = taxable income 210,000 (mortgage interest stays deductible).
-    # Tentative minimum tax 0.26 x 210,000 = 54,600.
-    # The add-on is regular tax: 54,600 - (42,893 + 5,000) = 6,707,
-    # 5,000 less than the 11,707 of Case 11.
-    alternative_minimum_tax: 6_707
-    # 42,893 + 5,000 + 6,707 = 54,600.
-    income_tax_before_credits: 54_600
-
-- name: Case 11, with the reform off the Case 10 filer pays the full AMT.
-  period: 2027
-  absolute_error_margin: 0.1
-  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
-  input:
-    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: false
-    gov.irs.income.amt.exemption.amount.SINGLE: 0
-    age: 40
-    employment_income: 260_000
-    home_mortgage_interest: 50_000
-    salt_deduction: 0
-    filing_status: SINGLE
-    state_code: TX
-  output:
-    itemized_deduction_value_cap_tax: 0
-    tax_unit_itemizes: true
-    # 54,600 - 42,893 = 11,707.
-    alternative_minimum_tax: 11_707
-    # 42,893 + 11,707 = 54,600.
-    income_tax_before_credits: 54_600
-
-- name: Case 12, deductions in the 12 percent bracket give a benefit below the cap and no negative add-on.
+- name: Case 9, deductions in the 12 percent bracket give a benefit below the cap and no negative add-on.
   period: 2027
   absolute_error_margin: 0.1
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
@@ -337,50 +263,7 @@
     # Tax on 30,000: 1,280 + 0.12 x 17,200 = 3,344.
     income_tax_before_credits: 3_344
 
-- name: Case 13, with the reform off the Case 6 filer itemizes.
-  period: 2027
-  absolute_error_margin: 0.1
-  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
-  input:
-    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: false
-    gov.simulation.branch_to_determine_itemization: true
-    age: 40
-    employment_income: 180_000
-    home_mortgage_interest: 17_500
-    salt_deduction: 0
-    filing_status: SINGLE
-    state_code: TX
-  output:
-    # Itemizing: tax on 162,500 = 31,359. Standard deduction: 31,575.
-    tax_unit_itemizes: true
-    itemized_deduction_value_cap_tax: 0
-    income_tax_before_credits: 31_359
-
-- name: Case 14, an itemizer just above the switch point keeps itemizing and pays the add-on.
-  period: 2027
-  absolute_error_margin: 0.1
-  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
-  input:
-    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
-    gov.simulation.branch_to_determine_itemization: true
-    age: 40
-    employment_income: 180_000
-    home_mortgage_interest: 18_500
-    salt_deduction: 0
-    filing_status: SINGLE
-    state_code: TX
-  output:
-    # 18,500 is above the 18,109.09 switch point of Case 6.
-    # Taxable income 161,500 with deductions and 180,000 without, both in the
-    # 24% bracket. Benefit 0.24 x 18,500 = 4,440; cap 0.22 x 18,500 = 4,070.
-    # 4,440 - 4,070 = 370.
-    itemized_deduction_value_cap_tax: 370
-    # Itemizing: 31,489. Standard deduction: 31,575.
-    tax_unit_itemizes: true
-    # Tax on 161,500: 18,549 + 0.24 x 52,375 = 31,119. 31,119 + 370 = 31,489.
-    income_tax_before_credits: 31_489
-
-- name: Case 15, the QBI deduction recomputes without itemized deductions, so its taxable income limit shrinks the benefit.
+- name: Case 10, the QBI deduction recomputes without itemized deductions, so its taxable income limit shrinks the benefit.
   period: 2027
   absolute_error_margin: 0.1
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
@@ -422,7 +305,7 @@
     # 47,373 + 1,800 = 49,173.
     income_tax_before_credits: 49_173
 
-- name: Case 16, capital gains restack without itemized deductions, so part of the benefit is gains moving into the 20 percent rate.
+- name: Case 11, capital gains restack without itemized deductions, so part of the benefit is gains moving into the 20 percent rate.
   period: 2027
   absolute_error_margin: 0.1
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
