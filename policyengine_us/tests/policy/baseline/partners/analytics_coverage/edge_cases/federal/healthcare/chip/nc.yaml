@@ -112,5 +112,5 @@
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 10_451.42
-        premium_tax_credit: 10_451.42
+        aca_ptc: 10_453.12
+        premium_tax_credit: 10_453.12

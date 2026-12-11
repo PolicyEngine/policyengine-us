@@ -718,8 +718,8 @@
         is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 6_585.11
-        premium_tax_credit: 6_585.11
+        aca_ptc: 6_585.62
+        premium_tax_credit: 6_585.62
 - name: medicaid_ssi_recipient_disabled_adult (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -892,5 +892,5 @@
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 13_439.85
-        premium_tax_credit: 13_439.85
+        aca_ptc: 13_438.77
+        premium_tax_credit: 13_438.77

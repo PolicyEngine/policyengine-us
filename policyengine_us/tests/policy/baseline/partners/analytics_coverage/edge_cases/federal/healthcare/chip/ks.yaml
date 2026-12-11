@@ -114,8 +114,8 @@
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 13_990.79
-        premium_tax_credit: 13_990.79
+        aca_ptc: 13_991.20
+        premium_tax_credit: 13_991.20
 # Below the KS separate-CHIP cutoff: 60,000 / 27,320 = 2.196 FPL is above the
 # TX baseline limit (2.06) but inside the KS window (1.38 older-child Medicaid
 # limit, 2.55 CHIP cutoff].
@@ -342,5 +342,5 @@
         is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 14_319.09
-        premium_tax_credit: 14_319.09
+        aca_ptc: 14_317.65
+        premium_tax_credit: 14_317.65

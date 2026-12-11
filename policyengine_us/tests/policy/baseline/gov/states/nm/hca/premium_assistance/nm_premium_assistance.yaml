@@ -892,7 +892,7 @@
   output:
     # Derived SLCSP from the Bernalillo County rating area yields a positive base
     # top-up. Value is data-driven from the premium table.
-    nm_premium_assistance: 2_645.60
+    nm_premium_assistance: 2_644.48
 
 - name: 2026 NM joint return with one claimable spouse (the claimable spouse is the head)
   period: 2026

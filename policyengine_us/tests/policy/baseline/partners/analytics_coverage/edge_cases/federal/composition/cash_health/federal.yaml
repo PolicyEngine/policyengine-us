@@ -473,10 +473,11 @@
         # CHIP-eligible child is excluded from the PTC coverage unit, so SLCSP is the
         # parent-only Dallas age-30 premium = 7,371.02. Form 8962 FPL fraction rounds
         # to 1.79; 2026 applicable pct = 4.19% + (6.60% - 4.19%) x (1.79 - 1.50)/0.50
-        # = 5.5878%; contribution = 38,000 x 0.055878 = 2,123.36.
-        # PTC = 7,371.02 - 2,123.36 = 5,247.66.
-        aca_ptc: 5_247.66
-        premium_tax_credit: 5_247.66
+        # = 5.5878%, rounded to 5.59% (26 CFR 1.36B-3(g)(1)); contribution =
+        # 38,000 x 0.0559 = 2,124.20.
+        # PTC = 7,371.02 - 2,124.20 = 5,246.82.
+        aca_ptc: 5_246.82
+        premium_tax_credit: 5_246.82
 - name: cashhealth_size_1_single_adult_above_400_fpl_cliff (federal)
   period: 2026
   absolute_error_margin: 0.1

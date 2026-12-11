@@ -115,8 +115,8 @@
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 6_687.78
-        premium_tax_credit: 6_687.78
+        aca_ptc: 6_688.22
+        premium_tax_credit: 6_688.22
 - name: medicaid_ca_senior_high_asset_limit (ca)
   period: 2026
   absolute_error_margin: 0.1

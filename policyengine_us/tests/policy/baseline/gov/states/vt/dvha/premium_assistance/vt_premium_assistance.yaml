@@ -603,8 +603,9 @@
     vt_premium_assistance: 287.28
 
 - name: Case 16, PY2027 140% FPL VPA equals income times 1.5%.
-  # 22_344 / 15_960 = 1.40; federal 3.23% + (0.07 / 0.17) * 1.07% = 3.670588%:
-  # aca_ptc = 10_000 - 820.1562 = 9_179.8438. VPA = 0.015 * 22_344 = 335.16.
+  # 22_344 / 15_960 = 1.40; federal 3.23% + (0.07 / 0.17) * 1.07% = 3.670588%,
+  # rounded to 3.67%: aca_ptc = 10_000 - 820.0248 = 9_179.98. VPA = 0.015 *
+  # 22_344 = 335.16.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -624,7 +625,7 @@
         members: [person1]
         state_code: VT
   output:
-    aca_ptc: 9_179.8438
+    aca_ptc: 9_179.98
     vt_premium_assistance: 335.16
 
 - name: Case 17, PY2027 250% FPL VPA equals income times 1.5%.
@@ -654,7 +655,7 @@
 
 - name: Case 18, PY2027 $1 below 300% FPL is eligible.
   # 47_879 / 15_960 = 2.999937, truncated to 2.99; federal 8.66% + 0.98 * 1.56%
-  # = 10.1888%: aca_ptc = 10_000 - 4_878.2956 = 5_121.7044.
+  # = 10.1888%, rounded to 10.19%: aca_ptc = 10_000 - 4_878.8701 = 5_121.13.
   # VPA = 0.015 * 47_879 = 718.185.
   period: 2027
   absolute_error_margin: 0.01
@@ -675,7 +676,7 @@
         members: [person1]
         state_code: VT
   output:
-    aca_ptc: 5_121.7044
+    aca_ptc: 5_121.13
     vt_premium_assistance_eligible: true
     vt_premium_assistance: 718.185
 
