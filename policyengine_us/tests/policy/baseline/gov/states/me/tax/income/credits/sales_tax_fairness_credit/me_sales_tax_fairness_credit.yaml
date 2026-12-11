@@ -1,6 +1,7 @@
 - name: Separate ineligible
   period: 2022
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 1
     filing_status: SEPARATE
@@ -11,6 +12,7 @@
 - name: Ineligible
   period: 2022
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: false
     me_fairness_credit_qualifying_children: 1
     filing_status: SINGLE
@@ -21,6 +23,7 @@
 - name: Joint, no income and no children
   period: 2022
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: JOINT
@@ -31,6 +34,7 @@
 - name: Joint, no income and 4 children
   period: 2022
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 4
     filing_status: JOINT
@@ -41,6 +45,7 @@
 - name: Joint, no income and 4 children, some reduction
   period: 2022
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 4
     filing_status: JOINT
@@ -51,6 +56,7 @@
 - name: Single with 3 children and reduction
   period: 2022
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 3
     filing_status: SINGLE
@@ -61,6 +67,7 @@
 - name: Head of household with 3, fully reduced
   period: 2022
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 3
     filing_status: SINGLE
@@ -71,6 +78,7 @@
 - name: 2025 ME STFC matches Schedule PTFC/STFC line 17 table for MFJ with 2 deps at income ~$52.6K
   period: 2025
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 2
     filing_status: JOINT
@@ -84,6 +92,7 @@
 - name: 2025 ME STFC MFJ no dependents lowest income band equals form base of 215
   period: 2025
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: JOINT
@@ -94,6 +103,7 @@
 - name: 2025 ME STFC head of household no dependents lowest income band equals form base of 215
   period: 2025
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: HEAD_OF_HOUSEHOLD
@@ -104,6 +114,7 @@
 - name: 2025 ME STFC surviving spouse no dependents lowest income band equals form base of 215
   period: 2025
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: SURVIVING_SPOUSE
@@ -114,6 +125,7 @@
 - name: 2025 ME STFC MFJ one dependent lowest income band equals form 250
   period: 2025
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 1
     filing_status: JOINT
@@ -124,6 +136,7 @@
 - name: 2025 ME STFC single no dependents lowest income band equals form 155
   period: 2025
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: SINGLE
@@ -137,6 +150,7 @@
 - name: 2024 ME STFC MFJ no dependents lowest income band still equals form base of 210
   period: 2024
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: JOINT
@@ -158,6 +172,7 @@
 - name: 2026 ME STFC MFJ no dependents with $30,000 of income gets the full 220
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: JOINT
@@ -169,6 +184,7 @@
 - name: 2026 ME STFC MFJ no dependents with $60,000 of income gets 60
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: JOINT
@@ -180,6 +196,7 @@
 - name: 2026 ME STFC MFJ no dependents in the last phase-out band keeps 20
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: JOINT
@@ -191,6 +208,7 @@
 - name: 2026 ME STFC MFJ no dependents one dollar past the full phase-out gets 0
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: JOINT
@@ -202,6 +220,7 @@
 - name: 2026 ME STFC MFJ one dependent with no income gets 255
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 1
     filing_status: JOINT
@@ -212,6 +231,7 @@
 - name: 2026 ME STFC MFJ two dependents with $60,000 of income gets 125
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 2
     filing_status: JOINT
@@ -223,6 +243,7 @@
 - name: 2026 ME STFC surviving spouse no dependents with no income gets 220
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: SURVIVING_SPOUSE
@@ -233,6 +254,7 @@
 - name: 2026 ME STFC surviving spouse one dependent with $60,000 of income gets 95
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 1
     filing_status: SURVIVING_SPOUSE
@@ -244,6 +266,7 @@
 - name: 2026 ME STFC surviving spouse two dependents with no income gets 285
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 2
     filing_status: SURVIVING_SPOUSE
@@ -255,6 +278,7 @@
 - name: 2026 ME STFC surviving spouse one dependent at the 52,100 threshold keeps the full 255
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 1
     filing_status: SURVIVING_SPOUSE
@@ -266,6 +290,7 @@
 - name: 2026 ME STFC surviving spouse no dependents one dollar over the threshold gets 200
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: SURVIVING_SPOUSE
@@ -277,6 +302,7 @@
 - name: 2026 ME STFC single at the 26,050 threshold keeps the full 155
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: SINGLE
@@ -287,6 +313,7 @@
 - name: 2026 ME STFC single $500 over the threshold loses one step
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: SINGLE
@@ -298,6 +325,7 @@
 - name: 2026 ME STFC single $501 over the threshold loses two steps
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: SINGLE
@@ -309,6 +337,7 @@
 - name: 2026 ME STFC head of household no dependents at the 39,050 threshold gets 220
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: HEAD_OF_HOUSEHOLD
@@ -319,6 +348,7 @@
 - name: 2026 ME STFC head of household no dependents one dollar over the threshold gets 205
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 0
     filing_status: HEAD_OF_HOUSEHOLD
@@ -330,6 +360,7 @@
 - name: 2026 ME STFC head of household two dependents with no income gets 255
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 2
     filing_status: HEAD_OF_HOUSEHOLD
@@ -340,6 +371,7 @@
 - name: 2026 ME STFC head of household three dependents with $40,000 of income gets 255
   period: 2026
   input:
+    state_code: ME
     me_sales_tax_fairness_credit_eligible: true
     me_fairness_credit_qualifying_children: 3
     filing_status: HEAD_OF_HOUSEHOLD
