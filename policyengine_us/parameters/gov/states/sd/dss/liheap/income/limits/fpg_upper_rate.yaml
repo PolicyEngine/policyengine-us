@@ -7,6 +7,7 @@ description: South Dakota limits household income to at most this share of the p
 # For sizes 4-6 the plan (page 9) prints 60% of state median income, but the DSS
 # 2025-2026 table publishes 200% of the 2025 guideline ($16,075, $18,825 and
 # $21,575 a quarter), which the model follows (see sd_liheap_income_limit).
+# From FY2027 this bound applies only to sizes 1-3 (see fpg_upper_max_size).
 values:
   2024-01-01: 2
 metadata:
@@ -20,3 +21,5 @@ metadata:
       href: https://web.archive.org/web/20260101052007/https://dss.sd.gov/economicassistance/energy_weatherization_assistance.aspx
     - title: South Dakota FY2026 LIHEAP State Plan, section 2.1
       href: https://liheapch.acf.gov/docs/2026/state-plans/SD_Plan_2026.pdf#page=9
+    - title: South Dakota FY2027 LIHEAP State Plan, section 2.1
+      href: https://liheapch.acf.gov/docs/2027/state-plans/SD_Plan_2027.pdf#page=9
