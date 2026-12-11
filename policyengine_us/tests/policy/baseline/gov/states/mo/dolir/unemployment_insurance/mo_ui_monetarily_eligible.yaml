@@ -1,0 +1,81 @@
+# Both monetary eligibility routes are in RSMo § 288.030.1(22)(b).
+# DES publishes a $9,000 taxable wage base for 2026 under RSMo § 288.036.2.
+
+# $1,499.99 < $1,500 despite $2,300 >= 1.5 × $1,499.99 and $2,300 < $13,500.
+- name: High quarter wages just below the minimum
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 1_499.99
+    mo_ui_base_period_wages: 2_300
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_monetarily_eligible: false
+
+# $1,500 meets the minimum and $2,300 >= 1.5 × $1,500 = $2,250.
+- name: High quarter wages at the minimum
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 1_500
+    mo_ui_base_period_wages: 2_300
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_monetarily_eligible: true
+
+# $5,999.99 < 1.5 × $4,000 = $6,000 and $5,999.99 < 1.5 × $9,000.
+- name: Base period wages just below the high quarter multiple
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 4_000
+    mo_ui_base_period_wages: 5_999.99
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_monetarily_eligible: false
+
+# $4,000 >= $1,500 and $6,000 = 1.5 × $4,000.
+- name: Base period wages at the high quarter multiple
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 4_000
+    mo_ui_base_period_wages: 6_000
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_monetarily_eligible: true
+
+# $13,499.99 falls short of both 1.5 × $13,000 = $19,500 and 1.5 × $9,000 = $13,500.
+- name: Base period wages just below the alternate threshold
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 13_000
+    mo_ui_base_period_wages: 13_499.99
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_monetarily_eligible: false
+
+# $13,500 < 1.5 × $13,000 = $19,500 but equals 1.5 × $9,000 across two quarters.
+# The second quarter has $500, which satisfies the statute's wage-in-quarter test.
+- name: Base period wages and quarters at the alternate thresholds
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 13_000
+    mo_ui_base_period_wages: 13_500
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_monetarily_eligible: true
+
+# $13,500 meets the alternate dollar threshold but 1 quarter is less than 2.
+# $13,500 < 1.5 × $13,500 = $20,250 also fails the high quarter test.
+- name: One quarter of wages fails the alternate test
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 13_500
+    mo_ui_base_period_wages: 13_500
+    mo_ui_quarters_with_wages: 1
+  output:
+    mo_ui_monetarily_eligible: false

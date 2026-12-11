@@ -71,10 +71,11 @@ class sd_ssp_care(Variable):
         # is scaled to a full month.
         monthly_rate = cost * period.days / days
         # Care uses gross income, including SSI, before state-approved
-        # deductions. Federal SSI's $20/$65 exclusions are not applied.
+        # deductions. Federal SSI's $20/$65 exclusions are not applied, and
+        # ARSD 67:46:04:03 has no general interest or dividend exclusion.
         own_income = (
             max_(person("ssi_earned_income", period), 0)
-            + max_(person("ssi_unearned_income", period), 0)
+            + max_(person("ssi_gross_unearned_income", period), 0)
             + person("ssi", period)
         )
         # ARSD 67:46:04:10(6), applied to the payment by 67:46:06:03: when both

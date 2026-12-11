@@ -1,0 +1,18 @@
+description: Maryland requires at least this amount of covered wages in the highest-paid quarter of the base period under the Unemployment Insurance program.
+
+values:
+  2012-03-04: 1_176.01
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Maryland UI minimum high quarter wages
+  reference:
+    - title: Md. Code, Labor and Employment § 8-802(1)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-802.pdf#page=1
+    - title: Md. Code, Labor and Employment § 8-803(b), line 1
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=1
+    - title: Maryland Department of Labor, Do I Qualify for Unemployment Insurance Benefits?
+      href: https://labor.maryland.gov/unemployment-insurance/claimants/do-i-qualify.shtml
+    - title: "2010 Md. Laws ch. 2, §§ 4 and 12 #page 11,25"
+      href: https://mgaleg.maryland.gov/2010rs/chapters_noln/ch_2_sb0107t.pdf#page=11

@@ -17,6 +17,7 @@ class ma_income_tax_before_credits(Variable):
         part_a_capital_gains = tax_unit(
             "ma_part_a_taxable_capital_gains_income", period
         )
+        collectibles = tax_unit("ma_part_a_taxable_collectible_gains", period)
         part_b = tax_unit("ma_part_b_taxable_income", period)
         part_c = tax_unit("ma_part_c_taxable_income", period)
         rates = parameters(period).gov.states.ma.tax.income.rates
@@ -24,9 +25,12 @@ class ma_income_tax_before_credits(Variable):
         tax_on_income = (
             rates.part_a.dividends * part_a_dividends
             + rates.part_a.capital_gains * part_a_capital_gains
+            + rates.part_a.long_term_collectibles * collectibles
             + rates.part_b * part_b
             + rates.part_c * part_c
         )
-        total_taxable_income = part_a_dividends + part_a_capital_gains + part_b + part_c
+        total_taxable_income = (
+            part_a_dividends + part_a_capital_gains + collectibles + part_b + part_c
+        )
         additional_tax = rates.additional.calc(total_taxable_income)
         return where(exempt, 0, tax_on_income + additional_tax)

@@ -8,17 +8,18 @@ class al_ui_maximum_benefit_amount(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-74/",
-        "https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=26",
+        "https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5",
+        "https://workforce.alabama.gov/faqs/can-i-receive-benefits-during-all-of-my-benefit-year/",
     )
     defined_for = StateCode.AL
 
     # Statutory formula per Code of Ala. § 25-4-74(a): the maximum benefit
     # amount is the lesser of max-weeks x WBA and one-fourth of base-period
-    # wages. This encoding follows the USDOL Comparison of State UI Laws, which
-    # is authoritative over the BRR handbook's simplified gloss; where the two
-    # disagree the statute/USDOL reading governs and should not be "corrected"
-    # to match the handbook.
+    # wages. It is the "total amount of benefits" payable in the benefit year,
+    # so al_ui caps the dollar total at this amount rather than capping the
+    # number of weeks paid. Workforce Alabama's duration FAQ restates it: "The
+    # total amount that you can draw for the year is the maximum benefit
+    # amount".
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance
@@ -27,9 +28,9 @@ class al_ui_maximum_benefit_amount(Variable):
         base_period_wages = person("al_ui_base_period_wages", period)
         weeks_cap = max_weeks * wba
         bpw_cap = p.mba.bpw_fraction * base_period_wages
-        # np.round rounds to the nearest whole dollar, breaking exact .50 ties
-        # to the even dollar (banker's rounding). No statutory rounding
-        # provision for the maximum benefit amount was located (the § 25-4-72
-        # / § 25-4-73 rounding rules govern the WBA and partial benefit only);
-        # this whole-dollar rounding is a modeling convenience.
+        # § 25-4-74(a): a total amount of benefits that is not a multiple of
+        # $1 "shall be computed to the nearest multiple of one dollar ($1)".
+        # np.round breaks an exact .50 tie to the even dollar; the statute
+        # does not say how to break a tie.
+        # Candidate: us-al:ui-maximum-benefit-amount
         return np.round(min_(weeks_cap, bpw_cap))

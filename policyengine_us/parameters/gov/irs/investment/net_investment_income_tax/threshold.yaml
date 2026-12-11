@@ -20,3 +20,9 @@ metadata:
   breakdown:
     - filing_status
   unit: currency-USD
+  period: year
+  reference:
+    - title: 26 U.S. Code § 1411(b)
+      href: https://www.law.cornell.edu/uscode/text/26/1411#b
+    - title: 2024 Instructions for Form 8960, Application to Individuals
+      href: https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=2

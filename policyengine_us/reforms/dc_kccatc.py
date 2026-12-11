@@ -87,7 +87,7 @@ def create_dc_kccatc_reform(parameters, period, bypass=False):
         def apply(self):
             self.update_variable(dc_kccatc)
 
-    if bypass or parameters(period).gov.contrib.dc_kccatc.active:
+    if bypass or reform_is_active(parameters, period, "gov.contrib.dc_kccatc.active"):
         return reform
     else:
         return None

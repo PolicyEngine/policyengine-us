@@ -1,0 +1,61 @@
+# C.R.S. § 8-73-107(1)(e): insured base-period wages must be at least
+# the greater of $2,500 and 40 times the weekly benefit amount.
+
+# Both highest consecutive quarter sums are $1,250:
+# floor(0.6 * 1,250 / 26) = $28; 40 * $28 = $1,120.
+# The binding threshold is $2,500; $2,499 fails and $2,500 passes.
+- name: Base-period wage minimum just below and at threshold
+  period: 2026
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_base_period_wages: 2_499
+        co_ui_highest_consecutive_two_quarter_wages: 1_250
+      at:
+        age: 35
+        co_ui_base_period_wages: 2_500
+        co_ui_highest_consecutive_two_quarter_wages: 1_250
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui_monetarily_eligible: false
+      at:
+        co_ui_monetarily_eligible: true
+
+# Isolate the second statutory prong by supplying the WBA directly:
+# 40 * $100 = $4,000 > $2,500. $3,999 fails and $4,000 passes.
+# With consistent quarterly wages the WBA formula normally makes this
+# test redundant; setting the WBA explicitly exercises the legal prong.
+- name: Forty times WBA minimum just below and at threshold
+  period: 2026
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_base_period_wages: 3_999
+        co_ui_weekly_benefit_amount: 100
+      at:
+        age: 35
+        co_ui_base_period_wages: 4_000
+        co_ui_weekly_benefit_amount: 100
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui_monetarily_eligible: false
+      at:
+        co_ui_monetarily_eligible: true

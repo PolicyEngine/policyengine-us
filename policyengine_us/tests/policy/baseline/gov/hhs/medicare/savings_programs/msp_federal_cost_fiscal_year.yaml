@@ -1,0 +1,192 @@
+- name: Arizona QMB all year uses both fiscal-year FMAPs
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+    medicaid_enrolled: false
+    is_premium_free_part_a: true
+    msp_asset_eligible: true
+    msp_countable_income:
+      2024-01: 1_000
+      2024-02: 1_000
+      2024-03: 1_000
+      2024-04: 1_000
+      2024-05: 1_000
+      2024-06: 1_000
+      2024-07: 1_000
+      2024-08: 1_000
+      2024-09: 1_000
+      2024-10: 1_000
+      2024-11: 1_000
+      2024-12: 1_000
+  output:
+    msp_category:
+      2024-01: QMB
+      2024-02: QMB
+      2024-03: QMB
+      2024-04: QMB
+      2024-05: QMB
+      2024-06: QMB
+      2024-07: QMB
+      2024-08: QMB
+      2024-09: QMB
+      2024-10: QMB
+      2024-11: QMB
+      2024-12: QMB
+    # Monthly cost = $174.70 Part B + ($16,779 / 12) × 20% = $454.35.
+    # Federal cost = $454.35 × (9 × 66.29% + 3 × 64.89%).
+    msp_cost: 5_452.20
+    msp_federal_cost: 3_595.18
+    msp_state_cost: 1_857.02
+
+- name: Arizona QMB in October only uses the new fiscal-year FMAP
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+    medicaid_enrolled: false
+    is_premium_free_part_a: true
+    msp_asset_eligible: true
+    msp_countable_income:
+      2024-10: 1_000
+      2024: 23_000  # $2,000 per month outside October.
+  output:
+    msp_category:
+      2024-09: NONE
+      2024-10: QMB
+      2024-11: NONE
+    # Federal cost = $454.35 × 64.89%.
+    msp_cost: 454.35
+    msp_federal_cost: 294.83
+    msp_state_cost: 159.52
+
+- name: California QMB all year uses the same FMAP in both fiscal years
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    is_premium_free_part_a: true
+    msp_category: QMB
+  output:
+    # California's FMAP is 50% from January through December.
+    msp_cost: 5_452.20
+    msp_federal_cost: 2_726.10
+    msp_state_cost: 2_726.10
+
+- name: Arizona QI in September and October uses the QI share in both months
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+    medicaid_enrolled: false
+    msp_asset_eligible: true
+    msp_countable_income:
+      2024-09: 1_600
+      2024-10: 1_600
+      2024: 23_200  # $2,000 per month outside September and October.
+  output:
+    msp_category:
+      2024-08: NONE
+      2024-09: QI
+      2024-10: QI
+      2024-11: NONE
+    # Federal cost = 2 × $174.70 × 100%.
+    msp_cost: 349.40
+    msp_federal_cost: 349.40
+    msp_state_cost: 0
+
+- name: Arizona SLMB crosses October and QMB and QI stay person-specific
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_medicare_eligible: true
+        is_federal_medicaid_immigration_status_eligible: true
+        is_medicaid_eligible: false
+        medicaid_enrolled: false
+        msp_asset_eligible: true
+        msp_fpg: {2024: 15_000}
+        msp_countable_income:
+          2024-09: 1_400
+          2024-10: 1_400
+          2024-11: 2_000
+          2024: 22_800
+      person2:
+        is_medicare_eligible: true
+        is_federal_medicaid_immigration_status_eligible: true
+        is_medicaid_eligible: false
+        medicaid_enrolled: false
+        is_premium_free_part_a: true
+        msp_asset_eligible: true
+        msp_fpg: {2024: 15_000}
+        msp_countable_income:
+          2024-09: 1_250
+          2024-10: 1_500
+          2024-11: 1_687.50
+          2024: 22_437.50
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      couple:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      home:
+        members: [person1, person2]
+        state_code: AZ
+  output:
+    msp_category:
+      2024-09: [SLMB, QMB]
+      2024-10: [SLMB, QI]
+      2024-11: [NONE, NONE]
+    # SLMB total = 2 × $174.70. Federal = $174.70 × (66.29% + 64.89%).
+    # QMB in September = $174.70 + ($16,779 / 12) × 20% = $454.35.
+    # With QI in October, total = $454.35 + $174.70.
+    # Federal = $454.35 × 66.29% + $174.70 × 100%.
+    # State = total minus federal for each person.
+    msp_cost: [349.40, 629.05]
+    msp_federal_cost: [229.17, 475.89]
+    msp_state_cost: [120.23, 153.16]
+
+- name: Arizona SLMB all year uses the applicable 2023 quarterly increases
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    msp_category: SLMB
+  output:
+    # Total = 12 × $164.90. Federal = 3 × $164.90 ×
+    # ((69.56% + 6.2%) + (69.56% + 5%) + (69.56% + 2.5%) + (66.29% + 1.5%)).
+    # State = $1,978.80 minus the federal share.
+    msp_cost: 1_978.80
+    msp_federal_cost: 1_435.47
+    msp_state_cost: 543.33
+
+- name: California SLMB in January 2020 uses the first quarter FFCRA increase
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    is_medicare_eligible: true
+    medicaid_enrolled: false
+    msp_category: {2020-01: SLMB, 2020-02: NONE, 2020: NONE}
+  output:
+    # Federal = $144.60 × (50% + 6.2%). State = $144.60 minus the federal share.
+    msp_cost: 144.60
+    msp_federal_cost: 81.27
+    msp_state_cost: 63.33
