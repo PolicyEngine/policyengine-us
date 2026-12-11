@@ -4,6 +4,9 @@ values:
   2023-07-01: 0.0375
   2024-07-01: 0.0375
   2025-07-01: 0.0374
+  # City rate plus 1.5% PICA tax (Philadelphia Code §§ 19-1502(1)(a), 19-2803(1)(a)).
+  2026-07-01: 0.03735
+  2027-07-01: 0.0373
 
 metadata:
   unit: /1
@@ -11,3 +14,9 @@ metadata:
   reference:
     - title: Philadelphia Wage Tax employers page
       href: https://www.phila.gov/services/payments-assistance-taxes/taxes/business-taxes/business-taxes-by-type/wage-tax-employers/
+    - title: Philadelphia Code § 19-1502(1)(a)
+      href: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-298342
+    - title: Philadelphia Code § 19-2803(1)(a)
+      href: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-299509
+    - title: Philadelphia Tax Rate History, Wage Tax and Earnings Tax
+      href: https://www.phila.gov/departments/department-of-revenue/forms-documents/regulations-rulings/tax-rate-history/
