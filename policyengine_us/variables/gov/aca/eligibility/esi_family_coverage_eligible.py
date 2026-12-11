@@ -12,7 +12,9 @@ class esi_family_coverage_eligible(Variable):
         "Set it to false for a tax unit member the plan does not cover, such "
         "as a dependent parent or an adult child the plan excludes; that "
         "member is then not barred from the premium tax credit by the family "
-        "offer."
+        "offer. The flag applies to every family offer from a head or spouse "
+        "in the tax unit, so set it to false only when the person can join "
+        "none of them."
     )
     definition_period = YEAR
     default_value = True
