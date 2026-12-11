@@ -91,6 +91,17 @@
   output:
     wi_income_tax_before_credits: 7_363.56  # = 150_000 x 5.3% - 586.44
 
+- name: WI 2025 qualifying surviving spouse uses Section A of the Tax Computation Worksheet
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    filing_status: SURVIVING_SPOUSE
+    wi_taxable_income: 150_000
+    state_code: WI
+  output:
+    # 2025 Form 1 instructions, PDF pages 13 and 44.
+    wi_income_tax_before_credits: 150_000 * 0.053 - 586.44
+
 - name: WI 2025 joint tax matches the Tax Computation Worksheet
   absolute_error_margin: 0.01
   period: 2025
