@@ -382,6 +382,101 @@ def test_conflict_resolution_to_mains_version_is_still_a_pr_edit(git_repo):
     assert notice.without_main_imports(changes, str(repo)) == changes
 
 
+def test_commits_already_on_main_are_not_pr_edits(git_repo):
+    repo, git, write = git_repo
+    write({A: "Common version\n", B: "Common version\n"})
+    git("commit", "-m", "Common history")
+    git("branch", "base")
+    write({A: "Main version\n"})
+    git("commit", "-m", "Main edit")
+    git("switch", "base")
+    write({"docs/parent.md": "Parent change\n"})
+    git("commit", "-m", "Parent edit")
+    # The child is rebuilt on the newer main before its parent branch is.
+    git("switch", "-c", "child", "main")
+    git("cherry-pick", "base")
+    write({B: "Child version\n"})
+    git("commit", "-m", "Child edit")
+    git("update-ref", "refs/partner-notice/base", "base")
+    git("update-ref", "refs/partner-notice/head", "child")
+    git("update-ref", "refs/partner-notice/main", "main")
+
+    changes = [{"partner": path, "paths": [path]} for path in [A, B]]
+    assert notice.without_main_imports(changes, str(repo)) == changes[1:]
+
+
+def test_a_pr_on_main_drops_files_that_match_main(tmp_path, monkeypatch, capsys):
+    folder = A.rsplit("/", 1)[0]
+    moved = f"{folder}/moved.yaml"
+    gone = f"{folder}/gone.yaml"
+    moved_in = f"{folder}/moved in.yaml"
+    tree = tmp_path / "partner-main-tree.json"
+    tree.write_text(
+        json.dumps(
+            {
+                "truncated": False,
+                "tree": [
+                    {"path": "a.yaml", "type": "blob", "sha": "1"},
+                    {"path": "b.yaml", "type": "blob", "sha": "2"},
+                    {"path": "moved.yaml", "type": "blob", "sha": "3"},
+                    {"path": "moved in.yaml", "type": "blob", "sha": "4"},
+                    {"path": "nested", "type": "tree", "sha": "5"},
+                ],
+            }
+        )
+    )
+    # A merged parent PR's changes: an edit, a move and a removal now on main.
+    merged_parent = [
+        {"partner": A, "paths": [A], "head": "1"},
+        {"partner": moved, "paths": [moved, f"{folder}/before.yaml"], "head": "3"},
+        {"partner": gone, "paths": [gone], "head": None},
+    ]
+    own = [
+        {"partner": B, "paths": [B], "head": "9"},
+        # A path outside the folder is not in the tree, so the move is kept.
+        {"partner": moved_in, "paths": [moved_in, "docs/before.yaml"], "head": "4"},
+    ]
+    files = tmp_path / "partner-files.jsonl"
+    files.write_text(
+        "".join(json.dumps(change) + "\n" for change in merged_parent + own)
+    )
+    messages, state = run_notice(
+        tmp_path, monkeypatch, files, PARTNER_MAIN_TREE=str(tree)
+    )
+    assert json.loads(state.read_text())["files"] == sorted([B, moved_in])
+    (message,) = messages
+    assert [line[2:] for line in message.splitlines() if line.startswith("- ")] == [
+        B,
+        moved_in,
+    ]
+
+    files.write_text("".join(json.dumps(change) + "\n" for change in merged_parent))
+    assert (
+        run_notice(tmp_path / "quiet", monkeypatch, files, PARTNER_MAIN_TREE=str(tree))[
+            0
+        ]
+        == []
+    )
+    assert "The PR changes no partner files." in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "tree", ['{"truncated": true, "tree": []}', "not JSON", None], ids=str
+)
+def test_an_unreadable_main_tree_keeps_partner_notice(
+    tmp_path, monkeypatch, capsys, tree
+):
+    path = tmp_path / "partner-main-tree.json"
+    if tree is not None:
+        path.write_text(tree)
+    files = tmp_path / "partner-files.jsonl"
+    files.write_text(json.dumps({"partner": A, "paths": [A], "head": "1"}) + "\n")
+    messages, _ = run_notice(tmp_path, monkeypatch, files, PARTNER_MAIN_TREE=str(path))
+    (message,) = messages
+    assert A in message
+    assert "Reporting all listed partner changes" in capsys.readouterr().out
+
+
 def test_unavailable_history_keeps_partner_notice(tmp_path, monkeypatch, capsys):
     files = tmp_path / "partner-files.jsonl"
     files.write_text(json.dumps({"partner": A, "paths": [A]}) + "\n")
@@ -408,7 +503,7 @@ def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():
         "pull-requests": "read",
     }
     (job,) = workflow["jobs"].values()
-    lookup, history, checkout, restore, run, save = job["steps"]
+    lookup, history, main, checkout, restore, run, save = job["steps"]
     assert lookup["id"] == "partner-files"
     assert history["if"] == "steps.partner-files.outputs.base != ''"
     assert history["env"] == {
@@ -416,6 +511,11 @@ def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():
         "HEAD_SHA": "${{ steps.partner-files.outputs.head }}",
         "DEFAULT_BRANCH": "${{ github.event.repository.default_branch }}",
     }
+    assert main["if"] == (
+        "steps.partner-files.outputs.changed == 'true' && "
+        "github.event.pull_request.base.ref == github.event.repository.default_branch"
+    )
+    assert run["env"]["PARTNER_MAIN_TREE"] == "${{ steps.partner-main.outputs.path }}"
     assert checkout["with"] == {"persist-credentials": False}
     assert save["if"] == "steps.notice.outputs.saved == 'true'"
     for step in [checkout, restore, run]:

@@ -4,6 +4,7 @@ The Partner API impact notice workflow runs this on each push to a PR that
 changes policyengine_us/tests/policy/baseline/partners/**. Each run reads the
 state the PR's previous run saved and returns the state for the next run.
 For stacked PRs, Git history helps distinguish upstream merges from PR edits.
+For PRs based on main, a listed file that matches main is not a PR edit.
 
 - With SLACK_PARTNER_BOT_TOKEN and SLACK_PARTNER_CHANNEL_ID, the first push
   starts a thread and every push in the next 24 hours replies in it; a later
@@ -30,6 +31,7 @@ import urllib.request
 WINDOW = timedelta(hours=24)
 MAX_LISTED = 20
 POST_MESSAGE = "https://slack.com/api/chat.postMessage"
+PARTNERS = "policyengine_us/tests/policy/baseline/partners/"
 
 
 def git(history: str, *args: str) -> bytes:
@@ -66,7 +68,10 @@ def without_main_imports(changes: list[dict], history: str) -> list[dict]:
     for line in commits.splitlines():
         commit, parent, *merged = line.split()
         touched = diff_paths("diff", parent, commit)
-        if len(merged) == 1 and merged[0] in mainline and touched:
+        if commit in mainline:
+            # A branch rebuilt on a newer main carries main's own commits.
+            inherited.update(touched)
+        elif len(merged) == 1 and merged[0] in mainline and touched:
             inherited.update(touched)
             # Replay the merge so automatic combinations of both sides are
             # omitted while edits made during conflict resolution are kept.
@@ -83,6 +88,32 @@ def without_main_imports(changes: list[dict], history: str) -> list[dict]:
             inherited.issuperset(change["paths"]) and edited.isdisjoint(change["paths"])
         )
     ]
+
+
+def without_main_copies(changes: list[dict], tree: dict) -> list[dict]:
+    """Filter changes that leave every path as the default branch has it.
+
+    A PR that moves onto main after its parent PR is squash-merged lists the
+    parent's partner changes until it merges main. `tree` is GitHub's recursive
+    tree of the partner folder on the default branch.
+    """
+    if tree.get("truncated"):
+        raise ValueError("The partner folder's tree is truncated")
+    main = {
+        PARTNERS + entry["path"]: entry["sha"]
+        for entry in tree["tree"]
+        if entry["type"] == "blob"
+    }
+
+    def matches_main(change: dict) -> bool:
+        # The head has a blob at the first path only; a rename's source is gone.
+        heads = [change["head"], *[None] * (len(change["paths"]) - 1)]
+        return all(
+            path.startswith(PARTNERS) and main.get(path) == head
+            for path, head in zip(change["paths"], heads)
+        )
+
+    return [change for change in changes if not matches_main(change)]
 
 
 def escape(text: str) -> str:
@@ -208,6 +239,13 @@ def main(argv: list[str] | None = None, env: dict | None = None) -> int:
         except (OSError, subprocess.SubprocessError, ValueError):
             print(
                 "::warning::Could not inspect PR history. Reporting all listed partner changes."
+            )
+    if changes and (tree := env.get("PARTNER_MAIN_TREE")):
+        try:
+            changes = without_main_copies(changes, json.loads(Path(tree).read_text()))
+        except (OSError, ValueError, KeyError, TypeError):
+            print(
+                "::warning::Could not compare with the default branch. Reporting all listed partner changes."
             )
     files = sorted({change["partner"] for change in changes})
     if not files:

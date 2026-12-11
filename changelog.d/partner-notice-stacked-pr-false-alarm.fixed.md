@@ -1,1 +1,1 @@
-Skip partner API notices for changes inherited solely by merging main into a stacked pull request and report PR edits, including renames into or out of the partner test folder.
+Skip partner API notices for partner test changes a pull request only inherited from main (by merge, by rebuilding on main, or from a squash-merged parent pull request) and report its own edits, including renames into or out of the partner test folder.
