@@ -175,6 +175,8 @@ def test_dependent_exemption_repeal_wrappers_inherit_baseline_storage():
         "ma_part_b_dependent_exemption",
         "in_additional_exemptions",
         "in_adoption_exemption",
+        "ks_dependent_exemptions",
+        "ks_unborn_child_exemptions",
     } <= inherited_storage
 
 
