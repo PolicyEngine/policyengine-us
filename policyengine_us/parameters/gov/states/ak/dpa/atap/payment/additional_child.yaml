@@ -8,5 +8,7 @@ metadata:
   period: month
   label: Alaska ATAP additional child payment amount
   reference:
+    - title: AS 47.27.025(b)(2) - Cash assistance maximum
+      href: https://www.akleg.gov/pdf/billfiles/SLAs/SLA%202002/CH%2069%20SLA%202002.pdf#page=13
     - title: 7 AAC 45.523(a)(1) - Maximum payment levels
       href: https://www.law.cornell.edu/regulations/alaska/7-AAC-45.523

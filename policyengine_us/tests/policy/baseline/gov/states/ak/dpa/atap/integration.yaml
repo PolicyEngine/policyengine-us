@@ -208,12 +208,12 @@
         members: [adult, child1, child2, child3, child4, child5, child6, child7, child8, child9]
         state_code: AK
   output:
-    # Family size 10: need = $3,835
-    # Benefit: ($3,835 - $0) * ($821 / $1,908) = $3,835 * 0.4303 = $1,650.17
+    # The modeled grant ($3,835 × $821 / $1,908) exceeds the
+    # AS 47.27.025(b)(2) maximum of $821 + 8 × $102 = $1,637.
     ak_atap_need_standard: 3_835
     ak_atap_maximum_payment: 1_637
     ak_atap_eligible: true
-    ak_atap: 1_650
+    ak_atap: 1_637
 
 - name: Gross income passes 185% test but net income fails need standard test
   period: 2026-01
@@ -315,7 +315,8 @@
     # Total countable earned: $100.50 + $33.50 = $134
     # Gross $500 < $3,975 ✓
     # Countable $134 < $2,149 ✓
-    # Benefit: ($2,149 - $134) * ($821 / $1,908) = $2,015 * 0.4303 = $867.05
+    # With the modeled need standard, the calculated grant is $867.04.
+    # AS 47.27.025(b)(2) caps it at $821 for one dependent child.
     ak_atap_gross_income_limit: 3_975
     ak_atap_need_standard: 2_149
     ak_atap_maximum_payment: 821
@@ -323,4 +324,4 @@
     ak_atap_gross_income_eligible: true
     ak_atap_net_income_eligible: true
     ak_atap_eligible: true
-    ak_atap: 867
+    ak_atap: 821

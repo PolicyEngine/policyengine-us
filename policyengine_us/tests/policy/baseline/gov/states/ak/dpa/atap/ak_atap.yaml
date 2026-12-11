@@ -3,6 +3,7 @@
 # https://www.law.cornell.edu/regulations/alaska/7-AAC-45.525
 # Formula: (Need Standard - Countable Income) * (Size 2 Max / Size 2 Need)
 # The ratio uses fixed size-2 values: $821 / $1,908 = 0.4303 for 2026
+# AS 47.27.025(b) and 7 AAC 45.523(a) cap the result at the unit's maximum.
 
 - name: Ineligible receives zero
   period: 2026-01
@@ -117,8 +118,8 @@
         members: [adult, child1, child2]
         state_code: AK
   output:
-    # ($2,149 - $0) * ($821 / $1,908) = $2,149 * 0.4303 = $924.70
-    ak_atap: 924.70
+    # The $924.70 calculated grant exceeds the $821 + $102 maximum.
+    ak_atap: 923
 
 - name: Family of 3 with $500 countable income
   period: 2026-01
@@ -188,3 +189,41 @@
   output:
     # ($1,192 - $500) * ($821 / $1,908) = $692 * 0.4303 = $297.77
     ak_atap: 297.77
+
+- name: Two parents and two children receive the statutory maximum at zero income
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income_before_lsr: 0
+        pre_subsidy_rent: 12_000
+      parent2:
+        age: 30
+        employment_income_before_lsr: 0
+      child1:
+        age: 3
+      child2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    marital_units:
+      parents:
+        members: [parent1, parent2]
+      child1:
+        members: [child1]
+      child2:
+        members: [child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: AK
+  output:
+    # AS 47.27.025(b)(2) and 7 AAC 45.523(a)(1): $821 + $102 for the second child.
+    ak_atap_maximum_payment: 923
+    ak_atap: 923
