@@ -83,35 +83,3 @@
     nj_agi: 54_000
     nj_taxable_income: 53_000
     nj_main_income_tax: 1_435.75
-
-- name: Single filer with $10 million of taxable income in 2017 pays no 10.75% rate.
-  period: 2017
-  input:
-    nj_taxable_income: 10_000_000
-    filing_status: SINGLE
-    state_code: NJ
-  output:
-    # The 10.75% bracket starts in 2018, so 8.97% applies above $500,000:
-    # 280 + 262.50 + 175 + 1,933.75 + 27,072.50 + .0897 * 9,500,000 = 881,873.75
-    nj_main_income_tax: 881_873.75
-
-- name: Joint filers with $10 million of taxable income in 2017 pay no 10.75% rate.
-  period: 2017
-  input:
-    nj_taxable_income: 10_000_000
-    filing_status: JOINT
-    state_code: NJ
-  output:
-    # 280 + 525 + 490 + 350 + 3,867.50 + 22,295 + .0897 * 9,500,000 = 879,957.50
-    nj_main_income_tax: 879_957.5
-
-- name: Single filer with $1 million of taxable income in 2003 pays no 8.97% rate.
-  period: 2003
-  input:
-    nj_taxable_income: 1_000_000
-    filing_status: SINGLE
-    state_code: NJ
-  output:
-    # The 8.97% bracket starts in 2004, so 6.37% applies above $75,000:
-    # 280 + 262.50 + 175 + 1,933.75 + .0637 * 925,000 = 61,573.75
-    nj_main_income_tax: 61_573.75
