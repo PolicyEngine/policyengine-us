@@ -21,15 +21,18 @@ class wa_senior_disabled_property_tax_exemption(Variable):
         annual_taxes = add(tax_unit, period, ["real_estate_taxes"])
         assessed_value = add(tax_unit, period, ["assessed_property_value"])
         tier = tax_unit("wa_pte_tier", period)
-        # RCW 84.36.381(5)(a): every qualifying tier is exempt from excess
-        # levies, the state property tax under RCW 84.52.065, and any
-        # RCW 84.55.050 lid-lift portion that named this exemption. Modeled
-        # as a statewide-average share of the total property tax bill.
-        full_exempt = annual_taxes * p.tier_3_exempt_share
-        # The residual share is the regular property tax. Convert it to an
+        # RCW 84.36.381(5)(a): use the parcel's levies exempt at all tiers.
+        # Fall back to the estimated share only when the amount is unknown.
+        reported = tax_unit("wa_pte_levies_exempt_for_all_tiers", period)
+        full_exempt = where(
+            reported >= 0,
+            min_(reported, annual_taxes),
+            annual_taxes * p.tier_3_exempt_share,
+        )
+        # The remaining levies are the regular property tax. Convert them to an
         # effective millage using the assessed value of the residence so the
         # valuation-based tier 1 / tier 2 exemptions can be priced.
-        regular_taxes = annual_taxes * (1 - p.tier_3_exempt_share)
+        regular_taxes = annual_taxes - full_exempt
         regular_rate = where(
             assessed_value > 0,
             regular_taxes / max_(assessed_value, 1),
