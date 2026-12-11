@@ -7,7 +7,6 @@ class wa_eceap_child_support_paid(Variable):
     label = "Washington ECEAP documented court-ordered child support paid"
     unit = USD
     definition_period = YEAR
-    defined_for = StateCode.WA
     documentation = (
         "Documented child support actually paid to another household under a "
         "legally binding child support order during the income reference period."

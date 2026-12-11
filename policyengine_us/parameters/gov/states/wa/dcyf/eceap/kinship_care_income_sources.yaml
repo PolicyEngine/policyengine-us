@@ -15,7 +15,7 @@ values:
 
 metadata:
   unit: list
-  period: year
+  period: month
   label: Washington ECEAP kinship care income sources
   reference:
     - title: "DCYF 2021-22 ECEAP Performance Standards, PAO-44(2)(b) #page 6,44"

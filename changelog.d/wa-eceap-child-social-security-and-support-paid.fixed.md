@@ -1,1 +1,1 @@
-Correct Washington ECEAP family income for Social Security, historical kinship care payments, and documented court-ordered child support paid to another household.
+Calculate Washington ECEAP income per applicant, excluding child Social Security under the ordinary rules, deducting qualifying support paid by the applicant's parents or guardians, and applying kinship care rules to the child in care.

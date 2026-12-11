@@ -8,8 +8,12 @@ class wa_eceap_kinship_care(Variable):
     definition_period = YEAR
     defined_for = StateCode.WA
     documentation = (
-        "Set on the child in kinship or relative care whose application the "
-        "SPM unit represents. An SPM unit has one shared ECEAP income result."
+        "Set on the applicant in kinship or relative care. With no specific "
+        "monthly care arrangement, the model derives this child's applicable "
+        "income from the reported kinship grant, SSI, and Social Security "
+        "components under the standards in effect in the application month. "
+        "To report a verified care grant in cents, specify the monthly "
+        "care arrangement."
     )
     reference = (
         "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48",

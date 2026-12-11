@@ -7,7 +7,6 @@ class wa_eceap_kinship_care_grant(Variable):
     label = "Washington ECEAP applicable kinship care grant"
     unit = USD
     definition_period = YEAR
-    defined_for = StateCode.WA
     documentation = (
         "Total DSHS Non-Needy Relative, in loco parentis, legal guardian, and "
         "tribal payments applicable to the child in kinship care. Report "

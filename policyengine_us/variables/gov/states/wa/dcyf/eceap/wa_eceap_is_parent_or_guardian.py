@@ -1,11 +1,107 @@
-import numpy as np
-
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
     household_member_indices,
 )
+
+
+def eceap_parent_or_guardian_links(person, period, applicants):
+    """Yield household-member indices and their match to each applicant."""
+    unit = person.spm_unit.reference_entity.members_entity_id
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    age = person("age", period)
+    head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+    first, second = co_resident_parent_indices(person, period)
+    first_missing = person("parent_1_id", period) == 0
+    second_missing = person("parent_2_id", period) == 0
+    missing_slots = first_missing.astype(int) + second_missing
+
+    # Account for linked children of any age and for unlinked dependents who
+    # could be the filer's children, including younger adult dependents.
+    linked = np.concatenate((first, second))
+    linked_children = np.bincount(linked[linked >= 0], minlength=person.count)
+    unlinked_dependent = ~has_parent_ids(person, period) & person(
+        "is_tax_unit_dependent", period
+    )
+    other_child_dependents = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        is_own_parent = (member == first) | (member == second)
+        other_child_dependents += (
+            (member >= 0)
+            & (tax_unit[member] == tax_unit)
+            & unlinked_dependent[member]
+            & (age[member] < age)
+            & ~is_own_parent
+        )
+    available_children = (
+        person("own_children_in_household", period)
+        - linked_children
+        - where(head_or_spouse, other_child_dependents, 0)
+    )
+    is_parent = person("is_parent", period)
+    rows = np.arange(person.count)
+
+    # A supplied mask identifies the guardians of a sole applicant. It cannot
+    # identify which of several children a flagged person cares for.
+    if has_input_for_period(person.simulation, "wa_eceap_is_parent_or_guardian", period):
+        reported = person("wa_eceap_is_parent_or_guardian", period)
+        use_reported = (
+            (person.spm_unit.sum(applicants) == 1) & person.spm_unit.any(reported)
+        )
+    else:
+        reported = use_reported = np.zeros(person.count, dtype=bool)
+
+    def candidates():
+        for member in household_member_indices(person):
+            in_family = applicants & (member >= 0) & (unit[member] == unit)
+            identified = (member == first) | (member == second)
+            can_infer = (
+                in_family & ~identified & ~applicants[member] & (missing_slots > 0)
+            )
+            same_tax_unit = tax_unit[member] == tax_unit
+            claimant = can_infer & same_tax_unit & head_or_spouse[member]
+            # Restore the applicant's own count when testing their claimant.
+            claimed_applicant = (
+                claimant
+                & unlinked_dependent
+                & (age < age[member])
+                & (rows != first[member])
+                & (rows != second[member])
+            )
+            evidence = is_parent[member] & (
+                available_children[member] + claimed_applicant > 0
+            )
+            yield (
+                member,
+                in_family,
+                identified,
+                (
+                    claimant & evidence,
+                    can_infer & ~same_tax_unit & evidence,
+                    claimant & ~evidence,
+                ),
+            )
+
+    # Fill only unknown slots. Prefer resident-child evidence and leave a slot
+    # unresolved when equally supported candidates outnumber the open slots.
+    counts = np.zeros((3, person.count), dtype=int)
+    for _, _, _, tiers in candidates():
+        for count, tier in zip(counts, tiers):
+            count += tier
+    permitted = []
+    remaining_slots = missing_slots
+    for count in counts:
+        permitted.append(count <= remaining_slots)
+        remaining_slots = max_(remaining_slots - count, 0)
+
+    for member, in_family, identified, tiers in candidates():
+        inferred = np.logical_or.reduce(
+            [tier & has_room for tier, has_room in zip(tiers, permitted)]
+        )
+        yield member, in_family & where(
+            use_reported, reported[member], identified | inferred
+        )
 
 
 class wa_eceap_is_parent_or_guardian(Variable):
@@ -15,14 +111,12 @@ class wa_eceap_is_parent_or_guardian(Variable):
     definition_period = YEAR
     defined_for = StateCode.WA
     documentation = (
-        "When supplying this input directly, identify all parents and guardians "
-        "for the application. The default uses parent IDs where available and "
-        "the tax unit head and spouse for children without parent IDs. A "
-        "separately filing co-resident parent in the same SPM unit also counts "
-        "when their household child count exceeds the sum of their linked "
-        "children and the dependents they claim who could be their children: "
-        "younger than them, without parent IDs and not their identified parents. "
-        "Supply parent IDs or this input directly for ambiguous families."
+        "Whether this person is a co-resident parent or guardian of any ECEAP "
+        "applicant in the modeled SPM family. For a family with one applicant, "
+        "identify all parents and guardians directly where relationships are "
+        "ambiguous. With several applicants, use each child's parent IDs. "
+        "Each unknown parent slot can use resident-child evidence and the "
+        "applicant's tax-unit head or spouse as a fallback."
     )
     reference = (
         # PDF pages 48-49
@@ -32,59 +126,8 @@ class wa_eceap_is_parent_or_guardian(Variable):
     )
 
     def formula(person, period, parameters):
-        # The shared income formula serves Birth to Three and preschool ages.
-        applicant_age = person("age", period) < 6
-        unit = person.spm_unit.reference_entity.members_entity_id
-        linked_parent = np.zeros(person.count, dtype=bool)
-        linked_children = np.zeros(person.count, dtype=int)
-        first_parent, second_parent = co_resident_parent_indices(person, period)
-        for parent in (first_parent, second_parent):
-            in_family = applicant_age & (parent >= 0) & (unit[parent] == unit)
-            linked_parent[parent[in_family]] = True
-            linked_children += np.bincount(parent[parent >= 0], minlength=person.count)
-
-        without_ids = ~has_parent_ids(person, period)
-        applicant_without_ids = applicant_age & without_ids
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        claimant = (
-            ~applicant_age & head_or_spouse & person.tax_unit.any(applicant_without_ids)
-        )
-
-        # PAO-44/45 apply to the applicant's parents or guardians. A resident
-        # child count can indicate a parent in another tax unit.
-        tax_unit = person.tax_unit.reference_entity.members_entity_id
-        other_applicant = np.zeros(person.count, dtype=bool)
-        other_child_dependents = np.zeros(person.count, dtype=int)
-        age = person("age", period)
-        unlinked_dependent = (
-            ~applicant_age & without_ids & person("is_tax_unit_dependent", period)
-        )
-        for member in household_member_indices(person):
-            co_resident = member >= 0
-            same_tax_unit = tax_unit[member] == tax_unit
-            other_applicant |= (
-                co_resident
-                & (unit[member] == unit)
-                & ~same_tax_unit
-                & applicant_without_ids[member]
-            )
-            # A resident child can be an adult dependent. A dependent older
-            # than the filer, or the filer's identified parent, is not their child.
-            is_own_parent = (member == first_parent) | (member == second_parent)
-            other_child_dependents += (
-                co_resident
-                & same_tax_unit
-                & unlinked_dependent[member]
-                & (age[member] < age)
-                & ~is_own_parent
-            )
-
-        resident_children = person("own_children_in_household", period)
-        unassigned_children = resident_children - linked_children
-        separate_filer = (
-            ~applicant_age
-            & person("is_parent", period)
-            & other_applicant
-            & (unassigned_children > where(head_or_spouse, other_child_dependents, 0))
-        )
-        return linked_parent | claimant | separate_filer
+        applicants = person("age", period) < 6
+        parents = np.zeros(person.count, dtype=bool)
+        for member, matched in eceap_parent_or_guardian_links(person, period, applicants):
+            parents[member[matched]] = True
+        return parents
