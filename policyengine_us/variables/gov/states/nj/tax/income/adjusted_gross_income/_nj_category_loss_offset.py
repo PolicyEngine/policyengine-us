@@ -32,3 +32,25 @@ def nj_category_loss_offset(person, period, income, loss):
         where=return_remaining_income > 0,
     )
     return own_offset + share * excess_offset
+
+
+def nj_category_line_share(person, period, net):
+    """A person's share of a category line of gross income on their New
+    Jersey return, given the person's net income in the category (negative
+    for a net loss).
+
+    The return reports each category netted, with a net loss as zero
+    (N.J.S.A. 54A:5-2). Schedules NJ-BUS-1 and NJ-DOP list every business,
+    partnership, S corporation, property or transaction on the return and
+    add the amounts "netting profits with losses" (or income or gains with
+    losses) before entering the total on NJ-1040 lines 18, 19, 21, 22 and
+    23. On a joint return, the category line therefore nets both spouses and
+    is floored once: a spouse's net loss offsets the other spouse's net
+    income in the category, shared in proportion to that income. Dependents'
+    amounts belong on their own returns, and spouses filing separately do
+    not pool, so for them this is the person's own net income floored at
+    zero.
+    """
+    income = max_(net, 0)
+    loss = max_(-net, 0)
+    return income - nj_category_loss_offset(person, period, income, loss)

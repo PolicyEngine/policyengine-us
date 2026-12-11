@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.tax.income.adjusted_gross_income._nj_category_loss_offset import (
+    nj_category_line_share,
+)
 
 
 class nj_other_retirement_income_exclusion(Variable):
@@ -63,19 +66,21 @@ class nj_other_retirement_income_exclusion(Variable):
         wages = tax_unit_non_dep_add(
             tax_unit, period, ["nj_wages"]
         ) - tax_unit_non_dep_add(tax_unit, period, ["nj_claim_of_right_wage_offset"])
-        # Line 5 is NJ-1040 line 18, net profits from business (category b),
-        # floored at zero as nj_gross_income floors it.
+        # Line 5 is NJ-1040 line 18, net profits from business (category b).
+        # Schedule NJ-BUS-1 Part I nets every business on the return, so on a
+        # joint return the spouses' profits and losses net before the line is
+        # floored at zero, as nj_gross_income does.
         gross_income = parameters(period).gov.states.nj.tax.income.gross_income
         filer = ~person("is_tax_unit_dependent", period)
+        business_net = add(
+            person, period, gross_income.loss_eligible_categories.category_b
+        )
         business_profits = tax_unit.sum(
-            filer
-            * max_(
-                add(person, period, gross_income.loss_eligible_categories.category_b),
-                0,
-            )
+            filer * nj_category_line_share(person, period, business_net)
         )
         # Lines 6 and 7 are NJ-1040 lines 21 and 22, partnership (category
-        # k) and S corporation (category p) income, each floored at zero.
+        # k) and S corporation (category p) income, each netted over the
+        # return and floored at zero.
         partnership_s_corp = tax_unit_non_dep_add(
             tax_unit, period, ["nj_partnership_s_corp_income"]
         )

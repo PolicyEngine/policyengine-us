@@ -95,30 +95,118 @@
     nj_partnership_s_corp_income: 30_000
     nj_gross_income: 80_000
 
-- name: Case 10, partnership and S corporation amounts are floored per person on a joint return.
+- name: Case 10, a spouse's partnership loss nets against the other spouse's partnership income on a joint return.
+  # Schedule NJ-BUS-1 Part II, line 4, nets every partnership on the return:
+  # 50,000 - 50,000 = 0 on line 21, so neither spouse has partnership income.
   period: 2026
   input:
     people:
       person1:
-        age: 40
-        employment_income: 50_000
-        partnership_income: -20_000
-        s_corp_income: 30_000
         is_tax_unit_head: true
-      person2:
         age: 40
-        partnership_s_corp_income: 6_000
+        partnership_income: 50_000
+      person2:
         is_tax_unit_spouse: true
+        age: 40
+        partnership_income: -50_000
     tax_units:
       tax_unit:
         members: [person1, person2]
-        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
     households:
       household:
         members: [person1, person2]
         state_code: NJ
   output:
-    # Person 1 supplies the parts: 0 + 30,000. Person 2 supplies only the
-    # combined amount: 6,000.
+    nj_partnership_s_corp_income: [0, 0]
+    nj_gross_income: [0, 0]
+    nj_regular_business_income: 0
+    nj_alternative_business_calculation_adjustment: 0
+    nj_taxable_income: 0
+
+- name: Case 11, on a joint return a partnership loss nets only against partnership income, not the other spouse's S corporation income.
+  # Line 21 nets -20,000 + 5,000, a loss reported as zero; line 22 is the
+  # spouse's 30,000 of S corporation income.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        partnership_income: -20_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 40
+        partnership_income: 5_000
+        s_corp_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_partnership_s_corp_income: [0, 30_000]
+
+- name: Case 12, combined amounts entered directly net across spouses on a joint return.
+  # 6,000 - 2,000 = 4,000, all of it the head's share.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        partnership_s_corp_income: 6_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 40
+        partnership_s_corp_income: -2_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_partnership_s_corp_income: [4_000, 0]
+
+- name: Case 13, a spouse's combined amount is kept apart from the other spouse's parts on a joint return.
+  # Person 1 supplies the parts: line 21 is zero and line 22 is 30,000.
+  # Person 2 supplies only the combined amount, 6,000, which cannot be
+  # split between the two lines.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 50_000
+        partnership_income: -20_000
+        s_corp_income: 30_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 40
+        partnership_s_corp_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
     nj_partnership_s_corp_income: [30_000, 6_000]
     nj_gross_income: [80_000, 6_000]

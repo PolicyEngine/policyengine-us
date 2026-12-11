@@ -811,3 +811,36 @@
         state_code: NJ
   output:
     nj_other_retirement_income_exclusion: 22_000
+
+- name: A spouse's business loss nets against the other spouse's business profit in the $3,000 earnings test, 2026
+  # Schedule NJ-BUS-1 Part I nets both spouses' businesses: -4,000 + 5,000
+  # = 1,000 on line 18, so Worksheet D line 8 is 1,000, not more than
+  # 3,000. Line 27 is 40,000 + 30,000 + 1,000 = 71,000, all of it a 62-or-
+  # older filer's; the maximum is 71,000 less the 40,000 pension exclusion
+  # = 31,000.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 66
+        taxable_private_pension_income: 40_000
+        qualified_dividend_income: 30_000
+        self_employment_income: -4_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 63
+        self_employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_pension_retirement_exclusion: 40_000
+    nj_other_retirement_income_exclusion: 31_000
