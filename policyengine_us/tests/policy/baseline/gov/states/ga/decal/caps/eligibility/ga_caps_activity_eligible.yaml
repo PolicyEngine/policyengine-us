@@ -475,3 +475,34 @@
         state_code: GA
   output:
     ga_caps_activity_eligible: true
+
+- name: Case 20, two parents with disabilities, one of whom works 24 hours.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 24
+        is_disabled: true
+      person2:
+        age: 43
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: true
+      person3:
+        age: 6
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        meets_ccdf_activity_test: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The working parent meets the requirement on their own, and care rests on
+    # that parent's eligibility (6.8.1.8), although that parent also has a
+    # disability.
+    ga_caps_activity_eligible: true

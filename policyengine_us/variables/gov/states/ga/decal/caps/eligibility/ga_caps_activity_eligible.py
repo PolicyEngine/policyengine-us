@@ -35,6 +35,11 @@ class ga_caps_activity_eligible(Variable):
         # So a parent with a disability is excused only when another head or spouse
         # meets the requirement; a single parent gets no exception. is_disabled
         # stands in for "disabled and cannot provide care for the child".
+        # 6.8.1.8 speaks of "the non-disabled parent". Where both parents have a
+        # disability and one of them still meets the requirement, we read the
+        # exception as resting on that parent's eligibility too, so the family
+        # passes. A narrower reading would require the parent who meets it to have
+        # no disability.
         meets_own_activity = meets_work_requirement | is_student
         other_parent_meets = spm_unit.project(
             spm_unit.any(is_head_or_spouse & meets_own_activity)
