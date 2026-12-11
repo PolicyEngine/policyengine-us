@@ -7,7 +7,17 @@ class household_net_income_including_health_benefits(Variable):
     label = "Net income including health benefits"
     definition_period = YEAR
     unit = USD
-    adds = ["household_net_income", "healthcare_benefit_value"]
-    # household_net_income already counts the premium tax credit, as a
-    # refundable tax credit, and healthcare_benefit_value counts it too.
-    subtracts = ["premium_tax_credit_in_force"]
+
+    def formula(household, period, parameters):
+        net = household("household_net_income", period)
+        health = household("healthcare_benefit_value", period)
+        # The refundable credit is already in household net income.
+        overlap = add(household, period, ["premium_tax_credit_in_force"])
+        p = parameters(period).gov
+        if (
+            p.simulation.include_health_benefits_in_net_income
+            and "household_health_benefits" in p.household.household_benefits
+            and "part_d_lis" in p.household.household_health_benefits
+        ):
+            overlap = overlap + add(household, period, ["part_d_lis"])
+        return net + health - overlap

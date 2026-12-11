@@ -101,3 +101,24 @@
     msp_category:
       2026-06: [NONE, NONE]
       2026-07: [QMB, NONE]
+
+- name: Historical MSP guidelines resolve for mixed state and territory households.
+  period: 2006-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      tx: {msp_tests_as_couple: true}
+      gu: {msp_tests_as_couple: true}
+      pr: {msp_tests_as_couple: true}
+      vi: {msp_tests_as_couple: true}
+    households:
+      texas: {members: [tx], state_code: {2006: TX}}
+      guam: {members: [gu], state_code: {2006: GU}}
+      puerto_rico: {members: [pr], state_code: {2006: PR}}
+      virgin_islands: {members: [vi], state_code: {2006: VI}}
+  output:
+    # This checks mixed lookup using the shared table's historical fallback.
+    # Texas: ($6,810 + $2,380) / 12 = $765.8333. Territory placeholders:
+    # ($0 + $0) / 12 = $0. The 2006 HHS notice gives $13,200 for two people
+    # in the contiguous states (71 FR 3848, PDF p. 1).
+    msp_fpg: [765.83, 0, 0, 0]

@@ -34,9 +34,9 @@ class ok_ui(Variable):
     claim for unemployment benefits was filed", the taxable wage base of
     1-201(48) and 1-223. The model uses $24,200 for 2026, 41.25% of the
     $58,765.95 average annual wage under Senate Bill 911; the Commission
-    publishes $25,000, the base under the earlier 42.5% share
-    (source-conflict candidate us-ok:ui-taxable-wage-base-2026). Under
-    2-102 and 2-104, the claimant handbook's $14,000 high-quarter example
+    publishes $25,000, the base under the earlier 42.5% share (see the
+    2026 Oklahoma UI wage-base candidate in source_conflicts/candidates.yaml).
+    Under 2-102 and 2-104, the claimant handbook's $14,000 high-quarter example
     gives $608, below the $649 maximum for 2026
     (us-ok:ui-2026-handbook-example-maximum). Duration adds two weeks only
     for each full 15,000 claims above 5,000, as the Commission applies
