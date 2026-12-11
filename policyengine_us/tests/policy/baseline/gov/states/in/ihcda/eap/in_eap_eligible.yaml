@@ -134,3 +134,29 @@
     # 110% x (15,060 + 5,380 x 14) = 99,418 for 15 people, above the 98,571
     # PY2025 60% SMI limit.
     in_eap_eligible: [true, false]
+
+# Period 2027 reads the PY2027 (FFY2027) rules in force on 2027-01-01. Section 8.3 of
+# the PY2027 Intake and Operations Program Manual gives Indiana's FFY2027 state median
+# income of $111,012 for four people and the 60% SMI annual limit by household size
+# ($34,635 for one person):
+# https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=64
+- name: Case 9, PY2027 one-person household at and one dollar above the 60% SMI limit.
+  period: 2027
+  input:
+    state_code: [IN, IN]
+    age: [40, 40]
+    employment_income: [34_635, 34_636]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000]
+  output:
+    # 111,012 x 0.52 = 57,726.24, truncated to 57,726; 57,726 x 0.6 = 34,635.6,
+    # truncated to 34,635, which matches the manual's 12-month 45% to 60% of SMI
+    # column for one person (PDF page 65). The 110% poverty floor
+    # (110% x 15,960 = 17,556) does not bind.
+    in_eap_income: [34_635, 34_636]
+    in_eap_eligible: [true, false]
+    # Household 1 is in the 45% to 60% band: 2 income points + 3 single-family
+    # points + 1 natural gas point = 6 x $25 = $150, plus the $50 electric
+    # payment = $200 (Sections 8.3-8.5, 8.7 and 8.11, PDF pages 64-67 and 71).
+    in_eap: [200, 0]
