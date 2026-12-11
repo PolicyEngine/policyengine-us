@@ -485,18 +485,18 @@
         county_str: FULTON_COUNTY_GA
   output:
     ga_caps_eligible: true
-    # Zone 1, Center, Toddler, Part-time = $65/day
-    # Weekly = 65 * 3 = $195/week
-    ga_caps_maximum_weekly_benefit: [0, 195]
+    # Three days a week is more than the two a part-time scholarship covers,
+    # so the full-time rate applies: Zone 1, Center, Toddler = $248/week
+    ga_caps_maximum_weekly_benefit: [0, 248]
     # FPG family of 2: $21,640
     # FPL ratio = 10,000 / 21,640 = 0.462 -> 3% rate
     # weekly fee = floor(10,000 * 0.03 / 52) = floor(5.77) = $5
     # monthly fee = 5 * 52 / 12 = $21.67
     ga_caps_family_fee: 21.67
-    # base_max annual = 195 * 52 = $10,140
+    # base_max annual = 248 * 52 = $12,896
     # annual fee = 5 * 52 = $260
     # uncapped = max(8,000 - 260, 0) = $7,740
-    # base_subsidy = min(7,740, 10,140) = $7,740
+    # base_subsidy = min(7,740, 12,896) = $7,740
     # monthly = 7,740 / 12 = $645.00
     ga_caps: 645.00
 

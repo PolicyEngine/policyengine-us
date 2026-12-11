@@ -1,0 +1,11 @@
+description: Georgia limits part-time scholarships to this number of days of care in a week under the Childcare and Parent Services program.
+values:
+  2026-03-02: 2
+
+metadata:
+  unit: day
+  period: week
+  label: Georgia CAPS part-time scholarship maximum days per week
+  reference:
+    - title: Georgia CAPS Policy Manual, Section 10.6 (Types of Scholarships Authorized by CAPS)
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=58
