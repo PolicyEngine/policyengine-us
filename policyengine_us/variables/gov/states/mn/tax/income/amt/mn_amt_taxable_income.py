@@ -10,8 +10,8 @@ class mn_amt_taxable_income(Variable):
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2",
         # 2026 Schedule M1MT, lines 1-20, and its line 4 and 18 instructions
+        # PDF pages 1-2
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=2",
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1mt_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1mt_22.pdf",
         # 2024 Schedule M1MT, line 12

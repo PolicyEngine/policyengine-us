@@ -11,8 +11,8 @@ class mn_elderly_disabled_subtraction(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1r_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1r_22.pdf",
         "https://www.revisor.mn.gov/statutes/cite/290.0802#stat.290.0802.3",
+        # 2026 Schedule M1R, PDF pages 1-2
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1r-26.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1r-26.pdf#page=2",
     )
     defined_for = StateCode.MN
 

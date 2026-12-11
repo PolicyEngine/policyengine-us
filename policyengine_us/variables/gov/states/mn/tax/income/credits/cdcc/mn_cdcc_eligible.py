@@ -11,8 +11,8 @@ class mn_cdcc_eligible(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf",
         # Married Persons Filing Separately
         "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf#page=3",
+        # PDF pages 1, 3
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=3",
         "https://www.revisor.mn.gov/statutes/2024/cite/290.067#stat.290.067.1",
         "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.7",
         "https://www.law.cornell.edu/uscode/text/26/21#e_2",

@@ -14,8 +14,8 @@ class mn_standard_deduction(Variable):
         # 2026 Form M1 instructions: Standard Deduction Table and Worksheet
         # for Line 4 - Dependent Standard Deduction (page 13), Worksheets A
         # and B for Line 4 (page 14).
+        # PDF pages 13-14
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=14",
     )
     defined_for = StateCode.MN
 

@@ -14,8 +14,8 @@ class mn_marriage_credit_earned_income(Variable):
     definition_period = YEAR
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0675#stat.290.0675.1",
+        # 2026 Schedule M1MA, lines 1-4 and their instructions, PDF pages 1-2
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=2",
     )
     defined_for = StateCode.MN
 

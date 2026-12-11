@@ -26,8 +26,8 @@ class mn_subtractions_included_in_amt(Variable):
         # 290.091, subd. 2(a), clause (iv) lists the 290.0132 subdivisions.
         "https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2",
         # 2026 Schedule M1MT, lines 16 and 18 and line 18 instructions
+        # PDF pages 1-2
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=2",
         # 2026 Schedule M1M, lines 13-43
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1m-26_0.pdf#page=2",
     )

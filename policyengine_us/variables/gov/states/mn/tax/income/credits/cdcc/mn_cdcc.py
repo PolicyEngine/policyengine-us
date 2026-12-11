@@ -23,11 +23,10 @@ class mn_cdcc(Variable):
         "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1",
         "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1a",
         "https://www.law.cornell.edu/uscode/text/26/21#c",
-        # Lines 1-9, and Part 4 (lines 28-32) for dependent care benefits.
+        # 2025 and 2026 Schedule M1CD, lines 1-9, and Part 4 (lines 28-32) for
+        # dependent care benefits. PDF pages 1-2 of each
         "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf#page=2",
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=1",
-        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=2",
     )
     defined_for = "mn_cdcc_eligible"
 
