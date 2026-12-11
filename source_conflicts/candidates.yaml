@@ -29523,7 +29523,8 @@ candidates:
   state: ruled
   note: 'PolicyEngine follows the corrected S10 page: Kansas''s value is 0 from 2014, and Case 8 of medicaid_household_pregnancies.yaml
     pins it. For January 2014 through March 2015 the value follows the CMS letter''s account of how Kansas applied the rule,
-    not the mark on the page then in force. The regulation has not been amended to match and was read on Cornell''s copy.'
+    not the mark on the page then in force. The regulation has not been amended to match and was read on Cornell''s copy,
+    captured in source_conflicts/sources/us-ks/kar-129-6-34.txt.'
 - id: us-nc:medicaid-pregnant-member-family-size
   program: medicaid
   years:
@@ -29669,13 +29670,15 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11892
   state: ruled
   note: PolicyEngine follows the rule Texas then applied. For 2014 through 2016 a pregnant woman and each child under 19
-    whose household includes her count the children she expects, and other adults do not. Cases 16 and 17 of medicaid_household_pregnancies.yaml
-    pin 2016 and 2017. The plan page and the rule agree for the pregnant woman and for a child and differ only for another
+    whose household includes her count the children she expects, and other adults do not. The model applies "child"
+    by age alone, so a spouse under 19 also counts them; section 366.1103(2) does not say whether a spouse can be a
+    child. Cases 16 and 17 of medicaid_household_pregnancies.yaml pin 2016 and 2017. The plan page and the rule agree for the pregnant woman and for a child and differ only for another
     adult. The annual formula reads the rule in force on January 1, so the amended rule applies from 2017. For January through
     May 2014 the rule reached any child living with the pregnant woman; the model applies the later wording to all of 2014.
     From November 20, 2016 the rule matches S10. The earlier text says "An unborn child"; the model counts every child
     she expects for a child in her household, as S10 does and as the 2016 notices describe the rule ("the number of unborn
-    children a pregnant individual is expected to deliver").
+    children a pregnant individual is expected to deliver"). Excerpts of the three Texas Register notices are in
+    source_conflicts/sources/us-tx/.
 - id: us-ms:chip-pregnant-member-family-size
   program: chip
   years:
@@ -29781,7 +29784,8 @@ candidates:
   state: open
   note: 'PolicyEngine follows CS15 and the rule: Texas''s CHIP value is 0 from 2014, and Case 1 of chip_household_size.yaml
     pins it. A later amendment (TX-23-0029, approved 01/17/2024) still names TX-14-0032 as the CS15 in force. Before November
-    20, 2016 the rule counted an unborn child only for a perinate applicant, which gives the same CHIP household for a child.'
+    20, 2016 the rule counted an unborn child only for a perinate applicant, which gives the same CHIP household for a child.
+    Both wordings of section 370.807(h) are in the Texas Register excerpts in source_conflicts/sources/us-tx/.'
 - id: us-ks:chip-pregnant-member-family-size
   program: chip
   years:
