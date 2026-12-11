@@ -5,6 +5,9 @@
 # A qualifying person under the reform is a member with
 # is_qualifying_child_dependent, age < age_limit (17) and
 # eitc_child_lived_with_taxpayer_more_than_half_year.
+# A separated filer whom IRC 7703(b) treats as unmarried (spouse not in the
+# unit, lived apart for the last six months, resident qualifying child) but
+# who is not head of household files as single (IRC 2(c), 1(c)).
 # The 2027 IRC 151(d) exemption amount used by the qualifying relative gross
 # income test is 5,500 (Rev. Proc. 2026-35).
 
@@ -237,7 +240,7 @@
     head_of_household_eligible: [true, false]
     filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
 
-- name: Case 9, separated filer whose spouse lived apart for the last six months files separately with a 17-year-old child.
+- name: Case 9, separated filer whose spouse lived apart for the last six months files as single with a 17-year-old child.
   period: 2027
   reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
   input:
@@ -278,11 +281,17 @@
       household2:
         members: [person2]
   output:
-    # The 17-year-old is a resident qualifying child dependent (17 < 19),
-    # which supports the 7703(b) path under current law, but 17 is not < 17.
-    # Without head of household status the separated filer files separately.
+    # tax_unit1: the 17-year-old is a qualifying child dependent (17 < 19)
+    # who lived with the filer more than half the year, the filer is separated
+    # with no spouse in the unit, and the spouses lived apart for the last six
+    # months, so IRC 7703(b) treats the filer as unmarried. 17 is not < 17, so
+    # there is no head of household status. IRC 2(c) applies 7703(b), and an
+    # unmarried individual who is neither a head of household nor a surviving
+    # spouse uses the IRC 1(c) schedule: SINGLE.
+    # tax_unit2: the separated spouse has no child, so 7703(b) does not apply
+    # and the spouse files separately.
     head_of_household_eligible: [false, false]
-    filing_status: [SEPARATE, SEPARATE]
+    filing_status: [SINGLE, SEPARATE]
 
 - name: Case 10, married couple filing jointly with a 10-year-old child stays joint.
   period: 2027
@@ -468,3 +477,78 @@
     # surviving-spouse eligible and the head of household exclusion applies.
     head_of_household_eligible: false
     filing_status: SURVIVING_SPOUSE
+
+- name: Case 17, separated filer whose spouse did not live apart for the last six months files separately with a 5-year-old resident child.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 36
+        employment_income: 45_000
+        is_tax_unit_head: true
+        is_separated: true
+      person2:
+        age: 37
+        employment_income: 40_000
+        is_tax_unit_head: true
+        is_separated: true
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+        eitc_spouses_lived_apart_last_six_months: false
+      tax_unit2:
+        members: [person2]
+        eitc_spouses_lived_apart_last_six_months: false
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+  output:
+    # The 5-year-old is a resident qualifying child under 17, but the spouses
+    # shared a home during the last six months, so IRC 7703(b)(3) fails. The
+    # separated filer is not considered unmarried: no head of household
+    # status, and both spouses file separately.
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+- name: Case 18, the Romney head of household repeal still wins when both reforms are in effect.
+  period: 2027
+  reforms:
+    - policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+    - policyengine_us.reforms.congress.romney.family_security_act.remove_head_of_household.remove_head_of_household
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    gov.contrib.congress.romney.family_security_act.remove_head_of_household: true
+    people:
+      person1:
+        age: 35
+        employment_income: 40_000
+        is_tax_unit_head: true
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # The reforms are listed in the reforms.py order. The 10-year-old would
+    # qualify under this reform alone (Case 1), but the repeal neutralizes
+    # head of household eligibility. The unit is unmarried and not separated:
+    # SINGLE.
+    head_of_household_eligible: false
+    filing_status: SINGLE
