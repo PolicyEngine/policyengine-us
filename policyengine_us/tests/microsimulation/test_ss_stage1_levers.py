@@ -71,12 +71,17 @@ def means_tested():
 
 @pytest.fixture(scope="module", autouse=True)
 def frozen_systems(switched, means_tested):
-    """Freeze what the module keeps, so a collection walks only the objects
-    a case made, not every parameter of every system."""
+    """Freeze what the module keeps and run the collector only where a case
+    collects and after each case, so a collection walks only the objects a
+    case made, not every parameter of every system."""
+    enabled = gc.isenabled()
     gc.collect()
     gc.freeze()
+    gc.disable()
     yield
     gc.unfreeze()
+    if enabled:
+        gc.enable()
 
 
 @pytest.fixture(autouse=True)

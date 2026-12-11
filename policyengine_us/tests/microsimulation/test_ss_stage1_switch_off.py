@@ -122,12 +122,24 @@ def codes():
 
 @pytest.fixture(scope="module", autouse=True)
 def frozen_systems(codes):
-    """Freeze what the module keeps, the base system among it, so the
-    collection after each run walks only what that run made."""
+    """Freeze what the module keeps, the base system among it, and run the
+    collector only after each run and each case, so a collection walks only
+    what that run made."""
+    enabled = gc.isenabled()
     gc.collect()
     gc.freeze()
+    gc.disable()
     yield
     gc.unfreeze()
+    if enabled:
+        gc.enable()
+
+
+@pytest.fixture(autouse=True)
+def release():
+    """Collect what each case made once it ends."""
+    yield
+    gc.collect()
 
 
 def test_the_tripwire_sees_the_projection_run(codes):

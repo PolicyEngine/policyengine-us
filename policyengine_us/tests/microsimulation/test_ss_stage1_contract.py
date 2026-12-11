@@ -59,14 +59,25 @@ def switched_system():
 
 @pytest.fixture(scope="module", autouse=True)
 def frozen_systems(switched_system, wide_system, dated_systems):
-    """Freeze what the module keeps, its systems and the base system, so
-    the collector skips them. A collection then walks only the objects a
-    case made, not every parameter of every system, which took most of each
-    case's time."""
+    """Freeze what the module keeps, its systems and the base system, and
+    run the collector only where a case collects and after each case. A
+    collection then walks only the objects a case made, not every parameter
+    of every system, which took most of each case's time."""
+    enabled = gc.isenabled()
     gc.collect()
     gc.freeze()
+    gc.disable()
     yield
     gc.unfreeze()
+    if enabled:
+        gc.enable()
+
+
+@pytest.fixture(autouse=True)
+def release():
+    """Collect what each case made once it ends."""
+    yield
+    gc.collect()
 
 
 def record(**inputs):

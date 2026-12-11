@@ -64,12 +64,24 @@ def switched_system():
 
 @pytest.fixture(scope="module", autouse=True)
 def frozen_systems(switched_system):
-    """Freeze what the module keeps, so a collection walks only the objects
-    a simulation made, not every parameter of both systems."""
+    """Freeze what the module keeps and run the collector only where a case
+    collects and after each case, so a collection walks only the objects a
+    simulation made, not every parameter of both systems."""
+    enabled = gc.isenabled()
     gc.collect()
     gc.freeze()
+    gc.disable()
     yield
     gc.unfreeze()
+    if enabled:
+        gc.enable()
+
+
+@pytest.fixture(autouse=True)
+def release():
+    """Collect what each case made once it ends."""
+    yield
+    gc.collect()
 
 
 def test_a_dataset_whose_ages_advance_projects_from_its_data_year_ages(
