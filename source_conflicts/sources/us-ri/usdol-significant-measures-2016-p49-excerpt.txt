@@ -1,0 +1,6 @@
+Source: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys16.pdf#page=49
+Extraction: State heading and State Tax Features rate cells transcribed from PDF page 49.
+
+RHODE ISLAND 2016
+6) New Employer Tax Rate (%)
+2.7
