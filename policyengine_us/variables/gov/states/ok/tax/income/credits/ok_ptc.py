@@ -9,7 +9,10 @@ class ok_ptc(Variable):
     definition_period = YEAR
     reference = (
         # 2025 Form 538-H (Property Tax Credit form)
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-H.pdf",
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf",
+        # 2026 Form 538-H
+        # PDF pages 1-3
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-H.pdf#page=1",
         # 68 O.S. 2906: a person 65 or older or totally disabled who heads
         # the household
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93068",

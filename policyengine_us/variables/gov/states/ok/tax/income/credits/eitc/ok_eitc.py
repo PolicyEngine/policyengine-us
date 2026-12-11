@@ -11,10 +11,15 @@ class ok_eitc(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # 2025 Form 511-EIC instructions
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf",
-        # Oklahoma Statutes 68 O.S. Section 2357.43 - Earned Income Tax Credit
-        "https://law.justia.com/codes/oklahoma/title-68/section-68-2357-43/",
+        # 2025 Form 511-EIC
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-EIC-2025.pdf",
+        # 2026 Form 511-EIC
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=1",
+        # 2026 Form 511 instructions, line 28 and Schedule 511-G
+        # PDF pages 13, 23
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=13",
+        # 68 O.S. 2357.43, Oklahoma earned income tax credit
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
         # HB 2962 (Laws 2021, c. 493) enrolled - restored refundability from 2022
         "https://www.oklegislature.gov/cf_pdf/2021-22%20ENR/hB/HB2962%20ENR.PDF",
     )

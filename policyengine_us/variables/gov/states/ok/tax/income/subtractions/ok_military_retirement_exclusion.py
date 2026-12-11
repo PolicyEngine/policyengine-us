@@ -8,13 +8,16 @@ class ok_military_retirement_exclusion(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # (g)
-        "https://www.law.cornell.edu/regulations/oklahoma/OAC-710-50-15-49",
-        # 68 O.S. § 2358(E)(17)
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1017",
-        # Schedule 511-A, line 4
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=17",
-        # Chart B: filing requirements for dependents
+        # OAC 710:50-15-49(g)
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=53",
+        # 68 O.S. 2358(E)(17)
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297",
+        # 2025 Form 511 instructions, Chart B (filing requirements for dependents)
+        # and Schedule 511-A line 4
+        # PDF pages 5, 17
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=5",
+        # 2026 Form 511 instructions, Chart B and Schedule 511-A line 4
+        # PDF pages 5, 15
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=5",
     )
     defined_for = StateCode.OK

@@ -9,13 +9,15 @@ class ok_stc(Variable):
     definition_period = YEAR
     reference = (
         # 2025 Form 538-S (Sales Tax Relief Credit form)
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf",
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf",
+        # 2026 Form 538-S
+        # PDF pages 1-3
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=1",
         # 68 O.S. 5011, as codified.
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282",
-        # 68 O.S. 5011 in the Legislature's compiled Title 68.
-        # PDF pages 1633-1634
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1633",
-        "https://www.law.cornell.edu/regulations/oklahoma/OAC-710-50-15-96",
+        # OAC 710:50-15-96
+        # PDF pages 81-83
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81",
     )
     defined_for = StateCode.OK
     documentation = """

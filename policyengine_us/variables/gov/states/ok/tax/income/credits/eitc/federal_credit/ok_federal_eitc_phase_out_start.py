@@ -8,8 +8,11 @@ class ok_federal_eitc_phase_out_start(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # Oklahoma Statutes 68 O.S. Section 2357.43
-        "https://law.justia.com/codes/oklahoma/title-68/section-68-2357-43/",
+        # 68 O.S. 2357.43
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
+        # 2026 Form 511-EIC, worksheet and the 2020 EIC table
+        # PDF pages 2, 4
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=2",
     )
     defined_for = StateCode.OK
     documentation = """
@@ -25,13 +28,13 @@ class ok_federal_eitc_phase_out_start(Variable):
     - 3+ children: $19,330
 
     2020 Joint filing bonus:
-    - 0 children: $5,980
-    - 1+ children: $5,980
+    - 0 children: $5,890
+    - 1+ children: $5,890
 
     Example: Joint filers with 2 children
     - Base phase-out start: $19,330
-    - Joint bonus: $5,980
-    - Actual phase-out start: $19,330 + $5,980 = $25,310
+    - Joint bonus: $5,890
+    - Actual phase-out start: $19,330 + $5,890 = $25,220
     """
 
     def formula(tax_unit, period, parameters):

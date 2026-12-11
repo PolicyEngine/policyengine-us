@@ -11,7 +11,8 @@ class ok_itemized_deductions(Variable):
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=92616",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-26NoGrid.pdf",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf",
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        # 2026 Form 511 instructions, Schedule 511-D
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=23",
     )
     defined_for = StateCode.OK
 

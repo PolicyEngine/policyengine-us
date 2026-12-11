@@ -11,6 +11,8 @@ class ok_count_exemptions(Variable):
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf#page=9",
         # 2025 Form 511 instructions, item F (Exemptions).
         # PDF pages 8-9
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=8",
+        # 2026 Form 511 instructions, item F (Exemptions)
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=8",
         # 68 O.S. 2358(E)(1)(a), as set out in SB 1452 (Laws 2024, c. 166).
         "https://www.oklegislature.gov/cf_pdf/2023-24%20ENR/SB/SB1452%20ENR.PDF#page=19",

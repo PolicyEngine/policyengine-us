@@ -7,8 +7,10 @@ class ok_federal_eitc(Variable):
     definition_period = YEAR
     label = "Federal earned income credit for the Oklahoma EITC computation"
     reference = (
-        # Oklahoma Statutes 68 O.S. Section 2357.43
-        "https://law.justia.com/codes/oklahoma/title-68/section-68-2357-43/",
+        # 68 O.S. 2357.43
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
+        # 2026 Form 511-EIC, 2020 EIC table
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=3",
     )
     unit = USD
     defined_for = "ok_federal_eitc_eligible"
