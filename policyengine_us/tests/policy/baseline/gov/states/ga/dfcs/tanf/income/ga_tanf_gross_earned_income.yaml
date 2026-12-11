@@ -1,0 +1,110 @@
+# Ga. Comp. R. & Regs. 290-2-28-.13(4)(c) and Georgia DFCS TANF Policy Manual,
+# Chart 1530.1 (Wages of a Child)
+
+- name: Case 1, a parent's wages count and a school-age dependent child's wages do not.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 6_000  # $500/month
+        is_tax_unit_dependent: false
+      person2:
+        age: 16
+        employment_income_before_lsr: 4_800  # $400/month
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [500, 0]
+
+- name: Case 2, an 18-year-old dependent in secondary school has wages excluded.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+      person2:
+        age: 18
+        employment_income_before_lsr: 4_800  # $400/month
+        is_in_secondary_school: true
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [0, 0]
+
+- name: Case 3, an 18-year-old dependent who is not a student has wages counted.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+      person2:
+        age: 18
+        employment_income_before_lsr: 4_800  # $400/month
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [0, 400]
+
+- name: Case 4, a 19-year-old full-time student is past the age limit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+      person2:
+        age: 19
+        employment_income_before_lsr: 4_800  # $400/month
+        is_full_time_college_student: true
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [0, 400]
+
+- name: Case 5, a 17-year-old parent heading their own case has wages counted.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 17
+        employment_income_before_lsr: 4_800  # $400/month
+        is_tax_unit_dependent: false
+      person2:
+        age: 1
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [400, 0]

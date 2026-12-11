@@ -510,17 +510,18 @@
   output:
     # Work expense: $250
     # Countable earned: 300 - 250 = 50
-    # Unearned income (child support): 100
-    ga_tanf_countable_income: 150
-    # 50 + 100 = 150
+    # Section 1645: child support (100) counts in the income tests at
+    # application and stays out of the grant budget
+    ga_tanf_countable_income: 50
     ga_tanf_standard_of_need: 424
     ga_tanf_income_eligible: true
-    # Countable income (150) < Standard of Need (424)
+    # Gross: 300 + 100 = 400 <= 784.40
+    # Net: 50 + 100 = 150 < Standard of Need (424)
     ga_tanf_resources_eligible: true
     ga_tanf_eligible: true
     ga_tanf_family_maximum: 280
-    ga_tanf: 274
-    # Benefit = MIN(424 - 150, 280) = MIN(274, 280) = 274
+    ga_tanf: 280
+    # Benefit = MIN(424 - 50, 280) = MIN(374, 280) = 280
 
 - name: Case 16, child-only case with SSI-receiving child excluded.
   period: 2025-01
@@ -553,3 +554,100 @@
     ga_tanf_family_maximum: 280
     ga_tanf: 280
     # Benefit = MIN(424 - 0, 280) = 280
+
+- name: Case 17, applicant whose child support exceeds the standard of need is ineligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 5_400  # $450/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_gross_unearned_income: [0, 0, 0]
+    ga_tanf_countable_income: 0
+    ga_tanf_standard_of_need: 424
+    # Gross: 450 <= 784.40
+    # Net: 450 >= Standard of Need (424)
+    ga_tanf_income_eligible: false
+    ga_tanf_eligible: false
+    ga_tanf: 0
+
+- name: Case 18, recipient with the same child support keeps the full grant.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 5_400  # $450/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1645: the state collects a recipient's child support, so it
+    # is not in the budget
+    ga_tanf_countable_income: 0
+    ga_tanf_standard_of_need: 424
+    ga_tanf_income_eligible: true
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 280
+    ga_tanf: 280
+    # Benefit = MIN(424 - 0, 280) = 280
+
+- name: Case 19, military retirement counts while interest and a student child's wages do not.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 45
+        military_retirement_pay: 3_600  # $300/month
+        taxable_interest_income: 600  # $50/month
+        is_tax_unit_dependent: false
+      person2:
+        age: 16
+        employment_income_before_lsr: 4_800  # $400/month
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_cash_assets: 500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Chart 1530.1: wages of a dependent child in school are excluded
+    ga_tanf_gross_earned_income: [0, 0]
+    # Military retirement 300; interest excluded
+    ga_tanf_gross_unearned_income: [300, 0]
+    ga_tanf_countable_income: 300
+    ga_tanf_standard_of_need: 356
+    # Gross: 300 <= 658.60
+    # Net: 300 < Standard of Need (356)
+    ga_tanf_income_eligible: true
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 235
+    ga_tanf: 56
+    # Benefit = MIN(356 - 300, 235) = 56

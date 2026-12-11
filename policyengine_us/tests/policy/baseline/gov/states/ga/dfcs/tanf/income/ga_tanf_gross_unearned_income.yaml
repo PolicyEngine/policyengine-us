@@ -1,0 +1,38 @@
+# Georgia DFCS TANF Policy Manual, Chart 1530.1 (Treatment of Income by Income Type)
+
+- name: Case 1, investment interest is excluded.
+  period: 2025-01
+  input:
+    state_code: GA
+    taxable_interest_income: 1_200  # $100/month
+  output:
+    # Chart 1530.1: Interest, income received on investments, is excluded.
+    ga_tanf_gross_unearned_income: 0
+
+- name: Case 2, military retirement pay counts.
+  period: 2025-01
+  input:
+    state_code: GA
+    military_retirement_pay: 3_600  # $300/month
+  output:
+    # Chart 1530.1: Military Retirement is included.
+    ga_tanf_gross_unearned_income: 300
+
+- name: Case 3, dividends and Social Security count and interest does not.
+  period: 2025-01
+  input:
+    state_code: GA
+    qualified_dividend_income: 600  # $50/month
+    social_security_survivors: 2_400  # $200/month
+    taxable_interest_income: 1_200  # $100/month
+  output:
+    # 50 + 200 = 250
+    ga_tanf_gross_unearned_income: 250
+
+- name: Case 4, child support is budgeted under Section 1645 and is not in this list.
+  period: 2025-01
+  input:
+    state_code: GA
+    child_support_received: 2_400  # $200/month
+  output:
+    ga_tanf_gross_unearned_income: 0

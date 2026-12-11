@@ -107,3 +107,25 @@
   output:
     # MIN(424 - 200, 280) = MIN(224, 280) = 224
     ga_tanf: 224
+
+- name: Net countable income of $200.50 rounds up to $201.
+  period: 2025-01
+  input:
+    ga_tanf_eligible: true
+    ga_tanf_standard_of_need: 356
+    ga_tanf_countable_income: 200.5
+    ga_tanf_family_maximum: 235
+  output:
+    # MIN(356 - 201, 235) = 155
+    ga_tanf: 155
+
+- name: Net countable income of $200.49 rounds down to $200.
+  period: 2025-01
+  input:
+    ga_tanf_eligible: true
+    ga_tanf_standard_of_need: 356
+    ga_tanf_countable_income: 200.49
+    ga_tanf_family_maximum: 235
+  output:
+    # MIN(356 - 200, 235) = 156
+    ga_tanf: 156
