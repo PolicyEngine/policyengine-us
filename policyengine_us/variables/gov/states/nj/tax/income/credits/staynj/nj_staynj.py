@@ -9,11 +9,10 @@ class nj_staynj(Variable):
     definition_period = YEAR
     reference = (
         # N.J.S.A. 54:4-8.75c (P.L. 2024, c. 88, s. 2): 50 percent of property
-        # taxes, up to the maximum
+        # taxes, up to the maximum; N.J.S.A. 54:4-8.75d(b) (s. 3): less
+        # ANCHOR and Senior Freeze
+        # PDF pages 2, 4
         "https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=2",
-        # N.J.S.A. 54:4-8.75d(b) (P.L. 2024, c. 88, s. 3): less ANCHOR and
-        # Senior Freeze
-        "https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=4",
         # FY2027 Appropriations Act: third-quarter-only benefit in 2026 and
         # tax year 2025 terms
         "https://pub.njleg.state.nj.us/Bills/2026/AL26/27_.PDF#page=261",

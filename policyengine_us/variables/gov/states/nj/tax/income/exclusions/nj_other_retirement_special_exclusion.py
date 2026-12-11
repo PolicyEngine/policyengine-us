@@ -9,10 +9,11 @@ class nj_other_retirement_special_exclusion(Variable):
     documentation = "New Jersey other retirement special exclusion"
     definition_period = YEAR
     reference = (
+        # NJ-1040 instructions, line 28b and Worksheet D, "Age Requirement:
+        # 62 or older"
+        # PDF pages 22-23
         "https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=22",
         "https://law.justia.com/codes/new-jersey/2022/title-54a/section-54a-6-15/",
-        # Worksheet D, "Age Requirement: 62 or older"
-        "https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=23",
         # GIT-1 & 2 (January 2026), Special Exclusion
         "https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git1&2.pdf#page=26",
     )

@@ -29,11 +29,11 @@ class nj_gambling_loss_offset(Variable):
         # TB-20(R), Gambling Winnings or Losses
         "https://www.nj.gov/treasury/taxation/pdf/pubs/tb/tb20r.pdf#page=1",
         # 2021 NJ-1040 instructions, reporting losses and line 24
+        # PDF pages 9, 20
         "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=9",
-        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=20",
         # 2026 NJ-1040 instructions, reporting losses and line 24
+        # PDF pages 9, 21
         "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=9",
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=21",
     )
     defined_for = StateCode.NJ
 
