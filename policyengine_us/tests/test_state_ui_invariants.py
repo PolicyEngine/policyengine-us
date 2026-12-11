@@ -68,8 +68,7 @@ Programs. A program lives in a directory named unemployment_insurance or
 unemployment_compensation under gov/states/<st>/<agency>/. Each variable
 <prefix> there that starts with <st>_ and has a <prefix>_monetarily_eligible
 (or else <prefix>_eligible) variable beside it is a program. Its inputs are
-the variables <prefix><suffix> for the suffixes below, so older programs
-(nj_unemployment_insurance) are covered too; weeks claimed fall back to
+the variables <prefix><suffix> for the suffixes below; weeks claimed fall back to
 the shared weeks_unemployed. A test runs only for the programs that have its
 input. Every id in KNOWN_PROGRAMS must be found. PROGRAMS_WITHOUT lists the
 programs that lack each common input, and PROGRAMS_WITH the programs that
@@ -424,7 +423,7 @@ KNOWN_PROGRAMS = set(
     """
     ak_ui al_ui ar_ui az_ui ca_ui co_ui dc_ui fl_ui ga_ui ia_ui id_ui il_ui
     in_ui ks_ui ky_ui la_ui ma_ui md_ui me_ui mi_ui mn_ui mo_ui nc_ui nd_ui
-    ne_ui nh_ui nj_unemployment_insurance nm_ui ny_ui oh_ui ok_ui or_ui pa_ui
+    ne_ui nh_ui nj_ui nm_ui ny_ui oh_ui ok_ui or_ui pa_ui
     ri_ui sc_ui sd_ui tn_ui tx_ui ut_ui va_ui vt_ui wa_ui wi_ui wy_ui
     """.split()
 )
@@ -435,11 +434,11 @@ PROGRAMS_WITHOUT_FIXTURE = {}
 # them. If a list no longer matches, a program's input may use a name the
 # suffixes above do not know: add the suffix, or update the list.
 PROGRAMS_WITHOUT = {
-    "high_quarter": {"ar_ui", "nc_ui", "nj_unemployment_insurance", "oh_ui", "wv_ui"},
+    "high_quarter": {"ar_ui", "nc_ui", "nj_ui", "oh_ui", "wv_ui"},
     "base_period": set(),
     "weekly_earnings": set(),
     "weekly_benefit": set(),
-    "weekly_payable": {"nj_unemployment_insurance"},
+    "weekly_payable": set(),
     "maximum": set(),
 }
 # Programs that have each input few programs have, or a dependency allowance,
@@ -447,11 +446,11 @@ PROGRAMS_WITHOUT = {
 PROGRAMS_WITH = {
     "weekly_hours": {"ut_ui"},
     "base_period_hours": {"or_ui", "wa_ui"},
-    "dependents": {"nj_unemployment_insurance"},
+    "dependents": {"nj_ui"},
     "allowances": set(
         """
         ak_ui ct_ui ia_ui il_ui ma_ui md_ui me_ui mi_ui
-        nj_unemployment_insurance nm_ui oh_ui pa_ui ri_ui
+        nj_ui nm_ui oh_ui pa_ui ri_ui
         """.split()
     ),
 }
@@ -554,11 +553,7 @@ HOURS_ROUTES = {
 # Inputs that put a program's weekly earnings on its partial-benefit path.
 # Without them the program pays nothing on any earnings, so the earnings grid
 # checks nothing.
-PARTIAL_BENEFIT_INPUTS = {
-    "nj_unemployment_insurance": {
-        "nj_unemployment_insurance_working_less_than_full_time": True,
-    },
-}
+PARTIAL_BENEFIT_INPUTS = {}
 # Claims that replace a fixture's wages in the dollar-cap test, because the
 # fixture's claim reaches its duration limit before its dollar cap. In each,
 # the wage-based ceiling binds below the duration-limited amount.

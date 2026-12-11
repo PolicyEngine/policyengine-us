@@ -9,11 +9,9 @@ values:
   2022-01-01: []
   2024-01-01:
     - al_ui
-    - nj_unemployment_insurance
     - ut_ui
   2025-01-01:
     - al_ui
-    - nj_unemployment_insurance
     - ut_ui
   2026-01-01:
     - ak_ui
@@ -47,7 +45,7 @@ values:
     - nd_ui
     - ne_ui
     - nh_ui
-    - nj_unemployment_insurance
+    - nj_ui
     - nm_ui
     - nv_ui
     - ny_ui
