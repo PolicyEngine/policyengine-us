@@ -3,8 +3,6 @@ name: Partner API impact notice
 on:
   pull_request_target:
     types: [opened, reopened, synchronize]
-    paths:
-      - "policyengine_us/tests/policy/baseline/partners/**"
 
 # One notice at a time per PR, so each run reads the state the last one saved.
 concurrency:
@@ -25,35 +23,32 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       STATE_ARTIFACT: partner-api-impact-notice-pr-${{ github.event.pull_request.number }}
     steps:
-      # pull_request_target checks out the base branch: no PR code runs here.
+      # Check both paths of a rename before deciding whether to send a notice.
+      - name: Find changed partner tests
+        id: partner-files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files?per_page=100" \
+            --jq '
+              def partner: startswith("policyengine_us/tests/policy/baseline/partners/");
+              .[] | if (.filename | partner) then .filename
+              elif .status == "renamed" and ((.previous_filename // "") | partner) then .previous_filename
+              else empty end | @json
+            ' > "$RUNNER_TEMP/partner-files.jsonl"
+          if [ -s "$RUNNER_TEMP/partner-files.jsonl" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Use the trusted pull_request_target checkout for the notice helper.
       - name: Checkout repo
+        if: steps.partner-files.outputs.changed == 'true'
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      # GitHub lists a PR's files against its base branch, so a stacked PR that
-      # merges main before its base does lists main's partner changes as its
-      # own. The partner folder at the branch's merge base with main tells the
-      # two apart; without it, every listed partner file is reported.
-      - name: Find changed partner tests
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          set -euo pipefail
-          partners=policyengine_us/tests/policy/baseline/partners
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" \
-            --jq ".[] | select(.filename | startswith(\"${partners}/\")) | {filename, status, sha}" \
-            > partner-files.jsonl
-          if ! { merge_base=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${DEFAULT_BRANCH}...${HEAD_SHA}?per_page=1" \
-              --jq '.merge_base_commit.sha') &&
-            gh api "repos/${GITHUB_REPOSITORY}/git/trees/${merge_base}:${partners}?recursive=1" \
-              > merge-base-tree.json; }; then
-            rm -f merge-base-tree.json
-            echo "::warning::Could not read the partner folder at the merge base; reporting every listed partner file."
-          fi
       # The PR's last notice: when its thread started and which files it listed.
       - name: Restore the last notice
+        if: steps.partner-files.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -65,6 +60,7 @@ jobs:
             echo "::warning::Could not restore the last notice; this push starts a new one."
           fi
       - name: Notify Slack
+        if: steps.partner-files.outputs.changed == 'true'
         id: notice
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -75,8 +71,8 @@ jobs:
           SLACK_PARTNER_CHANNEL_ID: ${{ vars.SLACK_PARTNER_CHANNEL_ID }}
           SLACK_PARTNER_WEBHOOK_URL: ${{ secrets.SLACK_PARTNER_WEBHOOK_URL }}
         run: >-
-          python3 .github/partner_notice.py --files partner-files.jsonl
-          --merge-base-tree merge-base-tree.json --state notice-state/state.json
+          python3 .github/partner_notice.py --files "$RUNNER_TEMP/partner-files.jsonl"
+          --state notice-state/state.json
       - name: Save this notice
         if: steps.notice.outputs.saved == 'true'
         uses: actions/upload-artifact@v4

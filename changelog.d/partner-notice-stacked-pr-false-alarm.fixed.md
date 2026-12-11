@@ -1,1 +1,1 @@
-Stop the partner API impact notice from reporting partner test files that a stacked pull request only received by merging main.
+Use the pull request's changed-file list for partner API impact notices, including renames into or out of the partner test folder.

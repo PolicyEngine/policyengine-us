@@ -6,8 +6,13 @@ notice workflow runs it. These tests replace Slack with a recorder.
 
 from datetime import datetime, timedelta, timezone
 import importlib.util
+import json
+import os
 from pathlib import Path
+import shutil
+import subprocess
 
+import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[3]
@@ -104,64 +109,114 @@ def test_long_file_lists_are_cut_at_twenty():
     assert "...and 5 more" in text
 
 
-def listed_file(filename, sha, status="modified"):
-    return {"filename": filename, "status": status, "sha": sha}
+@pytest.mark.skipif(
+    not shutil.which("bash") or not shutil.which("jq"),
+    reason="The workflow file lookup uses bash and jq",
+)
+@pytest.mark.parametrize("partner_changes", [True, False], ids=["partner", "unrelated"])
+def test_workflow_selects_partner_changes_and_renames(
+    tmp_path, monkeypatch, partner_changes
+):
+    workflow = yaml.safe_load(WORKFLOW.read_text())
+    (job,) = workflow["jobs"].values()
+    lookup = job["steps"][0]
+    assert lookup["id"] == "partner-files"
 
-
-def test_only_files_that_differ_from_the_merge_base_with_main_count():
-    merge_base = notice.merge_base_blobs(
+    # Supply two pages of GitHub file rows without making network requests.
+    gh = tmp_path / "gh"
+    gh.write_text(
+        "#!/bin/sh\nset -eu\n"
+        '[ "$1 $2 $3 $4" = "api --paginate repos/test/repo/pulls/11200/files?per_page=100 --jq" ]\n'
+        'exec jq -r "$5"\n'
+    )
+    gh.chmod(0o755)
+    folder = A.rsplit("/", 1)[0]
+    moved_in = f"{folder}/moved in.yaml"
+    moved_out = f"{folder}/moved out.yaml"
+    renamed = f"{folder}/nested/renamed.yaml"
+    removed = f"{folder}/removed.yaml"
+    unrelated = [
+        {"filename": f"{folder}-examples/test.yaml", "status": "modified"},
         {
-            "truncated": False,
-            "tree": [
-                {"path": "a.yaml", "type": "blob", "sha": "1"},
-                {"path": "b.yaml", "type": "blob", "sha": "2"},
-                {"path": "folder", "type": "tree", "sha": "3"},
-            ],
-        }
-    )
-    C = "policyengine_us/tests/policy/baseline/partners/c.yaml"
-    # A stacked PR that merged main before its base did lists main's change.
-    assert notice.edited([listed_file(A, "1")], merge_base) == []
-    assert notice.edited([listed_file(A, "9"), listed_file(B, "2")], merge_base) == [A]
-    assert notice.edited([listed_file(C, "4", "added")], merge_base) == [C]
-    assert notice.edited([listed_file(B, "2", "removed")], merge_base) == [B]
-    # The base branch has a file that neither main nor the PR's head has.
-    assert notice.edited([listed_file(C, "4", "removed")], merge_base) == []
-
-
-def test_every_listed_file_counts_without_the_merge_base():
-    files = [listed_file(B, "2"), listed_file(A, "1")]
-    assert notice.merge_base_blobs(None) is None
-    assert notice.merge_base_blobs({"truncated": True, "tree": []}) is None
-    assert notice.edited(files, None) == [A, B]
-
-
-def test_main_posts_nothing_when_main_brought_every_listed_file(tmp_path, capsys):
-    files = tmp_path / "partner-files.jsonl"
-    files.write_text('{"filename": "%s", "status": "modified", "sha": "1"}\n' % A)
-    tree = tmp_path / "merge-base-tree.json"
-    tree.write_text(
-        '{"truncated": false, "tree": [{"path": "a.yaml", "type": "blob", "sha": "1"}]}'
-    )
-    state = tmp_path / "notice-state" / "state.json"
-    argv = [
-        "--files",
-        str(files),
-        "--merge-base-tree",
-        str(tree),
-        "--state",
-        str(state),
+            "filename": "docs/after.md",
+            "previous_filename": "docs/before.md",
+            "status": "renamed",
+        },
+        {"filename": "docs/copied.yaml", "previous_filename": A, "status": "copied"},
     ]
-    assert notice.main(argv, {**WEBHOOK}) == 0
-    assert "The PR edits no partner files." in capsys.readouterr().out
-    assert not state.exists()
+    changed = [
+        {"filename": A, "status": "modified"},
+        {"filename": B, "status": "added"},
+        {"filename": removed, "status": "removed"},
+        {
+            "filename": moved_in,
+            "previous_filename": "tests/moved in.yaml",
+            "status": "renamed",
+        },
+        {
+            "filename": "tests/moved out.yaml",
+            "previous_filename": moved_out,
+            "status": "renamed",
+        },
+        {
+            "filename": renamed,
+            "previous_filename": f"{folder}/old.yaml",
+            "status": "renamed",
+        },
+    ]
+    output = tmp_path / "output"
+    output.touch()
+    subprocess.run(
+        ["bash", "-c", lookup["run"]],
+        input=json.dumps(unrelated)
+        + "\n"
+        + json.dumps(changed if partner_changes else []),
+        text=True,
+        check=True,
+        timeout=10,
+        env={
+            **os.environ,
+            "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+            "GITHUB_REPOSITORY": "test/repo",
+            "PR_NUMBER": PR["number"],
+            "RUNNER_TEMP": str(tmp_path),
+            "GITHUB_OUTPUT": str(output),
+        },
+    )
+    files = tmp_path / "partner-files.jsonl"
+    state = tmp_path / "notice-state" / "state.json"
+    messages = []
+    monkeypatch.setattr(
+        notice, "post", lambda url, payload: messages.append(payload["text"])
+    )
+    env = {
+        **WEBHOOK,
+        "PR_NUMBER": PR["number"],
+        "PR_TITLE": PR["title"],
+        "PR_URL": PR["url"],
+        "PR_AUTHOR": PR["author"],
+        "HEAD_SHA": PR["sha"],
+    }
+    assert notice.main(["--files", str(files), "--state", str(state)], env) == 0
+    if partner_changes:
+        expected = sorted([A, B, removed, moved_in, moved_out, renamed])
+        assert output.read_text() == "changed=true\n"
+        assert json.loads(state.read_text())["files"] == expected
+        (message,) = messages
+        assert [
+            line[2:] for line in message.splitlines() if line.startswith("- ")
+        ] == expected
+    else:
+        assert output.read_text() == ""
+        assert messages == []
+        assert not state.exists()
 
 
 def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():
     workflow = yaml.safe_load(WORKFLOW.read_text())
     # PyYAML reads the bare `on` key as True.
     trigger = workflow[True]["pull_request_target"]
-    assert trigger["paths"] == ["policyengine_us/tests/policy/baseline/partners/**"]
+    assert trigger == {"types": ["opened", "reopened", "synchronize"]}
     assert workflow["concurrency"] == {
         "group": "partner-api-impact-notice-${{ github.event.pull_request.number }}",
         "cancel-in-progress": False,
@@ -172,12 +227,15 @@ def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():
         "pull-requests": "read",
     }
     (job,) = workflow["jobs"].values()
+    lookup, checkout, restore, run, save = job["steps"]
+    assert lookup["id"] == "partner-files"
+    assert checkout["with"] == {"persist-credentials": False}
+    assert save["if"] == "steps.notice.outputs.saved == 'true'"
+    for step in [checkout, restore, run]:
+        assert step["if"] == "steps.partner-files.outputs.changed == 'true'"
     for step in job["steps"]:
         # pull_request_target has secrets: never check out or run PR code, and
         # pass PR text through env, not into a shell command.
         assert "ref" not in step.get("with", {}), step["name"]
         assert "github.event.pull_request" not in step.get("run", ""), step["name"]
-    (run,) = [
-        step for step in job["steps"] if "partner_notice.py" in step.get("run", "")
-    ]
     assert run["env"]["PR_TITLE"] == "${{ github.event.pull_request.title }}"
