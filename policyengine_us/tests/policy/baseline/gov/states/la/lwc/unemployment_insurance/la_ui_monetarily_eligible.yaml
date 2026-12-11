@@ -148,7 +148,8 @@
     people:
       claimant:
         # B = H = $1,200 fits, but B < 1.5 x $1,200 = $1,800.
-        # The statutory multiple independently rejects every B = H; UI = $0.
+        # For a positive high quarter, the statutory multiple independently
+        # rejects every B = H; UI = $0.
         la_ui_monetarily_eligible: false
         la_ui: 0
 
