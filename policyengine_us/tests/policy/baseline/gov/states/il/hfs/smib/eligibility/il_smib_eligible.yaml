@@ -1,5 +1,6 @@
 # Illinois SMIB Buy-In Program eligibility tests
-# SMIB pays Part B premiums for AABD, TANF, or SSI recipients who are Medicare eligible
+# SMIB includes QMB, SLIB (SLMB), and QI-1 under 89 Ill. Adm. Code 120.70(b)(1).
+# https://www.dhs.state.il.us/page.aspx?item=18693
 
 - name: SMIB eligible - AABD recipient on Medicare
   period: 2024-01
@@ -32,9 +33,11 @@
         meets_ssi_resource_test: true
         immigration_status: CITIZEN
         medicare_quarters_of_coverage: 40
+        il_aabd_eligible_person: false
     spm_units:
       spm_unit:
         members: [person]
+        il_tanf_eligible: false
     households:
       household:
         members: [person]
@@ -42,16 +45,20 @@
   output:
     is_medicare_eligible: [true]
     is_ssi_eligible: [true]
+    # Full 2024 monthly SSI payment: https://www.ssa.gov/oact/COLA/SSIamts.html
+    ssi: [943]
     il_smib_categorical_eligible: [true]
     il_smib_eligible: [true]
 
-- name: Not eligible - Medicare eligible but not AABD/TANF/SSI
+- name: Not eligible - Medicare eligible but outside all SMIB categories
   period: 2024-01
   input:
     people:
       person:
         age: 67
         medicare_quarters_of_coverage: 40
+        # $2,500 monthly pension is above the 135% FPL QI limit.
+        pension_income: 30000
         # Explicitly disable AABD/SSI eligibility
         il_aabd_eligible_person: false
         is_ssi_aged_blind_disabled: false
@@ -65,6 +72,7 @@
   output:
     is_medicare_eligible: [true]
     il_smib_categorical_eligible: [false]
+    msp_eligible: [false]
     il_smib_eligible: [false]
 
 - name: Not eligible - AABD but not Medicare eligible
@@ -86,3 +94,90 @@
     is_medicare_eligible: [false]
     il_smib_categorical_eligible: [true]
     il_smib_eligible: [false]
+
+# 89 Ill. Adm. Code 120.72-120.73: QMB up to 100% FPL, SLIB above
+# 100% and below 120%, QI-1 from 120% to below 135%.
+# https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200D00730R.html
+# 2026 individual FPL: $15,960/year ($1,330/month).
+# https://aspe.hhs.gov/poverty-guidelines/
+# Illinois pension income disregard: $25 (89 Ill. Adm. Code 120.335(a)(1)).
+# The 2026 standard Part B premium is $202.90 per month.
+# https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles
+- name: SMIB eligible - QMB without another buy-in category
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: 67
+        immigration_status: CITIZEN
+        medicare_quarters_of_coverage: 40
+        # $1,000/month before the income disregard is within QMB.
+        pension_income: 12000
+        il_aabd_eligible_person: false
+        is_ssi_aged_blind_disabled: false
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    msp_category: [QMB]
+    il_smib_categorical_eligible: [false]
+    il_smib_eligible: [true]
+    il_smib_person: [202.90]
+    il_smib: [202.90]
+
+- name: SMIB eligible - SLIB without another buy-in category
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: 67
+        immigration_status: CITIZEN
+        medicare_quarters_of_coverage: 40
+        # $1,500/month less the $25 disregard = $1,475, within SLIB.
+        pension_income: 18000
+        il_aabd_eligible_person: false
+        is_ssi_aged_blind_disabled: false
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    msp_category: [SLMB]
+    il_smib_categorical_eligible: [false]
+    il_smib_eligible: [true]
+    il_smib_person: [202.90]
+    il_smib: [202.90]
+
+- name: SMIB eligible - QI-1 without another buy-in category
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: 67
+        immigration_status: CITIZEN
+        medicare_quarters_of_coverage: 40
+        # $1,700/month less the $25 disregard = $1,675, within QI-1.
+        pension_income: 20400
+        is_medicaid_eligible: false
+        il_aabd_eligible_person: false
+        is_ssi_aged_blind_disabled: false
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    msp_category: [QI]
+    il_smib_categorical_eligible: [false]
+    il_smib_eligible: [true]
+    il_smib_person: [202.90]
+    il_smib: [202.90]
