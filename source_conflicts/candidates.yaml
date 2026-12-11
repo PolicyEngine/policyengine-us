@@ -12765,6 +12765,49 @@ candidates:
     including by repealing the provision that counted it, as for alimony; a doctrine with no statutory basis, such as
     the IRS's general welfare exclusion, doesn't remove it. Social security counts in full by the statute's own
     exception. The state-law half of the clause has its own entry, us-nd:renters-refund-state-income-tax-reductions.
+- id: us-nd:renters-refund-medicare-part-b
+  program: renter-credit
+  years:
+    from: 2025
+    type: tax
+  question: Does the renter's refund deduct unreimbursed Medicare Part B premiums, including directly paid premiums,
+    when the application excludes Medicare from line 10 and lists Part D separately?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-02-08.1(5)(c)-(d)
+    url: https://ndlegis.gov/cencode/t57c02.pdf#page=16
+  - kind: form
+    citation: SFN 24777 (10-2025), line 4 and the instructions for line 10, pages 1 and 2
+    url: https://www.tax.nd.gov/sites/www/files/documents/forms/homestead-disabled-renters/renters-refund-application.pdf#page=1
+  - kind: guidance
+    citation: Property Tax Credits for North Dakota Homeowners and Renters, items 13 and 37, pages 2 and 7
+    url: https://www.tax.nd.gov/sites/www/files/documents/guidelines/homestead-veterans-renters/credits-for-nd-homeowners-renters-guideline.pdf#page=2
+  - kind: guidance
+    citation: IRS Publication 502 (2025), Medicare Part B, page 8
+    url: https://www.irs.gov/pub/irs-prior/p502--2025.pdf#page=8
+  readings:
+    statute: Subdivision (c) counts Social Security benefits in full and deducts unreimbursed medical expenses paid by the
+      applicant or a dependent. Subdivision (d) adopts the state income-tax definition. Guideline item 13 adopts the
+      federal income-tax meaning of medical expenses, confirmed for renters by item 37; Publication 502 includes
+      Medicare Part B premiums as medical expenses.
+    other: SFN 24777 line 4 reports the applicant and spouse's Social Security net of Medicare. Line 10 excludes
+      Medicare from insurance premiums and lists Part D separately. The literal form therefore omits directly paid
+      Part B premiums not withheld from applicant or spouse Social Security.
+  example: With $30,000 of counted wages only and $1,200 of directly paid Part B, income under the statutory definition
+    is $28,800; the literal application yields $30,000. When Part B is withheld from the applicant's gross Social
+    Security, the form's net line 4 may achieve the same reduction instead of line 10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/property/renters_refund/nd_renters_refund_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10270
+  state: ruled
+  note: Preserve the statutory calculation of gross Social Security less unreimbursed Part B, including dependents'
+    direct payments. The form shortcut cannot override the definition of medical expenses. The supplied Schedule A
+    marker and the filer-only marker restore a dependent's omitted premiums, without double counting pooled subtotals.
+    The initial implementation pin uses a false value for cites_entry because the implementation file does not name
+    this id until the follow-up adds the registered marker.
 - id: us-nd:renters-refund-state-income-tax-reductions
   program: renter-credit
   years:

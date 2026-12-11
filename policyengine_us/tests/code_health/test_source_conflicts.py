@@ -128,6 +128,7 @@ CONFLICT_COMMENT_RE = re.compile(
 # or raise its line here in the same PR, and the line goes when the marker lands
 # (CONTRIBUTING.md, "Source conflicts"). A lower count must be recorded here too.
 KNOWN_UNMARKED: dict[str, int] = {
+    "policyengine_us/variables/gov/states/nd/tax/property/renters_refund/nd_renters_refund_income.py": 1,
     "policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/income_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/main.yaml": 1,
     "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/additional.yaml": 1,
@@ -863,6 +864,18 @@ def test_candidates_are_not_yet_registered():
     assert not registered, (
         f"These are registered now; delete them from candidates.yaml: {registered}"
     )
+
+
+def test_nd_renters_refund_candidate_can_be_pinned_without_citing_entry():
+    global_id = "us-nd:renters-refund-medicare-part-b"
+    candidate = next((item for item in _candidates() if item["id"] == global_id), None)
+    if candidate is None:
+        return  # registered implementations are checked by the marker tests
+    for path in candidate["pe_us"]["code"]:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), (
+            f"{path}: the initial implementation pin uses cites_entry: false; "
+            "do not cite the id until the registered marker is added."
+        )
 
 
 @pytest.mark.parametrize(

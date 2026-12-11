@@ -6,15 +6,10 @@ subsets, direct/decomposed premium inputs, spouses, dependents and separate
 tax units.
 Premium inputs use payer attribution: a person's inputs include all premiums
 that person paid, including family coverage regardless of who is covered.
-The federal conservation properties generate each deduction within the
-deducting person's paid premiums, including eligible long-term care premiums.
-Supplied filer deductions stay within the head's and spouse's paid pool.
-The independent accounting invariant is that Schedule A's premium base plus
-every self-employed health insurance deduction never exceeds premiums paid.
-Non-premium medical expenses must remain available in full before the floor.
-This accounting identity retains the existing inclusion of undeducted
-dependent-paid premiums. Section 213(a) allows parents only expenses they paid;
-the broader payer-attribution correction needs separate coverage.
+The conservation properties track filer-paid medical premiums and eligible
+long-term care premiums, which are recorded on the insured person. The
+self-employed exclusion is bounded to the corresponding pool. Every member's
+nonpremium expenses remain in the subtotal.
 
 Examples use small vectorized simulations and a shared read-only reference
 system. Supplied and computed subtotal scenarios use separate simulations to
@@ -158,33 +153,19 @@ def _simulation(members, reference_system, deductions=None):
 
 
 def _assert_conservation(members, simulation):
-    paid = np.array(
-        [
-            sum(person["premiums"] + person.get("long_term_care", 0) for person in unit)
-            for unit in members
-        ]
-    )
     eligible_paid = np.array(
         [
-            sum(
-                person["premiums"] + _eligible_long_term_care(person) for person in unit
-            )
+            sum(person["premiums"] for person in unit[:2])
+            + sum(_eligible_long_term_care(person) for person in unit)
             for unit in members
         ]
     )
     other = np.array([sum(person["other"] for person in unit) for unit in members])
-    medical_base = simulation.calculate("itemized_medical_expenses", PERIOD).astype(
-        np.float64
-    )
-    se_deduction = simulation.calculate(
-        "self_employed_health_insurance_ald", PERIOD
-    ).astype(np.float64)
+    medical_base = simulation.calculate("itemized_medical_expenses", PERIOD)
+    se_deduction = simulation.calculate("self_employed_health_insurance_ald", PERIOD)
     dependent_deductions = simulation.calculate(
         "dependents_self_employed_health_insurance_ald", PERIOD
-    ).astype(np.float64)
-    all_deductions = se_deduction + dependent_deductions
-    schedule_a_premium_use = medical_base - other
-
+    )
     flat_people = [person for unit in members for person in unit]
     medical_premiums = np.array([person["premiums"] for person in flat_people])
     eligible_care = np.array(
@@ -223,13 +204,18 @@ def _assert_conservation(members, simulation):
     np.testing.assert_allclose(
         medical_excluded + care_excluded, person_deductions, rtol=0, atol=0.01
     )
-    # Preserve every non-premium expense and every eligible premium nobody
-    # deducts, including premiums above a dependent's earned income limit.
-    # Model arrays use float32, so compare the combined uses within one cent.
+    dependent_care_excluded = np.array(
+        [
+            care_excluded[start + 2 : end].sum()
+            for start, end in zip(unit_starts, unit_ends)
+        ]
+    )
     assert (medical_base >= other - 0.01).all()
-    assert (schedule_a_premium_use + all_deductions <= paid + 0.01).all()
     np.testing.assert_allclose(
-        schedule_a_premium_use + all_deductions, eligible_paid, rtol=0, atol=0.01
+        medical_base - other + se_deduction + dependent_care_excluded,
+        eligible_paid,
+        rtol=0,
+        atol=0.01,
     )
 
 
@@ -331,7 +317,11 @@ def nj_dependent_expenses(draw):
 
 
 nj_units = st.lists(
-    st.lists(nj_dependent_expenses(), min_size=2, max_size=4),
+    st.tuples(
+        # The parent's own premiums, then the dependents.
+        st.integers(0, 25_000),
+        st.lists(nj_dependent_expenses(), min_size=2, max_size=4),
+    ),
     min_size=2,
     max_size=4,
 )
@@ -339,10 +329,14 @@ nj_units = st.lists(
 
 def _nj_simulation(members, reference_system):
     people, tax_units, households, marital_units = {}, {}, {}, {}
-    for unit_index, unit in enumerate(members):
+    for unit_index, (parent_premiums, unit) in enumerate(members):
         parent = f"parent_{unit_index}"
         names = [parent]
-        people[parent] = {"age": {PERIOD: 40}}
+        people[parent] = {
+            "age": {PERIOD: 40},
+            "medicare_enrolled": {PERIOD: False},
+            "health_insurance_premiums": {PERIOD: parent_premiums},
+        }
         marital_units[f"parent_marital_unit_{unit_index}"] = {"members": [parent]}
         for person_index, person in enumerate(unit):
             name = f"dependent_{unit_index}_{person_index}"
@@ -384,47 +378,33 @@ def _nj_simulation(members, reference_system):
 @settings(max_examples=12, deadline=None, derandomize=True)
 @example(
     members=[
-        [
-            dict(premiums=0, other=0, deduction=1_000),
-            dict(premiums=1_000, other=0, deduction=0),
-        ],
-        [
-            dict(premiums=300, other=200, deduction=800),
-            dict(premiums=500, other=100, deduction=0),
-        ],
+        (
+            0,
+            [
+                dict(premiums=0, other=0, deduction=1_000),
+                dict(premiums=1_000, other=0, deduction=0),
+            ],
+        ),
+        (
+            300,
+            [
+                dict(premiums=300, other=200, deduction=800),
+                dict(premiums=500, other=100, deduction=0),
+            ],
+        ),
     ]
 )
 @given(members=nj_units)
-def test_nj_excludes_each_dependents_deduction_only_from_their_own_premiums(
-    reference_system, members
-):
+def test_nj_excludes_dependents_own_premiums_and_deductions(reference_system, members):
     simulation = _nj_simulation(members, reference_system)
-    paid = np.array([sum(person["premiums"] for person in unit) for unit in members])
-    other = np.array([sum(person["other"] for person in unit) for unit in members])
-    person_exclusions = [
-        [min(person["deduction"], person["premiums"]) for person in unit]
-        for unit in members
-    ]
-    for unit, exclusions in zip(members, person_exclusions):
-        assert all(
-            0 <= exclusion <= person["premiums"]
-            for person, exclusion in zip(unit, exclusions)
-        )
-    excluded = np.array([sum(exclusions) for exclusions in person_exclusions])
+    parent_paid = np.array([parent_premiums for parent_premiums, _ in members])
+    other = np.array([sum(person["other"] for person in unit) for _, unit in members])
     nj_deduction = simulation.calculate("nj_medical_expense_deduction", PERIOD)
-    # The dependents' separate SE deductions are on their own returns, with
-    # their income (nj_agi leaves both out), so the parent's deduction does
-    # not add them.
-    actual_exclusion = paid + other - nj_deduction
 
-    # C.54A:3-3(c)(3) excludes only amounts separately deducted. Each person's
-    # exclusion is bounded before summation, so no ALD can consume a different
-    # person's premiums. This property also covers ALDs above own paid costs.
-    # https://pub.njleg.gov/bills/9899/PL99/222_.HTM
-    assert (actual_exclusion >= 0).all()
-    assert (actual_exclusion <= excluded).all()
-    np.testing.assert_array_equal(actual_exclusion, excluded)
-    np.testing.assert_array_equal(nj_deduction, paid + other - excluded)
+    # Worksheet F lines 1 and 5 exclude the dependents' own premiums and
+    # their separate deductions.
+    # https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25
+    np.testing.assert_array_equal(nj_deduction, parent_paid + other)
 
 
 # Flat strategies keep generation small while varying independent caller
@@ -485,8 +465,8 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         "nm_medical_expense_exemption": [],
     }
     accounting = {
-        "main_base": [],
-        "gross": [],
+        "filer_base": [],
+        "filer_gross": [],
         "other": [],
         "filer_premiums": [],
         "excluded": [],
@@ -500,17 +480,19 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         other = [0 if subtotal_only else case["other"][i] for i in person_indices]
         deduction = case["deduction"] if with_se_deduction else 0
         filer_premiums = premiums[0] + (premiums[1] if joint else 0)
+        # Person 2, always present, is the dependent.
+        dependent_premiums = premiums[-1]
         excluded = min(filer_premiums, max(0, deduction))
-        gross = sum(premiums) + sum(other)
+        # What the filers paid: their premiums and every member's other costs.
+        filer_gross = filer_premiums + sum(other)
         supplied = case["subtotal_mode"] != "derived"
         # Caller subtotals are independent of their component inputs and SE
-        # deduction. The oracle preserves the supplied amount exactly as main
-        # does; only the computed path restores an applied federal exclusion.
-        main_base = case["subtotal"] if supplied else gross
-        # The credit (NMSA 7-2-18.13) takes expenses of $28,000 or more; the
-        # exemption (NMSA 7-2-5.9(A)) takes expenses that "exceed" $28,000.
-        senior_eligible = case["age"] >= 65 and main_base >= 28_000
-        senior_exemption_eligible = case["age"] >= 65 and main_base > 28_000
+        # deduction. North Dakota restores dependent premiums only on
+        # the computed path; the supplied path uses the legacy paid subtotal.
+        filer_base = case["subtotal"] if supplied else filer_gross
+        nd_base = case["subtotal"] if supplied else filer_gross + dependent_premiums
+        senior_eligible = case["age"] >= 65 and filer_base >= 28_000
+        senior_exemption_eligible = case["age"] >= 65 and filer_base > 28_000
         denominator = 2 if case["filing_status"] == "SEPARATE" else 1
 
         for state in ("ND", "NM"):
@@ -565,17 +547,17 @@ def _state_simulation(cases, reference_system, with_se_deduction):
             tax_units[unit_name] = tax_unit
             spm_units[unit_name] = {"members": names, "tanf": {PERIOD: 0}}
             households[unit_name] = {"members": names, "state_code": {PERIOD: state}}
-            accounting["main_base"].append(main_base)
-            accounting["gross"].append(gross)
+            accounting["filer_base"].append(filer_base)
+            accounting["filer_gross"].append(filer_gross)
             accounting["other"].append(sum(other))
             accounting["filer_premiums"].append(filer_premiums)
             accounting["excluded"].append(excluded)
             accounting["applied_exclusion"].append(0 if supplied else excluded)
-            # This independent accounting oracle reproduces main's state
-            # outputs from its paid-cost base rather than reading this head's
-            # medical subtotal or excluded-premium calculations as expectations.
+            # This independent accounting oracle derives the state outputs
+            # from the paid-cost bases rather than reading the model's
+            # medical subtotal or excluded-premium calculations.
             expectations["nd_renters_refund_income"].append(
-                max(0, case["income"] - main_base) if state == "ND" else 0
+                max(0, case["income"] - nd_base) if state == "ND" else 0
             )
             expectations["nm_medical_expense_credit"].append(
                 2_800 / denominator
@@ -620,7 +602,7 @@ def _assert_state_outputs(cases, reference_system, with_se_deduction):
             applied_exclusion, accounting["applied_exclusion"]
         )
         np.testing.assert_array_equal(
-            medical_base + applied_exclusion, accounting["main_base"]
+            medical_base + applied_exclusion, accounting["filer_base"]
         )
         if not supplied:
             excluded = simulation.calculate(
@@ -630,7 +612,9 @@ def _assert_state_outputs(cases, reference_system, with_se_deduction):
             # capped premium exclusion is restored. These bounds deliberately
             # do not constrain an independent caller-supplied subtotal.
             np.testing.assert_array_equal(excluded, accounting["excluded"])
-            np.testing.assert_array_equal(medical_base + excluded, accounting["gross"])
+            np.testing.assert_array_equal(
+                medical_base + excluded, accounting["filer_gross"]
+            )
             assert (excluded >= 0).all()
             assert (excluded <= np.array(accounting["filer_premiums"])).all()
             assert (medical_base >= np.array(accounting["other"])).all()
@@ -657,7 +641,7 @@ def _assert_state_outputs(cases, reference_system, with_se_deduction):
     ]
 )
 @given(cases=state_units)
-def test_state_paid_cost_bases_match_main_without_se_deduction(reference_system, cases):
+def test_state_paid_cost_bases_without_se_deduction(reference_system, cases):
     _assert_state_outputs(cases, reference_system, with_se_deduction=False)
 
 
@@ -686,7 +670,5 @@ def test_state_paid_cost_bases_match_main_without_se_deduction(reference_system,
     ]
 )
 @given(cases=state_units)
-def test_state_paid_cost_bases_preserve_main_inputs_with_se_deduction(
-    reference_system, cases
-):
+def test_state_paid_cost_bases_with_se_deduction(reference_system, cases):
     _assert_state_outputs(cases, reference_system, with_se_deduction=True)
