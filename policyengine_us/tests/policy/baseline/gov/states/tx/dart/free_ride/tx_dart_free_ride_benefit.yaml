@@ -9,8 +9,8 @@
         members: [child]
         state_code: TX
   output:
-    # $126 monthly pass * 12 months = $1,512 annual benefit
-    tx_dart_free_ride_benefit: 1_512
+    # 2 x $96 + 10 x $126 = $1,452 annual benefit
+    tx_dart_free_ride_benefit: 1_452
 
 - name: Child exactly 5 years old does not receive free ride benefit
   period: 2025
@@ -68,7 +68,7 @@
         members: [parent1, parent2, child1, child2]
         state_code: TX
   output:
-    tx_dart_free_ride_benefit: [0, 0, 1_512, 0]
+    tx_dart_free_ride_benefit: [0, 0, 1_452, 0]
 
 - name: Infant under 1 year old receives free ride benefit
   period: 2025
@@ -81,8 +81,8 @@
         members: [infant]
         state_code: TX
   output:
-    # $126 monthly pass * 12 months = $1,512 annual benefit
-    tx_dart_free_ride_benefit: 1_512
+    # 2 x $96 + 10 x $126 = $1,452 annual benefit
+    tx_dart_free_ride_benefit: 1_452
 
 - name: Child at age 4 boundary receives free ride benefit
   period: 2025
@@ -95,8 +95,8 @@
         members: [child]
         state_code: TX
   output:
-    # $126 monthly pass * 12 months = $1,512 annual benefit
-    tx_dart_free_ride_benefit: 1_512
+    # 2 x $96 + 10 x $126 = $1,452 annual benefit
+    tx_dart_free_ride_benefit: 1_452
 
 - name: Elderly person does not receive free ride benefit
   period: 2025
@@ -128,5 +128,5 @@
         members: [parent, child1, child2, child3]
         state_code: TX
   output:
-    # Each eligible child gets $1,512 annual benefit
-    tx_dart_free_ride_benefit: [0, 1_512, 1_512, 1_512]
+    # Each eligible child gets $1,452 annual benefit
+    tx_dart_free_ride_benefit: [0, 1_452, 1_452, 1_452]

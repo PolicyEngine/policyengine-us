@@ -4,7 +4,7 @@
     state_code: TX
     age: 68
   output:
-    tx_dart_reduced_fare_benefit: 756  # ($126 - $63) * 12 months
+    tx_dart_reduced_fare_benefit: 726  # 2 x ($96 - $48) + 10 x ($126 - $63)
 
 - name: Eligible child receives annual benefit
   period: 2025
@@ -12,7 +12,7 @@
     state_code: TX
     age: 10
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Eligible disabled person receives benefit
   period: 2025
@@ -21,7 +21,7 @@
     age: 45
     is_disabled: true
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Eligible veteran receives benefit
   period: 2025
@@ -30,7 +30,7 @@
     age: 35
     is_veteran: true
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Eligible student receives benefit
   period: 2025
@@ -39,7 +39,7 @@
     age: 20
     is_full_time_student: true
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: SNAP recipient receives benefit
   period: 2025
@@ -48,7 +48,7 @@
     age: 40
     snap: 300
   output:
-    tx_dart_reduced_fare_benefit: 756
+    tx_dart_reduced_fare_benefit: 726
 
 - name: Non-eligible adult receives no benefit
   period: 2025
@@ -123,7 +123,7 @@
         members: [veteran_parent, spouse, child, senior]
         state_code: TX
   output:
-    tx_dart_reduced_fare_benefit: [756, 0, 756, 756]
+    tx_dart_reduced_fare_benefit: [726, 0, 726, 726]
 
 - name: Household on TANF all members receive benefit
   period: 2025
@@ -142,4 +142,4 @@
         members: [parent, child]
         state_code: TX
   output:
-    tx_dart_reduced_fare_benefit: [756, 756]
+    tx_dart_reduced_fare_benefit: [726, 726]
