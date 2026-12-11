@@ -220,3 +220,48 @@
     ca_sf_caap_budget_unit_size: 1
     # GA size-1 grant ($578), NOT the PAES size-1 grant ($714).
     ca_sf_caap_max_grant: 578
+
+# CAAP Eligibility Manual, section 99.3-1, revised October 1, 2026.
+- name: October 2026 GA grant for a two-person unit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person2: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+    households:
+      household:
+        members: [person1, person2]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+  output:
+    ca_sf_caap_budget_unit_size: 2
+    ca_sf_caap_max_grant: 1_055
+
+- name: October 2026 GA grant for the largest charted family size.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {immigration_status: {2026: CITIZEN}}
+      person2: {immigration_status: {2026: CITIZEN}}
+      person3: {immigration_status: {2026: CITIZEN}}
+      person4: {immigration_status: {2026: CITIZEN}}
+      person5: {immigration_status: {2026: CITIZEN}}
+      person6: {immigration_status: {2026: CITIZEN}}
+      person7: {immigration_status: {2026: CITIZEN}}
+      person8: {immigration_status: {2026: CITIZEN}}
+      person9: {immigration_status: {2026: CITIZEN}}
+      person10: {immigration_status: {2026: CITIZEN}}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+  output:
+    ca_sf_caap_budget_unit_size: 10
+    ca_sf_caap_max_grant: 2_509

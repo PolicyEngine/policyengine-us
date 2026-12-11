@@ -384,3 +384,66 @@
     ca_sf_caap_max_grant: 578
     ca_sf_caap_countable_income: 300
     ca_sf_caap: 278
+
+- name: September 2026 single adult still receives the previous GA maximum.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    ca_sf_caap_max_grant: 578
+    ca_sf_caap: 578
+
+- name: October 2026 single adult receives the increased GA maximum.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    # CAAP Eligibility Manual, section 99.3-1, revised 10/1/26.
+    ca_sf_caap_max_grant: 588
+    ca_sf_caap: 588
+
+- name: October 2026 income between the old and new GA maximum is eligible.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        social_security: {2026: 6_996}  # $583/month
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_cash_assets: {2026: 0}
+  output:
+    # SEC. 20.7-21(i): $588 maximum less $583 unearned income = $5.
+    ca_sf_caap_income_eligible: true
+    ca_sf_caap: 5

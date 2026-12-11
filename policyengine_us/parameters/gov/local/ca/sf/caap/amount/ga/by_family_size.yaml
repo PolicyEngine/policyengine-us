@@ -8,27 +8,41 @@ metadata:
   breakdown_labels:
     - Family size
   reference:
+    - title: CAAP Eligibility Manual, 99.3-1 Maximum GA Grant Amount (Revised 10/1/26)
+      href: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=559
     - title: CAAP Eligibility Manual, 99.3-1 Maximum GA Grant Amount (Revised 10/1/24)
       href: https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf#page=487
-    - title: SF Administrative Code SEC. 20.7-21(a) Computation and Payment of Aid Grants; Amounts Payable
-      href: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-65352
+    - title: SF Administrative Code SEC. 20.7-21(a) and (f) Computation and Payment of Aid Grants; Amounts Payable
+      href: https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-56171
+# Effective October 1, 2026, the GA table reflects the 1.8% CalWORKs MAP
+# increase under SEC. 20.7-21(f), as published in manual section 99.3-1.
 1:
   2024-10-01: 578
+  2026-10-01: 588
 2:
   2024-10-01: 1_036
+  2026-10-01: 1_055
 3:
   2024-10-01: 1_166
+  2026-10-01: 1_187
 4:
   2024-10-01: 1_390
+  2026-10-01: 1_415
 5:
   2024-10-01: 1_583
+  2026-10-01: 1_611
 6:
   2024-10-01: 1_774
+  2026-10-01: 1_806
 7:
   2024-10-01: 1_949
+  2026-10-01: 1_984
 8:
   2024-10-01: 2_127
+  2026-10-01: 2_165
 9:
   2024-10-01: 2_294
+  2026-10-01: 2_335
 10:
   2024-10-01: 2_465
+  2026-10-01: 2_509
