@@ -333,8 +333,10 @@ def test_second_quarter_links_to_the_consecutive_pair_and_the_count():
     assert fits([13_107_199], [13_107_199], [0], [13_107_199], short=True).tolist() == [
         True
     ]
-    # S = 0 also means Q <= 1, in both modes.
-    assert fits([10_000_00], [10_000_00], [0], q=[2], short=True).tolist() == [False]
+    # S = 0 also means Q <= 1. At $131,072.02, the reading allowance on
+    # B >= H + a cent would otherwise admit Q = 2 in the default mode.
+    assert fits([13_107_202], [13_107_202], [0], q=[2]).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], [0], q=[2], short=True).tolist() == [False]
     assert fits([10_000_00], [10_000_00], [0], q=[1], short=True).tolist() == [True]
     # Q = 1 means S = 0. One cent of S passes H + S <= B's allowance at
     # $131,072.02, but it is a second quarter with wages.
@@ -591,7 +593,7 @@ def test_quarters_with_wages_lower_bound_allows_reading_error():
     assert fits([13_107_214], [13_107_207], q=[8], n=8).tolist() == [True]
 
 
-def test_base_period_wages_that_can_fall_short_drop_only_lower_bounds():
+def test_base_period_wage_shortfall_preserves_remaining_bounds():
     # A Texas repeat claimant: $24,000 of benefit wage credits in three
     # quarters, under a $30,000 high quarter whose wages qualified a claim.
     assert fits([24_000_00], [30_000_00], q=[3]).tolist() == [False]
