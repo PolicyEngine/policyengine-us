@@ -205,3 +205,144 @@
     # Family size 3: GIC = $424 × 1.85 = $784.40
     # Gross: $785 > $784.40 ❌ FAILS gross test
     ga_tanf_income_eligible: false
+
+- name: An applicant's child support counts in the standard of need test.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 5_400  # $450/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784.40, SON = $424
+    # Gross: $450 <= $784.40 passes
+    # Net: $450 >= $424 fails
+    ga_tanf_income_eligible: false
+
+- name: An applicant's child support counts in the gross income ceiling test.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_800  # $400/month
+        child_support_received: 4_800  # $400/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784.40
+    # Gross: $400 + $400 = $800 > $784.40 fails
+    ga_tanf_income_eligible: false
+
+- name: A recipient's child support is collected by the state and stays out of both tests.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_800  # $400/month
+        child_support_received: 4_800  # $400/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Gross: $400 <= $784.40 passes
+    # Net: $400 - $250 = $150 < $424 passes
+    ga_tanf_income_eligible: true
+
+- name: Investment interest alone does not count in either test.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        taxable_interest_income: 12_000  # $1,000/month
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Family size 2: GIC = $658.60
+    # Chart 1530.1 excludes interest, so gross and net income are $0.
+    ga_tanf_income_eligible: true
+
+- name: Rounding boundary, net income of $423.50 rounds up to the standard of need.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        social_security_disability: 5_082  # $423.50/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: SON = $424
+    # Net: $423.50 rounds to $424, which is not below $424
+    ga_tanf_income_eligible: false
+
+- name: Rounding boundary, net income of $423.49 rounds down and passes.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        social_security_disability: 5_081.88  # $423.49/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Net: $423.49 rounds to $423 < $424
+    ga_tanf_income_eligible: true

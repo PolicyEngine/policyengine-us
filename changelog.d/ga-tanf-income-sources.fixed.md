@@ -1,0 +1,1 @@
+Georgia TANF now uses its own income rules: it excludes investment interest and a student child's wages, counts military retirement and workers' compensation, budgets an applicant's child support in the income tests only, and rounds net countable income to the nearest dollar.

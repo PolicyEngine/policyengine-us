@@ -147,9 +147,10 @@
         state_code: GA
   output:
     # No work expense (no earnings)
-    # No childcare deduction applies to unearned
-    # Countable: $150
-    ga_tanf_countable_income: 150
+    # Section 1645: child support counts in the income tests at application
+    # and stays out of the grant budget
+    # Countable: $0
+    ga_tanf_countable_income: 0
 
 - name: Mixed earned and unearned, childcare deduction applies to earned only.
   period: 2025-01
@@ -173,6 +174,32 @@
     # Earned after work: $500 - $250 = $250
     # Childcare (max $200): $200
     # Net earned: max($250 - $200, 0) = $50
-    # Unearned: $100
-    # Total countable: $50 + $100 = $150
-    ga_tanf_countable_income: 150
+    # Section 1645: child support ($100) stays out of the grant budget
+    # Total countable: $50
+    ga_tanf_countable_income: 50
+
+- name: Earnings and Social Security count; interest and child support stay out.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_200  # $350/month
+        taxable_interest_income: 600  # $50/month
+        child_support_received: 2_400  # $200/month
+      person2:
+        age: 10
+        social_security_survivors: 2_400  # $200/month
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Earned: $350 - $250 = $100
+    # Unearned: $200 Social Security
+    # Chart 1530.1 excludes interest; Section 1645 keeps child support out
+    # of the grant budget.
+    ga_tanf_countable_income: 300

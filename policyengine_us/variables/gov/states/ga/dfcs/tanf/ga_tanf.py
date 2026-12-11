@@ -10,12 +10,15 @@ class ga_tanf(Variable):
     reference = (
         "https://rules.sos.ga.gov/gac/290-2-28",
         "https://pamms.dhs.ga.gov/dfcs/tanf/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
     )
     defined_for = "ga_tanf_eligible"
 
     def formula(spm_unit, period, parameters):
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
-        countable_income = spm_unit("ga_tanf_countable_income", period)
+        # Section 1605: net countable income is rounded to the nearest
+        # dollar, with 50 cents rounded up.
+        countable_income = np.floor(spm_unit("ga_tanf_countable_income", period) + 0.5)
         family_maximum = spm_unit("ga_tanf_family_maximum", period)
 
         # Benefit = MIN(Standard of Need - Countable Income, Family Maximum)
