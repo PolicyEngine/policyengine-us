@@ -2783,7 +2783,7 @@ programs:
     verified_years: "2026"
 
   - id: ok_ui
-    name: Oklahoma UI
+    name: Oklahoma Unemployment Insurance
     full_name: Oklahoma Unemployment Insurance
     category: Benefits
     agency: Oklahoma Employment Security Commission
@@ -2791,7 +2791,7 @@ programs:
     coverage: OK
     variable: ok_ui
     parameter_prefix: gov.states.ok.oesc.unemployment_insurance
-    verified_years: "2022-2026"
+    verified_years: "2026-2027"
 
   - id: ut_ui
     name: Utah UI

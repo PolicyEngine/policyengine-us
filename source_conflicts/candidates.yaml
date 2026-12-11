@@ -15838,12 +15838,15 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ok/tax/payroll/unemployment/taxable_wage_base.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_monetarily_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10700
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
   state: ruled
   note: PE-US uses $24,200 for 2026. Section 1-223 picks the share by the conditional factor in place during the year,
     and OESC's notice gives factor A for 2026, so the 41.25% share applies; OESC's $25,000 matches the share that factor
-    A carried before Senate Bill 911 took effect.
+    A carried before Senate Bill 911 took effect. The Oklahoma UI monetary test in 40 O.S. § 2-207(B) reads the same
+    parameter, so in 2026 total base-period wages of $24,200 or more, with any taxable wages, meet it.
 - id: us-or:2026-standard-deduction-agency-figures
   program: income-tax
   years:
@@ -28815,6 +28818,67 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ok:ui-2026-handbook-example-maximum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does a $14,000 highest taxable-wage quarter produce the statutory $608 weekly benefit, although the 2026 handbook says $608.70 exceeds the maximum?
+  sources:
+  - kind: statute
+    citation: 40 O.S. §§ 2-102 and 2-104(A), Oklahoma Statutes Title 40, PDF pages 54-55
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=54
+  - kind: manual
+    citation: OESC Claimant Handbook OES-339 (Rev. 06-3-2026), page 4
+    url: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4
+  readings:
+    statute: One twenty-third of $14,000 is $608.70, § 2-102 rounds it down to $608, and $608 is below the published 2026 maximum of $649.
+    other: The handbook example says $608.70 exceeds the maximum and would be adjusted to the maximum.
+  example: A claimant with $14,000 in the highest taxable-wage quarter receives $608 under the statute, not the $649 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine follows the current statute and OESC's separately published $649 maximum for 2026. The same handbook page gives $649 as the 2026 maximum. The example's result held in 2025, when the maximum weekly benefit amount was $541.
+- id: us-ok:ui-duration-claims-increments
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Under 40 O.S. § 1-231(B)(1)(b), does a 13-week average of continued claims above 5,000 add two weeks to the 16-week duration before it reaches a full 15,000-claim increment above 5,000?
+  sources:
+  - kind: statute
+    citation: 40 O.S. § 1-231, Oklahoma Statutes Title 40, PDF pages 53-54
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=53
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2025
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Important-Numbers-2025.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2026
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2027
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Oklahoma Unemployment Insurance Weekly Claims Data
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/documents/labor-market/ok-weekly-claims-unemployment-insurance-nsa.xlsx
+  readings:
+    statute: Section 1-231(B)(1) gives "Sixteen (16) weeks if the state's average unemployment insurance claims are at or below five thousand (5,000) claims" and adds two weeks "for each fifteen thousand (15,000) increments if the state's average unemployment insurance claims are above five thousand (5,000) claims", up to 20 weeks. Counting a started increment, any average above 5,000 gives 18 weeks. The 13-week averages in OESC's weekly claims data are 10,379.85 for 2025, 11,454.23 for 2026 and 10,596.77 for 2027.
+    other: OESC's maximum benefit amounts equal 16 times the maximum weekly benefit amount ($8,656 = 16 x $541 for 2025, $10,384 = 16 x $649 for 2026, $11,248 = 16 x $703 for 2027), as do its maximum benefit wage charges (3 x 16 x the maximum weekly benefit amount), so OESC adds weeks only for full 15,000-claim increments.
+  example: For a 2026 claim at the $649 maximum weekly benefit amount, 16 weeks give a $10,384 maximum benefit amount and 18 weeks give $11,682.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ok/oesc/unemployment_insurance/duration/weeks_by_average_continued_claims.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine adds two weeks for each full 15,000 claims above 5,000, giving 16 weeks below an average of 20,000, 18 weeks from 20,000 and 20 weeks from 35,000, and 16 weeks for 2025 to 2027 as OESC applies. Counting increments from zero (18 weeks from 15,000, 20 from 30,000) would leave the 5,000 figure with no effect. Every July-to-September average from 2022 through 2026 is below 15,000, where both readings give 16 weeks.
 - id: us-pa:ui-dependent-allowance-both-spouses
   program: unemployment-insurance
   years:
