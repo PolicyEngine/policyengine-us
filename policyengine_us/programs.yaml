@@ -678,6 +678,29 @@ programs:
     verified_start_year: 2024
     notes: 2014 PTC calculations use supplied MAGI and coverage eligibility; 2014-2017 benchmark premiums use estimates from 2018 rating-area premiums.
 
+  - id: medicare_part_d_lis
+    name: Medicare Part D Extra Help
+    full_name: Medicare Part D Low-Income Subsidy (Extra Help)
+    category: Healthcare
+    agency: HHS
+    status: partial
+    coverage: US
+    variable: part_d_lis
+    parameter_prefix: gov.hhs.medicare.part_d.low_income_subsidy
+    verified_start_year: 2006
+    notes: >-
+      Models eligibility (countable income below 150% of the poverty
+      guideline and resources within the CPI-indexed limits, or deemed
+      eligibility through full-benefit federal Medicaid, SSI, Medicare
+      Savings Programs, or a prior July–December determination). Part D
+      enrollees with qualifying Medicaid, SSI, reported Medicare Savings
+      Program participation, or carryover receive the subsidy automatically.
+      Using current Medicare Savings Program eligibility as a proxy or
+      qualifying through the income and resource tests requires LIS take-up,
+      which defaults to true. Valuation uses the Trustees' average payment
+      per subsidy enrollee, prorated for a first application with a known
+      start month.
+
   - id: tanf
     name: TANF
     full_name: Temporary Assistance for Needy Families
