@@ -6,28 +6,44 @@ metadata:
   period: year
   label: New York MCTMT employer tax rates for Zone 2
   reference:
-    - title: New York Tax Law Section 801
+    - title: New York Tax Law Section 801(a)(1)(A) and (D)
       href: https://www.nysenate.gov/legislation/laws/TAX/801
-    - title: New York MCTMT for employers
+    - title: New York MCTMT for employers, Tables 2a and 2b
       href: https://www.tax.ny.gov/bus/mctmt/emp.htm
+    - title: New York Form MTA-305-I (4/12), Line 2
+      href: https://www.tax.ny.gov/pdf/2012/mctmt/mta305i_412.pdf#page=3
+    - title: New York summary of 2023 tax changes, MCTMT rates for employers
+      href: https://www.tax.ny.gov/legal/2023/pit-corp-changes.htm
 brackets:
+  # The pre-July 2023 district-wide rates continued in Zone 2 through June 2025.
   - threshold:
+      2012-04-01: 0
       2025-07-01: 0
     amount:
+      2012-04-01: 0
       2025-07-01: 0
   - threshold:
+      2012-04-01: 312_500
       2025-07-01: 312_500
     amount:
+      2012-04-01: 0.0011
       2025-07-01: 0.00055
   - threshold:
+      2012-04-01: 375_000
       2025-07-01: 375_000
     amount:
+      2012-04-01: 0.0023
       2025-07-01: 0.00115
   - threshold:
+      2012-04-01: 437_500
       2025-07-01: 437_500
     amount:
+      2012-04-01: 0.0034
       2025-07-01: 0.0034
   - threshold:
+      # No separate top bracket before July 2025.
+      2012-04-01: .inf
       2025-07-01: 2_500_000
     amount:
+      2012-04-01: 0
       2025-07-01: 0.00635
