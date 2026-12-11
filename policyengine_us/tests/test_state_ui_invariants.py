@@ -487,11 +487,6 @@ KNOWN_HIGH_QUARTER_DEFECTS = {
         "The WBA clips zero two-quarter wages up to the minimum, and "
         "eligibility reads only base-period wages and that WBA.",
     ),
-    "ct_ui": (
-        BOTH,
-        "The WBA clips zero two-quarter wages up to the $44 minimum, and "
-        "eligibility reads only base-period wages and that WBA.",
-    ),
     "de_ui": (
         BOTH,
         "The WBA clips zero two-quarter wages up to the $20 minimum, and "
