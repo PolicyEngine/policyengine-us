@@ -1,3 +1,10 @@
+## [2.220.2] - 2026-12-11
+
+### Changed
+
+- Rebuild Pennsylvania unemployment insurance benefits from statute and reject inconsistent base-year wage records.
+
+
 ## [2.220.1] - 2026-12-11
 
 ### Changed
