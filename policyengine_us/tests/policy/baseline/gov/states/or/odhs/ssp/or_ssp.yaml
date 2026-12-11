@@ -691,3 +691,65 @@
           2026: OR
   output:
     or_ssp: [194, 94, 0]
+
+- name: Oregon caps an initial room and board payment at the 2024 standard.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: OR
+    age:
+      2024: 65
+    or_ssp_category: INITIAL_ROOM_BOARD
+    or_ssp_approved_initial_room_board: 900
+  output:
+    # OAR 461-155-0630(2)(a) and 461-155-0270 (effective 1-01-24):
+    # min(900, 733) = 733.
+    or_ssp: 733
+
+- name: Oregon uses the 2025 room and board standard for an incapacitated resident.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2025: OR
+    age:
+      2025: 65
+    or_ssp_category: ROOM_BOARD_INCAPACITY
+    social_security_retirement: 14_400
+    or_ssp_inaccessible_income: 1_200
+  output:
+    # OAR 461-155-0270 (effective 1-01-25) and 461-155-0630(4):
+    # 752 - 0 accessible countable income = 752.
+    or_ssp_countable_income: 0
+    or_ssp: 752
+
+- name: Oregon nursing facility resident on SSI receives the 2024 incidental payment.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2024: OR
+    age:
+      2024: 80
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    ssi: 30
+    # OAR 461-155-0250(4)(c) (effective 1-01-24): 77.14 - 30 = 47.14.
+    or_ssp: 47.14
+
+- name: Oregon nursing facility resident on SSI receives the 2025 incidental payment.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2025: OR
+    age:
+      2025: 80
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    ssi: 30
+    # OAR 461-155-0250(4)(c) (effective 1-01-25): 79.07 - 30 = 49.07.
+    or_ssp: 49.07
