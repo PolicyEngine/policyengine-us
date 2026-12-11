@@ -12,7 +12,8 @@ class ct_other_subtractions(Variable):
         "Connecticut other subtractions from federal adjusted gross income reported on "
         "Form CT-1040, Schedule 1, Line 49 (Other subtractions), entered as a positive amount. "
         "Do not include U.S. government interest, Social Security adjustments, "
-        "military retirement pay, pension/annuity subtractions, or state tax refunds, "
+        "military retirement pay, pension/annuity subtractions, state tax refunds, "
+        "CHET contributions, or qualifying funeral honor guard compensation from 2026, "
         "which PolicyEngine computes separately."
     )
     reference = "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=10"
