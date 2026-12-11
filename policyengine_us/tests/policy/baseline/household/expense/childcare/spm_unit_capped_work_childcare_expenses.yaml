@@ -466,7 +466,7 @@
     # min(0 + max(4,000 - 1,500, 0), 9,000) = 2,500.
     spm_unit_capped_work_childcare_expenses: 2_500
 
-- name: A unit with a child uses the member's regular bill for SPM
+- name: The SPM uses the unit's regular bill, not a member's
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -492,11 +492,11 @@
         childcare_expenses: 10_000
         child_care_subsidies: 0
   output:
-    # The child's person-level bill determines the unit's regular bill.
-    # min(1,000 + max(6,000 - 0, 0), 20,000) = 7,000.
-    spm_unit_capped_work_childcare_expenses: 7_000
+    # The SPM reads the unit's 10,000 bill, not the child's 6,000.
+    # min(1,000 + max(10,000 - 0, 0), 20,000) = 11,000.
+    spm_unit_capped_work_childcare_expenses: 11_000
 
-- name: A pre-subsidy amount given for one of two children replaces the unit's amount
+- name: A pre-subsidy amount given for one of two children changes childcare_expenses but not the SPM
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -525,11 +525,47 @@
         child_care_subsidies: 0
   output:
     # Core fills the parent and second child's missing person-level inputs
-    # with zero. The regular bill is 0 + 6,000 + 0 = 6,000.
-    # The SPM deduction is min(1,000 + max(6,000 - 0, 0), 20,000) = 7,000.
+    # with zero, so childcare_expenses is 0 + 6,000 + 0 = 6,000.
+    # The SPM reads the unit's 10,000 bill:
+    # min(1,000 + max(10,000 - 0, 0), 20,000) = 11,000.
     pre_subsidy_childcare_expenses: [0, 6_000, 0]
     childcare_expenses: 6_000
-    spm_unit_capped_work_childcare_expenses: 7_000
+    spm_unit_capped_work_childcare_expenses: 11_000
+
+- name: A person-level bill in one unit leaves another unit's regular bill unchanged
+  period: 2026
+  input:
+    people:
+      first_parent: {age: 35}
+      first_child:
+        age: 8
+        pre_subsidy_childcare_expenses: 6_000
+      second_parent: {age: 35}
+      second_child: {age: 8}
+    spm_units:
+      first_family:
+        members: [first_parent, first_child]
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+      second_family:
+        members: [second_parent, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 3_000
+        child_care_subsidies: 0
+        spm_unit_work_expenses: 0
+        spm_unit_head_spouse_earned_cap: 40_000
+    households:
+      first_home:
+        members: [first_parent, first_child]
+      second_home:
+        members: [second_parent, second_child]
+  output:
+    # Core fills the other three people's person-level rows with zero.
+    pre_subsidy_childcare_expenses: [0, 6_000, 0, 0]
+    # First: min(0 + max(6,000 - 0, 0), 40,000) = 6,000.
+    # Second: min(0 + max(3,000 - 0, 0), 40,000) = 3,000.
+    spm_unit_capped_work_childcare_expenses: [6_000, 3_000]
 
 - name: A subsidy lowers the expense in 2024, the formula's first year
   period: 2024

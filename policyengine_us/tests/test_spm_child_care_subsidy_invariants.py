@@ -15,8 +15,9 @@ expenses and C the earnings cap:
 
     expense(S) = min(W + max(E - S, 0), C)
 
-A unit with a child sums its members' pre_subsidy_childcare_expenses for
-regular care. A unit without children uses its unit-level regular care bill.
+Every unit uses its unit-level spm_unit_pre_subsidy_childcare_expenses for
+regular care; person-level pre_subsidy_childcare_expenses does not reach the
+SPM expense.
 A direct spm_unit_capped_work_childcare_expenses input overrides the expense.
 These properties cover units that calculate the expense.
 
