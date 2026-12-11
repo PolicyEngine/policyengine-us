@@ -195,24 +195,23 @@ def create_mn_walz_hf1938_repeal() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.mn.tax.income.credits.cdcc
-            person = tax_unit.members
-            # determine eligibility for Minnesota CDCC
-            filing_status = tax_unit("filing_status", period)
-            eligible = filing_status != filing_status.possible_values.SEPARATE
-            # calculate number of qualifying dependents
-            # ... children
-            age = person("age", period)
-            qualifies_by_age = age < p.child_age
-            # ... disability
-            non_head = ~person("is_tax_unit_head", period)
-            disabled = person("is_incapable_of_self_care", period)
-            qualifies_by_disability = non_head & disabled
-            dep_count = tax_unit.sum(qualifies_by_age | qualifies_by_disability)
-            # calculate qualifying care expenses
-            expense = tax_unit("tax_unit_childcare_expenses", period)
+            # The pre-2023 credit was the IRC 21 credit (Minn. Stat. 290.067,
+            # subd. 1(a)), as in the baseline: IRC 21(e)(2) and (4) for
+            # separate filers, IRC 21(b)(1) qualifying individuals, and the
+            # IRC 21(c) reduction for excluded dependent care benefits.
+            eligible = tax_unit("cdcc_filing_status_eligible", period)
+            dep_count = tax_unit("count_cdcc_eligible", period)
+            excluded_benefits = tax_unit("dependent_care_assistance_exclusion", period)
+            expense = max_(
+                tax_unit("cdcc_qualified_care_expenses", period) - excluded_benefits,
+                0,
+            )
             # ... cap expense by number of qualifying dependents
             eligible_count = min_(dep_count, p.maximum_dependents)
-            expense = min_(expense, p.maximum_expense * eligible_count)
+            expense = min_(
+                expense,
+                max_(p.maximum_expense * eligible_count - excluded_benefits, 0),
+            )
             # ... cap expense by lower earnings of head and spouse if present
             expense = min_(expense, tax_unit("min_head_spouse_earned", period))
             # calculate pre-phaseout credit amount

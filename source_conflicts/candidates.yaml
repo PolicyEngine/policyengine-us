@@ -9910,6 +9910,38 @@ candidates:
   note: Ruled 2026-11-02 for the department's page. The statute leaves the date open, the page answers it directly, and
     the M1M line only tells filers what to enter. PE-US data hold no grade, so the formula imputes it from age and keeps
     an override.
+- id: us-mn:cdcc-family-day-care-deemed-expenses
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does a licensed family day care operator who cares for their own child aged 16 months or younger have $3,000
+    of deemed dependent care expenses, or the amount the licensee would charge for a child of the same age, up to the
+    maximum eligible expenses?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.067, subd. 2c(a), as rewritten by Laws 2026, ch. 128, art. 1, sec. 26
+    url: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.2c
+  - kind: instructions
+    citation: 2026 Schedule M1CD instructions, "What if I am a licensed day care operator?", page 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=4
+  readings:
+    statute: For a child under six cared for at a licensed family day care home operated by the child's parent, the
+      deemed expenses equal the amount the licensee would charge for the care of a child of the same age for the same
+      number of hours, up to the maximum eligible expenses under subdivisions 1a and 1b. Section 26 deleted the former
+      subdivision 1(b) rule that deemed the maximum for one qualifying individual for a child 16 months old or younger.
+    other: The instructions base the credit on $3,000 of qualified expenses for a child 16 months or younger, and on the
+      licensee's usual charge, up to $3,000, for an older child under six.
+  example: An operator whose usual charge for a 12-month-old's hours of care is $2,000 would have $2,000 of deemed
+    expenses under the statute and $3,000 under the instructions.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/cdcc/mn_cdcc.py
+    prs: []
+  state: unreviewed
+  note: The model has no input for a parent who operates a licensed family day care home or for the licensee's usual
+    charge, so it counts only actual expenses under both readings.
 - id: us-mn:dependent-standard-deduction-aged-blind-amount
   program: income-tax
   years:
@@ -9938,6 +9970,9 @@ candidates:
     citation: 2024 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
     url: https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf#page=13
   - kind: instructions
+    citation: 2025 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf#page=13
+  - kind: instructions
     citation: 2026 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
     url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13
   readings:
@@ -9958,7 +9993,7 @@ candidates:
   state: open
   note: The difference arises only when earned income plus the additional amount exceeds the clause (3) amount and the
     filer or spouse is aged or blind. A qualifying relative's gross income limit rules out most aged cases, which
-    leaves blind qualifying children. The 2025 Form M1 instructions were not reachable at their earlier URL.
+    leaves blind qualifying children.
 - id: us-mn:marriage-credit-earned-income-state-subtractions
   program: income-tax
   years:

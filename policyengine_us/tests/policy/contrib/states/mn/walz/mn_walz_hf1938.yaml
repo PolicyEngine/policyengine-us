@@ -63,7 +63,7 @@
     mn_wfc: 2_206
     mn_refundable_credits: 2_206
 
-- name: Baseline check for 2023 without reform - separate filers recieve cdcc and 
+- name: Baseline check for 2023 without reform - separate filers living apart receive cdcc and wfc
   absolute_error_margin: 0.5
   period: 2023
   input:
@@ -73,6 +73,9 @@
         is_tax_unit_head: true
         age: 40
         employment_income: 70_000
+        # IRC 21(e)(4) and 32(d)(2): a separate filer living apart from the
+        # spouse can claim both credits.
+        is_separated: true
       person2:
         age: 9
       person3:
