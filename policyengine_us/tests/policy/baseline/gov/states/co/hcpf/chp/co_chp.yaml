@@ -123,3 +123,118 @@
     is_pregnant: true
   output:
     co_chp: 900
+
+# HCPF's FY 2026-27 JBC hearing response, p. 109: Denver Health
+# and Kaiser Permanente do not collect CHP+ medical copays.
+- name: Denver Health and Kaiser waive all modeled copays in 2025
+  period: 2025
+  input:
+    state_code: [CO, CO]
+    age: [10, 10]
+    co_chp_copay_schedule: [DENVER_HEALTH, KAISER_PERMANENTE]
+    medicaid_income_level: [1.75, 1.75]
+    ambulance_expense: [300, 300]
+    er_visit_expense: [300, 300]
+    imaging_expense: [300, 300]
+    inpatient_expense: [300, 300]
+    lab_expense: [300, 300]
+    outpatient_expense: [300, 300]
+    physician_services_expense: [300, 300]
+    prescription_expense: [300, 300]
+    urgent_care_expense: [300, 300]
+  output:
+    co_chp: [2700, 2700]
+
+# Rocky Mountain's member handbook, pp. 21-22, lists copays by
+# the level on the member ID card rather than publishing FPL cutoffs.
+- name: Different CHP+ medical plans and copay levels in one calculation
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO]
+    age: [10, 10, 10, 10, 10, 10, 10]
+    co_chp_copay_schedule:
+      - UNKNOWN
+      - COLORADO_ACCESS
+      - DENVER_HEALTH
+      - KAISER_PERMANENTE
+      - ROCKY_MOUNTAIN_NO_COPAY
+      - ROCKY_MOUNTAIN_LOW_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    medicaid_income_level: [2.5, 2.5, 1.75, 1.75, 1.75, 1.75, 2.5]
+    ambulance_expense: [300, 300, 300, 300, 300, 300, 300]
+    er_visit_expense: [300, 300, 300, 300, 300, 300, 300]
+    imaging_expense: [300, 300, 300, 300, 300, 300, 300]
+    inpatient_expense: [300, 300, 300, 300, 300, 300, 300]
+    lab_expense: [300, 300, 300, 300, 300, 300, 300]
+    outpatient_expense: [300, 300, 300, 300, 300, 300, 300]
+    physician_services_expense: [300, 300, 300, 300, 300, 300, 300]
+    prescription_expense: [300, 300, 300, 300, 300, 300, 300]
+    urgent_care_expense: [300, 300, 300, 300, 300, 300, 300]
+  output:
+    # Standard/Colorado Access: $205; Rocky Mountain low: $4;
+    # Rocky Mountain high: $111.50 (mean generic/brand prescription copay).
+    co_chp: [2495, 2495, 2700, 2700, 2700, 2696, 2588.5]
+
+- name: Rocky Mountain high copay by individual covered service
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO]
+    co_chp_copay_schedule:
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+      - ROCKY_MOUNTAIN_HIGH_COPAY
+    medicaid_income_level: [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5]
+    ambulance_expense: [300, 0, 0, 0, 0, 0, 0, 0, 0]
+    er_visit_expense: [0, 300, 0, 0, 0, 0, 0, 0, 0]
+    imaging_expense: [0, 0, 300, 0, 0, 0, 0, 0, 0]
+    inpatient_expense: [0, 0, 0, 300, 0, 0, 0, 0, 0]
+    lab_expense: [0, 0, 0, 0, 300, 0, 0, 0, 0]
+    outpatient_expense: [0, 0, 0, 0, 0, 300, 0, 0, 0]
+    physician_services_expense: [0, 0, 0, 0, 0, 0, 300, 0, 0]
+    prescription_expense: [0, 0, 0, 0, 0, 0, 0, 300, 0]
+    urgent_care_expense: [0, 0, 0, 0, 0, 0, 0, 0, 300]
+  output:
+    co_chp: [285, 270, 295, 280, 295, 295, 295, 293.5, 280]
+
+- name: Preserve pregnancy waiver and out-of-income-range behavior
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO]
+    co_chp_copay_schedule: [ROCKY_MOUNTAIN_HIGH_COPAY, DENVER_HEALTH, KAISER_PERMANENTE, ROCKY_MOUNTAIN_LOW_COPAY]
+    medicaid_income_level: [2.5, 3, 1.75, 1.75]
+    is_pregnant: [true, false, false, false]
+    er_visit_expense: [300, 300, 0, 2]
+  output:
+    co_chp: [300, 0, 0, 0]
+
+- name: Zero-copay plan respects the effective CHP+ income limit
+  period: 2026
+  input:
+    state_code: [CO, CO]
+    age: [10, 10]
+    is_medicaid_eligible: [false, false]
+    medicaid_income_level: [2.65, 2.66]
+    co_chp_copay_schedule: [DENVER_HEALTH, DENVER_HEALTH]
+    er_visit_expense: [300, 300]
+  output:
+    co_chp_eligible: [true, false]
+    co_chp: [300, 0]
+
+# RMHP's 2025 provider manual, p. 67: inpatient copays are $0/$0/$20
+# and emergency room copays are $3/$3/$30 by level.
+- name: Rocky Mountain inpatient and ER copays in 2025
+  period: 2025
+  input:
+    state_code: [CO, CO, CO]
+    co_chp_copay_schedule: [ROCKY_MOUNTAIN_NO_COPAY, ROCKY_MOUNTAIN_LOW_COPAY, ROCKY_MOUNTAIN_HIGH_COPAY]
+    medicaid_income_level: [1.75, 1.75, 2.5]
+    inpatient_expense: [300, 300, 300]
+    er_visit_expense: [300, 300, 300]
+  output:
+    co_chp: [597, 597, 550]
