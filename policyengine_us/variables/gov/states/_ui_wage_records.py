@@ -23,7 +23,9 @@ They are necessary conditions only: a record that meets them all need not be
 possible.
 
 - H > 0. Positive base-period wages need a positive highest quarter. A record
-  with no wages fails too, since such a claimant qualifies in no state.
+  with no wages fails too. A state whose law lets a claimant qualify with no
+  base-period wages, such as a Minnesota subsequent account, exempts that
+  record in its own formula.
 - H <= B <= nH, since B adds up to n quarters, none above H.
 - With S (n = 4): 0 <= S <= H, H + S <= B and B <= H + 3S, since the two
   other quarters are each at most S. S = 0 means wages in one quarter, so
