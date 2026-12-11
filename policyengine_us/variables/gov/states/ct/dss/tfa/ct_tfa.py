@@ -25,12 +25,15 @@ class ct_tfa(Variable):
         )
         countable_unearned_income = spm_unit("ct_tfa_countable_unearned_income", period)
         raw_benefit = max_(adjusted_standard - countable_unearned_income, 0)
-        # Per CGS § 17b-112(d), high earners have their benefit reduced.
+        # CGS § 17b-112(d)(2) reduces the grant starting at 171% of FPL.
         if p.high_earnings.in_effect:
             gross_earnings = add(spm_unit, period, ["tanf_gross_earned_income"])
             fpg = spm_unit("tanf_fpg", period)
             high_income_threshold = p.high_earnings.rate * fpg
-            high_income = gross_earnings >= high_income_threshold
+            # Monthly conversion and aggregation can put equal float32 amounts
+            # a few representable steps apart. Allow for this at the cutoff.
+            threshold_tolerance = 3 * np.spacing(high_income_threshold)
+            high_income = gross_earnings >= high_income_threshold - threshold_tolerance
             reduction_multiplier = 1 - p.high_earnings.reduction_rate
             return where(
                 high_income,

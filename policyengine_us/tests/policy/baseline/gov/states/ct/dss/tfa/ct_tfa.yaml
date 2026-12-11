@@ -340,3 +340,77 @@
     # Size 2, 2024 FPG: 0.73 * 0.55 * (20,440 / 12) = 683.79
     # Negative earned income should not inflate benefit above payment standard
     ct_tfa: 683.79
+
+- name: Enrolled family at exactly 171 percent of the poverty guideline
+  period: 2025-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 34_952.40
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    # $20,440 / 12 * 1.71 = $2,912.70, equal to monthly earnings.
+    # CGS § 17b-112(d)(2) reduces the $683.89 grant by 20%.
+    tanf_gross_earned_income: [2_912.70, 0]
+    ct_tfa: 547.11
+
+- name: Enrolled family one cent below the 171 percent cutoff
+  period: 2025-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 34_952.28
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    # Monthly earnings of $2,912.69 leave the full 55% * 73% * $20,440 / 12 grant.
+    tanf_gross_earned_income: [2_912.69, 0]
+    ct_tfa: 683.89
+
+- name: Enrolled family whose two earners together reach the cutoff
+  period: 2025-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income_before_lsr: 3_072.96
+      parent2:
+        age: 30
+        employment_income_before_lsr: 41_079.24
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent1, parent2, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: CT
+  output:
+    # $256.08 + $3,423.27 = $3,679.35 = 171% of $25,820 / 12.
+    # $25,820 / 12 * 55% * 73% * 80% = $691.12 under CGS § 17b-112(d)(2).
+    tanf_gross_earned_income: [256.08, 3_423.27, 0]
+    ct_tfa: 691.12
