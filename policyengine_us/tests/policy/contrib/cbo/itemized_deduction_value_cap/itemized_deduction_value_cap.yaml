@@ -18,6 +18,12 @@
 # Add-on = max(0, tax without itemized deductions - tax with them
 #   - 0.22 x itemized deductions before the section 68 reduction).
 #
+# Cases 6, 13 and 14 test the switch that compares tax liabilities, so they
+# set gov.simulation.branch_to_determine_itemization to true (CI's
+# update_itemization.sh turns it off). Every other case itemizes, or not,
+# under either setting: its itemized deductions are well above or below the
+# 16,600 standard deduction.
+#
 # Float values above 131,072 are stored to the nearest 0.016 dollars, so the
 # cases allow 0.1 dollars. Any margin below 1 still checks the booleans.
 
@@ -166,6 +172,7 @@
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
   input:
     gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    gov.simulation.branch_to_determine_itemization: true
     age: 40
     employment_income: 180_000
     home_mortgage_interest: 17_500
@@ -334,6 +341,7 @@
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
   input:
     gov.contrib.cbo.itemized_deduction_value_cap.in_effect: false
+    gov.simulation.branch_to_determine_itemization: true
     age: 40
     employment_income: 180_000
     home_mortgage_interest: 17_500
@@ -352,6 +360,7 @@
   reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
   input:
     gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    gov.simulation.branch_to_determine_itemization: true
     age: 40
     employment_income: 180_000
     home_mortgage_interest: 18_500
@@ -410,3 +419,48 @@
     alternative_minimum_tax: 0
     # 47,373 + 1,800 = 49,173.
     income_tax_before_credits: 49_173
+
+- name: Case 16, capital gains restack without itemized deductions, so part of the benefit is gains moving into the 20 percent rate.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 500_000
+    long_term_capital_gains: 100_000
+    home_mortgage_interest: 60_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # 2027 single capital gains rates: 0% to 51,050, 15% to 563,200, 20% above.
+    # With itemized deductions: taxable income 600,000 - 60,000 = 540,000.
+    # Section 68 does not apply (600,000 < 661,375).
+    taxable_income: 540_000
+    # Ordinary income 440,000: 60,349 + 0.35 x (440,000 - 264,550) = 121,756.50.
+    # Gains stack from 440,000 to 540,000, below 563,200: 0.15 x 100,000 = 15,000.
+    # Tax with: 121,756.50 + 15,000 = 136,756.50.
+    # Without them: taxable income 600,000 and ordinary income 500,000,
+    # 60,349 + 0.35 x (500,000 - 264,550) = 142,756.50. Gains stack from
+    # 500,000 to 600,000: 0.15 x (563,200 - 500,000) = 0.15 x 63,200 = 9,480
+    # and 0.20 x (600,000 - 563,200) = 0.20 x 36,800 = 7,360, so 16,840.
+    # Tax without: 142,756.50 + 16,840 = 159,596.50.
+    # Benefit 159,596.50 - 136,756.50 = 22,840 (0.35 x 60,000 = 21,000 plus
+    # 0.05 x 36,800 = 1,840). Cap 0.22 x 60,000 = 13,200.
+    # 22,840 - 13,200 = 9,640.
+    itemized_deduction_value_cap_tax: 9_640
+    # 60,000 of itemized deductions is well above the 16,600 standard
+    # deduction, so this holds with or without the tax comparison. Under it,
+    # itemizing costs 146,396.50 (below). The standard deduction gives
+    # taxable income 583,400: 60,349 + 0.35 x 218,850 = 136,946.50 on 483,400
+    # of ordinary income, plus 0.15 x 79,800 + 0.20 x 20,200 = 16,010 on the
+    # gains, so 152,956.50.
+    tax_unit_itemizes: true
+    # AMT income 540,000. Exemption 93,000 - 0.5 x (540,000 - 515,950) =
+    # 80,975. Even without the capital gains rates, tentative minimum tax is
+    # at most 0.26 x 252,500 + 0.28 x (459,025 - 252,500) = 123,477, which is
+    # below regular tax.
+    alternative_minimum_tax: 0
+    # 136,756.50 + 9,640 = 146,396.50.
+    income_tax_before_credits: 146_396.5
