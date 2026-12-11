@@ -10,14 +10,20 @@
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 3_000, ak_ui_quarters_with_wages: 1}
   output: {ak_ui_monetarily_eligible: false}
-- name: Concentrated wages need $250 outside high quarter
+- name: Concentrated wages one cent below $250 outside the high quarter
   period: 2026
-  input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_751, ak_ui_quarters_with_wages: 2}
-  output: {ak_ui_monetarily_eligible: false}
-- name: Concentrated wages at $250 outside high quarter
+  input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_750.01, ak_ui_quarters_with_wages: 2}
+  output:
+    # $249.99 x 10 gives $2,499.90 in adjusted wages, below the $2,500 minimum.
+    ak_ui_monetarily_eligible: false
+    ak_ui_weekly_benefit_amount: 0
+- name: Concentrated wages at $250 outside the high quarter
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_750, ak_ui_quarters_with_wages: 2}
-  output: {ak_ui_monetarily_eligible: true}
+  output:
+    # $250 x 10 meets the $2,500 minimum and qualifies for the $56 weekly rate.
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_benefit_amount: 56
 
 # Wage-record consistency across standard and extended Alaska base periods.
 
