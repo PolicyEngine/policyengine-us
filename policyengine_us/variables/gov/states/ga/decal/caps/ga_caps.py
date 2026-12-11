@@ -15,7 +15,7 @@ class ga_caps(Variable):
     definition_period = MONTH
     defined_for = "ga_caps_eligible"
     reference = (
-        # PDF pages 27, 55, 59
+        # PDF pages 27, 55, 57, 59
         "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=27",
         "https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=69",
         "https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=2",
@@ -63,12 +63,25 @@ class ga_caps(Variable):
             & spm_unit.project(family_eligible)
         )
         family_max_weekly = spm_unit.sum(max_weekly * family_child)
+        # Manual 10.5.1 issues each scholarship for an individual child, and 9.6.1
+        # pays the lesser of that child's maximum rate and the provider's published
+        # rate, so the maximum applies child by child. We only know the SPM unit's
+        # total expenses, so the family's bill splits evenly across the children on
+        # its case and each child's share stands in for the published rate.
+        expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        family_expenses = max_(expenses - dfcs_expenses, 0)
+        family_child_count = spm_unit.sum(family_child)
+        family_share = np.divide(
+            family_expenses,
+            family_child_count,
+            out=np.zeros_like(family_expenses),
+            where=family_child_count > 0,
+        )
+        child_share = spm_unit.project(family_share)
         # Manual 10.7.4.3: for a child with a disability CAPS reimburses up to the
         # provider's published rate, so the state maximum doesn't limit that child.
         # 10.7.4.1 keeps informal providers at the maximum unless DECAL approves a
-        # negotiated rate, which isn't modeled. The child's even share of the SPM
-        # unit's expenses stands in for the published rate, and never lowers the
-        # child's limit below the state maximum. is_disabled stands in for the
+        # negotiated rate, which isn't modeled. is_disabled stands in for the
         # documented disability that affects learning (CAPS/00-7, 7.7).
         max_monthly = max_weekly * weekly_to_monthly
         published_rate_child = (
@@ -76,13 +89,10 @@ class ga_caps(Variable):
             & person("is_disabled", period.this_year)
             & (person("ga_caps_provider_type", period) != GACAPSProviderType.INFORMAL)
         )
-        child_limit = where(
-            published_rate_child, max_(child_expense, max_monthly), max_monthly
+        child_payment = where(
+            published_rate_child, child_share, min_(child_share, max_monthly)
         )
-        family_limit = spm_unit.sum(child_limit * family_child)
-        expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        family_expenses = max_(expenses - dfcs_expenses, 0)
-        family_base = min_(family_expenses, family_limit)
+        family_base = spm_unit.sum(child_payment * family_child)
         family_fee = spm_unit("ga_caps_family_fee", period)
         family_net = max_(family_base - family_fee, 0)
         # We don't distinguish provider rating per child within the family's case at
