@@ -1,1 +1,1 @@
-Skip partner API notices for partner test changes a pull request only inherited from main (by merge, by rebuilding on main, or from a squash-merged parent pull request) and report its own edits, including renames into or out of the partner test folder.
+Send partner API impact notices only for pull requests that target main, including when a stacked pull request is retargeted to main, and leave out partner test files that already match main. Report renames into or out of the partner test folder.

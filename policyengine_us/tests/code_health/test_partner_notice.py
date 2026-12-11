@@ -133,17 +133,19 @@ def run_notice(tmp_path, monkeypatch, files, **extra_env):
     reason="The workflow file lookup uses bash and jq",
 )
 @pytest.mark.parametrize(
-    "base_ref, partner_changes, head_changed, expected_output",
+    "before, after, partner_changes, expected_output",
     [
-        ("main", True, False, "changed=true\n"),
-        ("main", False, False, ""),
-        ("parent", True, False, "changed=true\nbase=base-sha\nhead=head-sha\n"),
-        ("parent", True, True, "changed=true\n"),
+        ("main", "main", True, "changed=true\nhead=head-sha\n"),
+        ("main", "main", False, ""),
+        ("main", "main head-moved", True, "changed=true\n"),
+        # A stacked PR stays quiet, whatever the event that queued the run said.
+        ("parent", "parent", True, ""),
+        ("main", "parent", True, ""),
     ],
-    ids=["partner", "unrelated", "stable-stack", "changed-head"],
+    ids=["partner", "unrelated", "changed-head", "stacked", "retargeted-away"],
 )
 def test_workflow_selects_partner_changes_and_renames(
-    tmp_path, monkeypatch, base_ref, partner_changes, head_changed, expected_output
+    tmp_path, monkeypatch, before, after, partner_changes, expected_output
 ):
     workflow = yaml.safe_load(WORKFLOW.read_text())
     (job,) = workflow["jobs"].values()
@@ -155,11 +157,12 @@ def test_workflow_selects_partner_changes_and_renames(
     gh.write_text(
         "#!/bin/sh\nset -eu\n"
         'if [ "$2" = "repos/test/repo/pulls/11200" ]; then\n'
-        '  if [ "$HEAD_CHANGED" = yes ] && [ -s "$RUNNER_TEMP/partner-files.jsonl" ]; then\n'
-        '    printf "base-sha\\tupdated-head\\n"\n'
+        '  if [ -s "$RUNNER_TEMP/partner-files.jsonl" ]; then\n'
+        "    set -- $REVISION_AFTER\n"
         "  else\n"
-        '    printf "base-sha\\thead-sha\\n"\n'
+        "    set -- $REVISION_BEFORE\n"
         "  fi\n"
+        '  printf "%s\\t%s\\n" "$1" "${2:-head-sha}"\n'
         "  exit 0\n"
         "fi\n"
         '[ "$1 $2 $3 $4" = "api --paginate repos/test/repo/pulls/11200/files?per_page=100 --jq" ]\n'
@@ -217,22 +220,25 @@ def test_workflow_selects_partner_changes_and_renames(
             "PR_NUMBER": PR["number"],
             "RUNNER_TEMP": str(tmp_path),
             "GITHUB_OUTPUT": str(output),
-            "BASE_REF": base_ref,
             "DEFAULT_BRANCH": "main",
-            "HEAD_CHANGED": "yes" if head_changed else "no",
+            "REVISION_BEFORE": before,
+            "REVISION_AFTER": after,
         },
     )
     files = tmp_path / "partner-files.jsonl"
-    messages, state = run_notice(tmp_path, monkeypatch, files)
     assert output.read_text() == expected_output
-    if partner_changes:
+    if before != "main":
+        assert not files.exists()
+    elif expected_output:
+        messages, state = run_notice(tmp_path, monkeypatch, files)
         expected = sorted([A, B, removed, moved_in, moved_out, renamed])
         assert json.loads(state.read_text())["files"] == expected
         (message,) = messages
         assert [
             line[2:] for line in message.splitlines() if line.startswith("- ")
         ] == expected
-    else:
+    elif not partner_changes:
+        messages, state = run_notice(tmp_path, monkeypatch, files)
         assert messages == []
         assert not state.exists()
 
@@ -240,7 +246,7 @@ def test_workflow_selects_partner_changes_and_renames(
 @pytest.fixture
 def git_repo(tmp_path):
     if shutil.which("git") is None:
-        pytest.skip("The notice uses Git to attribute stacked changes")
+        pytest.skip("The notice uses Git to compare the PR with main")
     repo = tmp_path / "repo"
     repo.mkdir()
 
@@ -266,215 +272,65 @@ def git_repo(tmp_path):
     return repo, git, write
 
 
-def test_stacked_notice_drops_automatic_merges_and_keeps_edits_and_renames(
-    git_repo, tmp_path, monkeypatch
-):
-    repo, git, write = git_repo
-    folder = A.rsplit("/", 1)[0]
-    inherited_add = f"{folder}/added by main.yaml"
-    inherited_remove = f"{folder}/removed by main.yaml"
-    inherited_in = f"{folder}/moved in by main.yaml"
-    inherited_out = f"{folder}/moved out by main.yaml"
-    own_after_merge = f"{folder}/changed after merge.yaml"
-    own_in = f"{folder}/moved in by branch.yaml"
-    own_out = f"{folder}/moved out by branch.yaml"
-    branch_remove = f"{folder}/added by parent.yaml"
-    middle = "one\ntwo\nthree\nfour\nfive\n"
-    write(
-        {
-            A: "Original from main\n",
-            B: "Original header\n" + middle + "Original footer\n",
-            inherited_remove: "This test will be removed by main\n",
-            inherited_out: "Main's outgoing test\n",
-            own_out: "Branch's outgoing test\n",
-            "docs/from-main.yaml": "Main's incoming test\n",
-            "docs/from-branch.yaml": "Branch's incoming test\n",
-        }
-    )
-    git("commit", "-m", "Common history")
-    git("branch", "base")
-    write(
-        {
-            B: "Main changed header\n" + middle + "Original footer\n",
-            inherited_add: "This test was added by main\n",
-            own_after_merge: "First added by main\n",
-        }
-    )
-    git("rm", inherited_remove)
-    git("mv", "docs/from-main.yaml", inherited_in)
-    git("mv", inherited_out, "docs/out-by-main.yaml")
-    git("commit", "-m", "Change partner tests on main")
-    git("switch", "base")
-    write(
-        {
-            A: "Parent changed the test\n",
-            B: "Original header\n" + middle + "Parent changed footer\n",
-            branch_remove: "Only on the parent branch\n",
-        }
-    )
-    git("commit", "-m", "Parent changes")
-    git("switch", "-c", "child")
-    git("merge", "--no-edit", "main")
-    assert (
-        repo / B
-    ).read_text() == "Main changed header\n" + middle + "Parent changed footer\n"
-    write({A: "Original from main\n", own_after_merge: "Then edited by the child\n"})
-    git("rm", branch_remove)
-    git("mv", "docs/from-branch.yaml", own_in)
-    git("mv", own_out, "docs/out-by-branch.yaml")
-    git("commit", "-m", "Restore and move partner tests on the PR branch")
-    git("update-ref", "refs/partner-notice/base", "base")
-    git("update-ref", "refs/partner-notice/head", "child")
-    git("update-ref", "refs/partner-notice/main", "main")
-
-    changes = [
-        {"partner": path, "paths": [path]}
-        for path in [
-            A,
-            B,
-            inherited_add,
-            inherited_remove,
-            branch_remove,
-            own_after_merge,
-        ]
-    ] + [
-        {"partner": partner, "paths": [partner, other]}
-        for partner, other in [
-            (inherited_in, "docs/from-main.yaml"),
-            (inherited_out, "docs/out-by-main.yaml"),
-            (own_in, "docs/from-branch.yaml"),
-            (own_out, "docs/out-by-branch.yaml"),
-        ]
-    ]
+def write_changes(tmp_path, changes):
     files = tmp_path / "partner-files.jsonl"
     files.write_text("".join(json.dumps(change) + "\n" for change in changes))
-    messages, state = run_notice(
-        tmp_path, monkeypatch, files, PARTNER_HISTORY=str(repo)
-    )
+    return files
 
+
+def notified(messages):
     (message,) = messages
-    expected = sorted([A, branch_remove, own_after_merge, own_in, own_out])
-    assert json.loads(state.read_text())["files"] == expected
-    assert [
-        line[2:] for line in message.splitlines() if line.startswith("- ")
-    ] == expected
+    return [line[2:] for line in message.splitlines() if line.startswith("- ")]
 
 
-def test_conflict_resolution_to_mains_version_is_still_a_pr_edit(git_repo):
+def test_a_pr_on_main_drops_a_squash_merged_parents_changes(
+    git_repo, tmp_path, monkeypatch, capsys
+):
     repo, git, write = git_repo
-    write({A: "Common version\n"})
-    git("commit", "-m", "Common history")
-    git("branch", "base")
-    write({A: "Main version\n"})
-    git("commit", "-m", "Main edit")
-    git("switch", "base")
-    write({A: "Parent version\n"})
-    git("commit", "-m", "Parent edit")
-    git("switch", "-c", "child")
-    assert git("merge", "--no-edit", "main", check=False).returncode == 1
-    write({A: "Main version\n"})
-    git("commit", "-m", "Resolve the partner test conflict")
-    git("update-ref", "refs/partner-notice/base", "base")
-    git("update-ref", "refs/partner-notice/head", "child")
-    git("update-ref", "refs/partner-notice/main", "main")
-
-    changes = [{"partner": A, "paths": [A]}]
-    assert notice.without_main_imports(changes, str(repo)) == changes
-
-
-def test_commits_already_on_main_are_not_pr_edits(git_repo):
-    repo, git, write = git_repo
-    write({A: "Common version\n", B: "Common version\n"})
-    git("commit", "-m", "Common history")
-    git("branch", "base")
-    write({A: "Main version\n"})
-    git("commit", "-m", "Main edit")
-    git("switch", "base")
-    write({"docs/parent.md": "Parent change\n"})
-    git("commit", "-m", "Parent edit")
-    # The child is rebuilt on the newer main before its parent branch is.
-    git("switch", "-c", "child", "main")
-    git("cherry-pick", "base")
-    write({B: "Child version\n"})
-    git("commit", "-m", "Child edit")
-    git("update-ref", "refs/partner-notice/base", "base")
-    git("update-ref", "refs/partner-notice/head", "child")
-    git("update-ref", "refs/partner-notice/main", "main")
-
-    changes = [{"partner": path, "paths": [path]} for path in [A, B]]
-    assert notice.without_main_imports(changes, str(repo)) == changes[1:]
-
-
-def test_a_pr_on_main_drops_files_that_match_main(tmp_path, monkeypatch, capsys):
     folder = A.rsplit("/", 1)[0]
-    moved = f"{folder}/moved.yaml"
-    gone = f"{folder}/gone.yaml"
     moved_in = f"{folder}/moved in.yaml"
-    tree = tmp_path / "partner-main-tree.json"
-    tree.write_text(
-        json.dumps(
-            {
-                "truncated": False,
-                "tree": [
-                    {"path": "a.yaml", "type": "blob", "sha": "1"},
-                    {"path": "b.yaml", "type": "blob", "sha": "2"},
-                    {"path": "moved.yaml", "type": "blob", "sha": "3"},
-                    {"path": "moved in.yaml", "type": "blob", "sha": "4"},
-                    {"path": "nested", "type": "tree", "sha": "5"},
-                ],
-            }
-        )
+    moved_out = f"{folder}/moved out.yaml"
+    gone = f"{folder}/gone.yaml"
+    write(
+        {
+            A: "Common version\n",
+            B: "Common version\n",
+            gone: "Removed by the parent\n",
+            moved_out: "Moved out by the parent\n",
+            "docs/in.yaml": "Moved in by the parent\n",
+        }
     )
-    # A merged parent PR's changes: an edit, a move and a removal now on main.
-    merged_parent = [
-        {"partner": A, "paths": [A], "head": "1"},
-        {"partner": moved, "paths": [moved, f"{folder}/before.yaml"], "head": "3"},
-        {"partner": gone, "paths": [gone], "head": None},
-    ]
-    own = [
-        {"partner": B, "paths": [B], "head": "9"},
-        # A path outside the folder is not in the tree, so the move is kept.
-        {"partner": moved_in, "paths": [moved_in, "docs/before.yaml"], "head": "4"},
-    ]
-    files = tmp_path / "partner-files.jsonl"
-    files.write_text(
-        "".join(json.dumps(change) + "\n" for change in merged_parent + own)
-    )
-    messages, state = run_notice(
-        tmp_path, monkeypatch, files, PARTNER_MAIN_TREE=str(tree)
-    )
-    assert json.loads(state.read_text())["files"] == sorted([B, moved_in])
-    (message,) = messages
-    assert [line[2:] for line in message.splitlines() if line.startswith("- ")] == [
-        B,
-        moved_in,
-    ]
+    git("commit", "-m", "Common history")
+    git("switch", "-c", "parent")
+    write({A: "Parent version\n"})
+    git("rm", gone)
+    git("mv", "docs/in.yaml", moved_in)
+    git("mv", moved_out, "docs/out.yaml")
+    git("commit", "-m", "Parent changes")
+    git("switch", "-c", "child")
+    git("switch", "main")
+    git("merge", "--squash", "parent")
+    git("commit", "-m", "Parent PR, squash-merged")
+    git("update-ref", "refs/partner-notice/main", "main")
+    git("update-ref", "refs/partner-notice/head", "child")
 
-    files.write_text("".join(json.dumps(change) + "\n" for change in merged_parent))
-    assert (
-        run_notice(tmp_path / "quiet", monkeypatch, files, PARTNER_MAIN_TREE=str(tree))[
-            0
-        ]
-        == []
-    )
+    inherited = [
+        {"partner": A, "paths": [A]},
+        {"partner": gone, "paths": [gone]},
+        {"partner": moved_in, "paths": [moved_in, "docs/in.yaml"]},
+        {"partner": moved_out, "paths": ["docs/out.yaml", moved_out]},
+    ]
+    env = {"PARTNER_HISTORY": str(repo)}
+    files = write_changes(tmp_path, inherited)
+    assert run_notice(tmp_path, monkeypatch, files, **env)[0] == []
     assert "The PR changes no partner files." in capsys.readouterr().out
 
-
-@pytest.mark.parametrize(
-    "tree", ['{"truncated": true, "tree": []}', "not JSON", None], ids=str
-)
-def test_an_unreadable_main_tree_keeps_partner_notice(
-    tmp_path, monkeypatch, capsys, tree
-):
-    path = tmp_path / "partner-main-tree.json"
-    if tree is not None:
-        path.write_text(tree)
-    files = tmp_path / "partner-files.jsonl"
-    files.write_text(json.dumps({"partner": A, "paths": [A], "head": "1"}) + "\n")
-    messages, _ = run_notice(tmp_path, monkeypatch, files, PARTNER_MAIN_TREE=str(path))
-    (message,) = messages
-    assert A in message
-    assert "Reporting all listed partner changes" in capsys.readouterr().out
+    git("switch", "child")
+    write({B: "Child version\n"})
+    git("commit", "-m", "Child edit")
+    git("update-ref", "refs/partner-notice/head", "child")
+    files = write_changes(tmp_path, [*inherited, {"partner": B, "paths": [B]}])
+    assert notified(run_notice(tmp_path, monkeypatch, files, **env)[0]) == [B]
 
 
 def test_unavailable_history_keeps_partner_notice(tmp_path, monkeypatch, capsys):
@@ -492,7 +348,7 @@ def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():
     workflow = yaml.safe_load(WORKFLOW.read_text())
     # PyYAML reads the bare `on` key as True.
     trigger = workflow[True]["pull_request_target"]
-    assert trigger == {"types": ["opened", "reopened", "synchronize"]}
+    assert trigger == {"types": ["opened", "reopened", "synchronize", "edited"]}
     assert workflow["concurrency"] == {
         "group": "partner-api-impact-notice-${{ github.event.pull_request.number }}",
         "cancel-in-progress": False,
@@ -503,19 +359,25 @@ def test_the_workflow_runs_trusted_code_once_per_pr_at_a_time():
         "pull-requests": "read",
     }
     (job,) = workflow["jobs"].values()
-    lookup, history, main, checkout, restore, run, save = job["steps"]
+    # A stacked PR stays quiet; of the edits, only a retarget runs the job.
+    assert job["if"] == (
+        "github.event.pull_request.base.ref == github.event.repository.default_branch"
+        " && (github.event.action != 'edited' ||"
+        " github.event.changes.base.ref.from != '')"
+    )
+    lookup, history, checkout, restore, run, save = job["steps"]
     assert lookup["id"] == "partner-files"
-    assert history["if"] == "steps.partner-files.outputs.base != ''"
+    # The lookup reads the target branch itself: the event's may be stale.
+    assert lookup["env"] == {
+        "GH_TOKEN": "${{ github.token }}",
+        "DEFAULT_BRANCH": "${{ github.event.repository.default_branch }}",
+    }
+    assert history["if"] == "steps.partner-files.outputs.head != ''"
     assert history["env"] == {
-        "BASE_SHA": "${{ steps.partner-files.outputs.base }}",
         "HEAD_SHA": "${{ steps.partner-files.outputs.head }}",
         "DEFAULT_BRANCH": "${{ github.event.repository.default_branch }}",
     }
-    assert main["if"] == (
-        "steps.partner-files.outputs.changed == 'true' && "
-        "github.event.pull_request.base.ref == github.event.repository.default_branch"
-    )
-    assert run["env"]["PARTNER_MAIN_TREE"] == "${{ steps.partner-main.outputs.path }}"
+    assert run["env"]["PARTNER_HISTORY"] == "${{ steps.partner-history.outputs.path }}"
     assert checkout["with"] == {"persist-credentials": False}
     assert save["if"] == "steps.notice.outputs.saved == 'true'"
     for step in [checkout, restore, run]:
