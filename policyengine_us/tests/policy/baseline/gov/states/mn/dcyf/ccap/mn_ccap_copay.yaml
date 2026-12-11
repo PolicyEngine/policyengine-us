@@ -275,3 +275,135 @@
     # Size-10 table (DHS-6413N p.10): 75,000 lands in the 73,944-76,659 band ->
     # $86 biweekly. Monthly = 86 * 26 / 12 = 186.33.
     mn_ccap_copay: 186.33
+
+- name: Case 11, size-10 family uses the copayment schedule in effect at the start of each month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 75_000
+      person2:
+        age: 43
+      person3:
+        age: 15
+      person4:
+        age: 13
+      person5:
+        age: 11
+      person6:
+        age: 9
+      person7:
+        age: 7
+      person8:
+        age: 5
+      person9:
+        age: 3
+      person10:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        state_code: MN
+  output:
+    # DHS-6413M p.10: $94 biweekly until October 12;
+    # DHS-6413N p.10: $86 biweekly from October 13. Monthly = biweekly * 26 / 12.
+    # Monthly calculations retain the schedule in force on the first day.
+    mn_ccap_copay:
+      2025-01: 203.67
+      2025-10: 203.67
+      2025-11: 186.33
+
+- name: Case 12, size-11 family uses the copayment schedule in effect at the start of each month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 75_000
+      person2:
+        age: 43
+      person3:
+        age: 17
+      person4:
+        age: 15
+      person5:
+        age: 13
+      person6:
+        age: 11
+      person7:
+        age: 9
+      person8:
+        age: 7
+      person9:
+        age: 5
+      person10:
+        age: 3
+      person11:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+        state_code: MN
+  output:
+    # DHS-6413M p.10: $96 biweekly until October 12;
+    # DHS-6413N p.10: $84 biweekly from October 13. Monthly = biweekly * 26 / 12.
+    # Monthly calculations retain the schedule in force on the first day.
+    mn_ccap_copay:
+      2025-01: 208.00
+      2025-10: 208.00
+      2025-11: 182.00
+
+- name: Case 13, size-12 family uses the copayment schedule in effect at the start of each month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 85_000
+      person2:
+        age: 43
+      person3:
+        age: 19
+      person4:
+        age: 17
+      person5:
+        age: 15
+      person6:
+        age: 13
+      person7:
+        age: 11
+      person8:
+        age: 9
+      person9:
+        age: 7
+      person10:
+        age: 5
+      person11:
+        age: 3
+      person12:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12]
+        state_code: MN
+  output:
+    # DHS-6413M p.11: $129 biweekly until October 12;
+    # DHS-6413N p.11: $106 biweekly from October 13. Monthly = biweekly * 26 / 12.
+    # Monthly calculations retain the schedule in force on the first day.
+    mn_ccap_copay:
+      2025-01: 279.50
+      2025-10: 279.50
+      2025-11: 229.67
