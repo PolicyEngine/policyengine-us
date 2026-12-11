@@ -1,3 +1,10 @@
+## [2.221.7] - 2026-12-11
+
+### Fixed
+
+- New Jersey income tax no longer applies the 10.75% bracket in 2015 through 2017, before it took effect in 2018.
+
+
 ## [2.221.6] - 2026-12-11
 
 ### Fixed
