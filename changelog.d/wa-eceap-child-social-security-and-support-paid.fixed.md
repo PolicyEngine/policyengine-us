@@ -1,0 +1,1 @@
+Exclude children's Social Security from Washington ECEAP shared family income, deduct qualifying court-ordered support paid, and count applicable kinship payments for children assessed as a family of one.

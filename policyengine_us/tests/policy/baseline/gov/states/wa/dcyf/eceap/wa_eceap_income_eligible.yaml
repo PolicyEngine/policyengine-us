@@ -1053,3 +1053,253 @@
     # limit, $139,313 × 68% × 36% = $34,103.82.
     wa_eceap_income_eligible:
       2026-01: [false, false]
+
+- name: Kinship care before July 2024 uses the ordinary family income basis.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 50}
+      child:
+        age: 4
+        wa_eceap_kinship_care: true
+        social_security_disability: 12_000
+        social_security_survivors: 4_000
+        ssi: 1_000
+        wa_eceap_kinship_care_grant: 2_000
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # The modeled family-of-one rule does not apply yet. The ordinary
+    # two-person basis includes $1,000 SSI + $0 child Social Security and
+    # does not add the $2,000 child-specific kinship grant = $1,000. This
+    # is below ($13,590 + $4,720) × 1.30 = $23,803 in February 2022.
+    # The start date of the family-of-one rule is separate from this change.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44
+    wa_eceap_family_income: 1_000
+    wa_eceap_income_eligible:
+      2022-02: [true, true]
+
+- name: February 2022 kinship applicants use family income as well as family size.
+  period: 2022
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 24_000}
+      child: {age: 4, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 20_000}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # The $20,000 of child-specific payments must not substitute for family
+    # income before the modeled July 2024 family-of-one start date. $24,000
+    # wages + $0 other ordinary income > ($13,590 + $4,720) × 1.30 = $23,803.
+    # Incorrectly substituting $20,000 without changing size would pass.
+    # https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references
+    wa_eceap_family_income: 24_000
+    wa_eceap_income_eligible:
+      2022-02: [false, false]
+
+- name: January 2025 counts a kinship child's survivor benefits under the July 2024 rule.
+  period: 2025
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 150_000}
+      child: {age: 4, wa_eceap_kinship_care: true, social_security_survivors: 12_000}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # PAO-44(2)(b), 2024-25 standards, PDF p. 50. $12,000 survivor benefits
+    # + $0 other applicable payments = $12,000 <= $15,650 × 1.30 = $20,345
+    # on the family-of-one test. $150,000 caregiver wages fail the
+    # ordinary two-person limit ($15,650 + $5,500) × 1.30 = $27,495.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=50
+    wa_eceap_income_eligible:
+      2025-01: [false, true]
+
+- name: A kinship child with $12,000 in survivor benefits qualifies throughout 2026.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 150_000}
+      child: {age: 4, wa_eceap_kinship_care: true, social_security_survivors: 12_000}
+    spm_units:
+      unit: {members: [caregiver, child], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, child]}
+    households:
+      home: {members: [caregiver, child], state_code: WA}
+  output:
+    # PAO-44(2)(b), both editions PDF p. 48: until July, $12,000 survivor
+    # benefits + $0 other countable payments is $12,000, below $139,313 ×
+    # 0.52 × 0.36 = $26,079.39. From July all these payments count as $0.
+    # The October threshold is $146,816 × 0.52 × 0.36 = $27,483.96.
+    # $150,000 wages exceed the caregiver's two-person limit in every month.
+    # The adjacent-cent test below distinguishes counting vs omitting $12,000.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48
+    wa_eceap_income_eligible:
+      2026-01: [false, true]
+      2026-06: [false, true]
+      2026-07: [false, true]
+      2026-10: [false, true]
+
+- name: Kinship grant, SSI and Social Security count at adjacent cents until July 2026.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 50, employment_income: 150_000}
+      at_limit:
+        age: 4
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 11_679.39
+        ssi: 2_400
+        social_security_survivors: 12_000
+      above_limit:
+        age: 4
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 11_679.40
+        ssi: 2_400
+        social_security_survivors: 12_000
+      above_with_ssdi:
+        age: 4
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 11_679.40
+        ssi: 2_400
+        social_security_disability: 12_000
+    spm_units:
+      unit: {members: [caregiver, at_limit, above_limit, above_with_ssdi], tanf: 0}
+    tax_units:
+      unit: {members: [caregiver, at_limit, above_limit, above_with_ssdi]}
+    households:
+      home: {members: [caregiver, at_limit, above_limit, above_with_ssdi], state_code: WA}
+  output:
+    # January and June one-person limit: $139,313 × 0.52 × 0.36 = $26,079.39.
+    # PAO-44(2)(b): first child $11,679.39 grant + $2,400 SSI + $12,000
+    # survivor benefits = $26,079.39; second child $11,679.40 + $2,400 +
+    # $12,000 survivors = $26,079.40; third $11,679.40 + $2,400 + $12,000
+    # SSDI = $26,079.40. Omitting any countable component would incorrectly
+    # pass the above-limit children. The caregiver's $150,000 + 3 × $2,400
+    # SSI = $157,200 exceeds the four-person standard limit in every month.
+    # From July 2026 the children's applicable payments contribute $0 each.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48
+    wa_eceap_income_eligible:
+      2026-01: [false, true, false, false]
+      2026-06: [false, true, false, false]
+      2026-07: [false, true, true, true]
+      2026-10: [false, true, true, true]
+
+- name: A kinship placement in 2027 leaves the ordinary preschool applicant's income intact.
+  period: 2027
+  input:
+    people:
+      mother: {age: 40, employment_income: 75_000}
+      applicant: {age: 4}
+      placement_child:
+        age: 2
+        wa_eceap_kinship_care: true
+        wa_eceap_kinship_care_grant: 20_000
+        social_security_survivors: 12_000
+        ssi: 4_000
+    spm_units:
+      unit: {members: [mother, applicant, placement_child], tanf: 0}
+    tax_units:
+      unit: {members: [mother, applicant, placement_child]}
+    households:
+      home: {members: [mother, applicant, placement_child], state_code: WA}
+  output:
+    # PAO-44(2)(b), 2026-27 standards, PDF p. 48. The kinship child has $0
+    # countable payments ($20,000 grant + $12,000 survivor + $4,000 SSI
+    # are all disregarded for that child's assessment). On the shared
+    # basis $75,000 wages + $4,000 SSI = $79,000 ordinary income. Even at 4%
+    # January uprating the three-person upper limit is $146,816 × 1.04 ×
+    # 0.84 × 0.50 = $64,129.23, below $79,000. No one passes both the
+    # preschool income and age tests; all monthly preschool slots are $0.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=48
+    wa_eceap_family_income: 79_000
+    wa_eceap_income_eligible:
+      2027-01: [false, false, true]
+    wa_eceap_eligible:
+      2027-01: [false, false, false]
+    wa_eceap:
+      2027-01: [0, 0, 0]
+
+- name: An unrelated foster placement does not disable a guardian's reported support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian:
+        age: 40
+        person_id: 101
+        employment_income: 50_000
+        wa_eceap_child_support_paid: 20_000
+      applicant: {age: 4, person_id: 102, parent_1_id: 998, parent_2_id: 999}
+      foster_child: {age: 4, person_id: 103, is_in_foster_care: {2026-01: true}}
+    spm_units:
+      unit: {members: [guardian, applicant, foster_child], tanf: 0}
+    tax_units:
+      unit: {members: [guardian, applicant, foster_child]}
+    households:
+      home: {members: [guardian, applicant, foster_child], state_code: WA}
+  output:
+    # PAO-43/44/45, PDF pp. 48-49: $50,000 guardian wages minus $20,000
+    # reported qualifying support = $30,000, below the ordinary two-person
+    # limit of $139,313 × 0.68 × 0.36 = $34,103.82. The unrelated foster
+    # child has $0 applicable grants, below $139,313 × 0.52 × 0.36 = $26,079.39.
+    # Both four-year-olds qualify for school-day slots worth $15,638 / 12.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    wa_eceap_family_income: 30_000
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17, 1_303.17]
+
+- name: ECEAP excludes an unrelated foster child's income alongside shared family adjustments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+        employment_income: 44_000
+        social_security: 8_000
+        wa_eceap_child_support_paid: 19_000
+      foster_child:
+        age: 4
+        interest_income: 12_000
+        is_in_foster_care: {2026-01: true}
+      applicant: {age: 4}
+    spm_units:
+      unit: {members: [mother, foster_child, applicant], tanf: 0}
+    tax_units:
+      unit: {members: [mother, foster_child, applicant]}
+    households:
+      home: {members: [mother, foster_child, applicant], state_code: WA}
+  output:
+    # Annual income before excluding the unrelated child's income is
+    # $44,000 wages + $8,000 adult Social Security + $12,000 interest -
+    # $19,000 support = $45,000. The ordinary family's assessed income is
+    # $44,000 + $8,000 - $19,000 = $33,000, below the January two-person
+    # limit of $139,313 × 0.68 × 0.36 = $34,103.82. The foster child has
+    # $0 grant income, below its limit of $139,313 × 0.52 × 0.36 = $26,079.39.
+    # Both preschool slots are $15,638 / 12 = $1,303.17.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=48
+    wa_eceap_family_income: 45_000
+    wa_eceap_income_eligible:
+      2026-01: [true, true, true]
+    wa_eceap_eligible:
+      2026-01: [false, true, true]
+    wa_eceap:
+      2026-01: [0, 1_303.17, 1_303.17]
