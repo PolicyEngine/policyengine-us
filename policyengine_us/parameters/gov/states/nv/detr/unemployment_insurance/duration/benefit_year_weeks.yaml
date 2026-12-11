@@ -1,0 +1,16 @@
+description: Nevada pays regular benefits for weeks within a benefit year of this number of weeks under the Unemployment Insurance program.
+
+values:
+  # NRS 612.030(1): "benefit year" means "the 52 consecutive weeks beginning
+  # with the first day of the week with respect to which a valid claim is
+  # filed". The section history line shows no amendment after 1991, so this
+  # text was in force by 2000-01-01.
+  2000-01-01: 52
+
+metadata:
+  unit: week
+  period: year
+  label: Nevada UI benefit year weeks
+  reference:
+    - title: NRS 612.030(1)
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec030

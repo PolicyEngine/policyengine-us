@@ -1,0 +1,375 @@
+# Tests for the annual Montana UI benefit.
+# mt_ui = min(weekly payable x max(weeks_unemployed - 1 waiting week, 0), MBA)
+# - MCA 39-51-2104(1)(c): one unpaid waiting week.
+# - MCA 39-51-2204 caps the benefit-year total ("a total amount of benefits
+#   equal to" WBA x weeks), not the count of weeks paid; DLI: partial
+#   benefits work "like a checking account" until the MBA is used.
+# References:
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0040/0390-0510-0210-0040.html
+#   https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0040/0390-0510-0220-0040.html
+#   https://uid.dli.mt.gov/claimants/partial-benefit-calculator
+# Cases 1-5: WBA $400, ratio 4.00 -> 24 weeks, MBA $9,600, no earnings.
+
+# 30 - 1 = 29 paid weeks x $400 = $11,600 -> capped at MBA $9,600.
+- name: Case 1, long spell capped at the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 9_600
+
+# 25 - 1 = 24 paid weeks x $400 = $9,600 = MBA.
+- name: Case 2, spell that exactly exhausts the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 9_600
+
+# 10 - 1 = 9 paid weeks x $400 = $3,600 < $9,600.
+- name: Case 3, short spell loses the waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 3_600
+
+# 1 - 1 = 0 paid weeks -> $0.
+- name: Case 4, one week of unemployment is the unpaid waiting week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 0
+
+# max(0 - 1, 0) = 0 paid weeks -> $0.
+- name: Case 5, no weeks of unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 0
+
+# Partial claimant: BPW $15,000 = 1.5 x $10,000 -> eligible.
+# WBA: 1% x $15,000 = $150 vs 1.9% x $15,000 = $285 -> $285.
+# Ratio 1.50 -> 12 weeks; MBA = $285 x 12 = $3,420.
+# Earnings $200; one-fourth WBA $71.25 -> $71; excess $129; reduction $64.50;
+# payable $285 - $64.50 = $220.50.
+# 15 - 1 = 14 paid weeks (more than the 12-week entitlement) x $220.50 =
+# $3,087 < $3,420 -> $3,087.
+- name: Case 6, partial claimant draws more weeks than the table's 12 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 5_000
+        mt_ui_base_period_wages: 15_000
+        mt_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 15
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_weekly_benefit_amount: 285
+    mt_ui_max_weeks: 12
+    mt_ui_maximum_benefit_amount: 3_420
+    mt_ui_weekly_payable: 220.5
+    mt_ui: 3_087
+
+# Same claimant, 20 - 1 = 19 paid weeks x $220.50 = $4,189.50 -> capped at
+# MBA $3,420.
+- name: Case 7, partial claimant capped at the maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 5_000
+        mt_ui_base_period_wages: 15_000
+        mt_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui: 3_420
+
+# Ineligible ($14,999 < $15,000 and < $29,553.32) -> $0.
+- name: Case 8, monetarily ineligible claimant receives nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 4_999
+        mt_ui_base_period_wages: 14_999
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+    mt_ui: 0
+
+# Same wages as case 1 in an Oklahoma household: the model computes Montana
+# UI only for people in Montana households, using residence as a proxy for
+# Montana employment; interstate claims are not modeled -> $0.
+- name: Case 9, the model computes Montana UI only for people in Montana households.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    mt_ui: 0
+
+# Four quarters of $35,000.10: BPW $140,000.40, HQW and second HQW $35,000.10.
+# Float32 stores $140,000.40 as $140,000.40625, which rounds to $140,000.41,
+# one cent above 4 x $35,000.10; the model reads it as $140,000.40 or
+# $140,000.41 and keeps the record. Eligible ($140,000.40 >= $52,500.15 and
+# >= $4,137.4648). WBA max(1% x $140,000.40 = $1,400.004, 1.9% x $70,000.20 =
+# $1,330.0038) -> $767 maximum. Ratio 4.00 -> 24 weeks; MBA $767 x 24 =
+# $18,408. 25 - 1 = 24 paid weeks x $767 = $18,408.
+- name: Case 10, four equal quarters above $131,072 in total keep the full award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 35_000.10
+        mt_ui_second_high_quarter_wages: 35_000.10
+        mt_ui_base_period_wages: 140_000.40
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 18_408
+    mt_ui: 18_408
+
+# Float32 stores BPW $150,000.24 as $150,000.234375, read once as
+# $150,000.23. Thus 15,000,023 / 5,000,008 = 2.9999998 < 3.00 -> 22 weeks
+# (the disclosed float32 limit), not the exact-real ratio of 3.00. WBA is
+# capped at $767; MBA and total UI are 22 x $767 = $16,874.
+- name: Case 11, float32 reading below a 3.00 ratio gives 22 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 50_000.08
+        mt_ui_second_high_quarter_wages: 50_000.08
+        mt_ui_base_period_wages: 150_000.24
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 22
+    mt_ui_maximum_benefit_amount: 16_874
+    mt_ui: 16_874
+
+# Wages below $131,072, which float32 holds to the cent: BPW $30,000.08 is
+# one cent below 3 x $10,000.03 = $30,000.09, ratio 2.999999 -> 22 weeks.
+# WBA max(1% x $30,000.08 = $300.0008, 1.9% x $20,000.06 = $380.00114) ->
+# $380; MBA $380 x 22 = $8,360. 24 paid weeks x $380 = $9,120 -> capped at
+# $8,360.
+- name: Case 12, ratio one cent below 3.00 with cents gives 22 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000.03
+        mt_ui_second_high_quarter_wages: 10_000.03
+        mt_ui_base_period_wages: 30_000.08
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 380
+    mt_ui_max_weeks: 22
+    mt_ui_maximum_benefit_amount: 8_360
+    mt_ui: 8_360
+
+# One quarter of $31,000.004, an amount between two cents: HQW = BPW =
+# $31,000.004, second HQW $0. The model reads each wage at its nearest cent,
+# $31,000.00. The ratio test fails ($31,000.004 < 1.5 x $31,000.004); the 50%
+# test passes ($31,000.004 >= 50% x $59,106.64 = $29,553.32). WBA max(1% x
+# $31,000.004 = $310.00004, 1.9% x $31,000.004 = $589.000076) -> $589. Ratio
+# 1.00 -> 8 weeks; MBA $589 x 8 = $4,712. 9 - 1 = 8 paid weeks x $589 =
+# $4,712.
+- name: Case 13, a wage between two cents keeps the award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 31_000.004
+        mt_ui_second_high_quarter_wages: 0
+        mt_ui_base_period_wages: 31_000.004
+        weeks_unemployed: 9
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 589
+    mt_ui_max_weeks: 8
+    mt_ui_maximum_benefit_amount: 4_712
+    mt_ui: 4_712
+
+# Two quarters of $10,000.005 and BPW $20,000.01: ratio exactly 2.00 -> 16
+# weeks. Eligible ($20,000.01 >= 1.5 x $10,000.005 = $15,000.0075 and >=
+# $4,137.4648). WBA max(1% x $20,000.01 = $200.0001, 1.9% x $20,000.01 =
+# $380.00019) -> $380; MBA $380 x 16 = $6,080. 17 - 1 = 16 paid weeks x $380
+# = $6,080.
+- name: Case 14, half-cent quarters with a ratio of exactly 2.00 give 16 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000.005
+        mt_ui_second_high_quarter_wages: 10_000.005
+        mt_ui_base_period_wages: 20_000.01
+        weeks_unemployed: 17
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 380
+    mt_ui_max_weeks: 16
+    mt_ui_maximum_benefit_amount: 6_080
+    mt_ui: 6_080
+
+# Each sub-cent wage is read at its nearest cent: HQW and second HQW
+# $10,000.004 -> $10,000.00, and BPW $40,000.004 -> $40,000.00. Thus the
+# record is consistent at four quarters of $10,000. Eligible: $40,000 >=
+# 1.5 x $10,000 = $15,000 and >= $4,137.4648. WBA max(1% x $40,000 = $400,
+# 1.9% x $20,000 = $380) -> $400. Ratio 4.00 -> 24 weeks; MBA $400 x 24 =
+# $9,600. 25 - 1 = 24 paid weeks x $400 = $9,600.
+- name: Case 15, sub-cent wages round to one jointly consistent cent record.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 10_000.004
+        mt_ui_second_high_quarter_wages: 10_000.004
+        mt_ui_base_period_wages: 40_000.004
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 400
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 9_600
+    mt_ui: 9_600
+
+# Float32 reads BPW $140,000.40 as $140,000.41 and each $35,000.10 quarter
+# as $35,000.10. The 1-cent B - 4H miss is within the reading bound. Eligible:
+# $140,000.41 >= 1.5 x $35,000.10. WBA max(floor(1% x $140,000.41) =
+# $1,400, floor(1.9% x $70,000.20) = $1,330) is capped at $767. The ratio is
+# above 4 -> 24 weeks; MBA and 24 paid weeks are 24 x $767 = $18,408.
+- name: Case 16, high-value quarters pass the tolerant consistency gate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 35_000.10
+        mt_ui_second_high_quarter_wages: 35_000.10
+        mt_ui_base_period_wages: 140_000.40
+        weeks_unemployed: 25
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 18_408
+    mt_ui: 18_408
