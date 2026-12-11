@@ -1,3 +1,24 @@
+## [2.220.4] - 2026-12-11
+
+### Changed
+
+- Rebuild Oklahoma unemployment insurance benefits from statute.
+
+
+## [2.220.3] - 2026-12-11
+
+### Fixed
+
+- Correct Georgia CAPS reimbursement rates for Bryan and Dawson counties by assigning them to Zone 2. List Ben Hill, Johnson, and Toombs explicitly in Zone 3.
+
+
+## [2.220.2] - 2026-12-11
+
+### Changed
+
+- Rebuild Pennsylvania unemployment insurance benefits from statute and reject inconsistent base-year wage records.
+
+
 ## [2.220.1] - 2026-12-11
 
 ### Changed
