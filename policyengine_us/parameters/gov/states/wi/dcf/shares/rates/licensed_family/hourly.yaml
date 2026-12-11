@@ -8,6 +8,12 @@ description: Wisconsin caps the hourly subsidy rate for licensed family child ca
 # rounded up to the cent (see ../certified_licensed_rate_ratio.yaml).
 # Tribal-agency rows of the table are not transcribed (PolicyEngine has no
 # tribal geography).
+# The amended FFY 2022-2024 CCDF State Plan (PDF pp. 104-105) documents
+# Milwaukee licensed family weekly rates of $239.05 for preschoolers and
+# $220.15 for school-age children, effective 6/1/2022. Dividing by 35
+# gives hourly rates of $6.83 and $6.29, respectively. Only these two
+# historical age-band rates are verified; the earlier statewide schedule
+# and the historical infant/toddler age-band mapping remain unverified.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
@@ -22,6 +28,12 @@ metadata:
       href: https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=156
     - title: Wis. Stat. § 49.155(6)
       href: https://docs.legis.wisconsin.gov/statutes/statutes/49/III/155/6
+    - title: "Wisconsin CCDF State Plan (FFY 2022-2024), as amended, Section 4.3.1 #page 104-105"
+      href: https://dcf.wisconsin.gov/files/wishares/ccdbg/wi-ccdf-state-plan-amendment-09-2023.pdf#page=104
+    - title: Wisconsin CCDF State Plan (FFY 2025-2027), Section 4.3.2
+      href: https://dcf.wisconsin.gov/files/wishares/ccdbg/2025-27-ccdf-plan-draft-10-2024.pdf#page=54
+    - title: DCF Administrator's Memo 25-02, Wisconsin Shares Statewide Maximum Rate Increase
+      href: https://dcf.wisconsin.gov/files/wishares/adminmemos/2025adminmemos/admin-memo-25-02.pdf#page=1
 
 AGE_0_THROUGH_1:
   ADAMS_COUNTY_WI:
@@ -395,6 +407,7 @@ AGE_4_THROUGH_5:
   MENOMINEE_COUNTY_WI:
     2025-10-01: 7.81
   MILWAUKEE_COUNTY_WI:
+    2022-06-01: 6.83
     2025-10-01: 7.81
   MONROE_COUNTY_WI:
     2025-10-01: 5.72
@@ -540,6 +553,7 @@ AGE_6_AND_OLDER:
   MENOMINEE_COUNTY_WI:
     2025-10-01: 7.15
   MILWAUKEE_COUNTY_WI:
+    2022-06-01: 6.29
     2025-10-01: 7.15
   MONROE_COUNTY_WI:
     2025-10-01: 5.72
