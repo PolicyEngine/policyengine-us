@@ -1,5 +1,7 @@
 # W.S. 27-3-303(a): floor(4% of HQW), between the minimum and maximum in force
-# on January 1 of the period ($47 and $651 for 2026; $43 and $595 for 2024).
+# on the benefit year's start. With the start day omitted, a calendar-year
+# period uses those in force on January 1 ($47 and $651 for 2026; $43 and $595
+# for 2024).
 - name: Minimum WBA applies below the floor
   period: 2026
   input:

@@ -1,6 +1,7 @@
 # W.S. 27-3-306(d). DWS memo EG-25-030 gives the $4,900 minimum "for 2025".
-# The parameter applies it from July 6, 2025, and an annual period uses the
-# amount in force on January 1, so period 2026 uses $4,900.
+# The parameter applies it from July 6, 2025. With the start day omitted, a
+# calendar-year period uses the amount in force on January 1, so period 2026
+# uses $4,900.
 - name: Base wages one dollar below the minimum
   period: 2026
   input:
