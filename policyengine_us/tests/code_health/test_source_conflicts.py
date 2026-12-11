@@ -900,6 +900,29 @@ def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():
     assert global_id not in path.read_text(encoding="utf-8"), path
 
 
+@pytest.mark.parametrize(
+    ("global_id", "path"),
+    [
+        (
+            "us:snap-bbce-income-chart-rounding",
+            "policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py",
+        ),
+        (
+            "us:snap-minimum-allotment-rounding-base",
+            "policyengine_us/variables/gov/usda/snap/snap_min_allotment.py",
+        ),
+    ],
+)
+def test_snap_rounding_candidates_are_not_cited_before_registration(global_id, path):
+    _, entries = _load()
+    if global_id in entries:
+        # The follow-up PR may now mark the deciding line.
+        return
+    # The initial implementation pin must say cites_entry: false. The
+    # rulespec-us verifier reads raw file text, not just formal markers.
+    assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8")
+
+
 def test_candidate_fields():
     problems = []
     for item in _candidates():

@@ -7,9 +7,11 @@ class wa_eceap_family_income(Variable):
     label = "Washington ECEAP family income"
     unit = USD
     definition_period = YEAR
-    defined_for = StateCode.WA
+    documentation = (
+        "Calendar-year income of the family applying for Washington ECEAP. "
+        "The family may have lived in another state in its income year."
+    )
     reference = (
-        "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",
-        "https://app.leg.wa.gov/WAC/default.aspx?cite=110-425-0080",
+        "https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49",
     )
     adds = "gov.states.wa.dcyf.eceap.income_sources"
