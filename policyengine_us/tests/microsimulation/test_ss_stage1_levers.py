@@ -222,10 +222,14 @@ def test_a_means_test_on_only_after_the_scoring_year_runs():
     assert list(paid) == pytest.approx([24_465.03], abs=0.01)
 
 
-# A 3 percent COLA from 2027, and a means-test switch with no value from
-# 2027. The lever reads that switch at each payment year once it adjusts a
-# COLA; core raises where it has no value, with the switch off as on main.
-COLA_FROM_2027 = {f"{COLA}.alternative_rate": {FROM_2027: 0.03}}
+# A 3 percent COLA for the payments of 2027 on (start_year defaults to 9999),
+# and a means-test switch with no value from 2027. The lever reads that switch
+# at each payment year once it adjusts a COLA; core raises where it has no
+# value, with the switch off as on main.
+COLA_FROM_2027 = {
+    f"{COLA}.alternative_rate": {FROM_2027: 0.03},
+    f"{COLA}.start_year": {FROM_2027: 2027},
+}
 NO_SWITCH_VALUE = {f"{COLA}.means_test.enabled": {FROM_2027: None}}
 # Aged 70 in 2029 on the reported route.
 PUBLIC_70 = {"age": {2029: 70}, f"{PREFIX}_reported": {2029: 26_390.27}}
