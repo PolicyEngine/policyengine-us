@@ -6808,6 +6808,23 @@ def _invalidate_ltss_computed_dependents(simulation, variable_name, p_obj, deps)
         ]
         _delete_periods_preserving_inputs(dep_h, dep, to_delete, input_periods)
 
+    def set_input(self, variable_name, period, value):
+        result = super().set_input(variable_name, period, value)
+        if variable_name in {
+            "receives_tanf",
+            "is_tanf_enrolled",
+            "ak_atap_received_benefits_person",
+            "ak_atap_earnings_month_status",
+            "ak_atap_prior_earnings_months",
+            "ak_atap_work_incentive_eligible_person",
+        } and self.get_holder(
+            "ak_atap_countable_earned_income_person"
+        ).get_known_periods(self.branch_name):
+            # Newly supplied history can change later ATAP amounts even when
+            # no calculation previously read that month.
+            self.drop_computed_arrays()
+        return result
+
 
 def _download_or_explain(dataset_str, download):
     """Name the unresolved dataset URI instead of re-raising a Hub exception.
