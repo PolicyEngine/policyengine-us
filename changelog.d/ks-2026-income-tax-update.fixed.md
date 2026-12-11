@@ -1,1 +1,0 @@
-Kansas income tax: treat a federal surviving spouse as head of household for the standard deduction and 529 subtraction cap, start the top bracket at $46,000 (joint) and $23,000 (other filers), count personal property taxes in itemized deductions, and add 2026 booklet references.
