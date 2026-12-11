@@ -1,0 +1,14 @@
+description: Oklahoma subtracts these adjustments from Oklahoma adjusted gross income to arrive at Oklahoma taxable income.
+values:
+  2021-01-01:
+    - ok_529_plan_deduction
+
+metadata:
+  unit: list
+  label: Oklahoma adjustments to Oklahoma adjusted gross income
+  period: year
+  reference:
+    - title: 68 O.S. § 2358(E), adjustments to Oklahoma adjusted gross income to arrive at Oklahoma taxable income
+      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+    - title: "2026 Form 511 instructions, line 8 and Schedule 511-C #page 9,20-22"
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=9
