@@ -26,7 +26,6 @@ class in_disability_retirement_deduction(Variable):
         "https://forms.in.gov/Download.aspx?id=17336#page=20",
         # 2026 Schedule IT-2440
         "https://forms.in.gov/Download.aspx?id=17334#page=1",
-        "https://www.in.gov/dor/files/reference/ib70.pdf#page=2",
     )
     defined_for = StateCode.IN
 
