@@ -7,8 +7,9 @@
 #      (is_tanf_enrolled); or
 #   2. have gross countable income, less the $90 standard earned income
 #      disregard, which is less than the applicable payment standard.
-# All cases: three people, shelter obligation over $50, so the payment standard
-# is $303.
+# Cases 1–6: three people, shelter obligation over $50, so the payment standard
+# is $303. The mixed-income cases use the $158 standard for a two-person unit
+# with no shelter obligation under Florida Statutes 414.095(10).
 
 - name: Case 1, current participant with income after $90 above the payment standard.
   period: 2024-01
@@ -158,4 +159,72 @@
         state_code: FL
   output:
     # (250 - 90) + (250 - 90) = 320 >= $303, so condition 2 fails.
+    fl_tca_200_and_half_disregard_eligible: false
+
+- name: Applicant with mixed income exactly at the payment standard
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 2_048.90
+        unemployment_compensation: 927.10
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # ($2,048.90 + $927.10) / 12 - $90 = $158.
+    fl_tca_200_and_half_disregard_eligible: false
+    fl_tca_countable_income: 158
+    fl_tca: 0
+
+- name: Applicant with mixed income one cent below the payment standard
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 2_048.90
+        unemployment_compensation: 926.98
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # ($2,048.90 + $926.98) / 12 - $90 = $157.99.
+    fl_tca_200_and_half_disregard_eligible: true
+
+- name: Applicant with mixed income one cent above the payment standard
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 2_048.90
+        unemployment_compensation: 927.22
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # ($2,048.90 + $927.22) / 12 - $90 = $158.01.
     fl_tca_200_and_half_disregard_eligible: false
