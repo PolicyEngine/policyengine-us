@@ -55,10 +55,10 @@ class spm_unit_capped_work_childcare_expenses(Variable):
             )
             has_separate_expenses = separate_expenses != 0
             if (
-                (has_child & has_separate_expenses).any()
-                and simulation._get_recorded_input_array("childcare_expenses", period)
-                is None
-            ):
+                has_child & has_separate_expenses
+            ).any() and simulation._get_recorded_input_array(
+                "childcare_expenses", period
+            ) is None:
                 regular_expenses = add(
                     spm_unit, period, ["pre_subsidy_childcare_expenses"]
                 )
