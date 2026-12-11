@@ -1,6 +1,7 @@
 - name: Standard assistance higher than income.
   period: 2023
   input:
+    state_code: MA
     ma_eaedc_standard_assistance: 100
     ma_eaedc_net_income: 80
     ma_eaedc_eligible: true
@@ -10,6 +11,7 @@
 - name: Standard assistance lower than income.  
   period: 2023
   input:
+    state_code: MA
     ma_eaedc_standard_assistance: 100
     ma_eaedc_net_income: 100
     ma_eaedc_eligible: true
