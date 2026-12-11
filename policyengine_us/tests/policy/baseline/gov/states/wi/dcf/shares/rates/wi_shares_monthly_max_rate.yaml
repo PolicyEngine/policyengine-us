@@ -43,6 +43,62 @@
     # not the 9.72 hourly x 153 = 1,487.16 derivation.
     wi_shares_monthly_max_rate: 1_478.37
 
+- name: Licensed group full-time monthly rates change in October 2025 across counties and age bands.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adams_infant:
+        age: 1
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      adams_toddler:
+        age: 2
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      adams_preschooler:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      adams_school_age:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      milwaukee_infant:
+        age: 1
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      milwaukee_toddler:
+        age: 2
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      milwaukee_preschooler:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      milwaukee_school_age:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+    households:
+      adams:
+        members: [adams_infant, adams_toddler, adams_preschooler, adams_school_age]
+        state_code: WI
+        county_str: ADAMS_COUNTY_WI
+      milwaukee:
+        members: [milwaukee_infant, milwaukee_toddler, milwaukee_preschooler, milwaukee_school_age]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+  output:
+    # Legislative Fiscal Bureau, Economic Support Programs (January 2023),
+    # Attachment 4 (PDF pp. 61-62): the January 2022 schedule.
+    # DCF's May 2025 rate survey confirms rates remained constant.
+    wi_shares_monthly_max_rate:
+      2025-01: [913.11, 891.81, 870.50, 870.50, 1_491.41, 1_304.23, 1_196.17, 1_065.30]
+      2025-09: [913.11, 891.81, 870.50, 870.50, 1_491.41, 1_304.23, 1_196.17, 1_065.30]
+      # DCF's October 2025 statewide schedule.
+      2025-10: [1_543.59, 1_330.53, 1_239.22, 1_108.78, 1_695.77, 1_478.37, 1_326.18, 1_195.74]
+
 - name: Case 3, Milwaukee County licensed family full-time monthly maximum for a six-year-old.
   period: 2027-01
   absolute_error_margin: 0.01
