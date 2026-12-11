@@ -182,8 +182,9 @@
         members: [person1]
         state_code: TX
   output:
-    # Two quarters besides the high quarter hold at least a cent each, so
-    # B >= $24,000.02 and all gated amounts are $0.
+    # B = $24,000.01 clears 37 × $605 = $22,385 and 3 >= 2, but the two
+    # paid quarters besides the high quarter need at least a cent each, which
+    # takes $24,000.02, so all gated amounts are $0.
     tx_ui_monetarily_eligible: false
     tx_ui_maximum_benefit_amount: 0
     tx_ui_weekly_payable: 0
