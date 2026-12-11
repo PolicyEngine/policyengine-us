@@ -10213,6 +10213,100 @@ candidates:
     carryovers after its floor; the example uses only current-year gifts.
     The conflict ends if the department takes the federal section 170 amount
     on line 11 of its final 2026 Schedule M1MT.
+- id: us-mn:amt-medical-expense-floor
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does a Minnesota itemizer subtract the federal section 213 medical expense
+    deduction (7.5% floor) when computing alternative minimum taxable income,
+    or the Minnesota amount (10% floor) that Schedule M1MT takes from M1SA?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(1) and (2)(ii)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.0122, subd. 6
+    url: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.6
+  - kind: form
+    citation: 2026 Schedule M1MT, line 9, final December 3, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1
+  - kind: form
+    citation: 2026 Schedule M1SA, lines 1-4, final December 7, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1
+  readings:
+    statute: >-
+      Start from federal alternative minimum taxable income and add back the
+      itemized deductions allowed in it except the medical expense deduction,
+      so the federal section 213 deduction stays subtracted. The 10% floor of
+      290.0122, subdivision 6, sets the Minnesota itemized deduction, which
+      290.091 does not use.
+    other: >-
+      Subtract the Minnesota medical deduction from M1SA line 4, with its 10%
+      floor, as M1MT line 9 directs.
+  example: >-
+    An itemizer with $100,000 of adjusted gross income and $14,000 of medical
+    expenses deducts $6,500 federally and $4,000 in Minnesota. With no other
+    adjustments, the filer computes $93,500 of alternative minimum taxable
+    income under the statute and $96,000 under M1MT.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+  state: unreviewed
+  note: >-
+    Follows the statute under CONTRIBUTING.md's statute-first principle, as
+    us-mn:amt-charitable-contribution-floor does for the charitable deduction.
+    Subdivision 6 has set the 10% floor since tax year 2019 (Laws 2019, 1st
+    Spec. Sess., ch. 6, art. 1, sec. 16); only the 2026 M1MT was checked, so
+    the years start at 2026.
+- id: us-mn:amt-early-childhood-educator-addition
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does Minnesota alternative minimum taxable income include the Schedule
+    M1NC line 1 add-back of the federal educator expense deduction claimed for
+    early childhood educator expenses, which 2026 M1MT line 4 does not list?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(1)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.01, subd. 31 (Internal Revenue Code as amended through May 1, 2026)
+    url: https://www.revisor.mn.gov/statutes/cite/290.01#stat.290.01.31
+  - kind: form
+    citation: 2026 Schedule M1NC, line 1 and instructions, final December 7, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1nc-26_1.pdf#page=3
+  - kind: instructions
+    citation: 2026 Schedule M1MT, lines 1 and 4 and line 4 instructions, final December 3, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=2
+  readings:
+    statute: >-
+      Start from federal alternative minimum taxable income under the Internal
+      Revenue Code as amended through May 1, 2026, which has no early
+      childhood educator deduction, so the add-back raises alternative minimum
+      taxable income.
+    other: >-
+      Start from federal adjusted gross income on Form M1 line 1, which
+      reflects the deduction, and add only M1M lines 7, 8 and 9 and the listed
+      M1MB lines on line 4, leaving the M1M line 11 add-back out.
+  example: >-
+    An early childhood educator with $100,000 of adjusted gross income after a
+    $350 federal educator expense deduction, and no other adjustments, computes
+    $100,350 of alternative minimum taxable income under the statute and
+    $100,000 under M1MT.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+  state: unreviewed
+  note: >-
+    Follows the statute under CONTRIBUTING.md's statute-first principle. The
+    2020 M1MT line 4 included the M1NC line 6 add-back of that year, so the
+    department has carried M1NC adjustments into the AMT before.
 - id: us-mo:claim-of-right-federal-tax-deduction
   program: income-tax
   years:
