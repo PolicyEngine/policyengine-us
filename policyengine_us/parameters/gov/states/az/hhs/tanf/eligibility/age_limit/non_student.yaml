@@ -1,0 +1,14 @@
+description: Arizona requires a non-student dependent child to be younger than this age for Cash Assistance.
+
+values:
+  1997-08-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Arizona TANF non-student dependent child age limit
+  reference:
+    - title: A.R.S. § 46-101(8)
+      href: https://www.azleg.gov/ars/46/00101.htm
+    - title: Arizona Cash and Nutrition Assistance Policy Manual FAA3.A01
+      href: https://dbmefaapolicy.azdes.gov/FAA3/CA_Dependent_Child.html
