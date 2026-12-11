@@ -2462,8 +2462,8 @@ programs:
     coverage: CT
     variable: ct_covered_connecticut
     parameter_prefix: gov.states.ct.dss.covered_connecticut
-    verified_start_year: 2026
-    notes: Premium axis only; cost-sharing, dental, and NEMT not modeled
+    verified_start_year: 2023
+    notes: Premium axis only; 2021-2022 partial-year launches, cost-sharing, dental, and NEMT not modeled
 
   - id: ct_temporary_premium_assistance
     name: Connecticut Temporary Premium Assistance
