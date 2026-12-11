@@ -15,13 +15,14 @@ def eceap_countable_family_income(
         income = income + amount
 
     # PAO-45(4)(h): Social Security issued in a child's name is excluded.
-    if application_year is None or application_year == period:
-        is_child = person("is_child", period)
-    else:
-        # Core stores annual ages as a single array with defaults for omitted
-        # people. Estimate each recipient's age when the income was received.
-        years_elapsed = application_year.start.year - period.start.year
-        is_child = person("age", application_year) - years_elapsed < 18
+    # A person under 18 in the later application year was also under 18 in
+    # the income year, so child status in either year excludes the benefit.
+    # An omitted age defaults to 40 and never marks a child, and an age
+    # carried forward repeats the earlier year's status, so neither changes
+    # another person's result.
+    is_child = person("is_child", period)
+    if application_year is not None and application_year != period:
+        is_child = is_child | person("is_child", application_year)
     social_security = spm_unit.sum(
         where(unrelated | is_child, 0, person("social_security", period))
     )
@@ -40,7 +41,7 @@ class wa_eceap_family_income(Variable):
     documentation = (
         "Calendar-year ordinary countable income of the SPM family. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
-        "18) in the income year, and deduct positive qualifying support paid, "
+        "18) in the income year or, for a lookback, the application year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
         "supplied amount is treated as verified countable income. The family "
         "may have lived in another state in its income year. The monthly "

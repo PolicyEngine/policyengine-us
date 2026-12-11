@@ -348,7 +348,8 @@
     households:
       home: {members: [parent, child], state_code: WA}
   output:
-    # PAO-45(1), (4)(h): the applicant was 4 - 1 = 3 in the income year.
+    # PAO-45(1), (4)(h): the applicant is 4 in 2026, so was also a child in
+    # the 2025 income year; the caregiver's 2025 age changes nothing for them.
     # $25,000 wages + $5,000 adult Social Security + $0 child Social Security
     # = $30,000 < $139,313 × 0.68 × 0.36 = $34,103.82 for January 2026.
     # The four-year-old's slot is $15,638 / 12 = $1,303.17.
@@ -405,8 +406,8 @@
     households:
       home: {members: [parent, child], state_code: WA}
   output:
-    # PAO-45(1), (4)(h): the caregiver was 30 - 1 = 29 and the applicant
-    # was 4 - 1 = 3. Count $25,000 wages + $5,000 adult Social Security
+    # PAO-45(1), (4)(h): 2026 ages do not carry back, so both 2025 ages
+    # default to 40; the applicant is a child in 2026. Count $25,000 wages + $5,000 adult Social Security
     # + $0 child Social Security = $30,000 < $139,313 × 0.68 × 0.36
     # = $34,103.82. The four-year-old's January slot is $15,638 / 12 = $1,303.17.
     # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
@@ -415,7 +416,7 @@
     wa_eceap:
       2026-01: [0, 1_303.17]
 
-- name: A sibling turns eighteen after receiving Social Security in the ECEAP income year.
+- name: A sibling who is 18 at application with no prior-year age has Social Security counted.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -435,12 +436,73 @@
     households:
       home: {members: [parent, sibling, child], state_code: WA}
   output:
-    # PAO-45(1), (4)(h): the sibling was 18 - 1 = 17 in 2025, when the
-    # benefits were issued in the sibling's name. $35,000 wages + $5,000
-    # adult Social Security + $0 sibling Social Security = $40,000, below
-    # $139,313 × 0.84 × 0.36 = $42,128.25. Slot: $15,638 / 12 = $1,303.17.
+    # PAO-45(1), (4)(h): the 2025 age is not supplied and defaults to 40, and
+    # the sibling is 18 in 2026, so neither year marks a child. Count $35,000
+    # wages + $5,000 + $20,000 Social Security = $60,000, above both the
+    # $139,313 × 0.84 × 0.36 = $42,128.25 standard limit and the $58,511.46
+    # risk ceiling. Supplying the sibling's 2025 age of 17 excludes the benefit
+    # (next case). https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
+    wa_eceap_income_eligible:
+      2026-01: [false, false, false]
+    wa_eceap:
+      2026-01: [0, 0, 0]
+
+- name: A sibling who was 17 in the ECEAP income year has Social Security excluded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: {2025: 35_000, 2026: 80_000}
+        social_security: {2025: 5_000, 2026: 0}
+      sibling:
+        age: {2025: 17, 2026: 18}
+        social_security: {2025: 20_000, 2026: 0}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, sibling, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [parent, sibling, child]}
+    households:
+      home: {members: [parent, sibling, child], state_code: WA}
+  output:
+    # PAO-45(1), (4)(h): the sibling was 17 when the 2025 benefits were
+    # issued. The other 2025 ages default to 40. $35,000 wages + $5,000 adult
+    # Social Security + $0 sibling Social Security = $40,000, below
+    # $42,128.25. Slot: $15,638 / 12 = $1,303.17.
     # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
     wa_eceap_income_eligible:
       2026-01: [true, true, true]
     wa_eceap:
       2026-01: [0, 0, 1_303.17]
+
+- name: Ages supplied only for the ECEAP income year carry forward without aging.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 40}
+        employment_income: {2025: 35_000, 2026: 80_000}
+        social_security: {2025: 5_000, 2026: 0}
+      sibling:
+        age: {2025: 18}
+        social_security: {2025: 20_000, 2026: 0}
+      child:
+        age: {2025: 4}
+    spm_units:
+      unit: {members: [parent, sibling, child], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit: {members: [parent, sibling, child]}
+    households:
+      home: {members: [parent, sibling, child], state_code: WA}
+  output:
+    # PAO-45(1), (4)(h): the sibling was 18 in 2025, and the carried 2026
+    # age is also 18, so the benefit counts. $35,000 + $5,000 + $20,000 =
+    # $60,000, above $42,128.25 and the $58,511.46 risk ceiling.
+    # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
+    wa_eceap_income_eligible:
+      2026-01: [false, false, false]
+    wa_eceap:
+      2026-01: [0, 0, 0]
