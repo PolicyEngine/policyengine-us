@@ -14,6 +14,7 @@ head) runs from that module as a script; its result is in the pull
 request.
 """
 
+import gc
 import sys
 import types
 
@@ -117,6 +118,16 @@ class Tripwire:
 @pytest.fixture(scope="module")
 def codes():
     return watched_codes()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def frozen_systems(codes):
+    """Freeze what the module keeps, the base system among it, so the
+    collection after each run walks only what that run made."""
+    gc.collect()
+    gc.freeze()
+    yield
+    gc.unfreeze()
 
 
 def test_the_tripwire_sees_the_projection_run(codes):

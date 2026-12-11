@@ -14,8 +14,9 @@ dataset whose stored ages advance from the data year projects each record
 from its data-year age, keeping its cohort. The input contract's refusals
 are in test_ss_stage1_contract.py.
 
-Each simulation is released after its assertions; the switched system is
-built once for the module.
+Each simulation is released after its assertions. The switched system is
+built once for the module and frozen out of the cycle collector with the
+base system, so each release walks only what its simulation made.
 """
 
 import gc
@@ -59,6 +60,16 @@ def switched_system():
     if system.can_derive_reform_systems():
         return system.derive_reform_system(switch_on())
     return CountryTaxBenefitSystem(reform=switch_on())
+
+
+@pytest.fixture(scope="module", autouse=True)
+def frozen_systems(switched_system):
+    """Freeze what the module keeps, so a collection walks only the objects
+    a simulation made, not every parameter of both systems."""
+    gc.collect()
+    gc.freeze()
+    yield
+    gc.unfreeze()
 
 
 def test_a_dataset_whose_ages_advance_projects_from_its_data_year_ages(

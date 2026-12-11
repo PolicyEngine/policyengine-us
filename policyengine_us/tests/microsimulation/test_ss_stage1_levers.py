@@ -7,8 +7,11 @@ from a receipt date a projected record does not have, raises; so does a
 COLA reform whose means-test switch has no value, which the lever reads at
 each payment year; so does a fractional age on a projected record, whose cohort the levers read from its
 age as stored, and a scoring year before 2001; and a reform of the full
-retirement age reaches a cohort past its claim date. Each case builds its
-own reform system.
+retirement age reaches a cohort past its claim date. Each reform has a
+system of its own: the switch alone and the switch with the means test are
+derived once for the module and frozen out of the cycle collector with the
+base system, and every other case derives its own, which is collected after
+it.
 """
 
 import gc
@@ -53,11 +56,34 @@ def retirement(system, people, year=2029):
         },
         tax_benefit_system=system,
     )
-    try:
-        return np.asarray(simulation.calculate(PREFIX, year))
-    finally:
-        del simulation
-        gc.collect()
+    return np.asarray(simulation.calculate(PREFIX, year))
+
+
+@pytest.fixture(scope="module")
+def switched():
+    return system_with({SWITCH: {ON: True}})
+
+
+@pytest.fixture(scope="module")
+def means_tested():
+    return system_with({SWITCH: {ON: True}, **MEANS_TEST})
+
+
+@pytest.fixture(scope="module", autouse=True)
+def frozen_systems(switched, means_tested):
+    """Freeze what the module keeps, so a collection walks only the objects
+    a case made, not every parameter of every system."""
+    gc.collect()
+    gc.freeze()
+    yield
+    gc.unfreeze()
+
+
+@pytest.fixture(autouse=True)
+def release():
+    """Collect what each case made, its own system included, once it ends."""
+    yield
+    gc.collect()
 
 
 def reported_in_2024(**fields):
@@ -129,8 +155,8 @@ NEUTRAL = {
 
 
 @pytest.fixture(scope="module")
-def current_law():
-    return retirement(system_with({SWITCH: {ON: True}}), PEOPLE)
+def current_law(switched):
+    return retirement(switched, PEOPLE)
 
 
 def test_the_projection_pays_the_household_amounts(current_law):
@@ -181,35 +207,36 @@ MEANS_TEST = {
     [(True, "means test"), (False, "whole-number age")],
     ids=["with the means test", "without it"],
 )
-def test_a_fractional_age_on_a_projected_record_raises(means_test, match):
+def test_a_fractional_age_on_a_projected_record_raises(
+    means_test, match, switched, means_tested
+):
     """Aged 64.5 in 2029 and reported at $20,000 in 2024. The projection
     reads the cohort reaching 62 in 2027 from the whole-year age; the means
     test read 2026.5 from the age as stored and withheld nothing, paying
     $24,465.03, where applying it to the projected cohort gives $23,331.69."""
-    reform = {SWITCH: {ON: True}, **(MEANS_TEST if means_test else {})}
+    system = means_tested if means_test else switched
     with pytest.raises(Stage1InputError, match=match):
-        retirement(system_with(reform), [reported_in_2024(age=64.5)])
+        retirement(system, [reported_in_2024(age=64.5)])
 
 
-def test_a_fractional_age_on_a_person_the_projection_does_not_project_runs():
+def test_a_fractional_age_on_a_person_the_projection_does_not_project_runs(
+    switched,
+):
     paid = retirement(
-        system_with({SWITCH: {ON: True}}),
+        switched,
         [reported_in_2024(age=70), {"age": {2029: 0.5}}],
     )
     assert list(paid) == pytest.approx([24_613.62, 0], abs=0.01)
 
 
-def test_the_means_test_raises_where_it_is_on_by_the_scoring_year():
+def test_the_means_test_raises_where_it_is_on_by_the_scoring_year(means_tested):
     """Aged 64 in 2029 and reported at $20,000 in 2024, a record is projected
     in the cohort reaching 62 in 2027 and, by the projection's claiming
     convention, claims at 64, in 2029. The means test, with no receipt date,
     read it as in payment and withheld the COLAs paid in 2028 and 2029,
     paying $23,331.69, the projection's $24,465.03 without those two."""
     with pytest.raises(Stage1InputError, match="means test"):
-        retirement(
-            system_with({SWITCH: {ON: True}, **MEANS_TEST}),
-            [reported_in_2024(age=64)],
-        )
+        retirement(means_tested, [reported_in_2024(age=64)])
 
 
 def test_a_means_test_on_only_after_the_scoring_year_runs():
@@ -236,14 +263,10 @@ PUBLIC_70 = {"age": {2029: 70}, f"{PREFIX}_reported": {2029: 26_390.27}}
 
 
 def without_means_test_switch(reform=None):
-    """A fresh system, so no other case shares its tree, whose COLA lever has
-    no means-test switch."""
-    from policyengine_core.reforms import Reform
-    from policyengine_us.system import CountryTaxBenefitSystem
-
-    system = CountryTaxBenefitSystem(
-        **({"reform": Reform.from_dict(reform, country_id="us")} if reform else {})
-    )
+    """A system of its own, whose COLA lever has no means-test switch. It is
+    derived with its own copy of the parameter tree, so the deletion reaches
+    no other system; with no reform, from an empty one."""
+    system = system_with(reform or {})
     node = system.parameters.gov.contrib.ssa.benefit_levers.cola.means_test
     del node.children["enabled"]
     delattr(node, "enabled")

@@ -6,8 +6,9 @@ and every shape it refuses raises ``Stage1InputError``: one case per row
 and per name on its absent list, plus the per-record rules. With the switch
 off, stored data-year inputs are checked only where they are stored. YAML
 cases cannot expect an error, and the dataset rows need datasets. Each
-simulation is released after its case; the switched system is built once
-for the module.
+simulation is released after its case. The module's systems are built once
+and frozen out of the cycle collector, so each release walks only what its
+case made.
 """
 
 import gc
@@ -54,6 +55,18 @@ def switched_system():
     if system.can_derive_reform_systems():
         return system.derive_reform_system(switch_on())
     return CountryTaxBenefitSystem(reform=switch_on())
+
+
+@pytest.fixture(scope="module", autouse=True)
+def frozen_systems(switched_system, wide_system, dated_systems):
+    """Freeze what the module keeps, its systems and the base system, so
+    the collector skips them. A collection then walks only the objects a
+    case made, not every parameter of every system, which took most of each
+    case's time."""
+    gc.collect()
+    gc.freeze()
+    yield
+    gc.unfreeze()
 
 
 def record(**inputs):
