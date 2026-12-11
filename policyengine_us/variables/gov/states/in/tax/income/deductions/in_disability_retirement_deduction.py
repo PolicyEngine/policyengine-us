@@ -17,6 +17,10 @@ class in_disability_retirement_deduction(Variable):
         "https://law.justia.com/codes/indiana/title-6/article-3/chapter-2/section-6-3-2-9/",
         # PDF pages 1-2
         "https://www.in.gov/dor/files/reference/ib70.pdf#page=1",
+        # 2026 IT-40 booklet, deduction 602
+        "https://forms.in.gov/Download.aspx?id=17336#page=20",
+        # 2026 Schedule IT-2440
+        "https://forms.in.gov/Download.aspx?id=17334#page=1",
     )
     defined_for = StateCode.IN
 

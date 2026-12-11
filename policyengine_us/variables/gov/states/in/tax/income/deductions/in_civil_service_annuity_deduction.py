@@ -10,6 +10,7 @@ class in_civil_service_annuity_deduction(Variable):
     reference = (
         "https://iga.in.gov/laws/2024/ic/titles/6#6-3-2-3.7",
         "https://forms.in.gov/Download.aspx?id=16915#page=19",
+        "https://forms.in.gov/Download.aspx?id=17336#page=19",
     )
     defined_for = StateCode.IN
 

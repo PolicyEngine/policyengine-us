@@ -10,6 +10,7 @@ class in_county_tax(Variable):
     reference = (
         "https://iga.in.gov/laws/2024/ic/titles/6#6-3.6",
         "https://forms.in.gov/Download.aspx?id=16337#page=1",  # Schedule CT-40, line 3 (zero floor)
+        "https://forms.in.gov/Download.aspx?id=17279#page=1",  # 2026 Schedule CT-40, line 3
     )
     defined_for = StateCode.IN
 
