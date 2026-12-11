@@ -1,0 +1,20 @@
+description: Illinois I-PASS Assist uses federal poverty guidelines from this many years before the eligibility year.
+# The Tollway's May 2026 fact sheet publishes the 2025 guidelines ($15,650
+# for one person plus $5,500 per additional person). Earlier modeled years
+# retain their contemporaneous guidelines; the 2026 lag carries forward
+# pending an updated program table.
+values:
+  2021-01-01: 0
+  2026-01-01: 1
+
+metadata:
+  unit: year
+  period: year
+  label: Illinois I-PASS Assist federal poverty guideline year lag
+  reference:
+    - title: Illinois Tollway I-PASS Assist fact sheet (May 21, 2026)
+      href: https://agency.illinoistollway.com/documents/d/guest/2026-05_ipass-assist-one-pager-english#page=1
+    - title: Illinois Tollway I-PASS Assist qualifications
+      href: https://agency.illinoistollway.com/assist
+    - title: HHS 2026 poverty guidelines (program-specific effective dates)
+      href: https://www.federalregister.gov/documents/2026/01/15/2026-00755/annual-update-of-the-hhs-poverty-guidelines
