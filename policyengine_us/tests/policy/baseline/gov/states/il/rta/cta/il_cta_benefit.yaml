@@ -48,3 +48,23 @@
     state_code: IL
   output:
     il_cta_benefit: 0
+
+- name: Children ages six and seven receive different CTA fare benefits
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      younger_child:
+        age: 6
+      older_child:
+        age: 7
+    households:
+      household:
+        members: [parent, younger_child, older_child]
+        state_code: IL
+  output:
+    # CTA's fare chart lists $75 full and $35 reduced 30-day passes.
+    # https://www.transitchicago.com/fares/
+    il_cta_benefit: [0, 75, 40]
+    il_cta_children_reduced_fare_eligible: [false, false, true]

@@ -69,3 +69,13 @@
     state_code: IL
   output:
     il_cta_free_ride_eligible: false
+
+- name: Seven-year-old is no longer eligible for a child free ride
+  period: 2026
+  input:
+    age: 7
+    state_code: IL
+  output:
+    # CTA limits child free rides to ages 0-6.
+    # https://www.transitchicago.com/reduced-fare-programs/#kids
+    il_cta_free_ride_eligible: false
