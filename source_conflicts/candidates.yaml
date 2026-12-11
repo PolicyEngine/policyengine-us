@@ -3651,6 +3651,39 @@ candidates:
     prs: []
   state: unreviewed
   note: PE-US follows the state rule; verify report periods from 2022-10-01 through 2024-09-30.
+- id: us-de:tanf-student-child-age
+  program: tanf
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Can a full-time secondary student aged 18 still qualify as a child for Delaware TANF?
+  sources:
+  - kind: statute
+    citation: 31 Del. C. § 505(1)
+    url: https://delcode.delaware.gov/title31/c005/index.html#505
+  - kind: manual
+    citation: Delaware Social Services Manual §§ 3027 and 3027.1, PDF pp. 37–38
+    url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=37
+  - kind: manual
+    citation: Delaware Social Services Manual § 4004.6, PDF p. 6
+    url: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=6
+  - kind: regulation
+    citation: 45 CFR § 260.30, definition of minor child
+    url: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-260/subpart-A/section-260.30
+  readings:
+    statute: Delaware TANF applies with respect to a child under age 18.
+    other: Delaware DSS allows certain full-time secondary students age 18 who will graduate before age 19 and excludes their wages when an adult receives a grant. The federal definition permits full-time secondary students under 19.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_is_dependent_child.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/eligibility/de_tanf_eligible.py
+    - policyengine_us/variables/gov/states/de/dhss/tanf/income/earned/de_tanf_gross_earned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11396
+  state: ruled
+  note: The federal definition allows the older student category. Delaware's statute sets a narrower age limit, and DSSM § 3027 supplies the birthday-month convention.
 - id: us-fl:liheap-energy-in-unsubsidized-rent
   program: liheap
   years:
