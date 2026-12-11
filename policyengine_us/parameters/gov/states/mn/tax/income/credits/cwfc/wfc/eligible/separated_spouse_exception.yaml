@@ -1,11 +1,12 @@
 description: Minnesota lets a married filer filing separately claim the working family credit and child tax credit under the federal earned income credit's separated-spouse exception if this is true.
 values:
   # Minn. Stat. 290.0671, subd. 1(a) requires eligibility for the federal
-  # earned income credit, whose IRC 32(d)(2) exception the 2023-2026
-  # Schedule M1CWFC instructions apply. The 2021-2022 Schedule M1WFC was not
-  # checked, so those years keep the model's prior bar on every separate filer.
-  2021-01-01: false
-  2023-01-01: true
+  # earned income credit. Laws 2023, ch. 1, sec. 5 moved Minnesota's Internal
+  # Revenue Code date to December 15, 2022, retroactive to when each federal
+  # change took effect, and ARPA sec. 9623(c) applies the IRC 32(d)(2)
+  # exception to taxable years beginning after December 31, 2020.
+  # Candidate: us-mn:wfc-separated-spouse-exception-2021-2022
+  2021-01-01: true
 
 metadata:
   period: year
@@ -18,6 +19,10 @@ metadata:
     href: https://www.revisor.mn.gov/statutes/cite/290.0661#stat.290.0661.2
   - title: 26 U.S. Code § 32(d)(2)
     href: https://www.law.cornell.edu/uscode/text/26/32#d_2
+  - title: Laws 2023, ch. 1, sec. 5 (Minn. Stat. 290.01, subd. 31, Internal Revenue Code as amended through December 15, 2022, and its effective date)
+    href: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/1/#laws.0.5.0
+  - title: American Rescue Plan Act of 2021, sec. 9623(c), effective date of the separated-spouse exception
+    href: https://www.congress.gov/117/bills/hr1319/BILLS-117hr1319enr.pdf#page=151
   - title: 2023 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
     href: https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-23.pdf#page=2
   - title: 2024 Schedule M1CWFC Instructions, Exception for Those Who are Married and Filing Separately
