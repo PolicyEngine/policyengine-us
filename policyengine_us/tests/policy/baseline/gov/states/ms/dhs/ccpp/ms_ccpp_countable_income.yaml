@@ -95,3 +95,88 @@
   output:
     # adult 2,000 + excluded student wages 0 + student SSI 100 = 2,100
     ms_ccpp_countable_income: 2_100
+
+- name: Short-term disability is excluded before December 2025.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2025: 30
+        employment_income:
+          2025: 24_000
+        social_security:
+          2025: 6_000
+        ssi: 400
+        ms_ccpp_short_term_disability_payments: 100
+      person2:
+        age:
+          2025: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2025: MS
+  output:
+    # May 2023 CCPP Policy Manual, Rule 5.5(C)(22):
+    # 2,000 wages + 500 Social Security + 400 SSI = 2,900.
+    ms_ccpp_countable_income: 2_900
+
+- name: Short-term disability is countable beginning December 2025.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2025: 30
+        employment_income:
+          2025: 24_000
+        social_security:
+          2025: 6_000
+        ssi: 400
+        ms_ccpp_short_term_disability_payments: 100
+      person2:
+        age:
+          2025: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2025: MS
+  output:
+    # 18 Miss. Admin. Code Pt. 17, Rule 5.4(2):
+    # 2,000 wages + 500 Social Security + 400 SSI + 100 disability = 3,000.
+    ms_ccpp_countable_income: 3_000
+
+- name: Only the reported short-term portion of disability benefits is added.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 24_000
+        social_security: 6_000
+        ssi: 400
+        disability_benefits: 4_800  # 400/mo total, including 100/mo short-term
+        ms_ccpp_short_term_disability_payments: 100
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+  output:
+    # Rule 5.4(2) adds the 100 short-term amount, not the broad 400 amount.
+    ms_ccpp_countable_income: 3_000

@@ -11,13 +11,33 @@ values:
     - rental_income
     - dividend_income  # dividends (regular and ongoing); interest is not on the manual's list
     - capital_gains
-    # Countable items in the manual with no matching variable at the moment:
-    #   military allotments, lump sums, short-term disability payments.
+    # Rule 5.5(C)(22) of the May 2023 manual excludes short-term disability.
+    # Military allotments and lump sums still lack matching variables.
+  # Rule 5.4(2) counts short-term disability from December 2025.
+  # The revised rule's stated effective month is modeled at month start.
+  2025-12-01:
+    - social_security  # SSA benefits for parent and child (umbrella; do not also add social_security_disability)
+    - ssi  # SSI for parent and child (separate from the social_security umbrella)
+    - total_unemployment_compensation  # counted at redetermination only; simplified to always countable
+    - workers_compensation
+    - alimony_income
+    - veterans_benefits
+    - pension_income  # retirement and pension
+    - rental_income
+    - dividend_income  # dividends (regular and ongoing); interest is not on the manual's list
+    - capital_gains
+    - ms_ccpp_short_term_disability_payments
 
 metadata:
   unit: list
   period: year
   label: Mississippi CCPP countable unearned income sources
   reference:
+    - title: Mississippi CCPP Policy Manual, effective November 1, 2021, Rule 5.5
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2023/09/deccd-child-policy-manual-2021-1.pdf#page=25
+    - title: "Mississippi CCPP Policy Manual, effective May 15, 2023, Rule 5.5 #page 26-27"
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2023/09/deccd-child-policy-manual-23.pdf#page=26
     - title: Mississippi CCPP Policy Manual, Rule 5.4 (How Income is Calculated — Countable Income)
       href: https://www.mdhs.ms.gov/wp-content/uploads/2026/01/CCPP-Policy-Manual_Final_1142025.pdf#page=28
+    - title: "18 Miss. Admin. Code Pt. 17, Rule 5.4(2), effective December 2025 #page 1,28-29"
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000340c.pdf#page=1
