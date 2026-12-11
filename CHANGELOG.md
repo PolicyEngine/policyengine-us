@@ -1,3 +1,11 @@
+## [2.219.0] - 2026-12-11
+
+### Added
+
+- Add Montana unemployment insurance benefits, reading each stored wage once to the nearest cent and applying statutory calculations to that tuple.
+- Add period-2027 LIHEAP tests for Iowa, Indiana, Kentucky and Utah.
+
+
 ## [2.218.1] - 2026-12-11
 
 ### Fixed
