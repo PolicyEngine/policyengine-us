@@ -25,7 +25,9 @@
     ok_civil_service_retirement_exclusion: 40_000
     # Line A5 leaves out the 40,000 already excluded on line A3.
     ok_pension_subtraction: 0
-    ok_subtractions: 40_000
+    # Applied after Oklahoma AGI under 68 O.S. 2358(E).
+    ok_subtractions: 0
+    ok_adjustments: 40_000
 
 - name: CSRS annuity plus another public pension uses both lines
   period: 2026
@@ -47,7 +49,9 @@
     # Line A3: 25,000. Line A5: min(10,000, 40,000 - 25,000) = 10,000.
     ok_civil_service_retirement_exclusion: 25_000
     ok_pension_subtraction: 10_000
-    ok_subtractions: 35_000
+    # Applied after Oklahoma AGI under 68 O.S. 2358(E).
+    ok_subtractions: 0
+    ok_adjustments: 35_000
 
 - name: Exclusion is limited to the CSRS amount included in federal AGI
   period: 2026

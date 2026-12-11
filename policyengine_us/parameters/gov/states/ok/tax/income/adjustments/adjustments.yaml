@@ -1,6 +1,16 @@
 description: Oklahoma subtracts these adjustments from Oklahoma adjusted gross income to arrive at Oklahoma taxable income.
 values:
   2021-01-01:
+    # 68 O.S. § 2358(E) applies the retirement exclusions to Oklahoma AGI to
+    # arrive at Oklahoma taxable income; Schedule 511-A lists them before
+    # Form 511 line 7.
+    # 68 O.S. § 2358(E)(8) and (E)(13), Schedule 511-A lines A5 and A6.
+    - ok_pension_subtraction
+    # 68 O.S. § 2358(E)(17), Schedule 511-A line A4.
+    - ok_military_retirement_exclusion
+    # 68 O.S. § 2358(E)(18), Schedule 511-A line A3.
+    - ok_civil_service_retirement_exclusion
+    # 68 O.S. § 2358(E)(16), Schedule 511-C line C3.
     - ok_529_plan_deduction
 
 metadata:
