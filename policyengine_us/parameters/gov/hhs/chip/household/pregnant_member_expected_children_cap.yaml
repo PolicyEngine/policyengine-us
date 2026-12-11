@@ -66,6 +66,8 @@ metadata:
       href: https://www.medicaid.gov/CHIP/Downloads/MS/MS-13-0009.pdf#page=8
     - title: 23 Miss. Code R. 105-1.1(B), Budgeting Rules for FCC Programs
       href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-105-1-1
+    - title: Mississippi Division of Medicaid Eligibility Policy and Procedures Manual, Chapter 400, section 400.19, CHIP (COE-099)
+      href: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=78
     - title: 23 Miss. Code R. 104-11.1(A), Income Rules
       href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-104-11-1
     - title: Montana CHIP State Plan Amendment MT-13-0010-MC1, CS15 MAGI-Based Income Methodologies
@@ -217,7 +219,10 @@ MS:
   # she is expected to deliver." That rule's scope includes CHIP: 23 Miss. Code
   # R. 104-11.1(A) says "MAGI methodology and rules are required in determining
   # eligibility for Medicaid or CHIP", and 105-1.1(F) sets a CHIP rule. So the
-  # conflict is between the CHIP plan page and CHIP's own regulation.
+  # conflict is between the CHIP plan page and CHIP's own regulation. The
+  # Division of Medicaid's eligibility manual, section 400.19, reads as CS15
+  # does: "The needs of an unborn are not counted in the CHIP household size
+  # for any child qualifying for CHIP. This is a Medicaid provision only."
   # Candidate: us-ms:chip-pregnant-member-family-size until registered.
   2014-01-01: 0
 MT:
@@ -277,9 +282,12 @@ TN:
 TX:
   # CS15 (TX-14-0032-MC1): just herself.
   # The Medicaid page S10 marks herself plus her expected children. 1 Tex. Admin.
-  # Code 370.807(h) reads as CS15 does; Texas Works Handbook A-241.1.5 and D-321
-  # apply the Medicaid count to CHIP.
+  # Code 370.807(h) reads as CS15 does for a child's household; Texas Works
+  # Handbook A-241.1.5 and D-321 apply the Medicaid count to CHIP.
   # Candidate: us-tx:chip-pregnant-member-family-size until registered.
+  # The CHIP perinatal test counts the other pregnant members' expected
+  # children instead:
+  # gov.states.tx.hhs.chip.perinatal.household.counts_other_members_expected_children.
   2014-01-01: 0
 UT:
   # CS15 (UT-14-0001-MC1 and UT-17-0001-MC1): herself plus her expected children.

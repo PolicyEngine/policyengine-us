@@ -29685,7 +29685,8 @@ candidates:
     from: 2014
     type: calendar
   question: When a Mississippi household includes a pregnant woman, does the Children's Health Insurance Program count
-    her in the other members' households as herself, as the approved CHIP state plan page CS15 marks, or as herself plus
+    her in the other members' households as herself, as the approved CHIP state plan page CS15 marks and the Division
+    of Medicaid's eligibility manual reads, or as herself plus
     the children she expects, as 23 Miss. Code R. 105-1.1(B) reads?
   sources:
   - kind: regulation
@@ -29705,13 +29706,19 @@ candidates:
     citation: Mississippi Division of Medicaid hospital presumptive eligibility training, Handout 1, filed with state
       plan amendment MS-13-0024-MM7
     url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0024-MM7.pdf#page=14
+  - kind: manual
+    citation: Mississippi Division of Medicaid Eligibility Policy and Procedures Manual, Chapter 400 (revised July
+      2025), section 400.19, CHIP (COE-099), page 78
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=78
   readings:
     statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, which counts a pregnant woman
       in the family size of the other individuals in her household "at State option, as either 1 or 2 person(s) or as
       herself plus the number of children she is expected to deliver", and a state with a separate CHIP marks its choice
       on CHIP state plan page CS15. Mississippi's CS15 marks "The pregnant woman is counted just as herself." The training
       handout says "A pregnant HH member (applying) is counted as herself + the number of babies expected for all HH members
-      in her budget group for Medicaid (not CHIP) purposes."
+      in her budget group for Medicaid (not CHIP) purposes." The eligibility manual, section 400.19, says "The needs
+      of an unborn are not counted in the CHIP household size for any child qualifying for CHIP. This is a Medicaid
+      provision only."
     other: 23 Miss. Code R. 105-1.1(B) says "Household or family size is the number of persons counted as members of an
       individual's household. If one of the household members is pregnant, the pregnant woman is counted as herself plus
       the number of children she is expected to deliver." The rule's scope includes CHIP, so the conflict is between the
@@ -29734,7 +29741,8 @@ candidates:
   state: open
   note: 'PolicyEngine follows CS15: Mississippi''s CHIP value is 0 from 2014, and Case 4 of chip_household_size.yaml pins
     it. The regulation was read on Cornell''s copy, which carries no effective date. The training handout is a scan read
-    through character recognition. Mississippi has no CHIP eligibility amendment after 2014 on the medicaid.gov list.'
+    through character recognition. Mississippi has no CHIP eligibility amendment after 2014 on the medicaid.gov list.
+    The manual page is captured in source_conflicts/sources/us-ms/dom-eligibility-manual-chapter-400-2025-07-page-78.txt.'
 - id: us-tx:chip-pregnant-member-family-size
   program: chip
   years:
@@ -29766,7 +29774,8 @@ candidates:
       CHIP marks its choice on CHIP state plan page CS15. Texas's CS15 marks "The pregnant woman is counted just as herself."
       1 Tex. Admin. Code 370.807(h) says "The number of unborn children a pregnant individual is expected to deliver is
       included in the household composition of that pregnant individual or an applicant under § 370.401 of this chapter
-      (relating to Perinates)" and names no other member.
+      (relating to Perinates)". For a child's CHIP household it names no member other than the pregnant individual;
+      its perinate clause is the subject of us-tx:chip-perinatal-pregnant-member-family-size.
     other: Handbook D-321 tells CHIP workers to "follow the policy described in A-240, Medical Programs". A-241.1.5 includes
       the unborn children in the household of "any individual whose MAGI household composition includes a pregnant woman".
       D-322 takes them out of a non-pregnant child's CHIP household only "when a pregnant child is included in the household".
@@ -29785,7 +29794,78 @@ candidates:
   note: 'PolicyEngine follows CS15 and the rule: Texas''s CHIP value is 0 from 2014, and Case 1 of chip_household_size.yaml
     pins it. A later amendment (TX-23-0029, approved 01/17/2024) still names TX-14-0032 as the CS15 in force. Before November
     20, 2016 the rule counted an unborn child only for a perinate applicant, which gives the same CHIP household for a child.
-    Both wordings of section 370.807(h) are in the Texas Register excerpts in source_conflicts/sources/us-tx/.'
+    Both wordings of section 370.807(h) are in the Texas Register excerpts in source_conflicts/sources/us-tx/, with
+    the handbook section. This entry covers the CHIP tests other than the perinatal one, where the model counts the
+    other pregnant members'' expected children (us-tx:chip-perinatal-pregnant-member-family-size).'
+- id: us-tx:chip-perinatal-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2017
+    type: calendar
+  question: 'When a Texas CHIP perinatal applicant''s household includes another pregnant woman, does the applicant''s
+    household count that woman as just herself, as the approved CHIP state plan page CS15 marks, or as herself plus
+    the children she expects, as 1 Tex. Admin. Code 370.807(h) and Texas Works Handbook D-321 read?'
+  sources:
+  - kind: regulation
+    citation: '42 CFR 457.315(a), Application of modified adjusted gross income and household definition'
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: 'Texas approved CHIP state plan page CS15, MAGI-Based Income Methodologies (TX-14-0032-MC1), approved
+      09/25/2015, effective 01/01/2014'
+    url: https://www.medicaid.gov/CHIP/Downloads/TX/TX-14-0032-MC1.pdf#page=4
+  - kind: regulation
+    citation: '1 Tex. Admin. Code 370.807(h), Determination of Household Composition (amended effective November 20,
+      2016)'
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+  - kind: manual
+    citation: 'Texas Works Handbook D-321, Who Is Included (Revision 16-4, effective October 1, 2016)'
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+  - kind: rulemaking
+    citation: 'Texas Register, August 5, 2016 (41 TexReg 5633), proposed amendment to 1 Tex. Admin. Code 370.807(h),
+      showing the text then in force as deletions'
+    url: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: 'Texas Register, November 11, 2016, adoption of the amendment to 1 Tex. Admin. Code 370.807, effective
+      November 20, 2016'
+    url: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+  - kind: manual
+    citation: 'Texas Works Handbook D-321, Who Is Included, Revision 15-4 (effective October 1, 2015), as captured on
+      September 4, 2016'
+    url: https://web.archive.org/web/20160904154212/http://www.dads.state.tx.us/handbooks/TexasWorks/D/300.htm
+  readings:
+    statute: 'No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, which counts a pregnant
+      woman in the family size of the other individuals in her household "at State option, as either 1 or 2 person(s)
+      or as herself plus the number of children she is expected to deliver", and a state with a separate CHIP marks
+      its choice on CHIP state plan page CS15. Texas''s CS15 marks "The pregnant woman is counted just as herself."'
+    other: 'Since November 20, 2016, 1 Tex. Admin. Code 370.807(h) reads "The number of unborn children a pregnant
+      individual is expected to deliver is included in the household composition of that pregnant individual or an
+      applicant under § 370.401 of this chapter (relating to Perinates)." Texas Works Handbook D-321, Revision 16-4,
+      says under "CHIP Perinatal": "If the CHIP perinatal MAGI household composition includes other pregnant women,
+      the expected number of unborn children of the other pregnant women are also included in the CHIP perinatal MAGI
+      household composition, regardless of whether the other pregnant women are certified on a medical program." The
+      adoption notice of November 11, 2016 says the amendment "aligns state rules with federally-required changes and
+      the CHIP State Plan".'
+  example: 'In 2025 an undocumented pregnant Texas mother who expects one child earns $60,320 and lives with her
+    pregnant 17-year-old daughter, who also expects one child. The mother''s perinatal household is 3 under CS15 (226%
+    of the poverty guideline, above the 207% limit) and 4 under the rule and the handbook (188%, eligible).'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/tx/hhs/chip/perinatal/household/counts_other_members_expected_children.yaml
+    - policyengine_us/variables/gov/hhs/chip/is_chip_fcep_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'The project lead ruled on 2026-12-11 to follow the rule and the handbook for the CHIP perinatal test. Cases
+    23 and 24 of is_chip_eligible_fcep.yaml pin 2025 and 2016. The model reads the Texas Medicaid household for this
+    test, since 1 Tex. Admin. Code 366.1107(h) counts the same children from the same date. Until November 20, 2016
+    the rule read "For an applicant under §370.401 of this chapter (relating to Perinates), an unborn child is
+    included in the household composition", and Handbook D-321, Revision 15-4, read "The needs of the unborn child are
+    included in the individual’s MAGI household composition for CHIP perinatal." Neither names another pregnant
+    member, so the model keeps the CS15 count through 2016. The annual formula reads the rule in force on January 1,
+    so the amended rule applies from 2017; the handbook revision took effect on October 1, 2016. The other Texas CHIP
+    tests keep the CS15 count (us-tx:chip-pregnant-member-family-size). Captures of the handbook section and of the
+    Texas Register notices are in source_conflicts/sources/us-tx/.'
 - id: us-ks:chip-pregnant-member-family-size
   program: chip
   years:
