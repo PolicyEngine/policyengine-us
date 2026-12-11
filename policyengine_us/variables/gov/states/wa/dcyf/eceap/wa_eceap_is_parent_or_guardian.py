@@ -44,10 +44,12 @@ def eceap_parent_or_guardian_links(person, period, applicants):
 
     # A supplied mask identifies the guardians of a sole applicant. It cannot
     # identify which of several children a flagged person cares for.
-    if has_input_for_period(person.simulation, "wa_eceap_is_parent_or_guardian", period):
+    if has_input_for_period(
+        person.simulation, "wa_eceap_is_parent_or_guardian", period
+    ):
         reported = person("wa_eceap_is_parent_or_guardian", period)
-        use_reported = (
-            (person.spm_unit.sum(applicants) == 1) & person.spm_unit.any(reported)
+        use_reported = (person.spm_unit.sum(applicants) == 1) & person.spm_unit.any(
+            reported
         )
     else:
         reported = use_reported = np.zeros(person.count, dtype=bool)
@@ -99,8 +101,9 @@ def eceap_parent_or_guardian_links(person, period, applicants):
         inferred = np.logical_or.reduce(
             [tier & has_room for tier, has_room in zip(tiers, permitted)]
         )
-        yield member, in_family & where(
-            use_reported, reported[member], identified | inferred
+        yield (
+            member,
+            in_family & where(use_reported, reported[member], identified | inferred),
         )
 
 
@@ -128,6 +131,8 @@ class wa_eceap_is_parent_or_guardian(Variable):
     def formula(person, period, parameters):
         applicants = person("age", period) < 6
         parents = np.zeros(person.count, dtype=bool)
-        for member, matched in eceap_parent_or_guardian_links(person, period, applicants):
+        for member, matched in eceap_parent_or_guardian_links(
+            person, period, applicants
+        ):
             parents[member[matched]] = True
         return parents

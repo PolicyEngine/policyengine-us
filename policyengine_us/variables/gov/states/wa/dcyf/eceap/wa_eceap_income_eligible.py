@@ -123,9 +123,7 @@ def eceap_income_and_size(person, period, parameters):
     unrelated = family_of_one = np.zeros(person.count, dtype=bool)
     if policy.foster_child_family_of_one:
         unrelated_foster = (care == WAECEAPCareArrangement.UNRELATED_FOSTER_CARE) | (
-            unspecified_care
-            & ~legacy_kinship
-            & person("is_in_foster_care", period)
+            unspecified_care & ~legacy_kinship & person("is_in_foster_care", period)
         )
         unrelated_kinship = care == WAECEAPCareArrangement.UNRELATED_KINSHIP_CARE
         unrelated = unrelated_foster | unrelated_kinship
