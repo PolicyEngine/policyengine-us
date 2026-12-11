@@ -9,10 +9,12 @@ class nd_renters_refund_income(Variable):
     definition_period = YEAR
     reference = (
         "https://ndlegis.gov/cencode/t57c02.pdf#page=16",
+        # PDF pages 2, 7 (items 13, 37).
         "https://www.tax.nd.gov/sites/www/files/documents/guidelines/homestead-veterans-renters/credits-for-nd-homeowners-renters-guideline.pdf#page=2",
         # SFN 24777 (10-2025), lines 7 and 8 and the instructions for lines
-        # 4 to 9, PDF pages 1-2.
+        # 4 to 10, PDF pages 1-2.
         "https://www.tax.nd.gov/sites/www/files/documents/forms/homestead-disabled-renters/renters-refund-application.pdf#page=1",
+        "https://www.irs.gov/pub/irs-prior/p502--2025.pdf#page=8",
     )
     defined_for = StateCode.ND
 
@@ -33,14 +35,20 @@ class nd_renters_refund_income(Variable):
         "property and has no line for a loss (SFN 24777). "
         "The paid-cost base restores the self-employed premiums excluded from "
         "the federal subtotal: by the federal formula, or as supplied with a "
-        "caller's subtotal in itemized_medical_expenses_applied_exclusion. A "
-        "caller-supplied subtotal without that amount is used unchanged, "
-        "including when components are supplied. Premium inputs use payer "
-        "attribution: each person reports premiums that person paid, including "
-        "family coverage regardless of whom it covers."
-        " With a computed subtotal, a supplied applied exclusion covers the "
-        "filers' premiums only, so the model also restores the dependents' "
-        "computed medical exclusion, as Montana does."
+        "caller's subtotal in itemized_medical_expenses_applied_exclusion. For "
+        "a supplied subtotal, include an explicit applied exclusion if any "
+        "premiums were already deducted. Premium inputs record the payer, "
+        "including family coverage regardless of whom it covers. Under "
+        "NDCC 57-02-08.1(5)(c), the formula restores the applicant's "
+        "dependents' health premiums to a derived subtotal or a supplied "
+        "subtotal identified by itemized_medical_expenses_is_schedule_a. "
+        "A positive applied exclusion alone does not establish that dependent "
+        "payments are omitted. A supplied subtotal defaults to including those "
+        "payments. The itemized_medical_expenses_filer_only input also restores "
+        "dependent-paid health premiums when a supplied subtotal excludes "
+        "those premiums. Under NDCC 57-02-08.1(5)(c)-(d), include unreimbursed "
+        "Medicare Part B premiums as medical expenses and count gross Social "
+        "Security benefits, so withheld premiums are deducted only once."
     )
 
     def formula(tax_unit, period, parameters):
@@ -114,28 +122,37 @@ class nd_renters_refund_income(Variable):
         net_losses = max_(-filers_net_gain, 0) + dependents_net_losses
         # Restore premiums excluded from the federal subtotal (computed, or
         # supplied with a caller's subtotal).
-        medical_expenses = add(
-            tax_unit,
-            period,
-            [
-                "itemized_medical_expenses",
-                "itemized_medical_expenses_applied_exclusion",
-            ],
+        applied_exclusion = tax_unit(
+            "itemized_medical_expenses_applied_exclusion", period
         )
-        # NDCC 57-02-08.1(5)(c) takes out of income the medical expenses "paid
-        # during the year by the applicant or the applicant's dependent". A
-        # supplied exclusion beside a computed subtotal covers the filers
-        # only, so restore the dependents' computed exclusion as well, as
-        # Montana does.
-        simulation = tax_unit.simulation
-        if not has_input_for_period(
-            simulation, "itemized_medical_expenses", period
-        ) and has_input_for_period(
-            simulation, "itemized_medical_expenses_applied_exclusion", period
-        ):
-            medical_expenses = medical_expenses + tax_unit(
-                "itemized_medical_expenses_excluded_dependent_premiums", period
+        medical_expenses = (
+            tax_unit("itemized_medical_expenses", period) + applied_exclusion
+        )
+        # The application instructions say to exclude Medicare from line 10
+        # and line 4 reports Social Security net of Medicare. NDCC
+        # 57-02-08.1(5)(c)-(d) instead counts gross benefits and deducts actual
+        # unreimbursed medical costs; guideline item 13 and Pub. 502 p. 8
+        # include Part B. Keep Part B in both the filer subtotal and the
+        # restored dependent premiums, including direct-pay premiums.
+        # NDCC 57-02-08.1(5)(c) includes costs paid by the applicant or their
+        # dependents. Restore only payments omitted from the subtotal.
+        dependent_premiums = tax_unit.sum(
+            where(
+                is_dependent,
+                person("medical_expense_health_insurance_premiums", period),
+                0,
             )
+        )
+        if has_input_for_period(
+            tax_unit.simulation, "itemized_medical_expenses", period
+        ):
+            # A reported exclusion does not establish whether dependent
+            # payments were omitted. Either marker identifies a supplied
+            # subtotal that omits dependent-paid health premiums.
+            schedule_a = tax_unit("itemized_medical_expenses_is_schedule_a", period)
+            filer_only = tax_unit("itemized_medical_expenses_filer_only", period)
+            dependent_premiums = where(schedule_a | filer_only, dependent_premiums, 0)
+        medical_expenses = medical_expenses + dependent_premiums
         return max_(
             add(tax_unit, period, p.income_sources)
             + net_losses

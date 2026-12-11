@@ -6,18 +6,9 @@ values:
   # total_unemployment_compensation. The empty base keeps earlier years from
   # reaching state UI parameters that start later.
   0000-01-01: []
-  2022-01-01:
-    - ok_ui
-  2024-01-01:
-    - al_ui
-    - nj_unemployment_insurance
-    - ok_ui
-    - ut_ui
-  2025-01-01:
-    - al_ui
-    - nj_unemployment_insurance
-    - ok_ui
-    - ut_ui
+  2022-01-01: []
+  2024-01-01: []
+  2025-01-01: []
   2026-01-01:
     - ak_ui
     - al_ui
@@ -50,7 +41,7 @@ values:
     - nd_ui
     - ne_ui
     - nh_ui
-    - nj_unemployment_insurance
+    - nj_ui
     - nm_ui
     - nv_ui
     - ny_ui
