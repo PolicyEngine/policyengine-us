@@ -19,7 +19,10 @@ class ga_tanf_assistance_unit_size(Variable):
         size = spm_unit.sum(member)
         if p.unborn_child_counted:
             # Section 1205: the unit includes a pregnant member's unborn
-            # children.
+            # children. It leaves out the unborn child of an ineligible
+            # pregnant person only when she is not the head of household, so
+            # the unborn child of a head or spouse outside the unit counts.
             unborn = person("current_pregnancies", period.this_year)
-            return size + spm_unit.sum(unborn * member)
+            head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+            return size + spm_unit.sum(unborn * (member | head_or_spouse))
         return size

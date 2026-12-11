@@ -866,6 +866,56 @@
     ga_tanf_family_maximum: 155
     ga_tanf: 155
 
+- name: Case 25a, a pregnant parent outside the unit has her unborn child and her child in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1205: the parent fails the citizenship rule; her unborn child
+    # stays in the unit because she is the head of household
+    ga_tanf_is_assistance_unit_member: [false, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_deemed_income: 0
+    ga_tanf_standard_of_need: 356
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 235
+    # MIN(356 - 0, 235) = 235
+    ga_tanf: 235
+
+- name: Case 25b, a pregnant applicant outside the unit with no children has a unit of her unborn child.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [false]
+    ga_tanf_assistance_unit_size: 1
+    ga_tanf_standard_of_need: 235
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 155
+    # MIN(235 - 0, 155) = 155
+    ga_tanf: 155
+
 - name: Case 26, a single parent who fails the citizenship rule has surplus deemed to the children.
   period: 2025-01
   input:
