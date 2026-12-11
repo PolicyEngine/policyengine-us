@@ -52,8 +52,9 @@ class tx_ui_monetarily_eligible(Variable):
         # the earlier claim from benefit wage credits, while the § 207.002(a)
         # high quarter keeps them, so a repeat claimant's credits, and the
         # quarters that hold them, can leave out the high quarter. For that
-        # claimant the check keeps only the conditions that bound credits
-        # from above.
+        # claimant the check drops only the conditions that bound credits
+        # from below; every other check, such as at most four credited
+        # quarters, still applies.
         wage_record_fits = ui_wage_record_fits(
             base_period_wages,
             high_quarter_wages,
