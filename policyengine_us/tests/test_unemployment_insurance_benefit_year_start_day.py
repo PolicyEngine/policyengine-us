@@ -7,12 +7,14 @@ sampled days, years and populations, without building the model.
 
 Invariants:
 
-1. Blank is the period's first day: days 0 and 1 (and any day below 1, down
-   to the smallest int32) give the period's first day, the instant an annual
-   period reads. For a calendar year that is January 1.
-2. Dates stay in the period: a day after the period's last day, up to the
-   largest int32, gives its last day; days 1 to the period's length map one
-   to one onto its dates. This holds for rolling years such as year:2026-02.
+1. Blank is the period's first day: days 0 and 1 give the period's first
+   day, the instant an annual period reads. For a calendar year that is
+   January 1.
+2. Dates stay in range: days 1 to the period's length map one to one onto
+   its dates, and days -1 to -371 onto the 371 days before it. A day after
+   the period's last day, up to the largest int32, gives its last day, and a
+   day before -371, down to the smallest int32, gives day -371. This holds
+   for rolling years such as year:2026-02.
 3. Order: a later day never gives an earlier date.
 4. Lookup (differential against a per-person loop): every person gets read()
    of the parameters at their own date, and each distinct date is looked up
@@ -26,9 +28,10 @@ Invariants:
 6. A comparison made inside read() gives each person what a comparison of
    their float32 wages with their own date's threshold gives, whatever dates
    the rest of the population has.
-7. Any sequence of dates: a Python list of dates or ISO strings gives the
-   same per-person result as the NumPy array of those dates. Day numbers are
-   refused rather than read as days after January 1, 1970.
+7. Only date arrays: read_at_dates takes a NumPy datetime64 array of any
+   unit and refuses anything else, such as a Python list of dates or ISO
+   strings or an array of day numbers, with TypeError; it refuses a missing
+   date (NaT) with ValueError.
 """
 
 import datetime
@@ -49,6 +52,13 @@ YEARS = st.integers(min_value=2015, max_value=2040)
 MONTHS = st.integers(min_value=1, max_value=12)
 DAYS = st.lists(st.integers(min_value=-400, max_value=800), min_size=1, max_size=40)
 INT32 = np.iinfo(np.int32)
+EARLIEST = -371
+
+
+def _expected_date(first, length, day):
+    """The date a day gives, computed with Python integers."""
+    day = min(max(day, EARLIEST), length)
+    return first + datetime.timedelta(days=day - 1 if day > 0 else day)
 
 
 def _year_period(year, month):
@@ -64,18 +74,31 @@ def test_start_dates_stay_in_period_and_follow_the_day(year, month, days):
     last = period.stop.date
     length = (last - first).days + 1
     for day, date in zip(days, dates.tolist()):
-        expected = first + datetime.timedelta(days=min(max(day, 1), length) - 1)
-        assert date == expected
-        assert first <= date <= last
+        assert date == _expected_date(first, length, day)
+        assert first + datetime.timedelta(days=EARLIEST) <= date <= last
+        assert (date >= first) == (day >= 0)
     order = np.argsort(days, kind="stable")
     assert np.all(np.diff(dates[order].astype(int)) >= 0)
 
 
 def test_blank_day_is_the_period_start():
     period = make_period(2026)
-    dates = benefit_year_start_dates(np.array([0, 1, -5]), period)
-    assert [str(date) for date in dates] == ["2026-01-01"] * 3
+    dates = benefit_year_start_dates(np.array([0, 1]), period)
+    assert [str(date) for date in dates] == ["2026-01-01"] * 2
     assert str(dates[0]) == str(period.start)
+
+
+def test_negative_days_count_back_from_the_period_start():
+    dates = benefit_year_start_dates(
+        np.array([-1, -187, -180, -371, -372]), make_period(2027)
+    )
+    assert [str(date) for date in dates] == [
+        "2026-12-31",
+        "2026-06-28",
+        "2026-07-05",
+        "2025-12-26",
+        "2025-12-26",
+    ]
 
 
 def test_int32_extremes_stay_in_the_period():
@@ -85,7 +108,8 @@ def test_int32_extremes_stay_in_the_period():
         (make_period("year:2026-02"), "2026-02-01", "2027-01-31"),
     ):
         dates = benefit_year_start_dates(days, period)
-        assert [str(date) for date in dates] == [first, first, first, last]
+        earliest = str(np.datetime64(first) + np.timedelta64(EARLIEST, "D"))
+        assert [str(date) for date in dates] == [earliest, earliest, first, last]
 
 
 class _Parameters:
@@ -154,41 +178,62 @@ def test_one_date_returns_the_read_itself(year, day, size):
     assert read_at_dates(dates, _Parameters(), lambda tree: sentinel) is sentinel
 
 
+_NOT_DATE_ARRAYS = st.one_of(
+    st.lists(st.dates(), min_size=1, max_size=5),
+    st.lists(st.dates().map(str), min_size=1, max_size=5),
+    st.lists(st.integers(-1_000, 1_000), min_size=1, max_size=5),
+    st.lists(st.dates(), min_size=1, max_size=5).map(
+        lambda dates: np.array(dates, dtype=object)
+    ),
+    st.lists(st.dates().map(str), min_size=1, max_size=5).map(np.array),
+    st.lists(st.integers(-1_000, 1_000), min_size=1, max_size=5).map(np.array),
+    st.lists(st.floats(allow_nan=False), min_size=1, max_size=5).map(np.array),
+    st.lists(st.booleans(), min_size=1, max_size=5).map(np.array),
+    st.lists(st.integers(-1_000, 1_000), min_size=1, max_size=5).map(
+        lambda days: np.array(days, dtype="timedelta64[D]")
+    ),
+    st.dates(),
+    st.integers(),
+    st.text(max_size=12),
+)
+
+
+@settings(max_examples=300, deadline=None)
+@given(dates=_NOT_DATE_ARRAYS)
+def test_anything_but_a_date_array_is_refused(dates):
+    parameters = _Parameters()
+    with pytest.raises(TypeError):
+        read_at_dates(dates, parameters, str)
+    assert parameters.calls == []
+
+
 @settings(max_examples=100, deadline=None)
-@given(year=YEARS, days=DAYS, as_text=st.booleans())
-def test_a_list_of_dates_matches_the_array(year, days, as_text):
-    dates = benefit_year_start_dates(np.array(days), period=make_period(year))
-    as_list = [str(date) if as_text else date for date in dates.tolist()]
+@given(year=YEARS, days=DAYS, unit=st.sampled_from(["s", "ms", "h"]))
+def test_any_datetime64_unit_reads_the_same_day(year, days, unit):
+    dates = benefit_year_start_dates(np.array(days), make_period(year))
+    finer = dates.astype(f"datetime64[{unit}]") + np.timedelta64(1, "h").astype(
+        f"timedelta64[{unit}]"
+    )
 
     def read(tree):
         return tree.toordinal()
 
     expected = np.broadcast_to(read_at_dates(dates, _Parameters(), read), dates.shape)
-    actual = np.broadcast_to(read_at_dates(as_list, _Parameters(), read), dates.shape)
+    actual = np.broadcast_to(read_at_dates(finer, _Parameters(), read), dates.shape)
     assert actual.tolist() == expected.tolist()
-    for index, date in enumerate(dates.tolist()):
-        assert actual[index] == date.toordinal()
 
 
-def test_two_listed_dates_get_their_own_values():
+def test_two_dates_get_their_own_values():
     values = {"2026-01-01": 4_900, "2026-07-05": 5_050}
-    dates = [datetime.date(2026, 1, 1), datetime.date(2026, 7, 5)]
+    dates = np.array(["2026-01-01", "2026-07-05"], dtype="datetime64[D]")
     result = read_at_dates(dates, values.__getitem__, lambda tree: tree)
     assert np.broadcast_to(result, (2,)).tolist() == [4_900, 5_050]
 
 
-@pytest.mark.parametrize(
-    "days",
-    [
-        np.array([152, 186], dtype=np.int32),
-        [152, 186],
-        np.array([186.0]),
-        np.array([True]),
-    ],
-)
-def test_day_numbers_are_refused(days):
-    with pytest.raises(TypeError):
-        read_at_dates(days, _Parameters(), str)
+def test_a_missing_date_is_refused():
+    dates = np.array(["2026-01-01", "NaT"], dtype="datetime64[D]")
+    with pytest.raises(ValueError):
+        read_at_dates(dates, _Parameters(), str)
 
 
 def test_empty_dates_need_the_wrapper():

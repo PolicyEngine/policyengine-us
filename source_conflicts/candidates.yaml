@@ -20980,7 +20980,7 @@ candidates:
     from: 2026
     to: 2026
     type: calendar
-  question: Does a Wyoming benefit year that begins Sunday, July 5, 2026 take the $671 maximum weekly benefit that the statute and the claimant FAQ give it, or the $651 that DWS's October 2025 memo gives "for July 6, 2025 – July 5, 2026"?
+  question: Does a Wyoming benefit year that begins Sunday, July 5, 2026 take the new $671 maximum weekly benefit, as the statute's rule for benefit years beginning on or after July 1 and the claimant FAQ's date give it, or the $651 that DWS's October 2025 memo gives "for July 6, 2025 – July 5, 2026", if that end date is inclusive?
   sources:
   - kind: statute
     citation: W.S. 27-3-303(a), with 27-3-102(a)(iii)(A) and (xix)
@@ -20992,9 +20992,9 @@ candidates:
     citation: Wyoming Department of Workforce Services memo to the Legislative Service Office EG-25-030 (October 2, 2025), Attachment B, Wyoming Unemployment Insurance Benefit Scenarios, file page 16
     url: https://wyoleg.gov/InterimCommittee/2025/10-202510166-05DWSMemoandAttachments.pdf#page=16
   readings:
-    statute: '"The minimum and maximum weekly benefit paid under this subsection to any individual applies only to the benefit year beginning on or after July 1." A benefit year begins with the first week of a claim series and a week begins on Sunday, so the first benefit year on or after July 1, 2026 begins Sunday, July 5, and takes the new $671 maximum. The FAQ agrees: "As of July 5, 2026, the weekly benefit can range from a minimum of $48 to a maximum of $671."'
-    other: 'The memo gives the maximum as "$651 for July 6, 2025 – July 5, 2026", which, read with an inclusive end date, keeps a benefit year beginning July 5, 2026 at $651.'
-  example: High-quarter wages of $26,572 give 4% = $1,062.88, rounded down to $1,062. A benefit year beginning Sunday, July 5, 2026 gets a $671 weekly benefit under the statute and the FAQ, and $651 under the memo's inclusive end date, $20 a week less.
+    statute: '"The minimum and maximum weekly benefit paid under this subsection to any individual applies only to the benefit year beginning on or after July 1." A benefit year begins with the first week of a claim series (27-3-102(a)(iii)(A)) and a week begins on Sunday (27-3-102(a)(xix)), so the first benefit year on or after July 1, 2026 begins Sunday, July 5, and takes the new maximum. The statute sets the rule; the FAQ supplies the amount and the date: "As of July 5, 2026, the weekly benefit can range from a minimum of $48 to a maximum of $671."'
+    other: 'The memo gives the maximum as "$651 for July 6, 2025 – July 5, 2026". Read with an inclusive end date, that keeps a benefit year beginning July 5, 2026 at $651. Read with an exclusive end date, the memo agrees with the statute and the FAQ.'
+  example: High-quarter wages of $26,572 give 4% = $1,062.88, rounded down to $1,062. A benefit year beginning Sunday, July 5, 2026 gets a $671 weekly benefit under the statute and the FAQ, and $651 under an inclusive reading of the memo's end date, $20 a week less.
   pe_us:
     follows: statute
     code:
@@ -21002,7 +21002,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12243
   state: unreviewed
-  note: The YAML cases "Maximum WBA for benefit years beginning June 28 and July 5, 2026" (wy_ui_weekly_benefit_amount.yaml) and "Benefit years beginning June 28 and July 5, 2026 take different limits" (wy_ui.yaml) pin the statute's reading at day 186. The memo predates the July 2026 adjustment, so its end date may only mark the last week of the old schedule.
+  note: The YAML cases "Maximum WBA for benefit years beginning June 28 and July 5, 2026" (wy_ui_weekly_benefit_amount.yaml) and "Benefit years beginning June 28 and July 5, 2026 take different limits" (wy_ui.yaml) pin the statute's reading at day 186. The last benefit year on the old schedule began Sunday, June 28, 2026, and its first week ran through Saturday, July 4, so the memo's July 5 is most likely an exclusive end date. The memo predates the July 2026 adjustment. The Axiom corpus holds none of the three texts; captures are in source_conflicts/sources/us-wy/ (wyo-stat-27-3-102-title27-p14-18.txt, wyo-stat-27-3-303-title27-p37-38.txt, dws-memo-eg-25-030-2025-10-02-p16.txt and dws-ui-claimant-faq-2026-12-11.txt).
 - id: us:additional-child-credit-2021-abode-section-911
   program: income-tax
   years:

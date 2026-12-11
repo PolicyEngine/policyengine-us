@@ -12,8 +12,8 @@ values:
   # DWS memo EG-25-030, Attachment B (file page 16), gives $651 "for July 6,
   # 2025 – July 5, 2026", while the DWS FAQ gives $671 "As of July 5, 2026".
   # This file follows W.S. 27-3-303(a): a benefit year beginning Sunday,
-  # July 5, 2026 begins on or after July 1, so it takes $671. PE-US records the
-  # difference as candidate us-wy:ui-max-weekly-benefit-july-5-2026.
+  # July 5, 2026 begins on or after July 1, so it takes $671. The difference
+  # is recorded in source_conflicts/candidates.yaml.
   2023-07-02: 595
   2024-07-07: 624
   2025-07-06: 651

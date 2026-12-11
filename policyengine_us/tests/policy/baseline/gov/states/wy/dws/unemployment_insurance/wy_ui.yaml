@@ -57,3 +57,41 @@
         wy_ui_weekly_benefit_amount: 671
         wy_ui_maximum_benefit_amount: 17_446
         wy_ui: 13_420
+
+# A benefit year stays on the limits in force when it began (W.S.
+# 27-3-303(a)), so one still open in 2027 keeps them. Day -187 of 2027 is
+# Sunday, June 28, 2026 (3 days of June and 184 of July to December), and
+# day -180 is Sunday, July 5, 2026.
+- name: Benefit years still open in 2027 keep the limits of June 28 and July 5, 2026
+  period: 2027
+  input:
+    people:
+      june_claimant:
+        wy_ui_base_period_wages: 80_000
+        wy_ui_high_quarter_wages: 26_572
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: -187
+      july_claimant:
+        wy_ui_base_period_wages: 80_000
+        wy_ui_high_quarter_wages: 26_572
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: -180
+    households:
+      household:
+        members: [june_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      june_claimant:
+        # floor(4% * $26,572) = $1,062, capped at $651 (benefit years
+        # beginning July 6, 2025 to June 28, 2026). MBA: min(26 * $651 =
+        # $16,926, 30% * $80,000 = $24,000) = $16,926. 4 weeks * $651 = $2,604.
+        wy_ui_weekly_benefit_amount: 651
+        wy_ui_maximum_benefit_amount: 16_926
+        wy_ui: 2_604
+      july_claimant:
+        # Capped at $671 (from July 5, 2026). MBA: min(26 * $671 = $17,446,
+        # $24,000) = $17,446. 4 weeks * $671 = $2,684.
+        wy_ui_weekly_benefit_amount: 671
+        wy_ui_maximum_benefit_amount: 17_446
+        wy_ui: 2_684
