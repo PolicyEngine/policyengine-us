@@ -145,3 +145,36 @@
   output:
     # defined_for wi_shares_eligible_child zeroes the rate.
     wi_shares_hourly_max_rate: 0
+
+- name: Case 9, Milwaukee licensed family rates for ages four and six increase in October 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 4
+        childcare_hours_per_week: 20
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+      person2:
+        age: 6
+        childcare_hours_per_week: 20
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+  output:
+    # Amended FFY 2022-2024 CCDF State Plan, PDF pp. 104-105:
+    # Weekly rates of $239.05 and $220.15 divided by 35 hours.
+    # October rates: statewide maximum rate table, PDF p. 33.
+    wi_shares_hourly_max_rate:
+      2025-01: [6.83, 6.29]
+      2025-09: [6.83, 6.29]
+      2025-10: [7.81, 7.15]
