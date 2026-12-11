@@ -669,3 +669,117 @@
   output:
     ok_count_exemptions: 1
     ok_exemptions: 1000
+
+# Spouse exemption on a separate or head of household return: IRC 151(b), as
+# followed by 68 O.S. 2358(E)(1)(a), and Form 511 item F (2026 packet page 8).
+- name: Separate filer whose spouse has no income claims the spouse exemption
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 30_000
+        is_separated: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SEPARATE
+        separate_filer_spouse_exemption_eligible: true
+    households:
+      household:
+        members: [filer]
+        state_code: OK
+  output:
+    # Yourself 1 + spouse 1 = 2 exemptions; 2 x $1,000 = $2,000.
+    ok_count_exemptions: 2
+    ok_exemptions: 2_000
+
+- name: Separate filer whose spouse has income or files gets no spouse exemption
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 30_000
+        is_separated: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SEPARATE
+        separate_filer_spouse_exemption_eligible: false
+    households:
+      household:
+        members: [filer]
+        state_code: OK
+  output:
+    # Yourself 1 only.
+    ok_count_exemptions: 1
+    ok_exemptions: 1_000
+
+- name: Married head of household claims the spouse exemption and a dependent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+        is_separated: true
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        separate_filer_spouse_exemption_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    # Yourself 1 + spouse 1 + dependent 1 = 3.
+    ok_count_exemptions: 3
+
+- name: Single filer gets no spouse exemption even with the input set
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        separate_filer_spouse_exemption_eligible: true
+    households:
+      household:
+        members: [filer]
+        state_code: OK
+  output:
+    # A single filer has no spouse: yourself 1 only.
+    ok_count_exemptions: 1
+
+- name: Spouse exemption on a head of household return survives the dependent exemption repeal
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+        is_separated: true
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        separate_filer_spouse_exemption_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    # Yourself 1 + spouse 1; the reform drops the dependent.
+    ok_count_exemptions: 2

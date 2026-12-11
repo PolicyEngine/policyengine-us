@@ -22,6 +22,10 @@ JOINT:
   2021-01-01: 25_000
 HEAD_OF_HOUSEHOLD:
   2021-01-01: 19_000
+# 68 O.S. 2358(E)(1)(c), OAC 710:50-15-30 and the Form 511 instructions list no
+# limit for a surviving spouse. The joint limit is a reading: 68 O.S. 2355 taxes
+# a surviving spouse at the joint rates, and the form puts a surviving spouse
+# with joint filers for the standard deduction and the tax table.
 SURVIVING_SPOUSE:
   2021-01-01: 25_000
 SINGLE:
