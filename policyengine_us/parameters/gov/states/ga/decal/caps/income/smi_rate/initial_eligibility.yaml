@@ -6,14 +6,16 @@ description: Georgia limits the Childcare and Parent Services program to new app
 # describe the funding window, and DECAL's December 2022 letter and emergency
 # memorandum end the income waiver earlier. DECAL applies each limit by application
 # received date. The model carries no application date, so it moves every new
-# applicant at the first month that starts on or after the effective date.
+# applicant at the first month that starts on or after the effective date. March 2,
+# 2026 was a Monday and that month's first business day, so that letter's limit
+# applies from March 2026.
 values:
   2016-10-01: 0.5
   2021-11-01: 0.85
   2022-12-16: 0.5
   2024-09-01: 0.3
   2025-10-06: 0.4
-  2026-03-02: 0.5
+  2026-03-01: 0.5
 
 metadata:
   unit: /1
