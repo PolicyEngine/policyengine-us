@@ -9,8 +9,9 @@ class co_ui(Variable):
     § 8-73-107(1)(f)), and the benefit-year dollar cap (§ 8-73-104).
     The former waiting week (§ 8-73-107(1)(d)) was repealed July 7, 2025.
 
-    Not modeled: alternate and extended base periods; non-monetary
-    eligibility (including the weekly hours-of-work restriction);
+    Not modeled: the C.R.S. 8-70-103(1.5) alternative base period (the last
+    four completed calendar quarters; Colorado has no longer base period);
+    non-monetary eligibility (including the weekly hours-of-work restriction);
     disqualifications and successive benefit-year requalification (including
     the 53-week exception for overlapping base periods);
     pension, severance, workers' compensation and other offsets;

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    ui_wage_record_fits,
+)
 
 
 class hi_ui_monetarily_eligible(Variable):
@@ -13,6 +16,13 @@ class hi_ui_monetarily_eligible(Variable):
     until PolicyEngine rules on the regulation; the open candidate
     us-hi:ui-qualifying-wages-unrounded-wba in source_conflicts/candidates.yaml
     records both readings.
+
+    The formula also rejects wage inputs that no real four-quarter base period
+    could produce: base-period wages, high-quarter wages and the number of
+    quarters with wages must meet the necessary conditions listed in the
+    _ui_wage_records module docstring. This is an input-consistency check, not
+    a statutory test. High-quarter wages left at zero make the claimant
+    ineligible.
     """
 
     value_type = bool
@@ -35,4 +45,9 @@ class hi_ui_monetarily_eligible(Variable):
         # Candidate: us-hi:ui-qualifying-wages-unrounded-wba
         meets_wages_test = base_period_wages >= p.wba_multiple * weekly_benefit_amount
         meets_quarters_test = quarters_with_wages >= p.min_quarters_with_wages
-        return meets_wages_test & meets_quarters_test
+        wage_record_fits = ui_wage_record_fits(
+            base_period_wages,
+            person("hi_ui_high_quarter_wages", period),
+            quarters_with_wages=quarters_with_wages,
+        )
+        return wage_record_fits & (meets_wages_test & meets_quarters_test)

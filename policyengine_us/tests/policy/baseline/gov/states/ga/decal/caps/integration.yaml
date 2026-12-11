@@ -480,8 +480,8 @@
     ga_caps_maximum_weekly_benefit: [0, 0, 84, 180, 260, 0]
 
     # === Family fee ===
-    # FPG family of 6: $44,360
-    # FPL ratio = 58,469 / 44,360 = 1.318 -> 7% rate
+    # 2025 FPG family of 6, used in January 2026: $43,150
+    # FPL ratio = 58,469 / 43,150 = 1.355 -> 7% rate
     # weekly fee = floor(58,469 * 0.07 / 52) = floor(78.71) = $78
     # monthly fee = 78 * 52 / 12 = $338.00
     ga_caps_family_fee: 338
