@@ -1,0 +1,14 @@
+description: Missouri uses the FY2025 full-day registered center base rates from July 2024 until the October 2025 schedule change.
+values:
+  2015-01-01: false
+  2024-07-01: true
+  2025-10-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Missouri Child Care Subsidy FY2025 registered center full-day rates in effect
+  reference:
+    - title: 2024 Missouri Child Care Market Rate Survey, Market Rate Analysis
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/02/2024_MO_DESE_MRS_Report_FINAL_0.pdf#page=11
+    - title: Missouri Child Care Subsidy Rates and Sliding Fees
+      href: https://dese.mo.gov/childhood/child-care-subsidy/child-care-subsidy-rates-and-sliding-fees

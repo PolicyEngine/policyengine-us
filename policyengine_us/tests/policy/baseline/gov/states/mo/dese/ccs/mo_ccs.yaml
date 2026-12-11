@@ -349,3 +349,37 @@
     #   tier 7 full fee $5/day * 20 = $100. Disabled child waived.
     # Benefit = max(3,709.25 - 100, 0) = $3,609.25.
     mo_ccs: 3_609.25
+
+- name: January 2025 registered center uses the historical Jackson County daily rate
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 24_000
+        immigration_status: CITIZEN
+        weekly_hours_worked: 30
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        mo_ccs_provider_type: REGISTERED_CENTER
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 30_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: MO
+        county: JACKSON_COUNTY_MO
+  output:
+    # DESE 2024 Market Rate Survey Table 5, MSA002C1:
+    # $62.31 x 20 = $1,246.20, less the unchanged $100 model copay.
+    mo_ccs: 1_146.2

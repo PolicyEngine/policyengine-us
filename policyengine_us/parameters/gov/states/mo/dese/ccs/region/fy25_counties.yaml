@@ -1,0 +1,200 @@
+description: Missouri groups counties into these nineteen geographic rate regions for the FY2025 Child Care Subsidy schedule.
+metadata:
+  propagate_metadata_to_children: true
+  unit: list
+  period: year
+  label: Missouri Child Care Subsidy FY2025 geographic rate region counties
+  reference:
+    - title: 2024 Missouri Child Care Market Rate Survey, Table 4
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2025/02/2024_MO_DESE_MRS_Report_FINAL_0.pdf#page=10
+
+MSA001C1:
+  values:
+    2024-07-01:
+      - ST_CHARLES_COUNTY_MO
+      - ST_LOUIS_CITY_MO
+      - ST_LOUIS_COUNTY_MO
+
+MSA001N1:
+  values:
+    2024-07-01:
+      - FRANKLIN_COUNTY_MO
+      - JEFFERSON_COUNTY_MO
+
+MSA001N2:
+  values:
+    2024-07-01:
+      - LINCOLN_COUNTY_MO
+      - WARREN_COUNTY_MO
+      - WASHINGTON_COUNTY_MO
+
+MSA002C1:
+  values:
+    2024-07-01:
+      - CLAY_COUNTY_MO
+      - JACKSON_COUNTY_MO
+      - PLATTE_COUNTY_MO
+
+MSA002N1:
+  values:
+    2024-07-01:
+      - CASS_COUNTY_MO
+      - LAFAYETTE_COUNTY_MO
+      - RAY_COUNTY_MO
+
+MSA002N2:
+  values:
+    2024-07-01:
+      - BATES_COUNTY_MO
+      - CALDWELL_COUNTY_MO
+      - CLINTON_COUNTY_MO
+
+MSA003C1:
+  values:
+    2024-07-01:
+      - GREENE_COUNTY_MO
+
+MSA003N1:
+  values:
+    2024-07-01:
+      - CHRISTIAN_COUNTY_MO
+
+MSA003N2:
+  values:
+    2024-07-01:
+      - DALLAS_COUNTY_MO
+      - POLK_COUNTY_MO
+      - WEBSTER_COUNTY_MO
+
+MSA004C1:
+  values:
+    2024-07-01:
+      - JASPER_COUNTY_MO
+      - NEWTON_COUNTY_MO
+
+MSA005C1:
+  values:
+    2024-07-01:
+      - BOONE_COUNTY_MO
+
+MSA005N1:
+  values:
+    2024-07-01:
+      - HOWARD_COUNTY_MO
+
+MSA006C1:
+  values:
+    2024-07-01:
+      - BUCHANAN_COUNTY_MO
+
+MSA006N1:
+  values:
+    2024-07-01:
+      - ANDREW_COUNTY_MO
+      - DEKALB_COUNTY_MO
+
+MSA007C1:
+  values:
+    2024-07-01:
+      - COLE_COUNTY_MO
+
+MSA007N1:
+  values:
+    2024-07-01:
+      - CALLAWAY_COUNTY_MO
+      - MONITEAU_COUNTY_MO
+      - OSAGE_COUNTY_MO
+
+MSA008M1:
+  values:
+    2024-07-01:
+      - ADAIR_COUNTY_MO
+      - AUDRAIN_COUNTY_MO
+      - BOLLINGER_COUNTY_MO
+      - BUTLER_COUNTY_MO
+      - CAPE_GIRARDEAU_COUNTY_MO
+      - CLARK_COUNTY_MO
+      - DUNKLIN_COUNTY_MO
+      - HOWELL_COUNTY_MO
+      - LACLEDE_COUNTY_MO
+      - LEWIS_COUNTY_MO
+      - MARION_COUNTY_MO
+      - NODAWAY_COUNTY_MO
+      - PETTIS_COUNTY_MO
+      - PHELPS_COUNTY_MO
+      - PULASKI_COUNTY_MO
+      - RALLS_COUNTY_MO
+      - RANDOLPH_COUNTY_MO
+      - SALINE_COUNTY_MO
+      - SCHUYLER_COUNTY_MO
+      - SCOTT_COUNTY_MO
+      - STONE_COUNTY_MO
+      - ST_FRANCOIS_COUNTY_MO
+      - TANEY_COUNTY_MO
+
+MSA008M2:
+  values:
+    2024-07-01:
+      - JOHNSON_COUNTY_MO
+
+MSA009R1:
+  values:
+    2024-07-01:
+      - ATCHISON_COUNTY_MO
+      - BARRY_COUNTY_MO
+      - BARTON_COUNTY_MO
+      - BENTON_COUNTY_MO
+      - CAMDEN_COUNTY_MO
+      - CARROLL_COUNTY_MO
+      - CARTER_COUNTY_MO
+      - CEDAR_COUNTY_MO
+      - CHARITON_COUNTY_MO
+      - COOPER_COUNTY_MO
+      - CRAWFORD_COUNTY_MO
+      - DADE_COUNTY_MO
+      - DAVIESS_COUNTY_MO
+      - DENT_COUNTY_MO
+      - DOUGLAS_COUNTY_MO
+      - GASCONADE_COUNTY_MO
+      - GENTRY_COUNTY_MO
+      - GRUNDY_COUNTY_MO
+      - HARRISON_COUNTY_MO
+      - HENRY_COUNTY_MO
+      - HICKORY_COUNTY_MO
+      - HOLT_COUNTY_MO
+      - IRON_COUNTY_MO
+      - KNOX_COUNTY_MO
+      - LAWRENCE_COUNTY_MO
+      - LINN_COUNTY_MO
+      - LIVINGSTON_COUNTY_MO
+      - MACON_COUNTY_MO
+      - MADISON_COUNTY_MO
+      - MARIES_COUNTY_MO
+      - MCDONALD_COUNTY_MO
+      - MERCER_COUNTY_MO
+      - MILLER_COUNTY_MO
+      - MISSISSIPPI_COUNTY_MO
+      - MONROE_COUNTY_MO
+      - MONTGOMERY_COUNTY_MO
+      - MORGAN_COUNTY_MO
+      - NEW_MADRID_COUNTY_MO
+      - OREGON_COUNTY_MO
+      - OZARK_COUNTY_MO
+      - PEMISCOT_COUNTY_MO
+      - PERRY_COUNTY_MO
+      - PIKE_COUNTY_MO
+      - PUTNAM_COUNTY_MO
+      - REYNOLDS_COUNTY_MO
+      - RIPLEY_COUNTY_MO
+      - SCOTLAND_COUNTY_MO
+      - SHANNON_COUNTY_MO
+      - SHELBY_COUNTY_MO
+      - STE_GENEVIEVE_COUNTY_MO
+      - STODDARD_COUNTY_MO
+      - ST_CLAIR_COUNTY_MO
+      - SULLIVAN_COUNTY_MO
+      - TEXAS_COUNTY_MO
+      - VERNON_COUNTY_MO
+      - WAYNE_COUNTY_MO
+      - WORTH_COUNTY_MO
+      - WRIGHT_COUNTY_MO
