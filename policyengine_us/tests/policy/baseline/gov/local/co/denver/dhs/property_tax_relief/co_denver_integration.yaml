@@ -82,9 +82,9 @@
     co_denver_renter_property_tax_relief: 0
     co_denver_property_tax_relief: 615
 
-# Cases 4 and 5: the 2025 renter limit for one person is the 4-person AMI
-# (140,100 for Denver County) x HUD moderate income factor for one person (0.7)
-# x renter rate for one person (0.25) = 24,517.50.
+# Cases 4 and 5: the 2025 renter limit for one person is $29,450, from
+# Denver's published 30% AMI table. Keep the income inclusion cases just
+# above and below the updated eligibility limit.
 
 - name: Case 4, renter whose military retired pay puts income just over the limit, ineligible.
   period: 2025
@@ -95,7 +95,7 @@
         rent: 6_000
         real_estate_taxes: 0
         taxable_pension_income: 10_000
-        military_retirement_pay: 14_600
+        military_retirement_pay: 19_500
         social_security_retirement: 12_000
     spm_units:
       spm_unit:
@@ -107,9 +107,9 @@
         in_denver: true
         county_fips: "08031"
   output:
-    # 10,000 pension + 14,600 military retired pay = 24,600 > 24,517.50.
+    # 10,000 pension + 19,500 military retired pay = 29,500 > 29,450.
     # Social Security is excluded.
-    co_denver_property_tax_relief_income: 24_600
+    co_denver_property_tax_relief_income: 29_500
     co_denver_property_tax_relief_renter_eligible: false
     co_denver_property_tax_relief: 0
 
@@ -123,7 +123,7 @@
         rent: 6_000
         real_estate_taxes: 0
         taxable_pension_income: 10_000
-        taxable_ira_distributions: 14_500
+        taxable_ira_distributions: 19_400
         social_security_retirement: 12_000
     spm_units:
       spm_unit:
@@ -135,13 +135,13 @@
         in_denver: true
         county_fips: "08031"
   output:
-    # 10,000 pension + 14,500 IRA distribution = 24,500 <= 24,517.50.
+    # 10,000 pension + 19,400 IRA distribution = 29,400 <= 29,450.
     # Social Security is excluded.
-    co_denver_property_tax_relief_income: 24_500
+    co_denver_property_tax_relief_income: 29_400
     co_denver_property_tax_relief_renter_eligible: true
-    # 372 + (1,000 - 372) x (24,517.50 - 24,500) / 24,517.50 = 372.45, not
+    # 372 + (1,000 - 372) x (29,450 - 29,400) / 29,450 = 373.07, not
     # rounded from 2025.
-    co_denver_property_tax_relief: 372.45
+    co_denver_property_tax_relief: 373.07
 
 - name: Case 6, elderly homeowner whose property taxes cap the rebate.
   period: 2024
