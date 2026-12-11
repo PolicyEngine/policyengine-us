@@ -122,3 +122,42 @@
     # couple qualifies whichever of them is listed first.
     # Excess tax: $400 - 1% * $9,000 = $310, capped at $200.
     ok_ptc: 200
+
+- name: OK PTC - 2026 - only real estate taxes on the homestead count, worked example
+  period: 2026
+  input:
+    age_head: 70
+    ok_gross_income: 10_000
+    # 150 on the home plus 300 on other land.
+    real_estate_taxes: 450
+    ok_ptc_homestead_property_taxes: 150
+    state_code: OK
+  output:
+    # Form 538-H line 15: taxes on the homestead, 150.
+    # min(200, max(0, 150 - 0.01 * 10,000 = 50)) = 50. Using all 450 the
+    # model gave min(200, 350) = 200.
+    ok_ptc: 50
+
+- name: OK PTC - 2026 - homestead tax equal to 1% of income gives no credit
+  period: 2026
+  input:
+    age_head: 70
+    ok_gross_income: 10_000
+    real_estate_taxes: 450
+    ok_ptc_homestead_property_taxes: 100
+    state_code: OK
+  output:
+    # max(0, 100 - 0.01 * 10,000) = 0.
+    ok_ptc: 0
+
+- name: OK PTC - 2026 - homestead taxes default to all real estate taxes
+  period: 2026
+  input:
+    age_head: 70
+    ok_gross_income: 10_000
+    real_estate_taxes: 250
+    state_code: OK
+  output:
+    ok_ptc_homestead_property_taxes: 250
+    # min(200, 250 - 100 = 150) = 150.
+    ok_ptc: 150

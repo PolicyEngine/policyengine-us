@@ -71,11 +71,12 @@ class ok_ptc(Variable):
         disabled_spouse = tax_unit("spouse_is_disabled", period)
         unit_eligible = elderly_head | elderly_spouse | disabled_head | disabled_spouse
         # Step 2: Check income eligibility (gross income <= $12,000)
-        income = tax_unit("ok_gross_income", period)
+        income = tax_unit("ok_ptc_gross_income", period)
         income_eligible = income <= p.income_limit
         eligible = unit_eligible & income_eligible
         # Step 3: Calculate credit if eligible
         # Credit = min($200, property_tax - 1% * income)
-        tax = add(tax_unit, period, ["real_estate_taxes"])
+        # Form 538-H line 15: real estate taxes paid on the homestead.
+        tax = tax_unit("ok_ptc_homestead_property_taxes", period)
         excess_property_tax = max_(0, tax - p.income_fraction * income)
         return eligible * min_(p.maximum_credit, excess_property_tax)
