@@ -1,3 +1,15 @@
+## [2.220.1] - 2026-12-11
+
+### Changed
+
+- Count Montana unemployment insurance in modeled state unemployment compensation from 2026.
+- Rebuild New York unemployment insurance benefits from statute.
+
+### Fixed
+
+- Connecticut unemployment insurance now rejects wage records that no real base period could produce.
+
+
 ## [2.220.0] - 2026-12-11
 
 ### Added
