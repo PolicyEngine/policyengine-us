@@ -19515,29 +19515,146 @@ candidates:
   program: renter-credit
   years:
     from: 2021
-    to: 2025
     type: tax
-  question: Should statutory HUD-based limits extend to larger households or follow the calculator's size and bedroom
-    caps?
+  question: Should income limits above eight people and rent above four bedrooms use the HUD extensions or the
+    Department of Taxes calculator's caps?
   sources:
   - kind: statute
-    citation: 32 V.S.A. § 6061(19)-(20), § 6066(b)(2)
+    citation: 32 V.S.A. § 6061(7)(C), (19)-(20)
     url: https://legislature.vermont.gov/statutes/section/32/154/06061
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: statute
+    citation: 32 V.S.A. § 5811(21)(C)(i)
+    url: https://legislature.vermont.gov/statutes/section/32/151/05811
+  - kind: statute
+    citation: 2024 Act 144, sections 5 and 21(c), PDF pages 3-4 and 16
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT144/ACT144%20As%20Enacted.pdf#page=3
+    capture: source_conflicts/sources/us-vt-act-144-renter-credit.txt
+  - kind: statute
+    citation: 2026 Act 169, sections 8-11 and 16(b), (e), PDF pages 9-15 and 18
+    url: https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT169/ACT169%20As%20Enacted.pdf#page=9
   - kind: calculator
-    citation: Renter Credit Website Calculators TY2021-2025, Calculator sheet cells G10-G13
+    citation: TY2021 Renter Credit Website Calculator, Calculator sheet cells G10-G12
     url: https://tax.vermont.gov/sites/tax/files/documents/2021%20Renter%20Credit%20Website%20Calculator_8.xlsx
+    capture: source_conflicts/sources/us-vt-ty2021-renter-credit-calculator.txt
+  - kind: calculator
+    citation: TY2022 Renter Credit Website Calculator, Calculator sheet cells G10-G12
+    url: https://tax.vermont.gov/sites/tax/files/documents/2022%20Renter%20Credit%20Website%20Calculator_1.xlsx
+    capture: source_conflicts/sources/us-vt-ty2022-renter-credit-calculator.txt
+  - kind: calculator
+    citation: TY2023 Renter Credit Website Calculator, Calculator sheet cells G11-G13
+    url: https://tax.vermont.gov/sites/tax/files/documents/2023%20Renter%20Credit%20Website%20Calculator_1.xlsx
+  - kind: calculator
+    citation: TY2024 Renter Credit Website Calculator, Calculator sheet cells G11-G13
+    url: https://tax.vermont.gov/sites/tax/files/documents/2024%20Renter%20Credit%20Website%20Calculator.xlsx
+    capture: source_conflicts/sources/us-vt-ty2024-renter-credit-calculator.txt
+  - kind: calculator
+    citation: TY2025 Renter Credit Website Calculator, Calculator G11-G13 and Base Credit Amounts F9
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+    capture: source_conflicts/sources/us-vt-ty2025-renter-credit-calculator.txt
+  - kind: guidance
+    citation: FY 2024 HUD Income Limits Methodology, PDF pages 6-7
+    url: https://www.huduser.gov/portal/datasets/il/il24/IncomeLimitsMethodology-FY24.pdf#page=7
+    capture: source_conflicts/sources/us-hud-fy2024-income-limits-rounding.txt
+  - kind: calculator
+    citation: FY2021 HUD Caledonia County ELI calculator, detailed steps for 13 people
+    url: https://www.huduser.gov/portal/datasets/il/il2021/2021ILCalc3080.odn?inputname=Barnet+town&area_id=NCNTY50005N50005&fips=5000502875&type=county&year=2021&yy=21&stname=Vermont&stusps=VT&statefp=50&selection_type=county&level=30&user_size=13
+  - kind: guidance
+    citation: HHS historical poverty guidelines, contiguous states and DC table for 2021-2026
+    url: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references
+    capture: source_conflicts/sources/us-hhs-2021-2026-poverty-guidelines.txt
+  - kind: guidance
+    citation: HUD FY 2025 Burlington fair market rent, bedroom schedule and note
+    url: https://www.huduser.gov/portal/datasets/fmr/fmrs/FY2025_code/2025summary.odn?year=2025&fmrtype=Final&cbsasub=METRO15540M15540
+    capture: source_conflicts/sources/us-hud-fmr-additional-bedrooms.txt
+  - kind: guidance
+    citation: HUD FY 2026 Fair Market Rent Schedule, Vermont, pages 49-50
+    url: https://www.huduser.gov/portal/datasets/fmr/fmr2026/FY2026_FMR_Schedule.pdf#page=49
+  - kind: guidance
+    citation: HUD FY 2027 Fair Market Rent Schedule, Vermont, PDF pages 48-50
+    url: https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY2027_FMR_Schedule.pdf#page=48
+  - kind: guidance
+    citation: HUD FY 2027 Fair Market Rent notice, 91 FR 56156, effective date
+    url: https://www.govinfo.gov/content/pkg/FR-2026-09-01/pdf/2026-17891.pdf#page=1
+    capture: source_conflicts/sources/us-hud-fy2027-fmr-effective-date.txt
   readings:
-    statute: No maximum size is specified; a literal HUD import could include larger-household and bedroom extensions.
-    other: The calculator caps household lookup at eight and bedrooms at four.
-  example: Chittenden 2025 household sizes 8, 9 and 10 all give $1,250 in the calculator.
+    statute: Sections 6061 and 6066 use HUD's schedules in effect on June 30 of the taxable year. Use the HUD
+      family-size extension above eight people and the HUD rent extension above four bedrooms, using state
+      personal exemptions to size bedrooms.
+    other: The calculator caps the income-limit lookup at eight people and uses rent estimates up to four
+      bedrooms. Some table rows cap the credit base before the income phase-out.
+  example: 'Chittenden, nine people and nine exemptions in 2024, $105,000 income and no subsidy: $0 with the
+    eight-person limits and $340 using the HUD extensions.'
   pe_us:
-    follows: gap-fill
-    code: []
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10116
   state: unreviewed
-  note: 'Verify whether HUD extensions or the calculator''s caps properly fill the statutory silence. Code not yet
-    on main: vt_renter_credit, gov.states.vt.tax.income.credits.renter.max_household_size.'
+  note: 'Vermont tables supply income limits for household sizes one through eight and rents for zero through four
+    bedrooms in TY2021–2025.
+    The TY2025 Chittenden table caps the four-bedroom base at $2,500, which the model represents as $2,083 of monthly rent.
+    At $82,780 of income for eight residents, the $54,150 full and $111,410 partial limits give a 50% phase-out factor.
+    The table base gives $1,250 with four exemptions. The $2,567 HUD rent with the 15% extension gives $1,771 with five exemptions.
+    Applying the HUD four-bedroom rent would give $1,540. Capped rows for TY2021–2025 need a separate change.
+    Above eight people, the model rounds the size-adjusted limits up to $50, following the HUD calculator.
+    The model preserves the HHS poverty floor and caps the extremely low limit at the rounded HUD very low limit
+    before applying Vermont''s multiplier.
+    HUD allows local agencies to use unrounded limits, and the Vermont calculators stop at eight. The model uses
+    the HUD calculator''s rounded convention. The inferred statewide average counts each of the twelve HUD areas
+    once. TY2026 uses the FY2026 HUD schedule for all bedrooms. TY2027 and later use FY2027 four-bedroom rents
+    for four or more bedrooms and carry forward FY2026 rents for zero through three. The large-family
+    inputs use HUD income limits and HHS poverty guidelines through FY2026. Each series carries its latest inputs
+    forward when no later schedule is available. The live FY2021 HUD calculator and the FY2026 and FY2027 rent schedules
+    returned empty responses. The TY2023 calculator URL returned 404 in the review. The Axiom corpus records sections
+    6061 and 6066 and Act 169 in 2026-10-06-w6-income-tax-statute-vt. It records chapter 151, including section 5811,
+    in 2026-07-16-pit-central-us-vt-title-32-chapter-151 and has a separate lock for the HHS 2024 and 2025 notices.'
+- id: us-vt:renter-credit-subsidy-phase-out
+  program: renter-credit
+  years:
+    from: 2021
+    type: tax
+  question: Does the renter credit phase-out reduce the share of gross rent paid by a claimant who receives a rental subsidy?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1)(D)
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2021 Renter Credit Website Calculator, Calculator G13-G16
+    url: https://tax.vermont.gov/sites/tax/files/documents/2021%20Renter%20Credit%20Website%20Calculator_8.xlsx
+    capture: source_conflicts/sources/us-vt-ty2021-renter-credit-calculator.txt
+  - kind: calculator
+    citation: TY2022 Renter Credit Website Calculator, Calculator G13-G16 and 2022 Income Limits D5 and D24
+    url: https://tax.vermont.gov/sites/tax/files/documents/2022%20Renter%20Credit%20Website%20Calculator_1.xlsx
+    capture: source_conflicts/sources/us-vt-ty2022-renter-credit-calculator.txt
+  - kind: calculator
+    citation: TY2024 Renter Credit Website Calculator, Calculator G14-G17
+    url: https://tax.vermont.gov/sites/tax/files/documents/2024%20Renter%20Credit%20Website%20Calculator.xlsx
+    capture: source_conflicts/sources/us-vt-ty2024-renter-credit-calculator.txt
+  - kind: calculator
+    citation: TY2025 Renter Credit Website Calculator, Calculator G14-G17
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+    capture: source_conflicts/sources/us-vt-ty2025-renter-credit-calculator.txt
+  readings:
+    statute: A claimant who receives a rental subsidy and qualifies for the credit receives the statutory percentage
+      of gross rent paid, subject to the maximum credit. The percentage stays the same through the partial-credit limit.
+    other: The TY2021 and TY2022 workbooks multiply the subsidized amount by the income phase-out percentage in G16.
+      TY2024 and TY2025 blend the subsidized and unsubsidized amounts by months before applying the percentage in G17.
+  example: 'TY2022 Addison, two residents, $24,500 income and $5,000 gross rent paid on a full-year, unshared claim.
+    The workbook uses $22,500 and $37,450 limits, so $500 × ($37,450 − $24,500) ÷ ($37,450 − $22,500) rounds to $433.
+    The statute gives $5,000 × 10% = $500.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10116
+  state: unreviewed
+  note: 'Under the statute-first principle, the specific calculation in § 6066(b)(1)(D) governs subsidized claims.
+    The TY2023 workbook URL returned 404 in the review.'
 - id: us-vt:renter-credit-income-limit-household-size
   program: renter-credit
   years:
@@ -19567,8 +19684,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10044
   state: open
-  note: 'PE-US looks up the income limits by tax_unit_size, capped at the tables'' eight people, and the fair market
-    rent by exemptions_count (vt_renter_credit.py). Axiom issue 1678 in rulespec-us pursues exemption-sized limits.'
+  note: 'PE-US sizes income limits by tax_unit_size and fair market rent by Vermont personal exemptions,
+    including the surviving spouse''s exemption for a deceased spouse. Axiom issue 1678 covers this distinction.'
 - id: us-vt:renter-credit-loss-add-back-netting
   program: renter-credit
   years:

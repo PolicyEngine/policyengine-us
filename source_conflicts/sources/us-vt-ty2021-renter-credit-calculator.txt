@@ -1,0 +1,10 @@
+Source: https://tax.vermont.gov/sites/tax/files/documents/2021%20Renter%20Credit%20Website%20Calculator_8.xlsx
+Retrieved: 2026-12-03
+Source SHA-256: 70ca48281b2b6ad39e7cd23b2a2d44637afbae10af40250afcb15ce79e28ed2a
+Extraction: Selected cells and formula excerpts from the official workbook, read as XLSX XML.
+
+Calculator!G10 and G11 (family size argument): IF(Household_Size>8,8,Household_Size)
+Calculator!G12 (bedroom argument): IF(Household_Size>4,4,Household_Size)
+Calculator!G13: MIN(G9*10%,2500)
+Calculator!G16 (credit before sharing): ROUND(IF(G8="YES",Base_Credit_Subsidized,Base_Rebate_Amount)*Percent_Rebate_Claimable,0)
+Defined name Percent_Rebate_Claimable: Calculator!$G$14
