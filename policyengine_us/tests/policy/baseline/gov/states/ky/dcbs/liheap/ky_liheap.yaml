@@ -114,3 +114,27 @@
     # points; ceil(4 * 16.66 = 66.64) = 67; ceil(67 * 0.3 = 20.1) = 21, the
     # workbook cell (rev benefit income range H57).
     ky_liheap: [150, 21]
+# FY2027 (period 2027). Kentucky has published no FY2027 benefit workbook,
+# so the FY2026 point schedule (KY_BenefitMatrix_Heat-Cool_2026.xlsx, sheet
+# "rev benefit income range") is the latest published schedule; the income
+# bands use the 2026 guidelines. The FY2027 state plan, Section 2.6, gives a
+# $184 minimum and a $250 maximum heating benefit:
+# https://liheapch.acf.gov/docs/2027/state-plans/KY_Plan_2027.pdf#page=9
+- name: Case 9, FY2027 electric heat at the published maximum and at the income limit.
+  period: 2027
+  input:
+    state_code: [KY, KY]
+    ky_liheap_eligible: [true, true]
+    spm_unit_size: [5, 5]
+    heating_type: [ELECTRICITY, ELECTRICITY]
+    # 0 and 4_835 a month (the five-person limit).
+    ky_liheap_income: [0, 58_020]
+    receives_housing_assistance: [false, false]
+  output:
+    # Five-person guideline (2026): 15_960 + 4 * 5_680 = 38_680, 3_223.33 a
+    # month. Top band boundary: ceil(3_223.33 * 1.25 = 4_029.17) = 4_030.
+    # Household 1: 0-75% band, 5 (size) + 4 (income) + 6 (electric) = 15
+    # points; ceil(15 * 16.66 = 249.90) = 250, the plan's maximum.
+    # Household 2: 4_835 > 4_030, top band, 5 + 1 + 6 = 12 points;
+    # ceil(12 * 16.66 = 199.92) = 200, within the plan's $184-$250 range.
+    ky_liheap: [250, 200]
