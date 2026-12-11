@@ -1,0 +1,208 @@
+# Minn. Stat. 290.0675, subd. 1(b) counts each spouse's earned income, pension
+# income and Social Security benefits "to the extent included in Minnesota
+# taxable income", so the amounts Minnesota subtracts do not count.
+# 2026 single rates: 5.35% to $33,310, then 6.80%. Joint rates: 5.35% to
+# $48,700, then 6.80%. Half the joint standard deduction: $15,300.
+
+- name: Minnesota subtracts all of the spouse's taxable Social Security
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 60_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        taxable_social_security: 35_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # AGI 95,000 is not above the 110,780 joint phaseout threshold, so the
+    # subtraction is all 35,000 of taxable benefits and the spouse counts 0.
+    mn_social_security_subtraction: 35_000
+    mn_marriage_credit_earned_income: [60_000, 0]
+    # Joint taxable income 95,000 - 35,000 - 30,600 = 29,400 is taxed at
+    # 5.35% either way, so the credit is 0.
+    mn_taxable_income: 29_400
+    mn_marriage_credit: 0
+
+- name: Minnesota subtracts part of the spouse's taxable Social Security
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 100_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        taxable_social_security: 40_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # AGI 140,000 exceeds 110,780 by 29,220, or 8 increments of 4,000, so the
+    # simplified subtraction is 40,000 x (1 - 0.8) = 8,000. The alternate one
+    # is 5,840 - 0.2 x (100,000 - 88,630) = 3,566. The greater is 8,000.
+    mn_social_security_subtraction: 8_000
+    # The spouse counts 40,000 - 8,000 = 32,000.
+    mn_marriage_credit_earned_income: [100_000, 32_000]
+    # Joint taxable income: 140,000 - 8,000 - 30,600 = 101,400.
+    # Joint tax: 0.0535 x 48,700 + 0.068 x 52,700 = 6,189.05.
+    # Lesser earner: 32,000 - 15,300 = 16,700, taxed 0.0535 x 16,700 = 893.45.
+    # Remainder: 101,400 - 16,700 = 84,700, taxed
+    # 0.0535 x 33,310 + 0.068 x 51,390 = 5,276.605.
+    # Credit: 6,189.05 - 893.45 - 5,276.605 = 18.995.
+    # Counting the federal taxable 40,000 (Schedule M1MA line 4) would give
+    # 6,189.05 - 1,321.45 - 4,732.605 = 135.00.
+    mn_taxable_income: 101_400
+    mn_marriage_credit: 18.995
+
+- name: The Social Security subtraction is shared by each spouse's taxable benefits
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 70_000
+        taxable_social_security: 20_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        taxable_social_security: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # AGI 120,000 exceeds 110,780 by 9,220, or 3 increments of 4,000, so the
+    # simplified subtraction is 50,000 x 0.7 = 35,000. The alternate one is
+    # 5,840 (70,000 is below 88,630). Minnesota subtracts 35,000 / 50,000 = 70%
+    # of each spouse's benefits: head 70,000 + 0.3 x 20,000 = 76,000; spouse
+    # 0.3 x 30,000 = 9,000.
+    mn_social_security_subtraction: 35_000
+    mn_marriage_credit_earned_income: [76_000, 9_000]
+
+- name: Subtracted military pay does not count
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 60_000
+        military_service_income: 60_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        employment_income: 45_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # The head's 60,000 of wages is all military pay, which Minnesota
+    # subtracts (Schedule M1MA line 1 instructions also leave it out).
+    mn_marriage_credit_earned_income: [0, 45_000]
+
+- name: The public pension subtraction is shared by each spouse's public pension
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        taxable_public_pension_income: 20_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        taxable_public_pension_income: 20_000
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # AGI 80,000 is not above 110,780, so the subtraction is the joint cap,
+    # 27,690, of 40,000 of public pensions. Each spouse keeps
+    # 20,000 x (1 - 27,690 / 40,000) = 6,155; the spouse adds 40,000 of wages.
+    mn_public_pension_subtraction: 27_690
+    mn_marriage_credit_earned_income: [6_155, 46_155]
+
+- name: Public pensions count in full before Minnesota subtracted them
+  absolute_error_margin: 0.01
+  period: 2022
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        taxable_public_pension_income: 20_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        employment_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # The public pension subtraction starts in 2023.
+    mn_marriage_credit_earned_income: [20_000, 40_000]
+
+- name: The 2021 alternate Social Security subtraction does not count
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 50_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 40
+        taxable_social_security: 30_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MN
+  output:
+    # 50,000 of other income is below the 80,270 joint income amount, so the
+    # alternate subtraction is the full 5,290. The spouse counts
+    # 30,000 - 5,290 = 24,710.
+    mn_social_security_subtraction: 5_290
+    mn_marriage_credit_earned_income: [50_000, 24_710]
