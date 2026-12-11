@@ -192,8 +192,9 @@
         members: [person]
         state_code: KS
   output:
-    # Two quarters besides the high quarter hold at least a cent each, so
-    # B >= $20,000.02 and both payments are $0.
+    # B = $20,000.01 clears 30 x $637 = $19,110 and 3 >= 2, but the two
+    # paid quarters besides the high quarter need at least a cent each, which
+    # takes $20,000.02, so both payments are $0.
     ks_ui_monetarily_eligible: false
     ks_ui_weekly_payable: 0
     ks_ui: 0
