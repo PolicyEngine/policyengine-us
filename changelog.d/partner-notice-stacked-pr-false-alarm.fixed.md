@@ -1,1 +1,0 @@
-Send partner API impact notices only for pull requests that target main, including when a stacked pull request is retargeted to main, and leave out partner test files that merging the pull request would leave as main has them. Report renames into or out of the partner test folder.
