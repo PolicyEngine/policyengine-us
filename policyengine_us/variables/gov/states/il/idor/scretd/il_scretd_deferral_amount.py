@@ -20,5 +20,13 @@ class il_scretd_deferral_amount(Variable):
         p = parameters(period).gov.states.il.idor.scretd
         eligible = tax_unit("il_scretd_eligible", period)
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        capped_deferral = min_(real_estate_taxes, p.max_annual_deferral)
+        # 320 ILCS 30/2(g) and 30/3(1); IL-1017 Worksheet B.
+        # The statutory ceiling includes earlier deferrals and interest.
+        # We model the maximum new principal assuming no outstanding
+        # deferral balance, accrued interest or lien fees.
+        home_equity = tax_unit_non_dep_add(tax_unit, period, ["home_equity"])
+        equity_limit = max_(home_equity, 0) * p.max_equity_share
+        capped_deferral = min_(
+            min_(real_estate_taxes, p.max_annual_deferral), equity_limit
+        )
         return where(eligible, capped_deferral, 0)
