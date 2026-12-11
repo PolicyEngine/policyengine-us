@@ -2,8 +2,8 @@
 #
 # ma_connector_care_eligible (TaxUnit, YEAR, bool, defined_for StateCode.MA) is:
 #   in_effect
-#   & (ratio >= fpl_floor)      # fpl_floor = 1.0 for PY2026
-#   & (ratio <= fpl_limit)      # fpl_limit = 4.0 for PY2026-PY2027 (956 CMR
+#   & (ratio >= fpl_floor)      # fpl_floor = 0.0 for PY2025, 1.0 thereafter
+#   & (ratio <= fpl_limit)      # fpl_limit = 5.0 for PY2025, 4.0 for PY2026-PY2027 (956 CMR
 #                               # 12.04(3)(b): Plan Type 3C is "not over 400% of
 #                               # the FPL"), 3.0 from PY2028 once the pilot ends
 #                               # (M.G.L. c.176Q s.3(b))
@@ -12,7 +12,7 @@
 #   & (count of ma_connector_care_member_eligible members > 0)
 #
 # ma_connector_care_member_eligible = is_aca_ptc_eligible (Person, YEAR).
-# in_effect is false before 2026-01-01, true from 2026-01-01 open-ended.
+# in_effect is false before 2025-01-01, true from 2025-01-01 open-ended.
 # Supplied-income cases pin aca_fpg to $10,000 and set aca_magi
 # to the target ratio; income-derived cases use the 2025 one-person guideline,
 # $15,650.
@@ -145,8 +145,8 @@
 
 # --- in_effect timing ---
 
-- name: Case 7, program is not in effect in 2025 so the household is ineligible.
-  # in_effect is false before 2026-01-01, so an otherwise-eligible unit fails.
+- name: Case 7, ConnectorCare is in effect in 2025.
+  # Table 2 of the 2025 ConnectorCare Overview includes Plan Type 2B.
   period: 2025
   input:
     people:
@@ -163,7 +163,7 @@
         members: [person1]
         state_code: MA
   output:
-    ma_connector_care_eligible: false
+    ma_connector_care_eligible: true
 
 - name: Case 8, program is in effect open-ended in 2027 so the household is eligible.
   # in_effect has no end date, and 200% FPL is inside the PY2027 band (100% to 400%).
@@ -483,6 +483,84 @@
         members: [person1]
         aca_magi: 30_500
         aca_fpg: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care_eligible: false
+
+# --- 2025 Plan Types 1 and 3D, 956 CMR 12.04(3) and 2025 Overview ---
+
+- name: PY2025 below 100% FPL with APTC eligibility.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 14_000
+        aca_fpg: 15_060
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care_eligible: true
+
+- name: PY2025 below 100% FPL without APTC eligibility.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 14_000
+        aca_fpg: 15_060
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care_eligible: false
+
+- name: PY2025 at exactly 500% FPL.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 75_300
+        aca_fpg: 15_060
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_connector_care_eligible: true
+
+- name: PY2025 just above 500% FPL.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi: 75_301
+        aca_fpg: 15_060
     households:
       household:
         members: [person1]
