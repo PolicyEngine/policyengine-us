@@ -39,9 +39,9 @@ class ne_aabd_standard_of_need(Variable):
             independent_total / 2,
             independent_total,
         )
-        # Alternate-living standards already include the $64 personal
-        # needs allowance (except LONG_TERM_CARE, where Medicaid covers
-        # personal needs and the standard is just $60). Per SSA 2011 PDF
+        # Alternate-living standards already include the personal needs
+        # allowance (Neb. Rev. Stat. 68-1006.01). For LONG_TERM_CARE, the
+        # standard is the personal needs allowance alone. Per SSA 2011 PDF
         # p.2 footnote a, alternate-living couples are treated as two
         # individuals -- no pooling.
         alternate_amount = p.alternate_living_standard[living_arrangement]

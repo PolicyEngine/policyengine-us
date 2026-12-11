@@ -104,10 +104,10 @@
     ssi: 967
     ne_aabd_eligible: true
     ne_aabd_living_arrangement: ASSISTED_LIVING_FACILITY
-    # Alternate living standard for ASSISTED_LIVING_FACILITY (2021 rates) = $1,236.
-    ne_aabd_standard_of_need: 1_236
-    # Fill-the-gap: max(0, $1,236 - $967) = $269.
-    ne_aabd: 269
+    # DHHS Title 469 guidance (2025), PDF p. 5: $1,420.
+    ne_aabd_standard_of_need: 1_420
+    # Fill-the-gap: max(0, $1,420 - $967) = $453.
+    ne_aabd: 453
 
 - name: Case 4, single SSI recipient in an Adult Family Home using 2017 rates.
   period: 2017-01
@@ -175,10 +175,10 @@
     ne_aabd_eligible: true
     # Federal Code D forces NE living arrangement to LONG_TERM_CARE.
     ne_aabd_living_arrangement: LONG_TERM_CARE
-    # Alternate living standard for LONG_TERM_CARE (2021 rates frozen) = $60.
-    ne_aabd_standard_of_need: 60
-    # Fill-the-gap: max(0, $60 - $30) = $30.
-    ne_aabd: 30
+    # Neb. Rev. Stat. 68-1006.01: $75 personal needs allowance.
+    ne_aabd_standard_of_need: 75
+    # Fill-the-gap: max(0, $75 - $30) = $45.
+    ne_aabd: 45
 
 - name: Case 6, large negative self-employment income does not inflate the benefit.
   period: 2025-01
@@ -616,11 +616,12 @@
     ssi: 967
     ne_aabd_eligible: true
     ne_aabd_living_arrangement: ASSISTED_LIVING_FACILITY
-    ne_aabd_standard_of_need: 1_236
-    # Fill-the-gap: max(0, $1,236 - $967 - max(0,-uncapped_ssi)).
+    # DHHS Title 469 guidance (2025), PDF p. 5: $1,420.
+    ne_aabd_standard_of_need: 1_420
+    # Fill-the-gap: max(0, $1,420 - $967 - max(0,-uncapped_ssi)).
     # The income_excess clause prevents the formula from adding negative income to the
     # supplement (which would otherwise produce a 1.2B benefit).
-    ne_aabd: 269
+    ne_aabd: 453
 
 - name: Case 19, single SSI recipient with $20 unearned income and additional excess.
   period: 2025-01

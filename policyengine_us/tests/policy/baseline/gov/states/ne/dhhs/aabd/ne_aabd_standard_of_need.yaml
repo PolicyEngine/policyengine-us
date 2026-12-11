@@ -1,5 +1,9 @@
-# 469 NAC 3-006.02B3a(1)(a) and 469-000-211: spouses living independently share the $887 two-person standard, $443.50 each with no shelter costs. The third adult in assisted living uses the $1,236 individual standard, giving $1,236 - $994 SSI = $242.
+# 469 NAC 3-006.02B3a(1)(a): spouses living independently share the
+# separately modeled independent standard ($887), $443.50 each with no shelter
+# costs. The third adult uses the 2026 $1,447 assisted living standard,
+# giving $1,447 - $994 SSI = $453.
 # https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=130
+# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
 - name: Nebraska independently budgets the couple despite a third care resident
   period: 2026-01
   absolute_error_margin: 0.01
@@ -33,5 +37,175 @@
           2026: NE
   output:
     ne_aabd_couple_rate_applies: [true, true, false]
-    ne_aabd_standard_of_need: [443.5, 443.5, 1236]
-    ne_aabd: [0, 0, 242]
+    ne_aabd_standard_of_need: [443.5, 443.5, 1447]
+    ne_aabd: [0, 0, 453]
+
+# Nebraska DHHS Title 469 guidance, PDF pages 4-5 (effective January 1, 2025).
+# https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=4
+- name: Nebraska AABD alternate living standards in 2025
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+      person2:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: ADULT_FAMILY_HOME
+      person3:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+      person4:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_WAIVER
+      person5:
+        age: 15
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        is_ssi_disabled: true
+        ne_aabd_alternate_living_arrangement: GROUP_HOME_CHILDREN
+      person6:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1:
+        members: [person1]
+        state_code: NE
+      household2:
+        members: [person2]
+        state_code: NE
+      household3:
+        members: [person3]
+        state_code: NE
+      household4:
+        members: [person4]
+        state_code: NE
+      household5:
+        members: [person5]
+        state_code: NE
+      household6:
+        members: [person6]
+        state_code: NE
+  output:
+    ssi: [967, 967, 967, 967, 967, 30]
+    ne_aabd_standard_of_need: [982, 1110, 1420, 967, 1046, 75]
+    # The state pays the difference between need and the individual SSI FBR
+    # (the federal institutional rate is $30).
+    ne_aabd: [15, 143, 453, 0, 79, 45]
+
+# Nebraska DHHS 477-000-044, 2026 payment referral standards; N-FOCUS
+# confirms the January 2026 AABD standard-of-need update.
+# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+# https://dhhs.ne.gov/Documents/IR_25_Nov.pdf#page=3
+- name: Nebraska AABD alternate living standards in 2026
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+      person2:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: ADULT_FAMILY_HOME
+      person3:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+      person4:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_WAIVER
+      person5:
+        age: 15
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        is_ssi_disabled: true
+        ne_aabd_alternate_living_arrangement: GROUP_HOME_CHILDREN
+      person6:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1:
+        members: [person1]
+        state_code: NE
+      household2:
+        members: [person2]
+        state_code: NE
+      household3:
+        members: [person3]
+        state_code: NE
+      household4:
+        members: [person4]
+        state_code: NE
+      household5:
+        members: [person5]
+        state_code: NE
+      household6:
+        members: [person6]
+        state_code: NE
+  output:
+    ssi: [994, 994, 994, 994, 994, 30]
+    ne_aabd_standard_of_need: [1009, 1137, 1447, 994, 1073, 75]
+    # The state pays the difference between need and the individual SSI FBR
+    # (the federal institutional rate is $30).
+    ne_aabd: [15, 143, 453, 0, 79, 45]
+
+# DHHS N-FOCUS August 2023 Major Release, p. 4; Neb. Rev. Stat. 68-1006.01.
+# https://dhhs.ne.gov/Documents/MajRel_23_AUG_EA.pdf#page=4
+- name: Nebraska long-term care standard in 2023-08
+  period: 2023-08
+  absolute_error_margin: 0.01
+  input:
+    age:
+      2023: 80
+    state_code:
+      2023: NE
+    is_ssi_eligible: true
+    ssi_countable_income: 0
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    ssi: 30
+    ne_aabd_standard_of_need: 60
+    ne_aabd: 30
+
+# DHHS N-FOCUS August 2023 Major Release, p. 4; Neb. Rev. Stat. 68-1006.01.
+# https://dhhs.ne.gov/Documents/MajRel_23_AUG_EA.pdf#page=4
+- name: Nebraska long-term care standard in 2023-09
+  period: 2023-09
+  absolute_error_margin: 0.01
+  input:
+    age:
+      2023: 80
+    state_code:
+      2023: NE
+    is_ssi_eligible: true
+    ssi_countable_income: 0
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    ssi: 30
+    ne_aabd_standard_of_need: 75
+    ne_aabd: 45
