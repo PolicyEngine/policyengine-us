@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 
 
 def eceap_countable_family_income(
-    spm_unit, person, period, parameters, unrelated=False, application_year=None
+    spm_unit, person, period, parameters, unrelated=False
 ):
     sources = parameters(period).gov.states.wa.dcyf.eceap.income_sources
     income = 0
@@ -15,14 +15,11 @@ def eceap_countable_family_income(
         income = income + amount
 
     # PAO-45(4)(h): Social Security issued in a child's name is excluded.
-    # A person under 18 in the later application year was also under 18 in
-    # the income year, so child status in either year excludes the benefit.
-    # An omitted age defaults to 40 and never marks a child, and an age
-    # carried forward repeats the earlier year's status, so neither changes
-    # another person's result.
+    # Child status is is_child in the income year. For a prior-year lookback,
+    # supply income-year ages: an omitted age defaults to 40, so that
+    # person's benefit counts. Inferring income-year status from later
+    # ages is tracked in PolicyEngine/policyengine-us#12304.
     is_child = person("is_child", period)
-    if application_year is not None and application_year != period:
-        is_child = is_child | person("is_child", application_year)
     social_security = spm_unit.sum(
         where(unrelated | is_child, 0, person("social_security", period))
     )
@@ -41,7 +38,7 @@ class wa_eceap_family_income(Variable):
     documentation = (
         "Calendar-year ordinary countable income of the SPM family. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
-        "18) in the income year or, for a lookback, the application year, and deduct positive qualifying support paid, "
+        "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
         "supplied amount is treated as verified countable income. The family "
         "may have lived in another state in its income year. The monthly "

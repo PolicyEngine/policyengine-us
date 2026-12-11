@@ -112,7 +112,6 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
                 income_year,
                 parameters,
                 unrelated,
-                application_year=year,
             ),
             income,
         )
@@ -173,8 +172,8 @@ class wa_eceap_income_eligible(Variable):
         "provided, otherwise read the previous calendar year when historical "
         "inputs exist in the simulation. With one year of data, the application "
         "year's income proxies for the lookback. For a prior-year lookback, "
-        "estimate each recipient's age in the income year from their "
-        "application-year age to identify children's Social Security. "
+        "children's Social Security is identified by is_child in the income "
+        "year, so supply income-year ages; an omitted age defaults to 40. "
         "Report verified income for families with incomplete prior-year "
         "records. Apply the care arrangement in the application month. "
         "Verified income and care grants use exact cents, while calculated "
