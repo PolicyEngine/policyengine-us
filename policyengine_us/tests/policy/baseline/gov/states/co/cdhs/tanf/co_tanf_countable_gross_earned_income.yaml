@@ -1,0 +1,49 @@
+- name: Part-time undergraduate working 35 hours has countable wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      student:
+        age: 17
+        is_part_time_college_student: true
+        weekly_hours_worked: 35
+        employment_income: 1_200
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # At 35 usual hours, count all $100 x 12 in part-time student wages.
+    co_tanf_countable_gross_earned_income: 1_200
+
+- name: Missing and negative hours do not establish part-time work.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35}
+      missing: {age: 16, is_in_secondary_school: true, is_full_time_student: false, employment_income: 1_200}
+      parent_b: {age: 35}
+      negative: {age: 16, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked: -1, employment_income: 1_200}
+    spm_units:
+      a: {members: [parent_a, missing]}
+      b: {members: [parent_b, negative]}
+    households:
+      a: {members: [parent_a, missing], state_code: CO}
+      b: {members: [parent_b, negative], state_code: CO}
+  output:
+    # Each unit counts the student's $100 x 12 wages because part-time work is unverified.
+    co_tanf_countable_gross_earned_income: [1_200, 1_200]
+
+- name: The student earnings disregard applies in calendar year 2018.
+  period: 2018
+  input:
+    people:
+      parent: {age: 35}
+      student: {age: 16, is_in_secondary_school: true, is_full_time_student: true, employment_income: 1_200}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: CO}
+  output:
+    # Disregard all $100 x 12 of dependent full-time student wages.
+    co_tanf_countable_gross_earned_income: 0
