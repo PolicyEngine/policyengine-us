@@ -7,14 +7,22 @@ metadata:
   period: year
   unit: currency-USD
   reference:
+    - title: Wisconsin Statutes 71.05(6)(b)8
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/8
+    - title: 26 USC 85(b) as in effect on December 31, 1985 (1986 amendment note)
+      href: https://uscode.house.gov/us/usc/119-118/t26/s85/
     - title: 2021 Wisconsin Form 1 Schedule SB instructions
-      href: https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleSB-inst.pdf#page=2
+      href: https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleSB-inst.pdf#page=3
     - title: 2022 Wisconsin Form 1 Schedule SB instructions
       href: https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleSB-Inst.pdf#page=1
     - title: 2024 Wisconsin Form 1 Schedule SB instructions
       href: https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf#page=2
     - title: 2025 Wisconsin Form 1 Schedule SB instructions
-      href: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-inst.pdf#page=1
+      href: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf#page=1
+    - title: 2026 Wisconsin Form 1 Schedule SB instructions
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=1
+    - title: 2026 Wisconsin Form 1 instructions (filing status)
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-inst.pdf#page=13
 SINGLE:
   values:
     2021-01-01: 12_000
@@ -23,7 +31,8 @@ JOINT:
     2021-01-01: 18_000
 SURVIVING_SPOUSE:
   values:
-    2021-01-01: 18_000
+    # A qualifying surviving spouse is not filing a joint return under IRC 6013.
+    2021-01-01: 12_000
 SEPARATE:
   values:
     2021-01-01: 12_000
