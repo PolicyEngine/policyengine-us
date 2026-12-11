@@ -1,6 +1,7 @@
 - name: Both Aged Exemptions
   period: 2021
   input:
+    state_code: HI
     age_head: 66
     age_spouse: 66
     exemptions_count: 1
@@ -11,6 +12,7 @@
 - name: Either Aged Exemptions
   period: 2021
   input:
+    state_code: HI
     age_head: 64
     age_spouse: 66
     exemptions_count: 1
@@ -21,6 +23,7 @@
 - name: Neither Aged Exemptions
   period: 2021
   input:
+    state_code: HI
     age_head: 63
     age_spouse: 63
     exemptions_count: 1
@@ -31,6 +34,7 @@
 - name: Ineligible
   period: 2021
   input:
+    state_code: HI
     age_head: 63
     age_spouse: 63
     exemptions_count: 1
