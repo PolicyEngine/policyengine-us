@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import earliest_input_year
 from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
+    dated_ssi_receipt,
     full_benefit_medicaid_enrolled,
     lis_residence_eligible,
     reported_msp_participation,
@@ -15,8 +16,8 @@ class part_d_lis_deemed_in_second_half(Variable):
         "Deeming in the second half of a year carries into the next year. "
         "Supply the determination if it is known. The default uses annual "
         "Medicare and full-benefit Medicaid enrollment and July through "
-        "December SSI or explicitly monthly Medicare Savings Program "
-        "payments. An annual MSP total leaves participation dates unknown."
+        "December SSI or reported Medicare Savings Program payments. "
+        "Annual SSI and MSP totals leave payment dates unknown."
     )
     definition_period = YEAR
     reference = (
@@ -36,7 +37,7 @@ class part_d_lis_deemed_in_second_half(Variable):
             return medicare
         second_half = period.start.offset(6, MONTH).period(MONTH, 6)
         medicaid = full_benefit_medicaid_enrolled(person, period)
-        ssi = person("ssi", second_half, options=[ADD]) > 0
+        ssi = dated_ssi_receipt(person, second_half)
         msp = reported_msp_participation(
             person, second_half, require_monthly_report=True
         )

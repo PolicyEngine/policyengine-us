@@ -1,13 +1,38 @@
-"""Retain the source of dated MSP payments when Core divides annual inputs."""
+"""Retain SSI and MSP payment dates for Extra Help carryover."""
 
 from functools import wraps
 
+from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_core.holders import Holder
 from policyengine_core.holders.helpers import get_stored_input
 from policyengine_core.periods import MONTH, YEAR, period as to_period
 
 
-MSP_PAYMENT_ALLOCATION = "msp_payment_was_allocated"
+_PAYMENT_ALLOCATION_MARKERS = {
+    "msp": "msp_payment_was_allocated",
+    "ssi": "ssi_payment_was_allocated",
+}
+
+
+def payment_allocation(person, month, payment_name):
+    """Read the annual-allocation marker from the payment's branch."""
+    simulation = person.simulation
+    marker_name = _PAYMENT_ALLOCATION_MARKERS[payment_name]
+    marker = simulation.get_holder(marker_name)
+    # Track this read even when no marker exists. An explicit payment can change
+    # the marker without changing the dollar amount.
+    marker._record_store(month, next_sequence_number())
+    payment_holder = simulation.get_holder(payment_name)
+    payment_branch = payment_holder._branch_storing(month, simulation.branch_name)
+    if payment_branch is None:
+        return None
+
+    abolished = simulation.tax_benefit_system.parameters(month).gov.abolitions
+    if marker.variable.is_neutralized or (
+        marker_name in abolished and abolished[marker_name]
+    ):
+        return None
+    return get_stored_input(marker, month, payment_branch)
 
 
 def _replaces_allocated_payment(holder, marker, month, branch_name):
@@ -29,22 +54,23 @@ def _replaces_allocated_payment(holder, marker, month, branch_name):
     )
 
 
-def install_msp_payment_allocation_tracking():
+def install_part_d_lis_payment_allocation_tracking():
     # Situation builders and direct simulation writes share these holder methods.
     set_input = Holder.set_input
-    if getattr(set_input, "_tracks_msp_payment_allocation", False):
+    if getattr(set_input, "_tracks_part_d_lis_payment_allocation", False):
         return
     delete_arrays = Holder.delete_arrays
 
     @wraps(set_input)
-    def set_msp_input(holder, period, array, branch_name="default"):
+    def set_payment_input(holder, period, array, branch_name="default"):
         simulation = holder.simulation
+        marker_name = _PAYMENT_ALLOCATION_MARKERS.get(holder.variable.name)
         if (
-            holder.variable.name != "msp"
+            marker_name is None
             or holder.variable.definition_period != MONTH
             or holder.variable.is_neutralized
             or simulation is None
-            or MSP_PAYMENT_ALLOCATION not in simulation.tax_benefit_system.variables
+            or marker_name not in simulation.tax_benefit_system.variables
         ):
             return set_input(holder, period, array, branch_name)
 
@@ -62,11 +88,11 @@ def install_msp_payment_allocation_tracking():
                 if payment is not None:
                     allocated = payment > 0
                     if allocated.any():
-                        marker = holder.population.get_holder(MSP_PAYMENT_ALLOCATION)
+                        marker = holder.population.get_holder(marker_name)
                         set_input(marker, month, allocated, branch_name)
             return result
 
-        marker = holder.population._holders.get(MSP_PAYMENT_ALLOCATION)
+        marker = holder.population._holders.get(marker_name)
         replaces_allocated_payment = _replaces_allocated_payment(
             holder, marker, input_period, branch_name
         )
@@ -78,14 +104,15 @@ def install_msp_payment_allocation_tracking():
         return result
 
     @wraps(delete_arrays)
-    def delete_msp_input(holder, period=None, branch_name="default"):
+    def delete_payment_input(holder, period=None, branch_name="default"):
         result = delete_arrays(holder, period, branch_name)
-        if holder.variable.name == "msp":
-            marker = holder.population._holders.get(MSP_PAYMENT_ALLOCATION)
+        marker_name = _PAYMENT_ALLOCATION_MARKERS.get(holder.variable.name)
+        if marker_name is not None:
+            marker = holder.population._holders.get(marker_name)
             if marker is not None:
                 delete_arrays(marker, period, branch_name)
         return result
 
-    set_msp_input._tracks_msp_payment_allocation = True
-    Holder.set_input = set_msp_input
-    Holder.delete_arrays = delete_msp_input
+    set_payment_input._tracks_part_d_lis_payment_allocation = True
+    Holder.set_input = set_payment_input
+    Holder.delete_arrays = delete_payment_input

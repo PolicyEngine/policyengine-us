@@ -1,9 +1,6 @@
-from policyengine_core.data_storage.store_history import next_sequence_number
-from policyengine_core.holders.helpers import get_stored_input
-
 from policyengine_us.model_api import MONTH, np
-from policyengine_us.tools.msp_inputs import MSP_PAYMENT_ALLOCATION
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.tools.part_d_lis_payment_inputs import payment_allocation
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -61,26 +58,17 @@ def full_benefit_medicaid_enrolled(person, period):
     return enrolled & (~state_only_route | title_xix)
 
 
-def _msp_payment_allocation(person, month):
-    simulation = person.simulation
-    marker = simulation.get_holder(MSP_PAYMENT_ALLOCATION)
-    # Track this read even when no marker exists. An explicit payment can change
-    # the marker without changing the dollar amount.
-    marker._record_store(month, next_sequence_number())
-    abolished = simulation.tax_benefit_system.parameters(month).gov.abolitions
-    # Check membership first, as system.py does: CI found no abolition
-    # parameter for this marker in some simulations.
-    if marker.variable.is_neutralized or (
-        MSP_PAYMENT_ALLOCATION in abolished and abolished[MSP_PAYMENT_ALLOCATION]
-    ):
-        return None
-
-    payment_holder = simulation.get_holder("msp")
-    payment_branch = payment_holder._branch_storing(month, simulation.branch_name)
-    if payment_branch is None:
-        return None
-    # The marker describes only the payment stored on the same branch.
-    return get_stored_input(marker, month, payment_branch)
+def dated_ssi_receipt(person, period):
+    """Use monthly SSI amounts except those allocated from an annual input."""
+    receives_ssi = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        received_payment = person("ssi", month) > 0
+        if received_payment.any():
+            allocated = payment_allocation(person, month, "ssi")
+            if allocated is not None:
+                received_payment &= ~allocated
+        receives_ssi |= received_payment
+    return receives_ssi
 
 
 def reported_msp_participation(person, period, *, require_monthly_report=False):
@@ -91,7 +79,7 @@ def reported_msp_participation(person, period, *, require_monthly_report=False):
         if payment is not None:
             received_payment = payment > 0
             if require_monthly_report and received_payment.any():
-                allocated = _msp_payment_allocation(person, month)
+                allocated = payment_allocation(person, month, "msp")
                 if allocated is not None:
                     received_payment &= ~allocated
             participates |= received_payment
