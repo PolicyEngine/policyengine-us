@@ -1,6 +1,6 @@
 - name: Each person's Philadelphia wage tax uses their own rate
   period: 2024
-  input:
+  input: &three_wage_earners
     people:
       person1:
         age: 45
@@ -26,6 +26,33 @@
     # Rates from July 2023: resident 3.75%, nonresident 3.44%, reduced 1.5%.
     pa_philadelphia_wage_tax_person: [3_750, 3_440, 600]
     pa_philadelphia_wage_tax: 7_790
+
+# Use July-to-June annual periods so all wages fall under one rate schedule.
+# Philadelphia Department of Revenue, Tax Rate History (Wage Tax and Earnings Tax):
+# https://www.phila.gov/departments/department-of-revenue/forms-documents/regulations-rulings/tax-rate-history/
+- name: Philadelphia wage tax from July 2025 to June 2026
+  period: year:2025-07
+  input: *three_wage_earners
+  output:
+    # $100,000 x 3.74%, $100,000 x 3.43%, $40,000 x 1.5%.
+    pa_philadelphia_wage_tax_person: [3_740, 3_430, 600]
+    pa_philadelphia_wage_tax: 7_770
+
+- name: Philadelphia wage tax from July 2026 to June 2027
+  period: year:2026-07
+  input: *three_wage_earners
+  output:
+    # $100,000 x 3.735%, $100,000 x 3.425%, $40,000 x 1.5%.
+    pa_philadelphia_wage_tax_person: [3_735, 3_425, 600]
+    pa_philadelphia_wage_tax: 7_760
+
+- name: Philadelphia wage tax from July 2027 to June 2028
+  period: year:2027-07
+  input: *three_wage_earners
+  output:
+    # $100,000 x 3.73%, $100,000 x 3.42%, $40,000 x 1.5%.
+    pa_philadelphia_wage_tax_person: [3_730, 3_420, 600]
+    pa_philadelphia_wage_tax: 7_750
 
 - name: No Philadelphia wages, no tax
   period: 2024
