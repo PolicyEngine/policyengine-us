@@ -3299,8 +3299,8 @@ programs:
     parameter_prefix: gov.states.tx.fpp
 
   - id: pa_ui
-    name: theirs Unemployment Insurance
-    full_name: theirs Unemployment Insurance
+    name: Pennsylvania Unemployment Insurance
+    full_name: Pennsylvania Unemployment Insurance
     category: Benefits
     agency: PA Department of Labor & Industry
     status: complete
