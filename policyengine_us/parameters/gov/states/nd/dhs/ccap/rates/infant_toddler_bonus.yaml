@@ -1,8 +1,9 @@
-description: North Dakota pays providers this additional monthly amount per infant or toddler under the Child Care Assistance Program.
+description: North Dakota pays providers this additional flat monthly amount per infant or toddler under the Child Care Assistance Program.
 
 # Infant/toddler bonus, paid to North Dakota licensed, tribally licensed, or
 # military licensed providers rated at QRIS step 2 or higher, as a separate
-# payment on top of the service-month subsidy. Effective January 1, 2026.
+# payment on top of the service-month subsidy. The flat bonus replaced the
+# percentage-based bonus on January 1, 2026 (Release 26.1 and HHS 2026 update).
 # Preschool and school-age children receive no bonus.
 
 metadata:
@@ -17,12 +18,18 @@ metadata:
       href: https://www.nd.gov/dhs/policymanuals/40028/40028.htm
     - title: North Dakota HHS Child Care Assistance Program updates 2026
       href: https://www.hhs.nd.gov/ec-news/child-care-assistance-program-ccap-updates-2026
+    - title: North Dakota CCAP Release 26.1, effective January 1, 2026
+      href: https://www.nd.gov/dhs/policymanuals/40028/Content/ML/2026/CCAP%20Release%2026.1%20Effective%20January.1.2026.pdf#page=1
 
 INFANT:
+  2020-01-01: 0
   2026-01-01: 200
 TODDLER:
+  2020-01-01: 0
   2026-01-01: 115
 PRESCHOOL:
+  2020-01-01: 0
   2026-01-01: 0
 SCHOOL_AGE:
+  2020-01-01: 0
   2026-01-01: 0

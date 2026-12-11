@@ -1,0 +1,21 @@
+description: North Dakota pays providers this additional share of the state maximum rate for infants and toddlers under the Child Care Assistance Program.
+
+# Manual Letter 3819 introduced the state bonus effective June 1, 2024.
+# The initial FFY 2025-2027 CCDF State Plan specifies 30% of the state
+# maximum rate. The HHS 2026 update replaces it with a flat monthly amount.
+values:
+  2020-01-01: 0
+  2024-06-01: 0.3
+  2026-01-01: 0
+
+metadata:
+  unit: /1
+  period: month
+  label: North Dakota CCAP infant/toddler provider bonus rate
+  reference:
+    - title: "North Dakota CCAP Manual Letter 3819, Basis for Allowable Child Care Rate of Payments 400-28-100-30 #page 1,5"
+      href: https://www.nd.gov/dhs/policymanuals/40028/Content/ML/2024/CCAP%20ML%203819%20Effective%20June.1.2024.pdf#page=1
+    - title: North Dakota FFY 2025-2027 CCDF State Plan, Section 4.3.3(a)
+      href: https://www.hhs.nd.gov/sites/default/files/documents/website-archive/human-services/2025-2027-ccdfstateplan-initial-archived.pdf#page=54
+    - title: North Dakota HHS Child Care Assistance Program updates 2026
+      href: https://www.hhs.nd.gov/ec-news/child-care-assistance-program-ccap-updates-2026
