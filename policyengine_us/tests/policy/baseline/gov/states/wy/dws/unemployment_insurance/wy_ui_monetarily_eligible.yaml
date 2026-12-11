@@ -1,0 +1,142 @@
+# W.S. 27-3-306(d). DWS memo EG-25-030 gives the $4,900 minimum "for 2025".
+# The parameter applies it from July 6, 2025. With the start day omitted, a
+# calendar-year period uses the amount in force on January 1, so period 2026
+# uses $4,900.
+- name: Base wages one dollar below the minimum
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_899
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $4,899 is below the $4,900 minimum (8% of the statewide average annual wage).
+    wy_ui_monetarily_eligible: false
+
+- name: Meets the wage floor and high-quarter multiplier exactly
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_900
+    wy_ui_high_quarter_wages: 3_500
+  output:
+    # $4,900 equals the minimum and $4,900 = 1.4 * $3,500.
+    wy_ui_monetarily_eligible: true
+
+- name: Wages in one quarter fail the high-quarter multiplier
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_000
+    wy_ui_high_quarter_wages: 5_000
+  output:
+    # $5,000 < 1.4 * $5,000 = $7,000, so one-quarter earners never qualify.
+    wy_ui_monetarily_eligible: false
+
+- name: Repeat claimant meets eight-WBA requalification exactly
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 9_555
+    wy_ui_high_quarter_wages: 6_825
+    wy_ui_received_benefits_in_prior_benefit_year: true
+    wy_ui_wages_since_prior_benefit_year: 2_184
+  output:
+    # WBA $273; 8 * $273 = $2,184.
+    wy_ui_monetarily_eligible: true
+
+- name: Base wages one dollar below the 2024-25 minimum
+  period: 2025
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_699
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # January 1, 2025 minimum: $4,700, derived from the $624 maximum WBA.
+    # $4,699 < $4,700, so ineligible.
+    wy_ui_monetarily_eligible: false
+
+- name: Base wages equal to the 2024-25 minimum
+  period: 2025
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_700
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $4,700 equals the minimum and $4,700 >= 1.4 * $3,000 = $4,200.
+    wy_ui_monetarily_eligible: true
+
+- name: Base wages one dollar below the 2026-27 minimum
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_049
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # January 1, 2027 minimum: $5,050, derived from the $671 maximum WBA.
+    # $5,049 < $5,050, so ineligible.
+    wy_ui_monetarily_eligible: false
+
+- name: Base wages equal to the 2026-27 minimum
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_050
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $5,050 equals the minimum and $5,050 >= 1.4 * $3,000 = $4,200.
+    wy_ui_monetarily_eligible: true
+
+# A benefit year beginning Sunday, June 28, 2026 (day 179) keeps the $4,900
+# minimum; one beginning Sunday, July 5, 2026 (day 186) needs $5,050, which is
+# derived from the $671 maximum, not published.
+- name: Minimum base wages for benefit years beginning June 28 and July 5, 2026
+  period: 2026
+  input:
+    people:
+      june_claimant:
+        wy_ui_base_period_wages: 5_000
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 179
+      july_claimant:
+        wy_ui_base_period_wages: 5_000
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [june_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      june_claimant:
+        # $5,000 >= $4,900 and $5,000 >= 1.4 * $3,000 = $4,200.
+        wy_ui_monetarily_eligible: true
+      july_claimant:
+        # $5,000 < $5,050.
+        wy_ui_monetarily_eligible: false
+
+# A floor in cents that float32 cannot hold exactly: Core stores wages as
+# float32, so $4,900.01 of wages meets a $4,900.01 floor for a claimant with
+# no start day and for one with a start day, in the same household.
+- name: Wages equal to a reformed floor in cents meet it on any start day
+  period: 2026
+  input:
+    gov.states.wy.dws.unemployment_insurance.eligibility.min_base_period_wages: 4_900.01
+    people:
+      blank_claimant:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+      july_claimant:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [blank_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      blank_claimant:
+        # $4,900.01 >= $4,900.01 and $4,900.01 >= 1.4 * $3,000 = $4,200.
+        wy_ui_monetarily_eligible: true
+      july_claimant:
+        wy_ui_monetarily_eligible: true

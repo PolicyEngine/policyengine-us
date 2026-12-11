@@ -353,3 +353,55 @@
   output:
     filing_status: [SEPARATE, SEPARATE]
     pa_tax_forgiveness_rate: [1, 1]
+
+# 2025 PA-40 instructions, Eligibility Income Table 1 (page 39), unmarried
+# claimant with no dependents: 100% if eligibility income does not exceed
+# $6,500 and 90% if it does not exceed $6,750 (72 P.S. 7304(d)(1)-(2)).
+# Schedule SP lines 4 and 10 add life insurance proceeds and cash from
+# persons outside the household to PA taxable income.
+- name: Life insurance proceeds that bring eligibility income to the unmarried base keep 100% forgiveness
+  period: 2025
+  input:
+    state_code: PA
+    employment_income: 6_000
+    life_insurance_benefits: 500
+  output:
+    # 6,000 + 500 = 6,500, which does not exceed 6,500.
+    pa_eligibility_income: 6_500
+    pa_tax_forgiveness_rate: 1
+
+- name: Cash from a relative one dollar over the unmarried base drops forgiveness to 90%
+  period: 2025
+  input:
+    state_code: PA
+    employment_income: 6_000
+    financial_assistance: 501
+  output:
+    # 6,000 + 501 = 6,501: over 6,500 by 1, within the first 250 step.
+    pa_eligibility_income: 6_501
+    pa_tax_forgiveness_rate: 0.9
+
+- name: A scholarship moves an unmarried claimant with one dependent child into the 90% band
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 20
+        is_tax_unit_head: true
+        employment_income: 15_000
+        educational_assistance: 1_250
+      person2:
+        age: 2
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PA
+  output:
+    # Table 1, one dependent child: 100% to $16,000, 90% to $16,250.
+    # 15,000 + 1,250 = 16,250.
+    pa_eligibility_income: 16_250
+    pa_tax_forgiveness_rate: 0.9

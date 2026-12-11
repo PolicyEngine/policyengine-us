@@ -7,10 +7,10 @@ class wa_eceap_family_income(Variable):
     label = "Washington ECEAP family income"
     unit = USD
     definition_period = YEAR
-    defined_for = StateCode.WA
     documentation = (
         "Annual countable income for the ECEAP family represented by the SPM "
-        "unit, using the standards in effect at the start of the year."
+        "unit, using the standards in effect at the start of the year. "
+        "The family may have lived in another state in its income year."
     )
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505",

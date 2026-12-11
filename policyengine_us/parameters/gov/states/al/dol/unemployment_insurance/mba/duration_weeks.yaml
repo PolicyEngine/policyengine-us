@@ -1,4 +1,4 @@
-description: Alabama provides this maximum number of weeks of regular benefits under the Unemployment Compensation program.
+description: Alabama multiplies the weekly benefit amount by this number of weeks to set the maximum benefit amount under the Unemployment Compensation program.
 
 brackets:
   - threshold:
@@ -35,9 +35,9 @@ metadata:
   threshold_unit: /1
   amount_unit: week
   period: year
-  label: Alabama UI maximum weeks of regular benefits by unemployment rate
+  label: Alabama UI full benefit weeks by unemployment rate
   reference:
-    - title: Code of Alabama § 25-4-74(a)
-      href: https://law.justia.com/codes/alabama/title-25/chapter-4/article-4/section-25-4-74/
-    - title: U.S. DOL Comparison of State UI Laws 2023, Table 3-12
-      href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=29
+    - title: "Code of Alabama § 25-4-74(a) and (d) (state's average unemployment rate), as amended by SB 193 (2019) #page 5-6"
+      href: https://alaleg.gov/files/pdf/SearchableInstruments/2019RS/PrintFiles/SB193-Enr.pdf#page=5
+    - title: Workforce Alabama, Can I receive benefits during all of my benefit year?
+      href: https://workforce.alabama.gov/faqs/can-i-receive-benefits-during-all-of-my-benefit-year/

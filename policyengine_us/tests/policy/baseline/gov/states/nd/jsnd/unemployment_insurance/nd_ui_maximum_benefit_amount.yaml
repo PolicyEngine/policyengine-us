@@ -1,0 +1,12 @@
+- name: Official example maximum benefit amount
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 4_250, nd_ui_second_high_quarter_wages: 4_150, nd_ui_third_high_quarter_wages: 3_750, nd_ui_base_period_wages: 15_900, nd_ui_quarters_with_wages: 4}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # Ratio $15,900 / $4,250 = 3.74 -> 26 weeks; $158 * 26 = $4,108.
+        nd_ui_maximum_benefit_amount: 4_108

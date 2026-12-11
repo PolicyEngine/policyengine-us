@@ -14,5 +14,5 @@ class pa_liheap(Variable):
         "http://services.dpw.state.pa.us/oimpolicymanuals/liheap/assets/docs/2024-2025%20Low-Income%20Home%20Energy%20Assistance%20Program%20%28LIHEAP%29%20Supplemental%20Payments.pdf#page=1",
         "http://services.dpw.state.pa.us/oimpolicymanuals/liheap/assets/docs/2025-2026%20Low-Income%20Home%20Energy%20Assistance%20Program%20%28LIHEAP%29.pdf#page=1",
     )
-    # Blended fuel and prior-receipt facts remain input limitations.
+    # Prior-receipt facts remain an input limitation.
     adds = ["pa_liheap_matrix_amount", "pa_liheap_supplement"]

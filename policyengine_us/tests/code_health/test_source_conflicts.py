@@ -162,6 +162,8 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/states/ut/dwf/ccap/copay/income_limits.yaml": 1,
     "policyengine_us/parameters/gov/states/vt/tax/income/agi/student_loan_interest/income_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/wi/tax/income/credits/homestead/income/disqualified_loss_sources.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/max_amount.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/min_amount.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/min.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/separate_filer.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/phase_in_rate.yaml": 1,
@@ -169,7 +171,6 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/exemption_rate.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/threshold.yaml": 1,
     "policyengine_us/parameters/gov/usda/snap/eligibility/waiting_period/subject_immigration_statuses.yaml": 1,
-    "policyengine_us/reforms/states/az/dependent_credit/az_dependent_credit_reform.py": 1,
     "policyengine_us/reforms/states/mn/walz/mn_walz_hf1938.py": 1,
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,
@@ -864,6 +865,29 @@ def test_candidates_are_not_yet_registered():
     )
 
 
+@pytest.mark.parametrize(
+    ("global_id", "path"),
+    [
+        (
+            "us:snap-bbce-income-chart-rounding",
+            "policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py",
+        ),
+        (
+            "us:snap-minimum-allotment-rounding-base",
+            "policyengine_us/variables/gov/usda/snap/snap_min_allotment.py",
+        ),
+    ],
+)
+def test_snap_rounding_candidates_are_not_cited_before_registration(global_id, path):
+    _, entries = _load()
+    if global_id in entries:
+        # The follow-up PR may now mark the deciding line.
+        return
+    # The initial implementation pin must say cites_entry: false. The
+    # rulespec-us verifier reads raw file text, not just formal markers.
+    assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8")
+
+
 def test_candidate_fields():
     problems = []
     for item in _candidates():
@@ -914,6 +938,20 @@ def test_co_amt_duplication_candidate_requires_a_ruling():
     candidate = next(item for item in _candidates() if item["id"] == global_id)
     assert candidate["state"] == "open"
     assert candidate["pe_us"]["follows"] == "unknown"
+
+
+def test_hsa_limit_indexing_candidate_records_the_march_ruling():
+    global_id = "us:hsa-limit-indexing-windows"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["state"] == "ruled"
+    assert candidate["pe_us"]["follows"] == "statute"
+    # The first register pin uses cites_entry: false and checks the file text.
+    implementation = REPO_ROOT / "policyengine_us/parameters/uprating_extensions.py"
+    assert global_id not in implementation.read_text(encoding="utf-8")
 
 
 def test_co_amt_capture_preserves_the_instruction_and_page_context():

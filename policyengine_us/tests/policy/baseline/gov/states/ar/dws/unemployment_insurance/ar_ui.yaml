@@ -1,0 +1,44 @@
+# Act 587 § 2 provides one unpaid waiting week. The annual amount is weekly
+# payable times weeks after that week, capped only by the statutory dollar MBA.
+- name: First eligible week is an unpaid waiting week
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400
+        ar_ui_quarters_with_wages: 2
+        weeks_unemployed: 1  # max(1 - 1, 0) * $100 = $0.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui: 0}
+
+- name: Second eligible week pays one WBA
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400
+        ar_ui_quarters_with_wages: 2
+        weeks_unemployed: 2  # (2 - 1) * $100 = $100.
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui: 100}
+
+- name: Partial claimant can claim beyond twelve weeks until dollar MBA is exhausted
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # WBA $100; earnings $90 -> payable $50; MBA $1,200.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_gross_weekly_earnings: 90
+        weeks_unemployed: 20  # (20 - 1) * $50 = $950, not capped to 12 paid weeks ($600).
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui: 950}

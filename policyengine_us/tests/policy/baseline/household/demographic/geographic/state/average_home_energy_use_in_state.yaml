@@ -1,0 +1,26 @@
+- name: Case 1, Illinois average home energy use in monthly kilowatt hour-equivalents.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+  output:
+    # 34,587 kWh-equivalent per year / 12 months
+    average_home_energy_use_in_state: 2_882.25
+
+- name: Case 2, Hawaii average home energy use in monthly kilowatt hour-equivalents.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+  output:
+    # 9,847 kWh-equivalent per year / 12 months
+    average_home_energy_use_in_state: 820.58
+
+- name: Case 3, District of Columbia average home energy use in monthly kilowatt hour-equivalents.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+  output:
+    # 24,907 kWh-equivalent per year / 12 months
+    average_home_energy_use_in_state: 2_075.58

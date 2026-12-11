@@ -12,6 +12,10 @@ brackets:
         2018-01-01: 0
         2024-01-01: 4_000
         2025-01-01: 4_100
+        # Under §5403(6)(B), the 12-month C-CPI-U averages through June 2025
+        # and June 2023 give a ratio of about 1.0534 using the September
+        # 2025 release. $4,000 × 1.0534 rounds down to $4,200.
+        2026-01-01: 4_200
       metadata:
         uprating:
           parameter: gov.irs.uprating
@@ -39,5 +43,9 @@ metadata:
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_Form%201040ME_Sch%20PTFC_ff.pdf#page=2
     - title: 2025 Form 1040ME Schedule PTFC/STFC Line 7-8 (senior benefit base)
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_ptfc_fillable.pdf#page=2
+    - title: Bureau of Labor Statistics monthly C-CPI-U (SUUR0000SA0)
+      href: https://download.bls.gov/pub/time.series/su/su.data.1.AllItems
+    - title: Bureau of Labor Statistics September 11, 2025 CPI release (Table 5)
+      href: https://www.bls.gov/news.release/archives/cpi_09112025.htm
   period: year
   label: Maine property tax fairness credit benefit base for senior

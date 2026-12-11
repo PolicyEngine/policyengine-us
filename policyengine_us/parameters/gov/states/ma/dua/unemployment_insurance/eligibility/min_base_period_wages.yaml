@@ -1,0 +1,16 @@
+description: Massachusetts requires this amount in base-period wages for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  2024-01-07: 6_300
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Massachusetts UI minimum base-period wages
+  reference:
+    - title: Mass. Gen. Laws ch. 151A, § 24(a)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section24
+    - title: Massachusetts DUA UIPP 2023.06, New Minimum Base Period Wage Requirement
+      href: https://www.mass.gov/doc/202306-new-minimum-base-period-wage-requirement/download#page=1
+    - title: Massachusetts DUA, Unemployment Insurance Eligibility
+      href: https://www.mass.gov/info-details/unemployment-insurance-eligibility

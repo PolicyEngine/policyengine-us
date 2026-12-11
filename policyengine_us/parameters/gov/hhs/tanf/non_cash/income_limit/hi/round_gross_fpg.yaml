@@ -1,0 +1,13 @@
+description: Whether Hawaii applies its SNAP broad-based categorical eligibility gross percentage to the rounded monthly poverty guideline.
+
+values:
+  2015-10-01: false
+  2026-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Hawaii SNAP BBCE gross limit uses rounded monthly poverty guideline
+  reference:
+    - title: Hawaii DHS SNAP Gross Monthly Income Eligibility Standards effective October 1, 2026
+      href: https://humanservices.hawaii.gov/bessd/snap/#:~:text=SNAP%20Gross%20Monthly%20Income%20Eligibility%20Standards

@@ -2,26 +2,25 @@ from policyengine_us.model_api import *
 
 
 class ok_ui_base_period_taxable_wages(Variable):
-    """Sum of taxable wages across all four quarters of the base period, each
-    capped at the Oklahoma taxable wage base. Per 40 O.S. § 1-201(48) the
-    taxable-wage cap applies per CALENDAR YEAR, not per quarter, per 40 O.S.
-    § 1-223 and § 1-201(4). Used in the monetary-eligibility tests in
-    § 2-207(A) and § 2-207(B). PolicyEngine cannot derive quarterly wages from
-    annual data, so this is a direct input rather than a computed value;
-    populate via test fixtures or reform. Defaults to zero, so it is inert in
-    microsimulation until supplied.
+    """Taxable wages paid in Oklahoma's standard base period, the first four
+    of the last five completed calendar quarters before the benefit year
+    (40 O.S. 1-201(4)), for the 40 O.S. 2-207 monetary tests. Taxable wages
+    are the wages subject to Oklahoma UI tax, which stop at each calendar
+    year's taxable wage base. For example, a claimant whose base period is
+    calendar 2025 and who was paid $36,000 by one employer that year had
+    $28,200 of taxable wages, the 2025 base: enter $28,200 here and $36,000
+    in ok_ui_base_period_wages. This is a direct input PolicyEngine cannot
+    derive from annual data; it defaults to zero.
     """
 
     value_type = float
     entity = Person
-    label = "Oklahoma UI base period taxable wages"
+    label = "Oklahoma UI base-period taxable wages"
     unit = USD
     definition_period = YEAR
     default_value = 0
     defined_for = StateCode.OK
     reference = (
-        # 40 O.S. §1-201(48) — Taxable wages / base period definitions
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=23",
-        # 40 O.S. §1-223 — Taxable wage base
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=44",
+        # PDF pages 21, 25, 63
+        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=21",
     )

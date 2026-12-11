@@ -1,0 +1,11 @@
+description: Massachusetts provides the Transitional Aid to Families with Dependent Children clothing allowance in this calendar month.
+values:
+  0000-01-01: 9
+metadata:
+  unit: month
+  label: Massachusetts TAFDC clothing allowance payment month
+  reference:
+    - title: Acts of 2025, Chapter 9, line item 4403-2000 (September 2025)
+      href: https://malegislature.gov/Laws/SessionLaws/Acts/2025/Chapter9
+    - title: DTA TAFDC Table of Need and Payment Standards (September 2026)
+      href: https://www.mass.gov/lists/transitional-aid-to-families-with-dependent-children-tafdc-table-of-need-and-payment-standards-704410-704420
