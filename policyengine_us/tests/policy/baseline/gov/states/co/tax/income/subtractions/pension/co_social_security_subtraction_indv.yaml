@@ -1,6 +1,7 @@
 - name: Case 1, age above older threshold.
   period: 2022
   input:
+    state_code: CO
     age: 65
     taxable_social_security: 23_000
     social_security_survivors: 5_000
@@ -12,6 +13,7 @@
 - name: Case 2, age between younger and older threshold, exceed cap amount.
   period: 2022
   input:
+    state_code: CO
     age: 64
     taxable_social_security: 23_000
     social_security_survivors: 5_000
@@ -23,6 +25,7 @@
 - name: Case 3, age between younger and older threshold, below cap amount.
   period: 2022
   input:
+    state_code: CO
     age: 64
     taxable_social_security: 18_000
     social_security_survivors: 5_000
@@ -34,6 +37,7 @@
 - name: Case 4, age below younger threshold.
   period: 2022
   input:
+    state_code: CO
     age: 54
     taxable_social_security: 23_000
     social_security_survivors: 5_000
@@ -45,6 +49,7 @@
 - name: 0 in 2021
   period: 2021
   input:
+    state_code: CO
     age: 66
     taxable_social_security: 23_000
     social_security_survivors: 5_000
@@ -55,6 +60,7 @@
 - name: Ineligible
   period: 2022
   input:
+    state_code: CO
     age: 54
     taxable_social_security: 23_000
     social_security_survivors: 5_000
