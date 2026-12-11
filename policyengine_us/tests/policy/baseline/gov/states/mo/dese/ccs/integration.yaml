@@ -5,17 +5,17 @@
 #
 # Test period is 2025-01: this uses the 2025 federal poverty guidelines, which
 # match the dollar income bands on the Nov-2025 DESE Income/Sliding-Fee chart
-# and the 2025-10-01 rate and copay schedules these cases are calibrated to.
-# (2025-01 is the same calendar year as the 2025-10-01 parameter start, so it
-# does not raise ParameterNotFoundError.)
+# used by the existing copay and eligibility logic. Full-time licensed-center
+# reimbursement uses the FY25 schedule from the DESE Market Rate Survey,
+# Tables 4-7, and the 25% enhancement in the FY2026 DESE budget, p. 354.
 #
 # 2025 reference values (test period 2025-01):
 #   FPG (contiguous US): family of 2 = 21,150/yr -> 1,762.50/mo.
 #     150% FPL (size 2) = 2,643.75/mo; 242% FPL = 4,265.25/mo.
 #   MO SMI base 2025 = 105,825; size 2 = * 0.68 = 71,961/yr;
 #     25% / 12 floor = $1,499.19/mo.
-#   Licensed center, dense urban (Jackson County), infant/toddler, full time
-#     base rate = $96/day; preschool special-needs rate (PS market + 25%) = $89.4625/day.
+#   Licensed center, MSA002C1 (Jackson County), infant/toddler, full time
+#     base rate = $73/day; preschool special-needs rate = $42 * 1.25 = $52.50/day.
 #   Size 2 sliding fee tier 7 full fee = $5/day; tier 8 (TCC1) full fee = $7.50/day.
 
 - name: Case 1, eligible working family with an infant in a licensed center.
@@ -61,9 +61,9 @@
     mo_ccs_eligible: true
 
     # === Daily rate ===
-    # Licensed center, dense urban, infant/toddler, full time = $96/day
+    # Licensed center, MSA002C1, infant/toddler, full time = $73/day
     # (funding rate 1.0 for a traditional family).
-    mo_ccs_maximum_daily_benefit: [0, 96]
+    mo_ccs_maximum_daily_benefit: [0, 73]
 
     # === Copay ===
     # Income 2,000 > SMI floor 1,499.19; size 2 tier 7 full fee $5/day.
@@ -71,9 +71,9 @@
     mo_ccs_copay: 100
 
     # === Benefit ===
-    # Reimbursement = min($96 * 20, $2,500 monthly expenses) = $1,920.
-    # Benefit = max(1,920 - 100, 0) = $1,820/mo.
-    mo_ccs: 1_820
+    # Reimbursement = min($73 * 20, $2,500 monthly expenses) = $1,460.
+    # Benefit = max(1,460 - 100, 0) = $1,360/mo.
+    mo_ccs: 1_360
 
 - name: Case 2, family with income exactly at the 150 percent FPL threshold.
   period: 2025-01
@@ -108,8 +108,8 @@
     # Income 31,725/yr = 2,643.75/mo = 150% FPL exactly -> <= -> eligible.
     mo_ccs_income_eligible: true
     mo_ccs_eligible: true
-    # FPL ratio 1.50 -> traditional funding 1.0; preschool dense urban FT = $50/day.
-    mo_ccs_maximum_daily_benefit: [0, 50]
+    # FPL ratio 1.50 -> traditional funding 1.0; preschool MSA002C1 FT = $42/day.
+    mo_ccs_maximum_daily_benefit: [0, 42]
 
 - name: Case 3, transitional family in TCC1 funded at 80 percent.
   period: 2025-01
@@ -147,14 +147,14 @@
     mo_ccs_income_eligible: true
     mo_ccs_eligible: true
     # FPL ratio = 2,820 / 1,762.50 = 1.60 -> TCC1 funding 0.80.
-    # Daily benefit returns the gross base $96/day (funding applied in mo_ccs).
-    mo_ccs_maximum_daily_benefit: [0, 96]
+    # Daily benefit returns the gross base $73/day (funding applied in mo_ccs).
+    mo_ccs_maximum_daily_benefit: [0, 73]
     # Size 2 income 2,820 > 2,644 -> tier 8 (TCC1) full fee $7.50/day.
     # $7.50 * 20 = $150/mo copay.
     mo_ccs_copay: 150
-    # Reimbursement = min($96 * 20, $2,500) = $1,920.
-    # TCC: benefit = funding 0.80 * max(1,920 - 150, 0) = 0.80 * 1,770 = $1,416/mo.
-    mo_ccs: 1_416
+    # Reimbursement = min($73 * 20, $2,500) = $1,460.
+    # TCC: benefit = funding 0.80 * max(1,460 - 150, 0) = 0.80 * 1,310 = $1,048/mo.
+    mo_ccs: 1_048
 
 - name: Case 4, special-needs child with no sliding fee.
   period: 2025-01
@@ -189,13 +189,13 @@
   output:
     # Disabled preschooler -> eligible child; PS rate used.
     mo_ccs_eligible_child: [false, true]
-    # Special-needs rate (PS market + 25% differential), dense urban,
-    # preschool, full time = $89.4625/day.
-    mo_ccs_maximum_daily_benefit: [0, 89.4625]
+    # Special-needs rate ($42 base + 25% differential), MSA002C1,
+    # preschool, full time = $52.50/day.
+    mo_ccs_maximum_daily_benefit: [0, 52.5]
     # Special-needs child not charged -> copay $0.
     mo_ccs_copay: 0
-    # Reimbursement = min($89.4625 * 20, $2,500) = $1,789.25; benefit = $1,789.25.
-    mo_ccs: 1_789.25
+    # Reimbursement = min($52.50 * 20, $2,500) = $1,050; benefit = $1,050.
+    mo_ccs: 1_050
 
 - name: Case 5, low-income family pays only the minimum fee.
   period: 2025-01
@@ -230,9 +230,9 @@
     mo_ccs_eligible: true
     # Income 12,000/yr = 1,000/mo < SMI floor 1,499.19 -> $1/year min copay.
     mo_ccs_copay: 0.0833
-    # Daily benefit $96 * 20 = $1,920; expenses cap $2,500 not binding.
-    # Benefit = max(1,920 - 0.0833, 0) = $1,919.92.
-    mo_ccs: 1_919.92
+    # Daily benefit $73 * 20 = $1,460; expenses cap $2,500 not binding.
+    # Benefit = max(1,460 - 0.0833, 0) = $1,459.92.
+    mo_ccs: 1_459.92
 
 - name: Case 6, ineligible family above 150 percent FPL.
   period: 2025-01
@@ -302,10 +302,10 @@
     # Negative countable income -> adjusted income floored at 0, eligible,
     # funding rate 1.0 (no transitional inflation).
     mo_ccs_eligible: true
-    mo_ccs_maximum_daily_benefit: [0, 96]
+    mo_ccs_maximum_daily_benefit: [0, 73]
     # Income below SMI floor -> $1/year minimum copay $0.0833/mo.
     mo_ccs_copay: 0.0833
     # Reimbursement bounded by expenses: per-child monthly = 12,000 / 12 =
-    # $1,000 (< rate*days $1,920). Benefit = max(1,000 - 0.0833, 0) = $999.92.
+    # $1,000 (< rate*days $1,460). Benefit = max(1,000 - 0.0833, 0) = $999.92.
     # Negative income does not inflate the benefit.
     mo_ccs: 999.92
