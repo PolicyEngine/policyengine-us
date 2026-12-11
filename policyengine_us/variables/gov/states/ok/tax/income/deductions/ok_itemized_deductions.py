@@ -8,7 +8,7 @@ class ok_itemized_deductions(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=92616",
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-26NoGrid.pdf",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf",
         # 2026 Form 511 instructions, Schedule 511-D

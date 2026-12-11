@@ -15,7 +15,7 @@ class ok_military_pay_exclusion(Variable):
     )
     reference = (
         # 68 O.S. 2358(E)(5)(b)
-        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=92616",
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297",
         # PDF page 20, Schedule 511-C line C1
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=20",
     )

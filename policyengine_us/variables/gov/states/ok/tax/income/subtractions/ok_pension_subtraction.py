@@ -26,6 +26,10 @@ class ok_pension_subtraction(Variable):
         person = tax_unit.members
         # Get pension and retirement income for each person in the tax unit
         pensions = add(person, period, p.pension_sources)
+        # Schedule 511-A line A5 leaves out the civil service retirement
+        # benefits already excluded on line A3.
+        csrs_excluded = person("ok_civil_service_retirement_exclusion_person", period)
+        pensions = max_(0, pensions - csrs_excluded)
         # Each person can subtract up to the pension limit, but not more than
         # the amount included in federal AGI. Dependents' income is not in
         # federal AGI; they report it on their own return.

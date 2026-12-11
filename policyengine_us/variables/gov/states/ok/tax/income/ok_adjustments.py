@@ -13,4 +13,4 @@ class ok_adjustments(Variable):
     )
     defined_for = StateCode.OK
 
-    adds = "gov.states.ok.tax.income.adjustments.sources"
+    adds = "gov.states.ok.tax.income.adjustments.adjustments"
