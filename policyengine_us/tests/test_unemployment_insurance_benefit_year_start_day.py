@@ -27,7 +27,8 @@ Invariants:
    their float32 wages with their own date's threshold gives, whatever dates
    the rest of the population has.
 7. Any sequence of dates: a Python list of dates or ISO strings gives the
-   same per-person result as the NumPy array of those dates.
+   same per-person result as the NumPy array of those dates. Day numbers are
+   refused rather than read as days after January 1, 1970.
 """
 
 import datetime
@@ -174,6 +175,20 @@ def test_two_listed_dates_get_their_own_values():
     dates = [datetime.date(2026, 1, 1), datetime.date(2026, 7, 5)]
     result = read_at_dates(dates, values.__getitem__, lambda tree: tree)
     assert np.broadcast_to(result, (2,)).tolist() == [4_900, 5_050]
+
+
+@pytest.mark.parametrize(
+    "days",
+    [
+        np.array([152, 186], dtype=np.int32),
+        [152, 186],
+        np.array([186.0]),
+        np.array([True]),
+    ],
+)
+def test_day_numbers_are_refused(days):
+    with pytest.raises(TypeError):
+        read_at_dates(days, _Parameters(), str)
 
 
 def test_empty_dates_need_the_wrapper():

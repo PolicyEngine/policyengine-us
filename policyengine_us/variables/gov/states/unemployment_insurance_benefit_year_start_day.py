@@ -33,7 +33,12 @@ class unemployment_insurance_benefit_year_start_day(Variable):
 
 
 def benefit_year_start_dates(days, period):
-    """Return the calendar date of each benefit-year start day in a period."""
+    """Return the calendar date of each day-of-period number in a period.
+
+    Day 1 is the period's first day. Days below 1 give the first day and days
+    past the end give the last day. It serves any day-of-period input, such as
+    a benefit-year start or a filing day.
+    """
     first = np.datetime64(period.start.date, "D")
     last = np.datetime64(period.stop.date, "D")
     last_offset = (last - first).astype(int)
@@ -47,7 +52,9 @@ def read_at_dates(dates, parameters, read):
 
     ``dates`` holds one date per person, as a NumPy array or any sequence of
     dates or ISO date strings, and must not be empty. It can be any date the
-    law keys a rule to, such as a filing date. ``read`` receives the parameter
+    law keys a rule to, such as a filing date. Numbers are refused: convert a
+    day-of-period input with ``benefit_year_start_dates`` first, since NumPy
+    would otherwise read day 186 as July 6, 1970. ``read`` receives the parameter
     tree at one date and returns a scalar or an array with one value per
     person. Each distinct date is looked up once. When everyone shares one
     date, the result is that one ``read`` unchanged, which may be a scalar, so
@@ -61,9 +68,15 @@ def read_at_dates(dates, parameters, read):
     several dates becomes a float64 array, and a comparison with float32
     inputs made outside ``read`` can then differ at amounts in cents.
     """
-    dates = np.asarray(dates, dtype="datetime64[D]")
-    if dates.size == 0:
+    raw = np.asarray(dates)
+    if raw.size == 0:
         raise ValueError("read_at_dates needs at least one date.")
+    if raw.dtype.kind in "biuf":
+        raise TypeError(
+            "read_at_dates takes dates, not day numbers; convert a "
+            "day-of-period input with benefit_year_start_dates first."
+        )
+    dates = raw.astype("datetime64[D]")
     result = None
     for date in np.unique(dates):
         value = read(parameters(str(date)))

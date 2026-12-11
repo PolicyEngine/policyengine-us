@@ -97,7 +97,8 @@
         wy_ui_weekly_benefit_amount: 48
 
 # A start day set for one year does not carry over to the next: the 2026 run
-# reads January 1, 2026, not day 187 of 2025.
+# reads January 1, 2026 ($651), not day 187 of 2026 (July 6, 2026, $671),
+# which carrying the 2025 value over would give.
 - name: A 2025 benefit-year start day does not set the 2026 limits
   period: 2026
   input:
