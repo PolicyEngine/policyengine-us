@@ -1589,8 +1589,8 @@ programs:
         full_name: North Dakota Low Income Home Energy Assistance Program
         variable: nd_liheap
         parameter_prefix: gov.states.nd.dhs.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating, including heat-in-rent payments. North Dakota's cooling component buys or repairs air conditioners and fans, and the optional direct cooling payment it reserves has no set amount, so no cooling payment is modeled; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026 and FY2027 regular heating, including heat-in-rent payments. North Dakota's cooling component buys or repairs air conditioners and fans, and the optional direct cooling payment it reserves has no set amount, so no cooling payment is modeled; crisis, weatherization and equipment assistance are out of scope.
       - state: NE
         status: partial
         name: Nebraska LIHEAP
@@ -3299,8 +3299,8 @@ programs:
     parameter_prefix: gov.states.tx.fpp
 
   - id: pa_ui
-    name: theirs Unemployment Insurance
-    full_name: theirs Unemployment Insurance
+    name: Pennsylvania Unemployment Insurance
+    full_name: Pennsylvania Unemployment Insurance
     category: Benefits
     agency: PA Department of Labor & Industry
     status: complete
