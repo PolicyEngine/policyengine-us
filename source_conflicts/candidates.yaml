@@ -15838,12 +15838,15 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ok/tax/payroll/unemployment/taxable_wage_base.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_monetarily_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10700
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
   state: ruled
   note: PE-US uses $24,200 for 2026. Section 1-223 picks the share by the conditional factor in place during the year,
     and OESC's notice gives factor A for 2026, so the 41.25% share applies; OESC's $25,000 matches the share that factor
-    A carried before Senate Bill 911 took effect.
+    A carried before Senate Bill 911 took effect. The Oklahoma UI monetary test in 40 O.S. § 2-207(B) reads the same
+    parameter, so in 2026 total base-period wages of $24,200 or more, with any taxable wages, meet it.
 - id: us-or:2026-standard-deduction-agency-figures
   program: income-tax
   years:
@@ -28815,6 +28818,125 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ok:ui-2026-handbook-example-maximum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does a $14,000 highest taxable-wage quarter produce the statutory $608 weekly benefit, although the 2026 handbook says $608.70 exceeds the maximum?
+  sources:
+  - kind: statute
+    citation: 40 O.S. §§ 2-102 and 2-104(A), Oklahoma Statutes Title 40, PDF pages 54-55
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=54
+  - kind: manual
+    citation: OESC Claimant Handbook OES-339 (Rev. 06-3-2026), page 4
+    url: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4
+  readings:
+    statute: One twenty-third of $14,000 is $608.70, § 2-102 rounds it down to $608, and $608 is below the published 2026 maximum of $649.
+    other: The handbook example says $608.70 exceeds the maximum and would be adjusted to the maximum.
+  example: A claimant with $14,000 in the highest taxable-wage quarter receives $608 under the statute, not the $649 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine follows the current statute and OESC's separately published $649 maximum for 2026. The same handbook page gives $649 as the 2026 maximum. The example's result held in 2025, when the maximum weekly benefit amount was $541.
+- id: us-ok:ui-duration-claims-increments
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Under 40 O.S. § 1-231(B)(1)(b), does a 13-week average of continued claims above 5,000 add two weeks to the 16-week duration before it reaches a full 15,000-claim increment above 5,000?
+  sources:
+  - kind: statute
+    citation: 40 O.S. § 1-231, Oklahoma Statutes Title 40, PDF pages 53-54
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=53
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2025
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Important-Numbers-2025.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2026
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2027
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Oklahoma Unemployment Insurance Weekly Claims Data
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/documents/labor-market/ok-weekly-claims-unemployment-insurance-nsa.xlsx
+  readings:
+    statute: Section 1-231(B)(1) gives "Sixteen (16) weeks if the state's average unemployment insurance claims are at or below five thousand (5,000) claims" and adds two weeks "for each fifteen thousand (15,000) increments if the state's average unemployment insurance claims are above five thousand (5,000) claims", up to 20 weeks. Counting a started increment, any average above 5,000 gives 18 weeks. The 13-week averages in OESC's weekly claims data are 10,379.85 for 2025, 11,454.23 for 2026 and 10,596.77 for 2027.
+    other: OESC's maximum benefit amounts equal 16 times the maximum weekly benefit amount ($8,656 = 16 x $541 for 2025, $10,384 = 16 x $649 for 2026, $11,248 = 16 x $703 for 2027), as do its maximum benefit wage charges (3 x 16 x the maximum weekly benefit amount), so OESC adds weeks only for full 15,000-claim increments.
+  example: For a 2026 claim at the $649 maximum weekly benefit amount, 16 weeks give a $10,384 maximum benefit amount and 18 weeks give $11,682.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ok/oesc/unemployment_insurance/duration/weeks_by_average_continued_claims.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine adds two weeks for each full 15,000 claims above 5,000, giving 16 weeks below an average of 20,000, 18 weeks from 20,000 and 20 weeks from 35,000, and 16 weeks for 2025 to 2027 as OESC applies. Counting increments from zero (18 weeks from 15,000, 20 from 30,000) would leave the 5,000 figure with no effect. Every July-to-September average from 2022 through 2026 is below 15,000, where both readings give 16 weeks.
+- id: us-pa:ui-dependent-allowance-both-spouses
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When both spouses qualify for Pennsylvania unemployment compensation with overlapping benefit years, does only one of them receive the dependents' allowance, or may each claim the allowance for up to two different children?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(3), 43 P.S. § 804(e)(3), in L&I's 2022 reprint of the law (marked not an official copy), PDF page 159
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=159
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Calculating the Weekly Benefit Rate (UC benefit guide), Allowance for Dependents
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html
+  readings:
+    statute: Section 404(e)(3) pays "five dollars ($5) for a dependent spouse or a dependent child if such eligible employe has no spouse, plus three dollars ($3) for one other dependent child" and adds "If both a husband and wife qualify for benefit rights with overlapping benefit years, only one of them shall be entitled to the additional allowances provided in this paragraph."
+    other: The guide says "If both spouses file claims with overlapping benefit years, one spouse may not claim the same child or children as the other spouse. However, each spouse may claim up to two different children."
+  example: Two spouses who both qualify in 2026, each with a $393 weekly benefit rate, support two children under 18. Under the model's reading of the statute one spouse receives $5 + $3 = $8 a week and the other nothing. Under the guide each spouse claims a different child and receives $5, $10 a week in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: ruled
+  note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-pa:ui-benefit-table-repeated-588-rate
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's 2026 benefit table pay $588 on two highest-quarterly-wage lines, as the published table does, or extend Part B from the statutory $561 line in one-dollar steps, which pays $1 more for highest quarterly wages of $14,963 to $15,387?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(1) and (e)(2)(i)(B)(I)-(III), 43 P.S. § 804(e)(1)-(2), in L&I's 2022 reprint of the law (marked not an official copy), PDF pages 152-153
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=152
+  - kind: regulation
+    citation: 34 Pa. Code § 65.112(a)(3)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/034/chapter65/s65.112.html
+  - kind: regulation
+    citation: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026), Doc. No. 26-88
+    url: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Am I Eligible for UC?, Financial Charts footnote
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html
+  readings:
+    statute: The section 404(e)(1) table ends "$14,263 or more", $561. To extend it, "Part A shall be extended as much as necessary by adding twenty-five dollars ($25) to each amount of the preceding line" and "Part B shall be extended in increments of one dollar ($1)". 34 Pa. Code § 65.112(a)(3) also says Part B "shall be extended in increments of $1.00". Extended this way, the line beginning $14,963 pays $589 and the line beginning $15,363 reaches the $605 maximum.
+    other: The 2026 table prints "$14,938—$14,962 | $588" and "$14,963—$14,987 | $588", then rises $1 a line to "$15,363—$15,387 | $604" and "$15,388 or more | $605". L&I's chart footnote says that "to accommodate the 2% benefit reduction required under Act 144" the rates $98 through $588 "now correspond to two different ranges of the Highest Quarterly Wage".
+  example: A claimant with highest quarterly wages of $15,000 (line $14,988-$15,012) and enough base-year wages has a $589 weekly benefit rate under the published table and $590 under a one-dollar-a-line extension; at $15,370 the table pays $604 and the extension $605. Qualifying wages are the same on both readings because Part C follows the Part A line.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_interval.yaml
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_offset.yaml
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: open
+  note: The model reproduces the published table, which repeats a rate on one line in every 50. The statutory table enacted by Act 144 of 2016 already repeats $98, $147, $196, $245, $294, $343, $392, $441, $490 and $539 on two lines each, and the published extension above $561 continues that spacing with $588. Section 404(e)(2)(i) has the table "extended or contracted annually, automatically by regulations promulgated by the secretary"; the 2025 notice (54 Pa.B. 8560) printed the same table and said it was "being adopted by this notice and will be codified in 34 Pa. Code Chapter 65, Appendix A". Under the source-conflict principles a regulation binds and a flat contradiction of its statute goes to the project lead for a ruling. PolicyEngine follows the adopted table, which section 404(e)(2)(i) has the secretary promulgate by regulation. Whether a state agency's legislative rule governs where it departs from its statute is an open methodology question for PolicyEngine; this entry stays open until that is settled.
 - id: us-ny:ui-partial-benefit-hours-tiers
   program: unemployment-insurance
   years:

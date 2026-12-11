@@ -549,6 +549,58 @@
     # net_base = max(151.67 - 203.67, 0) = $0 (fee exceeds the capped base)
     ga_caps: 0
 
+- name: Bryan, Dawson, and Chatham use the same Zone 2 preschool payment.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      bryan_parent: &zone_2_parent
+        age: {"2026": 30}
+        immigration_status: {"2026": CITIZEN}
+        weekly_hours_worked_before_lsr: {"2026": 40}
+        employment_income: {"2026": 0}
+      bryan_child: &zone_2_child
+        age: {"2026": 4}
+        immigration_status: {"2026": CITIZEN}
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: ONE_STAR
+      dawson_parent: *zone_2_parent
+      dawson_child: *zone_2_child
+      chatham_parent: *zone_2_parent
+      chatham_child: *zone_2_child
+    spm_units:
+      bryan:
+        members: [bryan_parent, bryan_child]
+        ga_caps_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}
+      dawson:
+        members: [dawson_parent, dawson_child]
+        ga_caps_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}
+      chatham:
+        members: [chatham_parent, chatham_child]
+        ga_caps_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}
+    households:
+      bryan:
+        members: [bryan_parent, bryan_child]
+        state_code: {"2026": GA}
+        county: {"2026": BRYAN_COUNTY_GA}
+      dawson:
+        members: [dawson_parent, dawson_child]
+        state_code: {"2026": GA}
+        county: {"2026": DAWSON_COUNTY_GA}
+      chatham:
+        members: [chatham_parent, chatham_child]
+        state_code: {"2026": GA}
+        county: {"2026": CHATHAM_COUNTY_GA}
+  output:
+    # Zone 2 has a $150 weekly cap (Appendix C, pages 1–2).
+    # Zero income gives a $0 fee, and one star gives a $0 add-on.
+    # min($15,600 / 12, $150 * 52 / 12) = $650 per family per month.
+    ga_caps: [650, 650, 650]
+
 - name: Case 13, child with a disability at a center is paid the provider's charge above the state maximum.
   period: 2026-01
   absolute_error_margin: 0.01

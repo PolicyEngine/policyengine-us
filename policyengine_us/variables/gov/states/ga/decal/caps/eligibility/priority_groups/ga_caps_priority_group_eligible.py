@@ -16,7 +16,8 @@ class ga_caps_priority_group_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ga.decal.caps.priority_groups
+        caps = parameters(period).gov.states.ga.decal.caps
+        p = caps.priority_groups
         if not p.in_effect:
             return np.ones_like(spm_unit("spm_unit_size", period.this_year), dtype=bool)
         person = spm_unit.members
@@ -52,8 +53,9 @@ class ga_caps_priority_group_eligible(Variable):
             & (minor_parent | student_parent)
         )
         # 7.12 and Appendix A: gross applicable income against an annual chart built
-        # on the guideline year very_low_income_fpg_year_lag carries. Round to cents
-        # so floating-point noise can't move a family at the limit.
+        # on the year's guideline from the update month on; earlier months keep the
+        # prior year's. Round to cents so floating-point noise can't move a family at
+        # the limit.
         annual_income = np.round(
             spm_unit("ga_caps_countable_income", period) * MONTHS_IN_YEAR, 2
         )
@@ -64,7 +66,7 @@ class ga_caps_priority_group_eligible(Variable):
             state_group,
             period,
             parameters,
-            year_lag=p.very_low_income_fpg_year_lag,
+            year_lag=int(period.start.month < caps.fpg_update_month),
         )
         very_low_income_limit = np.round(guideline * p.very_low_income_fpg_rate, 2)
         very_low_income = (
