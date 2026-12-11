@@ -424,7 +424,7 @@
     people:
       person1:
         is_grandparent_raising_grandchild: true
-        age: 30
+        age: 58
       person2:
         age: 5
       person3:
@@ -433,6 +433,7 @@
       spm_unit:
         members: [person1, person2, person3]
         ga_caps_countable_income: 3_000
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -682,7 +683,7 @@
   output:
     ga_caps_priority_group_eligible: true
 
-- name: Very low income, May 2018 reads May 1, so 50 percent, at the limit.
+- name: Very low income, May 2018, 50 percent of the 2017 guideline, at the limit.
   period: 2018-05
   input:
     people:
@@ -698,16 +699,18 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        ga_caps_countable_income: 865
+        ga_caps_countable_income: 850
     households:
       household:
         members: [person1, person2, person3]
         state_code:
           2018: GA
   output:
+    # DECAL letter, June 18, 2018: until May 30, 2018 the limit for four was $12,300,
+    # half of the 2017 guideline. For three, half of $20,420 is $10,210 a year.
     ga_caps_priority_group_eligible: true
 
-- name: Very low income, May 2018 reads May 1, so 50 percent, over the limit.
+- name: Very low income, May 2018, 50 percent of the 2017 guideline, over the limit.
   period: 2018-05
   input:
     people:
@@ -723,7 +726,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        ga_caps_countable_income: 866
+        ga_caps_countable_income: 851
     households:
       household:
         members: [person1, person2, person3]
@@ -2233,3 +2236,127 @@
     # Annual tops as monthly income: the top rounded down to the cent, then a
     # dollar more a year rounded up to the cent.
     ga_caps_priority_group_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: Very low income, April 2019, 100 percent of the 2019 guideline, at the limit.
+  period: 2019-04
+  input:
+    people:
+      person1:
+        age:
+          2019: 30
+      person2:
+        age:
+          2019: 5
+      person3:
+        age:
+          2019: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_countable_income: 1_777
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2019: GA
+  output:
+    # The update month returns to March after 2018. The 2019 guideline for three is
+    # $21,330 a year; the 2018 guideline of $20,780 would turn this family away.
+    ga_caps_priority_group_eligible: true
+
+- name: Part-time college student parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        is_part_time_college_student: true
+      person2:
+        age: 5
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_countable_income: 3_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # CAPS/00-7, 7.16 sets no minimum course load.
+    ga_caps_priority_group_eligible: true
+
+- name: A childless student relative who files her own return is not a student parent or a minor parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 5
+      person3:
+        age: 19
+        is_full_time_student: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_countable_income: 3_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_caps_priority_group_eligible: false
+
+- name: A 17-year-old mother claimed as a dependent is a minor parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+        own_children_in_household: 1
+      person2:
+        age: 17
+        own_children_in_household: 1
+      person3:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_countable_income: 3_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # CAPS/00-7, 7.14: at least one parent aged 20 or younger.
+    ga_caps_priority_group_eligible: true
+
+- name: Grandparents raising grandchildren without TANF cash assistance form no group.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        is_grandparent_raising_grandchild: true
+        age: 58
+      person2:
+        age: 5
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_countable_income: 3_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # DFCS limits its program to grandparents who receive TANF for the grandchild.
+    ga_caps_priority_group_eligible: false

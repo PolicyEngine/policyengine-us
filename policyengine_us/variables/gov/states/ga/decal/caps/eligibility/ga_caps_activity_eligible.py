@@ -43,7 +43,7 @@ class ga_caps_activity_eligible(Variable):
         # ga_caps_eligible serves apart from this test. The Child Protective
         # Services waiver in 7.4 is discretionary ("may be waived"), so
         # meets_ccdf_activity_test carries it as an input.
-        grandparents_raising_grandchildren = spm_unit.any(
-            person("is_grandparent_raising_grandchild", period.this_year)
+        grandparents_raising_grandchildren = spm_unit(
+            "ga_caps_grandparents_raising_grandchildren", period
         )
         return all_heads_meet | meets_ccdf | grandparents_raising_grandchildren
