@@ -15,13 +15,14 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "year, such as the minimum and maximum weekly benefit, on this day. "
         "Zero, the default, reads the period's first day, the same amounts an "
         "annual period reads without it. A day after the end of the period "
-        "reads its last day. The input does not model a benefit year that "
-        "began in an earlier period, which also needs the earlier amounts and "
-        "the benefits already paid; a day below 1 reads the period's first "
-        "day, and days below 1 are reserved for that. A value set for one "
-        "year does not carry over to later years. It is the benefit year's "
-        "start, not the day the claim was filed or determined; a rule the law "
-        "keys to one of those days needs its own input."
+        "reads its last day. A start before the earliest amounts a state "
+        "model holds reads those earliest amounts. The input does not model a "
+        "benefit year that began in an earlier period, which also needs the "
+        "earlier amounts and the benefits already paid; negative days are "
+        "reserved for that and read the period's first day for now. A value "
+        "set for one year does not carry over to later years. It is the "
+        "benefit year's start, not the day the claim was filed or determined; "
+        "a rule the law keys to one of those days needs its own input."
     )
     unit = "day"
     definition_period = YEAR
@@ -37,9 +38,11 @@ class unemployment_insurance_benefit_year_start_day(Variable):
 def benefit_year_start_dates(days, period):
     """Return the calendar date of each day-of-period number in a period.
 
-    Day 1 is the period's first day. Days below 1 give the first day and days
-    past the end give the last day. It serves any day-of-period input, such as
-    a benefit-year start or a filing day, and returns the one-dimensional
+    Day 1 is the period's first day, and so is day 0, the default. Negative
+    days also give the first day for now; they are reserved for benefit years
+    that began in an earlier period. Days past the end give the last day. It
+    serves any day-of-period input, such as a benefit-year start or a filing
+    day. For a non-empty array of integer days it returns the one-dimensional
     ``datetime64[D]`` array ``read_at_dates`` takes.
     """
     first = np.datetime64(period.start.date, "D")
@@ -53,11 +56,13 @@ def benefit_year_start_dates(days, period):
 def read_at_dates(dates, parameters, read):
     """Return each person's ``read`` of the parameter tree at their date.
 
-    ``dates`` is a one-dimensional NumPy ``datetime64[D]`` array with one date
-    per person, as ``benefit_year_start_dates`` returns: turn a filing day or
-    other day-of-period input into dates with it first. Another type or unit
-    raises TypeError, and another shape, an empty array or a missing date
-    (NaT) raises ValueError. ``read`` receives the parameter tree at one date
+    ``dates`` is a plain one-dimensional NumPy array of native-order
+    ``datetime64[D]`` with one date per person, as
+    ``benefit_year_start_dates`` returns: turn a filing day or other
+    day-of-period input into dates with it first. Any other type, including
+    an ndarray subclass such as a masked array, or any other dtype raises
+    TypeError; another shape, an empty array or a missing date (NaT) raises
+    ValueError. Either way, no parameter is read. ``read`` receives the parameter tree at one date
     and returns a scalar or an array with one value per person. Each distinct
     date is looked up once. When everyone shares one date, the result is that
     one ``read`` unchanged, which may be a scalar, so broadcast the result
@@ -71,9 +76,11 @@ def read_at_dates(dates, parameters, read):
     several dates becomes a float64 array, and a comparison with float32
     inputs made outside ``read`` can then differ at amounts in cents.
     """
-    if not isinstance(dates, np.ndarray) or dates.dtype != np.dtype("datetime64[D]"):
+    # An exact type check: a masked array is an ndarray whose mask would hide
+    # a missing date from the NaT check.
+    if type(dates) is not np.ndarray or dates.dtype != np.dtype("datetime64[D]"):
         raise TypeError(
-            "read_at_dates takes a NumPy datetime64[D] array; convert day "
+            "read_at_dates takes a plain NumPy datetime64[D] array; convert day "
             "numbers with benefit_year_start_dates first."
         )
     if dates.ndim != 1 or dates.size == 0:
@@ -98,7 +105,7 @@ def read_at_benefit_year_start(person, period, parameters, read):
 
     ``read`` follows the contract of ``read_at_dates``: finish each person's
     arithmetic and comparisons inside it, and return values of one type from
-    every date.
+    every date. A simulation with no people reads ``parameters(period)``.
     """
     days = person("unemployment_insurance_benefit_year_start_day", period)
     if np.size(days) == 0:

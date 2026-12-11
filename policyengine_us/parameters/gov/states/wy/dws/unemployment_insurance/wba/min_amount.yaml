@@ -9,6 +9,9 @@ values:
   # cause (DWS rules, chapter 20, section 1(a)). So each amount is dated the
   # first Sunday in July, the earliest start of an effective first week on or
   # after July 1.
+  # DOL's January 2024 table gives $43 for the benefit year beginning July 2,
+  # 2023, while DWS's July 2023 memo RSC-23-024 gives $50 for FY2024. The
+  # difference is recorded in source_conflicts/candidates.yaml.
   2023-07-02: 43
   2024-07-07: 45
   2025-07-06: 47
