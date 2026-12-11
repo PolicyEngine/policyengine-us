@@ -346,7 +346,7 @@
     # non-disabled parent works 30 >= 24 -> family eligible without federal fallback.
     ga_caps_activity_eligible: true
 
-- name: Case 15, single disabled parent passes GA gate.
+- name: Case 15, single disabled parent does not pass GA gate.
   period: 2026-01
   input:
     people:
@@ -366,5 +366,112 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # Single disabled head exempt from activity gate per §6.8.1.8
+    # §6.8.1.8 excuses a disabled parent only when the family unit has a second
+    # parent who meets the requirement, so a single parent gets no exception.
+    ga_caps_activity_eligible: false
+
+- name: Case 16, two parents with one disabled and the other below 24 hours.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        weekly_hours_worked_before_lsr: 20
+      person2:
+        age: 33
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: true
+      person3:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        meets_ccdf_activity_test: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The non-disabled parent works 20 < 24 hours, so there is no eligible
+    # parent for care to rest on.
+    ga_caps_activity_eligible: false
+
+- name: Case 17, two parents both disabled and neither working.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: true
+      person2:
+        age: 43
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: true
+      person3:
+        age: 6
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        meets_ccdf_activity_test: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_caps_activity_eligible: false
+
+- name: Case 18, two parents with one disabled and the other a full-time student.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        is_full_time_student: true
+      person2:
+        age: 28
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: true
+      person3:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        meets_ccdf_activity_test: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_caps_activity_eligible: true
+
+- name: Case 19, single disabled parent working 24 hours meets the requirement on their own.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        weekly_hours_worked_before_lsr: 24
+        is_disabled: true
+      person2:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        meets_ccdf_activity_test: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
     ga_caps_activity_eligible: true
