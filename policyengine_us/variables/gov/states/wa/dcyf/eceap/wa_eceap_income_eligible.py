@@ -96,15 +96,8 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         # is outside the ordinary family assessment.
         size = where(family_of_one, 1, max_(1, spm_size - unrelated_children))
 
-    # Age is an annual input, defaulting to 40 if absent. Use the income-year
-    # child status when reported and application-year status if neither age
-    # nor child status was supplied for the income year in the simulation.
-    use_application_age = income_year != year and not any(
-        has_input_for_period(person.simulation, name, income_year)
-        for name in ("age", "is_child")
-    )
     needs_adjusted_income = (
-        ((unrelated_children > 0) | use_application_age)
+        ((unrelated_children > 0) | (income_year != year))
         & ~family_of_one
         & ~has_exact_income
     )
@@ -119,7 +112,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
                 income_year,
                 parameters,
                 unrelated,
-                child_period=year if use_application_age else income_year,
+                application_year=year,
             ),
             income,
         )
@@ -179,9 +172,9 @@ class wa_eceap_income_eligible(Variable):
         "Monthly application income test. Use a verified lookback income if "
         "provided, otherwise read the previous calendar year when historical "
         "inputs exist in the simulation. With one year of data, the application "
-        "year's income proxies for the lookback. If age and child status are "
-        "not reported anywhere in the simulation for the income year, use "
-        "application-year child status to exclude children's Social Security. "
+        "year's income proxies for the lookback. For a prior-year lookback, "
+        "estimate each recipient's age in the income year from their "
+        "application-year age to identify children's Social Security. "
         "Report verified income for families with incomplete prior-year "
         "records. Apply the care arrangement in the application month. "
         "Verified income and care grants use exact cents, while calculated "

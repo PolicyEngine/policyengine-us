@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 
 
 def eceap_countable_family_income(
-    spm_unit, person, period, parameters, unrelated=False, child_period=None
+    spm_unit, person, period, parameters, unrelated=False, application_year=None
 ):
     sources = parameters(period).gov.states.wa.dcyf.eceap.income_sources
     income = 0
@@ -15,8 +15,13 @@ def eceap_countable_family_income(
         income = income + amount
 
     # PAO-45(4)(h): Social Security issued in a child's name is excluded.
-    # Use is_child (under 18), not tax dependency or parental relationships.
-    is_child = person("is_child", child_period or period)
+    if application_year is None or application_year == period:
+        is_child = person("is_child", period)
+    else:
+        # Core stores annual ages as a single array with defaults for omitted
+        # people. Estimate each recipient's age when the income was received.
+        years_elapsed = application_year.start.year - period.start.year
+        is_child = person("age", application_year) - years_elapsed < 18
     social_security = spm_unit.sum(
         where(unrelated | is_child, 0, person("social_security", period))
     )
