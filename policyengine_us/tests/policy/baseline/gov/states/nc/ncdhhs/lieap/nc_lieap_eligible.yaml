@@ -1,6 +1,7 @@
 # Sources: EP-300 Sections 300.08-300.12 and the FY2026 benefit matrix.
 # Page numbers are those of EP-300 Change 2-2026 (May 1, 2026) for FY2026
-# cases and of Change 04-2026 (October 1, 2026) for FY2027 cases.
+# cases and of Change 5-2026 (December 1, 2026) for FY2027 cases.
+# FY2028 resource tests exercise the provisional reinstatement after the waiver.
 - name: Case 1, regular households at the published monthly limits are eligible.
   # Annual incomes are 12 times the 130% maximum countable income for 1 to 26
   # eligible members (EP-300 page 14): $1,695, $2,291, $2,887 and so on to
@@ -131,10 +132,11 @@
     heating_expense: 1_000
   output:
     nc_lieap_eligible: true
-- name: Case 7, the resource limits apply again in FY2027.
-  # EP-300.11 (page 18): the waiver ends June 30, 2026. The limit is $4,500
-  # with a member aged 60 or older or disabled and $3,000 otherwise.
-  period: 2027
+- name: Case 7, the resource limits provisionally apply again in FY2028.
+  # EP-300.11 (Change 5-2026, page 18): the waiver ends June 30, 2027.
+  # Absent another waiver, the nominal limits are $4,500 with a member
+  # aged 60 or older or disabled and $3,000 otherwise.
+  period: 2028
   input:
     state_code: [NC, NC, NC, NC]
     age: [40, 40, 60, 60]
@@ -183,8 +185,8 @@
 
 - name: Case 10, countable resources include cash outside banks and net bank balances.
   # EP-300.11 (page 18): $3,000 ordinary limit; bank exclusions do not offset
-  # cash.
-  period: 2027
+  # cash. Exercise the resource test after the FY2027 waiver.
+  period: 2028
   input:
     state_code: [NC, NC, NC, NC, NC, NC]
     age: [40, 40, 40, 40, 40, 40]
@@ -201,8 +203,8 @@
 
 - name: Case 11, an excluded member's resources count in the household resource test.
   # EP-300.11 (page 18) expressly counts ineligible aliens' resources:
-  # $2,000 + $1,001 = $3,001, over the $3,000 limit.
-  period: 2027
+  # $2,000 + $1,001 = $3,001, over the $3,000 limit after the waiver.
+  period: 2028
   input:
     people:
       person1:
@@ -229,22 +231,23 @@
   output:
     nc_lieap_eligible: false
 
-- name: Case 12, a DAAS-disabled member gives the higher resource limit.
-  # EP-300.11 (page 18): $4,500 with a member aged 60 or older or disabled.
-  period: 2027
+- name: Case 12, a disabled member gives the higher resource limit with or without DAAS services.
+  # EP-300.11 (page 18): $4,500 with a member aged 60 or older or disabled,
+  # when the resource test applies after the waiver.
+  period: 2028
   input:
-    state_code: [NC, NC]
-    age: [40, 40]
-    nc_lieap_is_daas_disabled: [true, true]
-    is_usda_disabled: [false, false]
-    nc_lieap_income: [0, 0]
-    nc_lieap_gross_income_person: [0, 0]
-    tanf: [0, 0]
-    heating_type: [KEROSENE, KEROSENE]
-    heating_expense: [100, 100]
-    bank_account_assets: [4_500, 4_501]
+    state_code: [NC, NC, NC, NC]
+    age: [40, 40, 40, 40]
+    nc_lieap_is_daas_disabled: [true, true, false, false]
+    is_usda_disabled: [false, false, true, true]
+    nc_lieap_income: [0, 0, 0, 0]
+    nc_lieap_gross_income_person: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [KEROSENE, KEROSENE, KEROSENE, KEROSENE]
+    heating_expense: [100, 100, 100, 100]
+    bank_account_assets: [4_500, 4_501, 4_500, 4_501]
   output:
-    nc_lieap_eligible: [true, false]
+    nc_lieap_eligible: [true, false, true, false]
 
 - name: Case 13, excluded parent's wages pass the prorated net test but fail the unprorated gross test.
   # EP-300.10 A.2.b (page 15): count all of a non-qualified member's income in
@@ -291,9 +294,8 @@
     nc_lieap_eligible: false
     nc_lieap: 0
 
-- name: Case 14, a disabled member not served by DAAS gets the higher resource limit but the regular income limit.
-  # EP-300.11 (page 18): $4,500 for "households with member aged 60 or older
-  # or disabled", $3,000 for all others. The 150% income limit instead needs
+- name: Case 14, a disabled member not served by DAAS keeps the regular income limit during the FY2027 resource waiver.
+  # EP-300.11 (page 18) waives resource testing in FY2027. The 150% income limit still needs
   # a member aged 60 or over or a disabled person receiving DAAS services
   # (EP-300.09, page 10), so these one-person households keep the 130% limit.
   # Social Security disability of $1,300 a month = 15_600. Standard medical
@@ -301,8 +303,7 @@
   # nc_lieap_income = 15_600 - 1_020 = 14_580, or $1,215 a month.
   # Limit, one member: 15_960 x 1.3 = 20_748 a year -> $1,729 a month (page
   # 14); $1,215 <= $1,729.
-  # Household 1: $4,500 in the bank <= $4,500 -> eligible.
-  # Household 2: $4,501 in the bank > $4,500 -> ineligible.
+  # Both households pass eligibility regardless of their bank balances.
   period: 2027
   input:
     state_code: [NC, NC]
@@ -319,7 +320,7 @@
   output:
     nc_lieap_income: [14_580, 14_580]
     nc_lieap_income_limit: [20_748, 20_748]
-    nc_lieap_eligible: [true, false]
+    nc_lieap_eligible: [true, true]
 
 - name: Case 15, a household that pays no heating bill and does not have heat in rent is not vulnerable.
   # EP-300.08 (page 9): a household is vulnerable if it has a heating source
@@ -350,3 +351,22 @@
     has_heating_expense: [false, true]
     nc_lieap_eligible: [false, true]
     nc_lieap: [0, 300]
+
+- name: Case 16, FY2027 resource waiver applies to both regular and elderly households.
+  # EP-300, Change 5-2026, Section 300.11 (page 18) disregards resources
+  # from July 1, 2026 through June 30, 2027, even above the nominal $3,000
+  # and $4,500 limits. Section 300.12 (pages 20-21) pays $400 to a one-person
+  # household with zero countable income and propane heating.
+  period: 2027
+  input:
+    state_code: [NC, NC, NC, NC]
+    age: [40, 40, 60, 60]
+    bank_account_assets: [3_000, 3_001, 4_500, 4_501]
+    nc_lieap_income: [0, 0, 0, 0]
+    nc_lieap_gross_income_person: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE]
+    heating_expense: [1_000, 1_000, 1_000, 1_000]
+  output:
+    nc_lieap_eligible: [true, true, true, true]
+    nc_lieap: [400, 400, 400, 400]
