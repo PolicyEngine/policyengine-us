@@ -1,27 +1,35 @@
 description: Oregon provides this annual regular heating payment for fuel oil by region, household size and income band under the Low Income Home Energy Assistance Program.
+# OHCS 41-2025 applies October 1-8; OHCS 44-2025 replaces it October 9.
 1:
   1:
     1:
       2024-10-01: 750
     2:
       2024-10-01: 750
+      2025-10-01: 655
       2025-10-09: 675
     3:
       2024-10-01: 680
+      2025-10-01: 545
       2025-10-09: 560
     4:
       2024-10-01: 490
+      2025-10-01: 395
       2025-10-09: 405
   2:
     1:
       2024-10-01: 750
     2:
       2024-10-01: 750
+      2025-10-01: 745
+      2025-10-09: 750
     3:
       2024-10-01: 750
+      2025-10-01: 620
       2025-10-09: 640
     4:
       2024-10-01: 750
+      2025-10-01: 445
       2025-10-09: 460
   3:
     1:
@@ -30,9 +38,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 655
       2025-10-09: 675
     4:
       2024-10-01: 750
+      2025-10-01: 470
       2025-10-09: 485
   4:
     1:
@@ -41,9 +51,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 680
       2025-10-09: 700
     4:
       2024-10-01: 750
+      2025-10-01: 485
       2025-10-09: 505
   5:
     1:
@@ -52,9 +64,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 700
       2025-10-09: 720
     4:
       2024-10-01: 750
+      2025-10-01: 500
       2025-10-09: 520
   6:
     1:
@@ -63,9 +77,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 715
       2025-10-09: 740
     4:
       2024-10-01: 750
+      2025-10-01: 515
       2025-10-09: 535
 2:
   1:
@@ -73,12 +89,15 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     2:
       2024-10-01: 750
+      2025-10-01: 675
       2025-10-09: 675
     3:
       2024-10-01: 745
+      2025-10-01: 560
       2025-10-09: 560
     4:
       2024-10-01: 535
+      2025-10-01: 405
       2025-10-09: 405
   2:
     1:
@@ -87,9 +106,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 640
       2025-10-09: 640
     4:
       2024-10-01: 750
+      2025-10-01: 460
       2025-10-09: 460
   3:
     1:
@@ -98,9 +119,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 670
       2025-10-09: 675
     4:
       2024-10-01: 750
+      2025-10-01: 480
       2025-10-09: 485
   4:
     1:
@@ -109,9 +132,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 695
       2025-10-09: 700
     4:
       2024-10-01: 750
+      2025-10-01: 500
       2025-10-09: 505
   5:
     1:
@@ -120,9 +145,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 715
       2025-10-09: 720
     4:
       2024-10-01: 750
+      2025-10-01: 515
       2025-10-09: 520
   6:
     1:
@@ -131,9 +158,11 @@ description: Oregon provides this annual regular heating payment for fuel oil by
       2024-10-01: 750
     3:
       2024-10-01: 750
+      2025-10-01: 730
       2025-10-09: 740
     4:
       2024-10-01: 750
+      2025-10-01: 525
       2025-10-09: 535
 metadata:
   unit: currency-USD
@@ -148,6 +177,8 @@ metadata:
     href: https://www.oregon.gov/ohcs/energy-weatherization/Documents/PY25%20EA%20Operations%20%20Policy%20Manual-%20FINAL%209-27-24.pdf#page=58
   - title: PY2025 Energy Assistance Intake Operations and Policy Manual, Region 2 benefit matrix
     href: https://www.oregon.gov/ohcs/energy-weatherization/Documents/PY25%20EA%20Operations%20%20Policy%20Manual-%20FINAL%209-27-24.pdf#page=59
+  - title: "OHCS 41-2025, original PY2026 benefit matrices, effective October 1, 2025 #page 68-69"
+    href: https://records.sos.state.or.us/ORSOSWebDrawer/Record/12413268/File/document#page=68
   - title: PY2026 Energy Assistance Intake Operations and Policy Manual, corrected Region 1 benefit matrix
     href: https://www.oregon.gov/ohcs/energy-weatherization/Documents/2026%20Final%20Energy%20Assistance%20Intake%20Operations%20%26%20Policy%20Manual.pdf#page=78
   - title: PY2026 Energy Assistance Intake Operations and Policy Manual, corrected Region 2 benefit matrix
