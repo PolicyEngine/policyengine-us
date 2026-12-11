@@ -6357,11 +6357,16 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/variables/gov/states/in/tax/income/credits/elderly_tax_credit/in_unified_elderly_tax_credit.py
-    prs: []
+    - policyengine_us/tests/policy/baseline/gov/states/in/tax/income/in_unified_elderly_tax_credit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12252
   state: unreviewed
-  note: The model has no input for whether separate filers lived together during the whole year, and it cannot combine
-    the AGI of spouses in separate tax units. It applies Table B to a separate filer aged 65 or over on the filer's own
-    federal AGI, which matches both sources when the spouses lived apart all year.
+  note: The cohabitating_spouses input records whether separate filers lived together, and the Indiana unemployment
+    deduction uses it, but the credit does not. The statute's reading needs the spouse's AGI from another tax unit and
+    one claimant per household, which the model cannot combine across tax units, and denying the credit as the booklet
+    does would go against the statute. The model applies Table B to each separate filer aged 65 or over on the filer's
+    own federal AGI, so in the example each spouse gets $100. That matches both sources when the spouses lived apart all
+    year. The YAML test pins the example.
 - id: us-in:lake-county-credit-income-before-agi-deductions
   program: income-tax
   years:

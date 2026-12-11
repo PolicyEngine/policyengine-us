@@ -121,3 +121,47 @@
     state_code: IN
   output:
     in_unified_elderly_tax_credit: 40
+
+- name: Separate filers who lived together each get Table B on their own AGI
+  # Register candidate us-in:unified-elderly-credit-separate-filers-living-together.
+  # The statute would allow one $90 credit on $1,200 of household AGI, and the
+  # booklet none without a joint return; the model gives each spouse $100.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66
+      person2:
+        age: 67
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+        adjusted_gross_income: 600
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+        adjusted_gross_income: 600
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_unified_elderly_tax_credit: [100, 100]
+
+- name: Separate filer aged 65 or over uses Table B on the filer's own AGI
+  period: 2026
+  input:
+    filing_status: SEPARATE
+    cohabitating_spouses: true
+    adjusted_gross_income: 2_900
+    age_head: 65
+    state_code: IN
+  output:
+    # Table B: $1,000 to $2,999 of federal AGI gives $50.
+    in_unified_elderly_tax_credit: 50
