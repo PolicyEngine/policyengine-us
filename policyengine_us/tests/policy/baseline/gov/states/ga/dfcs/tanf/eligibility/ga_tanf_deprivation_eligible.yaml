@@ -1,0 +1,259 @@
+# Georgia DFCS TANF Policy Manual, Sections 1315 (Deprivation), 1318 (Incapacity)
+# and 1319 (Recent Connection to the Work Force)
+
+- name: Case 1, one parent in the home.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1315: deprived by the absence of the other parent
+    ga_tanf_deprivation_eligible: true
+
+- name: Case 2, two able-bodied parents with no work or benefits.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_deprivation_eligible: false
+
+- name: Case 3, a parent working 20 hours a week.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        weekly_hours_worked_before_lsr: 20
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_deprivation_eligible: true
+
+- name: Case 4, a parent working 19 hours a week with no earnings reported.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        weekly_hours_worked_before_lsr: 19
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_deprivation_eligible: false
+
+- name: Case 5, earnings reach $500 over seven months.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+        employment_income_before_lsr: 858  # $71.50/month
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # 71.50 x 7 = 500.50 >= 500
+    ga_tanf_deprivation_eligible: true
+
+- name: Case 6, earnings fall short of $500 over seven months.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+        employment_income_before_lsr: 852  # $71/month
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # 71 x 7 = 497 < 500
+    ga_tanf_deprivation_eligible: false
+
+- name: Case 7, a parent receiving unemployment compensation.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        unemployment_compensation: 2_400  # $200/month
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_deprivation_eligible: true
+
+- name: Case 8, a parent receiving Social Security disability benefits.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+        social_security_disability: 9_600  # $800/month
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1318: prima facie evidence of incapacity
+    ga_tanf_deprivation_eligible: true
+
+- name: Case 9, a parent with a reported disability.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        is_disabled: true
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_deprivation_eligible: true
+
+- name: Case 10, only the undocumented parent works.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Chart 1319.1: the connection has to come from the citizen parent
+    ga_tanf_deprivation_eligible: false
+
+- name: Case 11, two undocumented parents, one working.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_deprivation_eligible: false
+
+- name: Case 12, a family already enrolled.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Recent connection is measured at application
+    ga_tanf_deprivation_eligible: true
