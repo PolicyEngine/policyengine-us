@@ -16,7 +16,6 @@ values:
   2025-01-01:
     - al_ui
     - nj_unemployment_insurance
-    - ny_ui
     - ok_ui
     - pa_uc
     - ut_ui
