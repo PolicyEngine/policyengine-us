@@ -96,3 +96,44 @@
     # line 9 = min(2,000, 1,000) = 1,000; line 10 = 2,000 - 1,000 = 1,000.
     adjusted_gross_income: 14_000
     wi_unemployment_compensation_subtraction: 1_000
+
+- name: Qualifying surviving spouse uses the unmarried base in 2021
+  period: 2021
+  input:
+    taxable_unemployment_compensation: 600
+    adjusted_gross_income: 13_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: WI
+  output:
+    # 2021 Schedule SB instructions, worksheet box D:
+    # $600 - min($600, ($13,000 - $12,000) / 2).
+    wi_unemployment_compensation_subtraction: 100
+
+- name: Wisconsin unemployment subtraction filing status thresholds in 2026
+  period: 2026
+  input:
+    state_code: [WI, WI, WI, WI, WI, WI, WI, WI]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, JOINT, SINGLE, HEAD_OF_HOUSEHOLD, SEPARATE, SEPARATE]
+    taxable_unemployment_compensation: [600, 600, 600, 600, 600, 600, 600, 600]
+    adjusted_gross_income: [12_000, 13_000, 13_200, 13_000, 13_000, 13_000, 13_000, 13_000]
+    cohabitating_spouses: [false, false, false, false, false, false, false, true]
+  output:
+    # 2026 Schedule SB unemployment worksheet, lines 3 and 7-10.
+    # The $12,000 base gives a full subtraction at $12,000 AGI,
+    # $100 at $13,000, and zero at $13,200. Joint filers use $18,000;
+    # a cohabiting separate filer uses zero.
+    wi_unemployment_compensation_subtraction: [600, 100, 0, 600, 100, 100, 100, 0]
+
+- name: Married nonjoint filers who lived together use a zero base
+  period: 2025
+  input:
+    state_code: [WI, WI, WI, WI, WI, WI]
+    filing_status: [SEPARATE, SEPARATE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, SEPARATE, JOINT]
+    wi_unemployment_lived_with_spouse: [true, false, true, false, true, true]
+    taxable_unemployment_compensation: [600, 600, 600, 600, 600, 600]
+    adjusted_gross_income: [13_000, 13_000, 13_000, 13_000, 600, 13_000]
+  output:
+    # 2025 Schedule SB unemployment worksheet boxes A-D.
+    # Box B has a zero base: at $13,000 AGI all $600 is taxable;
+    # at $600 AGI, half ($300) is taxable. Box A retains the joint base.
+    wi_unemployment_compensation_subtraction: [0, 100, 0, 100, 300, 600]

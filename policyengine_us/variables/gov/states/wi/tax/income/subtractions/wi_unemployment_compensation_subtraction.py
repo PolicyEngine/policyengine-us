@@ -9,9 +9,12 @@ class wi_unemployment_compensation_subtraction(Variable):
     definition_period = YEAR
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/8",
+        "https://uscode.house.gov/us/usc/119-118/t26/s85/",
         "https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleSB-inst.pdf#page=3",
         "https://www.revenue.wi.gov/TaxForms2022/2022-ScheduleSB-Inst.pdf#page=2",
         "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf#page=2",
+        # PDF pages 1-2
+        "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=1",
         # A dependent's own filing requirement
         "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=3",
     )
@@ -27,7 +30,18 @@ class wi_unemployment_compensation_subtraction(Variable):
         us_agi = tax_unit("adjusted_gross_income", period)
         wi = parameters(period).gov.states.wi.tax.income
         p = wi.subtractions.unemployment_compensation.income_phase_out
-        base_income = p.base[tax_unit("filing_status", period)]
+        filing_status = tax_unit("filing_status", period)
+        statuses = filing_status.possible_values
+        nonjoint = (filing_status == statuses.SEPARATE) | (
+            filing_status == statuses.HEAD_OF_HOUSEHOLD
+        )
+        # IRC 85(b)(3) as of December 31, 1985; Schedule SB worksheet box B.
+        lived_with_spouse = tax_unit("wi_unemployment_lived_with_spouse", period)
+        base_income = where(
+            nonjoint & lived_with_spouse,
+            p.base_if_married_lived_together,
+            p.base[filing_status],
+        )
         us_taxed_socsec = tax_unit("tax_unit_taxable_social_security", period)
         ucsub_income = base_income + us_taxed_socsec
         excess_inc = max_(0, us_agi - ucsub_income)
