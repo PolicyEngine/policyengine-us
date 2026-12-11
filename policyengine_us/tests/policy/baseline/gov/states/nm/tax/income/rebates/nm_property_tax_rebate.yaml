@@ -46,7 +46,7 @@
   output:
     nm_property_tax_rebate: 0
 
-- name: Rebate capped at 250 for separate filers
+- name: Rebate capped at 125 for separate filers
   period: 2023
   input:
     state_code: NM
@@ -104,3 +104,31 @@
     real_estate_taxes: 100
   output:
     nm_property_tax_rebate: 75
+
+- name: Separate homeowner receives half the uncapped rebate
+  period: 2026
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    real_estate_taxes: 300
+    rent: 0
+    filing_status: SEPARATE
+  output:
+    nm_property_tax_rebate_eligible: true
+    # NMSA 7-2-18(E), (F): ($300 - $180) / 2 = $60
+    nm_property_tax_rebate: 60
+
+- name: Separate renter divides the excess before applying the cap
+  period: 2025
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    real_estate_taxes: 0
+    rent: 6_000
+    filing_status: SEPARATE
+  output:
+    nm_property_tax_rebate_eligible: true
+    # PIT-RC line 17c: ($6,000 * 0.06 - $180) / 2 = $90
+    nm_property_tax_rebate: 90
