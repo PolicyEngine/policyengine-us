@@ -6,14 +6,16 @@ description: Georgia limits the Childcare and Parent Services program to new app
 # describe the funding window, and DECAL's December 2022 letter and emergency
 # memorandum end the income waiver earlier. DECAL applies each limit by application
 # received date. The model carries no application date, so it moves every new
-# applicant at the first month that starts on or after the effective date.
+# applicant at the first month that starts on or after the effective date. March 2,
+# 2026 was a Monday and that month's first business day, so that letter's limit
+# applies from March 2026.
 values:
   2016-10-01: 0.5
   2021-11-01: 0.85
   2022-12-16: 0.5
   2024-09-01: 0.3
   2025-10-06: 0.4
-  2026-03-02: 0.5
+  2026-03-01: 0.5
 
 metadata:
   unit: /1
@@ -36,5 +38,5 @@ metadata:
       href: https://caps.decal.ga.gov/Assets/downloads/CAPS_Letter_to_Families_Policy_Revisions_10.06.25.pdf#page=1
     - title: Georgia DECAL, Letter to CAPS Families (March 2, 2026), 40% to 50% from March 2, 2026
       href: https://caps.decal.ga.gov/Assets/downloads/CAPS_Letter_to_Families_Policy_Revisions_03.02.26.pdf#page=1
-    - title: Georgia CCDF Plan FFY 2025-2027, Section 2.2.4, 40% of state median income effective October 6, 2025
+    - title: "Georgia CCDF Plan FFY 2025-2027, Section 2.2.4, 40% of state median income effective October 6, 2025 #page 22,24"
       href: https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=22
