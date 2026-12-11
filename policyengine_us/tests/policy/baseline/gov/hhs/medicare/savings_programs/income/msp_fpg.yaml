@@ -120,5 +120,5 @@
     # This checks mixed lookup using the shared table's historical fallback.
     # Texas: ($6,810 + $2,380) / 12 = $765.8333. Territory placeholders:
     # ($0 + $0) / 12 = $0. The 2006 HHS notice gives $13,200 for two people
-    # in the contiguous states (71 FR 3849, PDF p. 2).
+    # in the contiguous states (71 FR 3848, PDF p. 1).
     msp_fpg: [765.83, 0, 0, 0]
