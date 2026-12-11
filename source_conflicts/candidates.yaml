@@ -23068,6 +23068,40 @@ candidates:
     comment records the FNS memo''s conflicting label, and battered aliens have no immigration status value (waiting_period/subject_immigration_statuses.yaml,
     meets_snap_qualified_alien_waiting_period.py). Verify battered-alien scope and the competing page anchors; the
     supplied period is 2003-04-01 through 2025-07-03, and conditional entry ended in 1980.'
+- id: us:snap-cofa-resident-eligibility
+  program: snap
+  years:
+    from: 2024
+    type: calendar
+  question: Does SNAP admit lawful residents under a Compact of Free Association even though 7 CFR 273.4(a) omits them?
+  sources:
+  - kind: statute
+    citation: 8 USC 1612(a)(2)(N), added by P.L. 118-42, div. G, section 209(f)(1)
+    url: https://uscode.house.gov/us/usc/t8/s1612/
+  - kind: statute
+    citation: 8 USC 1613(b)(3), amended by P.L. 118-42, div. G, section 209(f)(2)
+    url: https://uscode.house.gov/us/usc/t8/s1613/
+  - kind: statute
+    citation: 7 USC 2015(f)(2)(D), enacted by P.L. 119-21, section 10108
+    url: https://uscode.house.gov/us/usc/t7/s2015/
+  - kind: regulation
+    citation: 7 CFR 273.4(a)(6), SNAP eligibility requirements for qualified aliens
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-4.pdf
+  - kind: guidance
+    citation: FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Alien SNAP Eligibility, October 31, 2025, revised November 19, 2026
+    url: https://usda.azureedge.us/sites/default/files/guidance-documents/fna.snap-obbbAlienEligibility.pdf
+  readings:
+    statute: Lawful COFA residents are eligible beginning March 9, 2024 without a five-year waiting period. The July 4, 2025 amendment retains their eligibility.
+    other: The unamended 7 CFR 273.4(a) does not list lawful COFA residents as a basis for SNAP eligibility.
+  example: A 30-year-old newly arrived lawful COFA resident in Texas satisfies the immigration requirement in April 2024 and January 2026.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/usda/snap/eligibility/eligible_immigration_statuses.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11964
+  state: unreviewed
+  note: The statutes admit lawful COFA residents while the regulation has not been amended and does not list them. The FNS memorandum is included as agency guidance, but whether it addresses COFA residents has not been verified. The conflict awaits a project-lead ruling; PolicyEngine has recorded no ruling.
 - id: us:snap-large-household-cap-effective-date
   program: snap
   years:
