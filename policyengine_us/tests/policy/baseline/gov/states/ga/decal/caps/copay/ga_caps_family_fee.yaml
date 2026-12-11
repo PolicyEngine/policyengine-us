@@ -780,25 +780,122 @@
     ga_caps_family_fee:
       2025-02: [82.33, 117]
 
-- name: Case 25, abolished employment income is left out of the fee.
+- name: Case 25, the September 2018 chart assigns 5 percent at the guideline and 7 percent above it.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_cutoff:
+        age: 30
+        employment_income: 25_100
+      spouse_at_cutoff:
+        age: 30
+      child_1_at_cutoff:
+        age: 4
+      child_2_at_cutoff:
+        age: 6
+      parent_above_cutoff:
+        age: 30
+        employment_income: 25_101
+      spouse_above_cutoff:
+        age: 30
+      child_1_above_cutoff:
+        age: 4
+      child_2_above_cutoff:
+        age: 6
+    spm_units:
+      at_cutoff:
+        members: [parent_at_cutoff, spouse_at_cutoff, child_1_at_cutoff, child_2_at_cutoff]
+      above_cutoff:
+        members: [parent_above_cutoff, spouse_above_cutoff, child_1_above_cutoff, child_2_above_cutoff]
+    households:
+      at_cutoff:
+        members: [parent_at_cutoff, spouse_at_cutoff, child_1_at_cutoff, child_2_at_cutoff]
+        state_code: GA
+      above_cutoff:
+        members: [parent_above_cutoff, spouse_above_cutoff, child_1_above_cutoff, child_2_above_cutoff]
+        state_code: GA
+  output:
+    # The chart effective September 16, 2018 sets the four-person 7 percent band
+    # at $25,101 or more, on the 2018 guideline of $25,100.
+    # floor(25,100 * 0.05 / 52) = $24/week. 24 * 52 / 12 = $104/month.
+    # floor(25,101 * 0.07 / 52) = $33/week. 33 * 52 / 12 = $143/month.
+    ga_caps_family_fee:
+      2018-11: [104, 143]
+
+- name: Case 26, preserve supplied income equal to the standard monthly sum.
   period: 2026
   absolute_error_margin: 0.01
   input:
-    gov.abolitions.employment_income: true
     people:
-      parent:
-        age: 30
-        employment_income: 21_641
-      child:
-        age: 4
+      person1:
+        age: 36
+        employment_income: 41_873.56
+        child_support_received: 8_458.16
+        dividend_income: 2_560.62
+      person2:
+        age: 36
+        employment_income: 27_596.04
+        rental_income: 3_631.63
+      person3: *young_child
+      person4: *young_child
+      person5: *young_child
+      person6: *young_child
+      person7: *young_child
+      person8: *young_child
+      person9: *young_child
+      person10: *young_child
+      person11: *young_child
+      person12: *young_child
+      person13: *young_child
     spm_units:
       family:
-        members: [parent, child]
+        members: &thirteen [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12, person13]
+        ga_caps_countable_income:
+          2026-11: 7_010
     households:
       home:
-        members: [parent, child]
+        members: *thirteen
         state_code: GA
   output:
-    # With no countable income, the fee is zero.
+    # The source amounts sum to $84,120.01. The supplied $7,010 monthly
+    # assessment annualizes to $84,120, exactly the 13-person guideline.
+    # floor(84,120 * 0.05 / 52) = $80/week, or $346.67/month.
     ga_caps_family_fee:
-      2026-11: 0
+      2026-11: 346.67
+
+- name: Case 27, use the calendar-year guideline in 2021 and switch in March 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2021: 30
+          2022: 31
+        employment_income:
+          2021: 17_350
+          2022: 17_800
+      person2:
+        age:
+          2021: 4
+          2022: 5
+    spm_units:
+      family:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2021: GA
+          2022: GA
+  output:
+    ga_caps_family_fee:
+      # The 2021 fallback uses the $17,420 guideline. At 5% the fee is $16/week.
+      2021-01: 69.33
+      2021-02: 69.33
+      # $17,800 exceeds the 2021 guideline. At 7% the fee is $23/week.
+      2022-01: 99.67
+      2022-02: 99.67
+      # $17,800 is below the 2022 guideline of $18,310. At 5% the fee is $17/week.
+      2022-03: 73.67
