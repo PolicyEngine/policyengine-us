@@ -653,6 +653,33 @@
     # Benefit = MIN(356 - 300, 235) = 56
 
 - name: Case 19a, workers' compensation above the standard of need makes the family ineligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        workers_compensation: 7_200  # $600/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    ga_tanf_gross_unearned_income: [600, 0, 0]
+    ga_tanf_countable_income: 600
+    ga_tanf_standard_of_need: 424
+    # Gross: 600 <= 784.40
+    # Net: 600 >= Standard of Need (424)
+    ga_tanf_income_eligible: false
+    ga_tanf_eligible: false
+    ga_tanf: 0
 
 - name: Case 20, pregnant parent with two children forms a unit of four.
   period: 2025-01
@@ -794,7 +821,6 @@
     people:
       person1:
         age: 30
-<<<<<<< HEAD
       person2:
         age: 7
         immigration_status: UNDOCUMENTED
@@ -835,27 +861,3 @@
     ga_tanf_eligible: true
     ga_tanf_family_maximum: 155
     ga_tanf: 155
-=======
-        workers_compensation: 7_200  # $600/month
-      person2:
-        age: 10
-      person3:
-        age: 8
-    spm_units:
-      spm_unit:
-        members: [person1, person2, person3]
-        spm_unit_cash_assets: 500
-    households:
-      household:
-        members: [person1, person2, person3]
-        state_code: GA
-  output:
-    ga_tanf_gross_unearned_income: [600, 0, 0]
-    ga_tanf_countable_income: 600
-    ga_tanf_standard_of_need: 424
-    # Gross: 600 <= 784.40
-    # Net: 600 >= Standard of Need (424)
-    ga_tanf_income_eligible: false
-    ga_tanf_eligible: false
-    ga_tanf: 0
->>>>>>> ga-tanf-income-sources
