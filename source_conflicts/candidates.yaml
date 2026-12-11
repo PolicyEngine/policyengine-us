@@ -9910,6 +9910,55 @@ candidates:
   note: Ruled 2026-11-02 for the department's page. The statute leaves the date open, the page answers it directly, and
     the M1M line only tells filers what to enter. PE-US data hold no grade, so the formula imputes it from age and keeps
     an override.
+- id: us-mn:dependent-standard-deduction-aged-blind-amount
+  program: income-tax
+  years:
+    from: 2021
+    to: 2026
+    type: tax
+  question: Does a filer whom another taxpayer can claim as a dependent add the aged and blind amounts above the
+    subdivision 1, clause (3) amount, when Minn. Stat. 290.0123, subd. 3 limits that filer's whole standard deduction?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0123, subds. 1, 2 and 3
+    url: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.3
+  - kind: statute
+    citation: Minn. Stat. 290.0123, subd. 3 (2021 edition)
+    url: https://www.revisor.mn.gov/statutes/2021/cite/290.0123#stat.290.0123.3
+  - kind: instructions
+    citation: 2021 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 12
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf#page=12
+  - kind: instructions
+    citation: 2022 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 12
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf#page=12
+  - kind: instructions
+    citation: 2023 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2025-06/m1-inst-23.pdf#page=13
+  - kind: instructions
+    citation: 2024 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf#page=13
+  - kind: instructions
+    citation: 2026 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13
+  readings:
+    statute: Subdivision 3 limits "the standard deduction for that individual", which subdivision 1 defines as the base
+      amount plus the subdivision 2 aged and blind amounts, to the greater of the minimum amount or the lesser of earned
+      income plus the additional amount and the subdivision 1, clause (3) amount. The limited deduction never exceeds
+      the clause (3) amount, $15,300 in 2026.
+    other: Steps 4 and 5 of the worksheet add the aged and blind amounts to the clause (3) amount before step 6 takes the
+      lesser of that sum and step 1, so an aged or blind dependent filer can deduct up to $2,000 per box ($1,600 if
+      married) above $15,300 in 2026.
+  example: In 2026, a blind single filer whom a parent can claim, with $20,000 of earned income, deducts $15,300 under
+    the statute. The worksheet allows the lesser of $20,350 and $15,300 + $2,000, or $17,300.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_standard_deduction.py
+    prs: []
+  state: open
+  note: The difference arises only when earned income plus the additional amount exceeds the clause (3) amount and the
+    filer or spouse is aged or blind. A qualifying relative's gross income limit rules out most aged cases, which
+    leaves blind qualifying children. The 2025 Form M1 instructions were not reachable at their earlier URL.
 - id: us-mn:liheap-plan-income-checklist
   program: liheap
   years:

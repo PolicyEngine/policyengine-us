@@ -10,6 +10,9 @@ class mn_elderly_disabled_subtraction(Variable):
     reference = (
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1r_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1r_22.pdf",
+        "https://www.revisor.mn.gov/statutes/cite/290.0802#stat.290.0802.3",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1r-26.pdf#page=1",
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1r-26.pdf#page=2",
     )
     defined_for = StateCode.MN
 
@@ -64,4 +67,8 @@ class mn_elderly_disabled_subtraction(Variable):
         fraction_of_net_agi = p.net_agi_fraction * net_agi
         # ... subtract fracton_of_net_agi from amount to get final amount
         final_amount = max_(0, amount - fraction_of_net_agi)
-        return eligible * final_amount
+        # Minn. Stat. 290.0802, subd. 3: a married filer who files a separate
+        # return qualifies only if the spouses lived apart all year.
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        lived_together = tax_unit("cohabitating_spouses", period)
+        return where(separate & lived_together, 0, eligible * final_amount)
