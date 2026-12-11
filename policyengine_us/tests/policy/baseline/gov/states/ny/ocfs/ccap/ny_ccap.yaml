@@ -1613,3 +1613,100 @@
     - true
     ny_ccap: 590
   absolute_error_margin: 0.01
+
+# NYC311, Family Copay: starting September 2026 the city pays the assessed
+# share for ACS vouchers and NYCPS Extended Day and Year contracted seats.
+# The $27.23 assessed share is ($60,000 - $27,320) * 1% / 12. The $2,500
+# monthly tuition exceeds the assumed $2,000 authorized rate by $500;
+# the city covers the share, but not this separate tuition overage.
+- name: NYC covers the family copayment starting September 2026
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        childcare_hours_per_day: 0
+        ny_ccap_eligible_child:
+          2026-08: false
+          2026-09: false
+      child:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        ny_ccap_eligible_child:
+          2026-08: true
+          2026-09: true
+        ny_ccap_market_rate:
+          2026-08: 2_000
+          2026-09: 2_000
+      sibling:
+        age: 8
+        childcare_hours_per_day: 0
+        ny_ccap_eligible_child:
+          2026-08: false
+          2026-09: false
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        ny_ccap_countable_income: 60_000
+        spm_unit_fpg: 27_320
+        ny_ccap_family_share_exempt:
+          2026-08: false
+          2026-09: false
+        spm_unit_pre_subsidy_childcare_expenses: 30_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: NY
+        county_str: KINGS_COUNTY_NY
+  output:
+    ny_ccap_family_share:
+      2026-08: 27.23
+      2026-09: 0
+    ny_ccap:
+      2026-08: 1_972.77
+      2026-09: 2_000
+  absolute_error_margin: 0.01
+
+# The same assessed share is still payable outside New York City.
+- name: September 2026 CCAP family copayment remains due outside NYC
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        childcare_hours_per_day: 0
+        ny_ccap_eligible_child:
+          2026-09: false
+      child:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        ny_ccap_eligible_child:
+          2026-09: true
+        ny_ccap_market_rate:
+          2026-09: 2_000
+      sibling:
+        age: 8
+        childcare_hours_per_day: 0
+        ny_ccap_eligible_child:
+          2026-09: false
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        ny_ccap_countable_income: 60_000
+        spm_unit_fpg: 27_320
+        ny_ccap_family_share_exempt:
+          2026-09: false
+        spm_unit_pre_subsidy_childcare_expenses: 30_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: NY
+        county_str: NASSAU_COUNTY_NY
+  output:
+    ny_ccap_family_share:
+      2026-09: 27.23
+    ny_ccap:
+      2026-09: 1_972.77
+  absolute_error_margin: 0.01
