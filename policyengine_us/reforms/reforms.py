@@ -12,6 +12,9 @@ from .congress.romney.family_security_act import (
 from .cbo.payroll import (
     create_increase_taxable_earnings_for_social_security_reform,
 )
+from .cbo.head_of_household_child_limit import (
+    create_head_of_household_child_limit_reform,
+)
 from .ssa.owners_draw import create_owners_draw_reform
 from .congress.wyden_smith import create_ctc_expansion_reform
 from .biden.budget_2025 import (
@@ -378,6 +381,9 @@ def create_structural_reforms_from_parameters(parameters, period):
     dc_tax_threshold_joint_ratio_reform = create_dc_tax_threshold_joint_ratio_reform(
         parameters, period
     )
+    head_of_household_child_limit = create_head_of_household_child_limit_reform(
+        parameters, period
+    )
     remove_head_of_household = create_remove_head_of_household_reform(
         parameters, period
     )
@@ -613,6 +619,9 @@ def create_structural_reforms_from_parameters(parameters, period):
         winship_reform,
         dc_kccatc_reform,
         dc_tax_threshold_joint_ratio_reform,
+        # Listed before remove_head_of_household so the repeal wins when
+        # both are in effect.
+        head_of_household_child_limit,
         remove_head_of_household,
         increase_taxable_earnings_for_social_security_reform,
         ctc_expansion,

@@ -1,0 +1,470 @@
+# CBO, Options for Reducing the Deficit: 2027 to 2036, Option 39 alternative 2
+# (PDF p. 57): head of household status is limited to unmarried taxpayers
+# maintaining a household in which "a qualifying child under age 17 has
+# resided for more than half of the year."
+# A qualifying person under the reform is a member with
+# is_qualifying_child_dependent, age < age_limit (17) and
+# eitc_child_lived_with_taxpayer_more_than_half_year.
+# The 2027 IRC 151(d) exemption amount used by the qualifying relative gross
+# income test is 5,500 (Rev. Proc. 2026-35).
+
+- name: Case 1, unmarried parent with a 10-year-old resident child keeps head of household status.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 35
+        employment_income: 40_000
+        is_tax_unit_head: true
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # Age 10 < 19, so person2 is a qualifying child dependent; 10 < 17; the
+    # residency input defaults to true. Unmarried path: qualifies.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Case 2, unmarried parent with a 16-year-old child keeps head of household status.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 44
+        employment_income: 55_000
+        is_tax_unit_head: true
+      person2:
+        age: 16
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # 16 < 17: the child is under the age limit.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Case 3, unmarried parent with a 17-year-old child files as single.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 45
+        employment_income: 55_000
+        is_tax_unit_head: true
+      person2:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # 17 is not < 17, so the child fails the age test even though 17 < 19
+    # makes them a qualifying child dependent under current law.
+    head_of_household_eligible: false
+    filing_status: SINGLE
+
+- name: Case 4, child under 17 who lived with the filer for half the year or less does not qualify the filer.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 38
+        employment_income: 42_000
+        is_tax_unit_head: true
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # The child is under 17 but did not reside with the filer for more than
+    # half the year, so there is no qualifying person.
+    head_of_household_eligible: false
+    filing_status: SINGLE
+
+- name: Case 5, unmarried filer supporting a dependent parent files as single.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        is_tax_unit_head: true
+      person2:
+        age: 72
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        social_security_retirement: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # Combined income = 0 + 0.5 * 12,000 = 6,000 < 25,000 base, so taxable
+    # Social Security is 0 and gross income 0 < 5,500: person2 is a related
+    # qualifying relative (head of household under current law; see Case 12).
+    # A qualifying relative is not a qualifying child under 17.
+    head_of_household_eligible: false
+    filing_status: SINGLE
+
+- name: Case 6, permanently and totally disabled 25-year-old dependent child does not qualify the filer.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 52
+        employment_income: 65_000
+        is_tax_unit_head: true
+      person2:
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # Current law counts a disabled dependent of any age. Under the reform
+    # 25 is not < 19 (not a qualifying child dependent) and not < 17.
+    head_of_household_eligible: false
+    filing_status: SINGLE
+
+- name: Case 7, permanently and totally disabled 12-year-old child still qualifies the filer.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 40
+        employment_income: 48_000
+        is_tax_unit_head: true
+      person2:
+        age: 12
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # 12 < 19 (qualifying child dependent), 12 < 17, resident by default.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Case 8, separated filer whose spouse lived apart for the last six months keeps head of household status with a 5-year-old resident child.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 38
+        employment_income: 45_000
+        is_tax_unit_head: true
+        is_separated: true
+      person2:
+        age: 37
+        employment_income: 40_000
+        is_tax_unit_head: true
+        is_separated: true
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+        eitc_spouses_lived_apart_last_six_months: true
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit1:
+        members: [person1, person3]
+      spm_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1, person3]
+      household2:
+        members: [person2]
+  output:
+    # tax_unit1: IRC 7703(b) path (separated head, no spouse in the unit,
+    # lived apart) with a resident child aged 5 < 17.
+    # tax_unit2: the separated spouse has no qualifying person and files
+    # separately, as under current law.
+    head_of_household_eligible: [true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+
+- name: Case 9, separated filer whose spouse lived apart for the last six months files separately with a 17-year-old child.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 46
+        employment_income: 45_000
+        is_tax_unit_head: true
+        is_separated: true
+      person2:
+        age: 47
+        employment_income: 40_000
+        is_tax_unit_head: true
+        is_separated: true
+      person3:
+        age: 17
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+        eitc_spouses_lived_apart_last_six_months: true
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit1:
+        members: [person1, person3]
+      spm_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1, person3]
+      household2:
+        members: [person2]
+  output:
+    # The 17-year-old is a resident qualifying child dependent (17 < 19),
+    # which supports the 7703(b) path under current law, but 17 is not < 17.
+    # Without head of household status the separated filer files separately.
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+- name: Case 10, married couple filing jointly with a 10-year-old child stays joint.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      person2:
+        age: 38
+        employment_income: 30_000
+        is_tax_unit_spouse: true
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+  output:
+    # A spouse in the unit makes it married; both head of household paths
+    # require an unmarried unit.
+    head_of_household_eligible: false
+    filing_status: JOINT
+
+- name: Case 11, reform off leaves a parent with a 17-year-old child as head of household.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: false
+    people:
+      person1:
+        age: 45
+        employment_income: 55_000
+        is_tax_unit_head: true
+      person2:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # Current law: 17 < 19, so the child is a qualifying child dependent.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Case 12, reform off leaves a filer supporting a dependent parent as head of household.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: false
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+        is_tax_unit_head: true
+      person2:
+        age: 72
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        social_security_retirement: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # Same household as Case 5. Gross income 0 < 5,500 and related to the
+    # head, so the dependent parent is a qualifying person under current law.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Case 13, raising the age limit to 19 lets a 17-year-old child qualify the filer.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    gov.contrib.cbo.head_of_household_child_limit.age_limit: 19
+    people:
+      person1:
+        age: 45
+        employment_income: 55_000
+        is_tax_unit_head: true
+      person2:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # 17 < 19: the age test reads the age_limit parameter.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Case 14, 20-year-old full-time student dependent no longer qualifies the filer.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 50
+        employment_income: 70_000
+        is_tax_unit_head: true
+      person2:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # 20 < 24 (student), so a qualifying child dependent under current law,
+    # but 20 is not < 17.
+    head_of_household_eligible: false
+    filing_status: SINGLE
+
+- name: Case 15, parent of a 17-year-old and an 8-year-old keeps head of household status through the younger child.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 42
+        employment_income: 50_000
+        is_tax_unit_head: true
+      person2:
+        age: 17
+        is_tax_unit_dependent: true
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+  output:
+    # The 17-year-old fails the age test; the 8-year-old (8 < 17) qualifies.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Case 16, surviving spouse status still takes precedence over head of household status.
+  period: 2027
+  reforms: policyengine_us.reforms.cbo.head_of_household_child_limit.head_of_household_child_limit.head_of_household_child_limit
+  input:
+    gov.contrib.cbo.head_of_household_child_limit.in_effect: true
+    people:
+      person1:
+        age: 39
+        employment_income: 50_000
+        is_tax_unit_head: true
+        is_surviving_spouse: true
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+  output:
+    # The surviving spouse head has a child dependent, so the unit is
+    # surviving-spouse eligible and the head of household exclusion applies.
+    head_of_household_eligible: false
+    filing_status: SURVIVING_SPOUSE
