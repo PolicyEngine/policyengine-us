@@ -21,7 +21,15 @@ def create_mn_dependent_exemption() -> Reform:
             p_baseline = parameters(period).gov.states.mn.tax.income.exemptions
 
             person = tax_unit.members
-            is_dependent = person("is_tax_unit_dependent", period)
+            # As in the baseline: under IRC 152(b)(1), a filer whom another
+            # taxpayer can claim as a dependent claims no dependents.
+            claimable_filer = tax_unit(
+                "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
+                period,
+            )
+            is_dependent = person("is_tax_unit_dependent", period) & ~tax_unit.project(
+                claimable_filer
+            )
 
             # Age gate: when in effect, only dependents under the chosen age
             # receive the re-priced exemption; over-age dependents fall back to
