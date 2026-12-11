@@ -146,6 +146,69 @@
     tx_ui_weekly_benefit_amount: 605
     tx_ui: 6_481
 
+- name: Texas UI rejects base-period wages equal to the high quarter in two paid quarters
+  period: 2026
+  input:
+    people:
+      person1:
+        tx_ui_high_quarter_wages: 24_000
+        tx_ui_base_period_wages: 24_000
+        tx_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # Q = 2 and $24,000 >= 37 × $605 = $22,385 meet the statutory tests. A
+    # second quarter with credits adds at least a cent to the $24,000 high
+    # quarter, so B = H is no real record and all gated amounts are $0.
+    tx_ui_monetarily_eligible: false
+    tx_ui_maximum_benefit_amount: 0
+    tx_ui_weekly_payable: 0
+    tx_ui: 0
+
+- name: Texas UI rejects three paid quarters with one cent outside the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        tx_ui_high_quarter_wages: 24_000
+        tx_ui_base_period_wages: 24_000.01
+        tx_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # Two quarters besides the high quarter hold at least a cent each, so
+    # B >= $24,000.02 and all gated amounts are $0.
+    tx_ui_monetarily_eligible: false
+    tx_ui_maximum_benefit_amount: 0
+    tx_ui_weekly_payable: 0
+    tx_ui: 0
+
+- name: Texas UI counts three paid quarters with two cents outside the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        tx_ui_high_quarter_wages: 24_000
+        tx_ui_base_period_wages: 24_000.02
+        tx_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # A cent in each of two more quarters: B = $24,000.02 >= 37 × $605.
+    # The 26-week claim reaches ceil(min(26 × $605, 27% × $24,000.02)) = $6,481.
+    tx_ui_monetarily_eligible: true
+    tx_ui_weekly_benefit_amount: 605
+    tx_ui: 6_481
+
 - name: Texas UI accepts base-period wages exactly four times the high quarter
   period: 2026
   input:
@@ -319,6 +382,53 @@
     tx_ui_monetarily_eligible: true
     tx_ui_weekly_benefit_amount: 605
     tx_ui: 6_480
+
+- name: Texas UI accepts a repeat claimant whose credits equal the high quarter in two quarters
+  period: 2026
+  input:
+    people:
+      person1:
+        tx_ui_high_quarter_wages: 24_000
+        tx_ui_base_period_wages: 24_000
+        tx_ui_quarters_with_wages: 2
+        tx_ui_has_prior_benefit_year: true
+        tx_ui_wages_since_prior_benefit_year: 24_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # The $24,000 high quarter qualified the prior claim, and two other
+    # quarters of $12,000 hold the credits, so B = H is a real record here.
+    # $24,000 >= 37 × $605 and $24,000 >= 6 × $605 = $3,630 pass.
+    tx_ui_monetarily_eligible: true
+    tx_ui_weekly_benefit_amount: 605
+    tx_ui: 6_480
+
+- name: Texas UI rejects a repeat claimant's credits above the paid quarters' maximum
+  period: 2026
+  input:
+    people:
+      person1:
+        tx_ui_high_quarter_wages: 10_000
+        tx_ui_base_period_wages: 30_000.01
+        tx_ui_quarters_with_wages: 3
+        tx_ui_has_prior_benefit_year: true
+        tx_ui_wages_since_prior_benefit_year: 30_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    # WBA = min(ceil($10,000 / 25), $605) = $400. $30,000.01 >= 37 × $400 =
+    # $14,800 and $30,000 >= 6 × $400 = $2,400 pass, but three quarters of
+    # credits hold at most 3 × $10,000 = $30,000, so all gated amounts are $0.
+    tx_ui_monetarily_eligible: false
+    tx_ui_maximum_benefit_amount: 0
+    tx_ui_weekly_payable: 0
+    tx_ui: 0
 
 - name: Texas UI rejects the same wages for a claimant with no prior benefit year
   period: 2026

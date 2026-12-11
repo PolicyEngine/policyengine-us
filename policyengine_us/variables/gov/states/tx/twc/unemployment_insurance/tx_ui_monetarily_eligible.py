@@ -12,10 +12,10 @@ class tx_ui_monetarily_eligible(Variable):
     quarters with wages must meet the necessary conditions listed in the
     _ui_wage_records module docstring. This is an input-consistency check, not
     a statutory test. High-quarter wages left at zero make the claimant
-    ineligible. A claimant with a prior benefit year may have base-period
-    wages below high-quarter wages, because Tex. Labor Code § 207.004(b) keeps
-    wages that qualified the earlier claim out of benefit wage credits but not
-    out of the § 207.002(a) high quarter.
+    ineligible. For a claimant with a prior benefit year the check drops the
+    conditions that bound base-period wages from below, because Tex. Labor
+    Code § 207.004(b) keeps wages that qualified the earlier claim out of
+    benefit wage credits but not out of the § 207.002(a) high quarter.
     """
 
     value_type = bool
@@ -50,18 +50,15 @@ class tx_ui_monetarily_eligible(Variable):
         # A 52-week benefit year (§ 201.011) lets the next base period reach
         # back into the last one. § 207.004(b) then drops wages that qualified
         # the earlier claim from benefit wage credits, while the § 207.002(a)
-        # high quarter keeps them, so a repeat claimant's credits can fall
-        # below the high quarter. For that claimant the check reads the larger
-        # of the two, which drops only the H <= B identity.
-        checked_base_period_wages = where(
-            has_prior_benefit_year,
-            max_(base_period_wages, high_quarter_wages),
-            base_period_wages,
-        )
+        # high quarter keeps them, so a repeat claimant's credits, and the
+        # quarters that hold them, can leave out the high quarter. For that
+        # claimant the check keeps only the conditions that bound credits
+        # from above.
         wage_record_fits = ui_wage_record_fits(
-            checked_base_period_wages,
+            base_period_wages,
             high_quarter_wages,
             quarters_with_wages=quarters_with_wages,
+            base_period_wages_can_fall_short=has_prior_benefit_year,
         )
         return (
             wage_record_fits
