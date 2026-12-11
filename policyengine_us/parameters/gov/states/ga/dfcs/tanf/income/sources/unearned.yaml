@@ -16,6 +16,10 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
+    # Chart 1530.1 includes workers' compensation and excludes the part
+    # designated for medical, legal or related expenses. The model holds
+    # one amount and treats all of it as unearned income.
+    - workers_compensation
 
 metadata:
   unit: list
@@ -24,5 +28,5 @@ metadata:
   reference:
     - title: Ga. Comp. R. & Regs. 290-2-28-.13(4)
       href: https://rules.sos.ga.gov/gac/290-2-28
-    - title: "Georgia DFCS TANF Policy Manual, Chart 1530.1 #page 256,258-259,263-265,267-269"
+    - title: "Georgia DFCS TANF Policy Manual, Chart 1530.1 #page 256,258-259,263-265,267-270"
       href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=256
