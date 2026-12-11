@@ -211,9 +211,14 @@ def test_suite_groups_have_no_extra_runners_or_triggers():
         "RestPlan": 10,
         "RestPython": 90,
         "Rest": 5,
-        "Microsimulation": 60,
+        "Microsimulation": 75,
         "SPM": 45,
     }
+    # A release runs the same microsimulation suites under the same limit.
+    assert (
+        PUSH_JOBS["Microsimulation"]["timeout-minutes"]
+        == PYTHON_JOBS["Microsimulation"]["timeout-minutes"]
+    )
     expected_needs = {
         "RestPlan": [],
         "RestPython": ["RestPlan"],
