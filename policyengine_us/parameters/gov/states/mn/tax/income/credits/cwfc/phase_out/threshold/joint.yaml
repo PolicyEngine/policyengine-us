@@ -21,9 +21,12 @@ metadata:
     href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf#page=1
   - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0661 Subd. 4 Child and WFC Phase-out Threshold
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=3
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, Child and Working Family Credit Phase-out Threshold
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=3
 
 values:
   2023-01-01: 35_000
   2024-01-01: 36_880
   2025-01-01: 37_910
   2026-01-01: 38_770
+  2027-01-01: 40_030

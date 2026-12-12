@@ -6,6 +6,7 @@ values:
   2024-01-01: 73_890
   2025-01-01: 75_820
   2026-01-01: 77_550
+  2027-01-01: 80_060
 
 metadata:
   period: year
@@ -18,3 +19,5 @@ metadata:
     href: https://www.revisor.mn.gov/statutes/cite/290.0674
   - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0674 Subd. 2 K-12 Credit Phase-out Threshold
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=3
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, K-12 Education Credit Phase-out Threshold
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=3

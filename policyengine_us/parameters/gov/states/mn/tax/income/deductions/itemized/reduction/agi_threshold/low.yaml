@@ -34,6 +34,8 @@ metadata:
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf
   - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0122 Subd. 2 Itemized Deduction Limitation
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=1
+  - title: Minnesota Department of Revenue, Tax Year 2027 Inflation-Adjusted Amounts, Itemized Deduction Limitation
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=1
 
 JOINT:
   2021-01-01: 199_850
@@ -42,6 +44,7 @@ JOINT:
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 HEAD_OF_HOUSEHOLD:
   2021-01-01: 199_850
   2022-01-01: 206_050
@@ -49,6 +52,7 @@ HEAD_OF_HOUSEHOLD:
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 SURVIVING_SPOUSE:
   2021-01-01: 199_850
   2022-01-01: 206_050
@@ -56,6 +60,7 @@ SURVIVING_SPOUSE:
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 SINGLE:
   2021-01-01: 199_850
   2022-01-01: 206_050
@@ -63,6 +68,7 @@ SINGLE:
   2024-01-01: 232_500
   2025-01-01: 238_950
   2026-01-01: 244_400
+  2027-01-01: 252_350
 SEPARATE:
   2021-01-01: 99_925
   2022-01-01: 103_025
@@ -70,3 +76,4 @@ SEPARATE:
   2024-01-01: 116_250
   2025-01-01: 119_475
   2026-01-01: 122_200
+  2027-01-01: 126_175
