@@ -1,0 +1,12 @@
+description: Florida provides Temporary Cash Assistance based on pregnancy alone starting in this month when DCF verifies a physician-ordered work restriction.
+values:
+  2010-01-01: 7
+metadata:
+  unit: month
+  period: month
+  label: Florida TCA minimum pregnancy month with a verified work restriction
+  reference:
+    - title: 2009 Florida Statutes § 414.095(5) - Pregnant Woman with No Other Child
+      href: https://www.flsenate.gov/Laws/Statutes/2009/414.095
+    - title: Florida DCF ESS Policy Manual § 1420.1001 - Pregnancy Policy
+      href: https://ffic.myflfamilies.com/manual/1410.pdf#page=61

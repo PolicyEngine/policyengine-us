@@ -1,0 +1,6 @@
+Source: https://www.flsenate.gov/Laws/Statutes/2025/414.085
+Section 414.085(1)(a), text extracted from the Florida Senate HTML.
+Retrieved: 2026-12-01
+Source SHA-256: 8843e6c17774d64311bc926bfc781fef37acc7a955b2dc0533a7aecc772e5ecb
+
+(a) Participation in the temporary cash assistance program shall be limited to those families whose gross family income is equal to or less than 185 percent of the federal poverty level established in s. 673(2) of the Community Services Block Grant Act, 42 U.S.C. s. 9901(2).

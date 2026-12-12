@@ -1,0 +1,10 @@
+description: Florida Temporary Cash Assistance uses this exclusive age limit for the ordinary minor-child age test.
+values:
+  2010-01-01: 18
+metadata:
+  unit: year
+  period: year
+  label: Florida TCA ordinary minor-child age limit
+  reference:
+    - title: 2009 Florida Statutes § 414.0252(8) - Definition of minor child
+      href: https://www.flsenate.gov/Laws/Statutes/2009/414.0252

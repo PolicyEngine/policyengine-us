@@ -11,5 +11,5 @@ class fl_tca_countable_income(Variable):
     defined_for = StateCode.FL
     adds = [
         "fl_tca_countable_earned_income",
-        "tanf_gross_unearned_income",
+        "fl_tca_gross_unearned_income",
     ]
