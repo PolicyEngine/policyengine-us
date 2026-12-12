@@ -1,0 +1,39 @@
+- name: Rhode Island permits a paid qualified expense to reduce a month-start balance to the limit
+  period: 2026-05
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    bank_account_assets:
+      2026: 11_950
+    ri_msp_resource_reduction_expenses: 2_000
+  output:
+    msp_asset_eligible: true
+
+- name: Rhode Island excludes an applicant one dollar over the limit after allowable spending
+  period: 2026-05
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    bank_account_assets:
+      2026: 11_951
+    ri_msp_resource_reduction_expenses: 2_000
+  output:
+    msp_asset_eligible: false
+
+- name: An allowable Rhode Island resource payment is deducted only in its month
+  period: 2026-05
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    bank_account_assets:
+      2026: 11_950
+    ri_msp_resource_reduction_expenses:
+      2026-04: 2_000
+  output:
+    msp_asset_eligible: false
