@@ -7,7 +7,7 @@ class capped_count_cdcc_eligible(Variable):
     label = "Capped child/dependent care eligiable count"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/21#c",
+        "https://uscode.house.gov/us/usc/t26/s21/#c",
         "https://www.law.cornell.edu/uscode/text/26/21#d_1",
     )
 

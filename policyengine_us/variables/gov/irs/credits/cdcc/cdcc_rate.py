@@ -7,7 +7,7 @@ class cdcc_rate(Variable):
     label = "CDCC credit rate"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21#a_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/#a-2"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.credits.cdcc
