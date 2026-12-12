@@ -7,7 +7,10 @@ class meets_snap_categorical_eligibility(Variable):
     label = "SNAP categorical eligibility"
     documentation = "Whether this SPM unit is eligible for SNAP benefits via participation in other programs"
     definition_period = MONTH
-    reference = "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm"
+    reference = (
+        "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
+        "https://pamms.dhs.ga.gov/dfcs/snap/3210/#_households_not_eligible_for_categorical_eligibility",
+    )
 
     def formula(spm_unit, period, parameters):
         programs = parameters(period).gov.usda.snap.categorical_eligibility
@@ -15,8 +18,14 @@ class meets_snap_categorical_eligibility(Variable):
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         all_members_receive_ssi = spm_unit.all(receives_ssi)
-        return (
+        receives_qualifying_benefit = (
             all_members_receive_ssi
             | (add(spm_unit, period, spm_level_programs) > 0)
             | spm_unit("receives_tanf", period)
         )
+        # Georgia disqualifies the unit only when its head is work-sanctioned.
+        georgia = spm_unit.household("state_code", period.this_year) == StateCode.GA
+        sanctioned_head = person("is_household_head", period) & ~person(
+            "meets_snap_general_work_requirements", period
+        )
+        return receives_qualifying_benefit & ~(georgia & spm_unit.any(sanctioned_head))
