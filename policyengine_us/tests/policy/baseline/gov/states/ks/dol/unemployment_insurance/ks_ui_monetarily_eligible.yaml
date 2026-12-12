@@ -39,7 +39,7 @@
     people:
       person:
         age: 35
-        ks_ui_high_quarter_wages: 10000
+        ks_ui_high_quarter_wages: 30000
         ks_ui_base_period_wages: 30000
         ks_ui_quarters_with_wages: 1
     households:
@@ -57,7 +57,7 @@
       person:
         age: 35
         ks_ui_high_quarter_wages: 10000
-        ks_ui_base_period_wages: 30000
+        ks_ui_base_period_wages: 20000
         ks_ui_quarters_with_wages: 2
     households:
       household:
@@ -67,3 +67,344 @@
     people:
       person:
         ks_ui_monetarily_eligible: true
+
+# Wage-record consistency checks, separate from statutory monetary eligibility.
+
+- name: zero quarter wages with fixture base-period wages
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 0
+        ks_ui_second_high_quarter_wages: 0
+        ks_ui_base_period_wages: 30_000
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # H = $0 and B = $30,000; WBA would be the $159 minimum, and
+    # $30,000 >= 30 x $159 = $4,770 with 3 >= 2 quarters.
+    # H > 0 fails, so eligibility gates weekly payable and annual UI to $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: zero quarter wages with high base-period wages
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 0
+        ks_ui_second_high_quarter_wages: 0
+        ks_ui_base_period_wages: 100_000
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # H = $0; $100,000 >= 30 x $159 = $4,770 and 3 >= 2 quarters.
+    # The inconsistent record gates weekly payable and annual UI to $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: smallest high quarter consistent with monetary eligibility
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 1_192.50
+        ks_ui_base_period_wages: 4_770
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # H > 0 at one cent cannot qualify: B <= 4 x $0.01 < $4,770.
+    # H = $4,770 / 4 = $1,192.50 is the smallest eligible H.
+    # $1,192.50 x 4.25% = $50.68, raised to the $159 minimum.
+    # B = 30 x $159 = $4,770; 4 >= 2 quarters.
+    ks_ui_weekly_benefit_amount: 159
+    ks_ui_monetarily_eligible: true
+    # min(16 x $159 = $2,544, floor($4,770 / 3)) = $1,590.
+    ks_ui: 1_590
+
+- name: high quarter and one cent in another quarter
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 20_000.01
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = H + $0.01 is the nearest realizable two-quarter record to B = H.
+    # WBA = min($850, $637) = $637; B >= 30 x $637 = $19,110; 2 >= 2.
+    ks_ui_weekly_benefit_amount: 637
+    ks_ui_monetarily_eligible: true
+    # min(16 x $637 = $10,192, floor($20,000.01 / 3)) = $6,666.
+    ks_ui: 6_666
+
+- name: base-period wages equal high-quarter wages in two paid quarters
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # WBA = min($850, $637) = $637; B >= 30 x $637 = $19,110 and 2 >= 2
+    # pass the statutory tests. A second paid quarter adds at least a cent,
+    # so B = H is no real record and both payments are $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: three paid quarters with one cent outside the high quarter
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 20_000.01
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = $20,000.01 clears 30 x $637 = $19,110 and 3 >= 2, but the two
+    # paid quarters besides the high quarter need at least a cent each, which
+    # takes $20,000.02, so both payments are $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: three paid quarters with two cents outside the high quarter
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 20_000.02
+        ks_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # A cent in each of two more quarters. WBA = $637; B >= $19,110; 3 >= 2.
+    ks_ui_weekly_benefit_amount: 637
+    ks_ui_monetarily_eligible: true
+    # min(16 x $637 = $10,192, floor($20,000.02 / 3)) = $6,666.
+    ks_ui: 6_666
+
+- name: base-period wages one cent below high-quarter wages
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 20_000
+        ks_ui_base_period_wages: 19_999.99
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = $19,999.99 < H = $20,000. WBA would be capped at $637,
+    # and B >= 30 x $637 = $19,110 with 2 >= 2 quarters.
+    # H <= B fails, gating weekly payable and annual UI to $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: base-period wages equal four high quarters
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 40_000
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = 4 x H = Q x H = $40,000 and Q = 4 at its upper bound.
+    # WBA = $10,000 x 4.25% = $425; B >= 30 x $425 = $12,750; 4 >= 2.
+    ks_ui_weekly_benefit_amount: 425
+    ks_ui_monetarily_eligible: true
+    # min(16 x $425 = $6,800, floor($40,000 / 3)) = $6,800.
+    ks_ui: 6_800
+
+- name: base-period wages one cent above four high quarters
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 40_000.01
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = $40,000.01 > 4 x H = Q x H = $40,000.
+    # WBA would be $425; B >= 30 x $425 = $12,750 and 4 >= 2.
+    # The consistency check alone gates weekly payable and annual UI to $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: base-period wages equal two high quarters
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = Q x H = $20,000. WBA = $10,000 x 4.25% = $425.
+    # B >= 30 x $425 = $12,750; 2 >= 2 quarters.
+    ks_ui_weekly_benefit_amount: 425
+    ks_ui_monetarily_eligible: true
+    # min(16 x $425 = $6,800, floor($20,000 / 3)) = $6,666.
+    ks_ui: 6_666
+
+- name: base-period wages one cent above two high quarters
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 20_000.01
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = $20,000.01 > Q x H = $20,000 but B <= 4 x H = $40,000.
+    # WBA would be $425; B >= 30 x $425 = $12,750 and 2 >= 2.
+    # B <= Q x H alone fails, gating weekly payable and annual UI to $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: five quarters with wages
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 5
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # H <= $20,000 <= 4 x H = $40,000 and B <= 5 x H.
+    # WBA would be $425; B >= 30 x $425 = $12,750 and 5 >= 2.
+    # Q = 5 is one quarter above 4, gating weekly payable and annual UI to $0.
+    ks_ui_monetarily_eligible: false
+    ks_ui_weekly_payable: 0
+    ks_ui: 0
+
+- name: four equal high-earning quarters with float32 rounding
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 41_666.67
+        ks_ui_base_period_wages: 166_666.68
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # B = 4 x $41,666.67 = $166,666.68. Float32 stores B as
+    # $166,666.6875, read as $166,666.69; the helper allows the extra cent.
+    # $41,666.67 x 4.25% = $1,770.83, capped at $637.
+    # B >= 30 x $637 = $19,110; 4 >= 2 quarters.
+    ks_ui_weekly_benefit_amount: 637
+    ks_ui_monetarily_eligible: true
+    # min(16 x $637 = $10,192, floor($166,666.68 / 3)) = $10,192.
+    ks_ui: 10_192
+
+- name: high quarter one cent below the smallest that fits the base-period wages
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 1_192.49
+        ks_ui_base_period_wages: 4_770
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # WBA = max($1,192.49 x 4.25%, $159) = $159, so B = $4,770 >= 30 x $159
+    # and 4 >= 2 quarters: the statutory tests pass. B > 4H = $4,769.96, so
+    # consistency alone rejects the record.
+    ks_ui_monetarily_eligible: false
+    ks_ui: 0
+
+- name: base-period wages two cents above four high quarters exceed the float32 allowance
+  period: 2026
+  input:
+    people:
+      person:
+        ks_ui_high_quarter_wages: 41_666.67
+        ks_ui_base_period_wages: 166_666.70
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person]
+        state_code: KS
+  output:
+    # WBA = $637, B >= 30 x $637 and 4 >= 2 quarters, so the statutory tests
+    # pass. Float32 stores B as $166,666.703125, read as $166,666.70, two
+    # cents above 4 x $41,666.67 and past the one-cent reading allowance, so
+    # consistency alone rejects the record.
+    ks_ui_monetarily_eligible: false
+    ks_ui: 0
