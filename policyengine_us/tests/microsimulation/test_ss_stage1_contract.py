@@ -11,6 +11,7 @@ and frozen out of the cycle collector, so each release walks only what its
 case made.
 """
 
+import collections
 import gc
 import re
 
@@ -811,6 +812,11 @@ OTHER_SIZES = {
     "minus one year added": (
         lambda simulation: simulation.calculate_add(PREFIX, "year:2029:-1")
     ),
+    "no years added, by a name of another string type": (
+        lambda simulation: simulation.calculate_add(
+            collections.UserString(PREFIX), "year:2029:0"
+        )
+    ),
 }
 
 
@@ -827,6 +833,13 @@ def week():
     from policyengine_core.periods import Instant, Period
 
     return Period(("week", Instant((2029, 1, 1)), 1))
+
+
+class UnhashableName(str):
+    """A string name that cannot be hashed: core binds a call before it
+    looks the name up."""
+
+    __hash__ = None
 
 
 # Calls the hooks pass to core, each as ``(method, call)``, where
@@ -879,6 +892,18 @@ AS_CORE = {
         "_calculate",
         lambda function, simulation: function(simulation, PREFIX, week()),
     ),
+    "an add by an unhashable name and a keyword core does not take": (
+        "calculate_add",
+        lambda function, simulation: function(
+            simulation, UnhashableName(PREFIX), 2029, extra=1
+        ),
+    ),
+    "a divide by an unhashable name and a keyword core does not take": (
+        "calculate_divide",
+        lambda function, simulation: function(
+            simulation, UnhashableName(PREFIX), "2029-07", extra=1
+        ),
+    ),
     **{
         f"{entry}, through the option method": (
             f"calculate_{'divide' if 'divided' in entry else 'add'}",
@@ -913,18 +938,29 @@ def stage1_hook(method):
     return function
 
 
-def answer(call, people=PUBLIC_2029):
-    """``call(simulation)`` on a household of ``people`` with the switch off:
-    an array, or the exception's type and message."""
+def answer(call, people=PUBLIC_2029, system=None):
+    """``call(simulation)`` on a household of ``people``, with the switch off
+    on every date unless ``system`` is given: what it returns, with its type
+    and dtype, or the exception's type and message and the types of the
+    exceptions it was raised during (its context) and from (its cause)."""
     from policyengine_us import Simulation
     from policyengine_us.system import system as main
 
-    simulation = Simulation(situation=situation(people), tax_benefit_system=main)
+    simulation = Simulation(
+        situation=situation(people), tax_benefit_system=system or main
+    )
     try:
-        return ("array", np.asarray(call(simulation)).tolist())
+        result = call(simulation)
+        values = np.asarray(result)
+        return ("array", type(result), values.dtype.str, values.tolist())
     except Exception as error:
-        # Two fresh simulations differ only in where they sit in memory.
-        return (type(error), re.sub(r" at 0x[0-9a-f]+", " at 0x", str(error)))
+        return (
+            type(error),
+            # Two fresh simulations differ only in where they sit in memory.
+            re.sub(r" at 0x[0-9a-f]+", " at 0x", str(error)),
+            type(error.__context__),
+            type(error.__cause__),
+        )
     finally:
         del simulation
         gc.collect()
@@ -939,6 +975,54 @@ def test_with_the_switch_off_each_hooked_call_is_answered_as_before(entry):
     hooked = stage1_hook(method)
     before = answer(lambda simulation: call(hooked.__wrapped__, simulation))
     assert answer(lambda simulation: call(hooked, simulation)) == before
+
+
+# Periods off at their start that reach no calendar year in which the
+# switch changes, each with the dated system it meets: a week (a unit core
+# does not define) and minus one month before a switch that turns on July 1,
+# 2029, and from August 2029, after one that turns off July 1, no months, no
+# days, minus one month and a week.
+# Each is built, as ``calculate`` passes a period to ``_calculate``.
+OUT_OF_REACH = {
+    "a week in 2028": ("turns on July 1", Period(("week", Instant((2028, 1, 1)), 1))),
+    "minus one month from January 2028": (
+        "turns on July 1",
+        core_period("month:2028-01:-1"),
+    ),
+    "no months from August": ("turns off July 1", core_period("month:2029-08:0")),
+    "no days from August 1": ("turns off July 1", core_period("day:2029-08-01:0")),
+    "minus one month from August": (
+        "turns off July 1",
+        core_period("month:2029-08:-1"),
+    ),
+    "a week from August 1": (
+        "turns off July 1",
+        Period(("week", Instant((2029, 8, 1)), 1)),
+    ),
+}
+
+
+@pytest.mark.parametrize("entry", OUT_OF_REACH)
+@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
+def test_a_switch_change_in_a_year_a_period_does_not_reach_leaves_it_to_core(
+    dated_systems, method, entry
+):
+    """With the switch off at a period's start, the hook refuses a request
+    only for a change in a calendar year the period reaches. A period of a
+    unit core does not define, or of a size below one, reaches none, so
+    each hook answers it as the method it wraps does, where the switch turns
+    on or off July 1 in another year or the same one."""
+    change, period = OUT_OF_REACH[entry]
+    hooked = stage1_hook(method)
+    system = dated_systems[change]
+    before = answer(
+        lambda simulation: hooked.__wrapped__(simulation, PREFIX, period),
+        system=system,
+    )
+    assert (
+        answer(lambda simulation: hooked(simulation, PREFIX, period), system=system)
+        == before
+    )
 
 
 def test_each_hook_binds_a_call_as_the_method_it_wraps():
@@ -1113,7 +1197,14 @@ def kind(period):
 )
 @given(
     name=st.sampled_from(
-        (*sorted(SWITCH_READERS), None, 1, ["social_security_retirement"])
+        (
+            *sorted(SWITCH_READERS),
+            None,
+            1,
+            ["social_security_retirement"],
+            collections.UserString("social_security_retirement"),
+            UnhashableName("social_security_retirement"),
+        )
     ),
     period=drawn_periods(),
     household=st.sampled_from(("public amount", "data-year inputs")),
@@ -1161,8 +1252,8 @@ def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
     finally:
         if checked is not None:
             hooks._check_or_pass = checked
-    reader = isinstance(name, str) and name in SWITCH_READERS
-    event(f"name: {'a switch reader' if reader else type(name).__name__}")
+    reader = any(name == known for known in SWITCH_READERS)
+    event(f"name: {type(name).__name__}{', a switch reader' if reader else ''}")
     event(f"period: {kind(period)}")
     event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
     if checked is not None:

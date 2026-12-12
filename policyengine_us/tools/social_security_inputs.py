@@ -1290,32 +1290,34 @@ def _install_stage1_check(CoreSimulation):
     switch that changes value on a day other than January 1, in a calendar
     year the request covers, is refused first, whatever its value at the
     request's start (``_check_or_pass``). The call reaches the wrapper
-    beneath exactly as made; one it would not bind is passed on unchecked.
-    With the switch off this is a bind and a type and set-membership test,
-    and for those names a read of the switch's dates and, for a watched
-    name, of its value at the request's start."""
+    beneath exactly as made; one it would not bind is passed on unchecked,
+    once the binder's error is handled, so the wrapper's own error leaves
+    alone. With the switch off this is a bind and a comparison of the name
+    (``_among``), and for those names a read of the switch's dates and, for
+    a watched name, of its value at the request's start."""
     inner = CoreSimulation._calculate
 
     @wraps(inner)
     def calculate(*args, **kwargs):
         try:
-            simulation, name, period = _as_calculate_binds(*args, **kwargs)
+            bound = _as_calculate_binds(*args, **kwargs)
         except TypeError:
-            return inner(*args, **kwargs)
-        if (
-            isinstance(name, str)
-            and name in STAGE1_SWITCH_READERS
-            and period is not None
-            and _enabled(simulation)
-            # A loader routes public amounts to their source after storing
-            # them; nothing is checked until they have moved.
-            and _initial_social_security_writes.get() is None
-        ) and _check_or_pass(simulation, name, period):
-            from policyengine_us.tools.social_security.data_year_projection import (
-                check_stage1_contract,
-            )
+            bound = None
+        if bound is not None:
+            simulation, name, period = bound
+            if (
+                _among(name, STAGE1_SWITCH_READERS)
+                and period is not None
+                and _enabled(simulation)
+                # A loader routes public amounts to their source after
+                # storing them; nothing is checked until they have moved.
+                and _initial_social_security_writes.get() is None
+            ) and _check_or_pass(simulation, name, period):
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    check_stage1_contract,
+                )
 
-            check_stage1_contract(simulation, period, arrays=False)
+                check_stage1_contract(simulation, period, arrays=False)
         return inner(*args, **kwargs)
 
     CoreSimulation._calculate = calculate
@@ -1327,10 +1329,25 @@ def _install_stage1_check(CoreSimulation):
         )
 
 
+def _among(name, names):
+    """Whether ``name`` equals one of ``names``, compared as main's hook
+    compares a name with a tuple. Core finds a variable by a name that
+    hashes and compares equal to its own, so every name core reads as one
+    of ``names`` counts, whatever its type; a name none equals, or one that
+    cannot be compared, is no match rather than an error."""
+    try:
+        return any(name == known for known in names)
+    except Exception:
+        return False
+
+
 def _on_at_start(simulation, period):
-    """The switch on the first day of ``period``. Where the hook cannot read
-    it there, the switch is off if it is off on every date, and otherwise the
-    read's error leaves, as an error the hook meets with the switch on does."""
+    """The switch on the first day of ``period``, read as the formulas read
+    it (``projection_on``): a tree without the switch, a lookup core refuses
+    with ``ParameterNotFoundError``, and a period whose first day no date can
+    hold read as off. Where the read raises anything else, the switch is off if it is
+    off on every date, and otherwise the read's error leaves, as an error
+    the hook meets with the switch on does."""
     try:
         return projection_on_at_start(simulation, period)
     except Exception:
@@ -1354,7 +1371,7 @@ def _check_or_pass(simulation, name, period):
     core as made: any other exception the switch scan raises is dropped, so
     core answers, or raises its own error, as on main. The refusal itself
     only formats the day the scan returns."""
-    watched = name in STAGE1_WATCHED
+    watched = _among(name, STAGE1_WATCHED)
     on = watched and _on_at_start(simulation, period)
     try:
         change = switch_change_after_january_1(simulation, period)
@@ -1391,32 +1408,31 @@ def _check_as_asked(inner, divide):
     asked touches, and, with the switch on at its start, a watched name
     accepts only the calendar shapes ``check_option_request`` lists
     (``_check_or_pass``). The call reaches core exactly as made; one core
-    would not bind is passed on unchecked, so core raises its own error.
-    With the switch off this is a type and set-membership test, and for
-    those names a read of the switch's dates and, for a watched name, of its
-    value at the period's start."""
+    would not bind is passed on unchecked, once the binder's error is
+    handled, so core's own error leaves alone. With the switch off this is
+    a bind and a comparison of the name (``_among``), and for those names a
+    read of the switch's dates and, for a watched name, of its value at the
+    period's start."""
 
     @wraps(inner)
     def option(*args, **kwargs):
-        variable_name = args[1] if len(args) > 1 else kwargs.get("variable_name")
-        if not (
-            isinstance(variable_name, str) and variable_name in STAGE1_SWITCH_READERS
-        ):
-            return inner(*args, **kwargs)
         try:
-            simulation, variable_name, period = _as_core_binds(*args, **kwargs)
+            bound = _as_core_binds(*args, **kwargs)
         except TypeError:
-            return inner(*args, **kwargs)
-        if (
-            period is not None
-            and _enabled(simulation)
-            and _initial_social_security_writes.get() is None
-        ) and _check_or_pass(simulation, variable_name, period):
-            from policyengine_us.tools.social_security.data_year_projection import (
-                check_option_request,
-            )
+            bound = None
+        if bound is not None:
+            simulation, variable_name, period = bound
+            if (
+                _among(variable_name, STAGE1_SWITCH_READERS)
+                and period is not None
+                and _enabled(simulation)
+                and _initial_social_security_writes.get() is None
+            ) and _check_or_pass(simulation, variable_name, period):
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    check_option_request,
+                )
 
-            check_option_request(period, divide=divide)
+                check_option_request(period, divide=divide)
         return inner(*args, **kwargs)
 
     return option

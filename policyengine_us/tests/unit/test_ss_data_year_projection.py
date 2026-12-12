@@ -148,6 +148,59 @@ def test_a_switch_change_counts_off_january_1_where_the_value_changes():
     assert change(bare, 2029) is None
 
 
+def test_a_switch_change_counts_only_in_years_a_period_reaches():
+    """A period of a unit core does not define, or of a size other than a
+    whole number from one, reaches no calendar year the scan can bound, so a
+    change in any year is none for it, whatever core's last day for it. A
+    period too long to end by 9999 is scanned through 9999 without core's
+    last-day arithmetic, which counts months one at a time."""
+    from types import SimpleNamespace
+
+    from policyengine_core.parameters import Parameter
+    from policyengine_core.periods import Instant, Period
+
+    from policyengine_us.tools.social_security.stage1_gate import (
+        switch_change_after_january_1 as change,
+    )
+
+    class LastDayRead(RuntimeError):
+        pass
+
+    class Unended(Period):
+        """A period whose last day the scan must not compute."""
+
+        @property
+        def stop(self):
+            raise LastDayRead(f"the scan computed the last day of {tuple(self)}")
+
+    switch = Parameter(
+        "switch",
+        {"0000-01-01": False, "2029-07-01": True, "5000-07-01": False},
+    )
+    held = SimpleNamespace(project_reported_social_security_retirement=switch)
+    simulation = SimpleNamespace(
+        tax_benefit_system=SimpleNamespace(
+            parameters=SimpleNamespace(gov=SimpleNamespace(simulation=held))
+        )
+    )
+    unbounded = {
+        "a week": ("week", (2028, 1, 1), 1),
+        "a quarter": ("quarter", (2028, 1, 1), 1),
+        "no months": ("month", (2029, 8, 1), 0),
+        "no days": ("day", (2029, 8, 1), 0),
+        "no years": ("year", (2029, 1, 1), 0),
+        "minus one month": ("month", (2028, 1, 1), -1),
+        "an infinite number of months": ("month", (2030, 1, 1), float("inf")),
+        "a month and a half": ("month", (2030, 1, 1), 1.5),
+    }
+    for case, (unit, start, size) in unbounded.items():
+        assert change(simulation, Unended((unit, Instant(start), size))) is None, case
+    for unit in ("year", "month", "day"):
+        long = Unended((unit, Instant((2030, 1, 1)), 10**15))
+        assert change(simulation, long) == "5000-07-01", unit
+    assert change(simulation, "month:2029-08:1") == "2029-07-01"
+
+
 def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
     """Outside the gate and the hook, only variables in ``SWITCH_READERS``
     read the switch (through a gate function under any name it is imported

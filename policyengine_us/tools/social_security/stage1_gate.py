@@ -5,7 +5,8 @@ run is main's run, and this module holds the only code the projection adds
 to it: for a variable whose formula reads the switch, the hook's read of the
 switch at its dates over the calendar years a request covers and, for a
 watched name, at the request's start (neither for a period whose first day
-no date can hold); each of those formulas' read of its value
+no date can hold, and no dates for a period whose last calendar year the
+scan cannot bound); each of those formulas' read of its value
 (``projection_on``); and a lookup of whether any data-year input is stored.
 Nothing in ``data_year_projection`` runs then, except its check of stored
 data-year inputs (``check_switch_off_inputs``), and only where one is
@@ -14,9 +15,11 @@ a run calculates, is neither off nor on for that year, and the hook refuses
 the calculation.
 """
 
+import operator
 from datetime import date, timedelta
 
 from policyengine_core.errors import ParameterNotFoundError
+from policyengine_core.periods import DAY, ETERNITY, MONTH, YEAR
 from policyengine_core.periods import period as to_period
 from policyengine_core.simulations.simulation import _untraced
 
@@ -84,19 +87,18 @@ def switch_change_after_january_1(simulation, period):
     day counts, and neither a date that sets the value already in effect nor
     an entry core never reads (one another entry for the same date shadows)
     does. A tree without the switch, and a period whose first day no date can
-    hold, have no change. A period whose last day core cannot compute, such
-    as one of a unit core does not define, is scanned through 9999, as one
-    that ends after 9999 is, and core then raises its own error for it.
+    hold, have no change. Nor does a period whose last calendar year the
+    scan cannot bound (``last_year_scanned``). A period that ends after 9999
+    is scanned through 9999.
     """
     period = to_period(period)
     try:
         first_year = period.start.date.year
     except (ValueError, OverflowError):
         return None
-    try:
-        last_year = min(period.stop.year, 9999)
-    except (ValueError, OverflowError, AssertionError):
-        last_year = 9999
+    last_year = last_year_scanned(period, first_year)
+    if last_year is None:
+        return None
     try:
         switch = simulation.tax_benefit_system.parameters.gov.simulation
         switch = switch.project_reported_social_security_retirement
@@ -116,6 +118,35 @@ def switch_change_after_january_1(simulation, period):
         if bool(switch(day)) != bool(switch(before)):
             return day
     return None
+
+
+def last_year_scanned(period, first_year):
+    """The calendar year of ``period``'s last day, through 9999, where
+    ``first_year`` is that of its first.
+
+    None for a period of a unit core does not define, or of a size other
+    than a whole number from one: such a period reaches no calendar year the
+    scan can bound. Core refuses it, or calculates each year it reaches
+    through the hook, with a period of its own. Eternity, and a period too
+    long to end by 9999, give 9999 without core's last-day arithmetic, which
+    counts months one at a time."""
+    if period.unit == ETERNITY:
+        return 9999
+    if period.unit not in (YEAR, MONTH, DAY):
+        return None
+    try:
+        size = operator.index(period.size)
+    except TypeError:
+        return None
+    if size < 1:
+        return None
+    years_left = 10_000 - first_year
+    if size > {YEAR: 1, MONTH: 12, DAY: 366}[period.unit] * years_left:
+        return 9999
+    try:
+        return min(period.stop.year, 9999)
+    except OverflowError:
+        return 9999
 
 
 def switch_ever_on(simulation):
