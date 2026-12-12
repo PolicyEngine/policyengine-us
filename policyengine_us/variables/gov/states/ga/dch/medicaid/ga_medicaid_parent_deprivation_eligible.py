@@ -1,8 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dch.medicaid._caretakers import (
+    ga_medicaid_caretakers_of,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
-    household_member_indices,
 )
 
 
@@ -81,10 +83,4 @@ class ga_medicaid_parent_deprivation_eligible(Variable):
         )
         child = person("is_medicaid_dependent_child", period)
         deprived_child = child & (absent | incapacity | unemployed)
-        tax_unit = person.tax_unit.reference_entity.members_entity_id
-        cares_for_deprived_child = person.filled_array(False, dtype=bool)
-        for member in household_member_indices(person):
-            cares_for_deprived_child = cares_for_deprived_child | (
-                (member >= 0) & (tax_unit[member] == tax_unit) & deprived_child[member]
-            )
-        return cares_for_deprived_child
+        return ga_medicaid_caretakers_of(person, period, deprived_child)

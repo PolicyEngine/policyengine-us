@@ -8,9 +8,11 @@
     people:
       person1:
         age: 35
+        monthly_hours_worked: 120
         is_tax_unit_head: true
       person2:
         age: 33
+        monthly_hours_worked: 120
         is_tax_unit_spouse: true
       person3:
         age: 8
@@ -24,8 +26,7 @@
         state_code: GA
   output:
     is_medicaid_caretaker_of_dependent_child: [true, true, false]
-    # Georgia's parent and caretaker relative group requires a deprived
-    # child, which married parents do not have.
+    # Both parents work over Georgia's 100-hour unemployment limit.
     is_parent_for_medicaid_nfc: [false, false, false]
 
 - name: Case 2, parents whose only child has reached Georgia's dependent child age limit of 19 are not caretakers.

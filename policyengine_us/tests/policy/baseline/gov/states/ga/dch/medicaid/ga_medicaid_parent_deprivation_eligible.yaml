@@ -95,3 +95,44 @@
       home: {members: [person1, person2, person3], state_code: GA}
   output:
     is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Co-resident Georgia parents on separate returns qualify while an unrelated housemate does not
+  period: 2026
+  input:
+    people:
+      parent1: {age: 39, person_id: 11, tax_unit_role_input: HEAD, monthly_hours_worked: 70}
+      parent2: {age: 37, person_id: 22, tax_unit_role_input: HEAD, monthly_hours_worked: 90}
+      child: {age: 8, parent_1_id: 11, parent_2_id: 22, tax_unit_role_input: DEPENDENT}
+      housemate: {age: 34, tax_unit_role_input: HEAD}
+    tax_units:
+      first: {members: [parent1, child], filing_status: SEPARATE, cohabitating_spouses: true}
+      second: {members: [parent2], filing_status: SEPARATE, cohabitating_spouses: true}
+      other: {members: [housemate]}
+    marital_units:
+      parents: {members: [parent1, parent2]}
+      child: {members: [child]}
+      housemate: {members: [housemate]}
+    households:
+      home: {members: [parent1, parent2, child, housemate], state_code: GA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, true, false, false]
+    ga_medicaid_parent_deprivation_eligible: [true, true, false, false]
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD, NONE]
+
+- name: A Georgia parent and co-resident spouse on another return care for a child whose other parent is absent
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 11, tax_unit_role_input: HEAD}
+      spouse: {age: 44, person_id: 22, tax_unit_role_input: HEAD}
+      child: {age: 7, parent_1_id: 11, parent_2_id: 33, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      first: {members: [parent, child], filing_status: SEPARATE, cohabitating_spouses: true}
+      second: {members: [spouse], filing_status: SEPARATE, cohabitating_spouses: true}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
