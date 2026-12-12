@@ -1,3 +1,11 @@
+## [2.222.14] - 2026-12-12
+
+### Fixed
+
+- Apply North Carolina's individual income tax rates of 3.49% for 2027–2029, 3.24% for 2030–2032 and 2.99% from 2033.
+- Stop subtracting Supplemental Security Income from payroll taxes when calculating the refundable Child Tax Credit for Puerto Rico residents.
+
+
 ## [2.222.13] - 2026-12-12
 
 ### Fixed
