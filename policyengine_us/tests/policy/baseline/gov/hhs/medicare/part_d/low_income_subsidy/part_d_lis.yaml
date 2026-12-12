@@ -160,3 +160,34 @@
     part_d_lis_deemed_eligible: true
     part_d_lis_automatic_enrollment: false
     part_d_lis: 2_045
+
+- name: First dated automatic award, earlier application and prior-year carryover.
+  period: 2026
+  input:
+    state_code: [TX, TX, TX, TX, TX]
+    medicare_enrolled: [true, true, true, true, true]
+    medicare_part_d_enrolled: [true, true, true, true, true]
+    medicaid_enrolled: [false, false, false, false, false]
+    msp_eligible: [false, false, false, false, false]
+    ssi:
+      2026-12: [60, 0, 0, 0, 0]
+      2026: [60, 0, 0, 0, 0]
+    msp:
+      2026-12: [0, 0, 100, 0, 0]
+      2026: [0, 0, 100, 0, 0]
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-06: [false, false, false, true, false]
+      2026-07: [false, false, false, false, true]
+      2026-12: [false, true, false, false, false]
+    part_d_lis_application_month: [0, 4, 0, 0, 0]
+    part_d_lis_deemed_in_second_half:
+      2025: [false, false, true, false, false]
+    takes_up_part_d_lis_if_eligible: [true, true, false, true, false]
+    bank_account_assets: [50_000, 0, 0, 0, 0]
+  output:
+    part_d_lis_first_deemed_month: [12, 12, 12, 6, 7]
+    part_d_lis_automatic_enrollment: [true, true, true, true, true]
+    part_d_lis_deemed_in_second_half: [true, true, true, false, true]
+    # The 2026 average is $104.50 per month. The second person qualifies by
+    # application in April, and the third has carryover from the prior year.
+    part_d_lis: [104.50, 940.50, 1_254, 731.50, 627]

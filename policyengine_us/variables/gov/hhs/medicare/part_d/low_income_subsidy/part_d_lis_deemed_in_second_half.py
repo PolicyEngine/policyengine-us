@@ -1,10 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import earliest_input_year
 from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
-    dated_ssi_receipt,
-    full_benefit_medicaid_enrolled,
+    first_deemed_month,
     lis_residence_eligible,
-    reported_msp_participation,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
+    annual_input,
 )
 
 
@@ -16,7 +17,7 @@ class part_d_lis_deemed_in_second_half(Variable):
         "Deeming in the second half of a year carries into the next year. "
         "Supply the determination if it is known. The default uses annual "
         "Medicare and full-benefit Medicaid enrollment and July through "
-        "December SSI or reported Medicare Savings Program payments. "
+        "December SSI receipt, confirmed section 1619(b) status, or reported MSP payments. "
         "Annual SSI and MSP totals leave payment dates unknown."
     )
     definition_period = YEAR
@@ -36,9 +37,12 @@ class part_d_lis_deemed_in_second_half(Variable):
         if not medicare.any():
             return medicare
         second_half = period.start.offset(6, MONTH).period(MONTH, 6)
-        medicaid = full_benefit_medicaid_enrolled(person, period)
-        ssi = dated_ssi_receipt(person, second_half)
-        msp = reported_msp_participation(
-            person, second_half, require_monthly_report=True
-        )
-        return medicare & (medicaid | ssi | msp)
+        # A reported first determination in this half establishes carryover
+        # even without a separately reported payment.
+        reported = annual_input(person, period, "part_d_lis_first_deemed_month")
+        dated = first_deemed_month(person, second_half, dated_only=True) > 0
+        if reported is not None:
+            dated = dated | (
+                (reported >= second_half.start.month) & (reported <= MONTHS_IN_YEAR)
+            )
+        return medicare & dated

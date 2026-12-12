@@ -58,29 +58,30 @@ def full_benefit_medicaid_enrolled(person, period):
     return enrolled & (~state_only_route | title_xix)
 
 
-def dated_ssi_receipt(person, period):
-    """Use monthly SSI amounts except those allocated from an annual input."""
-    receives_ssi = person.filled_array(False)
+def first_deemed_month(person, period, *, dated_only):
+    """First qualifying month in this period, or zero if none is known."""
+    medicaid = full_benefit_medicaid_enrolled(person, period.this_year)
+    # Full-benefit Medicaid enrollment is annual, so treat it as continuing
+    # throughout the year unless the caller supplies a determination.
+    first = np.where(medicaid, period.start.month, 0)
     for month in period.get_subperiods(MONTH):
-        received_payment = person("ssi", month) > 0
-        if received_payment.any():
-            allocated = payment_allocation(person, month, "ssi")
+        if np.all(first == 1) or (dated_only and np.all(first > 0)):
+            break
+        qualifies = person("medicaid_ltss_has_section_1619b_ssi_status", month)
+        for name, payment in (
+            ("ssi", person("ssi", month)),
+            ("msp", monthly_input(person, month, "msp")),
+        ):
+            if payment is None or not np.any(payment > 0):
+                continue
+            positive = payment > 0
+            allocated = payment_allocation(person, month, name)
             if allocated is not None:
-                received_payment &= ~allocated
-        receives_ssi |= received_payment
-    return receives_ssi
-
-
-def reported_msp_participation(person, period, *, require_monthly_report=False):
-    """Find reported MSP payments, using dated evidence where timing matters."""
-    participates = person.filled_array(False)
-    for month in period.get_subperiods(MONTH):
-        payment = monthly_input(person, month, "msp")
-        if payment is not None:
-            received_payment = payment > 0
-            if require_monthly_report and received_payment.any():
-                allocated = payment_allocation(person, month, "msp")
-                if allocated is not None:
-                    received_payment &= ~allocated
-            participates |= received_payment
-    return participates
+                # An undated annual total establishes participation in the
+                # current year, but cannot establish second-half receipt.
+                if not dated_only:
+                    first = np.where(positive & allocated, 1, first)
+                positive = positive & ~allocated
+            qualifies = qualifies | positive
+        first = np.where((first == 0) & qualifies, month.start.month, first)
+    return first
