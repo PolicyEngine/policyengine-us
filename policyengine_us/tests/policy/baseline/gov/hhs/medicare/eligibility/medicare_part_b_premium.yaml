@@ -346,3 +346,61 @@
     msp_part_b_premium_coverage: 3_000
   output:
     medicare_part_b_premium: 0
+
+- name: Disjoint MSP and SSI buy-in months cover the full year's standard premium.
+  period: 2024
+  input:
+    age: 70
+    state_code: WA
+    gross_medicare_part_b_premium: 2_400
+    base_part_b_premium: 2_400
+    ssi: 0
+    msp_asset_eligible: true
+    msp_income_eligible:
+      2024-01: true
+      2024-02: true
+      2024-03: true
+      2024-04: true
+      2024-05: true
+      2024-06: true
+      2024-07: false
+      2024-08: false
+      2024-09: false
+      2024-10: false
+      2024-11: false
+      2024-12: false
+    receives_ssi:
+      2024-01: false
+      2024-02: false
+      2024-03: false
+      2024-04: false
+      2024-05: false
+      2024-06: false
+      2024-07: true
+      2024-08: true
+      2024-09: true
+      2024-10: true
+      2024-11: true
+      2024-12: true
+  output:
+    msp_part_b_premium_coverage: 1_200
+    medicaid_part_b_buy_in_premium_coverage: 1_200
+    medicare_part_b_premium: 0
+
+- name: Overlapping months pay the standard premium once and leave IRMAA with the enrollee.
+  period: 2025
+  input:
+    age: 70
+    gross_medicare_part_b_premium: 3_108
+    # Both pathways cover January, and SSI buy-in also covers February.
+    msp_part_b_premium_coverage:
+      2025-01: 185
+      2025-02: 0
+    medicaid_part_b_buy_in_premium_coverage:
+      2025-01: 185
+      2025-02: 185
+    msp_income_eligible: false
+    ssi: 0
+    receives_ssi: false
+  output:
+    medicare_part_b_premium: 2_738  # 3,108 less 2 months at $185

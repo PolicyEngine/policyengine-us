@@ -6,7 +6,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     entity = Person
     unit = USD
     label = "Medicare Part B premium paid by a state Medicaid buy-in for SSI recipients"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = "medicare_part_b_enrolled"
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
@@ -16,7 +16,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0600815001",
     )
     documentation = (
-        "Annual standard Part B premium a state pays under its Part B buy-in "
+        "Monthly standard Part B premium a state pays under its Part B buy-in "
         "agreement for an enrollee who has Medicaid as an SSI recipient, "
         "counted month by month in the months the person receives SSI. "
         "Medicare Savings Program coverage is msp_part_b_premium_coverage. "
@@ -33,10 +33,12 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
 
     def formula(person, period, parameters):
         # The Section 1634 and SSI-criteria test of is_ssi_recipient_for_medicaid.
-        state = person.household("state_code_str", period)
+        state = person.household("state_code_str", period.this_year)
         categories = parameters(period).gov.hhs.medicaid.eligibility.categories
         is_covered = categories.ssi_recipient.is_covered[state].astype(bool)
-        classified = person("medicaid_ssi_recipient_state_classification", period)
+        classified = person(
+            "medicaid_ssi_recipient_state_classification", period.this_year
+        )
         classifications = classified.possible_values
         covered_classification = (classified == classifications.SECTION_1634) | (
             classified == classifications.SSI_CRITERIA
@@ -46,14 +48,11 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # buy-in (medicare_part_b_premium_before_buy_in), so there is no cycle.
         # It tests eligibility, with no take-up step.
         ssi_medicaid_state = (is_covered & covered_classification) | person(
-            "is_209b_ssi_recipient_for_medicaid", period
+            "is_209b_ssi_recipient_for_medicaid", period.this_year
         )
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
-        monthly_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
-        coverage = 0
-        for month in period.get_subperiods(MONTH):
-            receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
-            covered = receives_ssi & ssi_medicaid_state
-            coverage += where(covered, monthly_premium, 0)
-        return coverage
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        return where(
+            receives_ssi & ssi_medicaid_state, person("base_part_b_premium", period), 0
+        )
