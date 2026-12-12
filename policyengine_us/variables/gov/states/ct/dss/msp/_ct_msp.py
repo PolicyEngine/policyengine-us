@@ -30,8 +30,11 @@ def ct_msp_income_test(person, period, parameters, tier, federal_result):
             else np.floor(monthly + 0.5)
         )
         limit = np.round(base * rate, 2)
-    earned = person("ssi_earned_income", period)
-    unearned = person("ssi_unearned_income", period)
+    # DSS budgets gross monthly dollars and cents. Converting the model's
+    # annual float32 flows can otherwise put an exact pension a fraction of a
+    # cent above a published limit. Round before the earned-income disregard.
+    earned = np.round(person("ssi_earned_income", period).astype(float), 2)
+    unearned = np.round(person("ssi_unearned_income", period).astype(float), 2)
     if p.excluded_va_pensions:
         unearned = max_(
             unearned
