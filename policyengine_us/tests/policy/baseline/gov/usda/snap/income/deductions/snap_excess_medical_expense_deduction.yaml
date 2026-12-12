@@ -1,3 +1,22 @@
+- name: Georgia's standard medical expense deduction begins in October 2015 and changes in April 2020.
+  period: 2020
+  input:
+    state_code:
+      2015: GA
+      2020: GA
+    age:
+      2015: 70
+      2020: 75
+    other_medical_expenses:
+      2015: 600
+      2020: 600
+  output:
+    snap_excess_medical_expense_deduction:
+      2015-09: 15
+      2015-10: 150
+      2020-03: 150
+      2020-04: 101
+
 - name: Default is zero, since default medical expenses are zero.
   period: 2022
   output:

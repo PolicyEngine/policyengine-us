@@ -48,7 +48,24 @@ FL:
   2021-10-01: 0
 GA:
   2010-01-01: 0
-  2021-10-01: 150
+  2015-10-01:
+    value: 150
+    metadata:
+      reference:
+        - title: FY 2016 SNAP QC Technical Documentation, Table F.4 and note a
+          href: https://snapqcdata.net/sites/default/files/2020-06/FY%202016%20Tech%20Doc.pdf#page=168
+  # Georgia dates the change to April 1; the FY2020 QC minimodel starts it in March.
+  # DFCS clarifies that the $136 standard expense gives a $101 net deduction.
+  2020-04-01:
+    value: 101
+    metadata:
+      reference:
+        - title: Georgia Division of Aging Services, 2021 Benefits Guide for Older Georgians
+          href: https://aging.georgia.gov/document/document/das-2021-benefits/download#page=12
+        - title: Georgia DFCS ADA and Section 504, Can I deduct medical expenses from my income to qualify for Food Stamps
+          href: https://dfcs.georgia.gov/adasection-504-and-civil-rights
+        - title: FY 2020 SNAP QC Technical Documentation, Table F.4
+          href: https://snapqcdata.net/sites/default/files/2022-12/FY%202020%20SNAP%20QC%20Technical%20Documentation.pdf#page=173
   2023-10-01: 136
 GU:
   2010-01-01: 0
