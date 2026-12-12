@@ -1,0 +1,15 @@
+description: The Federal Communications Commission supports standalone broadband service under Lifeline when this is true.
+values:
+  2012-08-01: false
+  # December 2, 2016 was the first eligible day in the December service month.
+  2016-12-01: true
+
+metadata:
+  period: month
+  unit: bool
+  label: Lifeline standalone broadband support in effect
+  reference:
+    - title: FCC Lifeline Modernization Order, paragraph 28
+      href: https://www.govinfo.gov/content/pkg/FR-2016-05-24/pdf/2016-11284.pdf#page=5
+    - title: FCC effective date for 47 CFR § 54.403(a)
+      href: https://www.govinfo.gov/content/pkg/FR-2016-10-03/pdf/2016-23450.pdf#page=1

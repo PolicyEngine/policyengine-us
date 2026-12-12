@@ -20,4 +20,10 @@ class lifeline_federal_base_amount(Variable):
             "lifeline_sole_provider_in_census_block", period.this_year
         )
         voice_supported = (not p.voice_only_requires_sole_provider) | sole_provider
-        return where(voice, p.amount.voice_only * voice_supported, p.amount.standard)
+        standalone_broadband = service == types.QUALIFYING_BROADBAND
+        standard_supported = ~standalone_broadband | p.standalone_broadband_in_effect
+        return where(
+            voice,
+            p.amount.voice_only * voice_supported,
+            p.amount.standard * standard_supported,
+        )

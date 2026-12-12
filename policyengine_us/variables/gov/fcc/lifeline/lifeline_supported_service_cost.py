@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.sparse_overrides import with_reported_value
 
 
 class lifeline_supported_service_cost(Variable):
@@ -19,8 +20,11 @@ class lifeline_supported_service_cost(Variable):
         types = service.possible_values
         phone = spm_unit("phone_cost", period)
         broadband = spm_unit("broadband_cost", period)
-        return select(
+        charge = select(
             [service == types.STANDALONE_VOICE, service == types.QUALIFYING_BROADBAND],
             [phone, broadband],
             default=phone + broadband,
+        )
+        return with_reported_value(
+            spm_unit, period, "lifeline_supported_service_cost", charge
         )

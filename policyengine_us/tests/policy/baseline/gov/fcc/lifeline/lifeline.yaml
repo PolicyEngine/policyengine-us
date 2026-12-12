@@ -366,3 +366,88 @@
     phone_cost: 28 * 12
   output:
     lifeline: 28 * 11
+
+- name: Standalone broadband did not qualify for Lifeline in 2015
+  period: 2015
+  input:
+    state_code: GA
+    age: 70
+    social_security_retirement: 12_500
+    lifeline_service_type: QUALIFYING_BROADBAND
+    broadband_cost: 500
+  output:
+    is_lifeline_eligible: true
+    lifeline: 0
+    broadband_cost_after_lifeline: 500
+
+- name: December 2016 adds standalone broadband without interrupting voice support
+  period: 2016
+  input:
+    people:
+      subscriber1: {age: 70, social_security_retirement: 12_500}
+      subscriber2: {age: 70, social_security_retirement: 12_500}
+    households:
+      data: {members: [subscriber1], state_code: GA}
+      voice: {members: [subscriber2], state_code: GA}
+    spm_units:
+      data:
+        members: [subscriber1]
+        lifeline_service_type: QUALIFYING_BROADBAND
+        broadband_cost: 500
+      voice:
+        members: [subscriber2]
+        lifeline_service_type: STANDALONE_VOICE
+        phone_cost: 500
+    tax_units:
+      data: {members: [subscriber1]}
+      voice: {members: [subscriber2]}
+    families:
+      data: {members: [subscriber1]}
+      voice: {members: [subscriber2]}
+  output:
+    lifeline_federal_base_amount:
+      2016-11: [0, 9.25]
+      2016-12: [9.25, 9.25]
+    lifeline: [9.25, 111]
+    broadband_cost_after_lifeline: [490.75, 0]
+
+- name: Free and discounted months leave other subscribers' charges unchanged
+  period: 2026
+  input:
+    people:
+      subscriber1: {age: 70, social_security_retirement: 12_500}
+      subscriber2: {age: 70, social_security_retirement: 12_500}
+      subscriber3: {age: 70, social_security_retirement: 12_500}
+    households:
+      free: {members: [subscriber1], state_code: GA}
+      regular: {members: [subscriber2], state_code: GA}
+      discounted: {members: [subscriber3], state_code: GA}
+    spm_units:
+      free:
+        members: [subscriber1]
+        lifeline_service_type: QUALIFYING_BROADBAND
+        broadband_cost: 120
+        lifeline_supported_service_cost: {2026-02: 0}
+      regular:
+        members: [subscriber2]
+        lifeline_service_type: QUALIFYING_BROADBAND
+        broadband_cost: 120
+      discounted:
+        members: [subscriber3]
+        lifeline_service_type: QUALIFYING_BROADBAND
+        broadband_cost: 120
+        lifeline_supported_service_cost: {2026-02: 2}
+    tax_units:
+      free: {members: [subscriber1]}
+      regular: {members: [subscriber2]}
+      discounted: {members: [subscriber3]}
+    families:
+      free: {members: [subscriber1]}
+      regular: {members: [subscriber2]}
+      discounted: {members: [subscriber3]}
+  output:
+    lifeline_supported_service_cost:
+      2026-02: [0, 10, 2]
+      2026-03: [10, 10, 10]
+    lifeline: [101.75, 111, 103.75]
+    broadband_cost_after_lifeline: [18.25, 9, 16.25]
