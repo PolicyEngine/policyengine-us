@@ -8647,6 +8647,55 @@ candidates:
     in us:medicaid-abd-monthly-limit-whole-dollar-rounding. Pinning case: the 2025 one-person case in
     medicaid_optional_senior_or_disabled_income_limit.yaml, where Massachusetts gets $15,660 and the eight chart-only
     states $15,650.'
+- id: us-ma:msp-expanded-tier-ceiling-inclusive
+  program: medicare-savings-programs
+  years:
+    from: 2020
+    type: calendar
+  question: Does a Massachusetts SLMB or QI band include countable income exactly at its ceiling (210 and 225 percent
+    of the poverty guideline from 2023, 150 and 165 percent in 2020 to 2022), as 130 CMR 519.011 provides, or do the
+    federal "less than" ceilings apply after the state's disregard?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(E)(iii) and (iv)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: statute
+    citation: M.G.L. c. 118E, section 25A(a)(1)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section25A
+  - kind: regulation
+    citation: "130 CMR 519.011(A)(1)(b) and (B)(1)(b) (Rev. 02/13/26) #page 20-21"
+    url: https://www.mass.gov/doc/130-cmr-519000-masshealth-coverage-types-4/download#page=20
+  - kind: guidance
+    citation: MassHealth Eligibility Operations Memo 23-04
+    url: https://www.mass.gov/doc/eom-23-04-medicare-savings-buy-in-programs-0/download#page=1
+  - kind: guidance
+    citation: MassHealth Eligibility Operations Memo 20-03
+    url: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download#page=1
+  readings:
+    statute: '42 U.S.C. 1396a(a)(10)(E)(iii) covers income that "exceeds the income level established by the State ...
+      but is less than ... 120 percent"; (iv) covers income that "is at least 120 percent, but less than 135 percent".
+      M.G.L. c. 118E, s. 25A(a)(1): "the division shall not consider income in an amount equivalent to 90 per cent of
+      the federal poverty level". Read together, SLMB stops below 210 percent and QI below 225 percent.'
+    other: '130 CMR 519.011(A)(1)(b): "greater than 190% and less than or equal to 210% of the federal poverty level";
+      (B)(1)(b): "greater than 210% of the FPL and less than or equal to 225% of the FPL". EOM 23-04 gives the same
+      bands ("less than or equal to 210% of the FPL"). For 2020 to 2022, EOM 20-03 raises SLMB "to greater than 130%
+      and less than or equal to 150% of the FPL" and QI "to greater than 150% and less than or equal to 165% of the
+      FPL".'
+  example: In July 2026, a single Massachusetts Medicare beneficiary with countable income of $2,992.50 a month (225
+    percent of $1,330) is QI under the regulation and has no tier under the statutes, a difference of the $202.90
+    monthly Part B premium.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/_msp_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12381
+  state: open
+  note: 'PE-US follows the statutes: Massachusetts SLMB and QI use the federal "less than" comparison against the
+    expanded limit, and QMB stays inclusive, as 42 U.S.C. 1396d(p)(1)(B) ("does not exceed") and 130 CMR 519.010
+    agree. Following the regulation would make Massachusetts inclusive for SLMB and QI in msp_meets_income_limit.
+    Not read: the Massachusetts state plan pages for the 1902(r)(2) disregard. Pinning case: Case 17 in
+    msp_category.yaml.'
 - id: us-ma:pfml-cap-swap-effective-date
   program: paid-family-medical-leave
   years:
@@ -14647,6 +14696,42 @@ candidates:
   state: ruled
   note: Both credits halve exactly, as the statute says; the tables round for the form. Section 606 authorizes
     nearest-dollar tables only for the real property tax credit.
+- id: us-ny:msp-income-limit-whole-dollar-rounding
+  program: medicare-savings-programs
+  years:
+    from: 2023
+    type: calendar
+  question: Are New York's QMB and QI monthly income limits 138 and 186 percent of the poverty guideline to the cent, as
+    Social Services Law 367-a(3)(a) sets them, or the whole-dollar amounts, rounded up, that the Department of Health's
+    chart publishes?
+  sources:
+  - kind: statute
+    citation: New York Social Services Law section 367-a(3)(a)(1) and (2)
+    url: https://www.nysenate.gov/legislation/laws/SOS/367-A
+  - kind: guidance
+    citation: New York State Department of Health GIS 26 MA/05, Attachment I, 2026 Medicaid levels
+    url: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=2
+  readings:
+    statute: 'SSL 367-a(3)(a)(1): a qualified medicare beneficiary is a person "whose income does not exceed one hundred
+      thirty-eight percent of the official federal poverty line"; (3)(a)(2): a qualified individual has income "greater
+      than one hundred thirty-eight percent, but less than or equal to one hundred eighty-six percent". For one person
+      in 2026, 15,960 x 1.38 / 12 = $1,835.40 and 15,960 x 1.86 / 12 = $2,473.80.'
+    other: 'GIS 26 MA/05 Attachment I lists the QMB level at 138% FPL as $1,836 a month for one person and $2,489 for
+      two, and the QI level, "Greater than (>)138% but less than or equal to (<=)186% FPL", as $2,474 and $3,355.'
+  example: In 2026, a single New York Medicare beneficiary with countable income of $2,474 a month is QI under the
+    chart and has no tier under the statute, a difference of the $202.90 monthly Part B premium; one with $1,836 is
+    QMB under the chart and QI under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/_msp_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12381
+  state: open
+  note: 'PE-US follows the statute: the limit is the guideline share to the cent, with no rounding up. This matches the
+    ruling in us:medicaid-abd-monthly-limit-whole-dollar-rounding that a published standard alone does not raise a
+    limit above its statutory share. Following the chart would round the New York limit up to the next whole dollar
+    in msp_meets_income_limit. Pinning cases: Case 21 and Case 23 in msp_category.yaml.'
 - id: us-ny:nyc-school-tax-credit-fixed-amount-rounding
   program: income-tax
   years:

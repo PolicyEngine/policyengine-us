@@ -7,7 +7,7 @@ qi:
   2023-01-01: 1.86
 metadata:
   unit: /1
-  period: month
+  period: year
   label: New York expanded MSP income limits
   reference:
     - title: New York Social Services Law section 367-a(3)(a)(1)-(2)

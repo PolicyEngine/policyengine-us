@@ -1,1 +1,1 @@
-Apply expanded Massachusetts and New York Medicare Savings Program income limits and correct the dates and amounts of their resource tests.
+Apply expanded Massachusetts and New York Medicare Savings Program income limits, leave out the Social Security increase while Massachusetts uses the prior year's guideline, and correct the dates and amounts of their resource tests.

@@ -22,6 +22,9 @@ class msp_fpg(Variable):
     poverty line for a family of the size involved. The family is two people
     when msp_tests_as_couple is true, and one otherwise.
 
+    Massachusetts changes its limits on March 1 from 2020, so January and
+    February use the prior year's guideline there.
+
     Note: Published Medicare.gov limits are $20/month higher than raw FPL
     because they include the $20 general income exclusion in the threshold.
     Our implementation applies the $20 exclusion to income instead, which
