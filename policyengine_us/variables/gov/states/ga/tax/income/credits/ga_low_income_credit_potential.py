@@ -9,8 +9,9 @@ class ga_low_income_credit_potential(Variable):
     definition_period = YEAR
     reference = (
         "https://law.justia.com/codes/georgia/title-48/chapter-7a/section-48-7a-3/",
-        # 2025 IT-511, Line 17 excludes claimed and claimable filers.
-        "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17",
+        # 2025 IT-511, Form 500 rounding, lines 8 and 17, and credit worksheet.
+        # PDF pages 8,16-17,35
+        "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=8",
         "https://dor.georgia.gov/low-income-tax-credit",
         # O.C.G.A. 48-7A-3(a) as amended by HB 1069 (2010), section 5, printed
         # page 1172.
@@ -27,9 +28,9 @@ class ga_low_income_credit_potential(Variable):
         separate = status == status.possible_values.SEPARATE
         spouse_agi = tax_unit("spouse_separate_adjusted_gross_income", period)
         # Each separate return counts its own exemptions at the joint income rate.
-        amount_per_exemption = p.amount.calc(
-            federal_agi + where(separate, spouse_agi, 0)
-        )
+        joint_agi = federal_agi + where(separate, spouse_agi, 0)
+        # Form 500 uses whole dollars. A half-dollar rounds up.
+        amount_per_exemption = p.amount.calc(np.floor(joint_agi + 0.5))
         if not amount_per_exemption.any():
             return tax_unit.filled_array(0)
 

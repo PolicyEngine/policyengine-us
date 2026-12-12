@@ -409,3 +409,72 @@
     ga_low_income_credit_potential: [5, 5]
     ga_low_income_credit: [5, 0]
     ga_income_tax: [150.70, 0]
+
+- name: The Georgia credit uses whole dollars at the last qualifying income
+  period: 2025
+  input:
+    state_code: [GA, GA, GA]
+    age: [35, 35, 35]
+    employment_income: [19_999.49, 19_999.50, 19_999.75]
+    takes_up_snap_if_eligible: [false, false, false]
+  output:
+    ga_low_income_credit_potential: [5, 0, 0]
+    ga_low_income_credit: [5, 0, 0]
+
+- name: Georgia rounds the combined income of separate filers before applying the credit bracket
+  period: 2025
+  input:
+    people:
+      worker: {age: 35, employment_income: 15_000, tax_unit_role_input: HEAD}
+      spouse: {age: 34, employment_income: 4_999.75, tax_unit_role_input: HEAD}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      working: {members: [worker], filing_status: SEPARATE}
+      other: {members: [spouse], filing_status: SEPARATE}
+    spm_units:
+      family: {members: [worker, spouse], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [worker, spouse], state_code: GA}
+  output:
+    ga_low_income_credit_potential: [0, 0]
+    ga_low_income_credit: [0, 0]
+
+- name: A reported spouse AGI preserves linked returns and zero overrides in other Georgia households
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, employment_income: 15_000, tax_unit_role_input: HEAD}
+      second: {age: 34, employment_income: 15_000, tax_unit_role_input: HEAD}
+      third: {age: 45, employment_income: 15_000, tax_unit_role_input: HEAD}
+      fourth: {age: 44, employment_income: 15_000, tax_unit_role_input: HEAD}
+      fifth: {age: 40, employment_income: 15_000, tax_unit_role_input: HEAD}
+    marital_units:
+      couple: {members: [first, second]}
+      other_couple: {members: [third, fourth]}
+      spouse_lives_elsewhere: {members: [fifth]}
+    tax_units:
+      a:
+        members: [first]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 15_000
+      b: {members: [second], filing_status: SEPARATE}
+      c: {members: [third], filing_status: SEPARATE}
+      d: {members: [fourth], filing_status: SEPARATE}
+      e:
+        members: [fifth]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 0
+    spm_units:
+      first_family: {members: [first, second], takes_up_snap_if_eligible: false}
+      second_family: {members: [third, fourth], takes_up_snap_if_eligible: false}
+      third_family: {members: [fifth], takes_up_snap_if_eligible: false}
+    households:
+      first_home: {members: [first, second], state_code: GA}
+      second_home: {members: [third, fourth], state_code: GA}
+      third_home: {members: [fifth], state_code: GA}
+  output:
+    spouse_separate_adjusted_gross_income: [15_000, 15_000, 15_000, 15_000, 0]
+    ga_low_income_credit: [0, 0, 0, 0, 5]
+    ga_income_tax: [155.70, 155.70, 155.70, 155.70, 150.70]
