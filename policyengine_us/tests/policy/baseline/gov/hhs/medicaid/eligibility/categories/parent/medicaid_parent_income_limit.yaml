@@ -80,8 +80,6 @@
     medicaid_parent_income_limit: 0.460322
   absolute_error_margin: 0.0001
 
-# Issue #8834: Georgia's dollar-based parent/caretaker standard is ~28% FPL,
-# or 0.33 including the 5% MAGI disregard (MACPAC July 2024).
 - name: Case 6, Georgia parent limit before the dollar-standard correction.
   period: 2023
   input:
@@ -96,47 +94,47 @@
     medicaid_parent_income_limit: 0.39
   absolute_error_margin: 0.0001
 
-- name: Case 7, Georgia parent limit is 0.33 FPL (28% + 5% MAGI disregard).
+# One-person parent/caretaker budget groups are excluded by Appendix A2.
+- name: Case 7, Georgia does not admit one-person budget groups at zero income.
   period: 2024
   input:
-    people:
-      person1:
-        age: 30
-    households:
-      household:
-        members: [person1]
-        state_code: GA
+    state_code: GA
+    medicaid_household_size: 1
+    medicaid_household_income: 0
   output:
-    medicaid_parent_income_limit: 0.33
-  absolute_error_margin: 0.0001
+    is_parent_for_medicaid_fc: false
 
-- name: Case 8, Georgia parent limit falls to 0.31 FPL in 2025 (26% + 5% MAGI disregard).
+- name: Case 8, Georgia has an inclusive dollar limit for two people in 2025.
   period: 2025
   input:
-    people:
-      person1:
-        age: 30
-    households:
-      household:
-        members: [person1]
-        state_code: GA
+    state_code: [GA, GA]
+    medicaid_household_size: [2, 2]
+    medicaid_household_income: [6_552, 6_564]
   output:
-    medicaid_parent_income_limit: 0.31
-  absolute_error_margin: 0.0001
+    # $457 + (5% of $21,150 / 12), rounded up to $546 monthly.
+    is_parent_for_medicaid_fc: [true, false]
 
-- name: Case 9, Georgia parent limit falls to 0.291 FPL in 2026 ($662/month for three).
+- name: Case 9, Georgia tests its family-size standards using the current federal poverty guideline.
   period: 2026
   input:
-    people:
-      person1:
-        age: 30
-    households:
-      household:
-        members: [person1]
-        state_code: GA
+    state_code: [GA, GA, GA, GA, GA, GA, GA, GA]
+    medicaid_household_size: [2, 2, 3, 3, 5, 5, 13, 13]
+    medicaid_household_income: [6_576, 6_588, 7_980, 7_992, 10_968, 10_980, 20_940, 20_952]
   output:
-    medicaid_parent_income_limit: 0.291
-  absolute_error_margin: 0.0001
+    # Limits for sizes 2, 3, 5 and 13 are $548, $665, $914 and $1,745.
+    is_parent_for_medicaid_fc: [true, false, true, false, true, false, true, false]
+
+- name: Georgia applies the disregard to the higher pregnancy and child categories.
+  period: 2026
+  input:
+    age: [30, 30, 17, 17, 30]
+    is_pregnant: [true, true, false, false, false]
+    state_code: [GA, GA, GA, GA, GA]
+    medicaid_household_size: [3, 3, 3, 3, 3]
+    medicaid_household_income: [6_612, 6_624, 6_612, 6_624, 6_624]
+  output:
+    # The base standard for three is $551 per month.
+    is_parent_for_medicaid_fc: [true, false, true, false, true]
 
 - name: Case 10, Missouri uses the MHF monthly dollar parent limit in 2025.
   period: 2025

@@ -22,6 +22,12 @@ class medicaid_parent_income_limit(Variable):
         state = person.household("state_code_str", period)
         state_code = person.household("state_code", period)
         national_limit = p.income_limit[state]
+        if parameters(period.stop).gov.states.ga.dch.medicaid.parent.in_effect:
+            national_limit = where(
+                state_code == StateCode.GA,
+                person("ga_medicaid_parent_income_limit", period),
+                national_limit,
+            )
         if va_lifc.in_effect:
             national_limit = where(
                 state_code == StateCode.VA,

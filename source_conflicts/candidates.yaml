@@ -29430,3 +29430,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12188
   state: unreviewed
   note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.
+- id: us-ga:medicaid-parent-current-poverty-guideline
+  program: medicaid
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Which poverty guideline applies to the five-point disregard in Georgia's Medicaid parent and caretaker income limit in 2026?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. section 1396a(e)(14)(I)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I
+  - kind: regulation
+    citation: 42 CFR 435.603(d)(4)
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#d_4
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual section 2669, step 4
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2669/
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual Appendix A2, 2026 parent/caretaker column
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+  readings:
+    statute: Apply the applicable family-size poverty guideline to the state base standard.
+    other: Apply the 2026 table's printed combined dollar amounts, which repeat the 2025 parent column.
+  example: For three people in 2026, the $551 base plus five percent of the $27,320 annual guideline gives $664.83 per month, or $665 under the model's monthly whole-dollar convention. The appendix prints $662.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_parent_income_limit.py
+    prs: []
+  state: ruled

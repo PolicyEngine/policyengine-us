@@ -1,0 +1,40 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+
+
+class ga_medicaid_parent_income_limit(Variable):
+    value_type = float
+    entity = Person
+    definition_period = YEAR
+    defined_for = StateCode.GA
+    label = "Georgia Medicaid parent and caretaker income limit"
+    unit = "/1"
+    reference = (
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2162/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2669/",
+        "https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I",
+    )
+
+    def formula(person, period, parameters):
+        parent = parameters(period.stop).gov.states.ga.dch.medicaid.parent
+        if not parent.in_effect:
+            return 0
+        p = parent.income_limit
+        size = person("medicaid_household_size", period)
+        extra_members = max_(size - p.amount.thresholds[-1], 0)
+        monthly_limit = p.amount.calc(size) + extra_members * p.additional_person
+        state_group = person.household("state_group_str", period)
+        annual_fpg = fpg(size, state_group, period, parameters)
+        # Candidate: us-ga:medicaid-parent-current-poverty-guideline
+        categories = parameters(period).gov.hhs.medicaid.eligibility.categories
+        higher_group = person.filled_array(False, dtype=bool)
+        for group in ("infant", "young_child", "older_child", "pregnant"):
+            category = f"is_{group}_for_medicaid"
+            if category in categories.covered:
+                higher_group = higher_group | person(f"{category}_nfc", period)
+        disregard = where(higher_group, 0, categories.parent.fpl_disregard)
+        return where(
+            size >= p.amount.thresholds[0],
+            monthly_limit * MONTHS_IN_YEAR / annual_fpg + disregard,
+            -np.inf,
+        )
