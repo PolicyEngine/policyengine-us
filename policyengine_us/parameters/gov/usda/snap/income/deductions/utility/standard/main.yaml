@@ -174,6 +174,22 @@ DE:
   2025-10-01: 543
 FL:
   2010-01-01: 0
+  2015-10-01:
+    value: 345
+    metadata:
+      reference:
+        - title: Fla. Admin. Code R. 65A-1.603(2), Standard Utility Allowance (final rule text, notice 17051938)
+          href: https://www.flrules.org/Gateway/View_notice.asp?id=17051938
+  2016-10-01:
+    value: 338
+    metadata:
+      reference:
+        - title: Fla. Admin. Code R. 65A-1.603(2), Standard Utility Allowance (final rule text, notice 19006003)
+          href: https://www.flrules.org/Gateway/View_notice.asp?id=19006003
+        - title: USDA FNS, FY 2017 SNAP HCSUA Values and Proposed Rule Impacts, by State
+          href: https://fns-prod.azureedge.us/sites/default/files/media/file/snap-fy17-hcsua-values-proposed-rule-imacts.pdf#page=1
+        - title: FY 2017 SNAP QC Technical Documentation, Table F.7
+          href: https://snapqcdata.net/sites/default/files/2020-06/FY_2017_Tech_Doc_0.pdf#page=175
   2017-10-01: 347
   2018-10-01: 359
   2019-10-01: 361

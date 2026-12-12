@@ -186,6 +186,20 @@ DE:
   2025-10-01: 24
 FL:
   2010-01-01: 0
+  2015-10-01:
+    value: 37
+    metadata:
+      reference:
+        - title: Fla. Admin. Code R. 65A-1.603(4), Telephone Standard (final rule text, notice 17051938)
+          href: https://www.flrules.org/Gateway/View_notice.asp?id=17051938
+  2016-10-01:
+    value: 39
+    metadata:
+      reference:
+        - title: Fla. Admin. Code R. 65A-1.603(4), Telephone Standard (final rule text, notice 19006003)
+          href: https://www.flrules.org/Gateway/View_notice.asp?id=19006003
+        - title: FY 2017 SNAP QC Technical Documentation, Table F.7
+          href: https://snapqcdata.net/sites/default/files/2020-06/FY_2017_Tech_Doc_0.pdf#page=175
   2017-10-01: 45
   2018-10-01: 52
   2019-10-01: 50
