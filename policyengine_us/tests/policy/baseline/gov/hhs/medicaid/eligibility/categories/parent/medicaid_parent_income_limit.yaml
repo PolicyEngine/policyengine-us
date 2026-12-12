@@ -114,6 +114,28 @@
     # $457 + (5% of $21,150 / 12), rounded up to $546 monthly.
     is_parent_for_medicaid_fc: [true, false]
 
+- name: Georgia's published 2025 limit admits a three-person family at $662 monthly and excludes it at $663
+  period: 2025
+  input:
+    people:
+      at_limit: {age: 32, employment_income: 7_944}
+      child1: {age: 8}
+      child2: {age: 10}
+      above_limit: {age: 32, employment_income: 7_956}
+      child3: {age: 8}
+      child4: {age: 10}
+    tax_units:
+      first: {members: [at_limit, child1, child2]}
+      second: {members: [above_limit, child3, child4]}
+    families:
+      first: {members: [at_limit, child1, child2]}
+      second: {members: [above_limit, child3, child4]}
+    households:
+      first: {members: [at_limit, child1, child2], state_code: GA}
+      second: {members: [above_limit, child3, child4], state_code: GA}
+  output:
+    medicaid_category: [PARENT, OLDER_CHILD, OLDER_CHILD, NONE, OLDER_CHILD, OLDER_CHILD]
+
 - name: Case 9, Georgia tests its family-size standards using the current federal poverty guideline.
   period: 2026
   input:

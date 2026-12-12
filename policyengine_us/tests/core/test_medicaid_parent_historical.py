@@ -271,6 +271,13 @@ MS_FPG = {
     2026: (15_960, 5_680),
 }
 
+# Georgia DFCS Appendix A2. Published parent standards for sizes 2–12.
+GA_WITH_DISREGARD = {
+    2024: (543, 659, 783, 905, 1001, 1101, 1190, 1277, 1378, 1481, 1554),
+    2025: (546, 662, 787, 909, 1006, 1106, 1196, 1283, 1385, 1489, 1562),
+}
+GA_BASE = (457, 551, 653, 752, 826, 903, 970, 1034, 1113, 1194, 1244)
+
 # NC DHHS MA-3321 MAF-C/N row: sizes 1-10 and each additional person.
 # Monthly standards before the five-point MAGI disregard.
 NC_MONTHLY = (434, 569, 667, 744, 824, 901, 975, 1036, 1096, 1169)
@@ -412,6 +419,20 @@ def test_parent_limits_outside_historical_correction_equal_existing_routes(year,
     parameters = simulation.tax_benefit_system.parameters(f"{year}-01-01")
     national = parameters.gov.hhs.medicaid.eligibility.categories.parent.income_limit
     expected = np.array([national[state] for state, _, _, _ in cases])
+    if year >= 2024:
+        first, additional = MS_FPG[year]
+        guideline = first + (size - 1) * additional
+        if size == 1:
+            ga_limit = -np.inf
+        elif year in GA_WITH_DISREGARD:
+            monthly = (
+                GA_WITH_DISREGARD[year][min(size, 12) - 2] + max(size - 12, 0) * 173
+            )
+            ga_limit = monthly * 12 / guideline
+        else:
+            monthly = GA_BASE[min(size, 12) - 2] + max(size - 12, 0) * 150
+            ga_limit = monthly * 12 / guideline + 0.05
+        expected[states.index("GA")] = ga_limit
     if year in MS_MONTHLY and 1 <= size <= 20:
         first, additional = MS_FPG[year]
         guideline = first + (size - 1) * additional

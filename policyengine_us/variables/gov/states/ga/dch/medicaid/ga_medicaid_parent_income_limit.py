@@ -25,16 +25,21 @@ class ga_medicaid_parent_income_limit(Variable):
         monthly_limit = p.amount.calc(size) + extra_members * p.additional_person
         state_group = person.household("state_group_str", period)
         annual_fpg = fpg(size, state_group, period, parameters)
-        # Candidate: us-ga:medicaid-parent-current-poverty-guideline
         categories = parameters(period).gov.hhs.medicaid.eligibility.categories
         higher_group = person.filled_array(False, dtype=bool)
         for group in ("infant", "young_child", "older_child", "pregnant"):
             category = f"is_{group}_for_medicaid"
             if category in categories.covered:
                 higher_group = higher_group | person(f"{category}_nfc", period)
-        disregard = where(higher_group, 0, categories.parent.fpl_disregard)
-        return where(
-            size >= p.amount.thresholds[0],
-            monthly_limit * MONTHS_IN_YEAR / annual_fpg + disregard,
-            -np.inf,
-        )
+        if p.use_published_disregard:
+            combined_limit = (
+                p.published_with_disregard.calc(size)
+                + extra_members * p.published_additional_person
+            )
+            income_limit = where(higher_group, monthly_limit, combined_limit)
+            ratio = income_limit * MONTHS_IN_YEAR / annual_fpg
+        else:
+            # Candidate: us-ga:medicaid-parent-current-poverty-guideline
+            disregard = where(higher_group, 0, categories.parent.fpl_disregard)
+            ratio = monthly_limit * MONTHS_IN_YEAR / annual_fpg + disregard
+        return where(size >= p.amount.thresholds[0], ratio, -np.inf)
