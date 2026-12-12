@@ -2186,21 +2186,52 @@ programs:
 
   - id: medicare
     name: Medicare
-    full_name: Medicare Parts A and B
+    full_name: Medicare
     category: Healthcare
     agency: HHS
-    status: complete
+    status: partial
     coverage: US
     variable: is_medicare_eligible
     parameter_prefix: gov.hhs.medicare
     verified_start_year: 2024
     notes: >-
-      Includes Part A (hospital) and Part B (medical) premiums with IRMAA
-      adjustments; gross Part B premium calibration should use the
-      enrollment-gated gross_medicare_part_b_premium_if_enrolled variable.
-      After CMS's last announced year, premiums and IRMAA amounts follow the
-      Medicare Trustees' projections and IRMAA thresholds the statutory CPI-U
-      indexing.
+      Models age and disability eligibility, Part A and Part B premiums, and
+      income-related adjustments for Parts B and D. Gross Part B premium
+      calibration uses gross_medicare_part_b_premium_if_enrolled.
+      After the last CMS announcement, the model projects premiums and
+      adjustments using Medicare Trustees projections and statutory CPI-U
+      indexing. Eligibility covers selected entitlement routes. Spending per
+      enrollee is an average across Medicare coverage.
+
+  - id: medicare_savings_programs
+    name: Medicare Savings Programs
+    full_name: Medicare Savings Programs
+    category: Healthcare
+    agency: HHS
+    status: partial
+    coverage: US
+    variable: msp
+    parameter_prefix: gov.hhs.medicare.savings_programs
+    notes: >-
+      Screens for QMB, SLMB and QI. Models premium assistance and estimates
+      the value of QMB cost sharing. State-specific eligibility rules are
+      partially represented. The QDWI pathway is outside current coverage.
+
+  - id: medicare_part_d_extra_help
+    name: Medicare Part D Extra Help
+    full_name: Medicare Part D Low-Income Subsidy
+    category: Healthcare
+    agency: HHS
+    status: partial
+    coverage: US
+    variable: part_d_lis
+    parameter_prefix: gov.hhs.medicare.part_d.low_income_subsidy
+    notes: >-
+      Models deemed and application-based eligibility, enrollment and an
+      estimated subsidy value in the 50 states and the District of Columbia.
+      The dollar value uses Medicare Trustees average spending per subsidy
+      recipient. A person's prescription copayments depend on the drugs
+      and plan.
 
   # --- HUD programs ---
   - id: section_8
