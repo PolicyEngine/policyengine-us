@@ -35,3 +35,346 @@
     ne_aabd_couple_rate_applies: [true, true, false]
     ne_aabd_standard_of_need: [443.5, 443.5, 1236]
     ne_aabd: [0, 0, 242]
+
+# 469 NAC 3-006.02B2a and 469-000-211: $1,109 + min($400, $349) = $1,458.
+# The grant is $1,458 - $994 SSI = $464.
+- name: Nebraska applies the multiple shelter cap to a three-person AABD budget
+  period: 2026-01
+  input:
+    people:
+      client:
+        age: {2026: 75}
+        rent: {2026: 4_800}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+        ne_aabd_approved_essential_person_count: 2
+      resident_1:
+        age: {2026: 52}
+      resident_2:
+        age: {2026: 52}
+    marital_units:
+      client_unit: {members: [client]}
+    tax_units:
+      client_unit: {members: [client]}
+    spm_units:
+      unit:
+        members: &three_residents [client, resident_1, resident_2]
+    households:
+      household:
+        members: *three_residents
+        state_code: {2026: NE}
+  output:
+    ne_aabd_standard_of_need: [1_458, 0, 0]
+    ne_aabd: [464, 0, 0]
+
+# 469 NAC 3-006.02B2a and 469-000-211: $2,471 + $0 shelter = $2,471.
+# The grant is $2,471 - $994 SSI = $1,477.
+- name: Nebraska includes eight approved essential persons in the AABD budget
+  period: 2026-01
+  input: &nine_person_household
+    people: &nine_people
+      client:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+        ne_aabd_approved_essential_person_count: 8
+      resident_1:
+        age: {2026: 52}
+      resident_2:
+        age: {2026: 52}
+      resident_3:
+        age: {2026: 52}
+      resident_4:
+        age: {2026: 52}
+      resident_5:
+        age: {2026: 52}
+      resident_6:
+        age: {2026: 52}
+      resident_7:
+        age: {2026: 52}
+      resident_8:
+        age: {2026: 52}
+    marital_units:
+      client_unit: {members: [client]}
+    tax_units:
+      client_unit: {members: [client]}
+    spm_units:
+      unit:
+        members: &nine_residents
+          [client, resident_1, resident_2, resident_3, resident_4, resident_5, resident_6, resident_7, resident_8]
+    households:
+      household:
+        members: *nine_residents
+        state_code: {2026: NE}
+  output:
+    ne_aabd_standard_of_need: [2_471, 0, 0, 0, 0, 0, 0, 0, 0]
+    ne_aabd: [1_477, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# 469 NAC 3-006.02B2a and 469-000-211: $2,698 + $0 shelter = $2,698.
+# The grant is $2,698 - $994 SSI = $1,704.
+- name: Nebraska includes nine approved essential persons in the AABD budget
+  period: 2026-01
+  input:
+    <<: *nine_person_household
+    people:
+      <<: *nine_people
+      client:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+        ne_aabd_approved_essential_person_count: 9
+      resident_9:
+        age: {2026: 52}
+    spm_units:
+      unit:
+        members: &ten_residents
+          [client, resident_1, resident_2, resident_3, resident_4, resident_5, resident_6, resident_7, resident_8, resident_9]
+    households:
+      household:
+        members: *ten_residents
+        state_code: {2026: NE}
+  output:
+    ne_aabd_standard_of_need: [2_698, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ne_aabd: [1_704, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# With no approved essential persons, the need is $564 + $0 shelter = $564.
+# The grant is max($564 - $994 SSI, $0) = $0.
+- name: Nebraska keeps the one-person AABD budget for unapproved co-residents
+  period: 2026-01
+  input:
+    <<: *nine_person_household
+    people:
+      <<: *nine_people
+      client:
+        age: {2026: 75}
+        ne_aabd_alternate_living_arrangement: INDEPENDENT
+  output:
+    ne_aabd_standard_of_need: [564, 0, 0, 0, 0, 0, 0, 0, 0]
+    ne_aabd: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# $2,698 + $222 = $2,920 of need. $2,920 - $994 of SSI = $1,926.
+- name: Eleven-person approved budget adds the amount beyond the ten-person row
+  period: 2026-01
+  input:
+    people:
+      client: {age: 75, ne_aabd_approved_essential_person_count: 10}
+      ep1: &adult {age: 52}
+      ep2: *adult
+      ep3: *adult
+      ep4: *adult
+      ep5: *adult
+      ep6: *adult
+      ep7: *adult
+      ep8: *adult
+      ep9: *adult
+      ep10: *adult
+    households:
+      home:
+        members: [client, ep1, ep2, ep3, ep4, ep5, ep6, ep7, ep8, ep9, ep10]
+        state_code: NE
+  output:
+    ne_aabd_standard_of_need: [2920, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ne_aabd: [1926, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# $887 + min($4,188 / 12, $349) = $1,236 of need. $1,236 - $994 = $242.
+- name: Two-person approved budget at the multiple shelter cap
+  period: 2026-01
+  input: &two_person
+    people:
+      client: {age: 75, ne_aabd_approved_essential_person_count: 1, rent: 4188}
+      ep1: *adult
+    marital_units:
+      client_unit: {members: [client]}
+      essential_person_unit: {members: [ep1]}
+    households:
+      home: {members: [client, ep1], state_code: NE}
+  output:
+    ne_aabd_standard_of_need: [1236, 0]
+    ne_aabd: [242, 0]
+
+# $1,236 of need - $1,200 / 12 of available pension - $994 of SSI = $142.
+- name: Approved non-spouse essential person's pension reduces the SSI supplement
+  period: 2026-01
+  input:
+    <<: *two_person
+    people:
+      client: {age: 75, ne_aabd_approved_essential_person_count: 1, rent: 4188}
+      ep1: {age: 52, pension_income: 1200}
+  output:
+    ne_aabd_standard_of_need: [1236, 0]
+    ne_aabd: [142, 0]
+
+# The $100 spouse pension belongs to the SSI deeming route, not the non-spouse
+# offset. $1,236 - $994 = $242.
+- name: Spouse pension is excluded from the non-spouse essential person offset
+  period: 2026-01
+  input:
+    <<: *two_person
+    people:
+      client: {age: 75, ne_aabd_approved_essential_person_count: 1, rent: 4188}
+      ep1: {age: 52, pension_income: 1200}
+    marital_units:
+      couple: {members: [client, ep1]}
+  output:
+    ne_aabd_standard_of_need: [1236, 0]
+    ne_aabd: [242, 0]
+
+# Monthly shelter is ($1,200 mortgage + $1,200 taxes + $600 insurance) / 12 = $250.
+# $887 + $250 = $1,137 of need. $1,137 - $994 = $143.
+- name: Mortgage and insurance count when the approved budget covers the SPM unit
+  period: 2026-01
+  input:
+    <<: *two_person
+    people:
+      client: {age: 75, ne_aabd_approved_essential_person_count: 1, real_estate_taxes: 1200}
+      ep1: *adult
+    spm_units:
+      unit: {members: [client, ep1], mortgage_payments: 1200, homeowners_insurance: 600}
+  output:
+    ne_aabd_standard_of_need: [1137, 0]
+    ne_aabd: [143, 0]
+
+# The roommate's $400 is outside the budget. $887 + $0 = $887, below SSI of $994.
+- name: Shelter paid only by an unapproved roommate stays out of the budget
+  period: 2026-01
+  input: &roommate_household
+    people:
+      client: {age: 75, ne_aabd_approved_essential_person_count: 1}
+      ep1: *adult
+      roommate: {age: 52, rent: 4800}
+    spm_units:
+      unit: {members: &roommates [client, ep1, roommate]}
+    households:
+      home: {members: *roommates, state_code: NE}
+  output:
+    ne_aabd_standard_of_need: [887, 0, 0]
+    ne_aabd: [0, 0, 0]
+
+# $887 + $300 = $1,187. $1,187 - $50 - $994 = $143. $3,000 meets the two-person limit.
+- name: Reported amounts identify the approved budget when the household includes other people
+  period: 2026-01
+  input:
+    <<: *roommate_household
+    people:
+      client:
+        age: 75
+        receives_ssi: true
+        ne_aabd_approved_essential_person_count: 1
+        ne_aabd_essential_person_budget_shelter: 300
+        ne_aabd_essential_person_income: 50
+        ne_aabd_essential_person_budget_resources: 3000
+      ep1: {age: 52, rent: 3600}
+      roommate: {age: 52, rent: 4800, pension_income: 12000, bank_account_assets: 10000}
+  output:
+    ne_aabd_standard_of_need: [1187, 0, 0]
+    ne_aabd: [143, 0, 0]
+
+# $887 + $300 = $1,187, but $3,001 exceeds the two-person limit by $1.
+- name: Reported resources disqualify a two-person budget one dollar over the limit
+  period: 2026-01
+  input:
+    <<: *roommate_household
+    people:
+      client:
+        age: 75
+        receives_ssi: true
+        ne_aabd_approved_essential_person_count: 1
+        ne_aabd_essential_person_budget_shelter: 300
+        ne_aabd_essential_person_budget_resources: 3001
+      ep1: *adult
+      roommate: *adult
+  output:
+    ne_aabd_budgetary_requirements: [1187, 564, 564]
+    ne_aabd_eligible: [false, false, false]
+    ne_aabd: [0, 0, 0]
+
+# The count floors at zero. $564 + $0 = $564, below SSI of $994.
+- name: Negative approval count falls back to zero
+  period: 2026-01
+  input: {age: 75, state_code: NE, ne_aabd_approved_essential_person_count: -1}
+  output:
+    ne_aabd_standard_of_need: 564
+    ne_aabd: 0
+
+# The negative payment floors at zero. $887 + $0 = $887, below SSI of $994.
+- name: Negative shelter input leaves basic need at the chart amount
+  period: 2026-01
+  input:
+    <<: *two_person
+    people:
+      client: {age: 75, ne_aabd_approved_essential_person_count: 1, rent: -300}
+      ep1: *adult
+  output:
+    ne_aabd_standard_of_need: [887, 0]
+    ne_aabd: [0, 0]
+
+# The existing 2017 chart row gives $989 for three people. $989 - $783 = $206.
+- name: Approved essential persons use the historical rate in December 2020
+  period: 2020-12
+  input: &historical
+    people:
+      client:
+        age: {2020: 75, 2021: 75}
+        receives_ssi: {2020-12: true, 2021-01: true}
+        ne_aabd_approved_essential_person_count: {2020-12: 2, 2021-01: 2}
+      ep1: &historical_adult {age: {2020: 52, 2021: 52}}
+      ep2: *historical_adult
+    households:
+      home: {members: [client, ep1, ep2], state_code: {2020: NE, 2021: NE}}
+  output:
+    ne_aabd_standard_of_need: [989, 0, 0]
+    ne_aabd: [206, 0, 0]
+
+# The January 2021 chart changes the three-person row. $1,109 - $794 = $315.
+- name: January 2021 selects the new three-person chart rate
+  period: 2021-01
+  input: *historical
+  output:
+    ne_aabd_standard_of_need: [1109, 0, 0]
+    ne_aabd: [315, 0, 0]
+
+# Assisted living uses $1,236 regardless of approvals. $1,236 - $994 = $242.
+- name: Assisted living uses the alternate standard with an approval count present
+  period: 2026-01
+  input:
+    age: 75
+    state_code: NE
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+    ne_aabd_approved_essential_person_count: 1
+  output:
+    ne_aabd_standard_of_need: 1236
+    ne_aabd: 242
+
+# $3,000 + $25 = $3,025. The payment at the limit is $1,109 - $994 = $115.
+- name: Three-person budget qualifies at the combined resource limit
+  period: 2026-01
+  input: &resource_case
+    people:
+      client: &ssi_client {age: 75, receives_ssi: true, ne_aabd_approved_essential_person_count: 2}
+      ep1: {age: 52, bank_account_assets: 3025}
+      ep2: *adult
+    households:
+      home: {members: [client, ep1, ep2], state_code: NE}
+  output:
+    ne_aabd: [115, 0, 0]
+
+# $3,026 > $3,000 + $25, so there is no payment.
+- name: Three-person budget exceeds the combined resource limit by one dollar
+  period: 2026-01
+  input:
+    <<: *resource_case
+    people:
+      client: *ssi_client
+      ep1: {age: 52, bank_account_assets: 3026}
+      ep2: *adult
+  output:
+    ne_aabd: [0, 0, 0]
+
+# $887 + $1,284 / 12 = $994. $994 - $994 = $0.
+- name: Approved essential person budget equals the 2026 SSI federal rate
+  period: 2026-01
+  input:
+    <<: *two_person
+    people:
+      client: {age: 75, receives_ssi: true, ne_aabd_approved_essential_person_count: 1, rent: 1284}
+      ep1: *adult
+  output:
+    ne_aabd_standard_of_need: [994, 0]
+    ne_aabd: [0, 0]

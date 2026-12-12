@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.aabd._essential_person_budget import (
+    uses_essential_person_budget,
+)
 
 
 class ne_aabd(Variable):
@@ -15,18 +18,13 @@ class ne_aabd(Variable):
     )
 
     def formula(person, period):
-        # Per 469 NAC 3-006.01A1, AABD-PMT fills the gap between the state
-        # standard of need and the federal SSI benefit rate. NE's parameters
-        # store the FULL standard of need (e.g., $1,236/mo for Assisted
-        # Living 2021), so the formula subtracts the federal SSI rate to
-        # arrive at the state supplement portion.
-        #
-        # 469 NAC 3-006.01A enumerates a closed list of "available net income"
-        # to subtract before the FBR: (a) non-spouse Essential Person income,
-        # (b) VA Aid & Attendance, (c) income allocated from another
-        # assistance unit, (d) residual ineligible-spouse income not used by
-        # SSI's deeming formula. We don't track any of these at the moment,
-        # so the budgetary-need offset is zero in the model.
+        # The SSI budget subtracts available non-spouse essential-person
+        # income and the federal SSI benefit rate from gross requirements.
         standard_of_need = person("ne_aabd_standard_of_need", period)
+        essential_person_income = where(
+            uses_essential_person_budget(person, period),
+            max_(0, person("ne_aabd_essential_person_income", period)),
+            0,
+        )
         federal_ssi = person("ssi_amount_if_eligible", period)
-        return max_(0, standard_of_need - federal_ssi)
+        return max_(0, standard_of_need - essential_person_income - federal_ssi)

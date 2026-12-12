@@ -1,0 +1,9 @@
+description: Nebraska adds this amount to the AABD independent standard of need for each person beyond ten.
+values:
+  2021-01-01: 222
+metadata:
+  unit: currency-USD
+  period: month
+  reference:
+    - title: 469-000-211 AABD or SDP Standard of Need
+      href: https://dhhs.ne.gov/Documents/469-000-211.pdf#page=1

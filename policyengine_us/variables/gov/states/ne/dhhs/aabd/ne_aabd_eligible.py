@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.aabd._essential_person_budget import (
+    meets_essential_person_resource_test,
+)
 
 
 class ne_aabd_eligible(Variable):
@@ -14,8 +17,10 @@ class ne_aabd_eligible(Variable):
 
     def formula(person, period):
         # Per 469 NAC 3-006.01A1, AABD-PMT requires the person to be an
-        # SSI recipient. ssi > 0 already implies categorical (aged/blind/
-        # disabled), resource, immigration eligibility, the federal
-        # income test, and takeup -- so no separate is_ssi_eligible
-        # check is needed.
+        # SSI recipient.
         return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+    def formula_2014_07_08(person, period, parameters):
+        return ne_aabd_eligible.formula(
+            person, period
+        ) & meets_essential_person_resource_test(person, period, parameters)
