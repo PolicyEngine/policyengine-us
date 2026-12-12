@@ -13,7 +13,7 @@ class WICCategory(Enum):
 class wic_category(Variable):
     value_type = Enum
     entity = Person
-    definition_period = YEAR
+    definition_period = MONTH
     possible_values = WICCategory
     default_value = WICCategory.NONE
     documentation = "Demographic category for the Special Supplemental Nutrition Program for Women, Infants and Children (WIC)"
@@ -25,10 +25,11 @@ class wic_category(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.wic
-        pregnant = person("is_pregnant", period)
-        mother = person("is_mother", period)
-        breastfeeding = person("is_breastfeeding", period)
-        age = person("age", period)
+        year = period.this_year
+        pregnant = person("is_pregnant", year)
+        mother = person("is_mother", year)
+        breastfeeding = person("is_breastfeeding", year)
+        age = person("age", year)
         tax_unit = person.tax_unit
         family = person.family
         # 7 CFR 246.2 defines postpartum and breastfeeding women by the time
@@ -37,8 +38,8 @@ class wic_category(Variable):
         # parent-child links, match each infant to at most one woman.
         is_infant = age < p.age_limit.infant
         # A formal foster placement does not establish a recent pregnancy
-        # for the caregiver. Use January placement for this annual category.
-        foster_child = person("ga_wic_foster_child", period.first_month)
+        # for the caregiver in the month of placement.
+        foster_child = person("ga_wic_foster_child", period)
         infant = is_infant & ~foster_child
         young_infant = infant & (age < p.postpartum_period / MONTHS_IN_YEAR)
         in_motherless_tax_unit = ~tax_unit.any(mother)

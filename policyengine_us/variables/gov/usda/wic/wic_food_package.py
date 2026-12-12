@@ -33,7 +33,7 @@ class wic_food_package(Variable):
     reference = "https://www.law.cornell.edu/cfr/text/7/246.10#e"
 
     def formula(person, period, parameters):
-        wic_category = person("wic_category", period.this_year)
+        wic_category = person("wic_category", period)
         category = wic_category.possible_values
         feeding_category = person("wic_infant_feeding_category", period)
         feeding = feeding_category.possible_values
