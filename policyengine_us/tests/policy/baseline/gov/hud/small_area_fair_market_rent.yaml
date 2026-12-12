@@ -154,13 +154,13 @@
   output:
     small_area_fair_market_rent: 33_960 # nearest_safmr_year(2024) = 2025
 
-- name: Period 2027 falls back to the nearest bundled year (FY2026)
-  period: 2027
+- name: Period 2028 carries forward the Dallas fiscal 2027 rent
+  period: 2028
   input:
     zip_code: "75201"
     bedrooms: 2
   output:
-    small_area_fair_market_rent: 34_800 # nearest_safmr_year(2027) = 2026
+    small_area_fair_market_rent: 32_520 # FY2027: $2,710 a month
 
 - name: ZIP absent from the FY2025 SAFMR file returns zero at period 2025
   period: 2025

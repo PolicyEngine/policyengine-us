@@ -20,7 +20,8 @@ class hud_fair_market_rent(Variable):
 
     def formula(household, period, parameters):
         county_fips = household("county_fips", period)
-        bedrooms = household("bedrooms", period)
+        sro = household("is_sro", period)
+        bedrooms = where(sro, 0, household("bedrooms", period))
         lookup_bedrooms = np.clip(bedrooms.astype(int), 0, 4)
         extra_bedrooms = max_(bedrooms - 4, 0)
         year = nearest_fmr_year(period.start.year)
@@ -58,5 +59,8 @@ class hud_fair_market_rent(Variable):
                 "value"
             ].to_numpy()
         monthly_fmr = monthly_fmr.fillna(0).to_numpy()
-        bedroom_adjustment = 1 + EXTRA_BEDROOM_FMR_INCREMENT * extra_bedrooms
+        sro_share = parameters(period).gov.hud.fmr.sro_share_of_zero_bedroom
+        bedroom_adjustment = where(
+            sro, sro_share, 1 + EXTRA_BEDROOM_FMR_INCREMENT * extra_bedrooms
+        )
         return monthly_fmr * bedroom_adjustment * MONTHS_IN_YEAR

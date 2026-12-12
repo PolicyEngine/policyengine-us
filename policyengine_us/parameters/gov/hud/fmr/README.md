@@ -14,11 +14,11 @@ loader uses the median FMR-area value as a lossy county-level fallback.
 
 ## Scope today
 
-- **Years**: FY2017 through FY2026. Each calendar-year model period selects
+- **Years**: FY2017 through FY2027. Each calendar-year model period selects
   the matching FY label, using that FY's latest revised annual snapshot.
   This convention does not reconstruct the initial October schedule or later
   within-FY revisions. It does not certify January law. Before the bundle,
-  2016 falls back to FY2017; after it, 2027 falls back to FY2026.
+  2016 falls back to FY2017; after it, 2028 falls back to FY2027.
 - **Geography**: county-level lookup from HUD FMR areas (no SAFMR ZIP-level
   resolution here). Where HUD publishes one pseudo-area for a territory, that
   pseudo-area is expanded to the territory's county FIPS codes.
@@ -36,7 +36,7 @@ loader uses the median FMR-area value as a lossy county-level fallback.
   resolve to $0.
 - **Data**: the eight revised FY2017–FY2024 workbooks add 38,130 source-area
   rows, or 190,650 bedroom values. All 47,640 existing FY2025–FY2026 physical
-  CSV rows remain byte-identical. The CSV contains 238,290 rows in total.
+  CSV rows remain byte-identical. The FY2027 update includes 23,460 newly effective bedroom values and the still-effective FY2026 values for the twelve FMR areas under reevaluation. The county median includes both sets of areas. The two held individual New Hampshire ZIPs affect Small Area rents only and are outside the bundled ZIP coverage.
 - **Retired geography**: the existing prior-row lookup now finds historical
   values for four county FIPS absent from the original FY2025–FY2026 bundle:
   `02261` (last FY2022), `02270` and `46113` (FY2017), and `51515` (FY2019).
@@ -147,23 +147,19 @@ standard basis (only inside the mandatory-SAFMR metros bundled here).
 
 ## Scope today
 
-- **Years**: FY2025 and FY2026. `nearest_safmr_year` resolves each queried
+- **Years**: FY2025 through FY2027. `nearest_safmr_year` resolves each queried
   period to the matching fiscal year when its rows are present (period 2025 →
   FY2025, period 2026 → FY2026). Periods outside the bundled range fall back to
-  the nearest bundled year (2024 → FY2025, 2027 → FY2026).
-- **Geography**: the six metros where HUD mandates SAFMRs and PolicyEngine has
-  ZIP coverage — Dallas, Fort Worth-Arlington, San Antonio-New Braunfels, and
-  Beaumont-Port Arthur (TX) plus Kansas City (KS side) and Wichita (KS). All
-  six appear on HUD's FY2025 designated-SAFMR-areas list with implementation
-  dates of 1/1/2025 or earlier, so their SAFMRs are the HCV basis for both
-  bundled years. The `hud_area_name` column is a curated metro label, not HUD's
-  raw FMR-area name; the ZIP set is the union HUD publishes across these metros.
-- **Data**: 724 ZIPs for FY2026 and 722 ZIPs for FY2025. Two ZIPs (`75429`
-  Dallas, `78284` San Antonio) exist only in the FY2026 SAFMR file — HUD did
-  not publish FY2025 SAFMRs for them, so they have no FY2025 rows and resolve
-  to the county FMR at period 2025 rather than a fabricated value. Each ZIP
-  carries 0-4 bedrooms; larger units add 15% of the 4-bedroom value per extra
-  bedroom in the variable.
+  the nearest bundled year (2024 → FY2025, 2028 → FY2027).
+- **Geography**: Dallas, Fort Worth-Arlington, San Antonio-New Braunfels,
+  Beaumont-Port Arthur, Wichita, the Kansas side of Kansas City, Atlanta,
+  Augusta (including South Carolina counties) and Chattanooga (including
+  Tennessee counties). The Georgia metro lookup honors a supplied county.
+  The Georgia additions begin with the FY2025 ZIP schedule.
+- The five published bedroom sizes use the raw Small Area Fair Market Rent.
+  ZIPs absent from the selected fiscal year's workbook have no ZIP rent.
+  For units larger than four bedrooms the model applies its existing
+  15 percent increment for each additional bedroom.
 
 ## Schema
 
@@ -196,3 +192,12 @@ handles the county-FMR workbook only, not the SAFMR workbook.
   (retrieved 2026-07-06).
 - Regulatory citation: 24 CFR §888.113 (mandatory SAFMR metros), 24 CFR
   §982.503 (HCV payment standards, 90-110 percent of the applicable FMR).
+
+
+## Fiscal 2027 sources
+
+HUD's [county rent workbook](https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx)
+supplies the county values. HUD's [reevaluation notice](https://www.huduser.gov/portal/datasets/fmr/fmr2027/Reevaluation-Requests-FY27-FMRs.pdf#page=1)
+identifies where the prior rates remain in effect. The ZIP values use the
+[FY2027 SAFMR workbook](https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_safmrs.xlsx).
+The Georgia FY2026 rows use the [revised FY2026 workbook](https://www.huduser.gov/portal/datasets/fmr/fmr2026/fy2026_safmrs_revised.xlsx).

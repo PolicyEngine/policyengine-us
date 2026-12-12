@@ -1,0 +1,9 @@
+description: HUD sets the fair market rent for a single-room occupancy unit at this share of the zero-bedroom rent.
+values:
+  2016-12-16: 0.75
+metadata:
+  unit: /1
+  label: HUD single-room occupancy fair market rent share
+  reference:
+    - title: 24 CFR 888.113(f)(2)
+      href: https://www.law.cornell.edu/cfr/text/24/888.113#f_2
