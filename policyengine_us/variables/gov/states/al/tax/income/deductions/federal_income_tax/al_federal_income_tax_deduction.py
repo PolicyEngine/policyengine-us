@@ -14,8 +14,12 @@ class al_federal_income_tax_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # Alabama Administrative Code r. 810-3-15-.20(1)(d)2.
-        "https://www.revenue.alabama.gov/wp-content/uploads/2021/12/810-3-15-.20.pdf#page=2",
+        # Ala. Admin. Code r. 810-3-15-.20(1)(b) and (1)(d)2, PDF pages 1-2
+        "https://admincode.alaleg.gov/api/rule/810-3-15-.20#page=1",
+        # 2025 Alabama Form 40 booklet, Federal Income Tax Deduction Worksheet
+        "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=31",
+        # PDF pages 1-2
+        "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf#page=1",
         # 2021 Alabama Form 40 booklet, Federal Income Tax Deduction Worksheet
         "https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40abk.pdf#page=20",
         # Act 2022-37 (HB 231), section 1.
@@ -26,11 +30,18 @@ class al_federal_income_tax_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.al.tax.income.deductions.federal_tax
-        # `income_tax_before_refundable_credits` is the federal income tax after
-        # non-refundable credits plus the net investment income tax, i.e. Part I
-        # line 3 (2021 Form 1040 line 22 plus Form 8960 net investment income
-        # tax) of the worksheet.
-        federal_tax = tax_unit("income_tax_before_refundable_credits", period)
+        # Worksheet line 3 adds Form 8960 net investment income tax to
+        # Form 1040 line 22. Exclude the payroll and retirement taxes that
+        # Schedule 2 Part II carries to line 23 (r. 810-3-15-.20(1)(b)3 and 5).
+        federal_tax = max_(
+            tax_unit("income_tax_before_refundable_credits", period)
+            - add(
+                tax_unit,
+                period,
+                ["unreported_payroll_tax", "qualified_retirement_penalty"],
+            ),
+            0,
+        )
 
         # The regulation subtracts all federal payment credits, including net
         # PTC and section 1341 relief. Non-refundable credits already reduced
