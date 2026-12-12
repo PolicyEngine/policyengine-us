@@ -34,7 +34,9 @@ def msp_meets_income_limit(person, period, parameters, tier):
     # DC grants QMB throughout the expanded band. All cumulative comparisons
     # use that ceiling, including the one used for Part B premium coverage.
     dc_rate = parameters(period).gov.states.dc.dhcf.msp.qmb_income_limit
-    result = where((state == StateCode.DC) & (dc_rate > 0), income <= fpg * dc_rate, result)
+    result = where(
+        (state == StateCode.DC) & (dc_rate > 0), income <= fpg * dc_rate, result
+    )
     for code, income_test in (
         (StateCode.CT, ct_msp_income_test),
         (StateCode.IN, in_msp_income_test),
