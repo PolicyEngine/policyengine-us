@@ -5,7 +5,7 @@ class is_snap_ineligible_student(Variable):
     value_type = bool
     entity = Person
     label = "Is an ineligible student for SNAP"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = "is_snap_higher_ed_student"
     reference = "https://www.law.cornell.edu/uscode/text/7/2015#e"
 
@@ -18,7 +18,7 @@ class is_snap_ineligible_student(Variable):
         # 6 and 7 (age, disability, program placement, work hours or
         # work-study, TANF) do not depend on the household's children.
         meets_non_parent_exception = person(
-            "meets_snap_non_parent_student_exception", period
+            "meets_snap_non_parent_student_exception", period.this_year
         )
 
         # Exception 5: Parent with responsibility for dependent child under 6,
