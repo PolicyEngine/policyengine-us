@@ -1,3 +1,12 @@
+## [2.222.7] - 2026-12-12
+
+### Fixed
+
+- Alaska unemployment insurance now rejects wage records that no real base period could produce.
+- Illinois unemployment insurance now rejects wage records that no real base period could produce, while the nonworking-spouse test still uses the statutory wage tests alone.
+- Oregon unemployment insurance now rejects wage records that no real base period could produce.
+
+
 ## [2.222.6] - 2026-12-12
 
 ### Fixed
