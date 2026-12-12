@@ -5,6 +5,7 @@ class ri_msp_is_applicant(Variable):
     value_type = bool
     entity = Person
     definition_period = MONTH
+    defined_for = StateCode.RI
     label = "Applying for the Rhode Island Medicare Premium Payment Program"
     documentation = (
         "Whether this person applies with their spouse for the monthly determination. "

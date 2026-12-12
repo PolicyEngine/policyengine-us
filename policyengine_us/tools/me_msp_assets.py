@@ -3,14 +3,7 @@
 from policyengine_core import periods
 
 
-QUALIFYING_INVESTMENTS = "me_msp_qualifying_investment_assets"
-ASSET_INPUTS = (
-    "bank_account_assets",
-    "stock_assets",
-    "bond_assets",
-    "me_msp_interest_bearing_bank_assets",
-    QUALIFYING_INVESTMENTS,
-)
+ASSET_INPUTS = ("bank_account_assets", "stock_assets", "bond_assets")
 
 
 def _values(raw, default_period):
@@ -86,16 +79,10 @@ def complete_me_msp_asset_observations(situation, default_period, parameters):
                 for member in household.get("members", ()):
                     if member in reported_members:
                         continue
-                    person = people.get(member, {})
+                    person = people.get(member)
+                    if not isinstance(person, dict):
+                        continue
                     values = _values(person.get(name), default_period)
-                    if name == QUALIFYING_INVESTMENTS:
-                        # An override for one person suppresses the default
-                        # bond formula for everyone else in the same month.
-                        bonds = _values(person.get("bond_assets"), default_period)
-                        balance = bonds.get(
-                            str(month), bonds.get(month, _annual_value(bonds, year))
-                        )
-                    else:
-                        balance = _annual_value(values, year)
+                    balance = _annual_value(values, year)
                     if balance is not None:
                         person[name] = {**values, str(month): balance}

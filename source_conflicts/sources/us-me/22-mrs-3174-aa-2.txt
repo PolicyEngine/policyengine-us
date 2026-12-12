@@ -1,0 +1,6 @@
+Source: https://legislature.maine.gov/statutes/22/title22sec3174-AA.html
+Extraction: Text extracted from the HTML page with tags removed (Python re and html.unescape), whitespace collapsed; the section heading, the opening paragraph without its history note, and subsection 2.
+
+§3174-AA. Asset limits
+Beginning January 1, 2002, in determining eligibility for medical assistance under the Medicaid program for all individuals and families subject to an asset test, the department shall exempt from consideration all assets exempt pursuant to program rule on January 1, 2001 and shall adopt rules to exempt from consideration certain assets in amounts and under terms the department determines to be reasonable and consistent with the purposes of the Medicaid program as provided in this section. Rules adopted pursuant to this section are routine technical rules as defined in Title 5, chapter 375, subchapter II‑A. The rules must provide exemptions for the following assets:
+2. Savings. An amount up to $8,000 for an individual and up to $12,000 for a household of more than one person.

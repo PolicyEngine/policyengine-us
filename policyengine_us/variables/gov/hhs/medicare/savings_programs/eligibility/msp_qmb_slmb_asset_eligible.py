@@ -23,6 +23,11 @@ class msp_qmb_slmb_asset_eligible(Variable):
             return general
         if has_input_for_period(person.simulation, "msp_asset_eligible", period):
             return general
-        return where(
-            ri, ri_msp_resource_test(person, period, parameters, False), general
+        state_code = person.household("state_code_str", period)
+        asset = parameters(period).gov.hhs.medicare.savings_programs.eligibility.asset
+        meets_ri_test = where(
+            asset.applies[state_code],
+            ri_msp_resource_test(person, period, parameters, False),
+            True,
         )
+        return where(ri, meets_ri_test, general)

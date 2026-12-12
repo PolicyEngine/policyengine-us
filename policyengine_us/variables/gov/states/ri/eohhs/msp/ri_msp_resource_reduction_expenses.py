@@ -6,6 +6,7 @@ class ri_msp_resource_reduction_expenses(Variable):
     entity = Person
     unit = USD
     definition_period = MONTH
+    defined_for = StateCode.RI
     label = (
         "Rhode Island Medicare Premium Payment Program resource reduction expenditures"
     )

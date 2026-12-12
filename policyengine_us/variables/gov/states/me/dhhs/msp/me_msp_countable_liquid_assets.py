@@ -32,29 +32,20 @@ class me_msp_countable_liquid_assets(Variable):
     )
 
     def formula(person, period, parameters):
-        bank = max_(asset_balance(person, period, "bank_account_assets"), 0)
-        investments = max_(asset_balance(person, period, "stock_assets"), 0) + max_(
-            asset_balance(person, period, "bond_assets"), 0
+        # Section 4.47 counts savings and checking accounts, stocks and bonds
+        # as savings, so the savings exclusion reaches every liquid asset
+        # modeled here, as in Maine Medicaid.
+        savings = (
+            max_(asset_balance(person, period, "bank_account_assets"), 0)
+            + max_(asset_balance(person, period, "stock_assets"), 0)
+            + max_(asset_balance(person, period, "bond_assets"), 0)
         )
-        savings = np.clip(
-            asset_balance(person, period, "me_msp_interest_bearing_bank_assets"),
-            0,
-            bank,
-        )
-        savings = savings + np.clip(
-            person("me_msp_qualifying_investment_assets", period), 0, investments
-        )
-        other = bank + investments - savings
-        # Remove vouchered funds from their own pool before applying the
-        # savings exclusion. A couple receives one exclusion across both spouses.
+        # Remove vouchered funds before applying the savings exclusion. A
+        # couple receives one exclusion across both spouses.
         savings = savings - np.clip(
             person("me_msp_vouchered_savings", period), 0, savings
         )
-        other = other - np.clip(
-            person("me_msp_vouchered_other_funds", period), 0, other
-        )
         spouse = _ssi_spouse_index(person, period.this_year)
         savings = savings + msp_spouse_value(savings, spouse)
-        other = other + msp_spouse_value(other, spouse)
         p = parameters(period).gov.states.me.dhhs.medicaid.savings_exclusion
-        return other + max_(savings - where(spouse >= 0, p.couple, p.individual), 0)
+        return max_(savings - where(spouse >= 0, p.couple, p.individual), 0)

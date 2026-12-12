@@ -18,11 +18,11 @@
     age:
       2014: 68
     bank_account_assets:
-      2014: 50_001
+      2014: 90_000
   output:
     msp_asset_eligible: false
 
-- name: Maine includes the 2023 single liquid limit after its interest-bearing savings disregard
+- name: Maine includes the 2023 single liquid limit after its savings exclusion
   period: 2023-11
   input:
     state_code:
@@ -31,8 +31,6 @@
       2023: 68
     bank_account_assets:
       2023: 58_000
-    me_msp_interest_bearing_bank_assets:
-      2023: 12_000
   output:
     msp_asset_eligible: true
 
@@ -45,22 +43,6 @@
       2023: 68
     bank_account_assets:
       2023: 58_001
-    me_msp_interest_bearing_bank_assets:
-      2023: 12_000
-  output:
-    msp_asset_eligible: false
-
-- name: Maine caps reported interest-bearing bank savings at the bank balance when stocks are not reported as qualifying
-  period: 2023-11
-  input:
-    state_code:
-      2023: ME
-    age:
-      2023: 68
-    stock_assets:
-      2023: 50_001
-    me_msp_interest_bearing_bank_assets:
-      2023: 12_000
   output:
     msp_asset_eligible: false
 
@@ -85,15 +67,11 @@
           2023: 70
         bank_account_assets:
           2023: 42_000
-        me_msp_interest_bearing_bank_assets:
-          2023: 8_000
       spouse:
         age:
           2023: 60
         bank_account_assets:
           2023: 45_001
-        me_msp_interest_bearing_bank_assets:
-          2023: 8_000
     tax_units:
       family:
         members: [applicant, spouse]
@@ -118,7 +96,7 @@
     # Same-day November balances are below the limit. December uses the
     # higher observed balance and October has only the annual information.
     bank_account_assets:
-      2023: 53_000
+      2023: 61_000
       2023-11: 49_000
       2023-12: 65_000
     msp_countable_income: {2023-10: 600, 2023-11: 600, 2023-12: 600}
@@ -148,7 +126,7 @@
         bank_account_assets: {2023: 60_000, 2023-11: 10_000, 2023-12: 0}
       spouse:
         age: 67
-        bank_account_assets: {2023: 70_000}
+        bank_account_assets: {2023: 78_000}
     marital_units:
       couple: {members: [applicant, spouse]}
     households:
@@ -156,7 +134,7 @@
   output:
     people:
       applicant:
-        me_msp_countable_liquid_assets: {2023-11: 80_000, 2023-12: 70_000}
+        me_msp_countable_liquid_assets: {2023-11: 76_000, 2023-12: 66_000}
         msp_asset_eligible: {2023-11: false, 2023-12: true}
 
 - name: Another state's monthly observation preserves the Maine applicant's annual balance
@@ -165,7 +143,7 @@
     people:
       applicant:
         age: {2023: 68}
-        bank_account_assets: {2023: 51_000}
+        bank_account_assets: {2023: 59_000}
       texan:
         age: {2023: 68}
         bank_account_assets: {2023-11: 1_000}
@@ -177,3 +155,15 @@
       applicant:
         me_msp_countable_liquid_assets: {2023-11: 51_000}
         msp_asset_eligible: {2023-11: false}
+
+- name: Maine drops the federal resource test from February 2006
+  period: 2006
+  input:
+    state_code: ME
+    age: 68
+    bank_account_assets: 90_000
+  output:
+    # $90,000 exceeds the $6,600 federal limit in January.
+    msp_asset_eligible:
+      2006-01: false
+      2006-02: true

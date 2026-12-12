@@ -140,3 +140,78 @@
           2026-07: false
           2026-08: true
         msp_qmb_slmb_asset_eligible: true
+
+- name: Rhode Island QMB and SLMB stop counting a nonapplicant spouse's resources from June 2017
+  period: 2017
+  input:
+    people:
+      applicant:
+        age: 68
+        is_medicare_eligible: true
+        ri_msp_is_applicant: true
+        bank_account_assets: 1_000
+      spouse:
+        age: 67
+        is_medicare_eligible: true
+        ri_msp_is_applicant: false
+        bank_account_assets: 40_000
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: RI}
+  output:
+    people:
+      applicant:
+        # May: 1,000 + 40,000 = 41,000 exceeds the 11,090 couple limit.
+        # The tier rule starts May 19, 2017, so June is its first month:
+        # only the applicant's 1,000 counts against the couple limit.
+        msp_qmb_slmb_asset_eligible:
+          2017-05: false
+          2017-06: true
+
+- name: Rhode Island deducts qualifying resource spending from April 2018
+  period: 2018
+  input:
+    state_code: RI
+    age: 68
+    bank_account_assets: 9_000
+    ri_msp_resource_reduction_expenses: {2018-03: 2_000, 2018-04: 2_000}
+  output:
+    # March: 9,000 exceeds the 7,560 individual limit. The deduction starts
+    # March 2, 2018, so April is its first month: 9,000 - 2,000 = 7,000.
+    msp_asset_eligible:
+      2018-03: false
+      2018-04: true
+
+- name: Rhode Island gives a spouse receiving Medicaid LTSS an individual resource budget
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_medicare_eligible: true
+        medicaid_ltss_setting: {2026-04: INSTITUTIONAL}
+        receives_medicaid_long_term_care_services: true
+        bank_account_assets: 2_000
+      spouse:
+        age: 68
+        is_medicare_eligible: true
+        medicaid_ltss_setting: {2026-04: NONE}
+        receives_medicaid_long_term_care_services: false
+        bank_account_assets: 100_000
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: RI}
+  output:
+    people:
+      applicant:
+        # The couple no longer lives together, so the applicant's own 2,000
+        # is tested against the 9,950 individual limit, not 102,000 against
+        # the 14,910 couple limit.
+        msp_asset_eligible: {2026-04: true}
+        msp_qmb_slmb_asset_eligible: {2026-04: true}

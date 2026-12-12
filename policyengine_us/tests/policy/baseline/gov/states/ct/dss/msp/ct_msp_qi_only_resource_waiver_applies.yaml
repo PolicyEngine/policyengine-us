@@ -44,3 +44,14 @@
     msp_countable_income: {2008-01: 800}
   output:
     is_qi_eligible: {2008-01: false}
+
+- name: Connecticut starts the QI-only resource waiver in April 2001.
+  period: 2001
+  input:
+    state_code: CT
+    ssi_countable_resources: 100_000
+  output:
+    # $100,000 fails the federal resource test in both months.
+    ct_msp_qi_only_resource_waiver_applies:
+      2001-03: false
+      2001-04: true
