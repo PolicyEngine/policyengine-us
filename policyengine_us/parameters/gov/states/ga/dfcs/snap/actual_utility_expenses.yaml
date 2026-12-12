@@ -1,0 +1,24 @@
+description: Georgia recognizes these reported expenses for the Supplemental Nutrition Assistance Program actual-cost utility deduction when the assistance unit pays for a single non-heating, non-cooling utility other than telephone.
+values:
+  0000-01-01: []
+  2015-10-01:
+    - pre_subsidy_electricity_expense
+    - gas_expense
+    - bottled_gas_expense
+    - cooking_fuel_expense
+    - fuel_oil_expense
+    - other_heating_fuel_expense
+    - coal_expense
+    - wood_expense
+    - water_expense
+    - sewage_expense
+    - trash_expense
+metadata:
+  unit: list
+  period: month
+  label: Georgia SNAP actual utility expenses
+  reference:
+    - title: Georgia SNAP Policy Manual, section 3617, Chart 3617.2
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3617/#_actual_utilities
+    - title: Georgia DFCS Food Stamp Phase I Participant Guide, Determining the Utility Standard
+      href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=74

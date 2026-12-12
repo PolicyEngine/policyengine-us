@@ -197,6 +197,12 @@ FL:
   2025-10-01: 56
 GA:
   2010-01-01: 0
+  2015-10-01:
+    value: 35
+    metadata:
+      reference:
+        - title: FY 2016 SNAP QC Technical Documentation, Table F.7
+          href: https://snapqcdata.net/sites/default/files/2020-06/FY%202016%20Tech%20Doc.pdf#page=170
   2017-10-01: 37
   2018-10-01: 41
   2019-10-01: 43

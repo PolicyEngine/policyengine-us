@@ -60,7 +60,12 @@ FL:
   2021-10-01: true
 GA:
   2010-01-01: false
-  2021-10-01: true
+  2015-10-01:
+    value: true
+    metadata:
+      reference:
+        - title: FY 2016 SNAP QC Technical Documentation, Table F.7
+          href: https://snapqcdata.net/sites/default/files/2020-06/FY%202016%20Tech%20Doc.pdf#page=170
 GU:
   2010-01-01: false
   2021-10-01: false
