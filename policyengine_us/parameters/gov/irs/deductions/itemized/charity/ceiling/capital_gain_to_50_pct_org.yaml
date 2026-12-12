@@ -5,6 +5,6 @@ metadata:
   label: Capital gain charitable deduction limit for 50% limit organizations
   reference:
     - title: 26 U.S. Code § 170(b)(1)(C)(i) - Special limitation for capital gain property to 50% limit organizations
-      href: https://www.law.cornell.edu/uscode/text/26/170#b_1_C_i
+      href: https://uscode.house.gov/us/usc/t26/s170/#b-1-C-i
 values:
   2013-01-01: 0.3
