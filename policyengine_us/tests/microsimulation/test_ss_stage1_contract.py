@@ -1107,7 +1107,8 @@ def test_an_error_in_the_hooks_own_read_reaches_core_only_with_the_switch_off(
     off on every date, core answers as without the hook; with the switch on,
     the error leaves. The PIA-ratio factor, which reads the switch but is
     not watched, reads the switch's value at the start only when the date
-    scan fails."""
+    scan fails. ``_calculate`` is given a built period, as ``calculate``
+    passes it: core's method takes no other."""
     import policyengine_us.tools.social_security_inputs as hooks
     from policyengine_us import Simulation
 
@@ -1116,7 +1117,9 @@ def test_an_error_in_the_hooks_own_read_reaches_core_only_with_the_switch_off(
 
     monkeypatch.setattr(hooks, read, fails)
     hooked = stage1_hook(method)
-    period = "2029-07" if method == "calculate_divide" else 2029
+    period = {"_calculate": core_period(2029), "calculate_divide": "2029-07"}.get(
+        method, 2029
+    )
     names = [PREFIX]
     if read == "switch_change_after_january_1":
         names.append("social_security_retirement_pia_ratio_factor")
