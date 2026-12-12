@@ -10,11 +10,281 @@
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 3_000, ak_ui_quarters_with_wages: 1}
   output: {ak_ui_monetarily_eligible: false}
-- name: Concentrated wages need $250 outside high quarter
+- name: Concentrated wages one cent below $250 outside the high quarter
   period: 2026
-  input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_751, ak_ui_quarters_with_wages: 2}
-  output: {ak_ui_monetarily_eligible: false}
-- name: Concentrated wages at $250 outside high quarter
+  input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_750.01, ak_ui_quarters_with_wages: 2}
+  output:
+    # $249.99 x 10 gives $2,499.90 in adjusted wages, below the $2,500 minimum.
+    ak_ui_monetarily_eligible: false
+    ak_ui_weekly_benefit_amount: 0
+- name: Concentrated wages at $250 outside the high quarter
   period: 2026
   input: {state_code: AK, ak_ui_base_period_wages: 3_000, ak_ui_high_quarter_wages: 2_750, ak_ui_quarters_with_wages: 2}
-  output: {ak_ui_monetarily_eligible: true}
+  output:
+    # $250 x 10 meets the $2,500 minimum and qualifies for the $56 weekly rate.
+    ak_ui_monetarily_eligible: true
+    ak_ui_weekly_benefit_amount: 56
+
+# Wage-record consistency across standard and extended Alaska base periods.
+
+- name: Zero high quarter with the fixture's base-period wages
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 10_000
+        ak_ui_high_quarter_wages: 0
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # Both raw and adjusted wages are $10,000 >= $2,500 and 3 >= 2, but H = $0.
+    ak_ui_monetarily_eligible: false
+    # The eligibility gate zeros the $56 + 30 x $2 = $116 weekly rate.
+    ak_ui_weekly_benefit_amount: 0
+    # The eligibility gate zeros the 16 weeks from the zero-high-quarter fallback.
+    ak_ui_max_weeks: 0
+    # With zero qualifying dependents, 0 x $24 = $0.
+    ak_ui_dependent_allowance: 0
+    # After the eligibility gate, weekly payable is $0 + $0 = $0.
+    ak_ui_weekly_payable: 0
+    # After the eligibility gate, the maximum is $0 x 0 weeks = $0.
+    ak_ui_maximum_benefit_amount: 0
+    # After the eligibility gate, payment is min((26 - 1) x $0, $0) = $0.
+    ak_ui: 0
+
+- name: Zero high quarter with $100,000 in base-period wages
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ak_ui_base_period_wages: 100_000
+        ak_ui_high_quarter_wages: 0
+        ak_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AK
+  output:
+    people:
+      person1:
+        # Both raw and adjusted wages are $100,000 >= $2,500 and 3 >= 2, but H = $0.
+        ak_ui_monetarily_eligible: false
+        # The eligibility gate zeros the capped $370 weekly rate.
+        ak_ui_weekly_benefit_amount: 0
+        # The eligibility gate zeros the 16 weeks from the zero-high-quarter fallback.
+        ak_ui_max_weeks: 0
+        # The eligibility gate zeros the 1 x $24 = $24 child allowance.
+        ak_ui_dependent_allowance: 0
+        # After the eligibility gate, weekly payable is $0 + $0 = $0.
+        ak_ui_weekly_payable: 0
+        # After the eligibility gate, the maximum is $0 x 0 weeks = $0.
+        ak_ui_maximum_benefit_amount: 0
+        # After the eligibility gate, payment is min((26 - 1) x $0, $0) = $0.
+        ak_ui: 0
+
+- name: Base-period wages equal the total possible in two paid quarters
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 2_500
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # B = Q x H = 2 x $1,250 = $2,500. Raw and adjusted wages and Q meet the minimums.
+    ak_ui_monetarily_eligible: true
+    # $56 + floor(($2,500 - $2,500) / $250) x $2 = $56.
+    ak_ui_weekly_benefit_amount: 56
+    # B / H = 2 allows 20 weeks. min(26 - 1, 20) x $56 = $1,120.
+    ak_ui: 1_120
+
+- name: Base-period wages one cent above the total possible in two paid quarters
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 2_500.01
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # Both wage totals are $2,500.01 >= $2,500 and 2 >= 2, but B exceeds 2 x $1,250 by $0.01.
+    ak_ui_monetarily_eligible: false
+    # The eligibility gate zeros the $56 + 0 x $2 = $56 weekly rate.
+    ak_ui_weekly_benefit_amount: 0
+    # The eligibility gate zeros the 20 weeks for 2 <= B / H < 2.5.
+    ak_ui_max_weeks: 0
+    # With zero qualifying dependents, 0 x $24 = $0.
+    ak_ui_dependent_allowance: 0
+    # After the eligibility gate, weekly payable is $0 + $0 = $0.
+    ak_ui_weekly_payable: 0
+    # After the eligibility gate, the maximum is $0 x 0 weeks = $0.
+    ak_ui_maximum_benefit_amount: 0
+    # After the eligibility gate, payment is min((26 - 1) x $0, $0) = $0.
+    ak_ui: 0
+
+# These ungrouped inputs test the conservative calendar-quarter bound.
+# The agency combines each extension quarter with its corresponding quarter
+# of incapacity under 8 AAC 85.075(b)(5).
+- name: Eight paid calendar quarters reach the consistency limit
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 40_000
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 8
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # B = 8 x H = 8 x $5,000 = $40,000 and Q = 8. Both wage totals exceed $2,500.
+    ak_ui_monetarily_eligible: true
+    # $56 + floor(($40,000 - $2,500) / $250) x $2 = $356.
+    ak_ui_weekly_benefit_amount: 356
+    # B / H = 8 allows 26 weeks. min(26 - 1, 26) x $356 = $8,900.
+    ak_ui: 8_900
+
+- name: Base-period wages one cent above the eight-quarter maximum
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 40_000.01
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 8
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # Both wage totals are $40,000.01 >= $2,500 and 8 >= 2, but B exceeds 8 x H by $0.01.
+    ak_ui_monetarily_eligible: false
+    # The eligibility gate zeros the $56 + 150 x $2 = $356 weekly rate.
+    ak_ui_weekly_benefit_amount: 0
+    # The eligibility gate zeros the 26 weeks for B / H >= 3.5.
+    ak_ui_max_weeks: 0
+    # With zero qualifying dependents, 0 x $24 = $0.
+    ak_ui_dependent_allowance: 0
+    # After the eligibility gate, weekly payable is $0 + $0 = $0.
+    ak_ui_weekly_payable: 0
+    # After the eligibility gate, the maximum is $0 x 0 weeks = $0.
+    ak_ui_maximum_benefit_amount: 0
+    # After the eligibility gate, payment is min((26 - 1) x $0, $0) = $0.
+    ak_ui: 0
+
+- name: Quarter count one above the eight-quarter maximum
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 40_000
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 9
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # Both wage totals are $40,000 >= $2,500 and 9 >= 2. B = 8 x H, but Q = 9 exceeds 8.
+    ak_ui_monetarily_eligible: false
+    # The eligibility gate zeros the $56 + 150 x $2 = $356 weekly rate.
+    ak_ui_weekly_benefit_amount: 0
+    # The eligibility gate zeros the 26 weeks for B / H = 8.
+    ak_ui_max_weeks: 0
+    # With zero qualifying dependents, 0 x $24 = $0.
+    ak_ui_dependent_allowance: 0
+    # After the eligibility gate, weekly payable is $0 + $0 = $0.
+    ak_ui_weekly_payable: 0
+    # After the eligibility gate, the maximum is $0 x 0 weeks = $0.
+    ak_ui_maximum_benefit_amount: 0
+    # After the eligibility gate, payment is min((26 - 1) x $0, $0) = $0.
+    ak_ui: 0
+
+- name: An Alaska determination groups extension wages with the incapacity quarter
+  period: 2026
+  input:
+    # Four $5,000 quarters and $5,000 from the extension give one $10,000
+    # quarter and three $5,000 quarters under 8 AAC 85.075(b)(5).
+    ak_ui_base_period_wages: 25_000
+    ak_ui_high_quarter_wages: 10_000
+    ak_ui_quarters_with_wages: 4
+    weeks_unemployed: 26
+    state_code: AK
+  output:
+    ak_ui_monetarily_eligible: true
+    # $56 + floor(($25,000 - $2,500) / $250) x $2 = $236.
+    ak_ui_weekly_benefit_amount: 236
+    # $25,000 / $10,000 = 2.5 allows 22 weeks at $236.
+    ak_ui_max_weeks: 22
+    ak_ui: 5_192
+
+# Ungrouped calendar quarters test the conservative bound alone.
+- name: Five paid calendar quarters fit the consistency check
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 25_000
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 5
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # B = 5 x $5,000 = $25,000 exceeds 4 x H and fits Q = 5. Both wage totals exceed $2,500.
+    ak_ui_monetarily_eligible: true
+    # $56 + floor(($25,000 - $2,500) / $250) x $2 = $236.
+    ak_ui_weekly_benefit_amount: 236
+    # B / H = 5 allows 26 weeks. min(26 - 1, 26) x $236 = $5,900.
+    ak_ui: 5_900
+
+- name: Four equal high-wage quarters fit despite float32 rounding
+  period: 2026
+  input:
+    people:
+      person1:
+        ak_ui_base_period_wages: 166_666.68
+        ak_ui_high_quarter_wages: 41_666.67
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: AK
+  output:
+    # B = 4 x $41,666.67 = $166,666.68. Stored B is $166,666.6875, which
+    # reads as $166,666.69. The allowed one-cent error preserves eligibility.
+    ak_ui_monetarily_eligible: true
+    # $56 + floor(($166,666.68 - $2,500) / $250) x $2 = $1,368, capped at $370.
+    ak_ui_weekly_benefit_amount: 370
+    # B / H is about 4, allowing 26 weeks. min(26 - 1, 26) x $370 = $9,250.
+    ak_ui: 9_250

@@ -2,7 +2,11 @@ from policyengine_us.model_api import *
 
 
 class or_ui_base_period_hours(Variable):
-    """Direct input for hours worked in subject employment in the standard base year; PolicyEngine cannot derive it from annual data."""
+    """Hours worked in subject employment in the same base year as the wages.
+
+    Include any quarters added by an extension under ORS 657.170. PolicyEngine
+    cannot derive this input from annual data.
+    """
 
     value_type = float
     entity = Person
