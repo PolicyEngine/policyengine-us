@@ -5,7 +5,6 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_fam
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouse_value,
-    msp_spouses_combine_income,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
@@ -57,7 +56,7 @@ def ri_msp_income_test(person, period, parameters, tier, federal_result):
         return federal_result
     income = person("msp_countable_income", period)
     spouse = _ssi_spouse_index(person, period.this_year)
-    joint = msp_spouses_combine_income(person, period, spouse)
+    joint = msp_spouse_value(person("ri_msp_is_applicant", period), spouse)
     nonapplying_spouse = (spouse >= 0) & ~joint
     undeemed_income = income
     if np.any(nonapplying_spouse) and not has_input_for_period(

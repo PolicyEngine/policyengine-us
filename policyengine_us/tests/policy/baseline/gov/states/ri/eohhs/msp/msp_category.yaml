@@ -73,7 +73,7 @@
   output:
     msp_category: NONE
 
-- name: Rhode Island uses a couple limit and does not deem income from a non-Medicare spouse for QMB
+- name: Rhode Island uses a couple limit and does not deem income from a Medicare spouse who does not apply for QMB
   period: 2026-06
   input:
     people:
@@ -88,9 +88,10 @@
           2026: false
       p2:
         age:
-          2026: 50
+          2026: 67
         is_medicare_eligible:
-          2026: false
+          2026: true
+        ri_msp_is_applicant: false
         ssi_unearned_income:
           2026: 70000
     tax_units:
