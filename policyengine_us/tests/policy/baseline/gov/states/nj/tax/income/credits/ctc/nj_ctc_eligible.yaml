@@ -13,3 +13,46 @@
     state_code: NJ
   output:
     nj_ctc_eligible: false
+
+- name: Married taxpayers filing jointly meet the NJ child tax credit filing requirement.
+  period: 2023
+  input:
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    nj_ctc_eligible: true
+
+# N.J.S.A. 54A:4-17.1(d) exempts federal heads of household from joint filing.
+- name: Heads of household meet the NJ child tax credit filing requirement in 2023.
+  period: 2023
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    nj_ctc_eligible: true
+
+# N.J.S.A. 54A:4-17.1(d) also exempts federal surviving spouse filers.
+- name: Surviving spouses meet the NJ child tax credit filing requirement.
+  period: 2023
+  input:
+    filing_status: SURVIVING_SPOUSE
+    state_code: NJ
+  output:
+    nj_ctc_eligible: true
+
+- name: Married taxpayers filing separately cannot claim the NJ child tax credit in 2026.
+  period: 2026
+  input:
+    filing_status: SEPARATE
+    state_code: NJ
+  output:
+    nj_ctc_eligible: false
+
+# P.L.2026, c.26 retains the head of household exception in N.J.S.A. 54A:4-17.1(d).
+- name: Heads of household meet the NJ child tax credit filing requirement in 2026.
+  period: 2026
+  input:
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: NJ
+  output:
+    nj_ctc_eligible: true
