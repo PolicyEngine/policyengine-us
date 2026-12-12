@@ -14,7 +14,8 @@
     mt_tanf_benefit_standard: 859
     mt_tanf_countable_income: 859
   output:
-    mt_tanf_benefit_standard_eligible: false
+    # 859 <= 859, so income equal to the limit passes.
+    mt_tanf_benefit_standard_eligible: true
 
 - name: Case 3, income above benefit standard.
   period: 2023-01
@@ -24,3 +25,31 @@
     mt_tanf_countable_income: 900
   output:
     mt_tanf_benefit_standard_eligible: false
+
+- name: Qualifying support brings countable income to the published benefit limit
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 12_000}
+        child_support_expense: {2026: 1_284}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # (1,000 - 200) * 0.75 - (1,284 / 12) = 493, equal to the benefit limit.
+    mt_tanf_countable_income: 493
+    mt_tanf_benefit_standard: 493
+    mt_tanf_benefit_standard_eligible: true
+    # 575 - 493 = 82.
+    mt_tanf: 82

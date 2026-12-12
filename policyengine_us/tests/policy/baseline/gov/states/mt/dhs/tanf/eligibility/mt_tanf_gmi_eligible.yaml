@@ -24,3 +24,34 @@
     mt_tanf_gross_income: 900
   output:
     mt_tanf_gmi_eligible: false
+
+- name: Gross income at the published two-person limit passes with qualifying support
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        alimony_income: {2026: 4_344}
+        child_support_expense: {2026: 4_800}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # 9,600 / 12 + 4,344 / 12 = 1,162, equal to the published limit.
+    mt_tanf_gross_income: 1_162
+    mt_tanf_gross_income_standard: 1_162
+    mt_tanf_gmi_eligible: true
+    # (800 - 200) * 0.75 + 362 - (4,800 / 12) = 412.
+    mt_tanf_countable_income: 412
+    # 575 - 412 = 163.
+    mt_tanf: 163

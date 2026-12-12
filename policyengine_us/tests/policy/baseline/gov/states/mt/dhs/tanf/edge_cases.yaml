@@ -12,6 +12,7 @@
     people:
       person1:
         age: 40
+        employment_income_before_lsr: 13_944
         weekly_hours_worked: 35
         is_tax_unit_head_or_spouse: true
         immigration_status: CITIZEN
@@ -29,8 +30,8 @@
     mt_tanf_assistance_unit_size: 2
     # Gross income standard for AU=2:
     # net_income_standard = 493.00 / 0.785 = 628.03
-    # gross_income_standard = 628.03 * 1.85 = 1_161.85
-    # Gross income exactly at threshold (set via mocked inputs below).
+    # gross_income_standard = 628.03 * 1.85, rounded to 1,162.
+    mt_tanf_gross_income: 1_162
     # GMI test: gross_income <= gross_income_standard => PASS (<=)
     mt_tanf_gmi_eligible: true
 
@@ -39,8 +40,8 @@
   absolute_error_margin: 0.1
   input:
     state_code: MT
-    mt_tanf_gross_income_standard: 1_161.85
-    mt_tanf_gross_income: 1_162.85
+    mt_tanf_gross_income_standard: 1_162
+    mt_tanf_gross_income: 1_163
   output:
     mt_tanf_gmi_eligible: false
 
@@ -52,8 +53,8 @@
     mt_tanf_benefit_standard: 493
     mt_tanf_countable_income: 493
   output:
-    # Benefit standard test: countable_income < benefit_standard => FAIL (equals is ineligible per State Plan #25 p.10)
-    mt_tanf_benefit_standard_eligible: false
+    # 493 <= 493, so income equal to the limit passes (ARM 37.78.420(3)).
+    mt_tanf_benefit_standard_eligible: true
 
 - name: Case 4, countable income $1 above benefit standard for AU=2.
   period: 2024-01
@@ -70,8 +71,8 @@
   absolute_error_margin: 0.1
   input:
     state_code: MT
-    mt_tanf_payment_standard: 575.17
-    mt_tanf_countable_income: 575.17
+    mt_tanf_payment_standard: 575
+    mt_tanf_countable_income: 575
   output:
     # Payment standard test: countable_income < payment_standard => FAIL (strict less-than)
     mt_tanf_payment_standard_eligible: false
@@ -81,8 +82,8 @@
   absolute_error_margin: 0.1
   input:
     state_code: MT
-    mt_tanf_payment_standard: 575.17
-    mt_tanf_countable_income: 574.17
+    mt_tanf_payment_standard: 575
+    mt_tanf_countable_income: 574
   output:
     mt_tanf_payment_standard_eligible: true
 
@@ -98,8 +99,8 @@
     mt_tanf_assistance_unit_size: 1
   output:
     # FPG(1) = 14_580 / 12 = 1_215.00
-    # Payment = 1_215.00 * 0.35 = 425.25
-    mt_tanf_payment_standard: 425.25
+    # Payment = 1_215.00 * 0.35 = 425.25, rounded to 425.
+    mt_tanf_payment_standard: 425
     # Benefit = 1_215.00 * 0.30 = 364.50
     mt_tanf_benefit_standard: 364.50
 
@@ -111,8 +112,8 @@
     mt_tanf_assistance_unit_size: 20
   output:
     # FPG(20) = (14_580 + 19 * 5_140) / 12 = (14_580 + 97_660) / 12 = 9_353.33
-    # Payment = 9_353.33 * 0.35 = 3_273.67
-    mt_tanf_payment_standard: 3_273.67
+    # Payment = 9_353.33 * 0.35 = 3_273.67, rounded to 3,274.
+    mt_tanf_payment_standard: 3_274
     # Benefit = 9_353.33 * 0.30 = 2_806.00
     mt_tanf_benefit_standard: 2_806.00
 
@@ -124,7 +125,7 @@
     mt_tanf_assistance_unit_size: 21
   output:
     # Capped at 20, same as AU=20
-    mt_tanf_payment_standard: 3_273.67
+    mt_tanf_payment_standard: 3_274
     mt_tanf_benefit_standard: 2_806.00
 
 #####################################################################
@@ -157,8 +158,8 @@
     mt_tanf_countable_earned_income: 0
     mt_tanf_countable_income: 0
     mt_tanf_eligible: true
-    # Full benefit = payment_standard = 425.25
-    mt_tanf: 425.25
+    # Full benefit = payment_standard = 425.
+    mt_tanf: 425
 
 - name: Case 11, all income from unearned sources with no work deductions applied.
   period: 2024-01
@@ -193,8 +194,8 @@
     mt_tanf_benefit_standard_eligible: true
     mt_tanf_payment_standard_eligible: true
     mt_tanf_eligible: true
-    # TANF = max(575.17 - 200, 0) = 375.17
-    mt_tanf: 375.17
+    # TANF = max(575 - 200, 0) = 375
+    mt_tanf: 375
 
 #####################################################################
 # 4. Deduction edge cases
@@ -402,10 +403,10 @@
   absolute_error_margin: 0.1
   input:
     mt_tanf_eligible: true
-    mt_tanf_payment_standard: 575.17
-    mt_tanf_countable_income: 575.17
+    mt_tanf_payment_standard: 575
+    mt_tanf_countable_income: 575
   output:
-    # max(575.17 - 575.17, 0) = 0
+    # max(575 - 575, 0) = 0
     mt_tanf: 0
 
 - name: Case 27, countable income $1 below payment standard yields $1 benefit.
@@ -413,10 +414,10 @@
   absolute_error_margin: 0.1
   input:
     mt_tanf_eligible: true
-    mt_tanf_payment_standard: 575.17
-    mt_tanf_countable_income: 574.17
+    mt_tanf_payment_standard: 575
+    mt_tanf_countable_income: 574
   output:
-    # max(575.17 - 574.17, 0) = 1.00
+    # max(575 - 574, 0) = 1.00
     mt_tanf: 1.00
 
 #####################################################################

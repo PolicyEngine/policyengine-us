@@ -42,5 +42,5 @@
     mt_tanf_assistance_unit_size: 3
   output:
     # Benefit std = 621.50, net std = 621.50 / 0.785 = 791.72
-    # Gross std = 791.72 * 1.85 = 1_464.68
-    mt_tanf_gross_income_standard: 1_464.68
+    # Gross std = 791.72 * 1.85, rounded to 1,465.
+    mt_tanf_gross_income_standard: 1_465

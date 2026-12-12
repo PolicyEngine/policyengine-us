@@ -18,8 +18,8 @@
     mt_tanf_assistance_unit_size: 2
     # 2023 FPL size 2: (14_580 + 5_140) / 12 = 1_643.33
 
-    # Payment standard = 1_643.33 * 0.35 = 575.17
-    mt_tanf_payment_standard: 575.17
+    # Payment standard = 1_643.33 * 0.35 = 575.17, rounded to 575.
+    mt_tanf_payment_standard: 575
     mt_tanf_gross_earned_income: 0
     mt_tanf_countable_earned_income: 0
     mt_tanf_countable_income: 0
@@ -27,8 +27,8 @@
     mt_tanf_benefit_standard: 493.00
     # Net income standard = 493.00 / 0.785 = 628.03
     mt_tanf_net_income_standard: 628.03
-    # Gross income standard = 628.03 * 1.85 = 1_161.85
-    mt_tanf_gross_income_standard: 1_161.85
+    # Gross income standard = 628.03 * 1.85, rounded to 1,162.
+    mt_tanf_gross_income_standard: 1_162
     mt_tanf_gross_income: 0
     mt_tanf_payment_standard_eligible: true
     mt_tanf_benefit_standard_eligible: true
@@ -37,8 +37,8 @@
     mt_tanf_resources_eligible: true
     mt_tanf_meets_work_requirements: true
     mt_tanf_eligible: true
-    # Final TANF = max(575.17 - 0, 0) = 575.17
-    mt_tanf: 575.17
+    # Final TANF = max(575 - 0, 0) = 575
+    mt_tanf: 575
 
 - name: Case 2, single parent of one with eligible earnings gets difference between standard payment and countable income.
   period: 2024-01
@@ -66,7 +66,7 @@
     mt_tanf_assistance_unit_size: 2
     # 2023 FPL size 2: (14_580 + 5_140) / 12 = 1_643.33
 
-    mt_tanf_payment_standard: 575.17
+    mt_tanf_payment_standard: 575
     mt_tanf_gross_earned_income: 750.00
     # Countable earned income = gross income - $200 work expense - 25% disregard
     # = 750 - 200 - ((750 - 200) * 0.25) = 412.50
@@ -78,8 +78,8 @@
     mt_tanf_benefit_standard: 493.00
     # Net income standard = 493.00 / 0.785 = 628.03
     mt_tanf_net_income_standard: 628.03
-    # Gross income standard = 628.03 * 1.85 = 1_161.85
-    mt_tanf_gross_income_standard: 1_161.85
+    # Gross income standard = 628.03 * 1.85, rounded to 1,162.
+    mt_tanf_gross_income_standard: 1_162
     mt_tanf_gross_income: 750.00
     mt_tanf_payment_standard_eligible: true
     mt_tanf_benefit_standard_eligible: true
@@ -88,8 +88,8 @@
     mt_tanf_resources_eligible: true
     mt_tanf_meets_work_requirements: true
     mt_tanf_eligible: true
-    # Final TANF = max(575.17 - 212.50, 0) = 362.67
-    mt_tanf: 575.17 - 212.50
+    # Final TANF = max(575 - 212.50, 0) = 362.50
+    mt_tanf: 575 - 212.50
 
 - name: Case 3, household ineligible due to missing work requirement.
   period: 2024-01
@@ -116,7 +116,7 @@
     mt_tanf_assistance_unit_size: 2
     # 2023 FPL size 2: (14_580 + 5_140) / 12 = 1_643.33
 
-    mt_tanf_payment_standard: 575.17
+    mt_tanf_payment_standard: 575
     mt_tanf_gross_earned_income: 1_000.00
     # Countable earned income = gross income - $200 work expense - 25% disregard
     # = 1_000 - 200 - ((1_000 - 200) * 0.25) = 600.00
@@ -126,8 +126,8 @@
     mt_tanf_benefit_standard: 493.00
     # Net income standard = 493.00 / 0.785 = 628.03
     mt_tanf_net_income_standard: 628.03
-    # Gross income standard = 628.03 * 1.85 = 1_161.85
-    mt_tanf_gross_income_standard: 1_161.85
+    # Gross income standard = 628.03 * 1.85, rounded to 1,162.
+    mt_tanf_gross_income_standard: 1_162
     mt_tanf_gross_income: 1_000.00
     mt_tanf_payment_standard_eligible: false
     mt_tanf_benefit_standard_eligible: false
@@ -185,8 +185,8 @@
     mt_tanf_benefit_standard: 750.00
     # Net income standard = 750.00 / 0.785 = 955.41
     mt_tanf_net_income_standard: 955.41
-    # Gross income standard = 955.41 * 1.85 = 1_767.52
-    mt_tanf_gross_income_standard: 1_767.52
+    # Gross income standard = 955.41 * 1.85, rounded to 1,768.
+    mt_tanf_gross_income_standard: 1_768
     mt_tanf_gross_income: 750.00
     mt_tanf_payment_standard_eligible: true
     mt_tanf_benefit_standard_eligible: true
@@ -245,8 +245,8 @@
     mt_tanf_benefit_standard: 750.00
     # Net income standard = 750.00 / 0.785 = 955.41
     mt_tanf_net_income_standard: 955.41
-    # Gross income standard = 955.41 * 1.85 = 1_767.52
-    mt_tanf_gross_income_standard: 1_767.52
+    # Gross income standard = 955.41 * 1.85, rounded to 1,768.
+    mt_tanf_gross_income_standard: 1_768
     mt_tanf_gross_income: 1_415.00
     mt_tanf_payment_standard_eligible: true
     mt_tanf_benefit_standard_eligible: false
@@ -284,7 +284,7 @@
     mt_tanf_assistance_unit_size: 2
     # 2023 FPL size 2: (14_580 + 5_140) / 12 = 1_643.33
 
-    mt_tanf_payment_standard: 575.17
+    mt_tanf_payment_standard: 575
     mt_tanf_gross_earned_income: 500.00
     mt_tanf_gross_unearned_income: 200.00
     mt_tanf_gross_income: 700.00
@@ -298,8 +298,8 @@
     mt_tanf_income_eligible: true
     mt_tanf_meets_work_requirements: true
     mt_tanf_eligible: true
-    # Final TANF = max(575.17 - 425, 0) = 150.17
-    mt_tanf: 575.17 - 425
+    # Final TANF = max(575 - 425, 0) = 150
+    mt_tanf: 575 - 425
 
 - name: Case 7, household with SSI recipient excluded from assistance unit.
   period: 2024-01
@@ -329,14 +329,14 @@
     # SSI child excluded from AU, so AU = person1 + person2 = 2
     mt_tanf_assistance_unit_size: 2
 
-    mt_tanf_payment_standard: 575.17
+    mt_tanf_payment_standard: 575
     mt_tanf_countable_income: 0
     mt_tanf_gmi_eligible: true
     mt_tanf_income_eligible: true
     mt_tanf_meets_work_requirements: true
     mt_tanf_eligible: true
     # Max benefit for AU=2
-    mt_tanf: 575.17
+    mt_tanf: 575
 
 - name: Case 8, household ineligible due to GMI test failure.
   period: 2024-01
@@ -364,8 +364,8 @@
 
     mt_tanf_gross_earned_income: 1_500.00
     mt_tanf_gross_income: 1_500.00
-    # GMI standard = 493.00 / 0.785 * 1.85 = 1_161.85
-    # Gross income 1_500 > 1_161.85 = FAIL
+    # GMI standard = 493.00 / 0.785 * 1.85, rounded to 1,162.
+    # Gross income 1_500 > 1_162 = FAIL
     mt_tanf_gmi_eligible: false
     mt_tanf_income_eligible: false
     mt_tanf_eligible: false
@@ -396,8 +396,8 @@
     mt_tanf_assistance_unit_size: 1
     # 2023 FPL size 1: 14_580 / 12 = 1_215.00
 
-    # Payment standard = 1_215.00 * 0.35 = 425.25
-    mt_tanf_payment_standard: 425.25
+    # Payment standard = 1_215.00 * 0.35 = 425.25, rounded to 425.
+    mt_tanf_payment_standard: 425
     mt_tanf_gross_earned_income: 300.00
     # Earned after disregard = (300 - 200) * 0.75 = 75
     mt_tanf_countable_earned_income: (300 - 200) * 0.75
@@ -406,8 +406,8 @@
     mt_tanf_income_eligible: true
     mt_tanf_meets_work_requirements: true
     mt_tanf_eligible: true
-    # Final TANF = max(425.25 - 75, 0) = 350.25
-    mt_tanf: 425.25 - 75
+    # Final TANF = max(425 - 75, 0) = 350
+    mt_tanf: 425 - 75
 
 - name: Case 10, FPL pinning stability - 2025 produces same standards as 2024.
   period: 2025-01
@@ -436,14 +436,14 @@
     mt_tanf_assistance_unit_size: 3
     # FPL pinned to 2023: (14_580 + 2 * 5_140) / 12 = 2_071.67
     # Same as 2024 despite being in 2025 because of FPL year pinning
-    # Payment standard = 2_071.67 * 0.35 = 725.08
-    mt_tanf_payment_standard: 725.08
+    # Payment standard = 2_071.67 * 0.35 = 725.08, rounded to 725.
+    mt_tanf_payment_standard: 725
     # Benefit standard = 2_071.67 * 0.30 = 621.50
     mt_tanf_benefit_standard: 621.50
     # Net income standard = 621.50 / 0.785 = 791.72
     mt_tanf_net_income_standard: 791.72
-    # Gross income standard = 791.72 * 1.85 = 1_464.68
-    mt_tanf_gross_income_standard: 1_464.68
+    # Gross income standard = 791.72 * 1.85, rounded to 1,465.
+    mt_tanf_gross_income_standard: 1_465
     mt_tanf_countable_income: 0
     mt_tanf_payment_standard_eligible: true
     mt_tanf_benefit_standard_eligible: true
@@ -452,8 +452,8 @@
     mt_tanf_resources_eligible: true
     mt_tanf_meets_work_requirements: true
     mt_tanf_eligible: true
-    # TANF = max(725.08 - 0, 0) = 725.08
-    mt_tanf: 725.08
+    # TANF = max(725 - 0, 0) = 725
+    mt_tanf: 725
 
 - name: Case 11, FPL pinning stability - 2026 produces same standards as 2024.
   period: 2026-01
@@ -478,8 +478,8 @@
   output:
     mt_tanf_assistance_unit_size: 2
     # FPL pinned to 2023: (14_580 + 5_140) / 12 = 1_643.33
-    # Payment standard = 1_643.33 * 0.35 = 575.17
-    mt_tanf_payment_standard: 575.17
+    # Payment standard = 1_643.33 * 0.35 = 575.17, rounded to 575.
+    mt_tanf_payment_standard: 575
     # Benefit standard = 1_643.33 * 0.30 = 493.00
     mt_tanf_benefit_standard: 493.00
     mt_tanf_countable_income: 0
@@ -490,5 +490,42 @@
     mt_tanf_resources_eligible: true
     mt_tanf_meets_work_requirements: true
     mt_tanf_eligible: true
-    # TANF = 575.17
-    mt_tanf: 575.17
+    # TANF = 575
+    mt_tanf: 575
+
+- name: A parent with three children receives wages and alimony
+  period: 2023-07
+  input:
+    people:
+      parent:
+        age: {2023: 40}
+        employment_income_before_lsr: {2023: 7_200}
+        alimony_income: {2023: 1_200}
+        weekly_hours_worked: {2023: 35}
+        is_tax_unit_head_or_spouse: {2023: true}
+      child1:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+      child2:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+      child3:
+        age: {2023: 10}
+        is_tax_unit_dependent: {2023: true}
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2023: MT}
+  output:
+    # Monthly wages are 7,200 / 12 = 600 and alimony is 1,200 / 12 = 100.
+    mt_tanf_gross_earned_income_person: [600, 0, 0, 0]
+    mt_tanf_gross_unearned_income_person: [100, 0, 0, 0]
+    # (600 - 200) * 0.75 + 100 = 400.
+    mt_tanf_countable_income: 400
+    # The four-person standard is 30,000 * 0.35 / 12 = 875.
+    mt_tanf_payment_standard: 875
+    # 875 - 400 = 475.
+    mt_tanf: 475
