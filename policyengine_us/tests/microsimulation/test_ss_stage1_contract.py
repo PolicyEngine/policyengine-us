@@ -17,8 +17,9 @@ import re
 import numpy as np
 import pandas as pd
 import pytest
-from hypothesis import HealthCheck, event, given, settings
+from hypothesis import HealthCheck, event, example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import Instant, Period
 from policyengine_core.periods import period as core_period
 
 from policyengine_us.tools.social_security.data_year_projection import (
@@ -970,8 +971,6 @@ def drawn_periods():
     strings core parses or refuses; a float and a list; and periods built
     directly, of each unit core defines and two it does not, from dates in
     1999 through 10000, of sizes from minus one to two."""
-    from policyengine_core.periods import Instant, Period
-
     starts = st.builds(
         lambda year, month, day: Instant((year, month, day)),
         st.sampled_from((1999, 2000, 2029, 2100, 9999, 10000)),
@@ -1049,11 +1048,53 @@ CALLS = {
 # The draws for each call shape, of 28 in all.
 DRAWS_PER_CALL = 5
 
+# Periods each call shape meets for a name that reads the switch, on top of
+# its random draws: a calendar year, a year from July, a month, a day,
+# eternity, a week (a unit core does not define), sizes zero and minus one,
+# two years from 9999 and the year 10000.
+PINNED_PERIODS = (
+    Period(("year", Instant((2029, 1, 1)), 1)),
+    Period(("year", Instant((2029, 7, 1)), 1)),
+    Period(("month", Instant((2029, 7, 1)), 1)),
+    Period(("day", Instant((2029, 7, 15)), 1)),
+    core_period("eternity"),
+    Period(("week", Instant((2029, 1, 1)), 1)),
+    Period(("year", Instant((2029, 1, 1)), 0)),
+    Period(("year", Instant((2029, 1, 1)), -1)),
+    Period(("year", Instant((9999, 1, 1)), 2)),
+    Period(("year", Instant((10000, 1, 1)), 1)),
+)
+
+
+def pinned(test):
+    """Each pinned period for a household with a public amount, and the
+    calendar year for one with data-year inputs, as explicit examples."""
+    examples = [("public amount", period) for period in PINNED_PERIODS]
+    examples.append(("data-year inputs", PINNED_PERIODS[0]))
+    for household, period in examples:
+        test = example(
+            name="social_security_retirement", period=period, household=household
+        )(test)
+    return test
+
 
 def kind(period):
     """A drawn period's kind, for the test's statistics."""
     unit = getattr(period, "unit", None)
-    return f"a {unit} period" if unit else type(period).__name__
+    if not unit:
+        return type(period).__name__
+    start = getattr(period, "start", None)
+    size = getattr(period, "size", None)
+    anchored = unit in ("year", "month") and getattr(start, "day", 1) != 1
+    if unit == "year" and getattr(start, "month", 1) != 1:
+        anchored = True
+    if getattr(start, "year", 0) > 9999 or (
+        unit == "year" and getattr(start, "year", 0) + (size or 0) > 10000
+    ):
+        return f"a {unit} period past 9999"
+    if isinstance(size, int) and size < 1:
+        return f"a {unit} period of size {size}"
+    return f"{'an anchored' if anchored else 'a'} {unit} period"
 
 
 @pytest.mark.parametrize("method, shape", CALLS)
@@ -1072,6 +1113,7 @@ def kind(period):
     period=drawn_periods(),
     household=st.sampled_from(("public amount", "data-year inputs")),
 )
+@pinned
 def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
     method, shape, name, period, household
 ):
@@ -1080,9 +1122,15 @@ def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
     rule's wrapper, as on main): the same array, or an exception of the same
     type and message. Each call shape is drawn with periods of every kind,
     each name that reads the switch and names of other types, for a
-    household with a public amount or one with data-year inputs. The hooks'
-    own errors in this state go to core, so only core's answer can come
-    back."""
+    household with a public amount or one with data-year inputs, and each
+    shape meets the pinned periods. The hooks' own errors in this state go
+    to core, so only core's answer can come back. The statistics count, for
+    each shape, the kinds of name and period drawn, core's answers, and
+    whether the hooks' checks ran for the name asked; the wrapped method's
+    own calculations pass back through the hooks, so it is not hook-free
+    (the two-tree differential compares against a tree without them)."""
+    import policyengine_us.tools.social_security_inputs as hooks
+
     call = CALLS[method, shape]
     hooked = stage1_hook(method)
     people = PUBLIC_2029 if household == "public amount" else record()
@@ -1090,9 +1138,25 @@ def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
         lambda simulation: call(hooked.__wrapped__, simulation, name, period),
         people,
     )
+    checked = hooks._check_or_pass
+    asked = []
+
+    def check(simulation, checked_name, checked_period):
+        asked.append(checked_name == name)
+        return checked(simulation, checked_name, checked_period)
+
+    hooks._check_or_pass = check
+    try:
+        after = answer(
+            lambda simulation: call(hooked, simulation, name, period), people
+        )
+    finally:
+        hooks._check_or_pass = checked
+    reader = isinstance(name, str) and name in SWITCH_READERS
+    event(f"name: {'a switch reader' if reader else type(name).__name__}")
     event(f"period: {kind(period)}")
     event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
-    after = answer(lambda simulation: call(hooked, simulation, name, period), people)
+    event(f"hook checks: {'ran' if any(asked) else 'not run'} for the name asked")
     assert after == before
 
 
