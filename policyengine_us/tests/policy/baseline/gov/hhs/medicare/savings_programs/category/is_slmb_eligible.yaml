@@ -48,8 +48,7 @@
     is_slmb_eligible:
       2026-01: false
 
-# Premium-free Part A costs nothing to hold, so the tier does not turn on enrollment.
-- name: Case 4, person with premium-free Part A who is not enrolled is SLMB eligible.
+- name: Case 4, person with premium-free Part A who has not enrolled lacks Part A entitlement.
   period: 2026
   input:
     age: 70
@@ -59,4 +58,22 @@
     state_code: TX
   output:
     is_slmb_eligible:
-      2026-01: true
+      2026-01: false
+
+- name: A Part B-only enrollee starts qualifying for SLMB when Part A starts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    pension_income: 18_240
+    medicare_quarters_of_coverage: 39
+    medicare_part_a_enrolled:
+      2026: false
+      2026-12: true
+    is_medicaid_eligible: false
+    state_code: TX
+  output:
+    is_slmb_eligible:
+      2026-11: false
+      2026-12: true
+    msp_part_b_premium_coverage: 202.90

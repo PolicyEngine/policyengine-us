@@ -251,3 +251,14 @@
     # Remaining cost = $60,994.64 - $1,002.02 = $59,992.62. Part B
     # premiums of $59,992.63 and $60,000 floor the net cost at zero.
     medicare_cost: [59_992.62, 0, 0, 0]
+
+- name: Part B-only enrollee has no Part A premium to offset Medicare spending.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 20
+    medicare_part_a_enrolled: false
+    pension_income: 50_000
+  output:
+    medicare_cost: 15_350.593225  # 17,751 - 2,220 - 180.406775

@@ -134,3 +134,21 @@
       2026-01: 513.90
     msp:
       2026-01: 513.90
+
+- name: QMB pays the reduced Part A premium starting in the covered month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_part_a_enrolled:
+      2026: false
+      2026-12: true
+    pension_income: 10_000
+    state_code: TX
+  output:
+    msp_benefit_value:
+      2026-11: 202.90
+      2026-12: 513.90
+    msp_part_a_premium_coverage: 311
+    medicare_part_a_premium: 0

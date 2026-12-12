@@ -28,14 +28,9 @@ class msp_part_a_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_enrolled", period)
-        monthly_part_a_premium = person("base_part_a_premium", period) / MONTHS_IN_YEAR
-        monthly_coverage = 0
+        coverage = 0
         for month in period.get_subperiods(MONTH):
+            premium = person("gross_medicare_part_a_premium_if_enrolled", month)
             qmb_eligible = person("is_qmb_eligible", month)
-            monthly_coverage += where(
-                enrolled & qmb_eligible,
-                monthly_part_a_premium,
-                0,
-            )
-        return monthly_coverage
+            coverage = coverage + premium * qmb_eligible
+        return coverage

@@ -1,0 +1,9 @@
+- name: A senior can keep premium-free Part A alone but needs Part B to buy Part A.
+  period: 2026-01
+  input:
+    age: [70, 70, 70]
+    medicare_quarters_of_coverage: [40, 39, 39]
+    medicare_enrolled: [true, true, true]
+    medicare_part_b_enrolled: [false, false, true]
+  output:
+    medicare_part_a_enrolled: [true, false, true]
