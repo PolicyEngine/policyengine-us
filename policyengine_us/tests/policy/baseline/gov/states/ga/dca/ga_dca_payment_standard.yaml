@@ -185,3 +185,42 @@
   output:
     ga_dca_payment_standard:
       2026-09: 693
+
+- name: A studio authorization does not reduce assistance for a neighbor with no voucher size reported
+  period: 2026
+  input:
+    people:
+      renter1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+      renter2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+    households:
+      studio:
+        members: [renter1]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        tenant_pays_utilities: true
+        ga_dca_hap_contract_start_date: 2026-01-01
+        bedrooms: 2
+        hud_voucher_bedrooms: 0
+      unreported:
+        members: [renter2]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        tenant_pays_utilities: true
+        ga_dca_hap_contract_start_date: 2026-01-01
+        bedrooms: 2
+    spm_units:
+      studio: {members: [renter1]}
+      unreported: {members: [renter2]}
+    tax_units:
+      studio: {members: [renter1]}
+      unreported: {members: [renter2]}
+    families:
+      studio: {members: [renter1]}
+      unreported: {members: [renter2]}
+  output:
+    hud_voucher_bedrooms: [0, 2]
+    hud_utility_allowance: [1_932, 2_628]
+    pha_payment_standard: [9_240, 11_640]
+    hud_hap: [5_640, 8_040]

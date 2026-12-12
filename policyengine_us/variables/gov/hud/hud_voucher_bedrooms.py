@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.sparse_overrides import with_reported_value
 
 
 class hud_voucher_bedrooms(Variable):
@@ -11,4 +12,8 @@ class hud_voucher_bedrooms(Variable):
     )
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/cfr/text/24/982.505#c_1"
-    adds = ["bedrooms"]
+
+    def formula(household, period, parameters):
+        return with_reported_value(
+            household, period, "hud_voucher_bedrooms", household("bedrooms", period)
+        )
