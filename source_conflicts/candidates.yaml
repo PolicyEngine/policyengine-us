@@ -29458,5 +29458,6 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_parent_income_limit.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12404
   state: ruled
