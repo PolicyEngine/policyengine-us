@@ -1,0 +1,18 @@
+description: New York sets the following shares of the poverty guideline as the expanded Medicare Savings Program income limits.
+qmb:
+  0000-01-01: 0
+  2023-01-01: 1.38
+qi:
+  0000-01-01: 0
+  2023-01-01: 1.86
+metadata:
+  unit: /1
+  period: month
+  label: New York expanded MSP income limits
+  reference:
+    - title: New York Social Services Law section 367-a(3)(a)(1)-(2)
+      href: https://www.nysenate.gov/legislation/laws/SOS/367-A
+    - title: New York State Department of Health GIS 22 MA/10, changes to Medicare Savings Program income levels
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/22ma10.pdf#page=1
+    - title: New York State Department of Health GIS 26 MA/05, Attachment I, 2026 Medicaid levels
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=2

@@ -464,3 +464,11 @@
   output:
     msp_asset_eligible:
       2020-01: [true, true]
+
+- name: Case 28, New York eliminated the general MSP asset test in April 2008.
+  period: 2008
+  input:
+    state_code: NY
+    ssi_countable_resources: 100_000
+  output:
+    msp_asset_eligible: {2008-03: false, 2008-04: true}

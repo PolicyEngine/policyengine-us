@@ -300,3 +300,54 @@
       2026-03: 202.9
     medicare_part_b_premium: 0
   absolute_error_margin: 0.01
+
+- name: Case 21, New York includes its published monthly QMB and QI limits for single beneficiaries.
+  period: 2026
+  input:
+    state_code: NY
+    age: 67
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    is_medicaid_eligible: false
+    msp_countable_income:
+      2026-01: 1_836
+      2026-02: 1_836.01
+      2026-03: 2_474
+      2026-04: 2_474.01
+  output:
+    # New York DOH, GIS 26 MA/05 Attachment I, p. 2.
+    msp_category:
+      2026-01: QMB
+      2026-02: QI
+      2026-03: QI
+      2026-04: NONE
+    msp_income_eligible:
+      2026-03: true
+      2026-04: false
+
+- name: Case 22, New York folds the former SLMB band into QMB in January 2023.
+  period: 2023
+  input:
+    state_code: {2022: NY, 2023: NY}
+    age: {2022: 67, 2023: 68}
+    medicare_quarters_of_coverage: {2022: 40, 2023: 40}
+    ssi_countable_resources: {2022: 80_000, 2023: 80_000}
+    msp_countable_income:
+      2022-12: 1_300
+      2023-01: 1_300
+  output:
+    msp_category:
+      2022-12: SLMB
+      2023-01: QMB
+
+- name: Case 23, New York uses the published QI ceiling for a married couple.
+  period: 2026
+  input:
+    state_code: NY
+    age: 67
+    medicare_quarters_of_coverage: 40
+    is_medicaid_eligible: false
+    msp_tests_as_couple: {2026-01: true, 2026-02: true}
+    msp_countable_income: {2026-01: 3_355, 2026-02: 3_355.01}
+  output:
+    msp_category: {2026-01: QI, 2026-02: NONE}

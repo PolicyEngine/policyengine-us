@@ -1,1 +1,1 @@
-Apply Massachusetts Medicare Savings Program income and resource limits from 2020, including the March 2024 end of the resource test.
+Apply expanded Massachusetts and New York Medicare Savings Program income limits and correct the dates and amounts of their resource tests.
