@@ -64,7 +64,8 @@
 # USDA FY 2017 Income Eligibility Standards, PDF pages 1-2.
 # https://fns-prod.azureedge.us/sites/default/files/resource-files/FY17-Income-Eligibility-Standards.pdf
 # Effective October 1, 2016 through September 30, 2017; ordinary gross/net
-# tables and separately rounded additional-person increments. HHS raw rows:
+# tables and separately rounded additional-person increments. HHS raw rows,
+# 81 FR 4036-4037, PDF pages 1-2:
 # https://www.govinfo.gov/content/pkg/FR-2016-01-25/pdf/2016-01450.pdf#page=1
 - name: Case 5, FY 2017 uses the published nonuniform HHS rows and preserves zero-size fallback.
   period: 2017-01
