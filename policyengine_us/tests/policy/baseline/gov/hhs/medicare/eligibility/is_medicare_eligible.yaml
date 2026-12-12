@@ -265,3 +265,24 @@
         medicare_quarters_of_coverage: 40
   output:
     is_medicare_eligible: [false, false, false, true, false, false, false]
+
+- name: Lawful Compact resident qualifies on covered work before the 2025 law.
+  period: 2024
+  input:
+    age: 70
+    immigration_status: COFA_RESIDENT
+    medicare_quarters_of_coverage: 40
+  output:
+    is_medicare_eligible: true
+
+- name: Compact residents retain the age and disability entitlement routes in 2027.
+  period: 2027
+  input:
+    age: [70, 50, 70, 70]
+    immigration_status: [COFA_RESIDENT, COFA_RESIDENT, COFA_RESIDENT, CUBAN_HAITIAN_ENTRANT]
+    medicare_quarters_of_coverage: [40, 0, 0, 0]
+    social_security_disability: [0, 18_000, 0, 0]
+    months_receiving_social_security_disability: [0, 30, 0, 0]
+  output:
+    # The last two lack an earned entitlement or the statutory uninsured-aged route.
+    is_medicare_eligible: [true, true, false, false]
