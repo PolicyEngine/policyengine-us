@@ -39,14 +39,22 @@ class meets_snap_parent_exception(Variable):
         )
         # Allocate to students needing this exception, then member order.
         # This is a modeling assumption, not a determination of actual care.
-        eligible_caregiver = is_parent & person(
-            "is_snap_immigration_status_eligible", period
-        )
+        immigration_eligible = person("is_snap_immigration_status_eligible", period)
+        eligible_caregiver = is_parent & immigration_eligible
         claim_rank = person.get_rank(
             spm_unit, where(needs_claim, 0, 1), eligible_caregiver
         )
-        # States without the cap keep the uncapped federal reading.
-        gets_claim = ~caps_per_household | (eligible_caregiver & (claim_rank == 0))
+        # States without the cap keep the uncapped federal reading. The cap
+        # allows one parent in the assistance unit, and an immigration-
+        # ineligible parent is an excluded member outside the unit whose
+        # income is prorated (7 CFR 273.11(c)(3); Georgia SNAP manual section
+        # 3635). The cap does not reach them, so they keep the per-person
+        # reading of 7 U.S.C. 2015(e)(5).
+        gets_claim = (
+            ~caps_per_household
+            | ~immigration_eligible
+            | (eligible_caregiver & (claim_rank == 0))
+        )
         # Exception numbers follow 7 U.S.C. 2015(e); 7 CFR 273.5(b) orders
         # them differently (the under-six exception is (b)(8) there).
         # Exception 5; care of children 6-11 without adequate care is not modeled.

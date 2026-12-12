@@ -826,7 +826,7 @@
       2022-06: 3
       2022-07: 2
 
-- name: An immigration-ineligible student cannot take the participating caregiver's sole claim
+- name: An immigration-ineligible student parent sits outside the Georgia cap while the citizen student keeps the sole claim.
   period: 2026
   input:
     people:
@@ -851,7 +851,7 @@
   output:
     meets_snap_non_parent_student_exception: [false, false, false]
     meets_snap_parent_exception:
-      2026-01: [false, true, false]
+      2026-01: [true, true, false]
     is_snap_excluded_member:
       2026-01: [true, false, false]
     snap_unit_size:
@@ -885,3 +885,49 @@
       2024-06: 2
     snap:
       2024-06: 234
+
+# person1 is an undocumented student working 15 hours a week, under the
+# 20-hour work exception, so only the under-six exception applies. As an
+# excluded member outside the assistance unit, the parent is outside
+# Georgia's one-parent cap and keeps it, so the wages are prorated rather
+# than dropped as a nonhousehold student's.
+# Wages: federal minimum wage of $7.25 an hour, which Georgia employers
+# covered by the FLSA pay (29 U.S.C. 206(a)(1)(C)): 15 x 52 x 7.25 = 5,655.
+# Counted share = unit size 2 / (3 members - 0 ineligible students) = 2/3.
+# Earned income = 5,655 / 12 x 2/3 = 471.25 x 2/3 = 314.17; earned
+# deduction 20% = 62.83; standard deduction (one to three people) 209;
+# no shelter costs.
+# Net = 314.17 - 62.83 - 209 = 42.33, rounded to 42;
+# contribution = 0.3 x 42 = 12.60, rounded up to 13.
+# SNAP = 546 two-person maximum - 13 = 533.
+- name: An immigration-ineligible Georgia student parent keeps the under-six exception and a prorated share of the wages counts.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 32
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 5_655
+        weekly_hours_worked_before_lsr: 15
+      person2: {age: 30, is_full_time_college_student: false}
+      person3: {age: 4}
+    marital_units:
+      couple: {members: [person1, person2]}
+      child: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    meets_snap_parent_exception: [true, true, false]
+    is_snap_ineligible_student: [false, false, false]
+    is_snap_excluded_member: [true, false, false]
+    snap_unit_size: 2
+    snap_income_counted_share: [0.6667, 1, 1]
+    snap_earned_income: 314.1667
+    snap: 533
