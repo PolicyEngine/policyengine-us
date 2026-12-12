@@ -148,3 +148,122 @@
     # $500 monthly expenses less the $35 disregard, above Texas's $135
     # standard medical deduction.
     snap_excess_medical_expense_deduction: 465
+
+- name: Arkansas applies the FY 2025 standard after the $35 disregard.
+  period: 2025-01
+  input:
+    age: 70
+    state_code: AR
+    other_medical_expenses: 600
+  output:
+    # Arkansas SNAP Appendix D and the medical deduction budgeting directive.
+    snap_excess_medical_expense_deduction: 190 - 35
+
+- name: Arizona raises its net standard in October 2026.
+  period: 2026
+  input:
+    age: 70
+    state_code: AZ
+    other_medical_expenses: 600
+  output:
+    # Arizona DES medical expense manual and Nutrition Assistance FAQ.
+    snap_excess_medical_expense_deduction:
+      2026-09: 180 - 35
+      2026-10: 195 - 35
+
+- name: Georgia applies its standard after the $35 disregard.
+  period: 2026-01
+  input:
+    age: 70
+    state_code: GA
+    other_medical_expenses: 600
+  output:
+    # Georgia DFCS SNAP policy manual, section 3614.
+    snap_excess_medical_expense_deduction: 196 - 35
+
+- name: Iowa raises its net standard in October 2025.
+  period: 2025
+  input:
+    age: 70
+    state_code: IA
+    other_medical_expenses: 600
+  output:
+    # Iowa HHS General Letters 7-E-123 and 7-E-126.
+    snap_excess_medical_expense_deduction:
+      2025-09: 140
+      2025-10: 175
+
+- name: Illinois applies the ordinary-household standard to community residents.
+  period: 2026-01
+  input:
+    age: 70
+    state_code: IL
+    other_medical_expenses: 600
+  output:
+    # 89 Ill. Adm. Code 121.63(h) sets a $150 deduction for eligible households outside group homes.
+    snap_excess_medical_expense_deduction: 150
+
+- name: Kansas applies its net standard for a household with one eligible member.
+  period: 2026-01
+  input:
+    age: 70
+    state_code: KS
+    other_medical_expenses: 600
+  output:
+    # Kansas DCF EES Policy Memo 25-12-10 and USDA Quality Control Table F.4.
+    snap_excess_medical_expense_deduction: 175 - 35
+
+- name: Kentucky applies the household standard to $50 in monthly medical expenses.
+  period: 2026
+  input:
+    age: 70
+    state_code: KY
+    other_medical_expenses: 600
+  output:
+    # Kentucky SNAP operations manual, MS 5420.
+    snap_excess_medical_expense_deduction:
+      2026-10: 172 - 35
+
+- name: Michigan raises its net standard in October 2026.
+  period: 2026
+  input:
+    age: 70
+    state_code: MI
+    other_medical_expenses: 600
+  output:
+    # Michigan MDHHS Bridges Policy Bulletin 2026-025.
+    snap_excess_medical_expense_deduction:
+      2026-09: 165
+      2026-10: 205
+
+- name: North Dakota applies its standard after the $35 disregard.
+  period: 2026-01
+  input:
+    age: 70
+    state_code: ND
+    other_medical_expenses: 600
+  output:
+    # North Dakota SNAP section 802 and the budgeting example in Manual Letter 3858.
+    snap_excess_medical_expense_deduction: 175 - 35
+
+- name: South Dakota applies its standard after the $35 disregard.
+  period: 2026
+  input:
+    age: 70
+    state_code: SD
+    other_medical_expenses: 600
+  output:
+    # South Dakota DSS SNAP policy and procedure manual, section 10210.
+    snap_excess_medical_expense_deduction:
+      2026-10: 200 - 35
+
+- name: Wyoming applies its standard after the $35 disregard.
+  period: 2025
+  input:
+    age: 70
+    state_code: WY
+    other_medical_expenses: 600
+  output:
+    # Wyoming DFS SNAP and POWER policy manual, section 907(P).
+    snap_excess_medical_expense_deduction:
+      2025-10: 175 - 35
