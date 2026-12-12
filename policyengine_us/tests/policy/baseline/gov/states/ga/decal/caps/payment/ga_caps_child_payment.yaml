@@ -1,0 +1,145 @@
+# GA CAPS payment for each child's care.
+# Payment = min(child's charge, max rate), less the child's share of the family
+# fee. A child with a disability or in DFCS custody at a licensed provider is
+# paid the whole charge. The fee comes off the family's children in proportion
+# to their payments, and a child in DFCS custody owes none.
+#
+# Fee for a family of two or three at $20,000: floor(20,000 * 0.05 / 52) = $19 a
+# week = $82.33 a month.
+
+- name: Case 1, the family fee comes off each child's payment in proportion.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 20_000
+        immigration_status: CITIZEN
+      person2:
+        age: 0
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: FAMILY
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_priority_group_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 23_400
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_family_fee: 82.33
+    # $1,950.00 a month, split evenly: $975.00 for each child.
+    # Infant at a center: min(975.00, 260 * 52 / 12 = 1,126.67) = $975.00
+    # Preschooler in a family child care home: min(975.00, 780.00) = $780.00
+    # Net of the fee: 1,755.00 - 82.33 = $1,672.67, or 95.31% of 1,755.00.
+    # 975.00 * 0.9531 = $929.26 and 780.00 * 0.9531 = $743.41
+    ga_caps_child_payment: [0, 929.26, 743.41]
+    ga_caps: 1_672.67
+
+- name: Case 2, each child's reported bill is that child's charge.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 20_000
+        immigration_status: CITIZEN
+      person2:
+        age: 0
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+        pre_subsidy_childcare_expenses: 13_000
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: FAMILY
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+        pre_subsidy_childcare_expenses: 10_400
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_priority_group_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 23_400
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_family_fee: 82.33
+    # Infant: 250 a week = $1,083.33 a month, below the maximum of $1,126.67.
+    # Preschooler: 200 a week = $866.67, above the maximum of $780.00.
+    # Net of the fee: 1,863.33 - 82.33 = $1,781.00, or 95.58% of 1,863.33.
+    # 1,083.33 * 0.9558 = $1,035.47 and 780.00 * 0.9558 = $745.53
+    ga_caps_child_payment: [0, 1_035.47, 745.53]
+    ga_caps: 1_781
+
+- name: Case 3, a child in DFCS custody owes no share of the family's fee.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+        is_in_foster_care: true
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    # Fee for the family of two at $24,000: floor(24,000 * 0.07 / 52) = $32 a
+    # week = $138.67 a month.
+    ga_caps_family_fee: 138.67
+    # $2,000.00 a month, split evenly: $1,000.00 for each child.
+    # DFCS child: the center's $1,000.00 charge, with no fee.
+    # Family's child: min(1,000.00, 957.67) - 138.67 = $819.00
+    ga_caps_child_payment: [0, 1_000, 819]
+    ga_caps: 1_819

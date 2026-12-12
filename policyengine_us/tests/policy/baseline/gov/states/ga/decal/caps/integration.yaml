@@ -197,9 +197,12 @@
     # pre_subsidy_monthly = 12,000 / 12 = $1,000
     # base_payment = min(1,000, 693.33) = $693.33
     # net_base = max(693.33 - 346.67, 0) = $346.67
-    # effective_bonus = (160 * 0.10) / 160 = 0.10
-    # subsidy = 346.67 * 1.10 = $381.33
-    ga_caps: 381.33
+    ga_caps: 346.67
+
+    # === Add-on paid to the provider ===
+    # 3-star provider: 10% of the child's payment
+    # add-on = 346.67 * 0.10 = $34.67 (was inside the $381.33 benefit)
+    ga_caps_quality_rated_add_on: 34.67
 
 - name: Case 4, ineligible family gets zero benefit.
   period: 2026-01
@@ -303,9 +306,12 @@
     # child2: min($416.67, $53 * 52/12 = $229.67) = $229.67
     # base = $416.67 + $229.67 = $646.33
     # net_base = max($646.33 - $82.33, 0) = $564.00
-    # weighted_bonus_rate = (130*0.05 + 53*0.05) / 183 = 0.05
-    # subsidy = $564.00 * 1.05 = $592.20
-    ga_caps: 592.20
+    ga_caps: 564.00
+
+    # === Add-on paid to the provider ===
+    # both children's providers have 2 stars: 5% of each child's payment
+    # add-on = $564.00 * 0.05 = $28.20
+    ga_caps_quality_rated_add_on: 28.20
 
 - name: Case 6, disabled teenager with family care in Zone 2.
   period: 2026-01
@@ -494,9 +500,15 @@
     # person5: min($555.56, $260 * 52/12 = $1,126.67) = $555.56
     # base = $364.00 + $555.56 + $555.56 = $1,475.11
     # net_base = max($1,475.11 - $338.00, 0) = $1,137.11
-    # weighted_bonus_rate = (84*0 + 180*0.05 + 260*0.05) / 524 = 0.04198
-    # subsidy = $1,137.11 * 1.04198 = $1,184.85
-    ga_caps: 1_184.85
+    ga_caps: 1_137.11
+
+    # === Add-on paid to the provider ===
+    # the fee comes off each child's payment in proportion:
+    # $1,137.11 / $1,475.11 = 77.09% of each child's base
+    # person3 (no add-on rate): $364.00 * 0.7709 = $280.59
+    # person4 and person5 (5% each): $555.56 * 0.7709 = $428.26
+    # add-on = 2 * $428.26 * 0.05 = $42.83
+    ga_caps_quality_rated_add_on: 42.83
 
 - name: Case 9, enrolled family between 50 and 85 percent SMI.
   period: 2026-01
@@ -555,9 +567,12 @@
     # per_child = min($248, $288.46) = $248
     # base_monthly = $248 * 52/12 = $1,074.67
     # net_base = max($1,074.67 - $290.33, 0) = $784.33
-    # weighted_bonus_rate = ($248 * 0.10) / $248 = 0.10
-    # subsidy = $784.33 * 1.10 = $862.77
-    ga_caps: 862.77
+    ga_caps: 784.33
+
+    # === Add-on paid to the provider ===
+    # 3-star provider: 10% of the child's payment
+    # add-on = $784.33 * 0.10 = $78.43 (was inside the $862.77 benefit)
+    ga_caps_quality_rated_add_on: 78.43
 
 - name: Case 10, non-enrolled family at the 40 percent SMI limit plus 1 dollar is ineligible.
   period: 2026-01
@@ -594,6 +609,8 @@
     ga_caps_income_eligible: false
     ga_caps_eligible: false
     ga_caps: 0
+    # No CAPS payment, so no add-on for the 3-star provider
+    ga_caps_quality_rated_add_on: 0
 
 - name: Case 11, mixed eligible and ineligible children in family.
   period: 2026-01
@@ -698,9 +715,10 @@
     # provider's charge, not the $94 weekly maximum ($407.33 a month).
     # monthly charge = 5,000 / 12 = $416.67
     # net = max($416.67 - $82.33, 0) = $334.33
-    # weighted_bonus_rate = ($94 * 0.05) / $94 = 0.05
-    # subsidy = $334.33 * 1.05 = $351.05
-    ga_caps: 351.05
+    ga_caps: 334.33
+    # Add-on paid to the provider: 5% of the child's payment
+    # add-on = $334.33 * 0.05 = $16.72
+    ga_caps_quality_rated_add_on: 16.72
 
 - name: Case 13, two-parent family where one is a student.
   period: 2026-01

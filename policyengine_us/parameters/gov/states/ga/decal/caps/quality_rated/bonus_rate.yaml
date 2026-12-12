@@ -1,4 +1,4 @@
-description: Georgia provides this quality bonus rate under the Childcare and Parent Services program.
+description: Georgia pays Quality Rated providers this share of their payments as an add-on under the Childcare and Parent Services program.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -8,17 +8,26 @@ metadata:
   reference:
     - title: Georgia CCDF Plan FFY 2025-2027, Section 4.3.3 (Quality Rated Differential)
       href: https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=69
+    - title: Georgia DECAL, Commitment to Quality Payments
+      href: https://www.decal.ga.gov/documents/attachments/CommitmenttoQualityPayments.pdf#page=10
 
+# The plan dates the add-on to September 29, 2024, and DECAL's first eligible service
+# week began September 30, 2024, so the model pays it from October 2024, the first full
+# month. Until then DECAL paid rated providers a tiered reimbursement inside the weekly
+# CAPS payment. That earlier payment isn't modeled, so the rates before the add-on are
+# zero.
 brackets:
   - threshold:
-      2024-09-29: 0
+      2015-01-01: 0
     amount:
-      2024-09-29: 0
+      2015-01-01: 0
   - threshold:
-      2024-09-29: 2
+      2015-01-01: 2
     amount:
+      2015-01-01: 0
       2024-09-29: 0.05
   - threshold:
-      2024-09-29: 3
+      2015-01-01: 3
     amount:
+      2015-01-01: 0
       2024-09-29: 0.1
