@@ -47,8 +47,7 @@ def ct_msp_income_test(person, period, parameters, tier, federal_result):
     # UPM P-4530.25 applies the earned disregard to the applying unit.
     # A working spouse outside the unit can deduct allowable employment
     # expenses under UPM 5020.70(C)(3) from the earnings deemed to the unit.
-    on_medicare = person("is_medicare_eligible", period.this_year)
-    applying_spouse = msp_spouse_value(on_medicare, spouse)
+    applying_spouse = msp_spouse_value(person("ct_msp_is_applicant", period), spouse)
     spouse_earnings = msp_spouse_value(earned, spouse)
     expenses = msp_spouse_value(
         person("ct_msp_nonapplicant_employment_expenses", period), spouse

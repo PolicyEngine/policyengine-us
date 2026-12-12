@@ -97,3 +97,29 @@
   output:
     # $2,750 pension plus $200 service-connected compensation reaches SLMB.
     msp_category: {2026-03: SLMB}
+
+- name: Case 9, a Medicare-eligible working spouse can apply separately or jointly.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 68
+        medicare_quarters_of_coverage: 40
+        pension_income: 24_000
+        is_medicaid_eligible: false
+      spouse:
+        age: 67
+        medicare_quarters_of_coverage: 40
+        employment_income: 31_200
+        ct_msp_is_applicant: {2026-04: false, 2026-05: true}
+        ct_msp_nonapplicant_employment_expenses: {2026-04: 300, 2026-05: 300}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: CT}
+  output:
+    people:
+      applicant:
+        # April: $2,000 + $2,600 - $300 = $4,300. May: $2,000 + ($2,600 - $65)/2.
+        is_qmb_eligible: {2026-04: false, 2026-05: true}
+        is_qi_eligible: {2026-04: true, 2026-05: false}

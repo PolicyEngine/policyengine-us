@@ -206,3 +206,36 @@
     # Own countable income of $2,430 exceeds the $2,255 couple QMB ceiling.
     # The spouse has only $180 after support and the general exclusion.
     msp_category: [QI, NONE]
+
+- name: Rhode Island tests a community applicant individually from the month their spouse begins ongoing Medicaid HCBS
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        is_medicare_eligible: true
+        pension_income: 21_960
+        is_medicaid_eligible: false
+      spouse:
+        age: 62
+        is_medicare_eligible: false
+        pension_income: 48_000
+        medicaid_ltss_setting:
+          2026-03: HCBS
+          2026-04: HCBS
+        ri_msp_receives_ongoing_medicaid_ltss:
+          2026-04: true
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: RI}
+  output:
+    # In March the applicant's $1,810 counts against the couple QMB limit.
+    # From April the individual QMB ceiling is $1,663. QI counts only the
+    # applicant's own income and its individual ceiling is $2,235.
+    people:
+      applicant:
+        is_qmb_eligible: {2026-03: true, 2026-04: false}
+        is_qi_eligible: {2026-03: false, 2026-04: true}

@@ -32,6 +32,7 @@ def me_msp_countable_income(person, period, parameters, spouse):
         spouse,
         child_allocation,
         where(spouse_is_ineligible, allowance + support, 0),
+        deemed_unearned=person("me_msp_parental_deemed_income", period),
     )
     disregard = where(
         spouse >= 0, p.income_disregard.couple, p.income_disregard.individual

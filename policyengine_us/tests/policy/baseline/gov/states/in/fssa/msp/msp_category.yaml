@@ -114,3 +114,26 @@
   output:
     # $2,480 alone is under $2,705; the child's $400 is disregarded.
     msp_category: {2026-03: [QMB, NONE]}
+
+- name: Case 9, Indiana counts caregiver ID zero when first designated.
+  period: 2026
+  input:
+    people:
+      person1: {age: 42, employment_income: 1_560}
+      person2:
+        age: 67
+        pension_income: 26_400
+        medicare_quarters_of_coverage: 40
+        in_msp_essential_person_id: {2026-03: 0}
+    marital_units:
+      caregiver: {members: [person1]}
+      applicant: {members: [person2]}
+    tax_units:
+      caregiver: {members: [person1]}
+      applicant: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # In February the applicant exceeds the individual QMB limit.
+    # The two-person group in March includes the caregiver with ID zero.
+    msp_category: {2026-02: [NONE, SLMB], 2026-03: [NONE, QMB]}

@@ -74,12 +74,13 @@ def in_msp_income_test(person, period, parameters, tier, federal_result):
     base_size = 1 + (spouse >= 0).astype(int)
     # An essential person is a designated caregiver, not any unrelated adult.
     essential_id = person("in_msp_essential_person_id", period)
+    has_caregiver = essential_id >= 0
     age = person("monthly_age", period)
     student = person("is_full_time_student", year) | person(
         "is_part_time_college_student", year
     )
     child = (age < p.child_age_limit) | (student & (age < p.student_age_limit))
-    if not np.any(child) and not np.any(essential_id):
+    if not np.any(child) and not np.any(has_caregiver):
         return adult_income <= _monthly_limit(base_size, rate, period, parameters, p)
 
     first, second = co_resident_parent_indices(person, year)
@@ -111,7 +112,7 @@ def in_msp_income_test(person, period, parameters, tier, federal_result):
         if np.any(is_child):
             dependent_incomes.append(where(is_child, other_income[i], np.inf))
         is_caregiver = (
-            valid & ~is_child & (essential_id > 0) & (essential_id == person_id[i])
+            valid & ~is_child & has_caregiver & (essential_id == person_id[i])
         )
         caregiver_count = caregiver_count + is_caregiver
         caregiver_income = caregiver_income + where(is_caregiver, other_income[i], 0)

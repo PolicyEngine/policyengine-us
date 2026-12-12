@@ -50,6 +50,7 @@ def msp_family_income(
     child_allocation,
     spouse_exclusion=0,
     court_ordered_support=0,
+    deemed_unearned=0,
 ):
     # Both Maine and Vermont first use these exclusions against unearned
     # income, then against earnings before applying the SSI earned exclusion.
@@ -64,7 +65,9 @@ def msp_family_income(
     combined_earned = earned + max_(
         spouse_earned - max_(spouse_exclusion - spouse_unearned, 0), 0
     )
-    combined_unearned = unearned + max_(spouse_unearned - spouse_exclusion, 0)
+    combined_unearned = (
+        unearned + deemed_unearned + max_(spouse_unearned - spouse_exclusion, 0)
+    )
     allocation = msp_total_for_children(person, period, spouse, child_allocation)
     general = parameters(period).gov.ssa.ssi.income.exclusions.general
     irwe = person("medicaid_ltss_impairment_related_work_expenses", period)

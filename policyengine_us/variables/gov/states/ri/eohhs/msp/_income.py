@@ -56,14 +56,22 @@ def ri_msp_income_test(person, period, parameters, tier, federal_result):
         return federal_result
     income = person("msp_countable_income", period)
     spouse = _ssi_spouse_index(person, period.this_year)
+    # A community applicant has an individual budget from the month a
+    # spouse becomes eligible for ongoing Medicaid LTSS, even at home.
+    ltss_spouse = msp_spouse_value(
+        person("ri_msp_receives_ongoing_medicaid_ltss", period), spouse
+    )
+    spouse = where(ltss_spouse, -1, spouse)
     joint = msp_spouse_value(person("ri_msp_is_applicant", period), spouse)
     nonapplying_spouse = (spouse >= 0) & ~joint
     undeemed_income = income
-    if np.any(nonapplying_spouse) and not has_input_for_period(
+    personal_budget = ltss_spouse | nonapplying_spouse
+    if np.any(personal_budget) and not has_input_for_period(
         person.simulation, "msp_countable_income", period
     ):
         personal, _, _ = msp_countable_amounts(person, period, parameters, spouse)
-        undeemed_income = where(nonapplying_spouse, personal / MONTHS_IN_YEAR, income)
+        undeemed_income = where(personal_budget, personal / MONTHS_IN_YEAR, income)
+        income = where(ltss_spouse, undeemed_income, income)
         if tier == "qi":
             deemed = ri_msp_deemed_income(
                 person, period, parameters, spouse, undeemed_income
@@ -71,7 +79,7 @@ def ri_msp_income_test(person, period, parameters, tier, federal_result):
             income = where(nonapplying_spouse, deemed, income)
     # QMB and SLMB count a joint applicant couple, but do not deem a
     # nonapplying spouse's income. QI also counts deemed income.
-    # The eligibility group includes the spouse and dependent children under
+    # The eligibility group includes a nonseparated spouse and dependent children under
     # 19 who are not receiving SSI, even when none of their income is deemed
     # (210-RICR-40-05-1 §§ 1.11.2(A)(2) and 1.11.5(A)).
     child = (person("age", period.this_year) < 19) & (person("ssi", period) == 0)

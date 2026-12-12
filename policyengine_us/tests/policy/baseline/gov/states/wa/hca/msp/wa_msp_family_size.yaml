@@ -83,3 +83,56 @@
     people:
       parent:
         wa_msp_family_size: 2
+
+- name: Washington counts a part-time college student during months of qualifying attendance.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        person_id: 101
+        medicare_quarters_of_coverage: 40
+        pension_income: 21_120
+      student:
+        age: 20
+        parent_1_id: 101
+        is_part_time_college_student: true
+        is_full_time_student: false
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-04: true, 2026-05: false}
+        ssi: {2026-04: 0, 2026-05: 0}
+    marital_units:
+      single: {members: [applicant]}
+      student_single: {members: [student]}
+    spm_units:
+      family: {members: [applicant, student], is_tanf_enrolled: false}
+    households:
+      home: {members: [applicant, student], state_code: WA}
+  output:
+    people:
+      applicant:
+        wa_msp_family_size: {2026-04: 2, 2026-05: 1}
+        is_qmb_eligible: {2026-04: true, 2026-05: false}
+        is_qi_eligible: {2026-04: false, 2026-05: true}
+
+- name: Washington uses reported student nonattendance in a single month.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        person_id: 101
+      student:
+        age: 19
+        parent_1_id: 101
+        is_full_time_student: true
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-05: false}
+        ssi: {2026-04: 0, 2026-05: 0}
+    marital_units:
+      single: {members: [applicant]}
+      student_single: {members: [student]}
+    households:
+      home: {members: [applicant, student], state_code: WA}
+  output:
+    people:
+      applicant:
+        wa_msp_family_size: {2026-04: 2, 2026-05: 1}

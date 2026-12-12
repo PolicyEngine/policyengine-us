@@ -30,8 +30,9 @@ class wa_msp_family_size(Variable):
         "The applicant, co-resident spouse, dependents living with either, and "
         "their unborn children. For children without parent IDs, related "
         "dependents of a tax unit headed by the applicant or spouse proxy "
-        "parentage. Full-time student status proxies regular school attendance. "
-        "Reported TANF receipt is available for the SPM unit. Override family "
+        "parentage. Reported monthly SSI school attendance takes precedence over "
+        "annual full-time student status. Reported TANF receipt is available "
+        "for the SPM unit. Override family "
         "size if individual cash assistance, attendance or parentage differs."
     )
 
@@ -44,9 +45,16 @@ class wa_msp_family_size(Variable):
         student_age = parameters(
             period
         ).gov.ssa.ssi.eligibility.child.deeming_student_age_limit
-        student = person("is_full_time_student", year) & (
-            person("monthly_age", period) < student_age
+        reported_attendance = person(
+            "medicaid_ltss_is_ssi_regularly_attending_student", period
         )
+        reported_month = person(
+            "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker", period
+        )
+        attending = reported_attendance | (
+            person("is_full_time_student", year) & ~reported_month
+        )
+        student = attending & (person("monthly_age", period) < student_age)
         child_age = person("is_child", year) | student
         if not np.any(child_age):
             return size
