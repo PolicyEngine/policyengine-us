@@ -1,0 +1,1 @@
+Calculate Nebraska AABD grants from the state budget for applicants without SSI, using a joint independent-living budget for spouses who meet the state's eligibility conditions. Apply the inclusive state resource limits, prevent spurious grants at the exact income cutoff, and exclude applicants who decline payable SSI.
