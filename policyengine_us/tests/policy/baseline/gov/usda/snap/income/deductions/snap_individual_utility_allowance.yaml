@@ -783,3 +783,55 @@
       2026-02: [false, true, false]
   output:
     ga_snap_actual_utility_expense: [100, 91.66667, 100]
+
+- name: Case 32, an omitted Georgia certification uses March even when another unit reports January.
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2026: 70}, social_security_retirement: {2026: 15_000}, pre_subsidy_rent: {2026: 10_200}}
+      person2: {age: {2026: 70}, social_security_retirement: {2026: 15_000}, pre_subsidy_rent: {2026: 10_200}}
+    spm_units:
+      unit1:
+        members: [person1]
+        water_expense: {2025: 1_200, 2026: 1_200}
+        snap_last_certification_date: 2026-01-12
+        ga_snap_verified_utility_bill: {2026-02: 220}
+      unit2:
+        members: [person2]
+        water_expense: {2025: 1_200, 2026: 1_200}
+        ga_snap_verified_utility_bill: {2026-02: 220}
+    households:
+      home1: {members: [person1], state_code: {2025: GA, 2026: GA}}
+      home2: {members: [person2], state_code: {2025: GA, 2026: GA}}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+  output:
+    # January excludes February. March includes (11 x $100 + $220) / 12.
+    snap_utility_allowance: [100, 110]
+    snap: [114, 117]
+
+- name: Case 33, Georgia excludes discontinued trash and electricity including the electric credit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [GA, GA, GA], 2026: [GA, GA, GA]}
+    age: {2025: [69, 69, 69], 2026: [70, 70, 70]}
+    social_security_retirement: {2025: [15_000, 15_000, 15_000], 2026: [15_000, 15_000, 15_000]}
+    pre_subsidy_rent: [10_200, 10_200, 10_200]
+    water_expense: {2025: [1_200, 1_200, 1_200], 2026: [1_200, 1_200, 0]}
+    trash_expense: {2025: [1_200, 0, 0], 2026: [0, 0, 0]}
+    pre_subsidy_electricity_expense: {2025: [0, 600, 0], 2026: [0, 0, 0]}
+    ga_power_iqd_electricity_provider: {2025: [GEORGIA_POWER, GEORGIA_POWER, GEORGIA_POWER]}
+    tenant_pays_utilities: {2025: [true, true, true], 2026: [true, true, false]}
+    ga_snap_verified_utility_bill: {2025-12: [0, 0, 100]}
+  output:
+    ga_power_iqd:
+      2025-12: [0, 33.50, 0]
+    ga_snap_actual_utility_expense: [100, 100, 0]
+    snap_utility_allowance: [100, 100, 0]
+    snap: [114, 114, 84]
