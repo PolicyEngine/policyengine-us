@@ -12,6 +12,7 @@ class ct_tfa_need_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.dss.tfa.payment
-        fpg = spm_unit("tanf_fpg", period)
+        fpg = spm_unit("ct_tfa_fpg", period)
 
-        return p.need_standard_rate * fpg
+        need_standard = p.need_standard_rate * fpg
+        return np.ceil(need_standard) if p.round_standards else need_standard

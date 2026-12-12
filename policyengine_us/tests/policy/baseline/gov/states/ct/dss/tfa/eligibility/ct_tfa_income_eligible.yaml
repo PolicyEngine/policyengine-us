@@ -133,3 +133,45 @@
     tanf_fpg: 1_919.17
     # 1,919.16 <= 1,919.1667, so eligible
     ct_tfa_income_eligible: true
+
+- name: October applicant below the published need standard
+  period: 2026-10
+  input:
+    state_code:
+      2026: CT
+    spm_unit_size:
+      2026: 2
+    employment_income_before_lsr:
+      2026: 12_984
+  output:
+    # $12,984 / 12 - $90 = $992, below the published $993 need standard.
+    ct_tfa_countable_income_at_application: 992
+    ct_tfa_income_eligible: true
+
+- name: October recipient at the published earnings ceiling
+  period: 2026-10
+  input:
+    state_code:
+      2026: CT
+    spm_unit_size:
+      2026: 2
+    is_tanf_enrolled: true
+    tanf_gross_earned_income: 4_150
+  output:
+    # Round $21,640 / 12 up to $1,804, then round 230% ($4,149.20) up.
+    ct_tfa_income_eligible: true
+
+- name: Two earners at the applicant need standard
+  period: 2026-03
+  input:
+    people:
+      a: {tanf_gross_earned_income: 600}
+      b: {tanf_gross_earned_income: 573}
+    spm_units:
+      family: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {2026: CT}}
+  output:
+    # ($600 - $90) + ($573 - $90) = $993, equal to the DSS need standard.
+    ct_tfa_countable_income_at_application: 993
+    ct_tfa_income_eligible: false

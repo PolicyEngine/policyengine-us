@@ -13,8 +13,8 @@ class tanf_max_benefit_standard(Variable):
 
     - Shelter-tier states (AZ, FL): with-shelter / highest-shelter tier
     - Multi-component states (NY, VT): basic + energy + max shelter, etc.
-    - Region-tier states (CA Region 1, CT Region A, KS Group IV): most
-      populous region
+    - Region-tier states (CA Region 1, CT Region A before July 2022,
+      KS Group IV): most populous region
     - Work-eligibility states (HI): post-initial-period work-required rate
 
     This differs from actual benefit calculation, which depends on
