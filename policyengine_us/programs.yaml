@@ -689,17 +689,24 @@ programs:
     parameter_prefix: gov.hhs.medicare.part_d.low_income_subsidy
     verified_start_year: 2006
     notes: >-
-      Models eligibility (countable income below 150% of the poverty
-      guideline and resources within the CPI-indexed limits, or deemed
-      eligibility through full-benefit federal Medicaid, SSI, Medicare
-      Savings Programs, or a prior July–December determination). Part D
-      enrollees with qualifying Medicaid, SSI, reported Medicare Savings
-      Program participation, or carryover receive the subsidy automatically.
-      Using current Medicare Savings Program eligibility as a proxy or
-      qualifying through the income and resource tests requires LIS take-up,
-      which defaults to true. Valuation uses the Trustees' average payment
-      per subsidy enrollee, prorated for a first application with a known
-      start month.
+      Models deemed and application-based eligibility and enrollment in the
+      50 states and the District of Columbia. Values the subsidy at the
+      Medicare Trustees' average payment per subsidy enrollee, not the
+      person's own drug costs.
+
+  - id: medicare_savings_programs
+    name: Medicare Savings Programs
+    full_name: Medicare Savings Programs
+    category: Healthcare
+    agency: HHS
+    status: partial
+    coverage: US
+    variable: msp
+    parameter_prefix: gov.hhs.medicare.savings_programs
+    notes: >-
+      Models QMB, SLMB and QI eligibility and premium payments, plus an
+      estimate of QMB cost sharing; state income and resource rules are only
+      partly modeled. The QDWI group is not modeled.
 
   - id: tanf
     name: TANF
@@ -2195,43 +2202,13 @@ programs:
     parameter_prefix: gov.hhs.medicare
     verified_start_year: 2024
     notes: >-
-      Models age and disability eligibility, Part A and Part B premiums, and
-      income-related adjustments for Parts B and D. Gross Part B premium
-      calibration uses gross_medicare_part_b_premium_if_enrolled.
-      After the last CMS announcement, the model projects premiums and
-      adjustments using Medicare Trustees projections and statutory CPI-U
-      indexing. Eligibility covers selected entitlement routes. Spending per
-      enrollee is an average across Medicare coverage.
-
-  - id: medicare_savings_programs
-    name: Medicare Savings Programs
-    full_name: Medicare Savings Programs
-    category: Healthcare
-    agency: HHS
-    status: partial
-    coverage: US
-    variable: msp
-    parameter_prefix: gov.hhs.medicare.savings_programs
-    notes: >-
-      Screens for QMB, SLMB and QI. Models premium assistance and estimates
-      the value of QMB cost sharing. State-specific eligibility rules are
-      partially represented. The QDWI pathway is outside current coverage.
-
-  - id: medicare_part_d_extra_help
-    name: Medicare Part D Extra Help
-    full_name: Medicare Part D Low-Income Subsidy
-    category: Healthcare
-    agency: HHS
-    status: partial
-    coverage: US
-    variable: part_d_lis
-    parameter_prefix: gov.hhs.medicare.part_d.low_income_subsidy
-    notes: >-
-      Models deemed and application-based eligibility, enrollment and an
-      estimated subsidy value in the 50 states and the District of Columbia.
-      The dollar value uses Medicare Trustees average spending per subsidy
-      recipient. A person's prescription copayments depend on the drugs
-      and plan.
+      Models entitlement at age 65 or after 24 months of disability benefits
+      (not the ALS or end-stage renal disease routes), Part A and Part B
+      premiums, Part B and Part D income-related adjustments, and average
+      spending per enrollee across Parts A through D. After CMS's last
+      announced year, premiums and adjustment amounts follow the Medicare
+      Trustees' projections and income thresholds follow statutory CPI-U
+      indexing.
 
   # --- HUD programs ---
   - id: section_8

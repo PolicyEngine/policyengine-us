@@ -1,1 +1,1 @@
-Describe partial Medicare coverage and list Medicare Savings Programs and Part D Extra Help in the program registry.
+Describe partial Medicare coverage, list Medicare Savings Programs and shorten the Part D Extra Help note in the program registry.
