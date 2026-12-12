@@ -1,6 +1,9 @@
-- name: In 2023, the total expenses is 2_400, and parent fee is 800, the subsidy would be 1_400.
+- name: In 2023, the total expenses is 2_200, and parent fee is 800, the subsidy would be 1_400.
   period: 2023
   input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 1_000
     after_school_expenses: 1_200
     co_ccap_parent_fee: 800
@@ -11,6 +14,9 @@
 - name: In 2022, the total annual expenses is 28_800, and parent fee for December is 800, the subsidy for December would be 1_400.
   period: 2022
   input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
     pre_subsidy_childcare_expenses: 12 * 1_000
     after_school_expenses: 12 * 1_200 
     co_ccap_parent_fee:
@@ -19,3 +25,44 @@
   output:
     co_ccap_subsidy:
       2022-12: 1_400
+
+- name: Pay only for the eligible child in a mixed-status family
+  period: 2026-10
+  input:
+    people:
+      adult:
+        age: {"2026": 35}
+        employment_income: {"2026": 12000}
+        immigration_status: {"2026": UNDOCUMENTED}
+      citizen:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+        pre_subsidy_childcare_expenses: {"2026": 12000}
+      undocumented:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": UNDOCUMENTED}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+        pre_subsidy_childcare_expenses: {"2026": 6000}
+    spm_units:
+      family:
+        members: [adult, citizen, undocumented]
+        spm_unit_assets: {"2026": 0}
+        co_ccap_is_in_entry_process: {"2026-10": false}
+        co_ccap_is_in_re_determination_process: {"2026-10": true}
+    households:
+      home:
+        members: [adult, citizen, undocumented]
+        state_code: {"2026": CO}
+        county: {"2026": DENVER_COUNTY_CO}
+  output:
+    co_ccap_child_eligible: [false, true, false]
+    co_ccap_eligible_children: 1
+    co_ccap_parent_fee: 10
+    # The eligible child incurs $12,000 / 12 = $1,000 per month. The family
+    # pays $1,000 × 1% = $10. The sibling's $6,000 / 12 = $500 is excluded.
+    co_ccap_subsidy: 990

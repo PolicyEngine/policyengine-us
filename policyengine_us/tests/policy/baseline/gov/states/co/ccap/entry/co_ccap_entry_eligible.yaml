@@ -41,3 +41,64 @@
   output:
     co_ccap_entry_eligible: 
       2023-01: false
+
+- name: Entry accepts total assets up to one million dollars.
+  period: 2026-09
+  input:
+    co_ccap_entry_income_eligible: {"2026-08": [true, true, true], "2026-09": [true, true, true]}
+    co_ccap_eligible_children: {"2026-08": [1, 1, 1], "2026-09": [1, 1, 1]}
+    spm_unit_assets: {"2026": [999_999, 1_000_000, 1_000_001]}
+  output:
+    co_ccap_entry_eligible:
+      # $999,999 and $1,000,000 are at or below the cap. $1,000,001 exceeds it.
+      2026-08: [true, true, false]
+      2026-09: [true, true, false]
+
+- name: Colorado first checks assets in the full month after its May 2016 adoption.
+  period: 2016-06
+  input:
+    co_ccap_entry_income_eligible: {"2016-05": true, "2016-06": true}
+    co_ccap_eligible_children: {"2016-05": 1, "2016-06": 1}
+    spm_unit_assets: {"2016": 1_000_001}
+  output:
+    # May 1 is before May 6. By June 1, $1,000,001 exceeds the $1 million cap.
+    co_ccap_entry_eligible: {"2016-05": true, "2016-06": false}
+
+- name: October 2023 already applies the asset cap at entry and redetermination.
+  period: 2023-10
+  input:
+    co_ccap_entry_income_eligible: true
+    co_ccap_re_determination_income_eligible: true
+    co_ccap_eligible_children: 1
+    spm_unit_assets: {"2023": 1_000_001}
+  output:
+    # $1,000,001 is $1 above the cap at either review.
+    co_ccap_entry_eligible: false
+    co_ccap_re_determination_eligible: false
+
+- name: A cent above the cap fails at entry and redetermination.
+  period: 2026-10
+  input:
+    co_ccap_entry_income_eligible: [true, true]
+    co_ccap_re_determination_income_eligible: [true, true]
+    co_ccap_eligible_children: [1, 1]
+    spm_unit_assets: {"2026": [1_000_000, 1_000_000.01]}
+  output:
+    # $1,000,000 equals the inclusive limit. $1,000,000.01 exceeds it.
+    co_ccap_entry_eligible: [true, false]
+    co_ccap_re_determination_eligible: [true, false]
+
+- name: Reported liquid assets count without a declared total.
+  period: 2026-10
+  input:
+    co_ccap_entry_income_eligible: [true, true, true, true, true, true]
+    co_ccap_re_determination_income_eligible: [true, true, true, true, true, true]
+    co_ccap_eligible_children: [1, 1, 1, 1, 1, 1]
+    bank_account_assets: {"2026": [1_000_000, 1_000_001, 1_000_000.01, 999_000, 0, 0]}
+    stock_assets: {"2026": [0, 0, 0, 1_000.01, 1_000_000.01, 0]}
+    bond_assets: {"2026": [0, 0, 0, 0, 0, 1_000_000.01]}
+  output:
+    # $1,000,000 equals the cap. $1,000,001 and $1,000,000.01 exceed it,
+    # including when $999,000 + $1,000.01 is spread across accounts.
+    co_ccap_entry_eligible: [true, false, false, false, false, false]
+    co_ccap_re_determination_eligible: [true, false, false, false, false, false]
