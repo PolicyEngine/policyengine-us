@@ -20620,13 +20620,14 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_medicaid_dependent_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
   state: unreviewed
-  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires is_full_time_student,
-    a proxy the comments say is broader than the federal option because it also captures full-time college students
-    (student_option.yaml, is_parent_for_medicaid_nfc.py). Verify whether its wording reflects practice.'
+  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires
+    is_full_time_student, so an 18-year-old who attends secondary school part time does not count. A full-time
+    student counts when is_in_secondary_school is set or when the student is not a full-time college student
+    (student_option.yaml, is_medicaid_dependent_child.py). Verify whether the handbook wording reflects practice.'
 - id: us-wi:personal-exemption-claimable-filer
   program: income-tax
   years:
