@@ -1,7 +1,13 @@
-description: Minnesota excludes separate filers from the dependent care credit if this is true.
+description: Minnesota limits the dependent care credit for married filing separately filers to those treated as unmarried under section 21(e)(4) of the Internal Revenue Code if this is true.
 values:
+  # Through 2025, Minn. Stat. 290.067, subd. 1(a) allowed the credit "for which
+  # the taxpayer is eligible pursuant to the provisions of section 21", which
+  # includes the IRC 21(e)(2) joint-return rule and its 21(e)(4) exception.
+  # From 2026, subd. 7 applies the special rules of IRC 21(e) directly.
+  # Laws 2023, ch. 64 changed only the joint-return condition of the infant
+  # deemed-expense rule in subd. 1(c); the 2023-2025 schedules still bar
+  # separate filers who are not treated as unmarried.
   2021-01-01: true
-  2023-01-01: false
 
 metadata:
   period: year
@@ -10,13 +16,23 @@ metadata:
   reference:
   - title: Minnesota Statutes 290.067 DEPENDENT CARE CREDIT. Subd. 1.Amount of credit. (c)
     href: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1
+  - title: Minnesota Statutes 2024, 290.067 DEPENDENT CARE CREDIT, Subd. 1(a)
+    href: https://www.revisor.mn.gov/statutes/2024/cite/290.067#stat.290.067.1
+  - title: Minnesota Statutes 290.067 DEPENDENT CARE CREDIT, Subd. 7. Special rules
+    href: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.7
+  - title: Laws of Minnesota 2026, chapter 128, article 1, section 26
+    href: https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/128/
+  - title: 26 U.S. Code § 21(e)(2) and (4)
+    href: https://www.law.cornell.edu/uscode/text/26/21#e
   - title: 2021 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf#page=6
   - title: 2022 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf#page=6
-  - title: 2023 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
-    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1cd-23.pdf#page=6
-  - title: 2024 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
-    href: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1cd-24.pdf#page=6
+  - title: "2023 Schedule M1CD Instructions, Married Persons Filing Separately, and Worksheet for Line 8 #page 3,6"
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1cd-23.pdf#page=3
+  - title: "2024 Schedule M1CD Instructions, Married Persons Filing Separately, and Worksheet for Line 8 #page 3,6"
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1cd-24.pdf#page=3
   - title: 2025 Schedule M1CD, Child and Dependent Care Credit
     href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf#page=3
+  - title: "2026 Schedule M1CD, Child and Dependent Care Credit, Married Filing Separately notice and checkbox, and Instructions, Married Persons Filing Separately #page 1,3"
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=1

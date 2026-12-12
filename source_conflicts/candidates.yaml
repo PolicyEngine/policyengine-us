@@ -9863,8 +9863,8 @@ candidates:
     citation: 2025 Schedule M1MA, lines 6 and 7
     url: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ma-25.pdf#page=1
   - kind: form
-    citation: 2026 Schedule M1MA final draft, lines 6 and 7
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1ma-26.pdf#page=1
+    citation: 2026 Schedule M1MA, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1
   readings:
     statute: A married couple filing jointly may claim the positive difference between joint tax and the two hypothetical
       single taxes. The commissioner publishes a table showing the credit computed under the statute.
@@ -9910,6 +9910,181 @@ candidates:
   note: Ruled 2026-11-02 for the department's page. The statute leaves the date open, the page answers it directly, and
     the M1M line only tells filers what to enter. PE-US data hold no grade, so the formula imputes it from age and keeps
     an override.
+- id: us-mn:cdcc-family-day-care-deemed-expenses
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does a licensed family day care operator who cares for their own child aged 16 months or younger have $3,000
+    of deemed dependent care expenses, or the amount the licensee would charge for a child of the same age, up to the
+    maximum eligible expenses?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.067, subd. 2c(a), as rewritten by Laws 2026, ch. 128, art. 1, sec. 26
+    url: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.2c
+  - kind: instructions
+    citation: 2026 Schedule M1CD instructions, "What if I am a licensed day care operator?", page 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=4
+  readings:
+    statute: For a child under six cared for at a licensed family day care home operated by the child's parent, the
+      deemed expenses equal the amount the licensee would charge for the care of a child of the same age for the same
+      number of hours, up to the maximum eligible expenses under subdivisions 1a and 1b. Section 26 deleted the former
+      subdivision 1(b) rule that deemed the maximum for one qualifying individual for a child 16 months old or younger.
+    other: The instructions base the credit on $3,000 of qualified expenses for a child 16 months or younger, and on the
+      licensee's usual charge, up to $3,000, for an older child under six.
+  example: An operator whose usual charge for a 12-month-old's hours of care is $2,000 would have $2,000 of deemed
+    expenses under the statute and $3,000 under the instructions.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/cdcc/mn_cdcc.py
+    prs: []
+  state: unreviewed
+  note: The model has no input for a parent who operates a licensed family day care home or for the licensee's usual
+    charge, so it counts only actual expenses under both readings.
+- id: us-mn:dependent-standard-deduction-aged-blind-amount
+  program: income-tax
+  years:
+    from: 2021
+    to: 2026
+    type: tax
+  question: Does a filer whom another taxpayer can claim as a dependent add the aged and blind amounts above the
+    subdivision 1, clause (3) amount, when Minn. Stat. 290.0123, subd. 3 limits that filer's whole standard deduction?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0123, subds. 1, 2 and 3
+    url: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.3
+  - kind: statute
+    citation: Minn. Stat. 290.0123, subd. 3 (2021 edition)
+    url: https://www.revisor.mn.gov/statutes/2021/cite/290.0123#stat.290.0123.3
+  - kind: instructions
+    citation: 2021 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 12
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf#page=12
+  - kind: instructions
+    citation: 2022 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 12
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf#page=12
+  - kind: instructions
+    citation: 2023 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2025-06/m1-inst-23.pdf#page=13
+  - kind: instructions
+    citation: 2024 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf#page=13
+  - kind: instructions
+    citation: 2025 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf#page=13
+  - kind: instructions
+    citation: 2026 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13
+  readings:
+    statute: Subdivision 3 limits "the standard deduction for that individual", which subdivision 1 defines as the base
+      amount plus the subdivision 2 aged and blind amounts, to the greater of the minimum amount or the lesser of earned
+      income plus the additional amount and the subdivision 1, clause (3) amount. The limited deduction never exceeds
+      the clause (3) amount, $15,300 in 2026.
+    other: Steps 4 and 5 of the worksheet add the aged and blind amounts to the clause (3) amount before step 6 takes the
+      lesser of that sum and step 1, so an aged or blind dependent filer can deduct up to $2,000 per box ($1,600 if
+      married) above $15,300 in 2026.
+  example: In 2026, a blind single filer whom a parent can claim, with $20,000 of earned income, deducts $15,300 under
+    the statute. The worksheet allows the lesser of $20,350 and $15,300 + $2,000, or $17,300.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_standard_deduction.py
+    prs: []
+  state: open
+  note: The difference arises only when earned income plus the additional amount exceeds the clause (3) amount and the
+    filer or spouse is aged or blind. A qualifying relative's gross income limit rules out most aged cases, which
+    leaves blind qualifying children.
+- id: us-mn:marriage-credit-earned-income-state-subtractions
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the marriage credit count a spouse's Social Security benefits and pensions that Minnesota subtracts
+    from taxable income?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subd. 1(b) and (d)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675#stat.290.0675.1
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subds. 11, 12, 21, 26 and 34
+    url: https://www.revisor.mn.gov/statutes/cite/290.0132
+  - kind: form
+    citation: 2026 Schedule M1MA, lines 1 through 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1
+  - kind: instructions
+    citation: 2026 Schedule M1MA instructions, lines 1, 3 and 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=2
+  readings:
+    statute: Each spouse counts earned income, pension income and Social Security benefits only "to the extent included
+      in Minnesota taxable income", so amounts removed by the military pay, military retirement, Social Security and
+      public pension subtractions do not count.
+    other: Schedule M1MA line 1 leaves out subtracted military wages, but line 3 takes the taxable pensions on Form 1040
+      lines 4b and 5b (less railroad retirement benefits) and line 4 takes the taxable Social Security on Form 1040
+      line 6b, before the Minnesota subtractions.
+  example: In 2026, a couple with $100,000 of wages and $48,000 of the other spouse's Social Security disability
+    benefits, $40,800 of them taxable, has AGI of $140,800 and an $8,160 Social Security subtraction. Under the statute
+    the spouse counts $32,640 and the credit is $28.28. Counting the $40,800 on Schedule M1MA line 4 in the same
+    calculation gives $146.60.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/marriage/mn_marriage_credit_earned_income.py
+    prs: []
+  state: open
+  note: The subd. 1(b) wording predates Laws 2023, ch. 1, sec. 17, which only changed the earned income cross-reference,
+    so it covers every modelled year. PE-US splits the joint Social Security and public pension subtractions between
+    the spouses in proportion to each spouse's taxable amount, as Schedule M1MA line 4 splits joint taxable benefits by
+    Form SSA-1099 box 5; neither source says how to split the subtractions. Military retirement pay is not among the
+    credit's income sources because PE-US subtracts all of it under subd. 21. Open PR 10722 adds a 2025 test that counts
+    $35,000 of a spouse's taxable title II benefits; under this reading Minnesota subtracts all of them at that income.
+- id: us-mn:wfc-separated-spouse-exception-2021-2022
+  program: income-tax
+  years:
+    from: 2021
+    to: 2022
+    type: tax
+  question: Can a married filer filing separately who meets the federal separated-spouse exception claim the 2021 or
+    2022 working family credit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0671, subd. 1(a) (2021 and 2022 editions)
+    url: https://www.revisor.mn.gov/statutes/2022/cite/290.0671#stat.290.0671.1
+  - kind: statute
+    citation: Laws 2023, ch. 1, sec. 5 (Minn. Stat. 290.01, subd. 31, and its effective date)
+    url: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/1/#laws.0.5.0
+  - kind: statute
+    citation: American Rescue Plan Act of 2021, sec. 9623(a) and (c), PDF pages 150-151
+    url: https://www.congress.gov/117/bills/hr1319/BILLS-117hr1319enr.pdf#page=150
+  - kind: instructions
+    citation: 2021 Schedule M1WFC instructions, "Am I eligible?", PDF page 2
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1wfc_21.pdf#page=2
+  - kind: instructions
+    citation: 2022 Schedule M1WFC instructions, "Am I eligible?", PDF page 2
+    url: https://www.revenue.state.mn.us/sites/default/files/2025-06/m1wfc-22-0.pdf#page=2
+  readings:
+    statute: 'Subdivision 1(a) says that "to receive a credit, a taxpayer must be eligible for a credit under section 32
+      of the Internal Revenue Code". Laws 2023, ch. 1, sec. 5 moved the Internal Revenue Code date in 290.01, subd. 31
+      to December 15, 2022, and "the changes incorporated by federal changes are effective retroactively at the same
+      time the changes were effective for federal purposes." ARPA sec. 9623 added the IRC 32(d)(2) separated-spouse
+      rule, and sec. 9623(c) says "the amendments made by this section shall apply to taxable years beginning after
+      December 31, 2020." A separate filer who lived with a qualifying child for more than half the year and apart from
+      the spouse for the last six months is therefore eligible from 2021.'
+    other: 'Both schedules (Rev. 1/23) list, under "You are not eligible if any of these apply", the line "Your filing
+      status is Married Filing Separately", with no exception.'
+  example: In 2022, a separate filer aged 30 with $20,000 of wages and a 5-year-old qualifying child, who lived apart from
+    the spouse all year, is eligible under the statute and ineligible under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mn/tax/income/credits/cwfc/wfc/eligible/separated_spouse_exception.yaml
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/mn_wfc_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12316
+  state: unreviewed
+  note: Laws 2023, ch. 1 was signed on January 12, 2023, the month both schedules were revised. The exception also
+    governs a separated filer who files as head of household under IRC 7703(b), because IRC 32(d)(2)(A) determines
+    marital status under IRC 7703(a) alone; without a qualifying child that filer is now ineligible for 2021 and 2022
+    too, while the instructions allow head of household filers.
 - id: us-mn:liheap-plan-income-checklist
   program: liheap
   years:
@@ -10099,7 +10274,7 @@ candidates:
   program: income-tax
   years:
     from: 2019
-    to: 2025
+    to: 2026
     type: tax
   question: Does Minnesota exclude wagering losses from its itemized deduction limitation when Schedule M1SA protects only medical expenses, investment interest, and casualty losses?
   sources:
@@ -10137,8 +10312,8 @@ candidates:
     citation: 2025 Schedule M1SA, line 24, PDF p. 7, and Worksheets A and B for Line 26, PDF p. 8
     url: https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf#page=8
   - kind: instructions
-    citation: 2026 Schedule M1SA final draft dated November 4, 2026, line 26 and Worksheets A and B for Line 28, PDF p. 9
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-11/m1sa-26.pdf#page=9
+    citation: 2026 Schedule M1SA, line 26 and Worksheets A and B for Line 28, PDF p. 9
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=9
   readings:
     statute: Taxpayers exclude all subdivision 8 losses, including wagering losses under IRC 165(d), from the deductions subject to the limitation.
     other: Taxpayers enter gambling losses on line 24, but exclude only lines 4, 13, and 19 when computing the limitation, so they reduce gambling deductions with other unprotected deductions.
@@ -10155,9 +10330,8 @@ candidates:
     The Legislature enacted both the limitation exclusion and the wagering deduction for tax years beginning after December 31, 2018.
     In 2021, the Legislature rewrote subdivision 8 while retaining wagering losses; that amendment took effect July 2, 2021.
     In 2023, the Legislature moved the exclusion from paragraph (c)(3) to (d)(3), effective for tax years beginning after December 31, 2022.
-    We confirmed every final M1SA from 2019 through 2025; no year in that range remained unreachable.
-    The Department has published a 2026 final draft, which moves gambling losses to line 26 and protects only lines 4, 13, and 22 in the line 28 worksheets.
-    We exclude 2026 from the years above because the Department still labels that form a draft.
+    We confirmed every final M1SA from 2019 through 2026; no year in that range remained unreachable.
+    The final 2026 M1SA moves gambling losses to line 26 and protects only lines 4, 13, and 22 in the line 28 worksheets.
     The baseline excludes wagering_losses_deduction at mn_itemized_deductions.py lines 68 and 71; the Walz reform does so at mn_walz_hf1938.py lines 136 and 139.
 - id: us-mn:amt-charitable-contribution-floor
   program: income-tax
@@ -10167,7 +10341,7 @@ candidates:
   question: >-
     Does a Minnesota itemizer subtract the federal section 170 charitable
     deduction when computing alternative minimum taxable income, or the
-    Minnesota charitable amount that draft Schedule M1MT takes from M1SA?
+    Minnesota charitable amount that Schedule M1MT takes from M1SA?
   sources:
   - kind: statute
     citation: Minn. Stat. 290.091, subd. 2(a)(2)(i)
@@ -10179,11 +10353,11 @@ candidates:
     citation: Public Law 119-21, section 70425(a)(1) and (c)
     url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
   - kind: form
-    citation: 2026 Schedule M1MT, line 11, final draft October 1, 2026
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1mt-26.pdf#page=1
+    citation: 2026 Schedule M1MT, line 11
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1
   - kind: form
-    citation: 2026 Schedule M1SA, lines 18-21, final draft November 4, 2026
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-11/m1sa-26.pdf#page=1
+    citation: 2026 Schedule M1SA, lines 18-21
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1
   readings:
     statute: >-
       Preserve the federal section 170 charitable deduction in Minnesota
@@ -10192,12 +10366,12 @@ candidates:
       amount for that federal deduction.
     other: >-
       Subtract Minnesota's charitable amount from M1SA line 21, including
-      Minnesota's 1% floor from 2026, as draft M1MT line 11 directs.
+      Minnesota's 1% floor from 2026, as M1MT line 11 directs.
   example: >-
     An itemizer with $100,000 of adjusted gross income and $4,000 of current-year
     gifts deducts $3,500 federally and $3,000 in Minnesota. With no other
     adjustments, the filer computes $96,500 of alternative minimum taxable
-    income under the statute and $97,000 under draft M1MT.
+    income under the statute and $97,000 under M1MT.
   pe_us:
     follows: statute
     code:
@@ -10209,10 +10383,104 @@ candidates:
     Follow the statute under CONTRIBUTING.md's statute-first principle. Preserve
     the federal charitable_deduction in Minnesota AMT. Capture the relevant
     statutory and draft-form text under source_conflicts/sources/us-mn before
-    registering the ruling after merge. The draft M1SA adds prior-year
+    registering the ruling after merge. The M1SA adds prior-year
     carryovers after its floor; the example uses only current-year gifts.
-    The conflict ends if the department takes the federal section 170 amount
-    on line 11 of its final 2026 Schedule M1MT.
+    The final 2026 Schedule M1MT (December 3, 2026) still takes line 11
+    from M1SA line 21, so the conflict continues.
+- id: us-mn:amt-medical-expense-floor
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does a Minnesota itemizer subtract the federal section 213 medical expense
+    deduction (7.5% floor) when computing alternative minimum taxable income,
+    or the Minnesota amount (10% floor) that Schedule M1MT takes from M1SA?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(1) and (2)(ii)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.0122, subd. 6
+    url: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.6
+  - kind: form
+    citation: 2026 Schedule M1MT, line 9, final December 3, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1
+  - kind: form
+    citation: 2026 Schedule M1SA, lines 1-4, final December 7, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1
+  readings:
+    statute: >-
+      Start from federal alternative minimum taxable income and add back the
+      itemized deductions allowed in it except the medical expense deduction,
+      so the federal section 213 deduction stays subtracted. The 10% floor of
+      290.0122, subdivision 6, sets the Minnesota itemized deduction, which
+      290.091 does not use.
+    other: >-
+      Subtract the Minnesota medical deduction from M1SA line 4, with its 10%
+      floor, as M1MT line 9 directs.
+  example: >-
+    An itemizer with $100,000 of adjusted gross income and $14,000 of medical
+    expenses deducts $6,500 federally and $4,000 in Minnesota. With no other
+    adjustments, the filer computes $93,500 of alternative minimum taxable
+    income under the statute and $96,000 under M1MT.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+  state: unreviewed
+  note: >-
+    Follows the statute under CONTRIBUTING.md's statute-first principle, as
+    us-mn:amt-charitable-contribution-floor does for the charitable deduction.
+    Subdivision 6 has set the 10% floor since tax year 2019 (Laws 2019, 1st
+    Spec. Sess., ch. 6, art. 1, sec. 16); only the 2026 M1MT was checked, so
+    the years start at 2026.
+- id: us-mn:amt-early-childhood-educator-addition
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does Minnesota alternative minimum taxable income include the Schedule
+    M1NC line 1 add-back of the federal educator expense deduction claimed for
+    early childhood educator expenses, which 2026 M1MT line 4 does not list?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(1)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.01, subd. 31 (Internal Revenue Code as amended through May 1, 2026)
+    url: https://www.revisor.mn.gov/statutes/cite/290.01#stat.290.01.31
+  - kind: form
+    citation: 2026 Schedule M1NC, line 1 and instructions, final December 7, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1nc-26_1.pdf#page=3
+  - kind: instructions
+    citation: 2026 Schedule M1MT, lines 1 and 4 and line 4 instructions, final December 3, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=2
+  readings:
+    statute: >-
+      Start from federal alternative minimum taxable income under the Internal
+      Revenue Code as amended through May 1, 2026, which has no early
+      childhood educator deduction, so the add-back raises alternative minimum
+      taxable income.
+    other: >-
+      Start from federal adjusted gross income on Form M1 line 1, which
+      reflects the deduction, and add only M1M lines 7, 8 and 9 and the listed
+      M1MB lines on line 4, leaving the M1M line 11 add-back out.
+  example: >-
+    An early childhood educator with $100,000 of adjusted gross income after a
+    $350 federal educator expense deduction, and no other adjustments, computes
+    $100,350 of alternative minimum taxable income under the statute and
+    $100,000 under M1MT.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+  state: unreviewed
+  note: >-
+    Follows the statute under CONTRIBUTING.md's statute-first principle. The
+    2020 M1MT line 4 included the M1NC line 6 add-back of that year, so the
+    department has carried M1NC adjustments into the AMT before.
 - id: us-mo:claim-of-right-federal-tax-deduction
   program: income-tax
   years:

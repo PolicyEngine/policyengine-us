@@ -66,3 +66,55 @@
   output:
     net_investment_income: 1_687_000
     mn_niit: 6_870
+
+- name: Minnesota net investment income excludes interest on U.S. obligations
+  # 2026 Schedule NIIT line 3 removes net interest from U.S. bonds (31 U.S.C.
+  # 3124(a)). NII 1,200,000; Minnesota NII 1,200,000 - 150,000 = 1,050,000;
+  # 1% x (1,050,000 - 1,000,000) = 500.
+  # https://www.revenue.state.mn.us/sites/default/files/2026-12/niit-26.pdf#page=1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_tax_unit_head: true
+        taxable_interest_income: 1_200_000
+        us_govt_interest_person: 150_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    net_investment_income: 1_200_000
+    mn_niit: 500
+
+- name: A dependent's U.S. bond interest does not reduce Minnesota net investment income
+  # The dependent's income is not in the parents' NII, so neither is the
+  # interest. NII 1,200,000 - 0 = 1,200,000; 1% x 200,000 = 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_tax_unit_head: true
+        taxable_interest_income: 1_200_000
+      person2:
+        age: 15
+        is_tax_unit_dependent: true
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    net_investment_income: 1_200_000
+    mn_niit: 2_000

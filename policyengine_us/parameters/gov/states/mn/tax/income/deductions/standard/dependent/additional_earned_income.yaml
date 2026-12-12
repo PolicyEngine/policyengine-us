@@ -1,0 +1,31 @@
+description: Minnesota limits the standard deduction of a filer whom another taxpayer can claim as a dependent to the greater of a minimum amount or earned income plus this amount.
+values:
+  2021-01-01: 350
+  2022-01-01: 350
+  2023-01-01: 350
+  2024-01-01: 400
+  2025-01-01: 350
+  2026-01-01: 350
+metadata:
+  unit: currency-USD
+  period: year
+  label: Minnesota dependent standard deduction amount added to earned income
+  reference:
+  - title: Minnesota Statutes 290.0123, Subd. 3. Amount for dependents.
+    href: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.3
+  - title: 2021 Minnesota Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, step 1
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf#page=12
+  - title: 2022 Minnesota Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, step 1
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf#page=12
+  - title: 2023 Minnesota Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, step 1
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-06/m1-inst-23.pdf#page=13
+  - title: 2024 Minnesota Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, step 1
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf#page=13
+  - title: Minnesota Department of Revenue, Tax Year 2024 Inflation-Adjusted Amounts, 290.0123 Subd. 3 Standard Deduction for Dependents, Additional Deduction over Earned Income
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/inflation-adjusted-amounts-ty-2024.pdf#page=1
+  - title: Minnesota Department of Revenue, Tax Year 2025 Inflation-Adjusted Amounts, 290.0123 Subd. 3 Standard Deduction for Dependents, Additional Deduction over Earned Income
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-12/inflation-adjusted-amounts-2025.pdf#page=1
+  - title: Minnesota Department of Revenue, Tax Year 2026 Inflation-Adjusted Amounts, 290.0123 Subd. 3 Standard Deduction for Dependents, Additional Deduction over Earned Income
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=1
+  - title: 2026 Minnesota Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, step 1
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13

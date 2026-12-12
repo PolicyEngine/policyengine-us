@@ -1,0 +1,173 @@
+# Minn. Stat. 290.0123, subd. 3: when another taxpayer can claim the filer (or,
+# on a joint return, either spouse) as a dependent, the standard deduction is
+# limited to the greater of a minimum amount or earned income plus an
+# additional amount, but not more than the subdivision 1, clause (3) amount.
+# 2026: minimum $1,300, additional $350, clause (3) amount $15,300 (2026 Form M1
+# instructions, page 13; Tax Year 2026 Inflation-Adjusted Amounts, page 1).
+
+- name: 2026 dependent filer with earned income between the minimum and the cap
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 5_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 5_000
+    state_code: MN
+  output:
+    # max(1,300, min(5,000 + 350, 15,300)) = 5,350
+    mn_standard_deduction: 5_350
+
+- name: 2026 dependent filer with little earned income gets the minimum
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 2_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 500
+    state_code: MN
+  output:
+    # max(1,300, min(500 + 350, 15,300)) = max(1,300, 850) = 1,300
+    mn_standard_deduction: 1_300
+
+- name: 2026 dependent filer with high earned income is capped at the single base amount
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 20_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 20_000
+    state_code: MN
+  output:
+    # max(1,300, min(20,000 + 350, 15,300)) = 15,300
+    mn_standard_deduction: 15_300
+
+- name: 2026 blind dependent filer with high earned income gets no aged or blind amount above the cap
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 1
+    adjusted_gross_income: 20_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 20_000
+    state_code: MN
+  output:
+    # Unlimited deduction: 15,300 + 2,000 = 17,300.
+    # Subd. 3 limit: max(1,300, min(20,000 + 350, 15,300)) = 15,300.
+    # min(17,300, 15,300) = 15,300. (The booklet worksheet, steps 4 and 5,
+    # would allow 17,300; see us-mn:dependent-standard-deduction-aged-blind-amount
+    # in source_conflicts/candidates.yaml.)
+    mn_standard_deduction: 15_300
+
+- name: 2026 blind dependent filer below the cap
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 1
+    adjusted_gross_income: 5_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 5_000
+    state_code: MN
+  output:
+    # min(15,300 + 2,000, max(1,300, min(5,000 + 350, 15,300))) = 5,350
+    mn_standard_deduction: 5_350
+
+- name: 2026 joint return with a spouse claimable as a dependent uses the single base amount as the cap
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: JOINT
+    aged_blind_count: 0
+    adjusted_gross_income: 20_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 20_000
+    state_code: MN
+  output:
+    # min(30,600, max(1,300, min(20,000 + 350, 15,300))) = 15,300
+    mn_standard_deduction: 15_300
+
+- name: 2026 filer not claimable as a dependent keeps the full standard deduction
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 5_000
+    head_or_spouse_is_dependent_elsewhere: false
+    standard_deduction_worksheet_earned_income: 5_000
+    state_code: MN
+  output:
+    mn_standard_deduction: 15_300
+
+- name: 2026 dependent filer from person-level inputs
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 19
+        employment_income: 8_000
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # max(1,300, min(8,000 + 350, 15,300)) = 8,350
+    mn_standard_deduction: 8_350
+
+# 2024: minimum $1,300, additional $400, clause (3) amount $14,575
+# (2024 Form M1 instructions, page 13).
+- name: 2024 dependent filer with earned income between the minimum and the cap
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 3_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 3_000
+    state_code: MN
+  output:
+    # max(1,300, min(3,000 + 400, 14,575)) = 3,400
+    mn_standard_deduction: 3_400
+
+# 2021: minimum $1,100, additional $350, clause (3) amount $12,525
+# (2021 Form M1 instructions, page 12).
+- name: 2021 dependent filer with little earned income gets the minimum
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 500
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 500
+    state_code: MN
+  output:
+    # max(1,100, min(500 + 350, 12,525)) = max(1,100, 850) = 1,100
+    mn_standard_deduction: 1_100
+
+- name: 2021 dependent filer with earned income between the minimum and the cap
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    filing_status: SINGLE
+    aged_blind_count: 0
+    adjusted_gross_income: 2_000
+    head_or_spouse_is_dependent_elsewhere: true
+    standard_deduction_worksheet_earned_income: 2_000
+    state_code: MN
+  output:
+    # max(1,100, min(2,000 + 350, 12,525)) = 2,350
+    mn_standard_deduction: 2_350
