@@ -40,15 +40,10 @@ class ga_caps_priority_group_eligible(Variable):
         child_group = spm_unit.any(
             family_child & (protective_care | disability | pre_k)
         )
-        # Groups that turn on a parent: minor parents (7.14) and student parents
-        # (7.16). A parent has a child of their own in the household. Where the
-        # household reports no such child, the filer or spouse on a tax return that
-        # carries one of the family's children stands in, so a relative who files
-        # alone isn't a parent.
-        is_parent = person("is_parent", period.this_year) | (
-            person("is_tax_unit_head_or_spouse", period.this_year)
-            & person.tax_unit.any(family_child)
-        )
+        # Groups that turn on a parent of one of the family's children: minor
+        # parents (7.14) and student parents (7.16). ga_caps_is_parent says who
+        # counts as such a parent.
+        is_parent = person("ga_caps_is_parent", period)
         minor_parent = person("age", period.this_year) <= p.minor_parent_age
         # 7.16 sets no minimum course load, so full-time and part-time students
         # stand in for enrollment in the listed programs. Adult education and

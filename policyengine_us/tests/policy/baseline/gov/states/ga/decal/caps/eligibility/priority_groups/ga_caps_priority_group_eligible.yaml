@@ -2360,3 +2360,68 @@
   output:
     # DFCS limits its program to grandparents who receive TANF for the grandchild.
     ga_caps_priority_group_eligible: false
+
+- name: A childless 19-year-old aunt who claims the children is not a minor parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        own_children_in_household: 2
+      person2:
+        age: 19
+      person3:
+        age: 2
+      person4:
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        # The mother earns $15,000 a year and the aunt $25,000.
+        ga_caps_countable_income: 3_333.33
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    # CAPS/00-7, 7.14 needs a parent aged 20 or younger. The aunt reports no child of
+    # her own, so claiming her sister's children doesn't make her their parent, and
+    # the mother is 30.
+    ga_caps_priority_group_eligible: false
+
+- name: A student grandmother who files alone is not a student parent.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 50
+        is_part_time_college_student: true
+        own_children_in_household: 1
+      person2:
+        age: 25
+        own_children_in_household: 1
+      person3:
+        age: 2
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The grandmother earns $10,000 a year and her daughter $25,000.
+        ga_caps_countable_income: 2_916.67
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # CAPS/00-7, 7.16 covers a parent with dependent children. The grandmother's own
+    # child is her adult daughter, who files with the 2-year-old and is not a student.
+    ga_caps_priority_group_eligible: false
