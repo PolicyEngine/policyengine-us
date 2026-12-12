@@ -1,0 +1,12 @@
+Source: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references
+Retrieved: 2026-11-30
+Source SHA-256: 65c98df739b0fa04f6202ae9a446299d77bbde733a1fbaf5f78ec7735b164f11
+Extraction: First three columns of the contiguous states and DC table, 2021-2026.
+
+Year  First Person  Each Additional Person
+2026  $15,960       $5,680
+2025  $15,650       $5,500
+2024  $15,060       $5,380
+2023  $14,580       $5,140
+2022  $13,590       $4,720
+2021  $12,880       $4,540

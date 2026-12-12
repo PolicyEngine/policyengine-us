@@ -1,0 +1,6 @@
+Source: https://www.huduser.gov/portal/datasets/fmr/fmrs/FY2025_code/2025summary.odn?year=2025&fmrtype=Final&cbsasub=METRO15540M15540
+Retrieved: 2026-11-30
+Source SHA-256: d3b9f2e605d8d0caedcafb937a0ac5783ab8fcd1dfa3f65dabbc03f150f4b56a
+Extraction: Bedroom adjustment instruction below the FY2025 Burlington FMR table.
+
+The FMRs for unit sizes larger than four bedrooms are calculated by adding 15 percent to the four bedroom FMR, for each extra bedroom.

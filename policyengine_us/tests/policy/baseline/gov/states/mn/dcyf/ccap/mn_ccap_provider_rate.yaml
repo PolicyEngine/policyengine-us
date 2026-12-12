@@ -241,3 +241,159 @@
         county: MILWAUKEE_COUNTY_WI
   output:
     mn_ccap_provider_rate: 0
+
+- name: Case 13, unknown-county and out-of-state households in one simulation with a Becker County household.
+  # defined_for masks the output but the formula still runs over every
+  # household in the simulation. Before the UNKNOWN guard, the Minnesota
+  # household with an UNKNOWN county reached the county-keyed rate tables and
+  # raised ParameterNotFoundError.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+      person2:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+      person3:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    households:
+      household1:
+        members: [person1]
+        state_code: MN
+        county: BECKER_COUNTY_MN
+      household2:
+        members: [person2]
+        state_code: MN
+        county: UNKNOWN
+      household3:
+        members: [person3]
+        state_code: WI
+        county: MILWAUKEE_COUNTY_WI
+  output:
+    # person1: Becker family infant weekly 205 -> 205 * 52 / 12 = 888.33.
+    # person2: UNKNOWN county falls back to Hennepin, family infant weekly
+    #   250 -> 250 * 52 / 12 = 1,083.33.
+    # person3: Wisconsin; defined_for zeroes the result.
+    mn_ccap_provider_rate: [888.33, 1_083.33, 0]
+
+- name: Case 14, Minnesota household with a Wisconsin county falls back to Hennepin alongside a Becker County household.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+      person2:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    households:
+      household1:
+        members: [person1]
+        state_code: MN
+        county: BECKER_COUNTY_MN
+      household2:
+        members: [person2]
+        state_code: MN
+        county: MILWAUKEE_COUNTY_WI
+  output:
+    # person1: Becker family infant weekly 205 * 52 / 12 = 888.33.
+    # person2: Wisconsin county falls back to Hennepin, family infant weekly
+    #   250 * 52 / 12 = 1,083.33.
+    mn_ccap_provider_rate: [888.33, 1_083.33]
+
+- name: UTF-8 byte counties preserve the Minnesota rate in a mixed-state simulation
+  # !!binary preserves bytes, including the UTF-8 Ñ in DOÑA_ANA_COUNTY_NM.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+      person2:
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    households:
+      household1:
+        members: [person1]
+        state_code: MN
+        county_str: !!binary QkVDS0VSX0NPVU5UWV9NTg==  # BECKER_COUNTY_MN
+      household2:
+        members: [person2]
+        state_code: NM
+        county_str: !!binary RE/DkUFfQU5BX0NPVU5UWV9OTQ==  # DOÑA_ANA_COUNTY_NM
+  output:
+    # Becker family infant weekly $205 * 52 / 12 = $888.33 per month.
+    mn_ccap_provider_rate: [888.33, 0]
+
+- name: Minnesota uses Hennepin for a nonexistent Minnesota county key
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    county_str: NOT_A_COUNTY_MN
+    age: 0
+    mn_ccap_eligible_child: true
+    mn_ccap_provider_type: FAMILY_CHILD_CARE
+    childcare_hours_per_week: 45
+  output:
+    # Hennepin's family infant weekly rate: $250 x 52 / 12 = $1,083.33.
+    mn_ccap_provider_rate: 1_083.33
+
+- name: Minnesota keeps a supplied Becker county when the county string is malformed
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    county: BECKER_COUNTY_MN
+    county_str: NOT_A_COUNTY_MN
+    age: 0
+    mn_ccap_eligible_child: true
+    mn_ccap_provider_type: FAMILY_CHILD_CARE
+    childcare_hours_per_week: 45
+  output:
+    # $205 weekly x 52 / 12 = $888.33 monthly.
+    mn_ccap_provider_rate: 888.33
+
+- name: Minnesota recovers Becker FIPS with no county enum input
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    county_str: NOT_A_COUNTY_MN
+    county_fips: "27005"
+    age: 0
+    mn_ccap_eligible_child: true
+    mn_ccap_provider_type: FAMILY_CHILD_CARE
+    childcare_hours_per_week: 45
+  output:
+    # Becker family infant weekly $205 x 52 / 12 = $888.33 monthly.
+    mn_ccap_provider_rate: 888.33
+
+- name: Minnesota selects the first usable county input for each household
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    county_str: [BECKER_COUNTY_MN, NOT_A_COUNTY_MN, NOT_A_COUNTY_MN, NOT_A_COUNTY_MN]
+    county: [HENNEPIN_COUNTY_MN, BECKER_COUNTY_MN, UNKNOWN, UNKNOWN]
+    county_fips: ["27053", "27053", "27005", ""]
+    age: [0, 0, 0, 0]
+    mn_ccap_eligible_child: [true, true, true, true]
+    mn_ccap_provider_type: [FAMILY_CHILD_CARE, FAMILY_CHILD_CARE, FAMILY_CHILD_CARE, FAMILY_CHILD_CARE]
+    childcare_hours_per_week: [45, 45, 45, 45]
+  output:
+    # Becker by text, enum, and FIPS, then Hennepin at $250 x 52 / 12.
+    mn_ccap_provider_rate: [888.33, 888.33, 888.33, 1_083.33]

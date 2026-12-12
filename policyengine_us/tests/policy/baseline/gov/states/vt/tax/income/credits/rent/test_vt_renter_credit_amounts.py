@@ -1,22 +1,13 @@
-"""Check Vermont's renter credit against the Department of Taxes' credit tables.
+"""Check Vermont renter credit amounts against county source schedules.
 
-32 V.S.A. § 6066(b)(1) bases the renter credit on 10% of fair market rent, which
-§ 6061(7)(C) defines as HUD's fair market rent for the claimant's area, or for
-Franklin and Grand Isle the average of the fair market rents for the State. The
-department publishes the whole-dollar credit amounts by county and household
-size in each year's Renter Credit Website Calculator ("Base Credit Amounts"
-sheet; the 2021-2023 renter credit reports print the same tables), and its
-calculator applies the income phase-out to that whole-dollar amount:
-ROUND(Base_Rebate_Amount * Percent_Rebate_Claimable, 0).
+Use the Department of Taxes' whole-dollar amounts through four bedrooms.
+For five through eight, use the published HUD four-bedroom rent with HUD's
+15% increment per additional bedroom. Franklin and Grand Isle use an
+equal-weight mean of the twelve HUD areas for these larger rents.
 
-The tests compute vt_renter_credit for every county, household size 1-8 and
-year 2021-2025 (12 months rented, not shared, not subsidized) and check:
-- below the extremely low-income limit, the credit equals the table;
-- at every other income, the credit equals the department's formula applied
-  to the table, and it never rises with income.
-
-Final credits round half up, including exact 50-cent ties: Calculator!G16 in
-2021-2022 and Calculator!G17 in 2023-2025 use ROUND(..., 0).
+The full and phase-out tests cover every county and bedroom count from one
+to eight for 2021-2025. Check both whole-dollar rounding steps and apply the
+statutory maximum after any phase-out.
 """
 
 from fractions import Fraction
@@ -35,7 +26,7 @@ YEARS = range(2021, 2026)
 SIZES = range(1, 9)
 LIMITS = system.parameters.gov.states.vt.tax.income.credits.renter.income_limit_ami
 
-# Department credit amounts for household sizes 1-4; sizes 5-8 repeat size 4.
+# Department credit amounts for one to four bedrooms.
 # 2021: 2021 Renter Credit Website Calculator (_8); 2022: 2022 calculator (_1);
 # 2023-2025: each year's calculator. Read from the workbooks, not retyped.
 DEPARTMENT_CREDIT_AMOUNTS = {
@@ -123,8 +114,37 @@ DEPARTMENT_CREDIT_AMOUNTS = {
 COUNTIES = sorted(DEPARTMENT_CREDIT_AMOUNTS[2025])
 
 
-def _department_amount(year, county, size):
-    return DEPARTMENT_CREDIT_AMOUNTS[year][county][min(size, 4) - 1]
+# HUD Fair Market Rent Schedules, Vermont pages, FY2021 through FY2025.
+# Burlington's HUD area includes Chittenden, Franklin and Grand Isle.
+HUD_FOUR_BEDROOM_RENTS = {
+    "ADDISON_COUNTY_VT": (1_435, 1_515, 1_601, 1_774, 1_995),
+    "BENNINGTON_COUNTY_VT": (1_275, 1_380, 1_578, 1_929, 1_986),
+    "CALEDONIA_COUNTY_VT": (1_431, 1_501, 1_625, 1_657, 1_561),
+    "CHITTENDEN_COUNTY_VT": (2_208, 2_034, 2_170, 2_513, 2_567),
+    "ESSEX_COUNTY_VT": (1_026, 1_085, 1_169, 1_319, 1_351),
+    "LAMOILLE_COUNTY_VT": (1_378, 1_439, 1_556, 1_719, 1_726),
+    "ORANGE_COUNTY_VT": (1_352, 1_436, 1_511, 1_671, 1_727),
+    "ORLEANS_COUNTY_VT": (1_222, 1_244, 1_318, 1_524, 1_578),
+    "RUTLAND_COUNTY_VT": (1_378, 1_620, 1_825, 2_004, 1_942),
+    "WASHINGTON_COUNTY_VT": (1_532, 1_551, 1_690, 1_975, 1_977),
+    "WINDHAM_COUNTY_VT": (1_347, 1_477, 1_545, 1_785, 1_795),
+    "WINDSOR_COUNTY_VT": (1_441, 1_490, 1_542, 1_731, 1_740),
+}
+STATEWIDE_COUNTIES = {"FRANKLIN_COUNTY_VT", "GRAND_ISLE_COUNTY_VT"}
+
+
+def _base_amount(year, county, size):
+    if size <= 4:
+        return DEPARTMENT_CREDIT_AMOUNTS[year][county][size - 1]
+    index = year - 2021
+    rents = HUD_FOUR_BEDROOM_RENTS
+    four_bedroom = (
+        Fraction(sum(area[index] for area in rents.values()), len(rents))
+        if county in STATEWIDE_COUNTIES
+        else rents[county][index]
+    )
+    monthly_rent = four_bedroom * (1 + Fraction(15, 100) * (size - 4))
+    return int(monthly_rent * 12 * Fraction(1, 10) + Fraction(1, 2))
 
 
 def _limits(year, county, size):
@@ -134,13 +154,14 @@ def _limits(year, county, size):
     return int(full), int(partial)
 
 
-def _department_credit(amount, income, full, partial):
-    """The calculator's credit, in exact arithmetic, before its final ROUND."""
+def _reference_credit(amount, income, full, partial):
+    """The rounded and capped credit, using exact phase-out arithmetic."""
     if income > partial:
-        return Fraction(0)
+        return 0
     if income <= full:
-        return Fraction(amount)
-    return Fraction(amount) * Fraction(partial - income, partial - full)
+        return min(2_500, amount)
+    phased_out = amount * Fraction(partial - income, partial - full)
+    return min(2_500, int(phased_out + Fraction(1, 2)))
 
 
 def _calculate(year, households, rent=12_000):
@@ -188,13 +209,13 @@ def test_table_covers_every_county_size_and_year():
 
 
 @pytest.mark.parametrize("year", YEARS)
-def test_full_credit_equals_department_table(year):
+def test_full_credit_matches_source_schedules(year):
     households = [(county, size, 0) for county in COUNTIES for size in SIZES]
     credits = _calculate(year, households)
     mismatches = [
-        (county, size, credit, _department_amount(year, county, size))
+        (county, size, credit, min(2_500, _base_amount(year, county, size)))
         for (county, size, _), credit in zip(households, credits)
-        if credit != _department_amount(year, county, size)
+        if credit != min(2_500, _base_amount(year, county, size))
     ]
     assert mismatches == []
 
@@ -211,16 +232,16 @@ def _incomes(full, partial):
 
 
 @pytest.mark.parametrize("year", YEARS)
-def test_partial_credit_follows_department_formula(year):
+def test_partial_credit_matches_source_schedules(year):
     households, expected = [], []
     for county in COUNTIES:
         for size in SIZES:
-            amount = _department_amount(year, county, size)
+            amount = _base_amount(year, county, size)
             full, partial = _limits(year, county, size)
             for income in _incomes(full, partial):
-                credit = _department_credit(amount, income, full, partial)
+                credit = _reference_credit(amount, income, full, partial)
                 households.append((county, size, income))
-                expected.append(int(credit + Fraction(1, 2)))
+                expected.append(credit)
     credits = _calculate(year, households)
     mismatches = [
         (household, credit, want)
@@ -250,16 +271,16 @@ def test_partial_credit_follows_department_formula(year):
         max_size=40,
     ),
 )
-def test_random_incomes_follow_department_formula(year, draws):
+def test_random_incomes_match_source_schedules(year, draws):
     households, expected = [], []
     for county, size, share in draws:
         full, partial = _limits(year, county, size)
         income = int(share * partial)
-        credit = _department_credit(
-            _department_amount(year, county, size), income, full, partial
+        credit = _reference_credit(
+            _base_amount(year, county, size), income, full, partial
         )
         households.append((county, size, income))
-        expected.append(int(credit + Fraction(1, 2)))
+        expected.append(credit)
     assert list(_calculate(year, households)) == expected
 
 
