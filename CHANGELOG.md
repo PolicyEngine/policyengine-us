@@ -1,3 +1,10 @@
+## [2.222.6] - 2026-12-12
+
+### Fixed
+
+- Fix the Social Security input state-machine test helper for policyengine-core 3.48.0 and later, which record formula dependencies.
+
+
 ## [2.222.5] - 2026-12-11
 
 ### Fixed
