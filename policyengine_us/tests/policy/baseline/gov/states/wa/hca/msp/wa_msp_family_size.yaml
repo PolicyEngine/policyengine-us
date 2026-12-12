@@ -3,31 +3,31 @@
   input:
     people:
       applicant:
-        age: 67
-        person_id: 101
+        age: {2026: 67}
+        person_id: {2026: 101}
       spouse:
-        age: 42
-        person_id: 102
-        current_pregnancies: 2
+        age: {2026: 42}
+        person_id: {2026: 102}
+        current_pregnancies: {2026: 2}
       child:
-        age: 10
-        parent_1_id: 101
-        parent_2_id: 102
+        age: {2026: 10}
+        parent_1_id: {2026: 101}
+        parent_2_id: {2026: 102}
       student:
-        age: 21
-        parent_1_id: 102
-        is_full_time_student: true
+        age: {2026: 21}
+        parent_1_id: {2026: 102}
+        is_full_time_student: {2026: true}
       adult:
-        age: 22
-        parent_1_id: 101
-        is_full_time_student: true
+        age: {2026: 22}
+        parent_1_id: {2026: 101}
+        is_full_time_student: {2026: true}
       ssi_child:
-        age: 11
-        parent_1_id: 102
+        age: {2026: 11}
+        parent_1_id: {2026: 102}
         receives_ssi: true
       other:
-        age: 12
-        parent_1_id: 999
+        age: {2026: 12}
+        parent_1_id: {2026: 999}
     marital_units:
       parents:
         members: [applicant, spouse]
@@ -43,7 +43,7 @@
         members: [other]
     households:
       home:
-        state_code: WA
+        state_code: {2026: WA}
         members: [applicant, spouse, child, student, adult, ssi_child, other]
   output:
     people:
@@ -57,27 +57,27 @@
   input:
     people:
       parent:
-        age: 65
-        is_tax_unit_head: true
+        age: {2025: 65}
+        is_tax_unit_head: {2025: true}
       resident:
-        age: 12
-        is_tax_unit_dependent: true
+        age: {2025: 12}
+        is_tax_unit_dependent: {2025: true}
       unrelated:
-        age: 13
-        is_tax_unit_dependent: true
-        is_related_to_head_or_spouse: false
+        age: {2025: 13}
+        is_tax_unit_dependent: {2025: true}
+        is_related_to_head_or_spouse: {2025: false}
       absent:
-        age: 14
-        is_tax_unit_dependent: true
+        age: {2025: 14}
+        is_tax_unit_dependent: {2025: true}
     tax_units:
       filing:
         members: [parent, resident, unrelated, absent]
     households:
       home:
-        state_code: WA
+        state_code: {2025: WA}
         members: [parent, resident, unrelated]
       elsewhere:
-        state_code: WA
+        state_code: {2025: WA}
         members: [absent]
   output:
     people:

@@ -58,5 +58,8 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
     ):
         file_size = person("wa_msp_lis_file_family_size", period)
         file_income = person("wa_msp_lis_file_countable_income", period)
-        eligible = eligible | ((file_size > 0) & (file_income <= limit(file_size)))
+        complete = person("wa_msp_has_complete_lis_file", period)
+        eligible = eligible | (
+            complete & (file_size > 0) & (file_income <= limit(file_size))
+        )
     return where(is_wa, eligible, federal_result)
