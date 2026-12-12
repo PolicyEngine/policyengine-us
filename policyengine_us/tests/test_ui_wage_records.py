@@ -310,12 +310,40 @@ def test_two_input_identities_are_exact_at_high_wages():
     assert fits([13_107_202], [13_107_200], s=[0]).tolist() == [False]
     assert fits([13_107_202], [13_107_200], q=[1]).tolist() == [False]
     assert fits([13_107_202], [13_107_202], [0], [13_107_202], [1]).tolist() == [True]
+    # So does a one-quarter base period with no quarter count passed:
+    # $150,000.01 reads two cents above $150,000.00, within B <= nH's
+    # allowance.
+    assert fits([15_000_001], [15_000_000], n=1).tolist() == [False]
+    assert fits([15_000_000], [15_000_000], n=1).tolist() == [True]
     # S one cent above H ($131,072.03 against $131,072.02), with B = H + S.
     assert fits([26_214_405], [13_107_202], [13_107_203]).tolist() == [False]
     # C one cent above B, with B = H.
     assert fits([13_107_202], [13_107_202], c=[13_107_203]).tolist() == [False]
     # H one cent above C ($131,072.03 against $131,072.02).
     assert fits([20_000_000], [13_107_203], c=[13_107_202]).tolist() == [False]
+
+
+def test_second_quarter_links_to_the_consecutive_pair_and_the_count():
+    # S = 0 means wages in one quarter, so C = H exactly, even where B can
+    # fall short and C <= B is dropped. $131,072.00 reads a cent above
+    # $131,071.99, within C <= H + S's allowance.
+    assert fits([13_107_199], [13_107_199], [0], [13_107_200], short=True).tolist() == [
+        False
+    ]
+    assert fits([13_107_199], [13_107_199], [0], [13_107_199], short=True).tolist() == [
+        True
+    ]
+    # S = 0 also means Q <= 1. At $131,072.02, the reading allowance on
+    # B >= H + a cent would otherwise admit Q = 2 in the default mode.
+    assert fits([13_107_202], [13_107_202], [0], q=[2]).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], [0], q=[2], short=True).tolist() == [False]
+    assert fits([10_000_00], [10_000_00], [0], q=[1], short=True).tolist() == [True]
+    # Q = 1 means S = 0. One cent of S passes H + S <= B's allowance at
+    # $131,072.02, but it is a second quarter with wages.
+    assert fits([13_107_202], [13_107_202], [1], q=[1]).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], [0], q=[1]).tolist() == [True]
+    # A count of the quarters that hold B's wages can leave S's quarter out.
+    assert fits([13_107_202], [13_107_202], [1], q=[1], short=True).tolist() == [True]
 
 
 # Impossible records one cent outside each identity, beside the record on its
@@ -565,7 +593,7 @@ def test_quarters_with_wages_lower_bound_allows_reading_error():
     assert fits([13_107_214], [13_107_207], q=[8], n=8).tolist() == [True]
 
 
-def test_base_period_wages_that_can_fall_short_drop_only_lower_bounds():
+def test_base_period_wage_shortfall_preserves_remaining_bounds():
     # A Texas repeat claimant: $24,000 of benefit wage credits in three
     # quarters, under a $30,000 high quarter whose wages qualified a claim.
     assert fits([24_000_00], [30_000_00], q=[3]).tolist() == [False]
@@ -580,10 +608,20 @@ def test_base_period_wages_that_can_fall_short_drop_only_lower_bounds():
     # So do B <= H + 3S (S = 0 means B <= H), B <= 2C, S <= H and H <= C.
     assert fits([20_000_00], [30_000_00], [0], short=True).tolist() == [True]
     assert fits([30_000_01], [30_000_00], [0], short=True).tolist() == [False]
+    assert fits([50_000_00], [20_000_00], [10_000_00], short=True).tolist() == [True]
+    assert fits([50_000_01], [20_000_00], [10_000_00], short=True).tolist() == [False]
     assert fits([80_000_00], [30_000_00], c=[40_000_00], short=True).tolist() == [True]
     assert fits([80_000_01], [30_000_00], c=[40_000_00], short=True).tolist() == [False]
     assert fits([0], [30_000_00], [30_000_01], short=True).tolist() == [False]
     assert fits([0], [30_000_00], c=[29_999_99], short=True).tolist() == [False]
+    # C <= B is a lower bound on B, so it is dropped: C may exceed B.
+    assert fits([25_000_00], [20_000_00], c=[30_000_00]).tolist() == [False]
+    assert fits([25_000_00], [20_000_00], c=[30_000_00], short=True).tolist() == [True]
+    # Quarters of $30,000, $10,000, $10,000 and $10,000 with only the last
+    # two credited: B = $20,000 under H + S = $40,000 and under C = $40,000.
+    assert fits(
+        [20_000_00], [30_000_00], [10_000_00], [40_000_00], [2], short=True
+    ).tolist() == [True]
     # H must be positive and B real.
     assert fits([24_000_00], [0], short=True).tolist() == [False]
     assert fits([-1], [30_000_00], short=True).tolist() == [False]
@@ -592,12 +630,16 @@ def test_base_period_wages_that_can_fall_short_drop_only_lower_bounds():
         np.float32([100]),
         base_period_wages_can_fall_short=True,
     ).tolist() == [False]
-    # With S = 0 or Q = 1, B <= H stays exact above $131,072: $150,000.01
-    # reads two cents above $150,000.00, within the sum bounds' allowance.
+    # With S = 0, Q = 1 or n = 1, B <= H stays exact above $131,072:
+    # $150,000.01 reads two cents above $150,000.00, within the sum bounds'
+    # allowance.
     assert fits([15_000_001], [15_000_000], [0], short=True).tolist() == [False]
     assert fits([15_000_001], [15_000_000], q=[1], short=True).tolist() == [False]
     assert fits([15_000_000], [15_000_000], [0], short=True).tolist() == [True]
     assert fits([14_999_999], [15_000_000], q=[1], short=True).tolist() == [True]
+    assert fits([15_000_001], [15_000_000], n=1, short=True).tolist() == [False]
+    assert fits([14_999_999], [15_000_000], n=1, short=True).tolist() == [True]
+    assert fits([14_999_999], [15_000_000], n=1).tolist() == [False]
     # Each claimant takes their own flag.
     assert ui_wage_record_fits(
         stored([24_000_00, 24_000_00]),
