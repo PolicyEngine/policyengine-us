@@ -30,11 +30,7 @@ class is_medicare_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicare.eligibility
         is_age_eligible = person("age", period) >= p.min_age
-        gets_ssdi = person("social_security_disability", period) > 0
-        months = person("months_receiving_social_security_disability", period)
-        is_disability_eligible = gets_ssdi & (
-            months >= p.min_months_receiving_social_security_disability
-        )
+        is_disability_eligible = person("meets_medicare_disability_entitlement", period)
         status = person("immigration_status", period)
         statuses = status.possible_values
         # 42 U.S.C. 1395mmm(a) limits Medicare to the statuses listed from 2027, with
