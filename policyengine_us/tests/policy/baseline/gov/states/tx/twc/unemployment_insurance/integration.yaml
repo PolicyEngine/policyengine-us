@@ -1,0 +1,87 @@
+# End-to-end regular UI tests. Tex. Labor Code §§ 207.002–207.006 and 207.021.
+
+# October WBA = min($18,000 / 25, $619) = $619. Four quarters and
+# $70,000 >= 37 × $619 = $22,903 pass. With no earnings the weekly payment
+# is $619. MBA = min(26 × $619, 27% × $70,000) = $16,094.
+# The 26 weeks after the waiting week pay min(26 × $619, $16,094) = $16,094
+# >= 2 × $619 = $1,238, so the waiting week is released. The 27 claimed
+# weeks give $16,713 before the $16,094 claim limit.
+- name: Texas UI October claimant exhausts the 26-times-WBA balance
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        tx_ui_claim_start_month: 10
+        tx_ui_high_quarter_wages: 18_000
+        tx_ui_base_period_wages: 70_000
+        tx_ui_quarters_with_wages: 4
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [claimant]
+        state_code: TX
+  output:
+    people:
+      claimant:
+        tx_ui_monetarily_eligible: true
+        tx_ui_weekly_benefit_amount: 619
+        tx_ui_weekly_payable: 619
+        tx_ui_maximum_benefit_amount: 16_094
+        tx_ui: 16_094
+
+# WBA = $5,000 / 25 = $200. Two quarters and $8,000 >= 37 × $200 = $7,400
+# pass. Weekly payment = $200 + 25% × $200 − $150 = $100. MBA is the lesser
+# of 26 × $200 = $5,200 and 27% × $8,000 = $2,160. The 23 weeks after the
+# waiting week pay min(23 × $100, $2,160) = $2,160 >= 2 × $200 = $400, so
+# the waiting week is released. With 24 weeks claimed, the claimant
+# receives min(24 × $100, $2,160) = $2,160.
+- name: Texas UI partial claimant exhausts the wage-share balance
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        tx_ui_high_quarter_wages: 5_000
+        tx_ui_base_period_wages: 8_000
+        tx_ui_quarters_with_wages: 2
+        tx_ui_gross_weekly_earnings: 150
+        weeks_unemployed: 24
+      child:
+        age: 12
+    households:
+      household:
+        members: [claimant, child]
+        state_code: TX
+  output:
+    people:
+      claimant:
+        tx_ui_monetarily_eligible: true
+        tx_ui_weekly_benefit_amount: 200
+        tx_ui_weekly_payable: 100
+        tx_ui_maximum_benefit_amount: 2_160
+        tx_ui: 2_160
+
+# WBA = $2,500 / 25 = $100. Two quarters qualify, but $3,699 is below
+# 37 × $100 = $3,700, so eligibility fails and all 12 claimed weeks pay $0.
+- name: Texas UI claimant below the base-period wage test receives zero
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 28
+        tx_ui_high_quarter_wages: 2_500
+        tx_ui_base_period_wages: 3_699
+        tx_ui_quarters_with_wages: 2
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [claimant]
+        state_code: TX
+  output:
+    people:
+      claimant:
+        tx_ui_monetarily_eligible: false
+        tx_ui_weekly_benefit_amount: 100
+        tx_ui_weekly_payable: 0
+        tx_ui: 0

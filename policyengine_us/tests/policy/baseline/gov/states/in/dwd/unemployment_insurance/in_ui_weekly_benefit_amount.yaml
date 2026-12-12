@@ -1,0 +1,48 @@
+# IC 22-4-12-2.
+
+# floor($4,200 / 52 × 47%) = floor($37.9615…) = $37, the minimum
+# weekly amount at the $4,200 qualifying base-period wage threshold.
+- name: Minimum weekly benefit at the qualifying base-period wage floor
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 4_200
+  output:
+    in_ui_weekly_benefit_amount: 37
+
+# DWD Unemployment Insurance Claimant Handbook, p. 19.
+# floor($30,000 / 52 × 47%) = floor($271.1538…) = $271.
+- name: DWD handbook weekly benefit example
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 30_000
+  output:
+    in_ui_weekly_benefit_amount: 271
+
+# floor($43,148 / 52 × 47%) = floor($389.9915…) = $389.
+- name: Weekly benefit rounds down below the cap
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 43_148
+  output:
+    in_ui_weekly_benefit_amount: 389
+
+# floor($43,149 / 52 × 47%) = floor($390.0005…) = $390.
+- name: Weekly benefit rounds down to the cap
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 43_149
+  output:
+    in_ui_weekly_benefit_amount: 390
+
+# $52,000 / 52 × 47% = $470. The weekly cap reduces $470 to $390.
+- name: Weekly benefit exceeds the statutory cap before capping
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_base_period_wages: 52_000
+  output:
+    in_ui_weekly_benefit_amount: 390

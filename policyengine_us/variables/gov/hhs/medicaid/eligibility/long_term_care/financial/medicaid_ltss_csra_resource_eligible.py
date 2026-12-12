@@ -505,6 +505,8 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             person("medicaid_ltss_csra_override", period), dtype=np.float32
         )
         csra_ov_explicit = csra_ov_v >= 0
+        ri_csra_alias = (state == states.RI) & csra_ov_explicit
+        selected_csra_f32 = np.where(ri_csra_alias, csra_ov_v, csra_f32)
         direct_csra_override_mask = direct_csra_override_mask | csra_ov_explicit
         csra_reformed = False
         var_fn = None
@@ -571,13 +573,24 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_abolished = bool(
             parameters(period).gov.abolitions.medicaid_ltss_csra
         ) or bool(getattr(var_obj, "is_neutralized", False))
+        # Rhode Island's resource test uses one order for the initial limit and
+        # the transfer cap, whether or not the override is present:
+        # medicaid_ltss_csra_cents, then medicaid_ltss_csra_override, then a
+        # direct medicaid_ltss_csra dollar input, then the calculated
+        # allowance. Outside Rhode Island a direct medicaid_ltss_csra or
+        # medicaid_ltss_csra_override dollar input outranks
+        # medicaid_ltss_csra_cents. Cents apply only when medicaid_ltss_csra
+        # is neither reformed nor abolished and is defined for the person.
         has_csra_cents = (
             (csra_cents >= 0)
-            & ~direct_csra_override_mask
+            & (~direct_csra_override_mask | (state == states.RI))
             & (not csra_abolished)
             & (not csra_reformed)
             & csra_df_mask
         )
+        # Rhode Island rows whose allowance comes from cents or the override
+        # read csra64 in both the initial limit and the transfer cap.
+        ri_csra_selected = ri_csra_alias | ((state == states.RI) & has_csra_cents)
 
         def _resolve_csra_carryover_64(explicit_mask_in):
             fb_arr = np.array(
@@ -600,14 +613,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 csra_in_ps = list(
                     csra_holder.get_input_periods(branch_name=branch_name)
                 )
-                try:
-                    from policyengine_core.simulations.simulation import (
-                        _latest_input_key as _core_latest_key,
-                    )
-                except ImportError:
-
-                    def _core_latest_key(p_k, dp):
-                        return (p_k.unit == dp, p_k.start, p_k.stop)
+                from policyengine_core.simulations.simulation import (
+                    _latest_input_key as _core_latest_key,
+                )
 
                 # Match Core's exact two-phase fallback order:
                 # 1) Explicit variable.uprating runs first on earlier
@@ -718,7 +726,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 person.simulation._cast_formula_result(fb_arr, var_obj)
             )
 
-        base_csra64 = _recover_cents_legacy(csra)
+        base_csra64 = _recover_cents_legacy(selected_csra_f32)
         if direct_csra_period and np.any(~direct_csra_override_mask):
             var_default = float(getattr(var_obj, "default_value", 0.0))
             var_end = getattr(var_obj, "end", None)
@@ -805,8 +813,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         _csra_eff_res = np.where(csra_ov_explicit, _csra_ov_res, _csra_dir_res)
         base_csra64 = np.where(
             direct_csra_override_mask & (_csra_eff_res != 0.0),
-            np.asarray(csra, dtype=np.float32).astype(np.float64)
-            + _csra_eff_res.astype(np.float64),
+            selected_csra_f32.astype(np.float64) + _csra_eff_res.astype(np.float64),
             base_csra64,
         )
         csra64 = where(
@@ -1704,7 +1711,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 _recover_cents(co_prior_award),
                 float(p.federal.csra.maximum),
             ),
-            effective_csra64,
+            where(ri_csra_selected, csra64, effective_csra64),
         )
         raw_awaiting_transfer = person(
             "medicaid_ltss_csra_resources_awaiting_transfer", period
@@ -2129,7 +2136,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_initial64 = where(
             exact_snapshot_active,
             exact_snapshot_csra64,
-            where(is_batch4_state | b4_csra_exact_mask, csra_u64, csra64),
+            where(
+                (is_batch4_state | b4_csra_exact_mask) & ~ri_csra_selected,
+                csra_u64,
+                csra64,
+            ),
         )
         initial_limit64 = csra_initial64 + ak_additional_csra64 + resource_limit64
         ordinary_initial_eligible = np.where(

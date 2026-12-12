@@ -153,6 +153,7 @@ ALREADY_COUNTED = [
     ("IL", "il_aabd_gross_unearned_income", "89 Ill. Adm. Code 113.100"),
     ("CO", "co_leap_countable_income_person", "LEAP income list"),
     ("CT", "ct_ceap_countable_income", "CEAP income list"),
+    ("DC", "dc_liheap_countable_income", "LIHEAP income list"),
     ("GA", "ga_liheap_income", "LIHEAP income list"),
     ("IA", "ia_liheap_countable_unearned_income", "LIHEAP Appendix C"),
     ("ID", "id_liheap_countable_income", "LIHEAP income list"),
@@ -182,6 +183,7 @@ BASE_INPUTS = {
     "ca_la_ez_save_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ca_riv_liheap_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ca_riv_share_countable_income": WAGES_ABOVE_AID_LIMITS,
+    "dc_liheap_countable_income": WAGES_ABOVE_AID_LIMITS,
     "hi_ccap_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ks_liheap_countable_unearned_income": WAGES_ABOVE_AID_LIMITS,
     "la_general_relief_gross_income": WAGES_ABOVE_AID_LIMITS,
@@ -418,6 +420,9 @@ NO_RAILROAD_INCOME = {
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
+    # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
+    # Security Disability Insurance (SSDI)" for a child in kinship care.
+    _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
     # RCW 84.36.383(7)(g) counts Social Security and railroad retirement benefits
     # that AGI leaves out. The tax-free railroad amounts come with the federal
     # treatment in PolicyEngine/policyengine-us#10696, and
@@ -431,7 +436,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
     _STATE_CODE + "dc/dhs/ccsp/eligibility/qualified_activity_or_need/"
     "dc_ccsp_qualified_need_eligible.py": SIGNAL,
-    _STATE_CODE + "hi/dhs/liheap/hi_liheap_points.py": SIGNAL,
+    # Schedule IQD, item (b): "Social Security Disability Income assistance or
+    # Supplemental Security Income".
+    _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "la/lhc/liheap/la_liheap_matrix_amount.py": SIGNAL,
@@ -692,7 +699,10 @@ FEDERAL_GAPS = {
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
     # CA CCHIP and RI postpartum coverage also reach medicaid_income_level
     # through medicaid_income_eligible, a helper in its module.
-    "medicaid_income_level": "MAGI ratio: AR, CO, IL, MS, OR and WA programs",
+    "medicaid_income_level": "MAGI ratio: AR, CO, IL, OR and WA programs",
+    # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
+    # guideline for CHIP's household size.
+    "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of

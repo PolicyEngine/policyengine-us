@@ -2,7 +2,7 @@
 # Eligibility requires:
 #   - state_code = MD (defined_for filter)
 #   - ssi > 0 OR social_security_disability > 0 OR (oasi > 0 AND aged/blind/
-#     disabled) OR (railroad_benefits > 0 AND aged/blind/disabled AND
+#     disabled) OR (railroad_benefits > 0 AND
 #     md_paa_receives_qualifying_railroad_annuity) OR pending §300.5
 #     application (federal cash benefit per COMAR 07.03.07.03(A)(2))
 #   - ssi_countable_resources <= $2,000 (parity with federal SSI per
@@ -388,8 +388,66 @@
   output:
     md_paa_eligible: true
 
+- name: Case 19, section 1619(a) SSI payment counts as SSI receipt for PAA.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        # $21,600 / 12 = $1,800 per month, above the 2025 non-blind SGA amount of $1,620.
+        employment_income: 21_600
+        ssi_section_1619a_continuing_recipient: true
+        ssi_countable_resources: 1_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: $967 - $857.50 = $109.50.
+    ssi: 109.5
+    # COMAR 07.03.07.03(A)(2): the section 1619(a) payment is a federal
+    # benefit for disability.
+    md_paa_eligible: true
+    # Total cost of care: $875 CARE Home Level B rate + $102 personal needs
+    # allowance = $977.
+    # Available: $857.50 countable income + $109.50 imputed federal SSI = $967.
+    # PAA: $977 - $967 = $10.
+    md_paa: 10
+
+- name: Case 20, section 1619(a) recipient who also receives SSDI qualifies through SSDI.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        employment_income: 21_600
+        # $12,000 / 12 = $1,000 per month of SSDI.
+        social_security_disability: 12_000
+        ssi_section_1619a_continuing_recipient: true
+        ssi_countable_resources: 1_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    # Countable income: ($1,000 - $20) + ($1,800 - $65) / 2 = $980 + $867.50
+    # = $1,847.50, above the $967 federal benefit rate, so no SSI.
+    ssi: 0
+    # COMAR 07.03.07.03(A)(2): SSDI is a federal benefit for disability.
+    md_paa_eligible: true
+
 # An annuity paid for age satisfies COMAR 07.03.07.03(A)(2).
-- name: Case 19, aged railroad retirement annuitant is eligible.
+- name: Case 21, aged railroad retirement annuitant is eligible.
   period: 2025-01
   input:
     people:
@@ -411,7 +469,7 @@
 # The Railroad Retirement Board pays an age-based annuity to this 60-year-old
 # with 30 years of railroad service under 45 U.S.C. 231a(a)(1)(ii).
 # $12,000 / 12 = $1,000 in qualifying monthly federal benefits.
-- name: Case 20, an age-based railroad annuity can qualify before SSI age.
+- name: Case 22, an age-based railroad annuity can qualify before SSI age.
   period: 2025-01
   input:
     people:
@@ -434,7 +492,7 @@
     md_paa_eligible: true
 
 # The applicant receives an annuity for disability and meets SSI's disability test.
-- name: Case 21, railroad disability annuitant who meets the SSI disability test is eligible.
+- name: Case 23, railroad disability annuitant who meets the SSI disability test is eligible.
   period: 2025-01
   input:
     people:
@@ -457,7 +515,7 @@
 
 # The board pays this survivor annuity under 45 U.S.C. 231a(d) for care of the
 # employee's child. The applicant's blindness does not determine the payment.
-- name: Case 22, a blind applicant receives only a child-in-care railroad survivor annuity.
+- name: Case 24, a blind applicant receives only a child-in-care railroad survivor annuity.
   period: 2025-01
   input:
     people:
@@ -477,7 +535,7 @@
     md_paa_eligible: false
 
 # COMAR 07.03.07.03(A)(2) includes a federal benefit for blindness.
-- name: Case 23, a blind applicant receives a qualifying railroad annuity.
+- name: Case 25, a blind applicant receives a qualifying railroad annuity.
   period: 2025-01
   input:
     people:

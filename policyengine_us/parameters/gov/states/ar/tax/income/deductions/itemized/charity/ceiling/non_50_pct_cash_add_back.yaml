@@ -1,0 +1,14 @@
+description: Arkansas disregards cash gifts to public charities up to this fraction of Arkansas adjusted gross income when limiting gifts to other organizations.
+metadata:
+  unit: /1
+  period: year
+  label: Arkansas cash contribution add-back rate
+  reference:
+    - title: Arkansas Act 870 of 2019, § 5 (Ark. Code § 26-51-419(a)(1))
+      href: https://arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2FACT870.pdf
+    - title: 26 U.S.C. § 170(b)(1)(B), 2018 edition
+      href: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVI-sec170.htm
+    - title: Public Law 119-21, § 70425
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+values:
+  2026-01-01: 0

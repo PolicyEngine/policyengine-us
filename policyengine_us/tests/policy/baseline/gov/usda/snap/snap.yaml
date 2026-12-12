@@ -18,6 +18,51 @@
   output:
     snap: 3
 
+- name: Hawaii two-person household at the published FY2027 BBCE gross cutoff
+  period: 2026-10
+  input:
+    # Yearly inputs are keyed by calendar year so October 2026 reads them.
+    people:
+      adult_one:
+        age:
+          2026: 35
+        employment_income:
+          2026: 24_900
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      adult_two:
+        age:
+          2026: 35
+        employment_income:
+          2026: 24_900
+        weekly_hours_worked_before_lsr:
+          2026: 40
+    spm_units:
+      unit:
+        members: [adult_one, adult_two]
+        housing_cost:
+          2026: 0
+    households:
+      household:
+        members: [adult_one, adult_two]
+        state_code:
+          2026: HI
+  output:
+    # ($24,900 + $24,900) / 12 = $4,150. Hawaii's BBCE chart uses
+    # 2 x ceil($24,890 / 12) = $4,150 and waives the net test.
+    snap_gross_test_income: 4_150
+    tanf_non_cash_gross_income_limit: 4_150
+    meets_tanf_non_cash_gross_income_test: true
+    meets_tanf_non_cash_net_income_test: true
+    # $4,150 - (20% x $4,150) - $306 = $3,014, above the $2,075
+    # regular net limit. FY2027 USDA Maximum Allotments and Deductions, p. 1.
+    snap_net_income: 3_014
+    meets_snap_net_income_test: false
+    is_snap_eligible: true
+    # $910 - ceil(30% x $3,014) = $910 - $905 = $5. The USDA FY2027
+    # minimum table, p. 1, gives the ongoing payment of $40.
+    snap: 40
+
 - name: Total SNAP sums normal and emergency allotments in 2024 with DC temporary local benefit.
   period: 2024
   input:

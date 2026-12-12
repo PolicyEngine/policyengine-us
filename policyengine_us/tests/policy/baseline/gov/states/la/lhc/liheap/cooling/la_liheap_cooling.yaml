@@ -197,3 +197,33 @@
     # the energy costs included in the rent (Section 3.6 E.1).
     la_liheap: 200
     la_liheap_cooling: 200
+
+- name: Case 8, period 2027, utilities included in the rent with a landlord-stated cooling cost set the cooling burden band.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 15_000
+        rent: 12_768
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        has_cooling_expense: false
+        # The landlord states the rental unit's monthly heating and cooling
+        # costs on the Landlord Verification Form (Appendix L): 225 a month
+        # (x12 = 2,700).
+        la_liheap_energy_cost_included_in_rent: 2_700
+    households:
+      household:
+        members: [person1]
+        state_code: LA
+        tenant_pays_utilities: false
+  output:
+    la_liheap_cooling_eligible: true
+    # 2,700 / 15,000 = 0.18 -> band 3, size 1: 500 (Case 7's zero cost gave 200)
+    la_liheap_cooling: 500
+    la_liheap: 500
