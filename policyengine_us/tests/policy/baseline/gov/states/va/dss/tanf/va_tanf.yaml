@@ -1,6 +1,7 @@
 - name: If ineligible, they get zero.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: false
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 1_000
@@ -13,6 +14,7 @@
 - name: If tanf eligible, a payment under $10 a month is not made.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 2_100
@@ -27,6 +29,7 @@
 - name: In 2021 a TANF-UP unit gets the TANF grant standard.
   period: 2021
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: true
     va_tanf_grant_standard: 2_400
@@ -42,6 +45,7 @@
 - name: Before July 2020 a TANF-UP unit gets the TANF grant standard.
   period: 2020-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: true
     va_tanf_grant_standard: 400
@@ -56,6 +60,7 @@
 - name: If tanf eligible, payment less than maximum payment, they get the difference.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 10_000
@@ -71,6 +76,7 @@
 - name: Grant equals countable income.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 4_000
@@ -83,6 +89,7 @@
 - name: Zero countable income gets full grant below max.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 6_000
@@ -100,6 +107,7 @@
 - name: A deficiency under $10 is not paid.
   period: 2025-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 482
@@ -113,6 +121,7 @@
 - name: A deficiency of $9.99 is not paid.
   period: 2025-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 500
@@ -126,6 +135,7 @@
 - name: A deficiency of exactly $10 is paid.
   period: 2025-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 500
@@ -139,6 +149,7 @@
 - name: The payment is rounded down to the next lower dollar.
   period: 2025-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 482
@@ -158,6 +169,7 @@
 - name: Group III TANF capped at scaled max payment.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 15_000
@@ -174,6 +186,7 @@
 - name: Group II TANF capped at scaled max payment.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 15_000
@@ -191,6 +204,7 @@
 - name: In January 2022 a Group III TANF-UP unit is capped at the TANF maximum.
   period: 2022-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: true
     va_tanf_grant_standard: 1_500
@@ -205,6 +219,7 @@
 - name: In January 2022 a Group II TANF-UP unit is capped at the TANF maximum.
   period: 2022-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: true
     va_tanf_grant_standard: 1_500
@@ -219,6 +234,7 @@
 - name: Payment below cap is not reduced.
   period: 2023
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 9_600
@@ -237,6 +253,7 @@
 - name: In January 2025 a TANF-UP unit gets the TANF grant standard.
   period: 2025-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: true
     va_tanf_grant_standard: 500
@@ -251,6 +268,7 @@
 - name: In January 2025 a Group III TANF-UP unit is capped at the TANF maximum.
   period: 2025-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: true
     va_tanf_grant_standard: 1_500
@@ -266,6 +284,7 @@
 - name: In January 2025 a single-parent unit is unaffected.
   period: 2025-01
   input:
+    state_code: VA
     va_tanf_eligibility: true
     va_up_tanf_eligibility: false
     va_tanf_grant_standard: 500
