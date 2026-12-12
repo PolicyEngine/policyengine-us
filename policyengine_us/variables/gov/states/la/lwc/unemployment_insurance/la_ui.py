@@ -4,7 +4,10 @@ from policyengine_us.model_api import *
 class la_ui(Variable):
     """Louisiana regular Unemployment Insurance.
 
-    Not modeled: alternate and extended base periods; non-monetary eligibility;
+    Louisiana has one base period of four quarters (R.S. 23:1472(4)) and no
+    alternative or extended base period.
+
+    Not modeled: non-monetary eligibility;
     disqualifications; pension, severance, and workers' compensation offsets;
     Extended Benefits and training extensions; work sharing; wage-definition
     exclusions; the average-weekly-wage cap (source amount unavailable); and

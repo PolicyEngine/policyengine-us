@@ -3,9 +3,10 @@
 # (a remainder of more than $18) by which base-period wages (BPW) fall short
 # of 36 x the § 3313(t) amount (§ 3315(6)a.). Zero when monetarily ineligible.
 #
-# Cases 4 to 10 enter base-period wages below the two highest quarters' total
-# ($9,200) to isolate the § 3315(6)a. reduction, which real base-period wages
-# above the $20 minimum WBA never trigger.
+# Cases 4 to 10 set the unreduced WBA directly to isolate the § 3315(6)a.
+# reduction. With possible wages, a shortfall arises only at the $20 minimum
+# WBA, where it means base-period wages under $720 and the floor makes the
+# claimant ineligible.
 
 - name: Case 1, no shortfall pays the full § 3313(t) amount.
   period: 2026
@@ -49,8 +50,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
+    de_ui_second_high_quarter_wages: 2_182
     de_ui_base_period_wages: 7_182
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # Shortfall = 7,200 - 7,182 = 18 = 0 x 36 + 18; 18 is not more than 18
     # -> 0 increments -> 200 - 0 = 200.
@@ -62,8 +66,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
+    de_ui_second_high_quarter_wages: 2_181
     de_ui_base_period_wages: 7_181
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # Shortfall = 19 = 0 x 36 + 19; 19 > 18 -> 1 increment -> 200 - 1 = 199.
     de_ui_weekly_benefit_amount: 199
@@ -74,8 +81,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
+    de_ui_second_high_quarter_wages: 2_164
     de_ui_base_period_wages: 7_164
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # Shortfall = 36 = 1 x 36 + 0 -> 1 increment -> 199.
     de_ui_weekly_benefit_amount: 199
@@ -86,8 +96,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
+    de_ui_second_high_quarter_wages: 2_146
     de_ui_base_period_wages: 7_146
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # Shortfall = 54 = 1 x 36 + 18; 18 is not more than 18 -> 1 increment -> 199.
     de_ui_weekly_benefit_amount: 199
@@ -98,8 +111,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
+    de_ui_second_high_quarter_wages: 2_145
     de_ui_base_period_wages: 7_145
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # Shortfall = 55 = 1 x 36 + 19; 19 > 18 -> 2 increments -> 200 - 2 = 198.
     de_ui_weekly_benefit_amount: 198
@@ -110,8 +126,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
+    de_ui_second_high_quarter_wages: 2_020
     de_ui_base_period_wages: 7_020
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # Shortfall = 180 = 5 x 36 + 0 -> 5 increments -> 200 - 5 = 195.
     de_ui_weekly_benefit_amount: 195
@@ -122,8 +141,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
+    de_ui_second_high_quarter_wages: 2_019
     de_ui_base_period_wages: 7_019
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # Shortfall = 181 > 180 -> ineligible -> defined_for gives 0.
     de_ui_weekly_benefit_amount: 0

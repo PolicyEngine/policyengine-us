@@ -232,3 +232,297 @@
     people:
       person1:
         hi_ui_monetarily_eligible: false
+
+# The cases below exercise the four-quarter wage-record consistency check.
+
+- name: Case 12, zero high-quarter wages with $100,000 in base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 0
+        hi_ui_base_period_wages: 100_000
+        hi_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # $100,000 >= 26 x $5 = $130 and 4 >= 2 pass the statutory tests.
+        # H = $0 and 4 x H = $0 < B, so eligibility and both payments are zero.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 13, zero high-quarter wages with the invariant fixture's base-period wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 0
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # $20,000 >= 26 x $5 = $130 and 4 >= 2 pass the statutory tests.
+        # H = $0 and 4 x H = $0 < B, so eligibility and both payments are zero.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 14, base-period wages equal four high quarters.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 32.50
+        hi_ui_base_period_wages: 130
+        hi_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # B = 4 x $32.50 = $130. Ceiling($32.50 / 21) = $2, raised to $5.
+        # $130 = 26 x $5 and 4 >= 2. The 25 paid weeks yield 25 x $5 = $125.
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 5
+        hi_ui: 125
+
+- name: Case 15, base-period wages one cent above four high quarters.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 32.50
+        hi_ui_base_period_wages: 130.01
+        hi_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # $130.01 >= 26 x $5 = $130 and 4 >= 2 pass the statutory tests.
+        # B > 4 x $32.50 = $130 by one cent, so both payments are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 16, base-period wages one cent below high-quarter wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 29_999.99
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # $29,999.99 >= 26 x $868 = $22,568 and 2 >= 2 pass the statutory tests.
+        # B is one cent below H = $30,000, so both payments are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 17, a second paid quarter with one cent of wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000.01
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # B = $30,000 + $0.01, with two positive quarters. Ceiling($30,000 / 21)
+        # is $1,429, capped at $868. B >= $22,568 and 2 >= 2. After the waiting
+        # week, the benefit is 25 x $868 = $21,700.
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 868
+        hi_ui: 21_700
+
+- name: Case 18, base-period wages equal the two paid quarters' maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 21_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # B = Q x H = 2 x $10,500 = $21,000. WBA = $10,500 / 21 = $500.
+        # $21,000 >= 26 x $500 = $13,000 and 2 >= 2. Benefit = 25 x $500 = $12,500.
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 500
+        hi_ui: 12_500
+
+- name: Case 19, base-period wages one cent above the two paid quarters' maximum.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 21_000.01
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # $21,000.01 >= 26 x $500 = $13,000 and 2 >= 2 pass the statutory tests.
+        # B <= 4H = $42,000 but B > 2 x $10,500 by one cent, so both payments are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 20, five quarters with wages exceed the four-quarter limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 32.50
+        hi_ui_base_period_wages: 130
+        hi_ui_quarters_with_wages: 5
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # $130 = 26 x $5 and 5 >= 2 pass the statutory tests. B = 4 x $32.50
+        # fits in four quarters, but Q = 5 exceeds 4, so both payments are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 21, four equal high-wage quarters fit despite float32 rounding.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 41_666.67
+        hi_ui_base_period_wages: 166_666.68
+        hi_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # B = 4 x $41,666.67 = $166,666.68. Float32 stores B as $166,666.6875,
+        # read as $166,666.69. The helper allows the one-cent storage difference.
+        # Ceiling($41,666.67 / 21) = $1,985, capped at $868. B >= $22,568 and
+        # 4 >= 2. The 25 paid weeks yield 25 x $868 = $21,700.
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 868
+        hi_ui: 21_700
+
+- name: Case 22, base-period wages equal high-quarter wages in two paid quarters.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # Ceiling($30,000 / 21) is $1,429, capped at $868. B >= 26 x $868 =
+        # $22,568 and 2 >= 2 pass the statutory tests. A second paid quarter
+        # adds at least a cent, so B = H is no real record and both payments
+        # are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 23, three paid quarters with one cent outside the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000.01
+        hi_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # B = $30,000.01 clears 26 x $868 = $22,568 and 3 >= 2. The two paid
+        # quarters besides the high quarter need at least a cent each, so
+        # B needs $30,000.02 and both payments are $0.
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0
+        hi_ui: 0
+
+- name: Case 24, three paid quarters with two cents outside the high quarter.
+  period: 2026
+  input:
+    people:
+      person1:
+        hi_ui_high_quarter_wages: 30_000
+        hi_ui_base_period_wages: 30_000.02
+        hi_ui_quarters_with_wages: 3
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        # A cent in each of two more quarters. B >= $22,568 and 3 >= 2. After
+        # the waiting week, the benefit is 25 x $868 = $21,700.
+        hi_ui_monetarily_eligible: true
+        hi_ui_weekly_benefit_amount: 868
+        hi_ui: 21_700

@@ -1,7 +1,23 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    ui_wage_record_fits,
+)
 
 
 class fl_ui_monetarily_eligible(Variable):
+    """Monetary eligibility for Florida Unemployment Insurance.
+
+    The formula also rejects wage inputs that no real four-quarter base period
+    could produce: base-period wages, high-quarter wages and the number of
+    quarters with wages must meet the necessary conditions listed in the
+    _ui_wage_records module docstring. This is an input-consistency check, not
+    a statutory test. High-quarter wages left at zero make the claimant
+    ineligible. All three inputs must come from one assignment of wages to
+    quarters, either as employers reported them or as reassigned to the quarter
+    earned under Fla. Admin. Code r. 73B-11.016(1)(b); a record that mixes the
+    two can fail the check.
+    """
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for Florida Unemployment Insurance"
@@ -23,4 +39,11 @@ class fl_ui_monetarily_eligible(Variable):
         meets_multiplier = (
             base_period_wages >= high_quarter_wages * p.min_base_period_wages_multiplier
         )
-        return meets_quarters_test & meets_wages_minimum & meets_multiplier
+        wage_record_fits = ui_wage_record_fits(
+            base_period_wages,
+            high_quarter_wages,
+            quarters_with_wages=quarters_with_wages,
+        )
+        return wage_record_fits & (
+            meets_quarters_test & meets_wages_minimum & meets_multiplier
+        )
