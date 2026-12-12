@@ -153,7 +153,10 @@ def test_a_switch_change_counts_only_in_years_a_period_reaches():
     whole number from one, reaches no calendar year the scan can bound, so a
     change in any year is none for it, whatever core's last day for it. A
     period too long to end by 9999 is scanned through 9999 without core's
-    last-day arithmetic, which counts months one at a time."""
+    last-day arithmetic, which counts months one at a time. The scan
+    computes only a plain copy's dates: a whole float size counts as its
+    whole number, and a size's own arithmetic, or a period's own last day,
+    never runs."""
     from types import SimpleNamespace
 
     from policyengine_core.parameters import Parameter
@@ -172,6 +175,16 @@ def test_a_switch_change_counts_only_in_years_a_period_reaches():
         @property
         def stop(self):
             raise LastDayRead(f"the scan computed the last day of {tuple(self)}")
+
+    class Tripwire:
+        def __gt__(self, other):
+            raise LastDayRead("the scan ran a size's own addition")
+
+    class Size(int):
+        """A whole number whose own addition the scan must not run."""
+
+        def __radd__(self, other):
+            return Tripwire()
 
     switch = Parameter(
         "switch",
@@ -199,6 +212,10 @@ def test_a_switch_change_counts_only_in_years_a_period_reaches():
         long = Unended((unit, Instant((2030, 1, 1)), 10**15))
         assert change(simulation, long) == "5000-07-01", unit
     assert change(simulation, "month:2029-08:1") == "2029-07-01"
+    two_days = Unended(("day", Instant((2028, 12, 31)), 2.0))
+    assert change(simulation, two_days) == "2029-07-01"
+    two_months = Period(("month", Instant((2029, 1, 1)), Size(2)))
+    assert change(simulation, two_months) == "2029-07-01"
 
 
 def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
@@ -206,7 +223,7 @@ def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
     read the switch (through a gate function under any name it is imported
     as, or by attribute, name or path), so the hook checks every formula
     that reads it for a change off January 1. In the gate, only its four
-    functions read it; in the hook, only the check that the wrapped
+    functions read it; in the hook, only the two steps that the wrapped
     ``calculate`` and the wrapper of ``calculate_divide`` and
     ``calculate_add`` share, and its read of the switch at a period's start;
     the projection names it in a module constant its messages use."""
@@ -272,7 +289,11 @@ def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
     assert variables == SWITCH_READERS
     assert modules == {
         "tools/social_security/stage1_gate.py": set(gate),
-        "tools/social_security_inputs.py": {"_check_or_pass", "_on_at_start"},
+        "tools/social_security_inputs.py": {
+            "_check_or_pass",
+            "_examined",
+            "_on_at_start",
+        },
         "tools/social_security/data_year_projection.py": {"<module>"},
     }
 

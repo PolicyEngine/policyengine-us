@@ -28,7 +28,7 @@ from policyengine_us.tools.social_security.data_year_projection import (
     CALENDAR_INPUTS,
     Stage1InputError,
 )
-from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS
+from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS, WATCHED
 
 PREFIX = "social_security_retirement"
 DATA_YEAR = f"{PREFIX}_data_year"
@@ -571,7 +571,22 @@ def dated_switch(*periods, off=()):
 def dated_systems():
     systems = {change: dated_switch(period) for change, period in MID_YEAR.items()}
     systems["turns on January 1"] = dated_switch(JANUARY)
+    systems["on in 1990 only"] = dated_switch("1990-01-01.1990-12-31")
     return systems
+
+
+# The trees a call with the switch off at its start meets: the switch off
+# on every date, where the hooks read nothing of the call, and on in 1990
+# only, off at the start of every request the tests make and changing value
+# only on January 1, where the hooks read the name and period and pass the
+# call on.
+TREES = ("off on every date", "on in 1990 only")
+
+
+def tree(dated_systems, name):
+    from policyengine_us.system import system as main
+
+    return main if name == "off on every date" else dated_systems[name]
 
 
 # Each way a run reaches the retirement amount for 2029: every one passes
@@ -842,11 +857,46 @@ class UnhashableName(str):
     __hash__ = None
 
 
+class OnceUncomparable(str):
+    """A string name whose first comparison fails: core compares it once as
+    it looks it up, and fails."""
+
+    __hash__ = str.__hash__
+
+    def __eq__(self, other):
+        if not getattr(self, "compared", False):
+            self.compared = True
+            raise TypeError("the name's first comparison")
+        return str.__eq__(self, other)
+
+
+class AdditionRead(RuntimeError):
+    pass
+
+
+class Tripwire:
+    def __gt__(self, other):
+        raise AdditionRead("a size's own addition ran")
+
+
+class TripSize(int):
+    """A whole number whose own addition, which core's last-day arithmetic
+    runs, gives a value that cannot be compared."""
+
+    def __radd__(self, other):
+        return Tripwire()
+
+
+def two_months_by_trip_size():
+    return Period(("month", Instant((2029, 1, 1)), TripSize(2)))
+
+
 # Calls the hooks pass to core, each as ``(method, call)``, where
 # ``call(function, simulation)`` makes the call through ``function``: a
 # keyword core does not take, the unbound method given ``self`` by keyword,
 # a period given twice, an argument too many, a period of a unit core does
-# not define, and requests of other sizes.
+# not define, requests of other sizes, a name whose first comparison fails
+# and a size whose own addition fails.
 AS_CORE = {
     "an add by a keyword core does not take": (
         "calculate_add",
@@ -904,6 +954,18 @@ AS_CORE = {
             simulation, UnhashableName(PREFIX), "2029-07", extra=1
         ),
     ),
+    "an add of no years by a name whose first comparison fails": (
+        "calculate_add",
+        lambda function, simulation: function(
+            simulation, OnceUncomparable(PREFIX), "year:2029:0"
+        ),
+    ),
+    "a divide of two months by a size whose own addition fails": (
+        "calculate_divide",
+        lambda function, simulation: function(
+            simulation, PREFIX, two_months_by_trip_size()
+        ),
+    ),
     **{
         f"{entry}, through the option method": (
             f"calculate_{'divide' if 'divided' in entry else 'add'}",
@@ -940,9 +1002,10 @@ def stage1_hook(method):
 
 def answer(call, people=PUBLIC_2029, system=None):
     """``call(simulation)`` on a household of ``people``, with the switch off
-    on every date unless ``system`` is given: what it returns, with its type
-    and dtype, or the exception's type and message and the types of the
-    exceptions it was raised during (its context) and from (its cause)."""
+    on every date unless ``system`` is given: what it returns, with its type,
+    dtype and shape, or the exception's type and message and the types of
+    the exceptions it was raised during (its context) and from (its
+    cause)."""
     from policyengine_us import Simulation
     from policyengine_us.system import system as main
 
@@ -952,7 +1015,13 @@ def answer(call, people=PUBLIC_2029, system=None):
     try:
         result = call(simulation)
         values = np.asarray(result)
-        return ("array", type(result), values.dtype.str, values.tolist())
+        return (
+            "array",
+            type(result),
+            values.dtype.str,
+            values.shape,
+            values.tolist(),
+        )
     except Exception as error:
         return (
             type(error),
@@ -966,15 +1035,35 @@ def answer(call, people=PUBLIC_2029, system=None):
         gc.collect()
 
 
-@pytest.mark.parametrize("entry", AS_CORE)
-def test_with_the_switch_off_each_hooked_call_is_answered_as_before(entry):
+# A name whose comparisons change from one to the next is read by the hooks
+# before core reads it, wherever they read the call at all.
+READ_FIRST_BY_THE_HOOKS = ("an add of no years by a name whose first comparison fails",)
+
+
+@pytest.mark.parametrize(
+    "entry, tree_name",
+    [
+        (entry, tree_name)
+        for tree_name in TREES
+        for entry in AS_CORE
+        if tree_name == "off on every date" or entry not in READ_FIRST_BY_THE_HOOKS
+    ],
+)
+def test_with_the_switch_off_each_hooked_call_is_answered_as_before(
+    dated_systems, entry, tree_name
+):
     """The hook against the method it wraps, which is core's (or, for
     ``_calculate``, the compound-period rule's wrapper, as on main), on a
-    fresh simulation each."""
+    fresh simulation each, with the switch off on every date and with it on
+    in 1990 only. With it off on every date, the hook reads nothing of the
+    call, so even a name whose first comparison fails meets core first."""
     method, call = AS_CORE[entry]
     hooked = stage1_hook(method)
-    before = answer(lambda simulation: call(hooked.__wrapped__, simulation))
-    assert answer(lambda simulation: call(hooked, simulation)) == before
+    system = tree(dated_systems, tree_name)
+    before = answer(
+        lambda simulation: call(hooked.__wrapped__, simulation), system=system
+    )
+    assert answer(lambda simulation: call(hooked, simulation), system=system) == before
 
 
 # Periods off at their start that reach no calendar year in which the
@@ -1023,6 +1112,97 @@ def test_a_switch_change_in_a_year_a_period_does_not_reach_leaves_it_to_core(
         answer(lambda simulation: hooked(simulation, PREFIX, period), system=system)
         == before
     )
+
+
+# Periods off at their start that reach 2029, in which the switch turns on
+# July 1, read by the hooks from plain copies: two days from December 31,
+# 2028, of a size given as a float, and two months from January 2029, of a
+# size whose own addition fails.
+REACHED_BY_A_PLAIN_COPY = {
+    "two days of a float size": lambda: Period(("day", Instant((2028, 12, 31)), 2.0)),
+    "two months of a size whose own addition fails": two_months_by_trip_size,
+}
+
+
+@pytest.mark.parametrize("entry", REACHED_BY_A_PLAIN_COPY)
+@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
+def test_a_period_read_from_plain_copies_raises_where_the_switch_changes(
+    dated_systems, method, entry
+):
+    """Each hook reads the period's unit, first day and size as plain values,
+    so a whole float size counts as its whole number and a size's own
+    arithmetic never runs: each request reaches 2029 and is refused before
+    the method it wraps runs."""
+    from policyengine_us import Simulation
+
+    hooked = stage1_hook(method)
+    simulation = Simulation(
+        situation=situation(PUBLIC_2029),
+        tax_benefit_system=dated_systems["turns on July 1"],
+    )
+    try:
+        with pytest.raises(Stage1InputError, match="2029-07-01"):
+            hooked(simulation, PREFIX, REACHED_BY_A_PLAIN_COPY[entry]())
+    finally:
+        del simulation
+        gc.collect()
+
+
+def blocked_name():
+    """A watched name whose comparison with another variable that reads the
+    switch fails: that variable is the first the hook's set of them gives,
+    so a hook that compared the name with each in turn would meet it
+    first."""
+    readers = list(SWITCH_READERS)
+    blocker = readers[0]
+    target = next(name for name in readers[1:] if name in WATCHED)
+
+    class Blocked(str):
+        __hash__ = str.__hash__
+
+        def __eq__(self, other):
+            if isinstance(other, str) and str.__eq__(other, blocker):
+                raise TypeError("compared with another variable")
+            return str.__eq__(self, other)
+
+    return Blocked(target)
+
+
+class AgeName(str):
+    """``age``, which also compares equal to the retirement amount's name."""
+
+    __hash__ = str.__hash__
+
+    def __eq__(self, other):
+        return str.__eq__(self, other) is True or other == PREFIX
+
+
+def test_with_the_switch_on_a_name_is_read_as_core_finds_it(dated_systems):
+    """Core finds a variable by a dictionary lookup of the name, and so does
+    the hook, so a name of another string type is read as the variable core
+    calculates, whatever else it compares equal to. With the switch on in
+    2029, an add of no years of ``age``, by a name that also compares equal
+    to the retirement amount's, is answered as without the hook; one of a
+    watched variable, by a name whose comparison with another variable that
+    reads the switch fails, is refused."""
+    from policyengine_us import Simulation
+
+    system = dated_systems["turns on January 1"]
+    hooked = stage1_hook("calculate_add")
+
+    def add(function, name):
+        return lambda simulation: function(simulation, name, "year:2029:0")
+
+    before = answer(add(hooked.__wrapped__, AgeName("age")), system=system)
+    assert before[0] == "array"
+    assert answer(add(hooked, AgeName("age")), system=system) == before
+    simulation = Simulation(situation=situation(PUBLIC_2029), tax_benefit_system=system)
+    try:
+        with pytest.raises(Stage1InputError, match="whole calendar months"):
+            hooked(simulation, blocked_name(), "year:2029:0")
+    finally:
+        del simulation
+        gc.collect()
 
 
 def test_each_hook_binds_a_call_as_the_method_it_wraps():
@@ -1157,12 +1337,16 @@ PINNED_PERIODS = (
 
 def pinned(test):
     """Each pinned period for a household with a public amount, and the
-    calendar year for one with data-year inputs, as explicit examples."""
+    calendar year for one with data-year inputs, as explicit examples, with
+    the switch on in 1990 only, where the hooks read the call."""
     examples = [("public amount", period) for period in PINNED_PERIODS]
     examples.append(("data-year inputs", PINNED_PERIODS[0]))
     for household, period in examples:
         test = example(
-            name="social_security_retirement", period=period, household=household
+            name="social_security_retirement",
+            period=period,
+            household=household,
+            tree_name="on in 1990 only",
         )(test)
     return test
 
@@ -1208,31 +1392,38 @@ def kind(period):
     ),
     period=drawn_periods(),
     household=st.sampled_from(("public amount", "data-year inputs")),
+    tree_name=st.sampled_from(TREES),
 )
 @pinned
 def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
-    method, shape, name, period, household
+    dated_systems, method, shape, name, period, household, tree_name
 ):
-    """With the switch off on every date, each hook answers a call as the
+    """With the switch off at a call's start, each hook answers it as the
     method it wraps does (core's, or for ``_calculate`` the compound-period
     rule's wrapper, as on main): the same array, or an exception of the same
     type and message. Each call shape is drawn with periods of every kind,
     each name that reads the switch and names of other types, for a
-    household with a public amount or one with data-year inputs, and each
-    shape meets the pinned periods. The hooks' own errors in this state go
-    to core, so only core's answer can come back. The statistics count, for
-    each shape, the kinds of name and period drawn, core's answers, and
-    whether the hooks' checks ran for the name asked; the wrapped method's
-    own calculations pass back through the hooks, so it is not hook-free
-    (the two-tree differential compares against a tree without them)."""
+    household with a public amount or one with data-year inputs, with the
+    switch off on every date or on in 1990 only, and each shape meets the
+    pinned periods with it on in 1990 only, where the hooks read the call.
+    That tree is off at every drawn period's start and changes value only on
+    January 1, so nothing is refused; the hooks' own errors with the switch
+    off at a call's start go to core, so only core's answer can come back.
+    The statistics count, for each shape, the trees, the kinds of name and
+    period drawn, core's answers, and whether the hooks' checks ran for the
+    name asked; the wrapped method's own calculations pass back through the
+    hooks, so it is not hook-free (the two-tree differential compares
+    against a tree without them)."""
     import policyengine_us.tools.social_security_inputs as hooks
 
     call = CALLS[method, shape]
     hooked = stage1_hook(method)
     people = PUBLIC_2029 if household == "public amount" else record()
+    system = tree(dated_systems, tree_name)
     before = answer(
         lambda simulation: call(hooked.__wrapped__, simulation, name, period),
         people,
+        system,
     )
     # Only the statistics read the hooks' shared check; the property needs no
     # name from the hook module.
@@ -1247,12 +1438,13 @@ def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
         hooks._check_or_pass = check
     try:
         after = answer(
-            lambda simulation: call(hooked, simulation, name, period), people
+            lambda simulation: call(hooked, simulation, name, period), people, system
         )
     finally:
         if checked is not None:
             hooks._check_or_pass = checked
     reader = any(name == known for known in SWITCH_READERS)
+    event(f"tree: the switch {tree_name}")
     event(f"name: {type(name).__name__}{', a switch reader' if reader else ''}")
     event(f"period: {kind(period)}")
     event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
@@ -1266,14 +1458,16 @@ def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
 )
 @pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
 def test_an_error_in_the_hooks_own_read_reaches_core_only_with_the_switch_off(
-    switched_system, monkeypatch, read, method
+    switched_system, dated_systems, monkeypatch, read, method
 ):
     """Each of the hook's reads of the switch made to fail. With the switch
-    off on every date, core answers as without the hook; with the switch on,
-    the error leaves. The PIA-ratio factor, which reads the switch but is
-    not watched, reads the switch's value at the start only when the date
-    scan fails. ``_calculate`` is given a built period, as ``calculate``
-    passes it: core's method takes no other."""
+    off on every date, which the hook reads before any other, and with it
+    off in 2028 before it turns on July 1, 2029, core answers a request for
+    2028 as without the hook; with the switch on, the error leaves. The
+    PIA-ratio factor, which reads the switch but is not watched, reads the
+    switch's value at the start only when the date scan fails.
+    ``_calculate`` is given a built period, as ``calculate`` passes it:
+    core's method takes no other."""
     import policyengine_us.tools.social_security_inputs as hooks
     from policyengine_us import Simulation
 
@@ -1282,16 +1476,31 @@ def test_an_error_in_the_hooks_own_read_reaches_core_only_with_the_switch_off(
 
     monkeypatch.setattr(hooks, read, fails)
     hooked = stage1_hook(method)
-    period = {"_calculate": core_period(2029), "calculate_divide": "2029-07"}.get(
-        method, 2029
-    )
+
+    def request(year):
+        return {
+            "_calculate": core_period(year),
+            "calculate_divide": f"{year}-07",
+        }.get(method, year)
+
+    period = request(2029)
     names = [PREFIX]
     if read == "switch_change_after_january_1":
         names.append("social_security_retirement_pia_ratio_factor")
     for name in names:
-        before = answer(lambda simulation: hooked.__wrapped__(simulation, name, period))
-        assert before[0] == "array"
-        assert answer(lambda simulation: hooked(simulation, name, period)) == before
+        for system, year in ((None, 2029), (dated_systems["turns on July 1"], 2028)):
+            before = answer(
+                lambda simulation: hooked.__wrapped__(simulation, name, request(year)),
+                system=system,
+            )
+            assert before[0] == "array"
+            assert (
+                answer(
+                    lambda simulation: hooked(simulation, name, request(year)),
+                    system=system,
+                )
+                == before
+            )
         simulation = Simulation(
             situation=situation(record()), tax_benefit_system=switched_system
         )
