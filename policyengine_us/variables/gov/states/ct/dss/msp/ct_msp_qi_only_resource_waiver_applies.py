@@ -11,4 +11,6 @@ class ct_msp_qi_only_resource_waiver_applies(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ct.dss.msp
-        return p.qi_only_resource_waiver & ~person("msp_asset_eligible", period)
+        if not p.qi_only_resource_waiver:
+            return False
+        return ~person("msp_asset_eligible", period)

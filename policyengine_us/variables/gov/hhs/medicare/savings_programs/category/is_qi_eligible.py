@@ -54,10 +54,12 @@ class is_qi_eligible(Variable):
 
         # Connecticut's historical ALMB group also admitted people below the
         # usual QI income floor when their resources ruled out QMB and SLMB.
-        financial_eligible = (income_eligible & asset_eligible) | (
-            person("ct_msp_qi_only_resource_waiver_applies", period)
-            & person("msp_income_eligible", period)
-        )
+        financial_eligible = income_eligible & asset_eligible
+        resource_waiver = person("ct_msp_qi_only_resource_waiver_applies", period)
+        if np.any(resource_waiver):
+            financial_eligible = financial_eligible | (
+                resource_waiver & person("msp_income_eligible", period)
+            )
         return (
             part_a_entitled
             & immigration_eligible

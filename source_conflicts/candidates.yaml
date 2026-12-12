@@ -29452,6 +29452,7 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/hhs/medicare/savings_programs/eligibility/asset/applies.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12403
   state: ruled
   note: The model uses the effective date on the approved state plan.
