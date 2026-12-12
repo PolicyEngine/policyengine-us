@@ -29430,3 +29430,90 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12188
   state: unreviewed
   note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.
+- id: us-wa:msp-medical-expense-deduction
+  program: medicare-savings-programs
+  years:
+    from: 2024
+    type: calendar
+  question: Which paid medical expenses can a Washington QMB or SLMB applicant deduct in addition to long-term care client participation?
+  sources:
+  - kind: plan
+    citation: CMS-approved Washington Medicaid State Plan Amendment WA-24-0018-2, QMB and SLMB income methodologies, PDF pp. 11 and 15
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WA-24-0018-2.pdf#page=11
+  - kind: regulation
+    citation: WAC 182-517-0100(3)(d)(i)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
+  - kind: guidance
+    citation: Washington HCA MSP eligibility desk aid, April 2026
+    url: https://www.hca.wa.gov/assets/free-or-low-cost/13-0104-medicare-savings-programs-eligibility-desk-aid.pdf#page=1
+  readings:
+    plan: The approved plan deducts medical expenses paid by the applicant for QMB or SLMB. This could include expenses other than long-term care participation.
+    other: The rule expressly deducts client participation in long-term care. The desk aid does not identify a separate general medical expense deduction.
+  example: In April 2026, a single applicant with $1,500 in countable income and $100 in unreimbursed medical bills meets SLMB with no additional deduction. Deducting $100 instead yields $1,400, within the $1,463 QMB standard.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wa/hca/msp/_wa_msp_income_test.py
+    prs: []
+  state: open
+  note: The model deducts reported long-term care client participation. Which other expenses are allowable and how overlap is treated remain open in https://github.com/PolicyEngine/policyengine-us/issues/12407.
+- id: us-wa:msp-single-parent-child-allocation
+  program: medicare-savings-programs
+  years:
+    from: 2026
+    type: calendar
+  question: Does Washington allocate income from an unmarried MSP applicant to a resident qualifying child?
+  sources:
+  - kind: regulation
+    citation: WAC 182-512-0820(2), child-related income allocations for SSI-related medical eligibility
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=182-512-0820
+  - kind: regulation
+    citation: WAC 182-517-0100(3)(b), application of chapter 182-512 to MSP
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
+  - kind: guidance
+    citation: Washington HCA MSP eligibility desk aid, April 2026, single applicant with dependent children
+    url: https://www.hca.wa.gov/assets/free-or-low-cost/13-0104-medicare-savings-programs-eligibility-desk-aid.pdf#page=1
+  readings:
+    regulation: For categorically needy coverage the regulation allows a nonapplying spouse to allocate income to a qualifying child, and explicitly excludes the unmarried applicant's own income from this allocation.
+    other: The desk aid directs workers to allocate income from a single MSP applicant to each dependent child whose income is below half the SSI federal benefit rate.
+  example: In April 2026 an unmarried applicant with $2,400 in countable monthly income and a qualifying child with zero income meets the two-person QI standard. A $497 allocation would leave $1,903 and qualify the applicant for QMB.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/wa/hca/msp/_wa_msp_income_test.py
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/msp_countable_income.py
+    prs: []
+  state: open
+  note: The model counts qualifying children in the family size and applies the existing SSI income methodology. Washington's treatment of the unmarried applicant's income is tracked in https://github.com/PolicyEngine/policyengine-us/issues/12407.
+- id: us-wa:msp-ssa-lis-enrollment-part-a-entitlement
+  program: medicare-savings-programs
+  years:
+    from: 2026
+    type: calendar
+  question: Can an SSA Extra Help award substitute for Medicare Part A entitlement in Washington's federally matched MSP categories?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1905(p)(1)(A), qualified Medicare beneficiary
+    url: https://www.ssa.gov/OP_Home/ssact/title19/1905.htm
+  - kind: regulation
+    citation: WAC 182-517-0100(2)(a)(i), effective January 19, 2026
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
+  - kind: plan
+    citation: CMS-approved Washington Medicaid State Plan Amendment WA-24-0018-2, QMB
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WA-24-0018-2.pdf#page=9
+  - kind: manual
+    citation: Washington HCA Medicare Savings Program worker manual, Medicare Part A entitlement
+    url: https://www.hca.wa.gov/free-or-low-cost-health-care/i-help-others-apply-and-access-apple-health/medicare-savings-program-msp
+  readings:
+    statute: The federal QMB group requires Part A entitlement or enrollment in Part B solely for immunosuppressive drug coverage. The approved plan and the worker manual identify Part A entitlement.
+    other: The state regulation lists eligibility for and enrollment in SSA Extra Help as an alternative categorical route. The separate procedure for receiving SSA application data establishes an application, which is distinct from an award.
+  example: A Washington Medicare Part B enrollee with an SSA Extra Help award who lacks Part A entitlement could clear the categorical gate under the state rule's alternative, subject to the other MSP eligibility requirements.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/category/is_qmb_eligible.py
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/category/is_slmb_eligible.py
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/category/is_qi_eligible.py
+    prs: []
+  state: open
+  note: The model retains the federal gates while the role of independent SSA awards in Washington, including federal matching or use of a state-funded pathway, is investigated in https://github.com/PolicyEngine/policyengine-us/issues/12406.
