@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.general import earliest_input_year, has_input_for_period
 from policyengine_us.variables.gov.usda.snap.eligibility.snap_last_certification_date import (
     snap_certification_dates,
 )
@@ -36,17 +36,23 @@ class ga_snap_actual_utility_expense(Variable):
         active = {
             expense: spm_unit(expense, period.this_year) > 0 for expense in expenses
         }
+        first_input_year = earliest_input_year(spm_unit.simulation)
         average = 0
         for offset in np.unique(offsets):
             review = period.offset(int(offset))
             # A completed year's average estimates unreported monthly bills.
-            last_year = review.last_year
+            # Inputs never carry back to an earlier year, so when no input
+            # reaches back to the prior year, a later year's annual amount
+            # stands in for it.
+            source = review.last_year
+            if first_input_year is not None and source.start.year < first_input_year:
+                source = source.offset(first_input_year - source.start.year, "year")
             annual_cost = 0
             for expense, incurred in active.items():
-                cost = spm_unit(expense, last_year)
+                cost = spm_unit(expense, source)
                 if expense == "pre_subsidy_electricity_expense":
                     cost = cost - spm_unit(
-                        "ga_power_iqd_spm_unit", last_year, options=[ADD]
+                        "ga_power_iqd_spm_unit", source, options=[ADD]
                     )
                 annual_cost = annual_cost + incurred * cost
             estimate = max_(0, annual_cost) / MONTHS_IN_YEAR

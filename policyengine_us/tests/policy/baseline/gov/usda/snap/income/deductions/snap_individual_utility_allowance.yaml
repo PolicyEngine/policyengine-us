@@ -835,3 +835,17 @@
     ga_snap_actual_utility_expense: [100, 100, 0]
     snap_utility_allowance: [100, 100, 0]
     snap: [114, 114, 84]
+
+- name: Case 34, Georgia uses the benefit year's water bill when no prior-year input exists.
+  period: 2026-01
+  input:
+    state_code: {2026: GA}
+    water_expense: {2026: 1_200}
+  output:
+    # No input reaches 2025, so the 2026 bill stands in for the prior year.
+    # Each of the 12 unreported months before January: 1,200 / 12 = 100.
+    # Average: 12 x 100 / 12 = 100. The payer share defaults to 0: no proration.
+    ga_snap_actual_utility_expense: 100
+    # Water without a sewer bill is one utility: the individual allowance.
+    snap_utility_allowance_type: IUA
+    snap_utility_allowance: 100
