@@ -778,3 +778,20 @@
       household: {members: [person1, person2, person3], state_code: MO}
   output:
     meets_snap_parent_exception: [true, false, false]
+
+- name: Only one Georgia student parent can claim care of a child under six.
+  period: 2025
+  input:
+    people:
+      first: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      second: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
+      child: {age: 4, is_tax_unit_head_or_spouse: false}
+    tax_units:
+      unit: {members: [first, second, child]}
+    spm_units:
+      unit: {members: [first, second, child], tanf: 0}
+    households:
+      household: {members: [first, second, child], state_code: GA}
+  output:
+    meets_snap_parent_exception: [true, false, false]
+    is_snap_ineligible_student: [false, true, false]

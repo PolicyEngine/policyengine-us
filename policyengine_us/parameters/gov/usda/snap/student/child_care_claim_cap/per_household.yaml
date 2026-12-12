@@ -7,13 +7,16 @@ metadata:
   breakdown:
     - state_code
   reference:
+    - title: Georgia SNAP Policy Manual, section 3245, Students
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3245/
+    - title: Georgia SNAP Policy Manual, section 3245, May 2024 edition
+      href: https://pamms.dhs.ga.gov/dfcs/_attachments/snap-policy-manual.pdf#page=124
     - title: Missouri DSS SNAP Manual § 1135.025.00 - Students
       href: https://dssmanuals.mo.gov/food-stamps/1135-000-00/1135-025-00/
     - title: 7 CFR 273.5(b)(8) - Students, care of a dependent household member under the age of 6
       href: https://www.law.cornell.edu/cfr/text/7/273.5
-# Federal rule 7 CFR 273.5(b)(8) is silent on shared care. Only Missouri's
-# cap is modeled; false entries keep the uncapped federal reading and do
-# not assert that other states allow unlimited claims. Missouri's cap is
+# Federal rule 7 CFR 273.5(b)(8) is silent on shared care. False entries
+# keep the uncapped federal reading. Missouri's cap is
 # modeled from 2025: the manual gives no effective date, so the start is a
 # modeling choice, not a finding that the policy differed before 2025.
 AK:
@@ -38,6 +41,7 @@ FL:
   2005-01-01: false
 GA:
   2005-01-01: false
+  2024-05-01: true
 HI:
   2005-01-01: false
 IA:
