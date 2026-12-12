@@ -27,9 +27,14 @@ def medicaid_income_eligible(
     income_limit,
     *,
     florida_category=None,
+    chip=False,
     monthly_income=None,
 ):
     """Apply one monthly whole-dollar ceiling convention in every state.
+
+    With ``chip``, the test uses the CHIP household size and income level,
+    which follow the state's CHIP election for a pregnant household member
+    (42 CFR 457.315(a), plan page CS15).
 
     The MAGI standards are inclusive: household income "at or below" the
     standard qualifies (42 CFR 435.110(b), 435.116(b), 435.118(b),
@@ -66,7 +71,8 @@ def medicaid_income_eligible(
     rounded up):
     https://www.dhcs.ca.gov/services/medi-cal-resources/medi-cal-eligibility-division/all-county-welfare-directors-medi-cal-eligibility-division-information-letters/2026-fpl-calculation-chart-monthly-values-enclosure-1/
     """
-    household_size = person("medicaid_household_size", period)
+    program = "chip" if chip else "medicaid"
+    household_size = person(f"{program}_household_size", period)
     annual_fpg = fpg(
         household_size,
         person.household("state_group_str", period),
@@ -118,7 +124,7 @@ def medicaid_income_eligible(
     monthly_limit = np.ceil(np.round(monthly_limit, 2))
     if monthly_income is not None:
         return monthly_income <= monthly_limit
-    income = person("medicaid_income_level", period)
+    income = person(f"{program}_income_level", period)
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance
