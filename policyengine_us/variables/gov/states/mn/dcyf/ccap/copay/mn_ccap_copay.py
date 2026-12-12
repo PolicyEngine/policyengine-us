@@ -9,8 +9,9 @@ class mn_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
-        # DHS-6413N copayment schedules; Minn. Stat. 142E.15.
+        "https://www.revisor.mn.gov/statutes/cite/142E.15",
         "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413N-ENG#page=6",
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413O-ENG#page=6",
     )
 
     def formula(spm_unit, period, parameters):
@@ -47,6 +48,13 @@ class mn_ccap_copay(Variable):
                 p.size_12.calc(annual_income),
             ],
             default=p.size_13.calc(annual_income),
+        )
+        approved_copay = spm_unit("mn_ccap_approved_biweekly_copay", period)
+        enrolled = spm_unit("mn_ccap_enrolled", period)
+        biweekly_copay = where(
+            enrolled & (approved_copay >= 0),
+            min_(biweekly_copay, approved_copay),
+            biweekly_copay,
         )
         # Convert the biweekly copayment to a monthly amount (26 biweekly pay
         # periods per year over 12 months).

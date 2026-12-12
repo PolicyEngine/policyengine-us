@@ -1,0 +1,100 @@
+description: Minnesota publishes these annual income limits for the Child Care Assistance Program by family size and eligibility stage.
+metadata:
+  propagate_metadata_to_children: true
+  label: Minnesota CCAP published annual income limits
+  unit: currency-USD
+  period: year
+  breakdown:
+    - range(2, 14)
+    - "['entrance_other', 'entrance_mfip', 'exit_during_period']"
+  breakdown_labels:
+    - Family size
+    - Eligibility stage
+  reference:
+    - title: Minnesota CCAP Copayment schedules (DHS-6413O), effective Oct. 12, 2026
+      href: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413O-ENG#page=5
+# Apply the October 12 schedule for the full October model month.
+2:
+  entrance_other:
+    2026-10-01: 47_282
+  entrance_mfip:
+    2026-10-01: 67_401
+  exit_during_period:
+    2026-10-01: 85_509
+3:
+  entrance_other:
+    2026-10-01: 58_406
+  entrance_mfip:
+    2026-10-01: 83_260
+  exit_during_period:
+    2026-10-01: 105_629
+4:
+  entrance_other:
+    2026-10-01: 69_531
+  entrance_mfip:
+    2026-10-01: 99_119
+  exit_during_period:
+    2026-10-01: 125_748
+5:
+  entrance_other:
+    2026-10-01: 80_656
+  entrance_mfip:
+    2026-10-01: 114_978
+  exit_during_period:
+    2026-10-01: 145_868
+6:
+  entrance_other:
+    2026-10-01: 91_781
+  entrance_mfip:
+    2026-10-01: 130_837
+  exit_during_period:
+    2026-10-01: 165_987
+7:
+  entrance_other:
+    2026-10-01: 93_867
+  entrance_mfip:
+    2026-10-01: 133_811
+  exit_during_period:
+    2026-10-01: 169_760
+8:
+  entrance_other:
+    2026-10-01: 95_953
+  entrance_mfip:
+    2026-10-01: 136_785
+  exit_during_period:
+    2026-10-01: 173_533
+9:
+  entrance_other:
+    2026-10-01: 98_039
+  entrance_mfip:
+    2026-10-01: 139_758
+  exit_during_period:
+    2026-10-01: 177_305
+10:
+  entrance_other:
+    2026-10-01: 100_125
+  entrance_mfip:
+    2026-10-01: 142_731
+  exit_during_period:
+    2026-10-01: 181_077
+11:
+  entrance_other:
+    2026-10-01: 102_211
+  entrance_mfip:
+    2026-10-01: 145_705
+  exit_during_period:
+    2026-10-01: 184_850
+12:
+  entrance_other:
+    2026-10-01: 104_297
+  entrance_mfip:
+    2026-10-01: 148_679
+  exit_during_period:
+    2026-10-01: 188_623
+13:
+  entrance_other:
+    2026-10-01: 106_383
+  entrance_mfip:
+    2026-10-01: 151_652
+  exit_during_period:
+    2026-10-01: 192_395
