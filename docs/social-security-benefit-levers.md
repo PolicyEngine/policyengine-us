@@ -133,11 +133,10 @@ scenario; the engine does not assign the entire stream to OASI silently.
 ## COLA history and exposure
 
 Historical statutory events are under `gov.ssa.cola_history` through December
-2025 (January 2026 payment), including June/July events before 1983, zero-rate
-years and the corrected December 1999 2.5% rate. The current main January 2027
-SSA schedule already includes the actual Q3 2026 index. Starting with that
-schedule entry, rate construction uses `gov.ssa.uprating`, comparing with the Q3
-index associated with the last effective nonzero COLA. Decimal half-up rounding
+2026 (January 2027 payment), including June/July events before 1983, zero-rate
+years and the corrected December 1999 2.5% rate. From the January 2028 payment,
+rate construction uses `gov.ssa.uprating`, comparing with the Q3 index
+associated with the last effective nonzero COLA. Decimal half-up rounding
 to 0.1 percentage point preserves the high-water base over zero-COLA years.
 `cola_events(system.parameters, through_year)` in
 `tools.social_security_benefit_levers` exports the exact baseline schedule for a
