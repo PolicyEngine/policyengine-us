@@ -8,6 +8,7 @@ class ga_caps_activity_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.GA
     reference = (
+        # PDF pages 33-34
         "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=33",
         # PDF pages 2, 8
         "https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=2",
@@ -28,13 +29,22 @@ class ga_caps_activity_eligible(Variable):
         # student is treated as exempt.
         is_student = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
-        # Per Policy Manual §6.8.1.8, the disability exemption is two-parent
-        # specific — a disabled parent is exempt and authorization is based on
-        # the non-disabled parent's activity. We apply it more broadly to any
-        # disabled head/spouse since restricting to two-parent units would
-        # require modeling household composition more granularly than we
-        # currently do.
-        individually_eligible = meets_work_requirement | is_student | is_disabled
+        # Policy Manual 6.8.1.7 and 6.8.1.8: each parent in a two-parent family unit
+        # must meet the requirement, except that when one parent is disabled and
+        # cannot provide care, care rests on the other parent's eligibility alone.
+        # So a parent with a disability is excused only when another head or spouse
+        # meets the requirement; a single parent gets no exception. is_disabled
+        # stands in for "disabled and cannot provide care for the child".
+        # 6.8.1.8 speaks of "the non-disabled parent". Where both parents have a
+        # disability and one of them still meets the requirement, we read the
+        # exception as resting on that parent's eligibility too, so the family
+        # passes. A narrower reading would require the parent who meets it to have
+        # no disability.
+        meets_own_activity = meets_work_requirement | is_student
+        other_parent_meets = spm_unit.project(
+            spm_unit.any(is_head_or_spouse & meets_own_activity)
+        )
+        individually_eligible = meets_own_activity | (is_disabled & other_parent_meets)
         all_heads_meet = ~spm_unit.any(is_head_or_spouse & ~individually_eligible)
         meets_ccdf = spm_unit("meets_ccdf_activity_test", period.this_year)
         # CAPS/00-7, 7.13 waives the requirement for parents in Grandparents Raising
