@@ -1,0 +1,24 @@
+description: National average annual Medicaid benefit spending per institutional long-term services and supports (LTSS) enrollee (nursing facility or ICF/IID).
+metadata:
+  unit: currency-USD
+  period: year
+  label: Medicaid benefit spending per institutional LTSS enrollee
+  reference:
+  # MACPAC MACStats (Feb 2026), Exhibit 20 (file page 65, printed page 53),
+  # Exhibit 14 (file page 51), and Exhibit 21 (file page 66), FY 2023, sha256
+  # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30.
+  # Institutional LTSS users (1.4% institutional-only + 0.3% both
+  # institutional and non-institutional = 1.7% of 99,966.29k enrollees)
+  # account for 12.2% (10.2% + 2.0%) of $850,130.42M in FY 2023 Medicaid
+  # benefit spending: ($850,130.42M * 0.122) / (99,966.29k * 0.017) =
+  # $61,029.93, rounded to $61,030. Cross-checked against MedPAC-MACPAC Data
+  # Book (December 2025) Exhibits 18, 19, and 29 ($65,690-$67,409 CY 2022 for
+  # full-benefit dually eligible institutional LTSS users).
+  # Projected backward (2013-2022) and forward (2024-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  - title: "EXHIBIT 20. Distribution of Medicaid Enrollment and Benefit Spending by Users and Non-Users of Long-Term Services and Supports, FY 2023 | MACPAC #page 51,65-66"
+    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=51
+  - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025) | MedPAC and MACPAC #page 43-44,64"
+    href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=43
+values:
+  2023-01-01: 61_030

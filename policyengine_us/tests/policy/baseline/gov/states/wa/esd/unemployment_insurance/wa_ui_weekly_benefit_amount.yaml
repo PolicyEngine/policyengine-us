@@ -1,0 +1,110 @@
+# RCW 50.20.120(2)-(4): https://app.leg.wa.gov/RCW/default.aspx?cite=50.20.120
+# ESD 2026 announcement: https://esd.wa.gov/about-us/news-release/2026/new-average-annual-wage-estimates-adjust-unemployment-insurance-and-paid-leave-benefits
+# ESD claim benefit examples: https://esd.wa.gov/get-financial-help/unemployment-benefits/understand-your-claim-benefit-estimate
+
+# ESD first example: $2,800 × 3.85% = $107.80. The claimant wage is
+# $2,800 × 4 / 52 = $215.38, below both statewide floors. Round down to $215.
+- name: ESD example with the claimant's weekly wage below the state floor
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 3_000
+    wa_ui_second_high_quarter_wages: 2_600
+    wa_ui_claim_effective_day: 186
+  output:
+    wa_ui_weekly_benefit_amount: 215
+
+# ESD second example: $5,098 × 3.85% = $196.273. The claimant wage is
+# $5,098 × 4 / 52 = $392.15, above the $383 state floor for a July 5 claim.
+- name: ESD example with the statewide floor binding in July
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 5_196
+    wa_ui_second_high_quarter_wages: 5_000
+    wa_ui_claim_effective_day: 186
+  output:
+    wa_ui_weekly_benefit_amount: 383
+
+# ESD third example: ($11,016 + $10,000) / 2 = $10,508, and
+# $10,508 × 3.85% = $404.558. The rounded benefit is $404.
+- name: ESD example with a fractional benefit above the statewide floor
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 11_016
+    wa_ui_second_high_quarter_wages: 10_000
+    wa_ui_claim_effective_day: 186
+  output:
+    wa_ui_weekly_benefit_amount: 404
+
+# ESD fourth example: $19,480 × 3.85% = $749.98. Round down to $749.
+- name: ESD example with a benefit two cents below the next whole dollar
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 20_000
+    wa_ui_second_high_quarter_wages: 18_960
+    wa_ui_claim_effective_day: 186
+  output:
+    wa_ui_weekly_benefit_amount: 749
+
+# ESD fifth example: $32,000 × 3.85% = $1,232, reduced to the $1,208 maximum.
+- name: ESD example with the statewide ceiling binding in July
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 34_000
+    wa_ui_second_high_quarter_wages: 30_000
+    wa_ui_claim_effective_day: 186
+  output:
+    wa_ui_weekly_benefit_amount: 1_208
+
+# The $5,098 quarterly average gives $196.273 before applying the state
+# floor: floor(20% × $1,830) = $366 on June 28 and floor(20% × $1,919)
+# = $383 on July 5. The $32,000 average gives $1,232 before the cap:
+# floor(63% × $1,830) = $1,152 and floor(63% × $1,919) = $1,208.
+- name: Claim effective dates on both sides of the July rate change
+  period: 2026
+  input:
+    people:
+      june_floor:
+        wa_ui_high_quarter_wages: 5_196
+        wa_ui_second_high_quarter_wages: 5_000
+        wa_ui_claim_effective_day: 179
+      july_floor:
+        wa_ui_high_quarter_wages: 5_196
+        wa_ui_second_high_quarter_wages: 5_000
+        wa_ui_claim_effective_day: 186
+      june_ceiling:
+        wa_ui_high_quarter_wages: 34_000
+        wa_ui_second_high_quarter_wages: 30_000
+        wa_ui_claim_effective_day: 179
+      july_ceiling:
+        wa_ui_high_quarter_wages: 34_000
+        wa_ui_second_high_quarter_wages: 30_000
+        wa_ui_claim_effective_day: 186
+    households:
+      household:
+        members: [june_floor, july_floor, june_ceiling, july_ceiling]
+        state_code: WA
+  output:
+    people:
+      june_floor:
+        wa_ui_weekly_benefit_amount: 366
+      july_floor:
+        wa_ui_weekly_benefit_amount: 383
+      june_ceiling:
+        wa_ui_weekly_benefit_amount: 1_152
+      july_ceiling:
+        wa_ui_weekly_benefit_amount: 1_208
+
+# The $1,232 raw amount is capped at the January 1 default maximum of $1,152.
+- name: Unspecified claim date uses the amount in force on January 1
+  period: 2026
+  input:
+    state_code: WA
+    wa_ui_high_quarter_wages: 34_000
+    wa_ui_second_high_quarter_wages: 30_000
+  output:
+    wa_ui_weekly_benefit_amount: 1_152

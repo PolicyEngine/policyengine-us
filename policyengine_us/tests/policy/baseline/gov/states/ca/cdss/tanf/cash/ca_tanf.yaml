@@ -143,3 +143,92 @@
     # 1 of 1 eligible, fraction = 1.0
     # benefit = 8808
     ca_tanf: 8_808
+
+- name: Case 7, disabled single parent with computed SSI and SSP and two children gets the full MAP for two.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 35
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      person2:
+        age: 8
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        ca_tanf_region1: true
+  output:
+    # SSI with no countable income: 2025 federal benefit rate $967 * 12 = $11,604.
+    # CA SSP for an aged or disabled individual living independently:
+    # $1,206.94 combined - $967 = $239.94 * 12 = $2,879.28 (POMS SI 01415.057).
+    ssi: [11_604, 0, 0]
+    ca_state_supplement_person: [2_879.28, 0, 0]
+    # The parent is excluded from the AU (MPP 82-832.1(d)), leaving the two
+    # children, and the parent's SSI/SSP is not counted (MPP 44-133.21).
+    # The parent's SSI makes the AU exempt (MPP 89-110.211 and .221).
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_exempt: true
+    ca_tanf_countable_income_recipient: 0
+    # Region 1 exempt MAP for 2 (ACL 24-55): $1,039 * 12 = $12,468.
+    # Counting the parent would have paid the MAP for 3: $1,314 * 12 = $15,768.
+    ca_tanf_eligible: true
+    ca_tanf: 12_468
+
+- name: Case 8, SSI recipient is left out of the immigration proration.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        immigration_status: CITIZEN
+        receives_ssi: true
+      person2:
+        immigration_status: CITIZEN
+      person3:
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ca_tanf_eligible: true
+        ca_tanf_maximum_payment: 12_000
+        ca_tanf_countable_income_recipient: 0
+  output:
+    # AU = person2 and person3; 1 of 2 immigration-eligible, fraction = 1/2.
+    # benefit = 12,000 * 1/2 = 6,000 (counting the SSI recipient: 2/3 = 8,000).
+    ca_tanf: 6_000
+
+- name: Case 9, pregnancy special need is added after the immigration proration.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        immigration_status: CITIZEN
+        is_pregnant: true
+      person2:
+        immigration_status: UNDOCUMENTED
+      person3:
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ca_tanf_eligible: true
+        ca_tanf_maximum_payment: 12_000
+        ca_tanf_countable_income_recipient: 3_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    # 2 of 3 immigration-eligible, fraction = 2/3; special need $100 x 12 = 1200
+    # benefit = 12000 * 2/3 + 1200 - 3000 * 2/3 = 8000 + 1200 - 2000 = 7200
+    # (prorating the special need too would give 2/3 * (13200 - 3000) = 6800)
+    ca_tanf: 7_200

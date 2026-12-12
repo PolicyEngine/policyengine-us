@@ -10,7 +10,7 @@ class co_chp(Variable):
 
     def formula(person, period, parameters):
         saving = 0
-        income_level = person("medicaid_income_level", period)
+        income_level = person("chip_income_level", period)
         is_pregnant = person("is_pregnant", period)
         p = parameters(period).gov.states.co.hcpf.chp
         elements = p.expenses

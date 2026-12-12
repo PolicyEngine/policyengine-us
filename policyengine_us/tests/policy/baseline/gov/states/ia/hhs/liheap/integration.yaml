@@ -384,3 +384,122 @@
     ia_liheap_fuel_points: 4
     # 5 + 3 + 4 = 12; 40 x 12
     ia_liheap: 480
+
+# FY27 season (October 1, 2026 to September 30, 2027; model period 2027).
+# FY27 LIHEAP Policy and Procedures Manual, Appendix B (PDF page 97): the
+# income limit is 200 percent of the 2026 guideline, 31,920 for one person,
+# 66,000 for four, plus 11,360 per additional member:
+# https://hhs.iowa.gov/media/19560/download?inline#page=97
+# The same manual, Appendix I (PDF page 147), keeps the FY26 matrix: poverty
+# points 8 / 6 / 5 / 4, detached dwelling +1, natural gas and electric 4,
+# $40 per point, minimum 80 and maximum 800:
+# https://hhs.iowa.gov/media/19560/download?inline#page=147
+# 2026 guideline (contiguous states): 15,960 + 5,680 per additional person,
+# so 15,960 (1) and 33,000 (4).
+
+- name: Case 10, FY27 family of four with earnings exactly at the 200 percent limit.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 66_000
+      person2:
+        age: 35
+      person3:
+        age: 8
+      person4:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        ia_liheap_dwelling_type: DETACHED
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: IA
+  output:
+    ia_liheap_household_size: 4
+    # 15,960 + 3 x 5,680
+    ia_liheap_fpg: 33_000
+    # 2.0 x 33,000; Appendix B lists 66,000 for four.
+    ia_liheap_income_limit: 66_000
+    ia_liheap_countable_income: 66_000
+    # 66,000 <= 66,000; Appendix I makes only income over 200% ineligible.
+    ia_liheap_income_eligible: true
+    ia_liheap_eligible: true
+    # 66,000 / 33,000 = 200 percent -> 126 to 200 band
+    ia_liheap_poverty_points: 4
+    # detached +1 only: earnings are not fixed income, no member is 60 or
+    # over, disabled or under 6.
+    ia_liheap_targeting_points: 1
+    ia_liheap_fuel_points: 4
+    # 4 + 1 + 4
+    ia_liheap_points: 9
+    # 40 x 9
+    ia_liheap: 360
+
+- name: Case 11, FY27 family of four one dollar over the 200 percent limit.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 66_001
+      person2:
+        age: 35
+      person3:
+        age: 8
+      person4:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_200
+        ia_liheap_dwelling_type: DETACHED
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: IA
+  output:
+    ia_liheap_income_limit: 66_000
+    ia_liheap_countable_income: 66_001
+    # 66,001 > 66,000 (Appendix B, PDF page 97).
+    ia_liheap_income_eligible: false
+    ia_liheap_eligible: false
+    ia_liheap: 0
+
+- name: Case 12, FY27 single worker at exactly 75 percent of the guideline in an electric-heated house.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 11_970
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_000
+        ia_liheap_dwelling_type: DETACHED
+    households:
+      household:
+        members: [person1]
+        state_code: IA
+  output:
+    ia_liheap_fpg: 15_960
+    # 2.0 x 15,960; Appendix B lists 31,920 for one.
+    ia_liheap_income_limit: 31_920
+    ia_liheap_eligible: true
+    # 11,970 / 15,960 = 0.75 exactly -> 0 to 75 band
+    ia_liheap_poverty_points: 8
+    # detached +1
+    ia_liheap_targeting_points: 1
+    ia_liheap_fuel_points: 4
+    # 8 + 1 + 4
+    ia_liheap_points: 13
+    # 40 x 13 = 520, inside the 80 to 800 range
+    ia_liheap: 520

@@ -1,0 +1,90 @@
+# Fla. Stat. § 443.111(3): floor(high quarter wages / 26), limited to
+# $32–$275.
+
+# floor($831 / 26) = $31, raised to the statutory $32 minimum.
+# Override eligibility to isolate the benefit floor: four quarters at
+# $831 each would still fall short of the $3,400 eligibility threshold.
+- name: Raw weekly benefit below minimum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_monetarily_eligible: true
+    fl_ui_high_quarter_wages: 831
+  output:
+    fl_ui_weekly_benefit_amount: 32
+
+# floor($832 / 26) = $32, exactly the statutory minimum.
+# Override monetary eligibility for the same reason as the case above.
+- name: Raw weekly benefit at minimum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_monetarily_eligible: true
+    fl_ui_high_quarter_wages: 832
+  output:
+    fl_ui_weekly_benefit_amount: 32
+
+# $850 each quarter = $3,400; floor($850 / 26) = $32.
+- name: Monetarily eligible claimant with minimum weekly benefit
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 850
+    fl_ui_base_period_wages: 3_400
+    fl_ui_quarters_with_wages: 4
+  output:
+    fl_ui_weekly_benefit_amount: 32
+
+# floor($7,149 / 26) = $274, immediately below the $275 maximum.
+- name: Weekly benefit just below maximum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_149
+    fl_ui_base_period_wages: 11_000
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_weekly_benefit_amount: 274
+
+# floor($7,150 / 26) = $275, exactly the statutory maximum.
+- name: Weekly benefit at maximum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_150
+    fl_ui_base_period_wages: 11_000
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_weekly_benefit_amount: 275
+
+# floor($7,176 / 26) = $276, reduced to the statutory $275 maximum.
+- name: Raw weekly benefit above maximum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 7_176
+    fl_ui_base_period_wages: 11_000
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_weekly_benefit_amount: 275
+
+# FloridaCommerce illustrative Monetary Determination, PDF page 3:
+# https://www.floridajobs.org/docs/default-source/reemployment-assistance-center/unemployment/guides/20240523_guide_en_reviewmondet.pdf#page=3
+# $6,317.03 / 26 = $242.96269..., rounded down to $242.
+- name: FloridaCommerce worked monetary determination
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 6_317.03
+    fl_ui_base_period_wages: 11_794.83
+    fl_ui_quarters_with_wages: 3
+  output:
+    fl_ui_weekly_benefit_amount: 242
+
+# Default wage inputs fail eligibility; no payable WBA.
+- name: No covered wages supplied
+  period: 2026
+  input:
+    state_code: FL
+  output:
+    fl_ui_weekly_benefit_amount: 0

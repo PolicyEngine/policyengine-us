@@ -3,7 +3,7 @@
   period: 2022
   input:
     eitc_phased_in: 560
-    tax_unit_earned_income: 15_000
+    eitc_earned_income: 15_000
     adjusted_gross_income: 20_532
     state_code: DC
   output:
@@ -14,7 +14,7 @@
   period: 2022
   input:
     eitc_phased_in: 560
-    tax_unit_earned_income: 20_532
+    eitc_earned_income: 20_532
     adjusted_gross_income: 15_000
     state_code: DC
   output:
@@ -25,7 +25,7 @@
   period: 2022
   input:
     eitc_phased_in: 560
-    tax_unit_earned_income: 22_532
+    eitc_earned_income: 22_532
     adjusted_gross_income: 22_532
     state_code: DC
   output:
@@ -36,7 +36,7 @@
   period: 2021
   input:
     eitc_phased_in: 1_502
-    tax_unit_earned_income: 27_743
+    eitc_earned_income: 27_743
     adjusted_gross_income: 27_743
     state_code: DC
   output:
@@ -117,3 +117,35 @@
   output:
     # Federal EITC childless maximum age is 64 for tax year 2025.
     dc_eitc_without_qualifying_child: 0
+
+- name: DC childless EITC phases out elected Medicaid waiver pay like wages, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+        qualified_medicaid_waiver_payments: 30_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+        is_tax_unit_head: true
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: DC
+  output:
+    adjusted_gross_income: 0
+    eitc_earned_income: 30_000
+    # Federal phase-in: 7.65% x $30,000 = $2,295, capped at $632. The phase
+    # out uses the greater of AGI ($0) and EITC earned income ($30,000):
+    # 8.48% x ($30,000 - $22,566) = $630.40, so $632 - $630.40 = $1.60, the
+    # same as for $30,000 of wages.
+    dc_eitc_without_qualifying_child: 1.60

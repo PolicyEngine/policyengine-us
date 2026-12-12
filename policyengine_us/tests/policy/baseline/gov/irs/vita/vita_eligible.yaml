@@ -33,3 +33,75 @@
     is_english_proficient: true
   output:
     vita_eligible: false
+
+- name: Case 5, 2021 income above the $58,000 limit.
+  period: 2021
+  input:
+    irs_gross_income: 59_000
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: false
+
+- name: Case 6, 2022 income below the $60,000 limit.
+  period: 2022
+  input:
+    irs_gross_income: 59_000
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: true
+
+- name: Case 7, 2024 income below the $67,000 limit.
+  period: 2024
+  input:
+    irs_gross_income: 66_000
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: true
+
+- name: Case 8, 2024 income above the $67,000 limit.
+  period: 2024
+  input:
+    irs_gross_income: 68_000
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: false
+
+- name: Case 9, 2025 income exactly at the $69,000 limit.
+  period: 2025
+  input:
+    irs_gross_income: 69_000
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: true
+
+- name: Case 10, 2025 income one dollar above the $69,000 limit.
+  period: 2025
+  input:
+    irs_gross_income: 69_001
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: false
+
+- name: Case 11, 2026 income below the $70,244 limit.
+  period: 2026
+  input:
+    irs_gross_income: 70_000
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: true
+
+- name: Case 12, 2026 income above the $70,244 limit.
+  period: 2026
+  input:
+    irs_gross_income: 70_500
+    is_disabled: false
+    is_english_proficient: true
+  output:
+    vita_eligible: false

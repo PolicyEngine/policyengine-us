@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class itemized_medical_expenses_excluded_dependent_premiums(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Dependents' deducted medical insurance premiums excluded from Schedule A"
+    label = "Dependents' deducted health insurance premiums in legacy medical subtotals"
     unit = USD
     definition_period = YEAR
     reference = (
@@ -16,12 +16,9 @@ class itemized_medical_expenses_excluded_dependent_premiums(Variable):
         "Medical insurance premiums each dependent deducts through their own "
         "self-employed health insurance deduction. Each exclusion is limited "
         "to that person's paid medical premiums and the deduction left after "
-        "its long-term care part. Premium inputs identify one payment per "
-        "person without a separate payer. Under section 213(a) and Treasury "
-        "regulation 1.213-1(a)(1), parents may count only medical expenses "
-        "they paid. A dependent who deducts their own premiums paid those "
-        "premiums, so this amount leaves the parents' Schedule A. The formula "
-        "retains the existing treatment of undeducted dependent premiums."
+        "its long-term care part. Computed Schedule A excludes dependent-paid "
+        "health insurance premiums. Montana and New Jersey use this amount "
+        "with legacy subtotals that may include those premiums."
     )
 
     def formula(tax_unit, period, parameters):

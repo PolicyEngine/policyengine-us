@@ -1,0 +1,61 @@
+# § 8-803(b), line 1 assigns $50 at $1,200 in high-quarter wages and
+# $1,800 in base-period wages. § 8-808(c)(1) caps base benefits at 26 × $50 = $1,300.
+- name: Minimum weekly benefit produces a $1,300 benefit-year maximum
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_800
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_maximum_benefit_amount: 1_300
+
+# § 8-803(b), line 381 assigns $430 at $10,320 in high-quarter wages and
+# $15,480 in base-period wages. § 8-808(c)(1) caps base benefits at 26 × $430 = $11,180.
+# Maryland Labor's BEACON Claimant User Guide shows the same WBA and maximum.
+# https://labor.maryland.gov/employment/clmtguide/uibeaconclaimantguide.pdf#page=5
+- name: Maximum weekly benefit produces an $11,180 benefit-year maximum
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        md_ui_high_quarter_wages: 10_320
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_maximum_benefit_amount: 11_180
+
+# $1,799.99 falls below the $1,800 minimum under §§ 8-802 and 8-803(b).
+# No weekly benefit is assigned, so the maximum is 26 × $0 = $0.
+- name: Claimant below the monetary minimum has no benefit-year entitlement
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        md_ui_high_quarter_wages: 1_199
+        md_ui_base_period_wages: 1_799.99
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    people:
+      claimant:
+        md_ui_maximum_benefit_amount: 0

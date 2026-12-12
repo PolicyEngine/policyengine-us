@@ -1,0 +1,104 @@
+- name: Wisconsin uses its frozen limits under federal charitable and dependent care reforms
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    gov.irs.deductions.itemized.charity.ceiling.non_cash: 0.25
+    gov.irs.gross_income.dependent_care_assistance_programs.reduction_amount.SINGLE: 2500
+    state_code: WI
+    filing_status: SINGLE
+    age: 40
+    adjusted_gross_income: 199_000
+    dependent_care_assistance_exclusion: 6_000
+    charitable_cash_donations_50_pct_orgs: 80_000
+    charitable_non_cash_donations_50_pct_orgs: 20_000
+  output:
+    # 199,000 + (6,000 - 5,000) = 200,000.
+    wi_itemized_deduction_credit_contribution_base: 200_000
+    # 80,000 cash + min(20,000, 50% * 200,000 - 80,000) = 100,000.
+    wi_itemized_deduction_credit_charitable_deduction: 100_000
+
+- name: Wisconsin keeps a negative MAGI input signed in the Social Security adjustment
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    taxable_ss_magi: -2_000
+    dependent_care_assistance_exclusion: 6_000
+  output:
+    # 6,000 - 5,000 = 1,000.
+    wi_itemized_deduction_credit_income_adjustment: 1_000
+    # Combined income: 30,000 - 2,000 = 28,000 federally and
+    # 30,000 - 1,000 = 29,000 for Wisconsin. Taxable benefits:
+    # 50% * (28,000 - 25,000) = 1,500 and 50% * (29,000 - 25,000) = 2,000.
+    wi_itemized_deduction_credit_social_security_adjustment: 500
+
+- name: Wisconsin's Social Security adjustment uses computed MAGI below zero
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    early_withdrawal_penalty: 1
+    wi_itemized_deduction_credit_income_adjustment: -1_000
+  output:
+    # Modified AGI is -1 before the federal floor at zero.
+    taxable_ss_magi: 0
+    # Combined income before the federal floor: 30,000 - 1 = 29,999, and
+    # 28,999 for Wisconsin. Taxable benefits: 50% * 4,999 = 2,499.50 and
+    # 50% * 3,999 = 1,999.50.
+    wi_itemized_deduction_credit_social_security_adjustment: -500
+
+- name: Wisconsin's Social Security adjustment is continuous as MAGI reaches zero
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    wi_itemized_deduction_credit_income_adjustment: -1_000
+  output:
+    # Combined income: 30,000 federally and 29,000 for Wisconsin. Taxable
+    # benefits: 50% * 5,000 = 2,500 and 50% * 4,000 = 2,000.
+    wi_itemized_deduction_credit_social_security_adjustment: -500
+
+- name: Wisconsin's Social Security adjustment stays zero below the base with computed negative MAGI
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    early_withdrawal_penalty: 5_000
+    wi_itemized_deduction_credit_income_adjustment: -1_000
+  output:
+    # Modified AGI is -5,000 before the federal floor at zero.
+    taxable_ss_magi: 0
+    # Combined income: 30,000 - 5,000 = 25,000 and 30,000 - 6,000 = 24,000.
+    # Neither exceeds the 25,000 base, so both taxable amounts are zero.
+    # Floored MAGI would give 50% * 4,000 - 50% * 5,000 = -500.
+    wi_itemized_deduction_credit_social_security_adjustment: 0
+
+- name: Wisconsin's Social Security adjustment stays zero below the base with a negative MAGI input
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: WI
+    filing_status: SINGLE
+    age: 68
+    social_security_retirement: 60_000
+    taxable_ss_magi: -6_000
+    dependent_care_assistance_exclusion: 6_000
+  output:
+    # 6,000 - 5,000 = 1,000.
+    wi_itemized_deduction_credit_income_adjustment: 1_000
+    # Combined income: 30,000 - 6,000 = 24,000 and 30,000 - 5,000 = 25,000.
+    # Neither exceeds the 25,000 base, so both taxable amounts are zero.
+    # Computed MAGI of zero would give 50% * 6,000 - 50% * 5,000 = 500.
+    wi_itemized_deduction_credit_social_security_adjustment: 0

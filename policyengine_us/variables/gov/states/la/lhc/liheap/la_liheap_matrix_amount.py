@@ -31,8 +31,8 @@ class la_liheap_matrix_amount(Variable):
         # be negative; the floor keeps their burden band inside the matrix.
         energy_cost = max_(spm_unit("la_liheap_energy_cost", period), 0)
         # Annual cost over annual income stands in for the application-month
-        # bill over 30-day income. Heat included in unsubsidized rent counts
-        # only separately billed energy, so its band is a lower bound.
+        # bill over 30-day income. The energy cost includes the rental unit's
+        # heating and cooling cost when the rent covers it.
         has_income = income > 0
         burden = np.divide(
             energy_cost,

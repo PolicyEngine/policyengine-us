@@ -93,6 +93,105 @@
   output:
     is_optional_senior_or_disabled_asset_eligible: [false, false]
 
+# New York DOH GIS 25 MA/03 and 26 MA/05, Attachment I, list SSI-related
+# couple limits of $43,781 and $44,796. N.Y. Social Services Law
+# § 366(1)(c)(2) allows resources equal to the limit.
+- name: New York couple passes the 2025 asset test at $43,781
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 22_000
+      person2:
+        age: 68
+        ssi_countable_resources: 21_781
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_joint: true
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+- name: New York couple fails the 2025 asset test at $43,782
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 22_000
+      person2:
+        age: 68
+        ssi_countable_resources: 21_782
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_joint: true
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
+
+- name: New York couple passes the 2026 asset test at $44,796
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 22_000
+      person2:
+        age: 68
+        ssi_countable_resources: 22_796
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_joint: true
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+- name: New York couple fails the 2026 asset test at $44,797
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_countable_resources: 22_000
+      person2:
+        age: 68
+        ssi_countable_resources: 22_797
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_is_joint: true
+  output:
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
+
 # Missouri's limits from July 1, 2025 are 6,068.80 for one person and
 # 12,137.55 for a couple. One spouse holds more than the individual limit,
 # but the couple's combined resources are tested against the couple limit.
@@ -1334,5 +1433,43 @@
     age: 70
     ssi_countable_resources: 4_000.01
     state_code: NJ
+  output:
+    is_optional_senior_or_disabled_asset_eligible: false
+
+# NY Social Services Law § 366(1)(c)(2) includes resources at the limit.
+# NY DOH GIS 25 MA/03 and 26 MA/05, Attachment 1, give the annual limits.
+- name: New York individual at the 2025 resource limit is asset-eligible.
+  period: 2025
+  input:
+    age: 70
+    ssi_countable_resources: 32_396
+    state_code: NY
+  output:
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: New York individual one dollar above the 2025 resource limit is asset-ineligible.
+  period: 2025
+  input:
+    age: 70
+    ssi_countable_resources: 32_397
+    state_code: NY
+  output:
+    is_optional_senior_or_disabled_asset_eligible: false
+
+- name: New York individual at the 2026 resource limit is asset-eligible.
+  period: 2026
+  input:
+    age: 70
+    ssi_countable_resources: 33_038
+    state_code: NY
+  output:
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: New York individual one dollar above the 2026 resource limit is asset-ineligible.
+  period: 2026
+  input:
+    age: 70
+    ssi_countable_resources: 33_039
+    state_code: NY
   output:
     is_optional_senior_or_disabled_asset_eligible: false

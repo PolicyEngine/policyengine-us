@@ -1,0 +1,422 @@
+# Minn. Stat. §§ 268.07, subd. 2, and 268.035, subd. 23.
+# The wage-credit threshold is 5.3% of the state average annual wage,
+# rounded down to $100. It is $3,700 for accounts effective from Oct. 27,
+# 2024, $3,900 from Oct. 26, 2025, and $4,000 from Oct. 25, 2026.
+
+# $3,899 < $3,900 fails. $3,900 = $3,900 passes even in one quarter.
+- name: Initial account just below and at the January wage minimum
+  period: 2026
+  input:
+    people:
+      below:
+        mn_ui_base_period_wages: 3_899
+        mn_ui_high_quarter_wages: 1_000
+      at:
+        mn_ui_base_period_wages: 3_900
+        mn_ui_high_quarter_wages: 3_900
+    households:
+      household:
+        members: [below, at]
+        state_code: MN
+  output:
+    people:
+      below:
+        mn_ui_monetarily_eligible: false
+      at:
+        mn_ui_monetarily_eligible: true
+
+# $3,999 >= $3,900 on Oct. 18. On Oct. 25, $3,999 < $4,000 fails
+# and $4,000 = $4,000 passes.
+- name: Initial account at the October change in the wage minimum
+  period: 2026
+  input:
+    people:
+      last_sunday_before_change:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_base_period_wages: 3_999
+        mn_ui_high_quarter_wages: 1_000
+      below:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 3_999
+        mn_ui_high_quarter_wages: 1_000
+      at:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_base_period_wages: 4_000
+        mn_ui_high_quarter_wages: 1_000
+    households:
+      household:
+        members: [last_sunday_before_change, below, at]
+        state_code: MN
+  output:
+    people:
+      last_sunday_before_change:
+        mn_ui_monetarily_eligible: true
+      below:
+        mn_ui_monetarily_eligible: false
+      at:
+        mn_ui_monetarily_eligible: true
+
+# The successive-account test compares subsequent covered wages with the
+# minimum. $3,899 < $3,900 fails and $3,900 = $3,900 passes on Oct. 18.
+# $3,999 < $4,000 fails and $4,000 = $4,000 passes on Oct. 25, even if
+# $3,999 of the last claimant's wages fall in the benefit base period.
+- name: Successive accounts just below and at each subsequent wage minimum
+  period: 2026
+  input:
+    people:
+      earlier_below:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_high_quarter_wages: 2_500
+        mn_ui_subsequent_covered_wages: 3_899
+      earlier_at:
+        mn_ui_benefit_account_effective_date: 20261018
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_high_quarter_wages: 2_500
+        mn_ui_subsequent_covered_wages: 3_900
+      later_below:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_high_quarter_wages: 2_500
+        mn_ui_subsequent_covered_wages: 3_999
+      later_at:
+        mn_ui_benefit_account_effective_date: 20261025
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 3_999
+        mn_ui_high_quarter_wages: 1_000
+        mn_ui_subsequent_covered_wages: 4_000
+    households:
+      household:
+        members: [earlier_below, earlier_at, later_below, later_at]
+        state_code: MN
+  output:
+    people:
+      earlier_below:
+        mn_ui_monetarily_eligible: false
+      earlier_at:
+        mn_ui_monetarily_eligible: true
+      later_below:
+        mn_ui_monetarily_eligible: false
+      later_at:
+        mn_ui_monetarily_eligible: true
+
+# An Oct. 19, 2025 account uses the threshold in force from Oct. 27, 2024:
+# DEED's $71,292 average annual wage times 5.3% is $3,778, rounded down to
+# $3,700. On either test, $3,699 < $3,700 fails and $3,700 = $3,700 passes.
+# From Oct. 26, 2025 the threshold is $3,900: $3,700 fails, $3,900 passes.
+- name: Accounts on either side of the October 2025 change in the wage minimum
+  period: 2026
+  input:
+    people:
+      earlier_below:
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_base_period_wages: 3_699
+        mn_ui_high_quarter_wages: 925
+      earlier_at:
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_base_period_wages: 3_700
+        mn_ui_high_quarter_wages: 925
+      successive_earlier_below:
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_high_quarter_wages: 2_500
+        mn_ui_subsequent_covered_wages: 3_699
+      successive_earlier_at:
+        mn_ui_benefit_account_effective_date: 20251019
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_base_period_wages: 10_000
+        mn_ui_high_quarter_wages: 2_500
+        mn_ui_subsequent_covered_wages: 3_700
+      later_below:
+        mn_ui_benefit_account_effective_date: 20251026
+        mn_ui_base_period_wages: 3_700
+        mn_ui_high_quarter_wages: 925
+      later_at:
+        mn_ui_benefit_account_effective_date: 20251026
+        mn_ui_base_period_wages: 3_900
+        mn_ui_high_quarter_wages: 975
+    households:
+      household:
+        members: [earlier_below, earlier_at, successive_earlier_below, successive_earlier_at, later_below, later_at]
+        state_code: MN
+  output:
+    people:
+      earlier_below:
+        mn_ui_monetarily_eligible: false
+      earlier_at:
+        mn_ui_monetarily_eligible: true
+      successive_earlier_below:
+        mn_ui_monetarily_eligible: false
+      successive_earlier_at:
+        mn_ui_monetarily_eligible: true
+      later_below:
+        mn_ui_monetarily_eligible: false
+      later_at:
+        mn_ui_monetarily_eligible: true
+
+# Wage-record consistency for a four-quarter base period.
+
+- name: Zero high-quarter wages with $100,000 of base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_high_quarter_wages: 0
+        mn_ui_base_period_wages: 100_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # $100,000 >= $3,900 meets the initial wage minimum. H = $0 and
+    # B > 4 x $0 fail consistency, so all gated amounts are $0.
+    mn_ui_monetarily_eligible: false
+    mn_ui_maximum_benefit_amount: 0
+    mn_ui_weekly_benefit_amount: 0
+    mn_ui_weekly_payable: 0
+    mn_ui: 0
+
+- name: Zero high-quarter wages with the invariant fixture's base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_high_quarter_wages: 0
+        mn_ui_base_period_wages: 7_800
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # $7,800 >= $3,900 meets the initial wage minimum. H = $0 and
+    # B > 4 x $0 fail consistency, so all gated amounts are $0.
+    mn_ui_monetarily_eligible: false
+    mn_ui_maximum_benefit_amount: 0
+    mn_ui_weekly_benefit_amount: 0
+    mn_ui_weekly_payable: 0
+    mn_ui: 0
+
+- name: One cent in the high quarter is consistent on a subsequent account
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_subsequent_covered_wages: 3_900
+        mn_ui_high_quarter_wages: 0.01
+        mn_ui_base_period_wages: 0.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # $3,900 of subsequent wages meets the $3,900 minimum.
+    # $0.01 = H = B <= 4H = $0.04, and H is positive.
+    mn_ui_monetarily_eligible: true
+    # floor(max($0.01 / 104, $0.01 / 26)) = $0.
+    mn_ui_weekly_benefit_amount: 0
+    # (26 - 1) x $0 = $0, with a maximum of $0.
+    mn_ui: 0
+
+- name: A subsequent account with no base-period wages stays eligible
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_subsequent_covered_wages: 3_900
+        mn_ui_high_quarter_wages: 0
+        mn_ui_base_period_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # § 268.07, subd. 2(b): $3,900 of subsequent covered wages meets the
+    # $3,900 minimum. A base period with no wages is a real record for a
+    # subsequent account (for example, wages paid only after the base period),
+    # so the record check exempts it. Weekly and maximum amounts come from
+    # base-period wage credits, so every amount is $0.
+    mn_ui_monetarily_eligible: true
+    mn_ui_maximum_benefit_amount: 0
+    mn_ui_weekly_benefit_amount: 0
+    mn_ui_weekly_payable: 0
+    mn_ui: 0
+
+- name: Base-period wages equal to the high quarter are consistent
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 5_200
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # B = H = $5,200 and $5,200 >= $3,900.
+    mn_ui_monetarily_eligible: true
+    # floor(max($5,200 / 104, $5,200 / 26)) = max($50, $200) = $200.
+    mn_ui_weekly_benefit_amount: 200
+    # Maximum = floor(min($5,200 / 3, 26 x $200)) = $1,733.
+    # Annual benefit = min((26 - 1) x $200, $1,733) = $1,733.
+    mn_ui: 1_733
+
+- name: Base-period wages one cent below the high quarter fail consistency
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 5_199.99
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # B = $5,199.99 >= $3,900 meets the initial wage minimum. B is one cent
+    # below H = $5,200, so consistency alone gates all amounts to $0.
+    mn_ui_monetarily_eligible: false
+    mn_ui_maximum_benefit_amount: 0
+    mn_ui_weekly_benefit_amount: 0
+    mn_ui_weekly_payable: 0
+    mn_ui: 0
+
+- name: Base-period wages equal to four high quarters are consistent
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_high_quarter_wages: 2_600
+        mn_ui_base_period_wages: 10_400
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # B = 4 x $2,600 = $10,400 and $10,400 >= $3,900.
+    mn_ui_monetarily_eligible: true
+    # floor(max($10,400 / 104, $2,600 / 26)) = $100.
+    mn_ui_weekly_benefit_amount: 100
+    # Maximum = floor(min($10,400 / 3, 26 x $100)) = $2,600.
+    # Annual benefit = min((26 - 1) x $100, $2,600) = $2,500.
+    mn_ui: 2_500
+
+- name: Base-period wages one cent above four high quarters fail consistency
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_high_quarter_wages: 2_600
+        mn_ui_base_period_wages: 10_400.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # B = $10,400.01 >= $3,900 meets the initial wage minimum. B is one cent
+    # above 4 x $2,600 = $10,400, so consistency alone gates all amounts to $0.
+    mn_ui_monetarily_eligible: false
+    mn_ui_maximum_benefit_amount: 0
+    mn_ui_weekly_benefit_amount: 0
+    mn_ui_weekly_payable: 0
+    mn_ui: 0
+
+- name: Four equal high-wage quarters pass despite float32 rounding
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_high_quarter_wages: 41_666.67
+        mn_ui_base_period_wages: 166_666.68
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # B = 4 x $41,666.67 = $166,666.68, above the $3,900 minimum.
+    # float32 stores B as $166,666.6875. The helper allows the one-cent
+    # difference between $166,666.69 read from storage and 4 x $41,666.67.
+    mn_ui_monetarily_eligible: true
+    # $166,666.68 / 104 and $41,666.67 / 26 both exceed their January caps.
+    # Weekly benefit = max($948 base-period cap, $611 high-quarter cap) = $948.
+    mn_ui_weekly_benefit_amount: 948
+    # Maximum = floor(min($166,666.68 / 3, 26 x $948)) = $24,648.
+    # Annual benefit = min((26 - 1) x $948, $24,648) = $23,700.
+    mn_ui: 23_700
+
+- name: A first account with no base-period wages is ineligible
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_has_prior_benefit_account: 0
+        mn_ui_high_quarter_wages: 0
+        mn_ui_base_period_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # $0 of base-period wages is below the minimum, and the subsequent-account
+    # exemption does not apply.
+    mn_ui_monetarily_eligible: false
+    mn_ui: 0
+
+- name: A subsequent account with zero high-quarter wages and positive base-period wages fails consistency
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_subsequent_covered_wages: 3_900
+        mn_ui_high_quarter_wages: 0
+        mn_ui_base_period_wages: 5_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # $3,900 of subsequent wages meets the minimum, but H = $0 with B = $5,000
+    # cannot come from a real record, so consistency alone rejects it.
+    mn_ui_monetarily_eligible: false
+    mn_ui_weekly_payable: 0
+    mn_ui: 0
+
+- name: A subsequent account with one cent of base-period wages and no high quarter fails consistency
+  period: 2026
+  input:
+    people:
+      claimant:
+        mn_ui_has_prior_benefit_account: 1
+        mn_ui_subsequent_covered_wages: 3_900
+        mn_ui_high_quarter_wages: 0
+        mn_ui_base_period_wages: 0.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: MN
+  output:
+    # $3,900 of subsequent wages meets the minimum. One cent of base-period
+    # wages takes the account out of the no-wage exemption, and H = $0 with
+    # B = $0.01 cannot come from a real record, so consistency rejects it.
+    mn_ui_monetarily_eligible: false
+    mn_ui_weekly_payable: 0
+    mn_ui: 0

@@ -1,0 +1,23 @@
+from policyengine_us.model_api import *
+
+
+class ar_ui_weekly_payable(Variable):
+    value_type = float
+    entity = Person
+    label = "Arkansas UI weekly payable amount"
+    unit = USD
+    definition_period = YEAR
+    defined_for = "ar_ui_monetarily_eligible"
+    reference = (
+        "https://getpocketlaw.com/law/state_arkansas/section-11-10-214-unemployment_25541b6b1f86",
+        "https://getpocketlaw.com/law/state_arkansas/section-11-10-503-weekly-benefits-for-partial-unemployment_d56b00187a03",
+    )
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ar.dws.unemployment_insurance.partial
+        weekly_benefit_amount = person("ar_ui_weekly_benefit_amount", period)
+        gross_weekly_earnings = max_(person("ar_ui_gross_weekly_earnings", period), 0)
+        disregard = p.disregard_rate * weekly_benefit_amount
+        reduction = max_(gross_weekly_earnings - disregard, 0)
+        # § 11-10-503(b) rounds a fractional partial benefit downward.
+        return np.floor(max_(weekly_benefit_amount - reduction, 0))

@@ -1,9 +1,4 @@
-description: >
-  Whether the state requires a child to be "deprived of parental support"
-  for parent Medicaid eligibility. This is based on Section 1931 criteria
-  which applies to non-expansion states using pre-ACA AFDC rules.
-  In practice, this means two-parent households generally do not qualify
-  unless one parent is incapacitated or unemployed.
+description: Whether the Medicaid parent and other caretaker relative category requires a dependent child to be deprived of parental support or care.
 metadata:
   label: Medicaid parent eligibility requires deprivation
   unit: bool
@@ -11,117 +6,300 @@ metadata:
   breakdown:
     - state_code
   reference:
-    - title: Section 1931 Medicaid Eligibility
+    - title: Social Security Act § 1931 (42 U.S.C. 1396u-1)
       href: https://www.law.cornell.edu/uscode/text/42/1396u-1
-    - title: KFF - Medicaid Eligibility for Parents
-      href: https://www.kff.org/medicaid/state-indicator/medicaid-income-eligibility-limits-for-parents/
+    - title: 42 CFR 435.4 - definition of dependent child, paragraph (2)
+      href: https://www.law.cornell.edu/cfr/text/42/435.4
+    - title: Alaska approved state plan S25 (AK 14-004), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-14-004-MM1.pdf#page=5
+    - title: Alabama approved state plan S25 (AL 14-0005-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AL/AL-14-0005-MM1.pdf#page=5
+    - title: Alabama approved state plan S25 (AL 13-0021-MM1), deprivation requirement kept from January to June 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AL/AL-13-0021-MM1.pdf#page=12
+    - title: Arkansas approved state plan S25 (AR 13-15), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-15-MM1.pdf#page=12
+    - title: Arizona approved state plan S25 (AZ-13-0007-MM), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AZ/AZ-13-0007-MM.pdf#page=7
+    - title: California approved state plan S25 (CA-13-0021-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0021.pdf#page=13
+    - title: Colorado approved state plan S25 (CO-13-0045-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CO/CO-13-0045-MM1.pdf#page=14
+    - title: Connecticut approved state plan S25 (CT-24-0025), deprivation requirement eliminated
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-24-0025.pdf#page=10
+    - title: District of Columbia approved state plan S25 (DC-25-0013), deprivation requirement eliminated
+      href: https://www.medicaid.gov/medicaid/spa/downloads/DC-25-0013.pdf#page=10
+    - title: Delaware approved state plan S25 (DE-13-0005-MM), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/DE/DE-13-0005-MM.pdf#page=11
+    - title: Florida approved state plan S25 (FL-13-0015-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/FL/FL-13-0015-MM1.pdf#page=12
+    - title: Florida Statutes § 409.903(1)
+      href: https://www.flsenate.gov/Laws/Statutes/2026/409.903
+    - title: Florida DCF ESS Policy Manual § 2030.0201
+      href: https://ffic.myflfamilies.com/manual/2000.pdf#page=11
+    - title: Georgia approved state plan S25 (GA-13-0020-MM1), deprivation requirement kept
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
+    - title: Hawaii approved state plan S25 (HI-13-0007-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=14
+    - title: Iowa approved state plan S25 (IA-15-0005), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-15-0005.pdf#page=4
+    - title: Idaho approved state plan S25 (ID-13-0020-MM), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-13-0020-MM.pdf#page=12
+    - title: Illinois approved state plan S25 (IL-14-0003-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-14-0003-MM1.pdf#page=26
+    - title: Indiana approved state plan S25 (IN-15-0013-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=5
+    - title: Kansas approved state plan S25 (KS-14-0021-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0021.pdf#page=5
+    - title: Kansas approved state plan S25 (KS-14-0002-MM1), deprivation requirement eliminated from January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0002-MM1.pdf#page=13
+    - title: Kentucky approved state plan S25 (KY-13-0008-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=15
+    - title: Louisiana approved state plan S25 (LA 13-49), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/LA/LA-13-49MM1.pdf#page=16
+    - title: Massachusetts state plan S25 as approved in 2014 (MA-13-0024-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=12
+    - title: Maryland approved state plan S25 (MD-18-0005), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-18-0005.pdf#page=14
+    - title: Maine approved state plan S25 (ME-14-0016-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-14-0016-MM1.pdf#page=4
+    - title: Michigan approved state plan S25 (MI-13-0100-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MI/MI-13-0100-MM1.pdf#page=23
+    - title: Minnesota approved state plan S25 (MN-13-0027-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM1.pdf#page=12
+    - title: Missouri approved state plan S25 (MO-13-0021-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MO/MO-13-0021.pdf#page=13
+    - title: 'Mississippi approved state plan S25 (MS-13-0019-MM1), deprivation kept with an "Under-employed" standard'
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0019-MM1.pdf#page=13
+    - title: Montana approved state plan S25 (MT-17-0010), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-17-0010.pdf#page=4
+    - title: North Carolina approved state plan S25 (NC-13-0014-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0014-MM1.pdf#page=9
+    - title: North Dakota approved state plan S25 (ND-13-0017-MM1), deprivation requirement kept
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=13
+    - title: Nebraska approved state plan S25 (NE-15-0008), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NE/NE-15-0008.pdf#page=4
+    - title: Nebraska approved state plan S25 (NE-13-0027-MM1), deprivation requirement kept from January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NE/NE-13-0027-MM1.pdf#page=9
+    - title: Nebraska approved state plan S25 (NE-15-0009), deprivation requirement kept until October 2015
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NE/NE-15-0009.pdf#page=4
+    - title: New Hampshire approved state plan S25 (NH-13-0017-MM1), deprivation requirement kept
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-0017-MM1.pdf#page=12
     - title: New Jersey approved state plan S25 (NJ-13-0011-MM1), deprivation requirement eliminated
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=31
-# Non-expansion states that use Section 1931 deprivation rules
-AL:
-  2018-01-01: true
-FL:
-  2018-01-01: true
-GA:
-  2018-01-01: true
-KS:
-  2018-01-01: true
-MS:
-  2018-01-01: true
-NC:
-  2018-01-01: true
-  2023-12-01: false  # NC expanded Medicaid
-SC:
-  2018-01-01: true
-SD:
-  2018-01-01: true
-TN:
-  2018-01-01: true
-TX:
-  2018-01-01: false
-WI:
-  2018-01-01: true
-WY:
-  2018-01-01: true
-# Expansion states - no deprivation requirement
+    - title: New Mexico approved state plan S25 (NM 13-22 MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=13
+    - title: Nevada approved state plan S25 (NV-15-0002-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-15-0002-MM1.pdf#page=4
+    - title: New York approved state plan S25 (NY-13-0053-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NY/NY-13-0053-MM1.pdf#page=14
+    - title: Ohio approved state plan S25 (OH-16-0030), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-0030.pdf#page=4
+    - title: Oklahoma approved state plan S25 (OK-13-17), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OK/OK-13-17-MM1.pdf#page=13
+    - title: Oregon approved state plan S25 (OR 13-0012-MM, in the Oregon Health Authority's compiled state plan), deprivation requirement eliminated
+      href: https://www.oregon.gov/oha/HSD/Medicaid-Policy/StatePlans/Medicaid-State-Plan.pdf#page=1241
+    - title: 'Pennsylvania approved state plan S25 (PA-14-0012-MM1), deprivation kept with an "Underemployed" standard #page 15-16'
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/PA/PA-14-0012-MM1.pdf#page=15
+    - title: Rhode Island approved state plan S25 (RI-26-0001), deprivation requirement eliminated
+      href: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0001.pdf#page=13
+    - title: South Carolina approved state plan S25 (SC-13-0014-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SC/SC-13-0014-MM1.pdf#page=14
+    - title: South Dakota approved state plan S25 (SD-13-0015-MM), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/SD/SD-13-0015-MM.pdf#page=22
+    - title: Tennessee approved state plan S25 (TN-21-0010), deprivation requirement eliminated
+      href: https://www.medicaid.gov/medicaid/spa/downloads/TN-21-0010.pdf#page=48
+    - title: Tennessee approved state plan S25 (TN-14-0005-MM1), deprivation requirement eliminated from January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TN/TN-14-0005.pdf#page=21
+    - title: Texas approved state plan S25 (TX-17-0024), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TX/TX-17-0024.pdf#page=13
+    - title: Utah approved state plan S25 (UT-19-0001), deprivation requirement kept
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/UT/UT-19-0001.pdf#page=11
+    - title: Virginia approved state plan S25 (VA-13-0009-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VA/VA-13-0009-MM1.pdf#page=17
+    - title: Vermont approved state plan S25 (VT-21-0002, in the Agency of Human Services' compiled eligibility pages), deprivation requirement eliminated
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/Eligibility-SPAs-6.3.2026.pdf#page=65
+    - title: Washington approved state plan S25 (WA 14-0024), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WA/WA-14-0024-MM.pdf#page=5
+    - title: Wisconsin approved state plan S25 (WI 14-011-MM1), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-14-011-MM1.pdf#page=4
+    - title: Wisconsin approved state plan S25 (WI-13-021-MM1), deprivation requirement eliminated from January 2014
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WI/WI-13-021-MM1.pdf#page=13
+    - title: West Virginia approved state plan S25 (WV-15-0006), deprivation requirement eliminated
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=6
+    - title: Wyoming approved state plan S25 (WY-22-0004), deprivation requirement eliminated
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WY-22-0004.pdf#page=10
+    - title: Wyoming approved state plan S25 (WY-13-0008-MM1), deprivation requirement kept until September 2021
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WY/WY-13-0008-MM1.pdf#page=14
+    - title: Wyoming disaster relief amendment (WY-22-0002), deprivation requirement removed from October 2021
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WY-22-0002.pdf#page=13
+# 42 CFR 435.4 defines a dependent child as deprived of parental support
+# or care by the death, absence, incapacity or unemployment of a parent,
+# unless the state plan eliminates that requirement. Each state's approved
+# state plan page S25 ("Parents and Other Caretaker Relatives") records
+# the election. is_parent_for_medicaid_nfc applies the requirement through
+# single-parent status, so true excludes married parents, filing jointly
+# or separately, and a parent who does not head a tax unit that claims
+# the children.
+#
+# A state with one value has it from 2014-01-01, when the MAGI-based
+# group began. Where the cited page is a later one that replaced the
+# state's first page, that start is not the cited page's effective date.
+#
+# Georgia, New Hampshire, North Dakota and Utah keep the requirement, as
+# Nebraska did until 2015-10-31, and count a two-parent household as
+# deprived when a parent works fewer than 100 hours a month (Georgia and
+# New Hampshire test only the principal earner). Single-parent status
+# cannot express that hours test, so these states keep their earlier
+# values until the formula models it: true for Georgia, false for
+# Nebraska, New Hampshire, North Dakota and Utah. Alabama from January to
+# June 2014 and Wyoming from 2014 to September 2021 kept the requirement
+# under the same 42 CFR 435.4 hours test, and their true value has the
+# same limit.
 AK:
-  2018-01-01: false
+  2014-01-01: false
+# AL 13-0021-MM1 (effective 2014-01-01) left the dependent child options
+# unchecked, keeping the requirement; AL 14-0005-MM1 eliminated it from
+# 2014-07-01. Ala. Admin. Code r. 560-X-25-.15(1)(c) defines a dependent
+# child by age alone.
+# The value is read on January 1, so the model applies the change from
+# 2015.
+AL:
+  2014-01-01: true
+  2014-07-01: false
 AR:
-  2018-01-01: false
+  2014-01-01: false
 AZ:
-  2018-01-01: false
+  2014-01-01: false
 CA:
-  2018-01-01: false
+  2014-01-01: false
 CO:
-  2018-01-01: false
+  2014-01-01: false
 CT:
-  2018-01-01: false
+  2014-01-01: false
 DC:
-  2018-01-01: false
+  2014-01-01: false
 DE:
-  2018-01-01: false
+  2014-01-01: false
+# Florida's approved S25 removes the deprivation requirement effective
+# January 1, 2014. DCF § 2030.0201 includes qualifying parents and spouses
+# living together.
+FL:
+  2014-01-01: false
+# Georgia's S25 measures unemployment of the principal earner at 100
+# hours of work a month.
+GA:
+  2014-01-01: true
 HI:
-  2018-01-01: false
+  2014-01-01: false
 IA:
-  2018-01-01: false
+  2014-01-01: false
 ID:
-  2018-01-01: false
+  2014-01-01: false
 IL:
-  2018-01-01: false
+  2014-01-01: false
 IN:
-  2018-01-01: false
+  2014-01-01: false
+KS:
+  2014-01-01: false
 KY:
-  2018-01-01: false
+  2014-01-01: false
 LA:
-  2018-01-01: false
+  2014-01-01: false
+# Massachusetts's page in force is a later MACPro unit that is not posted;
+# this is the page approved in 2014. 130 CMR 505.002(C)(1) sets no
+# deprivation test.
 MA:
-  2018-01-01: false
+  2014-01-01: false
 MD:
-  2018-01-01: false
+  2014-01-01: false
 ME:
-  2018-01-01: false
+  2014-01-01: false
 MI:
-  2018-01-01: false
+  2014-01-01: false
 MN:
-  2018-01-01: false
+  2014-01-01: false
 MO:
-  2018-01-01: false
+  2014-01-01: false
+# Mississippi's S25 keeps the requirement with an "Under-employed"
+# standard: "Two-parent households are only required to have income below
+# the state established need standard for the family size." Miss. Code R.
+# 23-102-8.6(A) counts a child living with both parents as deprived when
+# family income is within the program's income limits, so every household
+# that passes the income test meets the requirement.
+MS:
+  2014-01-01: false
 MT:
-  2018-01-01: false
+  2014-01-01: false
+# North Carolina's S25 has eliminated the requirement since 2014-01-01;
+# the 2023-12-01 expansion did not change it.
+NC:
+  2014-01-01: false
+# N.D.A.C. 75-02-02.1-19.1(3) counts a family as deprived when a caretaker
+# relative is "employed less than one hundred hours per month".
 ND:
-  2018-01-01: false
+  2014-01-01: false
+# NE-13-0027-MM1 and NE-15-0009 left the dependent child options
+# unchecked, keeping the requirement until NE-15-0008 eliminated it from
+# 2015-11-01. The value stays false before then for the reason given at
+# the top of the file.
 NE:
-  2018-01-01: false
+  2014-01-01: false
+# Medical Assistance Manual 219 applies the FANF deprivation criteria;
+# section 219.09 counts the primary wage earner as unemployed below 100
+# hours of work a month.
 NH:
-  2018-01-01: false
+  2014-01-01: false
 # Sourced: New Jersey's approved S25 "elects to eliminate the requirement
 # that a dependent child must be deprived of parental support or care"
 # (NJ-13-0011-MM1, effective 01/01/2014).
 NJ:
   2014-01-01: false
 NM:
-  2018-01-01: false
+  2014-01-01: false
 NV:
-  2018-01-01: false
+  2014-01-01: false
 NY:
-  2018-01-01: false
+  2014-01-01: false
 OH:
-  2018-01-01: false
+  2014-01-01: false
 OK:
-  2018-01-01: false
+  2014-01-01: false
 OR:
-  2018-01-01: false
+  2014-01-01: false
+# Pennsylvania's S25 keeps the requirement with an "Underemployed"
+# standard that any parent or caretaker with income at or below the
+# group's maximum income standard meets, so every household that passes
+# the income test meets the requirement.
 PA:
-  2018-01-01: false
+  2014-01-01: false
 RI:
-  2018-01-01: false
+  2014-01-01: false
+SC:
+  2014-01-01: false
+SD:
+  2014-01-01: false
+TN:
+  2014-01-01: false
+TX:
+  2014-01-01: false
+# Utah Admin. Code R414-302-5(2) counts a child living with two parents
+# as deprived "if at least one parent is working less than 100 hours a
+# month". UT-14-0001-MM1 and UT-16-0025 made the same election.
 UT:
-  2018-01-01: false
+  2014-01-01: false
 VA:
-  2018-01-01: false
+  2014-01-01: false
 VT:
-  2018-01-01: false
+  2014-01-01: false
 WA:
-  2018-01-01: false
+  2014-01-01: false
+WI:
+  2014-01-01: false
 WV:
-  2018-01-01: false
+  2014-01-01: false
+# WY-13-0008-MM1 kept the requirement. The disaster relief amendment
+# WY-22-0002 removed it from 2021-10-01, and WY-22-0004 made that
+# permanent from 2022-04-01.
+WY:
+  2014-01-01: true
+  2021-10-01: false

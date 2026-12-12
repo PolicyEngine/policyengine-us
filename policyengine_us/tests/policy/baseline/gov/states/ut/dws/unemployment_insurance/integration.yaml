@@ -1,355 +1,192 @@
-# Integration tests for Utah Unemployment Insurance (UT UI).
-# End-to-end scenarios that exercise the headline ut_ui variable together
-# with the intermediate WBA, duration, MBA, and weekly-payable variables.
-# References:
-#   - Utah Code § 35A-4-401 (https://le.utah.gov/xcode/Title35A/Chapter4/35A-4-S401.html)
-#   - Utah Code § 35A-4-403 (https://le.utah.gov/xcode/Title35A/Chapter4/35A-4-S403.html)
-#   - Utah Admin Code R994-401-301 (partial benefits)
-#   - Utah DWS 2026 Benefit Schedule (Form 04-13-0126), Claimant Guide (Jan 2025)
+# Integration tests for Utah Unemployment Insurance (ut_ui), 2026.
+# Utah Code §§ 35A-4-401(2) (WBA = floor(HQW / 26) - $5, at most $806),
+# 35A-4-401(3) (30% earnings disregard), 35A-4-401(4) (MBA = WBA x
+# floor(floor(.27 x BPW) / WBA), 10 to 26 weeks), 35A-4-403(1)(d) (one unpaid
+# waiting week) and 35A-4-403(1)(f)(i) with R994-401-201(5) (BPW >= $5,500 and
+# >= 1.5 x HQW; DWS: wages in two quarters).
 
-- name: Case 1, no base-period wages yields zero benefit.
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 0
-        ut_ui_high_quarter_wages: 0
-        ut_ui_quarters_with_wages: 0
-        ut_ui_weeks_unemployed: 0
-        ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # All inputs zero -> fails $5,300 minimum -> not monetarily eligible.
-        ut_ui_monetarily_eligible: false
-        ut_ui_weekly_benefit_amount: 0
-        ut_ui_duration_weeks: 0
-        ut_ui_maximum_benefit_amount: 0
-        ut_ui_weekly_payable_amount: 0
-        ut_ui: 0
-
-- name: Case 2, full-year unemployment yields max benefit in 2024.
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 80_000
-        ut_ui_high_quarter_wages: 25_000
-        ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 26
-        ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Monetarily eligible: $80,000 >= 1.5 * $25,000 = $37,500.
-        ut_ui_monetarily_eligible: true
-        # Raw WBA = floor($25,000 / 26) - $5 = $961 - $5 = $956.
-        # 2024 cap = $746, so WBA = $746.
-        ut_ui_weekly_benefit_amount: 746
-        # Raw duration = floor(floor(0.27 * $80,000) / $746)
-        #              = floor($21,600 / $746) = floor(28.95) = 28, clamp 26.
-        ut_ui_duration_weeks: 26
-        # MBA = $746 * 26 = $19,396.
-        ut_ui_maximum_benefit_amount: 19_396
-        # Weekly payable = WBA when no earnings/hours.
-        ut_ui_weekly_payable_amount: 746
-        # Annual = $746 * 26 = $19,396; MBA cap = $19,396.
-        ut_ui: 19_396
-
-- name: Case 3, full-year unemployment hits 2026 max WBA cap.
+- name: Maximum claimant exhausts the 26-week entitlement after waiting week
   period: 2026
-  absolute_error_margin: 0.01
   input:
     people:
-      person1:
-        age: 35
+      claimant:
+        ut_ui_high_quarter_wages: 30_000
         ut_ui_base_period_wages: 80_000
-        ut_ui_high_quarter_wages: 25_000
         ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 26
-        ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
+        weeks_unemployed: 27
     households:
       household:
-        members: [person1]
+        members: [claimant]
         state_code: UT
   output:
     people:
-      person1:
-        # Monetarily eligible.
-        ut_ui_monetarily_eligible: true
-        # Raw WBA = floor($25,000 / 26) - $5 = $956.
-        # 2026 cap = $806, so WBA = $806.
+      claimant:
+        # WBA capped at $806; duration capped at 26; MBA and annual = 806 x 26.
         ut_ui_weekly_benefit_amount: 806
-        # Raw duration = floor(floor(0.27 * $80,000) / $806)
-        #              = floor($21,600 / $806) = floor(26.80) = 26.
-        # At max -> 26 weeks.
-        ut_ui_duration_weeks: 26
-        # MBA = $806 * 26 = $20,956 (matches 2026 published max MBA).
+        ut_ui_max_weeks: 26
         ut_ui_maximum_benefit_amount: 20_956
-        ut_ui_weekly_payable_amount: 806
-        # Annual = $806 * 26 = $20,956.
         ut_ui: 20_956
-
-- name: Case 4, minimum-eligibility base wages produce 10-week duration.
-  period: 2025
-  absolute_error_margin: 0.01
+- name: Claimant guide partial-benefit example and more than maximum weeks
+  period: 2026
   input:
     people:
-      person1:
-        age: 40
-        ut_ui_base_period_wages: 15_600
-        ut_ui_high_quarter_wages: 10_400
+      claimant:
+        # 7,930 / 26 - 5 = $300; the claimant guide (form 04-02-0926, page 12)
+        # example earns $90, exactly 30%.
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 15_000
         ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 10
-        ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
+        ut_ui_gross_weekly_earnings: 90
+        weeks_unemployed: 30
     households:
       household:
-        members: [person1]
+        members: [claimant]
         state_code: UT
   output:
     people:
-      person1:
-        # Monetarily eligible at the 1.5x boundary:
-        #   $15,600 >= $5,300 minimum.
-        #   $15,600 = 1.5 * $10,400.
+      claimant:
         ut_ui_monetarily_eligible: true
-        # WBA = floor($10,400 / 26) - $5 = $400 - $5 = $395.
-        ut_ui_weekly_benefit_amount: 395
-        # Raw duration = floor(floor(0.27 * $15,600) / $395)
-        #              = floor($4,212 / $395) = floor(10.66) = 10.
-        # At the 10-week floor.
-        ut_ui_duration_weeks: 10
-        # MBA = $395 * 10 = $3,950.
-        ut_ui_maximum_benefit_amount: 3_950
-        ut_ui_weekly_payable_amount: 395
-        # Annual = $395 * 10 = $3,950.
-        ut_ui: 3_950
-
-- name: Case 5, partial-week earnings reduce the weekly payable amount.
-  period: 2025
-  absolute_error_margin: 0.01
+        ut_ui_weekly_payable: 300
+        # duration=floor(4,050/300)=13; MBA=$3,900; 29 paid weeks cap at MBA.
+        ut_ui_maximum_benefit_amount: 3_900
+        ut_ui: 3_900
+- name: Married claimants are assessed independently with no dependent allowance
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 25_000
-        ut_ui_high_quarter_wages: 10_400
-        ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 15
-        ut_ui_gross_weekly_earnings: 200
-        ut_ui_weekly_hours_worked: 20
+      spouse1:
+        # BPW $12,000 <= 3 x HQW $5,200 = $15,600.
+        ut_ui_high_quarter_wages: 5_200
+        ut_ui_base_period_wages: 12_000
+        ut_ui_quarters_with_wages: 3
+        weeks_unemployed: 2
+      spouse2:
+        ut_ui_high_quarter_wages: 4_000
+        ut_ui_base_period_wages: 6_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 2
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
     households:
       household:
-        members: [person1]
+        members: [spouse1, spouse2]
         state_code: UT
   output:
     people:
-      person1:
-        # Monetarily eligible: $25,000 >= 1.5 * $10,400 = $15,600.
-        ut_ui_monetarily_eligible: true
-        # WBA = $395.
-        ut_ui_weekly_benefit_amount: 395
-        # Duration = floor(floor(0.27 * $25,000) / $395) = floor(17.09) = 17.
-        ut_ui_duration_weeks: 17
-        # MBA = $395 * 17 = $6,715.
-        ut_ui_maximum_benefit_amount: 6_715
-        # 30% disregard = $118.50; excess = $200 - $118.50 = $81.50.
-        # Weekly payable = floor($395 - $81.50) = floor($313.50) = $313.
-        ut_ui_weekly_payable_amount: 313
-        # Annual = $313 * 15 = $4,695; well below MBA cap.
-        ut_ui: 4_695
+      spouse1:
+        # floor(5,200/26)-5 = $195; one paid week gives $195.
+        ut_ui: 195
+      spouse2:
+        # floor(4,000/26)-5 = $148; one paid week.
+        ut_ui: 148
 
-- name: Case 6, weekly hours of 40 or more produce zero benefit.
-  period: 2025
-  absolute_error_margin: 0.01
+- name: Lowest qualifying wages give the 47-dollar weekly benefit
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 25_000
-        ut_ui_high_quarter_wages: 10_400
+      claimant:
+        age: 22
+        ut_ui_high_quarter_wages: 1_375
+        ut_ui_base_period_wages: 5_500
         ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 20
-        ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 40
+        weeks_unemployed: 30
     households:
       household:
-        members: [person1]
+        members: [claimant]
         state_code: UT
   output:
     people:
-      person1:
-        # Monetarily eligible.
+      claimant:
+        # BPW 5,500 >= 5,500 and >= 1.5 x 1,375 = 2,062.50; 4 quarters.
         ut_ui_monetarily_eligible: true
-        # WBA = $395; duration = 17; MBA = $6,715.
-        ut_ui_weekly_benefit_amount: 395
-        ut_ui_duration_weeks: 17
-        ut_ui_maximum_benefit_amount: 6_715
-        # Hours 40 >= 40-hour threshold -> disqualified -> weekly payable = $0.
-        ut_ui_weekly_payable_amount: 0
-        # Annual = $0 * 20 = $0.
+        # floor(1,375 / 26) = 52, - 5 = 47.
+        ut_ui_weekly_benefit_amount: 47
+        # floor(.27 x 5,500) = 1,485 / 47 = 31.6 -> 31, capped at 26.
+        ut_ui_max_weeks: 26
+        # 47 x 26 = 1,222.
+        ut_ui_maximum_benefit_amount: 1_222
+        # 29 paid weeks x 47 = 1,363, capped at 1,222.
+        ut_ui: 1_222
+
+- name: Misprinted schedule row household counts in total unemployment compensation
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 50
+        ut_ui_high_quarter_wages: 20_340
+        ut_ui_base_period_wages: 80_000
+        ut_ui_quarters_with_wages: 4
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: UT
+  output:
+    people:
+      claimant:
+        # Candidate us-ut:ui-2026-benefit-schedule-misprint: floor(20,340 / 26)
+        # = 782, - 5 = 777 (the schedule row prints 778).
+        ut_ui_weekly_benefit_amount: 777
+        # 21,600 / 777 = 27.8 -> 27, capped at 26; MBA = 777 x 26 = 20,202.
+        ut_ui_maximum_benefit_amount: 20_202
+        # 19 paid weeks x 777 = 14,763 < 20,202.
+        ut_ui: 14_763
+        # ut_ui counts in modeled state UC from 2026; no UC is reported.
+        total_unemployment_compensation: 14_763
+
+- name: Couple with one partial claimant and one spouse below the wage minimum
+  period: 2026
+  input:
+    people:
+      spouse1:
+        age: 41
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 15_000
+        ut_ui_quarters_with_wages: 4
+        ut_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 10
+      spouse2:
+        age: 39
+        ut_ui_high_quarter_wages: 3_000
+        ut_ui_base_period_wages: 4_000
+        ut_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    marital_units:
+      unit:
+        members: [spouse1, spouse2]
+    households:
+      household:
+        members: [spouse1, spouse2]
+        state_code: UT
+  output:
+    people:
+      spouse1:
+        # WBA $300; payment 300 - (100 - 90) = 290; MBA = 300 x 13 = 3,900;
+        # 9 paid weeks x 290 = 2,610.
+        ut_ui_weekly_payable: 290
+        ut_ui: 2_610
+      spouse2:
+        # BPW 4,000 < 5,500.
+        ut_ui_monetarily_eligible: false
         ut_ui: 0
 
-- name: Case 7, out-of-state household (Texas) yields zero Utah UI benefit.
-  period: 2025
-  absolute_error_margin: 0.01
+- name: Utah wage inputs give nothing to a household outside Utah
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 25_000
-        ut_ui_high_quarter_wages: 10_400
+      claimant:
+        ut_ui_high_quarter_wages: 7_930
+        ut_ui_base_period_wages: 15_000
         ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 26
-        ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
+        weeks_unemployed: 10
     households:
       household:
-        members: [person1]
-        state_code: TX
+        members: [claimant]
+        state_code: NV
   output:
     people:
-      person1:
-        # ut_ui has defined_for = StateCode.UT -> zero for non-UT households,
-        # regardless of monetary inputs.
+      claimant:
+        ut_ui_monetarily_eligible: false
         ut_ui: 0
-
-# ---------------------------------------------------------------------------
-# S9(d) WEEKS UNEMPLOYED EXACTLY EQUAL TO DURATION — the min_(WBA * weeks, MBA)
-# cap binds at equality (annual == MBA). Also the 10-week duration floor
-# (S9(a)) is effectively unreachable: the raw duration only drops toward 10 as
-# base wages approach the 1.5x monetary boundary, which is already exercised by
-# integration Case 4 without a separately contrived input, so no extra case is
-# added for it here.
-- name: Case 8, weeks unemployed exactly equal to duration weeks hit MBA cap.
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 35
-        ut_ui_base_period_wages: 25_000
-        ut_ui_high_quarter_wages: 10_400
-        ut_ui_quarters_with_wages: 4
-        ut_ui_weeks_unemployed: 17
-        ut_ui_gross_weekly_earnings: 0
-        ut_ui_weekly_hours_worked: 0
-    households:
-      household:
-        members: [person1]
-        state_code: UT
-  output:
-    people:
-      person1:
-        # Monetarily eligible: $25,000 >= 1.5 * $10,400 = $15,600.
-        # WBA = $395; duration = 17; MBA = $395 * 17 = $6,715.
-        ut_ui_weekly_benefit_amount: 395
-        ut_ui_duration_weeks: 17
-        ut_ui_maximum_benefit_amount: 6_715
-        ut_ui_weekly_payable_amount: 395
-        # weeks_unemployed (17) == duration (17): annual = $395 * 17 = $6,715.
-        # min($6,715, MBA $6,715) = $6,715 -> cap binds exactly at equality.
-        ut_ui: 6_715
-
-- name: Case 9, UT UI feeds unemployment compensation income flows.
-  # Reuses Case 2's monetarily-eligible input set (ut_ui = $19,396) and asserts
-  # the state benefit surfaces through the total unemployment compensation
-  # income chain (modeled fallback: no reported UC, so total = modeled ut_ui).
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    age: 35
-    state_code: UT
-    employment_income: 100_000
-    is_tax_unit_dependent: false
-    ut_ui_base_period_wages: 80_000
-    ut_ui_high_quarter_wages: 25_000
-    ut_ui_quarters_with_wages: 4
-    ut_ui_weeks_unemployed: 26
-    ut_ui_gross_weekly_earnings: 0
-    ut_ui_weekly_hours_worked: 0
-  output:
-    ut_ui: 19_396
-    # No reported unemployment_compensation input -> fallback to modeled.
-    modeled_state_unemployment_compensation: 19_396
-    total_unemployment_compensation: 19_396
-    tax_unit_unemployment_compensation: 19_396
-    taxable_unemployment_compensation: 19_396
-    tax_unit_taxable_unemployment_compensation: 19_396
-    # 100,000 wages + 19,396 taxable UC.
-    adjusted_gross_income: 119_396
-
-- name: Case 10, reported UC preserved when present (no UT UI inputs).
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    age: 35
-    state_code: UT
-    employment_income: 100_000
-    is_tax_unit_dependent: false
-    unemployment_compensation: 12_000
-  output:
-    ut_ui: 0
-    modeled_state_unemployment_compensation: 0
-    unemployment_compensation: 12_000
-    total_unemployment_compensation: 12_000
-    tax_unit_unemployment_compensation: 12_000
-
-- name: Case 11, reported UC wins over modeled UT UI - no double count.
-  period: 2024
-  absolute_error_margin: 0.01
-  input:
-    age: 35
-    state_code: UT
-    employment_income: 100_000
-    is_tax_unit_dependent: false
-    unemployment_compensation: 12_000
-    ut_ui_base_period_wages: 80_000
-    ut_ui_high_quarter_wages: 25_000
-    ut_ui_quarters_with_wages: 4
-    ut_ui_weeks_unemployed: 26
-    ut_ui_gross_weekly_earnings: 0
-    ut_ui_weekly_hours_worked: 0
-  output:
-    ut_ui: 19_396
-    modeled_state_unemployment_compensation: 19_396
-    unemployment_compensation: 12_000
-    # Reported wins; total is 12,000 (not 12,000 + 19,396).
-    total_unemployment_compensation: 12_000
-    tax_unit_unemployment_compensation: 12_000
-
-- name: Case 12, UT UI computes but does not count as UC before its 2024 start year.
-  # Case 9 inputs in 2023, before ut_ui enters the modeled list in 2024.
-  period: 2023
-  absolute_error_margin: 0.01
-  input:
-    age: 35
-    state_code: UT
-    employment_income: 100_000
-    is_tax_unit_dependent: false
-    ut_ui_base_period_wages: 80_000
-    ut_ui_high_quarter_wages: 25_000
-    ut_ui_quarters_with_wages: 4
-    ut_ui_weeks_unemployed: 26
-    ut_ui_gross_weekly_earnings: 0
-    ut_ui_weekly_hours_worked: 0
-  output:
-    ut_ui: 19_396
-    modeled_state_unemployment_compensation: 0
-    total_unemployment_compensation: 0

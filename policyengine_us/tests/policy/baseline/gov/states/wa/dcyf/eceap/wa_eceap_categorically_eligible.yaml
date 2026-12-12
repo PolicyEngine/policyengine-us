@@ -58,3 +58,35 @@
     state_code: OR
   output:
     wa_eceap_categorically_eligible: false
+
+- name: A foster child qualifies through income without a categorical route.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 150_000
+        is_single_parent_household: false
+      child:
+        age: 4
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # The foster child has no categorical route. The standard income route
+    # compares $0 with $139,313 × 52% × 36% = $26,079.39.
+    wa_eceap_categorically_eligible:
+      2026-01: [false, false]
+    wa_eceap_eligible:
+      2026-01: [false, true]

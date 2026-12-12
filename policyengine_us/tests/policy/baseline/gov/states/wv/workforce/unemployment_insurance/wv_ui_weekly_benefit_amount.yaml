@@ -1,0 +1,241 @@
+# Tests for the West Virginia UI weekly benefit amount (W. Va. Code
+# §21A-6-10(a) and benefit table, SB 841 (2024), effective July 1, 2024).
+# The wage class is the table row whose column (B) range holds base period
+# wages; class N starts at $2,200 + $150 x (N - 1). The weekly rate is
+# column (C). Base period wages of $62,650 or more get $662.
+# A YEAR run reads the table on January 1: 2025 on uses the SB 841 table;
+# 2024 uses WorkForce's May 2023 table (Rev. 5.23), which matches, row for row,
+# the encoded July 2024 table; that table follows the agency tables in three
+# SB 841 rows (see rate_table.yaml and the us-wv:ui-rate-table-* candidates).
+# Reference: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
+# https://workforcewv.org/wp-content/uploads/2024/07/Benefit-Rate-Table-Rev.-5.23.pdf
+
+# Table row "Under $ 2,200.00 Ineligible" -> rate $0.
+- name: Case 1, base period wages under $2,200 - no rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_199.99
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 0
+
+# Class 1 "$2,200.00 - 2,359.99 24.00" -> $24, the minimum weekly rate.
+- name: Case 2, base period wages of $2,200 - minimum rate of $24.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_200
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 24
+
+# $2,349.99 is below class 2's lower bound of $2,350.00 -> class 1, $24.
+- name: Case 3, top of class 1 - $24.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_349.99
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 24
+
+# Class 2 "2,350.00 - 2,499.99 25.00". The statute prints class 1 as ending at
+# 2,359.99; class 2's lower bound decides, as the agency table (2,349.99) does.
+- name: Case 4, bottom of class 2 - $25.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 2_350
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 25
+
+# (30,000 - 2,200) / 150 = 185.33 -> class 186, "29,950.00 - 30,099.99 317.00".
+- name: Case 5, mid-table wages of $30,000 - $317.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 317
+
+# Class 226 "35,950.00 - 36,999.99 381.00" (print error for 36,099.99).
+- name: Case 6, top of class 226 - $381.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 36_099.99
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 381
+
+# Class 227 "36,100.00 - 36,249.99 382.00" starts at $36,100.
+- name: Case 7, bottom of class 227 - $382.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 36_100
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 382
+
+# Class 253 "40,000.00 - 40,149.99 423.00".
+- name: Case 8, top of class 253 - $423.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 40_149.99
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 423
+
+# Class 254 is printed twice; the table keeps "40,150.00 - 40,299.99 425.00"
+# and drops the leftover pre-2024 row "40,150.00 - and above 424.00".
+- name: Case 9, bottom of class 254 - $425.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 40_150
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 425
+
+# Class 370 "57,550.00 - 57,699.99 608.00", as printed.
+- name: Case 10, class 370 - $608 as printed.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 57_550
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 608
+
+# Class 403 "62,500.00 - 62,649.99 661.00".
+- name: Case 11, just below the maximum class - $661.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 62_649.99
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 661
+
+# Class 404 "62,650.00 - and over 662.00"; post-table (a): $62,650 or more
+# gets $662, the maximum weekly rate.
+- name: Case 12, base period wages of $62,650 - maximum rate of $662.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 62_650
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 662
+
+# $150,000 >= $62,650 -> class 404, $662; the rate does not rise further.
+- name: Case 13, high base period wages - capped at $662.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 150_000
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 662
+
+# 2024 reads the May 2023 agency table: (30,000 - 2,200) / 150 = 185.33 ->
+# class 186, "29,950.00 - 30,099.99 317.00" -> $317.
+- name: Case 14, 2024 run on the May 2023 agency table - $317.
+  period: 2024
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 317
+
+# 2024, May 2023 agency table class 404 "62,650.00 and over 662.00" -> $662.
+- name: Case 15, 2024 run at the top class of the May 2023 agency table - $662.
+  period: 2024
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 62_650
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 662
+
+# Alternative base period: regular-period wages of $2,100 fail §21A-6-1(5),
+# so the caller enters the alternative period's $3,000. (3,000 - 2,200) / 150
+# = 5.33 -> class 6, "2,950.00 - 3,099.99 31.00" -> $31.
+- name: Case 16, wages of an alternative base period - $31.
+  period: 2026
+  input:
+    people:
+      person1:
+        wv_ui_base_period_wages: 3_000
+    households:
+      household:
+        members: [person1]
+        state_code: WV
+  output:
+    wv_ui_weekly_benefit_amount: 31

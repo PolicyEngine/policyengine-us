@@ -1,0 +1,263 @@
+- name: Base wages one dollar below floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 799
+        la_ui_base_period_wages: 1199
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $1,199 < $1,200.
+        la_ui_monetarily_eligible: false
+
+- name: Base wages exactly at both thresholds
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $1,200 = floor and 1.5 * $800.
+        la_ui_monetarily_eligible: true
+
+- name: One dollar below high-quarter multiple
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 1000
+        la_ui_base_period_wages: 1499
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $1,499 < 1.5 * $1,000.
+        la_ui_monetarily_eligible: false
+
+- name: Exactly at high-quarter multiple
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 1000
+        la_ui_base_period_wages: 1500
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $1,500 = 1.5 * $1,000.
+        la_ui_monetarily_eligible: true
+
+# The cases below exercise the wage-record consistency check and its benefit gate.
+
+- name: Zero high-quarter wages with fixture base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 0
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $1,200 meets the $1,200 floor and is >= 1.5 x $0, but H = $0
+        # and B > 4H violate consistency. Ineligibility gates the benefit to $0.
+        la_ui_monetarily_eligible: false
+        la_ui: 0
+
+- name: Zero high-quarter wages with high base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 0
+        la_ui_base_period_wages: 100_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # $100,000 >= $1,200 and >= 1.5 x $0, but H = $0 and B > 4H
+        # violate consistency. Ineligibility gates the benefit to $0.
+        la_ui_monetarily_eligible: false
+        la_ui: 0
+
+- name: Smallest positive high quarter cannot meet the statutory floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 0.01
+        la_ui_base_period_wages: 0.04
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # H = $0.01 and B = 4H = $0.04 fit, but $0.04 < $1,200.
+        # No consistent record at this boundary can meet the floor; UI = $0.
+        la_ui_monetarily_eligible: false
+        la_ui: 0
+
+- name: Base wages equal the high quarter but fail the statutory multiple
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 1_200
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # B = H = $1,200 fits, but B < 1.5 x $1,200 = $1,800.
+        # For a positive high quarter, the statutory multiple independently
+        # rejects every B = H; UI = $0.
+        la_ui_monetarily_eligible: false
+        la_ui: 0
+
+- name: Base wages one cent below the high quarter are rejected
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 1_200.01
+        la_ui_base_period_wages: 1_200
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # B = $1,200 < H = $1,200.01 violates consistency by one cent.
+        # B also fails 1.5H, as every B < H must; UI = $0.
+        la_ui_monetarily_eligible: false
+        la_ui: 0
+
+- name: Base wages equal the four-quarter maximum are accepted
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 3_000
+        la_ui_base_period_wages: 12_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # B = 4 x $3,000 = $12,000 >= $1,200 and >= 1.5 x $3,000.
+        la_ui_monetarily_eligible: true
+        # floor($12,000 / 4 / 25) = $120.
+        la_ui_weekly_benefit_amount: 120
+        # min((26 - 1) x $120, 12 x $120) = $1,440.
+        la_ui: 1_440
+
+- name: Base wages one cent above the four-quarter maximum are rejected
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 3_000
+        la_ui_base_period_wages: 12_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # B = $12,000.01 > 4 x $3,000 = $12,000 by one cent.
+        # B >= $1,200 and >= $4,500, so only consistency rejects it; UI = $0.
+        la_ui_monetarily_eligible: false
+        la_ui: 0
+
+- name: Four equal high-wage quarters survive float32 rounding
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 41_666.67
+        la_ui_base_period_wages: 166_666.68
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # B = 4 x $41,666.67 = $166,666.68 >= $1,200 and >= 1.5H.
+        # Float32 stores B as $166,666.6875, read to $166,666.69;
+        # the helper allows that one-cent reading error.
+        la_ui_monetarily_eligible: true
+        # floor($166,666.68 / 4 / 25) = $1,666, capped at $282.
+        la_ui_weekly_benefit_amount: 282
+        # min((26 - 1) x $282, 12 x $282) = $3,384.
+        la_ui: 3_384
+
+- name: Base wages two cents above four high quarters exceed the float32 allowance
+  period: 2026
+  input:
+    people:
+      claimant:
+        la_ui_high_quarter_wages: 41_666.67
+        la_ui_base_period_wages: 166_666.70
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # B >= $1,200 and >= 1.5 x $41,666.67, so the statutory tests pass.
+        # Float32 stores B as $166,666.703125, read as $166,666.70, two cents
+        # above 4 x $41,666.67 and past the one-cent reading allowance, so
+        # consistency alone rejects the record.
+        la_ui_monetarily_eligible: false
+        la_ui_weekly_benefit_amount: 0
+        la_ui: 0

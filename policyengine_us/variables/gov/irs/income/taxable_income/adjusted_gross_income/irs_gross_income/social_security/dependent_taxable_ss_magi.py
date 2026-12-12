@@ -97,6 +97,9 @@ def dependent_income_and_deductions(person, period, parameters):
             )
         income += max_(capital_gains, -loss_limit)
 
+    if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+        income = income + person("basic_income_person", period)
+
     deductions = [
         PERSON_ABOVE_THE_LINE_DEDUCTIONS[deduction]
         for deduction in ald

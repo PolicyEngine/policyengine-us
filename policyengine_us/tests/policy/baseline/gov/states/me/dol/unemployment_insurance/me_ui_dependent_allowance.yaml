@@ -1,0 +1,251 @@
+- name: Two qualifying children
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
+      child2:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # WBA = 400; a child under 18 and a full-time student under 23:
+    # 2 * $25 = $50, below the 75% cap.
+    me_ui_dependent_allowance: [50, 0, 0]
+- name: Dependent aged 20 who is not a student does not count
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1:
+        age: 10
+        is_tax_unit_dependent: true
+      child2:
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: ME
+  output:
+    # Only the child under 18 counts: 1 * $25 = $25.
+    me_ui_dependent_allowance: [25, 0, 0]
+- name: Allowance is capped at 75 percent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_397.68
+        me_ui_second_high_quarter_wages: 2_397.68
+        me_ui_base_period_wages: 7_193.04
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 6
+        is_tax_unit_dependent: true
+      child3:
+        age: 7
+        is_tax_unit_dependent: true
+      child4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: ME
+  output:
+    # WBA $108; min(4 * $25, 0.75 * $108) = $81.
+    me_ui_dependent_allowance: [81, 0, 0, 0, 0]
+- name: Spouse who is the only claimant receives the allowance
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: ME
+  output:
+    # The head has no wages and is ineligible, so the spouse (WBA $400)
+    # claims both children: 2 * $25 = $50.
+    me_ui_dependent_allowance: [0, 50, 0, 0]
+- name: Head claims when both spouses claim benefits
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: ME
+  output:
+    # Only one parent may claim a child for a week: 2 * $25 = $50 to the head.
+    me_ui_dependent_allowance: [50, 0, 0, 0]
+- name: Spouse claims when the eligible head is not unemployed
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 0
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: ME
+  output:
+    # The head is monetarily eligible but claims no week, so the spouse
+    # claims both children: 2 * $25 = $50.
+    me_ui_dependent_allowance: [0, 50, 0, 0]
+- name: Spouse claims when the head's earnings are excess every week
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        me_ui_gross_weekly_earnings: 523
+        weeks_unemployed: 10
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 10
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: ME
+  output:
+    # Head earnings $523 >= $400 + $123, so the head is not partially
+    # unemployed and the spouse claims both children: 2 * $25 = $50.
+    me_ui_dependent_allowance: [0, 50, 0, 0]
+- name: No allowance in the waiting week alone
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8_800
+        me_ui_second_high_quarter_wages: 8_800
+        me_ui_base_period_wages: 20_000
+        weeks_unemployed: 1
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: ME
+  output:
+    # One week of unemployment is the unpaid waiting week, so the parent
+    # claims no benefit week.
+    me_ui_dependent_allowance: [0, 0]

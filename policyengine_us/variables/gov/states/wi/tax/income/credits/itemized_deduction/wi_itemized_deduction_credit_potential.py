@@ -42,6 +42,7 @@ class wi_itemized_deduction_credit_potential(Variable):
             [
                 "wi_itemized_deduction_credit_medical_expense_deduction",
                 "interest_deduction",
+                "wi_itemized_deduction_credit_excess_mortgage_interest",
                 "wi_itemized_deduction_credit_charitable_deduction",
                 "casualty_loss_deduction",
                 "claim_of_right_deduction",
@@ -49,6 +50,9 @@ class wi_itemized_deduction_credit_potential(Variable):
         )
         # Exclude mortgage insurance premiums included in federal interest.
         wi_itmded -= tax_unit("deductible_mortgage_insurance_premiums", period)
+        wi_itmded -= tax_unit(
+            "wi_itemized_deduction_credit_section_68_reduction", period
+        )
         wi_stdded = tax_unit("wi_standard_deduction", period)
         excess_itmded = max_(0, wi_itmded - wi_stdded)
         p = parameters(period).gov.states.wi.tax.income

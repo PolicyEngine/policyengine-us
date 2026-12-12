@@ -160,3 +160,42 @@
         state_code: VA
   output:
     va_low_income_tax_credit_eligible: true
+
+# Va. Code § 58.1-339.8(D)(1) bars the credit for the National Guard
+# subtraction under § 58.1-322.02(8). The rule also applied before 2022.
+- name: Virginia National Guard pay subtraction disqualifies the filer in 2021
+  period: 2021
+  input:
+    state_code: VA
+    age: 30
+    military_service_income: 1_000
+  output:
+    va_national_guard_subtraction: 1_000
+    va_low_income_tax_credit_eligible: false
+
+# Va. Code § 58.1-339.8(D)(2) bars the credit for the basic military pay
+# subtraction under § 58.1-322.02(15). Assume over 90 days of active duty.
+- name: Basic military pay subtraction disqualifies the filer
+  period: 2025
+  input:
+    state_code: VA
+    age: 30
+    military_basic_pay: 13_000
+  output:
+    va_military_basic_pay_subtraction: 13_000
+    va_low_income_tax_credit_eligible: false
+
+# Va. Code § 58.1-339.8(D) omits the military retirement subtraction under
+# § 58.1-322.02(18). After the subtraction, $13,000 in wages is below the
+# one-person poverty guideline, so § 58.1-339.8(B)(1) allows up to $300.
+- name: Military retirement subtraction preserves eligibility for the credit
+  period: 2025
+  input:
+    state_code: VA
+    age: 60
+    employment_income: 13_000
+    military_retirement_pay: 1_000
+  output:
+    va_military_benefit_subtraction: 1_000
+    va_low_income_tax_credit_eligible: true
+    va_low_income_tax_credit: 300

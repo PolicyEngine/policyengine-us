@@ -1,0 +1,82 @@
+# $1,500 + $1,500 = $3,000.00, the first January row, paying $112.
+- name: January minimum weekly benefit
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_500
+    va_ui_second_high_quarter_wages: 1_500
+    va_ui_quarters_with_wages: 2
+  output:
+    va_ui_weekly_benefit_amount: 112
+
+# $1,550 + $1,500 = $3,050.00, still the first January row, paying $112.
+- name: Last cent of the first wage band
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_550
+    va_ui_second_high_quarter_wages: 1_500
+    va_ui_quarters_with_wages: 2
+    va_ui_claim_effective_month: 6
+  output:
+    va_ui_weekly_benefit_amount: 112
+
+# $1,550.01 + $1,500 = $3,050.01, the second January row, paying $113.
+- name: First cent of the second wage band
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_550.01
+    va_ui_second_high_quarter_wages: 1_500
+    va_ui_quarters_with_wages: 2
+    va_ui_claim_effective_month: 6
+  output:
+    va_ui_weekly_benefit_amount: 113
+
+# $9,500 + $9,400 = $18,900, one below the January maximum of $430.
+- name: Last cent below the maximum weekly benefit
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 9_500
+    va_ui_second_high_quarter_wages: 9_400
+    va_ui_quarters_with_wages: 2
+  output:
+    va_ui_weekly_benefit_amount: 429
+
+# $9,500.01 + $9,400 = $18,900.01, the final January row, paying $430.
+- name: First cent of the January maximum weekly benefit
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 9_500.01
+    va_ui_second_high_quarter_wages: 9_400
+    va_ui_quarters_with_wages: 2
+    va_ui_claim_effective_month: 6
+  output:
+    va_ui_weekly_benefit_amount: 430
+
+# $9,500.01 + $9,400 = $18,900.01, the final July row, paying $478.
+- name: First cent of the July maximum weekly benefit
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 9_500.01
+    va_ui_second_high_quarter_wages: 9_400
+    va_ui_quarters_with_wages: 2
+    va_ui_claim_effective_month: 7
+  output:
+    va_ui_weekly_benefit_amount: 478
+
+# Agency estimator: $1,500 + $1,500 = $3,000.00, the first July row, paying $160.
+# https://uidirect.vec.virginia.gov/CSS/BenefitEstimatorInteractiveNonReg.htm
+- name: July minimum weekly benefit
+  period: 2026
+  input:
+    state_code: VA
+    va_ui_high_quarter_wages: 1_500
+    va_ui_second_high_quarter_wages: 1_500
+    va_ui_quarters_with_wages: 2
+    va_ui_claim_effective_month: 7
+  output:
+    va_ui_weekly_benefit_amount: 160

@@ -1,0 +1,9 @@
+description: Tennessee TennCare Institutional Eligibility special income limit as a share of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  label: Tennessee Medicaid LTSS special income limit rate
+  reference:
+    - title: Tenn. Comp. R. & Regs. 1200-13-20-.08(5)(e)
+      href: https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08

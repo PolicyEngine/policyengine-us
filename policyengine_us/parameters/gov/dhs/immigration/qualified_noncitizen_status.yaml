@@ -8,6 +8,40 @@ values:
     - CUBAN_HAITIAN_ENTRANT
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
+  # Pub. L. 104-208, div. C, § 501 first added 8 U.S.C. § 1641(c).
+  # Pub. L. 105-33, §§ 5571 and 5582 extend it retroactively.
+  1996-09-30:
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
+    - CONDITIONAL_ENTRANT
+    - PAROLED_ONE_YEAR
+    - QUALIFIED_BATTERED_NONCITIZEN
+  # Pub. L. 110-457, § 211 adds the T nonimmigrant category in § 1641(c)(4).
+  2008-12-23:
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
+    - CONDITIONAL_ENTRANT
+    - PAROLED_ONE_YEAR
+    - QUALIFIED_BATTERED_NONCITIZEN
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
+  # Pub. L. 118-42, div. G, § 209(f)(3) removes the Medicaid-only limit.
+  2024-03-09:
+    - LEGAL_PERMANENT_RESIDENT
+    - REFUGEE
+    - ASYLEE
+    - DEPORTATION_WITHHELD
+    - CUBAN_HAITIAN_ENTRANT
+    - CONDITIONAL_ENTRANT
+    - PAROLED_ONE_YEAR
+    - QUALIFIED_BATTERED_NONCITIZEN
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    - COFA_RESIDENT
 
 metadata:
   label: Federal qualified noncitizen statuses
@@ -15,4 +49,8 @@ metadata:
   unit: list
   reference:
     - title: 8 U.S. Code § 1641 - Definitions
-      href: https://www.law.cornell.edu/uscode/text/8/1641
+      href: https://uscode.house.gov/us/usc/t8/s1641/
+    - title: Pub. L. 110-457 § 211 - Assistance for certain nonimmigrant status applicants
+      href: https://www.govinfo.gov/content/pkg/PLAW-110publ457/pdf/PLAW-110publ457.pdf#page=21
+    - title: Pub. L. 118-42 div. G § 209(f)(3) - Definition of qualified alien
+      href: https://www.govinfo.gov/content/pkg/PLAW-118publ42/html/PLAW-118publ42.htm

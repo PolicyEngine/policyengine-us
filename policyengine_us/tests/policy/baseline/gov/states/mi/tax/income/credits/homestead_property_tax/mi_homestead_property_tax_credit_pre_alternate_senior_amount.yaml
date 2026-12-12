@@ -188,3 +188,22 @@
     # $0 < $62,500 = 100% credit
     # Credit = $1,500 * 1.0 = $1,500
     mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_500
+
+# MCL 206.520(8) and (16): $62,500 × 321.943 / 313.689 rounds to $64,100.
+- name: 2026 resources at the phase-out start retain the full credit
+  period: 2026
+  input:
+    state_code: MI
+    mi_household_resources: 64_100
+    mi_allowable_homestead_property_tax_credit: 1_500
+  output:
+    mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_500
+
+- name: 2026 resources one dollar over the phase-out start reduce the credit by 10 percent
+  period: 2026
+  input:
+    state_code: MI
+    mi_household_resources: 64_101
+    mi_allowable_homestead_property_tax_credit: 1_500
+  output:
+    mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_350

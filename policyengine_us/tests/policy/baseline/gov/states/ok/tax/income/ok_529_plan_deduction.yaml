@@ -34,6 +34,40 @@
   output:
     ok_529_plan_deduction: 20_000
 
+# OAC 710:50-15-66(b) limits qualifying surviving spouses to $10,000.
+- name: Qualifying surviving spouse above the individual cap in 2025
+  period: 2025
+  input:
+    state_code: OK
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 15_000
+  output:
+    ok_529_plan_deduction: 10_000
+
+- name: Qualifying surviving spouse subtracts only $10,000 from Oklahoma AGI
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 41
+        is_tax_unit_head: true
+        employment_income: 75_000
+        investment_in_529_plan_indv: 15_000
+      child:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      home:
+        members: [parent, child]
+        state_code: OK
+  output:
+    ok_529_plan_deduction: 10_000
+    ok_agi: 65_000
+
 - name: Zero contributions
   period: 2024
   input:

@@ -1,0 +1,178 @@
+# N.J.S.A. 43:21-4(e)(4): at least 20 base weeks, or base-year remuneration
+# of at least the alternative earnings amount ($15,500 in 2026, $16,000 in
+# 2027).
+
+- name: Nineteen base weeks and wages a cent below the alternative amount fail.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 15_499.99
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 19 < 20 and 15,499.99 < 15,500.
+        nj_ui_monetarily_eligible: false
+
+- name: Nineteen base weeks and wages at the alternative amount qualify.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 15_500
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 15,500 >= 15,500.
+        nj_ui_monetarily_eligible: true
+
+- name: Twenty base weeks qualify.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6_200
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 20 >= 20; 20 x $310 = $6,200, so the wage record is consistent.
+        nj_ui_monetarily_eligible: true
+
+- name: Twenty base weeks a cent below their minimum wages are rejected.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6_199.99
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # $6,199.99 < 20 x $310 = $6,200, so the record is inconsistent.
+        nj_ui_monetarily_eligible: false
+        # Ineligibility makes the annual benefit $0.
+        nj_ui: 0
+
+- name: Twenty base weeks with zero wages are rejected.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 0
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # $0 < 20 x $310 = $6,200, so the record is inconsistent.
+        nj_ui_monetarily_eligible: false
+        # Ineligibility makes the annual benefit $0.
+        nj_ui: 0
+
+- name: Twenty base weeks at their minimum wages receive the computed benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6_200
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # $6,200 = 20 x $310 and 20 >= 20, so the claimant is eligible.
+        nj_ui_monetarily_eligible: true
+        # floor(0.6 x ($6,200 / 20)) = floor($186) = $186.
+        nj_ui_weekly_benefit_amount: 186
+        # min(20, 26) x $186 = $3,720.
+        nj_ui_maximum_benefit_amount: 3_720
+        # min(20 x $186, $3,720) = $3,720.
+        nj_ui: 3_720
+
+- name: The alternative amount alone qualifies a claimant with no base weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 0
+        nj_ui_base_period_wages: 15_500
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # $15,500 >= $15,500 and $15,500 >= 0 x $310 = $0.
+        nj_ui_monetarily_eligible: true
+
+- name: The 2027 alternative amount is not met a cent below it.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 15_999.99
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 15,999.99 < 16,000.
+        nj_ui_monetarily_eligible: false
+
+- name: The 2027 alternative amount is met at it.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 19
+        nj_ui_base_period_wages: 16_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 16,000 >= 16,000.
+        nj_ui_monetarily_eligible: true

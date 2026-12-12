@@ -2,34 +2,47 @@ from policyengine_us.model_api import *
 
 
 class ny_ui_monetarily_eligible(Variable):
+    """Whether a claimant meets the N.Y. Labor Law § 527(1)(d) remuneration
+    tests: remuneration in at least two base-period quarters, high-quarter
+    remuneration of at least 221 times the minimum wage rounded down to the
+    nearest $100, and base-period remuneration of at least one and one-half
+    times high-quarter remuneration. Section 527 caps the high-quarter
+    remuneration "used in determining a valid original claim" at 22 times
+    the maximum benefit rate, so remuneration above the cap leaves both sides
+    of the one-and-one-half-times test: a claimant whose high quarter reaches
+    the cap needs other-quarter remuneration of half the cap. NYSDOL's benefit
+    rate calculator applies the same exception. The cap reads the maximum
+    benefit rate in force on January 1 of the simulated year.
+    """
+
     value_type = bool
     entity = Person
-    label = "Monetarily eligible for New York unemployment insurance"
+    label = "New York UI monetary eligibility"
     definition_period = YEAR
-    reference = "https://www.nysenate.gov/legislation/laws/LAB/527"
     defined_for = StateCode.NY
+    reference = (
+        "https://www.nysenate.gov/legislation/laws/LAB/527",
+        "https://dol.ny.gov/services/ui/pfg/mdl/calculation",
+        "https://ux.labor.ny.gov/benefit-rate-calculator/assets/js/benefit-rate-calculator.js",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ny.dol.unemployment_insurance
-        high_quarter_wages = person("ny_ui_high_quarter_wages", period)
-        base_period_wages = person("ny_ui_base_period_wages", period)
-        quarters_with_wages = person("ny_ui_quarters_with_wages", period)
-
-        meets_high_quarter_minimum = (
-            high_quarter_wages >= p.eligibility.high_quarter_minimum
+        # Whole cents, so the one-and-one-half-times test is exact at the line.
+        high = np.round(person("ny_ui_high_quarter_wages", period) * 100).astype(int)
+        base = np.round(person("ny_ui_base_period_wages", period) * 100).astype(int)
+        quarters = person("ny_ui_quarters_with_wages", period)
+        # Section 527 caps the high quarter used for the 1.5-times test at
+        # 22 times the maximum benefit rate.
+        high_cap = np.round(
+            p.eligibility.high_quarter_cap_multiple * p.wba.max_amount * 100
         )
-        meets_quarters_test = quarters_with_wages >= p.eligibility.quarters_required
-        meets_standard_wages_test = (
-            base_period_wages
-            >= p.eligibility.base_wages_multiplier * high_quarter_wages
+        tested_high = min_(high, high_cap)
+        # Remuneration above the cap is not counted in either side: this is
+        # equivalent to requiring other-quarter remuneration of half the cap.
+        tested_base = base - max_(high - high_cap, 0)
+        return (
+            (quarters >= p.eligibility.min_quarters)
+            & (high >= p.eligibility.high_quarter_minimum * 100)
+            & (tested_base >= p.eligibility.base_period_multiple * tested_high)
         )
-        other_quarters_wages = base_period_wages - high_quarter_wages
-        meets_capped_wages_test = other_quarters_wages >= (
-            p.eligibility.capped_other_quarters_rate * p.eligibility.high_quarter_cap
-        )
-        meets_wages_test = where(
-            high_quarter_wages >= p.eligibility.high_quarter_cap,
-            meets_capped_wages_test,
-            meets_standard_wages_test,
-        )
-        return meets_high_quarter_minimum & meets_quarters_test & meets_wages_test

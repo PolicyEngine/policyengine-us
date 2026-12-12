@@ -1,0 +1,150 @@
+# New York State and City pass-through entity tax (PTET) credits: full
+# household integration tests from raw inputs (2025).
+#
+# Rules (hand-derived before the model was run):
+# - Tax Law § 606(kkk); IT-653 line 1: state credit = direct share of the
+#   Article 24-A PTET; refundable (excess is an overpayment).
+# - Tax Law § 1310(g); IT-653 line 2: NYC credit = direct share of the
+#   Article 24-B city PTET, for city residents; refundable.
+# - Tax Law § 612(b)(43)(A) and (43-a); IT-225 A-219 and A-222: both credits
+#   are added back to federal AGI in computing New York AGI, which also sets
+#   NYC taxable income (IT-201 line 47 = line 38).
+# - 2025 IT-201-I: single standard deduction $8,000 (line 34); NYS rate
+#   schedule; tax computation worksheet 8 (NYAGI over $215,400 and taxable
+#   income over $215,400 but not over $1,077,550): rate-schedule tax +
+#   recapture base $568 + incremental benefit $1,831 x min(NYAGI - 215,400,
+#   50,000) / 50,000; NYC rate schedule (3.078% / 3.762% / 3.819% / 3.876%).
+#
+# Conventions (PolicyEngine, not the paper forms):
+# - The rate schedules are computed with exact bracket bases (NYS $12,355.75
+#   at $215,400; NYC $1,813.17 at $50,000), not the published rounded bases
+#   ($12,356 and $1,813), so the NYS tax is $0.25 lower and the NYC tax
+#   $0.17 higher than with the published bases. No rounding to whole dollars.
+
+- name: Case 1, single New York resident outside NYC with a state PTET credit larger than the tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 931_500
+        ny_pass_through_entity_tax_direct_share: 68_500
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        county_str: ALBANY_COUNTY_NY
+  output:
+    # IT-201 line 19: federal AGI = S corporation income 931,500 (the entity
+    # deducted the PTET federally, so the share is not in this income).
+    adjusted_gross_income: 931_500
+    # IT-653 line 1: state credit = direct share = 68,500.
+    ny_pass_through_entity_tax_credit: 68_500
+    # Albany County is outside NYC: no NYC credit.
+    nyc_pass_through_entity_tax_credit: 0
+    # IT-225 A-219 = IT-653 line 1 = 68,500 (no other additions).
+    ny_additions: 68_500
+    # Line 33: NYAGI = 931,500 + 68,500 - 0 subtractions = 1,000,000.
+    ny_agi: 1_000_000
+    # Line 34: no itemizable expenses, so the single standard deduction 8,000.
+    ny_deductions: 8_000
+    # Lines 35-38: 1,000,000 - 8,000 - 0 dependent exemptions = 992,000.
+    ny_taxable_income: 992_000
+    # Worksheet 8 line 3, NYS rate schedule on 992,000:
+    #   4% x 8,500 = 340
+    #   4.5% x (11,700 - 8,500 = 3,200) = 144
+    #   5.25% x (13,900 - 11,700 = 2,200) = 115.50
+    #   5.5% x (80,650 - 13,900 = 66,750) = 3,671.25
+    #   6% x (215,400 - 80,650 = 134,750) = 8,085
+    #   6.85% x (992,000 - 215,400 = 776,600) = 53,197.10
+    #   total = 65,552.85
+    ny_main_income_tax: 65_552.85
+    # Worksheet 8 lines 4-9: 1,000,000 - 215,400 = 784,600, capped at 50,000;
+    # 50,000 / 50,000 = 1.0000; 568 + 1,831 x 1 = 2,399. This recapture
+    # brings the tax to (almost exactly) the 6.85% top-bracket rate on all
+    # taxable income: 6.85% x 992,000 = 67,952.
+    ny_supplemental_tax: 2_399
+    # Line 39: 65,552.85 + 2,399 = 67,951.85.
+    ny_income_tax_before_credits: 67_951.85
+    # Household credit and other nonrefundable credits: none at this income
+    # (federal AGI far above the household credit limits).
+    ny_income_tax_before_refundable_credits: 67_951.85
+    # IT-201-ATT line 12 (code 653): the PTET credit is the only refundable
+    # credit (no children, earned income, rent or property tax).
+    ny_refundable_credits: 68_500
+    # 67,951.85 - 68,500 = -548.15: the excess is refunded (§ 606(kkk)(4)).
+    ny_income_tax: -548.15
+    # Not an NYC resident: no NYC tax.
+    nyc_income_tax: 0
+
+- name: Case 2, single NYC resident with state and NYC PTET credits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        s_corp_income: 892_740
+        ny_pass_through_entity_tax_direct_share: 68_500
+        nyc_pass_through_entity_tax_direct_share: 38_760
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+        county_str: NEW_YORK_COUNTY_NY
+  output:
+    # IT-201 line 19: federal AGI = 892,740.
+    adjusted_gross_income: 892_740
+    # IT-653 lines 1 and 2.
+    ny_pass_through_entity_tax_credit: 68_500
+    nyc_pass_through_entity_tax_credit: 38_760
+    # A-219 68,500 + A-222 38,760 = 107,260.
+    ny_additions: 107_260
+    # Line 33: 892,740 + 107,260 = 1,000,000.
+    ny_agi: 1_000_000
+    # Line 38: 1,000,000 - 8,000 standard deduction = 992,000.
+    ny_taxable_income: 992_000
+    # NYS tax is the same as in Case 1: 65,552.85 + 2,399 = 67,951.85, with
+    # no nonrefundable credits.
+    ny_income_tax_before_refundable_credits: 67_951.85
+    # Only the state credit is a NYS refundable credit; the NYC credit is
+    # against the city tax (§ 1310(g)(1)).
+    ny_refundable_credits: 68_500
+    # 67,951.85 - 68,500 = -548.15.
+    ny_income_tax: -548.15
+    # Line 47: NYC taxable income = line 38 = 992,000.
+    nyc_taxable_income: 992_000
+    # Line 47a, NYC rate schedule on 992,000:
+    #   3.078% x 12,000 = 369.36
+    #   3.762% x (25,000 - 12,000 = 13,000) = 489.06
+    #   3.819% x (50,000 - 25,000 = 25,000) = 954.75
+    #   3.876% x (992,000 - 50,000 = 942,000) = 36,511.92
+    #   total = 38,325.09
+    nyc_income_tax_before_credits: 38_325.09
+    # Line 48: federal AGI 892,740 is far above the NYC household credit
+    # limits: 0.
+    nyc_household_credit: 0
+    # Line 54: 38,325.09 - 0 = 38,325.09.
+    nyc_income_tax_before_refundable_credits: 38_325.09
+    # Lines 69-69a: school tax credit income 892,740 is over the $250,000
+    # fixed-amount and $500,000 rate-reduction limits: 0.
+    nyc_school_tax_credit: 0
+    # NYC refundable credits: PTET 38,760; NYC CDCC, NYC EIC and the income
+    # tax elimination credit are 0 (no children or dependents, no earned
+    # income).
+    nyc_refundable_credits: 38_760
+    # 38,325.09 - 38,760 = -434.91: the excess is refunded (§ 1310(g)(4)).
+    nyc_income_tax: -434.91

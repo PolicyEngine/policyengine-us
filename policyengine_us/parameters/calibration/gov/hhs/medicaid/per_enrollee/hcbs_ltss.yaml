@@ -1,0 +1,26 @@
+description: National average annual Medicaid benefit spending per non-institutional home- and community-based services (HCBS) long-term services and supports (LTSS) enrollee.
+metadata:
+  unit: currency-USD
+  period: year
+  label: Medicaid benefit spending per HCBS LTSS enrollee
+  reference:
+  # MACPAC MACStats (Feb 2026), Exhibit 20 (file page 65, printed page 53),
+  # Exhibit 14 (file page 51), and Exhibit 21 (file page 66), FY 2023, sha256
+  # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30.
+  # Enrollees using non-institutional LTSS only with HCBS ("Using LTSS:
+  # Non-institutional only, some HCBS", Footnote 1: targeted populations
+  # requiring institutional levels of care, matching 42 CFR 435.217) comprise
+  # 3.4% of 99,966.29k Medicaid enrollees and account for 21.4% of $850,130.42M
+  # in FY 2023 Medicaid benefit spending:
+  # ($850,130.42M * 0.214) / (99,966.29k * 0.034) = $53,526.25, rounded to
+  # $53,526. Cross-checked against MedPAC-MACPAC Data Book (December 2025)
+  # Exhibits 18 and 29 (enrollment-weighted CY 2022 HCBS full-benefit duals:
+  # $38,327 excluding Medicare premiums; FFS HCBS $51,012 / MMC HCBS $32,150).
+  # Projected backward (2013-2022) and forward (2024-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  - title: "EXHIBIT 20. Distribution of Medicaid Enrollment and Benefit Spending by Users and Non-Users of Long-Term Services and Supports, FY 2023 | MACPAC #page 51,65-66"
+    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=51
+  - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025) | MedPAC and MACPAC #page 43,64"
+    href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=43
+values:
+  2023-01-01: 53_526

@@ -19,9 +19,10 @@ class oh_liheap(Variable):
         # 2024 and 2025 draft workbook covers.
         "https://liheapch.acf.gov/docs/2025/benefits-matricies/OH_BenefitMatrix_2025.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/OH_BenefitMatrix_2026.pdf#page=1",
-        # January 2025 customer FAQ: 75% PIPP reduction, not currently modeled.
+        # January 2025 customer FAQ, question 2: 75% PIPP reduction.
         "https://wofb.org/wp-content/uploads/2025/01/ATTACHMENT-2025-5-HEAP-FAQ-for-Customers.pdf#page=1",
-        # FY2027 plan, revision 1, items 2.5-2.6: FY2026 matrix range.
+        # FY2027 plan, revision 1, items 2.5-2.6: decreased PIPP Plus
+        # amounts and the FY2026 matrix range.
         "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/Energy%20and%20Community%20Assistance/DETAILED_MODEL_PLAN_LIHEAP__10_01_2026.pdf#page=10",
         # Sections E-1, E-2, E-2.10 and E-4: income, disability and heating facts.
         # PDF pages 5-6, 10-12
@@ -94,10 +95,23 @@ class oh_liheap(Variable):
             targeted_member = targeted_member | (age <= targeting.young_child_age)
         targeted = spm_unit.any(targeted_member)
         multiplier = where(targeted, targeting.multiplier, 1)
-        # No existing input identifies PIPP enrollment: estimate the non-PIPP
-        # award and leave its 75% reduction unmodeled. Unpriced fuel or an
-        # explicit UNKNOWN or non-Ohio county returns an unsupported zero, not a
-        # finding of legal ineligibility: SOLAR and OTHER have no workbook
+        central_award = base * fuel_ratio
+        award = central_award * regional_factor * multiplier
+        # The workbook PIPP tables (2021 and 2023, Tables 2A-2C) subtract 75%
+        # of the central, non-targeted award for the same fuel and poverty
+        # level from the regional and targeted award. A central non-targeted
+        # PIPP household therefore keeps 25%; northern and targeted PIPP
+        # households keep more than 25% of their own award. The central
+        # targeted oil/kerosene and coal/wood PIPP columns instead print 25% of
+        # the targeted award; propane, with the same fuel ratio, follows the
+        # offset, so the offset applies to every fuel here.
+        pipp_reduction = where(
+            spm_unit("oh_pipp_plus_enrolled", period),
+            payment.pipp_plus.reduction_rate * central_award,
+            0,
+        )
+        # Unpriced fuel or an explicit UNKNOWN or non-Ohio county returns an
+        # unsupported zero, not a finding of legal ineligibility: SOLAR and OTHER have no workbook
         # column, and UNSPECIFIED pays $0 (see #9754 for the default fuel).
         # An omitted county cannot be detected: the county input then defaults
         # to the state's alphabetically first county, Adams, a southern county,
@@ -108,5 +122,6 @@ class oh_liheap(Variable):
         # gas ratio, 19 of the 2,424 printed 2023 non-PIPP cells, all gas and
         # electricity, do. Final half-up rounding matches the other printed
         # fuel calculations; do not round a component before the regional and
-        # targeted adjustments.
-        return np.floor(base * fuel_ratio * regional_factor * multiplier + 0.5)
+        # targeted adjustments or the PIPP reduction. An unsupported zero award
+        # stays zero for PIPP households.
+        return np.floor(max_(award - pipp_reduction, 0) + 0.5)

@@ -222,3 +222,31 @@
     mt_old_age_subtraction: [0, 5_500]
     # Federal taxable income less the pooled Montana age subtraction.
     mt_taxable_income_joint: [29_500, 0]
+
+- name: Case 7 - Joint return subtracts one spouse's 529 contributions up to the joint cap in 2025
+  period: 2025
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        adjusted_gross_income_person: 60_000
+        investment_in_529_plan_indv: 9_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 45
+        adjusted_gross_income_person: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        adjusted_gross_income: 100_000
+        taxable_income_deductions: 30_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    # Federal taxable income 100,000 - 30,000 = 70,000, less the full $9,000
+    # joint-return tuition subtraction rather than the head's $4,500.
+    mt_taxable_income_joint: [61_000, 0]

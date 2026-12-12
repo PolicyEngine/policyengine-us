@@ -6,6 +6,13 @@ class is_aca_ptc_immigration_status_eligible(Variable):
     entity = Person
     label = "Person is eligible for ACA premium tax credit and pays ACA premium due to immigration status"
     definition_period = YEAR
+    documentation = (
+        "Evaluates ACA immigration-status eligibility under the rules in effect "
+        "at the start of the annual calculation period."
+    )
+    reference = (
+        "https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=120",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.aca
@@ -14,4 +21,12 @@ class is_aca_ptc_immigration_status_eligible(Variable):
         ineligible_immigration_status = np.isin(
             immigration_status_str, p.ineligible_immigration_statuses
         )
+        # Kansas v. United States blocked the 2024 DACA rule in 19 states
+        # (Marketplace Integrity and Affordability Final Rule, footnote 270).
+        daca_ineligible_states = p.daca_ineligible_states
+        if daca_ineligible_states:
+            state_code = person.household("state_code_str", period)
+            ineligible_immigration_status |= (
+                immigration_status_str == "DACA"
+            ) & np.isin(state_code, daca_ineligible_states)
         return ~ineligible_immigration_status

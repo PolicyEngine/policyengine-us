@@ -8,116 +8,335 @@ metadata:
   reference:
     - title: 42 CFR 435.119(c) - coverage for dependent children
       href: https://www.law.cornell.edu/cfr/text/42/435.119#c
+    - title: Alaska approved state plan S32 (AK-15-0006), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AK/AK-15-0006.pdf#page=4
+    - title: Alabama approved state plan Mandatory Eligibility Groups page (AL-23-0002), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/AL-23-0002.pdf#page=9
+    - title: Arkansas approved state plan S32 (AR-13-15-MM1), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AR/AR-13-15-MM1.pdf#page=24
+    - title: Arizona approved state plan S32 (AZ-13-0007-MM), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/AZ/AZ-13-0007-MM.pdf#page=17
+    - title: California approved state plan S32 (CA-13-0028-MM1), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CA/CA-13-0028-MM1.pdf#page=4
     - title: Colorado approved state plan S32 (CO-13-0045-MM1), under age 19 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CO/CO-13-0045-MM1.pdf#page=30
+    - title: Connecticut approved state plan S32 (CT-14-015-MM1), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-14-015-MM1.pdf#page=4
+    - title: District of Columbia approved state plan Adult Group page (DC-22-0014), under age 21 selected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/DC-22-0014.pdf#page=32
+    - title: Delaware approved state plan S32 (DE-13-0005-MM), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/DE/DE-13-0005-MM.pdf#page=21
+    - title: Florida approved state plan Mandatory Eligibility Groups page (FL-23-0001), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/FL-23-0001.pdf#page=9
+    - title: Georgia approved state plan Mandatory Eligibility Groups page (GA-23-0001-FFFC), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/GA-23-0001-FFFC.pdf#page=9
+    - title: Hawaii approved state plan S32 (HI-13-0007-MM1), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/HI/HI-13-0007-MM1.pdf#page=24
+    - title: Hawaii Administrative Rules 17-1718-10(b), amended effective November 10, 2016, under nineteen years of age
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1718-ADULT-GROUP-Final-10-31-16-1.pdf#page=4
+    - title: Iowa approved state plan S32 (IA-14-0007-MM1), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IA/IA-14-0007-MM1.pdf#page=4
+    - title: Idaho approved state plan Adult Group page (ID-19-0007), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-19-0007.pdf#page=14
+    - title: Illinois approved state plan S32 (IL-14-0003B), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IL/IL-14-0003B.pdf#page=4
+    - title: Indiana approved state plan S32 (IN-15-0013-MM1), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-15-013.pdf#page=29
+    - title: Kansas approved state plan Mandatory Eligibility Groups page (KS-23-0010), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/KS-23-0010.pdf#page=9
+    - title: Kentucky approved state plan S32 (KY-13-0008-MM1), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KY/KY-13-0008-MM1.pdf#page=27
+    - title: Louisiana approved state plan S32 (LA-16-0004), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/LA/LA-16-0004.pdf#page=4
+    - title: Massachusetts approved state plan S32 (MA-13-0024-MM1), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-13-0024-MM1.pdf#page=22
+    - title: Maryland approved state plan S32 (MD-17-0003), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MD/MD-17-0003.pdf#page=9
+    - title: Maine approved state plan Adult Group page (ME-18-0006), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/me/me-18-0006.pdf#page=17
+    - title: Michigan approved state plan S32 (MI-14-0170), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MI/MI-14-0170.pdf#page=5
+    - title: Minnesota approved state plan S32 (MN-13-0027-MM1), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MN/MN-13-0027-MM1.pdf#page=23
+    - title: Missouri approved state plan Adult Group page (MO-21-0029), under age 19 selected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/MO-21-0029.pdf#page=11
+    - title: Mississippi approved state plan S32 (MS-13-0019-MM1), adult group not covered
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0019-MM1.pdf#page=22
+    - title: Montana approved state plan S32 (MT-15-0025), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MT/MT-15-0025-MM.pdf#page=9
+    - title: North Carolina approved state plan Adult Group page (NC-23-0030), under age 21 selected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/NC-23-0030.pdf#page=10
+    - title: North Dakota approved state plan S32 (ND-13-0017-MM1), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0017-MM1.pdf#page=24
+    - title: Nebraska approved state plan Adult Group page (NE-19-0002), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NE/NE-19-0002.pdf#page=15
+    - title: New Hampshire approved state plan S32 (NH-14-0004), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-14-0004.pdf#page=4
     - title: New Jersey approved state plan S32 (NJ-13-0011-MM1), under age 21 selected
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=16
+    - title: New Mexico approved state plan S32 (NM-13-22-MM1), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NM/NM-13-0022-MM2.pdf#page=32
+    - title: Nevada approved state plan S32 (NV-13-0035-MM), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NV/NV-13-0035-MM.pdf#page=4
+    - title: N.Y. Social Services Law 366(1)(b)(1)(v), under twenty-one years of age
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: Ohio approved state plan S32 (OH-16-0030), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/OH/OH-16-0030.pdf#page=20
+    - title: Oklahoma approved state plan Adult Group page (OK-21-0001), under age 19 selected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/OK-21-0001.pdf#page=14
+    - title: Oregon consolidated state plan, S32 (OR-13-0012-MM), under age 19 selected
+      href: https://www.oregon.gov/oha/HSD/Medicaid-Policy/StatePlans/Medicaid-State-Plan.pdf#page=1226
+    - title: Pennsylvania approved state plan S32 (PA-14-0046), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/PA/PA-14-0046.pdf#page=4
+    - title: Rhode Island approved state plan S32 (RI-13-0030-MM1), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/RI/RI-13-0030-MM1.pdf#page=5
+    - title: South Carolina approved state plan Mandatory Eligibility Groups page (SC-23-0002), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/SC-23-0002.pdf#page=9
+    - title: South Dakota approved state plan Adult Group page (SD-23-0003), under age 19 selected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/SD-23-0003.pdf#page=16
+    - title: Tennessee approved state plan Mandatory Eligibility Groups page (TN-23-0001), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/TN-23-0001.pdf#page=9
+    - title: Texas approved state plan Mandatory Eligibility Groups page (TX-23-0015), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/TX-23-0015.pdf#page=10
+    - title: Utah Medicaid Policy 348, Adult Expansion, section B
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/348_Adult_Expansion.htm
+    - title: Virginia approved state plan Adult Group page (VA-18-0004), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VA/VA-18-0004.pdf#page=13
+    - title: Vermont approved state plan S32 (VT-13-0002-MM1), under age 21 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/VT/VT-13-0002-MM1.pdf#page=24
+    - title: Washington approved state plan S32 (WA-13-0030-MM), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WA/WA-13-0030-MM.pdf#page=23
+    - title: Wisconsin BadgerCare Reform section 1115 demonstration approval (May 15, 2025), Table 1, childless adult population
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/wi-badgercare-reform-demo-approval-05152025.pdf#page=10
+    - title: West Virginia approved state plan S32 (WV-15-0006), under age 19 selected
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/WV/WV-15-0006.pdf#page=27
+    - title: Wyoming approved state plan Mandatory Eligibility Groups page (WY-23-0003), adult group not elected
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WY-23-0003.pdf#page=10
 # 42 CFR 435.119(c)(2) sets the age at under 19, unless the state covered
 # individuals under 20 or 21 under 42 CFR 435.222 on March 23, 2010, in
-# which case the higher age applies. Colorado and New Jersey are sourced
-# from their state plan S32 pages. The other states carry the federal
-# default of 19 and are not yet researched.
+# which case the higher age applies. Each state records its election on its
+# state plan's Adult Group page (S32). The comment above each state gives the
+# selection marked on the page cited for that state.
+# - "Sourced" states take the age selected on the page. The election rests on
+#   the state's coverage on March 23, 2010, so each state but Hawaii has one
+#   value from 2014, including states that adopted the adult group later.
+# - "Moot" states select "No" for the adult group on the cited page. Their
+#   plans carry no age election, and the value stays at the federal default
+#   of 19.
+# - New York takes the age in its statute, which is higher than the age its
+#   page selects. The value is provisional.
+# - Hawaii takes the age on its page until its administrative rule set a
+#   lower age, effective 2016-11-10. The model reads the age at the start of
+#   each year, so 2017 is the first year at the lower age.
+# - In Alaska, Arkansas, Colorado, Delaware and Nebraska a state rule reaches
+#   only younger children than the age the page selects. The value follows
+#   the page.
+# - Utah covers the adult group under a section 1115 demonstration and not
+#   under its state plan, so its age comes from the state's policy manual.
+# - Wisconsin's state plan does not elect the adult group. Its section 1115
+#   demonstration covers childless adults to 100% of the poverty line, so
+#   the age applies there and comes from the demonstration's terms.
+# Sourced: Alaska's S32 page, effective 2015-09-01, selects "Under age 21".
+# Alaska's MAGI Medicaid Manual 816-1 D applies the requirement to "dependent
+# children", defined as under 18, or 18 and a full-time student. The value
+# follows the page.
 AK:
-  2014-01-01: 19
+  2014-01-01: 21
+# Moot: Alabama's Mandatory Eligibility Groups page, effective 2023-01-01,
+# selects "No" for the adult group.
 AL:
   2014-01-01: 19
+# Sourced: Arkansas's S32 page selects "Under age 19". Arkansas's Medical
+# Services Policy Manual MS B-270 reads "under eighteen (18) years of age".
 AR:
   2014-01-01: 19
+# Sourced: Arizona's S32 page selects "Under age 19".
 AZ:
   2014-01-01: 19
+# Sourced: California's S32 page selects "Under age 19".
 CA:
   2014-01-01: 19
-# Sourced: Colorado's S32 page selects "Under age 19".
+# Sourced: Colorado's S32 page selects "Under age 19". 10 CCR 2505-10
+# 8.100.4.G.4.a applies the requirement to a "dependent child", defined as
+# under 18, or 18 and a full-time student.
 CO:
   2014-01-01: 19
+# Sourced: Connecticut's S32 page selects "Under age 21".
 CT:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: the District of Columbia's Adult Group page, effective 2022-10-01,
+# selects "Under age 21", as did the page it replaced.
 DC:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Delaware's S32 page selects "Under age 19". 16 Del. Admin. Code
+# 15400.3 applies the requirement to a "dependent child", defined as under 18,
+# or 18 and a full-time student.
 DE:
   2014-01-01: 19
+# Moot: Florida's Mandatory Eligibility Groups page, effective 2023-01-01,
+# selects "No" for the adult group.
 FL:
   2014-01-01: 19
+# Moot: Georgia's Mandatory Eligibility Groups page, effective 2023-01-01,
+# selects "No" for the adult group.
 GA:
   2014-01-01: 19
+# Sourced: Hawaii's S32 page selects "Under age 21". Hawaii Administrative
+# Rules 17-1718-10 had no child condition until the amendment effective
+# 2016-11-10, whose subsection (b) reads "a child under nineteen years of
+# age". The value follows the page, then the rule as Hawaii administers it.
+# The page still selects under 21.
 HI:
-  2014-01-01: 19
+  2014-01-01: 21
+  2016-11-10: 19
+# Sourced: Iowa's S32 page selects "Under age 21".
 IA:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Idaho's Adult Group page, effective 2020-01-01, selects "Under age
+# 19".
 ID:
   2014-01-01: 19
+# Sourced: Illinois's S32 page selects "Under age 19".
 IL:
   2014-01-01: 19
+# Sourced: Indiana's S32 page, effective 2015-04-01, selects "Under age 19",
+# as did the page it replaced.
 IN:
   2014-01-01: 19
+# Moot: Kansas's Mandatory Eligibility Groups page, effective 2023-01-01,
+# selects "No" for the adult group.
 KS:
   2014-01-01: 19
+# Sourced: Kentucky's S32 page selects "Under age 19".
 KY:
   2014-01-01: 19
+# Sourced: Louisiana's S32 page, effective 2016-07-01, selects "Under age 19".
 LA:
   2014-01-01: 19
+# Sourced: Massachusetts's S32 page selects "Under age 19".
 MA:
   2014-01-01: 19
+# Sourced: Maryland's S32 page, effective 2017-07-01, selects "Under age 21",
+# as did the page it replaced.
 MD:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Maine's Adult Group page, effective 2018-07-02, selects "Under age
+# 21".
 ME:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Michigan's S32 page, effective 2014-04-01, selects "Under age 19".
 MI:
   2014-01-01: 19
+# Sourced: Minnesota's S32 page selects "Under age 21".
 MN:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Missouri's Adult Group page, effective 2021-07-01, selects "Under
+# age 19".
 MO:
   2014-01-01: 19
+# Moot: Mississippi's S32 page selects "No" for the adult group.
 MS:
   2014-01-01: 19
+# Sourced: Montana's S32 page, effective 2016-01-01, selects "Under age 19".
 MT:
   2014-01-01: 19
+# Sourced: North Carolina's Adult Group page, effective 2023-12-01, selects
+# "Under age 21".
 NC:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: North Dakota's S32 page selects "Under age 21".
 ND:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Nebraska's Adult Group page, effective 2020-10-01, selects "Under
+# age 19". 477 NAC 29-002.03 applies the requirement to "dependent children",
+# defined as through 17, or 18 and a full-time student.
 NE:
   2014-01-01: 19
+# Sourced: New Hampshire's S32 page, effective 2014-07-01, selects "Under age
+# 19".
 NH:
   2014-01-01: 19
 # Sourced: New Jersey's S32 page selects "Under age 21".
 NJ:
   2014-01-01: 21
+# Sourced: New Mexico's S32 page selects "Under age 19".
 NM:
   2014-01-01: 19
+# Sourced: Nevada's S32 page selects "Under age 19".
 NV:
   2014-01-01: 19
+# Provisional: N.Y. Social Services Law 366(1)(b)(1)(v) reads "a dependent
+# child under twenty-one years of age", and the value follows it. New York's
+# S32 page (NY-13-0040-MM1) selects "Under age 19". New York's Medicaid
+# Reference Guide described all children under 21 as potentially eligible
+# before and after March 23, 2010. The approved 42 CFR 435.222 election in
+# force on that date was not located.
 NY:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Ohio's S32 page, effective 2017-01-01, selects "Under age 21", as
+# did the page it replaced.
 OH:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Oklahoma's Adult Group page, effective 2021-07-01, selects "Under
+# age 19".
 OK:
   2014-01-01: 19
+# Sourced: Oregon's S32 page selects "Under age 19".
 OR:
   2014-01-01: 19
+# Sourced: Pennsylvania's S32 page, effective 2015-01-01, selects "Under age
+# 21".
 PA:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Rhode Island's S32 page selects "Under age 19".
 RI:
   2014-01-01: 19
+# Moot: South Carolina's Mandatory Eligibility Groups page, effective
+# 2023-01-01, selects "No" for the adult group.
 SC:
   2014-01-01: 19
+# Sourced: South Dakota's Adult Group page, effective 2023-07-01, selects
+# "Under age 19".
 SD:
   2014-01-01: 19
+# Moot: Tennessee's Mandatory Eligibility Groups page, effective 2023-01-01,
+# selects "No" for the adult group.
 TN:
   2014-01-01: 19
+# Moot: Texas's Mandatory Eligibility Groups page, effective 2023-01-01,
+# selects "No" for the adult group.
 TX:
   2014-01-01: 19
+# Sourced: Utah Medicaid Policy 348, section B, reads "children under the age
+# of 19". Utah's state plan selects "No" for the adult group (UT-23-0007), and
+# Utah covers these adults under its section 1115 demonstration.
 UT:
   2014-01-01: 19
+# Sourced: Virginia's Adult Group page, effective 2019-01-01, selects "Under
+# age 21".
 VA:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Vermont's S32 page selects "Under age 21". The Adult Group page
+# that replaced it (VT-21-0002) selects the same age.
 VT:
-  2014-01-01: 19
+  2014-01-01: 21
+# Sourced: Washington's S32 page selects "Under age 19".
 WA:
   2014-01-01: 19
+# Sourced from the section 1115 demonstration: Wisconsin's Mandatory
+# Eligibility Groups page (WI-24-0005), effective 2024-01-01, selects "No"
+# for the adult group. Table 1 of the BadgerCare Reform demonstration's terms
+# covers childless adults, who "may have children, but do not qualify as a
+# parent or caretaker relative (e.g., either the children are not currently
+# living with them or those children living with them are 19 years of age or
+# older)".
 WI:
   2014-01-01: 19
+# Sourced: West Virginia's S32 page, effective 2015-07-01, selects "Under age
+# 19", as did the page it replaced.
 WV:
   2014-01-01: 19
+# Moot: Wyoming's Mandatory Eligibility Groups page, effective 2023-01-01,
+# selects "No" for the adult group.
 WY:
   2014-01-01: 19

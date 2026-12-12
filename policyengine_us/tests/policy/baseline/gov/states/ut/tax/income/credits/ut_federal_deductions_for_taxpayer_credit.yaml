@@ -800,3 +800,28 @@
     itemized_taxable_income_deductions: 90_000
   output:
     ut_federal_deductions_for_taxpayer_credit: 72_000
+
+- name: "Case 36: 2024 sales tax on a car purchase makes the filer a sales-tax elector"
+  # Sales taxes: $1,000 table + $9,000 on a car = $10,000 > $8,000 income tax,
+  # so the federal return deducts sales taxes: SALT = min($10,000, $10,000 cap).
+  # Reconstructed total: $6,000 charity + $10,000 SALT = $16,000.
+  # Sales-tax electors subtract nothing: Utah base = $16,000.
+  # Without the car the filer deducts income tax: $6,000 + $8,000 - $8,000.
+  period: 2024
+  input:
+    adjusted_gross_income: 100_000
+    state_code: UT
+    filing_status: JOINT
+    tax_unit_itemizes: true
+    charitable_deduction: 6_000
+    real_estate_taxes: 0
+    state_withheld_income_tax: 8_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    major_purchase_sales_tax: 9_000
+    itemized_taxable_income_deductions: 0
+  output:
+    state_and_local_sales_or_income_tax: 10_000
+    salt_deduction: 10_000
+    ut_federal_deductions_for_taxpayer_credit: 16_000

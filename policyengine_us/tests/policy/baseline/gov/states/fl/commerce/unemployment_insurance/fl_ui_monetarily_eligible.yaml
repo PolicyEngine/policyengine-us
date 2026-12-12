@@ -1,0 +1,277 @@
+# Fla. Stat. § 443.111(2) and § 443.091(1)(g).
+
+# $3,399 < $3,400, even though $3,399 >= 1.5 * $2,000 = $3,000.
+- name: Base period wages one dollar below minimum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 2_000
+    fl_ui_base_period_wages: 3_399
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: false
+
+# Two quarters, $3,400 >= $3,400 and $3,400 >= 1.5 * $2,000 = $3,000.
+- name: Base period wages at minimum
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 2_000
+    fl_ui_base_period_wages: 3_400
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: true
+
+# $5,999 < 1.5 * $4,000 = $6,000, despite $5,999 >= $3,400.
+- name: Base period wages one dollar below high quarter multiplier
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 4_000
+    fl_ui_base_period_wages: 5_999
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: false
+
+# $6,000 = 1.5 * $4,000 and exceeds $3,400, with two quarters of wages.
+- name: Base period wages exactly 1.5 times high quarter wages
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 4_000
+    fl_ui_base_period_wages: 6_000
+    fl_ui_quarters_with_wages: 2
+  output:
+    fl_ui_monetarily_eligible: true
+
+# One quarter < two required; all wages in the high quarter also fail
+# the multiplier test ($4,000 < 1.5 * $4,000 = $6,000).
+- name: Wages in only one quarter
+  period: 2026
+  input:
+    state_code: FL
+    fl_ui_high_quarter_wages: 4_000
+    fl_ui_base_period_wages: 4_000
+    fl_ui_quarters_with_wages: 1
+  output:
+    fl_ui_monetarily_eligible: false
+
+# Default zero base period wages and zero quarters fail the statutory minima.
+- name: No covered wages supplied
+  period: 2026
+  input:
+    state_code: FL
+  output:
+    fl_ui_monetarily_eligible: false
+
+# Wage record consistency across the four-quarter base period.
+- name: Zero high quarter with fixture base period wages
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 0
+        fl_ui_base_period_wages: 20_000
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # Four quarters and B = $20,000 meet Q >= 2, B >= $3,400 and B >= 1.5 x $0.
+    # H = $0 and B > 4 x $0 violate the wage identities. Each gated benefit is $0.
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui_weekly_payable: 0
+    fl_ui: 0
+
+- name: Zero high quarter with high base period wages
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 0
+        fl_ui_base_period_wages: 100_000
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # Four quarters and B = $100,000 meet Q >= 2, B >= $3,400 and B >= 1.5 x $0.
+    # H = $0 and B > 4 x $0 violate the wage identities. Each gated benefit is $0.
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui_weekly_payable: 0
+    fl_ui: 0
+
+- name: Base period wages equal four times the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 10_400
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # B = 4 x $2,600 = $10,400, with wages in four quarters.
+    # WBA = floor($2,600 / 26) = $100.
+    # After the waiting week, UI = min(25 x $100, $2,600, $6,325, 12 x $100).
+    fl_ui_monetarily_eligible: true
+    fl_ui_weekly_benefit_amount: 100
+    fl_ui: 1_200
+
+- name: Base period wages one cent above four times the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 10_400.01
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # Q = 4 >= 2 and B = $10,400.01 exceeds $3,400 and 1.5 x $2,600 = $3,900.
+    # B exceeds 4H and Q x H by one cent. Eligibility gates each benefit to $0.
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui_weekly_payable: 0
+    fl_ui: 0
+
+- name: Base period wages at the two wage quarter maximum
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 5_200
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # B = Q x H = 2 x $2,600 = $5,200. WBA = floor($2,600 / 26) = $100.
+    # After the waiting week, UI = min(25 x $100, $1,300, $6,325, 12 x $100).
+    fl_ui_monetarily_eligible: true
+    fl_ui_weekly_benefit_amount: 100
+    fl_ui: 1_200
+
+- name: Base period wages one cent above the two wage quarter maximum
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 5_200.01
+        fl_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # Q = 2 and B = $5,200.01 exceeds $3,400 and 1.5 x $2,600 = $3,900.
+    # B <= $10,400 = 4H, but B > $5,200 = Q x H. Each gated benefit is $0.
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui_weekly_payable: 0
+    fl_ui: 0
+
+- name: Four quarters with wages fit in the base period
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 7_800
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # Q = 4 and $2,600 + $2,000 + $1,600 + $1,600 = $7,800.
+    # WBA = floor($2,600 / 26) = $100.
+    # After the waiting week, UI = min(25 x $100, $1,950, $6,325, 12 x $100).
+    fl_ui_monetarily_eligible: true
+    fl_ui_weekly_benefit_amount: 100
+    fl_ui: 1_200
+
+- name: Five quarters with wages exceed the base period
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 7_800
+        fl_ui_quarters_with_wages: 5
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # Q = 5 meets Q >= 2 and B = $7,800 exceeds $3,400 and $3,900 = 1.5H.
+    # B <= 4H = $10,400, but Q is one quarter over 4. Each gated benefit is $0.
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui_weekly_payable: 0
+    fl_ui: 0
+
+- name: Four equal high wage quarters fit with float32 cent rounding
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 41_666.67
+        fl_ui_base_period_wages: 166_666.68
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # B = 4 x $41,666.67 = $166,666.68. Float32 stores B as $166,666.6875,
+    # read as $166,666.69. The helper allows the one-cent difference.
+    # floor($41,666.67 / 26) = $1,602, capped at $275.
+    # After the waiting week, UI = min(25 x $275, $41,666.67, $6,325, 12 x $275).
+    fl_ui_monetarily_eligible: true
+    fl_ui_weekly_benefit_amount: 275
+    fl_ui: 3_300
+
+- name: Base-period wages two cents above four high quarters exceed the float32 allowance
+  period: 2026
+  input:
+    people:
+      person1:
+        fl_ui_high_quarter_wages: 41_666.67
+        fl_ui_base_period_wages: 166_666.70
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: FL
+  output:
+    # B >= $3,400 and >= 1.5 x $41,666.67, with wages in four quarters, so
+    # the statutory tests pass. Float32 stores B as $166,666.703125, read as
+    # $166,666.70, two cents above 4 x $41,666.67 and past the one-cent
+    # reading allowance, so consistency alone rejects the record.
+    fl_ui_monetarily_eligible: false
+    fl_ui_weekly_benefit_amount: 0
+    fl_ui: 0

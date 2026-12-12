@@ -143,45 +143,7 @@ class deductible_mortgage_interest_tax_unit(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        first_balance = tax_unit("first_home_mortgage_balance", period)
-        second_balance = tax_unit("second_home_mortgage_balance", period)
-        first_year = tax_unit("first_home_mortgage_origination_year", period)
-        second_year = tax_unit("second_home_mortgage_origination_year", period)
-        total_balance = first_balance + second_balance
-        total_interest = tax_unit("home_mortgage_interest_tax_unit", period)
-        points = add(
-            tax_unit,
-            period,
-            ["home_mortgage_points", "second_residence_mortgage_points"],
-        )
-
-        filing_status = tax_unit("filing_status", period)
-        p = parameters(period).gov.irs.deductions.itemized.interest.mortgage
-        grandfathered_debt, pre_tcja_debt, post_tcja_debt = _debt_by_vintage(
-            [first_balance, second_balance],
-            [first_year, second_year],
-            p.grandfathered_origination_year,
-            p.pre_tcja_origination_year,
-        )
-        limited_balance = _qualified_loan_limit(
-            grandfathered_debt,
-            pre_tcja_debt,
-            post_tcja_debt,
-            p.pre_tcja_cap[filing_status],
-            p.cap[filing_status],
-        )
-
-        # When no acquisition-debt balance is provided, assume the mortgage is
-        # within the statutory caps and fully deductible, rather than treating a
-        # $0 balance as making the interest entirely non-deductible.
-        deductible_share = np.ones_like(total_balance)
-        mask = total_balance > 0
-        deductible_share[mask] = np.minimum(
-            1, limited_balance[mask] / total_balance[mask]
-        )
-        # Publication 936, Table 1, line 13: deductible points are multiplied
-        # by the same line 14 fraction as the interest on line 13.
-        return (total_interest + points) * deductible_share
+        return mortgage_interest_within_caps(tax_unit, period, parameters)
 
 
 class non_deductible_mortgage_interest_tax_unit(Variable):
@@ -204,3 +166,52 @@ class non_deductible_mortgage_interest_tax_unit(Variable):
         )
         deductible_interest = tax_unit("deductible_mortgage_interest_tax_unit", period)
         return max_(0, total_interest + points - deductible_interest)
+
+
+def mortgage_interest_within_caps(
+    tax_unit, period, parameters, exclude_post_tcja_cap=False
+):
+    """Home mortgage interest and points within the acquisition-debt caps.
+
+    exclude_post_tcja_cap applies the $1,000,000 limit to all debt, for states
+    that exclude section 163(h)(3)(F).
+    """
+    first_balance = tax_unit("first_home_mortgage_balance", period)
+    second_balance = tax_unit("second_home_mortgage_balance", period)
+    first_year = tax_unit("first_home_mortgage_origination_year", period)
+    second_year = tax_unit("second_home_mortgage_origination_year", period)
+    total_balance = first_balance + second_balance
+    total_interest = tax_unit("home_mortgage_interest_tax_unit", period)
+    points = add(
+        tax_unit,
+        period,
+        ["home_mortgage_points", "second_residence_mortgage_points"],
+    )
+
+    filing_status = tax_unit("filing_status", period)
+    p = parameters(period).gov.irs.deductions.itemized.interest.mortgage
+    grandfathered_debt, pre_tcja_debt, post_tcja_debt = _debt_by_vintage(
+        [first_balance, second_balance],
+        [first_year, second_year],
+        p.grandfathered_origination_year,
+        p.pre_tcja_origination_year,
+    )
+    limited_balance = _qualified_loan_limit(
+        grandfathered_debt,
+        pre_tcja_debt,
+        post_tcja_debt,
+        p.pre_tcja_cap[filing_status],
+        p.pre_tcja_cap[filing_status]
+        if exclude_post_tcja_cap
+        else p.cap[filing_status],
+    )
+
+    # When no acquisition-debt balance is provided, assume the mortgage is
+    # within the statutory caps and fully deductible, rather than treating a
+    # $0 balance as making the interest entirely non-deductible.
+    deductible_share = np.ones_like(total_balance)
+    mask = total_balance > 0
+    deductible_share[mask] = np.minimum(1, limited_balance[mask] / total_balance[mask])
+    # Publication 936, Table 1, line 13: deductible points are multiplied
+    # by the same line 14 fraction as the interest on line 13.
+    return (total_interest + points) * deductible_share

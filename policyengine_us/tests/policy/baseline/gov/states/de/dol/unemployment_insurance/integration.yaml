@@ -1,0 +1,185 @@
+# Integration tests for Delaware Unemployment Insurance (de_ui), 2026.
+# References: 19 Del. C. §§ 3302(3), 3302(26), 3313(m), (o), (t), 3315(5),
+# 3315(6)a.; Delaware Division of Unemployment Insurance Claimant FAQs and UI
+# Claimant Handbook.
+# 2026 parameters: WBA = 1/46 of the 2 highest quarters, rounded down, in
+# [$20, $450]; eligibility BPW >= 36 x WBA (tolerance $180) and BPW >= $720;
+# MBA = min(26 x WBA, 50% x BPW); partial disregard = max($10, 50% x WBA);
+# no waiting week.
+
+- name: Case 1, single high earner at the maximum weekly benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        de_ui_high_quarter_wages: 16_000
+        de_ui_second_high_quarter_wages: 15_500
+        de_ui_base_period_wages: 60_000
+        de_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    people:
+      person1:
+        # floor(31,500 / 46) = 684; min(684, 450) = 450.
+        de_ui_unreduced_weekly_benefit_amount: 450
+        # 36 x 450 = 16,200 <= 60,000 and 60,000 >= 720.
+        de_ui_monetarily_eligible: true
+        de_ui_weekly_benefit_amount: 450
+        # min(26 x 450 = 11,700, 0.5 x 60,000 = 30,000) = 11,700.
+        de_ui_maximum_benefit_amount: 11_700
+        de_ui_weekly_payable: 450
+        # min(450 x 20 = 9,000, 11,700) = 9,000.
+        de_ui: 9_000
+
+- name: Case 2, low-wage worker whose maximum is half of base-period wages.
+  # Handbook Weekly Benefit Chart (file page 29): two-quarter wages of
+  # $5,980.00 to $6,025.99 give a $130 weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        de_ui_high_quarter_wages: 3_000
+        de_ui_second_high_quarter_wages: 2_980
+        de_ui_base_period_wages: 6_500
+        de_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 26
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    people:
+      person1:
+        # floor(5,980 / 46) = 130.
+        de_ui_unreduced_weekly_benefit_amount: 130
+        # 36 x 130 = 4,680 <= 6,500 and 6,500 >= 720.
+        de_ui_monetarily_eligible: true
+        de_ui_weekly_benefit_amount: 130
+        # min(26 x 130 = 3,380, 0.5 x 6,500 = 3,250) = 3,250.
+        de_ui_maximum_benefit_amount: 3_250
+        de_ui_weekly_payable: 130
+        # min(130 x 26 = 3,380, 3,250) = 3,250.
+        de_ui: 3_250
+
+- name: Case 3, married parent working part-time draws partial benefits for 40 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        de_ui_high_quarter_wages: 7_000
+        de_ui_second_high_quarter_wages: 6_800
+        de_ui_base_period_wages: 26_000
+        de_ui_gross_weekly_earnings: 260
+        weeks_unemployed: 40
+        is_tax_unit_dependent: false
+      person2:
+        age: 38
+        is_tax_unit_dependent: false
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: DE
+  output:
+    people:
+      person1:
+        # floor(13,800 / 46) = 300.
+        de_ui_unreduced_weekly_benefit_amount: 300
+        # 36 x 300 = 10,800 <= 26,000 and 26,000 >= 720.
+        de_ui_monetarily_eligible: true
+        # Delaware has no dependents' allowance, so the spouse and child do
+        # not change the weekly benefit amount.
+        de_ui_weekly_benefit_amount: 300
+        # min(26 x 300 = 7,800, 0.5 x 26,000 = 13,000) = 7,800.
+        de_ui_maximum_benefit_amount: 7_800
+        # Disregard = max(10, 0.5 x 300) = 150; 300 - (260 - 150) = 190.
+        de_ui_weekly_payable: 190
+        # min(190 x 40 = 7,600, 7,800) = 7,600; 40 weeks paid, more than 26.
+        de_ui: 7_600
+      person2:
+        # No base-period wages -> 0 < 720 -> ineligible.
+        de_ui_monetarily_eligible: false
+        de_ui: 0
+      person3:
+        de_ui_monetarily_eligible: false
+        de_ui: 0
+
+- name: Case 4, claimant with base-period wages below the $720 floor.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 22
+        de_ui_high_quarter_wages: 500
+        de_ui_second_high_quarter_wages: 219
+        de_ui_base_period_wages: 719
+        de_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 12
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: DE
+  output:
+    people:
+      person1:
+        # max(floor(719 / 46) = 15, 20) = 20.
+        de_ui_unreduced_weekly_benefit_amount: 20
+        # Shortfall = 720 - 719 = 1 <= 180, but 719 < 720 floor -> ineligible.
+        de_ui_monetarily_eligible: false
+        de_ui_weekly_benefit_amount: 0
+        de_ui_weekly_payable: 0
+        de_ui: 0
+
+- name: Case 5, same wages as Case 1 in a Texas household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        de_ui_high_quarter_wages: 16_000
+        de_ui_second_high_quarter_wages: 15_500
+        de_ui_base_period_wages: 60_000
+        de_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 20
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: TX
+  output:
+    people:
+      person1:
+        # defined_for = StateCode.DE -> ineligible and no benefit outside Delaware.
+        de_ui_monetarily_eligible: false
+        de_ui: 0

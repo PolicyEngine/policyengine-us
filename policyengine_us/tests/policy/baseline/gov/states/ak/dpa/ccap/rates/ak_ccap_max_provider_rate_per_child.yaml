@@ -1,7 +1,6 @@
 # ak_ccap_max_provider_rate_per_child: Person, float (USD), MONTH
 # Rate lookup: provider_type x care_schedule x region x age_group.
-# Rates from CCAP Provider Rate Schedule (Rev Dec 1 2021).
-# Examples (FT_MONTH, all amounts monthly):
+# Examples from the December 1, 2021 CCAP Provider Rate Schedule (FT_MONTH):
 #   Licensed center, Anchorage:  INFANT=1135 TODDLER=1148 PRESCHOOL=1019 SCHOOL_AGE=884
 #   Licensed center, Fairbanks:  INFANT=1342 TODDLER=1100 PRESCHOOL=900  SCHOOL_AGE=750
 #   Licensed center, Mat-Su:     INFANT=805  TODDLER=760  PRESCHOOL=706  SCHOOL_AGE=702
@@ -9,6 +8,86 @@
 #   Approved relative, Anch.:    INFANT=521  TODDLER=492  PRESCHOOL=440  SCHOOL_AGE=430
 #   Licensed group home, Anch.:  all 0 (Anchorage exception)
 #   Licensed group home, Aleutians East: same as center (1208/1107/886/914)
+
+- name: Licensed-center rates switch to the adopted schedule in December 2026.
+  # Licensed or Military Center columns, Anchorage (p. 1), Juneau (p. 2),
+  # and Sitka (p. 4) of the July 13, 2026 schedule adopted by 7 AAC 41.025(a).
+  # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
+  period: 2026
+  input:
+    people:
+      anchorage_full_month:
+        age: 0
+        ak_ccap_provider_type:
+          2026-11: LICENSED_CENTER
+          2026-12: LICENSED_CENTER
+        ak_ccap_care_schedule:
+          2026-11: FT_MONTH
+          2026-12: FT_MONTH
+      anchorage_full_day:
+        age: 0
+        ak_ccap_provider_type:
+          2026-11: LICENSED_CENTER
+          2026-12: LICENSED_CENTER
+        ak_ccap_care_schedule:
+          2026-11: FT_DAY
+          2026-12: FT_DAY
+        childcare_attending_days_per_month: 1
+      sitka_part_month:
+        age: 4
+        ak_ccap_provider_type:
+          2026-11: LICENSED_CENTER
+          2026-12: LICENSED_CENTER
+        ak_ccap_care_schedule:
+          2026-11: PT_MONTH
+          2026-12: PT_MONTH
+      juneau_part_day:
+        age: 8
+        ak_ccap_provider_type:
+          2026-11: LICENSED_CENTER
+          2026-12: LICENSED_CENTER
+        ak_ccap_care_schedule:
+          2026-11: PT_DAY
+          2026-12: PT_DAY
+        childcare_attending_days_per_month: 2
+    spm_units:
+      anchorage:
+        members: [anchorage_full_month, anchorage_full_day]
+      sitka:
+        members: [sitka_part_month]
+      juneau:
+        members: [juneau_part_day]
+    households:
+      anchorage:
+        members: [anchorage_full_month, anchorage_full_day]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+      sitka:
+        members: [sitka_part_month]
+        state_code: AK
+        county_str: SITKA_CITY_AND_BOROUGH_AK
+      juneau:
+        members: [juneau_part_day]
+        state_code: AK
+        county_str: JUNEAU_CITY_AND_BOROUGH_AK
+  output:
+    people:
+      anchorage_full_month:
+        ak_ccap_max_provider_rate_per_child:
+          2026-11: 1_135
+          2026-12: 1_400
+      anchorage_full_day:
+        ak_ccap_max_provider_rate_per_child:
+          2026-11: 69
+          2026-12: 91
+      sitka_part_month:
+        ak_ccap_max_provider_rate_per_child:
+          2026-11: 375
+          2026-12: 860
+      juneau_part_day:
+        ak_ccap_max_provider_rate_per_child:
+          2026-11: 58  # 2 days at $29
+          2026-12: 50  # 2 days at $25
 
 - name: Case 1, licensed center Anchorage preschool FT month.
   period: 2022-01

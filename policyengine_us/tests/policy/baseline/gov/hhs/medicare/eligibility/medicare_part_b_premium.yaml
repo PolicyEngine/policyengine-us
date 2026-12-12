@@ -270,12 +270,12 @@
     medicare_part_b_premium: 10_560
 
 - name: A Part A-only enrollee pays no Part B premium.
-  # $40,000 of interest is above the 135% FPL MSP limit, so with Part B
+  # A $40,000 pension is above the 135% FPL MSP limit, so with Part B
   # this person would pay the $185 standard premium: $2,220 a year.
   period: 2025
   input:
     age: 70
-    taxable_interest_income: 40_000
+    taxable_pension_income: 40_000
     medicare_part_b_enrolled: false
     state_code: TX
   output:
@@ -289,7 +289,7 @@
   period: 2025
   input:
     age: 70
-    taxable_interest_income: 40_000
+    taxable_pension_income: 40_000
     state_code: TX
   output:
     medicare_part_b_enrolled: true
@@ -303,7 +303,7 @@
   period: 2025
   input:
     age: 70
-    taxable_interest_income: 40_000
+    taxable_pension_income: 40_000
     medicare_part_b_enrolled: false
     health_insurance_premiums_without_medicare_part_b: 1_500
     state_code: TX
@@ -313,11 +313,11 @@
 
 - name: The state buy-in pays the standard premium for an SSI recipient above the MSP limits.
   # Reported SSI receipt in California, a Section 1634 state, gives Medicaid
-  # as an SSI recipient; $30,000 of interest is above 135% FPL, so no MSP.
+  # as an SSI recipient; a $30,000 pension is above 135% FPL, so no MSP.
   period: 2025
   input:
     age: 70
-    taxable_interest_income: 30_000
+    taxable_pension_income: 30_000
     receives_ssi: true
     state_code: CA
   output:

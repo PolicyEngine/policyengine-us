@@ -5,6 +5,13 @@ class used_aca_ptc(Variable):
     value_type = float
     entity = TaxUnit
     label = "Used ACA premium tax credit"
+    documentation = (
+        "ACA premium tax credit applied to the coverage family's selected "
+        "Marketplace plan premiums (lesser of aca_ptc and "
+        "aca_ptc_coverage_family_premium). Zero when the tax unit does not "
+        "enroll in Marketplace coverage unless an enrollment premium is "
+        "explicitly supplied."
+    )
     unit = USD
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/cfr/text/26/1.36B-3#d_1"

@@ -1,0 +1,14 @@
+description: California requires at least this amount in high quarter wages to establish monetary eligibility based on a single quarter under the Unemployment Insurance program.
+
+values:
+  1992-01-01: 1_300
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: California UI single-quarter minimum wages
+  reference:
+    - title: California Unemployment Insurance Code § 1281(a)(1), as amended by AB 798 (2007)
+      href: https://www.leginfo.ca.gov/pub/07-08/bill/asm/ab_0751-0800/ab_798_bill_20071005_chaptered.html
+    - title: California Employer's Guide (DE 44 Rev. 52, 4-26)
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/DE44.pdf#page=92

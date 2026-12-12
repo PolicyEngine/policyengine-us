@@ -12,7 +12,7 @@ PolicyEngine US models CHIP eligibility, per-capita benefit value, and household
 - They are age-eligible: under the state's CHIP age cap (typically 18 or 19), or pregnant in FCEP / standard-pregnant-person states.
 - Household MAGI (as a fraction of the federal poverty line) is at or below the state's CHIP income limit. Limits vary from ~190 % in Idaho to ~405 % in New York.
 - They are not income-eligible for Medicaid.
-- For the child and standard pregnancy routes, immigration status is eligible. Undocumented children pass only in New Jersey, from 2023, and in New York. The unborn-child (FCEP) route has no immigration test.
+- For the child and standard pregnancy routes, immigration status is eligible. Undocumented children pass in New York, and in the states that cover children below an age limit whatever their status: New Jersey, Rhode Island, Maine and Vermont from 2023, Connecticut from 2023 (under 13, and under 16 from 2025), Colorado from 2025, and Oregon from 2018 to 2023; Oregon's coverage from 2024 is in its Healthier Oregon variables. The unborn-child (FCEP) route has no immigration test.
 
 State-specific eligibility is driven by `parameters/gov/hhs/chip/child/income_limit.yaml`.
 

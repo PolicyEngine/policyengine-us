@@ -1,0 +1,51 @@
+- name: Official claimant guide example
+  period: 2026
+  input:
+    people:
+      claimant:
+        nd_ui_high_quarter_wages: 4_250
+        nd_ui_second_high_quarter_wages: 4_150
+        nd_ui_third_high_quarter_wages: 3_750
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # floor(($4,250 + $4,150 + $3,750 / 2) / 65) = floor($158.08) = $158.
+        nd_ui_weekly_benefit_amount: 158
+- name: Minimum WBA boundary
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 1_118, nd_ui_second_high_quarter_wages: 1_118, nd_ui_third_high_quarter_wages: 1_118}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # floor($2,795 / 65) = $43.
+        nd_ui_weekly_benefit_amount: 43
+- name: Maximum WBA for a claim effective at start of 2026
+  period: 2026
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 30_000, nd_ui_second_high_quarter_wages: 20_000, nd_ui_third_high_quarter_wages: 10_000}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # floor($55,000 / 65) = $846, capped at the $815 schedule in force on 2026-01-01.
+        nd_ui_weekly_benefit_amount: 815
+- name: Maximum WBA for a claim effective at start of 2025
+  period: 2025
+  input:
+    people:
+      claimant: {nd_ui_high_quarter_wages: 30_000, nd_ui_second_high_quarter_wages: 20_000, nd_ui_third_high_quarter_wages: 10_000}
+    households:
+      household: {members: [claimant], state_code: ND}
+  output:
+    people:
+      claimant:
+        # floor($55,000 / 65) = $846, capped at the $786 schedule in force on 2025-01-01 (from 2024-07-07).
+        nd_ui_weekly_benefit_amount: 786

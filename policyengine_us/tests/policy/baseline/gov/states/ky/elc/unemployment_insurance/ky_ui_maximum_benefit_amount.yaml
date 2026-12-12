@@ -1,0 +1,12 @@
+- name: Weeks cap is lesser
+  period: 2026
+  input: {state_code: KY, ky_ui_base_period_wages: 30_000}
+  output:
+    # WBA = round(357.69) = 358; min(16 * 358, 30,000 / 3) = 5,728.
+    ky_ui_maximum_benefit_amount: 5_728
+- name: One third cap is lesser but twelve week floor applies
+  period: 2026
+  input: {state_code: KY, ky_ui_base_period_wages: 3_000}
+  output:
+    # WBA = $39; max(min(16 * 39, 3,000 / 3), 12 * 39) = $624.
+    ky_ui_maximum_benefit_amount: 624

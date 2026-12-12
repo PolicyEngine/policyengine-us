@@ -1,0 +1,11 @@
+description: Alaska institutional Medicaid LTSS special income limit as a share of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  label: Alaska Medicaid LTSS special income limit rate
+  reference:
+    - title: Alaska Stat. § 47.07.020(b)(6)
+      href: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.07.020&secEnd=47.07.020
+    - title: 7 Alaska Admin. Code § 100.502(a)(4)
+      href: https://www.law.cornell.edu/regulations/alaska/7-AAC-100.502

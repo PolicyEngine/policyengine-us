@@ -15,7 +15,7 @@ class il_liheap_eligible(Variable):
         # For renters with heat included in rent, check additional requirement
         heat_in_rent = spm_unit("heat_expense_included_in_rent", period)
         rent = add(spm_unit, period, ["rent"])
-        income = add(spm_unit, period, ["irs_gross_income"])
+        income = spm_unit("il_liheap_countable_income", period)
 
         # If heat is included in rent, rent must exceed threshold percentage of income
         rent_threshold = income * p.rent_rate

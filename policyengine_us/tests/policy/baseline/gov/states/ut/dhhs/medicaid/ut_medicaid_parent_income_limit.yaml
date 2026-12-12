@@ -1,0 +1,118 @@
+# Utah R414-303-4(3) sets an inclusive $544/month PCR limit for size two.
+# https://rules.utah.gov/publicat/bulletin/2019/20190701/43796.htm
+# 2020 HHS poverty guideline: https://www.govinfo.gov/content/pkg/FR-2020-01-17/pdf/2020-00858.pdf#page=1
+# 42 CFR 435.603(d)(4) reserves the five-point disregard for the highest
+# MAGI standard. Utah's Adult Expansion group has a higher limit in 2020.
+# https://www.govinfo.gov/content/pkg/CFR-2020-title42-vol4/pdf/CFR-2020-title42-vol4-part435.pdf#page=41
+# https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ut-primary-care-network-amendment-appvl-12232019.pdf#page=1
+- name: Utah PCR 2020 qualifies at 544 dollars per month
+  period: 2020
+  absolute_error_margin: 0.000001
+  input: &size_two
+    people:
+      parent:
+        age: 30
+        employment_income: 6528
+        is_tax_unit_head: true
+      child: &dependent
+        age: 6
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+    spm_units:
+      unit:
+        members: [parent, child]
+    families:
+      unit:
+        members: [parent, child]
+    marital_units:
+      adult:
+        members: [parent]
+      minor:
+        members: [child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: UT
+  output:
+    # $544 x 12 / $17,240 (2020 HHS FPG).
+    ut_medicaid_parent_income_limit: [0.37865429, 0.37865429]
+    is_parent_for_medicaid: [true, false]
+
+- name: Utah PCR 2020 rejects 545 dollars per month without the disregard
+  period: 2020
+  absolute_error_margin: 0.000001
+  input:
+    <<: *size_two
+    people: &income_545
+      parent:
+        age: 30
+        employment_income: 6540
+        is_tax_unit_head: true
+      child: *dependent
+  output:
+    ut_medicaid_parent_income_limit: [0.37865429, 0.37865429]
+    is_parent_for_medicaid: [false, false]
+    medicaid_category: [ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+# Utah's March 2021 Table VII retains the $544 monthly standard.
+# 2021 HHS poverty guideline: https://www.govinfo.gov/content/pkg/FR-2021-02-01/html/2021-01969.htm
+# https://oepmanuals.dhhs.utah.gov/Obsolete/Obsolete_Tables/Obsolete_0122_-_TABLE_VII_-_Income_Limits_for_Medical_%26_Medicare_Cost-Sharing_Programs.htm
+- name: Utah PCR 2021 retains the size two dollar limit
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    <<: *size_two
+    people: *income_545
+  output:
+    # $544 x 12 / $17,420 (2021 HHS FPG).
+    ut_medicaid_parent_income_limit: [0.37474168, 0.37474168]
+    is_parent_for_medicaid: [false, false]
+
+# Utah's Jan-Feb and March 2026 Table VII list $544/month for size two PCR.
+# 2026 HHS poverty guideline: https://public-inspection.federalregister.gov/2026-00755.pdf#page=3
+# https://oepmanuals.dhhs.utah.gov/Obsolete/Obsolete_Tables/Obsolete_0326_-__Table_VII_-_Income_Limits_for_Medical__Medicare_Cost-Sharing_Programs.htm
+# https://oepmanuals.dhhs.utah.gov/Tables/TABLE_VII_-_Income_Limits_for_Medical_%26_Medicare_Cost-Sharing_Programs.htm
+# Utah Medicaid Policy Manual 440-5(C)(1)(b) excludes PCR from the disregard.
+# https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/440-5_Calculating_Income_for_MAGI-Based_Programs.htm
+- name: Utah PCR 2026 qualifies at the published size two boundary
+  period: 2026
+  absolute_error_margin: 0.000001
+  input: *size_two
+  output:
+    # $544 x 12 / $21,640 (2026 HHS FPG).
+    ut_medicaid_parent_income_limit: [0.30166359, 0.30166359]
+    is_parent_for_medicaid: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+- name: Utah PCR 2026 rejects one dollar above the published size two boundary
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    <<: *size_two
+    people: *income_545
+  output:
+    ut_medicaid_parent_income_limit: [0.30166359, 0.30166359]
+    is_parent_for_medicaid: [false, false]
+    medicaid_category: [ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+- name: Utah PCR 2026 routes a parent at 720 dollars per month to Adult Expansion
+  period: 2026
+  absolute_error_margin: 0.000001
+  input:
+    <<: *size_two
+    people:
+      parent:
+        age: 30
+        employment_income: 8640
+        is_tax_unit_head: true
+      child: *dependent
+  output:
+    # $720 > $544 PCR limit and < $2,399 Adult Expansion limit.
+    ut_medicaid_parent_income_limit: [0.30166359, 0.30166359]
+    is_parent_for_medicaid: [false, false]
+    medicaid_category: [ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]

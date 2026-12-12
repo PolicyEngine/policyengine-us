@@ -1,0 +1,26 @@
+- name: Meets every monetary test at each boundary
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 1_500
+    ky_ui_base_period_wages: 3_000
+    ky_ui_last_two_quarters_wages: 312
+  output:
+    # WBA = $39; $312 = 8 * $39, BPW = 2 * HQW, and outside HQ = $1,500.
+    ky_ui_monetarily_eligible: true
+- name: One dollar below high quarter minimum
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_499, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 312}
+  output: {ky_ui_monetarily_eligible: false}
+- name: One dollar below base period multiple
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 2_000, ky_ui_base_period_wages: 2_999, ky_ui_last_two_quarters_wages: 312}
+  output: {ky_ui_monetarily_eligible: false}
+- name: One dollar below outside high quarter minimum
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 2_000, ky_ui_base_period_wages: 3_499, ky_ui_last_two_quarters_wages: 312}
+  output: {ky_ui_monetarily_eligible: false}
+- name: One dollar below final two quarter test
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 1_500, ky_ui_base_period_wages: 3_000, ky_ui_last_two_quarters_wages: 311}
+  output: {ky_ui_monetarily_eligible: false}

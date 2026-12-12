@@ -7,15 +7,18 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: Oklahoma 529 Plan FAQ
-    href: https://www.oklahoma529.com/resources/faq/
-  - title: 2024 Oklahoma Form 511 Instructions
-    href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=16
+  - title: 68 O.S. § 2358, Oklahoma College Savings Plan deduction
+    href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - title: OAC 710:50-15-66(b)
+    href: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=63
+  - title: 2026 Form 511 instructions, Schedule 511-C line C3
+    href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf#page=20
 
 JOINT:
   2021-01-01: 20_000
 SURVIVING_SPOUSE:
-  2021-01-01: 20_000
+  # OAC 710:50-15-66(b) reserves the higher cap for married filing jointly.
+  2021-01-01: 10_000
 SINGLE:
   2021-01-01: 10_000
 HEAD_OF_HOUSEHOLD:

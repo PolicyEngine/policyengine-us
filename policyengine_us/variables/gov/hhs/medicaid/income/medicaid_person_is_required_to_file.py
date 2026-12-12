@@ -25,6 +25,8 @@ class medicaid_person_is_required_to_file(Variable):
         standard = parameters(period).gov.irs.deductions.standard
         filing_requirement = parameters(period).gov.irs.income.filing_requirement
         gross_income = person("medicaid_irs_gross_income", period)
+        if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+            gross_income = gross_income + max_(0, person("basic_income_person", period))
         # Earned income is figured as on the IRS dependent worksheet, which
         # sets the limited standard deduction the gross income test compares
         # against: W-2 box 1 wages (which leave out elective deferrals) plus

@@ -1,5 +1,5 @@
 description: Montana caps the individual disability income exclusion at this amount.
-values: 
+values:
   2017-01-01: 5_200
 
 metadata:
@@ -11,10 +11,14 @@ metadata:
   reference:
   - title: 2017 Montana Form 2 instructions, line 13, disability income exclusion
     href: https://revenuefiles.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2017_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=23
-  # Only the tax form instructions mentions this cap amount, yet the legal code does not mention the cap.
+  # The statute allows up to $100 a week of benefits; the $5,200 annual
+  # maximum in the instructions is 52 weeks at $100.
   - title: 2022 Montana form 2 individual income tax instructions, page 31, line 32
     href: https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2022_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=31
   - title: 2021 Montana form 2 individual income tax instructions, page 29, line 33
     href: https://www.zillionforms.com/2021/I7184008043.PDF#page=29
   - title: Montana disability income exclusion rule 42.15.217 - (1), (a)
     href: https://rules.mt.gov/gateway/RuleNo.asp?RN=42%2E15%2E217
+  # The statute is headed Montana Code Annotated 2021 despite the 2022 URL.
+  - title: Former MCA 15-30-2110(10) (2021), exclusion of up to $100 a week
+    href: https://mca.legmt.gov/bills/2022/mca/title_0150/chapter_0300/part_0210/section_0100/0150-0300-0210-0100.html

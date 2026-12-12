@@ -3236,3 +3236,119 @@
         state_code: "NH"
   output:
     nh_fap: 635
+
+# Manual page 76 example with the FY2027 plan's room count (item 2.5, page 9). Two
+# adults with 45,120 of wages: 45,120 / 21,640 = 208.5% of the 2026 guideline, above
+# the 175% bound and within the 63,702 limit, band F. Single family, Coos County
+# (7,672 degree days), oil, no bill. Six rooms:
+# 2000 * 6 * 7672 / 1,000,000 * 28.881 / .78 = 3408.85, below 3,500, tier BB, 800.
+# Seven rooms: 2000 * 7 * 7672 / 1,000,000 * 28.881 / .78 = 3976.99, tier AA, 825.
+# Both households report four bedrooms, which alone would give 2272.56 (tier BB).
+- name: "Case 100, the room count moves a household across the 3500 tier AA threshold."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+      person2:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+      person3:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+      person4:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 22_560
+    spm_units:
+      spm_unit1:
+        members: ["person1", "person2"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "SINGLE_FAMILY_OR_MODULAR"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 0
+      spm_unit2:
+        members: ["person3", "person4"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "SINGLE_FAMILY_OR_MODULAR"
+        heat_expense_included_in_rent: false
+        fuel_oil_expense: 0
+    households:
+      household1:
+        members: ["person1", "person2"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 4
+        rooms: 6
+      household2:
+        members: ["person3", "person4"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 4
+        rooms: 7
+  output:
+    nh_fap_heating_cost: [3_408.846646, 3_976.987754]
+    nh_fap: [800, 825]
+
+# A heat-in-rent renter in a one-bedroom apartment with a kitchen and a living room
+# (three rooms) and no bill. Coos County, oil, apartment factor 1400:
+# 1400 * 3 * 7672 / 1,000,000 * 28.881 / .78 = 1193.10, tier CC. Income of 10,000 is
+# band A. CC/A 1,460 * 0.625 = 912.5, rounded up to 913. Without the room count,
+# the one-bedroom fallback gives 397.70, tier DD: 750 * 0.625 = 468.75, paid as 469.
+- name: "Case 101, a heat-in-rent renter's room count raises the cost tier from DD to CC."
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+      person2:
+        age: 40
+        immigration_status: "CITIZEN"
+        ssi: 0
+        employment_income: 10_000
+    spm_units:
+      spm_unit1:
+        members: ["person1"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "APARTMENT_CONDO_OR_DUPLEX"
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: false
+      spm_unit2:
+        members: ["person2"]
+        nh_fanf: 0
+        heating_type: "FUEL_OIL"
+        nh_fap_dwelling_type: "APARTMENT_CONDO_OR_DUPLEX"
+        heat_expense_included_in_rent: true
+        receives_housing_assistance: false
+    households:
+      household1:
+        members: ["person1"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 1
+        rooms: 3
+      household2:
+        members: ["person2"]
+        state_code: "NH"
+        county_str: "COOS_COUNTY_NH"
+        bedrooms: 1
+  output:
+    nh_fap_heating_cost: [1_193.096326, 397.698775]
+    nh_fap_eligible: [true, true]
+    nh_fap: [913, 469]

@@ -435,6 +435,19 @@
   output:
     id_deductions: 16_100
 
+- name: Idaho 2026 floors a directly supplied negative charitable contribution base
+  period: 2026
+  # 60% x max(0, -$1,000) = $0, so none of the $1,000 gift is deductible.
+  # The Idaho standard deduction is $16,100 + $0 = $16,100.
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    positive_agi: -1_000
+    charitable_cash_donations: 1_000
+  output:
+    id_deductions: 16_100
+
 - name: Idaho 2026 floors negative raw charitable cash donations
   period: 2026
   input:

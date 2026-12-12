@@ -1,0 +1,42 @@
+- name: Lowest ratio always receives ten weeks
+  # $2500 / $2000 = 1.25; statutory first row = 10 weeks.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 2000
+    id_ui_base_period_wages: 2500
+    id_ui_forecasted_unemployment_rate: 0.08
+  output:
+    id_ui_max_weeks: 10
+- name: Top ratio in 3 percent column
+  # $8000 / $2000 = 4.00; 26 weeks in the 8% column - 5 columns = 21.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 2000
+    id_ui_base_period_wages: 8000
+    id_ui_forecasted_unemployment_rate: 0.036
+  output:
+    id_ui_max_weeks: 21
+- name: Low ratio row floors at ten weeks in 3 percent column
+  # $10400 / $5200 = 2.00, row 1.9201 to 2.01; 13 weeks in the 8% column
+  # - 5 columns = 8, floored at the 10-week minimum.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5200
+    id_ui_base_period_wages: 10400
+    id_ui_forecasted_unemployment_rate: 0.036
+  output:
+    id_ui_max_weeks: 10
+- name: Same row in 7 percent column
+  # $10400 / $5200 = 2.00, row 1.9201 to 2.01; 13 weeks in the 8% column
+  # - 1 column = 12.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 5200
+    id_ui_base_period_wages: 10400
+    id_ui_forecasted_unemployment_rate: 0.07
+  output:
+    id_ui_max_weeks: 12

@@ -1,0 +1,44 @@
+# The federal pandemic waivers served free meals to every student in 2021 and
+# 2022 without approving anyone, so approval follows the tier without them.
+- name: Case 1, under the federal waivers only the income-tested free and reduced-price units are approved in 2022.
+  period: 2022
+  input:
+    state_code: [TX, TX, TX]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+    is_in_k12_school: [true, true, true]
+  output:
+    school_meal_tier: [FREE, FREE, FREE]
+    is_approved_for_free_or_reduced_price_school_meals: [true, true, false]
+
+- name: Case 2, outside the waivers approval follows free or reduced-price meal value in 2024.
+  period: 2024
+  input:
+    state_code: [TX, TX, TX]
+    school_meal_fpg_ratio: [0.5, 1.5, 3]
+    meets_school_meal_categorical_eligibility: [false, false, false]
+    is_in_k12_school: [true, true, true]
+  output:
+    school_meal_tier: [FREE, REDUCED, PAID]
+    is_approved_for_free_or_reduced_price_school_meals: [true, true, false]
+
+- name: Case 3, a categorically eligible unit above the income limits is approved under the waivers in 2021.
+  period: 2021
+  input:
+    state_code: TX
+    school_meal_fpg_ratio: 3
+    meets_school_meal_categorical_eligibility: true
+    is_in_k12_school: true
+  output:
+    is_approved_for_free_or_reduced_price_school_meals: true
+
+- name: Case 4, units that decline school meals or have no schoolchild are not approved under the waivers in 2022.
+  period: 2022
+  input:
+    state_code: [TX, TX]
+    school_meal_fpg_ratio: [0.5, 0.5]
+    meets_school_meal_categorical_eligibility: [false, false]
+    is_in_k12_school: [true, false]
+    takes_up_school_meals_if_eligible: [false, true]
+  output:
+    is_approved_for_free_or_reduced_price_school_meals: [false, false]

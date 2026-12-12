@@ -1,0 +1,139 @@
+description: States count a parent who works under the hours limit as a ground of deprivation for the Medicaid medically needy parent group, if this is true.
+metadata:
+  label: Medicaid medically needy deprivation by an unemployed parent
+  breakdown:
+    - state_code
+  unit: bool
+  period: year
+  reference:
+    - title: 42 CFR 435.4 - definition of dependent child, unemployment of at least one parent
+      href: https://www.law.cornell.edu/cfr/text/42/435.4
+    - title: Utah Medicaid Policy Manual 345-2 - Deprivation of Support
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm
+    - title: Utah Medicaid Policy Manual 350-2 (January 1, 2014 to February 28, 2015) - Deprivation of Support
+      href: https://oepmanuals.dhhs.utah.gov/Obsolete/Obsolete_300/Obsolete_0315_-_350-2_Deprivation_of_Support.htm
+    - title: "Arkansas DHS Medical Services Policy Manual, O-421 Unemployed Parent Medically Needy #page 416-418"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=416
+    - title: N.H. Admin. Rules He-W 828.03 - deprivation due to unemployment of the primary wage earner
+      href: https://gc.nh.gov/rules/state_agencies/he-w800.html
+    - title: N.D. Admin. Code § 75-02-02.1-19.1(3) - deprivation by employment under one hundred hours
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=25
+    - title: "477 NAC 24-005.04C as of January 1, 2014 - hundred-hour rule #page 9-10"
+      href: https://web.archive.org/web/20151116184351id_/http://www.sos.ne.gov/rules-and-regs/regsearch/Rules/Health_and_Human_Services_System/Title-477/Chapter-24.pdf#page=9
+
+# Only states that require deprivation (requires_deprivation.yaml) read this.
+# The ground is on where either parent's hours alone decide it.
+AK:
+  2015-01-01: false
+AL:
+  2015-01-01: false
+AR:
+  # Manual O-421 tests the principal wage earner's hours and work
+  # history, which the model cannot identify.
+  2015-01-01: false
+AZ:
+  2015-01-01: false
+CA:
+  2015-01-01: false
+CO:
+  2015-01-01: false
+CT:
+  2015-01-01: false
+DC:
+  2015-01-01: false
+DE:
+  2015-01-01: false
+FL:
+  2015-01-01: false
+GA:
+  2015-01-01: false
+HI:
+  2015-01-01: false
+IA:
+  2015-01-01: false
+ID:
+  2015-01-01: false
+IL:
+  2015-01-01: false
+IN:
+  2015-01-01: false
+KS:
+  2015-01-01: false
+KY:
+  2015-01-01: false
+LA:
+  2015-01-01: false
+MA:
+  2015-01-01: false
+MD:
+  2015-01-01: false
+ME:
+  2015-01-01: false
+MI:
+  2015-01-01: false
+MN:
+  2015-01-01: false
+MO:
+  2015-01-01: false
+MS:
+  2015-01-01: false
+MT:
+  2015-01-01: false
+NC:
+  2015-01-01: false
+ND:
+  # N.D.A.C. 75-02-02.1-19.1(3) allows this ground only to a family with
+  # income within the parent and caretaker relative group's levels.
+  2015-01-01: false
+NE:
+  # 477 NAC 24-005.04C, in force until March 13, 2018, tested both
+  # parents' hours in the month and the three months before it.
+  2015-01-01: false
+NH:
+  # He-W 828.03 tests the primary wage earner's hours and work history,
+  # which the model cannot identify.
+  2015-01-01: false
+NJ:
+  2015-01-01: false
+NM:
+  2015-01-01: false
+NV:
+  2015-01-01: false
+NY:
+  2015-01-01: false
+OH:
+  2015-01-01: false
+OK:
+  2015-01-01: false
+OR:
+  2015-01-01: false
+PA:
+  2015-01-01: false
+RI:
+  2015-01-01: false
+SC:
+  2015-01-01: false
+SD:
+  2015-01-01: false
+TN:
+  2015-01-01: false
+TX:
+  2015-01-01: false
+UT:
+  # Manual 345-2 counts a child as deprived when at least one parent
+  # works under 100 hours a month, from March 1, 2015. Manual 350-2
+  # tested the primary wage earner before that.
+  2015-01-01: false
+  2015-03-01: true
+VA:
+  2015-01-01: false
+VT:
+  2015-01-01: false
+WA:
+  2015-01-01: false
+WI:
+  2015-01-01: false
+WV:
+  2015-01-01: false
+WY:
+  2015-01-01: false

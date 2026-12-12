@@ -1,0 +1,35 @@
+description: Colorado estimates these bottled propane heating costs when included in rent under the Low-income Energy Assistance Program.
+HOUSE_MODULAR:
+  2025-11-01: 234
+  2026-11-01: 100
+MOBILE_HOME:
+  2025-11-01: 344
+  2026-11-01: 258
+DUPLEX_TRIPLEX_FOURPLEX:
+  2025-11-01: 119
+TOWNHOUSE:
+  2025-11-01: 119
+APARTMENT_CONDO:
+  2025-11-01: 192
+HOTEL_MOTEL:
+  2025-11-01: 192
+CABIN:
+  2025-11-01: 190
+  2026-11-01: 308
+TINY_HOME:
+  2025-11-01: 192
+CAMPER_RV:
+  2025-11-01: 249
+  2026-11-01: 260
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado LEAP bottled propane heating included in rent
+  breakdown:
+    - co_leap_dwelling_type
+  reference:
+    - title: Colorado 2026–27 LEAP Training Operations Manual, LEAP 2026–2027 Rates handout, Standard Amount for Heat in Rent, Propane Bottles column
+      href: https://drive.google.com/file/d/1Mi5cX6cmtm9u0hX1GkMFpg7M-bIzjg3J/view#page=6
+    - title: Colorado FY2026 LEAP benefit methodology and annual rates, LEAP 2025–2026 Rates handout, Standard Amount for Heat in Rent, Propane Bottles column
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heat-Crisis_2026.pdf#page=6

@@ -31,4 +31,12 @@ class nh_ssp_unearned_income_deemed_from_ineligible_parent(Variable):
         allocations = person(
             "ssi_ineligible_child_allocation_monthly", period
         ) * person("nh_ssp_ineligible_child", period)
-        return ssi_parental_deemed_income(person, period, parameters, allocations)
+        # New Hampshire counts the interest and dividends SSI excludes (Adult
+        # Assistance Manual 411), so the parents' stay in the income deemed.
+        return ssi_parental_deemed_income(
+            person,
+            period,
+            parameters,
+            allocations,
+            unearned=person("ssi_gross_unearned_income", period),
+        )

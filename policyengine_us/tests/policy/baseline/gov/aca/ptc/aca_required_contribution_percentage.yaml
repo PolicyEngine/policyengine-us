@@ -423,3 +423,46 @@
       0.096604, 0.0969, 0.0969,
       0.0969, 0.0969, 0,
     ]
+
+# Post-2027 projected tables: 26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc. 2014-37
+# sections 3-4, 90 FR 27074, and Rev. Proc. 2026-26 section 2, spliced from
+# 2027 using CMS NHE Projections 2025-2034 (Table 17 PHI excluding Medigap
+# per enrollee over Table 1 GDP per capita) through 2035 and gliding via the
+# 2026 Medicare Trustees' excess health cost growth from 2036 onward.
+
+- name: 2028 ACA contribution percentages follow CMS NHE Table 17 / Table 1 indexing.
+  # 2027 reference ratio: (9659 / 9222) / (97171 / 93752) = 1.01053397 ->
+  # [2.17%, 3.26%-4.35%, 4.35%-6.85%, 6.85%-8.75%, 8.75%-10.33%, 10.33%].
+  period: 2028
+  absolute_error_margin: 0.000001
+  input:
+    aca_magi_fraction: [1.00, 1.32, 1.33, 1.50, 2.00, 2.50, 3.00, 4.00, 4.01]
+  output:
+    aca_required_contribution_percentage: [
+      0.0217, 0.0217, 0.0326, 0.0435, 0.0685, 0.0875, 0.1033, 0.1033, 0,
+    ]
+
+- name: 2035 ACA contribution percentages follow the last CMS NHE projection year.
+  # 2034 reference ratio: (13155 / 9222) / (124127 / 93752) = 1.07740756 ->
+  # [2.32%, 3.48%-4.63%, 4.63%-7.30%, 7.30%-9.33%, 9.33%-11.01%, 11.01%].
+  period: 2035
+  absolute_error_margin: 0.000001
+  input:
+    aca_magi_fraction: [1.00, 1.32, 1.33, 1.50, 2.00, 2.50, 3.00, 4.00, 4.01]
+  output:
+    aca_required_contribution_percentage: [
+      0.0232, 0.0232, 0.0348, 0.0463, 0.073, 0.0933, 0.1101, 0.1101, 0,
+    ]
+
+- name: 2036 ACA contribution percentages glide using Trustees' excess health cost growth.
+  # Reference year 2035 excess rate glides 1/16 of the way from 2033-2034
+  # (0.9069%) to 1.043/1.036 - 1 (0.6757%) in 2050 (+0.8924%), ratio = 1.087022 ->
+  # [2.34%, 3.51%-4.67%, 4.67%-7.37%, 7.37%-9.41%, 9.41%-11.11%, 11.11%].
+  period: 2036
+  absolute_error_margin: 0.000001
+  input:
+    aca_magi_fraction: [1.00, 1.32, 1.33, 1.50, 2.00, 2.50, 3.00, 4.00, 4.01]
+  output:
+    aca_required_contribution_percentage: [
+      0.0234, 0.0234, 0.0351, 0.0467, 0.0737, 0.0941, 0.1111, 0.1111, 0,
+    ]

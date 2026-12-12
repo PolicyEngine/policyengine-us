@@ -130,6 +130,23 @@
     # allotment even above the net standard (CDSS ACL 13-32, note).
     meets_tanf_non_cash_net_income_test: true
 
+- name: Hawaii removes the BBCE net income test for both household types in February 2025
+  period: 2025
+  input:
+    state_code: [HI, HI]
+    age: [35, 65]
+    snap_net_income:
+      2025-01: [1500, 1500]
+      2025-02: [1500, 1500]
+  output:
+    is_tanf_non_cash_hheod:
+      2025-02: [false, true]
+    # Both exceed the FY 2025 net limit by $1,500 - $1,443 = $57.
+    # Hawaii DHS removes the BBCE net test effective February 1, 2025.
+    meets_tanf_non_cash_net_income_test:
+      2025-01: [false, false]
+      2025-02: [true, true]
+
 - name: Rhode Island household of four above the FY 2026 net standard fails the net income test.
   period: 2026-01
   input:

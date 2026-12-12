@@ -1,0 +1,188 @@
+# Tests for the Mississippi UI maximum benefit amount (Miss. Code Ann. § 71-5-507).
+# MBA = floor(min(26 x WBA, base period wages / 3)), computed to the next
+# lower dollar for benefit years effective on or after October 1, 1983.
+# § 71-5-507 covers "Any otherwise eligible individual", so the MBA is $0
+# unless the § 71-5-511(e) tests hold: BPW >= 40 x WBA, wages in at least 2
+# base-period quarters, HQW >= $780. Each case's quarter count fits its wages
+# (BPW <= quarters x HQW). Column D of MDES form UI-505.A (R-7/2009) lists
+# 26 x WBA (https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf; the $235 row
+# is on file page 2).
+
+- name: Case 1, 26 times the weekly benefit amount binds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 10_400
+        ms_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($2,600 / 26) = $100.
+        ms_ui_weekly_benefit_amount: 100
+        # Eligible: BPW $10,400 >= 40 x $100 = $4,000; HQW >= $780; 4 quarters
+        # (4 x $2,600 = $10,400).
+        # min(26 x $100 = $2,600, $10,400 / 3 = $3,466.67) = $2,600
+        # (chart column D 2600.00 on the $100 row).
+        ms_ui_maximum_benefit_amount: 2_600
+
+- name: Case 2, one-third of base period wages binds and rounds down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA $100. Eligible: BPW $4,000 >= 40 x $100 = $4,000; HQW >= $780;
+        # 2 quarters ($2,600 and $1,400).
+        # min(26 x $100 = $2,600, $4,000 / 3 = $1,333.33) = $1,333.33 -> floor $1,333.
+        ms_ui_maximum_benefit_amount: 1_333
+
+- name: Case 3, both limits equal.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 7_800
+        ms_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA $100. Eligible: BPW $7,800 >= $4,000; HQW >= $780; 3 quarters
+        # (3 x $2,600 = $7,800).
+        # min(26 x $100 = $2,600, $7,800 / 3 = $2,600) = $2,600.
+        ms_ui_maximum_benefit_amount: 2_600
+
+- name: Case 4, odd weekly benefit amount with the wage cap binding.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 3_000
+        ms_ui_base_period_wages: 4_700
+        ms_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($3,000 / 26) = floor(115.38) = $115.
+        ms_ui_weekly_benefit_amount: 115
+        # Eligible: BPW $4,700 >= 40 x $115 = $4,600; HQW >= $780; 2 quarters
+        # ($3,000 and $1,700).
+        # min(26 x $115 = $2,990, $4,700 / 3 = $1,566.67) = $1,566.67 -> floor $1,566.
+        ms_ui_maximum_benefit_amount: 1_566
+
+- name: Case 5, maximum weekly benefit amount gives the largest maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 6_110
+        ms_ui_base_period_wages: 24_000
+        ms_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($6,110 / 26) = $235. Eligible: BPW $24,000 >= 40 x $235
+        # = $9,400; HQW >= $780; 4 quarters ($17,890 over three quarters of at
+        # most $6,110 each, up to $18,330).
+        # min(26 x $235 = $6,110, $24,000 / 3 = $8,000) = $6,110
+        # (chart column D 6110.00 on the $235 row).
+        ms_ui_maximum_benefit_amount: 6_110
+
+- name: Case 6, high earner limited to 26 times the $235 maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 20_000
+        ms_ui_base_period_wages: 60_000
+        ms_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = min(floor($20,000 / 26) = $769, $235) = $235. Eligible: BPW
+        # $60,000 >= $9,400; HQW >= $780; 3 quarters (3 x $20,000 = $60,000).
+        # min(26 x $235 = $6,110, $60,000 / 3 = $20,000) = $6,110.
+        ms_ui_maximum_benefit_amount: 6_110
+
+- name: Case 7, maximum weekly benefit amount at its qualifying amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 6_110
+        ms_ui_base_period_wages: 9_400
+        ms_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA $235. Eligible: BPW $9,400 >= 40 x $235 = $9,400; HQW >= $780;
+        # 2 quarters ($6,110 and $3,290).
+        # min(26 x $235 = $6,110, $9,400 / 3 = $3,133.33) = $3,133.33 -> floor $3,133.
+        ms_ui_maximum_benefit_amount: 3_133
+
+- name: Case 8, wages in only one quarter give no maximum benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 10_000
+        ms_ui_base_period_wages: 10_000
+        ms_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = min(floor($10,000 / 26) = $384, $235) = $235.
+        ms_ui_weekly_benefit_amount: 235
+        # BPW $10,000 >= 40 x $235 = $9,400 and HQW >= $780, but 1 quarter < 2
+        # -> ineligible.
+        ms_ui_monetarily_eligible: false
+        # § 71-5-507 applies only to an otherwise eligible individual -> $0
+        # (without the gate, min($6,110, $10,000 / 3 = $3,333.33) -> $3,333).
+        ms_ui_maximum_benefit_amount: 0

@@ -4,6 +4,7 @@ values:
     - employment_income_before_lsr
     - self_employment_income_before_lsr
     - sstb_self_employment_income_before_lsr
+    - ma_tcap_roomer_and_boarder_income
 
 metadata:
   unit: list
@@ -12,5 +13,5 @@ metadata:
   reference:
     - title: Mass Legal Services, 2024 TAFDC Advocacy Guide, 62. What income is counted?
       href: https://www.masslegalservices.org/content/62-what-income-counted
-    - title: 106 CMR, § 704.210 - Types of Countable Income (A)
+    - title: 106 CMR, § 704.210 - Types of Countable Income (A), (F)
       href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-210

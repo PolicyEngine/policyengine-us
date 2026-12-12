@@ -33,10 +33,7 @@ def user_set_variables(sim, period=None):
     """
     names = set(sim.input_variables)
     keys = getattr(sim, "_user_input_keys", None) or ()
-    if hasattr(sim, "_get_visible_branch_names"):
-        branches = set(sim._get_visible_branch_names())
-    else:
-        branches = {getattr(sim, "branch_name", "default"), "default"}
+    branches = set(sim._get_visible_branch_names())
     names.update(
         name
         for name, branch, _period in keys

@@ -89,3 +89,108 @@
     other_medical_expenses: 14_000
   output:
     wi_itemized_deduction_credit_medical_expense_deduction: 0
+
+- name: Wisconsin allocates only insurance included in the federal medical subtotal
+  # 2025 Form 1 instructions, PDF pages 16-17, 35:
+  # https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=16
+  # Schedule 1, PDF page 4:
+  # https://www.revenue.wi.gov/TaxForms2025/2025-Form1.pdf#page=4
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 40_000
+        health_insurance_premiums: 6_000
+        other_medical_expenses: 19_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 500
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # Schedule A line 1: 6,000 + 19,000 = 25,000; exclude the child's 500.
+    itemized_medical_expenses: 25_000
+    # Schedule A line 4: 25,000 - 7.5% x 40,000 = 22,000.
+    medical_expense_deduction: 22_000
+    # Schedule SB line 6: min(6,000, 40,000) = 6,000.
+    wi_medical_care_insurance_subtraction: 6_000
+    # Worksheet lines 1-3: 6,000 / 25,000 = 0.24.
+    # Line 5: 22,000 x 0.24 = 5,280. Line 10: 22,000 - 5,280 = 16,720.
+    # Line 12: max(0, 5,280 - 6,000) = 0. Line 15: 16,720 + 0.
+    wi_itemized_deduction_credit_medical_expense_deduction: 16_720
+    # Wisconsin income: 40,000 - 6,000 = 34,000. The HOH row for
+    # [34,000, 34,500) in the standard deduction table gives 14,210.
+    wi_standard_deduction: 14_210
+    # Schedule 1: (16,720 - 14,210) x 5% = 125.50.
+    wi_itemized_deduction_credit_potential: 125.50
+
+- name: Wisconsin medical allocation is unchanged when only the filer pays premiums
+  # 2025 Form 1 instructions, PDF pages 16-17, 35 (as above).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 40_000
+        health_insurance_premiums: 6_000
+        other_medical_expenses: 19_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # Same Schedule A: 6,000 + 19,000; 25,000 - 0.075 x 40,000.
+    itemized_medical_expenses: 25_000
+    medical_expense_deduction: 22_000
+    # Schedule SB line 6: min(6,000, 40,000) = 6,000.
+    wi_medical_care_insurance_subtraction: 6_000
+    # Line 5: 22,000 x 6,000 / 25,000 = 5,280, all subtracted on line 12.
+    # Line 15: 22,000 - 5,280 + 0 = 16,720.
+    wi_itemized_deduction_credit_medical_expense_deduction: 16_720
+    # HOH standard deduction at Wisconsin income 40,000 - 6,000 = 34,000.
+    wi_standard_deduction: 14_210
+    # Schedule 1: (16,720 - 14,210) x 5% = 125.50.
+    wi_itemized_deduction_credit_potential: 125.50
+
+- name: Wisconsin uses the reported exclusion with a supplied Schedule A subtotal
+  # 2025 Form 1 instructions, PDF page 17, worksheet lines 1-15.
+  # Supply the worksheet's other amounts directly, independently of the
+  # derived self-employed deduction. The entered subtotal already excludes
+  # 1,000 of the filer's premiums and all dependent-paid ordinary premiums.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        health_insurance_premiums: 6_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        health_insurance_premiums: 500
+    tax_units:
+      family:
+        members: [parent, child]
+        itemized_medical_expenses: 25_000
+        itemized_medical_expenses_applied_exclusion: 1_000
+        medical_expense_deduction: 22_000
+        wi_medical_care_insurance_subtraction: 5_000
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # Line 1: 6,000 - 1,000 = 5,000. Line 3: 5,000 / 25,000 = 0.2.
+    # Line 5: 22,000 x 0.2 = 4,400. Line 10: 22,000 - 4,400 = 17,600.
+    # Line 12: max(0, 4,400 - 5,000) = 0. Line 15: 17,600 + 0.
+    wi_itemized_deduction_credit_medical_expense_deduction: 17_600

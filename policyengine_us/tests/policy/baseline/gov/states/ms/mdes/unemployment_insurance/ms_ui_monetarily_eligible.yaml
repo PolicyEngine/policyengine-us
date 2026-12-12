@@ -1,0 +1,174 @@
+# Tests for Mississippi UI monetary eligibility (Miss. Code Ann. § 71-5-511(e)).
+# Eligible when all three hold:
+#   base period wages >= 40 x WBA;
+#   wages in at least 2 base-period quarters;
+#   high-quarter wages >= 26 x $30 minimum WBA = $780.
+# Qualifying amounts cited as "chart" come from column C of MDES form
+# UI-505.A (R-7/2009), https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf
+# (file page 1 for weekly benefit amounts of $30-$123, file page 2 for
+# $124-$235).
+
+- name: Case 1, minimum claimant exactly at every threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 780
+        ms_ui_base_period_wages: 1_200
+        ms_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($780 / 26) = $30.
+        ms_ui_weekly_benefit_amount: 30
+        # BPW $1,200 >= 40 x $30 = $1,200 (chart qualifying amount 1200.00);
+        # HQW $780 >= 26 x $30 = $780; 2 quarters >= 2 -> eligible.
+        ms_ui_monetarily_eligible: true
+
+- name: Case 2, base period wages one dollar below 40 times the weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 780
+        ms_ui_base_period_wages: 1_199
+        ms_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = $30; BPW $1,199 < 40 x $30 = $1,200 -> ineligible.
+        ms_ui_monetarily_eligible: false
+
+- name: Case 3, high-quarter wages one dollar below $780.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 779
+        ms_ui_base_period_wages: 3_000
+        ms_ui_quarters_with_wages: 4
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # Four quarters of at most $779 total at most $3,116, so BPW $3,000 fits.
+        # HQW $779 < 26 x $30 = $780 -> ineligible (WBA computes to $29 < $30 -> 0).
+        ms_ui_weekly_benefit_amount: 0
+        ms_ui_monetarily_eligible: false
+
+- name: Case 4, wages in only one quarter.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 10_000
+        ms_ui_base_period_wages: 10_000
+        ms_ui_quarters_with_wages: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = min(floor($10,000 / 26) = $384, $235) = $235.
+        ms_ui_weekly_benefit_amount: 235
+        # BPW $10,000 >= 40 x $235 = $9,400 and HQW >= $780, but
+        # 1 quarter < 2 quarters -> ineligible.
+        ms_ui_monetarily_eligible: false
+
+- name: Case 5, maximum weekly benefit amount at its qualifying amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 6_110
+        ms_ui_base_period_wages: 9_400
+        ms_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($6,110 / 26) = $235.
+        ms_ui_weekly_benefit_amount: 235
+        # BPW $9,400 >= 40 x $235 = $9,400 (chart qualifying amount 9400.00);
+        # HQW $6,110 >= $780; 2 quarters -> eligible.
+        ms_ui_monetarily_eligible: true
+
+- name: Case 6, maximum weekly benefit amount one dollar below its qualifying amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 6_110
+        ms_ui_base_period_wages: 9_399
+        ms_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # BPW $9,399 < 40 x $235 = $9,400 -> ineligible.
+        ms_ui_monetarily_eligible: false
+
+- name: Case 7, mid-range claimant at the chart qualifying amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 4_000
+        ms_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = floor($2,600 / 26) = $100; BPW $4,000 >= 40 x $100 = $4,000
+        # (chart qualifying amount 4000.00); HQW >= $780; 3 quarters -> eligible.
+        ms_ui_weekly_benefit_amount: 100
+        ms_ui_monetarily_eligible: true
+
+- name: Case 8, mid-range claimant one dollar below the qualifying amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ms_ui_high_quarter_wages: 2_600
+        ms_ui_base_period_wages: 3_999
+        ms_ui_quarters_with_wages: 3
+    households:
+      household:
+        members: [person1]
+        state_code: MS
+  output:
+    people:
+      person1:
+        # WBA = $100; BPW $3,999 < 40 x $100 = $4,000 -> ineligible.
+        ms_ui_monetarily_eligible: false

@@ -1,0 +1,14 @@
+description: Washington permits preschool ECEAP enrollment as space is available through the Basic Food pathway during this period.
+values:
+  2021-07-25: false
+  2024-11-01: true
+  2025-07-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Washington preschool ECEAP Basic Food pathway in effect
+  reference:
+    - title: 'SHB 1945, section 3 #page 6-7'
+      href: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6
+    - title: 'ESSB 5752, sections 12, 19, 23 and 24 #page 13,16-17'
+      href: https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5752-S.SL.pdf#page=13

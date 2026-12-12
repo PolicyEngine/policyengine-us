@@ -15,8 +15,6 @@ class basic_health_program_family_tier_category(Variable):
     reference = "https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/state-rating"
 
     def formula(tax_unit, period, parameters):
-        state_code = tax_unit.household("state_code", period)
-
         person = tax_unit.members
         enrolled = person("basic_health_program_enrolled", period)
         dependent_child = person(
@@ -56,15 +54,11 @@ class basic_health_program_family_tier_category(Variable):
         two_plus_adults_with_children = (eligible_adult_count >= 2) & (
             eligible_child_count > 0
         )
-        ny_child_only = (
-            (state_code == state_code.possible_values.NY)
-            & (eligible_adult_count == 0)
-            & (eligible_child_count > 0)
-        )
+        child_only = (eligible_adult_count == 0) & (eligible_child_count > 0)
 
         return select(
             [
-                ny_child_only,
+                child_only,
                 one_adult_no_children,
                 two_plus_adults_no_children,
                 one_adult_with_children,

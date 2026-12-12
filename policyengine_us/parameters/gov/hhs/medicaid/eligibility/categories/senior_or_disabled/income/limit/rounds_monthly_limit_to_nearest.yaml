@@ -1,0 +1,134 @@
+description: The state rounds the monthly Medicaid income limit for aged, blind, or disabled people who do not receive SSI to the nearest whole dollar, if this is true.
+metadata:
+  unit: bool
+  period: year
+  label: Medicaid senior or disabled monthly income limit rounds to the nearest dollar
+  breakdown:
+  - state_code
+  reference:
+    - title: 42 U.S.C. 1396a(m)(2)(A) - income level "may not exceed a percentage (not more than 100 percent) of the official poverty line"
+      href: https://www.law.cornell.edu/uscode/text/42/1396a#m_2_A
+    - title: DC Department of Health Care Finance, Aged, Blind and Disabled (ABD) Individuals, 2024 monthly income thresholds ($1,703 for two, $2,152 for three) (archived August 11, 2024)
+      href: https://web.archive.org/web/20240811175650/https://dhcf.dc.gov/node/892152
+    - title: Florida DCF ESS Program Policy Manual, Appendix A-9, July 2023, MEDS-AD 88% FPL ($1,069 / $1,446) (archived July 12, 2024)
+      href: https://web.archive.org/web/20240712073536/https://myflfamilies.com/sites/default/files/2023-07/Appendix%20A-9%20SSI-Related%20Programs%20-%20Financial%20Eligibility%20Standards.pdf
+    - title: Hawaii Med-QUEST 2024 MAGI-Excepted Income Standards (Effective 02/04/2024), Optional Categorically Needy (Aged, Disabled) 100% ($1,443 / $1,958)
+      href: https://medquest.hawaii.gov/content/dam/formsanddocuments/resources/magi-and-magi-excepted-income-standard-charts/2024%20PPDO%20MAGI%20and%20MAGI-Excepted%20Income%20Standards%20CHART%202-20-24.pdf#page=2
+    - title: Illinois DHS WAG 25-03-02(2), 2024 Monthly Income Standards, AABD 100% FPL ($1,255 / $1,703; $2,152 for three) (archived July 15, 2024)
+      href: https://web.archive.org/web/20240715015033/https://www.dhs.state.il.us/page.aspx?item=21741
+    - title: Oklahoma Human Services Appendix C-1, Schedule VI, 100 percent of Federal Poverty Guidelines ($1,073 / $1,452 in 2021) (archived July 11, 2021)
+      href: https://web.archive.org/web/20210711044450/https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf
+
+# rounds_monthly_limit_down.yaml lists every state's method, its basis and the
+# years checked. No state has a written rule for rounding to the nearest
+# dollar. True here: Florida in 2023 (88%), by its chart.
+# DC (2023-2024), Hawaii (through 2024), Illinois (through 2024) and Oklahoma
+# (2021-2023) published their 100% standard to the nearest dollar, half a
+# dollar up ($1,133 for 1,132.50 in Illinois and Oklahoma in 2022), and their
+# charts are cited above. A standard rounded that way is above 1/12 of the
+# guideline whenever the cents reach 50, more than 42 U.S.C. 1396a(m)(2)(A)
+# allows, so their value is false and the limit keeps the cents.
+AK:
+  2018-01-01: false
+AL:
+  2018-01-01: false
+AR:
+  2018-01-01: false
+AZ:
+  2018-01-01: false
+CA:
+  2018-01-01: false
+CO:
+  2018-01-01: false
+CT:
+  2018-01-01: false
+DC:
+  2018-01-01: false
+DE:
+  2018-01-01: false
+FL:
+  2018-01-01: false
+  2023-01-01: true
+  2024-01-01: false
+GA:
+  2018-01-01: false
+HI:
+  2018-01-01: false
+IA:
+  2018-01-01: false
+ID:
+  2018-01-01: false
+IL:
+  2018-01-01: false
+IN:
+  2018-01-01: false
+KS:
+  2018-01-01: false
+KY:
+  2018-01-01: false
+LA:
+  2018-01-01: false
+MA:
+  2018-01-01: false
+MD:
+  2018-01-01: false
+ME:
+  2018-01-01: false
+MI:
+  2018-01-01: false
+MN:
+  2018-01-01: false
+MO:
+  2018-01-01: false
+MS:
+  2018-01-01: false
+MT:
+  2018-01-01: false
+NC:
+  2018-01-01: false
+ND:
+  2018-01-01: false
+NE:
+  2018-01-01: false
+NH:
+  2018-01-01: false
+NJ:
+  2018-01-01: false
+NM:
+  2018-01-01: false
+NV:
+  2018-01-01: false
+NY:
+  2018-01-01: false
+OH:
+  2018-01-01: false
+OK:
+  2018-01-01: false
+OR:
+  2018-01-01: false
+PA:
+  2018-01-01: false
+RI:
+  2018-01-01: false
+SC:
+  2018-01-01: false
+SD:
+  2018-01-01: false
+TN:
+  2018-01-01: false
+TX:
+  2018-01-01: false
+UT:
+  2018-01-01: false
+VA:
+  2018-01-01: false
+VT:
+  2018-01-01: false
+WA:
+  2018-01-01: false
+WI:
+  2018-01-01: false
+WV:
+  2018-01-01: false
+WY:
+  2018-01-01: false

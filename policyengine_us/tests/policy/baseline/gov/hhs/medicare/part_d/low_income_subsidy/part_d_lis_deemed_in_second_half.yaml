@@ -1,0 +1,186 @@
+- name: A July MSP participation determination carries into the next year.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled:
+      2025: true
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled:
+      2025: false
+      2026: false
+    ssi:
+      2025: 0
+      2026: 0
+    msp_eligible:
+      2025-07: true
+      2026: false
+    msp:
+      2025-07: 185
+      2026: 0
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # July is month 7, so 42 CFR 423.773(c)(2)(ii) carries eligibility to
+    # the next December. $50,000 > $16,590 + $1,500 = $18,090, so current
+    # means testing cannot qualify. Trustees Table IV.B9 gives 1 x $1,254.
+    part_d_lis_deemed_in_second_half:
+      2025: true
+    part_d_lis_eligible: true
+    part_d_lis: 1_254
+
+- name: June MSP participation and July eligibility alone give no carryover.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled:
+      2025: true
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled:
+      2025: false
+      2026: false
+    ssi:
+      2025: 0
+      2026: 0
+    msp_eligible:
+      2025-06: true
+      2025-07: true
+      2026: false
+    msp:
+      2025-06: 185
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # June is month 6 and current resources exceed $16,590 + $1,500 = $18,090.
+    # The 2026 payment is 0 x $1,254 = $0.
+    part_d_lis_deemed_in_second_half:
+      2025: false
+    part_d_lis_eligible: false
+    part_d_lis: 0
+
+- name: An annual MSP total alone leaves second-half participation unconfirmed.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled:
+      2025: true
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled:
+      2025: false
+      2026: false
+    ssi:
+      2025: 0
+      2026: 0
+    msp_eligible:
+      2026: false
+    msp:
+      2025: 185
+      2026: 0
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # $185 / 12 is about $15.42 per allocated month, with no known payment
+    # date. 42 CFR 423.773(c)(2)(ii) requires deeming between July and
+    # December for carryover. $50,000 > $16,590 + $1,500 = $18,090, so the
+    # 2026 award is 0 x $1,254 = $0 (Trustees Table IV.B9).
+    part_d_lis_deemed_in_second_half:
+      2025: false
+    part_d_lis: 0
+
+- name: A July MSP report retains its date alongside annual totals.
+  period: 2025
+  input:
+    people:
+      annual_only:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp: 185
+      july_reported:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 0
+        msp:
+          2025: 185
+          2025-07: 185
+    households:
+      annual_only:
+        members: [annual_only]
+        state_code: TX
+      july_reported:
+        members: [july_reported]
+        state_code: TX
+  output:
+    # The July array has $0 for the annual-only person, and Core allocates
+    # $185 / 11 to each remaining month. The dated $185 July payment leaves
+    # ($185 - $185) / 11 = $0 to allocate for the second person. Only the
+    # dated payment establishes second-half receipt under 42 CFR 423.773(c)(2)(ii).
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: An annual SSI total leaves second-half receipt unconfirmed.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: {2025: true, 2026: true}
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: {2025: false, 2026: false}
+    msp_eligible: {2025: false, 2026: false}
+    ssi: {2025: 500, 2026: 0}
+    part_d_lis_countable_income: 50_000
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # $500 confirms SSI receipt in 2025. The $500 / 12 monthly allocations
+    # supply no dates. Under 42 CFR 423.773(c)(2)(ii), no determination
+    # carries over. $50,000 exceeds both $23,940 (1.5 x $15,960) and
+    # $18,090 ($16,590 + $1,500), so the 2026 award is 0 x $1,254 = $0
+    # (Trustees Table IV.B9).
+    part_d_lis_automatic_enrollment: {2025: true}
+    part_d_lis_deemed_in_second_half: {2025: false}
+    part_d_lis_eligible: false
+    part_d_lis: 0
+
+- name: A July SSI report retains its date alongside annual totals.
+  period: 2025
+  input:
+    people:
+      annual_only:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: 500
+      july_reported:
+        medicare_enrolled: true
+        medicaid_enrolled: false
+        ssi: {2025: 500, 2025-07: 500}
+    households:
+      annual_only: {members: [annual_only], state_code: TX}
+      july_reported: {members: [july_reported], state_code: TX}
+  output:
+    # Core assigns $0 in July and $500 / 11 in each other month for the
+    # annual-only person. The dated $500 July payment leaves ($500 - $500)
+    # / 11 = $0 elsewhere for the second person. Only the latter has a
+    # second-half determination under 42 CFR 423.773(c)(2)(ii).
+    part_d_lis_deemed_in_second_half: [false, true]
+
+- name: Annual MSP evidence establishes current participation without carryover.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    ssi: 0
+    msp_eligible: false
+    msp: 185
+    bank_account_assets: 50_000
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # The $185 total establishes participation this year. Each $185 / 12
+    # allocation has an unknown date, so 42 CFR 423.773(c)(2)(ii) provides
+    # no carryover. Current deeming and Part D enrollment give 1 x $1,254
+    # = $1,254 (Trustees Table IV.B9).
+    part_d_lis_automatic_enrollment: true
+    part_d_lis_deemed_in_second_half: false
+    part_d_lis: 1_254

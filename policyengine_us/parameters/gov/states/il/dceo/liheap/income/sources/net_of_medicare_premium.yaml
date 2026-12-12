@@ -1,0 +1,27 @@
+description: Illinois counts these person-level benefits net of the Medicare Part B premium under the Low Income Home Energy Assistance Program.
+# 47 Ill. Adm. Code 100.30 names no Medicare premium. Plan section 1.9 ticks
+# "Excluding MediCare deduction" under Social Security. The DCEO procedures
+# manual has staff subtract the Medicare amount from the Social Security
+# award-letter benefit, and says "All Medicare deductions should not be counted
+# as income for Social Security-Exempt Pension Programs (for example: Railroad
+# Retirement, Teachers Retirement, etc.)". A teacher or other public pension
+# from work not covered by Social Security cannot be told apart inside
+# pension_income, so it counts in full.
+# Candidate: us-il:liheap-social-security-medicare-premium until registered.
+values:
+  2025-10-01:
+    - social_security
+    - railroad_benefits
+metadata:
+  unit: list
+  period: year
+  label: Illinois LIHEAP benefits counted net of the Medicare premium
+  reference:
+    - title: 47 Ill. Adm. Code 100.30, "Household Income"
+      href: https://www.ilga.gov/ftp/JCAR/AdminCode/047/047001000A00300R.html
+    - title: Illinois FY2026 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2026/state-plans/IL_Plan_2026.pdf#page=6
+    - title: Illinois FY2027 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2027/state-plans/IL_Plan_2027.pdf#page=6
+    - title: "DCEO Energy Assistance Program 2025 Procedures Manual, Income Documentation and Household Income instructions #page 56,74-75,85"
+      href: https://www.iacaanet.org/wp-content/uploads/2025/02/2025-Energy-Assistance-Procedures-Manual-with-Resource-Docs-and-Forms.pdf#page=56

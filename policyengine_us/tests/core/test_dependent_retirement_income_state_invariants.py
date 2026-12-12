@@ -79,6 +79,7 @@ RETIREMENT_INPUTS = [
     "taxable_ira_distributions",
     "taxable_401k_distributions",
     "taxable_403b_distributions",
+    "csrs_retirement_pay",
 ]
 
 # Military records, drawn for every person. North Carolina deducts the

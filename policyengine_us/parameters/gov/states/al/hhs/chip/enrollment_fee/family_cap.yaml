@@ -1,4 +1,4 @@
-description: Alabama caps the total ALL Kids annual enrollment fee per family at this amount, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line.
+description: Alabama caps the total ALL Kids annual enrollment fee per family at this amount, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line. Each finite threshold is the inclusive upper limit of the preceding tier, converted to monthly dollars and rounded up.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -8,16 +8,20 @@ metadata:
   reference:
     - title: Alabama ALL Kids Premiums and Copays
       href: https://www.alabamapublichealth.gov/allkids/premiums-and-copays.html
+    - title: Alabama ALL Kids Income Guidelines
+      href: https://www.alabamapublichealth.gov/allkids/income.html
+    - title: Alabama CHIP State Plan, Section 8.2.1
+      href: https://www.medicaid.gov/CHIP/Downloads/AL-23-0027-CC.pdf#page=97
 brackets:
   - threshold:
       2021-01-01: -.inf
     amount:
       2021-01-01: 0
   - threshold:
-      2021-01-01: 1.47
+      2021-01-01: 1.46
     amount:
       2021-01-01: 156
   - threshold:
-      2021-01-01: 1.59
+      2021-01-01: 1.56
     amount:
       2021-01-01: 312

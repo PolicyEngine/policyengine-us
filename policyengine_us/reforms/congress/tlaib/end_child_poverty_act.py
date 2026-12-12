@@ -116,15 +116,11 @@ def create_end_child_poverty_act() -> Reform:
 
 
 def create_end_child_poverty_act_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.congress.tlaib.end_child_poverty_act.in_effect"
+    ):
         return create_end_child_poverty_act()
-
-    p = parameters(period).gov.contrib.congress.tlaib.end_child_poverty_act
-
-    if p.in_effect:
-        return create_end_child_poverty_act()
-    else:
-        return None
+    return None
 
 
 end_child_poverty_act = create_end_child_poverty_act_reform(None, None, bypass=True)

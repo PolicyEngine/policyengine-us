@@ -1,0 +1,61 @@
+# MCL 421.27(d): 43% * 7,992 / 315 = 10.9097 weeks; min = 14.
+- name: Minimum weeks
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 7_992
+    mi_ui_weekly_benefit_amount: 315
+  output:
+    mi_ui_max_weeks: 14
+
+# 43% * 15,000 / 400 = 16.125 weeks; floor to 16.
+- name: Round down to whole week
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 15_000
+    mi_ui_weekly_benefit_amount: 400
+  output:
+    mi_ui_max_weeks: 16
+
+# 43% * 15,500 / 400 = 16.6625 weeks; floor to 16.5.
+- name: Round down to half week
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 15_500
+    mi_ui_weekly_benefit_amount: 400
+  output:
+    mi_ui_max_weeks: 16.5
+
+# 43% * 40,000 / 530 = 32.4528 weeks; max = 26.
+- name: Maximum weeks
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 40_000
+    mi_ui_weekly_benefit_amount: 530
+  output:
+    mi_ui_max_weeks: 26
+
+# A zero weekly benefit rate entails no payable weeks.
+- name: Zero weekly benefit rate
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 0
+    mi_ui_weekly_benefit_amount: 0
+  output:
+    mi_ui_max_weeks: 0
+
+# UIA "How Unemployment Benefits are Charged to Employers" example:
+# https://www.michigan.gov/leo/bureaus-agencies/uia/tools/fact-sheets/how-unemployment-benefits-are-charged-to-employers
+# 43% * 12,400 / 241 = 22.1244 weeks; floor to 22.
+- name: UIA employer charging example duration
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 12_400
+    mi_ui_weekly_benefit_amount: 241
+  output:
+    mi_ui_max_weeks: 22

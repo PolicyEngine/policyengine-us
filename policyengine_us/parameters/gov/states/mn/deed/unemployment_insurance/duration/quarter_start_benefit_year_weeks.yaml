@@ -1,0 +1,16 @@
+description: Minnesota allows this many weeks in a benefit year when the benefit account takes effect on the first day of a calendar quarter under the Unemployment Insurance program.
+
+values:
+  2015-08-02: 53
+
+metadata:
+  unit: week
+  period: year
+  label: Minnesota UI quarter start benefit year length
+  reference:
+    - title: Minnesota Statutes § 268.035, subd. 6
+      href: https://www.revisor.mn.gov/statutes/2026/cite/268.035#stat.268.035.6
+    - title: Minnesota DEED Your First Payment
+      href: https://uimn.org/applicants/howapply/first-payment/
+    - title: 2015 First Special Session Laws, ch. 1, art. 6, § 1
+      href: https://www.revisor.mn.gov/laws/2015/1/1/laws.2.2.0

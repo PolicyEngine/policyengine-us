@@ -1,0 +1,12 @@
+description: The Department of Health and Human Services counts a parent as unemployed for the Medicaid dependent child definition when working fewer than this number of hours a month.
+values:
+  2015-01-01: 100
+metadata:
+  label: Medicaid unemployed parent monthly hours limit
+  unit: hour
+  period: month
+  reference:
+    - title: 42 CFR 435.4 - definition of dependent child, working less than 100 hours per month
+      href: https://www.law.cornell.edu/cfr/text/42/435.4
+    - title: Utah Medicaid Policy Manual 345-2 - Deprivation of Support
+      href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm

@@ -1,0 +1,536 @@
+- name: Issue 9618 example — 21-year-old student dependent with $27,000 wages (2024 TX)
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 60_000
+        is_tax_unit_head: true
+      student:
+        age: 21
+        is_full_time_student: true
+        employment_income: 27_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # Parent's own return (HOH, $60,000 wages) is unchanged; student owes
+    # Single tax on $27,000 - $14,600 = $12,400 ($11,600*10% + $800*12% = $1,256).
+    income_tax: 3_741
+    dependent_standard_deduction: [0, 14_600]
+    dependent_taxable_income: [0, 12_400]
+    dependent_kiddie_tax_applies: [false, false]
+    dependent_income_tax: [0, 1_256]
+    spm_unit_federal_tax: 4_997
+
+- name: Alaska child with $1,000 PFD in 2027 owes $0 dependent income tax
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    dependent_standard_deduction: [0, 1_400]
+    dependent_taxable_income: [0, 0]
+    dependent_kiddie_tax_applies: [false, false]
+    dependent_income_tax: [0, 0]
+
+- name: Alaska child with $1,500 PFD in 2027 owes 10% on $100 above $1,400 deduction
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 8
+        ak_permanent_fund_dividend: 1_500
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    dependent_standard_deduction: [0, 1_400]
+    dependent_taxable_income: [0, 100]
+    dependent_kiddie_tax_applies: [false, false]
+    dependent_income_tax: [0, 10]
+
+- name: Alaska child with $2,000 PFD in 2027 owes 10% on $600 above $1,400 deduction
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 8
+        ak_permanent_fund_dividend: 2_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    dependent_taxable_income: [0, 600]
+    dependent_kiddie_tax_applies: [false, false]
+    dependent_income_tax: [0, 60]
+
+- name: Alaska child with $3,800 PFD in 2027 triggers Kiddie Tax at parent's 22% marginal rate
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 110_000
+        ak_permanent_fund_dividend: 3_800
+        is_tax_unit_head: true
+      child:
+        age: 8
+        ak_permanent_fund_dividend: 3_800
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    # Child TI = $3,800 - $1,400 = $2,400; NUI = $3,800 - $2,800 = $1,000.
+    # Remaining $1,400 taxed at child's 10% = $140; NUI $1,000 at parent's 22% = $220 -> $360.
+    dependent_standard_deduction: [0, 1_400]
+    dependent_taxable_income: [0, 2_400]
+    dependent_unearned_income: [0, 3_800]
+    dependent_kiddie_tax_applies: [false, true]
+    dependent_net_unearned_income: [0, 1_000]
+    dependent_income_tax: [0, 360]
+
+- name: Alaska child with $3,800 PFD and zero-taxable-income parent pays child's own 10% rate (IRC 1(g)(1) floor)
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 0
+        ak_permanent_fund_dividend: 3_800
+        is_tax_unit_head: true
+      child:
+        age: 8
+        ak_permanent_fund_dividend: 3_800
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    # Parent taxable_income = $0 (HOH std ded > $3,800). Child TI = $2,400 at 10% = $240.
+    dependent_kiddie_tax_applies: [false, true]
+    dependent_net_unearned_income: [0, 1_000]
+    dependent_income_tax: [0, 240]
+
+- name: Two Kiddie-Tax children stack net unearned income across parent's 12% to 22% bracket boundary
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        # 2027 HOH std deduction = $24,925; 12% top = $69,650 -> TI = $68,650 ($1,000 below 22%).
+        employment_income: 93_575
+        ak_permanent_fund_dividend: 0
+        is_tax_unit_head: true
+      child_1:
+        age: 10
+        ak_permanent_fund_dividend: 3_800
+        is_tax_unit_dependent: true
+      child_2:
+        age: 6
+        ak_permanent_fund_dividend: 3_800
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: AK
+  output:
+    # Each child has NUI = $1,000 -> total NUI = $2,000 stacked on parent's $68,650 TI:
+    # first $1,000 at 12% ($120) + next $1,000 at 22% ($220) = $340 allocable parental tax.
+    # Pro-rata 50% each = $170 + $140 (10% on $1,400) = $310 per child.
+    dependent_net_unearned_income: [0, 1_000, 1_000]
+    dependent_income_tax: [0, 310, 310]
+
+- name: Teenager with both wages and $3,800 PFD combines earned standard deduction and Kiddie Tax
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 120_000
+        ak_permanent_fund_dividend: 0
+        is_tax_unit_head: true
+      teen:
+        age: 16
+        employment_income: 5_000
+        ak_permanent_fund_dividend: 3_800
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: AK
+  output:
+    # 2027 earned addition = $500 -> std ded = $5,000 + $500 = $5,500.
+    # AGI = $8,800 -> TI = $3,300; unearned = $3,800 -> NUI = $1,000.
+    # Remaining $2,300 at 10% = $230 + $1,000 at parent's 22% = $220 -> $450.
+    dependent_standard_deduction: [0, 5_500]
+    dependent_taxable_income: [0, 3_300]
+    dependent_net_unearned_income: [0, 1_000]
+    dependent_income_tax: [0, 450]
+
+- name: Adult non-student dependent (age 20) with $5,000 interest is not subject to Kiddie Tax
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 200_000
+        is_tax_unit_head: true
+      adult_dep:
+        age: 20
+        is_full_time_student: false
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, adult_dep]
+    households:
+      household:
+        members: [parent, adult_dep]
+        state_code: TX
+  output:
+    # TI = $5,000 - $1,400 = $3,600; taxed at own 10% Single rate = $360 (not parent's 24%).
+    dependent_kiddie_tax_applies: [false, false]
+    dependent_taxable_income: [0, 3_600]
+    dependent_income_tax: [0, 360]
+
+- name: Child with $5,000 qualified dividends taxed at parent's 15% LTCG rate under Form 8615
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 150_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        qualified_dividend_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # TI = $5,000 - $1,400 = $3,600; NUI = $5,000 - $2,800 = $2,200 (all qualified dividends).
+    # Remaining $1,400 qualified dividends sit in child's 0% LTCG bracket -> $0.
+    # NUI $2,200 stacked on parent's ~$125k TI sits in parent's 15% LTCG bracket -> $330.
+    dependent_taxable_income: [0, 3_600]
+    dependent_net_unearned_income: [0, 2_200]
+    dependent_income_tax: [0, 330]
+
+- name: Taxable per-person $1,500 basic income taxes children on their own returns, not parents' AGI (2027 TX)
+  period: 2027
+  input:
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 1_500
+    gov.contrib.ubi_center.basic_income.taxable: true
+    people:
+      parent_1:
+        age: 38
+        employment_income: 50_000
+        is_tax_unit_head: true
+      parent_2:
+        age: 37
+        is_tax_unit_spouse: true
+      child_1:
+        age: 8
+        is_tax_unit_dependent: true
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent_1, parent_2, child_1, child_2]
+    households:
+      household:
+        members: [parent_1, parent_2, child_1, child_2]
+        state_code: TX
+  output:
+    basic_income: 6_000
+    basic_income_person: [1_500, 1_500, 1_500, 1_500]
+    filer_basic_income: 3_000
+    # Parents' AGI includes only their own $3,000, not the children's $3,000.
+    adjusted_gross_income: 53_000
+    dependent_adjusted_gross_income: [0, 0, 1_500, 1_500]
+    dependent_taxable_income: [0, 0, 100, 100]
+    dependent_income_tax: [0, 0, 10, 10]
+    medicaid_person_is_required_to_file: [true, true, true, true]
+
+- name: Taxable per-person $3,800 basic income triggers Form 8615 Kiddie Tax for child (2027 TX)
+  period: 2027
+  input:
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 3_800
+    gov.contrib.ubi_center.basic_income.taxable: true
+    people:
+      parent:
+        age: 40
+        employment_income: 110_000
+        is_tax_unit_head: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    basic_income: 7_600
+    filer_basic_income: 3_800
+    adjusted_gross_income: 113_800
+    dependent_adjusted_gross_income: [0, 3_800]
+    dependent_net_unearned_income: [0, 1_000]
+    dependent_income_tax: [0, 360]
+
+- name: Dependent mutual-fund capital gain distributions receive preferential LTCG rates
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 150_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        non_sch_d_capital_gains: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Child AGI = $5,000, std ded = $1,400 -> TI = $3,600, NUI = $2,200 (100% LTCG).
+    # Parent TI ~$125k -> 15% LTCG bracket: $2,200 * 15% = $330; child's remaining $1,400 LTCG at 0% = $0.
+    dependent_adjusted_gross_income: [0, 5_000]
+    dependent_taxable_income: [0, 3_600]
+    dependent_net_unearned_income: [0, 2_200]
+    dependent_income_tax: [0, 330]
+
+- name: Form 8615 carries parent's full uncapped LTCG into stacked calculation (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        long_term_capital_gains: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 2_300]
+    dependent_income_tax: [0, 480]
+
+- name: Dependent collectibles gains are taxed under the 28-percent rate schedule (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 350_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        long_term_capital_gains: 30_000
+        long_term_capital_gains_on_collectibles: 30_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 27_300]
+    dependent_income_tax: [0, 7_779]
+
+- name: Married-filing-separately parents use higher-taxable-income parent under IRC 1(g)(5)(B) (2025)
+  period: 2025
+  input:
+    people:
+      parent_1:
+        age: 40
+        employment_income: 40_000
+        is_tax_unit_head: true
+      parent_2:
+        age: 40
+        employment_income: 160_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    marital_units:
+      parents:
+        members: [parent_1, parent_2]
+      child_mu:
+        members: [child]
+    tax_units:
+      tu_1:
+        members: [parent_1, child]
+        filing_status: SEPARATE
+      tu_2:
+        members: [parent_2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [parent_1, parent_2, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 0, 2_300]
+    dependent_income_tax: [0, 0, 687]
+
+- name: Taxable basic income enters dependent Social Security taxability MAGI under IRC 86 (2025)
+  period: 2025
+  input:
+    gov.contrib.ubi_center.basic_income.taxable: true
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 20_000
+    people:
+      parent:
+        age: 40
+        employment_income: 50_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        social_security_retirement: 20_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_taxable_social_security: [0, 2_500]
+    dependent_adjusted_gross_income: [0, 22_500]
+
+- name: Taxable strike benefits count as unearned income for Form 8615 (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 16
+        employment_income: 20_000
+        taxable_strike_benefits: 5_000
+        taxable_interest_income: 5_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_net_unearned_income: [0, 7_300]
+
+- name: Married dependent keeps standard deduction when claimant's separate_filer_itemizes is set (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 100_000
+        is_tax_unit_head: true
+      child:
+        age: 20
+        employment_income: 5_000
+        is_tax_unit_dependent: true
+      child_spouse:
+        age: 20
+        employment_income: 5_000
+        is_tax_unit_dependent: true
+    marital_units:
+      parent_mu:
+        members: [parent]
+      child_mu:
+        members: [child, child_spouse]
+    tax_units:
+      tax_unit:
+        members: [parent, child, child_spouse]
+        separate_filer_itemizes: true
+    households:
+      household:
+        members: [parent, child, child_spouse]
+        state_code: TX
+  output:
+    dependent_standard_deduction: [0, 5_450, 5_450]

@@ -1,0 +1,122 @@
+description: States spend this amount per full-year equivalent full-benefit aged Medicaid enrollee (age 65 and older, prior to non-institutional adjustment).
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  label: Medicaid benefit spending per full-benefit aged FYE enrollee
+  breakdown:
+    - state_code
+  # Full-benefit enrollees column. Vermont is 0 (MACPAC Footnote 10 suppression); medicaid_cost_if_enrolled applies the state-to-national total ratio fallback and multiplies by aged_non_institutional_factor for non-Medicare aged enrollees.
+  reference:
+  # MACPAC MACStats (Feb 2026), Exhibit 22: Medicaid Benefit Spending Per
+  # Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023
+  # (EXHIBIT-22.-Medicaid-Benefit-Spending-Per-Full-Year-Equivalent-FYE-Enrollee-by-State-and-Eligibility-Group-FY-2023.xlsx,
+  # sha256 8f428ada2ec703f12a6e838aa0a90caa5b5f9137ef5ac05f68759ebd236528ce;
+  # MACSTATS_Feb2026_WEB_508.pdf file pages 69-71, sha256
+  # bcf8e0528d708aa2a9c89712ff06a34ea26d32bbca34d87363f86239e6c0be30).
+  # Projected backward (2013-2022) and forward (2024-2100) in
+  # uprating_extensions.py via unwinding-bridged CMS NHE medical-cost growth.
+  - title: "EXHIBIT 22. Medicaid Benefit Spending Per Full-Year Equivalent (FYE) Enrollee by State and Eligibility Group, FY 2023 | MACPAC #page 69-71"
+    href: https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69
+AK:
+  2023-01-01: 24_745.76
+AL:
+  2023-01-01: 27_220.19
+AR:
+  2023-01-01: 34_114.60
+AZ:
+  2023-01-01: 13_634.89
+CA:
+  2023-01-01: 17_606.72
+CO:
+  2023-01-01: 32_573.79
+CT:
+  2023-01-01: 45_674.91
+DC:
+  2023-01-01: 46_505.09
+DE:
+  2023-01-01: 43_870.29
+FL:
+  2023-01-01: 18_960.03
+GA:
+  2023-01-01: 23_766.74
+HI:
+  2023-01-01: 13_668.54
+IA:
+  2023-01-01: 33_740.94
+ID:
+  2023-01-01: 24_274.03
+IL:
+  2023-01-01: 23_952.87
+IN:
+  2023-01-01: 35_062.07
+KS:
+  2023-01-01: 41_082.21
+KY:
+  2023-01-01: 28_938.45
+LA:
+  2023-01-01: 20_951.74
+MA:
+  2023-01-01: 29_291.72
+MD:
+  2023-01-01: 41_248.18
+ME:
+  2023-01-01: 25_148.88
+MI:
+  2023-01-01: 23_628.84
+MN:
+  2023-01-01: 39_671.21
+MO:
+  2023-01-01: 27_153.26
+MS:
+  2023-01-01: 27_299.45
+MT:
+  2023-01-01: 23_689.07
+NC:
+  2023-01-01: 21_916.46
+ND:
+  2023-01-01: 45_324.88
+NE:
+  2023-01-01: 33_113.11
+NH:
+  2023-01-01: 49_177.72
+NJ:
+  2023-01-01: 28_649.62
+NM:
+  2023-01-01: 31_913.07
+NV:
+  2023-01-01: 23_526.05
+NY:
+  2023-01-01: 39_498.74
+OH:
+  2023-01-01: 33_422.59
+OK:
+  2023-01-01: 19_233.79
+OR:
+  2023-01-01: 42_499.34
+PA:
+  2023-01-01: 37_811.65
+RI:
+  2023-01-01: 11_492.90
+SC:
+  2023-01-01: 15_893.75
+SD:
+  2023-01-01: 33_834.05
+TN:
+  2023-01-01: 22_221.63
+TX:
+  2023-01-01: 24_874.14
+UT:
+  2023-01-01: 24_180.09
+VA:
+  2023-01-01: 32_946.65
+VT:
+  2023-01-01: 0
+WA:
+  2023-01-01: 34_857.87
+WI:
+  2023-01-01: 17_080.46
+WV:
+  2023-01-01: 39_941.85
+WY:
+  2023-01-01: 39_151.70

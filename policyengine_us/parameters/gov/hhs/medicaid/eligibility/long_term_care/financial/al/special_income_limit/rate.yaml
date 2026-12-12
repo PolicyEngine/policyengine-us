@@ -1,0 +1,12 @@
+description: Multiple of the individual SSI federal benefit rate used as the Alabama institutional Medicaid special income limit.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: Alabama Medicaid LTSS special income limit rate
+  reference:
+    - title: Ala. Admin. Code r. 560-X-25-.10(1), Institutional Income Criteria
+      href: https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.10
+    - title: Ala. Admin. Code r. 560-X-25-.11(2), 30-Day Institutional Requirement
+      href: https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.11

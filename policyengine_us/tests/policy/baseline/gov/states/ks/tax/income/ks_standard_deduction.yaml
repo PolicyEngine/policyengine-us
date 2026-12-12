@@ -24,3 +24,33 @@
     state_code: KS
   output:
     ks_standard_deduction: 6_850
+
+- name: 2026 federal surviving spouse takes the Kansas head of household standard deduction
+  period: 2026
+  input:
+    filing_status: SURVIVING_SPOUSE
+    aged_blind_count: 0
+    state_code: KS
+  output:
+    # 2026 booklet p.6: "If your federal filing status is Qualifying Widow(er)
+    # with Dependent Child, check the Head of Household box."
+    ks_standard_deduction: 6_180
+
+- name: 2026 elderly surviving spouse uses the head of household worksheet row
+  period: 2026
+  input:
+    filing_status: SURVIVING_SPOUSE
+    aged_blind_count: 1
+    state_code: KS
+  output:
+    # 2026 booklet p.6 worksheet, head of household with one box: $7,030.
+    ks_standard_deduction: 7_030
+
+- name: 2022 federal surviving spouse takes the Kansas head of household standard deduction
+  period: 2022
+  input:
+    filing_status: SURVIVING_SPOUSE
+    aged_blind_count: 0
+    state_code: KS
+  output:
+    ks_standard_deduction: 6_000

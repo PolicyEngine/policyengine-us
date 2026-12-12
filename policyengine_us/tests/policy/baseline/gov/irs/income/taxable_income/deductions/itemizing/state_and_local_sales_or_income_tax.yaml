@@ -1,0 +1,42 @@
+# Filers deduct the larger of state and local income taxes and, if they
+# elect it, state and local general sales taxes (Schedule A, line 5a).
+# The sales tax amount is the larger of actual receipts and the optional
+# table amount plus sales taxes on specified items.
+# 26 U.S.C. 164(b)(5)(A) and (H).
+# https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=3
+
+- name: Case 1, table plus a major purchase exceeds income taxes.
+  period: 2025
+  input:
+    state_withheld_income_tax: 2_500
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+    major_purchase_sales_tax: 1_500
+  output:
+    # max(2,500, 1,000 + 200 + 1,500).
+    state_and_local_sales_or_income_tax: 2_700
+
+- name: Case 2, income taxes exceed actual receipts.
+  period: 2025
+  input:
+    state_withheld_income_tax: 3_500
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+    actual_state_and_local_sales_tax: 3_000
+  output:
+    # max(3,500, max(1,200, 3,000)).
+    state_and_local_sales_or_income_tax: 3_500
+
+- name: Case 3, actual receipts exceed income taxes.
+  period: 2025
+  input:
+    state_withheld_income_tax: 2_500
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 200
+    actual_state_and_local_sales_tax: 3_000
+  output:
+    # max(2,500, max(1,200, 3,000)).
+    state_and_local_sales_or_income_tax: 3_000

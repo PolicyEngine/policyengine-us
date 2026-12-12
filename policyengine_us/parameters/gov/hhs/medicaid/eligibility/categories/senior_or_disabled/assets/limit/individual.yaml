@@ -40,6 +40,12 @@ metadata:
       href: https://health.mo.gov/care-providing/long-term-care/medicaid-resource-limitspenddown-amount
     - title: Missouri DHSS, Resource Limit/Spenddown Amount (effective July 1, 2025)
       href: https://health.mo.gov/care-providing/long-term-care/resource-limitspenddown-amount
+    - title: New York Social Services Law § 366(2)(a)(4) and (7)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: New York DOH GIS 25 MA/03, Attachment 1, 2025 Income and Resource Standards
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/25ma03_att1.pdf#page=1
+    - title: New York DOH GIS 26 MA/05, Attachment 1, 2026 Income and Resource Standards
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1
 
 # AR, OK and SC are omitted: uses_msp_limit sets their limit at the
 # Medicare Savings Program resource limit, so the formula ignores this
@@ -132,6 +138,9 @@ NM:
 NY:
   2015-01-01: 2_000
   2024-01-01: 31_175
+  # NY DOH GIS 25 MA/03 and 26 MA/05 publish the January 1 standards.
+  2025-01-01: 32_396
+  2026-01-01: 33_038
 NC:
   2015-01-01: 2_000
 ND:

@@ -1,0 +1,198 @@
+# Pennsylvania UI households from wage inputs to the annual benefit and total
+# unemployment compensation (no reported UC, so modeled pa_ui counts from 2026).
+
+# L&I benefit guide example: highest quarterly wages $7,500 on
+# "$7,488—$7,512 | $295 | $11,924"; base-year wages $12,000 >= $11,924; 26
+# credit weeks. Account $295 x 26 = $7,670. Full week $295 x 0.968 = $285.56 ->
+# $285. 27 weeks claimed - 1 waiting week = 26 paid: 26 x $285 = $7,410.
+- name: Single claimant, L&I example, full benefit year
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 27
+    households:
+      household:
+        members: [claimant]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_weekly_benefit_amount: 295
+        pa_ui_monetarily_eligible: true
+        pa_ui_max_weeks: 26
+        pa_ui_maximum_benefit_amount: 7_670
+        pa_ui_dependent_allowance: 0
+        pa_ui_weekly_compensation: 295
+        pa_ui_weekly_payable: 285
+        pa_ui: 7_410
+        total_unemployment_compensation: 7_410
+
+# Rate $393 ("$9,988—$10,012 | $393 | $15,893"); account $393 x 26 = $10,218.
+# Dependent spouse $5 + one child $3 = $8. Weekly ($393 + $8) x 0.968 =
+# $388.17 -> $388. 26 paid weeks (account charged 26 x $393 = $10,218; 26
+# allowance payments = $10,218 / $393): 26 x $388 = $10,088.
+- name: Claimant with a dependent spouse and one child
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 27
+      spouse:
+        age: 38
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child]
+    households:
+      household:
+        members: [claimant, spouse, child]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 8
+        pa_ui_weekly_payable: 388
+        pa_ui: 10_088
+        total_unemployment_compensation: 10_088
+      spouse:
+        pa_ui: 0
+      child:
+        pa_ui: 0
+
+# Both spouses qualify, with two children. The head ($393 rate) receives the
+# $8 allowance: 26 x $388 = $10,088. The spouse ($295 rate, $200 weekly
+# earnings) receives none (§ 404(e)(3): "only one of them"): PBC $88.50 -> $89;
+# $295 - ($200 - $89) = $184; $184 x 0.968 = $178.11 -> $178; 26 x $178 =
+# $4,628.
+- name: Both spouses claim, one full and one partial, with two children
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 10_000
+        pa_ui_base_period_wages: 28_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 27
+      spouse:
+        age: 38
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 27
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child1, child2]
+    households:
+      household:
+        members: [claimant, spouse, child1, child2]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 8
+        pa_ui_weekly_payable: 388
+        pa_ui: 10_088
+      spouse:
+        pa_ui_dependent_allowance: 0
+        pa_ui_weekly_compensation: 184
+        pa_ui_weekly_payable: 178
+        pa_ui: 4_628
+        total_unemployment_compensation: 4_628
+
+# Single parent of two children, $295 rate, $200 weekly earnings, 52 weeks
+# claimed (51 paid weeks possible). Compensation $184 charges the $7,670
+# account: floor($7,670 / $184) = 41 weeks, $126 left.
+# Weeks 1-26 (26 allowance payments = $7,670 / $295): ($184 + $8) x 0.968 =
+# $185.86 -> $185; 26 x $185 = $4,810.
+# Weeks 27-41: $184 x 0.968 = $178.11 -> $178; 15 x $178 = $2,670.
+# Week 42: $126 x 0.968 = $121.97 -> $121. Total $4,810 + $2,670 + $121 =
+# $7,601.
+- name: Single parent with partial earnings who exhausts the account
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 26
+        pa_ui_gross_weekly_earnings: 200
+        weeks_unemployed: 52
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2]
+    households:
+      household:
+        members: [claimant, child1, child2]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 8
+        pa_ui_weekly_payable: 185
+        pa_ui: 7_601
+        total_unemployment_compensation: 7_601
+
+# Rate $302 ("$7,663—$7,687 | $302 | $12,202") with two children: ($302 + $8)
+# x 0.968 = $300.08 -> $300, raised to the $302 floor of § 404(e)(4)(ii), which
+# counts the allowance in weekly compensation. 26 x $302 = $7,852.
+- name: Single parent at the reduction floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        pa_ui_high_quarter_wages: 7_663
+        pa_ui_base_period_wages: 13_000
+        pa_ui_credit_weeks: 26
+        weeks_unemployed: 27
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2]
+    households:
+      household:
+        members: [claimant, child1, child2]
+        state_code: PA
+  output:
+    people:
+      claimant:
+        pa_ui_dependent_allowance: 8
+        pa_ui_weekly_payable: 302
+        pa_ui: 7_852

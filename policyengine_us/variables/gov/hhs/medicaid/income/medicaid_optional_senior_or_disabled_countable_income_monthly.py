@@ -6,8 +6,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_total,
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
+    medicaid_senior_or_disabled_marital_unearned_income,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
+)
+from policyengine_us.variables.gov.states.il.dhs.aabd.income.expense._child_care_exemption import (
+    il_aabd_child_care_exemption,
 )
 
 
@@ -33,6 +39,15 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
         "https://www.law.cornell.edu/uscode/text/42/1395r#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        # Illinois MANG(AABD) unearned income, exemptions and employment expenses
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.330",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.335",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.340",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.360",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.362",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.370",
+        # Section 209(b) states deduct SSI payments from income
+        "https://www.law.cornell.edu/cfr/text/42/435.121",
     )
 
     def formula(person, period, parameters):
@@ -51,11 +66,15 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             0,
         )
 
-        total_unearned_income = add(
+        # A couple's unearned income is combined as SSI combines it. It holds
+        # the interest and dividends SSI excludes where the state counts them.
+        # A supplied ssi_marital_unearned_income is used as given.
+        total_unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
+            person, period
+        ) + add(
             person,
             period,
             [
-                "ssi_marital_unearned_income",
                 "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
                 "ssi_in_kind_support_and_maintenance_monthly",
             ],
@@ -82,6 +101,89 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             )
             / MONTHS_IN_YEAR
         )
+        # Illinois budgets MANG(AABD) income by its own rules (89 Ill. Adm. Code
+        # 120). 120.330(a) counts all unearned income not specified as exempt, so
+        # sources on SSI's list that AABD's list leaves out, such as pensions,
+        # count too. Rent counts as unearned: 120.360(b) limits earned income to
+        # wages and self-employment profits. A loss on one source is not income
+        # and does not reduce another. In-kind income does not count: "Unearned
+        # income in-kind shall be exempt" (120.340(b)). AABD's list includes SSI,
+        # which 42 CFR 435.121(f)(1)(i) deducts.
+        # NOTE: There is no input for actively managing a property, so a
+        # self-employed landlord's rent also counts as unearned.
+        gov = parameters(period).gov
+        il_aabd = gov.states.il.dhs.aabd.income
+        il_other_sources = [
+            source
+            for source in gov.ssa.ssi.income.sources.unearned
+            if source not in il_aabd.sources.earned
+            and source not in il_aabd.sources.unearned
+        ]
+        il_unearned = max_(
+            sum(
+                max_(add(person, period, [source]), 0)
+                for source in [
+                    *il_aabd.sources.unearned,
+                    *il_other_sources,
+                    "rental_income",
+                ]
+            )
+            - person("ssi", period),
+            0,
+        )
+        # A client has "only one $25.00 exemption" (120.335(a)(1)). It comes off
+        # income other than SSI, unearned first and then earnings.
+        il_flat = il_aabd.exemption.flat
+        il_flat_on_earnings = max_(il_flat - il_unearned, 0)
+        il_earnings = max_(
+            person("il_aabd_gross_earned_income", period)
+            - person("rental_income", period),
+            0,
+        )
+        # 120.370(a) exempts employment expenses. Child care is figured from
+        # costs before subsidies: childcare_expenses nets out child care
+        # subsidies, Pennsylvania's subsidy reads medical premiums, and those
+        # read the Medicare Part B premium and through it Medicaid's buy-in,
+        # so reading it here would make this variable depend on itself.
+        # NOTE: a family with a child care subsidy also has the subsidized
+        # part exempted.
+        il_other_expenses = add(
+            person,
+            period,
+            [
+                source
+                for source in il_aabd.exemption.sources
+                if source != "il_aabd_child_care_expense_exemption"
+            ],
+        )
+        il_child_care_costs = person.spm_unit.sum(
+            person("pre_subsidy_childcare_expenses", period)
+        )
+        il_child_care = il_aabd_child_care_exemption(
+            person, period, parameters, il_child_care_costs
+        )
+        il_expenses = il_other_expenses + il_child_care
+        # 120.362(b) exempts "the first $20.00 of gross earned income and one-half
+        # of the next $60.00" or, for blind people, "The first $85.00 of the gross
+        # earned income and one-half of the amount in excess of $85.00".
+        il_earned_exemption = where(
+            person("is_blind", period.this_year),
+            il_aabd.exemption.blind.calc(il_earnings),
+            il_aabd.exemption.elderly_or_disabled.calc(il_earnings),
+        )
+        il_own_countable = max_(il_unearned - il_flat, 0) + max_(
+            il_earnings - il_earned_exemption - il_expenses - il_flat_on_earnings,
+            0,
+        )
+        il_countable = where(
+            couple_computation,
+            person.marital_unit.sum(il_own_countable),
+            il_own_countable,
+        ) + person(
+            "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
+            period,
+        )
+        personal_countable = where(state == "IL", il_countable, personal_countable)
 
         # 22 CCR 50555.2 deducts person-paid premiums, Part B only when the
         # person pays it. From 12/2020 (ACWDL 20-18, 20-24) CA disregards Part B

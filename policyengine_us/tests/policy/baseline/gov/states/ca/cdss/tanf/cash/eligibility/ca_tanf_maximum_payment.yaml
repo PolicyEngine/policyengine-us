@@ -2,7 +2,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -12,7 +12,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -22,7 +22,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -32,7 +32,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -42,7 +42,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -52,7 +52,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -62,7 +62,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -72,7 +72,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -82,7 +82,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -92,7 +92,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -102,7 +102,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -112,7 +112,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -122,7 +122,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -132,7 +132,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -142,7 +142,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -152,7 +152,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -162,7 +162,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -172,7 +172,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -182,7 +182,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -192,7 +192,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -202,7 +202,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -212,7 +212,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -222,7 +222,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -232,7 +232,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -245,7 +245,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -256,7 +256,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -267,7 +267,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -278,7 +278,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -289,7 +289,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -300,7 +300,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -311,7 +311,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -322,7 +322,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -333,7 +333,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -344,7 +344,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -355,7 +355,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -366,7 +366,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -377,7 +377,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -388,7 +388,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: true
   output:
@@ -399,7 +399,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: false
   output:
@@ -410,7 +410,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
@@ -421,7 +421,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
     ca_tanf_exempt: false
   output:
@@ -432,8 +432,60 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
     ca_tanf_exempt: true
   output:
     ca_tanf_maximum_payment: 1_201 * 12
+
+- name: Case 19, single parent on SSI with two children gets the R1 exempt MAP for an AU of two.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+        receives_ssi: true
+      person2:
+        age: 8
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        ca_tanf_region1: true
+  output:
+    # The SSI parent is excluded from the AU (MPP 82-832.1(d)), leaving two
+    # children. The parent's SSI makes the AU exempt (MPP 89-110.22).
+    # Region 1 exempt MAP for 2 effective Oct 2024 (ACL 24-55): $1,039.
+    # Counting the parent would have used the MAP for 3: $1,314.
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_exempt: true
+    ca_tanf_maximum_payment: 1_039 * 12
+
+- name: Case 20, same family with the parent not on SSI gets the R1 non-exempt MAP for three.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 8
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        ca_tanf_region1: true
+  output:
+    # Region 1 non-exempt MAP for 3 effective Oct 2024 (ACL 24-55): $1,175.
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf_exempt: false
+    ca_tanf_maximum_payment: 1_175 * 12

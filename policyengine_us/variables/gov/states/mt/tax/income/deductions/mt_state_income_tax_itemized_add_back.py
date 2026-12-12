@@ -24,7 +24,7 @@ class mt_state_income_tax_itemized_add_back(Variable):
         salt = tax_unit("salt_deduction", period)
         state_income_tax = add(tax_unit, period, ["state_withheld_income_tax"])
         local_income_tax = add(tax_unit, period, ["local_income_tax"])
-        sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        sales_tax = tax_unit("state_and_local_sales_tax", period)
         income_tax_deducted = state_income_tax + local_income_tax >= sales_tax
         other_taxes = local_income_tax + add(
             tax_unit,

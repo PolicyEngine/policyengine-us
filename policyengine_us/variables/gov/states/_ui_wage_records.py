@@ -1,0 +1,242 @@
+"""Check that state unemployment insurance wage inputs describe a real record.
+
+State unemployment insurance (UI) models take a claimant's quarterly wages as
+direct inputs: base-period wages B, the highest quarter's wages H and, where a
+state's formulas read them, the second-highest quarter's wages S, the highest
+two consecutive quarters' wages C and the number of base-period quarters with
+wages Q. Some combinations of these inputs cannot come from any real wage
+record, such as zero wages in every quarter with positive base-period wages. A
+model that reads only some of the inputs can pay a benefit on such a record.
+ui_wage_record_fits rejects those records. It checks the necessary
+conditions listed below for a record with wages; it is not a statutory
+eligibility condition. Inputs are real numbers in dollars, except the count Q.
+
+The base period spans at most n calendar quarters, where n is
+max_base_period_quarters, a whole number from 1 to 64: four by default, as
+the standard and alternative base periods are. A state whose law extends the base period past four
+quarters, as some do for a claimant who could not work for a time, passes the
+most quarters the extended period can span. Then only B <= nH and the range
+of Q change, and S and C, whose identities below assume four quarters, cannot
+be passed with any n other than four. Write the quarters' wages, in calendar order, as q1 to qn, each at
+least zero. Every real record with wages then satisfies these identities.
+They are necessary conditions only: a record that meets them all need not be
+possible.
+
+- H > 0. Positive base-period wages need a positive highest quarter. A record
+  with no wages fails too. A state whose law lets a claimant qualify with no
+  base-period wages, such as a Minnesota subsequent account, exempts that
+  record in its own formula.
+- H <= B <= nH, since B adds up to n quarters, none above H. With n = 1,
+  B = H (in read cents).
+- With S (n = 4): 0 <= S <= H, H + S <= B and B <= H + 3S, since the two
+  other quarters are each at most S. S = 0 means wages in one quarter, so
+  B = H (in read cents; see below), and with C, C = H.
+- With C (n = 4): H <= C, since the highest quarter and a neighbour form a
+  consecutive pair; C <= H + S (or C <= 2H without S), since no two quarters
+  add to more than the two highest; C <= B; and B <= 2C, since q1 + q2 and
+  q3 + q4 are both consecutive pairs.
+- With Q, counting the quarters with any wages: Q is a whole number from 0 to
+  n, and H + (Q - 1) cents <= B <= Q x H, since each quarter with wages has at
+  most H and each besides the highest has at least a cent. Q = 1 means B = H
+  (in read cents), and with B >= H > 0, Q = 0 fails.
+- With S and Q: S = 0 means Q <= 1, and Q = 1 means S = 0, since S > 0 is a
+  second quarter with wages.
+
+Pass S, C or Q when a formula behind the state's eligibility test or benefit
+reads it, and leave it out otherwise. A passed input is part of the record,
+so its zero is a real zero: with B > H, S = 0 fails, because the formulas
+would compute a benefit from a record that cannot exist. An input left out
+adds no identity. A wage input that is negative or non-finite once converted
+to float32 fails.
+
+Some states' base-period wages leave out wages that their high quarter keeps:
+Texas benefit wage credits leave out wages that qualified an earlier claim
+(Texas Labor Code section 207.004(b)), while its high quarter keeps them
+(section 207.002(a)). For such a claimant, pass
+base_period_wages_can_fall_short as True, or as a bool array with one entry per
+claimant. B can then be smaller than the base-period total, so the checks
+on its lower bounds (H <= B, H + S <= B, C <= B and H + (Q - 1) cents <= B)
+do not apply. With S = 0, Q = 1 or n = 1, the check still requires B <= H
+in read cents. Q = 1 can coexist with S > 0 when the second-highest quarter
+contributes no benefit wage credits. The remaining identities apply whether
+Q counts quarters with benefit wage credits, as in Texas, or all quarters
+with wages.
+
+PolicyEngine Core stores float inputs as float32. Rounding a stored value to
+the nearest cent recovers every whole-cent amount below $131,072 exactly, but
+not above it: float32 stores $150,000.23 and $150,000.24 alike. Each amount is
+read once as the nearest whole cent of its stored value; above $131,072 that
+reading is off by at most e = floor(0.5 + 50 x spacing) cents, where spacing
+is the float32 gap at the stored value in dollars: one cent from $131,072, two
+from $262,144, three from $524,288 and six from $1,048,576. Reading keeps
+order and equality, so an identity between two inputs (H <= B, S <= H,
+H <= C, C <= B, B = H, C = H and, where B can fall short, B <= H) is checked exactly
+on the read cents. Amounts that
+float32 stores alike read alike: with S = 0, Q = 1 or n = 1, B of $150,000.24 and H
+of $150,000.23 count as equal. An identity with a sum or a
+multiple, L <= R, passes when L - R in read cents is at most the sum over its
+inputs of |coefficient| x e. Below $131,072 every identity is therefore exact,
+and above it no real whole-cent record is rejected. The bound holds for
+amounts under $2 trillion, which reach float32 through float64; far above
+that, float64's own rounding can add a cent. The arithmetic uses Python integers,
+so it cannot overflow.
+"""
+
+import numpy as np
+
+_to_int = np.frompyfunc(int, 1, 1)
+# The float32 gap at its largest finite value, which np.spacing reports as
+# infinite because the next value up is infinity.
+_TOP_SPACING = 2.0**104
+# The longest base period the check accepts, in quarters. Any count up to it
+# compares exactly with a float64 quarter count.
+_MOST_QUARTERS = 64
+
+
+def _as_ints(values):
+    return np.asarray(_to_int(values), dtype=object)
+
+
+def nearest_cents(amount):
+    """Read stored float32 dollar amounts once, as whole cents.
+
+    Returns Python integers. A non-finite amount reads as zero cents; _read
+    flags it invalid. For H the check H >= 1 cent rejects it, and for B the
+    validity flag does.
+    """
+    with np.errstate(all="ignore"):
+        stored = np.asarray(amount, dtype=np.float32)
+        finite = np.where(np.isfinite(stored), stored, np.float32(0))
+        return _as_ints(np.round(finite.astype(np.float64) * 100))
+
+
+def reading_error_cents(amount):
+    """Most whole cents that nearest_cents can be off for a whole-cent amount.
+
+    np.spacing underflows at zero and overflows at the largest float32, so
+    its warnings are off here; the largest value takes _TOP_SPACING.
+    """
+    with np.errstate(all="ignore"):
+        stored = np.asarray(amount, dtype=np.float32)
+        finite = np.where(np.isfinite(stored), np.abs(stored), np.float32(0))
+        spacing = np.spacing(finite).astype(np.float64)
+        spacing = np.where(np.isfinite(spacing), spacing, _TOP_SPACING)
+        return _as_ints(np.floor(0.5 + 50 * spacing))
+
+
+def _read(amount):
+    """(cents, reading error in cents, whether the amount is finite and >= 0).
+
+    A non-finite amount reads as zero cents with the flag False. NumPy
+    floating-point warnings are off here: a non-finite amount, a signalling
+    NaN included, is handled by the validity flag.
+    """
+    with np.errstate(all="ignore"):
+        stored = np.asarray(amount, dtype=np.float32)
+        finite = np.isfinite(stored)
+        valid = finite & (np.where(finite, stored, np.float32(0)) >= 0)
+        return nearest_cents(stored), reading_error_cents(stored), valid
+
+
+def ui_wage_record_fits(
+    base_period_wages,
+    high_quarter_wages,
+    second_high_quarter_wages=None,
+    highest_two_consecutive_quarter_wages=None,
+    quarters_with_wages=None,
+    max_base_period_quarters=4,
+    base_period_wages_can_fall_short=False,
+):
+    """False where each person's wage inputs cannot come from a real base
+    period with wages, under the identities in the module docstring. True
+    does not prove that they can.
+
+    Pass base-period and high-quarter wages, and the second-highest quarter's
+    wages, the highest two consecutive quarters' wages and the number of
+    base-period quarters with any wages where a formula behind the state's
+    eligibility test or benefit reads them. Leave the others out. Pass
+    max_base_period_quarters only where the state's law can extend the base
+    period past four quarters, and base_period_wages_can_fall_short only
+    where the state's base-period wages can leave out wages its high quarter
+    keeps. Returns a bool array.
+    """
+    n = max_base_period_quarters
+    if isinstance(n, (bool, np.bool_, np.timedelta64)) or not isinstance(
+        n, (int, np.integer)
+    ):
+        raise TypeError("max_base_period_quarters must be an integer scalar")
+    n = int(n)
+    if not 1 <= n <= _MOST_QUARTERS:
+        raise ValueError(f"max_base_period_quarters must be from 1 to {_MOST_QUARTERS}")
+    if n != 4 and (
+        second_high_quarter_wages is not None
+        or highest_two_consecutive_quarter_wages is not None
+    ):
+        raise ValueError(
+            "The second-quarter and consecutive-quarter identities assume a "
+            "four-quarter base period"
+        )
+    # True where B can fall short of the base-period total; there the
+    # identities that bound B from below are dropped.
+    short = np.asarray(base_period_wages_can_fall_short, dtype=bool)
+    # A non-finite or negative H reads as at most zero cents, so H >= 1 cent
+    # rejects it. B takes its validity flag, since a B that can fall short
+    # has no lower bound to reject it.
+    b, b_error, b_valid = _read(base_period_wages)
+    h, h_error, _ = _read(high_quarter_wages)
+    fits = (
+        b_valid & (h >= 1) & (short | (h <= b)) & (b - n * h <= b_error + n * h_error)
+    )
+    if n == 1:
+        # One quarter holds every wage, so B <= H exactly on the read cents,
+        # as for S = 0 or Q = 1; with H <= B, that makes B = H.
+        fits = fits & (b <= h)
+    # The two highest quarters, for C <= H + S, or C <= 2H without S.
+    top_two, top_two_error = 2 * h, 2 * h_error
+
+    if second_high_quarter_wages is not None:
+        s, s_error, s_valid = _read(second_high_quarter_wages)
+        fits = (
+            fits
+            & s_valid
+            & (s <= h)
+            & (short | (h + s - b <= h_error + s_error + b_error))
+            & (b - h - 3 * s <= b_error + h_error + 3 * s_error)
+            & ((s != 0) | (b <= h))
+        )
+        top_two, top_two_error = h + s, h_error + s_error
+
+    if highest_two_consecutive_quarter_wages is not None:
+        c, c_error, c_valid = _read(highest_two_consecutive_quarter_wages)
+        fits = (
+            fits
+            & c_valid
+            & (h <= c)
+            & (c - top_two <= c_error + top_two_error)
+            & (short | (c <= b))
+            & (b - 2 * c <= b_error + 2 * c_error)
+        )
+        if second_high_quarter_wages is not None:
+            # Wages in one quarter make that quarter the highest pair, so
+            # C = H exactly; C <= B <= H implies it unless B can fall short.
+            fits = fits & ((s != 0) | (c <= h))
+
+    if quarters_with_wages is not None:
+        with np.errstate(all="ignore"):
+            count = np.asarray(quarters_with_wages, dtype=np.float64)
+            finite = np.where(np.isfinite(count), count, -1.0)
+            whole = (finite == np.round(finite)) & (finite >= 0) & (finite <= n)
+        q = _as_ints(np.where(whole, finite, 0.0))
+        fits = (
+            fits
+            & whole
+            & (b - q * h <= b_error + q * h_error)
+            & ((q != 1) | (b <= h))
+            & (short | (h + q - 1 - b <= h_error + b_error))
+        )
+        if second_high_quarter_wages is not None:
+            # S > 0 is a second quarter with wages. A count of quarters that
+            # hold B's wages can leave it out, so Q = 1 with S > 0 fits there.
+            fits = fits & ((s != 0) | (q <= 1)) & (short | (q != 1) | (s == 0))
+
+    return np.asarray(fits, dtype=bool)

@@ -1,0 +1,14 @@
+description: Oklahoma requires at least this amount of taxable base-period wages under the standard Unemployment Insurance monetary eligibility test.
+values:
+  # 40 O.S. 2-207(A)(1): "Taxable wages of not less than One Thousand Five
+  # Hundred Dollars ($1,500.00)".
+  2026-01-01: 1_500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Oklahoma UI minimum taxable base-period wages
+  reference:
+    - title: 40 O.S. § 2-207(A)
+      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=63
+    - title: Oklahoma Employment Security Commission, Claimant Handbook, OES-339 (Rev. 06-3-2026)
+      href: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=3

@@ -1,0 +1,105 @@
+# Ohio Revised Code 4141.01(O), (R) and 4141.30(B), (E).
+
+# $7,040 / 20 = $352 AWW; floor($352 * 0.5) = $176 minimum.
+- name: Minimum benefit at the eligibility threshold
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 7_040
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_weekly_benefit_amount: 176
+
+# $7,060 / 20 = $353 AWW; floor($176.50) = $176.
+- name: Round a half dollar down
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 7_060
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_weekly_benefit_amount: 176
+
+# AWW $1,246; half = $623, just below class A maximum $624.
+- name: Class A below cap
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 24_920
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_weekly_benefit_amount: 623
+
+# AWW $1,248; half = $624, exactly class A cap.
+- name: Class A at cap
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 24_960
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_weekly_benefit_amount: 624
+
+# $40,000 / 20 = $2,000; $1,000 capped at $624.
+- name: Class A above cap
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_weekly_benefit_amount: 624
+
+# $30,280 / 20 = $1,514; $757 at class B cap.
+- name: Class B at cap with one dependent
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_280
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 1
+  output:
+    oh_ui_weekly_benefit_amount: 757
+
+# $40,000 / 20 = $2,000; $1,000 capped at $757.
+- name: Class B above cap with two dependents
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 2
+  output:
+    oh_ui_weekly_benefit_amount: 757
+
+# $33,680 / 20 = $1,684; half = $842 at class C cap.
+- name: Class C at cap with three dependents
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 33_680
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 3
+  output:
+    oh_ui_weekly_benefit_amount: 842
+
+# $40,000 / 20 = $2,000; $1,000 capped at $842.
+- name: Class C above cap with four dependents
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 4
+  output:
+    oh_ui_weekly_benefit_amount: 842
+
+# 19 < 20 qualifying weeks, so WBA = $0 despite the high wages.
+- name: Monetary eligibility required
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 19
+  output:
+    oh_ui_weekly_benefit_amount: 0

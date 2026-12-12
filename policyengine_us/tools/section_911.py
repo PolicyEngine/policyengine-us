@@ -18,9 +18,9 @@ def has_section_911_leaf_inputs(tax_unit, period):
 
     A leaf supplied for the period or carried from an earlier one counts.
     Core's input export helper tracks supplied values by year and branch, so
-    cached default zeros do not count and explicitly supplied zeros do
-    (available since core 3.32.8). Every formula that switches between the
-    leaves and the legacy aggregates uses this test.
+    cached default zeros do not count and explicitly supplied zeros do.
+    Every formula that switches between the leaves and the legacy
+    aggregates uses this test.
     """
     return any(
         input_period.start <= period.start

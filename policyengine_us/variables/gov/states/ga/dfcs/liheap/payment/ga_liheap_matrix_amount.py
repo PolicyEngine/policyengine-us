@@ -19,6 +19,10 @@ class ga_liheap_matrix_amount(Variable):
         # PDF pages 4, 57, 89
         "https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=4",
         "https://liheapch.acf.gov/docs/2024/benefits-matricies/GA_BenefitMatrix_2024.pdf",
+        # Tallatoona Community Action Partnership LIHEAP page: the primary heating
+        # source "may be one of the following: electric, kerosene, natural gas,
+        # propane, wood".
+        "https://tallatoonacap.org/liheap-2/",
     )
 
     def formula(spm_unit, period, parameters):
@@ -38,11 +42,16 @@ class ga_liheap_matrix_amount(Variable):
             p.base_amount.propane,
             p.base_amount.wood,
         ]
+        # Georgia's local agencies accept kerosene as a primary heating source
+        # (Tallatoona CAP LIHEAP page), but matrix step 2 prints no kerosene row.
+        # Kerosene is a heating oil (ASTM D396 grade No. 1 fuel oil), so it takes
+        # the step 2 OIL amount, as heating_expense already reads a kerosene bill
+        # from fuel_oil_expense.
         base = select(
             [
                 heating_type == fuel.ELECTRICITY,
                 heating_type == fuel.NATURAL_GAS,
-                heating_type == fuel.FUEL_OIL,
+                (heating_type == fuel.FUEL_OIL) | (heating_type == fuel.KEROSENE),
                 heating_type == fuel.PROPANE,
                 heating_type == fuel.WOOD,
             ],
@@ -73,7 +82,7 @@ class ga_liheap_matrix_amount(Variable):
             base,
         )
         # This is an ungated schedule amount with no cap at the reported bill.
-        # Step 2 prices no kerosene, coal, solar, other or unspecified main fuel, so
+        # Step 2 prices no coal, solar, other or unspecified main fuel, so
         # vendor payments for them return an incomplete zero estimate, not a legal
         # ineligibility finding. The direct payment does not depend on the fuel, so an
         # unsubsidized renter whose rent includes all utilities and who has one of these

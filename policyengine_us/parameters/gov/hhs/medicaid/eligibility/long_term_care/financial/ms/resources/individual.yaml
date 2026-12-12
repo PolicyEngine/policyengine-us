@@ -1,0 +1,12 @@
+description: Mississippi liberalized individual countable resource limit for long-term care Medicaid under 42 U.S.C. § 1396a(r)(2).
+values:
+  2000-07-01: 4_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Mississippi Medicaid LTSS individual resource limit
+  reference:
+    - title: 23 Miss. Admin. Code Pt. 103, R. 1.4(C)(1) (Resource Limits)
+      href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-1.4
+    - title: 23 Miss. Admin. Code Pt. 103, R. 1.7(A)(1) (Coverage Groups Subject to Liberalized Resource Policy)
+      href: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-103-1.7

@@ -1,0 +1,24 @@
+description: Ohio reduces the payment by this share of the central-region, non-targeted payment for Percentage of Income Payment Plan Plus households under the Home Energy Assistance Program.
+# The workbooks print the rate as "PIPP Plus Reduced Benefit (Offset) 75.00%".
+# Their PIPP tables subtract 75% of the central, non-targeted award for the
+# same fuel and poverty level from the household's regional and targeted award.
+# This matches every printed PIPP cell in Tables 2B and 2C and the central
+# non-targeted and targeted gas/electric and propane columns of Table 2A within
+# $1. The central targeted oil/kerosene and coal/wood columns of Table 2A print
+# 25% of the targeted award instead; they are not followed.
+# The 2021 Table 2A PIPP headers read "PIPP Discount 50%", but their cells use 75%.
+values:
+  2021-01-01: 0.75
+metadata:
+  unit: /1
+  period: year
+  label: Ohio HEAP PIPP Plus payment reduction rate
+  reference:
+    - title: "Ohio 2021 FINAL HEAP Benefit Matrix #page 1,12-14,17-18,21-22"
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=1
+    - title: "Ohio 2023 FINAL LIHEAP Benefit Matrix #page 1,12-14,17-18,21-22"
+      href: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=1
+    - title: Ohio Department of Development, Home Energy Assistance Program (HEAP) Frequently Asked Questions, question 2 (January 2025)
+      href: https://wofb.org/wp-content/uploads/2025/01/ATTACHMENT-2025-5-HEAP-FAQ-for-Customers.pdf#page=1
+    - title: Ohio FY2027 LIHEAP State Plan, item 2.5
+      href: https://liheapch.acf.gov/docs/2027/state-plans/OH_Plan_2027.pdf#page=10

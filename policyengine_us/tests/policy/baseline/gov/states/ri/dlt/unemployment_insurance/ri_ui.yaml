@@ -1,0 +1,237 @@
+# HQ $3,199 < 200 * $16 = $3,200 fails the regular test, and BPW $6,398 <
+# 1,200 * $16 = $19,200 fails the alternate test, so ri_ui is $0. Without the
+# eligibility gate, WBA floor(.0385 * $3,199) = $123 would pay 9 * $123 = $1,107.
+- name: Monetarily ineligible claimant receives nothing
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 3_199
+    ri_ui_second_high_quarter_wages: 3_199
+    ri_ui_base_period_wages: 6_398
+    weeks_unemployed: 10
+  output:
+    ri_ui: 0
+# WBA floor(.0385 * $5,200) = $200; 27 claimed - 1 waiting = 26 weeks;
+# 26 * $200 = $5,200, capped at MBA floor(min(33% * $10,400 = $3,432,
+# 26 * $200 = $5,200)) = $3,432.
+- name: Base-period wage share caps total benefits
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_200
+    ri_ui_second_high_quarter_wages: 5_200
+    ri_ui_base_period_wages: 10_400
+    weeks_unemployed: 27
+  output:
+    ri_ui: 3_432
+# WBA $200; allowance 3 * max($15, 5% * $200 = $10) = $45. MBA min(33% *
+# $20,000 = $6,600, 26 * $200 = $5,200) = $5,200 covers $5,200 / $200 = 26
+# weeks. 30 claimed - 1 waiting = 29 weeks, but the allowance is paid only
+# for the 26 weeks with benefits payable: $5,200 + 26 * $45 = $6,370.
+- name: Dependents' allowance stops once the maximum benefit amount is used up
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 30
+      child1: {age: 5, is_tax_unit_dependent: true}
+      child2: {age: 10, is_tax_unit_dependent: true}
+      child3: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3]
+    households:
+      household:
+        members: [claimant, child1, child2, child3]
+        state_code: RI
+  output:
+    ri_ui: [6_370, 0, 0, 0]
+# Partial weeks with one dependent: WBA floor(.0385 * ($3,500 + $1,650) / 2 =
+# $99.1375) = $99. Eligible: HQ $3,500 >= 200 * $16 = $3,200; BPW $6,516 >=
+# 1.5 * $3,500 = $5,250 and >= 400 * $16 = $6,400. $98 earnings are below the
+# $99 rate, so a week serves as the waiting week (§ 28-44-14(a)(2)). $98 less
+# the floor(50% * $99) = $49 disregard leaves $49 of wages, so the base
+# payment is $99 - $49 = $50. The full allowance max($15, 5% * $99 = $4.95) =
+# $15 is prorated to floor($15 * $50 / $99 = $7.58) = $7 (§ 28-44-6(b)(1),
+# (b)(4)). MBA floor(min(33% * $6,516 = $2,150.28, 26 * $99 = $2,574)) =
+# $2,150 covers $2,150 / $50 = 43 of the 46 - 1 = 45 claimed weeks, and the
+# allowance is paid for those 43 weeks: $2,150 + 43 * $7 = $2,451. Splitting
+# the combined $57 by the full-week ratio $99 / $114 would instead give
+# $2,475.76.
+- name: Rounded partial-week allowance stops with the base benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 3_500
+        ri_ui_second_high_quarter_wages: 1_650
+        ri_ui_base_period_wages: 6_516
+        ri_ui_gross_weekly_earnings: 98
+        weeks_unemployed: 46
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 99
+        ri_ui_maximum_benefit_amount: 2_150
+        ri_ui_weekly_base_payable: 50
+        ri_ui_dependent_allowance: 15
+        ri_ui_weekly_payable: 57
+        ri_ui: 2_451
+      child:
+        ri_ui: 0
+# Total unemployment with one dependent: WBA floor(.0385 * ($3,500 + $1,700)
+# / 2 = $100.10) = $100; eligible as above. With no earnings, every week is a
+# week of total unemployment with the full allowance max($15, 5% * $100 = $5)
+# = $15. MBA floor(min(33% * $6,516 = $2,150.28, 26 * $100 = $2,600)) =
+# $2,150. 23 - 1 waiting = 22 weeks: 21 weeks at $100 and a final $50 use up
+# the MBA. Benefits are payable in all 22 weeks, so each carries the $15
+# allowance (§ 28-44-6(b)(1)): $2,150 + 22 * $15 = $2,480. Counting the final
+# week as half a week would give $2,472.50.
+- name: Final week cut short by the maximum benefit amount carries a full allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 3_500
+        ri_ui_second_high_quarter_wages: 1_700
+        ri_ui_base_period_wages: 6_516
+        weeks_unemployed: 23
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 100
+        ri_ui_maximum_benefit_amount: 2_150
+        ri_ui_dependent_allowance: 15
+        ri_ui_weekly_payable: 115
+        ri_ui: 2_480
+      child:
+        ri_ui: 0
+# Earnings equal to the rate: WBA $100 with the wages above. $100 of
+# earnings is not "less than" the $100 rate, so no week serves as the waiting
+# week (§ 28-44-14(a)(2)), and with constant earnings no week is payable
+# (§ 28-44-14(c)). A week with those earnings would otherwise pay $100 -
+# ($100 - floor(50% * $100) = $50) = $50, since $100 is below 150% of the
+# rate. No benefits are payable, so no dependents' allowance either.
+- name: Constant earnings equal to the weekly benefit rate serve no waiting week
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 3_500
+        ri_ui_second_high_quarter_wages: 1_700
+        ri_ui_base_period_wages: 6_516
+        ri_ui_gross_weekly_earnings: 100
+        weeks_unemployed: 46
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 100
+        ri_ui_weekly_base_payable: 50
+        ri_ui_dependent_allowance: 0
+        ri_ui: 0
+      child:
+        ri_ui: 0
+
+# A maximum benefit amount that is an exact multiple of a cents-valued weekly
+# base. WBA floor(.0385 * ($3,500 + $1,650) / 2 = $99.14) = $99; earnings of
+# $98.30 are below it, so the waiting week is served. Disregard floor(49.5) =
+# $49; base $99 - ($98.30 - $49) = $49.70; allowance floor(15 * 49.70 / 99 =
+# 7.53) = $7. MBA floor(min(33% * $7,531 = $2,485.23, 26 * $99 = $2,574)) =
+# $2,485 = 50 * $49.70, so benefits are payable for exactly 50 of the 51
+# weeks after the waiting week: $2,485 + 50 * $7 = $2,835.
+- name: Allowance weeks stop at an exact multiple of a cents-valued weekly base
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 3_500
+        ri_ui_second_high_quarter_wages: 1_650
+        ri_ui_base_period_wages: 7_531
+        ri_ui_gross_weekly_earnings: 98.30
+        weeks_unemployed: 52
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 99
+        ri_ui_maximum_benefit_amount: 2_485
+        ri_ui_weekly_base_payable: 49.70
+        ri_ui: 2_835
+
+# WBA floor(.0385 * ($8,300 + $8,300) / 2) = $319. BPW $17,394 meets
+# eligibility. The $159 disregard leaves $32 wages, so the partial base is
+# $287. The unrounded allowance is max($15, 5% * $319) = $15.95, and
+# floor($15.95 * $287 / $319) = floor($14.35) = $14. MBA is
+# floor(min(33% * $17,394 = $5,740.02, 26 * $319 = $8,294)) = $5,740 =
+# 20 * $287. Thus 20 payable weeks produce $5,740 + 20 * $14 = $6,020.
+- name: Partial-week allowance is rounded only after proration
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        ri_ui_high_quarter_wages: 8_300
+        ri_ui_second_high_quarter_wages: 8_300
+        ri_ui_base_period_wages: 17_394
+        ri_ui_gross_weekly_earnings: 191
+        weeks_unemployed: 22
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: RI
+  output:
+    people:
+      claimant:
+        ri_ui_weekly_benefit_amount: 319
+        ri_ui_weekly_base_payable: 287
+        ri_ui_dependent_allowance: 15.95
+        ri_ui_weekly_payable: 301
+        ri_ui: 6_020
+      child:
+        ri_ui: 0

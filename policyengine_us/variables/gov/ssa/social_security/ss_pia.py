@@ -11,6 +11,7 @@ class ss_pia(Variable):
     reference = (
         "https://www.ssa.gov/OACT/COLA/piaformula.html",
         "https://www.law.cornell.edu/uscode/text/42/415#a_1",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm",
     )
 
     def formula(person, period, parameters):
@@ -18,8 +19,8 @@ class ss_pia(Variable):
 
         p = parameters(period).gov.ssa.social_security.pia
 
-        # Calculate PIA using the marginal rate scale
-        pia = p.formula_factors.calc(aime)
+        # Calculate PIA using the marginal rate scale, less any WEP reduction
+        pia = p.formula_factors.calc(aime) - person("ss_wep_reduction", period)
 
         # SSA rounds down to nearest 10 cents (dime)
         # Source: https://www.ssa.gov/OACT/ProgData/retirebenefit1.html

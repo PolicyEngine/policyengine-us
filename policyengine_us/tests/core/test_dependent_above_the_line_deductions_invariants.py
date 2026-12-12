@@ -234,7 +234,16 @@ def _seeded_units(n=200):
 
 
 def _situation(units, year, *, zero_dependents):
-    people, groups = {}, {"tax_units": {}, "households": {}, "marital_units": {}}
+    people, groups = (
+        {},
+        {
+            "tax_units": {},
+            "spm_units": {},
+            "families": {},
+            "households": {},
+            "marital_units": {},
+        },
+    )
     for i, u in enumerate(units):
         head = f"head_{i}"
         people[head] = {
@@ -273,6 +282,8 @@ def _situation(units, year, *, zero_dependents):
             members.append(child)
             groups["marital_units"][f"single_{i}_{j}"] = {"members": [child]}
         groups["tax_units"][f"tax_unit_{i}"] = {"members": members}
+        groups["spm_units"][f"spm_unit_{i}"] = {"members": members, "tanf": {year: 0.0}}
+        groups["families"][f"family_{i}"] = {"members": members}
         groups["households"][f"household_{i}"] = {
             "members": members,
             "state_code": {year: u["state"]},

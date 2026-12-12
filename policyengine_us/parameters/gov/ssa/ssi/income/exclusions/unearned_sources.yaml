@@ -1,0 +1,35 @@
+description: The US excludes these unearned income sources from countable income under the Supplemental Security Income program.
+values:
+  1975-01-01: []
+  # Interest and dividends from countable resources are excluded for benefits
+  # payable from July 1, 2004 (P.L. 108-203, section 430(c)). 20 CFR
+  # 416.1161(a)(26) and (c) exclude them from the income of an ineligible
+  # spouse, parent or child as well.
+  # NOTE: interest and dividends from a resource excluded under 42 U.S.C.
+  # 1382b(a) follow that resource's own rule (POMS SI 00830.500 C) and can
+  # stay countable. The inputs do not identify those resources, so all
+  # interest and dividends are excluded.
+  # sources.unearned leaves the two out from the same date. Programs that
+  # count them add this list to ssi_unearned_income.
+  # NOTE: ssi_gross_unearned_income is annual and reads this list at the start
+  # of the year, as ssi_unearned_income reads sources.unearned, so the model
+  # applies the exclusion from 2005.
+  2004-07-01:
+    - dividend_income
+    - interest_income
+
+metadata:
+  unit: list
+  period: year
+  label: SSI excluded unearned income sources
+  reference:
+    - title: 42 U.S.C. 1382a(b)(23)
+      href: https://www.law.cornell.edu/uscode/text/42/1382a#b_23
+    - title: 20 CFR 416.1124(c)(22)
+      href: https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(22)
+    - title: 20 CFR 416.1161(a)(26), (c)
+      href: https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(a)(26)
+    - title: Social Security Protection Act of 2004, P.L. 108-203, section 430
+      href: https://www.govinfo.gov/content/pkg/PLAW-108publ203/pdf/PLAW-108publ203.pdf#page=46
+    - title: SSA POMS SI 00830.500 Dividends and Interest
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500830500

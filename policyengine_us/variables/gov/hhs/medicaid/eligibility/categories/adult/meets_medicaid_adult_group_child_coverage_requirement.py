@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class meets_medicaid_adult_group_child_coverage_requirement(Variable):
@@ -9,13 +12,16 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         "42 CFR 435.119(c): a parent or other caretaker relative living with "
         "a child under the state's age limit qualifies for the adult group "
         "only if each such child has Medicaid, Children's Health Insurance "
-        "Program, Marketplace or other minimum essential coverage. People "
-        "who are not a parent or caretaker of such a child meet the "
-        "requirement."
+        "Program, Marketplace or other minimum essential coverage. The "
+        "parents are the people a co-resident child's parent ids name, "
+        "whoever claims the child; the head and spouse of a tax unit also "
+        "count as the caretakers of its dependents. People who are not a "
+        "parent or caretaker of such a child meet the requirement."
     )
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.119#c",
+        "https://www.law.cornell.edu/cfr/text/42/435.4",
         "https://www.law.cornell.edu/uscode/text/42/1396a#k_3",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=16",
     )
@@ -33,24 +39,39 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         # reads "a child under the age specified" and 42 U.S.C. 1396a(k)(3)
         # "a child who is under 19 years of age (or such higher age as the
         # State may have elected)". The 435.4 deprivation test does not
-        # apply either. The caretaker relationship is the parent group's
-        # tax-unit proxy, so a child who files their own return, such as a
-        # 19- or 20-year-old living at home, is not counted.
-        age = person("age", period)
+        # apply either.
+        under_age = person("age", period) < p.age_limit[state]
+        # Two relationships identify the parent or caretaker relative.
+        # - Parent ids: a child's parent_1_id and parent_2_id name the
+        #   parents the child lives with, whoever claims the child. 42 CFR
+        #   435.4 lists claiming the child as a tax dependent as something
+        #   that "may, but is not required to" indicate the caretaker, so
+        #   a 19- or 20-year-old who files their own return still counts
+        #   for the parents they name.
+        # - Tax unit: the head and spouse are the caretakers of their
+        #   dependents, the parent group's proxy. Without parent ids this
+        #   is the only relationship known, and a child who files their
+        #   own return is not counted.
         in_care = person("is_child_of_medicaid_caretaker", period)
-        child_under_age = in_care & (age < p.age_limit[state])
         is_dependent = person("is_tax_unit_dependent", period)
-        is_caretaker = person("is_tax_unit_head_or_spouse", period) & ~is_dependent
-        lives_with_child_under_age = is_caretaker & person.tax_unit.any(child_under_age)
-        if not lives_with_child_under_age.any():
+        is_filer = person("is_tax_unit_head_or_spouse", period) & ~is_dependent
+
+        def lives_with_any(children):
+            claims = is_filer & person.tax_unit.any(in_care & children)
+            is_named = linked_child_count(person, period, children) > 0
+            return claims | is_named
+
+        if not lives_with_any(under_age).any():
             return np.ones(person.count, dtype=bool)
 
         # A child's Medicaid, CHIP and Marketplace status each depend on
         # medicaid_category, which evaluates the adult group, and so this
         # requirement, for everyone. They are computed in a private branch
-        # where the requirement is met. That changes nothing for the children:
-        # only a non-dependent head or spouse is a caretaker, so a tax-unit
-        # dependent always meets the requirement.
+        # where the requirement is met. That changes nothing for a child
+        # with no child of their own. A child who is also a parent, such as
+        # a 20-year-old living at home with a baby, is read as meeting their
+        # own requirement, so their adult group coverage counts for their
+        # parent even when the baby has no coverage.
         simulation = person.simulation
         branch_name = (
             f"{simulation.branch_name}_medicaid_adult_group_child_coverage_{period}"
@@ -66,8 +87,10 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
                     )
                 },
             )
-            covered = branch.calculate(
-                "has_child_coverage_for_medicaid_adult_group", period
+            # A microsimulation branch returns a weighted series; the parent
+            # id lookup indexes with a plain array.
+            covered = np.asarray(
+                branch.calculate("has_child_coverage_for_medicaid_adult_group", period)
             )
         finally:
             # A branch clones cached arrays; retaining it would duplicate a
@@ -80,5 +103,4 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         # lead ruled on 2026-11-15 to follow the regulation where it
         # conflicts with 42 U.S.C. 1396a(k)(3), which reaches only a child
         # "who is eligible for medical assistance".
-        has_uncovered_child = person.tax_unit.any(child_under_age & ~covered)
-        return ~(is_caretaker & has_uncovered_child)
+        return ~lives_with_any(under_age & ~covered)

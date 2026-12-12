@@ -66,8 +66,25 @@ REVIEWED_MAIN_SHA = "8986e05cab65d56435a23df1910e2d35f2c5f5bf"
 # Security ingress. The reference predates the Medicare premium projection,
 # so its 2027 Part B premium differs. The medicare_irmaa_magi requests still
 # pin the IRMAA ingress path. Remove this entry once REVIEWED_MAIN_SHA
-# includes the projection.
-CHANGED_SINCE_REFERENCE = {"medicare_part_b_premium@2027"}
+# includes the projection. The reference also predates SSI's interest and
+# dividend exclusion (20 CFR 416.1124(c)(22)), so its ssi_unearned_income
+# still holds the probe's taxable interest; ssi stays pinned. Remove those
+# entries once REVIEWED_MAIN_SHA includes the exclusion.
+CHANGED_SINCE_REFERENCE = {
+    "medicare_part_b_premium@2027",
+    "ssi_unearned_income@2024",
+    "ssi_unearned_income@2026",
+    "ssi_unearned_income@2027",
+}
+# The YAML route bypasses the constructors' wage migration, so the retiree's
+# only countable income there is Social Security once the interest is
+# excluded. With no assets entered, the retiree then meets a Medicare Savings
+# Program's income and resource tests and the state pays the 2026 Part B
+# premium. Every other route still pins that premium. Remove this entry with
+# the ssi_unearned_income entries above.
+CHANGED_SINCE_REFERENCE_ON_ROUTE = {
+    "yaml_core_downstream": {"medicare_part_b_premium@2026"},
+}
 # Rev. Proc. 2026-35 replaced the 2027 federal forecasts that the reviewed
 # main used (brackets, standard deduction and other indexed amounts). On these
 # routes 2027 income tax falls by exactly these amounts and household net
@@ -1101,8 +1118,11 @@ def differential(tmp_path_factory):
 )
 def test_legacy_public_ingress_matches_unmodified_main(differential, route):
     current, main, _ = differential
+    changed = CHANGED_SINCE_REFERENCE | CHANGED_SINCE_REFERENCE_ON_ROUTE.get(
+        route, set()
+    )
     for request in main[route]:
-        if request in CHANGED_SINCE_REFERENCE:
+        if request in changed:
             continue
         if request in current[route] and not np.array_equal(
             current[route][request], main[route][request]
@@ -1120,7 +1140,7 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
             )
     assert current[route].keys() == main[route].keys()
     for request in main[route]:
-        if request in CHANGED_SINCE_REFERENCE:
+        if request in changed:
             continue
         if route in INCOME_TAX_CHANGE_2027 and request in (
             "income_tax@2027",

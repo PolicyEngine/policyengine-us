@@ -1,0 +1,24 @@
+description: South Carolina limits regular unemployment benefits to this number of full weekly benefit amounts in a benefit year under the Unemployment Insurance program.
+
+values:
+  1983-05-26: 26
+  # 2011 Act No. 63, Section 17, cut the limit to 20 weeks effective
+  # June 14, 2011. The annual model reads January 1 values, so 2011 uses
+  # the 20-week limit that governed most of the year (about 29 of 52 weeks).
+  2011-01-01: 20
+
+metadata:
+  unit: week
+  period: year
+  label: South Carolina UI maximum full benefit weeks
+  reference:
+    - title: S.C. Code § 41-35-50
+      href: https://www.scstatehouse.gov/code/t41c035.php
+    - title: 1983 Act No. 62 (S.249), Section 6
+      href: https://www.scstatehouse.gov/sess105_1983-1984/bills/249
+    - title: 2011 Act No. 63, Section 17
+      href: https://www.scstatehouse.gov/AdvanceSheets/2011/AdvanceSheetNumber1.pdf#page=290
+    - title: South Carolina DEW Claimant Handbook
+      href: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=11
+    - title: South Carolina DEW FY2026 UI Trust Fund Annual Assessment
+      href: https://www.dew.sc.gov/sites/dew/files/Documents/FINAL%20FY2026%20Unemployment%20Insurance%20Trust%20Fund%20Annual%20Assessment.pdf#page=5

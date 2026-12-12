@@ -11,7 +11,7 @@
         age: 10
         medicaid_income_level: 2.0  # 200% FPL - below 317% threshold
   output:
-    wa_apple_health_cost_if_enrolled: 3_643.43  # 3,188,000,000 / 875,000
+    wa_apple_health_cost_if_enrolled: 5_299.45  # MACPAC FY2023: 4,796,000,000 / 905,000
 
 - name: Eligible expansion adult - undocumented
   period: 2025
@@ -28,7 +28,7 @@
         medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
         is_pregnant: false
   output:
-    wa_apple_health_cost_if_enrolled: 8_792.99  # 7,773,000,000 / 884,000
+    wa_apple_health_cost_if_enrolled: 11_577.00  # MACPAC FY2023: 10,975,000,000 / 948,000
 
 - name: Ineligible - adult citizen (not expansion eligible)
   period: 2024

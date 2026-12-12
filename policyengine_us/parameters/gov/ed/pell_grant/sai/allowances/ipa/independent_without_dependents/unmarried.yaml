@@ -1,0 +1,21 @@
+description: The Department of Education subtracts this income protection allowance from the total income of an unmarried independent student without dependents under the Student Aid Index formula.
+values:
+  2024-01-01: 17_310
+  2025-01-01: 17_890
+  2026-01-01: 18_310
+  2027-01-01: 19_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pell Grant income protection allowance, unmarried independent student without dependents
+  reference:
+    - title: 20 U.S.C. 1087pp(b) - Family's available income
+      href: https://www.law.cornell.edu/uscode/text/20/1087pp#b
+    - title: 2024-25 FAFSA Pell Eligibility and SAI Guide, Formula B line 6
+      href: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=19
+    - title: 2025-26 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula B line 6
+      href: https://fsapartners.ed.gov/sites/default/files/2024-08/20252026StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=19
+    - title: 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula B line 6
+      href: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=19
+    - title: 2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula B line 6
+      href: https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=21

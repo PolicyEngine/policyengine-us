@@ -1,0 +1,157 @@
+- name: Case 1, joint filers with AGI above earnings phase out at 12 percent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 40
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        mn_wfc_eligible: true
+        filing_status: JOINT
+        eitc_earned_income: 45_000
+        adjusted_gross_income: 50_000
+        mn_cwfc_ctc_amount: 1_750
+        mn_cwfc_qualifying_older_children: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MN
+  output:
+    # Lines 10-14: 12% x (50,000 - 37,910) = 12% x 12,090.
+    mn_cwfc_phase_out: 1_450.80
+
+- name: Case 2, an older child and no child tax credit phase out at 9 percent of earnings above AGI.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        mn_wfc_eligible: true
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_earned_income: 40_000
+        adjusted_gross_income: 35_000
+        mn_cwfc_ctc_amount: 0
+        mn_cwfc_qualifying_older_children: 1
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    # Line 10 takes earnings (40,000); line 13 is 9%: 9% x (40,000 - 31,950) = 9% x 8,050.
+    mn_cwfc_phase_out: 724.50
+
+- name: Case 3, an older child together with a child tax credit keeps the 12 percent rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+      person3:
+        age: 18
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        mn_wfc_eligible: true
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_earned_income: 41_950
+        adjusted_gross_income: 41_950
+        mn_cwfc_ctc_amount: 1_750
+        mn_cwfc_qualifying_older_children: 1
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MN
+  output:
+    # 12% x (41,950 - 31,950) = 12% x 10,000.
+    mn_cwfc_phase_out: 1_200
+
+- name: Case 4, income below the threshold gives no phase-out.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: true
+        filing_status: SINGLE
+        eitc_earned_income: 30_000
+        adjusted_gross_income: 31_950
+        mn_cwfc_ctc_amount: 0
+        mn_cwfc_qualifying_older_children: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Line 10 (31,950) is not above line 11 (31,950), so line 14 is 0.
+    mn_cwfc_phase_out: 0
+
+- name: Case 5, a filer ineligible for the working family credit has no phase-out.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: false
+        filing_status: SINGLE
+        eitc_earned_income: 50_000
+        adjusted_gross_income: 50_000
+        mn_cwfc_ctc_amount: 0
+        mn_cwfc_qualifying_older_children: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_cwfc_phase_out: 0
+
+- name: Case 6, a childless filer above the threshold keeps the 12 percent rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_wfc_eligible: true
+        filing_status: SINGLE
+        eitc_earned_income: 34_000
+        adjusted_gross_income: 34_000
+        mn_cwfc_ctc_amount: 0
+        mn_cwfc_qualifying_older_children: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    # Line 13 is 12%: line 8 is empty, but so is line 5, so 9% does not apply.
+    # 12% x (34,000 - 31,950) = 12% x 2,050.
+    mn_cwfc_phase_out: 246

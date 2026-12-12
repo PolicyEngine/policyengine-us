@@ -1,0 +1,84 @@
+# floor($20,800 / 52) = $400, capped at $350. After the waiting week,
+# 15 claims leave 14 weeks, clipped to 12. The cap and payment are both $4,200.
+- name: Single claimant reaches the 2026 benefit cap
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        nc_ui_base_period_wages: 30_000
+        nc_ui_quarters_with_wages: 4
+        nc_ui_last_two_quarters_wages: 20_800
+        weeks_unemployed: 15
+    households:
+      household:
+        members: [claimant]
+        state_code: NC
+  output:
+    people:
+      claimant:
+        nc_ui_monetarily_eligible: true
+        nc_ui_weekly_benefit_amount: 350
+        nc_ui_max_weeks: 12
+        nc_ui_maximum_benefit_amount: 4_200
+        nc_ui: 4_200
+
+# $10,400 / 52 = $200. The disregard is $40, leaving $50.25 countable.
+# floor($200 - $50.25) = $149, and (8 - 1) × $149 = $1,043.
+- name: July claimant with part-time wages and a spouse
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 42
+        nc_ui_base_period_wages: 22_000
+        nc_ui_quarters_with_wages: 4
+        nc_ui_last_two_quarters_wages: 10_400
+        nc_ui_claim_month: 7
+        nc_ui_gross_weekly_earnings: 90.25
+        weeks_unemployed: 8
+      spouse:
+        age: 41
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: NC
+  output:
+    people:
+      claimant:
+        nc_ui_monetarily_eligible: true
+        nc_ui_weekly_benefit_amount: 200
+        nc_ui_max_weeks: 12
+        nc_ui_weekly_payable: 149
+        nc_ui: 1_043
+      spouse:
+        nc_ui_monetarily_eligible: false
+        nc_ui: 0
+
+# $780 / 52 = $15 and 12 × $15 = $180 of entitlement. The one claimed
+# week is the unpaid waiting week, so no benefit is paid in this spell.
+- name: Claimant with a child serves the waiting week at the minimum benefit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 30
+        nc_ui_base_period_wages: 10_000
+        nc_ui_quarters_with_wages: 2
+        nc_ui_last_two_quarters_wages: 780
+        weeks_unemployed: 1
+      child:
+        age: 8
+    households:
+      household:
+        members: [claimant, child]
+        state_code: NC
+  output:
+    people:
+      claimant:
+        nc_ui_monetarily_eligible: true
+        nc_ui_weekly_benefit_amount: 15
+        nc_ui_maximum_benefit_amount: 180
+        nc_ui: 0
+      child:
+        nc_ui: 0

@@ -1004,6 +1004,42 @@
     households: {household: {members: [person_b, person_a, child], state_name: KS}}
   output: {ks_exemptions: 2_250}
 
+- name: KS repeal - 2026 single filer with a stillbirth keeps the stillbirth exemption
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      parent: {age: 28, employment_income: 60_000}
+    tax_units: {tax_unit: {members: [parent], filing_status: SINGLE, tax_unit_stillborn_children: 1}}
+    households: {household: {members: [parent], state_name: KS}}
+  # The parent's stillbirth exemption (K.S.A. 79-32,121(a)(4)(B)) stays, as
+  # Michigan's stillborn exemption does: $9,160 + $2,320 = $11,480.
+  output:
+    ks_unborn_child_exemptions: 2_320
+    ks_exemptions: 11_480
+
+- name: KS repeal - 2026 joint filers with a newborn and a 4-year-old lose the dependent and newborn exemptions
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      parent1: {age: 30, employment_income: 60_000}
+      parent2: {age: 30}
+      newborn: {age: 0, is_tax_unit_dependent: true}
+      older_child: {age: 4, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [parent1, parent2, newborn, older_child], filing_status: JOINT}}
+    households: {household: {members: [parent1, parent2, newborn, older_child], state_name: KS}}
+  # Baseline: $18,320 joint + 2 x $2,320 dependents + $2,320 newborn = $25,280.
+  # The repeal drops the 2 x $2,320 dependent exemptions and the newborn's
+  # (a)(4)(A) $2,320, an additional exemption for a dependent:
+  # $18,320 + 0 + 0 = $18,320.
+  output:
+    ks_dependent_exemptions: 0
+    ks_unborn_child_exemptions: 0
+    ks_exemptions: 18_320
+
 - name: DE excludes a claimable single filer from the personal credit
   period: 2025
   reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
@@ -1415,6 +1451,19 @@
     # In 2026, only the filer's $1,000 base exemption remains.
     in_additional_exemptions: {2025: 1_500, 2026: 0}
     in_exemptions: {2025: 3_500, 2026: 1_000}
+
+- name: KS keeps its dependent exemption up to the repeal start
+  period: 2025
+  reforms: *starts_2026
+  input:
+    <<: *ma_future
+    households:
+      home: {members: [filer, child], state_code: {2025: KS, 2026: KS}}
+  output:
+    # 2025: $9,160 + $2,320 head of household + $2,320 for the child = $13,800.
+    # 2026: the repeal drops the child's $2,320, leaving $11,480.
+    ks_dependent_exemptions: {2025: 2_320, 2026: 0}
+    ks_exemptions: {2025: 13_800, 2026: 11_480}
 
 - name: MA repeal applies before and after the separate MA reform starts
   period: 2025

@@ -1024,3 +1024,142 @@
     wa_liheap_countable_income: 12_354
     wa_liheap_eligible: true
     wa_liheap: 740
+
+# FY2027 end-to-end cases. The accepted FY2027 plan keeps the $250 minimum
+# and $1,250 maximum (section 2.6, page 10). No FY2027 benefit matrix is
+# posted, so the FY2026 worksheet constants carry forward. The FY2027 limit
+# for one person is 150% of the 2026 guideline, 15,960 * 1.5 = 23,940.
+
+# Countable: 12,000 * 0.80 = 9,600. Monthly 9,600 / 12 = 800.00; denominator
+# 3,648.10 - 800.00 = 2,848.10. 1,460.80 / 2,848.10 = 0.51290 rounds to .51;
+# (1.30 - .51) * 1,000 = 790.
+- name: Case 72, FY2027 wage earner with a gas bill receives the worksheet award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 12_000
+    ssi: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+  output:
+    wa_liheap_household_size: 1
+    wa_liheap_income_limit: 23_940
+    wa_liheap_countable_income: 9_600
+    wa_liheap_eligible: true
+    wa_liheap: 790
+
+# Heat in rent with a known fuel and no reported cost pays the $250 minimum
+# (plan sections 2.6 and 9.1, pages 10 and 24). The surrogate heat cost
+# schedule is in the Commerce operating manual, which is not public.
+- name: Case 73, FY2027 heat included in rent with no reported cost pays the minimum benefit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 12_000
+    ssi: 0
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+  output:
+    heating_expense: 0
+    wa_liheap_countable_income: 9_600
+    wa_liheap_eligible: true
+    wa_liheap: 250
+
+# Boundary: wages of 29,925 give countable income 29,925 * 0.80 = 23,940,
+# exactly the FY2027 limit, which is inclusive. Monthly 23,940 / 12 =
+# 1,995.00; denominator 3,648.10 - 1,995.00 = 1,653.10. 1,460.80 / 1,653.10 =
+# 0.88367 rounds to .88; (1.30 - .88) * 1,000 = 420.
+- name: Case 74, FY2027 countable income exactly at the limit is eligible.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 29_925
+    ssi: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+  output:
+    wa_liheap_income_limit: 23_940
+    wa_liheap_countable_income: 23_940
+    wa_liheap_eligible: true
+    wa_liheap: 420
+
+# Wages of 29,930 give countable income 23,944, four dollars over the limit.
+- name: Case 75, FY2027 countable income just above the limit is ineligible.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 29_930
+    ssi: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+  output:
+    wa_liheap_countable_income: 23_944
+    wa_liheap_eligible: false
+    wa_liheap: 0
+
+# No income: 1,460.80 / 3,648.10 = 0.40043 rounds to .40; multiplier .90.
+# 0.90 * 2,000 = 1,800, held to the $1,250 FY2027 maximum.
+- name: Case 76, FY2027 award is held to the maximum benefit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 2_000
+  output:
+    wa_liheap_countable_income: 0
+    wa_liheap_eligible: true
+    wa_liheap: 1_250
+
+# 0.90 * 200 = 180 rises to the $250 minimum, then the cost cap pays the
+# 200 bill.
+- name: Case 77, FY2027 small bill is capped at the actual heating cost after the minimum.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: CITIZEN
+    ssi: 0
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 200
+  output:
+    wa_liheap_eligible: true
+    wa_liheap: 200
+
+# The FY2027 plan counts VA benefits (section 1.9), which FY2026 excluded.
+# Countable 36,000 is over the one-person FY2027 limit of 23,940, so the
+# household is ineligible. With VA benefits left out, countable income would
+# be 0 and the award 0.90 * 1,000 = 900.
+- name: Case 78, FY2027 VA benefits count as income and put the household over the limit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 60
+    immigration_status: CITIZEN
+    veterans_benefits: 36_000
+    ssi: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+  output:
+    wa_liheap_household_size: 1
+    wa_liheap_income_limit: 23_940
+    wa_liheap_countable_income: 36_000
+    wa_liheap_eligible: false
+    wa_liheap: 0

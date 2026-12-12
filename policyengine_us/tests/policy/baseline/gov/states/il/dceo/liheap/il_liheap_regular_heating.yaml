@@ -65,3 +65,32 @@
     il_liheap_regular_heating: 0
     # The national total sums the regular heating payment, not the base.
     liheap: 0
+
+- name: Case 3, an SSI recipient's benefit counts as income and sets the regular heating payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 67
+        # 2026 federal benefit rate: 12 * 994.
+        ssi: 11_928
+    spm_units:
+      spm_unit:
+        members: [person1]
+        il_aabd: 0
+        heating_type: NATURAL_GAS
+        # 90 a month for gas heat.
+        gas_expense: 1_080
+    households:
+      household:
+        members: [person1]
+        state_code: IL
+  output:
+    il_liheap_countable_income: 11_928
+    # 994 a month is above the one-person "0% TO 50%" top of 652 and at most
+    # the "51% TO 100%" top of 1,304: income bracket 2.
+    il_liheap_income_bracket: 2
+    # Natural gas amount, bracket 2, one person: 735.
+    # min(735, gas 1,080) = 735.
+    il_liheap_regular_heating: 735

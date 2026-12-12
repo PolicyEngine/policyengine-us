@@ -1,21 +1,36 @@
-description: The federal government and states spend this amount per capita on Medicaid for each eligbility group.
+description: The federal government and states spend this amount per capita on Medicaid for each eligibility group.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
   period: year
-  label: Per-capita Medicaid cost for other adults
+  label: Per-capita Medicaid cost by eligibility group
   breakdown:
     - medicaid_group
   reference:
-    - title: EXHIBIT 14. Medicaid Enrollment by State, Eligibility Group, and Dually Eligible Status | MACPAC
-      href: https://www.macpac.gov/publication/medicaid-enrollment-by-state-eligibility-group-and-dually-eligible-status/
+  # National fallback per-enrollee benefit spending by eligibility group
+  # (Exhibit 21 national benefit spending divided by Exhibit 14 ever-enrolled
+  # counts, matching the state spending/enrollment ratio definition used by
+  # calculate_per_capita_cost). FY 2022 from MACStats Dec 2024 archive;
+  # FY 2023 from MACStats Feb 2026 (Exhibits 14 & 21). For reference, MACPAC
+  # Exhibits 19 & 22 FY 2023 national benefit spending per full-year
+  # equivalent (FYE) enrollee is $4,040 (child), $8,021 (new adult group),
+  # $5,757 (other adult), $27,361 (disabled), and $20,305 (aged).
+  - title: EXHIBIT 14. Medicaid Enrollment by State, Eligibility Group, and Dually Eligible Status | MACPAC
+    href: https://www.macpac.gov/publication/medicaid-enrollment-by-state-eligibility-group-and-dually-eligible-status/
+  - title: EXHIBIT 21. Medicaid Spending by State, Eligibility Group, and Dually Eligible Status | MACPAC
+    href: https://www.macpac.gov/publication/medicaid-benefit-spending-by-state-eligibility-group-and-dually-eligible-status/
 NON_EXPANSION_ADULT:
   2022-01-01: 5_006
+  2023-01-01: 5_168
 EXPANSION_ADULT:
   2022-01-01: 7_054
+  2023-01-01: 7_379
 CHILD:
   2022-01-01: 3_538
+  2023-01-01: 3_702
 AGED_DISABLED:
   2022-01-01: 21_297
+  2023-01-01: 22_518
 NONE:
   2022-01-01: 0
+  2023-01-01: 0

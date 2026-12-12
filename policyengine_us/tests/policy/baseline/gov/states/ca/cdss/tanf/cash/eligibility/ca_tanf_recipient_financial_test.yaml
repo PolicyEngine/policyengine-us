@@ -45,3 +45,45 @@
     ca_tanf_countable_income_recipient: 9_999
   output:
     ca_tanf_recipient_financial_test: true
+
+- name: Case 4, enrolled unit with income between the MAP and the MAP plus the pregnancy special need passes.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: true
+        ca_tanf_maximum_payment: 10_000
+        ca_tanf_countable_income_recipient: 10_500
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # Special need: $100 x 12 = 1200; 10500 < 10000 + 1200 = 11200
+    ca_tanf_recipient_financial_test: true
+
+- name: Case 5, applicant unit with the same income is tested against the MAP alone and fails.
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1]
+        is_tanf_enrolled: false
+        ca_tanf_maximum_payment: 10_000
+        ca_tanf_countable_income_recipient: 10_500
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    # MPP 44-207.211: 10500 >= 10000
+    ca_tanf_recipient_financial_test: false

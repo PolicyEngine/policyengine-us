@@ -1,0 +1,46 @@
+description: North Carolina uses this average weekly insured wage to determine the minimum total base-period wages under the Unemployment Insurance program.
+
+# Apply § 96-1(b)(2) to the state QCEW calendar-year totals, excluding
+# federal employment covered by a separate program. Use the preceding
+# calendar year at the August 1 computation date (§ 96-1(b)(7)).
+# DES does not publish the weekly figure, so these values estimate it.
+# NC Commerce LEAD QCEW vintage (the values below):
+# 2024: $329,449,326,924 / 4,818,956 / 52 = $1,314.717.
+# 2025: $346,020,547,105 / 4,860,453 / 52 = $1,369.058.
+# BLS QCEW annual area file vintage (all ownerships minus federal):
+# 2024: ($336,814,764,960 - $7,366,763,305) / (4,901,211 - 82,195) / 52
+#   = $1,314.695.
+# 2025: ($353,473,744,541 - $7,457,441,757) / (4,941,383 - 80,996) / 52
+#   = $1,369.060.
+# The two vintages differ by under 3 cents a week, so six times the wage
+# differs by under $0.15. DES's taxable wage bases corroborate both:
+# § 96-9.3(a)(2) sets them at 26 times this wage, rounded to the nearest
+# $100. Under either vintage, 26 times the 2024 and 2025 wages rounds to
+# the published $34,200 (2026) and $35,600 (2027).
+values:
+  2025-08-01: 1314.7171253084055
+  2026-08-01: 1369.0578410038672
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: North Carolina UI average weekly insured wage
+  reference:
+    - title: N.C. Gen. Stat. § 96-14.1(b)(2)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.1.html
+    - title: N.C. Gen. Stat. § 96-1(b)(2) and (7)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-1.html
+    - title: BLS QCEW annual data, North Carolina statewide, 2024
+      href: https://data.bls.gov/cew/data/api/2024/a/area/37000.csv
+    - title: BLS QCEW annual data, North Carolina statewide, 2025
+      href: https://data.bls.gov/cew/data/api/2025/a/area/37000.csv
+    - title: North Carolina Commerce LEAD QCEW, statewide annual data by ownership
+      href: https://d4.nccommerce.com/QCEWSelection.aspx?q=4I0W
+    - title: N.C. Gen. Stat. § 96-9.3(a)(2)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-9.3.html
+    - title: North Carolina DES Tax Rate Information, taxable wage bases
+      href: https://www.des.nc.gov/employers/tax-rate-information
+    - title: North Carolina DHHS Work First Manual, annual adjustment date
+      href: https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=3
+    - title: North Carolina DES Unemployment Benefits FAQs
+      href: https://www.des.nc.gov/need-help/faqs/ui

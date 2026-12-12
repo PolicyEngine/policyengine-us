@@ -1,0 +1,24 @@
+description: Pennsylvania limits the weekly benefit rate to this amount under the Unemployment Insurance program.
+
+values:
+  # 56 Pa.B. 448: "Because neither scenario was met, the maximum weekly benefit
+  # rate for calendar year 2026 will remain at $605", the table being "effective
+  # for claimants whose benefit years begin on or after January 1, 2026." The
+  # notice applies section 404(e)(2)(iv)(C): after the 2024 freeze the maximum
+  # may not rise until the year after a July 1 trigger percentage of at least
+  # 250%, and "The trigger percentage calculated by the Secretary on July 1,
+  # 2025, was not at least 250%." L&I: the maximum rose "from $594 to $605" for
+  # claims effective after January 1, 2023; 54 Pa.B. 8560 kept $605 for 2025.
+  2026-01-01: 605
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Pennsylvania UI maximum weekly benefit rate
+  reference:
+    - title: "Pennsylvania Unemployment Compensation Law § 404(e)(2)(i), (iii) and (iv), 43 P.S. § 804(e)(2) (L&I 2022 reprint, not an official copy) #page 153,155-156"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=153
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+    - title: PA L&I, Weekly Benefit Rate FAQs
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/weekly-benefit-rate-faqs.html

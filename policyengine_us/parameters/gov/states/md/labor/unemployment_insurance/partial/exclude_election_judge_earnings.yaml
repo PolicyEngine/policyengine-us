@@ -1,0 +1,19 @@
+description: Maryland excludes weekly wages for serving as a local election judge from the benefit reduction under the Unemployment Insurance program when this is true.
+
+values:
+  2011-03-06: false
+  2024-10-01: true
+
+metadata:
+  unit: bool
+  period: week
+  label: Maryland UI election judge earnings exclusion applies
+  reference:
+    - title: Md. Code, Lab. & Empl. § 8-803(d)(3)
+      href: https://mgaleg.maryland.gov/2026RS/Statute_Web/gle/8-803.pdf#page=19
+    - title: Maryland Labor, Unemployment Insurance in Maryland, Reporting Earnings
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=15
+    - title: "2024 Md. Laws ch. 617, §§ 1 and 2 #page 2,4"
+      href: https://mgaleg.maryland.gov/2024RS/chapters_noln/Ch_617_hb0261T.pdf#page=2
+    - title: "2010 Md. Laws ch. 2, §§ 5 and 14 #page 20,25"
+      href: https://mgaleg.maryland.gov/2010rs/chapters_noln/ch_2_sb0107t.pdf#page=20

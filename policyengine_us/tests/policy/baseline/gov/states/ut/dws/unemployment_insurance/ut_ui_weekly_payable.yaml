@@ -1,0 +1,59 @@
+# Utah Code § 35A-4-401(3): payment = WBA less earnings in excess of 30% of
+# WBA, disregarding any fraction of $1; earnings equal to or more than WBA pay
+# $0 (§ 35A-4-207(1)(a), R994-401-301(1)).
+# Unless noted: HQW $7,930 -> WBA = floor(7,930 / 26) - 5 = 305 - 5 = $300,
+# disregard $90; BPW $12,000 >= 1.5 x 7,930 = 11,895; 2 quarters.
+
+- name: Partial earnings at disregard above disregard and at WBA
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [7_930, 7_930, 7_930]
+    ut_ui_base_period_wages: [12_000, 12_000, 12_000]
+    ut_ui_quarters_with_wages: [2, 2, 2]
+    ut_ui_gross_weekly_earnings: [90, 100, 300]
+  output:
+    # WBA = $300; disregard = $90; payable = $300, floor($290), and $0.
+    ut_ui_weekly_payable: [300, 290, 0]
+
+- name: No earnings, cents above the disregard and the zero-benefit point
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [7_930, 7_930, 7_930, 7_930]
+    ut_ui_base_period_wages: [12_000, 12_000, 12_000, 12_000]
+    ut_ui_quarters_with_wages: [2, 2, 2, 2]
+    ut_ui_gross_weekly_earnings: [0, 90.01, 299.99, 350]
+  output:
+    # $0 -> $300.
+    # 90.01 - 90 = 0.01; 300 - 0.01 = 299.99 -> 299.
+    # 299.99 - 90 = 209.99; 300 - 209.99 = 90.01 -> 90, the last payment
+    # below the WBA.
+    # 350 >= 300 -> 0.
+    ut_ui_weekly_payable: [300, 299, 90, 0]
+
+- name: Disregard with a fraction of a dollar
+  period: 2026
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [7_956, 7_956, 7_956]
+    ut_ui_base_period_wages: [12_000, 12_000, 12_000]
+    ut_ui_quarters_with_wages: [2, 2, 2]
+    ut_ui_gross_weekly_earnings: [90.30, 90.31, 100]
+  output:
+    # WBA = floor(7,956 / 26) - 5 = 306 - 5 = 301; disregard = .3 x 301 = 90.30;
+    # BPW 12,000 >= 1.5 x 7,956 = 11,934.
+    # 90.30 -> no excess -> 301; 90.31 -> 301 - 0.01 = 300.99 -> 300;
+    # 100 -> 301 - 9.70 = 291.30 -> 291.
+    ut_ui_weekly_payable: [301, 300, 291]
+
+- name: Ineligible claimant has no weekly payment
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 7_930
+    ut_ui_base_period_wages: 5_499.99
+    ut_ui_quarters_with_wages: 4
+  output:
+    # 5,499.99 < 5,500 (and < 11,895), so not monetarily eligible.
+    ut_ui_weekly_payable: 0

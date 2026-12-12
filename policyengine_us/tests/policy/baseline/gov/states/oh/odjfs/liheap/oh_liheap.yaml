@@ -2,7 +2,7 @@
 # page 8 counties, pages 9-11 formula/tables, pages 16 and 20 terminal 150+ rows.
 # 2024-2025 use coefficients estimated from draft covers; 2026 uses coefficients
 # fitted to the FY2026 matrix range ($31-$546) in the accepted FY2027 plan, carried
-# to 2027. PIPP enrollment/reduction remains unmodeled. Every case gives
+# to 2027. Cases without oh_pipp_plus_enrolled are non-PIPP awards. Every case gives
 # heating_type. Case 11 uses the explicit .5523 gas factor: printed amounts are
 # 334 and 579 instead.
 - name: Case 1, published ordinary fuel amounts are not capped at a small reported heating bill.
@@ -704,3 +704,48 @@
     heating_expense: [1_200]
   output:
     oh_liheap: [546]
+# PIPP Plus reduction (workbook Tables 2A-2C, pages 12-14, 17-18 and 21-22): the
+# award minus 75% of the central, non-targeted award. 2026 coefficients carry to
+# 2027. $0 income uses the 50% floor: 306.375 - 0.2375 x 50 = 294.5.
+# Central gas: 294.5 x 0.724 = 213.218. Non-PIPP: 213.218 -> 213.
+# PIPP: 213.218 - 0.75 x 213.218 = 53.30 -> 53.
+# Central targeted gas (age 60): 213.218 x 1.75 = 373.13; PIPP: 373.13 - 159.91 =
+# 213.22 -> 213.
+# Northern (Ashtabula) targeted propane: 294.5 x 1.06 x 1.75 = 546.30 (the $546
+# plan maximum); PIPP: 546.30 - 0.75 x 294.5 = 325.42 -> 325.
+# An explicit UNKNOWN county has no regional factor: the award stays $0, not negative.
+- name: Case 29, PIPP Plus households lose 75% of the central non-targeted award.
+  period: 2027
+  input:
+    state_code: [OH, OH, OH, OH, OH]
+    county: [FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, FRANKLIN_COUNTY_OH, ASHTABULA_COUNTY_OH, UNKNOWN]
+    age: [40, 40, 60, 60, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    is_tax_unit_dependent: [false, false, false, false, false]
+    ssi: [0, 0, 0, 0, 0]
+    employment_income: [0, 0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, PROPANE, NATURAL_GAS]
+    heating_expense: [1, 1, 1, 1, 1]
+    oh_pipp_plus_enrolled: [false, true, true, true, true]
+  output:
+    oh_liheap: [213, 53, 213, 325, 0]
+# Boundary: the plan's $31 minimum (FY2027 plan item 2.6, page 10). Income of
+# 25,536 is 160% of the 15,960 guideline (above the 150% payment cap, below the
+# 175% limit): 306.375 - 0.2375 x 150 = 270.75. Southern (Adams) coal:
+# 270.75 x 0.6 = 162.45. Non-PIPP: 162.45 x 0.94 = 152.70 -> 153.
+# PIPP: 152.70 - 0.75 x 162.45 = 30.87 -> 31.
+- name: Case 30, the southern coal PIPP Plus award at the payment cap is the plan minimum.
+  period: 2027
+  input:
+    state_code: [OH, OH]
+    county: [ADAMS_COUNTY_OH, ADAMS_COUNTY_OH]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    is_tax_unit_dependent: [false, false]
+    ssi: [0, 0]
+    employment_income: [25_536, 25_536]
+    heating_type: [COAL, COAL]
+    heating_expense: [1, 1]
+    oh_pipp_plus_enrolled: [false, true]
+  output:
+    oh_liheap: [153, 31]

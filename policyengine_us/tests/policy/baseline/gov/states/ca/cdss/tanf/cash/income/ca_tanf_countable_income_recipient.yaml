@@ -174,3 +174,43 @@
     # other: 500
     # total monthly: 800 + 0 + 500 = 1300 | * 12 = 15600
     ca_tanf_countable_income_recipient: 15_600
+
+- name: Case 6, income of a parent on SSI is not counted.
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        social_security_disability: 6_000
+        employment_income: 2_400
+      person2:
+        age: 38
+        employment_income: 12_000
+      person3:
+        age: 12
+      person4:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CA
+  output:
+    # person1's SSI: SSDI $500/month - $20 general disregard = $480 unearned;
+    # earnings ($200 - $65) / 2 = $67.50; countable income $547.50/month.
+    # $967 federal benefit rate - $547.50 = $419.50/month * 12 = $5,034.
+    ssi: [5_034, 0, 0, 0]
+    # person1 receives SSI and is excluded from the AU, so their SSDI and
+    # earnings are not counted (MPP 44-133.21).
+    # monthly earned: 12,000 / 12 = 1,000; DBI: 0; remaining flat: 600
+    # countable earned: (1,000 - 600) * 0.5 = 200 | * 12 = 2,400
+    # Counting person1: earned 1,200, DBI 500, countable DBI 0,
+    # remaining flat 100, earned (1,200 - 100) * 0.5 = 550 | * 12 = 6,600.
+    ca_tanf_earned_income: 12_000
+    ca_tanf_db_unearned_income: 0
+    ca_tanf_countable_income_recipient: 2_400

@@ -1,0 +1,11 @@
+description: Kansas requires base-period wages equal to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2021-09-05: 30
+
+metadata:
+  unit: /1
+  label: Kansas UI base-period wage multiple
+  reference:
+    - title: Kansas Statutes Annotated 44-705
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html

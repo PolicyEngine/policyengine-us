@@ -49,7 +49,7 @@
       person2:
         age: 3  # 36 months -> PRESCHOOL
         childcare_hours_per_day: 8
-        childcare_days_per_week: 5  # 40 hours/week -> WEEKLY -> FULL_TIME
+        childcare_days_per_week: 5  # 40 hours/week -> FULL_TIME (25+ hours)
         is_tax_unit_head_or_spouse: false
     tax_units:
       tax_unit:

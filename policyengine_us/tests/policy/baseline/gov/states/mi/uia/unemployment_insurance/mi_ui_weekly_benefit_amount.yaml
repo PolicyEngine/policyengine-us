@@ -1,0 +1,67 @@
+# MCL 421.27(b)(1): floor(4.1% of highest-quarter wages + allowance),
+# capped at $530 for new claims in 2026.
+
+# The lowest qualifying high-quarter wages are $5,328; $5,328 * 0.041 = $218.448.
+# Thus the minimum weekly benefit without dependents is $218 (not a separate floor).
+- name: Minimum weekly benefit for a monetarily eligible claimant
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 5_328
+    mi_ui_base_period_wages: 7_992
+    mi_ui_quarters_with_wages: 2
+    mi_ui_dependent_allowance: 0
+  output:
+    mi_ui_weekly_benefit_amount: 218
+
+# $5,328 * 0.041 + 5 * $19.33 = $315.098, rounded down to $315.
+- name: Minimum wage-based weekly benefit with five dependents
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 5_328
+    mi_ui_base_period_wages: 7_992
+    mi_ui_quarters_with_wages: 2
+    mi_ui_dependent_allowance: 96.65
+  output:
+    mi_ui_weekly_benefit_amount: 315
+
+# $5,334 * 0.041 + $19.33 = $238.024, rounded down only after summing.
+- name: Round down the combined wage-based and dependent amount
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 5_334
+    mi_ui_dependent_allowance: 19.33
+  output:
+    mi_ui_weekly_benefit_amount: 238
+
+# $12,926 * 0.041 = $529.966, rounded down to $529.
+- name: Wage-based amount just below the maximum
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 12_926
+    mi_ui_dependent_allowance: 0
+  output:
+    mi_ui_weekly_benefit_amount: 529
+
+# $12,927 * 0.041 = $530.007, rounded down to $530.
+- name: Wage-based amount at the maximum after rounding
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 12_927
+    mi_ui_dependent_allowance: 0
+  output:
+    mi_ui_weekly_benefit_amount: 530
+
+# $12,500 * 0.041 + $19.33 = $531.83, capped at $530.
+- name: Dependent allowance cannot increase the benefit above the maximum
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_high_quarter_wages: 12_500
+    mi_ui_dependent_allowance: 19.33
+  output:
+    mi_ui_weekly_benefit_amount: 530

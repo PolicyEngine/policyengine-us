@@ -1,0 +1,28 @@
+description: South Carolina limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # DEW sets the maximum within the statutory range under § 41-35-40.
+  # Historical baseline starts with the current eligibility thresholds.
+  2011-01-01: 326
+  # DEW applies $350 to new claims effective on or after February 2, 2025.
+  # The annual model reads January 1 values, so 2025 uses the amount that
+  # governed nearly all 2025 claims (about 48 of 52 weeks).
+  2025-01-01: 350
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: South Carolina UI maximum weekly benefit amount
+  reference:
+    - title: S.C. Code § 41-35-40
+      href: https://www.scstatehouse.gov/code/t41c035.php
+    - title: 2022 Act No. 229 (S.1090), Section 1
+      href: https://www.scstatehouse.gov/sess124_2021-2022/bills/1090.htm
+    - title: South Carolina DEW FY2026 UI Trust Fund Annual Assessment
+      href: https://www.dew.sc.gov/sites/dew/files/Documents/FINAL%20FY2026%20Unemployment%20Insurance%20Trust%20Fund%20Annual%20Assessment.pdf#page=5
+    - title: South Carolina DEW Weekly Benefit Amount
+      href: https://www.dew.sc.gov/individuals/how-unemployment-insurance-works/weekly-benefit-amount
+    - title: South Carolina DEW 2025 Annual Accountability Report
+      href: https://www.scstatehouse.gov/reports/aar2025/R600.pdf#page=9
+    - title: "South Carolina Revenue and Fiscal Affairs Office, S.274 Fiscal Impact Statement #page 1-2"
+      href: https://www.scstatehouse.gov/sess126_2025-2026/fiscalimpactstatements/S0274%202025-01-28%20introduced.pdf#page=1

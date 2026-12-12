@@ -234,7 +234,7 @@
     is_snap_abawd_exempt: false
 
 # Good-faith-effort window (7 U.S.C. 2015(o)(7)): Alaska retains a 56+ age
-# band and the pre-HR1 exceptions during 2025-11-01 through 2026-10-31.
+# band and the specified pre-HR1 exceptions through 2027-10-31.
 - name: Case 14, age 56 is exempt in Alaska during the good-faith window.
   period: 2026-01
   input:

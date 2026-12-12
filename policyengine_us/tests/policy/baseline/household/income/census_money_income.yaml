@@ -1,0 +1,637 @@
+# Census Bureau money income, Current Population Reports P60-200, Appendix A.
+# Expected values add the amounts of the sources Appendix A lists (pages A-1 to
+# A-3) and leave out the receipts it says it does not count (page A-3).
+
+- name: Money income adds every Appendix A source a person receives
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    # 5. Supplemental Security Income, 6. public assistance.
+    ssi: 1_100
+    tanf: 700
+    general_assistance: 200
+    # 1. Earnings: wages, nonfarm and farm self-employment.
+    employment_income: 30_000
+    self_employment_income: 4_000
+    farm_operations_income: 1_000
+    # 2. Unemployment compensation, with strike benefits from union funds.
+    unemployment_compensation: 2_000
+    strike_benefits: 500
+    # 3. Workers' compensation.
+    workers_compensation: 1_000
+    # 4. Social Security.
+    social_security: 6_000
+    # 7. Veterans' payments.
+    veterans_benefits: 3_000
+    # 8. Survivor benefits, military survivor annuities included.
+    survivor_benefits: 700
+    military_retirement_pay_survivors: 300
+    # 9. Disability benefits.
+    disability_benefits: 400
+    # 10. Pension or retirement income, military and railroad retirement
+    # included.
+    pension_income: 2_500
+    military_retirement_pay: 800
+    railroad_benefits: 1_100
+    # 11. Interest, 12. dividends, 13. rents, royalties, estates and trusts.
+    interest_income: 300
+    dividend_income: 200
+    rental_income: 1_200
+    estate_income: 100
+    # 14. Educational assistance, 15. alimony, 16. child support.
+    educational_assistance: 900
+    alimony_income: 600
+    child_support_received: 800
+    # 17. Financial assistance from outside the household, 18. other income.
+    financial_assistance: 250
+    gi_cash_assistance: 150
+  output:
+    census_money_income: 59_800
+    census_family_money_income: 59_800
+    census_household_money_income: 59_800
+
+- name: Receipts Appendix A does not count leave money income unchanged
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    ssi: 0
+    tanf: 0
+    employment_income: 20_000
+    # Capital gains, tax refunds and lump-sum insurance payments.
+    capital_gains: 10_000
+    salt_refund_income: 300
+    life_insurance_benefits: 5_000
+    # Discharged debt is not a receipt of money.
+    debt_relief: 2_000
+    # Noncash benefits.
+    snap: 1_200
+    wic: 500
+    free_school_meals: 400
+    housing_assistance: 3_000
+  output:
+    census_money_income: 20_000
+    census_household_money_income: 20_000
+
+- name: A benefit paid to an SPM unit is split equally among its members
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 30_000
+        ssi: 0
+      partner:
+        age: 38
+        railroad_benefits: 1_200
+        ssi: 0
+      child:
+        age: 5
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [parent, partner, child]
+        tanf: 1_200
+        # SNAP is noncash and stays out.
+        snap: 900
+    households:
+      household:
+        members: [parent, partner, child]
+        state_code: TX
+  output:
+    # TANF of $1,200 over three members gives each $400.
+    census_money_income: [30_400, 1_600, 400]
+    census_family_money_income: 32_400
+    census_household_money_income: 32_400
+
+- name: Each group benefit splits among the members of the group that receives it
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        ssi: 0
+      second:
+        age: 38
+        ssi: 0
+      third:
+        age: 35
+        ssi: 0
+      fourth:
+        age: 12
+        ssi: 0
+      fifth:
+        age: 10
+        ssi: 0
+    tax_units:
+      first_tax_unit:
+        members: [first]
+        basic_income: 100
+      second_tax_unit:
+        members: [second]
+        basic_income: 200
+      third_tax_unit:
+        members: [third, fourth, fifth]
+        basic_income: 300
+    spm_units:
+      first_spm_unit:
+        members: [first, second]
+        tanf: 1_000
+      second_spm_unit:
+        members: [third, fourth, fifth]
+        tanf: 900
+    families:
+      first_family:
+        members: [first, second]
+      second_family:
+        members: [third, fourth, fifth]
+    marital_units:
+      first_marital_unit:
+        members: [first]
+      second_marital_unit:
+        members: [second]
+      third_marital_unit:
+        members: [third]
+      fourth_marital_unit:
+        members: [fourth]
+      fifth_marital_unit:
+        members: [fifth]
+    households:
+      household:
+        members: [first, second, third, fourth, fifth]
+        state_code: CA
+        # Other income, paid to the household.
+        ca_la_infant_supplement: 1_000
+  output:
+    # TANF: 1,000 over two and 900 over three. Basic income: 100, 200, and 300
+    # over three. The oldest member receives the $1,000 household payment.
+    census_money_income: [1_600, 700, 400, 400, 400]
+    census_family_money_income: [2_300, 1_200]
+    census_household_money_income: 3_500
+
+- name: Two unrelated roommates form two families in one household
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        employment_income: 25_000
+        ssi: 0
+      second:
+        age: 40
+        alimony_income: 9_000
+        interest_income: 500
+        ssi: 0
+    tax_units:
+      first_tax_unit:
+        members: [first]
+      second_tax_unit:
+        members: [second]
+    spm_units:
+      first_spm_unit:
+        members: [first]
+        tanf: 0
+      second_spm_unit:
+        members: [second]
+        tanf: 0
+    families:
+      first_family:
+        members: [first]
+      second_family:
+        members: [second]
+    marital_units:
+      first_marital_unit:
+        members: [first]
+      second_marital_unit:
+        members: [second]
+    households:
+      household:
+        members: [first, second]
+        state_code: TX
+  output:
+    census_money_income: [25_000, 9_500]
+    census_family_money_income: [25_000, 9_500]
+    census_household_money_income: 34_500
+
+- name: A state cash program for aged, blind and disabled people counts as SSI
+  period: 2026
+  input:
+    state_code: CA
+    age: 70
+    employment_income: 500_000
+    # California's Cash Assistance Program for Immigrants, paid to the SPM unit.
+    ca_capi: 6_000
+  output:
+    census_money_income: 506_000
+    census_household_money_income: 506_000
+
+# Since the redesigned processing system the Current Population Survey
+# introduced in 2019, which covers 2018 income, the survey leaves retirement
+# account distributions to people under 58 out of total income (data
+# dictionary: DST_VAL1 for 58 and over, DST_VAL1_YNG under).
+- name: A retirement account distribution counts at age 58
+  period: 2026
+  input:
+    state_code: TX
+    age: 58
+    ssi: 0
+    tanf: 0
+    employment_income: 20_000
+    retirement_distributions: 5_000
+  output:
+    census_retirement_distributions: 5_000
+    census_money_income: 25_000
+    census_household_money_income: 25_000
+
+- name: A retirement account distribution does not count at age 57
+  period: 2026
+  input:
+    state_code: TX
+    age: 57
+    ssi: 0
+    tanf: 0
+    employment_income: 20_000
+    retirement_distributions: 5_000
+  output:
+    census_retirement_distributions: 0
+    census_money_income: 20_000
+    census_household_money_income: 20_000
+
+- name: For 2017 income, before the 2019 processing system, a distribution counts at any age
+  period: 2017
+  input:
+    state_code: TX
+    age: 40
+    ssi: 0
+    tanf: 0
+    employment_income: 20_000
+    retirement_distributions: 5_000
+  output:
+    census_retirement_distributions: 5_000
+    census_money_income: 25_000
+    census_household_money_income: 25_000
+
+- name: Retirement withdrawal counts when the person turns 58 by the survey
+  period: 2018
+  input:
+    age: 57
+    census_survey_age: 58
+    retirement_distributions: 1_000
+  output:
+    # Survey age 58 qualifies, so 1,000 × 1 = 1,000.
+    census_retirement_distributions: 1_000
+
+- name: A survey age of 57 excludes a withdrawal at income-year age 58
+  period: 2018
+  input:
+    age: 58
+    census_survey_age: 57
+    retirement_distributions: 1_000
+  output:
+    # Survey age 57 is under 58, so 1,000 × 0 = 0.
+    census_retirement_distributions: 0
+
+- name: Missing survey ages in a household use each person's income-year age
+  period: 2026
+  input:
+    people:
+      first:
+        age: 57
+        census_survey_age: 58
+        retirement_distributions: 1_000
+      second:
+        age: 58
+        retirement_distributions: 2_000
+  output:
+    # First qualifies at survey age 58. Second qualifies at income-year age 58.
+    census_retirement_distributions: [1_000, 2_000]
+
+- name: Age supplied for the following year is not read as survey age
+  period: 2018
+  input:
+    age: {2018: 57, 2019: 58}
+    retirement_distributions: 1_000
+  output:
+    # No survey age, so income-year age 57 applies: 1,000 × 0 = 0.
+    census_retirement_distributions: 0
+
+- name: Alaska's regular dividend excludes separately appropriated energy relief
+  period: 2024
+  input:
+    state_code: AK
+    age: 40
+    ak_permanent_fund_dividend: 1_403.83
+    ak_energy_relief: 298.17
+  output:
+    # $1,403.83 regular dividend + $0 of the one-time $298.17.
+    census_household_money_income: 1_403.83
+
+- name: The proposed one-time federal dividend is outside regular money income
+  period: 2026
+  input: {state_code: TX, age: 40, trump_dividend: 5_000}
+  output:
+    # $5,000 one-time payment × 0 = $0 included.
+    census_household_money_income: 0
+
+- name: TANF stays with the parent when an SPM unit spans two Census families
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, ssi: 0}
+      child: {age: 5, ssi: 0}
+      partner: {age: 38, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [parent, child, partner], state_code: TX}
+  output:
+    # The parent lives with the child in the same family. $1,200 + $0 + $0.
+    census_money_income: [1_200, 0, 0]
+    census_family_money_income: [1_200, 0]
+    census_household_money_income: 1_200
+
+- name: A known TANF recipient takes priority over the caregiver
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, ssi: 0, census_group_income_recipient: true}
+      child: {age: 5, ssi: 0}
+      partner: {age: 45, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      # The child shares a family with the partner, so without the flag the
+      # partner, the oldest adult in a family with a child, would get TANF.
+      parent_family: {members: [parent]}
+      partner_family: {members: [partner, child]}
+    households:
+      household: {members: [parent, child, partner], state_code: TX}
+  output:
+    # The flagged parent receives $1,200; the partner's family gets $0 + $0.
+    census_money_income: [1_200, 0, 0]
+    census_family_money_income: [1_200, 0]
+    census_household_money_income: 1_200
+
+- name: An older unrelated partner does not receive the parent's TANF
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, ssi: 0}
+      child: {age: 5, ssi: 0}
+      partner: {age: 45, ssi: 0}
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [parent, child, partner], state_code: TX}
+  output:
+    # The parent lives with the child in the same family. $1,200 + $0 + $0.
+    census_money_income: [1_200, 0, 0]
+    census_family_money_income: [1_200, 0]
+    census_household_money_income: 1_200
+
+- name: Reported payees override the default recipient of each payment
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        ssi: 0
+        census_group_income_sources_received: ca_la_infant_supplement
+      child: {age: 5, ssi: 0}
+      partner:
+        age: 45
+        ssi: 0
+        census_group_income_sources_received: tanf
+    spm_units:
+      spm_unit: {members: [parent, child, partner], tanf: 1_200}
+    families:
+      parent_family: {members: [parent, child]}
+      partner_family: {members: [partner]}
+    households:
+      household:
+        members: [parent, child, partner]
+        state_code: CA
+        ca_la_infant_supplement: 600
+  output:
+    # Without payees TANF would go to the parent, the caregiver, and the
+    # infant supplement to the partner, the oldest member. The payees swap
+    # them: the parent receives $600 and the partner $1,200. Total: $1,800.
+    census_money_income: [600, 0, 1_200]
+    census_family_money_income: [600, 1_200]
+    census_household_money_income: 1_800
+
+- name: Distinct SPM unit payments can go to different people
+  period: 2026
+  input:
+    people:
+      first:
+        age: 72
+        ssi: 0
+        census_group_income_sources_received: tanf
+      second:
+        age: 38
+        ssi: 0
+        census_group_income_sources_received: "wa_sfa, basic_income"
+      child: {age: 5, ssi: 0}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        tanf: 1_200
+        wa_sfa: 600
+    tax_units:
+      first_tax_unit: {members: [first], basic_income: 0}
+      second_tax_unit: {members: [second, child], basic_income: 200}
+    families:
+      first_family: {members: [first]}
+      second_family: {members: [second, child]}
+    households:
+      household: {members: [first, second, child], state_code: WA}
+  output:
+    # Without payees TANF would go to the second person, the caregiver, and
+    # State Family Assistance to the first, the oldest member. The payees
+    # swap them: the first person receives $1,200 and the second $600 + $200.
+    census_money_income: [1_200, 800, 0]
+    census_family_money_income: [1_200, 800]
+    census_household_money_income: 2_000
+
+- name: A state supplement the model computes for one person stays with that person
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 66
+        ssi: 0
+        ca_state_supplement_person: 2_000
+      partner:
+        age: 70
+        ssi: 0
+        employment_income: 40_000
+        ca_state_supplement_person: 0
+    spm_units:
+      spm_unit: {members: [recipient, partner]}
+    families:
+      recipient_family: {members: [recipient]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [recipient, partner], state_code: CA}
+  output:
+    # The recipient keeps the $2,000 supplement; the older partner has $40,000
+    # of earnings and none of the supplement.
+    census_money_income: [2_000, 40_000]
+    census_family_money_income: [2_000, 40_000]
+    census_household_money_income: 42_000
+
+- name: A supplement total goes to members in proportion to their own amounts
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        ssi: 0
+        ca_state_supplement_person: 1_500
+      second:
+        age: 68
+        ssi: 0
+        ca_state_supplement_person: 500
+    spm_units:
+      # A total supplied as data, larger than the person amounts' $2,000.
+      spm_unit: {members: [first, second], ca_state_supplement: 3_000}
+    households:
+      household: {members: [first, second], state_code: CA}
+  output:
+    # $3,000 x 3/4 and $3,000 x 1/4, not $1,500 each.
+    census_money_income: [2_250, 750]
+    census_household_money_income: 3_000
+
+- name: A member's own supplement amount takes priority over the common recipient
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        ssi: 0
+        ca_state_supplement_person: 1_500
+      second:
+        age: 68
+        ssi: 0
+        ca_state_supplement_person: 500
+        census_group_income_recipient: true
+    spm_units:
+      spm_unit: {members: [first, second], ca_state_supplement: 3_000}
+    households:
+      household: {members: [first, second], state_code: CA}
+  output:
+    # The common recipient flag covers payments with no recipient of their
+    # own; the person amounts name the recipients of this one.
+    census_money_income: [2_250, 750]
+    census_household_money_income: 3_000
+
+- name: A payee reported for the supplement takes priority over the person amounts
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        ssi: 0
+        ca_state_supplement_person: 1_500
+      second:
+        age: 68
+        ssi: 0
+        ca_state_supplement_person: 500
+        census_group_income_sources_received: ca_state_supplement
+    spm_units:
+      spm_unit: {members: [first, second], ca_state_supplement: 3_000}
+    households:
+      household: {members: [first, second], state_code: CA}
+  output:
+    census_money_income: [0, 3_000]
+    census_household_money_income: 3_000
+
+- name: A supplement total supplied as data counts when no member has an amount of their own
+  period: 2026
+  input:
+    people:
+      recipient:
+        age: 66
+        ssi: 0
+        mn_msa_person: 0
+      partner:
+        age: 70
+        ssi: 0
+        employment_income: 40_000
+        mn_msa_person: 0
+    spm_units:
+      spm_unit: {members: [recipient, partner], mn_msa: 2_000}
+    families:
+      recipient_family: {members: [recipient]}
+      partner_family: {members: [partner]}
+    households:
+      household: {members: [recipient, partner], state_code: MN}
+  output:
+    # With no person amounts the default rule applies: the unit spans
+    # families, so its oldest member, the partner, receives the $2,000.
+    census_money_income: [0, 42_000]
+    census_family_money_income: [0, 42_000]
+    census_household_money_income: 42_000
+
+- name: CAPI counts only when the SPM unit passes the program's resource test
+  period: 2026
+  input:
+    state_code: CA
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 39
+    pension_income: 6_240
+    # A person amount, but the unit's $10,000 of resources fails CAPI's test,
+    # so the payable SPM unit total is $0.
+    ca_capi_person: 8_000
+    ca_capi_resources: 10_000
+  output:
+    ca_capi_resource_eligible: false
+    ca_capi: 0
+    census_money_income: 6_240
+    census_household_money_income: 6_240
+
+- name: A survey age supplied for one income year does not carry into the next
+  period: 2019
+  input:
+    age: {2018: 60, 2019: 61}
+    census_survey_age: {2018: 40}
+    retirement_distributions: {2018: 1_000, 2019: 1_000}
+  output:
+    # No survey age for 2019, so income-year age 61 applies: $1,000 × 1.
+    census_survey_age: -1
+    census_retirement_distributions: 1_000
+
+- name: An explicit survey age of 40 excludes retirement withdrawals
+  period: 2018
+  input:
+    age: 60
+    census_survey_age: 40
+    retirement_distributions: 1_000
+  output:
+    # Survey age 40 is under 58, so $1,000 × 0 = $0.
+    census_retirement_distributions: 0
+
+- name: An explicit survey age of 40 differs from an omitted one in the same household
+  period: 2018
+  input:
+    people:
+      first:
+        age: 60
+        census_survey_age: 40
+        retirement_distributions: 1_000
+      second:
+        age: 60
+        retirement_distributions: 2_000
+  output:
+    # The first person's survey age excludes $1,000. The second person's
+    # income-year age includes all $2,000.
+    census_retirement_distributions: [0, 2_000]

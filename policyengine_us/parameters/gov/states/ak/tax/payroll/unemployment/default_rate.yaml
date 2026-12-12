@@ -2,6 +2,9 @@ description: Alaska assigns each new employer the rate for its industry, so this
 values:
   # Average employer tax rate as a percent of taxable wages, which leaves out
   # the employee contributions that Alaska also collects.
+  2015-01-01: 0.0153
+  2016-01-01: 0.0128
+  2017-01-01: 0.0101
   2018-01-01: 0.01
   2021-01-01: 0.0141
   2022-01-01: 0.0153

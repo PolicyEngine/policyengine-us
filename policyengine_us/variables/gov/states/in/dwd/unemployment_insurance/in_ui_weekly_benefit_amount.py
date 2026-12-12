@@ -1,0 +1,24 @@
+from policyengine_us.model_api import *
+
+
+class in_ui_weekly_benefit_amount(Variable):
+    """Full weekly benefit rate based on wage credits (IC 22-4-12-2).
+
+    The $4,200 minimum qualifying base-period wages yield a $37 minimum
+    payable weekly rate for regular claims.
+    """
+
+    value_type = float
+    entity = Person
+    label = "Indiana UI weekly benefit amount"
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.IN
+    reference = ("https://iga.in.gov/ic/2026/Title_22/Article_4/Chapter_12.pdf#page=2",)
+
+    def formula_2026(person, period, parameters):
+        p = parameters(period).gov.states["in"].dwd.unemployment_insurance.wba
+        base_period_wages = person("in_ui_base_period_wages", period)
+        average_weekly_wage = base_period_wages.astype(np.float64) / p.base_period_weeks
+        weekly_benefit = np.floor(average_weekly_wage * p.replacement_rate)
+        return clip(weekly_benefit, 0, p.max_amount)

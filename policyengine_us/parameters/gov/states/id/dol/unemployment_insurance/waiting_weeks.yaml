@@ -1,0 +1,10 @@
+description: Idaho requires this number of unpaid waiting weeks per benefit year under the Unemployment Insurance program.
+metadata:
+  unit: week
+  period: year
+  label: Idaho UI waiting weeks
+  reference:
+    - title: Idaho Code § 72-1329
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1329/
+values:
+  1998-01-01: 1

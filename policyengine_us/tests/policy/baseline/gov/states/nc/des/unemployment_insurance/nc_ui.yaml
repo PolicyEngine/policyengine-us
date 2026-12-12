@@ -1,0 +1,40 @@
+# One claimed week minus one waiting week gives zero payable weeks.
+- name: First week of an ordinary claim is unpaid
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_monetarily_eligible: true
+    nc_ui_weekly_payable: 200
+    nc_ui_max_weeks: 12
+    nc_ui_maximum_benefit_amount: 2_400
+    weeks_unemployed: 1
+  output:
+    nc_ui: 0
+
+# Two claimed weeks minus one waiting week gives one payable week, worth $200.
+- name: Payment begins with the second ordinary week
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_monetarily_eligible: true
+    nc_ui_weekly_payable: 200
+    nc_ui_max_weeks: 12
+    nc_ui_maximum_benefit_amount: 2_400
+    weeks_unemployed: 2
+  output:
+    nc_ui: 200
+
+# Direct unemployment from a federally declared disaster waives the waiting
+# week. One claimed week × $200 = $200.
+- name: Qualifying disaster claim has no waiting week
+  period: 2026
+  input:
+    state_code: NC
+    nc_ui_monetarily_eligible: true
+    nc_ui_disaster_related_unemployment: true
+    nc_ui_weekly_payable: 200
+    nc_ui_max_weeks: 12
+    nc_ui_maximum_benefit_amount: 2_400
+    weeks_unemployed: 1
+  output:
+    nc_ui: 200

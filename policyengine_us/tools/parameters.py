@@ -1,3 +1,5 @@
+from functools import reduce
+
 from policyengine_core.model_api import *
 from policyengine_core import periods
 
@@ -15,6 +17,30 @@ FIRST_MODELED_YEAR = 2015
 EARLIEST_STRUCTURAL_REFORM_YEAR = 2024
 # How many years a reform factory checks, counting the first.
 STRUCTURAL_REFORM_CHECK_YEARS = 10
+
+
+def reform_is_active(parameters, period, path: str, condition=bool) -> bool:
+    """Whether a structural reform is switched on in any year a factory checks.
+
+    A reform factory installs its reform for the whole simulation when the
+    reform is on in any of the ``STRUCTURAL_REFORM_CHECK_YEARS`` years that
+    start at ``period``. A reform switched on only from a later year therefore
+    still applies in that year.
+
+    ``path`` is the dotted path, from the root ``parameters`` node, of the
+    parameter or parameter node that switches the reform on, such as
+    ``"gov.contrib.tax_exempt.in_effect"``. ``condition`` receives that
+    parameter's value, or the node, in each year and says whether the reform
+    is on. It defaults to ``bool``, which suits an ``in_effect`` toggle; pass
+    one for a reform switched on another way, such as a rate above zero.
+    """
+    node = reduce(getattr, path.split("."), parameters)
+    current_period = periods.period(period)
+    for _ in range(STRUCTURAL_REFORM_CHECK_YEARS):
+        if condition(node(current_period)):
+            return True
+        current_period = current_period.offset(1, "year")
+    return False
 
 
 def str_to_instant(s):

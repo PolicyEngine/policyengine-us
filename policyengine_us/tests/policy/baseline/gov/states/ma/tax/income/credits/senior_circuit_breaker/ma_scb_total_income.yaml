@@ -470,8 +470,8 @@
         members: [head]
         state_code: MA
   output:
-    # Part B AGI 20,000. Part A AGI: 3,000 short-term gain - 50% x 4,000
-    # collectibles gain = 1,000. Part C AGI: 10,000 long-term gain.
+    # Part B AGI 20,000. Part A AGI: 3,000 short-term gain plus 2,000
+    # collectibles after the 50% deduction. Part C AGI: 6,000 ordinary gains.
     ma_agi: 31_000
     # 31,000 + 2,000 collectibles deduction added back - 700 aged exemption.
     ma_scb_total_income: 32_300

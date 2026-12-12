@@ -1,0 +1,69 @@
+# G.L. c. 151A, §§ 1(w), 24(a), and 29(a).
+
+# Four quarters of $1,575 each give $6,300 in base-period wages.
+# Ceil($3,150 / 26) = $122. Floor($122 / 2) = $61.
+# $6,300 meets both the $6,300 floor and the 30 × $61 = $1,830 test.
+- name: Base-period wages meet the fixed floor exactly
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 1_575
+    ma_ui_second_high_quarter_wages: 1_575
+    ma_ui_quarters_with_wages: 4
+    ma_ui_base_period_wages: 6_300
+  output:
+    ma_ui_monetarily_eligible: true
+
+# The two highest quarters still give ceil($3,150 / 26) = $122.
+# Floor($122 / 2) = $61. $6,299.99 is below $6,300 despite exceeding $1,830.
+- name: Base-period wages fall one cent below the fixed floor
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 1_575
+    ma_ui_second_high_quarter_wages: 1_575
+    ma_ui_quarters_with_wages: 4
+    ma_ui_base_period_wages: 6_299.99
+  output:
+    ma_ui_monetarily_eligible: false
+
+# With two wage quarters, $7,800 / 13 = $600 and $600 / 2 = $300.
+# $9,000 equals 30 × $300 and exceeds $6,300.
+- name: Base-period wages meet the weekly benefit multiple exactly
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 7_800
+    ma_ui_second_high_quarter_wages: 1_200
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 9_000
+  output:
+    ma_ui_monetarily_eligible: true
+
+# $7,800 / 13 / 2 = $300. $8,999.99 is below 30 × $300 = $9,000
+# even though it exceeds $6,300.
+- name: Base-period wages fall one cent below the weekly benefit multiple
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 7_800
+    ma_ui_second_high_quarter_wages: 1_199.99
+    ma_ui_quarters_with_wages: 2
+    ma_ui_base_period_wages: 8_999.99
+  output:
+    ma_ui_monetarily_eligible: false
+
+# DUA's Guide to Benefits and Employment Services, file page 5:
+# https://www.mass.gov/doc/unemployment-benefits-and-free-services-to-help-you-find-a-new-job-p2594-english/download#page=5
+# Ceil(($10,000 + $8,840) / 26) = $725. Floor($725 / 2) = $362.
+# $10,000 + $8,840 + $7,800 + $7,800 = $34,440, above $10,860 and $6,300.
+- name: DUA handbook wages satisfy both monetary eligibility tests
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 10_000
+    ma_ui_second_high_quarter_wages: 8_840
+    ma_ui_quarters_with_wages: 4
+    ma_ui_base_period_wages: 34_440
+  output:
+    ma_ui_monetarily_eligible: true

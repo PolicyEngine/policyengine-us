@@ -1,0 +1,12 @@
+description: Iowa Medicaid institutional long-term services and supports special income limit as a multiple of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3.0
+metadata:
+  unit: /1
+  period: month
+  label: Iowa Medicaid LTSS special income limit rate
+  reference:
+    - title: Iowa Admin. Code r. 441-75.6(4)(b) (300% special income level, current 2026 IAC Ch. 75)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/09-02-2026.441.75.pdf
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C

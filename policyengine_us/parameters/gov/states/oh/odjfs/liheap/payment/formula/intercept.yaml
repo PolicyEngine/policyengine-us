@@ -6,7 +6,7 @@ description: Ohio sets this payment formula intercept under the Home Energy Assi
 # 0.265 x 950 = 251.75. Matching cover maxima does not verify interior awards.
 # Ohio's January 16, 2025 notice confirms the operative 2025 range $24-$441
 # and prior-year range $41-$811; it does not supply current coefficients.
-# The minimum awards include PIPP treatment, which remains unmodeled.
+# The minimum awards are PIPP awards (see pipp_plus/reduction_rate.yaml).
 # The 2026 estimate fits the FY2026 matrix range in the accepted FY2027 plan,
 # items 2.5-2.6 ($31 minimum, $546 maximum); the matrix itself is not public.
 # A 31% credit at 50% of poverty reproduces the maximum (0.31 x 950 x 1.06 x

@@ -18,16 +18,35 @@ class nm_liheap_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nm.hca.liheap.income
         person = spm_unit.members
-        # Annual inputs stand in for the gross income of the 30 days before
-        # eligibility is determined, including its weekly x4 and biweekly x2
-        # conversion. Gross earned income counts for members over the age of
-        # 18 and gross unearned income for every member.
+        # Annual inputs approximate the gross income of the 30 days before
+        # eligibility is determined. Gross earned income counts for members
+        # over the age of 18 and gross unearned income for every member.
         earned_counted = person("age", period) > p.earned_income_age
         # Each source is floored at zero, so a loss in one source cannot
         # offset another.
         earned = 0
         for source in p.sources.earned:
-            earned = earned + max_(person(source, period), 0)
+            amount = max_(person(source, period), 0)
+            if source == "employment_income":
+                frequency = person("nm_liheap_employment_pay_frequency", period)
+                frequencies = frequency.possible_values
+                biweekly = frequency == frequencies.BIWEEKLY
+                checks_per_year = where(biweekly, WEEKS_IN_YEAR // 2, WEEKS_IN_YEAR)
+                checks_per_month = where(
+                    biweekly,
+                    p.paychecks_per_month.biweekly,
+                    p.paychecks_per_month.weekly,
+                )
+                # 8.150.520.12 B(4) NMAC rounds average pay half up to a whole
+                # dollar before converting it to a monthly amount.
+                average_pay = np.floor(amount / checks_per_year + 0.5)
+                converted_wages = average_pay * checks_per_month * MONTHS_IN_YEAR
+                amount = where(
+                    frequency == frequencies.UNSPECIFIED,
+                    amount,
+                    converted_wages.astype(amount.dtype),
+                )
+            earned = earned + amount
         unearned = 0
         for source in p.sources.unearned:
             unearned = unearned + max_(person(source, period), 0)

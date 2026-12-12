@@ -386,3 +386,61 @@
         state_code: MD
   output:
     md_paa_eligible: true
+
+- name: Case 19, section 1619(a) SSI payment counts as SSI receipt for PAA.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        # $21,600 / 12 = $1,800 per month, above the 2025 non-blind SGA amount of $1,620.
+        employment_income: 21_600
+        ssi_section_1619a_continuing_recipient: true
+        ssi_countable_resources: 1_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: $967 - $857.50 = $109.50.
+    ssi: 109.5
+    # COMAR 07.03.07.03(A)(2): the section 1619(a) payment is a federal
+    # benefit for disability.
+    md_paa_eligible: true
+    # Total cost of care: $875 CARE Home Level B rate + $102 personal needs
+    # allowance = $977.
+    # Available: $857.50 countable income + $109.50 imputed federal SSI = $967.
+    # PAA: $977 - $967 = $10.
+    md_paa: 10
+
+- name: Case 20, section 1619(a) recipient who also receives SSDI qualifies through SSDI.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: false
+        meets_ssi_disability_criteria: true
+        employment_income: 21_600
+        # $12,000 / 12 = $1,000 per month of SSDI.
+        social_security_disability: 12_000
+        ssi_section_1619a_continuing_recipient: true
+        ssi_countable_resources: 1_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_B
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    # Countable income: ($1,000 - $20) + ($1,800 - $65) / 2 = $980 + $867.50
+    # = $1,847.50, above the $967 federal benefit rate, so no SSI.
+    ssi: 0
+    # COMAR 07.03.07.03(A)(2): SSDI is a federal benefit for disability.
+    md_paa_eligible: true

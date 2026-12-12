@@ -1,5 +1,6 @@
-- name: Applied non-refundable credits follow filing order
+- name: Case 1, dependent and family credits apply before the charitable credit.
   period: 2021
+  absolute_error_margin: 0.01
   input:
     state_code: AZ
     az_income_tax_before_non_refundable_credits: 100
@@ -8,6 +9,32 @@
     az_family_tax_credit_eligible: true
     az_family_tax_credit_potential: 30
   output:
-    az_charitable_contributions_credit: 80
-    az_dependent_tax_credit: 20
+    # Form 140 lines 49-51: dependent $40 leaves $60, family $30 leaves
+    # $30, and the Form 301 charitable credit uses that $30 (Form 301,
+    # Part 2, line 33).
+    az_dependent_tax_credit: 40
+    az_family_tax_credit: 30
+    az_charitable_contributions_credit: 30
+    # The order moves amounts between credits, not the total.
+    az_non_refundable_credits: 100
+    az_income_tax_before_refundable_credits: 0
+    # $0 less the $25 increased excise tax credit for one person.
+    az_income_tax: -25
+
+- name: Case 2, the dependent credit takes liability below its potential first.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    az_income_tax_before_non_refundable_credits: 30
+    az_charitable_contributions_credit_potential: 80
+    az_dependent_tax_credit_potential: 40
+    az_family_tax_credit_eligible: true
+    az_family_tax_credit_potential: 30
+  output:
+    # $30 of tax is less than the $40 dependent credit, so nothing is left
+    # for the family credit or the Form 301 charitable credit.
+    az_dependent_tax_credit: 30
     az_family_tax_credit: 0
+    az_charitable_contributions_credit: 0
+    az_non_refundable_credits: 30

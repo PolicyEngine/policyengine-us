@@ -15,6 +15,7 @@ class hi_liheap_photovoltaic_status(Variable):
     default_value = HILIHEAPPhotovoltaicStatus.NO_PV
     # Report net billed electricity use over the utility's one-year billing cycle.
     definition_period = YEAR
+    defined_for = StateCode.HI
     label = "Hawaii LIHEAP photovoltaic status"
     reference = (
         # Draft FY2026 manual 2.12, 4.2 and 6.2.

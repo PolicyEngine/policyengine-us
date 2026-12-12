@@ -117,7 +117,12 @@
     households: {household: {members: [parent, child1, child2], state_name: WI}}
   # End-to-end: with the default (no-op) amount the base exemption stays at
   # $2,100 (1 personal + 2 dependents), so WI income tax matches baseline.
-  output: {wi_income_tax: 2032.42}
+  # The 2025 Form 1 standard deduction table gives a single filer with
+  # $60,000 to $60,500 of income $8,676, the formula amount at the row's
+  # midpoint: 13,560 - 12% x (60,250 - 19,550) = 8,676. Taxable income is
+  # 60,000 - 8,676 - 2,100 = 49,224. Wis. Stat. 71.06(1r):
+  # 3.5% x 14,680 + 4.4% x (49,224 - 14,680) = 2,033.74.
+  output: {wi_income_tax: 2033.74}
 
 - name: WI dependent exemption reform - amount zero raises income tax (downstream end-to-end)
   period: 2025
@@ -133,10 +138,11 @@
     tax_units: {tax_unit: {members: [parent, child1, child2], filing_status: SINGLE}}
     households: {household: {members: [parent, child1, child2], state_name: WI}}
   # End-to-end: removing the dependent portion (amount 0) drops the base
-  # exemption from $2,100 to $700, so taxable income rises from 49,194 to
-  # 50,594. Wis. Stat. 71.06(1r): 3.5% x 14,680 + 4.4% x (50,480 - 14,680)
-  # + 5.3% x (50,594 - 50,480) = 2,095.04 (baseline 2,032.42).
-  output: {wi_income_tax: 2095.04}
+  # exemption from $2,100 to $700, so taxable income rises from 49,224 to
+  # 50,624 (the same $8,676 table standard deduction as above).
+  # Wis. Stat. 71.06(1r): 3.5% x 14,680 + 4.4% x (50,480 - 14,680)
+  # + 5.3% x (50,624 - 50,480) = 2,096.63 (baseline 2,033.74).
+  output: {wi_income_tax: 2096.63}
 
 # As in the baseline, a filer who can be claimed as a dependent has no exemption of
 # their own and, outside the claimant filing exception, no dependents.

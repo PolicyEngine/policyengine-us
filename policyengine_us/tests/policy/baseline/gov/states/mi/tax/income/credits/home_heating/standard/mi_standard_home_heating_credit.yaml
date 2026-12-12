@@ -95,3 +95,14 @@
     utilities_included_in_rent: false
   output: # 1_662 + (7 - 6) * 212 - 30_000 * 0.035
     mi_standard_home_heating_credit: 824
+
+- name: 2025 standard credit for two exemptions below the Table A ceiling
+  period: 2025
+  input:
+    state_code: MI
+    mi_exemptions_count: 2
+    mi_household_resources: 20_000
+    utilities_included_in_rent: false
+  output: # 20,000 < 23,271 ceiling; 815 - 20,000 * 0.035 = 115
+    mi_standard_home_heating_credit_eligible: true
+    mi_standard_home_heating_credit: 115
