@@ -65,10 +65,11 @@ request, absent and levers rows), and at the start of ``projection_basis``
   first paid, where the COLA lever reads the corrected 2.5 percent, and the
   indexing series the projection reads (third-quarter CPI-W and NAWI,
   extended through 2100) end in 2100. ``calculate_divide`` and
-  ``calculate_add`` turn the period asked for into calendar years before
-  ``calculate`` sees it, so for them the row reads the period as asked:
-  whole calendar months from a month's first day, or whole calendar years
-  from January 1.
+  ``calculate_add`` can turn the period asked for into calendar years
+  before ``calculate`` sees it, so for them the row reads the period as
+  asked: a divide of one calendar month from its first day or one calendar
+  year from January 1, or an add of one or more whole calendar months from
+  a month's first day or whole calendar years from January 1.
 - Loaders: a dataset loaded through ``Microsimulation(dataset=...)`` (a
   single-year file extended by the engine, a ``USMultiYearDataset``, or an
   annual family loaded as one), or a household situation. Both route each
@@ -119,11 +120,13 @@ request, absent and levers rows), and at the start of ``projection_basis``
   from a receipt date, and a projected record has none: an unknown date
   reads as already in payment, while the projection's claiming convention
   dates a fixed-age record below its full retirement age to January of t.
-  And wherever the lever adjusts any COLA by the end of t (withholding on,
-  a percentage-point change, or an alternative rate of zero or more, as the
-  lever decides it), the means test's switch has a value on every date
-  through then: the lever reads it at each payment year, and core raises
-  where it has none. A tree without the lever has neither check.
+  And wherever the lever is active by the end of t, by its own test of its
+  parameters' history (withholding on, a percentage-point change, or an
+  alternative rate of zero or more, on any date through then, even where
+  its start year leaves every payment unadjusted), the means test's switch
+  has a value on every date through then: the lever reads it at each
+  payment year, and core raises where it has none. A tree without the
+  lever has neither check.
 
 Then, per record: a data-year amount or age without a data year raises;
 where d is no later than t, so does a data-year age above the age in t in
@@ -192,9 +195,9 @@ Limits, stated here and handled nowhere:
   data-year inputs refuses it too wherever the retirement base is
   calculated, since no public amount reaches a reported source; where only
   a stored public amount is read, it pays as on main;
-- a COLA lever without a means-test switch that adjusts no COLA by the end
-  of t: the levers row accepts it, and the lever raises reading the switch's
-  history for any reported record, as on main;
+- a COLA lever without a means-test switch that its history test leaves
+  inactive through the end of t: the levers row accepts it, and the lever
+  raises reading the switch's history for any reported record, as on main;
 - a reform that abolishes or neutralizes both
   ``social_security_retirement_projected_from_data_year`` and
   ``social_security_retirement_projected``: the projection, and its full
@@ -529,23 +532,28 @@ def _check_request(period):
         )
 
 
-def check_option_request(period):
-    """The request row for ``calculate_divide`` and ``calculate_add``, on the
-    period as asked, before core turns it into calendar years: whole
-    calendar months from a month's first day, or whole calendar years from
-    January 1. Core then calculates each calendar year they fall in, which
-    the request row judges as usual, or raises its own error for a shape it
-    does not divide or sum, as on main."""
+def check_option_request(period, *, divide):
+    """The request row for ``calculate_divide`` (``divide``) and
+    ``calculate_add``, on the period as asked, before core can turn it into
+    calendar years. A divide is of one calendar month from its first day or
+    one calendar year from January 1; an add is of one or more whole
+    calendar months from a month's first day, or one or more whole calendar
+    years from January 1. Core then calculates each calendar year they fall
+    in, which the request row judges as usual, or raises its own error for a
+    shape it does not divide or sum, as on main."""
     period = to_period(period)
     start = period.start
     months = period.unit == MONTH and start.day == 1
     years = period.unit == YEAR and start.month == 1 and start.day == 1
-    if not (months or years):
+    sized = period.size == 1 if divide else period.size >= 1
+    if not ((months or years) and sized):
         _refuse(
-            "a calculate_divide or calculate_add request for whole calendar "
-            "months from a month's first day or whole calendar years from "
-            "January 1",
-            f"the request is for {period}",
+            "a calculate_divide request for one whole calendar month from its "
+            "first day or one whole calendar year from January 1, or a "
+            "calculate_add request for one or more whole calendar months from "
+            "a month's first day or whole calendar years from January 1",
+            f"the request is a {'calculate_divide' if divide else 'calculate_add'} "
+            f"for {period}",
         )
 
 
@@ -651,12 +659,13 @@ def _check_ages(simulation, period, year, supplied_age):
 
 
 def _cola_lever_active(policy, t):
-    """Whether the COLA lever adjusts any COLA through the end of t, as
-    ``reported_joint_cola_factor`` decides it: withholding on, a
-    percentage-point change, or an alternative rate of zero or more, on any
-    date through December 31 of t. Only then does the lever read its
-    means-test switch at a payment year. Read here as the lever reads it,
-    since the lever's reading is inline."""
+    """Whether the COLA lever is active through the end of t by
+    ``reported_joint_cola_factor``'s test of its parameters' history:
+    withholding on, a percentage-point change, or an alternative rate of
+    zero or more, on any date through December 31 of t, whether or not its
+    start year lets it adjust a payment by then. Only then does the lever
+    read its means-test switch at a payment year. Read here as the lever
+    reads it, since the lever's reading is inline."""
     end = f"{t}-12-31"
     for name in ("withholding_enabled", "pp_change", "alternative_rate"):
         try:
@@ -675,9 +684,10 @@ def _check_levers(simulation, period):
     """The levers row: the COLA lever's means test, and with it its
     pre-receipt index, not enabled on any date through the end of t, by the
     lever's own reading of its parameter's history. And wherever the lever
-    adjusts any COLA by then, its means-test switch has a value on every date
-    through the end of t: the lever reads it at each payment year, and core
-    raises where it has none. A tree without the lever has neither check."""
+    is active by then, by its own test of its parameters' history, its
+    means-test switch has a value on every date through the end of t: the
+    lever reads it at each payment year, and core raises where it has none.
+    A tree without the lever has neither check."""
     t = to_period(period).start.year
     try:
         policy = simulation.tax_benefit_system.parameters.gov.contrib.ssa

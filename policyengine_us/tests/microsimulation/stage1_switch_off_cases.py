@@ -10,10 +10,15 @@ follow the joint COLA factor; the retirement base abolished; the base
 neutralized) and six requests (a calendar year, one month, two years, year
 9999, two years from 9999, and two days from December 31, 9999); the
 differential adds the year 10000 as an integer, which core takes as a year
-whose first day no date can hold, and four requests through
-``calculate_divide`` and ``calculate_add``, which turn the period asked for
-into calendar years (a calendar month, a month from its fifteenth day, two
-calendar years and a year from July). In the household situation the first
+whose first day no date can hold, seven requests through
+``calculate_divide`` and ``calculate_add``, which can turn the period asked
+for into calendar years (a calendar month, a month from its fifteenth day,
+two calendar years, a year from July, two months divided, and no years and
+minus one year added), and seven calls the hooks pass to core as asked (an
+add by a keyword core does not take, each option method given ``self`` by
+keyword, an add given its period twice, and a period of a unit core does
+not define through each option method and ``calculate``). In the household
+situation the first
 person also stores the public amount and its reported twin for the two
 years from 9999, which pays as a final override.
 Each loader can add the inputs only the projection reads: the three
@@ -50,16 +55,53 @@ REQUESTS = (
     "year:9999:2",
     "day:9999-12-31:2",
 )
-# Requests through calculate_divide and calculate_add, which turn the period
-# asked for into calendar years: a calendar month, a month from its fifteenth
-# day, two calendar years and a year from July.
+# Requests through calculate_divide and calculate_add, which can turn the
+# period asked for into calendar years: a calendar month, a month from its
+# fifteenth day, two calendar years, a year from July, two months divided,
+# and no years and minus one year added.
 OPTION_REQUESTS = (
     f"calculate_divide {SCORING_YEAR}-07",
     f"calculate_divide month:{SCORING_YEAR}-07-15:1",
     f"calculate_add year:{SCORING_YEAR}:2",
     f"calculate_add year:{SCORING_YEAR}-07:1",
+    f"calculate_divide month:{SCORING_YEAR}-07:2",
+    f"calculate_add year:{SCORING_YEAR}:0",
+    f"calculate_add year:{SCORING_YEAR}:-1",
 )
-DIFFERENTIAL_REQUESTS = (*REQUESTS, 10_000, *OPTION_REQUESTS)
+
+
+def _week():
+    """A period of a unit core does not define."""
+    from policyengine_core.periods import Instant, Period
+
+    return Period(("week", Instant((SCORING_YEAR, 1, 1)), 1))
+
+
+# Calls the hooks pass to core as asked, each ``call(simulation, name)``.
+CALLS = {
+    "calculate_add name=": lambda simulation, name: simulation.calculate_add(
+        name=name, period=SCORING_YEAR
+    ),
+    "calculate_add self=": lambda simulation, name: type(simulation).calculate_add(
+        self=simulation, variable_name=name, period=SCORING_YEAR
+    ),
+    "calculate_divide self=": lambda simulation, name: type(
+        simulation
+    ).calculate_divide(
+        self=simulation, variable_name=name, period=f"{SCORING_YEAR}-07"
+    ),
+    "calculate_add period twice": lambda simulation, name: simulation.calculate_add(
+        name, SCORING_YEAR, period=END_YEAR
+    ),
+    "calculate_add week": lambda simulation, name: simulation.calculate_add(
+        name, _week()
+    ),
+    "calculate_divide week": lambda simulation, name: simulation.calculate_divide(
+        name, _week()
+    ),
+    "calculate week": lambda simulation, name: simulation.calculate(name, _week()),
+}
+DIFFERENTIAL_REQUESTS = (*REQUESTS, 10_000, *OPTION_REQUESTS, *CALLS)
 TARGETS = (
     "social_security_retirement",
     "social_security_retirement_base",
@@ -298,12 +340,16 @@ def run_case(loader, policy, *, new, names, system=None, requests=REQUESTS):
     results = {}
     try:
         for request in requests:
+            call = CALLS.get(request) if isinstance(request, str) else None
             method, period = "calculate", request
-            if isinstance(request, str) and " " in request:
+            if call is None and isinstance(request, str) and " " in request:
                 method, period = request.split(" ", 1)
             for name in names:
                 try:
-                    values = getattr(simulation, method)(name, period)
+                    if call is None:
+                        values = getattr(simulation, method)(name, period)
+                    else:
+                        values = call(simulation, name)
                     results[(request, name)] = np.asarray(values)
                 except Exception as error:
                     results[(request, name)] = (type(error).__name__, str(error))

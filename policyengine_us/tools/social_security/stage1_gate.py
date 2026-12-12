@@ -84,7 +84,9 @@ def switch_change_after_january_1(simulation, period):
     day counts, and neither a date that sets the value already in effect nor
     an entry core never reads (one another entry for the same date shadows)
     does. A tree without the switch, and a period whose first day no date can
-    hold, have no change.
+    hold, have no change. A period whose last day core cannot compute, such
+    as one of a unit core does not define, is scanned through 9999, as one
+    that ends after 9999 is, and core then raises its own error for it.
     """
     period = to_period(period)
     try:
@@ -93,7 +95,7 @@ def switch_change_after_january_1(simulation, period):
         return None
     try:
         last_year = min(period.stop.year, 9999)
-    except (ValueError, OverflowError):
+    except (ValueError, OverflowError, AssertionError):
         last_year = 9999
     try:
         switch = simulation.tax_benefit_system.parameters.gov.simulation

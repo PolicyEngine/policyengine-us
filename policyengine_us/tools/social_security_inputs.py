@@ -1319,27 +1319,44 @@ def _install_stage1_check(CoreSimulation):
         return inner(simulation, name, period)
 
     CoreSimulation._calculate = calculate
-    for method in ("calculate_divide", "calculate_add"):
+    for method, divide in (("calculate_divide", True), ("calculate_add", False)):
         setattr(
-            CoreSimulation, method, _check_as_asked(getattr(CoreSimulation, method))
+            CoreSimulation,
+            method,
+            _check_as_asked(getattr(CoreSimulation, method), divide),
         )
 
 
-def _check_as_asked(inner):
-    """Wrap ``calculate_divide`` or ``calculate_add``, which turn the period
-    asked for into calendar years before ``_calculate`` sees it, so the
-    switch-date scan covers every calendar year the period as asked touches,
-    and, with the switch on at its start, a watched name accepts only whole
-    calendar months from a month's first day or whole calendar years from
-    January 1 (``check_option_request``). With the switch off this is one
-    set-membership test, and for those names a read of the switch's dates
-    and, for a watched name, of its value at the period's start."""
+def _as_core_binds(self, variable_name, period=None, decode_enums=False):
+    """The arguments of a call to ``calculate_divide`` or ``calculate_add``,
+    bound as core's signature binds them, or core's own ``TypeError``."""
+    return self, variable_name, period
+
+
+def _check_as_asked(inner, divide):
+    """Wrap ``calculate_divide`` (``divide``) or ``calculate_add``, which can
+    turn the period asked for into calendar years before ``_calculate`` sees
+    it, so the switch-date scan covers every calendar year the period as
+    asked touches, and, with the switch on at its start, a watched name
+    accepts only the calendar shapes ``check_option_request`` lists. The
+    call reaches core exactly as made; one core would not bind is passed on
+    unchecked, so core raises its own error. With the switch off this is a
+    type and set-membership test, and for those names a read of the switch's
+    dates and, for a watched name, of its value at the period's start."""
 
     @wraps(inner)
-    def option(simulation, variable_name, period=None, *args, **kwargs):
+    def option(*args, **kwargs):
+        variable_name = args[1] if len(args) > 1 else kwargs.get("variable_name")
+        if not (
+            isinstance(variable_name, str) and variable_name in STAGE1_SWITCH_READERS
+        ):
+            return inner(*args, **kwargs)
+        try:
+            simulation, variable_name, period = _as_core_binds(*args, **kwargs)
+        except TypeError:
+            return inner(*args, **kwargs)
         if (
-            variable_name in STAGE1_SWITCH_READERS
-            and period is not None
+            period is not None
             and _enabled(simulation)
             and _initial_social_security_writes.get() is None
         ):
@@ -1357,8 +1374,8 @@ def _check_as_asked(inner):
                     check_option_request,
                 )
 
-                check_option_request(period)
-        return inner(simulation, variable_name, period, *args, **kwargs)
+                check_option_request(period, divide=divide)
+        return inner(*args, **kwargs)
 
     return option
 

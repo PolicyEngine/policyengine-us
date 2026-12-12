@@ -699,8 +699,8 @@ def test_a_direct_request_of_a_switch_reader_raises_where_the_switch_changes(
         )
 
 
-# Requests that calculate_divide and calculate_add turn into the calendar
-# year 2029 before the hook on calculate sees them.
+# Requests that calculate_divide and calculate_add can turn into the
+# calendar year 2029 before the hook on calculate sees them.
 UNALIGNED = {
     "a month from its fifteenth day, divided": (
         lambda simulation: simulation.calculate_divide(PREFIX, "month:2029-07-15:1")
@@ -792,6 +792,149 @@ def test_a_divide_or_add_of_another_period_is_not_checked_with_the_switch_off(
         pytest.fail("refused with the switch off")
     except ValueError:
         pass
+
+
+# Requests of other sizes: two months from a month's first day divided, and
+# no years or minus one year added.
+OTHER_SIZES = {
+    "two months divided": (
+        lambda simulation: simulation.calculate_divide(PREFIX, "month:2029-07:2")
+    ),
+    "no years added": (
+        lambda simulation: simulation.calculate_add(PREFIX, "year:2029:0")
+    ),
+    "minus one year added": (
+        lambda simulation: simulation.calculate_add(PREFIX, "year:2029:-1")
+    ),
+}
+
+
+@pytest.mark.parametrize("entry", OTHER_SIZES)
+def test_a_divide_or_add_of_another_size_raises(switched_system, entry):
+    """Core would refuse the divide with its own error and sum the adds to
+    zero."""
+    with pytest.raises(Stage1InputError, match="whole calendar months"):
+        run(switched_system, [record()], OTHER_SIZES[entry])
+
+
+def week():
+    """A period of a unit core does not define."""
+    from policyengine_core.periods import Instant, Period
+
+    return Period(("week", Instant((2029, 1, 1)), 1))
+
+
+# Calls the hooks pass to core, each as ``(method, call)``, where
+# ``call(function, simulation)`` makes the call through ``function``: a
+# keyword core does not take, the unbound method given ``self`` by keyword,
+# a period given twice, an argument too many, a period of a unit core does
+# not define, and requests of other sizes.
+AS_CORE = {
+    "an add by a keyword core does not take": (
+        "calculate_add",
+        lambda function, simulation: function(simulation, name=PREFIX, period=2029),
+    ),
+    "a divide by a keyword core does not take": (
+        "calculate_divide",
+        lambda function, simulation: function(
+            simulation, name=PREFIX, period="2029-07"
+        ),
+    ),
+    "an add given self by keyword": (
+        "calculate_add",
+        lambda function, simulation: function(
+            self=simulation, variable_name=PREFIX, period=2029
+        ),
+    ),
+    "a divide given self by keyword": (
+        "calculate_divide",
+        lambda function, simulation: function(
+            self=simulation, variable_name=PREFIX, period="2029-07"
+        ),
+    ),
+    "an add given its period twice": (
+        "calculate_add",
+        lambda function, simulation: function(simulation, PREFIX, 2029, period=2030),
+    ),
+    "a divide given an argument too many": (
+        "calculate_divide",
+        lambda function, simulation: function(
+            simulation, PREFIX, "2029-07", False, None
+        ),
+    ),
+    "a week added": (
+        "calculate_add",
+        lambda function, simulation: function(simulation, PREFIX, week()),
+    ),
+    "a week divided": (
+        "calculate_divide",
+        lambda function, simulation: function(simulation, PREFIX, week()),
+    ),
+    "a week calculated": (
+        "_calculate",
+        lambda function, simulation: function(simulation, PREFIX, week()),
+    ),
+    **{
+        f"{entry}, through the option method": (
+            f"calculate_{'divide' if 'divided' in entry else 'add'}",
+            lambda function, simulation, period=period: function(
+                simulation, PREFIX, period
+            ),
+        )
+        for entry, period in (
+            ("two months divided", "month:2029-07:2"),
+            ("no years added", "year:2029:0"),
+            ("minus one year added", "year:2029:-1"),
+        )
+    },
+}
+
+
+def answer(call):
+    """``call(simulation)`` on a household with the switch off: an array, or
+    the exception's type and message."""
+    from policyengine_us import Simulation
+    from policyengine_us.system import system as main
+
+    simulation = Simulation(situation=situation(PUBLIC_2029), tax_benefit_system=main)
+    try:
+        return ("array", np.asarray(call(simulation)).tolist())
+    except Exception as error:
+        return (type(error), str(error))
+    finally:
+        del simulation
+        gc.collect()
+
+
+@pytest.mark.parametrize("entry", AS_CORE)
+def test_with_the_switch_off_each_hooked_call_is_answered_as_before(entry):
+    """The hooked method against the method it wraps, which is core's (or,
+    for ``_calculate``, main's own hook), on a fresh simulation each."""
+    from policyengine_core.simulations import Simulation as CoreSimulation
+
+    method, call = AS_CORE[entry]
+    hooked = getattr(CoreSimulation, method)
+    before = answer(lambda simulation: call(hooked.__wrapped__, simulation))
+    assert answer(lambda simulation: call(hooked, simulation)) == before
+
+
+def test_the_option_hook_binds_a_call_as_core_does():
+    """The hook binds each call with a function of core's signature before
+    reading it, so a call core would not bind reaches core unchecked."""
+    import inspect
+
+    from policyengine_core.simulations import Simulation as CoreSimulation
+    from policyengine_us.tools.social_security_inputs import _as_core_binds
+
+    def shape(function):
+        return [
+            (parameter.name, parameter.kind, parameter.default)
+            for parameter in inspect.signature(function).parameters.values()
+        ]
+
+    for method in ("calculate_divide", "calculate_add"):
+        core = getattr(CoreSimulation, method).__wrapped__
+        assert shape(_as_core_binds) == shape(core)
 
 
 # A request for 2028 and 2029, with the switch off in 2028 and on from
