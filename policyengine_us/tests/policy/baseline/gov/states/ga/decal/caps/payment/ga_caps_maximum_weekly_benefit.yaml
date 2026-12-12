@@ -347,9 +347,9 @@
         state_code: GA
         county_str: FULTON_COUNTY_GA
   output:
-    # Zone 1, Center, Infant, Part-time = $65/day
-    # Weekly = 65 * 3 = $195
-    ga_caps_maximum_weekly_benefit: [0, 195]
+    # More than two days a week takes a full-time scholarship.
+    # Zone 1, Center, Infant, Full-time = $260/week
+    ga_caps_maximum_weekly_benefit: [0, 260]
 
 - name: Case 16, Zone 1 center part-time infant 5 days per week.
   period: 2026-01
@@ -372,9 +372,9 @@
         state_code: GA
         county_str: FULTON_COUNTY_GA
   output:
-    # Zone 1, Center, Infant, Part-time = $65/day
-    # Weekly = 65 * 5 = $325
-    ga_caps_maximum_weekly_benefit: [0, 325]
+    # More than two days a week takes a full-time scholarship.
+    # Zone 1, Center, Infant, Full-time = $260/week
+    ga_caps_maximum_weekly_benefit: [0, 260]
 
 - name: Case 17, Zone 3 informal part-time school-age 2 days per week.
   period: 2026-01
