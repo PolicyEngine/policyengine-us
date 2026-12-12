@@ -1,0 +1,300 @@
+- name: A working Georgia mother above the parent limit qualifies through the demonstration
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+        weekly_hours_worked: 30
+      child:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-12: [true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+- name: A worker qualifies starting in July 2023 within the approved demonstration
+  period: 2023
+  input:
+    state_code: GA
+    age: 30
+    medicaid_income_level: 0.9
+    weekly_hours_worked: 20
+  output:
+    ga_pathways_eligible:
+      2023-06: false
+      2023-07: true
+
+- name: January 2027 is not modeled pending waiver extension
+  period: 2027
+  input:
+    state_code: GA
+    age: 30
+    medicaid_income_level: 0.9
+    weekly_hours_worked: 30
+  output:
+    ga_pathways_eligible:
+      2027-01: false
+    is_medicaid_1115_mec_adult: false
+
+- name: Apply the published Georgia March 2026 monthly limits including the disregard
+  period: 2026
+  input:
+    people:
+      at_limit:
+        age: 30
+        medicaid_household_size: 2
+        medicaid_household_income: 21_636 # $1,803 per month
+        weekly_hours_worked: 20
+      over_limit:
+        age: 30
+        medicaid_household_size: 2
+        medicaid_household_income: 21_648 # $1,804 per month
+        weekly_hours_worked: 20
+    households:
+      home:
+        members: [at_limit, over_limit]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-02: [false, false]
+      2026-03: [true, false]
+
+- name: Combine verified work, service and the credit awarded for a partial course load
+  period: 2026
+  input:
+    people:
+      at_threshold:
+        age: 30
+        weekly_hours_worked: 5
+        medicaid_community_engagement_community_service_hours: 20
+        ga_pathways_education_credit_hours:
+          2026-11: 5.5
+      below_threshold:
+        age: 40
+        weekly_hours_worked: 5
+        medicaid_community_engagement_community_service_hours: 19
+        ga_pathways_education_credit_hours:
+          2026-11: 5.5
+    households:
+      home:
+        members: [at_threshold, below_threshold]
+        state_code: GA
+  output:
+    ga_pathways_activity_hours:
+      2026-11: [80, 79]
+    ga_pathways_eligible:
+      2026-11: [true, false]
+
+- name: An enrolled young child's parent qualifies from October 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 30
+        medicaid_income_level: 0.9
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 5
+        receives_medicaid: true
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_pathways_caregiver_qualifies:
+      2025-10: [true, false]
+    ga_pathways_eligible:
+      2025-09: [false, false]
+      2025-10: [true, false]
+
+- name: Keep the pregnancy category and exclude children, seniors and incarcerated adults
+  period: 2026
+  input:
+    people:
+      pregnant:
+        age: 28
+        is_pregnant: true
+        weekly_hours_worked: 25
+      child:
+        age: 18
+        weekly_hours_worked: 25
+      senior:
+        age: 65
+        weekly_hours_worked: 25
+      inmate:
+        age: 32
+        weekly_hours_worked: 25
+        is_incarcerated:
+          2026-11: true
+    households:
+      home:
+        members: [pregnant, child, senior, inmate]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-11: [false, false, false, false]
+
+- name: A qualifying medically needy adult retains regular Medicaid coverage before Pathways
+  period: 2026
+  input:
+    state_code: GA
+    age: 42
+    weekly_hours_worked: 20
+    medicaid_income_level: 0.9
+    meets_medicaid_medically_needy_requirements: true
+  output:
+    ga_pathways_eligible:
+      2026-12: false
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY
+
+- name: Pathways applies the federal immigration rules in the month of application
+  period: 2026
+  input:
+    people:
+      refugee:
+        age: 30
+        immigration_status: REFUGEE
+        employment_income: 12_000
+        weekly_hours_worked: 20
+      citizen:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 12_000
+        weekly_hours_worked: 20
+    tax_units:
+      refugee_return: {members: [refugee]}
+      citizen_return: {members: [citizen]}
+    households:
+      refugee_home: {members: [refugee], state_code: GA}
+      citizen_home: {members: [citizen], state_code: GA}
+  output:
+    ga_pathways_eligible:
+      2026-09: [true, true]
+      2026-10: [false, true]
+    medicaid_category: [NONE, SECTION_1115_MEC_ADULT]
+
+- name: A recent COFA migrant qualifies before and after the federal immigration change
+  period: 2026
+  input:
+    state_code: GA
+    age: 30
+    immigration_status: COFA_RESIDENT
+    years_since_us_entry: 1
+    weekly_hours_worked: 20
+    employment_income: 12_000
+  output:
+    ga_pathways_eligible:
+      2026-09: true
+      2026-10: true
+    medicaid_category: SECTION_1115_MEC_ADULT
+    is_medicaid_eligible: true
+
+- name: A caregiver of a PeachCare-enrolled four-year-old qualifies without work hours
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 18_000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    ga_pathways_caregiver_qualifies:
+      2026-12: [true, false]
+    ga_pathways_eligible:
+      2026-12: [true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, YOUNG_CHILD]
+
+- name: Verified SNAP Works activity counts once and enrollment alone earns no hours
+  period: 2026
+  input:
+    people:
+      compliant:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+        weekly_snap_work_program_hours: 20
+      enrolled:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+      overlapping:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+        weekly_snap_work_program_hours: 20
+        medicaid_community_engagement_work_program_hours: 80
+    households:
+      home: {members: [compliant, enrolled, overlapping], state_code: GA}
+  output:
+    ga_pathways_activity_hours:
+      2026-12: [80, 0, 80]
+    ga_pathways_eligible:
+      2026-12: [true, false, true]
+    medicaid_category: [SECTION_1115_MEC_ADULT, NONE, SECTION_1115_MEC_ADULT]
+
+- name: Ordinary vocational credits expire after twelve months while college and high-demand trades continue
+  period: 2026
+  input:
+    people:
+      vocational:
+        age: 30
+        ga_pathways_education_type: {2026-11: VOCATIONAL_TRAINING, 2026-12: VOCATIONAL_TRAINING}
+        ga_pathways_education_credit_hours: {2026-11: 12, 2026-12: 12}
+        ga_pathways_prior_vocational_training_months: {2026-11: 11, 2026-12: 12}
+      high_demand:
+        age: 30
+        ga_pathways_education_type: {2026-12: HIGH_DEMAND_VOCATIONAL_TRAINING}
+        ga_pathways_education_credit_hours: {2026-12: 12}
+        ga_pathways_prior_vocational_training_months: {2026-12: 12}
+      college:
+        age: 30
+        ga_pathways_education_type: {2026-12: HIGHER_EDUCATION}
+        ga_pathways_education_credit_hours: {2026-12: 12}
+        ga_pathways_prior_vocational_training_months: {2026-12: 12}
+    households:
+      home: {members: [vocational, high_demand, college], state_code: GA}
+  output:
+    ga_pathways_activity_hours:
+      2026-11: [80, 0, 0]
+      2026-12: [0, 80, 80]
+    ga_pathways_eligible:
+      2026-12: [false, true, true]
+
+- name: A new October job is budgeted at its prospective monthly income
+  period: 2026
+  input:
+    state_code: GA
+    age: 30
+    weekly_hours_worked: 25
+    employment_income: 6_000
+    ga_pathways_activity_hours:
+      2026-09: 80 # Verified volunteer hours before the new job.
+    ga_pathways_monthly_household_income:
+      2026-09: 0
+      2026-10: 2_000
+      2026-11: 2_000
+      2026-12: 2_000
+  output:
+    ga_pathways_monthly_household_income:
+      2026-08: 500 # With only annual earnings, the model assumes even receipt.
+      2026-09: 0
+      2026-10: 2_000
+    ga_pathways_eligible:
+      2026-09: true
+      2026-10: false
+      2026-12: false
+    medicaid_category: NONE

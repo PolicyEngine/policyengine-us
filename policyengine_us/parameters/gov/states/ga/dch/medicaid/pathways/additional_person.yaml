@@ -1,0 +1,23 @@
+description: Georgia increases the Pathways to Coverage monthly income limit by this amount for each person beyond its listed household sizes.
+values:
+  # Appendix A2 lists $407 at 95%. The additional 5% of the federal
+  # $5,140 annual increment is $21 a month, rounded to whole dollars.
+  2023-07-01: 428
+  2024-03-01: 449
+  2025-03-01: 458
+  2026-03-01: 473
+metadata:
+  unit: currency-USD
+  period: month
+  label: Georgia Pathways additional person
+  reference:
+    - title: Georgia Department of Community Health, 2023 federal poverty guidelines
+      href: https://dch.georgia.gov/document/document/2023-federal-poverty-guidelines/download#page=1
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2023
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2023-family-limits/
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2024
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2025
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2025-family-limits/
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2026
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
