@@ -157,7 +157,7 @@ each year from 2015, the first year it models:
 | 2019 | \$1,606 | \$0 | Summary table; 2019 and 2021 annual reports |
 | 2020 | \$992 | \$0 | Summary table; 2021 annual report |
 | 2021 | \$1,114 | \$0 | Summary table; 2021 annual report |
-| 2022 | \$2,622 | \$662 | [Alaska DOR release 23-002](https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf#page=1) (Alaska paid \$2,621.81 and \$662.19) |
+| 2022 | \$2,622 | \$662 | [Alaska DOR release 23-002](https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf) (Alaska paid \$2,621.81 and \$662.19) |
 | 2023 | \$1,312 | \$0 | [2023 annual report](https://pfd.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2023-pfd-annual-report.pdf#page=3) |
 | 2024 | \$1,403.83 | \$298.17 | [Alaska DOR release 24-005](https://dor.alaska.gov/department-of-revenue/news-detail/2024/09/19/department-of-revenue-announces-2024-permanent-fund-dividend-amount-and-energy-relief) |
 | 2025 | \$1,000 | \$0 | [Sec. 25(d), ch. 10, SLA 2025](https://www.akleg.gov/PDF/34/Bills/HB0053Z.PDF#page=89); [Alaska DOR release 25-004](https://dor.alaska.gov/department-of-revenue/news-detail/2025/09/22/department-of-revenue-announces-2025-permanent-fund-dividend-amount) |
@@ -176,10 +176,16 @@ energy relief. PolicyEngine rounds these 2022 components to \$2,622 and \$662,
 respectively. Putting the full \$3,284 in `ak_permanent_fund_dividend` would mix
 the components and increase the modeled taxable amount. The split is described
 in [Alaska DOR's February 17, 2023
-release](https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf#page=1).
+release](https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf).
 
-The model excludes the separate energy payment from federal gross income. For
-2022, this follows [IRS IR-2023-23, including its Alaska
+## Energy relief in federal gross income
+
+`taxable_ak_energy_relief` holds the part of `ak_energy_relief` in federal gross
+income, and `gov.irs.gross_income.ak_energy_relief_excluded` sets that part by
+year.
+
+The model leaves the 2022 program's payment out. This follows [IRS IR-2023-23,
+including its Alaska
 footnote](https://www.irs.gov/newsroom/irs-issues-guidance-on-state-tax-payments-to-help-taxpayers):
 the IRS said it would not challenge exclusion of the supplemental energy
 payment, while the regular PFD remained taxable. This was a 2022 administrative
@@ -187,4 +193,100 @@ nonchallenge policy, rather than a statutory determination for every recipient.
 An exclusion under IRC 139 depends on a qualifying disaster and the connection
 between the payment and that disaster; see [Notice 2023-56, section
 3.04](https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=6). This model convention
-does not establish those facts or extend the 2022 IRS policy to other years.
+does not establish those facts.
+
+The model also leaves out a payment from the 2022 program that a recipient got
+in 2023. In
+[section 4.03 of Notice 2023-56](https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=13),
+the IRS addresses the 2022 programs that the news release covered. It lets a
+taxpayer who got nothing under such a program in 2022 exclude a payment that
+they got under it in 2023. It repeats the rule in
+[Publication 525 for 2023](https://www.irs.gov/pub/irs-prior/p525--2023.pdf#page=37).
+
+Alaska paid the 2022 program's energy relief as part of
+[one \$3,284 disbursement per eligible Alaskan](https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-dor-response-to-irs-guidance-on-2022-pfd.pdf),
+so a recipient who got it in 2023 got nothing under the program in 2022. Alaska
+paid the \$1,312 dividend for 2023 from the dividend fund's balance and the
+Permanent Fund's earnings, with no energy relief
+([PFD Division annual report for 2023](https://dor.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2023-pfd-annual-report.pdf?sfvrsn=6f6d9c6c_1#page=4),
+page 4). It paid the relief that the Legislature
+[added in 2023](https://dor.alaska.gov/department-of-revenue/news-detail/2024/09/19/department-of-revenue-announces-2024-permanent-fund-dividend-amount-and-energy-relief)
+with the 2024 dividend, using \$190.3 million from the general fund
+([annual report for 2024](https://dor.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2024-pfd-annual-report.pdf?sfvrsn=214f2751_1#page=4),
+page 4). So every energy relief payment that a recipient got in 2023 came from
+the 2022 program, and the model leaves all of them out.
+
+The model counts every payment from 2024 on. In
+[section 2 of Notice 2023-56](https://www.irs.gov/pub/irs-drop/n-23-56.pdf#page=2),
+the IRS says the news release applied only to payments that states made in
+2022. In section 4.03, it adds only 2023 payments under 2022 programs. In
+[Publication 525 for 2024](https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=32),
+the IRS tells filers not to reduce Schedule 1 line 8g by the energy relief
+portion and treats the entire \$1,702 as taxable. The model's \$1,403.83 of PFD
+and \$298.17 of energy relief add up to that. The
+[PFD Division](https://pfd.alaska.gov/payments/tax-information) says the \$1,200
+dividend for 2026 includes the energy relief payment, and that dividends for
+adults "are taxable for federal income tax purposes". The model's \$1,000 and
+\$200 add up to that, so an Alaskan adult with \$50,000 of wages has federal AGI
+of \$51,200 in 2026.
+
+A payment counts wherever the recipient lives, though the model calculates
+`ak_energy_relief` only for Alaska residents. When a dataset or user supplies
+energy relief or a regular dividend for someone who has since moved, the amount
+stays in federal gross income.
+
+## Medicaid income in the receipt month
+
+For a current-month Medicaid assessment, the model counts a lump-sum dividend
+paid with taxable energy relief in the month of receipt. Supply
+`medicaid_ak_pfd_income_month` as the month Medicaid assesses
+(1 for January to 12 for December), not the receipt month. PolicyEngine compares
+that assessed month against the scheduled October distribution for the combined
+2024 and 2026 payments. Set `medicaid_ak_pfd_payment_timing` to `INCOME_MONTH`
+or `OTHER_MONTH` when the actual timing is known. If the model has neither
+reported timing nor a month it can infer, or timing is explicitly set to
+`UNKNOWN`, the estimate uses both annual taxable amounts unless both actual
+receipt amounts are supplied.
+
+Alaska's [distribution schedule](https://pfd.alaska.gov/) includes prior-year
+disbursements. If a combined payment differs from the current schedule
+(including a delayed prior-year payment), or if the annual total includes
+multiple payments, supply the actual assessed-month receipt amounts:
+
+- `medicaid_ak_pfd_dividend_received`: the regular portion of any combined
+  payments plus any separate regular dividends received that month.
+- `medicaid_ak_pfd_energy_relief_received`: total taxable energy relief
+  received that month, excluding any relief received in other months.
+
+Enter zero for a component not received that month; the default of -1 for
+either component means its amount is not reported. Explicit amounts take
+precedence over the estimates for those components and cannot exceed the
+respective annual taxable amounts. With known timing, estimate any unreported
+relief as the full annual taxable relief in the combined payment's receipt
+month and zero elsewhere. Estimate any unreported regular dividend in that
+receipt month up to the current scheduled regular amount; when there is no
+scheduled combined payment in the year or the actual receipt is in a different
+known month, use the annual regular amount instead. With unknown timing,
+provide both actual amounts to use a receipt-month calculation. Otherwise the
+annual estimate retains both annual taxable amounts.
+
+The assessment month, timing and reported receipt amounts apply only to the
+year stated. They can be explicitly set for that year using the calculation
+API even though their computed defaults keep them out of the API's input
+metadata. Federal gross income and the Medicaid dependent filing test use the
+full annual taxable amounts.
+
+[42 CFR § 435.603(e)(1)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2)
+counts a lump sum only in the month received. Section (h)(1) requires current
+monthly household income for applicants and new enrollees, while
+[(h)(2)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=3)
+permits a state to elect a different budget period for current beneficiaries.
+
+Medicaid MAGI counts both taxable and nontaxable Social Security under
+[26 U.S.C. § 36B(d)(2)(B)](https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.pdf#page=4).
+Known benefits stay with their recipient, and only the unallocated tax-unit
+residual is shared among filers. A payment that changes the federal taxable
+share of benefits leaves their attribution to each joint filer for Medicaid
+unchanged. A non-filing child's known benefits remain in the child's own MAGI
+but are excluded from household income under
+[42 CFR § 435.603(d)(2)(i)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=1).

@@ -1,0 +1,280 @@
+# 42 CFR 435.603(e)(1) and (h)(1): count each lump sum only in the
+# receipt month when assessing current monthly income for applicants.
+# https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2
+# Washington publishes $1,835 for a one-person expansion adult in 2026
+# (https://www.hca.wa.gov/assets/free-or-low-cost/19-003.pdf#page=2).
+# The model's uniform round-up convention in medicaid_income_level.py
+# instead gives ceil($15,960 * 1.38 / 12) = $1,836 ($22,032 annualized).
+- name: November Washington Medicaid applicant with an October Alaska lump sum
+  period: 2026
+  input:
+    <<: &alaska_payment
+      age: 40
+      state_code: WA
+      employment_income: 21_000
+      ak_permanent_fund_dividend: 1_000
+      ak_energy_relief: 200
+    medicaid_ak_pfd_payment_timing: OTHER_MONTH
+  output:
+    # Annual gross income is $21,000 + $1,000 + $200 = $22,200.
+    irs_gross_income: 22_200
+    medicaid_irs_gross_income: 22_200
+    # Only $21,000 / 12 = $1,750 counts in November, below $1,836.
+    medicaid_household_income: 21_000
+    is_medicaid_eligible: true
+
+- name: Washington Medicaid applicant in the Alaska lump sum receipt month
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    irs_gross_income: 22_200
+    medicaid_irs_gross_income: 22_200
+    # $1,750 wages + $1,200 received = $2,950 in October, above $1,836.
+    # The model stores $2,950 * 12 = $35,400 for the eligibility test.
+    medicaid_household_income: 35_400
+    is_medicaid_eligible: false
+
+- name: Washington Medicaid applicant with unknown Alaska payment timing
+  period: 2026
+  input: *alaska_payment
+  output:
+    irs_gross_income: 22_200
+    # With no assessment month, ($21,000 + $1,200) / 12 = $1,850.
+    medicaid_household_income: 22_200
+    is_medicaid_eligible: false
+
+- name: A dependent's annual filing test includes energy relief from another month
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 21_000}
+      child:
+        age: 5
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 400
+        medicaid_ak_pfd_payment_timing: OTHER_MONTH
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: WA}
+  output:
+    # $1,000 + $400 = $1,400 of unearned income, above $1,350 (Rev. Proc. 2025-32, PDF p. 18).
+    medicaid_irs_gross_income: [21_000, 1_400]
+    medicaid_person_is_required_to_file: [true, true]
+    # Neither part arrived in the assessed month, so the child adds $0.
+    medicaid_household_income: [21_000, 21_000]
+
+- name: October Washington assessment uses the scheduled October Alaska payment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_income_month: 10
+  output:
+    irs_gross_income: 22_200
+    medicaid_irs_gross_income: 22_200
+    # $21,000 / 12 + $1,200 = $2,950, above $1,836.
+    medicaid_household_income: 35_400
+    is_medicaid_eligible: false
+
+- name: November Washington assessment omits the scheduled October Alaska payment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    employment_income: 21_500
+    medicaid_ak_pfd_income_month: 11
+  output:
+    # Annual gross income is $21,500 + $1,200 = $22,700.
+    irs_gross_income: 22_700
+    medicaid_irs_gross_income: 22_700
+    # $21,500 / 12 = $1,791.67, below $1,836.
+    medicaid_household_income: 21_500
+    is_medicaid_eligible: true
+
+- name: An actual November receipt takes precedence over the scheduled October payment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_income_month: 11
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # $21,000 / 12 + $1,200 = $2,950 in the actual receipt month.
+    medicaid_household_income: 35_400
+    is_medicaid_eligible: false
+
+- name: October Washington assessment counts the combined Alaska payment and excludes a prior-year dividend
+  period: 2026
+  input:
+    <<: &split_payment
+      <<: *alaska_payment
+      employment_income: 6_000
+      ak_permanent_fund_dividend: 2_000
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # $6,000 + $2,000 + $200 = $8,200 for annual filing.
+    irs_gross_income: 8_200
+    medicaid_irs_gross_income: 8_200
+    # $6,000 / 12 + $1,000 scheduled dividend + $200 relief = $1,700.
+    medicaid_household_income: 20_400
+    is_medicaid_eligible: true
+
+- name: March Washington assessment counts only the separately paid prior-year dividend
+  period: 2026
+  input:
+    <<: *split_payment
+    medicaid_ak_pfd_payment_timing: OTHER_MONTH
+    medicaid_ak_pfd_dividend_received: 1_000
+  output:
+    irs_gross_income: 8_200
+    medicaid_irs_gross_income: 8_200
+    # $6,000 / 12 + $1,000 prior-year dividend = $1,500.
+    medicaid_household_income: 18_000
+    is_medicaid_eligible: true
+
+- name: Late 2024 Alaska relief received in 2027 has no scheduled receipt month
+  period: 2027
+  input:
+    <<: *alaska_payment
+    ak_permanent_fund_dividend: 1_403.83
+    ak_energy_relief: 298.17
+    medicaid_ak_pfd_income_month: 10
+  output:
+    # The known annual total is $21,000 + $1,702 = $22,702.
+    irs_gross_income: 22_702
+    medicaid_household_income: 22_702
+
+# The 2024 annual report's component split and Alaska's prior-year
+# disbursement schedule document distinct combined payments.
+# https://dor.alaska.gov/docs/permanentfunddividendlibraries/annual-reports/2024-pfd-annual-report.pdf?sfvrsn=214f2751_1#page=4
+# https://pfd.alaska.gov/
+# https://pfd.alaska.gov/payments/tax-information
+- name: October contains the current relief and excludes relief received in November
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: &multiple_combined_payments
+      <<: *alaska_payment
+      employment_income: 6_000
+      ak_permanent_fund_dividend: 2_403.83
+      ak_energy_relief: 498.17
+    medicaid_ak_pfd_income_month: 10
+    medicaid_ak_pfd_dividend_received: 1_000
+    medicaid_ak_pfd_energy_relief_received: 200
+  output:
+    # Annual gross income: $6,000 + $1,200 (2026) + $1,702 (2024).
+    irs_gross_income: 8_902
+    medicaid_irs_gross_income: 8_902
+    # October: $500 + $1,000 + $200 = $1,700, below $1,836.
+    # Annualize $1,700 * 12 = $20,400.
+    medicaid_household_income: 20_400
+    is_medicaid_eligible: true
+
+- name: November contains only the delayed combined 2024 payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *multiple_combined_payments
+    medicaid_ak_pfd_income_month: 11
+    medicaid_ak_pfd_dividend_received: 1_403.83
+    medicaid_ak_pfd_energy_relief_received: 298.17
+  output:
+    # The annual gross income remains $6,000 + $1,200 + $1,702.
+    irs_gross_income: 8_902
+    medicaid_irs_gross_income: 8_902
+    # November: $500 + $1,403.83 + $298.17 = $2,202, above $1,836.
+    # Annualize $2,202 * 12 = $26,424.
+    medicaid_household_income: 26_424
+    is_medicaid_eligible: false
+
+- name: Both reported receipt amounts supply current-month income without timing inference
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_payment_timing: UNKNOWN
+    medicaid_ak_pfd_dividend_received: 0
+    medicaid_ak_pfd_energy_relief_received: 0
+  output:
+    # Actual receipts are both zero, so $21,000 / 12 = $1,750 counts.
+    medicaid_household_income: 21_000
+    is_medicaid_eligible: true
+
+- name: One reported receipt amount does not replace the annual estimate with unknown timing
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_energy_relief_received: 0
+  output:
+    # Regular receipt timing is unknown. Retain $21,000 + $1,200 =
+    # $22,200 annual income ($1,850/month, above $1,836).
+    medicaid_household_income: 22_200
+    is_medicaid_eligible: false
+
+- name: A prior-year reported regular zero does not override a new October assessment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    employment_income: 18_000
+    medicaid_ak_pfd_income_month: 10
+    medicaid_ak_pfd_dividend_received: {"2024": 0}
+  output:
+    # Without a 2026 receipt override, $1,500 wages + $1,200 =
+    # $2,700 above $1,836; $2,700 * 12 = $32,400.
+    medicaid_household_income: 32_400
+    is_medicaid_eligible: false
+
+- name: A prior-year reported relief zero does not override a new October assessment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_income_month: 10
+    medicaid_ak_pfd_energy_relief_received: {"2024": 0}
+  output:
+    # October 2026 counts $1,750 wages + $1,000 + $200 = $2,950
+    # and not $2,750; $2,950 * 12 = $35,400, above the limit.
+    medicaid_household_income: 35_400
+    is_medicaid_eligible: false
+
+- name: A prior-year assessment month does not supply current receipt timing
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_income_month: {"2024": 11}
+  output:
+    # No known 2026 month: $21,000 + $1,200 = $22,200;
+    # $22,200 / 12 = $1,850 is above $1,836.
+    medicaid_household_income: 22_200
+    is_medicaid_eligible: false
+
+- name: An off-schedule single delayed combined payment uses the annual amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: &delayed_payment
+      <<: *alaska_payment
+      employment_income: 6_000
+      ak_permanent_fund_dividend: 1_403.83
+      ak_energy_relief: 298.17
+      medicaid_ak_pfd_payment_timing: INCOME_MONTH
+    medicaid_ak_pfd_income_month: 11
+  output:
+    # Annual total: $6,000 + $1,702 = $7,702.
+    irs_gross_income: 7_702
+    # Actual November receipt differs from the October 2026 schedule.
+    # $500 wages + $1,403.83 + $298.17 = $2,202/month;
+    # $2,202 * 12 = $26,424, above the limit.
+    medicaid_household_income: 26_424
+    is_medicaid_eligible: false
+
+- name: The actual regular receipt overrides the current schedule even without an assessment month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *delayed_payment
+    medicaid_ak_pfd_dividend_received: 1_403.83
+  output:
+    # The explicit regular amount is not capped at $1,000.
+    # $500 + $1,403.83 + $298.17 = $2,202/month;
+    # $2,202 * 12 = $26,424, above the limit.
+    medicaid_household_income: 26_424
+    is_medicaid_eligible: false
