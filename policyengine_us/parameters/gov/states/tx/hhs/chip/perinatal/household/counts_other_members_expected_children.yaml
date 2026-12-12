@@ -1,0 +1,28 @@
+description: Texas counts the expected children of the other pregnant members of a household in a Children's Health Insurance Program perinatal applicant's household size if this is true.
+# Until 2016-11-20, 1 Tex. Admin. Code 370.807(h) included "an unborn child"
+# for a perinate applicant and named no other pregnant member. Since then it
+# includes "the number of unborn children a pregnant individual is expected to
+# deliver" for "that pregnant individual or an applicant under § 370.401",
+# and Texas Works Handbook D-321 (Revision 16-4, effective 2016-10-01) adds
+# the unborn children "of the other pregnant women" to the CHIP perinatal
+# household. CHIP plan page CS15 (TX-14-0032-MC1) counts another pregnant
+# member as just herself.
+values:
+  # Candidate: us-tx:chip-perinatal-pregnant-member-family-size until registered.
+  2014-01-01: false
+  2016-11-20: true
+metadata:
+  unit: bool
+  period: year
+  label: Texas CHIP perinatal counts other pregnant members' expected children
+  reference:
+    - title: 1 Tex. Admin. Code 370.807(h), Determination of Household Composition
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+    - title: Texas Works Handbook D-321, Who Is Included (Revision 16-4, effective October 1, 2016)
+      href: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+    - title: Texas Register, February 14, 2014, proposed amendment to 1 Tex. Admin. Code 370.807, showing subsection (h) as in force until November 20, 2016
+      href: https://web.archive.org/web/20140516185232/http://www.sos.state.tx.us/texreg/archive/february142014/Proposed%20Rules/1.ADMINISTRATION.html
+    - title: Texas Register, August 5, 2016 (41 TexReg 5633), proposed amendment to 1 Tex. Admin. Code 370.807(h)
+      href: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+    - title: Texas Register, November 11, 2016, amendment to 1 Tex. Admin. Code 370.807 adopted with effect from November 20, 2016
+      href: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
