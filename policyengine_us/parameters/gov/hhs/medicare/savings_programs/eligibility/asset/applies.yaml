@@ -10,10 +10,12 @@ metadata:
       href: https://www.medicare.gov/basics/costs/help/medicare-savings-programs
     - title: Medicare Interactive - Medicare Savings Program Income and Asset Limits
       href: https://www.medicareinteractive.org/understanding-medicare/cost-saving-programs/medicare-savings-programs-qmb-slmb-qi/medicare-savings-program-income-and-asset-limits
+    - title: New York State Department of Health GIS 08 MA/016, elimination of the QMB and SLIMB asset test
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/08ma016.pdf#page=1
     - title: Maine Revised Statutes Title 22, Section 3174-LLL, Medicare savings program
       href: https://legislature.maine.gov/statutes/22/title22sec3174-LLL.html
     - title: MassHealth EOM 24-03, Medicare Savings Programs
-      href: https://www.mass.gov/doc/eom-24-03-medicare-savings-programs-formerly-known-as-masshealth-senior-buy-in-and-masshealth-buy-in-programs-0/download
+      href: https://www.mass.gov/doc/eom-24-03-medicare-savings-programs-formerly-known-as-masshealth-senior-buy-in-and-masshealth-buy-in-programs-0/download#page=3
     - title: California DHCS All County Welfare Directors Letter 22-25, Elimination of Asset Limits for Non-MAGI Medi-Cal Programs
       href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/22-25.pdf#page=2
     - title: California DHCS All County Welfare Directors Letter 25-14, Reinstatement of Asset Limits for Non-MAGI Medi-Cal Programs
@@ -99,7 +101,7 @@ MD:
   2024-01-01: true
 MA:
   0000-01-01: true
-  2024-01-01: false
+  2024-03-01: false
 MI:
   0000-01-01: true
   2024-01-01: true
@@ -133,7 +135,7 @@ NM:
   2024-01-01: false
 NY:
   0000-01-01: true
-  2024-01-01: false
+  2008-04-01: false
 NC:
   0000-01-01: true
   2024-01-01: true
