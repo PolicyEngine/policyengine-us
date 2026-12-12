@@ -602,3 +602,28 @@
         age: 5
   output:
     wic_category: [INFANT, CHILD, NONE]
+
+- name: A foster infant cannot establish that a Georgia caregiver recently gave birth
+  period: 2026
+  input:
+    people:
+      caregiver:
+        age: 35
+        is_mother: true
+      own_child:
+        age: 3
+      foster_infant:
+        age: 0.2
+        is_in_foster_care: {2026-01: true}
+    tax_units:
+      tax_unit:
+        members: [caregiver, own_child, foster_infant]
+    families:
+      family:
+        members: [caregiver, own_child, foster_infant]
+    households:
+      household:
+        members: [caregiver, own_child, foster_infant]
+        state_code: GA
+  output:
+    wic_category: [NONE, CHILD, INFANT]

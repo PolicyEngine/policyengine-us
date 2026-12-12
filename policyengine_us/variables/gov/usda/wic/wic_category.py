@@ -35,8 +35,12 @@ class wic_category(Variable):
         # since their own pregnancy (up to six months and one year), so an
         # infant makes only its mother postpartum or breastfeeding. Without
         # parent-child links, match each infant to at most one woman.
-        infant = age < p.age_limit.infant
-        young_infant = age < p.postpartum_period / MONTHS_IN_YEAR
+        is_infant = age < p.age_limit.infant
+        # A formal foster placement does not establish a recent pregnancy
+        # for the caregiver. Use January placement for this annual category.
+        foster_child = person("ga_wic_foster_child", period.first_month)
+        infant = is_infant & ~foster_child
+        young_infant = infant & (age < p.postpartum_period / MONTHS_IN_YEAR)
         in_motherless_tax_unit = ~tax_unit.any(mother)
 
         # 1. A woman reported as breastfeeding is feeding an infant, so match
@@ -85,7 +89,7 @@ class wic_category(Variable):
                 pregnant,
                 breastfeeding_woman,
                 postpartum,
-                infant,
+                is_infant,
                 age < p.age_limit.child,
             ],
             [
