@@ -452,7 +452,7 @@
     # quality bonus = 0 (base_subsidy is 0, so no bonus applied)
     ga_caps: 0
 
-- name: Case 11, part-time care with daily rate conversion.
+- name: Case 11, part-time request for three days takes the full-time rate.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -693,3 +693,43 @@
     # Zero income gives a $0 fee, and one star gives a $0 add-on.
     # min($15,600 / 12, $150 * 52 / 12) = $650 per family per month.
     ga_caps: [650, 650, 650]
+
+- name: Case 13, part-time request for three days pays charges up to the full-time maximum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 10_000
+        immigration_status: CITIZEN
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: PART_TIME
+        ga_caps_quality_rating: NONE
+        childcare_days_per_week: 3
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # $10,000 is over the January 2026 very low income limit for two,
+        # 30% of $21,150 = $6,345, so the group is set as in Case 11.
+        ga_caps_priority_group_eligible: true
+        # $240/week * 52 weeks = $1,040/month, above three daily rates
+        # (3 * $65 * 52 / 12 = $845) and below the full-time maximum.
+        spm_unit_pre_subsidy_childcare_expenses: 12_480
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    # Full-time rate, as in Case 11: Zone 1, Center, Toddler = $248/week.
+    ga_caps_maximum_weekly_benefit: [0, 248]
+    # min(12,480 / 12, 248 * 52 / 12) - 21.67 fee = 1,040 - 21.67 = $1,018.33
+    ga_caps: 1_018.33
