@@ -134,3 +134,12 @@
     ga_power_iqd: 402
     household_state_benefits: 402
     electricity_expense: 1_398
+
+- name: No Georgia Power credit on an account with a credit balance
+  period: 2026-01
+  input:
+    state_code: GA
+    ga_power_iqd_eligible: true
+    pre_subsidy_electricity_expense: -120
+  output:
+    ga_power_iqd: 0
