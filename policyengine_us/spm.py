@@ -86,10 +86,10 @@ REJECTED_DATASET_INPUTS = (
 # delivery; it does not permit synthesizing a default value when data are absent.
 DATASET_SOURCE_INPUTS = frozenset({"is_spm_independent_minor_role"})
 
+# County FIPS keeps its lazy SPM_GEOGRAPHY_REQUIRED diagnostic.
 TEXT_GEOGRAPHY_INPUT_FORMS = {
     "block_geoid": 'a 15-digit string (for example "360610001001000")',
     "cbsa_code": 'a five-digit string (for example "35620")',
-    "county_fips": 'a five-digit string (for example "06037")',
     "county_str": "a county name string",
     "place_fips": 'a five-digit string (for example "51000")',
     "puma": 'a five-digit string (for example "03201")',
@@ -106,25 +106,34 @@ TEXT_GEOGRAPHY_INPUT_FORMS = {
 }
 
 
+def _is_active_text_geography_variable(variable):
+    return (
+        variable is not None
+        and variable.value_type is str
+        and not variable.is_neutralized
+        and not getattr(variable, "is_deleted", False)
+    )
+
+
 def validate_text_geography_input(variable_name, value):
-    """Reject numbers before they reach a text geography formula or lookup."""
+    """Reject numbers and return the value for Core to store."""
     expected_form = TEXT_GEOGRAPHY_INPUT_FORMS.get(variable_name)
-    if expected_form is None or variable_name == "county_fips":
-        # Preserve county_fips's lazy, typed SPM_GEOGRAPHY_REQUIRED receipt.
-        return
+    if expected_form is None:
+        return value
 
     import h5py
     import numpy as np
     import pandas as pd
 
     if isinstance(value, h5py.Dataset):
-        # Read the HDF5 value in its stored dtype before NumPy object coercion.
-        # Fixed-width text can skip validation without loading its contents.
-        if value.dtype.kind == "S":
-            return
+        # HDF5 marks variable-length strings on an object dtype. Both string
+        # encodings can pass through to Core without reading the column here.
+        if h5py.check_string_dtype(value.dtype) is not None:
+            return value
+        # Pass the materialized values to Core if they survive validation.
         value = value[()]
-    if isinstance(value, np.ndarray) and value.dtype.kind in ("S", "U"):
-        return
+    if isinstance(value, np.ndarray) and value.dtype.kind in "SUT":
+        return value
     for item in np.asarray(value, dtype=object).reshape(-1):
         # Only real floating-point NaN is a numeric missing value. In
         # particular, do not call np.isnan on Decimal, Fraction, huge ints, or
@@ -139,6 +148,7 @@ def validate_text_geography_input(variable_name, value):
                 "numeric values are not converted to text because that would "
                 "lose leading zeroes."
             )
+    return value
 
 
 COUNTY_FIPS_PATTERN = re.compile(r"[0-9]{5}")
@@ -1108,18 +1118,23 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Situation construction writes holders directly. Inspect only inputs
-        # registered on this system; partial custom systems need not define
-        # every US geography. Dataset loaders already pass through set_input.
+        # Core's situation builder writes holders directly on this simulation.
+        # Dataset inputs already pass through set_input during loading.
         if not getattr(self, "is_over_dataset", False):
             registered = self.tax_benefit_system.variables
-            for variable_name in set(self.input_variables) & set(
-                TEXT_GEOGRAPHY_INPUT_FORMS
+            for variable_name in (
+                TEXT_GEOGRAPHY_INPUT_FORMS.keys() & self.input_variables
             ):
-                if variable_name not in registered:
+                variable = registered.get(variable_name)
+                if not _is_active_text_geography_variable(variable):
                     continue
                 holder = self.get_holder(variable_name)
                 for known_period in dict.fromkeys(holder.get_known_periods()):
+                    if (
+                        variable.end is not None
+                        and known_period.start.date > variable.end
+                    ):
+                        continue
                     array = holder.get_array(known_period, self.branch_name)
                     if array is not None:
                         validate_text_geography_input(variable_name, array)
@@ -1450,7 +1465,12 @@ class SPMSimulationMixin:
         # public consumers validate their household input contract separately.
         if variable_name in TEXT_GEOGRAPHY_INPUT_FORMS:
             refuse_on_read_only(self, "set_input")
-            validate_text_geography_input(variable_name, value)
+            variable = self.tax_benefit_system.variables.get(variable_name)
+            if _is_active_text_geography_variable(variable) and (
+                variable.end is None
+                or periods_.period(period).start.date <= variable.end
+            ):
+                value = validate_text_geography_input(variable_name, value)
         if (
             getattr(self, "is_over_dataset", False)
             and variable_name in REJECTED_DATASET_INPUTS
