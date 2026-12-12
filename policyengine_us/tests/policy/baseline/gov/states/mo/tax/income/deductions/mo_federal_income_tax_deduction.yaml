@@ -198,3 +198,101 @@
     income_tax_before_refundable_credits: 2_671.5
     income_tax: 471.5
     mo_federal_income_tax_deduction: 117.875
+
+- name: Case 14, a single filer reaches the $5,000 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 40_000
+    income_tax: 30_000
+    recovery_rebate_credit: 0
+    refundable_ctc: 0
+    filing_status: SINGLE
+    state_code: MO
+  output:
+    # 25% x $30,000 = $7,500. Missouri caps the deduction at $5,000.
+    mo_federal_income_tax_deduction: 5_000
+
+- name: Case 15, a head of household reaches the $5,000 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 40_000
+    income_tax: 30_000
+    recovery_rebate_credit: 0
+    refundable_ctc: 0
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: MO
+  output:
+    # 25% x $30,000 = $7,500. Missouri caps the deduction at $5,000.
+    mo_federal_income_tax_deduction: 5_000
+
+- name: Case 16, a qualifying surviving spouse reaches the $5,000 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 40_000
+    income_tax: 30_000
+    recovery_rebate_credit: 0
+    refundable_ctc: 0
+    filing_status: SURVIVING_SPOUSE
+    state_code: MO
+  output:
+    # 25% x $30,000 = $7,500. Missouri caps the deduction at $5,000.
+    mo_federal_income_tax_deduction: 5_000
+
+- name: Case 17, joint filers can deduct the full $7,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 40_000
+    income_tax: 30_000
+    recovery_rebate_credit: 0
+    refundable_ctc: 0
+    filing_status: JOINT
+    state_code: MO
+  output:
+    # 25% x $30,000 = $7,500. Missouri caps the deduction at $10,000.
+    mo_federal_income_tax_deduction: 7_500
+
+- name: Case 18, a single filer can deduct $5,000 of $14,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 20_000
+    income_tax: 40_000
+    recovery_rebate_credit: 0
+    refundable_ctc: 0
+    filing_status: SINGLE
+    state_code: MO
+  output:
+    # 35% x $40,000 = $14,000. Missouri caps the deduction at $5,000.
+    mo_federal_income_tax_deduction: 5_000
+
+- name: Case 19, joint filers reach the $10,000 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 20_000
+    income_tax: 40_000
+    recovery_rebate_credit: 0
+    refundable_ctc: 0
+    filing_status: JOINT
+    state_code: MO
+  output:
+    # 35% x $40,000 = $14,000. Missouri caps the deduction at $10,000.
+    mo_federal_income_tax_deduction: 10_000
+
+- name: Case 20, a single filer reaches the $5,000 cap in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    mo_adjusted_gross_income: 40_000
+    income_tax: 30_000
+    recovery_rebate_credit: 0
+    refundable_ctc: 0
+    filing_status: SINGLE
+    state_code: MO
+  output:
+    # 25% x $30,000 = $7,500. Missouri caps the deduction at $5,000.
+    mo_federal_income_tax_deduction: 5_000
