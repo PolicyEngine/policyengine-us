@@ -798,3 +798,64 @@
     ne_aabd_standard_of_need: [618, 618]
     # Fill-the-gap: max(0, $618 - $595.50) = $22.50 each.
     ne_aabd: [22.5, 22.5]
+
+- name: Assisted living grant counts spouse income below the SSI deeming threshold.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      client:
+        age:
+          2021: 75
+          2026: 75
+        ne_aabd_alternate_living_arrangement:
+          2021-01: ASSISTED_LIVING_FACILITY
+          2026-01: ASSISTED_LIVING_FACILITY
+      spouse:
+        age:
+          2021: 62
+          2026: 62
+        ne_aabd_alternate_living_arrangement:
+          2021-01: ASSISTED_LIVING_FACILITY
+          2026-01: ASSISTED_LIVING_FACILITY
+        social_security_retirement:
+          2021: 7_200
+          2026: 1_800
+    marital_units:
+      marital_unit:
+        members: [client, spouse]
+    tax_units:
+      tax_unit:
+        members: [client, spouse]
+    spm_units:
+      spm_unit:
+        members: [client, spouse]
+    households:
+      household:
+        members: [client, spouse]
+        state_code:
+          2021: NE
+          2026: NE
+  output:
+    # In 2021, $600 exceeds $1,191 - $794 = $397. SSI counts $600 - $20
+    # and pays $1,191 - $580 = $611. The state grant is $1,236 - $1,191 = $45.
+    # In 2026, $150 is below $1,491 - $994 = $497. SSI counts $0 and pays $994.
+    # The state grant is $1,236 - $150 - $994 = $92.
+    is_ssi_spousal_deeming_applies_monthly:
+      2021-01: [true, false]
+      2026-01: [false, false]
+    ssi_income_deemed_from_ineligible_spouse_monthly:
+      2021-01: [580, 0]
+      2026-01: [0, 0]
+    ssi_countable_income_monthly:
+      2021-01: [580, 0]
+      2026-01: [0, 0]
+    ssi:
+      2021-01: [611, 0]
+      2026-01: [994, 0]
+    ne_aabd_couple_rate_applies:
+      2021-01: [false, false]
+      2026-01: [false, false]
+    ne_aabd:
+      2021-01: [45, 0]
+      2026-01: [92, 0]

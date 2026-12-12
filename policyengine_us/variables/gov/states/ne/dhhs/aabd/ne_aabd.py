@@ -9,7 +9,9 @@ class ne_aabd(Variable):
     definition_period = MONTH
     defined_for = "ne_aabd_eligible"
     reference = (
-        "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=126",
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%203%20%2806-06-2022%29.pdf/1681#page=7",
+        # PDF pages 125-126
+        "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=125",
         "https://dhhs.ne.gov/Documents/469-000-211.pdf",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=1",
     )
@@ -20,13 +22,21 @@ class ne_aabd(Variable):
         # store the FULL standard of need (e.g., $1,236/mo for Assisted
         # Living 2021), so the formula subtracts the federal SSI rate to
         # arrive at the state supplement portion.
-        #
-        # 469 NAC 3-006.01A enumerates a closed list of "available net income"
-        # to subtract before the FBR: (a) non-spouse Essential Person income,
-        # (b) VA Aid & Attendance, (c) income allocated from another
-        # assistance unit, (d) residual ineligible-spouse income not used by
-        # SSI's deeming formula. We don't track any of these at the moment,
-        # so the budgetary-need offset is zero in the model.
         standard_of_need = person("ne_aabd_standard_of_need", period)
         federal_ssi = person("ssi_amount_if_eligible", period)
-        return max_(0, standard_of_need - federal_ssi)
+
+        # 469 NAC 3-004.01(A)(i)(4) counts an ineligible spouse's income
+        # after allocations when SSI leaves it out under the deeming threshold.
+        spouse_income_after_allocations = add(
+            person,
+            period,
+            [
+                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+            ],
+        )
+        deeming_applies = person("is_ssi_spousal_deeming_applies_monthly", period)
+        unused_spouse_income = where(
+            deeming_applies, 0, spouse_income_after_allocations
+        )
+        return max_(0, standard_of_need - unused_spouse_income - federal_ssi)
