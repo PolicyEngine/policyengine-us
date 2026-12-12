@@ -8,8 +8,8 @@ class rrc_arpa(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/6428B",
-        "https://www.law.cornell.edu/uscode/text/26/6428B#e_2",
+        "https://uscode.house.gov/us/usc/t26/s6428B/",
+        "https://uscode.house.gov/us/usc/t26/s6428B/#e-2",
     )
 
     def formula(tax_unit, period, parameters):
