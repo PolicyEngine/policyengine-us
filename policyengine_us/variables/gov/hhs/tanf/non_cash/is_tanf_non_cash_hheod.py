@@ -11,11 +11,20 @@ class is_tanf_non_cash_hheod(Variable):
     def formula(spm_unit, period, parameters):
         state = spm_unit.household("state_code_str", period)
         bbce = parameters(period).gov.hhs.tanf.non_cash
-        requires_all = bbce.requires_all_for_hheod[state]
-        # Excluded members are not household members under the 7 CFR 271.2
-        # definition, so they do not confer elderly or disabled status.
-        return where(
-            requires_all,
-            spm_unit("has_all_usda_elderly_disabled", period),
-            spm_unit("has_snap_elderly_disabled_member", period),
+        requires_all = bbce.requires_all_for_hheod[state].astype(bool)
+        has_member = spm_unit("has_snap_elderly_disabled_member", period)
+        person = spm_unit.members
+        adult_member = person("is_adult", period.this_year) & ~person(
+            "is_snap_excluded_member", period
+        )
+        elderly_or_disabled = person("is_usda_elderly", period.this_year) | person(
+            "is_usda_disabled", period.this_year
+        )
+        return select(
+            [is_in(state, bbce.all_adults_for_hheod), requires_all],
+            [
+                has_member & ~spm_unit.any(adult_member & ~elderly_or_disabled),
+                spm_unit("has_all_usda_elderly_disabled", period),
+            ],
+            default=has_member,
         )

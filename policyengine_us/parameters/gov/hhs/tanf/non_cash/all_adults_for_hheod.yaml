@@ -1,0 +1,14 @@
+description: These states apply the higher Supplemental Nutrition Assistance Program categorical eligibility income limit when all adult assistance unit members are elderly or disabled.
+values:
+  2015-10-01:
+    - GA
+
+metadata:
+  unit: list
+  period: year
+  label: States applying the SNAP higher categorical eligibility limit to all-adult elderly or disabled units
+  reference:
+    - title: Georgia SNAP Policy Manual, section 3210, TCOS Categorical Eligibility
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3210/
+    - title: Georgia DFCS Food Stamp Phase I Participant Guide, TANF Community Outreach Services
+      href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=49

@@ -236,3 +236,34 @@
     # the family receives under current law.
     snap_allotment_before_eligibility: 245
     snap: 0
+
+- name: A Georgia work sanction bars categorical eligibility only for the head's unit
+  period: 2026-01
+  input:
+    people:
+      sanctioned_head:
+        age: 45
+        is_household_head: true
+        is_snap_work_registration_noncompliant: true
+      spouse: {age: 65, social_security_retirement: 32_400, pre_subsidy_rent: 18_000}
+      child: {age: 14}
+      sanctioned_spouse: {age: 45, is_snap_work_registration_noncompliant: true}
+      head:
+        age: 65
+        is_household_head: true
+        social_security_retirement: 32_400
+        pre_subsidy_rent: 18_000
+      other_child: {age: 14}
+    tax_units:
+      first: {members: [sanctioned_head, spouse, child]}
+      second: {members: [sanctioned_spouse, head, other_child]}
+    spm_units:
+      first: {members: [sanctioned_head, spouse, child], snap_assets: 6_000}
+      second: {members: [sanctioned_spouse, head, other_child], snap_assets: 6_000}
+    households:
+      first: {members: [sanctioned_head, spouse, child], state_code: GA}
+      second: {members: [sanctioned_spouse, head, other_child], state_code: GA}
+  output:
+    meets_snap_asset_test: [false, false]
+    meets_snap_categorical_eligibility: [false, true]
+    snap: [0, 24]
