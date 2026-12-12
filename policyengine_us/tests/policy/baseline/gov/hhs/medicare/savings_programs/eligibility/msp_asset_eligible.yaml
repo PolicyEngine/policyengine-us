@@ -8,6 +8,14 @@
   output:
     msp_asset_eligible: true
 
+- name: Case 1b, the federal single resource standard rises from $4,000 to $6,600 in January 2010.
+  period: 2010
+  input:
+    state_code: {2008: TX, 2009: TX, 2010: TX}
+    ssi_countable_resources: {2008: 4_000, 2009: 6_600, 2010: 6_600}
+  output:
+    msp_asset_eligible: {2008-12: true, 2009-12: false, 2010-01: true}
+
 - name: Case 2, couple resources use the spouses' combined assets.
   period: 2024-01
   input:
@@ -34,6 +42,30 @@
         state_code: TX
   output:
     msp_asset_eligible: [false, false]
+
+- name: Case 2b, the federal couple resource standard rises from $6,000 to $9,910 in January 2010.
+  period: 2010
+  input:
+    people:
+      person1:
+        ssi_countable_resources: {2008: 3_000, 2009: 4_955, 2010: 4_955}
+      person2:
+        ssi_countable_resources: {2008: 3_000, 2009: 4_955, 2010: 4_955}
+    marital_units:
+      couple: {members: [person1, person2]}
+    spm_units:
+      family:
+        members: [person1, person2]
+        spm_unit_is_married: {2008: true, 2009: true, 2010: true}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2008: TX, 2009: TX, 2010: TX}
+  output:
+    msp_asset_eligible:
+      2008-12: [true, true]
+      2009-12: [false, false]
+      2010-01: [true, true]
 
 - name: Case 3, non-spouse household members' assets are excluded.
   period: 2024-01
