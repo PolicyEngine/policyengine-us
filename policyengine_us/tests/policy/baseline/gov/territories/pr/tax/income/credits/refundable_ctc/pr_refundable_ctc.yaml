@@ -2,18 +2,18 @@
   period: 2024
   input:
     eitc: 2_000
-    uncapped_ssi: 1_000
+    uncapped_ssi: 1_000  # SSI does not enter line 24.
     pr_refundable_ctc_social_security_tax: 6_600
     refundable_ctc: 2_800
     ctc: 3_000
   output:
     pr_refundable_ctc: 3_000
 
-- name: Uncapped SSI below 0
+- name: Negative SSI leaves the credit unchanged
   period: 2024
   input:
     eitc: 1_000
-    uncapped_ssi: -1_000
+    uncapped_ssi: -1_000  # SSI does not enter line 24.
     pr_refundable_ctc_social_security_tax: 500
     refundable_ctc: 2_000
     ctc: 1_000
@@ -82,3 +82,44 @@
     refundable_ctc_barred_by_section_911_exclusion: true
     refundable_ctc: 0
     pr_refundable_ctc: 0
+
+- name: Positive SSI does not reduce the refundable credit
+  period: 2024
+  input:
+    eitc: 0
+    uncapped_ssi: 1_000  # SSI does not enter line 24.
+    pr_refundable_ctc_social_security_tax: 1_530
+    refundable_ctc: 0
+    ctc: 2_000
+  # Lines 23–25 give 1,530 - 0 = 1,530. Line 26 takes max(0, 1,530).
+  # Line 27 takes min(2,000, 1,530) = 1,530.
+  output:
+    pr_refundable_ctc: 1_530
+
+- name: The earned income credit reduces the payroll tax amount
+  period: 2024
+  input:
+    eitc: 500
+    uncapped_ssi: 0
+    pr_refundable_ctc_social_security_tax: 1_530
+    refundable_ctc: 0
+    ctc: 2_000
+  # Lines 23–25 give 1,530 - 500 = 1,030. Line 26 takes max(0, 1,030).
+  # Line 27 takes min(2,000, 1,030) = 1,030.
+  output:
+    pr_refundable_ctc: 1_030
+
+- name: Excess withholding does not reduce capped payroll tax a second time
+  period: 2024
+  input:
+    eitc: 0
+    uncapped_ssi: 0
+    excess_payroll_tax_withheld: 200
+    pr_refundable_ctc_social_security_tax: 1_530
+    refundable_ctc: 0
+    ctc: 2_000
+  # Line 23 already excludes the $200 excess. Subtracting line 24 gives
+  # 1,530 - 0 = 1,530 on line 25. Line 26 takes max(0, 1,530).
+  # Line 27 takes min(2,000, 1,530) = 1,530.
+  output:
+    pr_refundable_ctc: 1_530
