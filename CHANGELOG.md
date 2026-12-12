@@ -1,3 +1,10 @@
+## [2.222.10] - 2026-12-12
+
+### Fixed
+
+- Correct stale Boolean expectations in the categorical eligibility vectorization test.
+
+
 ## [2.222.9] - 2026-12-12
 
 ### Changed
