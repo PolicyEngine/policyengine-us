@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_transition_cola_exclusion,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
 )
@@ -46,16 +49,29 @@ def in_msp_income_test(person, period, parameters, tier, federal_result):
         - person("ssi_blind_or_disabled_working_student_exclusion", period),
         0,
     )
+    # Section 3455.05.05.10 disregards the January Social Security increase
+    # "until April of the same year", a month past the March standard.
+    disregards_cola = period.start.month < p.cola_disregard_until_month
     unearned = max_(
         person("ssi_unearned_income", period)
+        - msp_transition_cola_exclusion(person, period, parameters, disregards_cola)
         - min_(
             person("veterans_benefits", period),
             person("medicaid_ltss_va_aid_and_attendance_income", period),
         ),
         0,
     )
-    spouse_support = msp_spouse_value(person("child_support_expense", period), spouse)
-    # Only a spouse's legally mandated support is excluded under section 3470.05.
+    # Section 3470.05.00 disregards court-ordered support paid by the spouse of
+    # an applicant/recipient. Section 3455.05.05 gives the disregard for a
+    # non-recipient spouse, as 20 CFR 416.1161(a)(10) does for an ineligible
+    # spouse. A spouse on Medicare is taken to apply too, so two such spouses
+    # share one budget with neither's payments disregarded.
+    spouse_applies = msp_spouse_value(person("is_medicare_eligible", year), spouse)
+    spouse_support = where(
+        spouse_applies,
+        0,
+        msp_spouse_value(person("child_support_expense", period), spouse),
+    )
     spouse_unearned = msp_spouse_value(unearned, spouse)
     spouse_earned = max_(
         msp_spouse_value(earnings, spouse) - max_(spouse_support - spouse_unearned, 0),

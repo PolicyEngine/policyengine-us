@@ -2962,6 +2962,64 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:msp-tier-ceiling-exact-percentage
+  program: medicare-savings-programs
+  years:
+    from: 2014
+    type: calendar
+  question: Does each Connecticut Medicare Savings Program tier stop below the exact 211, 231 and 246 percent of the
+    poverty guideline, as C.G.S. 17b-256f provides, or at the whole-dollar monthly limits, income at the limit
+    included, that the Department of Social Services publishes?
+  sources:
+  - kind: statute
+    citation: Connecticut General Statutes section 17b-256f (P.A. 13-234, effective January 1, 2014; re-enacted by
+      P.A. 25-95, section 5)
+    url: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f
+  - kind: guidance
+    citation: Connecticut DSS Medicare Savings Program eligibility page, limits effective March 1, 2026
+    url: https://portal.ct.gov/dss/health-and-home-care/medicare-savings-program/medicare-savings-program/eligibility
+  - kind: guidance
+    citation: Connecticut DSS Medicare Savings Program brochure Pub-004, March 2021
+    url: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Medicare-Savings-Program/Pub-004.pdf#page=1
+  - kind: manual
+    citation: Connecticut DSS Uniform Policy Manual P-4530.25, transmittal UP-17-02
+    url: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Policy-Transmittals/2017/17-02.pdf#page=2
+  - kind: agency-practice
+    citation: Connecticut DSS fair hearing decision 153559 (2020), finding of fact 3
+    url: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fair-hearings/other-medicaid-eligibility/other-medicaid-eligibility-2020/omel_2020_153559.pdf#page=2
+  readings:
+    statute: 'C.G.S. 17b-256f: persons "with income that is (1) less than two hundred eleven per cent of the federal
+      poverty level qualifying for the Qualified Medicare Beneficiary program, (2) at or above two hundred eleven per
+      cent of the federal poverty level but less than two hundred thirty-one per cent of the federal poverty level
+      qualifying for the Specified Low-Income Medicare Beneficiary program, and (3) at or above two hundred thirty-one
+      per cent of the federal poverty level but less than two hundred forty-six per cent of the federal poverty level
+      qualifying for the Qualifying Individual program". For one person from March 2026, 15,960 x 2.11 / 12 = $2,806.30,
+      15,960 x 2.31 / 12 = $3,072.30 and 15,960 x 2.46 / 12 = $3,271.80.'
+    other: 'DSS eligibility page: "The monthly income limits, effective March 1, 2026" and "Generally, if your monthly
+      income is at or below these levels" list $2,807.00 single and $3,806.00 couple for QMB, $3,073.00 and $4,166.00
+      for SLMB, and $3,272.00 and $4,437.00 for ALMB. Pub-004 (March 2021) uses the same "at or below" chart ($2,265
+      single for QMB). UP-17-02, P-4530.25: "If the combined income is below the monthly income level the individual
+      is eligible for QMB", with $2,854.83 for two people (a whole-dollar guideline of $1,353 x 211 percent; 16,240 x
+      2.11 / 12 = $2,855.53). Hearing 153559: "The current QMB income limit for one is $2,245.04 or less" (12,760 x
+      2.11 / 12 = $2,243.63).'
+  example: In March 2026, a single Connecticut Medicare beneficiary with gross income of $3,272.00 a month is ALMB
+    under the DSS chart and has no tier under the statute, a difference of the $202.90 monthly Part B premium; one with
+    $2,807.00 is QMB under the chart and SLMB under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/dss/msp/_ct_msp.py
+    - policyengine_us/parameters/gov/states/ct/dss/msp/limit_rounding.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
+  state: open
+  note: 'PE-US follows the statute from January 2014, when P.A. 13-234 set the separate percentage standards: each tier
+    is income below its exact share of the guideline, with no rounding. Before 2014 the code keeps the Uniform Policy
+    Manual tables, which apply the share to a whole-dollar monthly guideline. Following the chart would round each limit
+    up to the next dollar and include it, in _ct_msp.py and limit_rounding.yaml. Not read: the DSS tables for 2015,
+    2016, 2018, 2019 and 2022 to 2025, and DSS practice in January 2018, when the statute read 100, 120 and 135
+    percent for 30 days (June Sp. Sess. P.A. 17-2, reversed by Jan. Sp. Sess. P.A. 17-1). Pinning case: Case 1 in
+    policyengine_us/tests/policy/baseline/gov/states/ct/dss/msp/msp_category.yaml.'
 - id: us-ct:ui-minimum-weekly-benefit-2024
   program: unemployment-insurance
   years:
@@ -6373,6 +6431,45 @@ candidates:
   state: unreviewed
   note: PE-US applies the floor to the prior year's guideline, rounded to cents, with the statute's strict "less
     than" (in_eap_eligible.py).
+- id: us-in:msp-applying-spouse-child-support
+  program: medicare-savings-programs
+  years:
+    from: 2014
+    type: calendar
+  question: When both spouses in an Indiana Medicare Savings Program assistance group are on Medicare, is either
+    spouse's court-ordered child support disregarded, or only support paid by a spouse who is not an applicant or
+    recipient?
+  sources:
+  - kind: manual
+    citation: Indiana Health Coverage Program Policy Manual sections 3455.05.05 and 3470.05.00 (PDF pages 19 and 44)
+    url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=19
+  - kind: regulation
+    citation: 20 CFR 416.1161(a)(10)
+    url: https://www.law.cornell.edu/cfr/text/20/416.1161
+  readings:
+    regulation: '20 CFR 416.1161(a)(10) leaves out of the income deemed from an ineligible spouse "Income used to comply
+      with the terms of court-ordered support, or support payments enforced under title IV-D of the Act". Manual
+      section 3455.05.05 (MA A, MA B and MA D): "Effective June 1, 2014, child support payments made by the
+      non-recipient spouse of an applicant/recipient in compliance with a court order or Title IV-D are disregarded."'
+    other: 'Manual section 3470.05.00 (QMB, SLMB and QI): "child support payments made by the spouse of an
+      applicant/recipient in compliance with a court order or Title IV-D are disregarded." When both spouses apply,
+      each is the spouse of an applicant, so both spouses'' payments could be disregarded.'
+  example: In 2026, a married Indiana couple who live together and both have Medicare, one paying $300 a month in
+    court-ordered child support, have a shared countable income $300 higher when neither payment is disregarded than
+    when it is; at a tier's limit that moves both spouses to the next tier.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/msp/_in_msp.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
+  state: open
+  note: 'PE-US disregards support paid by a spouse who is not on Medicare and treats a spouse on Medicare as an
+    applicant whose payments count, so both spouses get one budget. The earlier code disregarded only the other
+    spouse''s payments, so two applying spouses had budgets that differed by the support. Following the other reading
+    would disregard both spouses'' payments in _in_msp.py. Not read: 405 IAC 2 and the Indiana state plan income
+    methodology pages. Pinning case: the court-ordered support case in
+    policyengine_us/tests/policy/baseline/gov/states/in/fssa/msp/msp_category.yaml.'
 - id: us-in:rcap-unlicensed-facility-per-diem
   program: ssi-state-supplement
   years:
@@ -8647,6 +8744,55 @@ candidates:
     in us:medicaid-abd-monthly-limit-whole-dollar-rounding. Pinning case: the 2025 one-person case in
     medicaid_optional_senior_or_disabled_income_limit.yaml, where Massachusetts gets $15,660 and the eight chart-only
     states $15,650.'
+- id: us-ma:msp-expanded-tier-ceiling-inclusive
+  program: medicare-savings-programs
+  years:
+    from: 2020
+    type: calendar
+  question: Does a Massachusetts SLMB or QI band include countable income exactly at its ceiling (210 and 225 percent
+    of the poverty guideline from 2023, 150 and 165 percent in 2020 to 2022), as 130 CMR 519.011 provides, or do the
+    federal "less than" ceilings apply after the state's disregard?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(E)(iii) and (iv)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: statute
+    citation: M.G.L. c. 118E, section 25A(a)(1)
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section25A
+  - kind: regulation
+    citation: "130 CMR 519.011(A)(1)(b) and (B)(1)(b) (Rev. 02/13/26) #page 20-21"
+    url: https://www.mass.gov/doc/130-cmr-519000-masshealth-coverage-types-4/download#page=20
+  - kind: guidance
+    citation: MassHealth Eligibility Operations Memo 23-04
+    url: https://www.mass.gov/doc/eom-23-04-medicare-savings-buy-in-programs-0/download#page=1
+  - kind: guidance
+    citation: MassHealth Eligibility Operations Memo 20-03
+    url: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download#page=1
+  readings:
+    statute: '42 U.S.C. 1396a(a)(10)(E)(iii) covers income that "exceeds the income level established by the State ...
+      but is less than ... 120 percent"; (iv) covers income that "is at least 120 percent, but less than 135 percent".
+      M.G.L. c. 118E, s. 25A(a)(1): "the division shall not consider income in an amount equivalent to 90 per cent of
+      the federal poverty level". Read together, SLMB stops below 210 percent and QI below 225 percent.'
+    other: '130 CMR 519.011(A)(1)(b): "greater than 190% and less than or equal to 210% of the federal poverty level";
+      (B)(1)(b): "greater than 210% of the FPL and less than or equal to 225% of the FPL". EOM 23-04 gives the same
+      bands ("less than or equal to 210% of the FPL"). For 2020 to 2022, EOM 20-03 raises SLMB "to greater than 130%
+      and less than or equal to 150% of the FPL" and QI "to greater than 150% and less than or equal to 165% of the
+      FPL".'
+  example: In July 2026, a single Massachusetts Medicare beneficiary with countable income of $2,992.50 a month (225
+    percent of $1,330) is QI under the regulation and has no tier under the statutes, a difference of the $202.90
+    monthly Part B premium.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/_msp_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12381
+  state: open
+  note: 'PE-US follows the statutes: Massachusetts SLMB and QI use the federal "less than" comparison against the
+    expanded limit, and QMB stays inclusive, as 42 U.S.C. 1396d(p)(1)(B) ("does not exceed") and 130 CMR 519.010
+    agree. Following the regulation would make Massachusetts inclusive for SLMB and QI in msp_meets_income_limit.
+    Not read: the Massachusetts state plan pages for the 1902(r)(2) disregard. Pinning case: Case 17 in
+    msp_category.yaml.'
 - id: us-ma:pfml-cap-swap-effective-date
   program: paid-family-medical-leave
   years:
@@ -9568,6 +9714,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10437
   state: ruled
   note: PE-US counts both under the 2026-10-19 statute-governs rule.
+- id: us-me:msp-qi-ceiling-operator
+  program: medicare-savings-programs
+  years:
+    from: 2024
+    type: calendar
+  question: From July 2024, does Maine's QI income limit include income exactly at 250 percent of the poverty guideline?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3174-LLL(2)
+    url: https://legis.maine.gov/statutes/22/title22sec3174-LLL.html
+  - kind: regulation
+    citation: 10-144 C.M.R. ch. 332, MaineCare Eligibility Manual Part 8, section 4.3(I)(B)
+    url: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-8-4
+  readings:
+    statute: The department shall set disregards so that "a person with income that is more than 185% and no more than 250% of the federal poverty level is qualified as a qualified individual".
+    other: A Qualifying Individual "effective July 1, 2024 has income more than 185% of the Federal Poverty Level (FPL) but less than 250% FPL".
+  example: A single Maine applicant with $3,325 of countable income in June 2026 (250% x $15,960 / 12) is QI under the statute and over the limit under the rule.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/me/dhhs/msp/_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
+  state: open
+  note: The model includes the QI ceiling, as the statute's "no more than" does, but it rounds the 250% limit up to the next whole dollar, as the Maine DHHS 2026 MaineCare eligibility guidelines chart shows ($3,325 and $4,509, https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf#page=3). For a couple in June 2026, 250% x $21,640 / 12 = $4,508.33 becomes $4,509, so income from $4,508.34 to $4,509 qualifies above the statute's "no more than 250%"; the model therefore does not follow the statute exactly. The single limit, $3,325.00, is already a whole dollar. The operator for 2007 through June 2024 was not checked against the earlier rule text.
 - id: us-me:property-tax-credit-unknown-utilities
   program: income-tax
   years:
@@ -14647,6 +14818,42 @@ candidates:
   state: ruled
   note: Both credits halve exactly, as the statute says; the tables round for the form. Section 606 authorizes
     nearest-dollar tables only for the real property tax credit.
+- id: us-ny:msp-income-limit-whole-dollar-rounding
+  program: medicare-savings-programs
+  years:
+    from: 2023
+    type: calendar
+  question: Are New York's QMB and QI monthly income limits 138 and 186 percent of the poverty guideline to the cent, as
+    Social Services Law 367-a(3)(a) sets them, or the whole-dollar amounts, rounded up, that the Department of Health's
+    chart publishes?
+  sources:
+  - kind: statute
+    citation: New York Social Services Law section 367-a(3)(a)(1) and (2)
+    url: https://www.nysenate.gov/legislation/laws/SOS/367-A
+  - kind: guidance
+    citation: New York State Department of Health GIS 26 MA/05, Attachment I, 2026 Medicaid levels
+    url: https://www.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=2
+  readings:
+    statute: 'SSL 367-a(3)(a)(1): a qualified medicare beneficiary is a person "whose income does not exceed one hundred
+      thirty-eight percent of the official federal poverty line"; (3)(a)(2): a qualified individual has income "greater
+      than one hundred thirty-eight percent, but less than or equal to one hundred eighty-six percent". For one person
+      in 2026, 15,960 x 1.38 / 12 = $1,835.40 and 15,960 x 1.86 / 12 = $2,473.80.'
+    other: 'GIS 26 MA/05 Attachment I lists the QMB level at 138% FPL as $1,836 a month for one person and $2,489 for
+      two, and the QI level, "Greater than (>)138% but less than or equal to (<=)186% FPL", as $2,474 and $3,355.'
+  example: In 2026, a single New York Medicare beneficiary with countable income of $2,474 a month is QI under the
+    chart and has no tier under the statute, a difference of the $202.90 monthly Part B premium; one with $1,836 is
+    QMB under the chart and QI under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/_msp_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12381
+  state: open
+  note: 'PE-US follows the statute: the limit is the guideline share to the cent, with no rounding up. This matches the
+    ruling in us:medicaid-abd-monthly-limit-whole-dollar-rounding that a published standard alone does not raise a
+    limit above its statutory share. Following the chart would round the New York limit up to the next whole dollar
+    in msp_meets_income_limit. Pinning cases: Case 21 and Case 23 in msp_category.yaml.'
 - id: us-ny:nyc-school-tax-credit-fixed-amount-rounding
   program: income-tax
   years:
@@ -16880,6 +17087,37 @@ candidates:
     use the same wording. The RI-22-0024 state plan groups, RIte Start and FCEP have no conflicting text, and CHIP
     (RI-22-0025 CS27) ends the period "on the last day of the 12th month consistent with paragraphs (5) and (16) of
     section 1902(e)". R.I. Gen. Laws 42-12.3-3(g) does not say when the 12-month period begins.
+- id: us-ri:msp-qi-ceiling-operator
+  program: medicare-savings-programs
+  years:
+    from: 2026
+    type: calendar
+  question: From February 2026, does Rhode Island's QI income limit admit income up to the published whole-dollar ceiling, or only income less than 168 percent of the poverty guideline?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(E)(iv)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: regulation
+    citation: 210-RICR-40-05-1, section 1.7.2(A)(3)
+    url: https://rules.sos.ri.gov/regulations/part/210-40-05-1
+  - kind: plan
+    citation: CMS-approved Rhode Island State Plan Amendment RI-26-0003, QI income disregard and standard, PDF pages 15-16
+    url: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0003.pdf#page=15
+  - kind: guidance
+    citation: Rhode Island EOHHS Medicare Premium Payment Program page, 2026 income limits
+    url: https://eohhs.ri.gov/Consumer/ProgramsServices/MedicarePremiumPaymentProgram.aspx
+  readings:
+    statute: QI countable income "must be above the QMB and SLMB limits and less than one hundred thirty-five percent (135%) FPL (one hundred sixty-eight percent (168%) of FPL with the QI-specific income disregard)". The plan requires "Family income must be at or above 120% FPL and below 135% FPL" and disregards the difference between 135% and 168%; the federal statute says "less than 135 percent".
+    other: EOHHS lists a QI "Individual monthly income limit" of "$2,255" and a married couple limit of "$3,050", which are 168% of the 2026 guideline rounded up to whole dollars ($2,235 and $3,030) plus the $20 general income exclusion.
+  example: A single Rhode Island applicant with $2,235 of countable income in June 2026 is QI under the EOHHS chart and over the limit under the rule (168% x $15,960 / 12 = $2,234.40).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ri/eohhs/msp/_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
+  state: open
+  note: The model compares QI income with the exact percentage of the guideline using strict "less than". QMB, and SLMB once subsumed into it, keep the inclusive ceiling of the rule's "or less", rounded up to whole dollars as the chart shows.
 - id: us-ri:pension-modification-agi-threshold-strict
   program: income-tax
   years:
@@ -19609,6 +19847,62 @@ candidates:
   state: unreviewed
   note: PE-US treats the worksheet as filling silence about actual itemization; verify that interpretation against
     the statutory phrase.
+- id: us-vt:msp-qi-ceiling-operator
+  program: medicare-savings-programs
+  years:
+    from: 2026
+    type: calendar
+  question: From January 2026, does Vermont's QI income limit admit income up to the published whole-dollar maximum, or only income less than 202 percent of the poverty guideline?
+  sources:
+  - kind: regulation
+    citation: Vermont Health Benefits Eligibility and Enrollment Rules, section 8.07(b)(3)(i)
+    url: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-2-Eligibility-Standards.pdf#page=21
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(E)(iv)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: guidance
+    citation: Vermont DVHA 2026 Standards Change for Healthcare, Medicare Savings Program eligibility maximums, version updated October 1, 2026
+    url: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=2
+  readings:
+    statute: QI requires MABD income "greater than 150 percent but less than 202 percent of the FPL for their applicable family size"; the federal statute's QI band is "less than 135 percent", which the plan's disregard raises.
+    other: DVHA lists "Qualified Individuals - 1 (QI-1)" at "202%" with a one-person maximum of "2,687*" from April 2026 (2,685 from January), 202% of the guideline rounded up to whole dollars.
+  example: A single Vermont applicant with $2,687 of countable income in April 2026 is QI under the DVHA maximum and over the limit under the rule (202% x $15,960 / 12 = $2,686.60). From January to March, $2,685 is at the DVHA maximum and over the forecast limit (202% x $15,950 / 12 = $2,684.92).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dvha/msp/_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
+  state: open
+  note: The model compares QI income with the exact percentage of the guideline using strict "less than". QMB, and SLMB once subsumed into it, keep the inclusive ceiling of the rule's "at or below", rounded up to whole dollars as the chart shows.
+- id: us-vt:msp-qi-disregard-rate
+  program: medicare-savings-programs
+  years:
+    from: 2026
+    type: calendar
+  question: Is Vermont's QI income limit from January 2026 202 percent of the poverty guideline, or 202.5 percent from a 50 percent disregard of the 135 percent standard?
+  sources:
+  - kind: regulation
+    citation: Vermont Health Benefits Eligibility and Enrollment Rules, section 8.07(b)(3)(i)
+    url: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-2-Eligibility-Standards.pdf#page=21
+  - kind: plan
+    citation: CMS-approved Vermont State Plan Amendment VT-26-0002, executive summary (PDF page 5) and Qualifying Individuals pages (PDF pages 16 and 18)
+    url: https://www.medicaid.gov/medicaid/spa/downloads/VT-26-0002.pdf#page=5
+  - kind: guidance
+    citation: Vermont DVHA 2026 Standards Change for Healthcare, Medicare Savings Program eligibility maximums, version updated October 1, 2026
+    url: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=2
+  readings:
+    statute: The rule requires QI income "greater than 150 percent but less than 202 percent of the FPL". The plan summary raises "the Qualified Individual eligibility level to greater than 150% FPL to less than 202% FPL". DVHA lists QI-1 at "202%" with one-person maximums of 2,685 and 2,687*, which only 202% produces.
+    other: The plan's Qualifying Individuals page applies "An income disregard of 50% of the maximum income standard for the group" (PDF page 16) to the standard "at or above 120% FPL and below 135% FPL" (PDF page 18); half of 135% added to 135% is 202.5%.
+  example: A single Vermont applicant with $2,690 of countable income in April 2026 is QI at 202.5% (below $2,693.25) and over the limit at 202% ($2,686.60).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/dvha/msp/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
+  state: open
+  note: The model uses 202%, which the rule, the plan's own summary and the DVHA chart state.
 - id: us-vt:reach-up-dependent-care-order
   program: tanf
   years:
@@ -20240,7 +20534,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12409
   state: open
-  note: The model deducts reported long-term care client participation. Which other expenses are allowable and how overlap is treated remain open in https://github.com/PolicyEngine/policyengine-us/issues/12407.
+  note: The model deducts reported long-term care client participation. Which other expenses are allowable and how overlap is treated remain open in https://github.com/PolicyEngine/policyengine-us/issues/12407. The plan's medical expense exclusion names only QMB and SLMB (PDF pages 11 and 15; the QI page 19 omits it), while WAC 182-517-0100(3)(d)(i) and the model subtract long-term care participation at the QI tier too.
 - id: us-wa:msp-single-parent-child-allocation
   program: medicare-savings-programs
   years:
@@ -20262,14 +20556,48 @@ candidates:
     other: The desk aid directs workers to allocate income from a single MSP applicant to each dependent child whose income is below half the SSI federal benefit rate.
   example: In April 2026 an unmarried applicant with $2,400 in countable monthly income and a qualifying child with zero income meets the two-person QI standard. A $497 allocation would leave $1,903 and qualify the applicant for QMB.
   pe_us:
-    follows: not-modelled
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wa/hca/msp/_wa_msp_income_test.py
     - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/msp_countable_income.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12409
   state: open
-  note: The model counts qualifying children in the family size and applies the existing SSI income methodology. Washington's treatment of the unmarried applicant's income is tracked in https://github.com/PolicyEngine/policyengine-us/issues/12407.
+  note: The model gives the regulation's result. It counts qualifying children in the family size, and its only child allocation comes off an ineligible spouse's income in the SSI budget, which Washington uses unchanged; it allocates none of the unmarried applicant's own income, so the example applicant is QI. Washington's treatment of the unmarried applicant's income is tracked in https://github.com/PolicyEngine/policyengine-us/issues/12407.
+- id: us-wa:msp-slmb-qi-upper-bound-operator
+  program: medicare-savings-programs
+  years:
+    from: 2024
+    type: calendar
+  question: Does Washington's SLMB or QI income limit admit income at or just below the published whole-dollar standard when that standard is not less than 120 or 138 percent of the poverty guideline?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396a(a)(10)(E)(iii) and (iv)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a
+  - kind: plan
+    citation: CMS-approved Washington Medicaid State Plan Amendment WA-24-0018-2, SLMB and QI groups, PDF pages 14 and 18-19
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WA-24-0018-2.pdf#page=14
+  - kind: regulation
+    citation: WAC 182-517-0100(2)(c)(i), (iii) and (iv)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
+  - kind: guidance
+    citation: Washington HCA Apple Health income and resource standards, Medicare Savings Program, April 2026
+    url: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260701.pdf#page=2
+  - kind: guidance
+    citation: Washington HCA Apple Health income and resource standards, Medicare Savings Program, April 2025
+    url: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=2
+  readings:
+    statute: SLMB income "is less than ... 120 percent in 1995 and years thereafter of the official poverty line"; QI income is "at least 120 percent, but less than 135 percent". The plan covers SLMB "income above 100% and below 120% of the FPL" (PDF page 14) and QI "at or above 120% and below 135% of the FPL" (PDF page 18), with the difference between 135% and 138% disregarded (PDF page 19).
+    other: The rule makes a client SLMB if countable income "is over 110 percent of the FPL, but does not exceed 120 percent of the FPL" and QI-1 if it "is over 120 percent of the FPL, but does not exceed 138 percent of the FPL", and points to HCA's published limits, which are whole dollars ($1,616 SLMB and $1,855 QI-1 for one person from April 2026, each including a $20 disregard).
+  example: A single applicant with $1,596 of countable income in April 2026 is SLMB under the rule and QI under the statute and plan (120% x $1,330 = $1,596). From April 2025 to March 2026 a single applicant with $1,800 of countable income is QI under HCA's standard and over the limit under the statute (138% x $15,650 / 12 = $1,799.75).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/hca/msp/_wa_msp_income_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
+  state: open
+  note: The model compares SLMB and QI income with the exact percentage of the annual guideline divided by twelve, using strict "less than", from July 2016 when Washington's state standards start; QMB keeps HCA's whole-dollar "less than or equal to" standard. Rule versions before 2024 were not read.
 - id: us-wa:msp-ssa-lis-enrollment-part-a-entitlement
   program: medicare-savings-programs
   years:
@@ -20285,7 +20613,7 @@ candidates:
     url: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
   - kind: plan
     citation: CMS-approved Washington Medicaid State Plan Amendment WA-24-0018-2, QMB
-    url: https://www.medicaid.gov/medicaid/spa/downloads/WA-24-0018-2.pdf#page=9
+    url: https://www.medicaid.gov/medicaid/spa/downloads/WA-24-0018-2.pdf#page=10
   - kind: manual
     citation: Washington HCA Medicare Savings Program worker manual, Medicare Part A entitlement
     url: https://www.hca.wa.gov/free-or-low-cost-health-care/i-help-others-apply-and-access-apple-health/medicare-savings-program-msp

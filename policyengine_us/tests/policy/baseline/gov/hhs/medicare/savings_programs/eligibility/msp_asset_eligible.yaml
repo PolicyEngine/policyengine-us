@@ -472,3 +472,13 @@
     ssi_countable_resources: 100_000
   output:
     msp_asset_eligible: {2008-03: false, 2008-04: true}
+
+- name: Case 29, Massachusetts denies assets one cent above twice the individual federal limit.
+  period: 2024
+  input:
+    state_code: MA
+    bank_account_assets: 18_860.01
+  output:
+    # 2 x 9,430 = 18,860 in February 2024, before the asset test ended.
+    msp_asset_eligible:
+      2024-02: false

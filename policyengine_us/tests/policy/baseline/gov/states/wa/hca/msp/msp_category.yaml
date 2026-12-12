@@ -37,7 +37,7 @@
   output:
     msp_category: SLMB
 
-- name: Washington includes exact 120 percent in SLMB.
+- name: Washington excludes exact 120 percent from SLMB.
   period: 2026-04
   input:
     state_code: {2026: WA}
@@ -48,9 +48,10 @@
     msp_tests_as_couple: false
     msp_countable_income: 1596
   output:
-    msp_category: SLMB
+    # SLMB requires income below $15,960 x 1.2 / 12 = $1,596.00.
+    msp_category: QI
 
-- name: Washington includes the QI ceiling.
+- name: Washington includes the cent below its QI ceiling.
   period: 2026-04
   input:
     state_code: {2026: WA}
@@ -59,8 +60,9 @@
     is_premium_free_part_a: {2026: true}
     is_medicaid_eligible: {2026: false}
     msp_tests_as_couple: false
-    msp_countable_income: 1835
+    msp_countable_income: 1835.39
   output:
+    # QI requires income below $15,960 x 1.38 / 12 = $1,835.40.
     msp_category: QI
 
 - name: Washington excludes the cent above its QI ceiling.
@@ -72,11 +74,11 @@
     is_premium_free_part_a: {2026: true}
     is_medicaid_eligible: {2026: false}
     msp_tests_as_couple: false
-    msp_countable_income: 1835.01
+    msp_countable_income: 1835.41
   output:
     msp_category: NONE
 
-- name: Washington uses rounded monthly FPL for two in January 2026.
+- name: Washington rounds the one-person monthly FPL to the nearest dollar in January 2026.
   period: 2026-01
   input:
     state_code: {2026: WA}
@@ -85,10 +87,13 @@
     is_premium_free_part_a: {2026: true}
     is_medicaid_eligible: {2026: false}
     msp_tests_as_couple: false
-    msp_countable_income: 1939
-    wa_msp_family_size: 2
+    msp_countable_income: 1435
+    wa_msp_family_size: 1
   output:
-    msp_category: QMB
+    # $15,650 / 12 = $1,304.17 rounds to $1,304, and $1,304 x 1.1 = $1,434.40
+    # gives a $1,434 QMB standard. Unrounded or rounded up, the standard
+    # would be $1,435 or $1,436.
+    msp_category: SLMB
 
 - name: Washington rounds up the new two-person monthly FPL in April 2026.
   period: 2026-04
@@ -104,7 +109,7 @@
   output:
     msp_category: QMB
 
-- name: Washington uses the separate 11th-person increment.
+- name: Washington adds a separately rounded increment to the QMB standard for each person beyond ten.
   period: 2026-04
   input:
     state_code: {2026: WA}
@@ -113,10 +118,14 @@
     is_premium_free_part_a: {2026: true}
     is_medicaid_eligible: {2026: false}
     msp_tests_as_couple: false
-    msp_countable_income: 8368
-    wa_msp_family_size: 11
+    msp_countable_income: 7712
+    wa_msp_family_size: 13
   output:
-    msp_category: QI
+    # Ten people: $67,080 / 12 = $5,590 x 1.1 = $6,149. Each added person:
+    # $5,680 / 12 = $473.33 rounds up to $474 x 1.1 = $521.40, so $521.
+    # $6,149 + 3 x $521 = $7,712. The 13-person guideline as one figure,
+    # $84,120 / 12 = $7,010 x 1.1, gives $7,711.
+    msp_category: QMB
 
 - name: Washington tests the SSI couple standard even if the alternative family size is one.
   period: 2026-04
@@ -308,3 +317,53 @@
   output:
     msp_category:
       2026-04: [QMB, NONE]
+
+- name: Case 22, Washington includes the cent below 120 percent in SLMB.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1595.99
+  output:
+    # QMB standard: $15,960 / 12 = $1,330 x 1.1 = $1,463.
+    # SLMB requires income below $1,596.00.
+    msp_category: SLMB
+
+- name: Case 23, Washington tests QI for eleven people against the eleven-person guideline.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 8367
+    wa_msp_family_size: 11
+  output:
+    # Guideline: $15,960 + 10 x $5,680 = $72,760.
+    # QMB: $6,149 + $521 = $6,670. SLMB: $72,760 x 1.2 / 12 = $7,276.
+    # QI: $72,760 x 1.38 / 12 = $8,367.40, and $8,367 is below it.
+    msp_category: QI
+
+- name: Case 24, Washington tests SLMB for two against the prior year's guideline in January 2026.
+  period: 2026-01
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 2115
+    wa_msp_family_size: 2
+  output:
+    # 2025 two-person guideline: $15,650 + $5,500 = $21,150.
+    # QMB: $21,150 / 12 = $1,762.50 rounds to $1,763 x 1.1 = $1,939.30, so $1,939.
+    # SLMB requires income below $21,150 x 1.2 / 12 = $2,115.00.
+    # QI: $21,150 x 1.38 / 12 = $2,432.25.
+    msp_category: QI

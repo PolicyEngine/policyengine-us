@@ -222,7 +222,7 @@
     msp_category:
       2026-01: NONE
 
-- name: Case 17, Massachusetts includes the upper bound of each expanded MSP tier.
+- name: Case 17, Massachusetts includes the QMB ceiling of its expanded tiers but not the SLMB or QI ceiling.
   period: 2026
   input:
     state_code: MA
@@ -234,21 +234,22 @@
       2026-03: 2_527
       2026-04: 2_527.01
       2026-05: 2_793
-      2026-06: 2_793.01
+      2026-06: 2_792.99
       2026-07: 2_992.50
-      2026-08: 2_992.51
+      2026-08: 2_992.49
   output:
-    # 190%, 210%, and 225% of $1,330 per month.
+    # 190%, 210%, and 225% of $1,330 per month: $2,527, $2,793 and $2,992.50.
+    # QMB includes its ceiling; SLMB and QI stop below theirs.
     msp_category:
       2026-03: QMB
       2026-04: SLMB
-      2026-05: SLMB
-      2026-06: QI
-      2026-07: QI
-      2026-08: NONE
+      2026-05: QI
+      2026-06: SLMB
+      2026-07: NONE
+      2026-08: QI
     msp_income_eligible:
-      2026-07: true
-      2026-08: false
+      2026-07: false
+      2026-08: true
 
 - name: Case 18, Massachusetts moved from federal tiers to the first expanded QMB tier in January 2020.
   period: 2020
@@ -301,20 +302,7 @@
     medicare_part_b_premium: 0
   absolute_error_margin: 0.01
 
-- name: Massachusetts includes the exact 2025 SLMB ceiling before moving to QI.
-  period: 2025
-  input:
-    state_code: MA
-    age: 68
-    medicare_quarters_of_coverage: 40
-    medicare_enrolled: true
-    is_medicaid_eligible: false
-    # 210% of the $15,650 annual guideline divided by 12.
-    msp_countable_income: {2025-03: 2_738.75, 2025-04: 2_738.76}
-  output:
-    msp_category: {2025-03: SLMB, 2025-04: QI}
-
-- name: Case 21, New York includes its published monthly QMB and QI limits for single beneficiaries.
+- name: Case 21, New York includes its statutory QMB and QI ceilings for single beneficiaries.
   period: 2026
   input:
     state_code: NY
@@ -323,12 +311,13 @@
     medicare_enrolled: true
     is_medicaid_eligible: false
     msp_countable_income:
-      2026-01: 1_836
-      2026-02: 1_836.01
-      2026-03: 2_474
-      2026-04: 2_474.01
+      2026-01: 1_835.40
+      2026-02: 1_835.41
+      2026-03: 2_473.80
+      2026-04: 2_473.81
   output:
-    # New York DOH, GIS 26 MA/05 Attachment I, p. 2.
+    # Social Services Law 367-a(3)(a): 138% and 186% of $1,330 per month,
+    # $1,835.40 and $2,473.80, each inclusive.
     msp_category:
       2026-01: QMB
       2026-02: QI
@@ -353,7 +342,7 @@
       2022-12: SLMB
       2023-01: QMB
 
-- name: Case 23, New York uses the published QI ceiling for a married couple.
+- name: Case 23, New York includes its statutory two-person QI ceiling.
   period: 2026
   input:
     state_code: NY
@@ -361,9 +350,42 @@
     medicare_quarters_of_coverage: 40
     is_medicaid_eligible: false
     msp_tests_as_couple: {2026-01: true, 2026-02: true}
-    msp_countable_income: {2026-01: 3_355, 2026-02: 3_355.01}
+    msp_countable_income: {2026-01: 3_354.20, 2026-02: 3_354.21}
   output:
+    # 186% of the two-person guideline: 21,640 x 1.86 / 12 = $3,354.20.
     msp_category: {2026-01: QI, 2026-02: NONE}
+
+- name: Case 24, Massachusetts moves income at the exact 2025 SLMB ceiling to QI.
+  period: 2025
+  input:
+    state_code: MA
+    age: 68
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    is_medicaid_eligible: false
+    # 210% of the $15,650 annual guideline divided by 12 is $2,738.75.
+    msp_countable_income: {2025-03: 2_738.74, 2025-04: 2_738.75}
+  output:
+    msp_category: {2025-03: SLMB, 2025-04: QI}
+
+- name: Case 25, Massachusetts excludes income at its 2021 QI ceiling under the 30-point disregard.
+  period: 2021
+  input:
+    state_code: MA
+    age: 67
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    is_medicaid_eligible: false
+    msp_countable_income:
+      2021-03: 1_770.99
+      2021-04: 1_771
+  output:
+    # From March 2021 the $12,880 guideline applies. QI ceiling: 135% plus the
+    # 30-point disregard, 12,880 x 1.65 / 12 = $1,771. SLMB stops at
+    # 12,880 x 1.5 / 12 = $1,610.
+    msp_category:
+      2021-03: QI
+      2021-04: NONE
 
 - name: State MSP rules apply independently to equally situated single pensioners in one simulation.
   period: 2026

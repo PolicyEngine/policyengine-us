@@ -1165,3 +1165,62 @@
     msp_countable_income: [280, 557.5]
     msp_fpg: [1_330, 1_330]
     msp_category: [QMB, NONE]
+
+# A Massachusetts retiree with SSA's average retired-worker benefit, $2,071 a
+# month after the 2.8% COLA effective December 2025 (SSA 2026 COLA fact sheet,
+# https://www.ssa.gov/news/en/cola/factsheets/2026.html).
+- name: Case 39, Massachusetts leaves the Social Security increase out of February income but not March income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 67
+    social_security: 24_852
+  output:
+    # 42 U.S.C. 1396d(p)(2)(D); 130 CMR 520.015(F). Until its March update,
+    # MassHealth compares income with the 2025 guideline, so the increase is left
+    # out: 2,071 x 0.028 / 1.028 = 56.41.
+    # February: 2,071 - 56.41 - 20 = 1,994.59. March: 2,071 - 20 = 2,051.
+    msp_countable_income:
+      2026-02: 1_994.59
+      2026-03: 2_051
+
+# A Massachusetts couple, both on Medicare, with SSA's average benefit for an aged
+# couple both receiving benefits, $3,208 a month after the 2.8% COLA (same fact
+# sheet): person1 has the $2,071 retired-worker average and person2 the other $1,137.
+- name: Case 40, a Massachusetts couple's February test uses the 2025 two-person guideline without either spouse's Social Security increase.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 68
+        is_tax_unit_head: true
+        social_security: 24_852
+      person2:
+        age: 67
+        is_tax_unit_spouse: true
+        social_security: 13_644
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MA
+  output:
+    # Both spouses are on Medicare, so they are tested together against the
+    # two-person guideline: February (2025), (15,650 + 5,500) / 12 = 1,762.50;
+    # March (2026), (15,960 + 5,680) / 12 = 1,803.33.
+    # Increases left out in February: 3,208 x 0.028 / 1.028 = 87.38
+    # (56.41 for person1 and 30.97 for person2).
+    # February: 3,208 - 87.38 - 20 = 3,100.62. March: 3,208 - 20 = 3,188.
+    msp_fpg:
+      2026-02: [1_762.5, 1_762.5]
+      2026-03: [1_803.33, 1_803.33]
+    msp_countable_income:
+      2026-02: [3_100.62, 3_100.62]
+      2026-03: [3_188, 3_188]

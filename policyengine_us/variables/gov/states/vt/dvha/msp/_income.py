@@ -37,8 +37,15 @@ def vt_msp_income_test(person, period, parameters, tier, federal_result):
         forecast = (
             p.forecast_fpg.first_person + (size - 1) * p.forecast_fpg.additional_person
         )
-        guideline = forecast if period.start.month < 4 else max_(forecast, guideline)
+        if period.start.month < p.fpg_update_month:
+            guideline = forecast
+        else:
+            guideline = max_(forecast, guideline)
     income = person("msp_countable_income", period)
-    if p.income_limit.qmb != p.income_limit.slmb and tier != "qmb":
-        return income < guideline * rate / MONTHS_IN_YEAR
-    return income <= np.ceil(guideline * rate / MONTHS_IN_YEAR)
+    limit = guideline * rate / MONTHS_IN_YEAR
+    # QMB, and SLMB once it is subsumed into QMB, include the rounded-up
+    # ceiling. HBEE 8.07(b)(3) requires QI income less than the percentage.
+    subsumed = p.income_limit.qmb == p.income_limit.slmb
+    if tier == "qi" or (tier == "slmb" and not subsumed):
+        return income < limit
+    return income <= np.ceil(limit)

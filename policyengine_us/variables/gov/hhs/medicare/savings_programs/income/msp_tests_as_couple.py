@@ -48,7 +48,9 @@ class msp_tests_as_couple(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         spouse = _ssi_spouse_index(person, year)
-        spouse_earned, spouse_unearned = msp_spouse_income(person, period, spouse)
+        spouse_earned, spouse_unearned = msp_spouse_income(
+            person, period, parameters, spouse
+        )
         p = parameters(period).gov.ssa.ssi.amount
         rate_difference = (p.couple - p.individual) * MONTHS_IN_YEAR
         spouse_income_is_deemed = spouse_earned + spouse_unearned > rate_difference

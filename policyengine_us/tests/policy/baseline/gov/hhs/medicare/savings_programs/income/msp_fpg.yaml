@@ -103,7 +103,7 @@
       2026-07: [QMB, NONE]
 
 - name: Historical MSP guidelines resolve for mixed state and territory households.
-  period: 2006-06
+  period: 2006-01
   absolute_error_margin: 0.01
   input:
     people:

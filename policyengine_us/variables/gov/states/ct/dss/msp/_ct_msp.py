@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_transition_cola_exclusion,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
 )
@@ -20,21 +23,26 @@ def ct_msp_income_test(person, period, parameters, tier, federal_result):
     couple = spouse >= 0
     lag = period.start.month < p.fpg_update_month
     guideline = fpg(1 + couple.astype(int), "CONTIGUOUS_US", period, parameters, lag)
-    monthly = guideline / MONTHS_IN_YEAR
-    if p.limit_rounding[0] == "CEIL_LIMIT":
-        limit = np.ceil(np.round(monthly * rate, 6))
+    rounding = p.limit_rounding[0]
+    if rounding == "NONE":
+        # C.G.S. 17b-256f sets each tier below an exact share of the guideline.
+        limit = np.round(guideline * rate / MONTHS_IN_YEAR, 6)
     else:
-        base = (
-            np.ceil(monthly)
-            if p.limit_rounding[0] == "CEIL_BASE"
-            else np.floor(monthly + 0.5)
-        )
+        # Earlier UPM tables apply the share to a whole-dollar monthly guideline.
+        monthly = guideline / MONTHS_IN_YEAR
+        base = np.ceil(monthly) if rounding == "CEIL_BASE" else np.floor(monthly + 0.5)
         limit = np.round(base * rate, 2)
     # DSS budgets gross monthly dollars and cents. Converting the model's
     # annual float32 flows can otherwise put an exact pension a fraction of a
-    # cent above a published limit. Round before the earned-income disregard.
+    # cent away from a limit. Round before the earned-income disregard.
+    # UPM 2540.94 D.4.a disregards the January Social Security increase until
+    # the Department adopts the new guideline.
     earned = np.round(person("ssi_earned_income", period).astype(float), 2)
-    unearned = np.round(person("ssi_unearned_income", period).astype(float), 2)
+    unearned = np.round(
+        person("ssi_unearned_income", period).astype(float)
+        - msp_transition_cola_exclusion(person, period, parameters, lag),
+        2,
+    )
     if p.excluded_va_pensions:
         unearned = max_(
             unearned
@@ -72,8 +80,8 @@ def ct_msp_income_test(person, period, parameters, tier, federal_result):
         return (countable <= limit) & (
             (countable - unearned) <= base * federal[tier].fpl_limit
         )
-    # The 2013 and following UPM tables assign the exact cap to the next
-    # band. Subsequent DSS whole-dollar tables expressly include the cap.
-    if p.limit_rounding[0] == "NEAREST_BASE":
-        return countable < limit
-    return countable <= limit
+    # The UPM tables from March 2013 and C.G.S. 17b-256f from January 2014
+    # assign income at a tier's limit to the next tier.
+    if rounding == "CEIL_BASE":
+        return countable <= limit
+    return countable < limit

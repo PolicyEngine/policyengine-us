@@ -29,12 +29,18 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
         period.last_year if year_lag else period
     ).gov.hhs.fpg.additional_person.CONTIGUOUS_US
 
-    def limit(size):
-        listed = np.clip(size, 1, p.max_listed_family_size)
-        annual = fpg(listed, "CONTIGUOUS_US", period, parameters, year_lag)
-        return rounded_limit(annual) + max_(size - listed, 0) * rounded_limit(
-            additional
-        )
+    def meets(income, size):
+        if tier == "qmb":
+            listed = np.clip(size, 1, p.max_listed_family_size)
+            annual = fpg(listed, "CONTIGUOUS_US", period, parameters, year_lag)
+            limit = rounded_limit(annual) + max_(size - listed, 0) * rounded_limit(
+                additional
+            )
+            return income <= limit
+        # 42 U.S.C. 1396a(a)(10)(E)(iii)-(iv) and the approved plan require
+        # SLMB and QI income below the percentage of the guideline.
+        annual = fpg(size, "CONTIGUOUS_US", period, parameters, year_lag)
+        return income < np.round(annual * rate / MONTHS_IN_YEAR, 8)
 
     # The first two methods use the same income. Passing either is equivalent
     # to comparing that income to the standard for the larger family size.
@@ -46,7 +52,7 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
     )
     if year_lag:
         income = income - person("wa_msp_countable_social_security_cola", period)
-    eligible = income <= limit(size)
+    eligible = meets(income, size)
     if (
         p.lis_file_method
         and has_input_for_period(
@@ -60,6 +66,6 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
         file_income = person("wa_msp_lis_file_countable_income", period)
         complete = person("wa_msp_has_complete_lis_file", period)
         eligible = eligible | (
-            complete & (file_size > 0) & (file_income <= limit(file_size))
+            complete & (file_size > 0) & meets(file_income, file_size)
         )
     return where(is_wa, eligible, federal_result)

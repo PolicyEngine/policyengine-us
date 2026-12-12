@@ -20,6 +20,9 @@ class msp_fpg(Variable):
     The couple guideline applies when msp_tests_as_couple is true. State tier
     tests can use a different household size, effective month or rounded chart.
 
+    Massachusetts changes its limits on March 1 from 2020, so January and
+    February use the prior year's guideline there.
+
     Federal published gross-income limits include the $20 general exclusion.
     The federal income formula applies that exclusion to the person's income.
     """

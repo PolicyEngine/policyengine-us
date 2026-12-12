@@ -43,7 +43,23 @@
   output:
     msp_category: QI
 
-- name: Rhode Island includes the published QI ceiling after the general exclusion
+- name: Rhode Island includes the last whole dollar below 168 percent in QI
+  period: 2026-02
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2234
+  output:
+    # QI requires income below $15,960 / 12 x 1.68 = $2,234.40.
+    msp_category: QI
+
+- name: Rhode Island excludes the first whole dollar above 168 percent from QI
   period: 2026-02
   input:
     state_code:
@@ -55,21 +71,6 @@
     is_medicaid_eligible:
       2026: false
     msp_countable_income: 2235
-  output:
-    msp_category: QI
-
-- name: Rhode Island excludes the first dollar above the published QI ceiling
-  period: 2026-02
-  input:
-    state_code:
-      2026: RI
-    age:
-      2026: 68
-    is_medicare_eligible:
-      2026: true
-    is_medicaid_eligible:
-      2026: false
-    msp_countable_income: 2236
   output:
     msp_category: NONE
 
@@ -234,7 +235,8 @@
   output:
     # In March the applicant's $1,810 counts against the couple QMB limit.
     # From April the individual QMB ceiling is $1,663. QI counts only the
-    # applicant's own income and its individual ceiling is $2,235.
+    # applicant's own income, which is below the individual QI limit of
+    # $2,234.40.
     people:
       applicant:
         is_qmb_eligible: {2026-03: true, 2026-04: false}
@@ -337,3 +339,175 @@
     msp_category:
       2026-07: [NONE, NONE, QMB]
       2026-08: [NONE, QI, QMB]
+
+- name: Case 14, Rhode Island includes income at the January 2026 QMB ceiling.
+  period: 2026-01
+  input:
+    state_code: {2026: RI}
+    age: {2026: 68}
+    is_medicare_eligible: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_countable_income: 1330
+  output:
+    # QMB ceiling: $15,960 / 12 x 1.00 = $1,330.00, a whole dollar.
+    msp_category: QMB
+
+- name: Case 15, Rhode Island places the dollar above the January 2026 QMB ceiling in SLMB.
+  period: 2026-01
+  input:
+    state_code: {2026: RI}
+    age: {2026: 68}
+    is_medicare_eligible: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_countable_income: 1331
+  output:
+    msp_category: SLMB
+
+- name: Case 16, Rhode Island includes the dollar below 120 percent in SLMB in January 2026.
+  period: 2026-01
+  input:
+    state_code: {2026: RI}
+    age: {2026: 68}
+    is_medicare_eligible: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_countable_income: 1595
+  output:
+    # SLMB requires income below $1,330 x 1.2 = $1,596.00.
+    msp_category: SLMB
+
+- name: Case 17, Rhode Island excludes exact 120 percent from SLMB in January 2026.
+  period: 2026-01
+  input:
+    state_code: {2026: RI}
+    age: {2026: 68}
+    is_medicare_eligible: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_countable_income: 1596
+  output:
+    msp_category: QI
+
+- name: Case 18, Rhode Island includes the last whole dollar below 135 percent in QI in January 2026.
+  period: 2026-01
+  input:
+    state_code: {2026: RI}
+    age: {2026: 68}
+    is_medicare_eligible: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_countable_income: 1795
+  output:
+    # QI requires income below $1,330 x 1.35 = $1,795.50.
+    msp_category: QI
+
+- name: Case 19, Rhode Island excludes the first whole dollar above 135 percent from QI in January 2026.
+  period: 2026-01
+  input:
+    state_code: {2026: RI}
+    age: {2026: 68}
+    is_medicare_eligible: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_countable_income: 1796
+  output:
+    msp_category: NONE
+
+- name: Case 20, Rhode Island tests a spouse receiving ongoing Medicaid LTSS on an individual budget.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: {2026: 80}
+        is_medicare_eligible: {2026: true}
+        is_medicaid_eligible: {2026: true}
+        ssi_unearned_income: {2026: 18_000}
+        ri_msp_receives_ongoing_medicaid_ltss: {2026-06: true}
+      person2:
+        age: {2026: 77}
+        is_medicare_eligible: {2026: true}
+        is_medicaid_eligible: {2026: false}
+        ssi_unearned_income: {2026: 24_000}
+        ri_msp_receives_ongoing_medicaid_ltss: {2026-06: false}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: RI}
+  output:
+    # Individual QMB ceiling: $15,960 / 12 = $1,330 x 1.25 = $1,662.50,
+    # rounded up to $1,663. Individual QI limit: $1,330 x 1.68 = $2,234.40.
+    # person1: $18,000 / 12 - $20 = $1,480 is within the QMB ceiling. As a
+    # couple, $3,500 - $20 = $3,480 would exceed the couple QI limit of
+    # $21,640 / 12 x 1.68 = $3,029.60.
+    # person2: $24,000 / 12 - $20 = $1,980 is above $1,663 and below $2,234.40.
+    msp_category: [QMB, QI]
+
+- name: Case 21, Rhode Island nets nonapplicant siblings' income against their combined allowance before deeming parental income for QI.
+  period: 2026-07
+  input:
+    people:
+      person1:
+        age: {2026: 45}
+        person_id: {2026: 101}
+        parent_1_id: {2026: 0}
+        is_medicare_eligible: {2026: false}
+        medicare_enrolled: {2026: false}
+        is_medicaid_eligible: {2026: false}
+        employment_income_before_lsr: {2026: 39_000}
+        survivor_benefits: {2026: 0}
+      person2:
+        age: {2026: 15}
+        person_id: {2026: 102}
+        parent_1_id: {2026: 101}
+        # Part A entitlement through end-stage renal disease.
+        is_medicare_eligible: {2026: true}
+        medicare_enrolled: {2026: true}
+        is_medicaid_eligible: {2026: false}
+        employment_income_before_lsr: {2026: 0}
+        survivor_benefits: {2026: 21_000}
+      person3:
+        age: {2026: 12}
+        person_id: {2026: 103}
+        parent_1_id: {2026: 101}
+        is_medicare_eligible: {2026: false}
+        medicare_enrolled: {2026: false}
+        is_medicaid_eligible: {2026: false}
+        employment_income_before_lsr: {2026: 0}
+        survivor_benefits: {2026: 0}
+      person4:
+        age: {2026: 10}
+        person_id: {2026: 104}
+        parent_1_id: {2026: 101}
+        is_medicare_eligible: {2026: false}
+        medicare_enrolled: {2026: false}
+        is_medicaid_eligible: {2026: false}
+        employment_income_before_lsr: {2026: 0}
+        survivor_benefits: {2026: 12_000}
+    marital_units:
+      marital_unit_1: {members: [person1]}
+      marital_unit_2: {members: [person2]}
+      marital_unit_3: {members: [person3]}
+      marital_unit_4: {members: [person4]}
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: {2026: RI}
+  output:
+    # person2's own income is $21,000 / 12 - $20 = $1,730, above the $1,663
+    # QMB ceiling and below the $2,234.40 QI limit.
+    # Sibling allowance: 2 x ($1,491 - $994) = $994, less the siblings'
+    # income of $0 + $1,000, leaves -$6, so $0.
+    # Parent: ($3,250 - $20 - $65) / 2 = $1,582.50, less the $994 individual
+    # SSI rate, deems $588.50. QI income: $1,750 + $588.50 - $20 = $2,318.50,
+    # which is not below $2,234.40. Flooring each sibling's allowance would
+    # allow $497, deem $340 and give $2,070, which is.
+    msp_category: [NONE, NONE, NONE, NONE]
+    people:
+      person2:
+        msp_countable_income: 1_730
+  absolute_error_margin: 0.01

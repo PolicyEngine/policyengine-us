@@ -1,0 +1,12 @@
+description: Vermont uses the higher of its forecast and the published poverty guideline from this month under the Medicare Savings Program.
+values:
+  2026-01-01: 4
+metadata:
+  unit: month
+  period: month
+  label: Vermont MSP poverty guideline update month
+  reference:
+    - title: "CMS Vermont State Plan Amendment 26-0002, COLA forecast disregard #page 11,16"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/VT-26-0002.pdf#page=11
+    - title: Vermont DVHA April 2026 Medicare Savings Program eligibility maximums
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=1

@@ -104,8 +104,10 @@ def ri_msp_parents(person, period, child):
 
 
 def ri_msp_child_income(person, period, parameters, dependent, income):
-    # Section 1.11.5(D). Deduct nonapplicant child allocations before
-    # applying the parents' exclusions, then split the excess equally.
+    # Section 1.11.5(D)(2). The allowance multiplies the deeming standard by
+    # the number of nonapplicant children and deducts each child's income from
+    # that sum. Deduct the remainder before the parents' exclusions, then split
+    # the excess equally.
     p = parameters(period).gov.states.ri.eohhs.msp
     child = (person("monthly_age", period) < p.parental_income_age_limit) & ~person(
         "ri_msp_exempt_from_parental_income", period
@@ -181,15 +183,17 @@ def ri_msp_income_test(person, period, parameters, tier, federal_result):
     # nonapplying spouse's income. QI also counts deemed income.
     size = 1 + (spouse >= 0) + msp_total_for_children(person, period, spouse, child)
     guideline = fpg(size, "CONTIGUOUS_US", period, parameters) / MONTHS_IN_YEAR
-    slmb_subsumed = p.slmb == p.qmb
-    if tier == "qi":
-        if not has_input_for_period(person.simulation, "msp_countable_income", period):
-            income = ri_msp_child_income(person, period, parameters, child, income)
-        if not slmb_subsumed:
-            return (undeemed_income < guideline * p.slmb) | (income < guideline * rate)
-        return (undeemed_income <= np.ceil(guideline * p.slmb)) | (
-            income <= np.ceil(guideline * rate)
-        )
-    if tier == "slmb" and not slmb_subsumed:
-        return undeemed_income < guideline * rate
-    return undeemed_income <= np.ceil(guideline * rate)
+    # QMB, and SLMB once it is subsumed into QMB, include the rounded-up
+    # ceiling. § 1.7.2(A)(2)-(3) requires SLMB before then and QI income
+    # less than the percentage.
+    if p.slmb == p.qmb:
+        meets_slmb = undeemed_income <= np.ceil(guideline * p.slmb)
+    else:
+        meets_slmb = undeemed_income < guideline * p.slmb
+    if tier == "qmb":
+        return undeemed_income <= np.ceil(guideline * rate)
+    if tier == "slmb":
+        return meets_slmb
+    if not has_input_for_period(person.simulation, "msp_countable_income", period):
+        income = ri_msp_child_income(person, period, parameters, child, income)
+    return meets_slmb | (income < guideline * rate)

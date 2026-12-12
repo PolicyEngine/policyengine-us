@@ -18,4 +18,6 @@ documentation: |
   These rounding stages reproduce HCA’s published whole-dollar QMB, SLMB and
   QI standards for one through ten people. The additional person increment is
   rounded separately. The earlier and projected schedules use the federal
-  guidelines with the applicable rounding method.
+  guidelines with the applicable rounding method. The model applies them to
+  the QMB standard. SLMB and QI income must be below the exact percentage of
+  the annual guideline divided by twelve.
