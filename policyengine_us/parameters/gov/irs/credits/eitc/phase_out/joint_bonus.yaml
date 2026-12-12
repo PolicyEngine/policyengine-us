@@ -28,6 +28,12 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-19-44.pdf#page=10
     - title: 2019 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-18-57.pdf#page=13
+    - title: IRS Rev. Proc. 2018-18, section 3.05(1)
+      href: https://www.irs.gov/irb/2018-10_IRB#RP-2018-18
+    - title: IRS Rev. Proc. 2015-53, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-15-53.pdf#page=10
+    - title: IRS Rev. Proc. 2014-61, section 3.06(1)
+      href: https://www.irs.gov/pub/irs-drop/rp-14-61.pdf#page=10
     - title: EITC Parameters | TPC
       href: https://www.taxpolicycenter.org/statistics/eitc-parameters
     - title: CBO Tax Parameters and Effective Marginal Tax Rates | Feb 2024
@@ -49,10 +55,10 @@ brackets:
         2012-01-01: 5_210
         2013-01-01: 5_340
         2014-01-01: 5_430
-        2015-01-01: 5_520
-        2016-01-01: 5_550
+        2015-01-01: 5_510 # 13_750 - 8_240
+        2016-01-01: 5_550 # 13_820 - 8_270
         2017-01-01: 5_590 # 13_930 - 8_340
-        2018-01-01: 5_690 # 14_200 - 8_510
+        2018-01-01: 5_680 # 14_170 - 8_490
         2019-01-01: 5_800 # 14_450 - 8_650
         2020-01-01: 5_890 # 14_680 - 8_790
         2021-01-01: 5_940 # 14_820 - 8_880
@@ -88,10 +94,10 @@ brackets:
         2012-01-01: 5_210
         2013-01-01: 5_340
         2014-01-01: 5_430
-        2015-01-01: 5_520
-        2016-01-01: 5_550
+        2015-01-01: 5_520 # 23_630 - 18_110
+        2016-01-01: 5_550 # 23_740 - 18_190
         2017-01-01: 5_590 # 23_930 - 18_340
-        2018-01-01: 5_700 # 24_400 - 18_700
+        2018-01-01: 5_690 # 24_350 - 18_660
         2019-01-01: 5_790 # 24_820 - 19_030
         2020-01-01: 5_890 # 25_220 - 19_330
         2021-01-01: 5_950 # 25_470 - 19_520
