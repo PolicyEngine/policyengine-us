@@ -368,5 +368,6 @@
     people:
       claimant:
         il_ui_monetarily_eligible: false
+        il_ui_dependent_allowance: 0
         il_ui_weekly_payable: 0
         il_ui: 0

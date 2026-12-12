@@ -145,7 +145,10 @@
     # After the eligibility gate, payment is min((26 - 1) x $0, $0) = $0.
     ak_ui: 0
 
-- name: Base-period wages equal eight paid quarters at the high-quarter amount
+# These ungrouped inputs test the conservative calendar-quarter bound.
+# The agency combines each extension quarter with its corresponding quarter
+# of incapacity under 8 AAC 85.075(b)(5).
+- name: Eight paid calendar quarters reach the consistency limit
   period: 2026
   input:
     people:
@@ -224,7 +227,26 @@
     # After the eligibility gate, payment is min((26 - 1) x $0, $0) = $0.
     ak_ui: 0
 
-- name: Five paid quarters in an extended base period
+- name: An Alaska determination groups extension wages with the incapacity quarter
+  period: 2026
+  input:
+    # Four $5,000 quarters and $5,000 from the extension give one $10,000
+    # quarter and three $5,000 quarters under 8 AAC 85.075(b)(5).
+    ak_ui_base_period_wages: 25_000
+    ak_ui_high_quarter_wages: 10_000
+    ak_ui_quarters_with_wages: 4
+    weeks_unemployed: 26
+    state_code: AK
+  output:
+    ak_ui_monetarily_eligible: true
+    # $56 + floor(($25,000 - $2,500) / $250) x $2 = $236.
+    ak_ui_weekly_benefit_amount: 236
+    # $25,000 / $10,000 = 2.5 allows 22 weeks at $236.
+    ak_ui_max_weeks: 22
+    ak_ui: 5_192
+
+# Ungrouped calendar quarters test the conservative bound alone.
+- name: Five paid calendar quarters fit the consistency check
   period: 2026
   input:
     people:

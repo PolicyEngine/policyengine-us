@@ -4,14 +4,17 @@ from policyengine_us.model_api import *
 class or_ui(Variable):
     """Annual Oregon regular Unemployment Insurance benefit.
 
-    Not modeled: the choice among the standard, alternate (ORS 657.173) and
-    extended (ORS 657.170) base years, since the wage inputs describe whichever
-    applies, and the ORS 657.170(3) limit on benefits from wages before the
-    standard base year; non-monetary eligibility; disqualifications; pension, severance, workers' compensation, holiday,
-    vacation, and back-pay offsets; reserve-drill-pay treatment; Extended
-    Benefits and training extensions; work sharing; gubernatorial waiting-week
-    waivers; irregular-pay allocation; and benefit-year timing within a calendar
-    year. No dependents' allowance exists in the reviewed provisions.
+    Wage and hour inputs describe the applicable base year. The model does
+    not choose between the standard, alternate (ORS 657.173) and extended
+    (ORS 657.170) base years or apply the ORS 657.170(3) limit on benefits
+    from earlier wages.
+
+    Other exclusions include non-monetary eligibility, disqualifications,
+    pension, severance, workers' compensation, holiday, vacation and back-pay
+    offsets, reserve-drill-pay treatment, Extended Benefits and training
+    extensions, work sharing, gubernatorial waiting-week waivers, irregular
+    pay allocation and benefit-year timing within a calendar year.
+    No dependents' allowance exists in the reviewed provisions.
 
     Microsimulation limitation: the wage, hour, preceding-claim, and weekly
     earnings inputs default to 0 and are not imputed, so this program is inert

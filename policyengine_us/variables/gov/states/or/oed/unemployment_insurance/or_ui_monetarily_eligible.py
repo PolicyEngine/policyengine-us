@@ -1,20 +1,16 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wage_records import (
-    ui_wage_record_fits,
-)
+from policyengine_us.variables.gov.states._ui_wage_records import nearest_cents
 
 
 class or_ui_monetarily_eligible(Variable):
     """Monetary eligibility for Oregon Unemployment Insurance.
 
-    The formula also rejects wage inputs that no real base year could produce:
-    base-period wages and high-quarter wages must meet the necessary conditions
-    listed in the _ui_wage_records module docstring, for a base year of up to
-    16 quarters. ORS 657.170(1) can extend a base year by four quarters, and
-    657.170(2) back to four quarters before an injury that began up to three
-    years before the claim. This is an input-consistency check, not a statutory
-    test. High-quarter wages left at zero make the claimant ineligible on
-    either route.
+    Both routes require a positive high quarter no larger than the total
+    wages for the same base year. The inputs do not specify its length.
+    ORS 657.170(2) measures the workers' compensation extension from the
+    injury quarter. Under OAR 471-030-0023(2), the three-year filing period
+    can start later, when temporary total disability begins. The filing
+    period therefore supplies no fixed upper bound on the quarter count.
     """
 
     value_type = bool
@@ -22,7 +18,10 @@ class or_ui_monetarily_eligible(Variable):
     label = "Monetarily eligible for Oregon Unemployment Insurance"
     definition_period = YEAR
     defined_for = StateCode.OR
-    reference = "https://www.oregonlegislature.gov/bills_laws/ors/ors657.html"
+    reference = (
+        "https://www.oregonlegislature.gov/bills_laws/ors/ors657.html",
+        "https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=240671",
+    )
 
     def formula(person, period, parameters):
         p = getattr(parameters(period).gov.states, "or").oed.unemployment_insurance
@@ -43,8 +42,8 @@ class or_ui_monetarily_eligible(Variable):
         requalified = (~prior_benefits) | (
             subsequent_wages >= p.eligibility.requalification_wba_multiplier * wba
         )
-        # ORS 657.170(2) can extend the base year back to four quarters before
-        # an injury that began up to three years (12 quarters) before the
-        # claim, so a real base year can span up to 16 quarters.
-        wage_record_fits = ui_wage_record_fits(bpw, hqw, max_base_period_quarters=16)
+        # Only compare the two wage inputs. A fixed multiple of the high
+        # quarter can exclude a valid extended base year.
+        high_cents = nearest_cents(hqw)
+        wage_record_fits = (high_cents > 0) & (high_cents <= nearest_cents(bpw))
         return wage_record_fits & (wage_route | hours_route) & requalified

@@ -15,10 +15,22 @@
   period: 2026
   input: {or_ui_base_period_hours: 499, or_ui_base_period_wages: 10_000, or_ui_high_quarter_wages: 10_000, state_code: OR}
   output: {or_ui_monetarily_eligible: false}
-- name: Hours route at boundary
+- name: Hours from an extension reach the 500-hour threshold
   period: 2026
-  input: {or_ui_base_period_hours: 500, or_ui_base_period_wages: 10_000, or_ui_high_quarter_wages: 10_000, state_code: OR}
-  output: {or_ui_monetarily_eligible: true}
+  input:
+    # One added quarter supplies all the covered hours and wages.
+    or_ui_base_period_hours: 500
+    or_ui_base_period_wages: 10_000
+    or_ui_high_quarter_wages: 10_000
+    weeks_unemployed: 26
+    state_code: OR
+  output:
+    # The wage route fails because $10,000 is below 1.5 x $10,000.
+    or_ui_monetarily_eligible: true
+    # $125 rises to the $204 minimum. One third of wages caps 25 paid weeks.
+    or_ui_weekly_benefit_amount: 204
+    or_ui_maximum_benefit_amount: 3_333
+    or_ui: 3_333
 - name: Prior claimant just below six WBA requalification
   period: 2026
   input:
@@ -115,7 +127,7 @@
         members: [person1]
         state_code: OR
   output:
-    # 500 hours qualifies and H <= B <= 16H, but H = $0 is one cent
+    # 500 hours meets the hours test, but H = $0 is one cent
     # below the smallest allowed positive high quarter of $0.01.
     or_ui_monetarily_eligible: false
     # Eligibility gates the annual benefit to $0.
@@ -162,52 +174,35 @@
     # Eligibility gates the annual benefit to $0.
     or_ui: 0
 
-- name: Base-period wages equal 16 times the high quarter, an extended base year
+# ORS 657.170(2) and OAR 471-030-0023(2). An injury in Q1 2020 leads to
+# temporary total disability on April 24, 2023. After release on April 8,
+# 2026, the worker files April 12, within three years of disability onset.
+# The extension can reach Q1 2019. From then through Q1 2023 the worker
+# earned $60 for three covered hours each quarter, with no wages thereafter.
+- name: A delayed disability requires 17 paid quarters to qualify
   period: 2026
   input:
     people:
       person1:
-        or_ui_base_period_wages: 96_000
-        or_ui_high_quarter_wages: 6_000
-        or_ui_base_period_hours: 0
+        or_ui_base_period_wages: 1_020
+        or_ui_high_quarter_wages: 60
+        or_ui_base_period_hours: 51
         weeks_unemployed: 26
     households:
       household:
         members: [person1]
         state_code: OR
   output:
-    # ORS 657.170 can extend the base year to 16 quarters, so B = 16H =
-    # $96,000 is possible. B >= $1,000 and >= 1.5 x $6,000 = $9,000, so the
-    # wage route qualifies without the hours route.
+    # 16 x $60 = $960 falls short. The next quarter brings wages to
+    # $1,020, above both $1,000 and 1.5 x $60. Hours alone do not qualify.
     or_ui_monetarily_eligible: true
-    # floor($96,000 x 0.0125) = $1,200, capped at the $872 maximum.
-    or_ui_weekly_benefit_amount: 872
-    # MBA = min(26 x $872, $96,000 / 3) = $22,672;
-    # min((26 - 1) x $872, $22,672) = $21,800.
-    or_ui: 21_800
+    # floor($1,020 x 0.0125) = $12, raised to the $204 minimum.
+    or_ui_weekly_benefit_amount: 204
+    # One third of $1,020 caps the benefit below 25 x $204.
+    or_ui_maximum_benefit_amount: 340
+    or_ui: 340
 
-- name: Base-period wages one cent above 16 times the high quarter are rejected
-  period: 2026
-  input:
-    people:
-      person1:
-        or_ui_base_period_wages: 96_000.01
-        or_ui_high_quarter_wages: 6_000
-        or_ui_base_period_hours: 0
-        weeks_unemployed: 26
-    households:
-      household:
-        members: [person1]
-        state_code: OR
-  output:
-    # B = $96,000.01 >= $1,000 and >= 1.5 x $6,000 = $9,000, but
-    # B > 16H = $96,000, more than 16 quarters can hold, so consistency
-    # alone rejects this record.
-    or_ui_monetarily_eligible: false
-    # Eligibility gates the annual benefit to $0.
-    or_ui: 0
-
-- name: Four equal high-wage quarters survive float32 rounding
+- name: Four equal high-wage quarters reach the weekly maximum
   period: 2026
   input:
     people:
@@ -222,8 +217,6 @@
         state_code: OR
   output:
     # B = 4 x $41,666.67 = $166,666.68 >= $1,000 and >= 1.5H.
-    # Float32 reads B as $166,666.69 to the cent; the one-cent reading
-    # error above $131,072 allows the consistent record.
     or_ui_monetarily_eligible: true
     # floor($166,666.68 x 0.0125) = $2,083, capped at $872.
     or_ui_weekly_benefit_amount: 872
