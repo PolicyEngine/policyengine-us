@@ -4,12 +4,15 @@ metadata:
   period: year
   unit: currency-USD
   reference:
-  - title: New Jersey P.L. 2021, c.419 § 1
-    href: https://www.njleg.state.nj.us/bill-search/2020/A5535
-  - title: NJ-1040 Instructions 2024
-    href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf
+  - title: New Jersey P.L.2021, c.128, § 3 (N.J.S.A. 54A:3-12)
+    href: https://pub.njleg.state.nj.us/Bills/2020/PL21/128_.HTM
+  - title: 2024 NJ-1040 Instructions (Line 37a)
+    href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf#page=26
+  - title: 2026 NJ-1040 Instructions (Line 37a)
+    href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=26
 values:
-  # P.L. 2021, c.419 § 1 applies to taxable years beginning on or after
-  # January 1, 2022; no deduction exists before then.
+  # P.L.2021, c.128 (approved June 29, 2021) applies § 3 to taxable years
+  # beginning after enactment (§ 8), so the first year is 2022; no deduction
+  # exists before then.
   2021-01-01: 0
   2022-01-01: 10_000

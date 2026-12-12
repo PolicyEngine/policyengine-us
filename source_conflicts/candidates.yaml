@@ -29430,3 +29430,134 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12188
   state: unreviewed
   note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.
+- id: us-nj:table-b-fourth-bracket-base-tax
+  program: income-tax
+  years:
+    from: 1996
+    type: tax
+  question: For joint, head of household and surviving spouse filers with taxable income over $70,000 but not over
+    $80,000, is the base tax $1,295.50, as N.J.S.A. 54A:2-1(a) sets, or $1,295, as the NJ-1040 Tax Table computes?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:2-1(a)(7), as amended by P.L.2020, c.94
+    url: https://pub.njleg.state.nj.us/Bills/2020/PL20/94_.HTM
+  - kind: instructions
+    citation: 2026 NJ-1040 instructions, Tax Table (PDF page 62)
+    url: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=62
+  - kind: instructions
+    citation: 2026 NJ-1040 instructions, Tax Rate Schedules, Table B (PDF page 65)
+    url: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=65
+  readings:
+    statute: Over $70,000 but not over $80,000, "$1,295.50 plus 3.500%" of the excess over $70,000; over $80,000 but
+      not over $150,000, "$1,645.00 plus 5.525%" of the excess over $80,000. Subsections (a)(4) to (a)(6) set the same
+      base from 1996. Table B in the rate schedules subtracts $1,154.50 in that row, which reproduces the statute.
+    other: The Tax Table, which filers with taxable income under $100,000 must use, applies $1,295 plus 3.5% of the
+      excess over $70,000. The joint column shows $1,299 for $70,100 to $70,150, where the statute gives $1,300.
+  example: A 2026 joint return with $75,000 of taxable income owes $1,470.50 under the statute and $1,470.00 under
+    the bracket arithmetic the Tax Table uses.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/tax/income/main/base_tax_adjustment.yaml
+    - policyengine_us/variables/gov/states/nj/tax/income/_nj_income_tax_from_schedules.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+    - https://github.com/PolicyEngine/policyengine-us/pull/11934
+  state: ruled
+  note: Follows the statute under the statute-first rule (2026-10-19). The $0.50 applies only to income over $70,000
+    but not over $80,000; above $80,000 the statutory bases already match the bracket arithmetic.
+- id: us-nj:veteran-exemption-spouse
+  program: income-tax
+  years:
+    from: 2017
+    type: tax
+  question: Does a veteran spouse on a joint return add a second veteran exemption, although N.J.S.A. 54A:3-1(b)(7)
+    names only the taxpayer?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:3-1(b), as amended by P.L.2016, c.57 and P.L.2019, c.146
+    url: https://pub.njleg.gov/bills/2018/PL19/146_.HTM
+  - kind: instructions
+    citation: 2026 NJ-1040 instructions, line 9 (PDF page 8)
+    url: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=8
+  readings:
+    statute: Items 4 and 6 give the "taxpayer's spouse" separate exemptions for age and for blindness or disability.
+      Item 7 gives $6,000 to the "taxpayer who is a veteran" and has no spouse item.
+    other: The NJ-1040 instructions let each spouse on a joint return claim a veteran exemption.
+  example: A 2026 joint return on which both spouses are honorably discharged veterans gets $6,000 of veteran
+    exemptions under the statute and $12,000 under the instructions, a difference of $331.50 in tax at the 5.525%
+    bracket.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/exemptions/nj_veteran_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+  state: ruled
+  note: Follows the statute under the statute-first rule (2026-10-19), reading "taxpayer" in subsection (b) to exclude
+    the spouse, as items 2, 4 and 6 do.
+- id: us-nj:anchor-homeowner-property-tax-year
+  program: property-tax-credit
+  years:
+    from: 2024
+    to: 2025
+    type: tax
+  question: Are ANCHOR homeowner benefits for tax years 2024 and 2025 capped at the prior year's property taxes, as
+    the appropriations acts provide, or at the same year's, as the Division of Taxation describes?
+  sources:
+  - kind: statute
+    citation: P.L.2025, c.74, FY2026 Appropriations Act (PDF page 281)
+    url: https://pub.njleg.state.nj.us/Bills/2024/AL25/74_.PDF#page=281
+  - kind: statute
+    citation: P.L.2026, c.27, FY2027 Appropriations Act (PDF page 260)
+    url: https://pub.njleg.state.nj.us/Bills/2026/AL26/27_.PDF#page=260
+  - kind: guidance
+    citation: Division of Taxation, How ANCHOR benefits are calculated
+    url: https://www.nj.gov/treasury/taxation/anchor/calculated.shtml
+  readings:
+    statute: The FY2026 act bases tax year 2024 benefits on "the 2023 property tax amounts", and the FY2027 act bases
+      tax year 2025 benefits on the 2024 amounts, for the October 1 principal residence.
+    other: The Division's page says the benefit cannot exceed the property taxes for the same year.
+  example: A 2025 homeowner with income of $120,000, $1,200 of 2024 property taxes and $1,800 of 2025 property taxes
+    gets $1,200 under the acts and $1,500 under the same-year reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/tax/income/credits/anchor/homeowner/prior_year_property_tax_cap.yaml
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/anchor/nj_anchor.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+  state: ruled
+  note: Follows the acts under the statute-first rule (2026-10-19). When no prior-year property taxes are entered, the
+    model falls back to the same year's taxes, a modeling choice for single-year households. From tax year 2026,
+    N.J.S.A. 54:4-8.58a(4) and the Division's page agree on the same year.
+- id: us-nj:stay-nj-income-limit-boundary
+  program: property-tax-credit
+  years:
+    from: 2024
+    type: tax
+  question: Is a Stay NJ claimant with income of exactly $500,000 eligible, given that P.L.2024, c.88 requires income
+    "less than $500,000" and the Division of Taxation says income may not exceed $500,000?
+  sources:
+  - kind: statute
+    citation: P.L.2024, c.88, section 1 (N.J.S.A. 54:4-8.75b), "Eligible claimant"
+    url: https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=1
+  - kind: guidance
+    citation: Division of Taxation, Stay NJ eligibility
+    url: https://www.nj.gov/treasury/taxation/staynj/index.shtml
+  readings:
+    statute: An eligible claimant has income for the prior tax year "that is less than $500,000".
+    other: The Division's page says income must not exceed $500,000.
+  example: In tax year 2026 a homeowner aged 70 with income of exactly $500,000 and $10,000 of property taxes gets no
+    Stay NJ benefit under the statute and $5,000, half of the property taxes, under the Division's wording.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/tax/income/credits/staynj/income_limit.yaml
+    - policyengine_us/parameters/gov/states/nj/tax/income/credits/staynj/income_limit_inclusive.yaml
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/staynj/nj_staynj_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+  state: ruled
+  note: Follows the statute under the statute-first rule (2026-10-19). Tax year 2025 uses the P.L.2026, c.27 limit
+    instead.

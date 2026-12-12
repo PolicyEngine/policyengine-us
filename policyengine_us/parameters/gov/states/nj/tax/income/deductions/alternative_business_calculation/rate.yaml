@@ -1,0 +1,43 @@
+description: New Jersey subtracts this share of the business increment from taxable income, based on gross income, as the alternative business calculation adjustment under the gross income tax.
+# N.J.S.A. 54A:3-9(c)(3): 10% (2012), 20% (2013), 30% (2014), 40% (2015) and
+# 50% (2016 through 2025) for every taxpayer. From 2026 (P.L.2026, c.22):
+# gross income "of no more than $500,000" 50%; "more than $500,000, but no more
+# than $1,000,000" 25%; "more than $1,000,000" none. The thresholds are band
+# tops, so the variable looks them up with right=True: gross income of exactly
+# $500,000 gets 50% and exactly $1,000,000 gets 25%. Before 2026 the upper
+# brackets are unreachable.
+metadata:
+  type: single_amount
+  threshold_unit: currency-USD
+  amount_unit: /1
+  period: year
+  label: New Jersey alternative business calculation adjustment rate
+  reference:
+    - title: N.J.S.A. 54A:3-9(c)(3), P.L.2011, c.60, sec. 1
+      href: https://pub.njleg.state.nj.us/Bills/2010/PL11/60_.HTM
+    - title: P.L.2026, c.22, sec. 1 (N.J.S.A. 54A:3-9(c)(3)(e)-(f))
+      href: https://pub.njleg.state.nj.us/Bills/2026/PL26/22_.HTM
+    - title: 2026 Schedule NJ-BUS-2, line 10
+      href: https://www.nj.gov/treasury/taxation/pdf/current/resbus2.pdf#page=1
+    - title: 2026 NJ-1040 instructions, line 35
+      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=26
+brackets:
+  - threshold:
+      2011-01-01: -.inf
+    amount:
+      2011-01-01: 0
+      2012-01-01: 0.1
+      2013-01-01: 0.2
+      2014-01-01: 0.3
+      2015-01-01: 0.4
+      2016-01-01: 0.5
+  - threshold:
+      2011-01-01: .inf
+      2026-01-01: 500_000
+    amount:
+      2026-01-01: 0.25
+  - threshold:
+      2011-01-01: .inf
+      2026-01-01: 1_000_000
+    amount:
+      2026-01-01: 0

@@ -7,14 +7,14 @@ metadata:
     - filing_status
   reference:
     - title: 2021 New Jersey NJ-1040 Resident Return
-      href: https://www.state.nj.us/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=21
-    - title: Instructions for Form IT-201
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=24
+      href: https://www.state.nj.us/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=5
     - title: NJ Legal Code
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll?f=templates&fn=default.htm&vid=Publish:10.1048/Enu
     - title: 2024 NJ-1040 Instructions (filing threshold)
-      href: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=5
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf#page=5
     - title: 2025 NJ-1040 Instructions (Filing Requirements)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=5
+    - title: 2026 NJ-1040 Instructions (Filing Requirements)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=5
 
 SINGLE:

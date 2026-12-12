@@ -9,14 +9,23 @@ class nj_other_retirement_special_exclusion(Variable):
     documentation = "New Jersey other retirement special exclusion"
     definition_period = YEAR
     reference = (
-        "https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=21",
+        # NJ-1040 instructions, line 28b and Worksheet D, "Age Requirement:
+        # 62 or older"
+        # PDF pages 22-23
+        "https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=22",
         "https://law.justia.com/codes/new-jersey/2022/title-54a/section-54a-6-15/",
+        # GIT-1 & 2 (January 2026), Special Exclusion
+        "https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git1&2.pdf#page=26",
     )
     defined_for = StateCode.NJ
 
     def formula(tax_unit, period, parameters):
-        # If filer (and spouse, if joint) are never eligible for social security benefits, they are eligible for special exclusion.
-        # Get the pension/retirement exclusion portion of the parameter tree.
+        # N.J.S.A. 54A:6-15(b): filers not covered by Social Security or
+        # Railroad Retirement who would be eligible for benefits if covered.
+        # Both spouses on a joint return must be uncovered, and the filer
+        # (either spouse on a joint return) must be 62 or older on the last
+        # day of the tax year, the earliest Social Security eligibility age
+        # (GIT-1 & 2; Worksheet D "Age Requirement: 62 or older").
         p = parameters(period).gov.states.nj.tax.income.exclusions.retirement
 
         person = tax_unit.members
@@ -32,10 +41,15 @@ class nj_other_retirement_special_exclusion(Variable):
         head_eligible = tax_unit.sum(is_head * never_eligible_ss)
         spouse_eligible = tax_unit.sum(is_spouse * never_eligible_ss)
 
-        eligible = where(
+        uncovered = where(
             joint,
             head_eligible * spouse_eligible,
             head_eligible,
         )
 
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        age_eligible = person("age", period) >= p.age_threshold
+        filer_age_eligible = tax_unit.any(head_or_spouse & age_eligible)
+
+        eligible = uncovered * filer_age_eligible
         return p.special_exclusion.amount[filing_status] * eligible

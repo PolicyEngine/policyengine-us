@@ -9,7 +9,7 @@ class nj_cdcc(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=44"
+        "https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=45"
     )
     defined_for = StateCode.NJ
 
