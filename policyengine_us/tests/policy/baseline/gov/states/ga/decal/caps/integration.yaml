@@ -692,13 +692,13 @@
     # weekly fee = floor(20,000 * 0.05 / 52) = floor(19.23) = $19
     # monthly fee = 19 * 52 / 12 = $82.33
     ga_caps_family_fee: 82.33
-    # pre_subsidy_weekly = 5,000 / 52 = $96.15
-    # per_child = min($94, $96.15) = $94
-    # base_monthly = $94 * 52/12 = $407.33
-    # net_base = max($407.33 - $82.33, 0) = $325.00
+    # Child with a disability at a licensed family home: CAPS pays the
+    # provider's charge, not the $94 weekly maximum ($407.33 a month).
+    # monthly charge = 5,000 / 12 = $416.67
+    # net = max($416.67 - $82.33, 0) = $334.33
     # weighted_bonus_rate = ($94 * 0.05) / $94 = 0.05
-    # subsidy = $325.00 * 1.05 = $341.25
-    ga_caps: 341.25
+    # subsidy = $334.33 * 1.05 = $351.05
+    ga_caps: 351.05
 
 - name: Case 13, two-parent family where one is a student.
   period: 2026-01
