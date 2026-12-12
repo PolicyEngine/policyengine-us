@@ -68,6 +68,7 @@ class or_ctc_qualifying_income(Variable):
             losses = losses + max_(0, -line)
         excess_losses = max_(0, losses - p.loss_threshold)
         # (1)(c)(A)(ii), from 2025: excluded foreign earned income (worksheet
-        # line 12, Schedule 1 line 8d).
+        # line 12, Schedule 1 line 8d). From 2026 the list also adds back the
+        # nonitemizer charitable subtraction, code 393 (worksheet line 2).
         excluded_income = tax_unit_non_dep_add(tax_unit, period, p.additions)
         return or_agi + excess_losses + excluded_income

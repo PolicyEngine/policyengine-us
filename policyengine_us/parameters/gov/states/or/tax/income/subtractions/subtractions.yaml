@@ -20,6 +20,8 @@ metadata:
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2023.pdf#page=13
     - title: 2025 Oregon Income Tax Form OR-40 Instructions
       href: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf#page=14
+    - title: 2026 Publication OR-17, Federal deduction for charitable contributions by nonitemizers
+      href: https://secure.dor.state.or.us/Services/draftforms/api/document/8058/download#page=78
 values:
   2020-01-01:
     - or_federal_tax_liability_subtraction
@@ -28,3 +30,12 @@ values:
     - salt_refund_income
     - or_federal_pension_subtraction
     - or_other_subtractions
+  # Subtraction code 393 is new for tax year 2026.
+  2026-01-01:
+    - or_federal_tax_liability_subtraction
+    - taxable_social_security
+    - us_govt_interest
+    - salt_refund_income
+    - or_federal_pension_subtraction
+    - or_other_subtractions
+    - or_non_itemizer_charitable_subtraction

@@ -1,0 +1,26 @@
+- name: 2026 - the nonitemizer charitable subtraction is added back to qualifying income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        or_agi: 28_250
+        or_non_itemizer_charitable_subtraction: 1_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # 2026 Oregon Kids Credit worksheet, line 2: the federal deduction
+    # subtractions (code 393 here) are added to income after subtractions.
+    # Qualifying income 28,250 + 1,000 = 29,250. Reduction
+    # (29,250 - 27,250) / 5,000 = 40%: 1,050 x 0.6 = 630.
+    or_ctc_qualifying_income: 29_250
+    or_ctc: 630
