@@ -105,9 +105,9 @@
         state_code:
           2026: RI
   output:
+    msp_category: [QMB, NONE]
     people:
       p1:
-        msp_category: QMB
         msp_income_eligible: true
         is_qi_eligible: false
 
@@ -143,9 +143,7 @@
         state_code:
           2026: RI
   output:
-    people:
-      p1:
-        msp_category: NONE
+    msp_category: [NONE, NONE]
 
 - name: Rhode Island includes a dependent child under 19 not receiving SSI in the QMB family size
   period: 2026-06
@@ -177,6 +175,33 @@
         members: [applicant, other_parent, child]
         state_code: {2026: RI}
   output:
+    msp_category: [QMB, NONE, NONE]
+
+- name: Rhode Island excludes court-ordered support from the younger spouse before the QI deeming test
+  period: 2026-09
+  input:
     people:
       applicant:
-        msp_category: QMB
+        age: {2026: 68}
+        is_medicare_eligible: {2026: true}
+        is_medicaid_eligible: {2026: false}
+        ssi_unearned_income: {2026: 29_400}
+      spouse:
+        age: {2026: 50}
+        is_medicare_eligible: {2026: false}
+        ssi_unearned_income: {2026: 21_600}
+        child_support_expense: {2026: 19_200}
+    tax_units:
+      family:
+        members: [applicant, spouse]
+    marital_units:
+      married:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: {2026: RI}
+  output:
+    # Own countable income of $2,430 exceeds the $2,255 couple QMB ceiling.
+    # The spouse has only $180 after support and the general exclusion.
+    msp_category: [QI, NONE]

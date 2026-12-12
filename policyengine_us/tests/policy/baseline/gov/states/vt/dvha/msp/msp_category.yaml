@@ -135,9 +135,7 @@
         state_code:
           2026: VT
   output:
-    people:
-      p1:
-        msp_category: QMB
+    msp_category: [QMB, NONE]
 
 - name: Vermont tests a supported adult relative using the 2026-03 family-size rule
   period: 2026-03
@@ -173,9 +171,7 @@
         state_code:
           2026: VT
   output:
-    people:
-      parent:
-        msp_category: QI
+    msp_category: [QI, NONE]
 
 - name: Vermont tests a supported adult relative using the 2026-04 family-size rule
   period: 2026-04
@@ -211,6 +207,4 @@
         state_code:
           2026: VT
   output:
-    people:
-      parent:
-        msp_category: QMB
+    msp_category: [QMB, NONE]

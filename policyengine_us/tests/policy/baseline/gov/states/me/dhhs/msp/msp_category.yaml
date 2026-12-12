@@ -150,6 +150,4 @@
         state_code:
           2026: ME
   output:
-    people:
-      p1:
-        msp_category: QMB
+    msp_category: [QMB, NONE]
