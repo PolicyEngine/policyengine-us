@@ -1,0 +1,15 @@
+description: Massachusetts applies this multiple of the federal Medicare Savings Program resource standard while its asset test is in effect.
+values:
+  0000-01-01: 1
+  2020-01-01: 2
+metadata:
+  unit: /1
+  period: month
+  label: Massachusetts MSP asset limit multiplier
+  reference:
+    - title: MassHealth Eligibility Letter 236, 130 CMR 519.010(A)(3)
+      href: https://www.mass.gov/doc/eligibility-letter-236-revisions-to-masshealth-financial-and-coverage-types-regulations-medicare-savings-program-0/download#page=3
+    - title: MassHealth Eligibility Operations Memo 20-03, expanded asset limits
+      href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download#page=1
+    - title: MassHealth program financial guidelines
+      href: https://www.mass.gov/info-details/program-financial-guidelines-for-certain-masshealth-applicants-and-members

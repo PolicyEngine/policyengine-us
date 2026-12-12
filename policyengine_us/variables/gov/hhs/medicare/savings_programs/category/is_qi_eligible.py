@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_income_limit import (
+    msp_meets_income_limit,
+)
 
 
 class is_qi_eligible(Variable):
@@ -17,10 +20,6 @@ class is_qi_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # QI requires income at least 120% FPL but below 135% FPL
-        # QI is only available for people who don't qualify for other Medicaid
-        p = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
-
         # 42 CFR 435.125(b) applies the Part A test of 42 CFR 435.123(b)(1):
         # the person must be entitled to Part A. Premium-free Part A costs the
         # person nothing to hold (42 CFR 406.5(a)). Premium Part A follows
@@ -39,15 +38,9 @@ class is_qi_eligible(Variable):
         )
         asset_eligible = person("msp_asset_eligible", period)
 
-        fpg = person("msp_fpg", period)
-        countable_income = person("msp_countable_income", period)
-
-        slmb_income_limit = fpg * p.slmb.fpl_limit
-        qi_income_limit = fpg * p.qi.fpl_limit
-
-        income_at_or_above_slmb = countable_income >= slmb_income_limit
-        income_below_qi = countable_income < qi_income_limit
-        income_eligible = income_at_or_above_slmb & income_below_qi
+        income_eligible = ~msp_meets_income_limit(
+            person, period, parameters, "slmb"
+        ) & msp_meets_income_limit(person, period, parameters, "qi")
 
         # QI excludes those eligible for other Medicaid coverage
         medicaid_eligible = person("is_medicaid_eligible", period.this_year)

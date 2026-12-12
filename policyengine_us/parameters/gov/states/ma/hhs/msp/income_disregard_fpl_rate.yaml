@@ -1,0 +1,18 @@
+description: Massachusetts disregards this share of the federal poverty guideline in addition to the federal Medicare Savings Program income limits.
+values:
+  0000-01-01: 0
+  2020-01-01: 0.3
+  2023-01-01: 0.9
+metadata:
+  unit: /1
+  period: month
+  label: Massachusetts MSP additional income disregard as a share of FPL
+  reference:
+    - title: Massachusetts General Laws, chapter 118E, section 25A(a)(1)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section25A
+    - title: MassHealth Eligibility Operations Memo 20-03, expanded income limits
+      href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download#page=1
+    - title: MassHealth Eligibility Operations Memo 23-04, expanded income limits
+      href: https://www.mass.gov/doc/eom-23-04-medicare-savings-buy-in-programs-0/download#page=1
+    - title: "130 CMR 519.010 and 519.011, Medicare Savings Program income bands #page 20-21"
+      href: https://www.mass.gov/doc/130-cmr-519000-masshealth-coverage-types-4/download#page=20

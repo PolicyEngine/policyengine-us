@@ -94,15 +94,17 @@
   output:
     msp_asset_eligible: true
 
-- name: Case 7, Massachusetts does not apply an MSP asset test.
-  period: 2024-01
+- name: Case 7, Massachusetts removed the MSP asset test in March 2024.
+  period: 2024
   input:
     age: 67
     bank_account_assets: 100_000
     spm_unit_is_married: false
     state_code: MA
   output:
-    msp_asset_eligible: true
+    msp_asset_eligible:
+      2024-02: false
+      2024-03: true
 
 - name: Case 8, Washington has no MSP asset test from 2023.
   period: 2023-01
@@ -437,3 +439,28 @@
     # July 2027; resources may not exceed it.
     msp_asset_eligible:
       2027-07: [true, true]
+
+- name: Case 26, Massachusetts admits assets at twice the individual federal limit before the asset test ended.
+  period: 2024
+  input:
+    state_code: MA
+    bank_account_assets: 18_860
+  output:
+    msp_asset_eligible:
+      2024-02: true
+
+- name: Case 27, Massachusetts admits a couple at twice the 2020 federal resource limit.
+  period: 2020
+  input:
+    people:
+      person1: {age: 68, bank_account_assets: 13_600}
+      person2: {age: 67, bank_account_assets: 10_000}
+    marital_units:
+      couple: {members: [person1, person2]}
+    spm_units:
+      family: {members: [person1, person2], spm_unit_is_married: true}
+    households:
+      household: {members: [person1, person2], state_code: MA}
+  output:
+    msp_asset_eligible:
+      2020-01: [true, true]
