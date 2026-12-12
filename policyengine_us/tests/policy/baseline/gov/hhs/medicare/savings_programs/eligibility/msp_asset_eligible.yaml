@@ -469,3 +469,38 @@
     # July 2027; resources may not exceed it.
     msp_asset_eligible:
       2027-07: [true, true]
+
+- name: Case 26, the pre-2010 federal single resource standard rejects resources one dollar above $4,000.
+  period: 2008
+  input:
+    state_code: TX
+    ssi_countable_resources: 4_001
+  output:
+    # 4,001 exceeds the 4,000 individual standard in effect before January
+    # 2010; Case 1b admits 4,000 in the same month.
+    msp_asset_eligible:
+      2008-12: false
+
+- name: Case 27, the pre-2010 federal couple resource standard rejects combined resources one dollar above $6,000.
+  period: 2008
+  input:
+    people:
+      person1:
+        ssi_countable_resources: 3_000
+      person2:
+        ssi_countable_resources: 3_001
+    marital_units:
+      couple: {members: [person1, person2]}
+    spm_units:
+      family:
+        members: [person1, person2]
+        spm_unit_is_married: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 3,000 + 3,001 = 6,001 exceeds the 6,000 couple standard in effect before
+    # January 2010; Case 2b admits 3,000 + 3,000 = 6,000 in the same month.
+    msp_asset_eligible:
+      2008-12: [false, false]
