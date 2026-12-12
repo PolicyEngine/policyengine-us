@@ -1,0 +1,15 @@
+description: Rhode Island counts a nonapplicant spouse's resources for QI and excludes them for QMB and SLMB under the Medicare Premium Payment Program when this is true.
+values:
+  0000-01-01: false
+  2017-05-19: true
+metadata:
+  unit: bool
+  period: month
+  label: Rhode Island Medicare Premium Payment Program resource deeming by eligibility tier
+  reference:
+    - title: Rhode Island 2017 Community Medicaid rule, QMB and SLMB without deeming and QI with deeming
+      href: https://rules.sos.ri.gov/Regulations/part/210-XXX-XX-8352?reg_id=8775
+    - title: Rhode Island Code of Regulations 210-40-05-1, sections 1.7.2, 1.11.2(A)(2) and 1.11.7(A)(1)
+      href: https://rules.sos.ri.gov/regulations/part/210-40-05-1
+    - title: Rhode Island EOHHS Medicare Premium Payment Program income and resource limits
+      href: https://eohhs.ri.gov/Consumer/ProgramsServices/MedicarePremiumPaymentProgram.aspx

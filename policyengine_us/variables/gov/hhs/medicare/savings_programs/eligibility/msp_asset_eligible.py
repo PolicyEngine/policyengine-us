@@ -1,6 +1,9 @@
 from importlib import import_module
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ri.eohhs.msp._resources import (
+    ri_msp_resource_test,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
 )
@@ -59,19 +62,14 @@ class msp_asset_eligible(Variable):
             max_(p.asset.couple, state_limit.couple[state_code]),
             max_(p.asset.individual, state_limit.individual[state_code]),
         )
-        if (
-            np.any(state_code == "RI")
-            and parameters(period).gov.states.ri.eohhs.msp.resource_reduction_applies
-        ):
-            # Deduct only qualifying payments made out of resources in the
-            # eligibility month (210-RICR-40-00-3, resource reduction).
-            expenses = max_(person("ri_msp_resource_reduction_expenses", period), 0)
-            expenses = min_(expenses, personal_resources)
-            expenses = where(married, person.marital_unit.sum(expenses), expenses)
-            countable_resources = where(
-                state_code == "RI", countable_resources - expenses, countable_resources
-            )
         meets_asset_test = countable_resources <= asset_limit
+        ri = parameters(period).gov.states.ri.eohhs.msp
+        if np.any(state_code == "RI") and ri.uses_tier_resource_deeming:
+            meets_asset_test = where(
+                state_code == "RI",
+                ri_msp_resource_test(person, period, parameters, True),
+                meets_asset_test,
+            )
         me = parameters(period).gov.states.me.dhhs.msp
         if np.any(state_code == "ME") and me.liquid_asset_limit.individual:
             # The 2014–23 Maine test counts cash accounts, stocks and bonds.
