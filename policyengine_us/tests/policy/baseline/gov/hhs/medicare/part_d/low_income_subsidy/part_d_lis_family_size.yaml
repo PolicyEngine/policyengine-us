@@ -170,3 +170,32 @@
     tax_unit_dependents: 2
   output:
     part_d_lis_family_size: 3
+
+- name: A supported relative lives with the spouse on a joint return while the filers live apart.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+      spouse:
+        age: 68
+        is_tax_unit_spouse: true
+        part_d_lis_countable_income: 25_000
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      joint_return:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      first_home:
+        members: [head]
+      second_home:
+        members: [spouse, child]
+  output:
+    part_d_lis_family_size: [1, 2, 1]
+    people:
+      spouse:
+        part_d_lis_income_eligible: true

@@ -13,7 +13,7 @@ class part_d_lis_family_size(Variable):
         "them who depend on the person or spouse for at least half of their "
         "support. Tax dependents on either spouse's return approximate "
         "support. Identified nonrelatives and dependents belonging to a "
-        "different household from the filer are excluded. A reported "
+        "different household from both filers are excluded. A reported "
         "family size can capture supported relatives outside the tax "
         "return and other differences from the application."
     )
@@ -24,18 +24,21 @@ class part_d_lis_family_size(Variable):
     )
 
     def formula(person, period, parameters):
-        # Each tax unit's dependents count once, through the unit's head: on a
-        # joint return the couple has one head, and spouses who file
-        # separately each head their own return.
         head = person("is_tax_unit_head", period)
-        dependents = person.tax_unit("tax_unit_dependents", period)
-        # Household membership identifies residence independently of tax filing.
-        household = person.household.reference_entity.members_entity_id
-        filer_household = person.tax_unit.sum(where(head, household, 0))
+        spouse = person("is_tax_unit_spouse", period)
         dependent = person("is_tax_unit_dependent", period)
         related = person("is_related_to_head_or_spouse", period)
-        excluded = dependent & ((household != filer_household) | ~related)
-        # Keep any reported dependent count without individual member details.
-        supported = max_(0, dependents - person.tax_unit.sum(excluded))
-        size = _ssi_couple_total(person, period, 1 + where(head, supported, 0))
+        household = person.household.reference_entity.members_entity_id
+        head_home = person.tax_unit.sum(where(head, household, 0))
+        # Assign each dependent once, even on a joint return. Keep any
+        # unitemized dependent count with the head of the return.
+        dependents = person.tax_unit("tax_unit_dependents", period)
+        excluded = dependent & ((household != head_home) | ~related)
+        supported = where(head, max_(0, dependents - person.tax_unit.sum(excluded)), 0)
+        apart = spouse & (household != head_home)
+        if apart.any():
+            spouse_home = person.tax_unit.sum(where(apart, household, 0))
+            with_spouse = dependent & related & (household == spouse_home)
+            supported = where(apart, person.tax_unit.sum(with_spouse), supported)
+        size = _ssi_couple_total(person, period, 1 + supported)
         return size.astype(int)
