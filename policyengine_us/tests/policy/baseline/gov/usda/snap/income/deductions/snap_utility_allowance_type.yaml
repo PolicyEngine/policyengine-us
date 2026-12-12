@@ -362,3 +362,39 @@
     snap_state_using_standard_utility_allowance: [true, true]
     snap_utility_allowance_type: [SUA, NONE]
     snap_utility_allowance: [857, 0]
+
+- name: Georgia utility allowances in the FY2016 through FY2020 SNAP quality control tables.
+  period: 2020
+  input:
+    state_code:
+      2015: [GA, GA, GA]
+      2016: [GA, GA, GA]
+      2017: [GA, GA, GA]
+      2018: [GA, GA, GA]
+      2020: [GA, GA, GA]
+    has_heating_cooling_expense:
+      2015: [true, false, false]
+      2016: [true, false, false]
+      2017: [true, false, false]
+      2018: [true, false, false]
+      2020: [true, false, false]
+    phone_expense:
+      2015: [0, 120, 120]
+      2016: [0, 120, 120]
+      2017: [0, 120, 120]
+      2018: [0, 120, 120]
+      2020: [0, 120, 120]
+    water_expense:
+      2015: [0, 120, 0]
+      2016: [0, 120, 0]
+      2017: [0, 120, 0]
+      2018: [0, 120, 0]
+      2020: [0, 120, 0]
+  output:
+    snap_utility_allowance:
+      2015-10: [350, 301, 35]
+      2016-10: [391, 340, 35]
+      2017-10: [354, 306, 37]
+      2018-04: [357, 306, 37]
+      2020-03: [378, 329, 43]
+      2020-04: [371, 329, 43]

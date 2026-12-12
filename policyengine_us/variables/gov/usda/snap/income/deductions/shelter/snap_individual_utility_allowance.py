@@ -59,8 +59,23 @@ class snap_individual_utility_allowance(Variable):
                 allowance = where(is_hh_size_state, hh_val, flat_val)
             else:
                 allowance = flat_val
-            sum_of_individual_allowances += incurs_expense * allowance
+            sum_of_individual_allowances = (
+                sum_of_individual_allowances + incurs_expense * allowance
+            )
 
+        ga_expenses = parameters(period).gov.states.ga.dfcs.snap.actual_utility_expenses
+        if ga_expenses:
+            # Georgia allows the average actual expense for a single utility,
+            # except telephone, which retains its state standard. Annual bills
+            # requested at the benefit month are divided by twelve by Core.
+            ga_allowance = where(
+                spm_unit("has_phone_expense", period),
+                utility.single.phone[region],
+                add(spm_unit, period, ga_expenses),
+            )
+            sum_of_individual_allowances = where(
+                region == "GA", ga_allowance, sum_of_individual_allowances
+            )
         return where(
             allowance_type == allowance_types.IUA,
             sum_of_individual_allowances,

@@ -642,3 +642,17 @@
       - 0
       - 0
       - 0
+
+- name: Georgia uses the verified actual bill for a single utility and groups water with sewer.
+  period: 2026-01
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA, GA]
+    pre_subsidy_electricity_expense: [600, 0, 0, 0, 0, 0, 0]
+    water_expense: [0, 240, 240, 0, 0, 0, 0]
+    sewage_expense: [0, 120, 120, 0, 0, 0, 0]
+    phone_expense: [0, 0, 60, 60, 0, 0, 0]
+    cooking_fuel_expense: [0, 0, 0, 0, 480, 0, 0]
+    trash_expense: [0, 0, 0, 0, 0, 180, 0]
+  output:
+    snap_utility_allowance_type: [IUA, IUA, LUA, IUA, IUA, IUA, NONE]
+    snap_utility_allowance: [50, 30, 358, 47, 40, 15, 0]
