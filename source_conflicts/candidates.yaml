@@ -29454,7 +29454,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/variables/gov/states/wa/hca/msp/_wa_msp_income_test.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
   state: open
   note: The model deducts reported long-term care client participation. Which other expenses are allowable and how overlap is treated remain open in https://github.com/PolicyEngine/policyengine-us/issues/12407.
 - id: us-wa:msp-single-parent-child-allocation
@@ -29482,7 +29483,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/wa/hca/msp/_wa_msp_income_test.py
     - policyengine_us/variables/gov/hhs/medicare/savings_programs/income/msp_countable_income.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
   state: open
   note: The model counts qualifying children in the family size and applies the existing SSI income methodology. Washington's treatment of the unmarried applicant's income is tracked in https://github.com/PolicyEngine/policyengine-us/issues/12407.
 - id: us-wa:msp-ssa-lis-enrollment-part-a-entitlement
@@ -29514,6 +29516,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicare/savings_programs/category/is_qmb_eligible.py
     - policyengine_us/variables/gov/hhs/medicare/savings_programs/category/is_slmb_eligible.py
     - policyengine_us/variables/gov/hhs/medicare/savings_programs/category/is_qi_eligible.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12409
   state: open
   note: The model retains the federal gates while the role of independent SSA awards in Washington, including federal matching or use of a state-funded pathway, is investigated in https://github.com/PolicyEngine/policyengine-us/issues/12406.
