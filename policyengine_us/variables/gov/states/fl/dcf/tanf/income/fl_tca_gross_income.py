@@ -10,4 +10,4 @@ class fl_tca_gross_income(Variable):
     reference = "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html"
     defined_for = StateCode.FL
 
-    adds = ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+    adds = ["fl_tca_gross_earned_income", "tanf_gross_unearned_income"]

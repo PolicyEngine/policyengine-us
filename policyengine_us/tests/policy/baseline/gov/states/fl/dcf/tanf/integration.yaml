@@ -603,6 +603,7 @@
   input:
     people:
       person1:
+        fl_tca_is_enrolled: true
         age: 30
         employment_income_before_lsr: 6_000  # $500/month
         pre_subsidy_rent: 9_600
@@ -613,7 +614,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -666,6 +666,7 @@
   input:
     people:
       person1:
+        fl_tca_is_enrolled: true
         age: 30
         employment_income_before_lsr: 1_200  # $100/month
         social_security: 4_800  # $400/month
@@ -677,7 +678,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
