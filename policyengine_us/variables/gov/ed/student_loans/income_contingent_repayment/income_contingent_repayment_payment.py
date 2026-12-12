@@ -73,7 +73,7 @@ class income_contingent_repayment_payment(Variable):
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(g)(2)",
         "https://www.govinfo.gov/content/pkg/FR-2026-05-01/pdf/2026-08556.pdf#page=123",
         "https://www.govinfo.gov/content/pkg/FR-2026-06-09/pdf/2026-11540.pdf#page=2",
-        "https://www.law.cornell.edu/uscode/text/26/7703#a_2",
+        "https://uscode.house.gov/us/usc/t26/s7703/#a-2",
     )
 
     def formula(person, period, parameters):

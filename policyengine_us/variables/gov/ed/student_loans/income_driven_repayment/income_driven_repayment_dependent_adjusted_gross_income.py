@@ -39,13 +39,13 @@ class income_driven_repayment_dependent_adjusted_gross_income(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087e#q_4_A",
+        "https://uscode.house.gov/us/usc/t20/s1087e/#q-4-A",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(b)(10)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(e)(1)(i)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(e)(1)(ii)",
-        "https://www.law.cornell.edu/uscode/text/26/62#a",
-        "https://www.law.cornell.edu/uscode/text/26/85#c",
-        "https://www.law.cornell.edu/uscode/text/26/129#a",
+        "https://uscode.house.gov/us/usc/t26/s62/#a",
+        "https://uscode.house.gov/us/usc/t26/s85/#c",
+        "https://uscode.house.gov/us/usc/t26/s129/#a",
     )
     # dependent_adjusted_gross_income leaves taxable dependent care benefits
     # out to break a cycle through filing status; nothing here feeds filing

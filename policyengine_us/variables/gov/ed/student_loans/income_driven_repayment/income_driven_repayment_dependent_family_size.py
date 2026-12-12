@@ -28,7 +28,7 @@ class income_driven_repayment_dependent_family_size(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(b)(9)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(b)(15)",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_2",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-2",
     )
 
     def formula(person, period, parameters):
