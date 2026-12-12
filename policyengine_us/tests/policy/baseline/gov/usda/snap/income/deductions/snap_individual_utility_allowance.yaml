@@ -647,12 +647,139 @@
   period: 2026-01
   input:
     state_code: [GA, GA, GA, GA, GA, GA, GA]
-    pre_subsidy_electricity_expense: [600, 0, 0, 0, 0, 0, 0]
-    water_expense: [0, 240, 240, 0, 0, 0, 0]
-    sewage_expense: [0, 120, 120, 0, 0, 0, 0]
+    pre_subsidy_electricity_expense:
+      2025: [600, 0, 0, 0, 0, 0, 0]
+      2026: [600, 0, 0, 0, 0, 0, 0]
+    water_expense:
+      2025: [0, 240, 240, 0, 0, 0, 0]
+      2026: [0, 240, 240, 0, 0, 0, 0]
+    sewage_expense:
+      2025: [0, 120, 120, 0, 0, 0, 0]
+      2026: [0, 120, 120, 0, 0, 0, 0]
     phone_expense: [0, 0, 60, 60, 0, 0, 0]
-    cooking_fuel_expense: [0, 0, 0, 0, 480, 0, 0]
-    trash_expense: [0, 0, 0, 0, 0, 180, 0]
+    cooking_fuel_expense:
+      2025: [0, 0, 0, 0, 480, 0, 0]
+      2026: [0, 0, 0, 0, 480, 0, 0]
+    trash_expense:
+      2025: [0, 0, 0, 0, 0, 180, 0]
+      2026: [0, 0, 0, 0, 0, 180, 0]
   output:
     snap_utility_allowance_type: [IUA, IUA, LUA, IUA, IUA, IUA, NONE]
     snap_utility_allowance: [50, 30, 358, 47, 40, 15, 0]
+
+- name: January Georgia SNAP uses the prior year's bills before a summer water rate increase.
+  period: 2026
+  input:
+    state_code: GA
+    age: 70
+    social_security_retirement: 15_000
+    pre_subsidy_rent: 10_200
+    water_expense:
+      2025: 1_200
+      2026: 2_400
+    ga_snap_verified_utility_bill:
+      2026-01: 100
+      2026-02: 220
+      2026-03: 0
+    ga_snap_has_verified_zero_utility_bill:
+      2026-03: true
+  output:
+    snap_utility_allowance:
+      2026-01: 100
+      2026-02: 100
+      2026-03: 110
+      2026-04: 101.6667
+    snap:
+      2026-01: 114
+
+- name: Georgia SNAP averages the electricity bills after the Georgia Power tariff credit.
+  period: 2026
+  input:
+    state_code:
+      2025: GA
+      2026: GA
+    age:
+      2025: 69
+      2026: 70
+    social_security_retirement:
+      2025: 15_000
+      2026: 15_000
+    pre_subsidy_rent: 10_200
+    tenant_pays_utilities: {2025: true, 2026: true}
+    ga_power_iqd_electricity_provider: {2025: GEORGIA_POWER, 2026: GEORGIA_POWER}
+    heat_expense_included_in_rent: true
+    pre_subsidy_electricity_expense: {2025: 600, 2026: 600}
+  output:
+    ga_power_iqd:
+      2025-12: 33.50
+    snap_utility_allowance:
+      2026-01: 16.50
+    snap:
+      2026-01: 89
+
+- name: Georgia prorates the actual water bill paid by an excluded adult and retains the full limited standard.
+  period: 2026
+  input:
+    people:
+      citizen:
+        age: 35
+        employment_income: 24_000
+        pre_subsidy_rent: 10_800
+      noncitizen:
+        age: 36
+        immigration_status: UNDOCUMENTED
+        ga_snap_actual_utility_payer_share:
+          2026-01: 1
+          2026-02: 0
+          2026-03: 1
+      child: {age: 4}
+    tax_units:
+      unit: {members: [citizen, noncitizen, child]}
+    families:
+      family: {members: [citizen, noncitizen, child]}
+    spm_units:
+      unit:
+        members: [citizen, noncitizen, child]
+        tanf: 0
+        water_expense: {2025: 1_440, 2026: 1_440}
+        snap_utility_allowance_type: {2026-03: LUA}
+    households:
+      home: {members: [citizen, noncitizen, child], state_code: GA}
+  output:
+    snap_utility_allowance:
+      2026-01: 80
+      2026-02: 120
+      2026-03: 358
+    snap:
+      2026-01: 183
+      2026-02: 195
+
+- name: Georgia keeps the certification's bill average until an interim shelter review.
+  period: 2026-03
+  input:
+    state_code: {2025: GA, 2026: GA}
+    water_expense: {2025: 1200, 2026: 2400}
+    ga_snap_verified_utility_bill:
+      2026-01: 220
+    ga_snap_utility_interim_review_date:
+      2026-04: 2026-03-15
+    snap_last_certification_date:
+      2026-03: 2026-01-12
+      2026-04: 2026-01-12
+  output:
+    ga_snap_actual_utility_expense:
+      2026-03: 100
+      2026-04: 110
+
+- name: Each Georgia assistance unit uses its own verified bills and determination month.
+  period: 2026-03
+  input:
+    state_code: {2025: [GA, GA, GA], 2026: [GA, GA, GA]}
+    water_expense: {2025: [1200, 1200, 1200]}
+    snap_last_certification_date: [2026-01-13, 2026-03-02, 2026-03-10]
+    ga_snap_verified_utility_bill:
+      2026-02: [220, 0, 0]
+    ga_snap_has_verified_zero_utility_bill:
+      2026-02: [false, true, false]
+  output:
+    ga_snap_actual_utility_expense: [100, 91.66667, 100]
