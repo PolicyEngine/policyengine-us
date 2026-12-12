@@ -36,7 +36,12 @@ class msp_countable_income(Variable):
         "https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200H03350R.html",
     )
     documentation = """
-    MSP countable income uses SSI methodology per 42 U.S.C. 1396d(p)(1)(B),
+    Maine and Vermont apply their state deductions and household budgets here.
+    Connecticut and Indiana compute income within the state tier test. Rhode
+    Island and Washington can also test a more favorable budget. The final
+    income decision for any MSP is available through msp_income_eligible.
+
+    The federal budget uses SSI methodology per 42 U.S.C. 1396d(p)(1)(B),
     which specifies income "determined under section 1382a" (SSI rules).
     This applies the standard SSI exclusions:
     1. $20 general income exclusion (from unearned first)
