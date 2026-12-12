@@ -1,0 +1,56 @@
+# CMS 2026 Part B and Part D schedules, evaluated at $120,000 MAGI.
+- name: Both Medicare premiums use the filing status on the 2024 return in 2026.
+  period: 2026
+  input:
+    age: 66
+    filing_status:
+      2024: JOINT
+      2026: SINGLE
+    medicare_irmaa_magi_two_years_prior: 120_000
+    medicare_part_d_enrolled: true
+  output:
+    medicare_irmaa_filing_status: JOINT
+    gross_medicare_part_b_premium: 2_434.8
+    income_adjusted_part_d_premium_surcharge: 0
+
+- name: A historical separate filer who lived apart pays individual Part B and D rates.
+  period: 2026
+  input:
+    age: 66
+    filing_status:
+      2024: SEPARATE
+      2026: JOINT
+    medicare_irmaa_lived_apart_all_tax_year: true
+    medicare_irmaa_magi_two_years_prior: 120_000
+    medicare_part_d_enrolled: true
+  output:
+    medicare_irmaa_filing_status: SEPARATE
+    gross_medicare_part_b_premium: 3_409.2
+    income_adjusted_part_d_premium_surcharge: 174
+
+- name: A reported IRMAA return status applies to both premiums for a single-year household.
+  period: 2026
+  input:
+    age: 66
+    filing_status: SINGLE
+    medicare_irmaa_filing_status: SEPARATE
+    medicare_irmaa_magi_two_years_prior: 120_000
+    medicare_part_d_enrolled: true
+  output:
+    gross_medicare_part_b_premium: 7_790.4
+    income_adjusted_part_d_premium_surcharge: 999.6
+
+- name: The current-year income option selects the filing status of the same return.
+  period: 2026
+  input:
+    age: 66
+    gov.simulation.medicare_irmaa_uses_current_year_income: true
+    filing_status:
+      2024: JOINT
+      2026: SINGLE
+    medicare_irmaa_tax_year_magi: 120_000
+    medicare_part_d_enrolled: true
+  output:
+    medicare_irmaa_filing_status: SINGLE
+    gross_medicare_part_b_premium: 3_409.2
+    income_adjusted_part_d_premium_surcharge: 174
