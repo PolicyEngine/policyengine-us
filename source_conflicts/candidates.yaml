@@ -3095,9 +3095,13 @@ candidates:
     after the temporary law expired?
   sources:
   - kind: statute
-    citation: D.C. Code §47-1806.04(f)(1)(B-2), permanent text, 85% for taxable years beginning after December 31,
-      2024
+    citation: D.C. Code §47-1806.04(f)(1)(B-2), permanent text before October 2, 2026, 85% for taxable years
+      beginning after December 31, 2024
     url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04#(f)(1)
+  - kind: statute
+    citation: D.C. Law 26-189 §§7112(i) and 7113 (Fiscal Year 2027 Budget Support Act of 2026, effective October 2,
+      2026), rewriting (B-2) as of January 1, 2025
+    url: https://code.dccouncil.gov/us/dc/council/laws/26-189
   - kind: statute
     citation: D.C. Act 26-214 §2(i) (emergency, December 3, 2025 to March 3, 2026)
     url: https://code.dccouncil.gov/us/dc/council/acts/26-214
@@ -3128,7 +3132,10 @@ candidates:
   state: ruled
   note: PE-US applies 100% for 2025, 85% for 2026 to 2028 and 100% from 2029. The Attorney General concluded that
     H.J.Res. 142 did not repeal the temporary act, and OTR's FAQ and the 2025 D-40 booklet both use 100% for 2025.
-    A later FY2027 Budget Support Act could change 2026 onward.
+    D.C. Law 26-189 §7112(i) has since rewritten (B-2) so that (i) gives 100% for the year ending December 31,
+    2025 and (ii) gives 85% for years beginning after December 31, 2025 and before January 1, 2029, applying as of
+    January 1, 2025 (§7113). The permanent text now gives 100% for 2025, so both readings agree and the values are
+    unchanged.
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
