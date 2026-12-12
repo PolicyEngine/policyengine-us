@@ -1,0 +1,9 @@
+- name: DC disregards all MSP resources beginning in October 2008.
+  period: 2008
+  input:
+    state_code: DC
+    ssi_countable_resources: 100_000
+  output:
+    msp_asset_eligible:
+      2008-09: false
+      2008-10: true

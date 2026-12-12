@@ -40,7 +40,9 @@ class msp_part_b_premium_coverage(Variable):
         monthly_coverage = 0
         for month in period.get_subperiods(MONTH):
             income_eligible = person("msp_income_eligible", month)
-            asset_eligible = person("msp_asset_eligible", month)
+            asset_eligible = person("msp_asset_eligible", month) | person(
+                "ct_msp_qi_only_resource_waiver_applies", month
+            )
             eligible_for_coverage = (
                 enrolled & income_eligible & asset_eligible & immigration_eligible
             )
