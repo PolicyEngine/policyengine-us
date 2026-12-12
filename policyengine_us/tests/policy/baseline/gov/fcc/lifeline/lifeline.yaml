@@ -310,3 +310,59 @@
     broadband_cost: 350
   output:
     lifeline: 24
+
+- name: An unrelated telephone bill cannot subsidize standalone broadband
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: QUALIFYING_BROADBAND
+    broadband_cost: 60
+    phone_cost: 500
+  output:
+    lifeline: 60
+
+- name: A qualifying broadband bundle can discount both parts of the same bill
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: BUNDLED_BROADBAND
+    broadband_cost: 60
+    phone_cost: 500
+  output:
+    lifeline: 111
+
+- name: Unused voice support in November cannot increase December support
+  period: 2019
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 96
+  output:
+    lifeline: 11 * 8 + 7.25
+
+- name: A separately reported monthly charge caps that month's supported plan
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: QUALIFYING_BROADBAND
+    broadband_cost: 120
+    lifeline_supported_service_cost:
+      2026-02: 2
+  output:
+    lifeline: 11 * 9.25 + 2
+
+- name: Tribal standalone voice charges in December cannot use an expired waiver
+  period: 2027
+  input:
+    state_code: AZ
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    is_on_tribal_land: true
+    is_rural: true
+    phone_cost: 28 * 12
+  output:
+    lifeline: 28 * 11

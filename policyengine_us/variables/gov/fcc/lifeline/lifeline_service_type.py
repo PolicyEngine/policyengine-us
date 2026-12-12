@@ -5,9 +5,8 @@ class LifelineServiceType(Enum):
     UNSPECIFIED = "Unspecified"
     STANDALONE_VOICE = "Standalone voice meeting the voice standard"
     BUNDLED_VOICE = "Bundle meeting only the voice standard"
-    QUALIFYING_BROADBAND = (
-        "Standalone or bundled broadband meeting the broadband standard"
-    )
+    QUALIFYING_BROADBAND = "Standalone broadband meeting the broadband standard"
+    BUNDLED_BROADBAND = "Bundle meeting the broadband standard"
 
 
 class lifeline_service_type(Variable):

@@ -9,7 +9,9 @@ class lifeline_federal_base_amount(Variable):
     unit = USD
     reference = "https://www.law.cornell.edu/cfr/text/47/54.403#a"
 
-    def formula(spm_unit, period, parameters):
+    # Until August 2012 the carrier could still use its prior tiered rate.
+    # Supply its monthly amount directly for those historical months.
+    def formula_2012_08(spm_unit, period, parameters):
         p = parameters(period).gov.fcc.lifeline
         service = spm_unit("lifeline_service_type", period.this_year)
         types = service.possible_values
