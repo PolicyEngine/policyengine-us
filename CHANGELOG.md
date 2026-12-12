@@ -1,3 +1,12 @@
+## [2.223.1] - 2026-12-12
+
+### Fixed
+
+- Update Allegany and Kent counties' Maryland local income tax rates for 2026.
+- Correct the 2025 New Hampshire State Supplement Program standard of need for three-person assistance groups.
+- Use South Dakota's published 2025 daily rate for the optional supplemental assisted living payment.
+
+
 ## [2.223.0] - 2026-12-12
 
 ### Added
