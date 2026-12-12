@@ -1,0 +1,18 @@
+description: Connecticut caps the highest Medicare Savings Program tier at these monthly ConnPACE limits before July 2011.
+single:
+  0000-01-01: 0
+  2009-10-01: 2_091.67
+  2011-07-01: 0
+couple:
+  0000-01-01: 0
+  2009-10-01: 2_816.67
+  2011-07-01: 0
+metadata:
+  unit: currency-USD
+  period: month
+  label: Connecticut MSP ConnPACE income limits
+  reference:
+    - title: "Connecticut DSS annual report, FY 2011"
+      href: https://portal.ct.gov/-/media/departments-and-agencies/dss/reports/annual-reports/annualreportsfy2011.pdf#page=9
+    - title: "CMS Connecticut State Plan Amendment 11-014"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-11-014.pdf#page=1

@@ -1,0 +1,17 @@
+description: Connecticut excludes these reported Veterans Affairs pension components under the Medicare Savings Programs.
+values:
+  0000-01-01: []
+  2012-07-01:
+    - ct_msp_va_aid_and_attendance
+  2025-07-01:
+    - ct_msp_va_aid_and_attendance
+    - ct_msp_va_non_service_connected_or_housebound_pension
+metadata:
+  unit: list
+  period: month
+  label: Connecticut MSP excluded VA pension components
+  reference:
+    - title: "Connecticut General Statutes section 17b-28i"
+      href: https://www.cga.ct.gov/current/pub/chap_319o.htm#sec_17b-28i
+    - title: "Connecticut DSS Medicare Savings Program FAQ"
+      href: https://portal.ct.gov/dss/health-and-home-care/medicare-savings-program/medicare-savings-program/faq

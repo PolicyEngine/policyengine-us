@@ -1,4 +1,14 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.dss.msp._ct_msp import ct_msp_income_test
+from policyengine_us.variables.gov.states.wa.hca.msp._wa_msp_income_test import (
+    wa_msp_income_test,
+)
+
+in_msp_income_test = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.msp._in_msp"
+).in_msp_income_test
 
 
 def msp_meets_income_limit(person, period, parameters, tier):
@@ -18,7 +28,18 @@ def msp_meets_income_limit(person, period, parameters, tier):
     # SLMB and QI as well from its January 2020 expansion.
     inclusive = (tier == "qmb") | (disregard > 0) | ny_expanded
     result = where(inclusive, income <= limit, income < limit)
-    # DC grants QMB throughout the expanded band. All three cumulative
-    # comparisons use the same ceiling, including the Part B premium test.
+    # DC grants QMB throughout the expanded band. All cumulative comparisons
+    # use that ceiling, including the one used for Part B premium coverage.
     dc_rate = parameters(period).gov.states.dc.dhcf.msp.qmb_income_limit
-    return where((state == StateCode.DC) & (dc_rate > 0), income <= fpg * dc_rate, result)
+    result = where((state == StateCode.DC) & (dc_rate > 0), income <= fpg * dc_rate, result)
+    for code, income_test in (
+        (StateCode.CT, ct_msp_income_test),
+        (StateCode.IN, in_msp_income_test),
+        (StateCode.WA, wa_msp_income_test),
+    ):
+        matches = state == code
+        if np.any(matches):
+            result = where(
+                matches, income_test(person, period, parameters, tier, result), result
+            )
+    return result

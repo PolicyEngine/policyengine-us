@@ -1,0 +1,19 @@
+description: Indiana uses these shares of the federal poverty guideline as its Medicare Savings Program net income standards.
+qmb:
+  0000-01-01: 0
+  2014-06-01: 1.5
+slmb:
+  0000-01-01: 0
+  2014-06-01: 1.7
+qi:
+  0000-01-01: 0
+  2014-06-01: 1.85
+metadata:
+  unit: /1
+  period: month
+  label: Indiana MSP income standards
+  reference:
+    - title: "CMS Indiana State Plan Amendment 13-012"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-012.pdf#page=2
+    - title: "Indiana Medicaid Policy Manual 3010.35, monthly standards #page 18-19"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=18

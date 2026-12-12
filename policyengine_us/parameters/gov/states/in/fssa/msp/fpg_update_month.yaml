@@ -1,0 +1,10 @@
+description: Indiana updates the poverty guidelines for Medicare Savings Programs in this month.
+values:
+  2014-06-01: 3
+metadata:
+  unit: month
+  period: month
+  label: Indiana MSP guideline update month
+  reference:
+    - title: "Indiana Medicaid Policy Manual 3010.35, monthly standards"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=18

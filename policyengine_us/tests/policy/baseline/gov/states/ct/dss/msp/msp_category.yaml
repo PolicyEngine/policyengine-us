@@ -1,0 +1,99 @@
+- name: Case 1, Connecticut applies each published March 2026 gross pension ceiling.
+  period: 2026-03
+  input:
+    state_code: [CT, CT, CT, CT, CT, CT]
+    age: [68, 68, 68, 68, 68, 68]
+    pension_income: [33_684, 33_684.12, 36_876, 36_876.12, 39_264, 39_264.12]
+    is_medicaid_eligible: [false, false, false, false, false, false]
+    medicare_quarters_of_coverage: [40, 40, 40, 40, 40, 40]
+  output:
+    msp_category: [QMB, SLMB, SLMB, QI, QI, NONE]
+
+- name: Case 2, Connecticut combines a non-Medicare spouse's pension with the applicant's earnings.
+  period: 2026-03
+  input:
+    people:
+      person1: {age: 68, employment_income: 9_084, medicare_quarters_of_coverage: 40}
+      person2: {age: 55, pension_income: 41_520}
+    marital_units:
+      couple: {members: [person1, person2]}
+    tax_units:
+      unit: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: CT}
+  output:
+    # 3,460 + (757 - 65) / 2 = 3,806, the March couple QMB ceiling.
+    msp_category: [QMB, NONE]
+
+- name: Case 3, Connecticut adopts the new guideline in March.
+  period: 2026
+  input:
+    state_code: CT
+    age: 70
+    medicare_quarters_of_coverage: 40
+    pension_income: 33_600
+  output:
+    msp_category: {2026-02: SLMB, 2026-03: QMB}
+
+- name: Case 4, Connecticut excludes an eligible VA pension beginning with July 2025 applications.
+  period: 2025
+  input:
+    state_code: CT
+    age: 68
+    medicare_quarters_of_coverage: 40
+    pension_income: 32_400
+    veterans_benefits: 3_600
+    ct_msp_va_non_service_connected_or_housebound_pension: {2025-06: 300, 2025-07: 300}
+  output:
+    msp_category: {2025-06: SLMB, 2025-07: QMB}
+
+- name: Case 5, Connecticut uses the published 2020 gross QMB pension limit.
+  period: 2020-03
+  input:
+    age: 70
+    state_code: CT
+    pension_income: 26_940.48
+    medicare_quarters_of_coverage: 40
+  output:
+    msp_category: QMB
+
+- name: Case 6, the July 2011 expansion opens QMB to a pension above the prior tier.
+  period: 2011
+  input:
+    age: 67
+    state_code: CT
+    medicare_quarters_of_coverage: 40
+    pension_income: 22_800
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+    msp_countable_income: {2011-06: 1_880, 2011-07: 1_880}
+    msp_tests_as_couple: {2011-06: false, 2011-07: false}
+  output:
+    msp_category: {2011-06: SLMB, 2011-07: QMB}
+
+- name: Case 7, Connecticut budgets a nonapplicant spouse's wages after allowable employment expenses.
+  period: 2026-03
+  input:
+    people:
+      person1: {age: 68, pension_income: 39_600, medicare_quarters_of_coverage: 40}
+      person2: {age: 55, employment_income: 8_400, ct_msp_nonapplicant_employment_expenses: 194}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: CT}
+  output:
+    # The spouse contributes 700 - 194 = 506, producing a $3,806 couple budget.
+    msp_category: [QMB, NONE]
+
+- name: Case 8, Connecticut counts service-connected VA compensation while excluding reported Aid and Attendance.
+  period: 2026-03
+  input:
+    age: 68
+    state_code: CT
+    medicare_quarters_of_coverage: 40
+    pension_income: 33_000
+    veterans_benefits: 3_600
+    ct_msp_va_aid_and_attendance: 100
+  output:
+    # $2,750 pension plus $200 service-connected compensation reaches SLMB.
+    msp_category: SLMB
