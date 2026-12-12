@@ -1,3 +1,10 @@
+## [2.222.13] - 2026-12-12
+
+### Fixed
+
+- Apply Utah's child tax credit reform only in years when its switch is on.
+
+
 ## [2.222.12] - 2026-12-12
 
 ### Changed
