@@ -1,4 +1,13 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_spouse_value,
+)
+
+in_msp_spouse = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.msp._in_msp_spouse"
+).in_msp_spouse
 
 
 class msp_asset_eligible(Variable):
@@ -29,6 +38,17 @@ class msp_asset_eligible(Variable):
             person.marital_unit.sum(personal_resources),
             personal_resources,
         )
+        if (
+            np.any(state_code == "IN")
+            and parameters(period).gov.states["in"].fssa.msp.community_resource_budget
+        ):
+            spouse = in_msp_spouse(person, period)
+            married = where(state_code == "IN", spouse >= 0, married)
+            countable_resources = where(
+                state_code == "IN",
+                personal_resources + msp_spouse_value(personal_resources, spouse),
+                countable_resources,
+            )
         # States may set a higher limit than the federal one, never a lower one.
         state_limit = p.asset.state_limit
         asset_limit = where(

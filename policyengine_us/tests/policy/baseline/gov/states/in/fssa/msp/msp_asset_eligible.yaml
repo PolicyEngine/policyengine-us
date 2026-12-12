@@ -1,0 +1,34 @@
+- name: Case 1, Indiana tests a community couple individually once a spouse receives HCBS waiver services.
+  period: 2026
+  input:
+    people:
+      person1: {age: 70, ssi_countable_resources: 5_000}
+      person2:
+        age: 63
+        ssi_countable_resources: 12_000
+        in_msp_receives_hcbs_waiver: {2026-04: true}
+    marital_units:
+      couple: {members: [person1, person2]}
+    spm_units:
+      family: {members: [person1, person2], spm_unit_is_married: true}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    msp_asset_eligible:
+      2026-03: [false, false]
+      2026-04: [true, false]
+
+- name: Case 2, a spouse entering a nursing facility has a separate resource budget.
+  period: 2026-03
+  input:
+    people:
+      person1: {age: 70, ssi_countable_resources: 12_000, is_in_medicaid_facility: true}
+      person2: {age: 68, ssi_countable_resources: 1_000}
+    marital_units:
+      couple: {members: [person1, person2]}
+    spm_units:
+      family: {members: [person1, person2], spm_unit_is_married: true}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    msp_asset_eligible: [false, true]
