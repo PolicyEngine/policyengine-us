@@ -2,7 +2,6 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
     meets_federal_medicaid_immigration_test,
 )
-from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class ga_pathways_eligible(Variable):
@@ -12,7 +11,7 @@ class ga_pathways_eligible(Variable):
     defined_for = StateCode.GA
     label = "Eligible for Georgia Pathways to Coverage"
     documentation = (
-        "Monthly eligibility uses average annual Medicaid MAGI and household size. "
+        "Monthly eligibility uses prospectively budgeted Medicaid household MAGI. "
         "Activity inputs represent verified or credited participation. Application, "
         "reporting deadlines, and individualized good-cause decisions are not inferred."
     )
@@ -34,13 +33,7 @@ class ga_pathways_eligible(Variable):
         listed_limit = p.income_limit.calc(size)
         extra_people = max_(size - p.income_limit.thresholds[-1], 0)
         monthly_limit = listed_limit + extra_people * p.additional_person
-        annual_fpg = fpg(
-            size, person.household("state_group_str", year), year, parameters
-        )
-        income_level = person("medicaid_income_level", year)
-        income_limit = np.asarray(
-            monthly_limit * MONTHS_IN_YEAR / annual_fpg, dtype=income_level.dtype
-        )
+        income = person("ga_pathways_monthly_household_income", period)
         activity = person("ga_pathways_activity_hours", period) >= p.required_hours
         caregiver = (p.caregiver_child_age_limit > 0) & person(
             "ga_pathways_caregiver_qualifies", period
@@ -58,7 +51,7 @@ class ga_pathways_eligible(Variable):
         otherwise_eligible = add(person, year, other_categories) > 0
         return (
             adult
-            & (income_level <= income_limit)
+            & (income <= monthly_limit)
             & (activity | caregiver)
             & ~otherwise_eligible
             & meets_federal_medicaid_immigration_test(person, period, parameters)

@@ -187,3 +187,114 @@
       2026-09: [true, true]
       2026-10: [false, true]
     medicaid_category: [NONE, SECTION_1115_MEC_ADULT]
+
+- name: A recent COFA migrant qualifies before and after the federal immigration change
+  period: 2026
+  input:
+    state_code: GA
+    age: 30
+    immigration_status: COFA_RESIDENT
+    years_since_us_entry: 1
+    weekly_hours_worked: 20
+    employment_income: 12_000
+  output:
+    ga_pathways_eligible:
+      2026-09: true
+      2026-10: true
+    medicaid_category: SECTION_1115_MEC_ADULT
+    is_medicaid_eligible: true
+
+- name: A caregiver of a PeachCare-enrolled four-year-old qualifies without work hours
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 18_000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    ga_pathways_caregiver_qualifies:
+      2026-12: [true, false]
+    ga_pathways_eligible:
+      2026-12: [true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, YOUNG_CHILD]
+
+- name: Verified SNAP Works activity counts once and enrollment alone earns no hours
+  period: 2026
+  input:
+    people:
+      compliant:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+        weekly_snap_work_program_hours: 20
+      enrolled:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+      overlapping:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+        weekly_snap_work_program_hours: 20
+        medicaid_community_engagement_work_program_hours: 80
+    households:
+      home: {members: [compliant, enrolled, overlapping], state_code: GA}
+  output:
+    ga_pathways_activity_hours:
+      2026-12: [80, 0, 80]
+    ga_pathways_eligible:
+      2026-12: [true, false, true]
+    medicaid_category: [SECTION_1115_MEC_ADULT, NONE, SECTION_1115_MEC_ADULT]
+
+- name: Ordinary vocational credits expire after twelve months while college and high-demand trades continue
+  period: 2026
+  input:
+    people:
+      vocational:
+        age: 30
+        ga_pathways_education_type: {2026-11: VOCATIONAL_TRAINING, 2026-12: VOCATIONAL_TRAINING}
+        ga_pathways_education_credit_hours: {2026-11: 12, 2026-12: 12}
+        ga_pathways_prior_vocational_training_months: {2026-11: 11, 2026-12: 12}
+      high_demand:
+        age: 30
+        ga_pathways_education_type: {2026-12: HIGH_DEMAND_VOCATIONAL_TRAINING}
+        ga_pathways_education_credit_hours: {2026-12: 12}
+        ga_pathways_prior_vocational_training_months: {2026-12: 12}
+      college:
+        age: 30
+        ga_pathways_education_type: {2026-12: HIGHER_EDUCATION}
+        ga_pathways_education_credit_hours: {2026-12: 12}
+        ga_pathways_prior_vocational_training_months: {2026-12: 12}
+    households:
+      home: {members: [vocational, high_demand, college], state_code: GA}
+  output:
+    ga_pathways_activity_hours:
+      2026-11: [80, 0, 0]
+      2026-12: [0, 80, 80]
+    ga_pathways_eligible:
+      2026-12: [false, true, true]
+
+- name: A new October job is budgeted at its prospective monthly income
+  period: 2026
+  input:
+    state_code: GA
+    age: 30
+    weekly_hours_worked: 25
+    employment_income: 6_000
+    ga_pathways_activity_hours:
+      2026-09: 80 # Verified volunteer hours before the new job.
+    ga_pathways_monthly_household_income:
+      2026-09: 0
+      2026-10: 2_000
+      2026-11: 2_000
+      2026-12: 2_000
+  output:
+    ga_pathways_monthly_household_income:
+      2026-08: 500 # With only annual earnings, the model assumes even receipt.
+      2026-09: 0
+      2026-10: 2_000
+    ga_pathways_eligible:
+      2026-09: true
+      2026-10: false
+      2026-12: false
+    medicaid_category: NONE

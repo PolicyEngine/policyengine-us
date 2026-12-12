@@ -1,0 +1,10 @@
+description: Georgia allows this many lifetime months of ordinary vocational educational training as a qualifying Pathways activity.
+values:
+  2023-07-01: 12
+metadata:
+  unit: month
+  period: month
+  label: Georgia Pathways lifetime vocational training limit
+  reference:
+    - title: CMS Georgia Pathways waiver, special term 25(e)
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=18

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.meets_snap_abawd_work_requirements import (
+    meets_snap_abawd_work_activity,
+)
 
 
 class ga_pathways_activity_hours(Variable):
@@ -16,6 +19,7 @@ class ga_pathways_activity_hours(Variable):
         "qualifying SNAP Works participation satisfies the full hours requirement."
     )
     reference = (
+        "https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=18",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2256/",
         "https://pathways.georgia.gov/community-engagement/community-engagement-resources",
     )
@@ -34,4 +38,26 @@ class ga_pathways_activity_hours(Variable):
             p.required_hours,
             p.education_hours.calc(credits),
         )
-        return work + service + training + education
+        education_type = person("ga_pathways_education_type", period)
+        ordinary_vocational = (
+            education_type == education_type.possible_values.VOCATIONAL_TRAINING
+        )
+        prior_months = person("ga_pathways_prior_vocational_training_months", period)
+        education = where(
+            ordinary_vocational & (prior_months >= p.vocational_training_month_limit),
+            0,
+            education,
+        )
+        hours = work + service + training + education
+
+        # Compliant participation through a SNAP work activity satisfies the
+        # Pathways requirement. A SNAP exemption or enrollment alone does not.
+        snap_participant = person("is_snap_work_program_participant", period) | person(
+            "is_snap_workfare_participant", year
+        )
+        if snap_participant.any():
+            compliant = snap_participant & meets_snap_abawd_work_activity(
+                person, period, parameters
+            )
+            hours = max_(hours, compliant * p.required_hours)
+        return hours

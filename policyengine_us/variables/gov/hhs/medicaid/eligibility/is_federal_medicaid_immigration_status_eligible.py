@@ -8,7 +8,8 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
     documentation = (
         "Whether a person's immigration status allows federally funded Medicaid: "
         "a citizen, a qualified noncitizen who is exempt from or past the "
-        "five-year bar, or a lawfully residing child or pregnant person in a "
+        "five-year bar, a covered Compact of Free Association migrant, or a "
+        "lawfully residing child or pregnant person in a "
         "state that takes the option in 42 U.S.C. 1396b(v)(4). The bar "
         "exemptions include qualified noncitizens with a military connection: "
         "veterans, active duty members and their spouses and dependent "
@@ -62,9 +63,17 @@ def meets_federal_medicaid_immigration_test(person, period, parameters):
     # spouses and dependent children from the five-year bar, the same
     # exemption SNAP applies.
     military_connected = person("is_snap_alien_military_connected", year)
-    federally_eligible_status = citizen | (
-        eligible_immigration_status
-        & (bar_exempt_status | past_five_year_bar | military_connected)
+    cofa = immigration_status == immigration_status.possible_values.COFA_RESIDENT
+    if cofa.any():
+        state = person.household("state_code_str", year)
+        cofa = cofa & np.isin(state, p.cofa_eligible_locations)
+    federally_eligible_status = (
+        citizen
+        | cofa
+        | (
+            eligible_immigration_status
+            & (bar_exempt_status | past_five_year_bar | military_connected)
+        )
     )
     # 42 USC 1396b(v)(4) lets states cover lawfully residing children and
     # pregnant individuals without the qualified-alien limit or five-year bar.
