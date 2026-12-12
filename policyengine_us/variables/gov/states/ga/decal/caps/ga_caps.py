@@ -46,26 +46,32 @@ class ga_caps(Variable):
         # family unit of one and owes no family fee.
         dfcs_child = person("ga_caps_dfcs_custody_child", period)
         # Each child's charge. Where the household reports child care expenses
-        # child by child, a child's own bill is the charge. Where it reports only
-        # the SPM unit's total, the total splits evenly across the children CAPS can
-        # cover, so a sibling too old for CAPS takes no share.
+        # child by child, a child's own bill is the charge. Where only the SPM
+        # unit's total is known, the total splits among the children of CAPS age in
+        # proportion to each child's maximum rate. A family whose total is within
+        # its children's maximums is then paid in full, as it would be bill by
+        # bill. A sibling too old for CAPS takes no share, and a sibling CAPS can't
+        # cover for immigration status still takes one. A part-time child with no
+        # days reported has a zero rate and takes no share while a sibling has a
+        # rate. Where no child has a rate, the total splits evenly.
         if has_input_for_period(
             spm_unit.simulation, "pre_subsidy_childcare_expenses", period.this_year
         ):
             child_expense = person("pre_subsidy_childcare_expenses", period)
         else:
             expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-            eligible_child_count = spm_unit.sum(
-                person("ga_caps_eligible_child", period)
+            has_rate = spm_unit.project(spm_unit.sum(max_weekly)) > 0
+            weight = where(
+                has_rate, max_weekly, person("ga_caps_age_eligible_child", period)
             )
-            child_expense = spm_unit.project(
-                np.divide(
-                    expenses,
-                    eligible_child_count,
-                    out=np.zeros_like(expenses),
-                    where=eligible_child_count > 0,
-                )
+            total_weight = spm_unit.project(spm_unit.sum(weight))
+            share = np.divide(
+                weight,
+                total_weight,
+                out=np.zeros_like(max_weekly),
+                where=total_weight > 0,
             )
+            child_expense = spm_unit.project(expenses) * share
         # Manual 10.7.4.2 and 10.7.4.3: for a child in DFCS custody or a child with
         # a disability CAPS reimburses up to the provider's published rate, so the
         # state maximum doesn't limit that child. 10.7.4.1 keeps informal providers

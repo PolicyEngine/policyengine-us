@@ -150,7 +150,8 @@
   output:
     ga_caps_family_eligible: false
     ga_caps_eligible: true
-    # Expenses of $2,000 a month split evenly: $1,000 for each child.
+    # Expenses of $2,000 a month split in proportion to the children's weekly
+    # maximums, $221 each here: $1,000 for each child.
     # DFCS child: the center's $1,000 charge, above the $957.67 state maximum
     # (Manual 10.7.4.2), with no fee. The sibling gets nothing.
     ga_caps: 1_000
@@ -360,6 +361,8 @@
     # pays nothing for the 6-year-old's $200.00 a month of care.
     ga_caps_family_eligible: false
     ga_caps_eligible: true
-    # DFCS child: the center's $1,300.00 charge, with no fee. An even split of
-    # the $1,500.00 total would pay $750.00.
+    # DFCS child: the center's $1,300.00 charge, with no fee. Had the household
+    # reported only the $1,500.00 total, it would split in proportion to the
+    # children's weekly maximums (221 preschool, 185 school age) and pay
+    # 1,500.00 * 221 / 406 = $816.50.
     ga_caps: 1_300
