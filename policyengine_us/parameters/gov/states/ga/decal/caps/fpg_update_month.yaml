@@ -1,0 +1,40 @@
+description: Georgia starts using each year's federal poverty guideline in this month under the Childcare and Parent Services program.
+
+# Each Appendix A chart prints the date CAPS took up that year's guideline: March 1
+# in 2020 through 2025 and March 2 in 2026. January and February keep the prior
+# year's guideline. March 2, 2026 was a Monday and that month's first business day,
+# so the model applies the 2026 guideline to all of March 2026.
+# DECAL's June 2018 letter gives the very low income limit in force until May 30,
+# 2018 as $12,300 for a family of four, half of the 2017 guideline of $24,600, and
+# the new limit as the 2018 guideline of $25,100. Until that date the limit was a
+# figure written into CAPS/00-7 itself. The 2018 guideline therefore starts in June
+# 2018, the first full month after May 30. No chart or letter dates the guideline
+# in 2019 or before 2018, so those years follow March.
+values:
+  2015-01-01: 3
+  2018-01-01: 6
+  2019-01-01: 3
+
+metadata:
+  unit: month
+  period: year
+  label: Georgia CAPS poverty guideline update month
+  reference:
+    - title: Georgia DECAL, Letter to CAPS Child Care Providers (June 18, 2018), limits before and from May 30, 2018
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS_Letter_from_Elisabetta_Kasfir_6-18-2018.pdf#page=1
+    - title: Georgia CAPS Policy CAPS/00-7, revision history (May 30, 2018), income threshold moved from the policy to Appendix A
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=10
+    - title: Georgia CAPS Appendix A, Maximum Income Limits (effective October 1, 2020), guidelines effective for CAPS March 1, 2020
+      href: https://web.archive.org/web/20201124060600id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixA-CAPS%20Maximum%20Income%20Limits%20by%20Family%20Size.pdf#page=1
+    - title: Georgia CAPS Appendix A, Maximum Income Limits (effective October 1, 2021), guidelines effective for CAPS March 1, 2021
+      href: https://web.archive.org/web/20211026013823id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixA-CAPS%20Maximum%20Income%20Limits%20by%20Family%20Size.pdf#page=1
+    - title: Georgia CAPS Appendix A, Maximum Income Limits (archived March 1, 2022), guidelines effective for CAPS March 1, 2022
+      href: https://web.archive.org/web/20220301180356id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixA-CAPS%20Maximum%20Income%20Limits%20by%20Family%20Size.pdf#page=1
+    - title: Georgia CAPS Appendix A, Maximum Income Limits (archived March 4, 2023), guidelines effective for CAPS March 1, 2023
+      href: https://web.archive.org/web/20230304133123id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixA-CAPS%20Maximum%20Income%20Limits%20by%20Family%20Size.pdf#page=1
+    - title: Georgia CAPS Appendix A, Maximum Income Limits (archived May 20, 2024), guidelines effective for CAPS March 1, 2024
+      href: https://web.archive.org/web/20240520214500id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixA-CAPS%20Maximum%20Income%20Limits%20by%20Family%20Size.pdf#page=1
+    - title: Georgia CAPS Appendix A, Maximum Income Limits (archived March 8, 2025), guidelines effective for CAPS March 1, 2025
+      href: https://web.archive.org/web/20250308021446id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixA-CAPS%20Maximum%20Income%20Limits%20by%20Family%20Size.pdf#page=1
+    - title: Georgia CAPS Appendix A, Maximum Income Limits (archived March 8, 2026), guidelines effective for CAPS March 2, 2026
+      href: https://web.archive.org/web/20260308171215id_/https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixA-CAPS%20Maximum%20Income%20Limits%20by%20Family%20Size.pdf#page=1
