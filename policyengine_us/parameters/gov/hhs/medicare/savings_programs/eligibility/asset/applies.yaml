@@ -42,9 +42,8 @@ metadata:
       href: https://www.cga.ct.gov/2011/rrdata/rr/2011RR-2011-0007-R00.pdf#page=13
     - title: District of Columbia Medicaid State Plan, Attachment 2.6-A, Supplement 8b, section IV (TN 08-01)
       href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8b.pdf#page=6
-# Federal MSP rules apply the asset test by default. States that have
-# eliminated it are set to false from 2024 where no state source dates the
-# change; WA, CA and MS follow their own sources.
+# The federal resource test applies by default. State entries use the
+# documented waiver date, or 2024 where the earlier date is unknown.
 AL:
   0000-01-01: true
   2024-01-01: false
