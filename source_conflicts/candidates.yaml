@@ -22507,6 +22507,37 @@ candidates:
     modeling assumptions. The back-test also covers years before 2018; those differences may need separate explanations.
     The applicable agency prescription remains unresolved, with no confirmed incorrect IRS or model outcome.
     This entry changes no parameter values and leaves the full-country, all-parameter, Trustees-parity and full-CI merge holds in force.
+- id: us:medicare-voluntary-enrollment-citizenship
+  program: medicare
+  years:
+    from: 2025
+    type: calendar
+  question: Can an uninsured senior enroll in premium Part A or standalone Part B solely on Cuban/Haitian entrant or lawful Compact resident status?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395i-2(a)(3)
+    url: https://www.law.cornell.edu/uscode/text/42/1395i-2#a_3
+  - kind: statute
+    citation: 42 U.S.C. 1395o(a)(2)
+    url: https://www.law.cornell.edu/uscode/text/42/1395o#a_2
+  - kind: statute
+    citation: 42 U.S.C. 1395mmm(a)
+    url: https://www.law.cornell.edu/uscode/text/42/1395mmm#a
+  - kind: regulation
+    citation: CMS CY 2027 final rule, 91 FR 71687–71688, amending 42 CFR 406.20(b)(2) and 407.10(a)(2)(ii)
+    url: https://www.govinfo.gov/content/pkg/FR-2026-11-09/html/2026-22743.htm
+  readings:
+    statute: Sections 1395i-2(a)(3) and 1395o(a)(2) specify a citizen or permanent resident with the required five years of residence on the uninsured-aged route. Section 1395mmm(a) restricts who can receive Medicare and includes Cuban/Haitian entrants and lawful Compact residents in that permitted group. It does not expressly grant a new voluntary enrollment route.
+    other: Effective July 4, 2025, the amended regulations list Cuban/Haitian entrants and lawful Compact residents as qualifying statuses for voluntary enrollment. They retain the five-year requirement for permanent residents.
+  example: At age 70 a lawful Compact resident with no covered quarters or other Part A entitlement could buy Part B under the amended regulation. The statutory uninsured-aged test excludes the applicant.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/eligibility/is_medicare_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10632
+  state: open
+  note: The current model follows the statutory uninsured-aged route. The new CMS regulatory text raises a question for the project lead under the source-conflict process.
 - id: us:mortgage-interest-limit-ratio-rounding
   program: income-tax
   years:
@@ -29430,34 +29461,3 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12188
   state: unreviewed
   note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.
-- id: us:medicare-voluntary-enrollment-citizenship
-  program: medicare
-  years:
-    from: 2025
-    type: calendar
-  question: Can an uninsured senior enroll in premium Part A or standalone Part B solely on Cuban/Haitian entrant or lawful Compact resident status?
-  sources:
-  - kind: statute
-    citation: 42 U.S.C. 1395i-2(a)(3)
-    url: https://www.law.cornell.edu/uscode/text/42/1395i-2#a_3
-  - kind: statute
-    citation: 42 U.S.C. 1395o(a)(2)
-    url: https://www.law.cornell.edu/uscode/text/42/1395o#a_2
-  - kind: statute
-    citation: 42 U.S.C. 1395mmm(a)
-    url: https://www.law.cornell.edu/uscode/text/42/1395mmm#a
-  - kind: regulation
-    citation: CMS CY 2027 final rule, 91 FR 71687–71688, amending 42 CFR 406.20(b)(2) and 407.10(a)(2)(ii)
-    url: https://www.govinfo.gov/content/pkg/FR-2026-11-09/html/2026-22743.htm
-  readings:
-    statute: Sections 1395i-2(a)(3) and 1395o(a)(2) specify a citizen or permanent resident with the required five years of residence on the uninsured-aged route. Section 1395mmm(a) restricts who can receive Medicare and includes Cuban/Haitian entrants and lawful Compact residents in that permitted group. It does not expressly grant a new voluntary enrollment route.
-    other: Effective July 4, 2025, the amended regulations list Cuban/Haitian entrants and lawful Compact residents as qualifying statuses for voluntary enrollment. They retain the five-year requirement for permanent residents.
-  example: At age 70 a lawful Compact resident with no covered quarters or other Part A entitlement could buy Part B under the amended regulation. The statutory uninsured-aged test excludes the applicant.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/variables/gov/hhs/medicare/eligibility/is_medicare_eligible.py
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10632
-  state: open
-  note: The current model follows the statutory uninsured-aged route. The new CMS regulatory text raises a question for the project lead under the source-conflict process.
