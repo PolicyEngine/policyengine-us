@@ -118,6 +118,17 @@ def switch_change_after_january_1(simulation, period):
     return None
 
 
+def switch_ever_on(simulation):
+    """Whether the switch is on from any of its dates, read with core's own
+    lookup on each: false for a tree without it."""
+    try:
+        switch = simulation.tax_benefit_system.parameters.gov.simulation
+        switch = switch.project_reported_social_security_retirement
+    except (AttributeError, ParameterNotFoundError):
+        return False
+    return any(bool(switch(entry.instant_str)) for entry in switch.values_list)
+
+
 def stores_data_year_input(simulation):
     """Whether this branch reads an input of any data-year variable, for any
     period."""

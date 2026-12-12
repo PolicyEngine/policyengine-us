@@ -840,6 +840,7 @@ class Backend:
             STAGE1_SWITCH_READERS=gate["SWITCH_READERS"],
             projection_on_at_start=gate["projection_on_at_start"],
             switch_change_after_january_1=gate["switch_change_after_january_1"],
+            switch_ever_on=gate["switch_ever_on"],
         )
         self.stack.enter_context(
             patch.dict(sys.modules, {hook_module.__name__: hook_module})

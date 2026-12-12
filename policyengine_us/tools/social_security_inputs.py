@@ -32,6 +32,7 @@ from policyengine_us.tools.social_security.stage1_gate import (
     WATCHED as STAGE1_WATCHED,
     projection_on_at_start,
     switch_change_after_january_1,
+    switch_ever_on,
 )
 
 
@@ -1288,34 +1289,27 @@ def _install_stage1_check(CoreSimulation):
     checked as requested. For any variable whose formula reads the switch, a
     switch that changes value on a day other than January 1, in a calendar
     year the request covers, is refused first, whatever its value at the
-    request's start. With the switch off this is one set-membership test,
-    and for those names a read of the switch's dates and, for a watched name,
-    of its value at the request's start."""
+    request's start (``_check_or_pass``). With the switch off this is a
+    type and set-membership test, and for those names a read of the switch's
+    dates and, for a watched name, of its value at the request's start."""
     inner = CoreSimulation._calculate
 
     @wraps(inner)
     def calculate(simulation, name, period=None):
         if (
-            name in STAGE1_SWITCH_READERS
+            isinstance(name, str)
+            and name in STAGE1_SWITCH_READERS
             and period is not None
             and _enabled(simulation)
             # A loader routes public amounts to their source after storing
             # them; nothing is checked until they have moved.
             and _initial_social_security_writes.get() is None
-        ):
-            change = switch_change_after_january_1(simulation, period)
-            if change is not None:
-                from policyengine_us.tools.social_security.data_year_projection import (
-                    refuse_switch_change,
-                )
+        ) and _check_or_pass(simulation, name, period):
+            from policyengine_us.tools.social_security.data_year_projection import (
+                check_stage1_contract,
+            )
 
-                refuse_switch_change(change)
-            if name in STAGE1_WATCHED and projection_on_at_start(simulation, period):
-                from policyengine_us.tools.social_security.data_year_projection import (
-                    check_stage1_contract,
-                )
-
-                check_stage1_contract(simulation, period, arrays=False)
+            check_stage1_contract(simulation, period, arrays=False)
         return inner(simulation, name, period)
 
     CoreSimulation._calculate = calculate
@@ -1325,6 +1319,50 @@ def _install_stage1_check(CoreSimulation):
             method,
             _check_as_asked(getattr(CoreSimulation, method), divide),
         )
+
+
+def _on_at_start(simulation, period):
+    """The switch on the first day of ``period``. Where the hook cannot read
+    it there, the switch is off if it is off on every date, and otherwise the
+    read's error leaves, as an error the hook meets with the switch on does."""
+    try:
+        return projection_on_at_start(simulation, period)
+    except Exception:
+        if switch_ever_on(simulation):
+            raise
+        return False
+
+
+def _check_or_pass(simulation, name, period):
+    """The hook's switch-date check of a request for ``name``, a variable
+    whose formula reads the switch, over ``period``: a switch that changes
+    value on a day other than January 1, in a calendar year the period
+    covers, raises ``Stage1InputError``. Returns whether the contract's own
+    checks run next: for a watched name with the switch on at the period's
+    start.
+
+    With the switch on at the period's start, every exception leaves, and
+    the caller's checks raise as they find: one other than
+    ``Stage1InputError`` is the hook's own fault. With the switch off there,
+    this either raises that refusal or returns False, and the call goes to
+    core as made: any other exception the switch scan raises is dropped, so
+    core answers, or raises its own error, as on main. The refusal itself
+    only formats the day the scan returns."""
+    watched = name in STAGE1_WATCHED
+    on = watched and _on_at_start(simulation, period)
+    try:
+        change = switch_change_after_january_1(simulation, period)
+    except Exception:
+        if on or (not watched and _on_at_start(simulation, period)):
+            raise
+        return False
+    if change is not None:
+        from policyengine_us.tools.social_security.data_year_projection import (
+            refuse_switch_change,
+        )
+
+        refuse_switch_change(change)
+    return on
 
 
 def _as_core_binds(self, variable_name, period=None, decode_enums=False):
@@ -1338,11 +1376,12 @@ def _check_as_asked(inner, divide):
     turn the period asked for into calendar years before ``_calculate`` sees
     it, so the switch-date scan covers every calendar year the period as
     asked touches, and, with the switch on at its start, a watched name
-    accepts only the calendar shapes ``check_option_request`` lists. The
-    call reaches core exactly as made; one core would not bind is passed on
-    unchecked, so core raises its own error. With the switch off this is a
-    type and set-membership test, and for those names a read of the switch's
-    dates and, for a watched name, of its value at the period's start."""
+    accepts only the calendar shapes ``check_option_request`` lists
+    (``_check_or_pass``). The call reaches core exactly as made; one core
+    would not bind is passed on unchecked, so core raises its own error.
+    With the switch off this is a type and set-membership test, and for
+    those names a read of the switch's dates and, for a watched name, of its
+    value at the period's start."""
 
     @wraps(inner)
     def option(*args, **kwargs):
@@ -1359,22 +1398,12 @@ def _check_as_asked(inner, divide):
             period is not None
             and _enabled(simulation)
             and _initial_social_security_writes.get() is None
-        ):
-            change = switch_change_after_january_1(simulation, period)
-            if change is not None:
-                from policyengine_us.tools.social_security.data_year_projection import (
-                    refuse_switch_change,
-                )
+        ) and _check_or_pass(simulation, variable_name, period):
+            from policyengine_us.tools.social_security.data_year_projection import (
+                check_option_request,
+            )
 
-                refuse_switch_change(change)
-            if variable_name in STAGE1_WATCHED and projection_on_at_start(
-                simulation, period
-            ):
-                from policyengine_us.tools.social_security.data_year_projection import (
-                    check_option_request,
-                )
-
-                check_option_request(period, divide=divide)
+            check_option_request(period, divide=divide)
         return inner(*args, **kwargs)
 
     return option

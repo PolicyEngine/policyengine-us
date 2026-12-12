@@ -14,10 +14,11 @@ whose first day no date can hold, seven requests through
 ``calculate_divide`` and ``calculate_add``, which can turn the period asked
 for into calendar years (a calendar month, a month from its fifteenth day,
 two calendar years, a year from July, two months divided, and no years and
-minus one year added), and seven calls the hooks pass to core as asked (an
+minus one year added), and eight calls the hooks pass to core as asked (an
 add by a keyword core does not take, each option method given ``self`` by
-keyword, an add given its period twice, and a period of a unit core does
-not define through each option method and ``calculate``). In the household
+keyword, an add given its period twice, a period of a unit core does not
+define through each option method and ``calculate``, and ``calculate`` of a
+list holding the name). In the household
 situation the first
 person also stores the public amount and its reported twin for the two
 years from 9999, which pays as a final override.
@@ -100,6 +101,9 @@ CALLS = {
         name, _week()
     ),
     "calculate week": lambda simulation, name: simulation.calculate(name, _week()),
+    "calculate [name]": lambda simulation, name: simulation.calculate(
+        [name], SCORING_YEAR
+    ),
 }
 DIFFERENTIAL_REQUESTS = (*REQUESTS, 10_000, *OPTION_REQUESTS, *CALLS)
 TARGETS = (

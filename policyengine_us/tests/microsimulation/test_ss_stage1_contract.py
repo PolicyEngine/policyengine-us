@@ -12,6 +12,7 @@ case made.
 """
 
 import gc
+import re
 
 import numpy as np
 import pandas as pd
@@ -890,17 +891,18 @@ AS_CORE = {
 }
 
 
-def answer(call):
-    """``call(simulation)`` on a household with the switch off: an array, or
-    the exception's type and message."""
+def answer(call, people=PUBLIC_2029):
+    """``call(simulation)`` on a household of ``people`` with the switch off:
+    an array, or the exception's type and message."""
     from policyengine_us import Simulation
     from policyengine_us.system import system as main
 
-    simulation = Simulation(situation=situation(PUBLIC_2029), tax_benefit_system=main)
+    simulation = Simulation(situation=situation(people), tax_benefit_system=main)
     try:
         return ("array", np.asarray(call(simulation)).tolist())
     except Exception as error:
-        return (type(error), str(error))
+        # Two fresh simulations differ only in where they sit in memory.
+        return (type(error), re.sub(r" at 0x[0-9a-f]+", " at 0x", str(error)))
     finally:
         del simulation
         gc.collect()
@@ -935,6 +937,186 @@ def test_the_option_hook_binds_a_call_as_core_does():
     for method in ("calculate_divide", "calculate_add"):
         core = getattr(CoreSimulation, method).__wrapped__
         assert shape(_as_core_binds) == shape(core)
+
+
+def drawn_periods():
+    """Every kind of period a caller can pass: none; years as integers;
+    strings core parses or refuses; a float and a list; and periods built
+    directly, of each unit core defines and two it does not, from dates in
+    1999 through 10000, of sizes from minus one to two."""
+    from hypothesis import strategies as st
+    from policyengine_core.periods import Instant, Period
+
+    starts = st.builds(
+        lambda year, month, day: Instant((year, month, day)),
+        st.sampled_from((1999, 2000, 2029, 2100, 9999, 10000)),
+        st.sampled_from((1, 7, 12)),
+        st.sampled_from((1, 15, 31)),
+    )
+    built = st.builds(
+        lambda unit, start, size: Period((unit, start, size)),
+        st.sampled_from(("day", "month", "year", "eternity", "week", "quarter")),
+        starts,
+        st.sampled_from((-1, 0, 1, 2)),
+    )
+    return st.one_of(
+        st.none(),
+        st.sampled_from((2029, 2100, 9999, 10000, 0, -1)),
+        st.sampled_from(
+            (
+                "2029",
+                "2029-07",
+                "2029-07-15",
+                "month:2029-07:2",
+                "year:2029-07:1",
+                "year:2029:0",
+                "year:9999:2",
+                "day:9999-12-31:2",
+                "eternity",
+                "week:2029:1",
+                "2029.5",
+            )
+        ),
+        st.sampled_from((2029.5, (2029,))),
+        built,
+    )
+
+
+# Calls as callers make them, each ``call(function, simulation, name,
+# period)``: to ``calculate_divide`` or ``calculate_add``, positional, by
+# keyword, unbound with ``self`` by keyword, with ``decode_enums``, by
+# keywords core does not take, with an argument given twice or one too
+# many, without a period or without a simulation; and to ``_calculate``,
+# the same where its signature allows.
+OPTION_CALLS = {
+    "positional": lambda f, s, n, p: f(s, n, p),
+    "by keyword": lambda f, s, n, p: f(s, variable_name=n, period=p),
+    "self by keyword": lambda f, s, n, p: f(self=s, variable_name=n, period=p),
+    "decode_enums": lambda f, s, n, p: f(s, n, p, True),
+    "decode_enums by keyword": lambda f, s, n, p: f(s, n, period=p, decode_enums=True),
+    "name by a keyword core does not take": lambda f, s, n, p: f(s, name=n, period=p),
+    "a keyword core does not take": lambda f, s, n, p: f(s, n, p, extra=1),
+    "period twice": lambda f, s, n, p: f(s, n, p, period=p),
+    "an argument too many": lambda f, s, n, p: f(s, n, p, False, None),
+    "no period": lambda f, s, n, p: f(s, n),
+    "no simulation": lambda f, s, n, p: f(n, p),
+}
+CALCULATE_CALLS = {
+    "positional": lambda f, s, n, p: f(s, n, p),
+    "by keyword": lambda f, s, n, p: f(s, name=n, period=p),
+    "simulation by keyword": lambda f, s, n, p: f(simulation=s, name=n, period=p),
+    "a keyword the method does not take": lambda f, s, n, p: f(s, n, p, extra=1),
+    "an argument too many": lambda f, s, n, p: f(s, n, p, None),
+    "no period": lambda f, s, n, p: f(s, n),
+}
+
+
+CALLS = {
+    **{
+        (method, shape): call
+        for method in ("calculate_divide", "calculate_add")
+        for shape, call in OPTION_CALLS.items()
+    },
+    **{("_calculate", shape): call for shape, call in CALCULATE_CALLS.items()},
+}
+
+
+# The draws for each call shape, of 28 in all.
+DRAWS_PER_CALL = 5
+
+
+def kind(period):
+    """A drawn period's kind, for the test's statistics."""
+    unit = getattr(period, "unit", None)
+    return f"a {unit} period" if unit else type(period).__name__
+
+
+@pytest.mark.parametrize("method, shape", CALLS)
+def test_with_the_switch_off_every_hooked_call_is_answered_as_before(method, shape):
+    """With the switch off on every date, each hooked method answers a call
+    as the method it wraps does (core's, or for ``_calculate`` main's own
+    hook): the same array, or an exception of the same type and message.
+    Each call shape is drawn with periods of every kind, each name that
+    reads the switch and names of other types, for a household with a
+    public amount or one with data-year inputs. The hooks' own errors in
+    this state go to core, so only core's answer can come back."""
+    from hypothesis import HealthCheck, event, given, settings
+    from hypothesis import strategies as st
+    from policyengine_core.simulations import Simulation as CoreSimulation
+    from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS
+
+    call = CALLS[method, shape]
+    hooked = getattr(CoreSimulation, method)
+    assert hooked is not hooked.__wrapped__
+
+    @settings(
+        max_examples=DRAWS_PER_CALL,
+        deadline=None,
+        derandomize=True,
+        database=None,
+        suppress_health_check=[HealthCheck.too_slow],
+    )
+    @given(
+        st.sampled_from(
+            (*sorted(SWITCH_READERS), None, 1, ["social_security_retirement"])
+        ),
+        drawn_periods(),
+        st.sampled_from(("public amount", "data-year inputs")),
+    )
+    def check(name, period, household):
+        people = PUBLIC_2029 if household == "public amount" else record()
+        before = answer(
+            lambda simulation: call(hooked.__wrapped__, simulation, name, period),
+            people,
+        )
+        event(f"period: {kind(period)}")
+        event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
+        after = answer(
+            lambda simulation: call(hooked, simulation, name, period), people
+        )
+        assert after == before
+
+    check()
+
+
+@pytest.mark.parametrize(
+    "read", ("switch_change_after_january_1", "projection_on_at_start")
+)
+@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
+def test_an_error_in_the_hooks_own_read_reaches_core_only_with_the_switch_off(
+    switched_system, monkeypatch, read, method
+):
+    """Each of the hook's reads of the switch made to fail. With the switch
+    off on every date, core answers as without the hook; with the switch on,
+    the error leaves. The PIA-ratio factor, which reads the switch but is
+    not watched, reads the switch's value at the start only when the date
+    scan fails."""
+    import policyengine_us.tools.social_security_inputs as hooks
+    from policyengine_core.simulations import Simulation as CoreSimulation
+    from policyengine_us import Simulation
+
+    def fails(*args, **kwargs):
+        raise RuntimeError("the hook's own read")
+
+    monkeypatch.setattr(hooks, read, fails)
+    hooked = getattr(CoreSimulation, method)
+    period = "2029-07" if method == "calculate_divide" else 2029
+    names = [PREFIX]
+    if read == "switch_change_after_january_1":
+        names.append("social_security_retirement_pia_ratio_factor")
+    for name in names:
+        before = answer(lambda simulation: hooked.__wrapped__(simulation, name, period))
+        assert before[0] == "array"
+        assert answer(lambda simulation: hooked(simulation, name, period)) == before
+        simulation = Simulation(
+            situation=situation(record()), tax_benefit_system=switched_system
+        )
+        try:
+            with pytest.raises(RuntimeError, match="the hook's own read"):
+                hooked(simulation, name, period)
+        finally:
+            del simulation
+            gc.collect()
 
 
 # A request for 2028 and 2029, with the switch off in 2028 and on from
