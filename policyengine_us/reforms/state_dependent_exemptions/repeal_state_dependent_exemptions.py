@@ -11,15 +11,15 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             period
         ).gov.contrib.repeal_state_dependent_exemptions.in_effect
 
-    def repeal_dependent_amount(variable):
+    def repeal_dependent_amount_formula(variable):
         def formula(tax_unit, period, parameters):
             if repeal_in_effect(parameters, period):
                 return 0
             return variable.get_formula(period)(tax_unit, period, parameters)
 
-        return type(variable.name, (Variable,), {"formula": formula})
+        return formula
 
-    def keep_ks_stillbirth_exemptions(variable):
+    def keep_ks_stillbirth_exemptions_formula(variable):
         def formula(tax_unit, period, parameters):
             if not repeal_in_effect(parameters, period):
                 return variable.get_formula(period)(tax_unit, period, parameters)
@@ -32,7 +32,7 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 return 0
             return p.amount * tax_unit("tax_unit_stillborn_children", period)
 
-        return type(variable.name, (Variable,), {"formula": formula})
+        return formula
 
     class hi_regular_exemptions(Variable):
         value_type = float
@@ -549,20 +549,54 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             self.neutralize_variable("ar_personal_credit_dependent")
             self.neutralize_variable("id_ctc")
             self.neutralize_variable("me_dependent_exemption_credit")
-            for name in (
-                "de_dependent_personal_credit_units",
-                "mi_dependent_exemptions",
-                "ma_part_b_dependent_exemption",
-                "in_additional_exemptions",
-                "in_adoption_exemption",
-                "ks_dependent_exemptions",
-            ):
-                self.update_variable(repeal_dependent_amount(self.get_variable(name)))
-            self.update_variable(
-                keep_ks_stillbirth_exemptions(
+
+            # Capture the current formulas so earlier reforms still apply
+            # outside the repeal period. Core inherits their variable metadata.
+            class de_dependent_personal_credit_units(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("de_dependent_personal_credit_units")
+                )
+
+            class mi_dependent_exemptions(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("mi_dependent_exemptions")
+                )
+
+            class ma_part_b_dependent_exemption(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("ma_part_b_dependent_exemption")
+                )
+
+            class in_additional_exemptions(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("in_additional_exemptions")
+                )
+
+            class in_adoption_exemption(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("in_adoption_exemption")
+                )
+
+            class ks_dependent_exemptions(Variable):
+                formula = repeal_dependent_amount_formula(
+                    self.get_variable("ks_dependent_exemptions")
+                )
+
+            class ks_unborn_child_exemptions(Variable):
+                formula = keep_ks_stillbirth_exemptions_formula(
                     self.get_variable("ks_unborn_child_exemptions")
                 )
-            )
+
+            for variable in (
+                de_dependent_personal_credit_units,
+                mi_dependent_exemptions,
+                ma_part_b_dependent_exemption,
+                in_additional_exemptions,
+                in_adoption_exemption,
+                ks_dependent_exemptions,
+                ks_unborn_child_exemptions,
+            ):
+                self.update_variable(variable)
             self.update_variable(hi_regular_exemptions)
             self.update_variable(md_total_personal_exemptions)
             self.update_variable(mi_personal_exemptions)
