@@ -28,7 +28,11 @@ class medicare_irmaa_filing_status(Variable):
         if not use_current and has_input_for_period(
             tax_unit.simulation, "filing_status", prior
         ):
-            return tax_unit("filing_status", prior)
+            historical = tax_unit("filing_status", prior)
+            missing = tax_unit("medicare_irmaa_missing_return_status", prior)
+            if missing.any():
+                return where(missing, tax_unit("filing_status", period), historical)
+            return historical
         return tax_unit("filing_status", period)
 
 

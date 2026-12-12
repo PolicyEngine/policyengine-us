@@ -48,6 +48,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from .tools.default_uprating import add_default_uprating
+from .tools.medicare_irmaa import mark_missing_return_statuses
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
@@ -1366,6 +1367,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
+        situation = mark_missing_return_statuses(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
         people = situation.get("people")
         if isinstance(people, dict):

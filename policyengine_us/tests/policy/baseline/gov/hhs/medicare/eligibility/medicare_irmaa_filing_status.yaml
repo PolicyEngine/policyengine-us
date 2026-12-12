@@ -54,3 +54,30 @@
     medicare_irmaa_filing_status: SINGLE
     gross_medicare_part_b_premium: 3_409.2
     income_adjusted_part_d_premium_surcharge: 174
+
+- name: A prior return on one tax unit does not supply the status of another.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        medicare_part_d_enrolled: true
+      second:
+        age: 70
+        medicare_part_d_enrolled: true
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status:
+          2024: SINGLE
+          2026: JOINT
+        medicare_irmaa_magi_two_years_prior: 120_000
+      second_return:
+        members: [second]
+        filing_status:
+          2026: JOINT
+        medicare_irmaa_magi_two_years_prior: 120_000
+  output:
+    medicare_irmaa_filing_status: [SINGLE, JOINT]
+    gross_medicare_part_b_premium: [3_409.2, 2_434.8]
+    income_adjusted_part_d_premium_surcharge: [174, 0]
