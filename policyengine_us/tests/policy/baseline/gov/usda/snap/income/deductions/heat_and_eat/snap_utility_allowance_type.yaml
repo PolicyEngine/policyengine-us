@@ -248,3 +248,38 @@
       2025-07: [758, 758, 758, 758, 758, 758, 0]
       2025-08: [758, 758, 758, 758, 758, 758, 0]
       2026-01: [857, 857, 857, 857, 857, 857, 0]
+
+- name: Georgia heating and cooling allowance depends on qualifying energy assistance and household status.
+  period: 2026-01
+  input:
+    state_code: [GA, GA, GA, GA]
+    age: [70, 70, 40, 40]
+    snap_energy_assistance_payment_in_lookback_period: [20, 20.01, 21, 21]
+    phone_expense: [120, 120, 120, 120]
+    has_heating_cooling_expense: [false, false, false, true]
+  output:
+    snap_utility_allowance_type: [IUA, SUA, IUA, SUA]
+    snap_utility_allowance: [47, 405, 47, 405]
+
+- name: A reported energy payment qualifies a working-age Georgia household before the 2025 federal restriction.
+  period: 2025
+  input:
+    age: 40
+    state_code: GA
+    snap_energy_assistance_payment_in_lookback_period:
+      2025-07: 21
+      2025-08: 21
+  output:
+    snap_utility_allowance_type:
+      2025-07: SUA
+      2025-08: NONE
+
+- name: A reported payment cannot replace Hawaii's phone allowance with an unavailable heating standard.
+  period: 2026-01
+  input:
+    state_code: HI
+    age: 70
+    phone_expense: 120
+    snap_energy_assistance_payment_in_lookback_period: 21
+  output:
+    snap_utility_allowance_type: IUA
