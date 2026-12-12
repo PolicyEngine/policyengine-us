@@ -23,4 +23,6 @@ class msp_qmb_slmb_asset_eligible(Variable):
             return general
         if has_input_for_period(person.simulation, "msp_asset_eligible", period):
             return general
-        return where(ri, ri_msp_resource_test(person, period, parameters, False), general)
+        return where(
+            ri, ri_msp_resource_test(person, period, parameters, False), general
+        )
