@@ -8,7 +8,6 @@ class ky_ssp(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.KY
-    exhaustive_parameter_dependencies = "gov.states.ky.dcbs.ssp"
     reference = (
         "https://apps.legislature.ky.gov/law/kar/titles/921/002/015/",
         "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=7671",
