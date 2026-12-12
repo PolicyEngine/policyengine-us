@@ -1143,25 +1143,30 @@ def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
         lambda simulation: call(hooked.__wrapped__, simulation, name, period),
         people,
     )
-    checked = hooks._check_or_pass
+    # Only the statistics read the hooks' shared check; the property needs no
+    # name from the hook module.
+    checked = getattr(hooks, "_check_or_pass", None)
     asked = []
 
     def check(simulation, checked_name, checked_period):
         asked.append(checked_name == name)
         return checked(simulation, checked_name, checked_period)
 
-    hooks._check_or_pass = check
+    if checked is not None:
+        hooks._check_or_pass = check
     try:
         after = answer(
             lambda simulation: call(hooked, simulation, name, period), people
         )
     finally:
-        hooks._check_or_pass = checked
+        if checked is not None:
+            hooks._check_or_pass = checked
     reader = isinstance(name, str) and name in SWITCH_READERS
     event(f"name: {'a switch reader' if reader else type(name).__name__}")
     event(f"period: {kind(period)}")
     event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
-    event(f"hook checks: {'ran' if any(asked) else 'not run'} for the name asked")
+    if checked is not None:
+        event(f"hook checks: {'ran' if any(asked) else 'not run'} for the name asked")
     assert after == before
 
 
