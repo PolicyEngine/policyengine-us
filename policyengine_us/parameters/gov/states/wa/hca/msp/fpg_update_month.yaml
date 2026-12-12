@@ -1,11 +1,14 @@
 description: Washington updates the Medicare Savings Program poverty guideline and starts counting the annual Social Security cost-of-living increase in this month.
 values:
+  0000-01-01: 0
   2016-07-23: 4
 metadata:
   unit: month
   period: month
   label: Washington MSP poverty guideline update month
   reference:
+    - title: Washington State Register 16-13-157
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2016/13/16-13-157.htm
     - title: WAC 182-517-0100(3)(d)(ii)
       href: https://app.leg.wa.gov/wac/default.aspx?cite=182-517-0100
     - title: WAC 182-505-0100(1)

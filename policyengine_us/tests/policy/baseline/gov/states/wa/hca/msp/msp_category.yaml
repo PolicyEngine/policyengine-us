@@ -233,8 +233,8 @@
   output:
     msp_category: SLMB
 
-- name: Washington applies the 2016 nonuniform federal guideline for eight people.
-  period: 2016-09
+- name: Washington uses the SSI unit before the July 2019 family-size rule.
+  period: 2019-06
   input:
     state_code: WA
     age: 70
@@ -242,7 +242,21 @@
     is_premium_free_part_a: true
     is_medicaid_eligible: false
     msp_tests_as_couple: false
-    msp_countable_income: 3408
+    msp_countable_income: 2600
+    wa_msp_family_size: 8
+  output:
+    msp_category: NONE
+
+- name: Washington uses the new family-size rule from July 2019.
+  period: 2019-07
+  input:
+    state_code: WA
+    age: 70
+    is_medicare_eligible: true
+    is_premium_free_part_a: true
+    is_medicaid_eligible: false
+    msp_tests_as_couple: false
+    msp_countable_income: 2600
     wa_msp_family_size: 8
   output:
     msp_category: QMB

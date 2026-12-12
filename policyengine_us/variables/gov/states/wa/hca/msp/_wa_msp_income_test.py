@@ -5,8 +5,10 @@ from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 def wa_msp_income_test(person, period, parameters, tier, federal_result):
     is_wa = person.household("state_code", period) == StateCode.WA
+    if not np.any(is_wa):
+        return federal_result
     p = parameters(period.stop).gov.states.wa.hca.msp
-    if not np.any(is_wa) or not p.family_size_method:
+    if not p.fpg_update_month:
         return federal_result
 
     year_lag = int(period.start.month < p.fpg_update_month)
@@ -36,8 +38,9 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
 
     # The first two methods use the same income. Passing either is equivalent
     # to comparing that income to the standard for the larger family size.
-    standard_size = 1 + person("msp_tests_as_couple", period)
-    size = max_(standard_size, person("wa_msp_family_size", period))
+    size = 1 + person("msp_tests_as_couple", period)
+    if p.family_size_method:
+        size = max_(size, person("wa_msp_family_size", period))
     income = person("msp_countable_income", period) - person(
         "wa_msp_long_term_care_participation", period
     )
