@@ -291,7 +291,7 @@
     people:
       parent:
         age: 40
-        employment_income: 30_000
+        employment_income_before_lsr: 30_000
       child:
         age: 10
         railroad_social_security_equivalent_benefits: 6_000
@@ -307,6 +307,8 @@
     # 44-33-3(6) counts "all income received by all persons of a household".
     # The child's 6,000 of tier 1 is outside the parent's AGI of 30,000, so it
     # counts in full: 30,000 + 6,000 = 36,000.
+    # RI Works counts (2,500 - 525) x 50% = 987.50 of monthly wages, above the
+    # 701 standard for two people, so the family gets no cash assistance.
     ri_property_tax_dependent_railroad_benefits: 6_000
     ri_property_tax_household_income: 36_000
 
@@ -317,7 +319,7 @@
     people:
       parent:
         age: 40
-        employment_income: 30_000
+        employment_income_before_lsr: 30_000
       child:
         age: 10
         social_security_survivors: 6_000
@@ -342,7 +344,7 @@
     people:
       parent:
         age: 40
-        employment_income: 30_000
+        employment_income_before_lsr: 30_000
       child:
         age: 10
         railroad_social_security_equivalent_benefits: -2_000
@@ -367,7 +369,7 @@
     people:
       parent:
         age: 40
-        employment_income: 30_000
+        employment_income_before_lsr: 30_000
       child:
         age: 10
         railroad_social_security_equivalent_benefits: 6_000
@@ -397,7 +399,7 @@
     people:
       parent:
         age: 40
-        employment_income: 30_000
+        employment_income_before_lsr: 30_000
       child:
         age: 10
         taxable_railroad_pension_benefits: 5_000
@@ -423,7 +425,7 @@
     people:
       parent:
         age: 40
-        employment_income: 30_000
+        employment_income_before_lsr: 30_000
       child:
         age: 10
         social_security_survivors: 6_000
