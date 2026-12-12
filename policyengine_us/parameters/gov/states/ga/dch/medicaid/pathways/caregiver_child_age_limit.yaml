@@ -1,0 +1,13 @@
+description: Georgia credits care of a Medicaid-enrolled or jointly applying child below this age as a qualifying activity for Pathways to Coverage.
+values:
+  0000-01-01: 0
+  2025-10-01: 6
+metadata:
+  unit: year
+  period: month
+  label: Georgia Pathways caregiver child age limit
+  reference:
+    - title: Georgia Medicaid Manual, Section 2256, Pathways Qualifying Activities Reporting
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2256/
+    - title: Georgia Department of Community Health, October 2025 Pathways updates
+      href: https://dch.georgia.gov/announcement/2025-10-01/pathways-updates-oct12025

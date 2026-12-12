@@ -1,0 +1,163 @@
+- name: A working Georgia mother above the parent limit qualifies through the demonstration
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+        weekly_hours_worked: 30
+      child:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-12: [true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+- name: A worker qualifies starting in July 2023 within the approved demonstration
+  period: 2023
+  input:
+    state_code: GA
+    age: 30
+    medicaid_income_level: 0.9
+    weekly_hours_worked: 20
+  output:
+    ga_pathways_eligible:
+      2023-06: false
+      2023-07: true
+
+- name: Stop automatic demonstration coverage after the CMS approval expires
+  period: 2027
+  input:
+    state_code: GA
+    age: 30
+    medicaid_income_level: 0.9
+    weekly_hours_worked: 30
+  output:
+    ga_pathways_eligible:
+      2027-01: false
+    is_medicaid_1115_mec_adult: false
+
+- name: Apply the published Georgia March 2026 monthly limits including the disregard
+  period: 2026
+  input:
+    people:
+      at_limit:
+        age: 30
+        medicaid_household_size: 2
+        medicaid_household_income: 21_636 # $1,803 per month
+        weekly_hours_worked: 20
+      over_limit:
+        age: 30
+        medicaid_household_size: 2
+        medicaid_household_income: 21_648 # $1,804 per month
+        weekly_hours_worked: 20
+    households:
+      home:
+        members: [at_limit, over_limit]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-02: [false, false]
+      2026-03: [true, false]
+
+- name: Combine verified work, service and the credit awarded for a partial course load
+  period: 2026
+  input:
+    people:
+      at_threshold:
+        age: 30
+        weekly_hours_worked: 5
+        medicaid_community_engagement_community_service_hours: 20
+        ga_pathways_education_credit_hours:
+          2026-11: 5.5
+      below_threshold:
+        age: 40
+        weekly_hours_worked: 5
+        medicaid_community_engagement_community_service_hours: 19
+        ga_pathways_education_credit_hours:
+          2026-11: 5.5
+    households:
+      home:
+        members: [at_threshold, below_threshold]
+        state_code: GA
+  output:
+    ga_pathways_activity_hours:
+      2026-11: [80, 79]
+    ga_pathways_eligible:
+      2026-11: [true, false]
+
+- name: An enrolled young child's parent qualifies from October 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 30
+        medicaid_income_level: 0.9
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 5
+        receives_medicaid: true
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_pathways_caregiver_qualifies:
+      2025-10: [true, false]
+    ga_pathways_eligible:
+      2025-09: [false, false]
+      2025-10: [true, false]
+
+- name: Keep the pregnancy category and exclude children, seniors and incarcerated adults
+  period: 2026
+  input:
+    people:
+      pregnant:
+        age: 28
+        is_pregnant: true
+        weekly_hours_worked: 25
+      child:
+        age: 18
+        weekly_hours_worked: 25
+      senior:
+        age: 65
+        weekly_hours_worked: 25
+      inmate:
+        age: 32
+        weekly_hours_worked: 25
+        is_incarcerated:
+          2026-11: true
+    households:
+      home:
+        members: [pregnant, child, senior, inmate]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-11: [false, false, false, false]
+
+- name: A qualifying medically needy adult retains regular Medicaid coverage before Pathways
+  period: 2026
+  input:
+    state_code: GA
+    age: 42
+    weekly_hours_worked: 20
+    medicaid_income_level: 0.9
+    meets_medicaid_medically_needy_requirements: true
+  output:
+    ga_pathways_eligible:
+      2026-12: false
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY

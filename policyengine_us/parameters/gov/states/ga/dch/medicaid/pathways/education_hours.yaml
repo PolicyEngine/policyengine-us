@@ -1,0 +1,29 @@
+description: Georgia credits these monthly Pathways qualifying activity hours for each course load in higher education or vocational education.
+metadata:
+  type: single_amount
+  threshold_unit: credit
+  amount_unit: hour
+  period: month
+  label: Georgia Pathways education activity hours by course credits
+  reference:
+    - title: Georgia Department of Community Health, qualifying activities
+      href: https://pathways.georgia.gov/community-engagement/community-engagement-resources
+    - title: Georgia Medicaid Manual, Section 2256, Chart 2256.2
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2256/
+brackets:
+  - threshold:
+      2023-07-01: 0
+    amount:
+      2023-07-01: 0
+  - threshold:
+      2023-07-01: 0.01
+    amount:
+      2023-07-01: 20
+  - threshold:
+      2023-07-01: 5.5
+    amount:
+      2023-07-01: 40
+  - threshold:
+      2023-07-01: 11.5
+    amount:
+      2023-07-01: 80

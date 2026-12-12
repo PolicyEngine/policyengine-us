@@ -1,0 +1,101 @@
+description: Georgia limits monthly countable income to these amounts under Pathways to Coverage, by Medicaid household size, including the five percentage point MAGI disregard.
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: month
+  label: Georgia Pathways monthly income limit
+  reference:
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2023
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2023-family-limits/
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2024
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2025
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2025-family-limits/
+    - title: Georgia Medicaid Manual, Appendix A2, Family Medicaid Financial Limits 2026
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+brackets:
+  - threshold:
+      2023-07-01: 1
+    amount:
+      2023-07-01: 1_215
+      2024-03-01: 1_256
+      2025-03-01: 1_305
+      2026-03-01: 1_330
+  - threshold:
+      2023-07-01: 2
+    amount:
+      2023-07-01: 1_644
+      2024-03-01: 1_705
+      2025-03-01: 1_763
+      2026-03-01: 1_803
+  - threshold:
+      2023-07-01: 3
+    amount:
+      2023-07-01: 2_072
+      2024-03-01: 2_153
+      2025-03-01: 2_220
+      2026-03-01: 2_276
+  - threshold:
+      2023-07-01: 4
+    amount:
+      2023-07-01: 2_500
+      2024-03-01: 2_600
+      2025-03-01: 2_679
+      2026-03-01: 2_750
+  - threshold:
+      2023-07-01: 5
+    amount:
+      2023-07-01: 2_929
+      2024-03-01: 3_049
+      2025-03-01: 3_137
+      2026-03-01: 3_223
+  - threshold:
+      2023-07-01: 6
+    amount:
+      2023-07-01: 3_357
+      2024-03-01: 3_497
+      2025-03-01: 3_595
+      2026-03-01: 3_697
+  - threshold:
+      2023-07-01: 7
+    amount:
+      2023-07-01: 3_785
+      2024-03-01: 3_946
+      2025-03-01: 4_054
+      2026-03-01: 4_170
+  - threshold:
+      2023-07-01: 8
+    amount:
+      2023-07-01: 4_214
+      2024-03-01: 4_394
+      2025-03-01: 4_512
+      2026-03-01: 4_643
+  - threshold:
+      2023-07-01: 9
+    amount:
+      2023-07-01: 4_642
+      2024-03-01: 4_843
+      2025-03-01: 4_970
+      2026-03-01: 5_117
+  - threshold:
+      2023-07-01: 10
+    amount:
+      2023-07-01: 5_070
+      2024-03-01: 5_291
+      2025-03-01: 5_428
+      2026-03-01: 5_590
+  - threshold:
+      2023-07-01: 11
+    amount:
+      2023-07-01: 5_498
+      2024-03-01: 5_739
+      2025-03-01: 5_886
+      2026-03-01: 6_063
+  - threshold:
+      2023-07-01: 12
+    amount:
+      2023-07-01: 5_927
+      2024-03-01: 6_188
+      2025-03-01: 6_344
+      2026-03-01: 6_537

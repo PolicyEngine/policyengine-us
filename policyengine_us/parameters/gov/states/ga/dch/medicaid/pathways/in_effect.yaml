@@ -1,0 +1,14 @@
+description: Georgia provides Medicaid through its Pathways to Coverage demonstration during this period.
+values:
+  0000-01-01: false
+  2023-07-01: true
+  2027-01-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Georgia Pathways in effect
+  reference:
+    - title: Georgia Medicaid Manual, Section 2195, Pathways
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2195/
+    - title: CMS Georgia Pathways demonstration approval and expiration
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=1
