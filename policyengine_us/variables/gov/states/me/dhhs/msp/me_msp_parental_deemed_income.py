@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
+)
+from policyengine_us.variables.gov.states.me.dhhs.msp._income import (
+    me_msp_child_allocation_eligible,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -71,7 +75,9 @@ class me_msp_parental_deemed_income(Variable):
             return 0
 
         first, second = _parent_rows(person, period)
-        receives_ssi = person("receives_ssi", period)
+        receives_ssi = receives_ssi_for_period(
+            person, period, branch_name=person.simulation.branch_name
+        )
         receives_ssp = person("me_ssp", period) > 0
         # Part 7 §3.4 includes otherwise eligible blind or disabled siblings
         # in the pool even when they receive neither cash benefits nor Medicare.
@@ -114,15 +120,9 @@ class me_msp_parental_deemed_income(Variable):
         own_allocation = max_(
             ssi.amount.individual * msp.allocation_rate - earned - unearned, 0
         )
-        regular = person("medicaid_ltss_is_ssi_regularly_attending_student", period)
-        reported = person(
-            "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker", period
+        ineligible_child = (
+            me_msp_child_allocation_eligible(person, period, parameters) & ~recipient
         )
-        attending = regular | (person("is_full_time_student", year) & ~reported)
-        allocation_age = (age < age_limit) | (
-            attending & (age < ssi.eligibility.child.deeming_student_age_limit)
-        )
-        ineligible_child = allocation_age & ~recipient & ~family_on_tanf
         # Part 7 §3.4 redistributes a sibling's excess above the individual
         # Categorically Needy standard. The $20 and $55 are applied to each
         # child's own budget after deeming, not to the parents' living allowance.

@@ -1,0 +1,12 @@
+description: Rhode Island counts dependent children below this age who do not receive Supplemental Security Income in the Medicare Premium Payment Program eligibility group.
+values:
+  2017-05-19: 19
+metadata:
+  unit: year
+  period: month
+  label: Rhode Island Medicare Premium Payment Program dependent child age limit
+  reference:
+    - title: Rhode Island 2017 Community Medicaid rule, section 1.11.2(A)(2)(c)
+      href: https://rules.sos.ri.gov/Regulations/part/210-XXX-XX-8352?reg_id=8775
+    - title: Rhode Island Code of Regulations 210-40-05-1, section 1.11.2(A)(2)(c)
+      href: https://rules.sos.ri.gov/regulations/part/210-40-05-1

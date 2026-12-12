@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
 )
@@ -54,14 +55,17 @@ class wa_msp_family_size(Variable):
         attending = reported_attendance | (
             person("is_full_time_student", year) & ~reported_month
         )
-        student = attending & (person("monthly_age", period) < student_age)
-        child_age = person("is_child", year) | student
+        age = person("monthly_age", period)
+        child_limit = parameters(period).gov.states.wa.hca.msp.child_age_limit
+        child_age = (age < child_limit) | (attending & (age < student_age))
         if not np.any(child_age):
             return size
         child = (
             child_age
             & ~_ssi_is_married(person, year)
-            & ~person("receives_ssi", period)
+            & ~receives_ssi_for_period(
+                person, period, branch_name=person.simulation.branch_name
+            )
             & ~(person("ssi", period) > 0)
             & ~person.spm_unit("is_tanf_enrolled", period)
         )

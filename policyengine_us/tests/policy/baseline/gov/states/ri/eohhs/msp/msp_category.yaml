@@ -239,3 +239,101 @@
       applicant:
         is_qmb_eligible: {2026-03: true, 2026-04: false}
         is_qi_eligible: {2026-03: false, 2026-04: true}
+
+- name: Case 11, Rhode Island counts a dependent only in months under 19 without SSI.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 68
+        monthly_age: {2026-04: 68, 2026-05: 68, 2026-06: 68}
+        person_id: 101
+        medicare_quarters_of_coverage: 40
+        is_medicaid_eligible: false
+        pension_income: 29_040
+      person2:
+        age: 45
+        monthly_age: {2026-04: 45, 2026-05: 45, 2026-06: 45}
+      person3:
+        age: 19
+        monthly_age: {2026-04: 18, 2026-05: 18, 2026-06: 19}
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        receives_ssi: {2026-04: true}
+    marital_units:
+      parents: {members: [person1, person2]}
+      child: {members: [person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: RI}
+  output:
+    # $2,400 countable exceeds the couple QMB limit but fits a group of three.
+    msp_category:
+      2026-04: [QI, NONE, NONE]
+      2026-05: [QMB, NONE, NONE]
+      2026-06: [QI, NONE, NONE]
+
+- name: Spouses in a qualifying residential care setting each have an individual budget.
+  period: 2026-07
+  input:
+    people:
+      spouse_1:
+        age: {2026: 70}
+        is_medicaid_eligible: {2026: true}
+        pension_income: {2026: 16_800}
+        ri_msp_in_qualifying_residential_care: true
+      spouse_2:
+        age: {2026: 71}
+        is_medicaid_eligible: {2026: true}
+        pension_income: {2026: 16_800}
+    marital_units:
+      couple:
+        members: [spouse_1, spouse_2]
+    households:
+      residence:
+        members: [spouse_1, spouse_2]
+        state_code: {2026: RI}
+  output:
+    msp_category: [QMB, QMB]
+
+- name: Rhode Island counts parental earnings for a Medicare-entitled minor only at the QI tier.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 45}
+        person_id: {2026: 101}
+        employment_income: {2026: 240_000}
+      child:
+        age: {2026: 15}
+        parent_1_id: {2026: 101}
+        # Part A entitlement through end-stage renal disease.
+        is_medicare_eligible: {2026: true}
+        medicare_enrolled: {2026: true}
+        is_medicaid_eligible: {2026: false}
+        survivor_benefits: {2026: 24_000}
+        ri_msp_exempt_from_parental_income: {2026-08: true}
+      sibling:
+        age: {2026: 12}
+        parent_1_id: {2026: 101}
+        is_medicare_eligible: {2026: true}
+        medicare_enrolled: {2026: true}
+        is_medicaid_eligible: {2026: false}
+        survivor_benefits: {2026: 12_000}
+    marital_units:
+      adult: {members: [parent]}
+      minor_1: {members: [child]}
+      minor_2: {members: [sibling]}
+    tax_units:
+      parent_return: {members: [parent]}
+      child_return: {members: [child]}
+      sibling_return: {members: [sibling]}
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {2026: RI}
+  output:
+    # The older child has $1,980 before deeming. The sibling qualifies
+    # through QMB at $980 regardless of the parent's earnings.
+    msp_category:
+      2026-07: [NONE, NONE, QMB]
+      2026-08: [NONE, QI, QMB]

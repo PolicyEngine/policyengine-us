@@ -60,3 +60,63 @@
         # $3,000 less the $20 federal and $80 state exclusions and two
         # living allowances each equal to half the $994 individual SSI rate.
         msp_countable_income: 1_906
+
+- name: Case 3, Maine allows support for a part-time student in months of regular attendance.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        person_id: 101
+        pension_income: 33_600
+        medicare_quarters_of_coverage: 40
+        is_medicaid_eligible: false
+      person2:
+        age: 20
+        parent_1_id: 101
+        is_part_time_college_student: true
+        is_full_time_student: false
+        # Nine hours per week at college in April, no attendance in May.
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-04: true, 2026-05: false}
+    marital_units:
+      parent: {members: [person1]}
+      student: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: ME}
+  output:
+    # $2,800 less $20 and $55, plus a $497 deduction in April.
+    msp_countable_income: {2026-04: [2_228, 0], 2026-05: [2_725, 0]}
+    msp_category: {2026-04: [QMB, NONE], 2026-05: [QI, NONE]}
+
+- name: Case 4, Maine allows child support allocations with SNAP alone but excludes TANF, SSI and State Supplement recipients.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        person_id: 101
+        pension_income: 33_600
+      person2:
+        age: 10
+        parent_1_id: 101
+        ssi_receives_public_income_maintenance: true
+        receives_ssi: {2026-06: true}
+        me_ssp: {2026-07: 10}
+    marital_units:
+      parent: {members: [person1]}
+      child: {members: [person2]}
+    spm_units:
+      family:
+        members: [person1, person2]
+        receives_snap: {2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+        is_tanf_enrolled: {2026-05: true}
+    households:
+      home: {members: [person1, person2], state_code: ME}
+  output:
+    people:
+      person1:
+        msp_countable_income:
+          2026-04: 2_228
+          2026-05: 2_725
+          2026-06: 2_725
+          2026-07: 2_725
