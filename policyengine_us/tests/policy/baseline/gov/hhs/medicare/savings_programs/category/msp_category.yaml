@@ -301,6 +301,19 @@
     medicare_part_b_premium: 0
   absolute_error_margin: 0.01
 
+- name: Massachusetts includes the exact 2025 SLMB ceiling before moving to QI.
+  period: 2025
+  input:
+    state_code: MA
+    age: 68
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    is_medicaid_eligible: false
+    # 210% of the $15,650 annual guideline divided by 12.
+    msp_countable_income: {2025-03: 2_738.75, 2025-04: 2_738.76}
+  output:
+    msp_category: {2025-03: SLMB, 2025-04: QI}
+
 - name: Case 21, New York includes its published monthly QMB and QI limits for single beneficiaries.
   period: 2026
   input:
