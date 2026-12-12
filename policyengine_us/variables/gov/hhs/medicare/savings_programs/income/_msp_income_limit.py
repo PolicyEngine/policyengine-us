@@ -2,6 +2,9 @@ from importlib import import_module
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ct.dss.msp._ct_msp import ct_msp_income_test
+from policyengine_us.variables.gov.states.me.dhhs.msp._income import me_msp_income_test
+from policyengine_us.variables.gov.states.ri.eohhs.msp._income import ri_msp_income_test
+from policyengine_us.variables.gov.states.vt.dvha.msp._income import vt_msp_income_test
 from policyengine_us.variables.gov.states.wa.hca.msp._wa_msp_income_test import (
     wa_msp_income_test,
 )
@@ -35,6 +38,9 @@ def msp_meets_income_limit(person, period, parameters, tier):
     for code, income_test in (
         (StateCode.CT, ct_msp_income_test),
         (StateCode.IN, in_msp_income_test),
+        (StateCode.ME, me_msp_income_test),
+        (StateCode.RI, ri_msp_income_test),
+        (StateCode.VT, vt_msp_income_test),
         (StateCode.WA, wa_msp_income_test),
     ):
         matches = state == code

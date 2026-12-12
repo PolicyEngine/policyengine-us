@@ -1,0 +1,26 @@
+description: Rhode Island sets the following shares of the poverty guideline as the Medicare Premium Payment Program income limits.
+qmb:
+  0000-01-01: 0
+  2017-05-19: 1
+  2026-02-01: 1.25
+slmb:
+  0000-01-01: 0
+  2017-05-19: 1.2
+  2026-02-01: 1.25
+qi:
+  0000-01-01: 0
+  2017-05-19: 1.35
+  2026-02-01: 1.68
+metadata:
+  unit: /1
+  period: month
+  label: Rhode Island Medicare Premium Payment Program income limits
+  reference:
+    - title: Rhode Island 2017 Community Medicaid rule, QMB and SLMB without deeming and QI with deeming
+      href: https://rules.sos.ri.gov/Regulations/part/210-XXX-XX-8352?reg_id=8775
+    - title: Rhode Island Code of Regulations 210-40-05-1, section 1.7.2
+      href: https://rules.sos.ri.gov/regulations/part/210-40-05-1
+    - title: CMS Rhode Island State Plan Amendment 26-0003
+      href: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0003.pdf#page=2
+    - title: Rhode Island EOHHS Medicare Premium Payment Program income limits
+      href: https://eohhs.ri.gov/Consumer/ProgramsServices/MedicarePremiumPaymentProgram.aspx

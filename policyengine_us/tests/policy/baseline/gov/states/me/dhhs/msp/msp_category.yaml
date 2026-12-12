@@ -1,0 +1,155 @@
+- name: Maine uses the lower 140 percent QMB threshold in 2019
+  period: 2019-12
+  input:
+    state_code:
+      2019: ME
+    age:
+      2019: 68
+    is_medicare_eligible:
+      2019: true
+    is_medicaid_eligible:
+      2019: false
+    msp_countable_income: 1500
+  output:
+    msp_category: SLMB
+
+- name: Maine raises the QMB threshold from 140 to 150 percent in February 2020
+  period: 2020-02
+  input:
+    state_code:
+      2020: ME
+    age:
+      2020: 68
+    is_medicare_eligible:
+      2020: true
+    is_medicaid_eligible:
+      2020: false
+    msp_countable_income: 1550
+  output:
+    msp_category: QMB
+
+- name: Maine still offers the SLMB band in June 2024
+  period: 2024-06
+  input:
+    state_code:
+      2024: ME
+    age:
+      2024: 68
+    is_medicare_eligible:
+      2024: true
+    is_medicaid_eligible:
+      2024: false
+    msp_countable_income: 2000
+  output:
+    msp_category: SLMB
+
+- name: Maine subsumes the SLMB band in July 2024
+  period: 2024-07
+  input:
+    state_code:
+      2024: ME
+    age:
+      2024: 68
+    is_medicare_eligible:
+      2024: true
+    is_medicaid_eligible:
+      2024: false
+    msp_countable_income: 2000
+  output:
+    msp_category: QMB
+
+- name: Maine includes the published single QMB limit
+  period: 2026-06
+  input:
+    state_code:
+      2026: ME
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2461
+  output:
+    msp_category: QMB
+
+- name: Maine moves the next dollar into QI
+  period: 2026-06
+  input:
+    state_code:
+      2026: ME
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2462
+  output:
+    msp_category: QI
+
+- name: Maine includes the published single QI limit
+  period: 2026-06
+  input:
+    state_code:
+      2026: ME
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 3325
+  output:
+    msp_category: QI
+
+- name: Maine excludes the first dollar above the QI limit
+  period: 2026-06
+  input:
+    state_code:
+      2026: ME
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 3326
+  output:
+    msp_category: NONE
+
+- name: Maine uses the couple limit for a Medicare beneficiary with a younger spouse
+  period: 2026-06
+  input:
+    people:
+      p1:
+        age:
+          2026: 68
+        is_medicare_eligible:
+          2026: true
+        ssi_unearned_income:
+          2026: 37080
+        is_medicaid_eligible:
+          2026: false
+      p2:
+        age:
+          2026: 50
+        is_medicare_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 0
+    tax_units:
+      tu:
+        members: [p1, p2]
+    marital_units:
+      spouses:
+        members: [p1, p2]
+    households:
+      household:
+        members: [p1, p2]
+        state_code:
+          2026: ME
+  output:
+    people:
+      p1:
+        msp_category: QMB

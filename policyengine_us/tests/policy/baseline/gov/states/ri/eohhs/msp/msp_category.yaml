@@ -1,0 +1,148 @@
+- name: Rhode Island retains the federal QI band in January 2026
+  period: 2026-01
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1650
+  output:
+    msp_category: QI
+
+- name: Rhode Island includes the rounded February QMB ceiling
+  period: 2026-02
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1663
+  output:
+    msp_category: QMB
+
+- name: Rhode Island places the dollar above the QMB ceiling in QI
+  period: 2026-02
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1664
+  output:
+    msp_category: QI
+
+- name: Rhode Island includes the published QI ceiling after the general exclusion
+  period: 2026-02
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2235
+  output:
+    msp_category: QI
+
+- name: Rhode Island excludes the first dollar above the published QI ceiling
+  period: 2026-02
+  input:
+    state_code:
+      2026: RI
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2236
+  output:
+    msp_category: NONE
+
+- name: Rhode Island QMB does not deem income from a non-Medicare spouse
+  period: 2026-06
+  input:
+    people:
+      p1:
+        age:
+          2026: 68
+        is_medicare_eligible:
+          2026: true
+        ssi_unearned_income:
+          2026: 19200
+        is_medicaid_eligible:
+          2026: false
+      p2:
+        age:
+          2026: 50
+        is_medicare_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 70000
+    tax_units:
+      tu:
+        members: [p1, p2]
+    marital_units:
+      spouses:
+        members: [p1, p2]
+    households:
+      household:
+        members: [p1, p2]
+        state_code:
+          2026: RI
+  output:
+    people:
+      p1:
+        msp_category: QMB
+        msp_income_eligible: true
+        is_qi_eligible: false
+
+- name: Rhode Island QI deems a non-Medicare spouse’s income
+  period: 2026-06
+  input:
+    people:
+      p1:
+        age:
+          2026: 68
+        is_medicare_eligible:
+          2026: true
+        ssi_unearned_income:
+          2026: 22000
+        is_medicaid_eligible:
+          2026: false
+      p2:
+        age:
+          2026: 50
+        is_medicare_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 70000
+    tax_units:
+      tu:
+        members: [p1, p2]
+    marital_units:
+      spouses:
+        members: [p1, p2]
+    households:
+      household:
+        members: [p1, p2]
+        state_code:
+          2026: RI
+  output:
+    people:
+      p1:
+        msp_category: NONE

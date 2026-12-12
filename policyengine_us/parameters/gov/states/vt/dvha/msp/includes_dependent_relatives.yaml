@@ -1,0 +1,11 @@
+description: Vermont includes co-resident relatives who receive at least half their financial support from the applicant or spouse in the Medicare Savings Program family size when this is true.
+values:
+  0000-01-01: false
+  2026-04-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Vermont Medicare Savings Program includes dependent relatives in family size
+  reference:
+    - title: Vermont Health Benefits Eligibility and Enrollment Rules, section 8.07(a)(4)
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-2-Eligibility-Standards.pdf#page=20

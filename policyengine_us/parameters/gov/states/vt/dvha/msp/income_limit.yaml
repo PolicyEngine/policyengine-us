@@ -1,0 +1,24 @@
+description: Vermont uses these shares of the poverty guideline for the Medicare Savings Program.
+qmb:
+  0000-01-01: 0
+  2014-01-01: 1
+  2026-01-01: 1.5
+slmb:
+  0000-01-01: 0
+  2014-01-01: 1.2
+  2026-01-01: 1.5
+qi:
+  0000-01-01: 0
+  2014-01-01: 1.35
+  2026-01-01: 2.02
+metadata:
+  unit: /1
+  period: month
+  label: Vermont Medicare Savings Program income limits
+  reference:
+    - title: Vermont Health Benefits Eligibility and Enrollment Rules, Medicaid group and financial responsibility of spouses
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules-Adopted/B13-46E.pdf#page=188
+    - title: "Vermont Health Benefits Eligibility and Enrollment Rules, section 8.07 #page 20-22"
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/HBEE-Part-2-Eligibility-Standards.pdf#page=20
+    - title: "CMS Vermont State Plan Amendment 26-0002 #page 2,5,11,16"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/VT-26-0002.pdf#page=2

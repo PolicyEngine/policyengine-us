@@ -1,0 +1,62 @@
+
+- name: Maine subtracts its additional individual disregard after earned-income exclusions
+  period: 2026-05
+  input:
+    state_code:
+      2026: ME
+    age:
+      2026: 69
+    ssi_earned_income:
+      2026: 25_020
+  output:
+    # (2,085 - 20 - 65) / 2 - 55
+    msp_countable_income: 945
+
+- name: Maine allows half an individual SSI payment for an ineligible spouse and for a qualifying child
+  period: 2026-06
+  input:
+    people:
+      applicant:
+        age:
+          2026: 70
+        person_id:
+          2026: 101
+        ssi_unearned_income:
+          2026: 24_000
+        is_medicare_eligible:
+          2026: true
+      spouse:
+        age:
+          2026: 40
+        person_id:
+          2026: 102
+        ssi_unearned_income:
+          2026: 12_000
+        is_medicare_eligible:
+          2026: false
+      child:
+        age:
+          2026: 10
+        parent_1_id:
+          2026: 101
+        parent_2_id:
+          2026: 102
+    marital_units:
+      married:
+        members: [applicant, spouse]
+      child_unit:
+        members: [child]
+    tax_units:
+      family:
+        members: [applicant, spouse, child]
+    households:
+      family:
+        members: [applicant, spouse, child]
+        state_code:
+          2026: ME
+  output:
+    people:
+      applicant:
+        # $3,000 less the $20 federal and $80 state exclusions and two
+        # living allowances each equal to half the $994 individual SSI rate.
+        msp_countable_income: 1_906

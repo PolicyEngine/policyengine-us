@@ -1,0 +1,216 @@
+- name: Vermont retains the old SLMB tier in December 2025
+  period: 2025-12
+  input:
+    state_code:
+      2025: VT
+    age:
+      2025: 68
+    is_medicare_eligible:
+      2025: true
+    is_medicaid_eligible:
+      2025: false
+    msp_countable_income: 1500
+  output:
+    msp_category: SLMB
+
+- name: Vermont includes the first quarter QMB income maximum
+  period: 2026-01
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1994
+  output:
+    msp_category: QMB
+
+- name: Vermont tests the next dollar against QI through March
+  period: 2026-03
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1995
+  output:
+    msp_category: QI
+
+- name: Vermont raises the single QMB maximum in April
+  period: 2026-04
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1995
+  output:
+    msp_category: QMB
+
+- name: Vermont applies its QI forecast before April
+  period: 2026-03
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2686
+  output:
+    msp_category: NONE
+
+- name: Vermont includes the updated QI income maximum in April
+  period: 2026-04
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2687
+  output:
+    msp_category: QI
+
+- name: Vermont excludes income above the April QI maximum
+  period: 2026-04
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2688
+  output:
+    msp_category: NONE
+
+- name: Vermont keeps the higher couple forecast after April with a non-Medicare spouse
+  period: 2026-04
+  input:
+    people:
+      p1:
+        age:
+          2026: 68
+        is_medicare_eligible:
+          2026: true
+        ssi_unearned_income:
+          2026: 32724
+        is_medicaid_eligible:
+          2026: false
+      p2:
+        age:
+          2026: 50
+        is_medicare_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 0
+    tax_units:
+      tu:
+        members: [p1, p2]
+    marital_units:
+      spouses:
+        members: [p1, p2]
+    households:
+      household:
+        members: [p1, p2]
+        state_code:
+          2026: VT
+  output:
+    people:
+      p1:
+        msp_category: QMB
+
+- name: Vermont tests a supported adult relative using the 2026-03 family-size rule
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 70
+        is_tax_unit_head:
+          2026: true
+        is_medicare_eligible:
+          2026: true
+        is_medicaid_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 31_440
+      relative:
+        age:
+          2026: 36
+        is_tax_unit_dependent:
+          2026: true
+    tax_units:
+      family:
+        members: [parent, relative]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      relative_unit:
+        members: [relative]
+    households:
+      household:
+        members: [parent, relative]
+        state_code:
+          2026: VT
+  output:
+    people:
+      parent:
+        msp_category: QI
+
+- name: Vermont tests a supported adult relative using the 2026-04 family-size rule
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 70
+        is_tax_unit_head:
+          2026: true
+        is_medicare_eligible:
+          2026: true
+        is_medicaid_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 31_440
+      relative:
+        age:
+          2026: 36
+        is_tax_unit_dependent:
+          2026: true
+    tax_units:
+      family:
+        members: [parent, relative]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      relative_unit:
+        members: [relative]
+    households:
+      household:
+        members: [parent, relative]
+        state_code:
+          2026: VT
+  output:
+    people:
+      parent:
+        msp_category: QMB
