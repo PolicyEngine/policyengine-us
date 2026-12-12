@@ -11,9 +11,10 @@ class part_d_lis_first_deemed_month(Variable):
     definition_period = YEAR
     documentation = (
         "Month from 1 through 12, or zero when current-year deeming is unknown. "
-        "Uses monthly SSI receipt, confirmed section 1619(b) status or reported "
-        "MSP participation. Annual full-benefit Medicaid enrollment and undated "
-        "positive annual payments stand in for January when the start is unknown."
+        "Uses reported SSI receipt, positive SSI payments, confirmed section "
+        "1619(b) status or reported MSP participation. Annual full-benefit "
+        "Medicaid enrollment and undated annual reports stand in for January "
+        "when the start is unknown."
     )
     reference = (
         "https://www.ecfr.gov/current/title-20/section-418.3105",

@@ -11,6 +11,7 @@ from policyengine_core.periods import MONTH, YEAR, period as to_period
 _PAYMENT_ALLOCATION_MARKERS = {
     "msp": "msp_payment_was_allocated",
     "ssi": "ssi_payment_was_allocated",
+    "receives_ssi": "ssi_receipt_was_allocated",
 }
 
 

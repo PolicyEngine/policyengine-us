@@ -191,3 +191,34 @@
     # The 2026 average is $104.50 per month. The second person qualifies by
     # application in April, and the third has carryover from the prior year.
     part_d_lis: [104.50, 940.50, 1_254, 731.50, 627]
+
+- name: Reported SSI receipt establishes Extra Help even without a reported cash amount.
+  period: 2026
+  input:
+    state_code: [TX, TX]
+    medicare_enrolled: [true, true]
+    medicare_part_d_enrolled: [true, true]
+    medicaid_enrolled: [false, false]
+    msp_eligible: [false, false]
+    ssi: [0, 0]
+    receives_ssi:
+      2026-06: [true, false]
+      2026-12: [false, true]
+    part_d_lis_deemed_in_second_half:
+      2025: [false, false]
+    takes_up_part_d_lis_if_eligible: [false, false]
+  output:
+    part_d_lis_first_deemed_month: [6, 12]
+    part_d_lis_deemed_in_second_half: [false, true]
+    part_d_lis: [731.50, 104.50]
+
+- name: An undated annual SSI report does not establish the second half of the year.
+  period: 2026
+  input:
+    medicare_enrolled: true
+    medicaid_enrolled: false
+    ssi: 0
+    receives_ssi: true
+  output:
+    part_d_lis_first_deemed_month: 1
+    part_d_lis_deemed_in_second_half: false

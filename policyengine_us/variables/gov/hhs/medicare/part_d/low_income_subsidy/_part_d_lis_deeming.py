@@ -68,6 +68,15 @@ def first_deemed_month(person, period, *, dated_only):
         if np.all(first == 1) or (dated_only and np.all(first > 0)):
             break
         qualifies = person("medicaid_ltss_has_section_1619b_ssi_status", month)
+        reported = monthly_input(person, month, "receives_ssi")
+        if reported is not None:
+            # Core can copy an annual flag or an earlier monthly report into
+            # later months. Only a dated report establishes carryover.
+            if dated_only:
+                allocated = payment_allocation(person, month, "receives_ssi")
+                if allocated is not None:
+                    reported = reported & ~allocated
+            qualifies = qualifies | reported
         for name, payment in (
             ("ssi", person("ssi", month)),
             ("msp", monthly_input(person, month, "msp")),
