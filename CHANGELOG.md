@@ -1,3 +1,46 @@
+## [2.222.6] - 2026-12-12
+
+### Fixed
+
+- Fix the Social Security input state-machine test helper for policyengine-core 3.48.0 and later, which record formula dependencies.
+
+
+## [2.222.5] - 2026-12-11
+
+### Fixed
+
+- Kansas unemployment insurance now rejects wage records that no real base period could produce.
+- Louisiana unemployment insurance now rejects wage records that no real base period could produce.
+- Minnesota unemployment insurance now rejects wage records that no real base period could produce.
+- Rhode Island unemployment insurance now rejects wage records that no real base period could produce.
+- Texas unemployment insurance now rejects wage records that no real base period could produce.
+- Wyoming unemployment insurance now rejects wage records that no real base period could produce.
+
+
+## [2.222.4] - 2026-12-11
+
+### Fixed
+
+- Use the prior-year poverty guideline for Georgia CAPS family fees in January and February from 2022 onward and apply exact fee cutoffs from September 2018.
+
+
+## [2.222.3] - 2026-12-11
+
+### Fixed
+
+- Send partner API impact notices only for pull requests that target main, including when a stacked pull request is retargeted to main, and leave out partner test files that merging the pull request would leave as main has them. Report renames into or out of the partner test folder.
+
+
+## [2.222.2] - 2026-12-11
+
+### Fixed
+
+- Colorado unemployment insurance now rejects wage records that no real base period could produce.
+- Delaware unemployment insurance now rejects wage records that no real base period could produce.
+- Florida unemployment insurance now rejects wage records that no real base period could produce.
+- Hawaii unemployment insurance now rejects wage records that no real base period could produce.
+
+
 ## [2.222.1] - 2026-12-11
 
 ### Fixed

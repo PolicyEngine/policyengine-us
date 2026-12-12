@@ -13,17 +13,30 @@
   output: {or_ui_monetarily_eligible: false}
 - name: Hours route just below boundary
   period: 2026
-  input: {or_ui_base_period_hours: 499, state_code: OR}
+  input: {or_ui_base_period_hours: 499, or_ui_base_period_wages: 10_000, or_ui_high_quarter_wages: 10_000, state_code: OR}
   output: {or_ui_monetarily_eligible: false}
-- name: Hours route at boundary
+- name: Hours from an extension reach the 500-hour threshold
   period: 2026
-  input: {or_ui_base_period_hours: 500, state_code: OR}
-  output: {or_ui_monetarily_eligible: true}
+  input:
+    # One added quarter supplies all the covered hours and wages.
+    or_ui_base_period_hours: 500
+    or_ui_base_period_wages: 10_000
+    or_ui_high_quarter_wages: 10_000
+    weeks_unemployed: 26
+    state_code: OR
+  output:
+    # The wage route fails because $10,000 is below 1.5 x $10,000.
+    or_ui_monetarily_eligible: true
+    # $125 rises to the $204 minimum. One third of wages caps 25 paid weeks.
+    or_ui_weekly_benefit_amount: 204
+    or_ui_maximum_benefit_amount: 3_333
+    or_ui: 3_333
 - name: Prior claimant just below six WBA requalification
   period: 2026
   input:
     or_ui_base_period_hours: 500
     or_ui_base_period_wages: 20_000
+    or_ui_high_quarter_wages: 15_000
     or_ui_received_preceding_benefit_year_benefits: true
     # WBA=floor(20,000*.0125)=$250; required wages=6*$250=$1,500.
     or_ui_post_preceding_benefit_year_wages: 1_499
@@ -31,5 +44,184 @@
   output: {or_ui_monetarily_eligible: false}
 - name: Prior claimant at six WBA requalification
   period: 2026
-  input: {or_ui_base_period_hours: 500, or_ui_base_period_wages: 20_000, or_ui_received_preceding_benefit_year_benefits: true, or_ui_post_preceding_benefit_year_wages: 1_500, state_code: OR}
+  input: {or_ui_base_period_hours: 500, or_ui_base_period_wages: 20_000, or_ui_high_quarter_wages: 15_000, or_ui_received_preceding_benefit_year_benefits: true, or_ui_post_preceding_benefit_year_wages: 1_500, state_code: OR}
   output: {or_ui_monetarily_eligible: true}
+
+# The following cases exercise the wage-record consistency check.
+
+- name: Zero high quarter with fixture base-period wages is rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 41_600
+        or_ui_high_quarter_wages: 0
+        or_ui_base_period_hours: 500
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # B = $41,600 >= $1,000 and >= 1.5 x $0; 500 hours also qualifies.
+    # H = $0 with B > $0, so the consistency check rejects the record.
+    or_ui_monetarily_eligible: false
+    # Eligibility gates the annual benefit to $0.
+    or_ui: 0
+
+- name: Zero high quarter with high base-period wages is rejected on the wage route
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 100_000
+        or_ui_high_quarter_wages: 0
+        or_ui_base_period_hours: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # With no hours, only the wage route could qualify: B = $100,000 >=
+    # $1,000 and >= 1.5 x $0. H = $0 with B > $0, so the consistency check
+    # rejects the record that the wage route alone used to pay.
+    or_ui_monetarily_eligible: false
+    # Eligibility gates the annual benefit to $0.
+    or_ui: 0
+
+- name: One cent of high-quarter wages meets the positive boundary
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 0.04
+        or_ui_high_quarter_wages: 0.01
+        or_ui_base_period_hours: 500
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # H = $0.01 > $0, B = 4 x $0.01 = $0.04. The modeled hours
+    # route (500 hours) qualifies even at this numerical wage boundary.
+    or_ui_monetarily_eligible: true
+    # floor($0.04 x 0.0125) = $0, raised to the $204 minimum.
+    or_ui_weekly_benefit_amount: 204
+    # MBA = floor(min(26 x $204, $0.04 / 3)) = $0;
+    # min((26 - 1) x $204, $0) = $0.
+    or_ui: 0
+
+- name: Zero high-quarter wages fail the positive boundary on the hours route
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 0
+        or_ui_high_quarter_wages: 0
+        or_ui_base_period_hours: 500
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 500 hours meets the hours test, but H = $0 is one cent
+    # below the smallest allowed positive high quarter of $0.01.
+    or_ui_monetarily_eligible: false
+    # Eligibility gates the annual benefit to $0.
+    or_ui: 0
+
+- name: Base-period wages equal the high quarter on the hours route
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 24_000
+        or_ui_high_quarter_wages: 24_000
+        or_ui_base_period_hours: 500
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # B = H = $24,000; the 500-hour route qualifies.
+    or_ui_monetarily_eligible: true
+    # floor($24,000 x 0.0125) = $300.
+    or_ui_weekly_benefit_amount: 300
+    # MBA = min(26 x $300, $24,000 / 3) = $7,800;
+    # min((26 - 1) x $300, $7,800) = $7,500.
+    or_ui: 7_500
+
+- name: Base-period wages one cent below the high quarter are rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 23_999.99
+        or_ui_high_quarter_wages: 24_000
+        or_ui_base_period_hours: 500
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 500 hours qualifies, but B = $23,999.99 < H = $24,000.
+    or_ui_monetarily_eligible: false
+    # Eligibility gates the annual benefit to $0.
+    or_ui: 0
+
+# ORS 657.170(2) and OAR 471-030-0023(2). An injury in Q1 2020 leads to
+# temporary total disability on April 24, 2023. After release on April 8,
+# 2026, the worker files April 12, within three years of disability onset.
+# The extension can reach Q1 2019. From then through Q1 2023 the worker
+# earned $60 for three covered hours each quarter, with no wages thereafter.
+# The worker received ORS chapter 656 compensation for temporary total
+# disability throughout Q3 2025. No earlier benefits used these wages.
+- name: A delayed disability requires 17 paid quarters to qualify
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 1_020
+        or_ui_high_quarter_wages: 60
+        or_ui_base_period_hours: 51
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # 16 x $60 = $960 falls short. The next quarter brings wages to
+    # $1,020, above both $1,000 and 1.5 x $60. Hours alone do not qualify.
+    or_ui_monetarily_eligible: true
+    # floor($1,020 x 0.0125) = $12, raised to the $204 minimum.
+    or_ui_weekly_benefit_amount: 204
+    # One third of $1,020 caps the benefit below 25 x $204.
+    or_ui_maximum_benefit_amount: 340
+    or_ui: 340
+
+- name: Four equal high-wage quarters reach the weekly maximum
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_base_period_wages: 166_666.68
+        or_ui_high_quarter_wages: 41_666.67
+        or_ui_base_period_hours: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+  output:
+    # B = 4 x $41,666.67 = $166,666.68 >= $1,000 and >= 1.5H.
+    or_ui_monetarily_eligible: true
+    # floor($166,666.68 x 0.0125) = $2,083, capped at $872.
+    or_ui_weekly_benefit_amount: 872
+    # MBA = min(26 x $872, $166,666.68 / 3) = $22,672;
+    # min((26 - 1) x $872, $22,672) = $21,800.
+    or_ui: 21_800
