@@ -556,6 +556,21 @@ class Backend:
             # get_branch read each simulation's record of where its current-law
             # values come from, which _current_law_source makes on first use.
             _CurrentLawSource=getattr(core_simulation, "_CurrentLawSource", None),
+            # Core 3.46.0 counts cache reads in a simulation that keeps
+            # calculation counts. The fixture keeps none, so _calculate never
+            # reads these labels.
+            STORED_VALUES=getattr(core_simulation, "STORED_VALUES", None),
+            RETRY_RESULTS=getattr(core_simulation, "RETRY_RESULTS", None),
+            # Core 3.48.0 records formula dependencies: _opens_recording_frame
+            # decorates _calculate and calculate_add, and clone reads how many
+            # recordings are open. The fixture opens none.
+            _opens_recording_frame=getattr(
+                core_simulation, "_opens_recording_frame", None
+            ),
+            _open_dependency_recordings=0,
+            _note_unrecorded_simulation=getattr(
+                core_simulation, "_note_unrecorded_simulation", None
+            ),
         )
         holder_methods = (
             "clone",
