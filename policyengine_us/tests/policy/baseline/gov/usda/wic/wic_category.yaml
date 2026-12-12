@@ -602,3 +602,56 @@
         age: 5
   output:
     wic_category: [INFANT, CHILD, NONE]
+
+- name: A foster infant cannot establish that a Georgia caregiver recently gave birth
+  period: 2026
+  input:
+    people:
+      caregiver:
+        age: 35
+        is_mother: true
+      own_child:
+        age: 3
+      foster_infant:
+        age: 0.2
+        is_in_foster_care: {2026-01: true}
+    tax_units:
+      tax_unit:
+        members: [caregiver, own_child, foster_infant]
+    families:
+      family:
+        members: [caregiver, own_child, foster_infant]
+    households:
+      household:
+        members: [caregiver, own_child, foster_infant]
+        state_code: GA
+  output:
+    wic_category: [NONE, CHILD, INFANT]
+
+- name: A midyear foster placement does not give the caregiver a postpartum WIC package
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 35, is_mother: true, employment_income: 27_000}
+      own_child: {age: 3}
+      infant:
+        age: 0.2
+        is_in_foster_care: {2026-06: true}
+    tax_units:
+      family: {members: [caregiver, own_child, infant]}
+    families:
+      family: {members: [caregiver, own_child, infant]}
+    spm_units:
+      family: {members: [caregiver, own_child, infant]}
+    households:
+      home: {members: [caregiver, own_child, infant], state_code: GA}
+  output:
+    wic_category:
+      2026-06: [NONE, CHILD, INFANT]
+    wic_food_package:
+      2026-06: [NONE, CHILD_24_59_MONTHS, INFANT_AVERAGE]
+    is_wic_eligible:
+      2026-06: [false, true, true]
+    wic:
+      2026-06: [0, 60.56, 186.79]

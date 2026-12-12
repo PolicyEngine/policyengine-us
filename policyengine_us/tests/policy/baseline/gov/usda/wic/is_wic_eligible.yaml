@@ -286,3 +286,82 @@
     receives_snap: false
     receives_tanf: false
   absolute_error_margin: 0.005
+
+- name: Georgia foster infant qualifies individually and cannot qualify an unrelated child through Medicaid
+  period: 2026-01
+  input:
+    people:
+      caregiver:
+        age: {2026: 40}
+        employment_income: {2026: 100_000}
+      child:
+        age: {2026: 3}
+        medicaid_enrolled: false
+      foster_infant:
+        age: {2026: 0.3}
+        is_in_foster_care: true
+        medicaid_enrolled: true
+    spm_units:
+      family:
+        members: [caregiver, child, foster_infant]
+        snap: 0
+        tanf: 0
+    households:
+      household:
+        members: [caregiver, child, foster_infant]
+        state_code: {2026: GA}
+  output:
+    is_wic_eligible: [false, false, true]
+    wic_income_limit: 39_128
+
+- name: Georgia formal foster placement qualifies the child even when foster-family income exceeds the limit
+  period: 2026-01
+  input:
+    people:
+      caregiver:
+        age: {2026: 40}
+        employment_income: {2026: 100_000}
+      foster_child:
+        age: {2026: 3}
+        is_in_foster_care: true
+        medicaid_enrolled: false
+    spm_units:
+      family:
+        members: [caregiver, foster_child]
+        snap: 0
+        tanf: 0
+    households:
+      household:
+        members: [caregiver, foster_child]
+        state_code: {2026: GA}
+  output:
+    is_wic_eligible: [false, true]
+
+- name: Georgia foster child's survivor income belongs to that child and is outside the caregiver's two-person income test
+  period: 2026-01
+  input:
+    people:
+      caregiver:
+        age: {2026: 40}
+        employment_income: {2026: 39_000}
+      child:
+        age: {2026: 3}
+        medicaid_enrolled: false
+      foster_child:
+        age: {2026: 4}
+        is_in_foster_care: true
+        social_security_survivors: {2026: 12_000}
+        medicaid_enrolled: false
+    spm_units:
+      family:
+        members: [caregiver, child, foster_child]
+        snap: 0
+        tanf: 0
+        wic_countable_income: {2026: 51_000}
+    households:
+      household:
+        members: [caregiver, child, foster_child]
+        state_code: {2026: GA}
+  output:
+    meets_wic_income_test: true
+    is_wic_eligible: [false, true, true]

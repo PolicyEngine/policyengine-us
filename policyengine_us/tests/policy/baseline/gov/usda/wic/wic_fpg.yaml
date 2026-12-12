@@ -58,3 +58,22 @@
     current_pregnancies: 2
   output:
     wic_fpg: 1_830
+
+- name: Georgia caregiver and own child have a two-person guideline when a foster child shares their home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {}
+      child: {}
+      foster_child:
+        is_in_foster_care: true
+    spm_units:
+      family:
+        members: [adult, child, foster_child]
+    households:
+      household:
+        members: [adult, child, foster_child]
+        state_code: {2026: GA}
+  output:
+    wic_fpg: 1_803.33
