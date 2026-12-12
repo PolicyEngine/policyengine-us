@@ -1,0 +1,77 @@
+"""Retain Maine's individual annual fallback when Core builds sparse monthly arrays."""
+
+from policyengine_core import periods
+
+
+ASSET_INPUTS = (
+    "bank_account_assets",
+    "stock_assets",
+    "bond_assets",
+    "me_msp_interest_bearing_bank_assets",
+)
+
+
+def _values(raw, default_period):
+    if isinstance(raw, dict):
+        return raw
+    return {default_period: raw} if raw is not None and default_period else {}
+
+
+def _annual_value(values, year):
+    return values.get(str(year), values.get(year))
+
+
+def _in_maine(household, year, default_period):
+    for name in ("state_code_str", "state_code", "state_name"):
+        state = _annual_value(_values(household.get(name), default_period), year)
+        if state is not None:
+            return getattr(state, "name", state) in ("ME", "Maine")
+    return False
+
+
+def complete_me_msp_asset_observations(situation, default_period, parameters):
+    people = situation.get("people", {})
+    households = situation.get("households", {})
+    if (
+        not isinstance(people, dict)
+        or len(people) < 2
+        or not isinstance(households, dict)
+    ):
+        return
+
+    # An observation from any person creates a population-wide array. Core
+    # otherwise initializes people absent from that month's array to zero.
+    # Only complete known annual amounts for Maine during its resource test.
+    for name in ASSET_INPUTS:
+        observed = {}
+        for member, person in people.items():
+            if not isinstance(person, dict):
+                continue
+            for date in _values(person.get(name), default_period):
+                if not date or len(str(date)) <= 4:
+                    continue
+                try:
+                    period = periods.period(str(date))
+                except (ValueError, TypeError):
+                    continue
+                if period.unit == periods.MONTH and period.size == 1:
+                    observed.setdefault(period, set()).add(member)
+        for month, reported_members in observed.items():
+            year = month.start.year
+            if not parameters(
+                month
+            ).gov.states.me.dhhs.msp.liquid_asset_limit.individual:
+                continue
+            for household in households.values():
+                if not isinstance(household, dict) or not _in_maine(
+                    household, year, default_period
+                ):
+                    continue
+                for member in household.get("members", ()):
+                    if member in reported_members:
+                        continue
+                    person = people.get(member, {})
+                    values = _values(person.get(name), default_period)
+                    annual = _annual_value(values, year)
+                    if annual is not None:
+                        person[name] = {**values, str(month): annual}

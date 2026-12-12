@@ -1,0 +1,47 @@
+- name: Maine applies one savings exclusion to qualifying bonds and reported stock holdings
+  period: 2023-11
+  input:
+    state_code: {2023: [ME, ME, ME, ME]}
+    age: {2023: [68, 68, 68, 68]}
+    bank_account_assets: {2023: [0, 45_000, 0, 51_000]}
+    bond_assets: {2023: [52_000, 7_500, 0, 0]}
+    stock_assets: {2023: [0, 2_000, 52_000, 0]}
+    # 1. An explicit zero excludes bonds outside qualifying savings accounts.
+    # 2. One $8,000 exclusion for qualifying bonds and dividend-paying shares.
+    # 3. Only $1,000 of the third person's shares are qualifying savings.
+    # 4. A reported investment exclusion cannot exceed the investments held.
+    me_msp_qualifying_investment_assets:
+      2023-11: [0, 9_500, 1_000, 8_000]
+  output:
+    me_msp_countable_liquid_assets: [52_000, 46_500, 51_000, 51_000]
+    msp_asset_eligible: [false, true, false, false]
+
+- name: Maine counts regular bonds in the savings pool
+  period: 2023-11
+  input:
+    state_code: {2023: ME}
+    age: {2023: 68}
+    bond_assets: {2023: 52_000}
+    msp_countable_income: 600
+    is_medicare_eligible: {2023: true}
+    is_premium_free_part_a: {2023: true}
+    is_federal_medicaid_immigration_status_eligible: {2023: true}
+  output:
+    me_msp_countable_liquid_assets: 44_000
+    is_qmb_eligible: true
+
+- name: Maine excludes funds drawn by voucher without also treating them as available savings
+  period: 2023-11
+  input:
+    state_code: {2023: [ME, ME, ME, ME]}
+    age: {2023: [68, 68, 68, 68]}
+    bank_account_assets: {2023: [59_000, 54_000, 54_000, 54_000]}
+    me_msp_interest_bearing_bank_assets: {2023: [59_000, 3_000, 3_000, 3_000]}
+    # In accounts with $3,000 in eligible savings, a $2,000 voucher against
+    # the savings leaves $1,000 for the savings exclusion. A voucher against
+    # the other funds leaves the full $3,000 for the savings exclusion.
+    me_msp_vouchered_savings: [2_000, 2_000, 0, 8_000]
+    me_msp_vouchered_other_funds: [0, 0, 2_000, 0]
+  output:
+    me_msp_countable_liquid_assets: [49_000, 51_000, 49_000, 51_000]
+    msp_asset_eligible: [true, false, true, false]

@@ -49,6 +49,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
+from .tools.me_msp_assets import complete_me_msp_asset_observations
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
@@ -1367,6 +1368,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import numpy as np
 
         situation = infer_missing_marital_units(situation, default_period, self)
+        complete_me_msp_asset_observations(situation, default_period, self.parameters)
         people = situation.get("people")
         if isinstance(people, dict):
             from policyengine_core import periods as pe_periods

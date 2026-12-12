@@ -72,32 +72,15 @@ class msp_asset_eligible(Variable):
             )
         me = parameters(period).gov.states.me.dhhs.msp
         if np.any(state_code == "ME") and me.liquid_asset_limit.individual:
-            # The 2014–23 Maine test counts cash accounts, stocks and bonds.
-            # One savings disregard applies to the co-resident couple.
-            year = period.this_year
-            spouse = _ssi_spouse_index(person, year)
-            couple = spouse >= 0
-            bank = max_(person("bank_account_assets", year), 0)
-            interest_bearing = min_(
-                max_(person("me_msp_interest_bearing_bank_assets", year), 0), bank
-            )
-            liquid = (
-                bank
-                + max_(person("stock_assets", year), 0)
-                + max_(person("bond_assets", year), 0)
-            )
-            family_liquid = liquid + msp_spouse_value(liquid, spouse)
-            family_savings = interest_bearing + msp_spouse_value(
-                interest_bearing, spouse
-            )
-            savings = parameters(period).gov.states.me.dhhs.medicaid.savings_exclusion
-            disregard = where(couple, savings.couple, savings.individual)
+            spouse = _ssi_spouse_index(person, period.this_year)
             limit = where(
-                couple, me.liquid_asset_limit.couple, me.liquid_asset_limit.individual
+                spouse >= 0,
+                me.liquid_asset_limit.couple,
+                me.liquid_asset_limit.individual,
             )
             meets_asset_test = where(
                 state_code == "ME",
-                family_liquid - min_(family_savings, disregard) <= limit,
+                person("me_msp_countable_liquid_assets", period) <= limit,
                 meets_asset_test,
             )
         return where(asset_test_applies, meets_asset_test, True)

@@ -1,1 +1,1 @@
-Corrected Medicare Savings Program resource waivers in Connecticut, DC, Maine and Vermont, separate spousal resource budgets in Indiana, and qualifying resource reductions in Rhode Island.
+Corrected state Medicare Savings Program resource waivers, Maine’s historical monthly asset test and exclusions, and Indiana and Rhode Island spousal resource budgets.

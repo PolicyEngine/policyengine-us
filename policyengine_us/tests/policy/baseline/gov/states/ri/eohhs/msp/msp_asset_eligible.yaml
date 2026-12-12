@@ -37,3 +37,55 @@
       2026-04: 2_000
   output:
     msp_asset_eligible: false
+
+- name: Rhode Island applies the individual resource ceiling once a spouse receives ongoing Medicaid HCBS
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        is_medicare_eligible: true
+        bank_account_assets: 13_500
+      spouse:
+        age: 62
+        bank_account_assets: 1_000
+        medicaid_ltss_setting:
+          2026-03: HCBS
+          2026-04: HCBS
+        ri_msp_receives_ongoing_medicaid_ltss: {2026-04: true}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: RI}
+  output:
+    people:
+      applicant:
+        # $14,500 combined is within $14,910 in March. The applicant's
+        # own $13,500 exceeds the $9,950 individual limit in April.
+        msp_asset_eligible: {2026-03: true, 2026-04: false}
+        msp_qmb_slmb_asset_eligible: {2026-03: true, 2026-04: false}
+
+- name: Rhode Island QI excludes the resources of a spouse receiving ongoing Medicaid LTSS
+  period: 2026-04
+  input:
+    people:
+      applicant:
+        age: {2026: 67}
+        bank_account_assets: {2026: 9_950}
+      spouse:
+        age: {2026: 66}
+        bank_account_assets: {2026: 40_000}
+        receives_medicaid_long_term_care_services: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: RI}}
+  output:
+    people:
+      applicant:
+        msp_asset_eligible: true
