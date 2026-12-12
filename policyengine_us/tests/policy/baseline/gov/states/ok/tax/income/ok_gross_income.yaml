@@ -597,3 +597,98 @@
     # Income received by all persons in the household: 18,000 + 30,000 +
     # 500 = 48,500 on either claim.
     ok_gross_income: [48_500, 48_500]
+
+- name: OK gross income counts pre-tax health premiums and HSA payroll contributions
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_000
+    pre_tax_health_insurance_premiums: 1_500
+    health_savings_account_payroll_contributions: 500
+    state_code: OK
+  output:
+    # Box 1 wages: 21,000 - 1,500 - 500 = 19,000. 68 O.S. 5012 counts
+    # nontaxable income, and neither payroll deduction is deferred, so
+    # 19,000 + 1,500 + 500 = 21,000.
+    irs_employment_income: 19_000
+    ok_gross_income: 21_000
+    ok_ptc_gross_income: 21_000
+    # Single, no dependents, not 65 or disabled: 21,000 > 20,000 limit.
+    # Before the fix the model used 19,000 and gave 1 * 40 = 40.
+    ok_stc: 0
+
+- name: OK gross income boundary, health premiums bring income to exactly the 20,000 limit
+  period: 2026
+  input:
+    age: 40
+    employment_income: 20_000
+    pre_tax_health_insurance_premiums: 1_000
+    state_code: OK
+  output:
+    # 19,000 + 1,000 = 20,000 <= 20,000: 1 * 40 = 40.
+    ok_gross_income: 20_000
+    ok_stc: 40
+
+- name: OK gross income excludes 401(k) deferrals for the sales tax credit only
+  period: 2026
+  input:
+    age: 40
+    employment_income: 21_000
+    traditional_401k_contributions: 1_500
+    pre_tax_health_insurance_premiums: 500
+    state_code: OK
+  output:
+    # Form 538-S: 21,000 - 1,500 deferred = 19,500 (the 500 premium counts).
+    ok_gross_income: 19_500
+    # Form 538-H: no deferral exclusion, 21,000.
+    ok_ptc_gross_income: 21_000
+    ok_stc: 40
+
+- name: OK gross income counts housing assistance, worked example
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        housing_assistance: 6_000
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # 68 O.S. 5012 "public assistance payments"; Form 538-H line 10
+    # "public assistance (housing assistance, cash, etc.)".
+    # 15,000 + 6,000 = 21,000 > 20,000, so no credit. Before the fix the
+    # model used 15,000 and gave 1 * 40 = 40.
+    ok_gross_income: 21_000
+    ok_stc: 0
+
+- name: OK gross income counts housing assistance, boundary at the 20,000 limit
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    spm_units:
+      spm_unit:
+        members: [head]
+        housing_assistance: 5_000
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # 15,000 + 5,000 = 20,000 <= 20,000: 1 * 40 = 40.
+    ok_gross_income: 20_000
+    ok_stc: 40

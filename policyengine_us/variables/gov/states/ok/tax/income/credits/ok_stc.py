@@ -9,13 +9,15 @@ class ok_stc(Variable):
     definition_period = YEAR
     reference = (
         # 2025 Form 538-S (Sales Tax Relief Credit form)
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf",
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-S-2025.pdf",
+        # 2026 Form 538-S
+        # PDF pages 1-3
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=1",
         # 68 O.S. 5011, as codified.
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282",
-        # 68 O.S. 5011 in the Legislature's compiled Title 68.
-        # PDF pages 1633-1634
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1633",
-        "https://www.law.cornell.edu/regulations/oklahoma/OAC-710-50-15-96",
+        # OAC 710:50-15-96
+        # PDF pages 81-83
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81",
     )
     defined_for = StateCode.OK
     documentation = """
@@ -77,7 +79,20 @@ class ok_stc(Variable):
         # (is_tanf_enrolled) rather than the modeled ok_tanf benefit, so that
         # tax filers who are not receiving TANF still qualify even when the
         # model would impute TANF eligibility for them.
-        tanf_ineligible = add(tax_unit, period, ["is_tanf_enrolled"]) > 0
+        # Form 538-S (page 3) and OAC 710:50-15-96(g)(1) bar "persons who have
+        # received" TANF for any month, and 68 O.S. 5013(B) pays the relief
+        # of TANF recipients in their monthly benefit. Bar only a tax unit
+        # with a member in the TANF assistance unit of an enrolled family in
+        # some month, so a co-resident outside the assistance unit keeps the
+        # credit.
+        person = tax_unit.members
+        received_tanf = False
+        for month in period.get_subperiods(MONTH):
+            received_tanf = received_tanf | (
+                person.spm_unit("is_tanf_enrolled", month)
+                & person("ok_tanf_is_assistance_unit_member", month)
+            )
+        tanf_ineligible = tax_unit.any(received_tanf)
         # Get gross household income for eligibility tests
         income = tax_unit("ok_gross_income", period)
         # Pathway 1: Low income (gross income <= $20,000)
@@ -113,5 +128,7 @@ class ok_stc(Variable):
         # exemptions (68 O.S. 2358(E)(1)(a) and IRC 151(d)(2)): one per filer
         # who cannot be claimed as a dependent, plus the dependents when no
         # filer can be claimed.
-        qualified_exemptions = tax_unit("exemptions_count", period)
+        # 68 O.S. 5011(D)(2) and OAC 710:50-15-96(g)(5) also leave out an
+        # inmate's exemption and that of a head or spouse who died in the year.
+        qualified_exemptions = tax_unit("ok_stc_exemptions", period)
         return eligible * qualified_exemptions * p.amount

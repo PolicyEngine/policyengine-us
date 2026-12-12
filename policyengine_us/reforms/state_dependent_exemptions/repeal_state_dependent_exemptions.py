@@ -186,14 +186,24 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             )
             # spouse exemptions
             age_eligible = tax_unit("age_spouse", period) >= p.special_age_minimum
+            joint_spouse_exemptions = (
+                where(spouse_claimable, 0, 1)
+                + where(tax_unit("blind_spouse", period), 1, 0)
+                + where(agi_eligible & age_eligible, 1, 0)
+            )
+            # As in the baseline: the spouse exemption on a married filing
+            # separate or head of household return (IRC 151(b)).
+            statuses = filing_status.possible_values
+            separate_or_head_of_household = (filing_status == statuses.SEPARATE) | (
+                filing_status == statuses.HEAD_OF_HOUSEHOLD
+            )
+            separate_return_spouse_exemption = separate_or_head_of_household & tax_unit(
+                "separate_filer_spouse_exemption_eligible", period
+            )
             spouse_exemptions = where(
-                filing_status == filing_status.possible_values.JOINT,
-                (
-                    where(spouse_claimable, 0, 1)
-                    + where(tax_unit("blind_spouse", period), 1, 0)
-                    + where(agi_eligible & age_eligible, 1, 0)
-                ),
-                0,
+                filing_status == statuses.JOINT,
+                joint_spouse_exemptions,
+                where(separate_return_spouse_exemption, 1, 0),
             )
             # dependent exemptions
             # total number of exemptions

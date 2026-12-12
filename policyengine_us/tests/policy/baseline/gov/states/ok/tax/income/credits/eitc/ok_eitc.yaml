@@ -442,3 +442,74 @@
     ok_federal_eitc: 4_913.33
     ok_eitc: 245.67
 
+
+# Proration ratio, 68 O.S. 2357.43 and OAC 710:50-15-90(c). Schedule 511-G
+# applies when Oklahoma AGI is less than federal AGI (2026 Form 511 packet,
+# PDF page 23).
+
+- name: OK EITC - OAC 710:50-15-90(c)(1) negative Oklahoma AGI below federal AGI
+  period: 2026
+  input:
+    adjusted_gross_income: -500
+    ok_agi: -1_000
+    ok_federal_eitc: 2_000
+    state_code: OK
+  output:
+    # Oklahoma AGI -$1,000 is negative and less than federal AGI -$500:
+    # ratio 0%, credit $0 (the raw quotient, 200%, gave $100 before).
+    ok_eitc: 0
+
+- name: OK EITC - OAC 710:50-15-90(c)(2) negative federal AGI below Oklahoma AGI
+  period: 2026
+  input:
+    adjusted_gross_income: -1_000
+    ok_agi: -500
+    ok_federal_eitc: 2_000
+    state_code: OK
+  output:
+    # Federal AGI -$1,000 is negative and not more than Oklahoma AGI -$500:
+    # ratio 100%, credit $2,000 x 5% = $100 (the raw quotient gave $50).
+    ok_eitc: 100
+
+- name: OK EITC - negative federal AGI, positive Oklahoma AGI
+  period: 2026
+  input:
+    adjusted_gross_income: -1_000
+    ok_agi: 500
+    ok_federal_eitc: 2_000
+    state_code: OK
+  output:
+    # OAC 710:50-15-90(c)(2): ratio 100%, credit $100 (was $0).
+    ok_eitc: 100
+
+- name: OK EITC - zero federal and Oklahoma AGI
+  period: 2026
+  input:
+    adjusted_gross_income: 0
+    ok_agi: 0
+    ok_federal_eitc: 2_000
+    state_code: OK
+  output:
+    # Oklahoma AGI is not less than federal AGI, so no proration: $100.
+    ok_eitc: 100
+
+- name: OK EITC - Oklahoma AGI above federal AGI caps at 100%
+  period: 2026
+  input:
+    adjusted_gross_income: 20_000
+    ok_agi: 22_000
+    ok_federal_eitc: 2_000
+    state_code: OK
+  output:
+    ok_eitc: 100
+
+- name: OK EITC - positive Oklahoma AGI below federal AGI
+  period: 2026
+  input:
+    adjusted_gross_income: 20_000
+    ok_agi: 15_000
+    ok_federal_eitc: 2_000
+    state_code: OK
+  output:
+    # $2,000 x 5% x ($15,000 / $20,000) = $75.
+    ok_eitc: 75

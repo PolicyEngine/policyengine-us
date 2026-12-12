@@ -1,0 +1,187 @@
+# 68 O.S. § 2358(E)(16) and Schedule 511-C line C3: the Oklahoma 529
+# deduction is an adjustment to Oklahoma AGI (Form 511 line 8), not a
+# subtraction in arriving at Oklahoma AGI (Form 511 line 7). The 511-F
+# child credit and 511-G EITC prorate by Oklahoma AGI / federal AGI.
+
+- name: 529 contribution lowers taxable income but not Oklahoma AGI or the child credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 30_000
+        investment_in_529_plan_indv: 3_000
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    ok_subtractions: 0
+    ok_adjustments: 3_000
+    # Line 7: 30,000 federal AGI - 0 subtractions = 30,000.
+    ok_agi: 30_000
+    # Line 13: 30,000 - 3,000 adjustments - 2,000 exemptions - 6,350
+    # standard deduction = 18,650.
+    ok_taxable_income: 18_650
+    ok_federal_ctc: 2_200
+    # 5% x 2,200 x (30,000 / 30,000) = 110 (99 when the deduction lowered
+    # Oklahoma AGI to 27,000: 110 x 0.9).
+    ok_child_care_child_tax_credit: 110
+
+- name: Contributions above the cap are deducted only up to the cap, after Oklahoma AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 20_000
+        investment_in_529_plan_indv: 15_000
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [parent, child]
+        state_code: OK
+  output:
+    # min(15,000, 10,000 single cap) = 10,000.
+    ok_adjustments: 10_000
+    ok_agi: 20_000
+    # 20,000 - 10,000 - 2,000 - 6,350 = 1,650.
+    ok_taxable_income: 1_650
+    ok_federal_ctc: 2_090
+    # 5% x 2,090 x (20,000 / 20,000) = 104.50, unprorated.
+    ok_child_care_child_tax_credit: 104.5
+
+- name: No 529 contribution means no adjustment
+  period: 2026
+  input:
+    state_code: OK
+    investment_in_529_plan_indv: 0
+  output:
+    ok_adjustments: 0
+
+# 68 O.S. § 2358(E): "The Oklahoma adjusted gross income of any individual
+# taxpayer shall be further adjusted as follows to arrive at Oklahoma taxable
+# income", including the retirement exclusions in (E)(8), (E)(13), (E)(17)
+# and (E)(18). Schedule 511-A lists them before Form 511 line 7.
+
+- name: Retirement exclusion is applied after Oklahoma AGI, so the credits are not prorated
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 66
+        employment_income: 20_000
+        taxable_private_pension_income: 10_000
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [grandparent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [grandparent, child]
+        state_code: OK
+  output:
+    ok_subtractions: 0
+    # min(10,000 limit, 10,000 pension) = 10,000.
+    ok_adjustments: 10_000
+    # 20,000 wages + 10,000 pension = 30,000 federal AGI = Oklahoma AGI.
+    ok_agi: 30_000
+    ok_federal_ctc: 1_700
+    # 5% x 1,700 x (30,000 / 30,000) = 85 (form line 7 of 20,000 gives
+    # 85 x 2/3 = 56.67).
+    ok_child_care_child_tax_credit: 85
+    ok_federal_eitc: 1_878.93
+    # 5% x 1,878.93 x 1 = 93.95 (62.63 with the 2/3 form ratio).
+    ok_eitc: 93.95
+
+- name: Pension above the $10,000 limit, applied after Oklahoma AGI
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 66
+        employment_income: 20_000
+        taxable_private_pension_income: 15_000
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [grandparent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [grandparent, child]
+        state_code: OK
+  output:
+    # min(10,000, 15,000) = 10,000.
+    ok_adjustments: 10_000
+    ok_agi: 35_000
+
+- name: Military and civil service retirement exclusions are adjustments too
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        military_retirement_pay: 12_000
+        taxable_public_pension_income: 8_000
+        csrs_retirement_pay: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 12_000
+    ok_civil_service_retirement_exclusion: 8_000
+    ok_subtractions: 0
+    # 12,000 military + 8,000 CSRS + 0 remaining pension.
+    ok_adjustments: 20_000
+
+- name: Taxable Social Security is applied after Oklahoma AGI under 68 O.S. 2358(E)(9)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 66
+        employment_income: 25_000
+        taxable_social_security: 5_000
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [grandparent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [grandparent, child]
+        state_code: OK
+  output:
+    adjusted_gross_income: 30_000
+    ok_subtractions: 0
+    ok_adjustments: 5_000
+    # 30,000 federal AGI; Form 511 line 7 would show 25,000.
+    ok_agi: 30_000
+    ok_federal_ctc: 1_700
+    # 5% x 1,700 x 1 = 85 (form ratio 25,000 / 30,000 gives 70.83).
+    ok_child_care_child_tax_credit: 85

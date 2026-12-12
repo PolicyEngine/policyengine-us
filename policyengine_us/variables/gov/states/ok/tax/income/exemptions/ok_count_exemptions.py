@@ -11,11 +11,14 @@ class ok_count_exemptions(Variable):
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf#page=9",
         # 2025 Form 511 instructions, item F (Exemptions).
         # PDF pages 8-9
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=8",
+        # 2026 Form 511 instructions, item F (Exemptions)
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=8",
         # 68 O.S. 2358(E)(1)(a), as set out in SB 1452 (Laws 2024, c. 166).
         "https://www.oklegislature.gov/cf_pdf/2023-24%20ENR/SB/SB1452%20ENR.PDF#page=19",
         "https://www.law.cornell.edu/uscode/text/26/151#d_2",
         "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://www.law.cornell.edu/uscode/text/26/151#b",
     )
     defined_for = StateCode.OK
 
@@ -55,14 +58,28 @@ class ok_count_exemptions(Variable):
         )
         # spouse exemptions
         age_eligible = tax_unit("age_spouse", period) >= p.special_age_minimum
+        joint_spouse_exemptions = (
+            spouse_regular
+            + where(tax_unit("blind_spouse", period), 1, 0)
+            + where(agi_eligible & age_eligible, 1, 0)
+        )
+        # IRC 151(b) allows an exemption for the spouse on a return that is
+        # not joint when the spouse has no gross income and is not the
+        # dependent of another taxpayer; 2358(E)(1)(a) replaces it with the
+        # $1,000 exemption. Form 511 item F allows it on a married filing
+        # separate or head of household return. The spouse is outside this
+        # tax unit, so an input carries the facts.
+        statuses = filing_status.possible_values
+        separate_or_head_of_household = (filing_status == statuses.SEPARATE) | (
+            filing_status == statuses.HEAD_OF_HOUSEHOLD
+        )
+        separate_return_spouse_exemption = separate_or_head_of_household & tax_unit(
+            "separate_filer_spouse_exemption_eligible", period
+        )
         spouse_exemptions = where(
-            filing_status == filing_status.possible_values.JOINT,
-            (
-                spouse_regular
-                + where(tax_unit("blind_spouse", period), 1, 0)
-                + where(agi_eligible & age_eligible, 1, 0)
-            ),
-            0,
+            filing_status == statuses.JOINT,
+            joint_spouse_exemptions,
+            where(separate_return_spouse_exemption, 1, 0),
         )
         # dependent exemptions: each "dependent, as defined in IRC Sec. 152"
         # (item F), and a return on which the filer (or, if joint, either

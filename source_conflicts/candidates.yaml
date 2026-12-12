@@ -15489,7 +15489,7 @@ candidates:
   sources:
   - kind: statute
     citation: 68 O.S. 2357.43
-    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=930
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197
   - kind: statute
     citation: 26 U.S.C. 32(c)(1)(A)(ii)(III)
     url: https://www.govinfo.gov/content/pkg/USCODE-2020-title26/html/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm
@@ -15529,6 +15529,192 @@ candidates:
     every year. In its volunteer materials for 2020 returns, the IRS applied the exception to the question whether
     another taxpayer can claim the filer (Publication 4012, page C-3, note 5; Publication 4491, page 5-1). We pin
     a filer whose claimant meets the exception ($19.125) and a claimable filer whose claimant does not ($0) in ok_eitc.yaml.
+- id: us-ok:oklahoma-agi-before-retirement-and-social-security-exclusions
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Do the Social Security, retirement, military retirement, civil service and 529 exclusions reduce Oklahoma
+    adjusted gross income, which prorates the child credit and the earned income credit, or only Oklahoma taxable
+    income?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2358(E) ("The Oklahoma adjusted gross income of any individual taxpayer shall be further adjusted
+      as follows to arrive at Oklahoma taxable income"), with (E)(8), (9), (13), (16), (17) and (18)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - kind: statute
+    citation: 68 O.S. 2357(B)(2) and 2357.43 (credits prorated "on the ratio that Oklahoma adjusted gross income bears
+      to the federal adjusted gross income")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197
+  - kind: instructions
+    citation: 2026 Form 511 packet, Schedule 511-A lines A2-A6 before Form 511 line 7, PDF pp. 15-16; Schedules 511-F
+      and 511-G prorate by "Oklahoma AGI (Form 511, line 7)", PDF p. 23
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=15
+  readings:
+    statute: The subsection E exclusions come after Oklahoma adjusted gross income, so they do not lower the ratio
+      that prorates the two credits.
+    other: Schedule 511-A takes the Social Security and retirement exclusions before line 7, so they lower Oklahoma
+      AGI and the credits.
+  example: In 2026, a head of household aged 66 with one child has $20,000 of wages and a $10,000 pension. Under the
+    statute the child credit is $85 and the Oklahoma earned income credit $93.95; under the form they are $56.67 and
+    $62.63.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ok/tax/income/adjustments/adjustments.yaml
+  state: open
+  note: The form also puts some subsection A items after line 7 (Schedule 511-C lines for Indian employment, Safety Pays
+    and poll workers), so it does not follow the statute's split in either direction. Section 2358(F) also calls the
+    capital gain deduction a deduction from Oklahoma adjusted gross income; the model still takes it before.
+- id: us-ok:civil-service-annuity-section-86-reference
+  program: income-tax
+  years:
+    from: 2011
+    type: tax
+  question: Section 2358(E)(18) exempts civil service retirement paid in lieu of Social Security "to the extent such
+    benefits are included in the federal adjusted gross income pursuant to the provisions of Section 86". These
+    annuities are taxed under section 72, not section 86. Is all of the annuity exempt, or none of it?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2358(E)(18)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - kind: regulation
+    citation: OAC 710:50-15-49(h), repeating the section 86 wording
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=53
+  - kind: instructions
+    citation: 2026 Form 511 packet, Schedule 511-A line A3 ("exclude 100% ... to the extent such benefits are included
+      in the Federal AGI"), PDF p. 15
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=15
+  readings:
+    statute: Read literally, only amounts included under section 86 are exempt, which no civil service annuity is.
+    other: The form exempts the whole annuity that is in federal AGI.
+  example: In 2026, a single filer aged 66 has a $40,000 civil service annuity paid in lieu of Social Security. Under
+    the form all $40,000 is excluded; read literally, the statute excludes none of it under (E)(18) and the general
+    retirement exclusion of $10,000 applies.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/subtractions/ok_civil_service_retirement_exclusion_person.py
+  state: open
+- id: us-ok:eitc-prior-year-lookback-agi
+  program: income-tax
+  years:
+    from: 2022
+    type: tax
+  question: Oklahoma's credit follows the 2020 federal rules, which let a filer use the prior year's earned income
+    (Pub. L. 116-260, div. EE, sec. 211). Does that election keep the current year's AGI, and is it allowed only when
+    earned income fell?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2357.43
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197
+  - kind: statute
+    citation: Pub. L. 116-260, div. EE, sec. 211(a) and (c)(2) ("shall be applied without regard to any substitution
+      under subsection (a)"), note to 26 U.S.C. 32 (2020 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2020-title26/html/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm
+  - kind: instructions
+    citation: 2026 Form 511-EIC, lines 15-20, separate 2025 and 2026 columns with each year's AGI (line 17), and line
+      20 "Enter the larger amount", PDF p. 2
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=2
+  readings:
+    statute: The election applies only when current earned income is lower, and the phase-out still uses current-year
+      AGI.
+    other: The form computes a full prior-year column with that year's AGI and takes the larger credit.
+  example: In 2026, a single filer with one child has $5,000 of wages and $20,000 of unemployment benefits, and earned
+    $12,000 in 2025. The statute gives $133.90 and the form $179.20.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/eitc/federal_credit/ok_federal_eitc.py
+  state: unreviewed
+- id: us-ok:gross-household-income-deferred-wages
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does gross household income for the sales tax relief credit include wages the filer defers into a
+    traditional 401(k) or 403(b) plan in the year?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 5012 ("income of every type ... whether such income was taxable or nontaxable ... excluding
+      gifts")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93283
+  - kind: regulation
+    citation: OAC 710:50-15-96(c) ("does not include gifts, or income that is considered deferred")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81
+  - kind: instructions
+    citation: 2026 Form 538-S, gross household income ("Do not include income deferred for federal income tax purposes"),
+      PDF p. 3
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
+  readings:
+    statute: All income received counts and only gifts are excluded, so deferrals count in the year earned.
+    other: Deferred wages are left out until they are distributed.
+  example: In 2026, a single filer aged 40 has $21,000 of wages, $2,000 of it deferred to a 401(k). The statute gives
+    $21,000 of income and no credit; the rule gives $19,000 and a $40 credit.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_gross_income.py
+  state: open
+  note: The property tax credit's definition (68 O.S. 2904(3)) and Form 538-H have no such exclusion, and OAC
+    710:50-15-96(c) applies only to its own section, so the model counts deferrals for the property tax credit.
+- id: us-ok:adoption-credit-cap-head-of-household
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Which adoption credit cap applies to head of household and qualifying widow(er) filers?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2357.601(C), as amended by Laws 2025 c. 488 ($3,000 single or married filing separately, $6,000
+      married filing jointly)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=492567
+  - kind: regulation
+    citation: OAC 710:50-15-118(a)(2) ("$3,000 per calendar year ($6,000 if married filing joint return)")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=101
+  - kind: instructions
+    citation: 2026 Form 511-CR line 6, $6,000 for "married filing joint, head of household, or qualifying widow(er)",
+      PDF p. 3
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/tax-credits/511-CR.pdf#page=3
+  readings:
+    statute: Only joint filers get the higher cap.
+    other: Head of household and qualifying widow(er) filers also get the higher cap.
+  example: In 2026, a head of household with $30,000 of qualified adoption expenses gets $3,000 under the statute and
+    $4,500 under the form.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/parameters/gov/states/ok/tax/income/credits/nonrefundable.yaml
+  state: unreviewed
+  note: The 2025 edition has the same split at $2,000 and $4,000. The model has no Oklahoma adoption credit.
+- id: us-ok:sales-tax-relief-visa-holders
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can a person living in Oklahoma under a visa claim sales tax relief?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 5011(C), which requires residence and domicile in Oklahoma for the whole year
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282
+  - kind: regulation
+    citation: OAC 710:50-15-96(g)(4) ("Alien individuals living in Oklahoma under a temporary or restricted status",
+      citing B and F visas)
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=83
+  - kind: instructions
+    citation: 2026 Form 538-S ("Individuals living in Oklahoma under a visa do not qualify"), PDF p. 3
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
+  readings:
+    statute: A visa holder who lived and was domiciled in Oklahoma all year qualifies; the rule bars only temporary or
+      restricted status.
+    other: Every visa holder is barred.
+  example: In 2026, a single H-1B holder domiciled in Oklahoma all year with $15,000 of income gets $40 under the
+    statute and the rule and $0 under the form.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc.py
+  state: unreviewed
 - id: us-ok:liheap-child-earnings
   program: liheap
   years:

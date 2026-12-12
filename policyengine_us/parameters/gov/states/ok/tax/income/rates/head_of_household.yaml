@@ -50,7 +50,7 @@ metadata:
   type: marginal_rate
   label: Oklahoma income tax rates for head-of-household filing units
   reference:
-    - title: Oklahoma Statutes
+    - title: 68 O.S. 2355
       href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=92565
     - title: 2021 Form 511 instructions
       href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf
@@ -61,7 +61,8 @@ metadata:
     - title: 2024 Form 511 instructions
       href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf#page=38
     - title: 2025 Form 511 instructions
-      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=27
-    - title: Oklahoma House Bill 2764
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=27
+    - title: "2026 Form 511 instructions, tax table and tax computation #page 25-35"
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=25
+    - title: "HB 2764 (Laws 2025, c. 307), 68 O.S. 2355(D) brackets for tax year 2026 #page 11-12"
       href: https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/hB/HB2764%20ENR.PDF#page=11
-    # Statute not yet updated to reflect 2026 income tax rates

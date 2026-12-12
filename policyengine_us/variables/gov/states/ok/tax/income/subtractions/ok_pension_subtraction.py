@@ -8,11 +8,15 @@ class ok_pension_subtraction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1012",
-        "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1013",
+        # 68 O.S. 2358(E)(8) and (E)(13)
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf#page=17",
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=17",
-        # Chart B: filing requirements for dependents
+        # 2025 Form 511 instructions, Chart B (filing requirements for dependents)
+        # and Schedule 511-A lines 5 and 6
+        # PDF pages 5, 17
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=5",
+        # 2026 Form 511 instructions, Chart B and Schedule 511-A lines 5 and 6
+        # PDF pages 5, 15-16
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=5",
     )
     defined_for = StateCode.OK
@@ -22,6 +26,10 @@ class ok_pension_subtraction(Variable):
         person = tax_unit.members
         # Get pension and retirement income for each person in the tax unit
         pensions = add(person, period, p.pension_sources)
+        # Schedule 511-A line A5 leaves out the civil service retirement
+        # benefits already excluded on line A3.
+        csrs_excluded = person("ok_civil_service_retirement_exclusion_person", period)
+        pensions = max_(0, pensions - csrs_excluded)
         # Each person can subtract up to the pension limit, but not more than
         # the amount included in federal AGI. Dependents' income is not in
         # federal AGI; they report it on their own return.

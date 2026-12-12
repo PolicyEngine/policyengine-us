@@ -1,0 +1,35 @@
+- name: Adjustments add the military pay exclusion and other adjustments
+  period: 2026
+  input:
+    state_code: OK
+    ok_military_pay_exclusion: 12_000
+    ok_other_adjustments: 3_000
+  output:
+    # 12,000 + 3,000
+    ok_adjustments: 15_000
+
+- name: Worked example, married couple with one service member
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 30_000
+        military_service_income: 30_000
+      spouse:
+        age: 33
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OK
+  output:
+    ok_adjustments: 30_000
+    # Before: 50,000 OK AGI - 2,000 exemptions - 12,700 standard deduction
+    #   = 35,300
+    # After: 50,000 - 30,000 military pay - 2,000 - 12,700 = 5,300
+    ok_taxable_income: 5_300

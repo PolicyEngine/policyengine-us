@@ -8,8 +8,11 @@ class ok_child_care_child_tax_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # 2025 Form 511-NR instructions, page 11
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-NR-Pkt.pdf#page=11",
+        # 2025 Form 511 instructions, line 15
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=11",
+        # 2026 Form 511 instructions, line 15 and Schedule 511-F
+        # PDF pages 10, 23
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=10",
     )
     defined_for = StateCode.OK
     documentation = """

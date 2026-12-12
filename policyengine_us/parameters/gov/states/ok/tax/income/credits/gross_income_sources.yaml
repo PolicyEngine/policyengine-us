@@ -9,6 +9,12 @@ values:
     # a 401(k) or traditional IRA stay out: the definition excludes income
     # "deferred for federal income tax purposes".
     - dependent_care_employer_benefits
+    # Pre-tax health premiums and HSA payroll contributions also leave Box 1
+    # wages but are not deferred: 68 O.S. 2904(3) and 5012 count income
+    # "whether such income was taxable or nontaxable", and lines 1 of Forms
+    # 538-H and 538-S count wages "including nontaxable income from your W-2".
+    - pre_tax_health_insurance_premiums
+    - health_savings_account_payroll_contributions
     - self_employment_income
     - sstb_self_employment_income
     - partnership_s_corp_income
@@ -52,6 +58,10 @@ values:
     # credit denies the credit to TANF recipients (ok_stc), so this matters
     # for the property tax credit.
     - tanf
+    # 68 O.S. 2904(3) and 5012 and Form 538-S's definition: "public
+    # assistance payments"; Form 538-H line 10 lists "public assistance
+    # (housing assistance, cash, etc.)" among nontaxable income.
+    - housing_assistance
     # 68 O.S. 2904(3) and 5012, OAC 710:50-15-96(c) and Form 538-S's
     # definition: "veterans' disability compensation" (Title 68, pages 1373
     # and 1635; 2025 Form 511 packet, page 52).
@@ -85,6 +95,8 @@ values:
     # income credit received.
     - irs_employment_income
     - dependent_care_employer_benefits
+    - pre_tax_health_insurance_premiums
+    - health_savings_account_payroll_contributions
     - self_employment_income
     - sstb_self_employment_income
     - partnership_s_corp_income
@@ -111,6 +123,7 @@ values:
     - ok_ssp
     - general_assistance
     - tanf
+    - housing_assistance
     - veterans_benefits
     - disability_benefits
     - educational_assistance
@@ -145,7 +158,9 @@ metadata:
       href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=50
     - title: "2025 Form 538-H, lines 9 (EIC received in 2025), 10 (public assistance) and 11 (gross positive income from rentals, royalties, partnerships, estates and trusts) and the definition of gross household income #page 1,3"
       href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/538-H-2025.pdf#page=1
-    - title: "68 O.S. 2904(3) and 5012, gross household income #page 1373,1635"
-      href: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=1373
+    - title: 68 O.S. 2904(3), gross household income (property tax credit)
+      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93066
+    - title: 68 O.S. 5012, gross household income (sales tax credit)
+      href: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93283
     - title: Okla. Admin. Code 710:50-15-96(c) (gross household income is the gross income of every type)
-      href: https://www.law.cornell.edu/regulations/oklahoma/OAC-710-50-15-96
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81

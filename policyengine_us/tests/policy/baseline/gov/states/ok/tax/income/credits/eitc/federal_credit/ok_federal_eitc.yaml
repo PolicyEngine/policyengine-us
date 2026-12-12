@@ -8,3 +8,164 @@
     state_code: OK
   output:
     ok_federal_eitc: 2_000
+
+# Prior-year earned income election, Pub. L. 116-260, div. EE, sec. 211, one
+# of the 2020 requirements 68 O.S. 2357.43 adopts (2026 Form 511-EIC lines
+# 15-20, 2025 and 2026 columns). 2020 values for one child: maximum $3,584,
+# phase-in 34%, phase-out 15.98% from $19,330 ($25,220 joint); two children:
+# maximum $5,920, phase-in 40%.
+
+- name: Worked example - single, one child, earnings fell from $12,000 to $5,000
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 5_000
+        employment_income_last_year: 12_000
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # 2026 earnings: $5,000 x 0.34 = $1,700.
+    # 2025 earnings: min($3,584, $12,000 x 0.34 = $4,080) = $3,584; AGI
+    # $5,000 and earnings $12,000 are under $19,330, so no reduction.
+    # Earnings fell, so the filer elects the larger: $3,584 (was $1,700).
+    # Form 511-EIC line 20: $3,584. Oklahoma credit: 5% = $179.20 (was $85).
+    ok_federal_eitc: 3_584
+    ok_eitc: 179.2
+
+- name: Boundary - equal earnings in both years, no election
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 5_000
+        employment_income_last_year: 5_000
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # Sec. 211(a) applies only when this year's earnings are less than the
+    # preceding year's. $5,000 x 0.34 = $1,700; Oklahoma credit $85.
+    ok_federal_eitc: 1_700
+    ok_eitc: 85
+
+- name: Higher prior-year earnings in the phase-out, filer keeps this year's credit
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 12_000
+        employment_income_last_year: 30_000
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # This year: min($3,584, $12,000 x 0.34 = $4,080) = $3,584.
+    # Prior year: $3,584 - 0.1598 x ($30,000 - $19,330) = $1,878.934.
+    # The election is optional, so the filer keeps $3,584.
+    ok_federal_eitc: 3_584
+
+- name: Lower prior-year earnings never substitute
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 30_000
+        employment_income_last_year: 12_000
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # Earnings rose, so sec. 211(a) does not apply.
+    # $3,584 - 0.1598 x ($30,000 - $19,330) = $1,878.934.
+    ok_federal_eitc: 1_878.934
+
+- name: Prior-year earnings pair with this year's AGI
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 5_000
+        employment_income_last_year: 12_000
+        unemployment_compensation: 20_000
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # AGI: $5,000 + $20,000 = $25,000.
+    # This year: min($1,700, $3,584 - 0.1598 x ($25,000 - $19,330))
+    # = min($1,700, $2,677.934) = $1,700.
+    # Prior-year earnings: min($3,584, $3,584 - $906.066) = $2,677.934.
+    # Sec. 211(c)(2) changes nothing but earned income, so the 2026 AGI
+    # stays in the phase-out. Credit $2,677.934; Oklahoma 5% = $133.8967.
+    ok_federal_eitc: 2_677.934
+    ok_eitc: 133.8967
+
+- name: Joint return sums both spouses' prior-year earnings
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 6_000
+        employment_income_last_year: 8_000
+      person2:
+        age: 35
+        employment_income_last_year: 7_000
+      person3:
+        age: 8
+      person4:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: OK
+  output:
+    # Sec. 211(b)(2): prior-year earnings $8,000 + $7,000 = $15,000.
+    # Two children: min($5,920, $15,000 x 0.40 = $6,000) = $5,920; AGI
+    # $6,000 is under $25,220, no reduction. This year: $6,000 x 0.40 =
+    # $2,400. Credit $5,920; Oklahoma 5% = $296.
+    ok_federal_eitc: 5_920
+    ok_eitc: 296
