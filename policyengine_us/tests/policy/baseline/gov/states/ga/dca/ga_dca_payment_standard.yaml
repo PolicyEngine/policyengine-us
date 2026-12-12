@@ -1,0 +1,226 @@
+- name: Appling County two-bedroom standard in 2025-01
+  period: 2025-01
+  input:
+    state_code:
+      2025: GA
+    county_fips:
+      2025: "13001"
+    zip_code:
+      2025: "31513"
+    bedrooms:
+      2025: 2
+  output:
+    ga_dca_payment_standard: 910
+
+- name: Appling County two-bedroom standard in 2026-08
+  period: 2026-08
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13001"
+    zip_code:
+      2026: "31513"
+    bedrooms:
+      2026: 2
+  output:
+    ga_dca_payment_standard: 970
+
+- name: Appling County two-bedroom standard in 2026-09
+  period: 2026-09
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13001"
+    zip_code:
+      2026: "31513"
+    bedrooms:
+      2026: 2
+  output:
+    ga_dca_payment_standard: 873
+
+- name: Appling County two-bedroom standard in 2027-01
+  period: 2027-01
+  input:
+    state_code:
+      2027: GA
+    county_fips:
+      2027: "13001"
+    zip_code:
+      2027: "31513"
+    bedrooms:
+      2027: 2
+  output:
+    ga_dca_payment_standard: 900
+
+- name: A special-voucher ZIP in Fulton County does not use DCA's ordinary schedule
+  period: 2026-09
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13121"
+    zip_code:
+      2026: "30315"
+    bedrooms:
+      2026: 2
+  output:
+    ga_dca_payment_standard: 0
+
+- name: A single-room occupancy unit uses three quarters of the efficiency standard
+  period: 2026-09
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13001"
+    zip_code:
+      2026: "31513"
+    is_sro:
+      2026: true
+  output:
+    ga_dca_payment_standard: 519.75
+
+- name: Georgia DCA uses eight months of the January and four months of the September schedule
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 970 * 8 + 873 * 4
+
+- name: A January contract keeps its family standard through the September decrease
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2026-01-01
+  output:
+    ga_dca_payment_standard:
+      2026-08: 970
+      2026-09: 970
+      2026-12: 970
+    pha_payment_standard: 11640
+
+- name: A new September contract receives the September standard
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2026-09-01
+  output:
+    ga_dca_payment_standard:
+      2026-09: 873
+
+- name: The first January review after two years uses the later increased schedule
+  period: 2029
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2026-01-01
+  output:
+    ga_dca_payment_standard:
+      2029-01: 900
+
+- name: The September rate decrease protects only a standard this contract actually used
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2025-10-01
+  output:
+    ga_dca_payment_standard:
+      2026-08: 910
+      2026-09: 910
+      2026-10: 910
+
+- name: An interim review applied the higher January schedule before the September decrease
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2025-10-01
+    ga_dca_hap_redetermination_date: 2026-06-01
+  output:
+    ga_dca_payment_standard:
+      2026-09: 970
+
+- name: A one-bedroom voucher limits assistance in a two-bedroom apartment
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2026-01-01
+    hud_voucher_bedrooms: 1
+    hud_gross_rent: 9660
+    hud_ttp: 3600
+  output:
+    ga_dca_payment_standard:
+      2026-01: 770
+    hud_hap: 5640
+
+- name: A studio voucher is an explicit size despite the two-bedroom dwelling
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    hud_voucher_bedrooms: 0
+  output:
+    ga_dca_payment_standard:
+      2026-09: 693
+
+- name: A studio authorization does not reduce assistance for a neighbor with no voucher size reported
+  period: 2026
+  input:
+    people:
+      renter1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+      renter2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+    households:
+      studio:
+        members: [renter1]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        tenant_pays_utilities: true
+        ga_dca_hap_contract_start_date: 2026-01-01
+        bedrooms: 2
+        hud_voucher_bedrooms: 0
+      unreported:
+        members: [renter2]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        tenant_pays_utilities: true
+        ga_dca_hap_contract_start_date: 2026-01-01
+        bedrooms: 2
+    spm_units:
+      studio: {members: [renter1]}
+      unreported: {members: [renter2]}
+    tax_units:
+      studio: {members: [renter1]}
+      unreported: {members: [renter2]}
+    families:
+      studio: {members: [renter1]}
+      unreported: {members: [renter2]}
+  output:
+    hud_voucher_bedrooms: [0, 2]
+    hud_utility_allowance: [1_932, 2_628]
+    pha_payment_standard: [9_240, 11_640]
+    hud_hap: [5_640, 8_040]

@@ -1,0 +1,10 @@
+description: HUD sets the single-room occupancy voucher payment standard at this share of the zero-bedroom payment standard.
+values:
+  1999-05-14: 0.75
+metadata:
+  unit: /1
+  period: month
+  label: HUD single-room occupancy payment standard share
+  reference:
+    - title: 24 CFR 982.604(a)
+      href: https://www.law.cornell.edu/cfr/text/24/982.604#a
