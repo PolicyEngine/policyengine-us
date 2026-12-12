@@ -2,7 +2,7 @@ description: The United States limits eligibility to these immigration statuses 
 
 # 42 USC 1395mmm(a) limits Medicare to citizens and nationals, permanent residents,
 # Cuban and Haitian entrants, and Compact of Free Association residents. Nationals
-# and Compact residents have no immigration_status value.
+# without citizenship have no immigration_status value.
 # 42 USC 1395mmm(b)(1) applies that limit on January 4, 2027 to people already
 # entitled or enrolled on July 4, 2025. A YEAR variable reads parameters at January 1,
 # so the list is dated January 1, 2027; a January 4 date would not apply until 2028.
@@ -19,6 +19,7 @@ values:
     - ASYLEE
     - DEPORTATION_WITHHELD
     - CUBAN_HAITIAN_ENTRANT
+    - COFA_RESIDENT
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
     - DACA
@@ -28,6 +29,7 @@ values:
     - CITIZEN
     - LEGAL_PERMANENT_RESIDENT
     - CUBAN_HAITIAN_ENTRANT
+    - COFA_RESIDENT
 
 metadata:
   unit: list
@@ -40,3 +42,5 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=249
     - title: 8 U.S. Code § 1611(b)(3)
       href: https://www.law.cornell.edu/uscode/text/8/1611#b_3
+    - title: USCIS, Federated States of Micronesia, Republic of the Marshall Islands, and Palau
+      href: https://www.uscis.gov/i-9-central/completing-form-i-9/federated-states-of-micronesia-republic-of-the-marshall-islands-and-palau
