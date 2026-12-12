@@ -427,7 +427,7 @@
   output:
     # AGI of 100K > 80_500 threshold => not eligible, no cap applied
     # No surtax (below $1M)
-    # income_tax_before_credits = income_tax_main_rates + cap_gains + AMT
+    # income_tax_before_credits = income_tax_before_surtax (regular tax + AMT)
     watca_alternative_tax_eligible: false
     watca_millionaire_surtax: 0
 
