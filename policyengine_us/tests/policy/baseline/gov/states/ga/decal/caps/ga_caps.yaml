@@ -1,7 +1,8 @@
 # GA CAPS benefit
 # Subsidy = max(sum over children of min(child's charge, max rate) - fee, 0)
-# A child's charge is the child's reported bill, or an even share of the SPM
-# unit's bill where only the total is reported.
+# A child's charge is the child's reported bill. Where only the SPM unit's total
+# is reported, the total splits among the children of CAPS age in proportion to
+# each child's maximum rate, or evenly where no child has a rate.
 # The Quality Rated add-on goes to the provider and is not part of the
 # benefit: see payment/ga_caps_quality_rated_add_on.yaml
 #

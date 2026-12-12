@@ -186,13 +186,19 @@
     ga_caps_family_fee: 82.33
     # Zone 1 center, full time: infant $260/week, preschool $221/week
     ga_caps_maximum_weekly_benefit: [0, 260, 221]
-    # charges = 20,000 / 12 = $1,666.67, split evenly: $833.33 for each child,
-    # below both maximums ($1,126.67 and $957.67)
-    # CAPS payment = 833.33 + 833.33 - 82.33 = $1,584.33
+    # charges = 20,000 / 12 = $1,666.67, split in proportion to each child's
+    # maximum rate (260 + 221 = 481)
+    # infant: 1,666.6667 * 260 / 481 = $900.9009, below the $1,126.67 maximum
+    # preschooler: 1,666.6667 * 221 / 481 = $765.7658, below the $957.67 maximum
+    # CAPS payment = 900.9009 + 765.7658 - 82.3333 = $1,584.33
     ga_caps: 1_584.33
-    # The fee comes off each child's payment in proportion: $792.17 for each.
-    # add-on = 792.17 * 0.10 + 792.17 * 0.05 = $118.83
-    ga_caps_quality_rated_add_on: 118.83
+    # The fee comes off each child's payment in proportion:
+    # 1,584.3333 / 1,666.6667 = 95.06% of each child's charge
+    # infant: 900.9009 * 0.9506 = $856.3964
+    # preschooler: 765.7658 * 0.9506 = $727.9369
+    # add-on = 856.3964 * 0.10 + 727.9369 * 0.05 = $122.04
+    # An even split would pay $792.17 for each child and an add-on of $118.83.
+    ga_caps_quality_rated_add_on: 122.04
 
 - name: Case 6, two children in DFCS custody at providers with different ratings and bills.
   period: 2026-01

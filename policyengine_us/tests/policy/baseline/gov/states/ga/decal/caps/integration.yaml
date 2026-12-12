@@ -301,17 +301,20 @@
     ga_caps_family_fee: 82.33
 
     # === Benefit ===
-    # expenses_monthly = 10,000 / 12 = $833.33, split evenly: $416.67 for each child
-    # child1: min($416.67, $130 * 52/12 = $563.33) = $416.67
-    # child2: min($416.67, $53 * 52/12 = $229.67) = $229.67
-    # base = $416.67 + $229.67 = $646.33
-    # net_base = max($646.33 - $82.33, 0) = $564.00
-    ga_caps: 564.00
+    # expenses_monthly = 10,000 / 12 = $833.33, split in proportion to each
+    # child's maximum rate (130 + 53 = 183)
+    # child1: share = $833.33 * 130 / 183 = $591.99
+    #   min($591.99, $130 * 52/12 = $563.33) = $563.33
+    # child2: share = $833.33 * 53 / 183 = $241.35
+    #   min($241.35, $53 * 52/12 = $229.67) = $229.67
+    # base = $563.33 + $229.67 = $793.00
+    # net_base = max($793.00 - $82.33, 0) = $710.67
+    ga_caps: 710.67
 
     # === Add-on paid to the provider ===
     # both children's providers have 2 stars: 5% of each child's payment
-    # add-on = $564.00 * 0.05 = $28.20
-    ga_caps_quality_rated_add_on: 28.20
+    # add-on = $710.67 * 0.05 = $35.53
+    ga_caps_quality_rated_add_on: 35.53
 
 - name: Case 6, disabled teenager with family care in Zone 2.
   period: 2026-01
@@ -493,22 +496,27 @@
     ga_caps_family_fee: 338
 
     # === Benefit ===
-    # expenses_monthly = 20,000 / 12 = $1,666.67, split evenly across the three
-    # children on the CAPS case: $555.56 each
-    # person3: min($555.56, $84 * 52/12 = $364.00) = $364.00
-    # person4: min($555.56, $180 * 52/12 = $780.00) = $555.56
-    # person5: min($555.56, $260 * 52/12 = $1,126.67) = $555.56
-    # base = $364.00 + $555.56 + $555.56 = $1,475.11
-    # net_base = max($1,475.11 - $338.00, 0) = $1,137.11
-    ga_caps: 1_137.11
+    # expenses_monthly = 20,000 / 12 = $1,666.67, split among the three children
+    # of CAPS age in proportion to each child's maximum rate
+    # (84 + 180 + 260 = 524); person6 has no rate and takes no share
+    # person3: share = $1,666.67 * 84 / 524 = $267.18
+    #   min($267.18, $84 * 52/12 = $364.00) = $267.18
+    # person4: share = $1,666.67 * 180 / 524 = $572.52
+    #   min($572.52, $180 * 52/12 = $780.00) = $572.52
+    # person5: share = $1,666.67 * 260 / 524 = $826.97
+    #   min($826.97, $260 * 52/12 = $1,126.67) = $826.97
+    # base = $267.18 + $572.52 + $826.97 = $1,666.67
+    # net_base = max($1,666.67 - $338.00, 0) = $1,328.67
+    ga_caps: 1_328.67
 
     # === Add-on paid to the provider ===
     # the fee comes off each child's payment in proportion:
-    # $1,137.11 / $1,475.11 = 77.09% of each child's base
-    # person3 (no add-on rate): $364.00 * 0.7709 = $280.59
-    # person4 and person5 (5% each): $555.56 * 0.7709 = $428.26
-    # add-on = 2 * $428.26 * 0.05 = $42.83
-    ga_caps_quality_rated_add_on: 42.83
+    # $1,328.67 / $1,666.67 = 79.72% of each child's base
+    # person3 (no add-on rate): $267.1756 * 0.7972 = $212.9924
+    # person4 (5%): $572.5191 * 0.7972 = $456.4122
+    # person5 (5%): $826.9720 * 0.7972 = $659.2621
+    # add-on = ($456.4122 + $659.2621) * 0.05 = $55.78
+    ga_caps_quality_rated_add_on: 55.78
 
 - name: Case 9, enrolled family between 50 and 85 percent SMI.
   period: 2026-01

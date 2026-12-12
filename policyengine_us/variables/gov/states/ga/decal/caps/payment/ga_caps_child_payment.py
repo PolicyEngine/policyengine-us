@@ -20,25 +20,34 @@ class ga_caps_child_payment(Variable):
 
     def formula(person, period, parameters):
         spm_unit = person.spm_unit
+        max_weekly = person("ga_caps_maximum_weekly_benefit", period)
         # Each child's charge. Where the household reports child care expenses
-        # child by child, a child's own bill is the charge. Where it reports only
-        # the SPM unit's total, the total splits evenly across the children CAPS can
-        # cover, so a sibling too old for CAPS takes no share.
+        # child by child, a child's own bill is the charge. Where only the SPM
+        # unit's total is known, the total splits among the children of CAPS age in
+        # proportion to each child's maximum rate. A family whose total is within
+        # its children's maximums is then paid in full, as it would be bill by
+        # bill. A sibling too old for CAPS takes no share, and a sibling CAPS can't
+        # cover for immigration status still takes one. A part-time child with no
+        # days reported has a zero rate and takes no share while a sibling has a
+        # rate. Where no child has a rate, the total splits evenly.
         if has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", period.this_year
         ):
             charge = person("pre_subsidy_childcare_expenses", period)
         else:
             expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-            eligible_child_count = spm_unit.sum(
-                person("ga_caps_eligible_child", period)
+            has_rate = spm_unit.sum(max_weekly) > 0
+            weight = where(
+                has_rate, max_weekly, person("ga_caps_age_eligible_child", period)
             )
-            charge = np.divide(
-                expenses,
-                eligible_child_count,
-                out=np.zeros_like(expenses),
-                where=eligible_child_count > 0,
+            total_weight = spm_unit.sum(weight)
+            share = np.divide(
+                weight,
+                total_weight,
+                out=np.zeros_like(max_weekly),
+                where=total_weight > 0,
             )
+            charge = expenses * share
 
         # CAPS/00-5, 5.4.1 and CAPS/00-7, 7.5: each child in DFCS custody forms a
         # family unit of one and owes no family fee. The family's own case covers
@@ -63,9 +72,7 @@ class ga_caps_child_payment(Variable):
         # stands in for the documented disability that affects learning (CAPS/00-7,
         # 7.7).
         weekly_to_monthly = WEEKS_IN_YEAR / MONTHS_IN_YEAR
-        max_monthly = (
-            person("ga_caps_maximum_weekly_benefit", period) * weekly_to_monthly
-        )
+        max_monthly = max_weekly * weekly_to_monthly
         licensed_provider = (
             person("ga_caps_provider_type", period) != GACAPSProviderType.INFORMAL
         )
