@@ -13141,8 +13141,8 @@ candidates:
   years:
     from: 2021
     type: tax
-  question: Does a household member's repayment of tier 1 railroad benefits reduce the Social Security benefits that
-    count in household income, as the net benefits on Form 1040 line 6a do?
+  question: Does a household member's repayment of tier 1 railroad or Social Security benefits reduce the other benefits
+    that count in household income, as the net benefits on Form 1040 line 6a do?
   sources:
   - kind: statute
     citation: R.I. Gen. Laws § 44-33-3(6)-(7)
@@ -13164,14 +13164,14 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/ri/tax/income/credits/property_tax/ri_property_tax_nontaxable_tier_1_railroad_benefits.py
+    - policyengine_us/variables/gov/states/ri/tax/income/credits/property_tax/ri_property_tax_nontaxable_section_86_benefits.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10722
   state: ruled
-  note: Ruled for the first reading (statute first). The tier 1 input is net of repayments (box 5), so each member's tier
-    1 amount is floored at zero, the closest the input comes to the gross amount. A claimant's own repayment lowers the
-    taxable benefits in federal AGI, and the title II benefits that AGI leaves out rise by the same amount, so it does not
-    lower household income either.
+  note: Ruled for the first reading (statute first). The benefit inputs are net of repayments (box 5), so each member's
+    title II amount and tier 1 amount are each floored at zero, the closest the inputs come to the gross amounts. PE-US
+    adds those amounts less the taxable benefits in federal AGI, so a claimant's own repayment lowers AGI's part and
+    raises the rest by the same amount.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:

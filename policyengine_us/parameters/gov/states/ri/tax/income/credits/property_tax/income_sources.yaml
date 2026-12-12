@@ -6,14 +6,15 @@ values:
     # plus "all non-taxable income".
     - adjusted_gross_income
     - tax_exempt_interest_income
-    - tax_exempt_social_security
     # R.I. Gen. Laws 44-33-3: "the gross amount of any pension or annuity
-    # (including Railroad Retirement Act benefits ...)". Adjusted gross income
-    # holds the head's and spouse's taxable part, so only the rest of theirs
-    # belongs here. A dependent's tier 1 benefits and the taxable rest of
-    # their annuity are outside that AGI and count at their gross amounts;
-    # the tier 1 variable and the tax-free annuity input cover every member.
-    - ri_property_tax_nontaxable_tier_1_railroad_benefits
+    # (including Railroad Retirement Act benefits, all payments received under
+    # the federal Social Security Act ...)". Adjusted gross income holds the
+    # head's and spouse's taxable part, so only the rest of theirs belongs
+    # here. A dependent's benefits and the taxable rest of their railroad
+    # annuity are outside that AGI and count at their gross amounts. The first
+    # variable (RI-1040H line 24, title II and tier 1) and the tax-free
+    # annuity input cover every member.
+    - ri_property_tax_nontaxable_section_86_benefits
     - ri_property_tax_dependent_taxable_railroad_pension_benefits
     - tax_exempt_railroad_pension_benefits
     - tax_exempt_unemployment_compensation
