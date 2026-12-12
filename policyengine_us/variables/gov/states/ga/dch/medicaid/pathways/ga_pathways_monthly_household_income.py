@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.sparse_overrides import with_reported_value
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -14,7 +15,10 @@ class ga_pathways_monthly_household_income(Variable):
         "month, including predictable changes in pay or employment. With only "
         "annual income data, the model assumes income is received evenly."
     )
-    reference = "https://pamms.dhs.ga.gov/dfcs/medicaid/2195/"
+    reference = (
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2195/",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2162/",
+    )
 
     def formula(person, period, parameters):
         year = period.this_year
@@ -23,4 +27,7 @@ class ga_pathways_monthly_household_income(Variable):
             size, person.household("state_group_str", year), year, parameters
         )
         annual_income = person("medicaid_income_level", year) * annual_fpg
-        return np.round(annual_income / MONTHS_IN_YEAR, 2)
+        monthly_income = np.round(annual_income / MONTHS_IN_YEAR, 2)
+        return with_reported_value(
+            person, period, "ga_pathways_monthly_household_income", monthly_income
+        )

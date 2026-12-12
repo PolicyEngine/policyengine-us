@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_parent_for_medicaid_fc import (
+    meets_parent_income_test,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
     meets_federal_medicaid_immigration_test,
 )
@@ -16,6 +20,7 @@ class ga_pathways_eligible(Variable):
         "reporting deadlines, and individualized good-cause decisions are not inferred."
     )
     reference = (
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2162/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2195/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2256/",
         "https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=7",
@@ -42,13 +47,28 @@ class ga_pathways_eligible(Variable):
             category
             for category in medicaid.covered
             if category
-            not in {"is_medicaid_1115_mec_adult", "is_medically_needy_for_medicaid"}
+            not in {
+                "is_medicaid_1115_mec_adult",
+                "is_medically_needy_for_medicaid",
+                "is_parent_for_medicaid",
+            }
         ]
         # The final medically needy category also checks demonstration coverage.
         # Its underlying eligibility criteria can be checked before assigning either.
         if "is_medically_needy_for_medicaid" in medicaid.covered:
             other_categories.append("meets_medicaid_medically_needy_requirements")
         otherwise_eligible = add(person, year, other_categories) > 0
+        if "is_parent_for_medicaid" in medicaid.covered:
+            # The annual parent category already uses December's budget.
+            if period == year.get_subperiods(MONTH)[-1] or has_input_for_period(
+                person.simulation, "is_parent_for_medicaid", year
+            ):
+                parent = person("is_parent_for_medicaid", year)
+            else:
+                parent = person(
+                    "is_parent_for_medicaid_nfc", year
+                ) & meets_parent_income_test(person, period, parameters)
+            otherwise_eligible = otherwise_eligible | parent
         return (
             adult
             & (income <= monthly_limit)

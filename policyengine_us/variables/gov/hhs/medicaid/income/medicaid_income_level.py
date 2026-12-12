@@ -21,7 +21,13 @@ class medicaid_income_level(Variable):
 
 
 def medicaid_income_eligible(
-    person, period, parameters, income_limit, *, florida_category=None
+    person,
+    period,
+    parameters,
+    income_limit,
+    *,
+    florida_category=None,
+    monthly_income=None,
 ):
     """Apply one monthly whole-dollar ceiling convention in every state.
 
@@ -60,8 +66,6 @@ def medicaid_income_eligible(
     rounded up):
     https://www.dhcs.ca.gov/services/medi-cal-resources/medi-cal-eligibility-division/all-county-welfare-directors-medi-cal-eligibility-division-information-letters/2026-fpl-calculation-chart-monthly-values-enclosure-1/
     """
-    income = person("medicaid_income_level", period)
-
     household_size = person("medicaid_household_size", period)
     annual_fpg = fpg(
         household_size,
@@ -112,6 +116,9 @@ def medicaid_income_eligible(
     # Stabilize the calculated limit at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
     monthly_limit = np.ceil(np.round(monthly_limit, 2))
+    if monthly_income is not None:
+        return monthly_income <= monthly_limit
+    income = person("medicaid_income_level", period)
     effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
     # Use the same inclusive comparison for every state. Matching the stored
     # ratio's precision admits the exact limit without an isclose tolerance

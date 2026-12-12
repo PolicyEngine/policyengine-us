@@ -298,3 +298,79 @@
       2026-10: false
       2026-12: false
     medicaid_category: NONE
+
+- name: December parent coverage and Pathways both use the current budget when work starts or stops
+  period: 2026
+  input:
+    people:
+      started:
+        age: 33
+        person_id: 1
+        employment_income: 6_000 # $1,500 a month since September
+        ga_pathways_monthly_household_income: {2026-08: 0, 2026-12: 1_500}
+        ga_pathways_activity_hours: {2026-08: 90, 2026-12: 90}
+      first_child: {age: 10, parent_1_id: 1}
+      stopped:
+        age: 33
+        person_id: 2
+        employment_income: 16_500 # $1,500 a month through November
+        ga_pathways_monthly_household_income: {2026-08: 1_500, 2026-12: 0}
+        ga_pathways_activity_hours: {2026-08: 90, 2026-12: 90}
+      second_child: {age: 10, parent_1_id: 2}
+    tax_units:
+      first: {members: [started, first_child]}
+      second: {members: [stopped, second_child]}
+    households:
+      first: {members: [started, first_child], state_code: GA}
+      second: {members: [stopped, second_child], state_code: GA}
+  output:
+    ga_pathways_eligible:
+      2026-08: [false, false, true, false]
+      2026-12: [true, false, false, false]
+    is_parent_for_medicaid: [false, false, true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, OLDER_CHILD, PARENT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true, true, true]
+
+- name: December income and activity reports preserve each other applicant's calculated values
+  period: 2026
+  input:
+    people:
+      no_income:
+        age: 30
+        employment_income: 24_000
+        weekly_hours_worked: 25
+        ga_pathways_monthly_household_income: {2026-12: 0}
+        ga_pathways_activity_hours: {2026-12: 80}
+      steady_high: {age: 30, employment_income: 24_000, weekly_hours_worked: 25}
+      higher_pay:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked: 25
+        ga_pathways_monthly_household_income: {2026-12: 2_000}
+      steady_low: {age: 30, employment_income: 12_000, weekly_hours_worked: 25}
+      no_activity:
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked: 25
+        ga_pathways_activity_hours: {2026-12: 0}
+    tax_units:
+      first: {members: [no_income]}
+      second: {members: [steady_high]}
+      third: {members: [higher_pay]}
+      fourth: {members: [steady_low]}
+      fifth: {members: [no_activity]}
+    households:
+      first: {members: [no_income], state_code: GA}
+      second: {members: [steady_high], state_code: GA}
+      third: {members: [higher_pay], state_code: GA}
+      fourth: {members: [steady_low], state_code: GA}
+      fifth: {members: [no_activity], state_code: GA}
+  output:
+    ga_pathways_monthly_household_income:
+      2026-12: [0, 2_000, 2_000, 1_000, 1_000]
+    ga_pathways_activity_hours:
+      2026-12: [80, 100, 100, 100, 0]
+    ga_pathways_eligible:
+      2026-12: [true, false, false, true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, NONE, NONE, SECTION_1115_MEC_ADULT, NONE]
+    is_medicaid_eligible: [true, false, false, true, false]
