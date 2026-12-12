@@ -4,9 +4,8 @@ values:
     - DACA
     - UNDOCUMENTED
 
-  # Note: The Biden rule (89 FR 39392) was blocked by court in 19 states
-  # starting December 2024, so DACA eligibility during Nov 2024 - Aug 2025
-  # was only in effect in ~31 states.
+  # 89 FR 39392 expanded eligibility. The separate court-ordered restriction
+  # is recorded in daca_ineligible_states.
   2024-11-01:
     - UNDOCUMENTED
 

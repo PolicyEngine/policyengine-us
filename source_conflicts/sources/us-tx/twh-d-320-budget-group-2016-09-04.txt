@@ -1,0 +1,38 @@
+Source: https://web.archive.org/web/20160904154212/http://www.dads.state.tx.us/handbooks/TexasWorks/D/300.htm
+Extracted: pandoc -f html -t plain --wrap=none from the Wayback Machine capture saved on 2026-12-11. Excerpt only: sections D-320 to D-322 of Part D, Section 300, in full.
+
+=== Texas Works Handbook, Part D, Section 300, Household Composition: D-320 to D-322 as captured on September 4, 2016 ===
+
+D—320 Budget Group
+
+Revision 15-4; Effective October 1, 2015
+
+CHIP, CHIP Perinatal
+
+Modified Adjusted Gross Income (MAGI) household composition is used to determine whose needs, income, and expenses are considered in determining an individual’s eligibility for CHIP and CHIP perinatal. Each MAGI household composition is determined on the individual level. Individuals living at the same physical address may have a different MAGI household composition. MAGI household composition is based on federal income tax rules.
+
+An individual does not have to file a federal income tax return to apply for CHIP or CHIP perinatal.
+
+D—321 Who Is Included
+
+Revision 15-4; Effective October 1, 2015
+
+CHIP, CHIP Perinatal
+
+Advisors must follow the policy described in A-240, Medical Programs, to determine who should be included in each individual’s MAGI household composition.
+
+CHIP Perinatal
+
+The needs of the unborn child are included in the individual’s MAGI household composition for CHIP perinatal.
+
+D—322 Who Is Not Included
+
+Revision 15-4; Effective October 1, 2015
+
+CHIP, CHIP Perinatal
+
+Advisors must follow the policy described in A-240, Medical Programs, to determine who should be included in each individual’s MAGI household composition.
+
+CHIP
+
+The needs of the unborn child are not included in the individual’s MAGI household composition for CHIP.

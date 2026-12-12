@@ -161,3 +161,44 @@
     is_chip_immigration_status_eligible: false
     is_chip_eligible_child: false
     ms_hmw_other_coverage_ineligible: true
+
+# 42 CFR 457.315(a): the CHIP screen uses the household size under
+# Mississippi's CHIP election for a pregnant household member (plan page CS15,
+# just herself), not its Medicaid election (herself plus her expected
+# children). A pregnant mother, listed first, earns $25 an hour for 2,080
+# hours and lives with her 10-year-old child. The 2025 guideline is $21,150
+# for 2 people and $26,650 for 3.
+- name: Case 8, child beside a pregnant mother is over the CHIP limit at a household of 2 and passes.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income_before_lsr: 52_000
+        is_pregnant: true
+        current_pregnancies: 1
+        has_esi: false
+      person2:
+        age: 10
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        has_esi: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+  output:
+    medicaid_household_size: [3, 3]
+    chip_household_size: [3, 2]
+    # Child, Medicaid: 52,000 / 26,650 = 1.951, above the 1.38 limit for older
+    # children. Child, CHIP: 52,000 / 21,150 = 2.459, above the 2.14 limit, so
+    # the child is not potentially CHIP eligible and passes. At the Medicaid
+    # household of 3 the CHIP level would be 1.951, within 2.14.
+    # Mother: 1.951 is within the 1.99 Medicaid limit for pregnant women, so
+    # she fails.
+    is_chip_eligible_child: [false, false]
+    ms_hmw_other_coverage_ineligible: [false, true]

@@ -128,6 +128,7 @@ CONFLICT_COMMENT_RE = re.compile(
 # or raise its line here in the same PR, and the line goes when the marker lands
 # (CONTRIBUTING.md, "Source conflicts"). A lower count must be recorded here too.
 KNOWN_UNMARKED: dict[str, int] = {
+    "policyengine_us/variables/gov/states/nd/tax/property/renters_refund/nd_renters_refund_income.py": 1,
     "policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/income_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/main.yaml": 1,
     "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/additional.yaml": 1,
@@ -162,6 +163,8 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/states/ut/dwf/ccap/copay/income_limits.yaml": 1,
     "policyengine_us/parameters/gov/states/vt/tax/income/agi/student_loan_interest/income_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/wi/tax/income/credits/homestead/income/disqualified_loss_sources.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/max_amount.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/min_amount.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/min.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/separate_filer.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/phase_in_rate.yaml": 1,
@@ -863,6 +866,76 @@ def test_candidates_are_not_yet_registered():
     )
 
 
+def test_nd_renters_refund_candidate_can_be_pinned_without_citing_entry():
+    global_id = "us-nd:renters-refund-medicare-part-b"
+    candidate = next((item for item in _candidates() if item["id"] == global_id), None)
+    if candidate is None:
+        return  # registered implementations are checked by the marker tests
+    for path in candidate["pe_us"]["code"]:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), (
+            f"{path}: the initial implementation pin uses cites_entry: false; "
+            "do not cite the id until the registered marker is added."
+        )
+
+
+@pytest.mark.parametrize(
+    "global_id",
+    [
+        "us-hi:ui-taxable-wage-base-2010-rounding",
+        "us-ok:ui-taxable-wage-base-2026",
+    ],
+)
+def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
+    # The initial register pin requires cites_entry: false. The external
+    # verifier reads raw file text, so even an informal candidate comment
+    # containing the ID counts. Registered entries use the marker guards.
+    _, entries = _load()
+    if global_id in entries:
+        return
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    paths = candidate["pe_us"]["code"]
+    assert paths
+    for path in paths:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
+
+
+def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():
+    # The annual benefit overview describes the same reading but does not
+    # hold a deciding line, so it is not in the candidate's pe_us.code list.
+    global_id = "us-ok:ui-taxable-wage-base-2026"
+    _, entries = _load()
+    if global_id in entries:
+        return
+    path = (
+        REPO_ROOT
+        / "policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui.py"
+    )
+    assert global_id not in path.read_text(encoding="utf-8"), path
+
+
+@pytest.mark.parametrize(
+    ("global_id", "path"),
+    [
+        (
+            "us:snap-bbce-income-chart-rounding",
+            "policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py",
+        ),
+        (
+            "us:snap-minimum-allotment-rounding-base",
+            "policyengine_us/variables/gov/usda/snap/snap_min_allotment.py",
+        ),
+    ],
+)
+def test_snap_rounding_candidates_are_not_cited_before_registration(global_id, path):
+    _, entries = _load()
+    if global_id in entries:
+        # The follow-up PR may now mark the deciding line.
+        return
+    # The initial implementation pin must say cites_entry: false. The
+    # rulespec-us verifier reads raw file text, not just formal markers.
+    assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8")
+
+
 def test_candidate_fields():
     problems = []
     for item in _candidates():
@@ -915,6 +988,20 @@ def test_co_amt_duplication_candidate_requires_a_ruling():
     assert candidate["pe_us"]["follows"] == "unknown"
 
 
+def test_hsa_limit_indexing_candidate_records_the_march_ruling():
+    global_id = "us:hsa-limit-indexing-windows"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["state"] == "ruled"
+    assert candidate["pe_us"]["follows"] == "statute"
+    # The first register pin uses cites_entry: false and checks the file text.
+    implementation = REPO_ROOT / "policyengine_us/parameters/uprating_extensions.py"
+    assert global_id not in implementation.read_text(encoding="utf-8")
+
+
 def test_co_amt_capture_preserves_the_instruction_and_page_context():
     capture = (FOLDER / "sources/us-co/dr0104amt-instructions-2025-p1.txt").read_text(
         encoding="utf-8"
@@ -931,6 +1018,22 @@ def test_co_amt_capture_preserves_the_instruction_and_page_context():
         text,
     )
     assert text.endswith("the DR 0104AMT.")
+
+
+def test_hi_ui_2010_capture_preserves_the_pre_amendment_wage_base():
+    capture = (
+        FOLDER / "sources/us-hi/dlir-ui-hb2169-2010-testimony-p5-excerpt.txt"
+    ).read_text(encoding="utf-8")
+    assert capture.startswith(
+        "Source: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/"
+        "HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=2\n"
+    )
+    text = " ".join(capture.split())
+    assert "DEPARTMENT OF LABOR AND INDUSTRIAL RELATIONS" in text
+    assert (
+        "Effective 1/1/2010, the taxable wage base is $38,800 "
+        "based on a lower than adequate reserve fund level." in text
+    )
 
 
 def _year_problems(years) -> list[str]:

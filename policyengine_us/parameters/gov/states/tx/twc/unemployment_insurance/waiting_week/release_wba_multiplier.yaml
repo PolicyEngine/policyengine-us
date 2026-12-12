@@ -1,0 +1,14 @@
+description: Texas pays the waiting week once benefits paid in the benefit year reach this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2015-09-01: 2
+
+metadata:
+  unit: /1
+  period: year
+  label: Texas UI waiting week release multiple of weekly benefit amount
+  reference:
+    - title: Tex. Labor Code § 207.021(c)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.021
+    - title: H.B. 931, 84th Leg., R.S. (2015)
+      href: https://capitol.texas.gov/tlodocs/84R/billtext/html/HB00931F.htm

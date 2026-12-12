@@ -447,18 +447,24 @@ HSA_CONTRIBUTION_LIMIT_BASE_YEAR = 1997
 def get_hsa_cola_denominator(parameters: ParameterNode) -> float:
     """Denominator of the 26 U.S.C. 223(g)(1) cost-of-living adjustment.
 
-    The CPI for 1997, the base year 223(g)(1)(B)(i) substitutes for calendar
-    year 2016, averaged over the 12 months ending March 31 as 223(g)(1)
-    applies 1(f)(4), times the 1(f)(3)(B) ratio of the C-CPI-U to the CPI for
-    calendar year 2016. That ratio keeps its 12 months ending August 31, as
-    for every other 1(f)(3) amount; see ``get_hsa_cola``.
+    Multiply the 1997 CPI by the 1(f)(3)(B) ratio of the 2016 C-CPI-U to the
+    2016 CPI. Section 223(g)(1) substitutes March 31 in 1(f)(4), so both
+    ordinary CPI windows end in March. Section 1(f)(6)(B) separately sets
+    an August window for C-CPI-U. Section 223(g)(1)'s June 1 deadline
+    supports using the March window for the recurring prior-year C-CPI-U.
+    The fixed August 2016 data were already available when chained indexing
+    took effect. For that conversion, the model uses the same March window
+    for both 2016 series to compare their levels over the same months.
+
+    Section 1(f)(6)(A) separately sets the vintage as of the initial August
+    release. That preceding-year release comes after the HSA deadline. The
+    model uses the vintages in its input series and interpolates forecasts
+    for missing future months. See ``get_hsa_cola`` for the historical fit.
     """
     cpi = parameters.gov.bls.cpi
-    ratio_2016 = get_average_for_12_months_ending_august(
-        cpi.c_cpi_u, 2016, cpi.tax_year_projection.c_cpi_u
-    ) / get_average_for_12_months_ending_august(
-        cpi.cpi_u, 2016, cpi.tax_year_projection.cpi_u
-    )
+    ratio_2016 = get_average_for_12_months_ending_march(
+        cpi.c_cpi_u, 2016
+    ) / get_average_for_12_months_ending_march(cpi.cpi_u, 2016)
     return (
         get_average_for_12_months_ending_march(
             cpi.cpi_u, HSA_CONTRIBUTION_LIMIT_BASE_YEAR
@@ -478,13 +484,15 @@ def get_hsa_cola(
     1(f)(4) applied by substituting March 31 for August 31: the percentage
     (if any) by which the C-CPI-U for the calendar year before ``tax_year``,
     averaged over the 12 months ending March 31, exceeds
-    ``get_hsa_cola_denominator``. These windows reproduce every self-only and
-    family limit the IRS published for 2019 through 2027, and Rev. Proc.
-    2018-18's limits for 2018, from the BLS series in ``gov.bls.cpi``
-    (``tests/core/test_hsa_contribution_limits.py``). Taking the 2016 ratio
-    over the 12 months ending March 31 as well misses 3 of the 18 values for
-    2019 to 2027. ``denominator`` lets a caller computing many years pass it
-    once.
+    ``get_hsa_cola_denominator``. The March recipe fits 15 of the 18 limits
+    the IRS published for 2019 through 2027. The 2019 and 2023 family limits
+    and the 2025 self-only limit come out $50 lower. An August window for
+    both 2016 series fits all 18. Both recipes reconstruct Rev. Proc.
+    2018-18's revised 2018 limits, including $6,850 for family coverage,
+    using the BLS data in ``gov.bls.cpi``. The model encodes the originally
+    published $6,900 family amount as permitted by Rev. Proc. 2018-27.
+    The model uses published amounts for published years. ``denominator``
+    lets a caller computing many years pass it once.
     """
     if denominator is None:
         denominator = get_hsa_cola_denominator(parameters)
@@ -702,6 +710,24 @@ def set_ut_taxpayer_credit_cpi(parameters: ParameterNode, end_year: int) -> None
     _set_annual_index(index, values, end_year)
 
 
+def set_mt_tuition_subtraction_cpi(parameters: ParameterNode, end_year: int) -> None:
+    """Fill the Montana tuition subtraction index, MCA 15-30-2120(11).
+
+    For tax year Y, the CPI-U (MCA 15-30-2101(1)) for June of Y - 1; the 2025
+    value, the base for the statutory amounts, is the June 2024 index. So
+    index(Y) / index(2025) is the inflation factor that (11) applies to the
+    15-30-2120(5)(a) caps. An unobserved June is interpolated toward CBO's
+    projections (``get_projected_cpi_u_for_month``).
+    """
+    index = parameters.gov.states.mt.tax.income.subtractions.tuition.cpi
+    cpi_u = parameters.gov.bls.cpi.cpi_u
+    values = {
+        year: get_projected_cpi_u_for_month(cpi_u, instant(f"{year - 1}-06-01"))
+        for year in range(_first_index_year(index), end_year + 1)
+    }
+    _set_annual_index(index, values, end_year)
+
+
 def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     """CPI-U for a month, interpolated toward CBO's projections if unobserved.
 
@@ -764,6 +790,36 @@ def extend_nsa_cpi_u_projections(parameters: ParameterNode) -> None:
         date = instant(value.instant_str)
         if date > last_observation and value.instant_str.endswith("-02-01"):
             nsa.update(start=date, value=value.value)
+
+
+def extend_mi_homestead_credit(parameters: ParameterNode, end_year: int) -> None:
+    """Project the thresholds in MCL 206.520(1), (8), and (15)."""
+    credit = parameters.gov.states.mi.tax.income.credits.homestead_property_tax
+    # The index holds the preceding calendar year's average CPI-U at each
+    # tax year. Apply its annual change to the prior year's rounded amount.
+    cpi = parameters.gov.hhs.fpg_uprating
+    for parameter in (credit.property_value_limit, credit.reduction.start, credit.cap):
+        last_year = int(parameter.values_list[0].instant_str[:4])
+        amount = Decimal(str(parameter(f"{last_year}-01-01")))
+        for year in range(last_year + 1, end_year + 1):
+            date = f"{year}-01-01"
+            prior_cpi = Decimal(str(cpi(f"{year - 1}-01-01")))
+            adjusted = amount * Decimal(str(cpi(date))) / prior_cpi
+            amount = 100 * (adjusted / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+            parameter.update(start=instant(date), value=int(amount))
+
+    # Table B's resource limit is the upper end of the last band with a
+    # positive credit under the phase-out in MCL 206.520(8).
+    limit = credit.household_resources_limit
+    last_year = int(limit.values_list[0].instant_str[:4])
+    for year in range(last_year + 1, end_year + 1):
+        date = f"{year}-01-01"
+        rate = Decimal(str(credit.reduction.rate(date)))
+        last_positive_step = math.ceil(1 / rate) - 1
+        value = credit.reduction.start(
+            date
+        ) + last_positive_step * credit.reduction.increment(date)
+        limit.update(start=instant(date), value=value)
 
 
 def get_vt_cpi(parameters: ParameterNode, tax_year: int) -> float:
@@ -1002,6 +1058,37 @@ def extend_la_cpi_u_indexed_amounts(parameters: ParameterNode, end_year: int) ->
         )
 
 
+def get_september_cpi_u_values(cpi: ParameterNode, year: int) -> Tuple[float, float]:
+    """The CPI-U for September two years and one year before ``year``.
+
+    CMS indexes the Medicaid home equity limits and the Part D low-income
+    subsidy resource limits for ``year`` by the change from September of
+    ``year - 2`` to September of ``year - 1`` in the not seasonally adjusted
+    CPI-U. ``cpi`` is the ``gov.bls.cpi`` node. The published Septembers in
+    ``cpi_u_nsa_september`` are used when both are available. Otherwise both
+    Septembers come from the model's not seasonally adjusted CPI-U series
+    through ``get_projected_cpi_u_for_month``, so the two are never mixed.
+    CBO supplies annual averages for projected months, so those months have
+    no seasonal pattern. Returns ``(prior September, later September)``.
+    """
+    september = cpi.cpi_u_nsa_september
+    # Only September instants are BLS values, so any other instant is
+    # skipped. The published years skip 1989 to 2017, so a year uses them
+    # only when both of its Septembers are published; otherwise a missing
+    # year would read the last September before it.
+    published = {
+        int(value.instant_str[:4])
+        for value in september.values_list
+        if value.instant_str.endswith("-09-01")
+    }
+    if {year - 2, year - 1} <= published:
+        return september(f"{year - 2}-09-01"), september(f"{year - 1}-09-01")
+    return (
+        get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 2}-09-01")),
+        get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 1}-09-01")),
+    )
+
+
 def get_cms_cpi_u_percentage_increase(cpi: ParameterNode, year: int) -> float:
     """The CPI-U percentage increase CMS applies to ``year``'s home equity limits.
 
@@ -1018,20 +1105,10 @@ def get_cms_cpi_u_percentage_increase(cpi: ParameterNode, year: int) -> float:
     A fall in the index is not an increase, so the percentage is never
     negative.
 
-    ``cpi`` is the ``gov.bls.cpi`` node. The published Septembers in
-    ``cpi_u_nsa_september`` are used when both are available. Otherwise both
-    Septembers come from the model's not seasonally adjusted CPI-U series
-    through ``get_projected_cpi_u_for_month``. CBO supplies annual averages
-    for projected months, so those months have no seasonal pattern.
+    ``cpi`` is the ``gov.bls.cpi`` node; see ``get_september_cpi_u_values``
+    for where the Septembers come from.
     """
-    september = cpi.cpi_u_nsa_september
-    published = {int(value.instant_str[:4]) for value in september.values_list}
-    if {year - 2, year - 1} <= published:
-        current = september(f"{year - 1}-09-01")
-        prior = september(f"{year - 2}-09-01")
-    else:
-        current = get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 1}-09-01"))
-        prior = get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 2}-09-01"))
+    prior, current = get_september_cpi_u_values(cpi, year)
     change = 100 * (Decimal(repr(current)) / Decimal(repr(prior)) - 1)
     percentage = change.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
     return float(max(percentage, 0))
@@ -1196,6 +1273,69 @@ def extend_medicaid_home_equity_limits(
             )
 
 
+def adjust_part_d_lis_resource_limit_for_inflation(
+    prior_limit: float, prior_september: float, current_september: float
+) -> float:
+    """Raise a Part D low-income subsidy resource limit for one year.
+
+    42 U.S.C. 1395w-114(a)(3)(E)(i)(II) and 42 CFR 423.773(d)(2)(ii) increase
+    the previous year's limit "by the annual percentage increase in the
+    consumer price index (all items, U.S. city average) as of September of
+    the previous year, rounded to the nearest multiple of $10". The increase
+    is the unrounded ratio of the two Septembers. CMS's CY 2026 memo reports
+    it as 3.01% (324.800 / 315.301), but the published $16,590 is $16,100
+    times the unrounded 1.030127 ($16,585.04), where 1.0301 would give
+    $16,584.61 and so $16,580. A fall in the index is not an increase, so the
+    limit never falls: SSA kept the 2009 and 2015 limits for 2010 and 2016.
+    The arithmetic is exact (each input is read as the decimal it prints
+    as), with halves rounding up, so a product that ends in exactly $5 rounds
+    up as it does on paper.
+    """
+    ratio = max(
+        Fraction(repr(float(current_september)))
+        / Fraction(repr(float(prior_september))),
+        1,
+    )
+    adjusted = Fraction(repr(float(prior_limit))) * ratio
+    tens = math.floor(adjusted / 10 + Fraction(1, 2))
+    return float(tens * 10)
+
+
+def extend_part_d_lis_resource_limits(parameters: ParameterNode, end_year: int) -> None:
+    """Project the CPI-indexed Part D low-income subsidy resource limits.
+
+    Each year after the last value in the YAML, the individual and couple
+    limits each become the previous year's limit raised by the change from
+    September two years before to September one year before (see
+    ``get_september_cpi_u_values``), never lowered, and rounded to the
+    nearest $10 (see ``adjust_part_d_lis_resource_limit_for_inflation``),
+    effective January 1. Amounts encoded in the YAML take precedence for
+    their own years.
+
+    Like the other projections in this module, the values are fixed when the
+    parameter tree is built: a reform that changes one year's limit does not
+    carry through to later years.
+    """
+    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources.limit
+    cpi = parameters.gov.bls.cpi
+    for limit in (limits.individual, limits.couple):
+        first_projected_year = 1 + max(
+            int(value.instant_str[:4]) for value in limit.values_list
+        )
+        for year in range(first_projected_year, end_year + 1):
+            prior_september, current_september = get_september_cpi_u_values(cpi, year)
+            limit.update(
+                period=f"year:{year}-01-01:1",
+                value=adjust_part_d_lis_resource_limit_for_inflation(
+                    limit(f"{year - 1}-01-01"), prior_september, current_september
+                ),
+            )
+        limit.update(
+            start=instant(f"{end_year}-01-01"),
+            value=limit(f"{end_year}-01-01"),
+        )
+
+
 def get_cms_spousal_impoverishment_multiplier(
     parameters: ParameterNode, year: int
 ) -> float:
@@ -1203,9 +1343,12 @@ def get_cms_spousal_impoverishment_multiplier(
 
     The statutory CSRA and MMMNA bases are adjusted by CPI-U growth from
     September 1988 to September before the eligibility year. CMS's annual
-    bulletins round this cumulative percentage to one decimal place before
-    applying it: the 2026 increase is 171.1%, giving a multiplier of 2.711.
-    This cumulative calculation avoids compounding rounded annual increases.
+    bulletins state this cumulative percentage to one decimal place: the 2026
+    increase is 171.1%, giving a multiplier of 2.711. This function serves only
+    the years after the last published standard, and rounds the percentage
+    only when federal.indexing.percentage_rounding_interval is positive (it is
+    0). This cumulative calculation avoids compounding rounded annual
+    increases.
 
     Published not-seasonally-adjusted Septembers take precedence. Beyond the
     last publication, the model's projected CPI-U growth is applied to that
@@ -2766,6 +2909,7 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         period_month=1,
         period_day=1,
     )
+    extend_mi_homestead_credit(parameters, end_year=END_YEAR)
 
     # CPI-U (February values, last projection year 2036). Each February
     # instant holds CBO's February 2026 calendar-year average for that year,
@@ -3074,6 +3218,12 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # Medicaid long-term care home equity limits, CMS's rounded CPI-U method
     extend_medicaid_home_equity_limits(parameters, end_year=END_YEAR)
 
+    # Part D low-income subsidy resource limits, raised by the unrounded
+    # September-to-September CPI-U change under 42 U.S.C.
+    # 1395w-114(a)(3)(E)(i). Must run after the CPI-U extension above so
+    # projected Septembers are available.
+    extend_part_d_lis_resource_limits(parameters, end_year=END_YEAR)
+
     # Federal Medicaid CSRA bounds and MMMNA maximum use cumulative CPI-U
     # since September 1988, rather than chaining annual rounded changes.
     extend_medicaid_spousal_impoverishment_standards(parameters, end_year=END_YEAR)
@@ -3110,5 +3260,11 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # the tax-year CPI projection extension above so projected windows are
     # available.
     set_ut_taxpayer_credit_cpi(parameters, end_year=END_YEAR)
+
+    # The Montana tuition subtraction index under MCA 15-30-2120(11) (CPI-U
+    # for June of the previous tax year over June 2024), which the caps follow
+    # from their 2025 amounts in base mode. Must run after the CPI-U extension
+    # above so projected Junes are available.
+    set_mt_tuition_subtraction_cpi(parameters, end_year=END_YEAR)
 
     return parameters

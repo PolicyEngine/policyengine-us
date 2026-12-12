@@ -1,0 +1,584 @@
+# C.R.S. § 8-73-107(1)(e): insured base-period wages must be at least
+# the greater of $2,500 and 40 times the weekly benefit amount.
+
+# Both highest consecutive quarter sums are $1,250:
+# floor(0.6 * 1,250 / 26) = $28; 40 * $28 = $1,120.
+# The binding threshold is $2,500; $2,499 fails and $2,500 passes.
+- name: Base-period wage minimum just below and at threshold
+  period: 2026
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_base_period_wages: 2_499
+        co_ui_high_quarter_wages: 625
+        co_ui_second_high_quarter_wages: 625
+        co_ui_highest_consecutive_two_quarter_wages: 1_250
+      at:
+        age: 35
+        co_ui_base_period_wages: 2_500
+        co_ui_high_quarter_wages: 625
+        co_ui_second_high_quarter_wages: 625
+        co_ui_highest_consecutive_two_quarter_wages: 1_250
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui_monetarily_eligible: false
+      at:
+        co_ui_monetarily_eligible: true
+
+# Isolate the second statutory prong by supplying the WBA directly:
+# 40 * $100 = $4,000 > $2,500. $3,999 fails and $4,000 passes.
+# With consistent quarterly wages the WBA formula normally makes this
+# test redundant; setting the WBA explicitly exercises the legal prong.
+- name: Forty times WBA minimum just below and at threshold
+  period: 2026
+  input:
+    people:
+      below:
+        age: 35
+        co_ui_base_period_wages: 3_999
+        co_ui_high_quarter_wages: 1_000
+        co_ui_second_high_quarter_wages: 1_000
+        co_ui_highest_consecutive_two_quarter_wages: 2_000
+        co_ui_weekly_benefit_amount: 100
+      at:
+        age: 35
+        co_ui_base_period_wages: 4_000
+        co_ui_high_quarter_wages: 1_000
+        co_ui_second_high_quarter_wages: 1_000
+        co_ui_highest_consecutive_two_quarter_wages: 2_000
+        co_ui_weekly_benefit_amount: 100
+    households:
+      below_household:
+        members: [below]
+        state_code: CO
+      at_household:
+        members: [at]
+        state_code: CO
+  output:
+    people:
+      below:
+        co_ui_monetarily_eligible: false
+      at:
+        co_ui_monetarily_eligible: true
+
+# These cases exercise the four-quarter wage-record consistency check (B, H, S, C).
+
+- name: Zero quarter wages at the invariant fixture total
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 20_000
+        co_ui_high_quarter_wages: 0
+        co_ui_second_high_quarter_wages: 0
+        co_ui_highest_consecutive_two_quarter_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # H = S = C = $0 with B = $20,000. The WBA floor is $25, so
+    # $20,000 meets max($2,500, 40 × $25) = $2,500. The wage record
+    # fails the consistency check, so weekly payable and annual UI are $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Zero quarter wages at the invariant high total
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 100_000
+        co_ui_high_quarter_wages: 0
+        co_ui_second_high_quarter_wages: 0
+        co_ui_highest_consecutive_two_quarter_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # H = S = C = $0 with B = $100,000. The WBA floor is $25, so
+    # $100,000 meets max($2,500, 40 × $25) = $2,500. The wage record
+    # fails the consistency check, so weekly payable and annual UI are $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: All base-period wages in one quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000
+        co_ui_high_quarter_wages: 3_000
+        co_ui_second_high_quarter_wages: 0
+        co_ui_highest_consecutive_two_quarter_wages: 3_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Quarters ($3,000, $0, $0, $0) give B = H = C = $3,000 and S = $0.
+    # WBA = floor(0.60 × $3,000 / 26) = $69, and $3,000 ≥ 40 × $69 = $2,760.
+    # Annual UI is min(26 × $69, $3,000 / 3) = $1,000.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 69
+    co_ui: 1_000
+
+- name: Base wages one cent below the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 2_999.99
+        co_ui_high_quarter_wages: 3_000
+        co_ui_second_high_quarter_wages: 0
+        co_ui_highest_consecutive_two_quarter_wages: 3_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # B = $2,999.99 is one cent below H = $3,000, also below H + S and C.
+    # S = $0 requires B = H. The WBA is floor(0.60 × $3,000 / 26) = $69
+    # and B ≥ $2,760, so only wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Four equal quarters at the smallest eligible high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 2_500
+        co_ui_high_quarter_wages: 625
+        co_ui_second_high_quarter_wages: 625
+        co_ui_highest_consecutive_two_quarter_wages: 1_250
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Four $625 quarters give B = 4 × H = $2,500, the statutory floor.
+    # WBA = floor(0.60 × $1,250 / 26) = $28, so 40 × $28 = $1,120.
+    # Annual UI is min(26 × $28, $2,500 / 3) = $728.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 28
+    co_ui: 728
+
+- name: Base wages one cent above four times the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 2_500.01
+        co_ui_high_quarter_wages: 625
+        co_ui_second_high_quarter_wages: 625
+        co_ui_highest_consecutive_two_quarter_wages: 1_250
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # B = $2,500.01 exceeds 4 × H = H + 3 × S = 2 × C = $2,500
+    # by one cent. WBA = floor(0.60 × $1,250 / 26) = $28 and
+    # B ≥ $2,500, so only wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Second-highest quarter one cent below zero
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000
+        co_ui_high_quarter_wages: 3_000
+        co_ui_second_high_quarter_wages: -0.01
+        co_ui_highest_consecutive_two_quarter_wages: 3_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # S = -$0.01 is below zero, leaving H + S = $2,999.99 < C and
+    # H + 3 × S = $2,999.97 < B. WBA = floor(0.60 × $3,000 / 26) = $69,
+    # and B = $3,000 ≥ $2,760. Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Second-highest quarter equals the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_400
+        co_ui_high_quarter_wages: 1_000
+        co_ui_second_high_quarter_wages: 1_000
+        co_ui_highest_consecutive_two_quarter_wages: 2_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Quarters ($1,000, $1,000, $800, $600) give S = H = $1,000.
+    # WBA = floor(0.60 × $2,000 / 26) = $46, and $3,400 ≥ max($2,500, $1,840).
+    # Annual UI is floor(min(26 × $46, $3,400 / 3)) = $1,133.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 46
+    co_ui: 1_133
+
+- name: Second-highest quarter one cent above the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_400
+        co_ui_high_quarter_wages: 1_000
+        co_ui_second_high_quarter_wages: 1_000.01
+        co_ui_highest_consecutive_two_quarter_wages: 2_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # S = $1,000.01 exceeds H = $1,000 by one cent. The WBA remains $46
+    # from floor(0.60 × $2,000 / 26), and $3,400 ≥ max($2,500, $1,840).
+    # Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Base wages equal the two highest nonadjacent quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 1_800
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Quarters ($1,800, $0, $1,200, $0) give B = H + S = $3,000
+    # and C = H = $1,800. WBA = floor(0.60 × $1,800 / 26) = $41,
+    # and $3,000 ≥ max($2,500, $1,640). UI is min(26 × $41, $3,000 / 3) = $1,000.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 41
+    co_ui: 1_000
+
+- name: Base wages one cent below the two highest quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 2_999.99
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 1_800
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # B = $2,999.99 is one cent below H + S = $3,000. The WBA
+    # is floor(0.60 × $1,800 / 26) = $41 and B ≥ max($2,500, $1,640).
+    # Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Base wages equal the high quarter plus three second-highest quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 4_000
+        co_ui_high_quarter_wages: 1_600
+        co_ui_second_high_quarter_wages: 800
+        co_ui_highest_consecutive_two_quarter_wages: 2_400
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Quarters ($1,600, $800, $800, $800) give B = H + 3 × S = $4,000.
+    # WBA = floor(0.60 × $2,400 / 26) = $55, and $4,000 ≥ max($2,500, $2,200).
+    # Annual UI is floor(min(26 × $55, $4,000 / 3)) = $1,333.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 55
+    co_ui: 1_333
+
+- name: Base wages one cent above the high quarter plus three second-highest quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 4_000.01
+        co_ui_high_quarter_wages: 1_600
+        co_ui_second_high_quarter_wages: 800
+        co_ui_highest_consecutive_two_quarter_wages: 2_400
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # B = $4,000.01 is one cent above H + 3 × S = $4,000. The WBA
+    # is floor(0.60 × $2,400 / 26) = $55 and B ≥ max($2,500, $2,200).
+    # Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Zero second-highest quarter with wages beyond the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000.01
+        co_ui_high_quarter_wages: 3_000
+        co_ui_second_high_quarter_wages: 0
+        co_ui_highest_consecutive_two_quarter_wages: 3_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # A nonadjacent $0.01 quarter would give B = $3,000.01, but S = $0
+    # requires B = H = $3,000 and B ≤ H + 3 × S. The WBA from $3,000
+    # is $69 and B ≥ $2,760. Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Highest consecutive pair one cent below the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 1_799.99
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # C = $1,799.99 is one cent below H = $1,800. WBA =
+    # floor(0.60 × $1,799.99 / 26) = $41 and $3,000 ≥ max($2,500, $1,640).
+    # Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Highest consecutive pair equals the two highest quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_600
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 3_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Quarters ($1,800, $1,200, $300, $300) give C = H + S = $3,000.
+    # WBA = floor(0.60 × $3,000 / 26) = $69, and $3,600 ≥ $2,760.
+    # Annual UI is min(26 × $69, $3,600 / 3) = $1,200.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 69
+    co_ui: 1_200
+
+- name: Highest consecutive pair one cent above the two highest quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_600
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 3_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # C = $3,000.01 is one cent above H + S = $3,000. The WBA
+    # is floor(0.60 × $3,000.01 / 26) = $69 and $3,600 ≥ $2,760.
+    # Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Highest consecutive pair equals base wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 3_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Quarters ($1,800, $1,200, $0, $0) give C = B = $3,000.
+    # WBA = floor(0.60 × $3,000 / 26) = $69, and $3,000 ≥ $2,760.
+    # Annual UI is min(26 × $69, $3,000 / 3) = $1,000.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 69
+    co_ui: 1_000
+
+- name: Highest consecutive pair one cent above base wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 3_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # C = $3,000.01 exceeds B = H + S = $3,000 by one cent.
+    # WBA = floor(0.60 × $3,000.01 / 26) = $69 and $3,000 ≥ $2,760.
+    # Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Base wages equal twice the highest consecutive pair
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 4_000
+        co_ui_high_quarter_wages: 1_500
+        co_ui_second_high_quarter_wages: 1_000
+        co_ui_highest_consecutive_two_quarter_wages: 2_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Quarters ($1,500, $500, $1,000, $1,000) give B = 2 × C = $4,000.
+    # WBA = floor(0.60 × $2,000 / 26) = $46, and $4,000 ≥ max($2,500, $1,840).
+    # Annual UI is min(26 × $46, $4,000 / 3) = $1,196.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 46
+    co_ui: 1_196
+
+- name: Base wages one cent above twice the highest consecutive pair
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 4_000.01
+        co_ui_high_quarter_wages: 1_500
+        co_ui_second_high_quarter_wages: 1_000
+        co_ui_highest_consecutive_two_quarter_wages: 2_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # B = $4,000.01 is one cent above 2 × C = $4,000. The WBA
+    # is floor(0.60 × $2,000 / 26) = $46 and B ≥ max($2,500, $1,840).
+    # Wage consistency gates both payments to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Zero consecutive pair with positive wages in two quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 3_000
+        co_ui_high_quarter_wages: 1_800
+        co_ui_second_high_quarter_wages: 1_200
+        co_ui_highest_consecutive_two_quarter_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Nonadjacent quarters of $1,800 and $1,200 give C = $1,800.
+    # Setting C = $0 violates H ≤ C and B ≤ 2 × C. The WBA floor is $25
+    # and $3,000 ≥ max($2,500, $1,000). Both payments are gated to $0.
+    co_ui_monetarily_eligible: false
+    co_ui_weekly_payable: 0
+    co_ui: 0
+
+- name: Four equal high-wage quarters fit despite float32 rounding
+  period: 2026
+  input:
+    people:
+      claimant:
+        co_ui_base_period_wages: 166_666.68
+        co_ui_high_quarter_wages: 41_666.67
+        co_ui_second_high_quarter_wages: 41_666.67
+        co_ui_highest_consecutive_two_quarter_wages: 83_333.34
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: CO
+  output:
+    # Four $41,666.67 quarters give B = $166,666.68. Float32 stores B as
+    # $166,666.6875, which reads as one cent above 4 × H and 2 × C.
+    # The allowed reading error preserves eligibility. The January standard
+    # WBA floors 0.60 × $83,333.34 / 26 to $1,923, capped at $767.
+    # The alternative floors 0.50 × $166,666.68 / 52 to $1,602, capped
+    # at $844. B ≥ 40 × $844 = $33,760. Capping the two highest quarters
+    # at $21,944 leaves $166,666.68 - 2 × $19,722.67 = $127,221.34 of
+    # credits, and $127,221.34 / 3 > 26 × $844, so UI is $21,944.
+    co_ui_monetarily_eligible: true
+    co_ui_weekly_benefit_amount: 844
+    co_ui: 21_944

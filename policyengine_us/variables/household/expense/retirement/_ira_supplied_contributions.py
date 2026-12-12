@@ -17,10 +17,7 @@ def _is_supplied(simulation, name, period):
     if name in simulation.input_variables:
         return True
     keys = getattr(simulation, "_user_input_keys", None) or ()
-    if hasattr(simulation, "_get_visible_branch_names"):
-        branches = set(simulation._get_visible_branch_names())
-    else:
-        branches = {getattr(simulation, "branch_name", "default"), "default"}
+    branches = set(simulation._get_visible_branch_names())
     return any(
         variable == name and branch in branches and set_period == period
         for variable, branch, set_period in keys

@@ -21,3 +21,26 @@
     pell_grant_head_available_income: 0
   output:
     pell_grant_dependent_allowances: 12_040
+
+- name: Case 4, parents' contribution from assets offsets their negative available income.
+  period: 2025
+  input:
+    pell_grant_dependent_other_allowances: 0
+    pell_grant_head_available_income: -10_000
+    pell_grant_contribution_from_assets: 4_000
+  output:
+    # Adjusted available income -10,000 + 4,000 = -6,000 (Formula A line 18),
+    # so line 26 allows 6,000: 11,510 + 6,000 = 17,510.
+    pell_grant_head_adjusted_available_income: -6_000
+    pell_grant_dependent_allowances: 17_510
+
+- name: Case 5, no allowance when the parents' adjusted available income is positive.
+  period: 2025
+  input:
+    pell_grant_dependent_other_allowances: 0
+    pell_grant_head_available_income: -10_000
+    pell_grant_contribution_from_assets: 12_000
+  output:
+    # -10,000 + 12,000 = 2,000 >= 0, so line 26 allows 0: 11,510.
+    pell_grant_head_adjusted_available_income: 2_000
+    pell_grant_dependent_allowances: 11_510
