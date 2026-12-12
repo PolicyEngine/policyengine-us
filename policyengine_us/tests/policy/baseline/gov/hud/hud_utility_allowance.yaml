@@ -268,3 +268,27 @@
     tenant_pays_utilities: true
   output:
     hud_utility_allowance: 0 * 12
+
+- name: The voucher bedroom count limits the Georgia allowance
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    bedrooms: 2
+    hud_voucher_bedrooms: 1
+    hud_has_larger_unit_accommodation: false
+    tenant_pays_utilities: true
+  output:
+    hud_utility_allowance: 183 * 12
+
+- name: A larger-unit accommodation uses the actual Georgia dwelling size
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    bedrooms: 2
+    hud_voucher_bedrooms: 1
+    hud_has_larger_unit_accommodation: true
+    tenant_pays_utilities: true
+  output:
+    hud_utility_allowance: 219 * 12

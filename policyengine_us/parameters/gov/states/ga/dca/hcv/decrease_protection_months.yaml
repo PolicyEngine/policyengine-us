@@ -1,0 +1,12 @@
+description: The Georgia Department of Community Affairs protects a continuing family's payment standard for at least this many months following a decrease in its Housing Choice Voucher schedule.
+values:
+  2024-12-03: 24
+metadata:
+  unit: month
+  period: month
+  label: Georgia DCA voucher payment standard decrease protection period
+  reference:
+    - title: 24 CFR § 982.505(c)(3)
+      href: https://www.law.cornell.edu/cfr/text/24/982.505#c_3
+    - title: "Georgia DCA Administrative Plan, payment standard decreases #page 262-263"
+      href: https://dca.georgia.gov/document/document/administrative-plan-122026/download#page=262

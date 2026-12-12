@@ -94,7 +94,16 @@ size. The Georgia formula requires a county FIPS and ZIP pair from the schedule.
 It excludes portability and special-voucher rows outside the agency's ordinary
 [149-county jurisdiction](https://dca.georgia.gov/housing-choice-voucher/housing-choice-voucher/portability).
 
-The annual output sums the monthly schedule amounts. This represents the
-published rate in each month. An existing family's effective date for a lower
-standard can depend on its HAP contract and reexamination history under
-[24 CFR 982.505(c)](https://www.law.cornell.edu/cfr/text/24/982.505).
+The annual output sums the monthly family standards. Supply the dwelling size
+and the authorized voucher size to select the lower of their two rates. An
+unreported voucher size defaults to the dwelling size. With no reported
+contract start date, the model uses the published rate for a new contract.
+
+For a continuing unchanged contract, the model applies schedule decreases at
+the first reexamination at least two years after the decrease. It assumes timely
+written notice and annual reexaminations on the contract anniversary. An
+additional reported determination date can apply an interim reexamination or
+qualifying gross-rent increase. Supply the actual family standard when an
+individual notice, older schedule, or changes in authorized size affect the
+award. [DCA HCV Administrative Plan](https://dca.georgia.gov/document/document/administrative-plan-122026/download#page=262)
+and [24 CFR 982.505(c)](https://www.law.cornell.edu/cfr/text/24/982.505).

@@ -35,21 +35,15 @@ def nearest_payment_standard_year(year: int) -> int:
 
 
 @lru_cache(maxsize=1)
-def _ga_dca_schedules():
+def ga_dca_schedules():
+    """Georgia DCA schedules in chronological order, keyed by month since January 1970."""
     rates = pd.read_csv(
         FOLDER / "ga_dca_payment_standards.csv",
         dtype={"county_fips": str, "zip_code": str},
     )
     return {
-        month: group.set_index(["county_fips", "zip_code"]).drop(
-            columns="effective_month"
-        )
+        pd.Period(month, freq="M").ordinal: group.set_index(
+            ["county_fips", "zip_code"]
+        ).drop(columns="effective_month")
         for month, group in rates.groupby("effective_month")
     }
-
-
-def ga_dca_schedule(month):
-    """Return the published Georgia DCA schedule in force in the given month."""
-    schedules = _ga_dca_schedules()
-    effective = max((start for start in schedules if start <= month), default=None)
-    return schedules.get(effective)

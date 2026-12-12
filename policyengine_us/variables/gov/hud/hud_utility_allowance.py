@@ -50,7 +50,12 @@ class hud_utility_allowance(Variable):
         # decode to the first-in-state county), so this is the reliable key in
         # both the household and microsimulation paths.
         county_fips = household("county_fips", period)
-        bedrooms = household("bedrooms", period)
+        dwelling_size = household("bedrooms", period)
+        voucher_size = household("hud_voucher_bedrooms", period)
+        accommodation = household("hud_has_larger_unit_accommodation", period)
+        bedrooms = where(
+            accommodation, dwelling_size, min_(dwelling_size, voucher_size)
+        )
         is_sro = household("is_sro", period)
         # SRO units use a dedicated schedule row; other units clip to the
         # published bedroom range (larger units reuse the top bedroom value).
