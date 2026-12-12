@@ -13164,14 +13164,14 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/ri/tax/income/credits/property_tax/ri_property_tax_dependent_railroad_benefits.py
+    - policyengine_us/variables/gov/states/ri/tax/income/credits/property_tax/ri_property_tax_nontaxable_tier_1_railroad_benefits.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10722
   state: ruled
-  note: Ruled for the first reading (statute first). The benefit inputs are net of repayments (box 5), so a dependent's tier
-    1 amount is floored at zero, the closest the inputs come to the gross amount. The head's and spouse's benefits reach
-    household income through federal AGI and the tax-exempt Social Security and tier 1 amounts, which net repayments as
-    line 6a does; following the statute for them needs gross benefits and repayments as separate inputs.
+  note: Ruled for the first reading (statute first). The tier 1 input is net of repayments (box 5), so each member's tier
+    1 amount is floored at zero, the closest the input comes to the gross amount. A claimant's own repayment lowers the
+    taxable benefits in federal AGI, and the title II benefits that AGI leaves out rise by the same amount, so it does not
+    lower household income either.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:
@@ -15855,7 +15855,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10722
   state: ruled
-  note: Ruled for the statute (statute first).
+  note: Ruled for the statute (statute first). Its text was read as in effect from January 1, 2025; earlier editions are not
+    checked.
 - id: us-vt:snap-child-support-deduction
   program: snap
   years:
@@ -16557,12 +16558,14 @@ candidates:
   pe_us:
     follows: statute
     code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_gross_household_income.py
     - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/gross_household_income/sources.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10722
   state: ruled
   note: Ruled for the first reading (statute first). Before PR 10722 PE-US counted every tax unit member's title II
-    benefits and no other income of other members. Line 4d, Social Security benefits "received that are NOT included
+    benefits, tax-exempt interest, workers' compensation and tax-exempt disability benefits, and no other income of a
+    dependent. Line 4d, Social Security benefits "received that are NOT included
     in your Federal Adjusted Gross Income", does not say whose benefits it means.
 - id: us-wv:liheap-income-limit-above-federal-ceiling
   program: liheap

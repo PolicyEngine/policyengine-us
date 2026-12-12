@@ -40,16 +40,7 @@ class md_pension_subtraction_amount(Variable):
         # received as old age, survivors, or disability benefits under the
         # Social Security Act, the Railroad Retirement Act, or both", whether
         # or not federal AGI includes them, so both railroad tiers count.
-        federal_benefits = add(
-            person,
-            period,
-            [
-                "social_security",
-                "railroad_social_security_equivalent_benefits",
-                "taxable_railroad_pension_benefits",
-                "tax_exempt_railroad_pension_benefits",
-            ],
-        )
+        federal_benefits = add(person, period, ["social_security", "railroad_benefits"])
         amount = min_(peninc, max_(0, p.pension.max_amount - federal_benefits))
         # return pension subtraction amount for each eligible person
         return eligible * amount

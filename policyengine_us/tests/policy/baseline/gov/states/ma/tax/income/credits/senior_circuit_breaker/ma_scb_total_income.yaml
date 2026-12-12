@@ -579,3 +579,21 @@
     # 28,500 - 500 - 700 aged exemption - 1,000 dependent exemption = 26,300,
     # as with no dependent income: 20,000 + 3,000 + 5,000 - 1,700.
     ma_scb_total_income: 26_300
+
+- name: Total income adds railroad benefits entered as one total.
+  period: 2024
+  absolute_error_margin: 1
+  input:
+    people:
+      head:
+        age: 70
+        employment_income: 30_000
+        railroad_benefits: 15_000
+    households:
+      household:
+        members: [head]
+        state_code: MA
+  output:
+    # Section 6(k)(1) adds the 15,000 to 30,000 of Massachusetts AGI, and the
+    # 700 aged exemption comes off: 44,300.
+    ma_scb_total_income: 44_300

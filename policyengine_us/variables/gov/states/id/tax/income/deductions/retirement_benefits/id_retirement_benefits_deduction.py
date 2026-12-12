@@ -24,15 +24,7 @@ class id_retirement_benefits_deduction(Variable):
         # Line 8b
         # Railroad Retirement Act benefits received, taxable or not:
         # Form RRB-1099 box 5 plus Form RRB-1099-R box 7 (63-3022A(3)).
-        railroad_benefits = add(
-            person,
-            period,
-            [
-                "railroad_social_security_equivalent_benefits",
-                "taxable_railroad_pension_benefits",
-                "tax_exempt_railroad_pension_benefits",
-            ],
-        )
+        railroad_benefits = person("railroad_benefits", period)
         # Line 8c
         # Social Security retirement benefits received
         ss_retirement = person("social_security_retirement", period)

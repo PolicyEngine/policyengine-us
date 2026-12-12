@@ -138,3 +138,63 @@
     # As with title II benefits, the child's 5,000 of tier 1 benefits are the
     # child's own: 20,000.
     wv_gross_household_income: 20_000
+
+- name: A dependent's workers' compensation does not lower the claimant's credit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+        real_estate_taxes: 1_000
+      child:
+        age: 18
+        workers_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # 11-21-23(a) and (d)(1): the parent's federal AGI of 20,000. The child's
+    # 5,000 of workers' compensation is the child's own.
+    wv_gross_household_income: 20_000
+    # 1,000 - 4% x 20,000 = 200. Counting the child's 5,000 would give
+    # 1,000 - 4% x 25,000 = 0.
+    wv_homestead_excess_property_tax_credit: 200
+
+- name: The spouse's listed amounts count and a dependent's do not.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 60
+        employment_income: 20_000
+      spouse:
+        age: 60
+        tax_exempt_interest_income: 300
+        workers_compensation: 1_000
+        disability_benefits: 2_000
+        tax_exempt_disability_benefits: 2_000
+      dependent:
+        age: 18
+        tax_exempt_interest_income: 400
+        workers_compensation: 5_000
+        disability_benefits: 3_000
+        tax_exempt_disability_benefits: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: WV
+  output:
+    # 20,000 of AGI + the spouse's 300 + 1,000 + 2,000.
+    wv_gross_household_income: 23_300

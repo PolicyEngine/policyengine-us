@@ -115,3 +115,15 @@
   output:
     # Worksheet 13A, line 3 counts all $17,000. Line 4: 41,200 - 17,000.
     md_pension_subtraction_amount: 24_200
+
+- name: Railroad retirement benefits entered as one total reduce the pension exclusion
+  period: 2025
+  input:
+    is_tax_unit_dependent: false
+    age: 70
+    taxable_pension_income: 60_000
+    railroad_benefits: 20_000
+    state_code: MD
+  output:
+    # Worksheet 13A, line 4: 41,200 - 20,000.
+    md_pension_subtraction_amount: 21_200
