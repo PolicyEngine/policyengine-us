@@ -71,42 +71,47 @@ def projection_on(parameters, period):
 
 
 def plain_period(period):
-    """``period`` as core reads it (``period()``), rebuilt from plain copies
-    of its unit, first day and size, so the hook's arithmetic on it runs none
-    of the caller's own methods; or None where it has no such copy: core
-    refuses to read it, its unit is not a string, its first day is not three
-    whole numbers a date can hold, or its size is neither a float nor a whole
-    number. A size that is a whole float becomes that whole number, as core's
-    own arithmetic counts it."""
+    """``period`` as core reads it (``period()``), rebuilt from plain copies,
+    so the hook's arithmetic on it runs none of the caller's own methods: its
+    unit as a plain string, its first day as plain whole numbers, and its
+    size as a plain whole number or float. A unit that is not a string copies
+    as ``"unknown"``, a unit core does not define; a whole float size copies
+    as its whole number, as core's own arithmetic counts it; a size that is
+    neither a whole number nor a float copies as NaN, which no calendar shape
+    has. None where core refuses to read the period, or where its first day
+    is not three whole numbers a date can hold: the switch has no value to
+    read there."""
     try:
         period = to_period(period)
         if tuple.__len__(period) != 3:
             return None
         unit, start, size = (tuple.__getitem__(period, index) for index in range(3))
-        if not isinstance(unit, str) or not isinstance(start, tuple):
-            return None
-        if tuple.__len__(start) != 3:
+        if not isinstance(start, tuple) or tuple.__len__(start) != 3:
             return None
         year, month, day = (
             operator.index(tuple.__getitem__(start, index)) for index in range(3)
         )
         date(year, month, day)
-        if isinstance(size, float):
-            size = float.__float__(size)
-            if size.is_integer():
-                size = int(size)
-        else:
-            size = operator.index(size)
-        return Period((str.__str__(unit), Instant((year, month, day)), size))
     except Exception:
         return None
+    unit = str.__str__(unit) if isinstance(unit, str) else "unknown"
+    if isinstance(size, float):
+        size = float.__float__(size)
+        if size.is_integer():
+            size = int(size)
+    else:
+        try:
+            size = operator.index(size)
+        except Exception:
+            size = float("nan")
+    return Period((unit, Instant((year, month, day)), size))
 
 
 def projection_on_at_start(simulation, period):
     """The switch on the first day of ``period``, read once and untraced: a
-    check of the run, not a read by the formula being traced. A period with
-    no plain copy (``plain_period``) has it off: the hook leaves the call to
-    core unexamined."""
+    check of the run, not a read by the formula being traced. A period
+    without a first day to copy (``plain_period``) has it off, as one whose
+    first day no date can hold does in ``projection_on``."""
     period = plain_period(period)
     if period is None:
         return False
@@ -126,8 +131,8 @@ def switch_change_after_january_1(simulation, period):
     on each of the switch's dates and the day before it, so a change on any
     day counts, and neither a date that sets the value already in effect nor
     an entry core never reads (one another entry for the same date shadows)
-    does. A tree without the switch, and a period with no plain copy
-    (``plain_period``), which includes one whose first day no date can hold,
+    does. A tree without the switch, and a period without a first day to
+    copy (``plain_period``), such as one whose first day no date can hold,
     have no change. Nor does a period whose last calendar year the scan
     cannot bound (``last_year_scanned``). A period that ends after 9999 is
     scanned through 9999. Only the plain copy's dates are computed.

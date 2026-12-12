@@ -540,12 +540,15 @@ def check_option_request(period, *, divide):
     calendar months from a month's first day, or one or more whole calendar
     years from January 1. Core then calculates each calendar year they fall
     in, which the request row judges as usual, or raises its own error for a
-    shape it does not divide or sum, as on main."""
+    shape it does not divide or sum, as on main. A size that is not a whole
+    number, such as a year and a half, is none of these."""
     period = to_period(period)
     start = period.start
     months = period.unit == MONTH and start.day == 1
     years = period.unit == YEAR and start.month == 1 and start.day == 1
-    sized = period.size == 1 if divide else period.size >= 1
+    sized = type(period.size) is int and (
+        period.size == 1 if divide else period.size >= 1
+    )
     if not ((months or years) and sized):
         _refuse(
             "a calculate_divide request for one whole calendar month from its "

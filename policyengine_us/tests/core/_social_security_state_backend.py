@@ -815,9 +815,16 @@ class Backend:
         # gate's own imports are supplied here, since only its definitions
         # run.
         gate = {
+            "operator": operator,
             "date": date,
             "timedelta": timedelta,
             "ParameterNotFoundError": ParameterNotFoundError,
+            "DAY": periods.DAY,
+            "ETERNITY": periods.ETERNITY,
+            "MONTH": periods.MONTH,
+            "YEAR": periods.YEAR,
+            "Instant": periods.Instant,
+            "Period": Period,
             "to_period": as_period,
             "_untraced": core_simulation._untraced,
         }
@@ -838,6 +845,7 @@ class Backend:
             NpEncoder=core_simulation.NpEncoder,
             STAGE1_WATCHED=gate["WATCHED"],
             STAGE1_SWITCH_READERS=gate["SWITCH_READERS"],
+            plain_period=gate["plain_period"],
             projection_on_at_start=gate["projection_on_at_start"],
             switch_change_after_january_1=gate["switch_change_after_january_1"],
             switch_ever_on=gate["switch_ever_on"],

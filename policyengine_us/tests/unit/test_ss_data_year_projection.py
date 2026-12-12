@@ -205,6 +205,8 @@ def test_a_switch_change_counts_only_in_years_a_period_reaches():
         "minus one month": ("month", (2028, 1, 1), -1),
         "an infinite number of months": ("month", (2030, 1, 1), float("inf")),
         "a month and a half": ("month", (2030, 1, 1), 1.5),
+        "a size that is not a number": ("year", (2030, 1, 1), "1"),
+        "a unit that is not a string": (1, (2030, 1, 1), 1),
     }
     for case, (unit, start, size) in unbounded.items():
         assert change(simulation, Unended((unit, Instant(start), size))) is None, case

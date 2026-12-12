@@ -1294,8 +1294,8 @@ def _install_stage1_check(CoreSimulation):
     beneath exactly as made; one it would not bind is passed on unchecked,
     once the binder's error is handled, so the wrapper's own error leaves
     alone. With the switch off at every date this is a bind and a read of
-    the switch's dates, and nothing of the name or period is read
-    (``_examined``)."""
+    the switch's dates, and nothing of the name or period is read; nor is
+    anything but a genuine core simulation (``_examined``)."""
     inner = CoreSimulation._calculate
 
     @wraps(inner)
@@ -1305,7 +1305,7 @@ def _install_stage1_check(CoreSimulation):
         except TypeError:
             bound = None
         if bound is not None:
-            examined = _examined(*bound)
+            examined = _examined(CoreSimulation, *bound)
             if examined is not None and _check_or_pass(bound[0], *examined):
                 from policyengine_us.tools.social_security.data_year_projection import (
                     check_stage1_contract,
@@ -1319,24 +1319,28 @@ def _install_stage1_check(CoreSimulation):
         setattr(
             CoreSimulation,
             method,
-            _check_as_asked(getattr(CoreSimulation, method), divide),
+            _check_as_asked(getattr(CoreSimulation, method), divide, CoreSimulation),
         )
 
 
-def _examined(simulation, name, period):
+def _examined(core, simulation, name, period):
     """``(variable, period)`` for a call the hook examines, or None: the name
     of the variable core calculates for ``name`` where its formula reads the
     switch, and ``period`` rebuilt from plain copies (``plain_period``).
 
-    Nothing of ``name`` or ``period`` is read unless the switch is on at some
-    date (``switch_ever_on``), so with it off at every date a call reaches
-    the method beneath as made, whatever its arguments do. The name is then
-    found by core's own lookup (``variables.get``), so the hook reads a name
-    as core does wherever that lookup gives the same answer twice. A name
-    that lookup cannot take, and a period with no plain copy, go to core
+    The hook reads only a genuine core simulation, an instance of ``core``
+    (core's ``Simulation``) by its type, and nothing of ``name`` or
+    ``period`` unless the switch is on at some date (``switch_ever_on``), so
+    with it off at every date a call reaches the method beneath as made,
+    whatever its name and period do. The variable is then found once, by core's
+    own lookup (``get_variable``), and only its own name is compared with
+    the variables that read the switch, so the hook reads a name as core
+    does wherever that lookup gives the same answer twice. A name that
+    lookup cannot take, and a period without a first day to copy, go to core
     unexamined: core answers them, or raises its own error, as on main."""
     if (
-        period is None
+        not issubclass(type(simulation), core)
+        or period is None
         or not _enabled(simulation)
         # A loader routes public amounts to their source after storing
         # them; nothing is checked until they have moved.
@@ -1345,11 +1349,11 @@ def _examined(simulation, name, period):
     ):
         return None
     try:
-        variable = simulation.tax_benefit_system.variables.get(name)
+        variable = simulation.tax_benefit_system.get_variable(name)
     except Exception:
         return None
     found = getattr(variable, "name", None)
-    if found not in STAGE1_SWITCH_READERS:
+    if type(found) is not str or found not in STAGE1_SWITCH_READERS:
         return None
     period = plain_period(period)
     return None if period is None else (found, period)
@@ -1419,7 +1423,7 @@ def _as_core_binds(self, variable_name, period=None, decode_enums=False):
     return self, variable_name, period
 
 
-def _check_as_asked(inner, divide):
+def _check_as_asked(inner, divide, core):
     """Wrap ``calculate_divide`` (``divide``) or ``calculate_add``, which can
     turn the period asked for into calendar years before ``_calculate`` sees
     it, so the switch-date scan covers every calendar year the period as
@@ -1429,7 +1433,8 @@ def _check_as_asked(inner, divide):
     would not bind is passed on unchecked, once the binder's error is
     handled, so core's own error leaves alone. With the switch off at every
     date this is a bind and a read of the switch's dates, and nothing of the
-    name or period is read (``_examined``)."""
+    name or period is read; nor is anything but a genuine instance of
+    ``core``, core's ``Simulation`` (``_examined``)."""
 
     @wraps(inner)
     def option(*args, **kwargs):
@@ -1438,7 +1443,7 @@ def _check_as_asked(inner, divide):
         except TypeError:
             bound = None
         if bound is not None:
-            examined = _examined(*bound)
+            examined = _examined(core, *bound)
             if examined is not None and _check_or_pass(bound[0], *examined):
                 from policyengine_us.tools.social_security.data_year_projection import (
                     check_option_request,

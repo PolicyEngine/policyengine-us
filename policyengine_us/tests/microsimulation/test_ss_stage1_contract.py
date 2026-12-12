@@ -14,6 +14,7 @@ case made.
 import collections
 import gc
 import re
+from contextlib import contextmanager
 
 import numpy as np
 import pandas as pd
@@ -816,7 +817,7 @@ def test_a_divide_or_add_of_another_period_is_not_checked_with_the_switch_off(
 
 
 # Requests of other sizes: two months from a month's first day divided, and
-# no years or minus one year added.
+# no years, minus one year or a year and a half added.
 OTHER_SIZES = {
     "two months divided": (
         lambda simulation: simulation.calculate_divide(PREFIX, "month:2029-07:2")
@@ -832,13 +833,19 @@ OTHER_SIZES = {
             collections.UserString(PREFIX), "year:2029:0"
         )
     ),
+    "a year and a half added": (
+        lambda simulation: simulation.calculate_add(
+            PREFIX, Period(("year", Instant((2029, 1, 1)), 1.5))
+        )
+    ),
 }
 
 
 @pytest.mark.parametrize("entry", OTHER_SIZES)
 def test_a_divide_or_add_of_another_size_raises(switched_system, entry):
-    """Core would refuse the divide with its own error and sum the adds to
-    zero."""
+    """Core would refuse the divide with its own error, sum the adds of no
+    years or minus one year to zero, and refuse a year and a half with its
+    own error."""
     with pytest.raises(Stage1InputError, match="whole calendar months"):
         run(switched_system, [record()], OTHER_SIZES[entry])
 
@@ -1268,6 +1275,133 @@ def drawn_periods():
         st.sampled_from((2029.5, (2029,))),
         built,
     )
+
+
+# Special methods a spy leaves unrecorded: those that build, describe or
+# pickle it, and its class.
+UNSPIED = frozenset(
+    {
+        "__class__",
+        "__class_getitem__",
+        "__delattr__",
+        "__dir__",
+        "__getattribute__",
+        "__getnewargs__",
+        "__getstate__",
+        "__init__",
+        "__init_subclass__",
+        "__new__",
+        "__reduce__",
+        "__reduce_ex__",
+        "__setattr__",
+        "__sizeof__",
+        "__subclasshook__",
+    }
+)
+SPIED = []
+
+
+def spy(kind, base):
+    """A subclass of ``base`` whose instances record in ``SPIED`` each
+    attribute read and each special method run on them."""
+
+    def recorded(attribute):
+        method = getattr(base, attribute)
+
+        def record(self, *args, **kwargs):
+            SPIED.append((kind, attribute))
+            return method(self, *args, **kwargs)
+
+        return record
+
+    namespace = {
+        attribute: recorded(attribute)
+        for attribute in dir(base)
+        if attribute.startswith("__")
+        and attribute not in UNSPIED
+        and callable(getattr(base, attribute))
+    }
+
+    def getattribute(self, attribute):
+        SPIED.append((kind, attribute))
+        return base.__getattribute__(self, attribute)
+
+    namespace["__getattribute__"] = getattribute
+    return type(f"Spied{base.__name__}", (base,), namespace)
+
+
+class Whole:
+    """A whole number by its own ``__index__``, which reading it as one
+    runs."""
+
+    def __index__(self):
+        return 1
+
+
+@contextmanager
+def answered_by(hooked, stand_in):
+    """``hooked`` with ``stand_in`` as the method beneath it."""
+    cell = hooked.__closure__[hooked.__code__.co_freevars.index("inner")]
+    inner = cell.cell_contents
+    cell.cell_contents = stand_in
+    try:
+        yield
+    finally:
+        cell.cell_contents = inner
+
+
+@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
+def test_with_the_switch_off_on_every_date_a_hook_reads_nothing_of_a_call(method):
+    """With the switch off on every date, each hook passes a call to the
+    method beneath it without reading its name or period, and reads nothing
+    of an object other than a core simulation given as the simulation: spies
+    of the name, of the period built and as a string, and of that object
+    record no attribute read and no special method, and the method beneath
+    receives the very objects passed, positional or by keyword. The period's
+    size is a spy too, read as a whole number only through its own
+    ``__index__``."""
+    from policyengine_us import Simulation
+
+    spied_string = spy("name or period", str)
+    spied_period = spy("period", Period)
+    spied_object = spy("simulation", object)
+    spied_size = spy("size", Whole)
+    hooked = stage1_hook(method)
+    received = []
+
+    def stand_in(*args, **kwargs):
+        received.append((args, kwargs))
+        return received
+
+    simulation = Simulation(situation=situation(PUBLIC_2029))
+    try:
+        for given in (simulation, spied_object()):
+            for period in (
+                spied_period(("year", Instant((2029, 1, 1)), spied_size())),
+                spied_string("2029"),
+            ):
+                name = spied_string(PREFIX)
+                for args, kwargs in (
+                    ((given, name, period), {}),
+                    ((given,), {"variable_name": name, "period": period}),
+                ):
+                    SPIED.clear()
+                    received.clear()
+                    with answered_by(hooked, stand_in):
+                        result = hooked(*args, **kwargs)
+                    reads = list(SPIED)
+                    assert reads == []
+                    assert result is received and len(received) == 1
+                    passed_args, passed_kwargs = received[0]
+                    assert len(passed_args) == len(args)
+                    assert all(a is b for a, b in zip(passed_args, args))
+                    assert sorted(passed_kwargs) == sorted(kwargs)
+                    assert all(passed_kwargs[key] is kwargs[key] for key in kwargs)
+    finally:
+        SPIED.clear()
+        received.clear()
+        del simulation
+        gc.collect()
 
 
 # Calls as callers make them, each ``call(function, simulation, name,
