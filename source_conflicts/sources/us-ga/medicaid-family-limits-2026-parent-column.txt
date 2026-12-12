@@ -1,0 +1,17 @@
+Source: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+Extraction: First three columns of the 2026 Income Limits table, extracted from the Georgia DFCS Medicaid Policy Manual HTML.
+
+Family Size | Parent / Caretaker with Children | Plus 5%
+1 | 310 | 376
+2 | 457 | 546
+3 | 551 | 662
+4 | 653 | 787
+5 | 752 | 909
+6 | 826 | 1006
+7 | 903 | 1106
+8 | 970 | 1196
+9 | 1034 | 1283
+10 | 1113 | 1385
+11 | 1194 | 1489
+12 | 1244 | 1562
+For each additional member, add: | $150 | $173
