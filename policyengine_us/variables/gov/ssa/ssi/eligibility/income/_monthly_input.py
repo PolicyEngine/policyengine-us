@@ -19,7 +19,8 @@ def monthly_input(person, period, name):
     # this record, so the adapter calls the holder's private one.
     holder._record_store(period, next_sequence_number())
 
-    abolished = simulation.tax_benefit_system.parameters(period).gov.abolitions[name]
+    abolitions = simulation.tax_benefit_system.parameters(period).gov.abolitions
+    abolished = name in abolitions and abolitions[name]
     if (
         holder.variable.is_neutralized
         or abolished
