@@ -33,7 +33,7 @@ class medicare_cost(Variable):
         # Premium offsets to Medicare program cost. Use the enrollment-gated
         # gross Part B premium before MSP offsets so MSP support does not
         # inflate Medicare's value.
-        part_a_premium = person("base_part_a_premium", period)
+        part_a_premium = person("gross_medicare_part_a_premium_if_enrolled", period)
         part_b_premium = person("gross_medicare_part_b_premium_if_enrolled", period)
         # The spending includes Part D averaged over every Medicare enrollee,
         # and enrollee premiums finance part of it. Subtract the Part D

@@ -19,7 +19,7 @@ class msp_benefit_value(Variable):
         category = person("msp_category", period)
 
         # Get premiums (automatically disaggregated from annual to monthly)
-        part_a_premium = person("base_part_a_premium", period)
+        part_a_premium = person("gross_medicare_part_a_premium_if_enrolled", period)
         part_b_premium = person("base_part_b_premium", period)
 
         # Benefit depends on category:
@@ -30,12 +30,7 @@ class msp_benefit_value(Variable):
         is_slmb = category == MSPCategory.SLMB
         is_qi = category == MSPCategory.QI
 
-        # A premium is paid only for a person enrolled in Medicare, as in
-        # msp_part_a_premium_coverage and msp_part_b_premium_coverage.
-        enrolled = person("medicare_enrolled", period.this_year)
-
-        return enrolled * (
-            is_qmb * (part_a_premium + part_b_premium)
-            + is_slmb * part_b_premium
-            + is_qi * part_b_premium
+        part_b_enrolled = person("medicare_part_b_enrolled", period.this_year)
+        return is_qmb * part_a_premium + (
+            (is_qmb | is_slmb | is_qi) * part_b_enrolled * part_b_premium
         )

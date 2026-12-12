@@ -27,7 +27,7 @@ class msp_part_b_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_enrolled", period)
+        enrolled = person("medicare_part_b_enrolled", period)
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
         )
@@ -41,10 +41,17 @@ class msp_part_b_premium_coverage(Variable):
         for month in period.get_subperiods(MONTH):
             income_eligible = person("msp_income_eligible", month)
             asset_eligible = person("msp_asset_eligible", month)
+            # QMB can initiate Part A buy-in. SLMB and QI require existing Part A.
+            part_a = person("medicare_part_a_enrolled", month)
+            qmb = person("is_qmb_eligible", month)
             eligible_for_coverage = (
-                enrolled & income_eligible & asset_eligible & immigration_eligible
+                enrolled
+                & income_eligible
+                & asset_eligible
+                & immigration_eligible
+                & (part_a | qmb)
             )
-            monthly_coverage += where(
+            monthly_coverage = monthly_coverage + where(
                 eligible_for_coverage,
                 monthly_standard_premium,
                 0,
