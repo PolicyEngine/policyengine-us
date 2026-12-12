@@ -19,5 +19,5 @@ class mi_fip_countable_income_for_eligibility(Variable):
     # Line 8: All countable unearned income (gross, no deductions per BEM 503)
     adds = [
         "mi_fip_countable_earned_income_for_eligibility",
-        "tanf_gross_unearned_income",
+        "mi_fip_countable_unearned_income_person",
     ]

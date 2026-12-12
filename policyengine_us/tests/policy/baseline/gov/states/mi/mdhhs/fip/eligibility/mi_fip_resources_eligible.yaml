@@ -45,3 +45,19 @@
     spm_unit_cash_assets: 10_000
   output:
     mi_fip_resources_eligible: 0
+
+- name: Only assets of the certified child count when the parent receives SSI
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, ssi: 800, bank_account_assets: 1500}
+      child: {age: 5, bank_account_assets: 14000}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    # BEM 210 p. 8 and BEM 400 p. 5: $15,500 - $1,500 = $14,000 <= $15,000.
+    mi_fip_resources_eligible: true
+    mi_fip_eligible: true
+    mi_fip: 187
