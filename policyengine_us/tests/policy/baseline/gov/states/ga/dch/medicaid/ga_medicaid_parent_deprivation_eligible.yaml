@@ -174,3 +174,41 @@
       home: {members: [parent, spouse, child], state_code: GA}
   output:
     is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Georgia accepts a parent's reported disability as proof of incapacity without the Georgia incapacity flag.
+  period: 2026
+  input:
+    people:
+      # The other parent works over 100 hours and no principal earner is
+      # named, so the unemployment route fails and only incapacity applies.
+      person1: {age: 39, monthly_hours_worked: 0, is_disabled: true}
+      person2: {age: 37, monthly_hours_worked: 130, is_disabled: false}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    ga_medicaid_parent_is_incapacitated: [true, false, false]
+    ga_medicaid_parent_deprivation_eligible: [true, true, false]
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Georgia accepts a parent's Social Security disability benefits as proof of incapacity without a reported disability.
+  period: 2026
+  input:
+    people:
+      # SSA Monthly Statistical Snapshot, October 2026, Table 2: disabled
+      # workers average $1,639.28 a month; 1,639.28 * 12 = 19,671.36.
+      # The other parent works over 100 hours and no principal earner is
+      # named, so the unemployment route fails and only incapacity applies.
+      person1: {age: 39, monthly_hours_worked: 0, is_disabled: false, social_security_disability: 19_671.36}
+      person2: {age: 37, monthly_hours_worked: 130, is_disabled: false}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    ga_medicaid_parent_is_incapacitated: [true, false, false]
+    ga_medicaid_parent_deprivation_eligible: [true, true, false]
+    is_parent_for_medicaid_nfc: [true, true, false]
