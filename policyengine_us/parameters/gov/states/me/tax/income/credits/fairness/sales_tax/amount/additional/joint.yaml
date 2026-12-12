@@ -12,6 +12,8 @@ brackets:
       2025-01-01: 35
       # (175 + 25) x 1.279 = 255.80, rounded down to 255, less the 220 base.
       2026-01-01: 35
+      # (175 + 25) x 1.318 = 263.60, rounded down to 260, less the 230 base.
+      2027-01-01: 30
   - threshold:
       2021-01-01: 2
     amount:
@@ -20,6 +22,8 @@ brackets:
       2025-01-01: 65
       # (175 + 50) x 1.279 = 287.78, rounded down to 285, less the 220 base.
       2026-01-01: 65
+      # (175 + 50) x 1.318 = 296.55, rounded down to 295, less the 230 base.
+      2027-01-01: 65
 
 metadata:
   unit: currency-USD
@@ -41,6 +45,8 @@ metadata:
       href: https://legislature.maine.gov/statutes/36/title36sec5403.html
     - title: Maine Revenue Services, 2026 Individual Income Tax Rates
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf#page=1
+    - title: Maine Revenue Services, 2027 Individual Income Tax Rates
+      href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2027.pdf
   period: year
   label: Maine sales tax fairness credit joint additional amount
   type: single_amount

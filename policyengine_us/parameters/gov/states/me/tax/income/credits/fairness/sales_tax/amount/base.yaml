@@ -7,6 +7,8 @@ SINGLE:
     2025-01-01: 155
     # 2026: 125 x 1.279 = 159.88, rounded down to a multiple of $5, is 155,
     # which uprating the 2025 value already gives.
+    # 125 x 1.318 = 164.75, rounded down to a multiple of $5.
+    2027-01-01: 160
 JOINT:
   values:
     2021-01-01: 180
@@ -16,6 +18,8 @@ JOINT:
     2025-01-01: 215
     # 175 x 1.279 = 223.83, rounded down to a multiple of $5.
     2026-01-01: 220
+    # 175 x 1.318 = 230.65, rounded down to a multiple of $5.
+    2027-01-01: 230
 SEPARATE:
   values:
     2021-01-01: 0
@@ -28,6 +32,8 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 215
     # 175 x 1.279 = 223.83, rounded down to a multiple of $5.
     2026-01-01: 220
+    # 175 x 1.318 = 230.65, rounded down to a multiple of $5.
+    2027-01-01: 230
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 180
@@ -37,6 +43,8 @@ SURVIVING_SPOUSE:
     2025-01-01: 215
     # 175 x 1.279 = 223.83, rounded down to a multiple of $5.
     2026-01-01: 220
+    # 175 x 1.318 = 230.65, rounded down to a multiple of $5.
+    2027-01-01: 230
 metadata:
   propagate_metadata_to_children: true
   uprating:
@@ -67,6 +75,8 @@ metadata:
     href: https://legislature.maine.gov/statutes/36/title36sec5402.html
   - title: Maine Revenue Services, 2026 Individual Income Tax Rates
     href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf#page=1
+  - title: Maine Revenue Services, 2027 Individual Income Tax Rates
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2027.pdf
   period: year
   label: Maine sales tax fairness credit base amount
   breakdown:

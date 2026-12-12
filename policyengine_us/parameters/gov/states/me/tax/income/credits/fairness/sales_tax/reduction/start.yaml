@@ -40,6 +40,8 @@ metadata:
     href: https://legislature.maine.gov/statutes/36/title36sec5402.html
   - title: Maine Revenue Services, 2026 Individual Income Tax Rates
     href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf#page=1
+  - title: Maine Revenue Services, 2027 Individual Income Tax Rates
+    href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2027.pdf
   breakdown:
   - filing_status
 SINGLE:
@@ -51,6 +53,8 @@ SINGLE:
     2025-01-01: 25_450
     # 20,000 x 1.303 = 26,060, rounded down to a multiple of $50.
     2026-01-01: 26_050
+    # 20,000 x 1.343 = 26,860, rounded down to a multiple of $50.
+    2027-01-01: 26_850
 SEPARATE:
   values:
     2021-01-01: 0
@@ -63,6 +67,8 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 38_200
     # 30,000 x 1.303 = 39,090, rounded down to a multiple of $50.
     2026-01-01: 39_050
+    # 30,000 x 1.343 = 40,290, rounded down to a multiple of $50.
+    2027-01-01: 40_250
 JOINT:
   values:
     2021-01-01: 42_700
@@ -72,6 +78,8 @@ JOINT:
     2025-01-01: 50_950
     # 40,000 x 1.303 = 52,120, rounded down to a multiple of $50.
     2026-01-01: 52_100
+    # 40,000 x 1.343 = 53,720, rounded down to a multiple of $50.
+    2027-01-01: 53_700
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 42_700
@@ -81,3 +89,5 @@ SURVIVING_SPOUSE:
     2025-01-01: 50_950
     # 40,000 x 1.303 = 52,120, rounded down to a multiple of $50.
     2026-01-01: 52_100
+    # 40,000 x 1.343 = 53,720, rounded down to a multiple of $50.
+    2027-01-01: 53_700

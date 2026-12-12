@@ -1,0 +1,194 @@
+- name: Case 1, single filer with no income.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: SINGLE
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 125 x 1.318 = 164.75, rounded down to 160.
+    me_sales_tax_fairness_credit: 160
+
+- name: Case 2, single filer at the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: SINGLE
+    me_sales_and_property_tax_fairness_credit_income: 26_850
+  output:
+    # 26,850 - 26,850 = 0 excess. Credit = 160.
+    me_sales_tax_fairness_credit: 160
+
+- name: Case 3, single filer one dollar over the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: SINGLE
+    me_sales_and_property_tax_fairness_credit_income: 26_851
+  output:
+    # 160 - 10 x ceil(1 / 500) = 150.
+    me_sales_tax_fairness_credit: 150
+
+- name: Case 4, joint filers with no dependents.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: JOINT
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 175 x 1.318 = 230.65, rounded down to 230.
+    me_sales_tax_fairness_credit: 230
+
+- name: Case 5, joint filers with one dependent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 1
+    filing_status: JOINT
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 230 + 30 = 260.
+    me_sales_tax_fairness_credit: 260
+
+- name: Case 6, joint filers with two dependents.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 2
+    filing_status: JOINT
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 230 + 65 = 295.
+    me_sales_tax_fairness_credit: 295
+
+- name: Case 7, joint filers at the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: JOINT
+    me_sales_and_property_tax_fairness_credit_income: 53_700
+  output:
+    # 53,700 - 53,700 = 0 excess. Credit = 230.
+    me_sales_tax_fairness_credit: 230
+
+- name: Case 8, joint filers one dollar over the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: JOINT
+    me_sales_and_property_tax_fairness_credit_income: 53_701
+  output:
+    # 230 - 20 x ceil(1 / 1,000) = 210.
+    me_sales_tax_fairness_credit: 210
+
+- name: Case 9, head of household with no dependents.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: HEAD_OF_HOUSEHOLD
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 175 x 1.318 = 230.65, rounded down to 230.
+    me_sales_tax_fairness_credit: 230
+
+- name: Case 10, head of household with two dependents.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 2
+    filing_status: HEAD_OF_HOUSEHOLD
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 230 + 30 = 260.
+    me_sales_tax_fairness_credit: 260
+
+- name: Case 11, head of household with three dependents.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 3
+    filing_status: HEAD_OF_HOUSEHOLD
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 230 + 65 = 295.
+    me_sales_tax_fairness_credit: 295
+
+- name: Case 12, head of household at the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: HEAD_OF_HOUSEHOLD
+    me_sales_and_property_tax_fairness_credit_income: 40_250
+  output:
+    # 40,250 - 40,250 = 0 excess. Credit = 230.
+    me_sales_tax_fairness_credit: 230
+
+- name: Case 13, head of household one dollar over the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: HEAD_OF_HOUSEHOLD
+    me_sales_and_property_tax_fairness_credit_income: 40_251
+  output:
+    # 230 - 15 x ceil(1 / 750) = 215.
+    me_sales_tax_fairness_credit: 215
+
+- name: Case 14, surviving spouse with one dependent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 1
+    filing_status: SURVIVING_SPOUSE
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 230 + 30 = 260.
+    me_sales_tax_fairness_credit: 260
+
+- name: Case 15, surviving spouse with two dependents.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 2
+    filing_status: SURVIVING_SPOUSE
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # 230 + 65 = 295.
+    me_sales_tax_fairness_credit: 295
