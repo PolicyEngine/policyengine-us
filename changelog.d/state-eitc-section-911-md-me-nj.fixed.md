@@ -1,0 +1,1 @@
+Apply the federal Form 2555 bar to Maryland and Maine’s childless earned income tax credits. Apply the federal marital test in Maryland, use the federal 2021 age rules and income table for New Jersey’s age expansion, and base New Jersey’s regular match on allowable federal credit.

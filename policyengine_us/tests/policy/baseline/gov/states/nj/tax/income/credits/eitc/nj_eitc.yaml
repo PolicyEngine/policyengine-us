@@ -943,3 +943,350 @@
     nj_childless_eitc_age_eligible: true
     nj_eitc: 240
 
+
+# P.L. 2021, c.130, section 1a(4): the age path pays 40% of the federal
+# childless maximum only to a filer "ineligible to claim the federal earned
+# income tax credit due to age requirements" who meets "all qualifications,
+# except for the minimum or maximum age". 2025 childless figures: maximum
+# $649, phase-in 7.65%, phase-out from $10,620 at 7.65% (Rev. Proc. 2024-40).
+- name: New Jersey matches the allowable federal EITC when a filer omits it from the federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: false
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # N.J.S.A. 54A:4-7a.(1) bases the match on the amount that would be
+    # allowed. The schedule gives $5,000 x 7.65% = $382.50. NJ pays 40%.
+    eitc: 0
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 153
+
+- name: A childless filer in the federal age range without an SSN gets no New Jersey EITC.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: A childless filer below the federal minimum age without an SSN gets no New Jersey EITC.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 20
+        employment_income: 5_000
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: A childless filer below the federal minimum age with unearned income under the federal AGI limit gets the age-path amount.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 20
+        employment_income: 1_000
+        unemployment_compensation: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # AGI $13,000 is below the $19,104 limit. The reduction, 7.65% x
+    # ($13,000 - $10,620) = $182.07, exceeds the $76.50 phase-in amount but
+    # not the $649 maximum, so the recomputed federal credit is $76.50 > 0.
+    # 40% of $649.
+    eitc: 0
+    nj_eitc: 259.6
+
+- name: A childless filer in the federal age range with the same income gets 40% of the federal EITC.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000
+        unemployment_compensation: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # min($76.50, $649 - $182.07) = $76.50; 40% = $30.60.
+    eitc: 76.5
+    nj_eitc: 30.6
+
+- name: A childless filer below the federal minimum age with AGI over the federal limit gets no New Jersey EITC.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 20
+        employment_income: 1_000
+        unemployment_compensation: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # AGI $21,000 exceeds the $19,104 limit.
+    nj_eitc: 0
+
+- name: A childless filer above the federal maximum age gets the age-path amount.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    # New Jersey has no maximum age; 40% of $649.
+    eitc: 0
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 259.6
+
+- name: A parent whose federal EITC phase-out reduction exceeds the phase-in amount gets 40% of the federal EITC.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 3_000
+        unemployment_compensation: 30_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    # One child: phase-in 34% x $3,000 = $1,020; reduction 15.98% x ($33,000
+    # - $23,350) = $1,542.07, below the $4,328 maximum, so the federal EITC is
+    # $1,020. New Jersey matches 40% of it.
+    eitc: 1_020
+    nj_eitc: 408
+
+- name: New Jersey matches the regular federal credit for a childless filer aged 64.5
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 64.5
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        takes_up_eitc: true
+    households:
+      household:
+        members: [filer]
+        state_code: NJ
+  output:
+    # The filer is under 65. Federal EITC is $5,000 x 7.65% = $382.50.
+    # The regular state match is $382.50 x 40% = $153.
+    eitc: 382.50
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 153
+
+- name: New Jersey matches the regular federal credit when the only qualifying child has no SSN
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 5_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 5
+        ssn_card_type: NONE
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        takes_up_eitc: true
+    households:
+      household:
+        members: [filer, child]
+        state_code: NJ
+  output:
+    # The child establishes federal eligibility. The zero-child schedule
+    # gives $5,000 x 7.65% = $382.50. New Jersey pays 40% x $382.50 = $153.
+    eitc_child_count: 0
+    eitc_eligible: true
+    eitc: 382.50
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 153
+
+- name: New Jersey age-path filer with only unemployment has no earned income to credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 0
+        unemployment_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: NJ
+  output:
+    # $5,000 of AGI is below the phase-out threshold. Earned income is $0,
+    # so the recomputed federal credit is $0 x 7.65% = $0.
+    nj_eitc_income_eligible: true
+    nj_childless_eitc_age_eligible: true
+    eitc_phased_in: 0
+    nj_eitc: 0
+
+- name: New Jersey age-path filer at the first zero federal table band
+  period: 2025
+  input:
+    age: 20
+    employment_income: 1_000
+    unemployment_compensation: 18_100
+    state_code: NJ
+  output:
+    # The IRS table assigns $0 to AGI of $19,100 through $19,103.
+    adjusted_gross_income: 19_100
+    nj_eitc: 0
+
+- name: New Jersey age-path filer in the last positive nonjoint table band
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 20
+    employment_income: 1_000
+    unemployment_compensation: 18_099
+    state_code: NJ
+  output:
+    # AGI of $19,099 falls in the $2 table band. NJ pays $649 x 40%.
+    adjusted_gross_income: 19_099
+    nj_eitc: 259.60
+
+- name: New Jersey age-path joint filers in the last positive table band
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 20, employment_income: 1_000, unemployment_compensation: 25_213}
+      spouse: {age: 21}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      household: {members: [head, spouse], state_code: NJ}
+  output:
+    # Pub. 596 assigns $1 to joint AGI of $26,200 through $26,213.
+    # The age-path match is $649 x 40% = $259.60.
+    adjusted_gross_income: 26_213
+    nj_eitc: 259.60
+
+- name: New Jersey 2021 half-time student under 24 uses the age path
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 23
+    employment_income: 5_000
+    is_part_time_college_student: true
+    is_eitc_specified_student: true  # At least half-time for five calendar months.
+    state_code: NJ
+  output:
+    # A specified student under 24 fails only the federal age test.
+    # NJ pays $1,502 x 40% = $600.80.
+    eitc: 0
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 600.80
+
+- name: New Jersey 2021 qualified former foster youth aged 18 uses the regular match
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 18
+    employment_income: 5_000
+    was_in_foster_care: true
+    is_eitc_qualified_youth: true  # Foster care since age 14 and disclosure consent.
+    state_code: NJ
+  output:
+    # At 18 a qualified youth passes the federal age rule. The model
+    # computes $5,000 x 15.3% = $765. NJ pays $765 x 40% = $306.
+    eitc: 765
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 306
+
+- name: New Jersey 2021 qualified homeless youth aged 18 uses the regular match even if a student
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 18
+    employment_income: 5_000
+    is_eitc_qualified_youth: true  # Certified qualified homeless youth.
+    is_eitc_specified_student: true
+    state_code: NJ
+  output:
+    # The qualified youth minimum of 18 takes precedence. The regular
+    # match is $5,000 x 15.3% x 40% = $306.
+    eitc: 765
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 306
