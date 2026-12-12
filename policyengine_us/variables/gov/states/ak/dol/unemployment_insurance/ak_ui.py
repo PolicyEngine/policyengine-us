@@ -4,7 +4,10 @@ from policyengine_us.model_api import *
 class ak_ui(Variable):
     """Annual Alaska regular Unemployment Insurance benefit.
 
-    Not modeled: alternate and extended base periods; non-monetary eligibility;
+    Not modeled: the choice among the standard, alternate (AS 23.20.520(3))
+    and extended (AS 23.20.376(a)) base periods, since the wage inputs describe
+    whichever applies, and the AS 23.20.376(b) limit on benefits from wages
+    before the standard base period; non-monetary eligibility;
     disqualifications; pension, severance, and workers' compensation offsets;
     Extended Benefits, training extensions, work sharing; infirm adult
     dependents; custody and support tests; mid-year dependent changes; and the

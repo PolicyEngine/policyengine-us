@@ -223,3 +223,248 @@
     # 2026 minimum of $44, $1,799 would meet the $1,760 requirement.
     ct_ui_weekly_benefit_amount: 45
     ct_ui_monetarily_eligible: false
+
+# The cases below exercise the wage-record consistency check. Rejected records
+# also assert every eligibility-gated downstream amount, including an allowance
+# that would otherwise be payable for the claimant's child.
+
+- name: Case 13, zero high quarter rejects the impossible defect record.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 0
+        ct_ui_second_high_quarter_wages: 0
+        ct_ui_base_period_wages: 100_000
+        weeks_unemployed: 26
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CT
+  output:
+    people:
+      person1:
+        # H = $0.00 is not positive; although the rate floor is $44 and
+        # $100,000 >= 40 x $44 = $1,760, the impossible record is rejected.
+        # Eligibility gates $44 x 26 = $1,144 maximum, the $15 child allowance,
+        # weekly payable, and annual benefit, so each downstream amount is $0.
+        ct_ui_monetarily_eligible: false
+        ct_ui_maximum_benefit_amount: 0
+        ct_ui_dependent_allowance: 0
+        ct_ui_weekly_payable: 0
+        ct_ui: 0
+
+- name: Case 14, negative second-high-quarter wages are rejected at one cent past zero.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 2_000
+        ct_ui_second_high_quarter_wages: -0.01
+        ct_ui_base_period_wages: 2_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # S = -$0.01 is one cent below $0.00. The unvalidated rate would be
+    # floor((2,000 - 0.01) / 2 / 26) = floor($38.4613) = $38, then $44.
+    # $2,000 >= 40 x $44 = $1,760, but consistency rejects the record and
+    # gates the $1,144 maximum, weekly payable, and annual benefit to $0.
+    ct_ui_monetarily_eligible: false
+    ct_ui_maximum_benefit_amount: 0
+    ct_ui_dependent_allowance: 0
+    ct_ui_weekly_payable: 0
+    ct_ui: 0
+
+- name: Case 15, second-highest quarter one cent above the high quarter is rejected.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 1_000.01
+        ct_ui_base_period_wages: 2_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # S = $1,000.01 is one cent above H = $1,000.00. The unvalidated rate is
+    # floor(($1,000 + $1,000.01) / 2 / 26) = floor($38.4617) = $38, then $44.
+    # B = $2,000.01 >= $1,760, but rejection gates $1,144 and all benefits.
+    ct_ui_monetarily_eligible: false
+    ct_ui_maximum_benefit_amount: 0
+    ct_ui_dependent_allowance: 0
+    ct_ui_weekly_payable: 0
+    ct_ui: 0
+
+- name: Case 16, base wages one cent below the two-quarter sum are rejected.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 760
+        ct_ui_base_period_wages: 1_759.99
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # H + S = $1,760.00, one cent above B = $1,759.99. The rate is
+    # floor(($1,000 + $760) / 2 / 26) = floor($33.8462), then $44.
+    # Consistency (and independently B < 40 x $44 = $1,760) rejects the record;
+    # the $1,144 maximum and every downstream benefit are $0.
+    ct_ui_monetarily_eligible: false
+    ct_ui_maximum_benefit_amount: 0
+    ct_ui_dependent_allowance: 0
+    ct_ui_weekly_payable: 0
+    ct_ui: 0
+
+- name: Case 17, base wages one cent above the four-quarter maximum are rejected.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 760
+        ct_ui_base_period_wages: 3_280.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # H + 3 x S = $1,000 + 3 x $760 = $3,280.00, one cent below B.
+    # The rate is floor(($1,000 + $760) / 2 / 26) = $33, then $44, and
+    # B >= $1,760; consistency alone rejects it and gates the $1,144 maximum
+    # and every downstream benefit to $0.
+    ct_ui_monetarily_eligible: false
+    ct_ui_maximum_benefit_amount: 0
+    ct_ui_dependent_allowance: 0
+    ct_ui_weekly_payable: 0
+    ct_ui: 0
+
+- name: Case 18, one cent of high-quarter wages is a consistent positive boundary.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 0.01
+        ct_ui_second_high_quarter_wages: 0
+        ct_ui_base_period_wages: 0.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # H = $0.01 is one cent inside H > $0; S = $0 and B = H are consistent.
+    # floor(($0.01 + $0) / 2 / 26) = $0, then the weekly rate is $44.
+    # B = $0.01 < 40 x $44 = $1,760, so statutory monetary eligibility is
+    # false; the maximum and annual benefit are both $0.
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui_monetarily_eligible: false
+    ct_ui_maximum_benefit_amount: 0
+    ct_ui: 0
+
+- name: Case 19, zero second-high-quarter wages are accepted on the lower boundary.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_760
+        ct_ui_second_high_quarter_wages: 0
+        ct_ui_base_period_wages: 1_760
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # S = $0 exactly; H + S = B = H + 3 x S = $1,760. The rate is
+    # floor(($1,760 + $0) / 2 / 26) = floor($33.8462), then $44.
+    # B = 40 x $44 = $1,760; maximum = 26 x $44 = $1,144; annual benefit is
+    # min(26 x $44, $1,144) = $1,144.
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui_monetarily_eligible: true
+    ct_ui_maximum_benefit_amount: 1_144
+    ct_ui: 1_144
+
+- name: Case 20, equal two highest quarters are accepted on the upper boundary.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 880
+        ct_ui_second_high_quarter_wages: 880
+        ct_ui_base_period_wages: 1_760
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # S = H = $880 exactly and H + S = B = $1,760. The rate is
+    # floor(($880 + $880) / 2 / 26) = floor($33.8462), then $44.
+    # B = 40 x $44; maximum = 26 x $44 = $1,144; annual benefit is $1,144.
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui_monetarily_eligible: true
+    ct_ui_maximum_benefit_amount: 1_144
+    ct_ui: 1_144
+
+- name: Case 21, base wages equal the two-quarter sum are accepted.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 760
+        ct_ui_base_period_wages: 1_760
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # B = H + S = $1,000 + $760 = $1,760 exactly. The rate is
+    # floor(($1,000 + $760) / 2 / 26) = floor($33.8462), then $44.
+    # B = 40 x $44; maximum = 26 x $44 = $1,144; annual benefit is $1,144.
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui_monetarily_eligible: true
+    ct_ui_maximum_benefit_amount: 1_144
+    ct_ui: 1_144
+
+- name: Case 22, base wages equal the four-quarter maximum are accepted.
+  period: 2026
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 440
+        ct_ui_second_high_quarter_wages: 440
+        ct_ui_base_period_wages: 1_760
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # B = H + 3 x S = $440 + 3 x $440 = $1,760 exactly. The rate is
+    # floor(($440 + $440) / 2 / 26) = floor($16.9231), then $44.
+    # B = 40 x $44; maximum = 26 x $44 = $1,144; annual benefit is $1,144.
+    ct_ui_weekly_benefit_amount: 44
+    ct_ui_monetarily_eligible: true
+    ct_ui_maximum_benefit_amount: 1_144
+    ct_ui: 1_144

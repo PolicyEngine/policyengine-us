@@ -6,21 +6,57 @@ class ok_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Oklahoma TANF"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/oklahoma/title-340/chapter-10"
+    reference = (
+        # PDF pages 5-6
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=5",
+        # PDF pages 564-565, 567
+        "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564",
+    )
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
-        # Use federal demographic eligibility (minor child or pregnant)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        # Per OAC 340:10-15: Must be US citizen or qualified alien
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+        person = spm_unit.members
+        member = person("ok_tanf_is_assistance_unit_member", period)
+        has_member = spm_unit.any(member)
+        # The federal demographic test includes part-time secondary students.
+        # Oklahoma requires full-time attendance for the extended child age
+        # limit, but pregnancy remains an independent qualifying condition.
+        year = period.this_year
+        age = person("age", year)
+        age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        part_time_extension = (
+            (age >= age_limit.non_student)
+            & (age < age_limit.student)
+            & person("is_in_secondary_school", year)
+            & ~person("is_full_time_student", year)
+            & ~person("is_pregnant", year)
+        )
+        person_demographic_eligible = person(
+            "is_person_demographic_tanf_eligible", period
+        )
+        has_part_time_qualification = spm_unit.any(
+            person_demographic_eligible & part_time_extension
+        )
+        has_other_qualification = spm_unit.any(
+            person_demographic_eligible & ~part_time_extension
+        )
+        # Apply the attendance restriction only when it removes every
+        # person-level qualification, preserving the SPM-unit input elsewhere.
+        attendance_disqualifies = has_part_time_qualification & ~has_other_qualification
+        demographic_eligible = (
+            spm_unit("is_demographic_tanf_eligible", period) & ~attendance_disqualifies
+        )
+        # Only included members can supply citizenship or qualified
+        # noncitizen status (OAC 340:10-15-1(a)).
+        immigration_eligible = spm_unit.any(
+            member & person("is_citizen_or_legal_immigrant", year)
         )
         income_eligible = spm_unit("ok_tanf_income_eligible", period)
         resources_eligible = spm_unit("ok_tanf_resources_eligible", period)
 
         return (
-            demographic_eligible
+            has_member
+            & demographic_eligible
             & immigration_eligible
             & income_eligible
             & resources_eligible

@@ -1,3 +1,182 @@
+## [2.222.6] - 2026-12-12
+
+### Fixed
+
+- Fix the Social Security input state-machine test helper for policyengine-core 3.48.0 and later, which record formula dependencies.
+
+
+## [2.222.5] - 2026-12-11
+
+### Fixed
+
+- Kansas unemployment insurance now rejects wage records that no real base period could produce.
+- Louisiana unemployment insurance now rejects wage records that no real base period could produce.
+- Minnesota unemployment insurance now rejects wage records that no real base period could produce.
+- Rhode Island unemployment insurance now rejects wage records that no real base period could produce.
+- Texas unemployment insurance now rejects wage records that no real base period could produce.
+- Wyoming unemployment insurance now rejects wage records that no real base period could produce.
+
+
+## [2.222.4] - 2026-12-11
+
+### Fixed
+
+- Use the prior-year poverty guideline for Georgia CAPS family fees in January and February from 2022 onward and apply exact fee cutoffs from September 2018.
+
+
+## [2.222.3] - 2026-12-11
+
+### Fixed
+
+- Send partner API impact notices only for pull requests that target main, including when a stacked pull request is retargeted to main, and leave out partner test files that merging the pull request would leave as main has them. Report renames into or out of the partner test folder.
+
+
+## [2.222.2] - 2026-12-11
+
+### Fixed
+
+- Colorado unemployment insurance now rejects wage records that no real base period could produce.
+- Delaware unemployment insurance now rejects wage records that no real base period could produce.
+- Florida unemployment insurance now rejects wage records that no real base period could produce.
+- Hawaii unemployment insurance now rejects wage records that no real base period could produce.
+
+
+## [2.222.1] - 2026-12-11
+
+### Fixed
+
+- Exclude children's Social Security from Washington ECEAP shared family income, deduct qualifying court-ordered support paid, and count applicable kinship payments for children assessed as a family of one.
+- Add Oregon's 2015 and 2017 kicker (surplus credit) rate of 5.6 percent of prior-year tax.
+- Use the Washington Department of Revenue's published 2026 capital gains standard deduction ($290,000), charitable donation threshold ($290,000) and charitable deduction cap ($116,000).
+- Cap the employer dependent care benefits that reduce Wisconsin's additional child and dependent care credit expenses at $5,000 ($2,500 separate) for 2026, and subtract them from the expense base for 2024 and later (Schedule WI-2441 lines 4-5). The credit and the itemized deduction credit's Schedule I adjustment now read one Wisconsin dependent care exclusion cap.
+
+
+## [2.222.0] - 2026-12-11
+
+### Added
+
+- Model Medicare Part D Extra Help as a CBO means-tested transfer and household health benefit from 2006. Apply federal deeming and carryover or test income and CPI-indexed resources. Value enrollment using the Trustees' average subsidy, prorated for a first award with a known application month.
+
+### Fixed
+
+- PolicyEngine moves its default CBO household income closer to CBO's standard measure by counting Medicare at average cost per enrollee, net of premium income and excluding the Part D low-income subsidy. It uses the new `cbo_medicare_benefit` variable in place of gross Medicare spending.
+
+
+## [2.221.7] - 2026-12-11
+
+### Fixed
+
+- New Jersey income tax no longer applies the 10.75% bracket in 2015 through 2017, before it took effect in 2018.
+
+
+## [2.221.6] - 2026-12-11
+
+### Fixed
+
+- Backfill Hawaii's employer unemployment insurance taxable wage bases to 1970 and correct its 2015 new-employer rate to 3%. Use Alaska's published statewide average employer rates as proxies for 2015–2017 and correct the New Jersey and Rhode Island wage bases for those years. Apply Rhode Island's published 2015–2017 new-employer rates and its higher wage base for employers in the highest experience bracket.
+
+
+## [2.221.5] - 2026-12-11
+
+### Fixed
+
+- Count only filer-paid ordinary health insurance premiums in computed Schedule A and New Jersey medical expenses and in Wisconsin's medical premium allocation for its itemized deduction credit. Preserve legacy supplied subtotals in New Jersey, North Dakota and Montana while recognizing both explicit filer-only and Schedule A subtotal markers, and include Medicare Part B in North Dakota paid costs.
+
+
+## [2.221.4] - 2026-12-11
+
+### Changed
+
+- Rebuild Alabama unemployment insurance benefits from statute and reject
+  internally impossible base-period wage records.
+
+
+## [2.221.3] - 2026-12-11
+
+### Fixed
+
+- Correct the ongoing SNAP minimum to $39 in Alaska Rural 1 and $35 in Guam for FY2025, and to $41 in Hawaii for FY2026. Apply Hawaii's February 2025 removal of the SNAP broad-based categorical eligibility net income test and its published gross income limits effective October 2026. Exclude empty SNAP units from the federal minimum.
+- Apply Oklahoma's TANF applicant net-income test from October 2015, use Schedule IX-B for children-only units from July 2023, and correct the gross-income test, SSI and SSP exclusions, age and attendance eligibility, citizenship gate, and dependent care deduction.
+- Evaluate Washington ECEAP and Birth to Three applications monthly using the applicable income limits, child-specific care income rules, and Basic Food eligibility windows. Value each eligible application month at one-twelfth of the annual slot rate.
+
+
+## [2.221.2] - 2026-12-11
+
+### Changed
+
+- Rebuild Utah unemployment insurance benefits from statute.
+
+### Fixed
+
+- Fix Utah unemployment insurance monetary eligibility for impossible wage records.
+
+
+## [2.221.1] - 2026-12-11
+
+### Changed
+
+- Rebuild New Jersey unemployment insurance benefits from statute and reject contradictory base-week wage records.
+
+
+## [2.221.0] - 2026-12-11
+
+### Added
+
+- Add a shared unemployment insurance benefit-year start day input, and read Wyoming's minimum and maximum weekly benefit and minimum base-period wages on the day the claimant's benefit year begins, for benefit years beginning within the modeled period and on or after July 2, 2023.
+
+
+## [2.220.4] - 2026-12-11
+
+### Changed
+
+- Rebuild Oklahoma unemployment insurance benefits from statute.
+
+
+## [2.220.3] - 2026-12-11
+
+### Fixed
+
+- Correct Georgia CAPS reimbursement rates for Bryan and Dawson counties by assigning them to Zone 2. List Ben Hill, Johnson, and Toombs explicitly in Zone 3.
+
+
+## [2.220.2] - 2026-12-11
+
+### Changed
+
+- Rebuild Pennsylvania unemployment insurance benefits from statute and reject inconsistent base-year wage records.
+
+
+## [2.220.1] - 2026-12-11
+
+### Changed
+
+- Count Montana unemployment insurance in modeled state unemployment compensation from 2026.
+- Rebuild New York unemployment insurance benefits from statute.
+
+### Fixed
+
+- Connecticut unemployment insurance now rejects wage records that no real base period could produce.
+
+
+## [2.220.0] - 2026-12-11
+
+### Added
+
+- Kansas exemption for a dependent born during the year and for a stillbirth, from tax year 2025.
+
+### Fixed
+
+- Kansas income tax: treat a federal surviving spouse as head of household for the standard deduction and 529 subtraction cap, start the top bracket at $46,000 (joint) and $23,000 (other filers), count personal property taxes in itemized deductions, and add 2026 booklet references.
+
+
+## [2.219.0] - 2026-12-11
+
+### Added
+
+- Add Montana unemployment insurance benefits, reading each stored wage once to the nearest cent and applying statutory calculations to that tuple.
+- Add period-2027 LIHEAP tests for Iowa, Indiana, Kentucky and Utah.
+
+
 ## [2.218.1] - 2026-12-11
 
 ### Fixed

@@ -586,16 +586,18 @@ candidates:
   pe_us:
     follows: statute
     code:
+    - policyengine_us/parameters/gov/states/al/dol/unemployment_insurance/mba/base_period_wage_rate.yaml
     - policyengine_us/variables/gov/states/al/dol/unemployment_insurance/al_ui_maximum_benefit_amount.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8283
     - https://github.com/PolicyEngine/policyengine-us/pull/12115
+    - https://github.com/PolicyEngine/policyengine-us/pull/12194
   state: ruled
   note: Statute-first rule applies. Section 25-4-74(a) sets the lesser-of formula, and the handbook is a manual. Workforce Alabama's duration FAQ agrees with the statute ("The total amount that you can draw for the year is the maximum benefit amount shown on your monetary determination"), as does its Spanish version (PDF page 4). Only the 2026 handbook was checked.
 - id: us-al:ui-partial-earnings-disregard
   program: unemployment-insurance
   years:
-    from: 2020
+    from: 2015
     type: calendar
   question: Does Alabama reduce a partially unemployed claimant's weekly payment by wages above one third of the weekly benefit amount, by wages above $15, or by all gross weekly earnings?
   sources:
@@ -616,11 +618,13 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/al/dol/unemployment_insurance/partial/disregard_rate.yaml
+    - policyengine_us/variables/gov/states/al/dol/unemployment_insurance/al_ui_weekly_payable.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8283
     - https://github.com/PolicyEngine/policyengine-us/pull/12115
+    - https://github.com/PolicyEngine/policyengine-us/pull/12194
   state: open
-  note: PE-US follows the statute until PolicyEngine rules. The rule, last amended effective September 17, 2012, keeps the $15 disregard that HB 19 (2015) replaced with one third of the weekly benefit amount. Under the source-conflict principles in CONTRIBUTING.md, a regulation that flatly contradicts its statute goes to the project lead. The Spanish FAQ is guidance, which the statute-first rule settles. The disregard parameter starts in 2020.
+  note: PE-US follows the statute until PolicyEngine rules. The rule, last amended effective September 17, 2012, keeps the $15 disregard that HB 19 (2015) replaced with one third of the weekly benefit amount. Under the source-conflict principles in CONTRIBUTING.md, a regulation that flatly contradicts its statute goes to the project lead. The Spanish FAQ is guidance, which the statute-first rule settles. The disregard parameter starts on August 1, 2015, when HB 19 (Act 2015-157) took effect.
 - id: us-ar:bound-rounding-ties-down
   program: income-tax
   years:
@@ -5008,6 +5012,47 @@ candidates:
     disability rules, the unemployment insurance rules (HAR 12-5) or the employer handbook. A published agency reading
     would reopen this under the agency-breaks-ties principle if the text leaves the question open. Short excerpts are
     in source_conflicts/sources/us-hi/.
+- id: us-hi:ui-taxable-wage-base-2010-rounding
+  program: unemployment-insurance
+  years:
+    from: 2010
+    to: 2010
+    type: calendar
+  question: Is Hawaii's 2010 unemployment insurance taxable wage base $34,920 under HRS 383-61(b) and (c),
+    or $34,900 as published by DLIR?
+  sources:
+  - kind: statute
+    citation: HRS 383-61(b) and (c), as amended by Act 2, SLH 2010, section 3
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
+  - kind: agency-practice
+    citation: Hawaii DLIR, testimony on H.B. 2169 H.D. 2, February 24, 2010, current law
+    url: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=5
+  - kind: agency-practice
+    citation: Hawaii DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December 2019, Appendix B,
+      Total and Taxable Wages
+    url: https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29
+  readings:
+    statute: DLIR's February 2010 testimony confirms the pre-amendment wage base was $38,800 because the trust fund
+      fell below the adequate reserve. That is the rounded average under subsection (b). Subsection (c) excludes
+      wages above 90% of that average in 2010 and 2011. For 2010 that gives $34,920.
+    other: DLIR lists $34,900 for 2010, consistent with rounding the 90% result to the nearest hundred dollars.
+      DLIR's evaluation leaves the rounding order unspecified.
+  example: A worker paid $40,000 in 2010 has $34,920 of taxable wages under the statute's reading and $34,900 under
+    DLIR's, $20 apart, so each percentage point of contribution rate moves the employer's 2010 contribution by $0.20.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/hi/tax/payroll/unemployment/taxable_wage_base.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10770
+  state: ruled
+  note: Subsection (c) applies 90% to the average defined in subsection (b) without a rounding rule of its own.
+    The exact unrounded wage of $38,750.59 attributed to DLIR's 2010 maximum weekly wage base notice remains unverified,
+    but it is not needed because the rounded average is independently established. For 2011, 90% of $38,000 gives the published
+    $34,200. The 2010 difference precedes PE-US's FIRST_MODELED_YEAR of 2015.
+    See source_conflicts/sources/us-hi/hrs-383-61-b-c-ui-2010-excerpt.txt,
+    source_conflicts/sources/us-hi/dlir-ui-hb2169-2010-testimony-p5-excerpt.txt and
+    source_conflicts/sources/us-hi/dlir-ui-fund-evaluation-2019-p29-excerpt.txt.
 - id: us-hi:ui-qualifying-wages-unrounded-wba
   program: unemployment-insurance
   years:
@@ -6502,7 +6547,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_count_exemptions.py
-    - policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_dependent_exemptions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
@@ -6543,7 +6588,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_count_exemptions.py
-    - policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_personal_exemptions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
@@ -6576,7 +6621,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_exemptions.py
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_dependent_exemptions.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
   state: ruled
@@ -7944,6 +7989,54 @@ candidates:
     who does not materially participate counts as unearned income, with losses floored at zero (snap_farm_rent_income.py,
     income/sources/unearned.yaml). Verify the Kansas memo and its reported federal clearance, and identify the underlying
     statutory rule; the formula cites 7 U.S.C. 2014(d)(9) for the loss rule.'
+- id: us-ks:surviving-spouse-head-of-household-exemption
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: From 2024, does a federal surviving spouse get Kansas's additional $2,320 head of household exemption,
+    which K.S.A. 79-32,121(b)(1) limits to a head of household as defined in 26 U.S.C. § 2(b), when the K-40
+    instructions have a surviving spouse check the Head of Household box and the K-40 then adds $2,320?
+  sources:
+  - kind: statute
+    citation: K.S.A. 79-32,121(b)(1)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html
+  - kind: statute
+    citation: 26 U.S.C. § 2(b)(1)
+    url: https://www.law.cornell.edu/uscode/text/26/2#b_1
+  - kind: instructions
+    citation: 2026 Form K-40 instructions, Filing Status, p.6
+    url: https://www.ksrevenue.gov/pdf/ip26.pdf#page=6
+  - kind: form
+    citation: 2026 Form K-40, Exemptions and Dependents, instructions booklet p.19
+    url: https://www.ksrevenue.gov/pdf/ip26.pdf#page=19
+  - kind: statute
+    citation: K.S.A. 79-32,119(c)(2)
+    url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0119.html
+  readings:
+    statute: '79-32,121(b)(1) allows the additional exemption to "any individual filing a federal income tax return
+      under the status of head of household, as defined in 26 U.S.C. § 2(b)", and 2(b)(1) requires that the individual
+      "is not a surviving spouse (as defined in subsection (a))". A surviving spouse gets the $9,160 that
+      79-32,121(a)(2) gives "all other individuals" and no additional $2,320.'
+    other: '"If your federal filing status is Qualifying Widow(er) with Dependent Child, check the Head of Household
+      box" (p.6), and the K-40 says "If Filing Status above is Head of Household, enter $2,320" (p.19).'
+  example: A 2026 surviving spouse with one child has exemptions of $9,160 + $2,320 = $11,480 under the statute and
+    $9,160 + $2,320 + $2,320 = $13,800 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ks/tax/income/exemptions/ks_personal_exemptions.py
+    - policyengine_us/parameters/gov/states/ks/tax/income/deductions/standard/base_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12057
+  state: ruled
+  note: Ruled statute-first under the 2026-10-19 rule in review of PR 12057 (December 2026). ks_personal_exemptions adds the $2,320 only for
+    the HEAD_OF_HOUSEHOLD filing status, and exemptions/ks_exemptions.yaml pins $11,480 for a 2026 surviving spouse
+    with one child. The same booklet line also sets the standard deduction, where the reading is a gap-fill rather
+    than a conflict. 79-32,119(c)(2) names amounts only for single individual ($3,605), married ($8,240) and head
+    of household ($6,180) filing status and none for a surviving spouse, so base_amount.yaml fills the gap with the
+    booklet's head of household amount for a surviving spouse ($6,180 from 2024, $6,000 for 2021-2023 under
+    (c)(1), and $5,500 from 2013), which every booklet since 2013 directs.
 - id: us-ky:claim-of-right-deduction-under-federal-credit
   program: income-tax
   years:
@@ -12145,6 +12238,289 @@ candidates:
     are captured under source_conflicts/sources/us-mt/ in the surviving-spouse files. The historical YAML
     cases compare the single and doubled limits at both deduction boundaries. Federal-tax and senior-interest
     limits do not differ between single and head-of-household filing.
+- id: us-mt:ui-tip-reporting
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Does weekly countable pay include every tip a claimant must report under the handbook, or only tips the employee documents to the employer for tax purposes under the statutory definition of wages?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-201(25)(a), definition of wages
+    url: https://mca.legmt.gov/bills/2025/mca/title_0390/chapter_0510/part_0020/section_0010/0390-0510-0020-0010.html
+  - kind: guidance
+    citation: Montana DLI Claimant Handbook, report gross earnings (PDF page 16)
+    url: https://uid.dli.mt.gov/_docs/claims-processing/claimant-handbook.pdf#page=16
+  readings:
+    statute: Tips are wages only to the extent that the employee documents them to the employer for tax purposes.
+    other: The handbook tells claimants to report all tips when filing a weekly payment request, without stating the statutory documentation qualification.
+  example: At a $400 weekly benefit amount, $100 of covered wages and $19 of tips not documented to the employer give $400 under the statute; counting every reported tip gives $390.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_gross_weekly_earnings.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: ruled
+  note: PE-US follows the statutory definition under the statute-first rule in CONTRIBUTING.md#source-conflicts. The input documentation states the narrower rule; no formula can infer whether a tip was documented.
+- id: us-mt:ui-partial-payment-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Does Montana pay a partial benefit to the cent after rounding the week's wages and one-fourth of the
+    weekly benefit amount down to whole dollars, as MCA 39-51-2202 provides, or round the payment to the nearest
+    dollar without rounding those inputs, as DLI's partial benefit calculator computes it?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2202
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0020/0390-0510-0220-0020.html
+  - kind: calculator
+    citation: Montana DLI, Partial Benefit Calculator script (partial-benefits-calculator.js), compute function
+    url: https://uid.dli.mt.gov/_files/js/partial-benefits-calculator.js
+  - kind: guidance
+    citation: Montana DLI, Partial Benefit Calculator page
+    url: https://uid.dli.mt.gov/claimants/partial-benefit-calculator
+  readings:
+    statute: A partial payment "is the claimant's weekly benefit amount less 50% of wages for employment earned in
+      excess of one-fourth of the claimant's weekly benefit amount", and "The wages for employment and the one-fourth
+      weekly benefit amount, if not a multiple of $1, must be rounded to the nearest lower full dollar amount." The
+      section does not round the payment, so a 50-cent reduction stays in it.
+    other: The calculator subtracts half of the excess of unrounded earnings over an unrounded one-fourth of the
+      weekly benefit amount, then rounds the payment with "uidtot_mt = Math.round(uidtot_mt);". The page tells
+      claimants to round gross earnings down to the next full dollar.
+  example: With a $300 weekly benefit amount and $200 of earnings, the statute pays $300 - 50% x ($200 - $75) =
+    $237.50 and the calculator shows $238. With DLI's own example, a $106 weekly benefit amount and $150.80 of
+    earnings, both give $44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: ruled
+  note: PE-US follows 39-51-2202 and keeps half dollars; weekly payable test Cases 4, 6 and 10 pin payments of
+    $399.50, $50.50 and $228.50. The readings differ by less than $1 a week.
+- id: us-mt:ui-qualifying-wage-threshold-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Are Montana's qualifying-wage floors exactly 7% and 50% of the average annual wage, as MCA 39-51-2105
+    states them, or those amounts rounded to the nearest dollar, as DLI's benefits estimator tests them?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2105
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), halfsaaw and
+      svnprcntsaaw constants
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  readings:
+    statute: Base period wages must be at least 1 1/2 times high quarter wages and "equal to or greater than 7% of
+      the average annual wage described in 39-51-2201", or "equal to or greater than 50% of the average annual wage".
+      The section states no rounding.
+    other: The estimator compares base period wages with "Math.round(0.07*saaw)" and "Math.round(saaw/2)", the
+      floors rounded to the nearest dollar.
+  example: With the $61,987.12 average annual wage from July 2026, 7% is $4,339.0984 and 50% is $30,993.56; the
+    estimator uses $4,339 and $30,994. Base period wages of $4,339.05 with a $2,000 high quarter qualify under the
+    estimator and not under the statute. Base period wages of $30,993.80, all earned in one quarter, qualify under
+    the statute and not under the estimator.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/min_bpw_aaw_share.yaml
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/eligibility/alternative_bpw_aaw_share.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: ruled
+  note: PE-US compares base period wages with the unrounded floors in whole cents; eligibility test Cases 3 to 6
+    and 11 pin them to the cent, and Cases 7 and 8 bracket the July 2026 floor, whose exact cents only the
+    estimator constant gives. The readings differ only for base period wages within 50 cents of a floor.
+- id: us-mt:ui-unpaid-base-period-wages
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: state-fiscal
+  question: Do Montana's qualifying-wage tests and benefit computations count only base period wages actually paid,
+    as MCA 39-51-2105 requires, or also unpaid wages that a claimant documents with a notarized affidavit, as ARM
+    24.40.809(3) allows?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2105
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0210/section_0050/0390-0510-0210-0050.html
+  - kind: regulation
+    citation: ARM 24.40.809(3) (NEW, 2024 MAR p. 1458, Eff. 7/1/24)
+    url: https://rules.mt.gov/browse/collections/aec52c46-128e-4279-9068-8af5d5432d74/policies/81292f4b-e5e2-4bc0-a360-74855a1b7ee9
+  - kind: rulemaking
+    citation: MAR Notice No. 24-40-414, proposed NEW RULE XIX(3), Register page 536
+    url: https://dli.mt.gov/_docs/rules/24-40-414pro-arm.pdf#page=26
+  readings:
+    statute: To qualify for benefits "an individual must have been paid total wages for employment in the base
+      period" in the amounts the section sets.
+    other: The rule says that "If a claimant's wage records have not been received, and the claimant was employed
+      by an insured employer", the claimant may support claimed wages with an affidavit and documents, and that
+      "unpaid wages may be considered if the claimant completes a signed, dated, and notarized affidavit" naming
+      the employer, the amount and the reasons the wages were not paid, backed by a W-2 or 1099, an employer
+      statement, a bankruptcy schedule, a department wage claim or a decision. The rule lists 39-51-2105 among the
+      statutes it implements.
+  example: In 2026, a claimant paid $2,000, $1,000 and $1,000 in three base period quarters, with $500 documented
+    as unpaid in the fourth, has $4,000 of paid wages, below the $4,137.4648 floor (7% of the average annual wage),
+    and qualifies for nothing under the statute. Counting the unpaid $500 gives $4,500, which qualifies for the
+    $228 minimum for 18 weeks (ratio 2.25), a $4,104 maximum benefit amount.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_base_period_wages.py
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_monetarily_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: open
+  note: PE-US treats the base period wages input as wages paid and adds no documented unpaid wages. A state
+    regulation that reads against its statute stays open until PolicyEngine rules. The rule took effect July 1,
+    2024, the start of Montana's state fiscal year 2025.
+- id: us-mt:ui-weekly-benefit-amount-greater-computation
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: When 1% of base period wages and 1.9% of the wages in the two highest quarters differ, which sets a
+    Montana claimant's weekly benefit amount? MCA 39-51-2201(1) names both without choosing between them; DLI's
+    benefits estimator takes the greater.
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2201(1)
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), compute function
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  - kind: agency-practice
+    citation: Montana DLI, presentation to the Legislative Audit Committee, June 2022, slide on UI benefit
+      calculations
+    url: https://leg.mt.gov/content/Committees/Administration/audit/2021-22/Meetings/June-2022/DOLI%20power%20point.pdf#page=20
+  readings:
+    statute: The weekly benefit amount "must be an amount equal to 1% of the total base period wages or equal to
+      1.9% of the total wages paid in the 2 calendar quarters in which wages were the highest during the base
+      period". The section does not say which computation applies when they differ.
+    other: The estimator computes both and takes "let largewba = Math.max(wba1, wba2);" before applying the minimum
+      and maximum, and DLI told the Legislative Audit Committee the amount is "Based on the greater of 1% of the
+      base period's earnings or 1.9% of the highest two quarters of earnings".
+  example: In 2026, base period wages of $30,000 with $12,000 and $9,010 in the two highest quarters give $300 under
+    the 1% computation and $399.19 under the 1.9% computation. Taking the greater pays $399 a week; taking the
+    lesser pays $300, $1,980 less over 20 full weeks.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_benefit_amount.py
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/bpw_rate.yaml
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/two_high_quarters_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: ruled
+  note: PE-US takes the greater computation, following DLI's estimator where the statute does not choose (the
+    agency breaks true ties). Weekly benefit amount test Cases 1 to 3 pin it.
+- id: us-mt:ui-weekly-benefit-amount-rounding
+  program: unemployment-insurance
+  years:
+    from: 2024
+    type: state-fiscal
+  question: Does Montana round a weekly benefit amount computed as 1% of base period wages down to the next lower
+    dollar, as MCA 39-51-2201(1) says, or to the nearest dollar, as DLI's benefits estimator computes it?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2201(1)
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), compute function
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  readings:
+    statute: Section 39-51-2201(1) sets the weekly benefit amount at 1% of base period wages or 1.9% of the wages in
+      the two highest quarters, and "The weekly benefit amount, if not a multiple of $1, must be rounded to the
+      nearest lower full dollar amount."
+    other: The estimator computes "let wba1 = Math.round(oneprcntbase);", rounding the 1% amount to the nearest
+      dollar, so 50 cents or more rounds up. It truncates the 1.9% amount with parseInt, as the statute does.
+  example: In 2026, base period wages of $45,678 with $11,500 in each of the two highest quarters give $456.78 under
+    the 1% computation and $437 under the 1.9% computation. The statute pays $456 a week and the estimator shows
+    $457; over the 24 weeks the table gives, the maximum benefit amounts are $10,944 and $10,968.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mt/dli/unemployment_insurance/mt_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: ruled
+  note: PE-US rounds the greater computation down to a whole dollar before applying the minimum and maximum; weekly
+    benefit amount test Case 3 pins the $456. Before the minimum and maximum apply, the readings differ by $1 a week
+    whenever the 1% computation has 50 cents or more and the 1.9% computation is below the next whole dollar above
+    it. That includes weeks where the 1.9% computation wins by cents and floors below the rounded 1% amount, since
+    the estimator truncates the 1.9% amount and rounds the 1% amount before comparing them; with $399.60 and $399.80
+    the statute pays $399 and the estimator $400. The limits can absorb the difference, as with four $20,012.50
+    quarters, which give $800 under the statute and $801 under the estimator; both cap at $767 under the July 2025
+    schedule.
+- id: us-mt:ui-weekly-benefit-limits-rounding
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: state-fiscal
+  question: When 20% and 67.5% of the average weekly wage are not whole dollars, does Montana keep the whole-dollar
+    weekly benefit amount within those limits, using the lowest whole dollar at or above the minimum and the
+    highest at or below the maximum, as MCA 39-51-2201 bounds it, or apply the amounts DLI publishes, rounded to
+    the nearest dollar, which can fall below the minimum or above the maximum?
+  sources:
+  - kind: statute
+    citation: MCA 39-51-2201(1) and (3)(b)
+    url: https://mca.legmt.gov/bills/mca/title_0390/chapter_0510/part_0220/section_0010/0390-0510-0220-0010.html
+  - kind: statute
+    citation: Montana Session Laws 2009, Ch. 25 (HB 76), Sec. 17, striking 39-51-2201(3)(a)(iii) and (3)(b)(iii);
+      effective July 1, 2009 (Sec. 24)
+    url: https://archive.legmt.gov/content/Publications/sales/2009-montana-session-law-vol1.pdf#page=268
+  - kind: calculator
+    citation: Montana DLI, Benefits Estimator calculator script (benefits-estimator-calculator.js), maxwba and minwba
+      constants
+    url: https://uid.dli.mt.gov/_files/js/benefits-estimator-calculator.js
+  - kind: agency-practice
+    citation: Montana DLI, UI Quick Facts, 10-year review, SFY 2024 minimum and maximum weekly benefit amounts
+    url: https://uid.dli.mt.gov/_docs/news/quick-facts-10yr.pdf#page=1
+  - kind: agency-practice
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2025,
+      Montana row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf#page=3
+  - kind: guidance
+    citation: Montana DLI Labor Market Information, Average Weekly Wages Used for Determining Unemployment Insurance
+      Benefits
+    url: https://lmi.mt.gov/qcewWkWage
+  readings:
+    statute: Under Schedule I, "the maximum weekly benefit amount is 67.5% of the average weekly wage" and "The
+      minimum weekly benefit amount must be 20% of the average weekly wage" (39-51-2201(3)(b)). Subsection (1) rounds
+      the weekly benefit amount down to a whole dollar, "However, the amount may not be less than the minimum or more
+      than the maximum weekly benefit amount." A whole-dollar amount within those bounds runs from the lowest whole
+      dollar at or above 20% to the highest at or below 67.5%, $228 to $767 from July 2025 (unrounded percentage
+      limits of $227.334 and $767.25225) and $239 to $804 from July 2026 ($238.412 and $804.6405). Until 2009
+      subsections (3)(a)(iii) and (3)(b)(iii) computed the minimum "to the nearest lower full dollar amount"; Sec.
+      17, Ch. 25, L. 2009 struck both.
+    other: DLI's estimator uses a $227 minimum and $767 maximum for July 2025 and a $238 minimum and $805 maximum for
+      July 2026, each percentage rounded to the nearest dollar. For earlier years, where that rounding stays inside
+      the bounds, DLI's Quick Facts print $207 and $698 for July 2023 and the Department of Labor prints $217 and
+      $732 for July 2024.
+  example: From July 2026 a claimant whose computed amount is $805 or more receives $805 a week under DLI's amounts
+    and $804 under the statutory bounds, $24 apart over 24 weeks, and a claimant at the minimum receives $238 or
+    $239. From July 2025 a claimant at the minimum receives $227 or $228. The minimum also moves the partial-week
+    cutoff; with $454.25 of countable earnings, a $227 weekly benefit amount pays nothing (earnings are not less
+    than twice $227), while $228 pays $228 - 50% x ($454 - $57) = $29.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/min_amount.yaml
+    - policyengine_us/parameters/gov/states/mt/dli/unemployment_insurance/wba/max_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12140
+  state: open
+  note: PE-US uses the lowest whole dollar at or above the minimum and the highest at or below the maximum; weekly
+    benefit amount test Cases 4 to 10 and 13 to 16 pin the limits. An unrounded percentage limit ($227.334) would
+    also respect the bounds but give a weekly benefit amount that is not a whole dollar. PolicyEngine has not ruled
+    whether the statutory bounds or DLI's published amounts govern. The readings first differ in Montana's state
+    fiscal year 2026, which began July 1, 2025.
 - id: us-nc:lieap-gross-versus-net-income
   program: liheap
   years:
@@ -12547,6 +12923,49 @@ candidates:
     including by repealing the provision that counted it, as for alimony; a doctrine with no statutory basis, such as
     the IRS's general welfare exclusion, doesn't remove it. Social security counts in full by the statute's own
     exception. The state-law half of the clause has its own entry, us-nd:renters-refund-state-income-tax-reductions.
+- id: us-nd:renters-refund-medicare-part-b
+  program: renter-credit
+  years:
+    from: 2025
+    type: tax
+  question: Does the renter's refund deduct unreimbursed Medicare Part B premiums, including directly paid premiums,
+    when the application excludes Medicare from line 10 and lists Part D separately?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-02-08.1(5)(c)-(d)
+    url: https://ndlegis.gov/cencode/t57c02.pdf#page=16
+  - kind: form
+    citation: SFN 24777 (10-2025), line 4 and the instructions for line 10, pages 1 and 2
+    url: https://www.tax.nd.gov/sites/www/files/documents/forms/homestead-disabled-renters/renters-refund-application.pdf#page=1
+  - kind: guidance
+    citation: Property Tax Credits for North Dakota Homeowners and Renters, items 13 and 37, pages 2 and 7
+    url: https://www.tax.nd.gov/sites/www/files/documents/guidelines/homestead-veterans-renters/credits-for-nd-homeowners-renters-guideline.pdf#page=2
+  - kind: guidance
+    citation: IRS Publication 502 (2025), Medicare Part B, page 8
+    url: https://www.irs.gov/pub/irs-prior/p502--2025.pdf#page=8
+  readings:
+    statute: Subdivision (c) counts Social Security benefits in full and deducts unreimbursed medical expenses paid by the
+      applicant or a dependent. Subdivision (d) adopts the state income-tax definition. Guideline item 13 adopts the
+      federal income-tax meaning of medical expenses, confirmed for renters by item 37; Publication 502 includes
+      Medicare Part B premiums as medical expenses.
+    other: SFN 24777 line 4 reports the applicant and spouse's Social Security net of Medicare. Line 10 excludes
+      Medicare from insurance premiums and lists Part D separately. The literal form therefore omits directly paid
+      Part B premiums not withheld from applicant or spouse Social Security.
+  example: With $30,000 of counted wages only and $1,200 of directly paid Part B, income under the statutory definition
+    is $28,800; the literal application yields $30,000. When Part B is withheld from the applicant's gross Social
+    Security, the form's net line 4 may achieve the same reduction instead of line 10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/property/renters_refund/nd_renters_refund_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10270
+  state: ruled
+  note: Preserve the statutory calculation of gross Social Security less unreimbursed Part B, including dependents'
+    direct payments. The form shortcut cannot override the definition of medical expenses. The supplied Schedule A
+    marker and the filer-only marker restore a dependent's omitted premiums, without double counting pooled subtotals.
+    The initial implementation pin uses a false value for cites_entry because the implementation file does not name
+    this id until the follow-up adds the registered marker.
 - id: us-nd:renters-refund-state-income-tax-reductions
   program: renter-credit
   years:
@@ -13686,9 +14105,10 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_weekly_payable.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: unreviewed
 - id: us-nj:ui-maximum-benefits-26-weeks
   program: unemployment-insurance
@@ -13710,10 +14130,11 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance_maximum_benefit_amount.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_maximum_benefit_amount.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: unreviewed
 - id: us-nj:ui-benefit-year-364-days
   program: unemployment-insurance
@@ -13735,10 +14156,11 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
-    - policyengine_us/parameters/gov/states/nj/dol/unemployment_insurance/benefit_year_weeks.yaml
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui.py
+    - policyengine_us/parameters/gov/states/nj/dol/unemployment_insurance/duration/benefit_year_weeks.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: unreviewed
 - id: us-nj:ui-partial-benefit-regulation-formula
   program: unemployment-insurance
@@ -13760,11 +14182,12 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_weekly_payable.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: open
-  note: Project lead ruling pending. A state regulation that flatly contradicts its statute is not followed automatically, so PE-US follows the statute meanwhile. The 2026 one-dependent case in integration.yaml pins the $262 payment.
+  note: Project lead ruling pending. A state regulation that flatly contradicts its statute is not followed automatically, so PE-US follows the statute meanwhile. The 2026 case "Partial claimant with one dependent is paid under the statutory disregard." in integration.yaml pins the $262 payment.
 - id: us-nj:ui-election-board-pay-limit
   program: unemployment-insurance
   years:
@@ -13788,11 +14211,12 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_unemployment_insurance_weekly_gross_wages.py
+    - policyengine_us/variables/gov/states/nj/dol/unemployment_insurance/nj_ui_gross_weekly_earnings.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12116
+    - https://github.com/PolicyEngine/policyengine-us/pull/12193
   state: open
-  note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_unemployment_insurance_weekly_gross_wages under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit. Section 43:21-19(m)(2) defines remuneration "as used in this subsection", that is, for whether a week counts as unemployment, and section 43:21-3(b) reduces the payment by any remuneration, exempting only self-employment pay. So below the limit, excluding board pay from the payment rests on the regulation, the NJDOL calculator and the act's synopsis rather than on section 43:21-3(b).
+  note: Project lead ruling pending. The regulation dates from 2003 (R.2003 d.276) and states no limit. PE-US has no election-pay input; callers leave excluded pay out of nj_ui_gross_weekly_earnings under the law in force for the representative claimed week, and include the board's pay once its compensation to the worker exceeds the limit. Section 43:21-19(m)(2) defines remuneration "as used in this subsection", that is, for whether a week counts as unemployment, and section 43:21-3(b) reduces the payment by any remuneration, exempting only self-employment pay. So below the limit, excluding board pay from the payment rests on the regulation, the NJDOL calculator and the act's synopsis rather than on section 43:21-3(b).
 - id: us-nm:ccap-income-ceilings
   program: child-care-assistance
   years:
@@ -15578,6 +16002,45 @@ candidates:
   note: The model takes the federal in-kind support and maintenance value, so it follows POMS. The NOTE in _ok_ssp_income.py
     adds that federal SSI also runs a couple computation for an aged, blind or disabled spouse who is not eligible
     (issue 10243), so the deeming value applies even when 317:35-5-42(m)(4) deems nothing.
+- id: us-ok:tanf-gross-income-limit
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does Oklahoma apply a strict gross income test at 185 percent of the need standard for the applicable
+    assistance unit schedule, the printed whole-dollar maximum, or Schedule IX-A for every assistance unit?
+  sources:
+  - kind: regulation
+    citation: OAC 340:10-3-27
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+  - kind: instructions
+    citation: OAC 340:10-3-27 Instructions to Staff, item 1, and staff income conversion instructions (PDF pp. 27, 36, 41)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+  - kind: form
+    citation: Oklahoma TANF State Plan, July 1, 2023 Appendix C-1, Schedule IX-A and IX-B
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+  readings:
+    statute: The regulation defines the limit as 185 percent of the State Standard of Need and denies or closes the
+      case when gross income meets or exceeds it. Schedule IX-A supplies the need amounts for units with an adult,
+      and IX-B supplies the need amounts for units with no adult in the assistance payment.
+    other: The staff instructions point to IX-A alone. The applicable Appendix C-1 schedule also publishes a
+      whole-dollar gross column with an inclusive heading, and several IX-B amounts differ from the calculated limits.
+  example: A two-person unit with an adult passes at $923.10 under the $499 times 1.85 cutoff of $923.15.
+    Two children with $800 fail under IX-B ($380 times 1.85 equals $703) and would pass under IX-A.
+    Four children with $1,275 pass under the calculated IX-B cutoff of $1,278.35 and would fail under
+    the printed $1,270 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11385
+  state: ruled
+  note: The regulation's express percentage and denial at equality govern. The specific need standard schedules
+    determine which amounts the regulation multiplies, with IX-B used from the July 2023 appendix date.
+    The rounding instructions for converting specified pay frequencies concern income amounts and do not round the
+    limit. Captures are in source_conflicts/sources/us-ok/tanf-gross-income-rule.txt and
+    source_conflicts/sources/us-ok/tanf-schedule-ix-2023-07.txt.
 - id: us-ok:ui-taxable-wage-base-2026
   program: unemployment-insurance
   years:
@@ -15590,10 +16053,10 @@ candidates:
   sources:
   - kind: statute
     citation: 40 O.S. § 1-201(48), taxable wages
-    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=23
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=25
   - kind: statute
-    citation: 40 O.S. § 1-223, taxable wages, conditional factors and percentages
-    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=44
+    citation: 40 O.S. § 1-223, taxable wages, conditional factors and percentages (PDF pp. 48–49)
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=48
   - kind: statute
     citation: Laws 2025, chapter 140 (Senate Bill 911), section 1, amending § 1-223
     url: https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB911%20ENR.PDF#page=1
@@ -15624,12 +16087,15 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ok/tax/payroll/unemployment/taxable_wage_base.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_monetarily_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10700
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
   state: ruled
   note: PE-US uses $24,200 for 2026. Section 1-223 picks the share by the conditional factor in place during the year,
     and OESC's notice gives factor A for 2026, so the 41.25% share applies; OESC's $25,000 matches the share that factor
-    A carried before Senate Bill 911 took effect.
+    A carried before Senate Bill 911 took effect. The Oklahoma UI monetary test in 40 O.S. § 2-207(B) reads the same
+    parameter, so in 2026 total base-period wages of $24,200 or more, with any taxable wages, meet it.
 - id: us-or:2026-standard-deduction-agency-figures
   program: income-tax
   years:
@@ -16750,6 +17216,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12130
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. DOL's Significant Provisions, July 2026, gives Rhode Island's benefit weeks payable as "17-26". integration.yaml ("Partial claimant exceeds maximum weeks but is capped only by dollars") pays a partial claimant for more than 26 weeks.
+- id: us-ri:ui-2016-new-employer-rate
+  program: unemployment-insurance
+  years:
+    from: 2016
+    to: 2016
+    type: calendar
+  question: Was Rhode Island's 2016 unemployment insurance rate for new employers 2.27% or 2.7%?
+  sources:
+  - kind: guidance
+    citation: Rhode Island Division of Taxation, 2016 First Quarter Newsletter, Rhode Island UI Wage Base Set
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/Tax-Website/TAX/newsletter/Rhode-Island-Division-of-Taxation-Newsletter----First-Quarter-2016.pdf#page=5
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2016, Rhode Island
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2016.pdf#page=4
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Measures of State Unemployment Insurance Tax Systems 2016, Rhode Island
+    url: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys16.pdf#page=49
+  readings:
+    state: The Division of Taxation, which administers employer taxes under DLT oversight, publishes 2.27% for 2016 and lists the 0.21% Job Development Fund assessment separately. The July federal Significant Provisions table also gives 2.27%.
+    other: The federal Significant Measures state profile gives 2.7% as Rhode Island's 2016 new-employer tax rate.
+  example: At the $22,000 ordinary wage base, the state rate gives $499.40 of UI contributions and the federal Significant Measures rate gives $594.00, a difference of $94.60.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ri/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10770
+  state: ruled
+  note: R.I. Gen. Laws § 28-43-8.3 sets the formula but does not specify the published annual rate. Follow the administering state's 2.27% figure, which its first-quarter 2017 newsletter also confirms. The 2016 new-employer case in ri_employer_state_unemployment_tax.yaml pins $499.40. The three publications are captured under source_conflicts/sources/us-ri/.
 - id: us-sc:2021-survivor-offset-surviving-spouse
   program: income-tax
   years:
@@ -19639,6 +20134,91 @@ candidates:
     statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
     and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
     by a $25 increase to all weekly benefit amounts in the new system".
+- id: us-wa:eceap-2024-25-income-basis
+  program: eceap
+  years:
+    from: 2024
+    to: 2025
+    type: program
+    note: DCYF standards year July 1, 2024 through June 30, 2025
+  question: Which income limits govern preschool and Birth to Three ECEAP in the 2024–25 standards year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), sections 3 and 5, PDF pages 6–7 and 8–9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6
+  - kind: regulation
+    citation: Former WAC 110-425-0080(1) and 110-425-0083(1), as filed in WSR 19-24-014
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2019/24/19-24-014.htm
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, PAO-38(1)(a), (1)(f), (6)(a) and PAO-39(1)(a), PDF pages 47–48
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=47
+  readings:
+    statute: Use federal poverty guidelines. Preschool uses 110 percent for standard eligibility, above 110 through 130 percent for space-available enrollment, and above 130 through 200 percent with a risk factor for space-available enrollment. Birth to Three uses 130 percent.
+    other: The manual uses state median income. Preschool uses 36 percent for standard eligibility and above 36 through 50 percent with a prioritization factor for space-available enrollment. Birth to Three uses 50 percent.
+  example: In June 2025 a three-person family's $40,000 is over the Birth to Three statutory limit of ($15,650 + 2 × $5,500) × 1.30 = $34,645 and below the manual's $131,054 × 0.84 × 0.50 = $55,042.68 using the model's FY 2025 SMI basis. A child age two with no other pathway fails the statutory test and meets the manual's income test. For a preschool child with a risk factor, $34,646 is above the statutory $34,645 income ceiling and within the risk band. Under the manual's $131,054 × 0.84 × 0.36 = $39,630.73 income ceiling, the same child qualifies by income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_risk_factor_eligible.py
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/birth_to_three_eceap/wa_birth_to_three_eceap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+  note: PolicyEngine applies the statutory limits and combines the two lower preschool income bands when estimating application eligibility as space is available.
+- id: us-wa:eceap-2024-basic-food-start
+  program: eceap
+  years:
+    from: 2024
+    to: 2024
+    type: calendar
+    note: July 1 through October 31, 2024
+  question: When does Basic Food first qualify a child for preschool or Birth to Three ECEAP during the 2024–25 standards year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), sections 3(1)(c) and 5(5), PDF pages 6 and 9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, introduction, PAO-38(6)(f) and PAO-39(1)(b), PDF pages 6 and 47–48
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=6
+  readings:
+    statute: Both pathways begin November 1, 2024. The preschool pathway is space-available and applies to children not already eligible under RCW 43.216.505.
+    other: The manual is effective July 1, 2024 and lists current Basic Food eligibility or receipt without specifying a delayed start for either pathway.
+  example: In October 2024 a two-person family at $60,000 is over the Birth to Three limit of ($15,060 + $5,380) × 1.30 = $26,572. With Basic Food and no other qualifying circumstance, a child age two fails the statutory test in October and qualifies in November. The manual lists that path throughout its standards year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_meets_basic_food_requirement.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+- id: us-wa:eceap-2024-25-birth-to-three-age
+  program: eceap
+  years:
+    from: 2024
+    to: 2025
+    type: program
+    note: DCYF standards year July 1, 2024 through June 30, 2025
+  question: Does Birth to Three ECEAP apply its under-36-month age test at application or on August 31 of the school year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), section 5(5), PDF page 9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=9
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, PAO-38(6), PDF page 47
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=47
+  readings:
+    statute: A child applying for Birth to Three ECEAP must be under 36 months old to qualify. The provision gives no school-year age date.
+    other: The manual tests whether the child is less than 36 months old by August 31 of the school year.
+  example: A child who turned three in October 2024 is already 36 months old for a November 2024 application and fails the statutory age test. The child was under 36 months on August 31 and meets the manual's age test for the 2024–25 school year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/birth_to_three_eceap/wa_birth_to_three_eceap_age_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+  note: The model evaluates age for new applications. The separate rule governing continued enrollment is outside the application age test.
 - id: us-wa:liheap-minimum-benefit-cost-cap
   program: liheap
   years:
@@ -21108,6 +21688,74 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12131
   state: ruled
   note: DOL's Significant Provisions, July 2026, lists 11-26 benefit weeks for Wyoming. Base-period wages of exactly 1.4 times high-quarter wages give 30% × 1.4 ÷ 4% = 10.5 weeks, which the statute's round-up makes 11, so DOL's floor is consistent with the statute's reading.
+- id: us-wy:ui-min-weekly-benefit-july-2023
+  program: unemployment-insurance
+  years:
+    from: 2023
+    to: 2025
+    type: calendar
+  question: Is Wyoming's minimum weekly benefit for benefit years beginning July 2, 2023 to July 6, 2024 the $43 that DOL's January 2024 summary of state laws lists, or the $50 that DWS's July 2023 memo gives for fiscal year 2024?
+  sources:
+  - kind: statute
+    citation: W.S. 27-3-303(a)
+    url: https://wyoleg.gov/statutes/compress/title27.pdf#page=37
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2024, Wyoming row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=5
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, effective July 2023, Wyoming row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=6
+  - kind: guidance
+    citation: U.S. Department of Labor, Comparison of State Unemployment Insurance Laws 2023, Table 3-6 (printed page 3-17), Wyoming row
+    url: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/complete.pdf#page=79
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2023, Wyoming row
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2023.pdf#page=6
+  - kind: agency-practice
+    citation: Wyoming Department of Workforce Services memo to the Joint Appropriations Committee RSC-23-024 (July 10, 2023), Table 1, Wyoming UI Benefit Levels by Fiscal Year
+    url: https://wyoleg.gov/InterimCommittee/2023/02-2023071010-02_UITrustFundJuly2023JACMemo.pdf#page=2
+  readings:
+    statute: 'No statute sets the amount. W.S. 27-3-303(a) bounds the weekly benefit by 55% of the statewide weekly wage and says only that "The minimum and maximum weekly benefit paid under this subsection to any individual applies only to the benefit year beginning on or after July 1."'
+    other: DOL's tables effective July 2023 and January 2024 give Wyoming a minimum weekly benefit of $43 and a maximum of $595, and DOL's 2023 Comparison of State UI Laws, Table 3-6, gives Wyoming's maximum and minimum as 55% and 4% of the state average weekly wage, effective the first Sunday in July. DWS's memo, Table 1, gives a minimum weekly benefit of $40 for FY2023 and $50 for FY2024, with the same $595 maximum for FY2024.
+  example: An eligible claimant with $4,500 of base-period wages earned evenly, $1,125 a quarter, in a benefit year beginning July 2, 2023 gets 4% of $1,125 = $45 a week with the $43 minimum, and $50 with DWS's $50 minimum.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/min_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12131
+    - https://github.com/PolicyEngine/policyengine-us/pull/12243
+  state: unreviewed
+  note: PE-US takes the $43 from DOL's January 2024 table, which DOL's table effective July 2023 matches (min_amount.yaml, on main since PE-US PR 12131; the July 2, 2023 date is PE-US's reading of W.S. 27-3-303(a)). PE-US PR 12243 found the difference and keeps $43, which DOL's reported formula corroborates. DOL's 2023 Comparison of State UI Laws, which DOL issues for informational, reference and research purposes only, reports in Table 3-6 that Wyoming's minimum is 4% of the state average weekly wage. The memo gives Wyoming's 2022 average annual wage as $56,322.59, a statewide weekly wage of $1,083.13 (one fifty-second of it, as the definitions in W.S. 27-3-303(a) imply). 55% of that, rounded down, is the $595 maximum both sources give, and 4% of it is $43.33, or $43 rounded down the same way. That rounding is an inference, since the table states no rounding rule for the minimum. Under the same 4% rate and rounding, $50 would need a weekly wage of at least $1,250, and the memo gives no calculation for its $50. 4% of the statewide weekly wage implied by each year's maximum, rounded down, likewise gives the $45, $47 and $48 PE-US holds for later years and the $40 that DOL's January 2023 table and the memo publish for FY2023. The last benefit year on this schedule can begin June 30, 2024 and run to June 28, 2025, or to July 5, 2025 in the 53-week case of W.S. 27-3-102(a)(iii)(B), so the readings differ for weeks paid from July 2023 to mid-2025. The FY2023 figures in the same DWS table, $40 and $560, match DOL's January 2023 table. Captures of the six texts are in source_conflicts/sources/us-wy/ (wyo-stat-27-3-303-title27-p37-38.txt, dol-significant-provisions-2024-01-p5.txt, dol-significant-provisions-2023-07-p6.txt, dol-comparison-2023-table-3-6-p79.txt, dol-significant-provisions-2023-01-p6.txt and dws-memo-rsc-23-024-2023-07-10-p2.txt).
+- id: us-wy:ui-max-weekly-benefit-july-5-2026
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2027
+    type: calendar
+  question: Does a Wyoming benefit year that begins Sunday, July 5, 2026 take the new $671 maximum weekly benefit, as the statute's rule for benefit years beginning on or after July 1 and the claimant FAQ's date give it, or the $651 that DWS's October 2025 memo gives "for July 6, 2025 – July 5, 2026", if that end date is inclusive?
+  sources:
+  - kind: statute
+    citation: W.S. 27-3-303(a), with 27-3-102(a)(iii)(A) and (xix)
+    url: https://wyoleg.gov/statutes/compress/title27.pdf#page=37
+  - kind: guidance
+    citation: Wyoming Department of Workforce Services, Unemployment Insurance claimant FAQ
+    url: https://dws.wyo.gov/dws-division/unemployment-insurance/claimants/faq2/
+  - kind: agency-practice
+    citation: Wyoming Department of Workforce Services memo to the Legislative Service Office EG-25-030 (October 2, 2025), Attachment B, Wyoming Unemployment Insurance Benefit Scenarios, file page 16
+    url: https://wyoleg.gov/InterimCommittee/2025/10-202510166-05DWSMemoandAttachments.pdf#page=16
+  readings:
+    statute: '"The minimum and maximum weekly benefit paid under this subsection to any individual applies only to the benefit year beginning on or after July 1." A benefit year begins with the first week of a claim series (27-3-102(a)(iii)(A)) and a week begins on Sunday (27-3-102(a)(xix)), so the first benefit year on or after July 1, 2026 begins Sunday, July 5, and takes the new maximum. The statute sets the rule; the FAQ supplies the amount and the date: "As of July 5, 2026, the weekly benefit can range from a minimum of $48 to a maximum of $671."'
+    other: 'The memo gives the maximum as "$651 for July 6, 2025 – July 5, 2026". Read with an inclusive end date, that keeps a benefit year beginning July 5, 2026 at $651. Read with an exclusive end date, the memo agrees with the statute and the FAQ.'
+  example: High-quarter wages of $26,572 give 4% = $1,062.88, rounded down to $1,062. A benefit year beginning Sunday, July 5, 2026 gets a $671 weekly benefit under the statute and the FAQ, and $651 under an inclusive reading of the memo's end date, $20 a week less.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/max_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12243
+  state: unreviewed
+  note: The YAML cases "Maximum WBA for benefit years beginning June 28 and July 5, 2026" (wy_ui_weekly_benefit_amount.yaml) and "Benefit years beginning June 28 and July 5, 2026 take different limits" (wy_ui.yaml) pin the statute's reading at day 186. The benefit year beginning July 5, 2026 runs to July 3, 2027 (52 weeks; to July 10, 2027 in the 53-week case of W.S. 27-3-102(a)(iii)(B)), so the readings differ for weeks paid in either year. The last benefit year on the old schedule began Sunday, June 28, 2026, and its first week ran through Saturday, July 4, so the memo's July 5 is most likely an exclusive end date. The memo predates the July 2026 adjustment. The Axiom corpus holds none of the three texts; captures are in source_conflicts/sources/us-wy/ (wyo-stat-27-3-102-title27-p14-18.txt, wyo-stat-27-3-303-title27-p37-38.txt, dws-memo-eg-25-030-2025-10-02-p16.txt and dws-ui-claimant-faq-2026-12-11.txt).
 - id: us:additional-child-credit-2021-abode-section-911
   program: income-tax
   years:
@@ -22217,6 +22865,75 @@ candidates:
   note: The same instructions say on page 1 that income excepted under sections 1402(a)(1) through (17) "is subject to
     NIIT", and the self-employment bullet in line 4b's list removes income taken into account in self-employment
     income.
+- id: us:part-d-lis-2015-contiguous-poverty-increment
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2015
+    to: 2015
+    type: calendar
+  question: What poverty-guideline increment applies above family size eight for 2015 LIS applications in the 48 contiguous states and DC?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(A)(ii) and (C)(ii)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3
+  - kind: guidance
+    citation: HHS Annual Update of the Poverty Guidelines, 80 FR 3236, PDF p. 2
+    url: https://www.govinfo.gov/content/pkg/FR-2015-01-22/pdf/2015-01120.pdf#page=2
+  - kind: guidance
+    citation: CMS 2015 Medicare Part D LIS Income and Resource Standards, Attachment 1, PDF p. 2
+    url: https://www.cms.gov/files/document/2015-lis-income-and-resourcespdf#page=2
+  readings:
+    statute: The statute incorporates the HHS poverty line under 42 U.S.C. 9902(2). HHS lists $4,160 per additional person.
+    other: The CMS memorandum prints $4,060 per additional person below the eight-person row.
+  example: A Texas household of nine in 2015 with $67,500 in countable income passes the HHS-based $67,575 limit. The CMS increment would give $67,425.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicare/part_d/low_income_subsidy/eligibility/historical_poverty_guidelines.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10127
+  state: unreviewed
+- id: us:part-d-lis-couple-resource-limit-2015
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2015
+    type: calendar
+  question: Is the 2015 couple resource limit for the Part D low-income subsidy $24,260, the statute's formula applied
+    to the 2014 limit, or the $24,250 that CMS and SSA published; and does each later limit build on the formula's
+    amount or on the published one?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(E)(i)
+    url: https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_E_i
+  - kind: regulation
+    citation: 42 CFR 423.773(d)(2)(ii)
+    url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773#p-423.773(d)(2)(ii)
+  - kind: guidance
+    citation: CMS, 2015 Medicare Part D Low-Income Subsidy (LIS) Income and Resource Standards, Attachment 4, PDF pp. 5-6
+    url: https://www.cms.gov/files/document/2015-lis-income-and-resourcespdf#page=5
+  - kind: manual
+    citation: SSA POMS HI 03030.025, resource limits for prior years
+    url: https://secure.ssa.gov/poms.nsf/lnx/0603030025
+  readings:
+    statute: The 2014 limit of $23,860 increased by the September 2013 to September 2014 CPI-U change (238.031 /
+      234.149) is $24,255.58, which rounds to $24,260. Each later year raises the previous year's limit as the formula
+      sets it, giving $24,620 in 2017 and $33,120 in 2026.
+    other: CMS's memo gives the 1.01658 factor and the rounding to $10 but prints $24,250, and POMS lists $24,250 for
+      2015 and 2016. SSA raises its own published amount each later year, giving $24,600 in 2017 and $33,100 in 2026.
+  example: In 2026 a married couple with $36,110 of resources, $3,000 of them set aside for burial, has $33,110 of
+    countable resources, within the statutory limit of $33,120 but over SSA's $33,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicare/part_d/low_income_subsidy/eligibility/resources/limit/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10127
+  state: ruled
+  note: Every other higher (partial subsidy, then full subsidy) limit SSA published from 2007 to 2026 equals the
+    formula applied to the previous published limit, and the memo's 1.01658 factor reproduces its other 2015 amounts
+    ($7,280, $10,930 and $12,140), so the $24,250 is the one cell the stated method doesn't produce. The model applies the formula as the
+    statute and 423.773(d)(2)(ii) state it, from the statute's 2006 amount of $20,000. The difference reaches only
+    couples whose countable resources fall within $10 to $20 of the limit.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:
@@ -22378,14 +23095,19 @@ candidates:
   program: snap
   years:
     from: 2015
-    to: 2026
     type: calendar
   question: Should the BBCE income limit use an exact percentage of the guideline or the rounded amounts published
     in state charts?
   sources:
   - kind: regulation
-    citation: 7 CFR 273.2(j)(2); 273.9(a)(3)
-    url: null
+    citation: 7 CFR 273.2(j)(2), pp. 28–29
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-2.pdf#page=28
+  - kind: regulation
+    citation: 7 CFR 273.9(a)(3), p. 1
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-9.pdf#page=1
+  - kind: guidance
+    citation: Hawaii DHS SNAP Gross Monthly Income Eligibility Standards effective October 1, 2026
+    url: https://humanservices.hawaii.gov/bessd/snap/#:~:text=SNAP%20Gross%20Monthly%20Income%20Eligibility%20Standards
   - kind: guidance
     citation: State BBCE charts (e.g. CA, CO, DC, AZ)
     url: null
@@ -22405,23 +23127,26 @@ candidates:
     other: State charts apply their own rounding conventions. Where the BBCE screen is 130% of the guideline, as for
       Mississippi's elderly or disabled households from October 2015 to June 2019, the state manual and USDA print
       the gross standard rounded up to a whole dollar as 273.9(a)(3)(i) prescribes.
+      Hawaii's schedule effective October 2026 doubles the rounded 100% monthly standard.
   example: For one person in FY2026, California, Colorado, DC and Arizona publish $2,610 and Minnesota's Combined
     Manual 0019.06 (10/2025 issue) $2,609, where the exact 200% gives $2,608.33. For one person in FY2018, Mississippi's
     Table II and USDA's FY 2018 standards give $1,307, where the exact 130% gives $1,306.50.
+    For two people in Hawaii in FY2027, the exact 200% gives $4,148.33 and Hawaii DHS publishes $4,150.
   pe_us:
     follows: unknown
     code:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/hi/round_gross_fpg.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9243
     - https://github.com/PolicyEngine/policyengine-us/pull/11245
+    - https://github.com/PolicyEngine/policyengine-us/pull/11339
   state: open
-  note: PE-US uses the exact percentage of the poverty guideline, not any state chart's rounding, and the comment
-    notes that where a chart rounds up, a household between the two limits is ineligible here though the chart admits
-    it (tanf_non_cash_gross_income_limit.py, meets_tanf_non_cash_gross_income_test.py). This is a disputed gap-fill,
-    so neither statutory adherence nor following the charts is established. PR 11245 applies the same exact 130% to
+  note: For Hawaii from October 2026, PE-US fills the rounding gap using the administering agency's chart for both
+    household types. Each row, including the per-person increment above eight, doubles the published 100% standard.
+    The choice for other state charts remains open. PR 11245 applies the exact 130% to
     Mississippi's elderly or disabled BBCE screen from October 2015 to June 2019 (gross_hheod.yaml), so for one
     person in FY2018 gross income from $1,306.51 to $1,307 fails the screen here though the state table admits it.
     The gap for one person in Minnesota in FY2026 is $2,608.34 to $2,609. Review of PR 11245 asked whether to round
@@ -22507,18 +23232,26 @@ candidates:
   sources:
   - kind: statute
     citation: 7 U.S.C. 2017(a)
-    url: https://www.law.cornell.edu/uscode/text/7/2017#a
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title7/pdf/USCODE-2024-title7-chap51-sec2017.pdf#page=1
   - kind: regulation
     citation: 7 CFR 273.10(e)(2)(ii)(C)
-    url: https://www.law.cornell.edu/cfr/text/7/273.10
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8
   - kind: guidance
-    citation: USDA FY2027 SNAP COLA memorandum (Aug 21, 2026), p. 5
-    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf
+    citation: USDA SNAP FY2025 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/media/file/FY2025-Minimum-Allotments.pdf#page=1
+  - kind: guidance
+    citation: USDA SNAP FY2026 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy26MinimumAllotments.pdf#page=1
+  - kind: guidance
+    citation: USDA SNAP FY2027 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy27MinimumAllotments.pdf#page=1
   readings:
-    statute: Both bases have been attributed to section 2017(a), so the statutory reading is unresolved.
-    other: The regulation uses the one-person maximum; the described USDA practice uses unrounded thrifty food plan
-      cost.
+    statute: Section 2017(a) applies 8 percent to the one-person Thrifty Food Plan cost as determined by the
+      Secretary, then rounds the minimum to the nearest dollar. USDA publishes the resulting minimum separately.
+    other: The regulation applies 8 percent to the one-person maximum allotment, then rounds to the nearest dollar.
   example: FY2023 gives $22 from the rounded maximum versus USDA's $23; FY2027 gives $24 versus USDA's $25.
+    In FY2025, 8% of $481 in Alaska Rural 1 and $431 in Guam rounds to $38 and $34, while USDA publishes $39 and $35.
+    In Hawaii for FY2026, 8% of $506 rounds to $40 and USDA publishes $41.
   pe_us:
     follows: unknown
     code:
@@ -22527,12 +23260,11 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9162
     - https://github.com/PolicyEngine/policyengine-us/pull/9623
+    - https://github.com/PolicyEngine/policyengine-us/pull/11339
   state: unreviewed
-  note: 'PE-US rounds 8% of the rounded-down one-person maximum, as the regulation does, and adds a published adjustment
-    where USDA''s figure, computed from the unrounded cost, differs: $1 in the 48 states and DC for FY2027 only
-    (snap_min_allotment.py, min_allotment/published_adjustment.yaml). Resolve the statutory base and year-specific
-    model behavior; the rounded method is reported for FY2023 and a guidance adjustment for FY2027, with no intervening-year
-    conflict established.'
+  note: PE-US uses the USDA-published minimum where rounding from the published maximum gives a dollar less.
+    It uses a $1 adjustment in Alaska Rural 1 and Guam for FY2025, Hawaii for FY2026, and the 48 states and DC
+    for FY2027. The adjustments represent the Secretary's published determination for those years.
 - id: us:snap-waiting-period-age-based-ssi
   program: snap
   years:
@@ -28601,3 +29333,217 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ut:ui-2026-maximum-wba
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Is Utah's maximum weekly benefit amount for benefit years beginning in 2026 $806, as the January 2026 benefit schedule prints, or $801, as the Department of Workforce Services FAQ says?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(b)(ii), read with §§ 35A-4-201(11), (12) and (16) and 35A-4-208(2)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 1 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Frequently Asked Questions, question 12
+    url: https://jobs.utah.gov/ui/FAQ.html
+  - kind: guidance
+    citation: Utah DWS, Tax Rates, What is the Current Taxable Wage Base? (Internet Archive copy of October 29, 2026)
+    url: https://web.archive.org/web/20261029072651/https://jobs.utah.gov/ui/employer/Public/Questions/TaxRates.aspx
+  readings:
+    statute: The weekly benefit "may not exceed 62.5% of the insured average fiscal year weekly wage during the preceding fiscal year minus $5, disregarding any fraction of $1." DWS has not published the fiscal year 2025 wage, but the same wage sets the 2026 monetary base period wage requirement (8%, "rounded up to the next higher multiple of $100", § 35A-4-201(16)), which DWS publishes as $5,500, and the 2026 taxable wage base (75%, "rounded to the next higher multiple of $100", § 35A-4-208(2)), which DWS publishes as $50,700. Those figures place the wage at $67,500 to $67,600, so the statutory maximum is $806 or $807. A $801 maximum would need a wage below $67,142.40.
+    other: The FAQ says claimants receive "up to $801 for new claims effective on or after January 1, 2026." The schedule prints "Maximum weekly benefit amount (WBA) $806" and a $20,956 maximum benefit amount, 26 times $806.
+  example: High-quarter wages of $22,000 give floor(22,000 / 26) - $5 = $841 before the cap, so the weekly benefit is $806 under the schedule and $801 under the FAQ; 26 weeks pay $20,956 or $20,826.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ut/dws/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: PolicyEngine uses the schedule's $806, the one published figure within the statutory range. The US DOL Significant Provisions of State UI Laws, July 2026, page 5, also lists $806. The FAQ gave $801 in Internet Archive captures of January 22, July 2 and November 2, 2026. DWS's Benefit Schedule computation page (https://jobs.utah.gov/UI/Employer/Public/Questions/TaxableWageBase.aspx, still showing 2007) derives the maximum weekly benefit, the monetary requirement and the taxable wage base from one average annual wage.
+- id: us-ut:ui-2026-benefit-schedule-misprint
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For a benefit year beginning in 2026, does a claimant with high-quarter wages of $20,332.00 to $20,357.99 get the $777 weekly benefit that 1/26 minus $5 gives, or the $778 that the only benefit schedule row covering those wages prints?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(a)(ii)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 2 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
+  readings:
+    statute: The weekly benefit is "an amount equal to 1/26th minus $5, disregarding any fraction of $1," of high-quarter wages, so $20,332.00 gives $782 - $5 = $777, and each further $26 adds $1, up to $804 for $21,034.00 to $21,059.99.
+    other: The schedule's 28 rows from "20332.00 to 20383 | 778" through "21034.00 to 21085 | 805" each print a whole-dollar upper bound $51 above the lower bound, running into the next row, and a weekly benefit $1 above 1/26 minus $5 at the lower bound. No row prints $777, and the row before ends at $20,331.99.
+  example: High-quarter wages of $20,340 and base-period wages of $80,000 give floor(20,340 / 26) - $5 = $777 a week and 26 weeks (floor($21,600 / $777) = 27, capped at 26), a $20,202 maximum benefit amount. The schedule's $778 gives $20,228.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.py
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: Read by the first row that covers the wages, the overlapping bounds give the statutory amount for whole-dollar wages from $20,358 through $21,085, so that reading differs from the statute only for $20,332.00 to $20,357.99 and for the cents just above the misprinted rows' whole-dollar upper bounds from $20,383 through $21,059 (for example $20,383.50, statute $778, next row $779). Read by lower bound, all 28 rows are $1 above the statute. The rows "21060.00 to 21085.99 | 805" and "21086.00 and above | 806" and the other rows match the formula, except "17316.00 to 17314.99 | 661", whose upper bound falls below its lower bound, so no row covers $17,316.00 to $17,341.99; its $661 matches the formula. The January 2025 schedule (form 04-13-0125, https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2) ended with "20332.00 and above | 777".
+- id: us-ok:ui-2026-handbook-example-maximum
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Does a $14,000 highest taxable-wage quarter produce the statutory $608 weekly benefit, although the 2026 handbook says $608.70 exceeds the maximum?
+  sources:
+  - kind: statute
+    citation: 40 O.S. §§ 2-102 and 2-104(A), Oklahoma Statutes Title 40, PDF pages 54-55
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=54
+  - kind: manual
+    citation: OESC Claimant Handbook OES-339 (Rev. 06-3-2026), page 4
+    url: https://www.oklahoma.gov/content/dam/ok/en/oesc/documents/forms/OES-339.pdf#page=4
+  readings:
+    statute: One twenty-third of $14,000 is $608.70, § 2-102 rounds it down to $608, and $608 is below the published 2026 maximum of $649.
+    other: The handbook example says $608.70 exceeds the maximum and would be adjusted to the maximum.
+  example: A claimant with $14,000 in the highest taxable-wage quarter receives $608 under the statute, not the $649 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine follows the current statute and OESC's separately published $649 maximum for 2026. The same handbook page gives $649 as the 2026 maximum. The example's result held in 2025, when the maximum weekly benefit amount was $541.
+- id: us-ok:ui-duration-claims-increments
+  program: unemployment-insurance
+  years:
+    from: 2025
+    type: calendar
+  question: Under 40 O.S. § 1-231(B)(1)(b), does a 13-week average of continued claims above 5,000 add two weeks to the 16-week duration before it reaches a full 15,000-claim increment above 5,000?
+  sources:
+  - kind: statute
+    citation: 40 O.S. § 1-231, Oklahoma Statutes Title 40, PDF pages 53-54
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=53
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2025
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Important-Numbers-2025.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2026
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2026.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Important Numbers for 2027
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/images/misc/Employer-Improtant-Numbers-2027.pdf#page=1
+  - kind: agency-practice
+    citation: Oklahoma Employment Security Commission, Oklahoma Unemployment Insurance Weekly Claims Data
+    url: https://oklahoma.gov/content/dam/ok/en/oesc/documents/labor-market/ok-weekly-claims-unemployment-insurance-nsa.xlsx
+  readings:
+    statute: Section 1-231(B)(1) gives "Sixteen (16) weeks if the state's average unemployment insurance claims are at or below five thousand (5,000) claims" and adds two weeks "for each fifteen thousand (15,000) increments if the state's average unemployment insurance claims are above five thousand (5,000) claims", up to 20 weeks. Counting a started increment, any average above 5,000 gives 18 weeks. The 13-week averages in OESC's weekly claims data are 10,379.85 for 2025, 11,454.23 for 2026 and 10,596.77 for 2027.
+    other: OESC's maximum benefit amounts equal 16 times the maximum weekly benefit amount ($8,656 = 16 x $541 for 2025, $10,384 = 16 x $649 for 2026, $11,248 = 16 x $703 for 2027), as do its maximum benefit wage charges (3 x 16 x the maximum weekly benefit amount), so OESC adds weeks only for full 15,000-claim increments.
+  example: For a 2026 claim at the $649 maximum weekly benefit amount, 16 weeks give a $10,384 maximum benefit amount and 18 weeks give $11,682.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ok/oesc/unemployment_insurance/duration/weeks_by_average_continued_claims.yaml
+    - policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui_max_weeks.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12189
+  state: unreviewed
+  note: PolicyEngine adds two weeks for each full 15,000 claims above 5,000, giving 16 weeks below an average of 20,000, 18 weeks from 20,000 and 20 weeks from 35,000, and 16 weeks for 2025 to 2027 as OESC applies. Counting increments from zero (18 weeks from 15,000, 20 from 30,000) would leave the 5,000 figure with no effect. Every July-to-September average from 2022 through 2026 is below 15,000, where both readings give 16 weeks.
+- id: us-pa:ui-dependent-allowance-both-spouses
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: When both spouses qualify for Pennsylvania unemployment compensation with overlapping benefit years, does only one of them receive the dependents' allowance, or may each claim the allowance for up to two different children?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(3), 43 P.S. § 804(e)(3), in L&I's 2022 reprint of the law (marked not an official copy), PDF page 159
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=159
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Calculating the Weekly Benefit Rate (UC benefit guide), Allowance for Dependents
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html
+  readings:
+    statute: Section 404(e)(3) pays "five dollars ($5) for a dependent spouse or a dependent child if such eligible employe has no spouse, plus three dollars ($3) for one other dependent child" and adds "If both a husband and wife qualify for benefit rights with overlapping benefit years, only one of them shall be entitled to the additional allowances provided in this paragraph."
+    other: The guide says "If both spouses file claims with overlapping benefit years, one spouse may not claim the same child or children as the other spouse. However, each spouse may claim up to two different children."
+  example: Two spouses who both qualify in 2026, each with a $393 weekly benefit rate, support two children under 18. Under the model's reading of the statute one spouse receives $5 + $3 = $8 a week and the other nothing. Under the guide each spouse claims a different child and receives $5, $10 a week in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_dependent_allowance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: ruled
+  note: When both spouses are monetarily eligible the model credits every allowance to the tax-unit head and pays the other spouse none; the statute does not say which spouse receives them. The $5 child amount is payable "if such eligible employe has no spouse"; read literally, a claimant whose spouse also qualifies has a spouse and would get no $5 child amount. The model instead follows the guide's wording ("If you have no dependent spouse, you can receive $5 weekly for one dependent child, plus $3 weekly for a second dependent child"), so the head receives $5 + $3. Because the model treats every spouse who does not qualify as a dependent spouse, the two wordings differ only for couples in which both spouses qualify. The guide also defines a dependent child as an "unmarried child, stepchild or adopted child who is under 18 years of age", while section 404(e)(3) says "any child or stepchild"; the model does not test the child's marital status. PolicyEngine follows the statute's 'only one of them' and credits the allowances to the tax-unit head. For the first child, it reads 'has no spouse' with the guide as having no dependent spouse, so that a couple in which both spouses qualify still receives the $5 amount; read literally, the household would lose the $5 amount that neither spouse could then receive.
+- id: us-pa:ui-benefit-table-repeated-588-rate
+  program: unemployment-insurance
+  years:
+    from: 2026
+    type: calendar
+  question: Does Pennsylvania's 2026 benefit table pay $588 on two highest-quarterly-wage lines, as the published table does, or extend Part B from the statutory $561 line in one-dollar steps, which pays $1 more for highest quarterly wages of $14,963 to $15,387?
+  sources:
+  - kind: statute
+    citation: Pennsylvania Unemployment Compensation Law § 404(e)(1) and (e)(2)(i)(B)(I)-(III), 43 P.S. § 804(e)(1)-(2), in L&I's 2022 reprint of the law (marked not an official copy), PDF pages 152-153
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=152
+  - kind: regulation
+    citation: 34 Pa. Code § 65.112(a)(3)
+    url: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/034/chapter65/s65.112.html
+  - kind: regulation
+    citation: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026), Doc. No. 26-88
+    url: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+  - kind: guidance
+    citation: Pennsylvania Department of Labor & Industry, Am I Eligible for UC?, Financial Charts footnote
+    url: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html
+  readings:
+    statute: The section 404(e)(1) table ends "$14,263 or more", $561. To extend it, "Part A shall be extended as much as necessary by adding twenty-five dollars ($25) to each amount of the preceding line" and "Part B shall be extended in increments of one dollar ($1)". 34 Pa. Code § 65.112(a)(3) also says Part B "shall be extended in increments of $1.00". Extended this way, the line beginning $14,963 pays $589 and the line beginning $15,363 reaches the $605 maximum.
+    other: The 2026 table prints "$14,938—$14,962 | $588" and "$14,963—$14,987 | $588", then rises $1 a line to "$15,363—$15,387 | $604" and "$15,388 or more | $605". L&I's chart footnote says that "to accommodate the 2% benefit reduction required under Act 144" the rates $98 through $588 "now correspond to two different ranges of the Highest Quarterly Wage".
+  example: A claimant with highest quarterly wages of $15,000 (line $14,988-$15,012) and enough base-year wages has a $589 weekly benefit rate under the published table and $590 under a one-dollar-a-line extension; at $15,370 the table pays $604 and the extension $605. Qualifying wages are the same on both readings because Part C follows the Part A line.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_interval.yaml
+    - policyengine_us/parameters/gov/states/pa/dli/unemployment_insurance/wba/repeat_offset.yaml
+    - policyengine_us/variables/gov/states/pa/dli/unemployment_insurance/pa_ui_weekly_benefit_amount.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12191
+  state: open
+  note: The model reproduces the published table, which repeats a rate on one line in every 50. The statutory table enacted by Act 144 of 2016 already repeats $98, $147, $196, $245, $294, $343, $392, $441, $490 and $539 on two lines each, and the published extension above $561 continues that spacing with $588. Section 404(e)(2)(i) has the table "extended or contracted annually, automatically by regulations promulgated by the secretary"; the 2025 notice (54 Pa.B. 8560) printed the same table and said it was "being adopted by this notice and will be codified in 34 Pa. Code Chapter 65, Appendix A". Under the source-conflict principles a regulation binds and a flat contradiction of its statute goes to the project lead for a ruling. PolicyEngine follows the adopted table, which section 404(e)(2)(i) has the secretary promulgate by regulation. Whether a state agency's legislative rule governs where it departs from its statute is an open methodology question for PolicyEngine; this entry stays open until that is settled.
+- id: us-ny:ui-partial-benefit-hours-tiers
+  program: unemployment-insurance
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: From February 1, 2025 until NYSDOL's Unemployment Services system launched on November 12, 2026, does New York pay a partial week as the weekly benefit rate less remuneration above the partial benefit credit, as N.Y. Labor Law §§ 525 and 590(5)(c) provide, or by the hours-based days-of-employment tiers NYSDOL's partial-unemployment page described?
+  sources:
+  - kind: statute
+    citation: N.Y. Labor Law § 590(5)(c), NYS Open Legislation revision from 2025-05-23
+    url: https://www.nysenate.gov/legislation/laws/LAB/590
+  - kind: statute
+    citation: N.Y. Labor Law § 525, NYS Open Legislation revision from 2025-02-07
+    url: https://www.nysenate.gov/legislation/laws/LAB/525
+  - kind: statute
+    citation: Ch. 56 of 2024 (S.8306-C), Part Z, amending Ch. 277 of 2021 § 33, PDF page 80
+    url: https://legislation.nysenate.gov/pdf/bills/2023/S8306C#page=80
+  - kind: guidance
+    citation: NYSDOL, Partial Unemployment Eligibility, archived October 19, 2026
+    url: https://web.archive.org/web/20261019025635/https://dol.ny.gov/unemployment/partial-unemployment-eligibility
+  - kind: guidance
+    citation: NYSDOL, Reporting Earnings While Collecting Unemployment Insurance - Partial Unemployment Insurance Benefits
+    url: https://dol.ny.gov/services/ui/partial
+  readings:
+    statute: 'Section 590(5)(c) pays "a benefit equal to their weekly benefit rate less the total of the remuneration, if any, paid or payable to them with respect to such week for services performed which is in excess of their partial benefit credit", and § 525 sets the credit at "fifty per centum of the individual''s weekly benefit rate, or one hundred dollars, whichever is the greater", raised to a whole dollar. Part Z made these provisions take effect on the first Monday after October 1, 2024 or on IT certification, extendable in fifteen-day steps, "provided the effective date shall not be extended past February 1, 2025"; the hours-based § 31 of Ch. 277 is "deemed repealed on the same date".'
+    other: 'NYSDOL''s page, archived January 22 and October 19, 2026, says "NYS DOL''s new partial unemployment system uses an "hours-based" approach": 10 or fewer hours pay the full rate, 11-16 hours 75%, 17-21 hours 50%, 22-30 hours 25% and 31 or more nothing, and earnings above the maximum benefit rate pay nothing. Its page for the system launched November 12, 2026 says "The number of hours you work does not matter."'
+  example: A claimant with a $300 weekly benefit rate who works 20 hours for $200 in a week is paid $300 - ($200 - $150) = $250 under the statute and 50% of $300 = $150 under the hours tiers. Working 12 hours for $440, the statute pays $300 - ($440 - $150) = $10 and the hours tiers pay 75% of $300 = $225.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/dol/unemployment_insurance/ny_ui_weekly_payable.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12188
+  state: unreviewed
+  note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.

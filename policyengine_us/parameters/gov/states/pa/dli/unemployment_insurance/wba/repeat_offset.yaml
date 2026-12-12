@@ -1,0 +1,24 @@
+description: Pennsylvania's benefit table repeats a weekly benefit rate each time the first-line rate plus one dollar per line exceeds this amount by a multiple of the repeat interval under the Unemployment Insurance program.
+
+values:
+  # With the $50 interval (repeat_interval.yaml), repeats = floor((raw - $49) /
+  # $50) for raw = $68 + line index, so the first repeat falls where raw reaches
+  # $99 and the table prints "$2,438—$2,462 | $98" and "$2,463—$2,487 | $98".
+  # The repeated rates are $98, $147, $196, $245, $294, $343, $392, $441, $490,
+  # $539 and $588; L&I's financial chart footnote lists the same eleven rates
+  # as corresponding "to two different ranges of the Highest Quarterly Wage".
+  # Candidate: us-pa:ui-benefit-table-repeated-588-rate
+  # The 2026 table applies to benefit years beginning on or after January 1,
+  # 2026.
+  2026-01-01: 49
+
+metadata:
+  unit: currency-USD
+  label: Pennsylvania UI benefit table repeated-rate offset
+  reference:
+    - title: "Pennsylvania Unemployment Compensation Law § 404(e)(1), 43 P.S. § 804(e)(1) (L&I 2022 reprint, not an official copy) #page 136-152"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=136
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+    - title: PA L&I, Am I Eligible for UC?, Financial Charts
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide/eligibility-information.html
