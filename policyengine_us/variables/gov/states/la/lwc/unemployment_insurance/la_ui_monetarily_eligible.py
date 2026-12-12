@@ -1,7 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    ui_wage_record_fits,
+)
 
 
 class la_ui_monetarily_eligible(Variable):
+    """Monetarily eligible for Louisiana Unemployment Insurance.
+
+    The formula also rejects wage inputs that no real four-quarter base period
+    could produce: base-period wages and high-quarter wages must meet the
+    necessary conditions listed in the _ui_wage_records module docstring. This
+    is an input-consistency check, not a statutory test. High-quarter wages
+    left at zero make the claimant ineligible.
+    """
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for Louisiana Unemployment Insurance"
@@ -16,6 +28,9 @@ class la_ui_monetarily_eligible(Variable):
         p = parameters(period).gov.states.la.lwc.unemployment_insurance
         bpw = person("la_ui_base_period_wages", period)
         hqw = person("la_ui_high_quarter_wages", period)
-        return (bpw >= p.eligibility.min_base_period_wages) & (
-            bpw >= p.eligibility.high_quarter_wage_multiplier * hqw
+        wage_record_fits = ui_wage_record_fits(bpw, hqw)
+        return (
+            wage_record_fits
+            & (bpw >= p.eligibility.min_base_period_wages)
+            & (bpw >= p.eligibility.high_quarter_wage_multiplier * hqw)
         )

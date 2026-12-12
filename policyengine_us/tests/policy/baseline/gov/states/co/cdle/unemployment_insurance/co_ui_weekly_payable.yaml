@@ -18,36 +18,57 @@
         age: 35
         co_ui_weekly_benefit_amount: 100
         co_ui_base_period_wages: 5_000
+        co_ui_high_quarter_wages: 2_175
+        co_ui_second_high_quarter_wages: 2_175
+        co_ui_highest_consecutive_two_quarter_wages: 4_350
         co_ui_gross_weekly_earnings: 20
       week2:
         age: 35
         co_ui_weekly_benefit_amount: 100
         co_ui_base_period_wages: 5_000
+        co_ui_high_quarter_wages: 2_175
+        co_ui_second_high_quarter_wages: 2_175
+        co_ui_highest_consecutive_two_quarter_wages: 4_350
         co_ui_gross_weekly_earnings: 60
       week3:
         age: 35
         co_ui_weekly_benefit_amount: 100
         co_ui_base_period_wages: 5_000
+        co_ui_high_quarter_wages: 2_175
+        co_ui_second_high_quarter_wages: 2_175
+        co_ui_highest_consecutive_two_quarter_wages: 4_350
         co_ui_gross_weekly_earnings: 110
       at_disregard:
         age: 35
         co_ui_weekly_benefit_amount: 100
         co_ui_base_period_wages: 5_000
+        co_ui_high_quarter_wages: 2_175
+        co_ui_second_high_quarter_wages: 2_175
+        co_ui_highest_consecutive_two_quarter_wages: 4_350
         co_ui_gross_weekly_earnings: 50
       above_disregard:
         age: 35
         co_ui_weekly_benefit_amount: 100
         co_ui_base_period_wages: 5_000
+        co_ui_high_quarter_wages: 2_175
+        co_ui_second_high_quarter_wages: 2_175
+        co_ui_highest_consecutive_two_quarter_wages: 4_350
         co_ui_gross_weekly_earnings: 50.50
       below_wba:
         age: 35
         co_ui_weekly_benefit_amount: 100
         co_ui_base_period_wages: 5_000
+        co_ui_high_quarter_wages: 2_175
+        co_ui_second_high_quarter_wages: 2_175
+        co_ui_highest_consecutive_two_quarter_wages: 4_350
         co_ui_gross_weekly_earnings: 99
       at_wba:
         age: 35
         co_ui_weekly_benefit_amount: 100
         co_ui_base_period_wages: 5_000
+        co_ui_high_quarter_wages: 2_175
+        co_ui_second_high_quarter_wages: 2_175
+        co_ui_highest_consecutive_two_quarter_wages: 4_350
         co_ui_gross_weekly_earnings: 100
     households:
       week1_household:

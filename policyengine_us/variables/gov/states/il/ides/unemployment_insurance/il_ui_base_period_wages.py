@@ -5,6 +5,8 @@ class il_ui_base_period_wages(Variable):
     """Total insured wages paid during the regular four-quarter base period.
 
     This is a direct input that PolicyEngine cannot derive from annual data.
+    It leaves out wages already used to establish a prior claim on which
+    benefits were paid (820 ILCS 405/237(A)).
     """
 
     value_type = float
