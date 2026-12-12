@@ -60,3 +60,26 @@
     bedrooms: 2
   output:
     safmr_used_for_hcv: false
+
+- name: Atlanta ZIP without a county uses its metro designation
+  period: 2026
+  input:
+    zip_code: "30349"
+  output:
+    safmr_used_for_hcv: true
+
+- name: A Georgia ZIP cannot activate the metro schedule in a county outside that area
+  period: 2026
+  input:
+    zip_code: "30338"
+    county_fips: "13001"
+  output:
+    safmr_used_for_hcv: false
+
+- name: A Georgia household before the bundled ZIP schedules retains the county rent
+  period: 2024
+  input:
+    zip_code: "30901"
+    county_fips: "13245"
+  output:
+    safmr_used_for_hcv: false

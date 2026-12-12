@@ -131,13 +131,14 @@
     # FY2026 4BR $4,098/mo × 1.15 × 12 = $56,552.40.
     hud_fair_market_rent: 56_552.4
 
-- name: FY2027 falls back to the nearest bundled FMR year (FY2026)
+- name: Los Angeles uses its published fiscal 2027 two-bedroom rent
   period: 2027
   input:
     county_fips: "06037"
     bedrooms: 2
   output:
-    hud_fair_market_rent: 34_836
+    hud_fair_market_rent: 35_568
+
 - name: Los Angeles FY2017 two-bedroom rent reference uses the published historical snapshot.
   period: 2017
   input:
@@ -493,3 +494,19 @@
     # The revision took effect March 11, 2024. YEAR selects the latest
     # snapshot and does not reconstruct the earlier operative schedule.
     hud_fair_market_rent: [20_016, 21_888, 28_656, 40_380, 48_624]
+
+- name: Columbus uses the fiscal 2027 two-bedroom rent
+  period: 2027
+  input:
+    county_fips: "13215"
+    bedrooms: 2
+  output:
+    hud_fair_market_rent: 1_212 * 12
+
+- name: Erie retains its fiscal 2026 rent during HUD reevaluation
+  period: 2027
+  input:
+    county_fips: "42049"
+    bedrooms: 2
+  output:
+    hud_fair_market_rent: 1212 * 12

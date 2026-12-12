@@ -115,3 +115,30 @@
   output:
     # Overland Park (Johnson Co) SAFMR 1,730 exceeds the county FMR (1,346); SAFMR is the mandatory basis.
     pha_payment_standard: 20_760 # SAFMR 1,730 * 12
+
+- name: Atlanta neighborhood uses the published ZIP rent
+  period: 2026
+  input:
+    zip_code: "30315"
+    county_fips: "13121"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 1220 * 12
+
+- name: Augusta uses the published ZIP rent
+  period: 2025
+  input:
+    zip_code: "30901"
+    county_fips: "13245"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 990 * 12
+
+- name: Chattanooga area in Georgia uses the published ZIP rent
+  period: 2027
+  input:
+    zip_code: "30736"
+    county_fips: "13047"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 1180 * 12
