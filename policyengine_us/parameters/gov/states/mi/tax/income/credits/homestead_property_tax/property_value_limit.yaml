@@ -1,12 +1,7 @@
-description: Michigan limits the homestead property tax credit to filers with property value below this amount.
+description: Michigan limits the homestead property tax credit to homeowners with taxable homestead value at or below this amount.
 metadata:
   unit: currency-USD
   period: year
-  uprating:
-    parameter: gov.irs.uprating
-    rounding:
-      type: downwards
-      interval: 100
   label: Michigan homestead property tax credit property value limit
   reference:
   - title: Michigan Income Tax Act 206.520 - (1)
@@ -29,3 +24,5 @@ values:
   2023-01-01: 154_400
   2024-01-01: 160_700
   2025-01-01: 165_400
+  # MCL 206.520(1) projections use prior-calendar-year CPI-U and annual
+  # rounding to the nearest $100 in uprating_extensions.py.

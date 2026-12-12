@@ -358,7 +358,7 @@
     # size 1, first band, Electric 700: min(700, 600) = 600, with nothing
     # deducted for the gas credit.
     ms_liheap: [0, 600]
-- name: Case 19, heat included in rent receives no heating column payment.
+- name: Case 19, heat included in rent with no itemized amount is paid 100 dollars per intake.
   period: 2026
   input:
     state_code: [MS, MS]
@@ -370,15 +370,15 @@
     heat_expense_included_in_rent: [true, true]
     pre_subsidy_electricity_expense: [0, 540]
   output:
-    # Rule 6.4 A-B (manual PDF page 24) pays the energy charge itemized in the
-    # lease, or $100 per intake up to the matrix amount when no amount is
-    # itemized. Neither the itemized charge nor the number of intakes is an
-    # input, so a household with no gas bill of its own receives 0 from the
-    # Natural Gas column.
-    # Household 1 has no electric bill either: 0.
-    # Household 2 pays its own electric bill of 45 a month. Matrix page 1,
-    # household size 1, first band, Electric 700: min(700, 540) = 540.
-    ms_liheap: [0, 540]
+    # Rule 6.4 B (manual PDF page 24): with no amount in the lease, "the LIHEAP
+    # program will pay $100 per intake until the amount of the benefit matrix
+    # has been met". The default is one intake.
+    # Matrix page 1, household size 1, first band: Natural Gas 700 + Electric
+    # 700 = 1,400 matrix amount.
+    # Household 1 has no bill of its own: min(100, 1,400) = 100.
+    # Household 2 pays its own electric bill of 45 a month: min(700, 540) = 540,
+    # plus min(100, 1,400 - 540) = 100, so 640.
+    ms_liheap: [100, 640]
 - name: Case 20, a household that qualifies only through the federal 110% poverty floor is paid from the last income band.
   period: 2026
   input:
@@ -505,3 +505,88 @@
     # band, 56,261-90,745: Total Electric 1,300. A 2,000 bill exceeds the cap.
     # The FY2026 matrix printed no band above 84,849 for this size.
     ms_liheap: [1_300, 0]
+- name: Case 26, FY2027 energy included in the rent pays the itemized charge up to the matrix amount.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true, true, true, true]
+    ms_liheap_household_size: [1, 1, 1, 1, 1, 1, 1]
+    ms_liheap_income: [0, 0, 0, 0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, ELECTRICITY, UNSPECIFIED, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true, true, true, true, false]
+    ms_liheap_rent_energy_charge: [900, 1_400, 1_401, 1_800, 900, 900, 900]
+    pre_subsidy_electricity_expense: [0, 0, 0, 0, 0, 600, 0]
+  output:
+    # Rule 6.4 A (manual PDF page 24): "All energy-related costs included in
+    # the bill will be the amount to be paid by LIHEAP". Rule 7.8 D (page 39)
+    # sets the matrix amount. FY2027 matrix, household size 1, first band
+    # (0-3,990): Natural Gas 700, Electric 700, Total Electric 1,500.
+    # Household 1, natural gas: min(900, 700 + 700) = 900.
+    # Households 2 and 3, the 1,400 matrix amount and one dollar above: 1,400.
+    # Household 4, total electric: min(1,800, 1,500) = 1,500.
+    # Household 5, unspecified fuel, has no fuel column: min(900, 700) = 700.
+    # Household 6 pays its own electric bill: min(700, 600) = 600. The energy
+    # in the rent is then the natural gas, and Rule 7.8 C (page 39) says "A
+    # client cannot exceed their cap by energy type": min(900, 700) = 700, so
+    # 600 + 700 = 1,300.
+    # Household 7 does not have energy in the rent, so the charge is not read: 0.
+    ms_liheap: [900, 1_400, 1_400, 1_500, 700, 1_300, 0]
+- name: Case 27, FY2027 energy included in the rent with no itemized amount is paid per intake.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true]
+    ms_liheap_household_size: [1, 1, 1, 1]
+    ms_liheap_income: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true, true]
+    ms_liheap_rent_energy_intakes: [1, 3, 14, 15]
+  output:
+    # Rule 6.4 B (manual PDF page 24): 100 per intake until the matrix amount
+    # is met. FY2027 matrix, household size 1, first band: Natural Gas 700 +
+    # Electric 700 = 1,400.
+    # 1 x 100 = 100; 3 x 100 = 300; 14 x 100 = 1,400; 15 x 100 = 1,500, capped
+    # at 1,400.
+    ms_liheap: [100, 300, 1_400, 1_400]
+- name: Case 28, FY2027 energy included in the rent at an income band boundary.
+  period: 2027
+  input:
+    state_code: [MS, MS]
+    age: [40, 40]
+    ms_liheap_household_size: [1, 1]
+    ms_liheap_income: [3_990, 3_991]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    ms_liheap_rent_energy_charge: [2_000, 2_000]
+  output:
+    # Rule 6.1 A (manual PDF page 22) accepts energy that is part of the rent,
+    # so both households are eligible without a bill of their own.
+    ms_liheap_eligible: [true, true]
+    # FY2027 matrix, household size 1: 0-3,990 is band 1 and 3,991-7,980 is
+    # band 2. Band 1: Natural Gas 700 + Electric 700 = 1,400. Band 2: 650 +
+    # 650 = 1,300. The 2,000 itemized charge exceeds both amounts.
+    ms_liheap: [1_400, 1_300]
+- name: Case 29, FY2027 per-intake payment with an own electric bill stops at the heating fuel column.
+  period: 2027
+  input:
+    state_code: [MS, MS, MS, MS]
+    ms_liheap_eligible: [true, true, true, true]
+    ms_liheap_household_size: [1, 1, 1, 1]
+    ms_liheap_income: [0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, UNSPECIFIED]
+    heat_expense_included_in_rent: [true, true, true, true]
+    ms_liheap_rent_energy_intakes: [6, 7, 10, 10]
+    pre_subsidy_electricity_expense: [600, 600, 600, 600]
+  output:
+    # Rule 6.4 B (manual PDF page 24): 100 per intake until the matrix amount
+    # is met. Rule 7.8 C (page 39): "A client cannot exceed their cap by energy
+    # type." FY2027 matrix, household size 1, first band: Natural Gas 700,
+    # Electric 700.
+    # Each household pays its own electric bill: min(700, 600) = 600.
+    # Natural gas in the rent: 6 x 100 = 600, below 700: 600 + 600 = 1,200.
+    # 7 x 100 = 700: 600 + 700 = 1,300. 10 x 100 = 1,000, capped at the 700
+    # Natural Gas column: 600 + 700 = 1,300.
+    # Household 4 does not name a fuel, so there is no fuel column. The
+    # in-rent payment fills the room left under the Electric column:
+    # 600 + min(1,000, 700 - 600) = 700.
+    ms_liheap: [1_200, 1_300, 1_300, 700]

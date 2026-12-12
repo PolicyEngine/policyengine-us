@@ -1,0 +1,412 @@
+Source: https://web.archive.org/web/20140516185232/http://www.sos.state.tx.us/texreg/archive/february142014/Proposed%20Rules/1.ADMINISTRATION.html
+Extracted: pandoc -f html -t plain --wrap=none from the Wayback Machine capture saved on 2026-12-09. Excerpts only; [...] marks omitted text. Marks: the notice underlines added words and strikes deleted words. Here added words are {+like this+} and deleted words are [~~like this~~].
+
+=== Texas Register, February 14, 2014, Proposed Rules: TITLE 1. ADMINISTRATION; PART 15. TEXAS HEALTH AND HUMAN SERVICES COMMISSION ===
+
+=== Chapter 366: heading and preamble paragraphs on section 366.1107 ===
+
+CHAPTER 366. MEDICAID ELIGIBILITY FOR WOMEN, CHILDREN, YOUTH, AND NEEDY FAMILIES
+
+The Texas Health and Human Services Commission (HHSC) proposes to amend Chapter 366, concerning Medicaid Eligibility for Women, Children, Youth, and Needy Families, to restore assets tests to the Medically Needy program, amend terminology to align the rules with federal laws and regulations and current HHSC policy and processes, and implement federally-required changes to the manner in which redeterminations are processed.
+
+HHSC proposes to amend §366.303 and §366.311, concerning Pregnant Women's Medicaid; §§366.503, 366.511, 366.521, and 366.527, concerning Children's Medicaid; §366.603 and §366.615, concerning Medicaid for Transitioning Foster Care Youth; §§366.703, 366.711, 366.723, and 366.735, concerning Medicaid for Parents and Caretaker Relatives Program; §§366.803, 366.807, 366.811, 366.821, 366.823, 366.827, and 366.839, concerning Medically Needy Program; §366.1003 and §366.1015, concerning Former Foster Care Children's Program; and §§366.1103, 366.1105, 366.1107, 366.1109, 366.1111, and 366.1113, concerning Modified Adjusted Gross Income Methodology; and proposes new §§366.843, 366.845, and 366.847, concerning Medically Needy Program.
+
+Section 366.723 establishes income eligibility limits and applies the methodology of Subchapter K (relating to Modified Adjusted Gross Income Methodology) of this chapter to the Parents and Caretaker Relatives Medicaid Program. The proposed amendments make nonsubstantive changes to align terminology with the definitions in previous sections.
+
+Section 366.823 establishes income limits and applies the methodology of Subchapter K (relating to Modified Adjusted Gross Income Methodology) of this chapter to the Medically Needy Program. The proposed amendments make nonsubstantive changes to align terminology with the definitions in previous sections.
+
+Subchapter K (relating to Modified Adjusted Gross Income Methodology)
+
+Section 366.1107 describes the manner in which each individual's household composition is determined for an income eligibility determination. The proposed amendments make nonsubstantive changes to align terminology with the definitions in previous sections.
+
+[...]
+
+=== Chapter 366: the rule item that lists section 366.1107, in full ===
+
+SUBCHAPTER K. MODIFIED ADJUSTED GROSS INCOME METHODOLOGY
+
+1 TAC §§366.1103, 366.1105, 366.1107, 366.1109, 366.1111, 366.1113
+
+LEGAL AUTHORITY
+
+The amendments are proposed under Texas Government Code §531.0055, which provides the Executive Commissioner of HHSC with rulemaking authority; and Texas Human Resources Code §32.021 and Texas Government Code §531.021, which authorize HHSC to administer the federal medical assistance (Medicaid) program in Texas.
+
+The proposed amendments affect Texas Government Code Chapter 531 and Texas Human Resources Code Chapter 32. No other statutes, articles, or codes are affected by this proposal.
+
+§366.1103.Definitions.
+
+In this subchapter, words and terms have the following meanings, unless the context clearly indicates otherwise:
+
+(1) Applicant--A person seeking assistance from a Medicaid program to which this subchapter applies who:
+
+(A) has never received Medicaid and is not currently receiving Medicaid; or
+
+(B) previously received Medicaid but subsequently was denied and reapplies for Medicaid.
+
+(2) Child--An adoptive, step, or natural child who is under age 19.
+
+~~[(3) Family size--The number of persons counted as members of an individual's household composition.]~~
+
+{+(3)+} [~~(4)~~] Federal Poverty Level (FPL)--The income guidelines issued annually and published in the Federal Register by the United States Department of Health and Human Services.
+
+{+(4)+} [~~(5)~~] HHSC--The Texas Health and Human Services Commission or its designee.
+
+{+(5) Household composition--The group of individuals who are considered in determining eligibility for an applicant or recipient for certain medical programs based on tax status, tax relationships, living arrangements, and family relationships, referenced in 42 CFR §435.603(f) as "household."
+
+(6) Household income--The sum of the individual income of every individual within an applicant's or recipient's household composition, from which is subtracted the standard income disregard.
+
+(7) Household size--The number of individuals in an applicant's or recipient's household composition, plus the number of unborn children if applicable, referenced in 42 CFR §435.603(b) as "family size."
+
+(8) Individual income--The sum of income received by the individuals in a household composition, from which is subtracted expenses, in compliance with 42 CFR §435.603(e), referenced as "MAGI-based income."+}
+
+{+(9)+} [~~(6)~~] MAGI--Modified adjusted gross income.
+
+{+(10)+} [~~(7)~~] Non-custodial parent--A parent who does not have custody of a child pursuant to a court order, or binding agreement of separation or divorce.
+
+{+(11)+} [~~(8)~~] Parent--An individual who is the adoptive, step, or natural parent of a child.
+
+{+(12)+} [~~(9)~~] Recipient--A person receiving Medicaid program services, including a person who is renewing eligibility for a Medicaid program subject to this subchapter.
+
+{+(13)+} [~~(10)~~] Sibling--An individual under age 19 who is an adoptive, step, or natural sibling of a child.
+
+{+(14)+} [~~(11)~~] Spend down--The amount of income that an applicant must apply toward incurred medical bills before the applicant can be certified for the Medically Needy Program.
+
+{+(15) Standard income disregard--An income disregard equal to five percentage points of FPL for the applicable household size.+}
+
+{+(16)+} [~~(12)~~] Tax dependent--An individual who expects to be claimed as a dependent on a federal income tax return for the taxable year in which Medicaid eligibility is requested.
+
+{+(17)+} [~~(13)~~] Taxpayer--An individual, or a married couple, who expects:
+
+(A) to file a federal income tax return for the taxable year in which Medicaid eligibility is requested;
+
+(B) if married, to file a joint federal income tax return for the taxable year in which Medicaid eligibility is requested;
+
+(C) that no other taxpayer will be able to claim him, her, or them as a tax dependent on a federal income tax return for the taxable year in which Medicaid eligibility is requested; or
+
+(D) to claim a personal exemption deduction on his or her federal income tax return for one or more applicants, who may or may not include himself or herself and his or her spouse.
+
+{+(18)+} [~~(14)~~] Taxable year--The 12-month period between January and December that an individual uses to report income for federal income tax purposes.
+
+§366.1105.Methodology.
+
+(a) In general, HHSC determines income eligibility for a Medicaid Program subject to this subchapter by:
+
+(1) determining the applicant's or recipient's household composition in accordance with §366.1107 of this subchapter (relating to Determination of Household Composition);
+
+(2) calculating the {+individual+} [~~MAGI-countable~~ ] income of each person in the applicant's or recipient's household {+composition+} in accordance with §366.1109 of this subchapter (relating to Calculation of {+Individual+} [~~MAGI-Countable~~] Income);
+
+(3) determining if the {+individual+} [~~MAGI-countable~~ ] income of each individual in the applicant's or recipient's household {+composition+} is included in the calculation of household income in accordance with §366.1111 of this subchapter (relating to Determination Regarding Including an Individual's Income in the Household Income); and
+
+(4) calculating the applicant's or recipient's household income in accordance with §366.1113 of this subchapter (relating to Calculation of Household Income).
+
+(b) To be eligible for a Medicaid Program, the applicant's or recipient's household income must be less than or equal to the Federal Poverty Level of the applicable Medicaid Program.
+
+§366.1107.Determination of Household Composition.
+
+(a) To determine household composition, an individual is designated as:
+
+(1) a taxpayer;
+
+(2) a tax dependent who does not meet any exceptions;
+
+(3) a tax dependent who meets one or more of the exceptions set out in 42 CFR 435.603(f)(2); or
+
+(4) not a taxpayer or tax dependent.
+
+(b) If the individual is a taxpayer, the following individuals are included in the taxpayer's household composition:
+
+(1) the taxpayer;
+
+(2) the taxpayer's spouse, if the taxpayer and the spouse live together;
+
+(3) the taxpayer's spouse, if the taxpayer and spouse file a joint federal income tax return; and
+
+(4) any individual the taxpayer expects to claim as a tax dependent for the taxable year in which Medicaid eligibility is requested.
+
+(c) If the individual is a tax dependent, the following individuals are included in the tax dependent's household composition:
+
+(1) the tax dependent;
+
+(2) the {+household composition of the taxpayer+} [~~taxpayer's household~~] claiming the tax dependent; and
+
+(3) the tax dependent's spouse, if the tax dependent and the spouse live together.
+
+(d) The rules in subsection (e) of this section apply to a tax dependent who:
+
+(1) is not the taxpayer's spouse or the taxpayer's child;
+
+(2) is a child who lives with both parents who did not file a joint federal income tax return and was claimed by one parent; or
+
+(3) is a child who is claimed as a tax dependent only by a non-custodial parent.
+
+(e) The household composition of an individual who is not a taxpayer or a tax dependent includes:
+
+(1) the individual's spouse;
+
+(2) the individual's children; and
+
+(3) if a child, the individual's parents and siblings.
+
+(f) A spouse is included in an individual's household composition if living together or filing a joint federal income tax return.
+
+(g) Subsection (c) of this section applies to an individual who is both a tax dependent and taxpayer.
+
+(h) An unborn child is included in the household composition of:
+
+(1) a pregnant woman; and
+
+(2) a child {+included+} [~~living~~] in the household {+composition of+} [~~with~~] a pregnant woman.
+
+§366.1109.Calculation of {+Individual+} [~~MAGI-Countable~~] Income.
+
+(a) HHSC calculates {+individual+} [~~MAGI-countable~~ ] income in accordance with Internal Revenue Code §36B(d)(2)(B), with adjustments for lump sum payments, certain income of American Indians/Alaskan Natives, and scholarships, awards, and fellowship grants used for education purposes.
+
+(b) Assets tests do not apply to groups subject to the provisions of this subchapter{+, except for those subject to Subchapter H of this chapter (relating to Medically Needy Program)+}. HHSC may collect information on assets and resources from Medicaid program applicants and recipients during the eligibility determination process.
+
+§366.1111.Determination Regarding {+Inclusion of Individual+} [~~Including an Individual's~~] Income in the Household Income.
+
+(a) {+Individual+} [~~An individual's~~] income is counted as part of the household income unless:
+
+(1) the individual is a child who is included in the household {+composition+} of a parent and is not required to file a federal income tax return for the taxable year in which Medicaid eligibility is requested; or
+
+(2) the individual is a tax dependent and is not required to file a federal income tax return for the taxable year in which Medicaid eligibility is requested.
+
+(b) {+Individual income+} [~~Income of an individual~~] described in subsection (a)(1) of this section is excluded from the household income of each individual in the household composition as defined in §366.1107 of this subchapter (relating to Determination of Household Composition).
+
+(c) {+Individual income+} [~~Income of an individual~~] described in subsection (a)(2) of this section is excluded from the household income of the taxpayer.
+
+§366.1113.Calculation of Household Income.
+
+(a) For each applicant or recipient, the household income is:
+
+(1) the sum of the {+individual+} [~~MAGI-countable~~ ] income (as calculated under §366.1109 of this subchapter (relating to Calculation of {+Individual+} [~~MAGI-Countable~~] Income)) for each individual in the applicant's or recipient's household {+composition+} (as determined under §366.1107 of this subchapter (relating to Determination of Household Composition)); and
+
+(2) less {+a standard+} [~~an~~] income disregard equal to five percentage points of the Federal Poverty Level for the applicable {+household+} [~~family~~] size, as permitted by 42 CFR §435.603(d)(4).
+
+(b) For an applicant or recipient for the Medically Needy Program under Subchapter H of this chapter (relating to Medically Needy Program), the household income is:
+
+(1) the sum of the {+individual+} [~~MAGI-countable~~ ] income (as calculated under §366.1109 of this subchapter for the following individuals in the applicant's or recipient's household composition (as determined under §366.1107 of this subchapter):
+
+(A) the applicant or recipient;
+
+(B) the applicant's or recipient's parents; and
+
+(C) the applicant's or recipient's spouse;
+
+(2) less {+a standard+} [~~an~~] income disregard equal to five percentage points of the Federal Poverty Level for the applicable {+household+} [~~family~~] size, as permitted by 42 CFR §435.603(d)(4); and
+
+(3) additional deductions allowed for spend down.
+
+The agency certifies that legal counsel has reviewed the proposal and found it to be within the state agency's legal authority to adopt.
+
+Filed with the Office of the Secretary of State on February 3, 2014.
+
+TRD-201400441
+
+Steve Aragon
+
+Chief Counsel
+
+Texas Health and Human Services Commission
+
+Earliest possible date of adoption: March 16, 2014
+
+For further information, please call: (512) 424-6900
+
+[...]
+
+=== Chapter 370: heading and preamble paragraphs on section 370.807 ===
+
+CHAPTER 370. STATE CHILDREN'S HEALTH INSURANCE PROGRAM
+
+The Texas Health and Human Services Commission (HHSC) proposes to amend Chapter 370, concerning the Children's Health Insurance Program (CHIP), to amend terminology to align the rules with federal laws and regulations and current HHSC policy and processes, to implement federally required changes to CHIP waiting period exceptions, and to allow each CHIP recipient to select a health care managed care organization and dental managed care organization.
+
+HHSC proposes to amend §370.4, concerning Definitions, §370.20, concerning Application Availability and File Date, §370.46, concerning Waiting Period, §370.303, concerning Completion of Enrollment, §370.325, concerning Cost-Sharing Cap, §370.803, concerning Definitions, §370.805, concerning Methodology, §370.807, concerning Determination of Household, §370.809, concerning Calculation of MAGI-Countable Income, §370.811, concerning Determination Regarding Inclusion of Individual Income in Household Income, and §370.813, concerning Calculation of Household Income.
+
+Subchapter I (relating to Modified Adjusted Gross Income Methodology)
+
+Section 370.807 describes the manner in which each individual's household composition is determined for an income eligibility determination. The proposed amendments make nonsubstantive changes to align terminology with the definitions in previous sections.
+
+[...]
+
+=== Chapter 370: the rule item that lists section 370.807, in full ===
+
+SUBCHAPTER I. MODIFIED ADJUSTED GROSS INCOME METHODOLOGY
+
+1 TAC §§370.803, 370.805, 370.807, 370.809, 370.811, 370.813
+
+LEGAL AUTHORITY
+
+The amendments are proposed under Texas Government Code §531.033 and §531.0055, which provide the Executive Commissioner of HHSC with rulemaking authority; and Texas Human Resources Code §32.021 and Texas Government Code §531.021(a), which authorize HHSC to administer the federal medical assistance (Medicaid) program in Texas.
+
+The proposed amendments affect Texas Government Code Chapter 531 and Texas Human Resources Code Chapter 32. No other statutes, articles, or codes are affected by this proposal.
+
+§370.803.Definitions.
+
+In this subchapter, words and terms have the following meanings, unless the context clearly indicates otherwise:
+
+(1) Applicant--An individual who applies for health and dental care coverage on behalf of the child. An applicant can only be:
+
+(A) a child's parent, whether biological or adoptive;
+
+(B) a child's grandparent, relative, or other adult who provides care for the child;
+
+(C) a minor not living with an adult applying for himself/herself;
+
+(D) a child's step-parent; or
+
+(E) a taxpayer who expects to claim the child on a federal income tax return for the taxable year in which CHIP eligibility is requested.
+
+(2) Child--An adoptive, step, or natural child who is under age 19.
+
+~~[(3) Family size--The number of persons counted as members of an individual's household composition.]~~
+
+{+(3)+} [~~(4)~~] Federal Poverty Income Level (FPL)--The income guidelines issued annually and published in the Federal Register by the U.S. Department of Health and Human Services.
+
+{+(4)+} [~~(5)~~] HHSC--The Texas Health and Human Services Commission.
+
+{+(5) Household composition--The group of individuals who are considered in determining eligibility for an applicant or recipient for certain medical programs based on tax status, tax relationships, living arrangements, and family relationships, referenced in 42 CFR §435.603(f) as "household."
+
+(6) Household income--The sum of the individual income of every individual within an applicant's or recipient's household composition, from which is subtracted the standard income disregard.
+
+(7) Household size--The number of individuals in an applicant's or recipient's household composition, plus the number of unborn children if applicable, referenced in 42 CFR §435.603(b) as "family size."
+
+(8) Individual income--The sum of certain income received by individuals in a household composition, from which is subtracted certain expenses, referenced in 42 CFR §435.603(e) as "MAGI-based income."+}
+
+{+(9)+} [~~(6)~~] MAGI--Modified adjusted gross income.
+
+{+(10)+} [~~(7)~~] Non-custodial parent--A parent who does not have custody of a child pursuant to a court order, or binding agreement of separation or divorce.
+
+{+(11)+} [~~(8)~~] Parent--An individual who is the adoptive, step, or natural parent of a child.
+
+{+(12)+} [~~(9)~~] Recipient--An individual receiving CHIP services, including a person who is renewing eligibility for CHIP.
+
+{+(13)+} [~~(10)~~] Sibling--An individual under age 19 who is an adoptive, step, or natural sibling of a child.
+
+{+(14) Standard income disregard--An income disregard equal to five percentage points of FPL for the applicable household size.+}
+
+{+(15)+} [~~(11)~~] Tax dependent--An individual who expects to be claimed as a dependent on a federal income tax return for the taxable year in which CHIP eligibility is requested.
+
+{+(16)+} [~~(12)~~] Taxpayer--An individual, or a married couple, who expects:
+
+(A) to file a federal income tax return for the taxable year in which CHIP eligibility is requested;
+
+(B) if married, to file a joint federal income tax return for the taxable year in which CHIP eligibility is requested;
+
+(C) that no other taxpayer will be able to claim him, her, or them as a tax dependent on a federal income tax return for the taxable year in which CHIP eligibility is requested; or
+
+(D) to claim a personal exemption deduction on his or her federal income tax return for one or more applicants, who may or may not include himself or herself and his or her spouse.
+
+{+(17)+} [~~(13)~~] Taxable year--The 12-month period between January and December that an individual uses to report income for federal income tax purposes.
+
+§370.805.Methodology.
+
+(a) HHSC determines income eligibility for CHIP by:
+
+(1) determining the applicant's or recipient's household composition in accordance with §370.807 of this subchapter (relating to Determination of Household {+Composition+});
+
+(2) calculating the {+individual+} [~~MAGI-countable~~ ] income of each person in the applicant's or recipient's household {+composition+} in accordance with §370.809 of this subchapter (relating to Calculation of {+Individual+} [~~MAGI-Countable~~] Income);
+
+(3) determining if the {+individual+} [~~MAGI-countable~~ ] income of each individual in the applicant's or recipient's household {+composition+} is included in the calculation of household income in accordance with §370.811 of this subchapter (relating to Determination Regarding Inclusion of Individual Income in the Household Income); and
+
+(4) calculating the applicant's or recipient's household income in accordance with §370.813 of this subchapter (relating to Calculation of Household Income).
+
+(b) To be eligible for CHIP, the applicant's or recipient's household income must be less than or equal to 200% of the Federal Poverty Level (FPL) for a family of the size involved.
+
+§370.807.Determination of Household {+Composition+}.
+
+(a) To determine household composition, an individual is designated as:
+
+(1) a taxpayer;
+
+(2) a tax dependent who does not meet any exceptions;
+
+(3) a tax dependent who meets one or more of the exceptions; or
+
+(4) not a taxpayer or tax dependent.
+
+(b) If the individual is a taxpayer, the following individuals are included in the taxpayer's household composition:
+
+(1) the taxpayer;
+
+(2) the taxpayer's spouse, if the taxpayer and the spouse live together;
+
+(3) the taxpayer's spouse, if the taxpayer and spouse file a joint federal income tax return; and
+
+(4) any individual the taxpayer expects to claim as a tax dependent for the taxable year in which CHIP eligibility is requested.
+
+(c) If the individual is a tax dependent, the following individuals are included in the tax dependent's household composition:
+
+(1) the tax dependent;
+
+(2) the taxpayer's household claiming the tax dependent; and
+
+(3) the tax dependent's spouse, if the tax dependent and the spouse live together.
+
+(d) The rules in subsection (e) of this section apply to a tax dependent who:
+
+(1) is not the taxpayer's spouse or the taxpayer's child;
+
+(2) is a child who lives with both parents whose parents did not file a joint federal income tax return and was claimed as a tax dependent by one parent; or
+
+(3) is a child who is claimed as a tax dependent by a non-custodial parent pursuant to 42 CFR §435.603(f)(2).
+
+(e) The household composition of an individual who is not a taxpayer or a tax dependent includes:
+
+(1) the individual;
+
+(2) the individual's spouse;
+
+(3) the individual's children; and
+
+(4) if the individual is a child, the individual's parents and siblings.
+
+(f) A spouse is included in an individual's household composition if living together or filing a joint federal income tax return.
+
+(g) Subsection (c) of this section applies to an individual who is both a tax dependent and taxpayer.
+
+(h) For an applicant under §370.401 of this chapter (relating to Perinates), an unborn child is included in the household composition.
+
+§370.809.Calculation of {+Individual+} [~~MAGI-Countable~~] Income.
+
+(a) HHSC calculates {+individual+} [~~MAGI-countable~~ ] income in accordance with Internal Revenue Code §36B(d)(2)(B), with adjustments for lump sum payments, certain income of American Indians/Alaskan Natives, and scholarships, awards, and fellowship grants used for education purposes.
+
+(b) Assets tests do not apply to groups subject to the provisions of this subchapter. HHSC may collect information on assets and resources from Medicaid program applicants and recipients during the eligibility determination process.
+
+§370.811.Determination Regarding Inclusion of Individual Income in the Household Income.
+
+(a) {+Individual+} [~~An individual's~~] income is counted as part of the household income unless:
+
+(1) the individual is a child who is included in the household {+composition+} of a parent and is not required to file a federal income tax return for the taxable year in which CHIP eligibility is requested; or
+
+(2) the individual is a tax dependent and is not required to file a federal income tax return for the taxable year in which CHIP eligibility is requested.
+
+(b) {+Individual income+} [~~Income for an individual~~] described in subsection (a)(1) of this section is excluded from the household income of each individual in the household composition as defined in §370.807 of this subchapter (relating to Determination of Household {+Composition+}).
+
+(c) {+Individual income+} [~~Income for an individual~~] described in subsection (a)(2) of this section is excluded from the household income of the taxpayer.
+
+§370.813.Calculation of Household Income.
+
+For each applicant, the household income is:
+
+(1) the sum of the {+individual+} [~~MAGI-countable~~ ] income for each individual in the applicant's household composition as defined in §370.809 of this subchapter (relating to Calculation of {+Individual+} [~~MAGI-Countable~~] Income) and §370.811 of this subchapter (relating to Determination Regarding {+Inclusion of Individual+} [~~Including an Individual's~~] Income in the Household Income); and
+
+(2) less {+a standard+} [~~an~~] income disregard equal to five percentage points of the Federal Poverty Level (FPL) for the applicable {+household+} [~~family~~] size, as permitted by 42 CFR §435.603(d)(4).
+
+The agency certifies that legal counsel has reviewed the proposal and found it to be within the state agency's legal authority to adopt.
+
+Filed with the Office of the Secretary of State on February 3, 2014.
+
+TRD-201400447
+
+Steve Aragon
+
+Chief Counsel
+
+Texas Health and Human Services Commission
+
+Earliest possible date of adoption: March 16, 2014
+
+For further information, please call: (512) 424-6900
+
+[...]

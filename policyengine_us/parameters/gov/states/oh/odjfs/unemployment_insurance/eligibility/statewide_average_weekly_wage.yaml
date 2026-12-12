@@ -1,0 +1,32 @@
+description: Ohio sets the statewide average weekly wage at this amount to determine monetary eligibility under the Unemployment Insurance program.
+
+values:
+  # The June 2025 twelve-month covered wage total of $362,303,073,000,
+  # divided by 5,440,643.25 average monthly employment and then 52, gives
+  # $1,280.61, rounded down per ORC 4141.01(R)(3). ODJFS publishes
+  # the 2026 minimum average weekly wage of $352 (27.5% of $1,280).
+  2025-12-28: 1_280
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Ohio UI statewide average weekly wage
+  reference:
+    - title: Ohio Revised Code 4141.01(R)(3)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.01
+    - title: Ohio Revised Code 4141.30(B)(3)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: ODJFS How UI Benefits are Calculated, 2026 minimum average weekly wage
+      href: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
+    - title: Ohio Revised Code 4123.62(C)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4123.62
+    - title: Ohio BWC Compensation Rates, revised November 18, 2026
+      href: https://dam.assets.ohio.gov/image/upload/info.bwc.ohio.gov/forms/comprates.pdf#page=1
+    - title: ODJFS Quarterly Census of Employment and Wages, third quarter 2024
+      href: https://ohiolmi.com/_docs/QCEW/quarterly_n/2024_3q_RS203bnNarrative.pdf#page=1
+    - title: ODJFS Quarterly Census of Employment and Wages, fourth quarter 2024
+      href: https://ohiolmi.com/_docs/QCEW/quarterly_n/2024_4q_RS203bnNarrative.pdf#page=1
+    - title: ODJFS Quarterly Census of Employment and Wages, first quarter 2025
+      href: https://ohiolmi.com/_docs/QCEW/quarterly_n/2025_1q_RS203bnNarrative.pdf#page=1
+    - title: ODJFS Quarterly Census of Employment and Wages, second quarter 2025
+      href: https://ohiolmi.com/_docs/QCEW/quarterly_n/2025_2q_RS203bnNarrative.pdf#page=1

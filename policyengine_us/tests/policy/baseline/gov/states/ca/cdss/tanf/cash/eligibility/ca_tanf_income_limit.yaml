@@ -2,7 +2,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 862 * 12
@@ -11,7 +11,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 3_760 * 12
@@ -20,7 +20,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 11
+    ca_tanf_assistance_unit_size: 11
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: (3_760 + 34) * 12
@@ -29,7 +29,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 818 * 12
@@ -38,7 +38,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 3_576 * 12
@@ -47,7 +47,7 @@
   period: 2024
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: (3_576 + 2 * 34) * 12
@@ -56,7 +56,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 899 * 12
@@ -65,7 +65,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 1_829 * 12
@@ -74,7 +74,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 853 * 12
@@ -83,7 +83,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 3_730 * 12
@@ -92,7 +92,7 @@
   period: 2025
   input:
     state_code: CA
-    spm_unit_size: 11
+    ca_tanf_assistance_unit_size: 11
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: (3_730 + 35) * 12
@@ -101,7 +101,7 @@
   period: 2026
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 930 * 12
@@ -110,7 +110,7 @@
   period: 2026
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 3_858 * 12
@@ -120,7 +120,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 714 * 12
@@ -130,7 +130,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 1_379 * 12
@@ -140,7 +140,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 11
+    ca_tanf_assistance_unit_size: 11
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: (4_056 + 36) * 12
@@ -150,7 +150,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 15
+    ca_tanf_assistance_unit_size: 15
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: (3_730 + 5 * 35) * 12
@@ -162,7 +162,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 1_257 * 12
@@ -172,7 +172,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 1_194 * 12
@@ -182,7 +182,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 1_342 * 12
@@ -192,7 +192,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 1_274 * 12
@@ -202,7 +202,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 1_539 * 12
@@ -212,7 +212,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 1_460 * 12
@@ -222,7 +222,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 11
+    ca_tanf_assistance_unit_size: 11
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: (2_698 + 24) * 12
@@ -232,7 +232,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 2_698 * 12
@@ -242,7 +242,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 963 * 12
@@ -252,7 +252,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 4
+    ca_tanf_assistance_unit_size: 4
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 2_325 * 12
@@ -262,7 +262,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: 4_202 * 12
@@ -272,7 +272,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 11
+    ca_tanf_assistance_unit_size: 11
     ca_tanf_region1: true
   output:
     ca_tanf_income_limit: (4_202 + 37) * 12
@@ -282,7 +282,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 1
+    ca_tanf_assistance_unit_size: 1
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 914 * 12
@@ -292,7 +292,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 3
+    ca_tanf_assistance_unit_size: 3
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 1_859 * 12
@@ -302,7 +302,7 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 10
+    ca_tanf_assistance_unit_size: 10
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: 3_997 * 12
@@ -312,7 +312,36 @@
   absolute_error_margin: 0.1
   input:
     state_code: CA
-    spm_unit_size: 12
+    ca_tanf_assistance_unit_size: 12
     ca_tanf_region1: false
   output:
     ca_tanf_income_limit: (3_997 + 2 * 37) * 12
+
+- name: Case 21, two parents with one on SSI and three children use the R1 MBSAC for four.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        receives_ssi: true
+      person2:
+        age: 38
+      person3:
+        age: 12
+      person4:
+        age: 9
+      person5:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: CA
+        ca_tanf_region1: true
+  output:
+    # The SSI parent is excluded from the AU (MPP 82-832.1(d)), leaving four.
+    # Region 1 MBSAC for 4, July 2024 to June 2025 (ACL 24-37): $2,170.
+    # Counting the parent would have used the MBSAC for 5: $2,476.
+    ca_tanf_income_limit: 2_170 * 12

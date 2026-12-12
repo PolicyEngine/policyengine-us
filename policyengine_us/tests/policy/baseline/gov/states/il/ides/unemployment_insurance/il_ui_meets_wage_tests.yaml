@@ -1,0 +1,46 @@
+# 820 ILCS 405/500(E): at least $1,600 of base-period wages and at least $440
+# outside the high quarter. These statutory tests alone decide the
+# nonworking-spouse test in § 401(I)(C).
+
+- name: Wages at both statutory thresholds
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 1_160
+    il_ui_base_period_wages: 1_600
+  output:
+    # $1,600 >= $1,600 and $1,600 - $1,160 = $440 >= $440.
+    il_ui_meets_wage_tests: true
+
+- name: Base-period wages one cent below the floor
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 1_159.99
+    il_ui_base_period_wages: 1_599.99
+  output:
+    # $440 outside the high quarter, but $1,599.99 < $1,600.
+    il_ui_meets_wage_tests: false
+
+- name: Wages outside the high quarter one cent below the minimum
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 1_160.01
+    il_ui_base_period_wages: 1_600
+  output:
+    # $1,600 - $1,160.01 = $439.99 < $440.
+    il_ui_meets_wage_tests: false
+
+- name: The statutory tests ignore the wage-record check
+  period: 2026
+  input:
+    state_code: IL
+    il_ui_high_quarter_wages: 4_000
+    il_ui_base_period_wages: 10_000
+  output:
+    # $10,000 >= $1,600 and $6,000 >= $440, so the statutory tests pass.
+    il_ui_meets_wage_tests: true
+    # Second-highest quarter wages left at zero with B > H cannot come from a
+    # real record, so the consistency check alone makes the person ineligible.
+    il_ui_monetarily_eligible: false

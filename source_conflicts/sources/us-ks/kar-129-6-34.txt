@@ -1,0 +1,124 @@
+Source: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-34
+Extracted: pandoc -f html -t plain --wrap=none from Cornell LII's copy saved on 2026-12-05. The regulation text and its history note; the site's navigation is left out.
+
+=== K.A.R. 129-6-34, Definitions; covered groups ===
+
+(a) The terms defined in K.A.R. 129-1-1 shall be applicable to this article. In addition and for purposes of this article, each of the following terms shall have the meaning specified in this regulation, unless the context clearly indicates otherwise:
+
+(1) "Buy-in process" means the process by which the medicaid program pays a recipient's medicare premiums to establish medicare coverage.
+
+(2) "Caretaker" means the person who is assigned the primary responsibility for the care and control of the child and who is any of the following persons:
+
+(A) Guardian, conservator, legal custodian, or person claiming the child as a tax dependent;
+
+(B) parent, including parent of an unborn child;
+
+(C) sibling;
+
+(D) nephew;
+
+(E) niece;
+
+(F) aunt;
+
+(G) uncle;
+
+(H) person of a preceding generation who is denoted by a term that includes any of the following prefixes: "grand," "great-," "great-great-," or "great-great-great-";
+
+(I) stepfather, stepmother, stepbrother, or stepsister;
+
+(J) legally adoptive parent or another relative of an adoptive parent as listed in paragraph (a)(1); and
+
+(K) spouse of any person listed in paragraph (a)(1) or former spouse of any of these persons, if marriage is terminated by death or divorce.
+
+(3) "Child" means a natural or biological child, adopted child, or stepchild.
+
+(4) "Earned income" means income, in cash or in kind, that an applicant or recipient currently earns, through the receipt of wages, salary, or profit, from activities in which the individual engages as an employer or as an employee with responsibilities that necessitate continuing activity on the individual's part.
+
+(5) "Eligible caretaker" means a caretaker who is considered in the assistance plan with the child.
+
+(6) "Family group" means the applicant or recipient and all individuals living together in which there is a relationship of legal responsibility or a caretaker relationship.
+
+(7) "HCBS" means home- and community-based services. Home- and community-based services are medical and nonmedical services provided to a medicaid recipient in the recipient's home that prevent the recipient from being placed in a nursing facility, hospital, or intermediate care facility.
+
+(8) "Household size" means the number of persons counted as members of an individual's tax household in accordance with K.A.R. 129-6-41 and 129-6-53. For each pregnant woman in the household, the household size shall include the woman and the number of children she is expected to deliver.
+
+(9) "Independent living" means any living arrangement in which ongoing medical care or treatment is not routinely provided, including living in one's own home, renting, living with other family members or friends, living in a room-and-board arrangement, and living in certain specialized living arrangements, including homeless shelters, shelters for battered women, and alcohol and drug abuse facilities.
+
+(10) "Legally responsible relative" means the person who has the legal responsibility to provide support for the person in the assistance plan.
+
+(11) "Long-term care" means care that is received in a nursing facility or other institutional arrangement, a home- and community-based services arrangement, or a program of all-inclusive care for the elderly (PACE) arrangement and whose duration is expected to exceed the month the arrangement begins and the following two months.
+
+(12) "Modified adjusted gross income" and "MAGI" mean income as defined in 26 U.S.C. 36B (d).
+
+(13) "PACE" means program of all-inclusive care for the elderly. The program of all-inclusive care for the elderly provides medical services to frail elderly medicaid recipients in institutional settings and non-institutional settings.
+
+(14) "Parent" means natural or biological parent, adoptive parent, or stepparent.
+
+(15) "Protected income level" means the amount of monthly income that is not considered available for the payment of medical expenses. The protected income level is based on the number of persons in the assistance plan in accordance with K.A.R. 129-6-42 and the number of legally responsible relatives.
+
+(16) "Sibling" means natural or biological sibling, adopted sibling, half sibling or stepsibling.
+
+(17) "Supplemental security income" and "SSI" mean the low-income assistance program administered by the social security administration in accordance with 42 U.S.C. 1381 et seq., which provides monthly benefits to elderly and disabled persons.
+
+(18) "Tax dependent" means a dependent under 26 U.S.C. 152 for whom another individual claims a deduction for a personal exemption under 26 U.S.C. 151 for a taxable year.
+
+(19) "Title IV-E" means the adoption assistance and child welfare act of 1980, which provides federal funding for foster care, adoption assistance, and other permanency and placement programs for children.
+
+(20) "Unearned income" means all income that is not earned income.
+
+(b) The medical assistance program shall include applicants and recipients classified as automatic eligibles and as determined eligibles.
+
+(c) The medical assistance program shall provide coverage to the following groups:
+
+(1) MAGI-based coverage groups whose eligibility is based on the application of MAGI methodologies as specified in K.A.R. 129-6-41 and 129-6-53, including the following:
+
+(A) Caretaker relatives and children under K.A.R. 129-6-70;
+
+(B) newborn children who meet the provisions of K.A.R. 129-6-65(e);
+
+(C) poverty-level pregnant women under K.A.R. 129-6-71;
+
+(D) poverty-level children under K.A.R. 129-6-72;
+
+(E) determined-eligible pregnant women under K.A.R. 129-6-73; and
+
+(F) determined-eligible children under K.A.R. 129-6-74; and
+
+(2) MAGI-excepted coverage groups whose eligibility is not based on the application of MAGI methodologies in accordance with K.A.R. 129-6-42 and 129-6-54, including the following:
+
+(A) Children receiving title IV-E or non-title IV-E foster care payments under K.A.R. 129-6-65(f) or 129-6-80;
+
+(B) children for whom an adoption support agreement under title IV-E is in effect under K.A.R. 129-6-65(g);
+
+(C) children for whom a non-title IV-E adoption support agreement is in effect under K.A.R. 129-6-65(h);
+
+(D) children receiving title IV-E guardianship care payments under K.A.R. 129-6-65(i);
+
+(E) former foster care children under the age of 26 under K.A.R. 129-6-91;
+
+(F) persons receiving supplemental security income (SSI) benefits in accordance with K.A.R. 129-6-65(a);
+
+(G) persons receiving state supplemental payments in accordance with K.A.R. 129-6-65(b);
+
+(H) persons deemed to be receiving SSI in accordance with K.A.R. 129-6-65(c);
+
+(I) children under the age of 21 in an institutional arrangement in accordance with K.A.R. 129-6-81;
+
+(J) aged, blind, or disabled persons under K.A.R. 129-6-85, including persons 65 years of age or older, persons whose eligibility is based on being blind or disabled under social security administration criteria, and persons whose eligibility is determined on the basis of the need for long-term care including nursing facility or institutional services, home- and community-based services, and PACE services;
+
+(K) poverty-level and low-income medicare beneficiaries under K.A.R. 129-6-86;
+
+(L) poverty-level working disabled individuals under K.A.R. 129-6-87;
+
+(M) disabled individuals with earned income under K.A.R. 129-6-88;
+
+(N) individuals with breast or cervical cancer under K.A.R. 129-6-89;
+
+(O) persons living in nursing facilities for mental health under K.A.R. 129-6-94; and
+
+(P) determined-eligible medikan beneficiaries under K.A.R. 129-6-95.
+
+
+
+Authorized by and implementing K.S.A. 2012 Supp. 65-1,254 and 75-7403; effective, T-129-10-31-13, Nov. 1, 2013; effective Feb. 28, 2014.

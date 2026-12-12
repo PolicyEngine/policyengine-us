@@ -55,10 +55,9 @@ independently. For every tax unit:
    Montana AGI is unchanged by those increases (asserted).
 5. Pre-tax premiums never change lines 2 or 3.
 6. Line 1 base: other expenses equal federal itemized medical expenses plus
-   the self-employed premiums those exclude, less the medical and eligible
-   long-term care premiums (a dependent's less the long-term care part of the
-   dependent's own deduction). Line 1 therefore tracks the federal
-   definition apart from the premiums.
+   the self-employed premiums those exclude, less the filers' medical
+   premiums and eligible long-term care premiums net of dependent deductions.
+   Line 1 therefore tracks the federal definition apart from the premiums.
 7. Differential (2021-2023): for single filers whose deduction is recorded
    per person, the joint and separate variants agree.
 8. From 2024 the joint deduction is the federal medical expense deduction and
@@ -294,7 +293,7 @@ def _situation(units, year, mode, unit_inputs=None):
                 }
             # Supplied for every tax unit, so none falls back to 0.
             for name, values in (unit_inputs or {}).items():
-                tax_unit[name] = {year: float(values[unit_index])}
+                tax_unit[name] = {year: values[unit_index].item()}
             unit_index += 1
             groups["tax_units"][f"{tag}_tax_unit"] = tax_unit
             groups["households"][f"{tag}_household"] = {
@@ -498,7 +497,7 @@ def _check(units, year, mode):
         _unit_sum(run, other),
         run["itemized_medical_expenses"]
         + run["itemized_medical_expenses_applied_exclusion"]
-        - _unit_sum(run, premium)
+        - _unit_sum(run, filer * premium)
         - _unit_sum(run, eligible_long_term_care),
         atol=TOLERANCE,
     )
@@ -639,6 +638,9 @@ def _check_net_subtotal(run, units, year, mode):
         mode,
         {
             "itemized_medical_expenses": run["itemized_medical_expenses"],
+            "itemized_medical_expenses_filer_only": np.ones_like(
+                run["itemized_medical_expenses"], dtype=bool
+            ),
             "itemized_medical_expenses_applied_exclusion": run[
                 "itemized_medical_expenses_applied_exclusion"
             ],

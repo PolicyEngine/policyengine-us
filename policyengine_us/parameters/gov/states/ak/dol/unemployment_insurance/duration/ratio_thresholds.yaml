@@ -1,0 +1,11 @@
+description: Alaska uses these earnings-ratio thresholds to determine regular Unemployment Insurance duration.
+values:
+  2008-01-01: [1.5, 2, 2.5, 3, 3.5]
+metadata:
+  unit: /1
+  label: Alaska UI earnings-ratio thresholds
+  reference:
+    - title: Alaska Statutes § 23.20.350(e), (g)(2)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.350
+    - title: Alaska Statutes § 23.20.350(e), (g)(2), text current through December 2007; 2008-01-01 is the earliest verified date, not the enactment date
+      href: https://web.archive.org/web/20231002182142/http://www.touchngo.com/lglcntr/akstats/Statutes/Title23/Chapter20/Section350.htm

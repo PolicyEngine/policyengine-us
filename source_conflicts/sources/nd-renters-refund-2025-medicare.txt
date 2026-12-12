@@ -1,0 +1,12 @@
+Source: https://www.tax.nd.gov/sites/www/files/documents/forms/homestead-disabled-renters/renters-refund-application.pdf
+Extraction: Excerpts of the official SFN 24777 (10-2025) PDF, text inspected on December 10, 2026.
+
+PDF page 1, line 4:
+Applicant's and spouse's income from Social Security benefits
+(exclude Medicare)
+
+PDF page 2, line 10:
+Medical insurance premiums
+(please exclude Medicare):
+
+Medicare Part D premiums:

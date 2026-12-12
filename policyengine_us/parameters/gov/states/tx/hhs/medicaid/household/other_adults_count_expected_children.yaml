@@ -1,0 +1,22 @@
+description: Texas counts a pregnant woman's expected children in the Medicaid household size of the other adults in her household if this is true.
+# Until 2016-11-20, 1 Tex. Admin. Code 366.1107(h) counted an unborn child only
+# for the pregnant woman and for a child in her household. State plan page S10
+# (TX-14-0003-MM3) has counted her expected children for every member since
+# 2014-01-01.
+values:
+  # Candidate: us-tx:medicaid-pregnant-member-family-size-2014-2016 until registered.
+  2014-01-01: false
+  2016-11-20: true
+metadata:
+  unit: bool
+  period: year
+  label: Texas Medicaid counts expected children for other adults
+  reference:
+    - title: Texas Register, February 14, 2014 (39 TexReg 828), proposed amendment to 1 Tex. Admin. Code 366.1107(h), showing the text adopted for January 1, 2014 as deletions
+      href: https://web.archive.org/web/20140516185232/http://www.sos.state.tx.us/texreg/archive/february142014/Proposed%20Rules/1.ADMINISTRATION.html
+    - title: Texas Register, August 5, 2016 (41 TexReg 5652), proposed amendment to 1 Tex. Admin. Code 366.1107(h)
+      href: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+    - title: Texas Register, November 11, 2016 (41 TexReg 9008), amendment to 1 Tex. Admin. Code 366.1107 adopted with effect from November 20, 2016
+      href: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+    - title: 1 Tex. Admin. Code 366.1107(h), Determination of Household Composition
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-366-1107
