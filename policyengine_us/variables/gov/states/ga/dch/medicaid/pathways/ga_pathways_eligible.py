@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    meets_federal_medicaid_immigration_test,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -16,7 +19,7 @@ class ga_pathways_eligible(Variable):
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2195/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2256/",
-        "https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=1",
+        "https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=7",
     )
 
     def formula(person, period, parameters):
@@ -58,6 +61,6 @@ class ga_pathways_eligible(Variable):
             & (income_level <= income_limit)
             & (activity | caregiver)
             & ~otherwise_eligible
-            & person("is_medicaid_immigration_status_eligible", year)
+            & meets_federal_medicaid_immigration_test(person, period, parameters)
             & ~person("is_incarcerated", period)
         )

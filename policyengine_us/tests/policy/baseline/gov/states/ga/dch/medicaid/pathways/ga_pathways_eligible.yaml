@@ -33,7 +33,7 @@
       2023-06: false
       2023-07: true
 
-- name: Stop automatic demonstration coverage after the CMS approval expires
+- name: January 2027 is not modeled pending waiver extension
   period: 2027
   input:
     state_code: GA
@@ -161,3 +161,29 @@
       2026-12: false
     is_medically_needy_for_medicaid: true
     medicaid_category: MEDICALLY_NEEDY
+
+- name: Pathways applies the federal immigration rules in the month of application
+  period: 2026
+  input:
+    people:
+      refugee:
+        age: 30
+        immigration_status: REFUGEE
+        employment_income: 12_000
+        weekly_hours_worked: 20
+      citizen:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 12_000
+        weekly_hours_worked: 20
+    tax_units:
+      refugee_return: {members: [refugee]}
+      citizen_return: {members: [citizen]}
+    households:
+      refugee_home: {members: [refugee], state_code: GA}
+      citizen_home: {members: [citizen], state_code: GA}
+  output:
+    ga_pathways_eligible:
+      2026-09: [true, true]
+      2026-10: [false, true]
+    medicaid_category: [NONE, SECTION_1115_MEC_ADULT]
