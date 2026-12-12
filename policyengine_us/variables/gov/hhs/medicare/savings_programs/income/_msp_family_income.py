@@ -12,8 +12,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def msp_child_allocations(person, period, spouse, per_child):
-    # Allocate once for each child of either adult. When a situation supplies
+def msp_total_for_children(person, period, spouse, per_child):
+    # Sum the supplied amount once for each child of either adult. When a situation supplies
     # no parent links for a child, use tax dependents of the two adults.
     year = period.this_year
     first, second = co_resident_parent_indices(person, year)
@@ -65,7 +65,7 @@ def msp_family_income(
         spouse_earned - max_(spouse_exclusion - spouse_unearned, 0), 0
     )
     combined_unearned = unearned + max_(spouse_unearned - spouse_exclusion, 0)
-    allocation = msp_child_allocations(person, period, spouse, child_allocation)
+    allocation = msp_total_for_children(person, period, spouse, child_allocation)
     general = parameters(period).gov.ssa.ssi.income.exclusions.general
     irwe = person("medicaid_ltss_impairment_related_work_expenses", period)
     bwe = person("medicaid_ltss_blind_work_expenses", period)

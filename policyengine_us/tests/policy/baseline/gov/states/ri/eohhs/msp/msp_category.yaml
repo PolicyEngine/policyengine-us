@@ -73,7 +73,7 @@
   output:
     msp_category: NONE
 
-- name: Rhode Island QMB does not deem income from a non-Medicare spouse
+- name: Rhode Island uses a couple limit and does not deem income from a non-Medicare spouse for QMB
   period: 2026-06
   input:
     people:
@@ -83,7 +83,7 @@
         is_medicare_eligible:
           2026: true
         ssi_unearned_income:
-          2026: 19200
+          2026: 24000
         is_medicaid_eligible:
           2026: false
       p2:
@@ -121,7 +121,7 @@
         is_medicare_eligible:
           2026: true
         ssi_unearned_income:
-          2026: 22000
+          2026: 30000
         is_medicaid_eligible:
           2026: false
       p2:
@@ -146,3 +146,37 @@
     people:
       p1:
         msp_category: NONE
+
+- name: Rhode Island includes a dependent child under 19 not receiving SSI in the QMB family size
+  period: 2026-06
+  input:
+    people:
+      applicant:
+        age: {2026: 68}
+        is_tax_unit_head: {2026: true}
+        is_medicare_eligible: {2026: true}
+        is_medicaid_eligible: {2026: false}
+        ssi_unearned_income: {2026: 29_040}
+      other_parent:
+        age: {2026: 45}
+        is_medicare_eligible: {2026: false}
+      child:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        ssi: 0
+    tax_units:
+      family:
+        members: [applicant, other_parent, child]
+    marital_units:
+      parents:
+        members: [applicant, other_parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [applicant, other_parent, child]
+        state_code: {2026: RI}
+  output:
+    people:
+      applicant:
+        msp_category: QMB

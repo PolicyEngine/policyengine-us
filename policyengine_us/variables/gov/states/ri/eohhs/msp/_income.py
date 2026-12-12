@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_family_income import (
+    msp_total_for_children,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouses_combine_income,
@@ -25,18 +28,19 @@ def ri_msp_income_test(person, period, parameters, tier, federal_result):
         undeemed_income = where(deemed, personal / MONTHS_IN_YEAR, income)
     # QMB and SLMB count a joint applicant couple, but do not deem a
     # nonapplying spouse's income. QI also counts deemed income.
-    own_fpg = fpg(1 + joint, "CONTIGUOUS_US", period, parameters) / MONTHS_IN_YEAR
+    # The eligibility group includes the spouse and dependent children under
+    # 19 who are not receiving SSI, even when none of their income is deemed
+    # (210-RICR-40-05-1 §§ 1.11.2(A)(2) and 1.11.5(A)).
+    child = (person("age", period.this_year) < 19) & (person("ssi", period) == 0)
+    size = 1 + (spouse >= 0) + msp_total_for_children(person, period, spouse, child)
+    guideline = fpg(size, "CONTIGUOUS_US", period, parameters) / MONTHS_IN_YEAR
     slmb_subsumed = p.slmb == p.qmb
     if tier == "qi":
-        deemed_fpg = (
-            fpg(1 + tests_as_couple, "CONTIGUOUS_US", period, parameters)
-            / MONTHS_IN_YEAR
-        )
         if not slmb_subsumed:
-            return (undeemed_income < own_fpg * p.slmb) | (income < deemed_fpg * rate)
-        return (undeemed_income <= np.ceil(own_fpg * p.slmb)) | (
-            income <= np.ceil(deemed_fpg * rate)
+            return (undeemed_income < guideline * p.slmb) | (income < guideline * rate)
+        return (undeemed_income <= np.ceil(guideline * p.slmb)) | (
+            income <= np.ceil(guideline * rate)
         )
     if tier == "slmb" and not slmb_subsumed:
-        return undeemed_income < own_fpg * rate
-    return undeemed_income <= np.ceil(own_fpg * rate)
+        return undeemed_income < guideline * rate
+    return undeemed_income <= np.ceil(guideline * rate)
