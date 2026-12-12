@@ -12,6 +12,44 @@
   output:
     is_parent_for_medicaid_nfc: [true, true, false]
 
+- name: Grandparents claiming a child whose mother lives with them cannot also claim caretaker coverage
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 54, person_id: 11, employment_income: 6_500, tax_unit_role_input: HEAD}
+      grandfather: {age: 53, person_id: 12, tax_unit_role_input: SPOUSE}
+      mother: {age: 29, person_id: 21, parent_1_id: 11, parent_2_id: 12, employment_income: 5_500, tax_unit_role_input: HEAD}
+      child: {age: 8, person_id: 31, parent_1_id: 21, parent_2_id: 22, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      grandparents: {members: [grandmother, grandfather]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      grandparents: {members: [grandmother, grandfather, child], filing_status: JOINT}
+      mother: {members: [mother], filing_status: SINGLE}
+    households:
+      home: {members: [grandmother, grandfather, mother, child], state_code: GA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [false, false, true, false]
+    ga_medicaid_parent_deprivation_eligible: [false, false, true, false]
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+    medicaid_category: [NONE, NONE, NONE, OLDER_CHILD]
+
+- name: A grandmother caring for her grandchild when both parents are absent can qualify
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 54, person_id: 11, employment_income: 5_000, tax_unit_role_input: HEAD}
+      child: {age: 8, person_id: 31, parent_1_id: 21, parent_2_id: 22, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: GA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, false]
+    ga_medicaid_parent_deprivation_eligible: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
 - name: Georgia excludes the two parents when the designated principal earner works above 100 hours.
   period: 2026
   input:
