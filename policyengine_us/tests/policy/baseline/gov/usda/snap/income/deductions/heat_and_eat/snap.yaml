@@ -120,3 +120,88 @@
         household_vehicles_value: 1_980.88232421875
   output:
     snap: 7_002
+
+- name: Georgia senior with a vendor payment receives the full January 2016 SNAP benefit.
+  period: 2016-01
+  input:
+    state_code:
+      2016: GA
+    age:
+      2016: 70
+    social_security_retirement:
+      2016: 12_000
+    pre_subsidy_rent:
+      2016: 7_800
+    snap_energy_assistance_payment_in_lookback_period: 30
+  output:
+    snap_utility_allowance_type: SUA
+    snap_utility_allowance: 350
+    snap: 113
+
+- name: Minnesota September 2025 applicant receives the heating allowance through reported energy assistance.
+  period: 2025-09
+  input:
+    state_code:
+      2025: MN
+    age:
+      2025: 40
+    employment_income:
+      2025: 18_000
+    weekly_hours_worked_before_lsr:
+      2025: 35
+    pre_subsidy_rent:
+      2025: 9_600
+    snap_energy_assistance_payment_in_lookback_period: 21
+  output:
+    snap_utility_allowance_type: SUA
+    snap_utility_allowance: 649
+    snap: 206
+
+- name: Case 5, a Georgia household without a reported date is newly certified alongside a continuing case.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2025: 40}, employment_income: {2025: 18_000}, weekly_hours_worked_before_lsr: {2025: 35}, pre_subsidy_rent: {2025: 9_600}}
+      person2: {age: {2025: 40}, employment_income: {2025: 18_000}, weekly_hours_worked_before_lsr: {2025: 35}, pre_subsidy_rent: {2025: 9_600}}
+    spm_units:
+      unit1:
+        members: [person1]
+        snap_last_certification_date: 2025-10-01
+        snap_energy_assistance_payment_in_lookback_period: 21
+      unit2: {members: [person2], snap_energy_assistance_payment_in_lookback_period: 21}
+    households:
+      home1: {members: [person1], state_code: {2025: GA}}
+      home2: {members: [person2], state_code: {2025: GA}}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+  output:
+    snap_utility_allowance: [405, 0]
+    snap: [213, 91]
+
+- name: Case 6, a January 2025 grant is last reported in January 2026 and expires in February.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: GA, 2026: GA}
+    age: {2025: 70, 2026: 71}
+    social_security_retirement: {2025: 15_000, 2026: 15_000}
+    pre_subsidy_rent: {2025: 10_200, 2026: 10_200}
+    # Both reports describe the same payment in the respective lookback windows.
+    snap_energy_assistance_payment_in_lookback_period:
+      2025-01: 21
+      2026-01: 21
+  output:
+    snap_energy_assistance_payment_in_lookback_period:
+      2026-01: 21
+      2026-02: 0
+    snap_utility_allowance:
+      2026-01: 405
+      2026-02: 0
+    snap:
+      2026-01: 205
+      2026-02: 84

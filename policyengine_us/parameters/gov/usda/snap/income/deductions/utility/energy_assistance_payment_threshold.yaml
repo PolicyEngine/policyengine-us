@@ -1,0 +1,13 @@
+description: The United States Department of Agriculture grants the Supplemental Nutrition Assistance Program heating and cooling standard utility allowance when a qualifying energy assistance payment exceeds this annual amount.
+values:
+  0000-01-01: 0
+  2014-03-10: 20
+metadata:
+  unit: currency-USD
+  period: year
+  label: SNAP energy assistance payment threshold for the heating and cooling utility allowance
+  reference:
+    - title: 7 U.S.C. 2014(e)(6)(C)(iv)(I)
+      href: https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I
+    - title: Agricultural Act of 2014, Public Law 113-79, section 4006(a), (c)
+      href: https://www.govinfo.gov/content/pkg/PLAW-113publ79/html/PLAW-113publ79.htm
