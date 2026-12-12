@@ -134,10 +134,10 @@
     state_code: ME
     age: 68
     bank_account_assets: 65_000
-    # The unit's minimum countable assets are known independently for November.
-    me_msp_countable_liquid_assets: {2023-11: 49_000}
+    # The lowest January balance is known independently of the annual stock.
+    me_msp_countable_liquid_assets: {2023-01: 49_000}
   output:
-    msp_asset_eligible: {2023-11: true, 2023-12: false}
+    msp_asset_eligible: {2023-01: true, 2023-02: false}
 
 - name: Maine observes two applicant balances including zero and retains spouse's annual holding
   period: 2023
@@ -160,14 +160,14 @@
         msp_asset_eligible: {2023-11: false, 2023-12: true}
 
 - name: Another state's monthly observation preserves the Maine applicant's annual balance
-  period: 2023
+  period: 2023-01
   input:
     people:
       applicant:
-        age: 68
-        bank_account_assets: 51_000
+        age: {2023: 68}
+        bank_account_assets: {2023: 51_000}
       texan:
-        age: 68
+        age: {2023: 68}
         bank_account_assets: {2023-11: 1_000}
     households:
       maine: {members: [applicant], state_code: ME}

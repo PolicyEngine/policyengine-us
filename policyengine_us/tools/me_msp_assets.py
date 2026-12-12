@@ -14,17 +14,31 @@ ASSET_INPUTS = (
 def _values(raw, default_period):
     if isinstance(raw, dict):
         return raw
-    return {default_period: raw} if raw is not None and default_period else {}
+    return {str(default_period): raw} if raw is not None and default_period else {}
 
 
 def _annual_value(values, year):
-    return values.get(str(year), values.get(year))
+    return values.get(
+        str(year), values.get(year, values.get(periods.period(str(year))))
+    )
 
 
 def _in_maine(household, year, default_period):
-    for name in ("state_code_str", "state_code", "state_name"):
-        state = _annual_value(_values(household.get(name), default_period), year)
+    for name in ("state_code_str", "state_code", "state_name", "state_fips"):
+        raw = household.get(name)
+        if isinstance(raw, dict):
+            state = _annual_value(raw, year)
+        elif (
+            raw is not None
+            and default_period
+            and periods.period(str(default_period)).start.year == year
+        ):
+            state = raw
+        else:
+            continue
         if state is not None:
+            if name == "state_fips":
+                return str(state) == "23"
             return getattr(state, "name", state) in ("ME", "Maine")
     return False
 

@@ -21,7 +21,10 @@ class me_msp_countable_liquid_assets(Variable):
     documentation = """
     Use balances observed on the same day for the applicant and co-resident
     spouse. For the historical resource test, a household may report its
-    lowest combined countable balance during the month directly.
+    lowest combined countable balance during the month directly. Supply this
+    monthly amount for January when it differs from the annual asset record:
+    Core stores a January observation on a yearly stock and the calendar-year
+    observation under the same period.
     """
     reference = (
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=22",
