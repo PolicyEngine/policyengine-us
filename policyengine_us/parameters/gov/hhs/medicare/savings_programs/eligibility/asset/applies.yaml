@@ -14,10 +14,6 @@ metadata:
       href: https://legislature.maine.gov/statutes/22/title22sec3174-LLL.html
     - title: MassHealth EOM 24-03, Medicare Savings Programs
       href: https://www.mass.gov/doc/eom-24-03-medicare-savings-programs-formerly-known-as-masshealth-senior-buy-in-and-masshealth-buy-in-programs-0/download
-    - title: Connecticut DSS Uniform Policy Manual § 4005.10(A)(3)
-      href: https://www.cga.ct.gov/2011/rrdata/rr/2011RR-2011-0007-R00.pdf#page=13
-    - title: District of Columbia Medicaid State Plan, Attachment 2.6-A, Supplement 8b, section IV (TN 08-01)
-      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8b.pdf#page=6
     - title: California DHCS All County Welfare Directors Letter 22-25, Elimination of Asset Limits for Non-MAGI Medi-Cal Programs
       href: https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/22-25.pdf#page=2
     - title: California DHCS All County Welfare Directors Letter 25-14, Reinstatement of Asset Limits for Non-MAGI Medi-Cal Programs
@@ -34,6 +30,10 @@ metadata:
       href: https://lawfilesext.leg.wa.gov/biennium/2021-22/Pdf/Bills/Session%20Laws/Senate/5693-S.SL.pdf#page=274
     - title: California Welfare and Institutions Code 14005.62(a), (c), (d)
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=14005.62
+    - title: Connecticut DSS Uniform Policy Manual § 4005.10(A)(3)
+      href: https://www.cga.ct.gov/2011/rrdata/rr/2011RR-2011-0007-R00.pdf#page=13
+    - title: District of Columbia Medicaid State Plan, Attachment 2.6-A, Supplement 8b, section IV (TN 08-01)
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8b.pdf#page=6
 # Federal MSP rules apply the asset test by default. States that have
 # eliminated it are set to false from 2024 where no state source dates the
 # change; WA, CA and MS follow their own sources.
