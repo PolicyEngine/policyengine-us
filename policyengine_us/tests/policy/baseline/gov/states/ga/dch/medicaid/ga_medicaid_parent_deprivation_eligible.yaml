@@ -1,0 +1,97 @@
+- name: Georgia permits both married parents when the designated principal earner works exactly 100 hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, monthly_hours_worked: 140}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 100}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 22, ga_medicaid_principal_earner_id: 22}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Georgia excludes the two parents when the designated principal earner works above 100 hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, monthly_hours_worked: 101}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 20}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 22, ga_medicaid_principal_earner_id: 11}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Georgia admits an unlinked two-filer family if both parents are below the hours limit.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, monthly_hours_worked: 70}
+      person2: {age: 37, monthly_hours_worked: 90}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD]
+
+- name: Georgia qualifies a two-parent family through incapacity even if both work over 100 hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, monthly_hours_worked: 140, ga_medicaid_parent_is_incapacitated: true}
+      person2: {age: 37, monthly_hours_worked: 150}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Georgia recognizes a named absent parent despite the caretaker's working spouse.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, monthly_hours_worked: 200}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 160}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 33}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Georgia uses usual weekly hours when a family reports no monthly figure.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, weekly_hours_worked_before_lsr: 40}
+      person2: {age: 37, weekly_hours_worked_before_lsr: 30}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Georgia does not infer unemployment from missing hours of a parent who reports earnings.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, employment_income: 7_000}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 20}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 22, ga_medicaid_principal_earner_id: 11}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false]
