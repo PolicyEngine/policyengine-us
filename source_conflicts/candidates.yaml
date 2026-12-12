@@ -4291,6 +4291,84 @@ candidates:
     rent shows through a heating bill or a direct electric bill, and the comment records that FY2026 plan item 2.3
     answers No to differing policies for subsidized renters (ga_liheap_eligible.py, eligibility/_ga_liheap_housing.py).
     Verify that the plan addresses the same circumstances.'
+- id: us-ga:tanf-inclusive-resource-limit
+  program: tanf
+  years:
+    from: 2020
+    type: calendar
+  question: Does an assistance unit with exactly $1,000 in countable resources qualify?
+  sources:
+  - kind: regulation
+    citation: Georgia Rule 290-2-28-.13(2)
+    url: https://rules.sos.ga.gov/gac/290-2-28-.13
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual section 1505, printed pages 226–227
+    url: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=231
+  - kind: guidance
+    citation: Georgia DFCS TANF Eligibility Requirements, Income/Resources
+    url: https://dfcs.georgia.gov/services/temporary-assistance-needy-families/tanf-eligibility-requirements
+  readings:
+    inclusive: The rule sets the $1,000 limit. Section 1505 expressly includes equality.
+    strict: The DFCS eligibility summary states a strict limit.
+  example: $500 cash plus $500 of countable vehicle equity meets the limit under the manual.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11503
+  state: unreviewed
+- id: us-ga:tanf-work-vehicle-exclusion-count
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Can a two-parent assistance unit exclude equity in two qualifying work vehicles?
+  sources:
+  - kind: regulation
+    citation: Georgia Rule 290-2-28-.13(3)
+    url: https://rules.sos.ga.gov/gac/290-2-28-.13
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual section 1515, printed pages 240 and 242
+    url: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=245
+  readings:
+    regulation: The rule excludes equity in one work vehicle per family.
+    manual: The manual allows an exclusion for each of two work vehicles in a qualifying two-parent unit.
+  example: Two work vehicles with $4,000 equity apiece leave $4,000 under the rule or $0 under the manual exception.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_resources_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11503
+  state: unreviewed
+- id: us-ga:tanf-unlicensed-ordinary-vehicles
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does an unlicensed vehicle used for general transportation qualify for the ordinary vehicle exclusion?
+  sources:
+  - kind: regulation
+    citation: Georgia Rule 290-2-28-.13(3)
+    url: https://rules.sos.ga.gov/gac/290-2-28-.13
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual section 1515, printed page 240
+    url: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=245
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual Chart 1515.1, printed page 242
+    url: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=247
+  readings:
+    chart: The rule covers one vehicle without a licensure condition. Chart 1515.1 explicitly includes an unlicensed vehicle used for general transportation.
+    body: Section 1515 describes the ordinary exclusion for a licensed vehicle.
+  example: An operable unlicensed car used for general transportation with $1,400 equity counts as $0 under the chart or $1,400 under the body.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_largest_ordinary_vehicle_equity.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11503
+  state: unreviewed
 - id: us-ga:ui-new-employer-rate-2023
   program: unemployment-insurance
   years:
