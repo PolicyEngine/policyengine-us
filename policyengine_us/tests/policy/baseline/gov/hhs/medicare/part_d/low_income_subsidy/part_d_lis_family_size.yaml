@@ -199,3 +199,73 @@
     people:
       spouse:
         part_d_lis_income_eligible: true
+
+- name: A dependent at home counts while a dependent living elsewhere does not.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 70
+        is_tax_unit_dependent: false
+        part_d_lis_countable_income: 25_000
+      grandchild:
+        age: 12
+        is_tax_unit_dependent: true
+        part_d_lis_countable_income: 0
+      parent:
+        age: 93
+        is_tax_unit_dependent: true
+        part_d_lis_countable_income: 0
+    tax_units:
+      return:
+        members: [applicant, grandchild, parent]
+    households:
+      applicants_home:
+        members: [applicant, grandchild]
+      parents_home:
+        members: [parent]
+  output:
+    part_d_lis_family_size: [2, 1, 1]
+    # Applicant is under the two-person limit of $32,460.
+    people:
+      applicant:
+        part_d_lis_income_eligible: true
+
+- name: A relative living with a spouse counts for that spouse when the other spouse files separately, lives apart, and claims the relative.
+  period: 2026
+  input:
+    people:
+      spouse1:
+        age: 70
+        is_tax_unit_dependent: false
+        part_d_lis_countable_income: 30_000
+      spouse2:
+        age: 68
+        is_tax_unit_dependent: false
+        part_d_lis_countable_income: 25_000
+      mother:
+        age: 92
+        is_tax_unit_dependent: true
+        part_d_lis_countable_income: 0
+    marital_units:
+      couple:
+        members: [spouse1, spouse2]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      spouse1_return:
+        members: [spouse1, mother]
+      spouse2_return:
+        members: [spouse2]
+    households:
+      spouse1_home:
+        members: [spouse1]
+      spouse2_home:
+        members: [spouse2, mother]
+  output:
+    # spouse1 claims spouse2's mother, who lives with spouse2.
+    part_d_lis_family_size: [1, 2, 1]
+    # spouse2 is under the two-person limit of $32,460.
+    people:
+      spouse2:
+        part_d_lis_income_eligible: true

@@ -1,1 +1,1 @@
-Exclude known nonresident and unrelated tax dependents when estimating Medicare Extra Help family size.
+Exclude known nonresident and unrelated tax dependents when estimating Medicare Extra Help family size, and count a dependent who lives apart from the filer for the filer's spouse who lives with them, on a joint or separate return.
