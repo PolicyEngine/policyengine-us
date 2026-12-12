@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     read_at_dates,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.snap_last_certification_date import (
+    snap_certification_dates,
+)
 
 
 class SNAPUtilityAllowanceType(Enum):
@@ -45,11 +48,11 @@ class snap_utility_allowance_type(Variable):
         deemed_sua = always_sua | (
             offers_sua & (payment > p.energy_assistance_payment_threshold)
         )
-        certification = spm_unit("snap_last_certification_date", period)
+        certification = snap_certification_dates(spm_unit, period)
         state = spm_unit.household("state_code_str", period)
 
         # FNS applies the change at initial certification or recertification.
-        # Georgia and Minnesota began certifying under it in November 2025.
+        # States may begin applying it on different dates.
         def requires_elderly_disabled(at_date):
             utility = at_date.gov.usda.snap.income.deductions.utility
             return utility.heat_and_eat_requires_elderly_disabled & ~np.isin(

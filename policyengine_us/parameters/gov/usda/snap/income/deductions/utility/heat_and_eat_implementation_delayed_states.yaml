@@ -2,7 +2,15 @@ description: These states continue to certify Supplemental Nutrition Assistance 
 values:
   0000-01-01: []
   2025-07-04:
+    - CA
     - GA
+    - MI
+    - MN
+    - PA
+  2025-10-27:
+    - CA
+    - GA
+    - MI
     - MN
   2025-11-01: []
 metadata:
@@ -14,3 +22,9 @@ metadata:
       href: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/0d6e55805b762aec5cc96839336d0d5cc7d14712/modules/snap/pages/3617.adoc#L185
     - title: Minnesota DCYF, federal SNAP provisions, Section 10103
       href: https://dcyf.mn.gov/get-involved/speak-snap/federal-snap-provisions-2025-reconciliation-bill-impacts-minnesota
+    - title: Pennsylvania DHS Operations Memorandum 25-10-01, automatic heating allowance eligibility
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/oim-pcs-and-ops-memos/ops-25-10-01-hsua-liheap.pdf#page=2
+    - title: California Department of Social Services, CalFresh changes effective November 1, 2025
+      href: https://www.cdss.ca.gov/benefits-services/food-nutrition-services/calfresh/frequently-asked-questions
+    - title: Michigan Department of Health and Human Services, BPB 2025-028, Change in Heat and Utility Standard Eligibility
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BPB/2025-028.pdf#page=1
