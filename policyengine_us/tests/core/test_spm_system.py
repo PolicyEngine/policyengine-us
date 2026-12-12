@@ -1040,6 +1040,14 @@ def small_dataset():
     )
 
 
+def test_dataset_rejects_numeric_text_geography_during_its_existing_load():
+    """Dataset validation uses set_input, without a constructor rescan."""
+    source = small_dataset()
+    source.household["zip_code"] = np.array([911, 911], dtype=np.int64)
+    with pytest.raises(ValueError, match=r"^zip_code must be supplied as"):
+        Microsimulation(dataset=source)
+
+
 def test_positional_microsimulation_dataset_uses_country_interception():
     source = small_dataset()
     simulation = Microsimulation(None, None, None, source)

@@ -6,6 +6,7 @@ county: callers must explicitly select national or a particular metropolitan are
 """
 
 import copyreg
+import numbers
 import re
 import weakref
 from collections.abc import Mapping
@@ -15,6 +16,7 @@ from functools import lru_cache, wraps
 from inspect import signature
 
 from policyengine_core import periods as periods_
+from policyengine_core.errors.read_only_simulation_error import refuse_on_read_only
 from policyengine_core.parameters import Parameter, ParameterScale
 from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
@@ -83,6 +85,71 @@ REJECTED_DATASET_INPUTS = (
 # fallback formula as ownership of the input. This declaration permits source
 # delivery; it does not permit synthesizing a default value when data are absent.
 DATASET_SOURCE_INPUTS = frozenset({"is_spm_independent_minor_role"})
+
+# County FIPS keeps its lazy SPM_GEOGRAPHY_REQUIRED diagnostic.
+TEXT_GEOGRAPHY_INPUT_FORMS = {
+    "block_geoid": 'a 15-digit string (for example "360610001001000")',
+    "cbsa_code": 'a five-digit string (for example "35620")',
+    "county_str": "a county name string",
+    "place_fips": 'a five-digit string (for example "51000")',
+    "puma": 'a five-digit string (for example "03201")',
+    "sldl": 'a three-character string (for example "001")',
+    "sldu": 'a three-character string (for example "001")',
+    "state_code_str": 'a two-letter string (for example "CA")',
+    "state_group_str": 'a state-group string (for example "CONTIGUOUS_US")',
+    "tax_unit_state": 'a two-letter string (for example "CA")',
+    "three_digit_zip_code": 'a three-digit string (for example "021")',
+    "tract_geoid": 'an 11-digit string (for example "36061000100")',
+    "vtd": 'a text code (for example "001")',
+    "zcta": 'a five-digit string (for example "02134")',
+    "zip_code": 'a five-digit string (for example "02134")',
+}
+
+
+def _is_active_text_geography_variable(variable):
+    return (
+        variable is not None
+        and variable.value_type is str
+        and not variable.is_neutralized
+        and not getattr(variable, "is_deleted", False)
+    )
+
+
+def validate_text_geography_input(variable_name, value):
+    """Reject numbers and return the value for Core to store."""
+    expected_form = TEXT_GEOGRAPHY_INPUT_FORMS.get(variable_name)
+    if expected_form is None:
+        return value
+
+    import h5py
+    import numpy as np
+    import pandas as pd
+
+    if isinstance(value, h5py.Dataset):
+        # HDF5 marks variable-length strings on an object dtype. Both string
+        # encodings can pass through to Core without reading the column here.
+        if h5py.check_string_dtype(value.dtype) is not None:
+            return value
+        # Pass the materialized values to Core if they survive validation.
+        value = value[()]
+    if isinstance(value, np.ndarray) and value.dtype.kind in "SUT":
+        return value
+    for item in np.asarray(value, dtype=object).reshape(-1):
+        # Only real floating-point NaN is a numeric missing value. In
+        # particular, do not call np.isnan on Decimal, Fraction, huge ints, or
+        # complex identifiers; all of those are numeric input mistakes.
+        if item is None or item is pd.NA:
+            continue
+        if isinstance(item, (float, np.floating)) and np.isnan(item):
+            continue
+        if isinstance(item, numbers.Number):
+            raise ValueError(
+                f"{variable_name} must be supplied as {expected_form}; "
+                "numeric values are not converted to text because that would "
+                "lose leading zeroes."
+            )
+    return value
+
 
 COUNTY_FIPS_PATTERN = re.compile(r"[0-9]{5}")
 
@@ -1051,6 +1118,26 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Core's situation builder writes holders directly on this simulation.
+        # Dataset inputs already pass through set_input during loading.
+        if not getattr(self, "is_over_dataset", False):
+            registered = self.tax_benefit_system.variables
+            for variable_name in (
+                TEXT_GEOGRAPHY_INPUT_FORMS.keys() & self.input_variables
+            ):
+                variable = registered.get(variable_name)
+                if not _is_active_text_geography_variable(variable):
+                    continue
+                holder = self.get_holder(variable_name)
+                for known_period in dict.fromkeys(holder.get_known_periods()):
+                    if (
+                        variable.end is not None
+                        and known_period.start.date > variable.end
+                    ):
+                        continue
+                    array = holder.get_array(known_period, self.branch_name)
+                    if array is not None:
+                        validate_text_geography_input(variable_name, array)
         # Core applies the reform set to the system after building the
         # populations, and does not bind them to the result.
         self._rebind_holders()
@@ -1376,6 +1463,14 @@ class SPMSimulationMixin:
         # measurement/resource outputs here without loading the population twice.
         # Household situation overrides remain available for model unit tests;
         # public consumers validate their household input contract separately.
+        if variable_name in TEXT_GEOGRAPHY_INPUT_FORMS:
+            refuse_on_read_only(self, "set_input")
+            variable = self.tax_benefit_system.variables.get(variable_name)
+            if _is_active_text_geography_variable(variable) and (
+                variable.end is None
+                or periods_.period(period).start.date <= variable.end
+            ):
+                value = validate_text_geography_input(variable_name, value)
         if (
             getattr(self, "is_over_dataset", False)
             and variable_name in REJECTED_DATASET_INPUTS
