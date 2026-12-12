@@ -16,6 +16,9 @@ def msp_meets_income_limit(person, period, parameters, tier):
     limit = where(ny_expanded, np.ceil(fpg * ny_rate), limit)
     # QMB includes the upper bound everywhere. MassHealth includes it for
     # SLMB and QI as well from its January 2020 expansion.
-    if tier == "qmb":
-        return income <= limit
-    return where((disregard > 0) | ny_expanded, income <= limit, income < limit)
+    inclusive = (tier == "qmb") | (disregard > 0) | ny_expanded
+    result = where(inclusive, income <= limit, income < limit)
+    # DC grants QMB throughout the expanded band. All three cumulative
+    # comparisons use the same ceiling, including the Part B premium test.
+    dc_rate = parameters(period).gov.states.dc.dhcf.msp.qmb_income_limit
+    return where((state == StateCode.DC) & (dc_rate > 0), income <= fpg * dc_rate, result)
