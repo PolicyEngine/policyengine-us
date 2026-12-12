@@ -59,7 +59,12 @@ def full_benefit_medicaid_enrolled(person, period):
 
 
 def first_deemed_month(person, period, *, dated_only):
-    """First qualifying month in this period, or zero if none is known."""
+    """First qualifying month in this period, or zero if none is known.
+
+    Section 1619(b) status alone does not qualify. 42 U.S.C. 1382h(b)(1)
+    treats it as SSI receipt only for Title XIX, so it counts here through
+    full-benefit Medicaid enrollment.
+    """
     medicaid = full_benefit_medicaid_enrolled(person, period.this_year)
     # Full-benefit Medicaid enrollment is annual, so treat it as continuing
     # throughout the year unless the caller supplies a determination.
@@ -67,7 +72,7 @@ def first_deemed_month(person, period, *, dated_only):
     for month in period.get_subperiods(MONTH):
         if np.all(first == 1) or (dated_only and np.all(first > 0)):
             break
-        qualifies = person("medicaid_ltss_has_section_1619b_ssi_status", month)
+        qualifies = person.filled_array(False)
         reported = monthly_input(person, month, "receives_ssi")
         if reported is not None:
             # Core can copy an annual flag or an earlier monthly report into

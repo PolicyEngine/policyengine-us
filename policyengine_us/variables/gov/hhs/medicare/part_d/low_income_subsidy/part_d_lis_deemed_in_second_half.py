@@ -17,8 +17,8 @@ class part_d_lis_deemed_in_second_half(Variable):
         "Deeming in the second half of a year carries into the next year. "
         "Supply the determination if it is known. The default uses annual "
         "Medicare and full-benefit Medicaid enrollment and July through "
-        "December SSI receipt, confirmed section 1619(b) status, or reported MSP payments. "
-        "Annual SSI receipt reports and annual SSI or MSP totals leave dates unknown."
+        "December SSI receipt or reported MSP payments. Annual SSI receipt "
+        "reports and annual SSI or MSP totals leave dates unknown."
     )
     definition_period = YEAR
     reference = (

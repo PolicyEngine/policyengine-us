@@ -11,10 +11,12 @@ class part_d_lis(Variable):
         "CBO also assigns an average, after removing institutionalized "
         "enrollees and their subsidy payments. This model determines "
         "enrollment using Medicare and the Extra Help eligibility and "
-        "take-up rules. For an application-based first award with a reported "
-        "application month, assign one-twelfth of the annual average for "
-        "each covered month through December. A dated automatic award begins "
-        "with the first qualifying month. Prior-year carryover covers the full year."
+        "take-up rules. Assign one-twelfth of the annual average for each "
+        "covered month through December. An award by application begins in "
+        "the reported application month, or January when none is reported. "
+        "A dated automatic award begins with the first qualifying month, "
+        "unless an award by application that passes take-up and both means "
+        "tests begins earlier. Prior-year carryover covers the full year."
     )
     unit = USD
     definition_period = YEAR
@@ -31,8 +33,10 @@ class part_d_lis(Variable):
     def formula_2006(person, period, parameters):
         p = parameters(period).calibration.gov.hhs.medicare.part_d
         annual_value = p.low_income_subsidy_per_recipient
-        reported_month = person("part_d_lis_application_month", period)
-        application_month = np.clip(reported_month, 1, MONTHS_IN_YEAR)
+        # An unreported application month (zero) stands for January.
+        application_month = np.clip(
+            person("part_d_lis_application_month", period), 1, MONTHS_IN_YEAR
+        )
         automatic = person("part_d_lis_automatic_enrollment", period)
         first_month = application_month
         if automatic.any():
@@ -40,10 +44,9 @@ class part_d_lis(Variable):
                 person("part_d_lis_first_deemed_month", period), 1, MONTHS_IN_YEAR
             )
             first_month = where(automatic, deemed_month, application_month)
-            # A person may already have qualified by application when deemed.
-            earlier = (
-                automatic & (reported_month > 0) & (application_month < deemed_month)
-            )
+            # Deemed status is a minimum period, so a later deeming month
+            # does not shorten an award by application.
+            earlier = automatic & (application_month < deemed_month)
             if earlier.any():
                 applied = (
                     person("takes_up_part_d_lis_if_eligible", period)

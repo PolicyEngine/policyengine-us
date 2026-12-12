@@ -169,3 +169,27 @@
     # $2,156 x 12/12 = $2,156 (2026 Medicare Trustees, Table IV.B9, PDF p. 158).
     part_d_lis_deemed_eligible: true
     part_d_lis: 2_156
+
+- name: Section 1619(b) status without Medicaid enrollment does not deem Extra Help.
+  period: 2026
+  input:
+    state_code: TX
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    msp_eligible: false
+    employment_income_before_lsr: 30_000
+    ssi: 0
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # Wages of $30,000 / 12 = $2,500 a month exceed SSI's break-even of
+    # 2 x $994 + $20 + $65 = $2,073, so SSI pays $0. 42 U.S.C. 1382h(b)(1)
+    # treats section 1619(b) status as SSI receipt only for Medicaid, so
+    # without Medicaid enrollment no route in 42 CFR 423.773(c)(1) applies.
+    # With no Extra Help application the award is 0 x $1,254 = $0.
+    part_d_lis_first_deemed_month: 0
+    part_d_lis_deemed_in_second_half: false
+    part_d_lis_deemed_eligible: false
+    part_d_lis: 0

@@ -201,3 +201,16 @@
     part_d_lis_deemed_in_second_half: {2025: true}
     part_d_lis_enrolled: {2025: true, 2026: true}
     part_d_lis: {2026: 1_254}
+
+- name: A supplied deeming month carries over from July but not from June.
+  period: 2026
+  input:
+    state_code: [TX, TX]
+    medicare_enrolled: [true, true]
+    medicaid_enrolled: [false, false]
+    ssi: [0, 0]
+    part_d_lis_first_deemed_month: [6, 7]
+  output:
+    # 42 CFR 423.773(c)(2)(ii) carries deeming that starts between July 1
+    # and December 31 into the next year. June is month 6; July is month 7.
+    part_d_lis_deemed_in_second_half: [false, true]

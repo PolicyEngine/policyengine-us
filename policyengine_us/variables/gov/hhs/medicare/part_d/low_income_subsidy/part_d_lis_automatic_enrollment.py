@@ -6,7 +6,7 @@ class part_d_lis_automatic_enrollment(Variable):
     entity = Person
     label = "Current automatic route to Extra Help"
     documentation = (
-        "Full-benefit Title XIX Medicaid enrollment, SSI receipt (including section 1619(b)), or reported "
+        "Full-benefit Title XIX Medicaid enrollment, SSI receipt, or reported "
         "participation in the Qualified Medicare Beneficiary, Specified "
         "Low-Income Medicare Beneficiary, or Qualifying Individual program. "
         "Before 2015, supplied Medicaid enrollment stands in for Title XIX "

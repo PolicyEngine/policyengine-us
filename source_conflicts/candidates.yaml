@@ -22817,6 +22817,57 @@ candidates:
     ($7,280, $10,930 and $12,140), so the $24,250 is the one cell the stated method doesn't produce. The model applies the formula as the
     statute and 423.773(d)(2)(ii) state it, from the statute's 2006 amount of $20,000. The difference reaches only
     couples whose countable resources fall within $10 to $20 of the limit.
+- id: us:part-d-lis-section-1619b-deeming
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2006
+    type: calendar
+  question: Is a Medicare Part D enrollee with section 1619(b) status, who receives no SSI payment and is not enrolled
+    in full-benefit Medicaid, deemed eligible for Extra Help as an SSI recipient?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(B)(v)(I)
+    url: https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_B_v
+  - kind: statute
+    citation: 42 U.S.C. 1382h(b)(1)
+    url: https://www.law.cornell.edu/uscode/text/42/1382h#b_1
+  - kind: regulation
+    citation: 42 CFR 423.773(c)(1), PDF page 3
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=3
+  - kind: manual
+    citation: SSA POMS HI 03010.005 D
+    url: https://secure.ssa.gov/poms.nsf/lnx/0603010005#d
+  readings:
+    statute: 'Section 1395w-114(a)(3)(B)(v)(I) deems part D eligible individuals "who are full-benefit dual eligible
+      individuals (as defined in section 1396u-5(c)(6) of this title) or who are recipients of supplemental security
+      income benefits under subchapter XVI". Section 1382h(b)(1) treats an individual who "in a subsequent month is
+      ineligible for benefits under this subchapter ... because of his or her income" as "considered to be receiving
+      supplemental security income benefits for such subsequent month" only "for purposes of subchapter XIX". 42 CFR
+      423.773(c)(1) deems a "(i) Full-benefit dual eligible individual; (ii) Beneficiary of SSI benefits under title
+      XVI of the Act; or (iii) Eligible for Medicaid as a Qualified Medicare Beneficiary (QMB), Specified Low Income
+      Medicare Beneficiary (SLMB), or a Qualifying Individual (QI) under a State''s plan." A section 1619(b)
+      participant qualifies through Medicaid enrollment, not as an SSI beneficiary.'
+    other: 'POMS HI 03010.005 D says automatically eligible beneficiaries "have Medicare and coverage in: Supplemental
+      Security Income (SSI) benefits (including 1619(b)), or Full-benefit Medicaid coverage, and/or One of the primary
+      MSP eligibility groups".'
+  example: In 2026 a Texas Part D enrollee with section 1619(b) status from July, no SSI payment, no Medicaid or MSP
+    enrollment and no Extra Help application is deemed from July under POMS, a modeled subsidy of 6/12 x $1,254 =
+    $627 in 2026 with deeming carried into 2027. Under the statute and 423.773(c)(1) the person is not deemed and
+    receives $0 without an application.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/hhs/medicare/part_d/low_income_subsidy/_part_d_lis_deeming.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12393
+  state: open
+  note: PolicyEngine deems a section 1619(b) participant only through full-benefit Medicaid enrollment
+    (medicaid_enrolled), so the readings differ for a participant the model does not show as enrolled in
+    full-benefit Medicaid. The Medicaid SSI-recipient category (is_ssi_recipient_for_medicaid) reads only ssi and
+    receives_ssi, not section 1619(b) status, so a participant whose Medicaid the model computes as false is not
+    deemed either. CMS's Prescription Drug Benefit Manual chapter 13, section 40.2.2 (PDF page 16), lists the
+    deeming statuses as "Medicaid, QMB, SLMB, QI, or SSI" and does not mention section 1619. No CMS text was found on
+    whether the SSA data CMS uses for deeming include section 1619(b) participants who lack Medicaid.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:
