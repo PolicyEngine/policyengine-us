@@ -105,3 +105,18 @@
   output:
     # 13420 + 4670 * (2 - 1).
     tax_unit_fpg: 18090
+
+- name: Contiguous-state two-person poverty guidelines before and after the 2010 freeze.
+  period: 2012
+  input:
+    state_code: {2005: CT, 2006: CT, 2007: CT, 2008: CT, 2009: CT, 2010: CT, 2012: CT}
+    tax_unit_size: {2005: 2, 2006: 2, 2007: 2, 2008: 2, 2009: 2, 2010: 2, 2012: 2}
+  output:
+    tax_unit_fpg:
+      2005: 12_830
+      2006: 13_200
+      2007: 13_690
+      2008: 14_000
+      2009: 14_570
+      2010: 14_570
+      2012: 15_130
