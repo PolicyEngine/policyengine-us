@@ -48,4 +48,6 @@ class zip_code_payment_standard(Variable):
         )
         monthly_standard = matched["value"].fillna(0).to_numpy()
         bedroom_adjustment = 1 + EXTRA_BEDROOM_INCREMENT * extra_bedrooms
-        return monthly_standard * bedroom_adjustment * MONTHS_IN_YEAR
+        texas_standard = monthly_standard * bedroom_adjustment * MONTHS_IN_YEAR
+        dca_standard = household("ga_dca_payment_standard", period)
+        return where(dca_standard > 0, dca_standard, texas_standard)

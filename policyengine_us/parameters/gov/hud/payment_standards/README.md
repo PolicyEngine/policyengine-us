@@ -82,3 +82,19 @@ standards with a 2026 effective date.
   <https://www.alliancehtx.org/landlords> (both retrieved 2026-07-06).
 - Regulatory citation: 24 CFR §982.503 (HCV payment standards, 90-110 percent
   of the applicable FMR).
+
+
+## Georgia Department of Community Affairs
+
+The [DCA participant documents](https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads)
+publish ZIP and county schedules effective January 2025, January and September
+2026, and January 2027. The separate Georgia CSV preserves each published rate
+from zero through seven bedrooms. Values above seven use the largest published
+size. The Georgia formula requires a county FIPS and ZIP pair from the schedule.
+It excludes portability and special-voucher rows outside the agency's ordinary
+[149-county jurisdiction](https://dca.georgia.gov/housing-choice-voucher/housing-choice-voucher/portability).
+
+The annual output sums the monthly schedule amounts. This represents the
+published rate in each month. An existing family's effective date for a lower
+standard can depend on its HAP contract and reexamination history under
+[24 CFR 982.505(c)](https://www.law.cornell.edu/cfr/text/24/982.505).

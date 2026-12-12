@@ -1,5 +1,6 @@
 import pandas as pd
 from pathlib import Path
+from functools import lru_cache
 
 FOLDER = Path(__file__).parent
 
@@ -31,3 +32,24 @@ def nearest_payment_standard_year(year: int) -> int:
     if prior_years:
         return max(prior_years)
     return min(available_payment_standard_years)
+
+
+@lru_cache(maxsize=1)
+def _ga_dca_schedules():
+    rates = pd.read_csv(
+        FOLDER / "ga_dca_payment_standards.csv",
+        dtype={"county_fips": str, "zip_code": str},
+    )
+    return {
+        month: group.set_index(["county_fips", "zip_code"]).drop(
+            columns="effective_month"
+        )
+        for month, group in rates.groupby("effective_month")
+    }
+
+
+def ga_dca_schedule(month):
+    """Return the published Georgia DCA schedule in force in the given month."""
+    schedules = _ga_dca_schedules()
+    effective = max((start for start in schedules if start <= month), default=None)
+    return schedules.get(effective)

@@ -54,3 +54,15 @@ not know a household's actual fuel type or which specific utilities it pays.
   zero-bedroom allowance (0.75 per 24 CFR 982.604(b)). Applied post-lookup in the
   formula for counties whose PHA publishes no dedicated SRO row; a published SRO
   row (LA County) takes precedence and is not scaled.
+
+
+## Georgia
+
+The [DCA participant schedules](https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads)
+provide low-rise apartment allowances for the north and south regions for 2025
+and 2026. The totals sum the eleven displayed whole-dollar electric and other
+tenant-paid lines, including the monthly electric service fee. Both schedules
+cover zero through six bedrooms. The county lookup follows the north/south
+labels in DCA's January 2026 payment standard workbook and excludes the ten
+counties administered by other agencies. The existing earliest/latest schedule
+fallback also applies to Georgia.

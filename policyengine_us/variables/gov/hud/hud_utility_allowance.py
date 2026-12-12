@@ -14,7 +14,7 @@ class hud_utility_allowance(Variable):
     documentation = (
         "Monthly utility allowance for HUD programs, annualized. Set per public "
         "housing agency by bedroom size; encoded for the counties PolicyEngine "
-        "models (LA County, the Texas TDHCA service area, and four Kansas PHAs). "
+        "models (LA County, Georgia DCA, Texas TDHCA, and four Kansas PHAs). "
         "Each schedule is summed over all tenant-paid utilities assuming a "
         "Multi-Family, all-electric unit. SRO units use the published SRO row "
         "where one exists, otherwise 75% of the zero-bedroom value per 24 CFR "

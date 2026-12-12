@@ -1,0 +1,93 @@
+- name: Appling County two-bedroom standard in 2025-01
+  period: 2025-01
+  input:
+    state_code:
+      2025: GA
+    county_fips:
+      2025: "13001"
+    zip_code:
+      2025: "31513"
+    bedrooms:
+      2025: 2
+  output:
+    ga_dca_payment_standard: 910
+
+- name: Appling County two-bedroom standard in 2026-08
+  period: 2026-08
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13001"
+    zip_code:
+      2026: "31513"
+    bedrooms:
+      2026: 2
+  output:
+    ga_dca_payment_standard: 970
+
+- name: Appling County two-bedroom standard in 2026-09
+  period: 2026-09
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13001"
+    zip_code:
+      2026: "31513"
+    bedrooms:
+      2026: 2
+  output:
+    ga_dca_payment_standard: 873
+
+- name: Appling County two-bedroom standard in 2027-01
+  period: 2027-01
+  input:
+    state_code:
+      2027: GA
+    county_fips:
+      2027: "13001"
+    zip_code:
+      2027: "31513"
+    bedrooms:
+      2027: 2
+  output:
+    ga_dca_payment_standard: 900
+
+- name: A special-voucher ZIP in Fulton County does not use DCA's ordinary schedule
+  period: 2026-09
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13121"
+    zip_code:
+      2026: "30315"
+    bedrooms:
+      2026: 2
+  output:
+    ga_dca_payment_standard: 0
+
+- name: A single-room occupancy unit uses three quarters of the efficiency standard
+  period: 2026-09
+  input:
+    state_code:
+      2026: GA
+    county_fips:
+      2026: "13001"
+    zip_code:
+      2026: "31513"
+    is_sro:
+      2026: true
+  output:
+    ga_dca_payment_standard: 519.75
+
+- name: Georgia DCA uses eight months of the January and four months of the September schedule
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 970 * 8 + 873 * 4
