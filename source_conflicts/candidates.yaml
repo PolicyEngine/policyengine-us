@@ -6341,6 +6341,123 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10196
   state: ruled
   note: Ruled in November 2026 as built, in line with the Massachusetts ruling on a similar reference.
+- id: us-in:disability-retirement-agi-excess-per-spouse
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: On a joint return where both spouses qualify for Indiana's disability retirement deduction, is the federal
+    AGI excess over $15,000 subtracted from each spouse's deduction, or once from the combined deduction as Schedule
+    IT-2440 computes it?
+  sources:
+  - kind: statute
+    citation: IC 6-3-2-9(a)-(b), STEPS THREE and FOUR
+    url: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-9
+  - kind: form
+    citation: 2026 Schedule IT-2440, lines 2-6 and line 4 instructions
+    url: https://forms.in.gov/Download.aspx?id=17334#page=1
+  - kind: guidance
+    citation: Income Tax Information Bulletin 70 (November 2022), Computation of Disability Deduction
+    url: https://www.in.gov/dor/files/reference/ib70.pdf#page=2
+  readings:
+    statute: Each individual who qualifies is entitled to a deduction equal to STEP ONE less STEP TWO and STEP THREE,
+      where STEP THREE is the excess of the individual's federal adjusted gross income over $15,000 ($7,500 married
+      filing separately). On a joint return that federal AGI is the joint AGI, so each qualifying spouse's deduction is
+      reduced by the full excess. Bulletin 70 restates the steps per individual.
+    other: Schedule IT-2440 adds both spouses' payments (line 2), subtracts each spouse's excess over $100 a week
+      (lines 3A, 3B) and the federal AGI excess once (line 4), and floors only the total (line 6).
+  example: A joint return with $6,000 and $4,000 of full-year disability pay and $16,000 federal AGI deducts (5,200 -
+    1,000) + (4,000 - 1,000) = $7,200 under the statute, and 10,000 - (800 + 0 + 1,000) = $8,200 on Schedule IT-2440.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/deductions/in_disability_retirement_deduction.py
+  state: unreviewed
+  note: The code reduces each qualifying spouse's deduction by the joint federal AGI excess, as it did before this
+    entry. The two readings differ only when both spouses qualify and federal AGI exceeds $15,000.
+- id: us-in:unified-elderly-credit-separate-filers-living-together
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Can a married person who files separately and lived with the spouse during the year claim Indiana's unified
+    tax credit for the elderly, on the couple's combined income, or must the couple file a joint return?
+  sources:
+  - kind: statute
+    citation: IC 6-3-3-9(b)(1)-(3), (e), (g) and (h)
+    url: https://iga.in.gov/laws/2026/ic/titles/6#6-3-3-9
+  - kind: instructions
+    citation: 2026 IT-40 booklet, Schedule 5 line 5, page 30; 2026 Form SC-40 header and instructions
+    url: https://forms.in.gov/Download.aspx?id=17336#page=30
+  readings:
+    statute: A claimant is a six-month resident who is 65 or whose spouse is 65, with no filing-status test. Household
+      federal AGI adds the spouse's AGI when they reside together, one claimant per household may claim, and the
+      $140/$90/$80 schedule applies when both spouses are 65 and live together.
+    other: The booklet requires a joint return if the spouses lived together at any time during the year and allows a
+      separate filer to use Table B only if the spouses did not live together during the year. Form SC-40 says
+      "Married Claimants Must File Jointly."
+  example: Spouses aged 66 and 67 who live together and file separately with federal AGI of $600 each would claim one
+    $90 credit on $1,200 of household AGI under the statute, and nothing under the booklet unless they file jointly.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/credits/elderly_tax_credit/in_unified_elderly_tax_credit.py
+    - policyengine_us/tests/policy/baseline/gov/states/in/tax/income/in_unified_elderly_tax_credit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12252
+  state: unreviewed
+  note: The cohabitating_spouses input records whether separate filers lived together, and the Indiana unemployment
+    deduction uses it, but the credit does not. The statute's reading needs the spouse's AGI from another tax unit and
+    one claimant per household, which the model cannot combine across tax units, and denying the credit as the booklet
+    does would go against the statute. The model applies Table B to each separate filer aged 65 or over on the filer's
+    own federal AGI, so in the example each spouse gets $100. That matches both sources when the spouses lived apart all
+    year. The YAML test pins the example.
+- id: us-in:lake-county-credit-income-before-agi-deductions
+  program: income-tax
+  years:
+    from: 2017
+    type: tax
+  question: Is Indiana income for the Lake County residential income tax credit adjusted gross income under IC 6-3-1-3.5,
+    before the IC 6-3-2 deductions from adjusted gross income, or the booklet's Modified Indiana AGI, which is Form
+    IT-40 line 7 (after every Schedule 2 deduction) plus any homeowner's deduction?
+  sources:
+  - kind: statute
+    citation: IC 6-3.1-20-1, 6-3.1-20-4(a)(1) and 6-3.1-20-5; IC 6-3.1-1-1; IC 6-3-1-3.5; IC 6-3-2-10(a)
+    url: https://iga.in.gov/laws/2026/ic/titles/6#6-3.1-20-1
+  - kind: instructions
+    citation: 2015 IT-40 booklet, Schedule 5 line 6, Indiana AGI Worksheet, page 38 (2016 booklet, page 36, the same)
+    url: https://forms.in.gov/Download.aspx?id=12512#page=38
+  - kind: instructions
+    citation: 2017 IT-40 booklet, page 3 and Schedule 5 line 6, Step 2, page 37; 2026 IT-40 booklet, Schedule 5 line 7,
+      Step 2, page 31
+    url: https://forms.in.gov/Download.aspx?id=17336#page=31
+  readings:
+    statute: IC 6-3.1-20-1 defines Indiana income as "the adjusted gross income of an individual taxpayer, and the
+      individual's spouse, if the individual files a joint adjusted gross income tax return", and IC 6-3.1-1-1 applies
+      the IC 6-3-1 definitions, so adjusted gross income is the IC 6-3-1-3.5 amount. The IC 6-3-2 deductions (civil
+      service annuity, disability retirement, military, unemployment, private school, renter's, net operating loss and
+      later ones) are deductions "from the individual's adjusted gross income" (IC 6-3-2-10(a)), so Indiana income is
+      figured before them. The 2015 and 2016 Indiana AGI Worksheets add them back to IT-40 line 7. Section 1 was last
+      amended by P.L.166-2014, effective for 2015.
+    other: From 2017 the booklet's Step 2 is IT-40 line 7 plus any homeowner's deduction ("Modified Indiana AGI"), which
+      leaves every Schedule 2 deduction subtracted. The 2017 booklet says "The Indiana AGI Calculation Worksheet has
+      been eliminated" under the heading "Calculation Simplified".
+  example: A single Lake County homeowner in 2026 with $14,000 of wages, $6,000 of unemployment compensation and $1,200
+    of property tax has a $2,000 unemployment deduction and a $1,000 exemption. Indiana income is 20,000 - 1,000 =
+    $19,000 under the statute, so there is no credit and the $1,200 homeowner's deduction stays. The booklet's Modified
+    Indiana AGI is $17,000, which gives a $300 credit in place of the deduction.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/credits/lake_county_residential/in_lake_county_residential_income_tax_credit_income.py
+    - policyengine_us/parameters/gov/states/in/tax/income/credits/lake_county_residential/deductions_from_agi.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/in/tax/income/credits/lake_county_residential/in_lake_county_residential_income_tax_credit_integration.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12252
+  state: unreviewed
+  note: For 2015 and 2016 the statute and the worksheet agree. The model adds back each IC 6-3-2 deduction it computes
+    separately; deductions entered in in_other_subtractions stay subtracted because the model cannot tell which statute
+    each falls under. Following the booklet from 2017 would only need a 2017-01-01 empty list in deductions_from_agi.yaml.
 - id: us-in:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
