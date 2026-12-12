@@ -405,8 +405,11 @@
   output:
     medicare_part_b_premium: 2_738  # 3,108 less 2 months at $185
 
-- name: A Part A-only enrollee has no Part B premium for an MSP to pay.
+- name: An MSP member enrolled in Part A only still has the Part B premium paid.
+  # A buy-in state enrolls a member of its buy-in group in Part B, so MSP
+  # coverage turns on Medicare enrollment: 202.90 x 12 = 2,434.80.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     age: 70
     medicare_enrolled: true
@@ -415,9 +418,12 @@
     msp_asset_eligible: true
     is_federal_medicaid_immigration_status_eligible: true
   output:
-    msp_part_b_premium_coverage: 0
+    msp_part_b_premium_coverage: 2_434.8
 
-- name: Protected SSI status and a reported cash month each cover only that month.
+- name: Protected SSI status and a cash month that ends in February each cover one month.
+  # The February report stops January's SSI receipt from carrying forward.
+  # January (cash SSI) and March (section 1619(b)) are bought in:
+  # 2 x 202.90 = 405.80, leaving 2,434.80 - 405.80 = 2,029.
   period: 2026
   input:
     age: 46
@@ -428,6 +434,7 @@
     ssi: 0
     receives_ssi:
       2026-01: true
+      2026-02: false
     medicaid_ltss_has_section_1619b_ssi_status:
       2026-03: true
   output:

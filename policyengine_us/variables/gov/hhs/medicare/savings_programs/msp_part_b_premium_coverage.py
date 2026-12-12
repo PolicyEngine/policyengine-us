@@ -9,6 +9,7 @@ class msp_part_b_premium_coverage(Variable):
     definition_period = MONTH
     reference = (
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+        "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(1)",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1613#a",
     )
@@ -27,7 +28,13 @@ class msp_part_b_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_part_b_enrolled", period.this_year)
+        # A buy-in state enrolls a member of its buy-in group in Part B
+        # (42 CFR 407.40(c)(1)), so the gate is Medicare enrollment rather
+        # than reported Part B enrollment.
+        enrolled = person("medicare_enrolled", period.this_year)
+        # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
+        # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
+        # applies. State-funded Medicaid coverage does not open it.
         immigration_eligible = person(
             "is_federal_medicaid_immigration_status_eligible", period.this_year
         )

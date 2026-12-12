@@ -20,7 +20,8 @@ def monthly_input(person, period, name):
     holder._record_store(period, next_sequence_number())
 
     abolitions = simulation.tax_benefit_system.parameters(period).gov.abolitions
-    abolished = name in abolitions and abolitions[name]
+    # Core adds no abolition parameter for an input variable.
+    abolished = getattr(abolitions, name, False)
     if (
         holder.variable.is_neutralized
         or abolished

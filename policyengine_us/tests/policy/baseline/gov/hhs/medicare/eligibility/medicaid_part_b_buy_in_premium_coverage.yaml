@@ -185,3 +185,40 @@
     medicaid_eligible_before_section_1619: {2026-07: true, 2026-08: false}
   output:
     medicaid_part_b_buy_in_premium_coverage: {2026-07: 202.90, 2026-08: 0}
+
+- name: An SSI report for January alone carries through the year.
+  # The household of the January-only case above, with February to December
+  # left unreported. receives_ssi has no formula, so the January report
+  # carries into each later month, as it does for every other reader. Texas
+  # is a Section 1634 state: 202.90 x 12 = 2,434.80 bought in, and
+  # 2,434.80 - 2,434.80 = 0 for the enrollee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    taxable_pension_income: 30_000
+    receives_ssi:
+      2026-01: true
+    state_code: TX
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 2_434.8
+    medicare_part_b_premium: 0
+
+- name: Connecticut buys in for a section 1619(a) recipient only with prior Medicaid eligibility.
+  # A disabled worker above the substantial gainful activity amount keeps
+  # cash SSI under section 1619(a) but fails Connecticut's 209(b) criteria.
+  # July: eligible for Medicaid the month before section 1619, so 202.90.
+  # August: not reported eligible, so 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    state_code: CT
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    receives_ssi: true
+    is_ssi_disabled_only_under_section_1619a: true
+    is_209b_ssi_recipient_for_medicaid: false
+    medicaid_eligible_before_section_1619: {2026-07: true, 2026-08: false}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: {2026-07: 202.90, 2026-08: 0}
