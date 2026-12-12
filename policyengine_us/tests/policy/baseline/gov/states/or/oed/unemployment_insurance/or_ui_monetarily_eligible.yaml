@@ -179,6 +179,8 @@
 # 2026, the worker files April 12, within three years of disability onset.
 # The extension can reach Q1 2019. From then through Q1 2023 the worker
 # earned $60 for three covered hours each quarter, with no wages thereafter.
+# The worker received ORS chapter 656 compensation for temporary total
+# disability throughout Q3 2025. No earlier benefits used these wages.
 - name: A delayed disability requires 17 paid quarters to qualify
   period: 2026
   input:
