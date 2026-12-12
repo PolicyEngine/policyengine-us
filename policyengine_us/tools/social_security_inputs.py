@@ -1289,13 +1289,19 @@ def _install_stage1_check(CoreSimulation):
     checked as requested. For any variable whose formula reads the switch, a
     switch that changes value on a day other than January 1, in a calendar
     year the request covers, is refused first, whatever its value at the
-    request's start (``_check_or_pass``). With the switch off this is a
-    type and set-membership test, and for those names a read of the switch's
-    dates and, for a watched name, of its value at the request's start."""
+    request's start (``_check_or_pass``). The call reaches the wrapper
+    beneath exactly as made; one it would not bind is passed on unchecked.
+    With the switch off this is a bind and a type and set-membership test,
+    and for those names a read of the switch's dates and, for a watched
+    name, of its value at the request's start."""
     inner = CoreSimulation._calculate
 
     @wraps(inner)
-    def calculate(simulation, name, period=None):
+    def calculate(*args, **kwargs):
+        try:
+            simulation, name, period = _as_calculate_binds(*args, **kwargs)
+        except TypeError:
+            return inner(*args, **kwargs)
         if (
             isinstance(name, str)
             and name in STAGE1_SWITCH_READERS
@@ -1310,7 +1316,7 @@ def _install_stage1_check(CoreSimulation):
             )
 
             check_stage1_contract(simulation, period, arrays=False)
-        return inner(simulation, name, period)
+        return inner(*args, **kwargs)
 
     CoreSimulation._calculate = calculate
     for method, divide in (("calculate_divide", True), ("calculate_add", False)):
@@ -1363,6 +1369,13 @@ def _check_or_pass(simulation, name, period):
 
         refuse_switch_change(change)
     return on
+
+
+def _as_calculate_binds(simulation, variable_name, period=None):
+    """The arguments of a call to ``_calculate``, bound as the wrapper the
+    hook wraps (the compound-period rule's) binds them, or its own
+    ``TypeError``."""
+    return simulation, variable_name, period
 
 
 def _as_core_binds(self, variable_name, period=None, decode_enums=False):

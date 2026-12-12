@@ -119,14 +119,16 @@ def switch_change_after_january_1(simulation, period):
 
 
 def switch_ever_on(simulation):
-    """Whether the switch is on from any of its dates, read with core's own
-    lookup on each: false for a tree without it."""
+    """Whether any of the switch's dated values is on: false for a tree
+    without it. Each value is read as set rather than through core's lookup,
+    which refuses a date such as 0000-01-01, so a value another entry for
+    the same date shadows counts too."""
     try:
         switch = simulation.tax_benefit_system.parameters.gov.simulation
         switch = switch.project_reported_social_security_retirement
     except (AttributeError, ParameterNotFoundError):
         return False
-    return any(bool(switch(entry.instant_str)) for entry in switch.values_list)
+    return any(bool(entry.value) for entry in switch.values_list)
 
 
 def stores_data_year_input(simulation):

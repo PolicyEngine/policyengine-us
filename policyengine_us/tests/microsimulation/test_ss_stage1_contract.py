@@ -17,6 +17,8 @@ import re
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import HealthCheck, event, given, settings
+from hypothesis import strategies as st
 from policyengine_core.periods import period as core_period
 
 from policyengine_us.tools.social_security.data_year_projection import (
@@ -24,6 +26,7 @@ from policyengine_us.tools.social_security.data_year_projection import (
     CALENDAR_INPUTS,
     Stage1InputError,
 )
+from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS
 
 PREFIX = "social_security_retirement"
 DATA_YEAR = f"{PREFIX}_data_year"
@@ -891,6 +894,24 @@ AS_CORE = {
 }
 
 
+# The Stage 1 hooks' code, by qualified name: ``_calculate`` carries the
+# package's other patches above its hook, each of which keeps ``__wrapped__``.
+STAGE1_HOOKS = (
+    "_install_stage1_check.<locals>.calculate",
+    "_check_as_asked.<locals>.option",
+)
+
+
+def stage1_hook(method):
+    """The Stage 1 hook on ``CoreSimulation.method``."""
+    from policyengine_core.simulations import Simulation as CoreSimulation
+
+    function = getattr(CoreSimulation, method)
+    while function.__code__.co_qualname not in STAGE1_HOOKS:
+        function = function.__wrapped__
+    return function
+
+
 def answer(call, people=PUBLIC_2029):
     """``call(simulation)`` on a household of ``people`` with the switch off:
     an array, or the exception's type and message."""
@@ -910,33 +931,38 @@ def answer(call, people=PUBLIC_2029):
 
 @pytest.mark.parametrize("entry", AS_CORE)
 def test_with_the_switch_off_each_hooked_call_is_answered_as_before(entry):
-    """The hooked method against the method it wraps, which is core's (or,
-    for ``_calculate``, main's own hook), on a fresh simulation each."""
-    from policyengine_core.simulations import Simulation as CoreSimulation
-
+    """The hook against the method it wraps, which is core's (or, for
+    ``_calculate``, the compound-period rule's wrapper, as on main), on a
+    fresh simulation each."""
     method, call = AS_CORE[entry]
-    hooked = getattr(CoreSimulation, method)
+    hooked = stage1_hook(method)
     before = answer(lambda simulation: call(hooked.__wrapped__, simulation))
     assert answer(lambda simulation: call(hooked, simulation)) == before
 
 
-def test_the_option_hook_binds_a_call_as_core_does():
-    """The hook binds each call with a function of core's signature before
-    reading it, so a call core would not bind reaches core unchecked."""
+def test_each_hook_binds_a_call_as_the_method_it_wraps():
+    """Each hook binds a call with a function of the signature of the method
+    it wraps before reading it, so a call that method would not bind
+    reaches it unchecked: core's signature for the option methods, and for
+    ``_calculate`` the compound-period rule's wrapper's own."""
     import inspect
 
-    from policyengine_core.simulations import Simulation as CoreSimulation
-    from policyengine_us.tools.social_security_inputs import _as_core_binds
+    from policyengine_us.tools.social_security_inputs import (
+        _as_calculate_binds,
+        _as_core_binds,
+    )
 
-    def shape(function):
+    def shape(function, follow_wrapped=True):
+        signature = inspect.signature(function, follow_wrapped=follow_wrapped)
         return [
             (parameter.name, parameter.kind, parameter.default)
-            for parameter in inspect.signature(function).parameters.values()
+            for parameter in signature.parameters.values()
         ]
 
     for method in ("calculate_divide", "calculate_add"):
-        core = getattr(CoreSimulation, method).__wrapped__
-        assert shape(_as_core_binds) == shape(core)
+        assert shape(_as_core_binds) == shape(stage1_hook(method).__wrapped__)
+    beneath = stage1_hook("_calculate").__wrapped__
+    assert shape(_as_calculate_binds) == shape(beneath, follow_wrapped=False)
 
 
 def drawn_periods():
@@ -944,7 +970,6 @@ def drawn_periods():
     strings core parses or refuses; a float and a list; and periods built
     directly, of each unit core defines and two it does not, from dates in
     1999 through 10000, of sizes from minus one to two."""
-    from hypothesis import strategies as st
     from policyengine_core.periods import Instant, Period
 
     starts = st.builds(
@@ -1032,51 +1057,43 @@ def kind(period):
 
 
 @pytest.mark.parametrize("method, shape", CALLS)
-def test_with_the_switch_off_every_hooked_call_is_answered_as_before(method, shape):
-    """With the switch off on every date, each hooked method answers a call
-    as the method it wraps does (core's, or for ``_calculate`` main's own
-    hook): the same array, or an exception of the same type and message.
-    Each call shape is drawn with periods of every kind, each name that
-    reads the switch and names of other types, for a household with a
-    public amount or one with data-year inputs. The hooks' own errors in
-    this state go to core, so only core's answer can come back."""
-    from hypothesis import HealthCheck, event, given, settings
-    from hypothesis import strategies as st
-    from policyengine_core.simulations import Simulation as CoreSimulation
-    from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS
-
+@settings(
+    max_examples=DRAWS_PER_CALL,
+    deadline=None,
+    derandomize=True,
+    database=None,
+    # The autouse fixture only collects garbage once the case ends.
+    suppress_health_check=[HealthCheck.too_slow, HealthCheck.function_scoped_fixture],
+)
+@given(
+    name=st.sampled_from(
+        (*sorted(SWITCH_READERS), None, 1, ["social_security_retirement"])
+    ),
+    period=drawn_periods(),
+    household=st.sampled_from(("public amount", "data-year inputs")),
+)
+def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
+    method, shape, name, period, household
+):
+    """With the switch off on every date, each hook answers a call as the
+    method it wraps does (core's, or for ``_calculate`` the compound-period
+    rule's wrapper, as on main): the same array, or an exception of the same
+    type and message. Each call shape is drawn with periods of every kind,
+    each name that reads the switch and names of other types, for a
+    household with a public amount or one with data-year inputs. The hooks'
+    own errors in this state go to core, so only core's answer can come
+    back."""
     call = CALLS[method, shape]
-    hooked = getattr(CoreSimulation, method)
-    assert hooked is not hooked.__wrapped__
-
-    @settings(
-        max_examples=DRAWS_PER_CALL,
-        deadline=None,
-        derandomize=True,
-        database=None,
-        suppress_health_check=[HealthCheck.too_slow],
+    hooked = stage1_hook(method)
+    people = PUBLIC_2029 if household == "public amount" else record()
+    before = answer(
+        lambda simulation: call(hooked.__wrapped__, simulation, name, period),
+        people,
     )
-    @given(
-        st.sampled_from(
-            (*sorted(SWITCH_READERS), None, 1, ["social_security_retirement"])
-        ),
-        drawn_periods(),
-        st.sampled_from(("public amount", "data-year inputs")),
-    )
-    def check(name, period, household):
-        people = PUBLIC_2029 if household == "public amount" else record()
-        before = answer(
-            lambda simulation: call(hooked.__wrapped__, simulation, name, period),
-            people,
-        )
-        event(f"period: {kind(period)}")
-        event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
-        after = answer(
-            lambda simulation: call(hooked, simulation, name, period), people
-        )
-        assert after == before
-
-    check()
+    event(f"period: {kind(period)}")
+    event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
+    after = answer(lambda simulation: call(hooked, simulation, name, period), people)
+    assert after == before
 
 
 @pytest.mark.parametrize(
@@ -1092,14 +1109,13 @@ def test_an_error_in_the_hooks_own_read_reaches_core_only_with_the_switch_off(
     not watched, reads the switch's value at the start only when the date
     scan fails."""
     import policyengine_us.tools.social_security_inputs as hooks
-    from policyengine_core.simulations import Simulation as CoreSimulation
     from policyengine_us import Simulation
 
     def fails(*args, **kwargs):
         raise RuntimeError("the hook's own read")
 
     monkeypatch.setattr(hooks, read, fails)
-    hooked = getattr(CoreSimulation, method)
+    hooked = stage1_hook(method)
     period = "2029-07" if method == "calculate_divide" else 2029
     names = [PREFIX]
     if read == "switch_change_after_january_1":
