@@ -1924,3 +1924,32 @@
         state_code: TX
   output:
     aca_ptc: 0
+
+- name: Pennsylvania temporary worker at 250% FPL receives the credit in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: PA
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_125
+    slcsp: 8_000
+    tax_unit_is_filer: true
+    has_esi: false
+  output:
+    aca_magi_fraction: 2.50
+    aca_ptc: 4_697.85  # 8_000 - 0.0844 * 39_125
+
+- name: Pennsylvania temporary worker at 250% FPL loses the credit in 2027.
+  period: 2027
+  input:
+    age: 40
+    state_code: PA
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_900
+    slcsp: 8_000
+    tax_unit_is_filer: true
+    has_esi: false
+  output:
+    aca_magi_fraction: 2.50
+    aca_ptc: 0

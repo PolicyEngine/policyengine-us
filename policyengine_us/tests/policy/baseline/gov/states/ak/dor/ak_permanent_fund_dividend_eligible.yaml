@@ -79,3 +79,21 @@
   output:
     ak_permanent_fund_dividend_eligible: [true, false]
     ak_permanent_fund_dividend: [2_072, 0]
+
+- name: A nonimmigrant status that permits U.S. domicile passes Alaska's dividend status test.
+  period: 2026
+  input:
+    people:
+      worker:
+        immigration_status: NONIMMIGRANT
+        ak_nonimmigrant_status_allows_us_domicile: true
+      student:
+        immigration_status: NONIMMIGRANT
+      asylum_applicant:
+        immigration_status: ASYLUM_APPLICANT
+    households:
+      household:
+        members: [worker, student, asylum_applicant]
+        state_code: AK
+  output:
+    ak_permanent_fund_dividend_eligible: [true, false, false]

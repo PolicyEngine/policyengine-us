@@ -32,15 +32,19 @@ be legally present and able to form the intent to remain in Alaska. In [15 AAC
 Revenue applies that reading to a status under 8 U.S.C. 1101 to 1189 that lets
 the alien adopt the United States as their domicile. The department lists
 immigrants, nonimmigrants whose status requires no foreign residence, people on
-indefinite parole, and conditional permanent residents. PolicyEngine has no
-status for the last three, so code them as `LEGAL_PERMANENT_RESIDENT`. Under 15
-AAC 23.154(b) and (d), a person whose status requires a foreign residence fails,
+indefinite parole, and conditional permanent residents. Use `NONIMMIGRANT` for
+valid nonimmigrant status and set `ak_nonimmigrant_status_allows_us_domicile`
+to true if the status permits U.S. domicile. Use `LEGAL_PERMANENT_RESIDENT`
+for indefinite parole and conditional permanent residence. Under 15 AAC
+23.154(b) and (d), a person whose status requires a foreign residence fails,
 and a limited-stay nonimmigrant fails the residence test until they take a
-significant step toward a permanent or indefinite status. On its [immigration
+significant step toward a permanent or indefinite status. Use the take-up input
+for that separate residence test. On its [immigration
 page](https://pfd.alaska.gov/eligibility/immigration), the department's
 Permanent Fund Dividend Division also describes paths for US nationals and
-Compact of Free Association migrants. PolicyEngine has no status for those
-either, so code a person the Division accepts as `LEGAL_PERMANENT_RESIDENT`.
+Compact of Free Association migrants. The dividend formula currently uses
+`LEGAL_PERMANENT_RESIDENT` as a proxy when the Division accepts someone
+under one of those paths.
 
 PolicyEngine leaves the other values of `immigration_status` out:
 

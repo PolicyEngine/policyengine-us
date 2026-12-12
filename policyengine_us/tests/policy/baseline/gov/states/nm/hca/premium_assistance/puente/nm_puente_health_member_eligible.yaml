@@ -27,9 +27,9 @@
 
 - name: Case 2, 2027 statuses Section 71301 bars from the credit are members; the rest are not.
   # 250% FPL. Refugee, asylee, withholding of deportation, parole of a year or
-  # more and TPS are lawfully present but no longer credit-eligible. A citizen,
-  # LPR, Cuban/Haitian entrant and conditional entrant keep the credit in the
-  # model's federal list, and DACA and undocumented status cannot buy a
+  # more, TPS, and conditional entrants are lawfully present but no longer
+  # credit-eligible under Section 71301. Citizens, LPRs and Cuban/Haitian
+  # entrants retain the credit. DACA and undocumented status cannot buy a
   # qualified health plan.
   period: 2027
   input:
@@ -217,7 +217,7 @@
         state_code: NM
   output:
     nm_puente_health_member_eligible:
-      [true, true, true, true, true, false, false, false, false, false, false]
+      [true, true, true, true, true, false, false, false, true, false, false]
 
 - name: Case 3, 2027 refugee at 80% FPL is a member (no Medicaid status from October 2026).
   # 12,768 / 15,960 = 0.80. Section 71109 limits Medicaid to citizens, LPRs and
@@ -529,3 +529,27 @@
     is_aca_ptc_eligible: true
     nm_puente_health_member_eligible: false
     nm_puente_health_eligible: false
+
+- name: In 2027 an adult asylum applicant with employment authorization can receive Puente Health.
+  period: 2027
+  input:
+    age: 40
+    state_code: NM
+    immigration_status: ASYLUM_APPLICANT
+    has_asylum_application_employment_authorization: true
+    aca_magi: 39_900
+    aca_fpg: 15_960
+  output:
+    nm_puente_health_member_eligible: true
+
+- name: In 2027 an adult asylum applicant without employment authorization fails the Puente Health lawful presence test.
+  period: 2027
+  input:
+    age: 40
+    state_code: NM
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 240
+    aca_magi: 39_900
+    aca_fpg: 15_960
+  output:
+    nm_puente_health_member_eligible: false

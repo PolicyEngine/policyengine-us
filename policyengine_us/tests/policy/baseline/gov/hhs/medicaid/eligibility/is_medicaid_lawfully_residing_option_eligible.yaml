@@ -495,3 +495,44 @@
     is_pregnant: true
   output:
     is_medicaid_lawfully_residing_option_eligible: false
+
+# CMS SHO #10-006 covers children and pregnant people in valid nonimmigrant
+# status or with asylum-based employment authorization under a state election.
+- name: Pennsylvania covers the nonimmigrant child and pregnant asylum applicant through the option.
+  period: 2026
+  input:
+    people:
+      nonimmigrant_child:
+        age: 10
+        immigration_status: NONIMMIGRANT
+      nonimmigrant_adult:
+        age: 30
+        immigration_status: NONIMMIGRANT
+      asylum_applicant_adult:
+        age: 30
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 240
+        has_asylum_application_employment_authorization: true
+      pregnant_asylum_applicant:
+        age: 30
+        is_pregnant: true
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 240
+        has_asylum_application_employment_authorization: true
+    households:
+      child_household:
+        members: [nonimmigrant_child]
+        state_code: PA
+      nonimmigrant_adult_household:
+        members: [nonimmigrant_adult]
+        state_code: PA
+      asylum_applicant_adult_household:
+        members: [asylum_applicant_adult]
+        state_code: PA
+      pregnant_asylum_applicant_household:
+        members: [pregnant_asylum_applicant]
+        state_code: PA
+  output:
+    is_medicaid_lawfully_residing_option_eligible: [true, false, false, true]
+    is_medicaid_eligible: [true, false, false, true]
+    is_snap_immigration_status_eligible: [false, false, false, false]

@@ -6,9 +6,8 @@ values:
   # limits QHP enrollment to citizens, nationals and lawfully present people,
   # and 45 CFR 155.20 has excluded DACA recipients from lawful presence since
   # August 25, 2025 (paragraph (14)). New Mexico serves DACA recipients
-  # through a separate off-exchange program (8.401.2.12 NMAC). Every other
-  # non-citizen status that the federal credit excludes is a lawfully present
-  # status and so a Puente Health status.
+  # through a separate off-exchange program (8.401.2.12 NMAC). The Puente
+  # Health formula also checks the Marketplace rules for pending asylum.
   2026-01-01:
     - DACA
     - UNDOCUMENTED

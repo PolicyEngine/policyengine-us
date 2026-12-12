@@ -8,10 +8,15 @@ class is_aca_ptc_immigration_status_eligible(Variable):
     definition_period = YEAR
     documentation = (
         "Evaluates ACA immigration-status eligibility under the rules in effect "
-        "at the start of the annual calculation period."
+        "at the start of the annual calculation period. Through 2026, this "
+        "uses the Marketplace lawful presence rules. From 2027, Public Law "
+        "119-21 section 71301 limits credit eligibility to citizens, permanent "
+        "residents, Cuban or Haitian entrants, and Compact residents."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=120",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/pdf/CFR-2025-title26-vol1-sec1-36B-1.pdf",
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=251",
     )
 
     def formula(person, period, parameters):
@@ -29,4 +34,11 @@ class is_aca_ptc_immigration_status_eligible(Variable):
             ineligible_immigration_status |= (
                 immigration_status_str == "DACA"
             ) & np.isin(state_code, daca_ineligible_states)
-        return ~ineligible_immigration_status
+        return ~ineligible_immigration_status & person(
+            "meets_aca_pending_asylum_requirements", period
+        )
+
+    def formula_2027(person, period, parameters):
+        p = parameters(period).gov.aca
+        status = person("immigration_status", period).decode_to_str()
+        return np.isin(status, p.eligible_immigration_statuses)

@@ -58,3 +58,50 @@
     is_federal_chip_immigration_status_eligible: false
     # New Jersey's child_age_limit is 19 from 2023, and 8 < 19: true.
     is_chip_immigration_status_eligible: true
+
+# CMS SHO #10-006 requires asylum-based employment authorization, or an age
+# under 14 and an application pending for at least 180 days. Pennsylvania
+# elects the children's option in Medicaid and separate CHIP. South Carolina
+# covers these children through Medicaid.
+- name: Pending asylum and valid nonimmigrant status under the child coverage elections.
+  period: 2027
+  input:
+    people:
+      pending_179_days:
+        age: 13
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 179
+      pending_180_days:
+        age: 13
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 180
+      age_14_without_authorization:
+        age: 14
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 240
+      age_14_with_authorization:
+        age: 14
+        immigration_status: ASYLUM_APPLICANT
+        asylum_application_pending_days: 240
+        has_asylum_application_employment_authorization: true
+      pa_nonimmigrant:
+        age: 10
+        immigration_status: NONIMMIGRANT
+      sc_nonimmigrant:
+        age: 10
+        immigration_status: NONIMMIGRANT
+    households:
+      pa_household:
+        members:
+          - pending_179_days
+          - pending_180_days
+          - age_14_without_authorization
+          - age_14_with_authorization
+          - pa_nonimmigrant
+        state_code: PA
+      sc_household:
+        members: [sc_nonimmigrant]
+        state_code: SC
+  output:
+    is_medicaid_lawfully_residing_option_eligible: [false, true, false, true, true, true]
+    is_federal_chip_immigration_status_eligible: [false, true, false, true, true, false]

@@ -1,4 +1,4 @@
-description: The Affordable Care Act excludes these immigration statuses from Premium Tax Credit eligibility. 
+description: The Affordable Care Act excludes these immigration statuses from Premium Tax Credit eligibility through 2026.
 values:
   2014-01-01:
     - DACA
@@ -12,16 +12,6 @@ values:
   2025-08-25:
     - DACA
     - UNDOCUMENTED
-
-  2027-01-01:
-    - DACA
-    - UNDOCUMENTED
-    - TPS
-    - REFUGEE
-    - ASYLEE
-    - DEPORTATION_WITHHELD
-    - PAROLED_ONE_YEAR
-
 
 metadata:
   label: ACA Premium Tax Credit ineligible immigration statuses
