@@ -106,7 +106,7 @@
     is_qi_eligible:
       2026-01: false
 
-- name: A Part B-only enrollee starts qualifying for QI when Part A starts.
+- name: Case 8, a Part B-only enrollee starts qualifying for QI when Part A starts.
   period: 2026
   absolute_error_margin: 0.01
   input:

@@ -10,10 +10,13 @@ class msp_part_a_premium_coverage(Variable):
     reference = (
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
         "https://www.law.cornell.edu/uscode/text/42/1396d#p_3",
+        "https://www.law.cornell.edu/cfr/text/42/406.26",
     )
     documentation = """
     Annual Part A premium amount paid on the enrollee's behalf through
-    Qualified Medicare Beneficiary coverage.
+    Qualified Medicare Beneficiary coverage. A QMB month counts whether or not
+    Part A was reported, because the state buys the person into premium Part A
+    (gross_medicare_part_a_premium_if_enrolled).
 
     This gates on QMB rather than the broader MSP income/asset test used by
     msp_part_b_premium_coverage because only QMB pays Part A premiums under

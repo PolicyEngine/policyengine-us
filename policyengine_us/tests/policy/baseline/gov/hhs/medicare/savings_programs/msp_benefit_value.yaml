@@ -135,7 +135,12 @@
     msp:
       2026-01: 513.90
 
-- name: QMB pays the reduced Part A premium starting in the covered month.
+# The person of Case 8, with Part A reported only from December. A Part A buy-in
+# state enrolls a QMB in premium Part A and pays the premium (42 CFR 406.26(a)(3)),
+# so every QMB month carries the $311 Part A premium, November included. QMB pays
+# $311 + $202.90 = $513.90 a month: 12 x $311 = $3,732 of Part A premium and
+# 12 x $202.90 = $2,434.80 of Part B premium, so the person owes neither premium.
+- name: Case 9, QMB buy-in pays the reduced Part A premium before Part A is reported.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -147,8 +152,12 @@
     pension_income: 10_000
     state_code: TX
   output:
+    gross_medicare_part_a_premium_if_enrolled:
+      2026-11: 311
     msp_benefit_value:
-      2026-11: 202.90
+      2026-11: 513.90
       2026-12: 513.90
-    msp_part_a_premium_coverage: 311
+    msp_part_a_premium_coverage: 3_732
     medicare_part_a_premium: 0
+    msp_part_b_premium_coverage: 2_434.80
+    medicare_part_b_premium: 0

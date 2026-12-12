@@ -9,12 +9,19 @@ class msp_part_b_premium_coverage(Variable):
     definition_period = YEAR
     reference = (
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
+        "https://www.law.cornell.edu/cfr/text/42/407.40",
+        "https://www.cms.gov/files/document/r7spmp.pdf#page=42",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1613#a",
     )
     documentation = """
     Annual standard Part B premium amount paid on the enrollee's behalf through a
     Medicare Savings Program-like pathway.
+
+    A month counts when a Medicare enrollee holds Part A or qualifies for QMB,
+    whose Part A the state buys in. The state enrolls the person in Part B and
+    pays the premium (42 CFR 407.40(c)(1)), so prior Part B enrollment is not
+    required.
 
     This uses the MSP income and asset rules and
     is_federal_medicaid_immigration_status_eligible directly and intentionally avoids
@@ -27,7 +34,7 @@ class msp_part_b_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_part_b_enrolled", period)
+        enrolled = person("medicare_enrolled", period)
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
         )
@@ -41,7 +48,8 @@ class msp_part_b_premium_coverage(Variable):
         for month in period.get_subperiods(MONTH):
             income_eligible = person("msp_income_eligible", month)
             asset_eligible = person("msp_asset_eligible", month)
-            # QMB can initiate Part A buy-in. SLMB and QI require existing Part A.
+            # SLMB and QI require Part A; QMB can start it through the state's
+            # Part A buy-in (42 CFR 406.26(a)(3)).
             part_a = person("medicare_part_a_enrolled", month)
             qmb = person("is_qmb_eligible", month)
             eligible_for_coverage = (

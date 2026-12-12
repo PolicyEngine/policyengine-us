@@ -7,3 +7,38 @@
     medicare_part_b_enrolled: [false, false, true]
   output:
     medicare_part_a_enrolled: [true, false, true]
+
+# A person 65 or over who is entitled to monthly Social Security benefits has Part A
+# without applying (42 U.S.C. 426(a); 42 CFR 406.6(b)), even with no other Medicare
+# enrollment. $18,240 / 12 - $20 = $1,500 countable is above 100% ($1,330) and below
+# 120% ($1,596) of the 2026 individual FPL, so the person is an SLMB. is_slmb_eligible
+# Case 4 is the same person with a pension in place of Social Security, who has not
+# applied for Part A and is not.
+- name: A senior with premium-free Part A who receives Social Security has Part A without enrolling.
+  period: 2026-01
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: false
+    social_security_retirement: 18_240
+    state_code: TX
+  output:
+    medicare_part_a_enrolled: true
+    is_slmb_eligible: true
+
+# Only a person 65 or over must hold Part B to buy Part A (42 CFR 406.20(b)). This
+# person, under 65, has received Social Security disability benefits for 30 months,
+# past the 24 months 42 U.S.C. 426(b) requires, so is entitled to Part A. The model
+# reads 20 quarters as no premium-free Part A, so only the age test keeps the Part B
+# condition from applying.
+- name: A Medicare enrollee under 65 has Part A without Part B.
+  period: 2026-01
+  input:
+    age: 40
+    medicare_quarters_of_coverage: 20
+    social_security_disability: 12_000
+    months_receiving_social_security_disability: 30
+    medicare_part_b_enrolled: false
+  output:
+    is_medicare_eligible: true
+    medicare_part_a_enrolled: true

@@ -60,7 +60,7 @@
     is_slmb_eligible:
       2026-01: false
 
-- name: A Part B-only enrollee starts qualifying for SLMB when Part A starts.
+- name: Case 5, a Part B-only enrollee starts qualifying for SLMB when Part A starts.
   period: 2026
   absolute_error_margin: 0.01
   input:
