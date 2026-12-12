@@ -262,3 +262,78 @@
     # Itemized deductions: 10,000 gift + 0 other deductions.
     ar_itemized_deductions_indiv: 10_000
     ar_itemized_deductions_joint: 10_000
+
+- name: A primary AGI one dollar below the 62.5 percent boundary rounds down
+  period: 2025
+  input:
+    people:
+      head:
+        age: 42
+        ar_agi_indiv: 99_999
+        real_estate_taxes: 100_000
+      spouse:
+        age: 40
+        ar_agi_indiv: 60_001
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # 99,999 / 160,000 = 62.499375%, which rounds to 62%.
+    # The primary gets 62,000 of the 100,000 pool. The spouse gets 38,000.
+    ar_itemized_deductions_indiv: [62_000, 38_000]
+
+- name: A primary AGI one dollar above the 62.5 percent boundary rounds up
+  period: 2025
+  input:
+    people:
+      head:
+        age: 42
+        ar_agi_indiv: 100_001
+        real_estate_taxes: 100_000
+      spouse:
+        age: 40
+        ar_agi_indiv: 59_999
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # 100,001 / 160,000 = 62.500625%, which rounds to 63%.
+    # The primary gets 63,000 of the 100,000 pool. The spouse gets 37,000.
+    ar_itemized_deductions_indiv: [63_000, 37_000]
+
+- name: Arkansas removes mortgage insurance premiums before the 2021 AR3 split
+  period: 2021
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 45_500
+        deductible_interest_expense: 10_000
+        mortgage_insurance_premiums: 1_200
+        second_residence_mortgage_insurance_premiums: 800
+      spouse:
+        age: 40
+        employment_income: 54_500
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # Federal interest is 10,000 + 1,200 + 800. Arkansas removes 2,000.
+    # The primary gets 46% x 10,000 = 4,600. The spouse gets 5,400.
+    adjusted_gross_income: 100_000
+    ar_agi_indiv: [45_500, 54_500]
+    deductible_mortgage_insurance_premiums: 2_000
+    interest_deduction: 12_000
+    ar_itemized_deductions_indiv: [4_600, 5_400]

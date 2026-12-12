@@ -7,8 +7,9 @@ class ar_gambling_loss_deduction(Variable):
     label = "Arkansas gambling loss deduction"
     unit = USD
     documentation = (
-        "Gambling losses, deductible to the extent of gambling winnings and "
-        "not subject to the 2% limitation on miscellaneous itemized deductions."
+        "Gambling losses, deductible to the extent of gambling winnings "
+        "reported on the same return and not subject to the 2% limitation "
+        "on miscellaneous itemized deductions."
     )
     definition_period = YEAR
     reference = (
@@ -26,6 +27,8 @@ class ar_gambling_loss_deduction(Variable):
         # subject to the 2% floor on miscellaneous itemized deductions, so the
         # deduction sits outside ar_misc_deduction_{joint,indiv}. DFA Subject
         # 208 has stated the same rule since at least 2009.
-        losses = add(tax_unit, period, ["gambling_losses"])
-        winnings = add(tax_unit, period, ["gambling_winnings"])
+        person = tax_unit.members
+        is_filer = ~person("is_tax_unit_dependent", period)
+        losses = tax_unit.sum(where(is_filer, person("gambling_losses", period), 0))
+        winnings = tax_unit.sum(where(is_filer, person("gambling_winnings", period), 0))
         return min_(losses, winnings)
