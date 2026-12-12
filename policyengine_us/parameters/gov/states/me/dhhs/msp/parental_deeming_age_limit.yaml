@@ -1,0 +1,10 @@
+description: Maine stops deeming parental income under the Medicare Savings Program after the month the child reaches this age.
+values:
+  2007-04-01: 18
+metadata:
+  unit: year
+  period: month
+  label: Maine Medicare Savings Program parental deeming age limit
+  reference:
+    - title: MaineCare Eligibility Manual, Part 7, Section 2.2.3
+      href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-7-2

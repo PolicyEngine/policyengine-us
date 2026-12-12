@@ -221,3 +221,161 @@
     is_federal_medicaid_immigration_status_eligible: false
     msp_category:
       2026-01: NONE
+
+- name: Case 17, Massachusetts includes the upper bound of each expanded MSP tier.
+  period: 2026
+  input:
+    state_code: MA
+    age: 67
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    is_medicaid_eligible: false
+    msp_countable_income:
+      2026-03: 2_527
+      2026-04: 2_527.01
+      2026-05: 2_793
+      2026-06: 2_793.01
+      2026-07: 2_992.50
+      2026-08: 2_992.51
+  output:
+    # 190%, 210%, and 225% of $1,330 per month.
+    msp_category:
+      2026-03: QMB
+      2026-04: SLMB
+      2026-05: SLMB
+      2026-06: QI
+      2026-07: QI
+      2026-08: NONE
+    msp_income_eligible:
+      2026-07: true
+      2026-08: false
+
+- name: Case 18, Massachusetts moved from federal tiers to the first expanded QMB tier in January 2020.
+  period: 2020
+  input:
+    state_code: {2019: MA, 2020: MA}
+    age: {2019: 67, 2020: 68}
+    medicare_quarters_of_coverage: {2019: 40, 2020: 40}
+    is_medicaid_eligible: {2019: false, 2020: false}
+    msp_countable_income:
+      2019-12: 1_300
+      2020-01: 1_300
+  output:
+    # $1,300 is 125% of the 2019 one-person FPL.
+    msp_category:
+      2019-12: QI
+      2020-01: QMB
+
+- name: Case 19, Massachusetts applied its 90-point disregard starting January 2023.
+  period: 2023
+  input:
+    state_code: {2022: MA, 2023: MA}
+    age: {2022: 67, 2023: 68}
+    medicare_quarters_of_coverage: {2022: 40, 2023: 40}
+    is_medicaid_eligible: {2022: false, 2023: false}
+    msp_countable_income:
+      2022-12: 2_000
+      2023-01: 2_000
+  output:
+    # $2,000 is above 165% and below 190% of the 2022 one-person guideline.
+    msp_category:
+      2022-12: NONE
+      2023-01: QMB
+
+- name: Case 20, Massachusetts applies March guidelines and pays an expanded QMB beneficiary's Part B premium.
+  period: 2026
+  input:
+    state_code: MA
+    age: 67
+    pension_income: 30_240
+    medicare_enrolled: true
+    medicare_quarters_of_coverage: 40
+    is_medicaid_eligible: false
+  output:
+    # $2,520/month less $20 = $2,500, between the February and March QMB limits.
+    msp_category:
+      2026-02: SLMB
+      2026-03: QMB
+    msp:
+      2026-03: 202.9
+    medicare_part_b_premium: 0
+  absolute_error_margin: 0.01
+
+- name: Massachusetts includes the exact 2025 SLMB ceiling before moving to QI.
+  period: 2025
+  input:
+    state_code: MA
+    age: 68
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    is_medicaid_eligible: false
+    # 210% of the $15,650 annual guideline divided by 12.
+    msp_countable_income: {2025-03: 2_738.75, 2025-04: 2_738.76}
+  output:
+    msp_category: {2025-03: SLMB, 2025-04: QI}
+
+- name: Case 21, New York includes its published monthly QMB and QI limits for single beneficiaries.
+  period: 2026
+  input:
+    state_code: NY
+    age: 67
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    is_medicaid_eligible: false
+    msp_countable_income:
+      2026-01: 1_836
+      2026-02: 1_836.01
+      2026-03: 2_474
+      2026-04: 2_474.01
+  output:
+    # New York DOH, GIS 26 MA/05 Attachment I, p. 2.
+    msp_category:
+      2026-01: QMB
+      2026-02: QI
+      2026-03: QI
+      2026-04: NONE
+    msp_income_eligible:
+      2026-03: true
+      2026-04: false
+
+- name: Case 22, New York folds the former SLMB band into QMB in January 2023.
+  period: 2023
+  input:
+    state_code: {2022: NY, 2023: NY}
+    age: {2022: 67, 2023: 68}
+    medicare_quarters_of_coverage: {2022: 40, 2023: 40}
+    ssi_countable_resources: {2022: 80_000, 2023: 80_000}
+    msp_countable_income:
+      2022-12: 1_300
+      2023-01: 1_300
+  output:
+    msp_category:
+      2022-12: SLMB
+      2023-01: QMB
+
+- name: Case 23, New York uses the published QI ceiling for a married couple.
+  period: 2026
+  input:
+    state_code: NY
+    age: 67
+    medicare_quarters_of_coverage: 40
+    is_medicaid_eligible: false
+    msp_tests_as_couple: {2026-01: true, 2026-02: true}
+    msp_countable_income: {2026-01: 3_355, 2026-02: 3_355.01}
+  output:
+    msp_category: {2026-01: QI, 2026-02: NONE}
+
+- name: State MSP rules apply independently to equally situated single pensioners in one simulation.
+  period: 2026
+  input:
+    state_code: [CT, DC, IN, ME, RI, VT, WA, TX]
+    age: [68, 68, 68, 68, 68, 68, 68, 68]
+    medicare_quarters_of_coverage: [40, 40, 40, 40, 40, 40, 40, 40]
+    pension_income: [24_600, 24_600, 24_600, 24_600, 24_600, 24_600, 24_600, 24_600]
+    is_medicaid_eligible: [false, false, false, false, false, false, false, false]
+  output:
+    # The same $2,050 monthly pension spans four outcomes. Texas uses the federal limits.
+    msp_category:
+      2026-07: [QMB, QMB, SLMB, QMB, QI, QI, NONE, NONE]
+    msp_income_eligible:
+      2026-07: [true, true, true, true, true, true, false, false]

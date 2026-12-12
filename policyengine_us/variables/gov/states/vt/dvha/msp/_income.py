@@ -1,0 +1,44 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_family_income import (
+    msp_family_income,
+)
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_spouse_value,
+)
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
+
+
+def vt_msp_countable_income(person, period, parameters, spouse):
+    support = person("child_support_expense", period)
+    return msp_family_income(
+        person,
+        period,
+        parameters,
+        spouse,
+        person("ssi_ineligible_child_allocation_monthly", period),
+        court_ordered_support=support + msp_spouse_value(support, spouse),
+    )
+
+
+def vt_msp_income_test(person, period, parameters, tier, federal_result):
+    p = parameters(period).gov.states.vt.dvha.msp
+    rate = p.income_limit[tier]
+    if not rate:
+        return federal_result
+    if p.includes_dependent_relatives:
+        size = person("part_d_lis_family_size", period.this_year)
+    else:
+        size = 1 + (_ssi_spouse_index(person, period.this_year) >= 0)
+    guideline = fpg(size, "CONTIGUOUS_US", period, parameters)
+    if p.forecast_fpg.first_person:
+        forecast = (
+            p.forecast_fpg.first_person + (size - 1) * p.forecast_fpg.additional_person
+        )
+        guideline = forecast if period.start.month < 4 else max_(forecast, guideline)
+    income = person("msp_countable_income", period)
+    if p.income_limit.qmb != p.income_limit.slmb and tier != "qmb":
+        return income < guideline * rate / MONTHS_IN_YEAR
+    return income <= np.ceil(guideline * rate / MONTHS_IN_YEAR)

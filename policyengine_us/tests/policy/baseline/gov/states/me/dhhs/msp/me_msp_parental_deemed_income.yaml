@@ -1,0 +1,101 @@
+- name: A Medicare-entitled child counts a co-resident parent's earnings even when they file apart.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 48}
+        person_id: {2026: 101}
+        employment_income: {2026: 240_000}
+      child:
+        age: {2026: 15}
+        parent_1_id: {2026: 101}
+        survivor_benefits: {2026: 24_000}
+        # Medicare Part A on the insured parent's record due to end-stage renal disease.
+        is_medicare_eligible: {2026: true}
+        medicare_enrolled: {2026: true}
+        is_medicaid_eligible: {2026: false}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    tax_units:
+      parent_return: {members: [parent]}
+      child_return: {members: [child]}
+    households:
+      family: {members: [parent, child], state_code: {2026: ME}}
+  output:
+    people:
+      child:
+        # ($20,000 - $20 - $65) / 2 - $994 = $8,963.50.
+        me_msp_parental_deemed_income: 8_963.50
+        msp_countable_income: 10_888.50
+        is_qmb_eligible: false
+        is_slmb_eligible: false
+        is_qi_eligible: false
+
+- name: Maine allows sibling support and omits a co-resident stepparent's earnings.
+  period: 2026-05
+  input:
+    people:
+      parent:
+        person_id: {2026: 101}
+        employment_income: {2026: 72_000}
+        child_support_expense: {2026: 1_200}
+      stepparent:
+        person_id: {2026: 102}
+        age: {2026: 40}
+        employment_income: {2026: 120_000}
+      applicant:
+        age: {2026: 12}
+        parent_1_id: {2026: 101}
+        parent_2_id: {2026: 102}
+        me_msp_stepparent_id: 102
+        is_medicare_eligible: {2026: true}
+      sibling:
+        age: {2026: 10}
+        parent_1_id: {2026: 101}
+        pension_income: {2026: 1_200}
+    marital_units:
+      adults: {members: [parent, stepparent]}
+      applicant_unit: {members: [applicant]}
+      sibling_unit: {members: [sibling]}
+    households:
+      family: {members: [parent, stepparent, applicant, sibling], state_code: {2026: ME}}
+  output:
+    people:
+      applicant:
+        # $497 sibling allowance - $100 pension = $397. Deduct support first.
+        # ($6,000 - $100 - $397 - $20 - $65) / 2 - $994 = $1,715.
+        me_msp_parental_deemed_income: 1_715
+        msp_countable_income: 1_640
+
+- name: Maine redistributes excess parental income to a disabled sibling without Medicare or cash benefits.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        person_id: {2026: 101}
+        employment_income: {2026: 63_276}
+      older:
+        age: {2026: 16}
+        is_medicare_eligible: {2026: true}
+        parent_1_id: {2026: 101}
+        survivor_benefits: {2026: 12_000}
+      younger:
+        age: {2026: 12}
+        is_medicare_eligible: {2026: false}
+        meets_ssi_disability_criteria: {2026: true}
+        is_medicaid_immigration_status_eligible: {2026: true}
+        receives_ssi: false
+        me_ssp: 0
+        parent_1_id: {2026: 101}
+    households:
+      family: {members: [parent, older, younger], state_code: {2026: ME}}
+  output:
+    people:
+      older:
+        # ($5,273 - $85)/2 - $994 = $1,600. The initial equal share is $800.
+        # With $1,000 of own income and $75 of disregards, $405 reaches the
+        # $1,330 individual Categorically Needy standard.
+        me_msp_parental_deemed_income: 405
+      younger:
+        me_msp_parental_deemed_income: 1_195

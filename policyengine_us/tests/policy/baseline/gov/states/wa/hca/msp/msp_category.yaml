@@ -1,0 +1,310 @@
+- name: Washington March 2024 uses the previous FPL and pre-expansion QMB rate.
+  period: 2024-03
+  input:
+    state_code: {2024: WA}
+    age: {2024: 70}
+    is_medicare_eligible: {2024: true}
+    is_premium_free_part_a: {2024: true}
+    is_medicaid_eligible: {2024: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1280
+  output:
+    msp_category: SLMB
+
+- name: Washington April 2024 includes the expanded QMB ceiling.
+  period: 2024-04
+  input:
+    state_code: {2024: WA}
+    age: {2024: 70}
+    is_medicare_eligible: {2024: true}
+    is_premium_free_part_a: {2024: true}
+    is_medicaid_eligible: {2024: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1381
+  output:
+    msp_category: QMB
+
+- name: Washington April 2024 puts income above the QMB ceiling in SLMB.
+  period: 2024-04
+  input:
+    state_code: {2024: WA}
+    age: {2024: 70}
+    is_medicare_eligible: {2024: true}
+    is_premium_free_part_a: {2024: true}
+    is_medicaid_eligible: {2024: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1381.01
+  output:
+    msp_category: SLMB
+
+- name: Washington includes exact 120 percent in SLMB.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1596
+  output:
+    msp_category: SLMB
+
+- name: Washington includes the QI ceiling.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1835
+  output:
+    msp_category: QI
+
+- name: Washington excludes the cent above its QI ceiling.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1835.01
+  output:
+    msp_category: NONE
+
+- name: Washington uses rounded monthly FPL for two in January 2026.
+  period: 2026-01
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1939
+    wa_msp_family_size: 2
+  output:
+    msp_category: QMB
+
+- name: Washington rounds up the new two-person monthly FPL in April 2026.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1984
+    wa_msp_family_size: 2
+  output:
+    msp_category: QMB
+
+- name: Washington uses the separate 11th-person increment.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 8368
+    wa_msp_family_size: 11
+  output:
+    msp_category: QI
+
+- name: Washington tests the SSI couple standard even if the alternative family size is one.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: true
+    msp_countable_income: 1984
+    wa_msp_family_size: 1
+  output:
+    msp_category: QMB
+
+- name: Washington can grant a better tier from a received SSA application.
+  period: 2026-01
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1700
+    wa_msp_has_complete_lis_file: true
+    wa_msp_lis_file_family_size: 2
+    wa_msp_lis_file_countable_income: 1939
+  output:
+    msp_category: QMB
+
+- name: Washington keeps the better SSI result when SSA reports higher income.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1463
+    wa_msp_has_complete_lis_file: true
+    wa_msp_lis_file_family_size: 1
+    wa_msp_lis_file_countable_income: 1830
+  output:
+    msp_category: QMB
+
+- name: Washington does not use the SSA file before its January 2026 effective date.
+  period: 2025-12
+  input:
+    state_code: {2025: WA}
+    age: {2025: 70}
+    is_medicare_eligible: {2025: true}
+    is_premium_free_part_a: {2025: true}
+    is_medicaid_eligible: {2025: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1690
+    wa_msp_has_complete_lis_file: true
+    wa_msp_lis_file_family_size: 2
+    wa_msp_lis_file_countable_income: 0
+  output:
+    msp_category: QI
+
+- name: Washington counts no SSA result without a received file.
+  period: 2026-01
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1850
+    wa_msp_lis_file_countable_income: 0
+  output:
+    msp_category: NONE
+
+- name: Washington subtracts the actual long-term care participation.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1700
+    wa_msp_long_term_care_participation: 237
+  output:
+    msp_category: QMB
+
+- name: Washington disregards a benefit-unit COLA through March.
+  period: 2026-03
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1464
+    wa_msp_countable_social_security_cola: 30
+  output:
+    msp_category: QMB
+
+- name: Washington starts counting the COLA on April first.
+  period: 2026-04
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1464
+    wa_msp_countable_social_security_cola: 30
+  output:
+    msp_category: SLMB
+
+- name: Washington uses the SSI unit before the July 2019 family-size rule.
+  period: 2019-06
+  input:
+    state_code: {2019: WA}
+    age: {2019: 70}
+    is_medicare_eligible: {2019: true}
+    is_premium_free_part_a: {2019: true}
+    is_medicaid_eligible: {2019: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 2600
+    wa_msp_family_size: 8
+  output:
+    msp_category: NONE
+
+- name: Washington uses the new family-size rule from July 2019.
+  period: 2019-07
+  input:
+    state_code: {2019: WA}
+    age: {2019: 70}
+    is_medicare_eligible: {2019: true}
+    is_premium_free_part_a: {2019: true}
+    is_medicaid_eligible: {2019: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 2600
+    wa_msp_family_size: 8
+  output:
+    msp_category: QMB
+
+- name: Washington requires income from the SSA file as well as family size.
+  period: 2026-01
+  input:
+    state_code: {2026: WA}
+    age: {2026: 70}
+    is_medicare_eligible: {2026: true}
+    is_premium_free_part_a: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_tests_as_couple: false
+    msp_countable_income: 1850
+    wa_msp_lis_file_family_size: 2
+  output:
+    msp_category: NONE
+
+- name: Washington accepts a complete zero-income SSA file for only the matching person.
+  period: 2026
+  input:
+    people:
+      verified:
+        age: 70
+        is_medicare_eligible: true
+        is_premium_free_part_a: true
+        is_medicaid_eligible: false
+        msp_countable_income: {2026-04: 3000}
+        wa_msp_has_complete_lis_file: {2026-04: true}
+        wa_msp_lis_file_family_size: {2026-04: 1}
+        wa_msp_lis_file_countable_income: {2026-04: 0}
+      incomplete:
+        age: 70
+        is_medicare_eligible: true
+        is_premium_free_part_a: true
+        is_medicaid_eligible: false
+        msp_countable_income: {2026-04: 3000}
+        wa_msp_lis_file_family_size: {2026-04: 1}
+    households:
+      verified_home:
+        members: [verified]
+        state_code: WA
+      incomplete_home:
+        members: [incomplete]
+        state_code: WA
+  output:
+    msp_category:
+      2026-04: [QMB, NONE]

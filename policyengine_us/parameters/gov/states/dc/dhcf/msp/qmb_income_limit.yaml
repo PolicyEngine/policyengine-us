@@ -1,0 +1,15 @@
+description: The District of Columbia sets the Qualified Medicare Beneficiary income limit at this share of the poverty guideline.
+values:
+  0000-01-01: 0
+  2007-02-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: DC QMB income limit as a share of the poverty guideline
+  reference:
+    - title: District of Columbia Medicaid State Plan, Attachment 2.6-A, Supplement 8a, section V (TN 07-03)
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8a.pdf#page=2
+    - title: District of Columbia Municipal Regulations, 29 DCMR § 9511.2(b)
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/Supplemental%20Security%20Income-Based%20Methodology%20for%20Certain%20NON-MAGI%20Eligibility%20Group%20Notice%20of%20Final%20Rulemaking.pdf#page=2
+    - title: District of Columbia Department of Health Care Finance, Qualified Medicare Beneficiary income limits
+      href: https://dhcf.dc.gov/service/qualified-medicare-beneficiary-qmb

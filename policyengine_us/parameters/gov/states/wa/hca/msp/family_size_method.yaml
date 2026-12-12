@@ -1,0 +1,11 @@
+description: Washington evaluates Medicare Savings Program income against the standard for the applicant’s family size when this yields greater assistance.
+values:
+  0000-01-01: false
+  2019-07-15: true
+metadata:
+  unit: bool
+  period: month
+  label: Washington MSP alternative family-size method
+  reference:
+    - title: Washington State Register 19-12-085
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2019/12/19-12-085.htm

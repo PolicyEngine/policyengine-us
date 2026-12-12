@@ -1,0 +1,13 @@
+description: Washington adds this share of the federal poverty guideline to the federal QI Medicare Savings Program income standard.
+values:
+  0000-01-01: 0
+  2024-04-01: 0.03
+metadata:
+  unit: /1
+  period: month
+  label: Washington MSP QI additional income limit
+  reference:
+    - title: Washington State Register 24-06-008
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2024/06/24-06-008.htm
+    - title: Approved Medicaid State Plan Amendment WA-24-0018-2
+      href: https://www.medicaid.gov/medicaid-spa/2024-05-03/163756

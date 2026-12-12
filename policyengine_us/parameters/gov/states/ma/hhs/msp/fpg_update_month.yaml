@@ -1,0 +1,13 @@
+description: Massachusetts updates its Medicare Savings Program poverty guidelines in this calendar month.
+values:
+  0000-01-01: 1
+  2020-01-01: 3
+metadata:
+  unit: month
+  period: year
+  label: Massachusetts MSP poverty guideline update month
+  reference:
+    - title: MassHealth Eligibility Operations Memo 20-03, March 2020 guideline change
+      href: https://www.mass.gov/doc/eom-20-03-medicare-savings-buy-in-programs-0/download#page=2
+    - title: MassHealth Eligibility Operations Memo 24-03, qualifying for MSPs
+      href: https://www.mass.gov/doc/eom-24-03-medicare-savings-programs-formerly-known-as-masshealth-senior-buy-in-and-masshealth-buy-in-programs-0/download#page=2

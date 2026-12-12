@@ -1,0 +1,21 @@
+description: Connecticut uses this rounding method for its published monthly Medicare Savings Program limits.
+values:
+  2009-10-01: [CEIL_BASE]
+  2013-03-01: [NEAREST_BASE]
+  2020-03-01: [CEIL_BASE]
+  2021-03-01: [CEIL_LIMIT]
+metadata:
+  unit: str
+  period: month
+  label: Connecticut MSP income limit rounding
+  reference:
+    - title: "Connecticut DSS UP-13-01, 2013 poverty guidelines"
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Policy-Transmittals/2013/13-01.pdf#page=8
+    - title: "Connecticut DSS UP-17-02, 2017 poverty guidelines"
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Policy-Transmittals/2017/17-02.pdf#page=2
+    - title: "Connecticut DSS 2020 QMB hearing 153559"
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fair-hearings/other-medicaid-eligibility/other-medicaid-eligibility-2020/omel_2020_153559.pdf#page=2
+    - title: "Connecticut DSS March 2021 MSP brochure"
+      href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Medicare-Savings-Program/Pub-004.pdf#page=1
+    - title: "Connecticut DSS Medicare Savings Program eligibility"
+      href: https://portal.ct.gov/dss/health-and-home-care/medicare-savings-program/medicare-savings-program/eligibility

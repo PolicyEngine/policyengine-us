@@ -1,0 +1,68 @@
+- name: DC includes a single beneficiary at its published gross pension limit.
+  period: 2026
+  input:
+    state_code: DC
+    age: 67
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: true
+    pension_income: 48_120
+    is_medicaid_eligible: false
+  output:
+    msp_countable_income: {2026-07: 3_990}
+    msp_category: {2026-07: QMB}
+    is_slmb_eligible: {2026-07: false}
+    is_qi_eligible: {2026-07: false}
+    msp_part_b_premium_coverage: 2_434.80
+    medicare_part_b_premium: 0
+  absolute_error_margin: 0.01
+
+- name: One cent above the DC ceiling disqualifies a beneficiary from each tier.
+  period: 2026
+  input:
+    state_code: DC
+    age: 67
+    medicare_quarters_of_coverage: 40
+    is_medicaid_eligible: false
+    msp_countable_income: {2026-07: 3_990.01}
+  output:
+    msp_category: {2026-07: NONE}
+    msp_income_eligible: {2026-07: false}
+
+- name: DC applies one general exclusion to a couple at its published gross limit.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        medicare_quarters_of_coverage: 40
+        pension_income: 36_000
+      spouse:
+        age: 68
+        medicare_quarters_of_coverage: 40
+        pension_income: 29_160
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    spm_units:
+      family:
+        members: [applicant, spouse]
+        spm_unit_is_married: true
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: DC
+  output:
+    msp_countable_income: {2026-07: [5_410, 5_410]}
+    msp_category: {2026-07: [QMB, QMB]}
+
+- name: DC adopted the 300 percent guideline in February 2007.
+  period: 2007
+  input:
+    state_code: DC
+    msp_countable_income: {2007-01: 2_500, 2007-02: 2_500}
+    msp_tests_as_couple: {2007-01: false, 2007-02: false}
+  output:
+    msp_income_eligible: {2007-01: false, 2007-02: true}

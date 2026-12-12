@@ -1,0 +1,20 @@
+description: Vermont uses this annual poverty guideline forecast before the April comparison with the published federal guideline.
+first_person:
+  0000-01-01: 0
+  2026-01-01: 15_950
+  2027-01-01: 0
+additional_person:
+  0000-01-01: 0
+  2026-01-01: 5_700
+  2027-01-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  label: Vermont forecast annual poverty guideline for the Medicare Savings Program
+  reference:
+    - title: "Vermont DVHA January 2026 Standards Change for Healthcare, forecast monthly standards by family size #page 1-2"
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare_Q12026.pdf#page=1
+    - title: "Vermont DVHA April 2026 Medicare Savings Program eligibility maximums #page 1-2"
+      href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=1
+    - title: "CMS Vermont State Plan Amendment 26-0002, COLA forecast #page 11,16"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/VT-26-0002.pdf#page=11

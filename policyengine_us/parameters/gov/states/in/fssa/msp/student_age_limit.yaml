@@ -1,0 +1,12 @@
+description: Indiana counts dependent students below this age for the Medicare Savings Programs.
+values:
+  2014-06-01: 22
+metadata:
+  unit: year
+  period: month
+  label: Indiana MSP student age limit
+  reference:
+    - title: "Indiana Medicaid Policy Manual 3225, MSP assistance groups"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3200.pdf#page=19
+    - title: "Indiana Medicaid Policy Manual 3010.35, monthly standards"
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=18

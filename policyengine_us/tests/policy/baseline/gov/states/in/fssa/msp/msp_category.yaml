@@ -1,0 +1,139 @@
+- name: Case 1, Indiana includes all three March 2026 monthly net income ceilings.
+  period: 2026
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    age: [68, 68, 68, 68, 68, 68]
+    # Net ceilings 1,995 / 2,261 / 2,461 plus one $20 general exclusion.
+    pension_income: [24_180, 24_180.12, 27_372, 27_372.12, 29_772, 29_772.12]
+    is_medicaid_eligible: [false, false, false, false, false, false]
+    medicare_quarters_of_coverage: [40, 40, 40, 40, 40, 40]
+  output:
+    msp_category: {2026-03: [QMB, SLMB, SLMB, QI, QI, NONE]}
+
+- name: Case 2, Indiana counts a co-resident spouse and student stepchild but excludes an unrelated housemate.
+  period: 2026
+  input:
+    people:
+      person1: {age: 70, person_id: 1, pension_income: 40_800, medicare_quarters_of_coverage: 40}
+      person2: {age: 55, person_id: 2}
+      person3: {age: 21, person_id: 3, parent_1_id: 2, is_full_time_student: true}
+      person4: {age: 25, person_id: 4, employment_income: 96_000}
+    marital_units:
+      couple: {members: [person1, person2]}
+      child: {members: [person3]}
+      unrelated: {members: [person4]}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+      other: {members: [person4]}
+    households:
+      home: {members: [person1, person2, person3, person4], state_code: IN}
+  output:
+    # 3,400 - 20 = 3,380 under the three-person QMB ceiling of 3,415.
+    msp_category: {2026-03: [QMB, NONE, NONE, NONE]}
+
+- name: Case 3, a spouse receiving HCBS waiver services is budgeted separately.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, pension_income: 24_000, medicare_quarters_of_coverage: 40}
+      person2: {age: 59, pension_income: 48_000, in_msp_receives_hcbs_waiver: {2026-03: true}}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    msp_category: {2026-03: [QMB, NONE]}
+
+- name: Case 4, Indiana expands each income tier in June 2014.
+  period: 2014
+  input:
+    age: 70
+    state_code: IN
+    medicare_quarters_of_coverage: 40
+    pension_income: 16_800
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+    msp_countable_income: {2014-05: 1_380, 2014-06: 1_380}
+    msp_tests_as_couple: {2014-05: false, 2014-06: false}
+  output:
+    msp_category: {2014-05: NONE, 2014-06: QMB}
+
+- name: Case 5, Indiana adopts the new income standard in March.
+  period: 2026
+  input:
+    state_code: IN
+    age: 70
+    medicare_quarters_of_coverage: 40
+    pension_income: 24_120
+  output:
+    msp_category: {2026-02: SLMB, 2026-03: QMB}
+
+- name: Case 6, a designated low-income essential caregiver increases Indiana's assistance group.
+  period: 2026
+  input:
+    people:
+      person1: {age: 67, person_id: 1, pension_income: 26_400, in_msp_essential_person_id: {2026-03: 2}, medicare_quarters_of_coverage: 40}
+      person2: {age: 42, person_id: 2, employment_income: 1_560}
+    marital_units:
+      applicant: {members: [person1]}
+      caregiver: {members: [person2]}
+    tax_units:
+      applicant: {members: [person1]}
+      caregiver: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    msp_category: {2026-03: [QMB, NONE]}
+
+- name: Case 7, Indiana compares a child's own income with the applicable tier standard before adding the child.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, person_id: 1, pension_income: 26_400, medicare_quarters_of_coverage: 40}
+      person2: {age: 17, person_id: 2, parent_1_id: 1, pension_income: 60_000}
+    marital_units:
+      adult: {members: [person1]}
+      child: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # The child cannot meet the two-person standard. The adult uses the single SLMB ceiling.
+    msp_category: {2026-03: [SLMB, NONE]}
+
+- name: Case 8, an included child's income cannot by itself disqualify an Indiana parent.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, person_id: 1, pension_income: 30_000, medicare_quarters_of_coverage: 40}
+      person2: {age: 17, person_id: 2, parent_1_id: 1, pension_income: 4_800}
+    marital_units:
+      adult: {members: [person1]}
+      child: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # $2,480 alone is under $2,705; the child's $400 is disregarded.
+    msp_category: {2026-03: [QMB, NONE]}
+
+- name: Case 9, Indiana counts caregiver ID zero when first designated.
+  period: 2026
+  input:
+    people:
+      person1: {age: 42, employment_income: 1_560}
+      person2:
+        age: 67
+        pension_income: 26_400
+        medicare_quarters_of_coverage: 40
+        in_msp_essential_person_id: {2026-03: 0}
+    marital_units:
+      caregiver: {members: [person1]}
+      applicant: {members: [person2]}
+    tax_units:
+      caregiver: {members: [person1]}
+      applicant: {members: [person2]}
+    households:
+      home: {members: [person1, person2], state_code: IN}
+  output:
+    # In February the applicant exceeds the individual QMB limit.
+    # The two-person group in March includes the caregiver with ID zero.
+    msp_category: {2026-02: [NONE, SLMB], 2026-03: [NONE, QMB]}

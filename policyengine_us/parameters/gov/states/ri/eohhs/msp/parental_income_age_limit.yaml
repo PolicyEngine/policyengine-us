@@ -1,0 +1,10 @@
+description: Rhode Island counts parental income for non-emancipated children below this age for the Medicare Premium Payment Program.
+values:
+  2017-05-19: 18
+metadata:
+  unit: year
+  period: month
+  label: Rhode Island Medicare Premium Payment Program parental income age limit
+  reference:
+    - title: Rhode Island Code of Regulations 210-40-05-1, section 1.11.5(D)
+      href: https://rules.sos.ri.gov/regulations/part/210-40-05-1

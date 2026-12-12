@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dvha.msp._income import (
+    vt_msp_countable_income,
+)
+from policyengine_us.variables.gov.states.me.dhhs.msp._income import (
+    me_msp_countable_income,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouses_combine_income,
@@ -30,7 +36,12 @@ class msp_countable_income(Variable):
         "https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200H03350R.html",
     )
     documentation = """
-    MSP countable income uses SSI methodology per 42 U.S.C. 1396d(p)(1)(B),
+    Maine and Vermont apply their state deductions and household budgets here.
+    Connecticut and Indiana compute income within the state tier test. Rhode
+    Island and Washington can also test a more favorable budget. The final
+    income decision for any MSP is available through msp_income_eligible.
+
+    The federal budget uses SSI methodology per 42 U.S.C. 1396d(p)(1)(B),
     which specifies income "determined under section 1382a" (SSI rules).
     This applies the standard SSI exclusions:
     1. $20 general income exclusion (from unearned first)
@@ -83,4 +94,19 @@ class msp_countable_income(Variable):
             couple_countable,
             single_countable,
         )
-        return annual_countable / MONTHS_IN_YEAR
+        income = annual_countable / MONTHS_IN_YEAR
+        state = person.household("state_code", period)
+        p = parameters(period).gov.states
+        if np.any(state == StateCode.ME) and p.me.dhhs.msp.income_limit.qmb:
+            income = where(
+                state == StateCode.ME,
+                me_msp_countable_income(person, period, parameters, spouse),
+                income,
+            )
+        if np.any(state == StateCode.VT) and p.vt.dvha.msp.income_limit.qmb:
+            income = where(
+                state == StateCode.VT,
+                vt_msp_countable_income(person, period, parameters, spouse),
+                income,
+            )
+        return income

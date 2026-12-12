@@ -1,0 +1,21 @@
+description: Washington’s published Medicare Savings Program income standards use this rounding of the monthly federal poverty guideline before applying the program rate.
+values:
+  2016-07-23: [unrounded]
+  2025-04-01: [nearest]
+  2026-04-01: [up]
+metadata:
+  unit: str
+  period: month
+  label: Washington MSP monthly poverty guideline rounding
+  reference:
+    - title: Washington HCA, Apple Health income and resource standards for April 2024
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20240401.pdf#page=2
+    - title: Washington HCA, Apple Health income and resource standards for April 2025
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=2
+    - title: Washington HCA, Apple Health income and resource standards for April 2026
+      href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260701.pdf#page=2
+documentation: |
+  These rounding stages reproduce HCA’s published whole-dollar QMB, SLMB and
+  QI standards for one through ten people. The additional person increment is
+  rounded separately. The earlier and projected schedules use the federal
+  guidelines with the applicable rounding method.
