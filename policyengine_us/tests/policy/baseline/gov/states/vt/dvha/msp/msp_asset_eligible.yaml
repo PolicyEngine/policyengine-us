@@ -1,0 +1,11 @@
+- name: Vermont removes its asset test before the model previously reported
+  period: 2019-08
+  input:
+    state_code:
+      2019: VT
+    age:
+      2019: 68
+    bank_account_assets:
+      2019: 90_000
+  output:
+    msp_asset_eligible: true

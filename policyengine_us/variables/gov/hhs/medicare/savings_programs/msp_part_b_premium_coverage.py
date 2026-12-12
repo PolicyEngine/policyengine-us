@@ -27,7 +27,7 @@ class msp_part_b_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_enrolled", period)
+        enrolled = person("medicare_part_b_enrolled", period)
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
         )
@@ -37,14 +37,27 @@ class msp_part_b_premium_coverage(Variable):
         immigration_eligible = person(
             "is_federal_medicaid_immigration_status_eligible", period
         )
+        ri = person.household("state_code", period) == StateCode.RI
         monthly_coverage = 0
         for month in period.get_subperiods(MONTH):
             income_eligible = person("msp_income_eligible", month)
-            asset_eligible = person("msp_asset_eligible", month)
+            asset_eligible = person("msp_asset_eligible", month) | person(
+                "ct_msp_qi_only_resource_waiver_applies", month
+            )
             eligible_for_coverage = (
                 enrolled & income_eligible & asset_eligible & immigration_eligible
             )
-            monthly_coverage += where(
+            if np.any(ri & ~asset_eligible):
+                # QI counts a nonapplying spouse's assets in Rhode Island.
+                # A beneficiary over that ceiling may qualify through QMB
+                # or SLMB, each of which covers the standard Part B premium.
+                lower_tier = person("is_qmb_eligible", month) | person(
+                    "is_slmb_eligible", month
+                )
+                eligible_for_coverage = eligible_for_coverage | (
+                    ri & enrolled & immigration_eligible & lower_tier
+                )
+            monthly_coverage = monthly_coverage + where(
                 eligible_for_coverage,
                 monthly_standard_premium,
                 0,

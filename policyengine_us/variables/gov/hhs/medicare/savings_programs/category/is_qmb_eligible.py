@@ -33,7 +33,7 @@ class is_qmb_eligible(Variable):
         immigration_eligible = person(
             "is_federal_medicaid_immigration_status_eligible", period.this_year
         )
-        asset_eligible = person("msp_asset_eligible", period)
+        asset_eligible = person("msp_qmb_slmb_asset_eligible", period)
 
         fpg = person("msp_fpg", period)
         countable_income = person("msp_countable_income", period)

@@ -1,0 +1,46 @@
+- name: Connecticut pays the Part B premium through ALMB for a high-resource applicant in 2008.
+  period: 2008
+  input:
+    state_code: CT
+    age: 68
+    is_medicare_eligible: true
+    is_premium_free_part_a: true
+    medicare_enrolled: true
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+    ssi_countable_resources: 100_000
+    msp_fpg: {2008-01: 900}
+    msp_countable_income: {2008-01: 800}
+    # Set the other months outside the test to isolate January's payment.
+    msp_income_eligible:
+      2008-02: false
+      2008-03: false
+      2008-04: false
+      2008-05: false
+      2008-06: false
+      2008-07: false
+      2008-08: false
+      2008-09: false
+      2008-10: false
+      2008-11: false
+      2008-12: false
+    base_part_b_premium: 1_156.80
+  output:
+    msp_asset_eligible: {2008-01: false}
+    ct_msp_qi_only_resource_waiver_applies: {2008-01: true}
+    msp_category: {2008-01: QI}
+    msp_part_b_premium_coverage: 96.40
+  absolute_error_margin: 0.01
+
+- name: Connecticut retains QI Medicaid and income conditions during the historical resource waiver.
+  period: 2008
+  input:
+    state_code: CT
+    is_premium_free_part_a: true
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+    ssi_countable_resources: 100_000
+    msp_fpg: {2008-01: 900}
+    msp_countable_income: {2008-01: 800}
+  output:
+    is_qi_eligible: {2008-01: false}

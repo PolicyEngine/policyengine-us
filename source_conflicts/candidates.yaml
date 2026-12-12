@@ -11,6 +11,32 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us-dc:msp-resource-waiver-october-2008
+  program: medicare-savings-programs
+  years:
+    from: 2008
+    to: 2008
+    type: calendar
+  question: Did the District disregard MSP resources in October 2008?
+  sources:
+  - kind: plan
+    citation: DC Medicaid State Plan, Attachment 2.6-A, Supplement 8b § IV, TN 08-01
+    url: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8b.pdf#page=6
+  - kind: manual
+    citation: DC DHS Economic Security Administration Policy Manual, Qualified Medicare Beneficiaries
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined_Revised.pdf#page=13
+  readings:
+    plan: The signed amendment disregards all resources for QMB, SLMB and QI effective October 1.
+    manual: The retrospective caseworker manual dates removal of the QMB and SLMB limits to November 1.
+  example: A DC QMB applicant with $100,000 in savings passes the October 2008 resource test under the approved plan and fails under the manual.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicare/savings_programs/eligibility/asset/applies.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12403
+  state: ruled
+  note: The model uses the effective date on the approved state plan.
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:

@@ -1,0 +1,12 @@
+description: Connecticut waives the resource test for Additional Low Income Medicare Beneficiaries while retaining it for QMB and SLMB during this period.
+values:
+  0000-01-01: false
+  2001-04-01: true
+  2009-10-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Connecticut QI-only resource waiver
+  reference:
+    - title: "Connecticut DSS Uniform Policy Manual §§ 2540.97 and 4005.10(A)(3)-(4) #page 8-10,13-14"
+      href: https://www.cga.ct.gov/2011/rrdata/rr/2011RR-2011-0007-R00.pdf#page=8

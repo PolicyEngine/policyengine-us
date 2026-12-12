@@ -1,0 +1,17 @@
+description: Indiana budgets only the resources of the applicant and a co-resident community spouse under its Medicare Savings Programs.
+values:
+  0000-01-01: false
+  # Section 3470.05 confirms the current community-spouse rule. The
+  # June 2014 conversion date is a proxy for its unverified start date.
+  2014-06-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Indiana MSP community spouse resource budget
+  reference:
+    - title: CMS Indiana State Plan Amendment 13-012, section 1634 conversion
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/IN/IN-13-012.pdf#page=2
+    - title: Indiana Medicaid Policy Manual 2635.10.05, MSP resource determinations
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_2600.pdf#page=67
+    - title: Indiana Medicaid Policy Manual 3470.05, MSP budgeting
+      href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3400.pdf#page=44

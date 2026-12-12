@@ -1,0 +1,22 @@
+description: Maine sets this countable liquid asset limit under the Medicare Savings Program.
+individual:
+  0000-01-01: 0
+  2014-01-01: 50_000
+  2024-01-01: 0
+couple:
+  0000-01-01: 0
+  2014-01-01: 75_000
+  2024-01-01: 0
+metadata:
+  unit: currency-USD
+  period: month
+  label: Maine Medicare Savings Program liquid asset limit
+  reference:
+    - title: CMS Maine State Plan Amendment 13-016
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-13-016.pdf#page=2
+    - title: Maine DHHS 2020 MaineCare Eligibility Guidelines
+      href: https://www.maine.gov/dhhs/documents/2020-MaineCare-Eligibility-Guidelines.pdf#page=2
+    - title: Maine Legislature, Maine asset limits for the Medicare Savings Program
+      href: https://www.legislature.maine.gov/doc/3584#page=7
+    - title: Maine Medicare Savings Program fact sheet, limits including the savings disregard
+      href: https://legislature.maine.gov/doc/5853#page=2

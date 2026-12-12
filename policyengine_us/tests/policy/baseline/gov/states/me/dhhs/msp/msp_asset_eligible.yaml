@@ -1,0 +1,179 @@
+- name: Maine disregards all assets before the 2014 liquid asset test
+  period: 2013-12
+  input:
+    state_code:
+      2013: ME
+    age:
+      2013: 68
+    bank_account_assets:
+      2013: 90_000
+  output:
+    msp_asset_eligible: true
+
+- name: Maine tests only liquid assets beginning in January 2014
+  period: 2014-01
+  input:
+    state_code:
+      2014: ME
+    age:
+      2014: 68
+    bank_account_assets:
+      2014: 50_001
+  output:
+    msp_asset_eligible: false
+
+- name: Maine includes the 2023 single liquid limit after its interest-bearing savings disregard
+  period: 2023-11
+  input:
+    state_code:
+      2023: ME
+    age:
+      2023: 68
+    bank_account_assets:
+      2023: 58_000
+    me_msp_interest_bearing_bank_assets:
+      2023: 12_000
+  output:
+    msp_asset_eligible: true
+
+- name: Maine counts one dollar above its combined single liquid and savings amounts
+  period: 2023-11
+  input:
+    state_code:
+      2023: ME
+    age:
+      2023: 68
+    bank_account_assets:
+      2023: 58_001
+    me_msp_interest_bearing_bank_assets:
+      2023: 12_000
+  output:
+    msp_asset_eligible: false
+
+- name: Maine caps reported interest-bearing bank savings at the bank balance when stocks are not reported as qualifying
+  period: 2023-11
+  input:
+    state_code:
+      2023: ME
+    age:
+      2023: 68
+    stock_assets:
+      2023: 50_001
+    me_msp_interest_bearing_bank_assets:
+      2023: 12_000
+  output:
+    msp_asset_eligible: false
+
+- name: Maine excludes assets again from January 2024
+  period: 2024-01
+  input:
+    state_code:
+      2024: ME
+    age:
+      2024: 68
+    bank_account_assets:
+      2024: 90_000
+  output:
+    msp_asset_eligible: true
+
+- name: Maine tests combined liquid assets and allows one twelve-thousand-dollar savings exclusion to a couple
+  period: 2023-06
+  input:
+    people:
+      applicant:
+        age:
+          2023: 70
+        bank_account_assets:
+          2023: 42_000
+        me_msp_interest_bearing_bank_assets:
+          2023: 8_000
+      spouse:
+        age:
+          2023: 60
+        bank_account_assets:
+          2023: 45_001
+        me_msp_interest_bearing_bank_assets:
+          2023: 8_000
+    tax_units:
+      family:
+        members: [applicant, spouse]
+    marital_units:
+      married:
+        members: [applicant, spouse]
+    households:
+      family:
+        members: [applicant, spouse]
+        state_code:
+          2023: ME
+  output:
+    people:
+      applicant:
+        msp_asset_eligible: false
+
+- name: Maine honors monthly asset observations before falling back to annual balances
+  period: 2023
+  input:
+    state_code: ME
+    age: 68
+    # Same-day November balances are below the limit. December uses the
+    # higher observed balance and October has only the annual information.
+    bank_account_assets:
+      2023: 53_000
+      2023-11: 49_000
+      2023-12: 65_000
+    msp_countable_income: {2023-10: 600, 2023-11: 600, 2023-12: 600}
+    is_medicare_eligible: true
+    is_premium_free_part_a: true
+    is_federal_medicaid_immigration_status_eligible: true
+  output:
+    is_qmb_eligible: {2023-10: false, 2023-11: true, 2023-12: false}
+
+- name: Maine accepts a documented qualifying balance on any day of the month
+  period: 2023
+  input:
+    state_code: ME
+    age: 68
+    bank_account_assets: 65_000
+    # The lowest January balance is known independently of the annual stock.
+    me_msp_countable_liquid_assets: {2023-01: 49_000}
+  output:
+    msp_asset_eligible: {2023-01: true, 2023-02: false}
+
+- name: Maine observes two applicant balances including zero and retains spouse's annual holding
+  period: 2023
+  input:
+    people:
+      applicant:
+        age: 68
+        bank_account_assets: {2023: 60_000, 2023-11: 10_000, 2023-12: 0}
+      spouse:
+        age: 67
+        bank_account_assets: {2023: 70_000}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: ME}
+  output:
+    people:
+      applicant:
+        me_msp_countable_liquid_assets: {2023-11: 80_000, 2023-12: 70_000}
+        msp_asset_eligible: {2023-11: false, 2023-12: true}
+
+- name: Another state's monthly observation preserves the Maine applicant's annual balance
+  period: 2023-01
+  input:
+    people:
+      applicant:
+        age: {2023: 68}
+        bank_account_assets: {2023: 51_000}
+      texan:
+        age: {2023: 68}
+        bank_account_assets: {2023-11: 1_000}
+    households:
+      maine: {members: [applicant], state_code: ME}
+      texas: {members: [texan], state_code: TX}
+  output:
+    people:
+      applicant:
+        me_msp_countable_liquid_assets: {2023-11: 51_000}
+        msp_asset_eligible: {2023-11: false}
