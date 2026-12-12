@@ -14,6 +14,6 @@ class ga_power_iqd_electricity_charge(Variable):
 
     def formula(household, period, parameters):
         spm_unit = household.members.spm_unit
-        charge = max_(0, spm_unit("pre_subsidy_electricity_expense", period))
-        # The source expense is per SPM unit. Count each unit's bill once.
-        return household.sum(charge / spm_unit.nb_persons())
+        charge = spm_unit("pre_subsidy_electricity_expense", period)
+        # Count each unit once, including adjustments on the same shared bill.
+        return max_(0, household.sum(charge / spm_unit.nb_persons()))

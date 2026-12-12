@@ -14,6 +14,8 @@ class ga_power_iqd_spm_unit(Variable):
 
     def formula(spm_unit, period, parameters):
         charge = max_(0, spm_unit("pre_subsidy_electricity_expense", period))
-        total = spm_unit.household("ga_power_iqd_electricity_charge", period)
+        # Allocate the capped discount among units with positive charges.
+        first_member = spm_unit.members_position == 0
+        total = spm_unit.household.sum(spm_unit.project(charge) * first_member)
         share = np.divide(charge, total, out=np.zeros_like(charge), where=total > 0)
         return share * spm_unit.household("ga_power_iqd", period)
