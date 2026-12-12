@@ -2,6 +2,7 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 14000
     age_head: 67
     age_spouse: 70
@@ -13,6 +14,7 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 4000
     age_head: 67
     age_spouse: 56
@@ -24,6 +26,7 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 15500
     age_head: 80
     age_spouse: 75
@@ -35,9 +38,12 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 4000
     age_head: 67
     age_spouse: 56
+    filing_status: SINGLE
+    ga_cdcc: 0
     tax_unit_size: 0
     ga_income_tax_before_non_refundable_credits: 1000000
   output:
@@ -46,9 +52,12 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 10500
     age_head: 67
     age_spouse: 56
+    filing_status: SINGLE
+    ga_cdcc: 0
     tax_unit_size: 0
     ga_income_tax_before_non_refundable_credits: 1000000
   output:
@@ -57,9 +66,12 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 10500
     age_head: 56
     age_spouse: 56
+    filing_status: SINGLE
+    ga_cdcc: 0
     tax_unit_size: 0
     ga_income_tax_before_non_refundable_credits: 1000000
   output:
@@ -68,6 +80,7 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 10500
     age_head: 65
     age_spouse: 64
@@ -79,6 +92,7 @@
   period: 2022
   input:
     state_code: GA
+    takes_up_snap_if_eligible: false
     adjusted_gross_income: 10000
     age_head: 64
     age_spouse: 64
@@ -133,6 +147,10 @@
       tax_unit:
         members: [person_a, person_b, child]
         filing_status: JOINT
+    spm_units:
+      unit:
+        members: [person_a, person_b, child]
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [person_a, person_b, child]
@@ -161,6 +179,10 @@
       tax_unit:
         members: [person_b, person_a, child]
         filing_status: JOINT
+    spm_units:
+      unit:
+        members: [person_a, person_b, child]
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [person_b, person_a, child]
@@ -217,6 +239,10 @@
       tax_unit:
         members: [person_a, person_b, child]
         filing_status: JOINT
+    spm_units:
+      unit:
+        members: [person_a, person_b, child]
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [person_a, person_b, child]
@@ -248,3 +274,116 @@
     # Georgia lawmakers extended the exclusion to claimable filers
     # in 2010, including those nobody actually claims.
     ga_low_income_credit_potential: 0
+
+- name: Food stamps in December bar a single filer's credit for the year
+  period: 2025
+  input:
+    state_code: GA
+    adjusted_gross_income: 18_000
+    takes_up_snap_if_eligible: false
+    is_snap_excluded_member: false
+    receives_snap:
+      2025-12: true
+  output:
+    ga_low_income_credit_potential: 0
+
+- name: Incarceration in February bars a single filer's credit for the year
+  period: 2025
+  input:
+    state_code: GA
+    adjusted_gross_income: 18_000
+    is_incarcerated:
+      2025-02: true
+    takes_up_snap_if_eligible: false
+  output:
+    ga_low_income_credit_potential: 0
+
+- name: A separate return uses the joint income bracket
+  period: 2025
+  input:
+    state_code: GA
+    filing_status: SEPARATE
+    adjusted_gross_income: 18_000
+    spouse_separate_adjusted_gross_income: 40_000
+    takes_up_snap_if_eligible: false
+  output:
+    ga_low_income_credit_potential: 0
+
+- name: Negative AGI falls in the first bracket
+  period: 2025
+  input:
+    state_code: GA
+    adjusted_gross_income: -200
+    takes_up_snap_if_eligible: false
+  output:
+    ga_low_income_credit_potential: 26
+
+- name: A worker whose household receives a calculated SNAP allotment cannot claim the credit
+  period: 2025
+  input:
+    state_code: GA
+    age: 30
+    employment_income: 18_000
+    weekly_hours_worked_before_lsr: 30
+    takes_up_snap_if_eligible: true
+  output:
+    ga_low_income_credit_potential: 0
+    ga_low_income_credit: 0
+
+- name: A filer excluded from the only SNAP allotment keeps the credit
+  period: 2025
+  input:
+    state_code: GA
+    adjusted_gross_income: 18_000
+    takes_up_snap_if_eligible: false
+    is_snap_excluded_member:
+      2025-12: true
+    snap:
+      2025-12: 50
+  output:
+    ga_low_income_credit_potential: 5
+
+- name: Count the filer's adult adopted child and exclude other dependent relatives
+  period: 2025
+  input:
+    people:
+      filer:
+        person_id: 1
+        age: 57
+        tax_unit_role_input: HEAD
+      adopted_child:
+        person_id: 2
+        parent_1_id: 1
+        age: 28
+        tax_unit_role_input: DEPENDENT
+      grandchild:
+        person_id: 3
+        parent_1_id: 2
+        age: 5
+        tax_unit_role_input: DEPENDENT
+      parent:
+        person_id: 4
+        age: 82
+        tax_unit_role_input: DEPENDENT
+      unrelated_child:
+        person_id: 6
+        age: 8
+        is_related_to_head_or_spouse: false
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      unit:
+        members: [filer, adopted_child, grandchild, parent, unrelated_child]
+        adjusted_gross_income: 18_000
+        ga_income_tax_before_non_refundable_credits: 200
+    spm_units:
+      unit:
+        members: [filer, adopted_child, grandchild, parent, unrelated_child]
+        takes_up_snap_if_eligible: false
+    households:
+      household:
+        members: [filer, adopted_child, grandchild, parent, unrelated_child]
+        state_code: GA
+  output:
+    ga_low_income_credit_child: [false, true, false, false, false]
+    ga_low_income_credit_potential: 10
+    ga_low_income_credit: 10
