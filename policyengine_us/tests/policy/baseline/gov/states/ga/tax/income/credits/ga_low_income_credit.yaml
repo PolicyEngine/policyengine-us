@@ -387,3 +387,25 @@
     ga_low_income_credit_child: [false, true, false, false, false]
     ga_low_income_credit_potential: 10
     ga_low_income_credit: 10
+
+- name: Separately filing spouses use their actual combined AGI for the Georgia credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 35, employment_income: 15_000, tax_unit_role_input: HEAD}
+      spouse: {age: 34, tax_unit_role_input: HEAD}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      working: {members: [worker], filing_status: SEPARATE}
+      other: {members: [spouse], filing_status: SEPARATE}
+    spm_units:
+      family: {members: [worker, spouse], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [worker, spouse], state_code: GA}
+  output:
+    spouse_separate_adjusted_gross_income: [0, 15_000]
+    ga_low_income_credit_potential: [5, 5]
+    ga_low_income_credit: [5, 0]
+    ga_income_tax: [150.70, 0]
