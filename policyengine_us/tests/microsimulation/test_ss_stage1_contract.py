@@ -1027,8 +1027,13 @@ OPTION_CALLS = {
 }
 CALCULATE_CALLS = {
     "positional": lambda f, s, n, p: f(s, n, p),
-    "by keyword": lambda f, s, n, p: f(s, name=n, period=p),
-    "simulation by keyword": lambda f, s, n, p: f(simulation=s, name=n, period=p),
+    "by keyword": lambda f, s, n, p: f(s, variable_name=n, period=p),
+    "simulation by keyword": lambda f, s, n, p: f(
+        simulation=s, variable_name=n, period=p
+    ),
+    "name by a keyword the method does not take": lambda f, s, n, p: f(
+        s, name=n, period=p
+    ),
     "a keyword the method does not take": lambda f, s, n, p: f(s, n, p, extra=1),
     "an argument too many": lambda f, s, n, p: f(s, n, p, None),
     "no period": lambda f, s, n, p: f(s, n),
@@ -1045,7 +1050,7 @@ CALLS = {
 }
 
 
-# The draws for each call shape, of 28 in all.
+# The draws for each call shape, of 29 in all.
 DRAWS_PER_CALL = 5
 
 # Periods each call shape meets for a name that reads the switch, on top of
