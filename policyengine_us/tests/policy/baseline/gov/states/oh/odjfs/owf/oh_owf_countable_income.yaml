@@ -111,3 +111,75 @@
     state_code: OH
   output:
     oh_owf_countable_income: 1125.0
+
+- name: Excluded parent's pension is below the allocation allowance
+  period: 2026-01
+  input: &ohio_pension_household
+    people:
+      parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        pension_income: 4800
+      child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # OAC 5101:1-23-20.2(C)(1)-(2), 62 FR 10857 and ACT 297, p. 1.
+    # The parent's $4,800 / 12 = $400 is below $7,890 / 12 = $657.50.
+    # The allocation is $0, so the child's grant is $382 - $0.
+    oh_owf_countable_income: 0
+    oh_owf_eligible: true
+    oh_owf: 382
+
+- name: Allocate the excluded parent's remaining earnings and pension as unearned
+  period: 2026-01
+  input:
+    <<: *ohio_pension_household
+    people:
+      parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 7200
+        pension_income: 3000
+      child:
+        age: 5
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+  output:
+    # OAC 5101:1-23-20.2(C)(2). $600 - $90 + $250 - $657.50 = $102.50.
+    # The remainder is unearned and gets no further earned-income disregard.
+    oh_owf_countable_income: 102.5
+    oh_owf: 279.5
+
+- name: Allowance includes a co-resident excluded dependent and support paid
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        tanf_gross_earned_income: 700
+        tanf_gross_unearned_income: 400
+        child_support_expense: 1200
+      citizen_child: {age: 5, immigration_status: CITIZEN}
+      excluded_child: {age: 3, immigration_status: UNDOCUMENTED}
+    tax_units:
+      unit:
+        members: [parent, citizen_child, excluded_child]
+    households:
+      home:
+        members: [parent, citizen_child, excluded_child]
+        state_code: OH
+  output:
+    # OAC 5101:1-23-20.2(C)(2) and 62 FR 10857.
+    # $700 - $90 + $400 - ($10,610 / 12) - ($1,200 / 12) = $25.8333.
+    oh_owf_countable_income: 25.8333

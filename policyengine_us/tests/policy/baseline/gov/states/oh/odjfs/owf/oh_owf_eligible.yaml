@@ -237,3 +237,27 @@
     # 50% FPL for size 2 (2024): ~$852/month
     # Fails initial test: $2,083 > $852
     oh_owf_eligible: false
+
+- name: Ohio checks citizenship even with a supplied payment standard
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+      child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      unit:
+        members: [parent, child]
+        oh_owf_payment_standard: 382
+    households:
+      home:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # $0 < $382, but 0 < 40 credited quarters and neither member qualifies.
+    oh_owf_income_eligible: true
+    oh_owf_eligible: false
