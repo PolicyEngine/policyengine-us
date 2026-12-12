@@ -1,1 +1,1 @@
-Corrected the effective dates of Medicare Savings Program resource rules in Connecticut and the District of Columbia.
+Corrected Medicare Savings Program resource waivers in Connecticut, DC, Maine and Vermont, separate spousal resource budgets in Indiana, and qualifying resource reductions in Rhode Island.
