@@ -1,7 +1,7 @@
 description: Whether the state limits the Supplemental Nutrition Assistance Program student exemption for caring for a dependent child under age six to one adult per household.
 metadata:
   unit: bool
-  period: year
+  period: month
   label: SNAP student child care exception one-adult-per-household cap
   propagate_metadata_to_children: true
   breakdown:
@@ -9,8 +9,10 @@ metadata:
   reference:
     - title: Georgia SNAP Policy Manual, section 3245, Students
       href: https://pamms.dhs.ga.gov/dfcs/snap/3245/
+    - title: Georgia DFCS SNAP Policy Manual, section 3245, July 2022 edition
+      href: https://gadhs.gitlab.io/pamms-prototype/pamms/SNAP/3200/TFS3245.html
     - title: Georgia SNAP Policy Manual, section 3245, May 2024 edition
-      href: https://pamms.dhs.ga.gov/dfcs/_attachments/snap-policy-manual.pdf#page=124
+      href: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/8c1157d6a8e34e8c211f528184d1c3cc646e1733/modules/snap/pages/3245.adoc#L85
     - title: Missouri DSS SNAP Manual § 1135.025.00 - Students
       href: https://dssmanuals.mo.gov/food-stamps/1135-000-00/1135-025-00/
     - title: 7 CFR 273.5(b)(8) - Students, care of a dependent household member under the age of 6
@@ -41,7 +43,8 @@ FL:
   2005-01-01: false
 GA:
   2005-01-01: false
-  2024-05-01: true
+  # First verified edition of the Georgia manual.
+  2022-07-01: true
 HI:
   2005-01-01: false
 IA:

@@ -795,3 +795,93 @@
   output:
     meets_snap_parent_exception: [true, false, false]
     is_snap_ineligible_student: [false, true, false]
+
+- name: Georgia applies the caregiver cap starting with the first verified benefit month
+  period: 2022
+  input:
+    people:
+      worker:
+        age: 30
+        is_full_time_college_student: true
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 10
+      spouse: {age: 32, is_full_time_college_student: true}
+      child: {age: 4}
+    families:
+      family: {members: [worker, spouse, child]}
+    spm_units:
+      unit: {members: [worker, spouse, child], tanf: 0}
+    tax_units:
+      unit: {members: [worker, spouse, child]}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [worker, spouse, child], state_code: GA}
+  output:
+    meets_snap_parent_exception:
+      2022-06: [true, true, false]
+      2022-07: [true, false, false]
+    snap_unit_size:
+      2022-06: 3
+      2022-07: 2
+
+- name: An immigration-ineligible student cannot take the participating caregiver's sole claim
+  period: 2026
+  input:
+    people:
+      noncitizen: {age: 32, is_full_time_college_student: true, immigration_status: UNDOCUMENTED}
+      citizen:
+        age: 30
+        is_full_time_college_student: true
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 10
+      child: {age: 4}
+    marital_units:
+      couple: {members: [noncitizen, citizen]}
+      child: {members: [child]}
+    families:
+      family: {members: [noncitizen, citizen, child]}
+    spm_units:
+      unit: {members: [noncitizen, citizen, child], tanf: 0}
+    tax_units:
+      unit: {members: [noncitizen, citizen, child]}
+    households:
+      unit: {members: [noncitizen, citizen, child], state_code: GA}
+  output:
+    meets_snap_non_parent_student_exception: [false, false, false]
+    meets_snap_parent_exception:
+      2026-01: [false, true, false]
+    is_snap_excluded_member:
+      2026-01: [true, false, false]
+    snap_unit_size:
+      2026-01: 2
+    snap:
+      2026-01: 248
+
+- name: In June 2024 one of two Georgia student parents can claim their four-year-old.
+  period: 2024
+  input:
+    people:
+      first:
+        age: 32
+        is_full_time_college_student: true
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 10
+      second: {age: 30, is_full_time_college_student: true}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [first, second, child]}
+    families:
+      family: {members: [first, second, child]}
+    spm_units:
+      unit: {members: [first, second, child], tanf: 0}
+    households:
+      home: {members: [first, second, child], state_code: GA}
+  output:
+    is_snap_ineligible_student:
+      2024-06: [false, true, false]
+    snap_unit_size:
+      2024-06: 2
+    snap:
+      2024-06: 234
