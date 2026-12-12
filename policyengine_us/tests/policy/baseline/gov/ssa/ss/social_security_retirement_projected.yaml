@@ -1,0 +1,280 @@
+# Stage 1 projection of reported retirement benefits from the data year each
+# record stores (2024 below unless a case says otherwise) to the scoring year.
+# A record states its data year and data-year amount in
+# social_security_retirement_data_year and
+# social_security_retirement_data_year_reported. Its age in the data year is
+# social_security_retirement_data_year_age where given and its age in the
+# scoring year otherwise (held fixed).
+# Expected values come from an independent calculation from the raw parameter
+# values: NAWI (gov.ssa.nawi), bend points (2026 and earlier from
+# gov.ssa.social_security.pia.bend_points; later 180 and 1,085 x
+# NAWI(E - 2) / NAWI(1977), rounded to the dollar), statutory COLAs through
+# December 2025 and projected COLAs after that (gov.ssa.uprating Q3 ratios,
+# rounded to 0.1 percent), and the statutory full retirement age and claiming
+# factors. With E = year - age + 62:
+#   PIA_d  = b / (12 f_d C(E_d, d))
+#   AIME_d = PIA_d inverted at E_d's bend points (factors 0.9, 0.32, 0.15)
+#   AIME_t = AIME_d NAWI(E_t - 2) / NAWI(E_d - 2)
+#   b_t    = 12 PIA(AIME_t; E_t) C(E_t, t) f_t
+# where C(E, y) multiplies the COLAs effective each December from E to y - 1.
+# Each record claims at its cohort's statutory full retirement age, or at its
+# data-year age if younger.
+
+- name: In the data year the projection returns the reported amount
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      age_62:
+        age: 62
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_70:
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_85:
+        age: 85
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year: [true, true, true]
+    social_security_retirement_projected: [20_000, 20_000, 20_000]
+    social_security_retirement: [20_000, 20_000, 20_000]
+
+- name: A record that keeps its age moves to a later cohort's wage-indexed PIA
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      age_62:
+        # E 2024 -> 2029; claims at 62 (f = 0.7 in both cohorts); no COLAs yet.
+        age: 62
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_63:
+        age: 63
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_64:
+        # E 2022 -> 2027; 2027 bend points are 1,340 and 8,077.
+        age: 64
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_66:
+        # Claims at 66: 8 months early for the 1958 cohort (FRA 66 and 8
+        # months), 12 months early for the 1963 cohort (FRA 67).
+        age: 66
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_67:
+        age: 67
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_70:
+        # E 2016 -> 2021: AIME 2,498.88 x NAWI(2019) / NAWI(2014).
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_75:
+        age: 75
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_78:
+        # E 2008 -> 2013. NAWI(2011) / NAWI(2006) = 1.11198 trails the COLAs
+        # from December 2008 to December 2012, 1.11472, so growth (1.14205)
+        # falls just below the 2025-2029 COLA path (1.14466).
+        age: 78
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      age_85:
+        age: 85
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year:
+      [true, true, true, true, true, true, true, true, true]
+    social_security_retirement_data_year_pia:
+      [2_380.95, 2_153.32, 1_857.16, 1_449.37, 1_363.14, 1_296.12, 1_191.73, 1_126.40, 938.61]
+    social_security_retirement_projected:
+      [24_544.56, 24_684.88, 24_465.03, 23_156.73, 23_737.71, 24_613.62, 24_041.27, 22_840.93, 23_581.19]
+    social_security_retirement:
+      [24_544.56, 24_684.88, 24_465.03, 23_156.73, 23_737.71, 24_613.62, 24_041.27, 22_840.93, 23_581.19]
+
+- name: A record whose age advances one year a year keeps its cohort and gets the December 2024-2028 COLAs
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      from_62:
+        age: 67
+        social_security_retirement_data_year_age: 62
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      from_70:
+        age: 75
+        social_security_retirement_data_year_age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    # 20,000 x 1.025 x 1.028 x 1.036 x 1.025 x 1.023.
+    social_security_retirement_projected: [22_893.19, 22_893.19]
+    social_security_retirement: [22_893.19, 22_893.19]
+
+- name: Records with different data years are each projected from their own
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      from_2024:
+        # E 2016 -> 2021, as in the fixed-age case above.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      from_2026:
+        # The same data-year cohort, E 2016, as from_2024, two data years
+        # later: C(2016, 2026) = C(2016, 2024) x 1.025 x 1.028. E 2016 -> 2019.
+        age: 72
+        social_security_retirement_data_year: 2026
+        social_security_retirement_data_year_reported: 20_000
+      from_2026_aging:
+        # Keeps cohort E 2019: 20,000 x 1.036 x 1.025 x 1.023.
+        age: 72
+        social_security_retirement_data_year_age: 69
+        social_security_retirement_data_year: 2026
+        social_security_retirement_data_year_reported: 20_000
+      from_2029:
+        # A data year equal to the scoring year returns the reported amount.
+        age: 70
+        social_security_retirement_data_year: 2029
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    # The independent calculation above, with each record's own data year d.
+    social_security_retirement_projected_from_data_year: [true, true, true, true]
+    social_security_retirement_data_year_pia: [1_296.12, 1_230.07, 1_293.67, 1_225.65]
+    social_security_retirement_projected: [24_613.62, 22_358.09, 21_726.47, 20_000]
+    social_security_retirement: [24_613.62, 22_358.09, 21_726.47, 20_000]
+
+- name: Records the projection does not cover keep the reported route without a data year
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      also_survivor:
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_survivors_reported: {2024: 5_000}
+      also_dependent:
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_dependents_reported: {2024: 3_000}
+      also_disability:
+        age: 64
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_disability_reported: {2024: 3_000}
+      under_62:
+        age: 61
+        social_security_retirement_reported: {2024: 20_000}
+      reached_62_before_1983:
+        # E = 2029 - 109 + 62 = 1982.
+        age: 109
+        social_security_retirement_reported: {2024: 20_000}
+  output:
+    social_security_retirement_projected_from_data_year: [false, false, false, false, false]
+    social_security_retirement_projected: [0, 0, 0, 0, 0]
+    social_security_retirement_data_year_pia: [0, 0, 0, 0, 0]
+    # The reported route: 20,000 grown by IRS SOI benefits per capita.
+    social_security_retirement: [26_390.27, 26_390.27, 26_390.27, 26_390.27, 26_390.27]
+
+- name: Records in data-year and public form are each read on their own
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      fixed_age:
+        # No data-year age, so its age in 2024 is its age in 2029.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      aging:
+        age: 75
+        social_security_retirement_data_year_age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+      also_survivor:
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_survivors_reported: {2024: 5_000}
+  output:
+    social_security_retirement_projected_from_data_year: [true, true, false]
+    social_security_retirement: [24_613.62, 22_893.19, 26_390.27]
+    # Other components keep per-capita growth: 5,000 x 26,390.27 / 20,000.
+    social_security_survivors: [0, 0, 6_597.57]
+
+- name: A sibling benefit in the data year keeps the record on the reported route
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      survivor_in_data_year_only:
+        # Both forms, consistent in 2024, with a survivor amount in 2024 and
+        # none in 2029: its 2024 retirement amount is mixed.
+        age: 70
+        social_security_retirement_reported: {2024: 20_000}
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+        social_security_survivors_reported: {2024: 5_000, 2029: 0}
+  output:
+    social_security_retirement_projected_from_data_year: false
+    # The reported route: 20,000 grown by IRS SOI benefits per capita.
+    social_security_retirement: 26_390.27
+    social_security_survivors: 0
+
+- name: Records with reported-route inputs pay the public amount with the switch on
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      data_year_alone:
+        # A data year without a data-year amount, as a year file stores a
+        # record that was mixed in its data year.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_reported: 26_000
+      zero_data_year_amount:
+        # A data year with a zero data-year amount and no public amount
+        # holds no amount anywhere: it raises nothing and pays zero on the
+        # reported route, as a record with no amount does.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 0
+  output:
+    social_security_retirement_projected_from_data_year: [false, false]
+    social_security_retirement: [26_000, 0]
+
+- name: A data year and data-year age within float rounding of whole numbers are read as those numbers
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      near_whole:
+        # Core stores every float input as a 32-bit float: 2024.00001 is
+        # stored as 2024 and 70.000001 as 70, so the
+        # record is projected as the fixed-age record aged 70 above.
+        age: 70
+        social_security_retirement_data_year: 2024.00001
+        social_security_retirement_data_year_age: 70.000001
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_projected_from_data_year: true
+    social_security_retirement_projected: 24_613.62
+    social_security_retirement: 24_613.62

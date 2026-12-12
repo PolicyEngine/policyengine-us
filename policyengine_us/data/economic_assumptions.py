@@ -42,6 +42,8 @@ _EXACT_YEAR_COLA_OVERRIDES = (
 # enrollment and weighting, so generated future years drop them to force
 # recomputation rather than silently carrying base-year values forward.
 _EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
+# Household inputs that hold only for the year whose file sets them.
+_EXACT_YEAR_HOUSEHOLD_INPUTS = ("projected_year_reweighted",)
 
 # Core's population columns also have to survive taking a single year or
 # partitioning the dataset by household.
@@ -154,7 +156,8 @@ def extend_single_year_dataset(
     and legacy COLA-withheld booleans are preserved) and exact-year derived
     population-aggregate columns such as ``medicaid_slcsp_relative_cost_index``
     (which are dropped in generated years so they are recomputed rather than
-    carried forward stale).
+    carried forward stale). ``projected_year_reweighted`` is also dropped in
+    generated years: their weights are extended, not reweighted.
     """
     if system is None:
         from policyengine_us.system import system as _system
@@ -187,6 +190,9 @@ def extend_single_year_dataset(
         for name in _EXACT_YEAR_DERIVED_COLUMNS:
             if name in next_year.person:
                 del next_year.person[name]
+        for name in _EXACT_YEAR_HOUSEHOLD_INPUTS:
+            if name in next_year.household:
+                del next_year.household[name]
         datasets.append(next_year)
 
     multi_year_dataset = USMultiYearDataset(datasets=datasets)
