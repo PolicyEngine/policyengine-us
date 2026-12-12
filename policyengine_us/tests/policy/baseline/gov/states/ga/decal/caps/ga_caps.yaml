@@ -1,5 +1,8 @@
 # GA CAPS benefit
-# Subsidy = max(min(expenses, sum_of_max_rates) - fee, 0) * (1 + weighted_quality_bonus_rate)
+# Subsidy = max(sum over children of min(child's charge, max rate) - fee, 0)
+#   * (1 + weighted_quality_bonus_rate)
+# A child's charge is the child's reported bill, or an even share of the SPM
+# unit's bill where only the total is reported.
 #
 # 2025 FPG (Contiguous US):
 #   first_person = 15,650, additional = 5,500
@@ -321,13 +324,13 @@
     # weekly fee = floor(15,000 * 0.05 / 52) = floor(14.42) = $14
     # monthly fee = 14 * 52 / 12 = $60.67
     ga_caps_family_fee: 60.67
-    # sum_max_weekly = 145 + 68 = $213
-    # sum_max_monthly = $213 * 52/12 = $923.00
-    # expenses_monthly = 12,000 / 12 = $1,000
-    # base = min($1,000, $923) = $923
-    # net_base = max($923 - $60.67, 0) = $862.33
+    # expenses_monthly = 12,000 / 12 = $1,000, split evenly: $500 for each child
+    # Child1: min($500, $145 * 52/12 = $628.33) = $500.00
+    # Child2: min($500, $68 * 52/12 = $294.67) = $294.67
+    # base = $500.00 + $294.67 = $794.67
+    # net_base = max($794.67 - $60.67, 0) = $734.00
     # no quality bonus (NONE rating)
-    ga_caps: 862.33
+    ga_caps: 734.00
 
 - name: Case 8, zero income family gets maximum subsidy up to expenses.
   period: 2026-01
@@ -808,9 +811,9 @@
     ga_caps_eligible: true
     ga_caps_family_fee: 82.33
     # 2,600.00 a month, split evenly: $1,300.00 for each child.
-    # Child with a disability: limit max(1,300.00, 957.67) = $1,300.00.
-    # Sibling, Zone 1 center toddler: 248 * 52 / 12 = $1,074.67.
-    # min(2,600.00, 1,300.00 + 1,074.67) = $2,374.67
+    # Child with a disability: paid the full $1,300.00 share.
+    # Sibling, Zone 1 center toddler: min(1,300.00, 248 * 52 / 12 = 1,074.67).
+    # 1,300.00 + 1,074.67 = $2,374.67
     # Fee for three at 20,000 / 26,650 = 75% of the 2025 guideline: 5%, $82.33.
     # 2,374.67 - 82.33 = $2,292.33
     ga_caps: 2_292.33
@@ -850,10 +853,9 @@
   output:
     ga_caps_eligible: true
     ga_caps_family_fee: 82.33
-    # The 15-year-old is too old for CAPS, so the whole 800.00 a month is the
-    # 4-year-old's charge. It is below the state maximum of $957.67, so the
-    # maximum stays the limit.
-    # min(800.00, 957.67) - 82.33 = $717.67
+    # The 15-year-old is not on the CAPS case, so the whole $800.00 a month
+    # counts as the four-year-old's bill and is paid in full.
+    # 800.00 - 82.33 = $717.67
     ga_caps: 717.67
 
 - name: Case 17, an older sibling outside CAPS takes no share of the bill for the child with a disability.
@@ -942,3 +944,100 @@
     # An even split of the $2,383.33 total would lower the first child's limit
     # to $1,191.67 and pay $2,184.00.
     ga_caps: 2_301
+
+- name: Case 19, the maximum rate applies to each child's share, so one child's unused room doesn't cover a sibling's excess.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 20_000
+        immigration_status: CITIZEN
+      person2:
+        age: 0
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: FAMILY
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_priority_group_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 23_400
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_eligible: true
+    # Zone 1: infant at a center $260 a week, preschooler in a family child
+    # care home $180 a week.
+    ga_caps_maximum_weekly_benefit: [0, 260, 180]
+    ga_caps_family_fee: 82.33
+    # $450 a week is 1,950.00 a month, split evenly: $975.00 for each child.
+    # Infant: min(975.00, 260 * 52 / 12 = 1,126.67) = $975.00
+    # Preschooler: min(975.00, 180 * 52 / 12 = 780.00) = $780.00
+    # 975.00 + 780.00 - 82.33 = $1,672.67
+    # A cap pooled across the children would pay
+    # min(1,950.00, 1,906.67) - 82.33 = $1,824.33.
+    ga_caps: 1_672.67
+
+- name: Case 20, each child's reported bill meets that child's own maximum rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 20_000
+        immigration_status: CITIZEN
+      person2:
+        age: 0
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+        pre_subsidy_childcare_expenses: 13_000
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: FAMILY
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+        pre_subsidy_childcare_expenses: 10_400
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ga_caps_priority_group_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 23_400
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    ga_caps_eligible: true
+    ga_caps_maximum_weekly_benefit: [0, 260, 180]
+    ga_caps_family_fee: 82.33
+    # The household of Case 19 with each child's own bill reported.
+    # Infant: 250 a week = $1,083.33 a month, below the maximum of $1,126.67.
+    # Preschooler: 200 a week = $866.67, above the maximum of $780.00.
+    # 1,083.33 + 780.00 - 82.33 = $1,781.00
+    # An even split of the same $1,950.00 would pay $1,672.67, as in Case 19.
+    ga_caps: 1_781

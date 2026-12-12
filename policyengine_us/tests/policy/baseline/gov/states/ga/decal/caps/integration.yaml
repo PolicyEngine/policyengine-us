@@ -298,14 +298,14 @@
     ga_caps_family_fee: 82.33
 
     # === Benefit ===
-    # sum_max_weekly = 130 + 53 = $183
-    # sum_max_monthly = $183 * 52/12 = $793.00
-    # expenses_monthly = 10,000 / 12 = $833.33
-    # base = min($833.33, $793) = $793.00
-    # net_base = max($793 - $82.33, 0) = $710.67
+    # expenses_monthly = 10,000 / 12 = $833.33, split evenly: $416.67 for each child
+    # child1: min($416.67, $130 * 52/12 = $563.33) = $416.67
+    # child2: min($416.67, $53 * 52/12 = $229.67) = $229.67
+    # base = $416.67 + $229.67 = $646.33
+    # net_base = max($646.33 - $82.33, 0) = $564.00
     # weighted_bonus_rate = (130*0.05 + 53*0.05) / 183 = 0.05
-    # subsidy = $710.67 * 1.05 = $746.20
-    ga_caps: 746.20
+    # subsidy = $564.00 * 1.05 = $592.20
+    ga_caps: 592.20
 
 - name: Case 6, disabled teenager with family care in Zone 2.
   period: 2026-01
@@ -487,14 +487,16 @@
     ga_caps_family_fee: 338
 
     # === Benefit ===
-    # sum_max_weekly = 84 + 180 + 260 = $524
-    # sum_max_monthly = $524 * 52/12 = $2,270.67
-    # expenses_monthly = 20,000 / 12 = $1,666.67
-    # base = min($1,666.67, $2,270.67) = $1,666.67
-    # net_base = max($1,666.67 - $338.00, 0) = $1,328.67
+    # expenses_monthly = 20,000 / 12 = $1,666.67, split evenly across the three
+    # children on the CAPS case: $555.56 each
+    # person3: min($555.56, $84 * 52/12 = $364.00) = $364.00
+    # person4: min($555.56, $180 * 52/12 = $780.00) = $555.56
+    # person5: min($555.56, $260 * 52/12 = $1,126.67) = $555.56
+    # base = $364.00 + $555.56 + $555.56 = $1,475.11
+    # net_base = max($1,475.11 - $338.00, 0) = $1,137.11
     # weighted_bonus_rate = (84*0 + 180*0.05 + 260*0.05) / 524 = 0.04198
-    # subsidy = $1,328.67 * 1.04198 = $1,384.45
-    ga_caps: 1_384.45
+    # subsidy = $1,137.11 * 1.04198 = $1,184.85
+    ga_caps: 1_184.85
 
 - name: Case 9, enrolled family between 50 and 85 percent SMI.
   period: 2026-01

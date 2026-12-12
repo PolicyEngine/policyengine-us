@@ -16,7 +16,7 @@ class ga_caps(Variable):
     definition_period = MONTH
     defined_for = "ga_caps_eligible"
     reference = (
-        # PDF pages 27, 55, 59
+        # PDF pages 27, 55, 57, 59
         "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=27",
         "https://www.decal.ga.gov/documents/attachments/CCDFStatePlan25-27.pdf#page=69",
         "https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=2",
@@ -86,8 +86,8 @@ class ga_caps(Variable):
             min_(child_expense, dfcs_limit) * (1 + bonus_rate) * dfcs_child
         )
 
-        # The family's own case covers its other eligible children against their
-        # charges, less the family fee.
+        # The family's own case covers its other eligible children, less the family
+        # fee.
         family_eligible = spm_unit("ga_caps_family_eligible", period)
         family_child = (
             person("ga_caps_eligible_child", period)
@@ -95,15 +95,19 @@ class ga_caps(Variable):
             & spm_unit.project(family_eligible)
         )
         family_max_weekly = spm_unit.sum(max_weekly * family_child)
-        # is_disabled stands in for the documented disability that affects
-        # learning (CAPS/00-7, 7.7).
+        # Manual 10.5.1 issues each scholarship for an individual child, and 9.6.1
+        # pays the lesser of that child's maximum rate and the provider's published
+        # rate, so the maximum applies child by child, against each child's charge.
+        # A child with a disability at a licensed provider is paid the whole charge
+        # (10.7.4.3). is_disabled stands in for the documented disability that
+        # affects learning (CAPS/00-7, 7.7).
         published_rate_child = (
             family_child & person("is_disabled", period.this_year) & licensed_provider
         )
-        child_limit = where(published_rate_child, published_rate_limit, max_monthly)
-        family_limit = spm_unit.sum(child_limit * family_child)
-        family_expenses = spm_unit.sum(child_expense * family_child)
-        family_base = min_(family_expenses, family_limit)
+        child_payment = where(
+            published_rate_child, child_expense, min_(child_expense, max_monthly)
+        )
+        family_base = spm_unit.sum(child_payment * family_child)
         family_fee = spm_unit("ga_caps_family_fee", period)
         family_net = max_(family_base - family_fee, 0)
         # We don't distinguish provider rating per child within the family's case at
