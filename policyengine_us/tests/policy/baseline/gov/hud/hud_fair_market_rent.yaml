@@ -510,3 +510,13 @@
     bedrooms: 2
   output:
     hud_fair_market_rent: 1212 * 12
+
+- name: Rockingham County median includes all sixteen subcounty rents held for reevaluation
+  period: 2027
+  input:
+    state_code: NH
+    county_fips: "33015"
+    bedrooms: 2
+  output:
+    hud_fair_market_rent: 2_347 * 12
+    pha_payment_standard: 2_347 * 12

@@ -36,7 +36,7 @@ loader uses the median FMR-area value as a lossy county-level fallback.
   resolve to $0.
 - **Data**: the eight revised FY2017–FY2024 workbooks add 38,130 source-area
   rows, or 190,650 bedroom values. All 47,640 existing FY2025–FY2026 physical
-  CSV rows remain byte-identical. The FY2027 update appends 23,460 bedroom values. The county lookup carries forward FY2026 for the twelve FMR areas where HUD postponed the new rates. The two held individual New Hampshire ZIPs affect Small Area rents only and are outside the bundled ZIP coverage.
+  CSV rows remain byte-identical. The FY2027 update includes 23,460 newly effective bedroom values and the still-effective FY2026 values for the twelve FMR areas under reevaluation. The county median includes both sets of areas. The two held individual New Hampshire ZIPs affect Small Area rents only and are outside the bundled ZIP coverage.
 - **Retired geography**: the existing prior-row lookup now finds historical
   values for four county FIPS absent from the original FY2025–FY2026 bundle:
   `02261` (last FY2022), `02270` and `46113` (FY2017), and `51515` (FY2019).

@@ -142,3 +142,15 @@
     bedrooms: 2
   output:
     pha_payment_standard: 1180 * 12
+
+- name: An Atlanta SRO uses three quarters of the ZIP efficiency rent
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13121"
+    zip_code: "30315"
+    bedrooms: 1
+    is_sro: true
+  output:
+    small_area_fair_market_rent: 795 * 12
+    pha_payment_standard: 795 * 12
