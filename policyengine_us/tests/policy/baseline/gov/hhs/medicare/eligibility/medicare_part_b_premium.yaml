@@ -404,3 +404,32 @@
     receives_ssi: false
   output:
     medicare_part_b_premium: 2_738  # 3,108 less 2 months at $185
+
+- name: A Part A-only enrollee has no Part B premium for an MSP to pay.
+  period: 2026
+  input:
+    age: 70
+    medicare_enrolled: true
+    medicare_part_b_enrolled: false
+    msp_income_eligible: true
+    msp_asset_eligible: true
+    is_federal_medicaid_immigration_status_eligible: true
+  output:
+    msp_part_b_premium_coverage: 0
+
+- name: Protected SSI status and a reported cash month each cover only that month.
+  period: 2026
+  input:
+    age: 46
+    state_code: CA
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    msp_income_eligible: false
+    ssi: 0
+    receives_ssi:
+      2026-01: true
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-03: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 405.8
+    medicare_part_b_premium: 2_029

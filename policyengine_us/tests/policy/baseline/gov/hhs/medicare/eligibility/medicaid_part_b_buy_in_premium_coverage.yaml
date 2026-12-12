@@ -171,3 +171,17 @@
     ssi: 11_604
     medicaid_part_b_buy_in_premium_coverage: 2_220
     medicare_part_b_premium: 0
+
+- name: Connecticut continues buy-in during protected SSI only with prior Medicaid eligibility.
+  period: 2026
+  input:
+    state_code: CT
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    ssi: 0
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+      2026-08: true
+    medicaid_eligible_before_section_1619: {2026-07: true, 2026-08: false}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: {2026-07: 202.90, 2026-08: 0}

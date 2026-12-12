@@ -27,7 +27,7 @@ class msp_part_b_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_enrolled", period.this_year)
+        enrolled = person("medicare_part_b_enrolled", period.this_year)
         immigration_eligible = person(
             "is_federal_medicaid_immigration_status_eligible", period.this_year
         )

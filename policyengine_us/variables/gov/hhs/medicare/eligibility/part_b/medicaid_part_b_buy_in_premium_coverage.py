@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 
 
 class medicaid_part_b_buy_in_premium_coverage(Variable):
@@ -11,20 +14,24 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
         "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(5)",
-        "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)(i)",
+        "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)",
+        "https://www.law.cornell.edu/uscode/text/42/1382h#b",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502302010",
         "https://www.ecfr.gov/current/title-42/section-408.28",
         "https://secure.ssa.gov/poms.nsf/lnx/0600815001",
     )
     documentation = (
         "Monthly standard Part B premium a state pays under its Part B buy-in "
         "agreement for an enrollee who has Medicaid as an SSI recipient, "
-        "counted month by month in the months the person receives SSI. "
+        "including months of protected section 1619(b) status. "
         "Medicare Savings Program coverage is msp_part_b_premium_coverage. "
         "SSI recipients in Section 1634 and SSI-criteria states are covered, "
         "and so are SSI recipients who qualify for Medicaid under a Section "
         "209(b) state's more restrictive criteria, since 42 CFR "
         "407.42(b)(1)(i) includes SSI recipients covered as categorically "
-        "needy. Other full-benefit Medicaid groups, such as the medically "
+        "needy. For protected status in a 209(b) state, report whether "
+        "the person qualified for Medicaid just before entering section 1619. "
+        "Other full-benefit Medicaid groups, such as the medically "
         "needy, are not covered here: whether a state's buy-in agreement "
         "includes them varies by state. As with Medicare Savings Program "
         "coverage, any income-related monthly adjustment amount stays with "
@@ -50,9 +57,18 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         ssi_medicaid_state = (is_covered & covered_classification) | person(
             "is_209b_ssi_recipient_for_medicaid", period.this_year
         )
-        # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
-        # month while the person receives SSI.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        return where(
-            receives_ssi & ssi_medicaid_state, person("base_part_b_premium", period), 0
+        # Read only the reported month. An isolated SSI report does not
+        # establish receipt for subsequent months.
+        receives_ssi = person("ssi", period) > 0
+        reported = monthly_input(person, period, "receives_ssi")
+        if reported is not None:
+            receives_ssi = receives_ssi | reported
+        protected = person("medicaid_ltss_has_section_1619b_ssi_status", period)
+        # In a 209(b) state protection continues prior Medicaid eligibility.
+        # The current cash SSI test cannot establish this earlier condition.
+        protected_state = (is_covered & covered_classification) | (
+            (classified == classifications.SECTION_209B)
+            & person("medicaid_eligible_before_section_1619", period)
         )
+        covered = (receives_ssi & ssi_medicaid_state) | (protected & protected_state)
+        return where(covered, person("base_part_b_premium", period), 0)
