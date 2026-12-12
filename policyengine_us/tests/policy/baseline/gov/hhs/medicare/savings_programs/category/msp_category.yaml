@@ -351,3 +351,18 @@
     msp_countable_income: {2026-01: 3_355, 2026-02: 3_355.01}
   output:
     msp_category: {2026-01: QI, 2026-02: NONE}
+
+- name: State MSP rules apply independently to equally situated single pensioners in one simulation.
+  period: 2026
+  input:
+    state_code: [CT, DC, IN, ME, RI, VT, WA, TX]
+    age: [68, 68, 68, 68, 68, 68, 68, 68]
+    medicare_quarters_of_coverage: [40, 40, 40, 40, 40, 40, 40, 40]
+    pension_income: [24_600, 24_600, 24_600, 24_600, 24_600, 24_600, 24_600, 24_600]
+    is_medicaid_eligible: [false, false, false, false, false, false, false, false]
+  output:
+    # The same $2,050 monthly pension spans four outcomes. Texas uses the federal limits.
+    msp_category:
+      2026-07: [QMB, QMB, SLMB, QMB, QI, QI, NONE, NONE]
+    msp_income_eligible:
+      2026-07: [true, true, true, true, true, true, false, false]
