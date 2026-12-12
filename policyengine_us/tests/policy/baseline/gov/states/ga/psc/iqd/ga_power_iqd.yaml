@@ -134,3 +134,32 @@
     ga_power_iqd: 402
     household_state_benefits: 402
     electricity_expense: 1_398
+
+- name: No Georgia Power credit on an account with a credit balance
+  period: 2026-01
+  input:
+    state_code: GA
+    ga_power_iqd_eligible: true
+    pre_subsidy_electricity_expense: -120
+  output:
+    ga_power_iqd: 0
+
+- name: Cap a shared Georgia Power bill after adjustments and allocate only to positive charges
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      senior: {age: 70, social_security_retirement: 18_000}
+      child: {age: 5}
+      housemate: {age: 40}
+      credited: {age: 35}
+    spm_units:
+      family: {members: [senior, child], pre_subsidy_electricity_expense: 360}
+      other: {members: [housemate], pre_subsidy_electricity_expense: 120}
+      adjustment: {members: [credited], pre_subsidy_electricity_expense: -360}
+    households:
+      home: {members: [senior, child, housemate, credited], state_code: GA}
+  output:
+    ga_power_iqd_electricity_charge: 10
+    ga_power_iqd: 10
+    ga_power_iqd_spm_unit: [7.5, 2.5, 0]
