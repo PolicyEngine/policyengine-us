@@ -1,6 +1,8 @@
 description: Oregon pays a nursing facility resident the difference between countable income and this amount under the State Supplemental Payment program.
 values:
   # Historical payment standards under OAR 461-155-0250(4)(c).
+  2022-01-01: 68.77
+  2023-01-01: 74.75
   2024-01-01: 77.14
   2025-01-01: 79.07
   # NOTE: 461-155-0250(4)(c) prints $79.07, while (4)(b) (effective 1-01-26)
@@ -17,7 +19,7 @@ metadata:
   reference:
     - title: "OAR 461-155-0250(4)(c) #page 1-2"
       href: https://ch461rules.odhs.oregon.gov/rules/461-155-0250.pdf#page=1
-    - title: "OAR 461-155-0250(4)(c), historical 2024 and 2025 rules #page 1,3"
+    - title: "OAR 461-155-0250(4)(c), historical 2022 through 2025 rules #page 1,3,7,11"
       href: https://ch461rules.odhs.oregon.gov/historical/461-155-0250_history.pdf#page=1
     - title: ODHS transmittal OEP-PT-25-045
       href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt25045.pdf#page=8
