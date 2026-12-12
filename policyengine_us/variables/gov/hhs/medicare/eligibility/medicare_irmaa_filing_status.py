@@ -11,11 +11,17 @@ class medicare_irmaa_filing_status(Variable):
     entity = TaxUnit
     definition_period = YEAR
     label = "Filing status on the tax return used for Medicare IRMAA"
-    reference = "https://secure.ssa.gov/poms.nsf/lnx/0601101020"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/20/418.1120#b",
+        "https://www.law.cornell.edu/cfr/text/20/418.2120#b",
+        "https://secure.ssa.gov/poms.nsf/lnx/0601101020",
+    )
     documentation = (
         "Filing status for Parts B and D, normally from two years earlier. "
         "Supply filing_status for that tax year or supply this value directly "
-        "for the premium year. Without a reported historical filing status, "
+        "for the premium year. A filing status supplied for that tax year "
+        "does not stop medicare_irmaa_magi_two_years_prior from imputing that "
+        "year's income. Without a reported historical filing status, "
         "the premium year's status is used as a proxy. With the current-year "
         "income option, the default is the premium year's filing status."
     )
