@@ -120,3 +120,39 @@
         household_vehicles_value: 1_980.88232421875
   output:
     snap: 7_002
+
+- name: Georgia senior with a vendor payment receives the full January 2016 SNAP benefit.
+  period: 2016-01
+  input:
+    state_code:
+      2016: GA
+    age:
+      2016: 70
+    social_security_retirement:
+      2016: 12_000
+    pre_subsidy_rent:
+      2016: 7_800
+    snap_energy_assistance_payment_in_lookback_period: 30
+  output:
+    snap_utility_allowance_type: SUA
+    snap_utility_allowance: 350
+    snap: 113
+
+- name: Minnesota September 2025 applicant receives the heating allowance through reported energy assistance.
+  period: 2025-09
+  input:
+    state_code:
+      2025: MN
+    age:
+      2025: 40
+    employment_income:
+      2025: 18_000
+    weekly_hours_worked_before_lsr:
+      2025: 35
+    pre_subsidy_rent:
+      2025: 9_600
+    snap_energy_assistance_payment_in_lookback_period: 21
+  output:
+    snap_utility_allowance_type: SUA
+    snap_utility_allowance: 649
+    snap: 206

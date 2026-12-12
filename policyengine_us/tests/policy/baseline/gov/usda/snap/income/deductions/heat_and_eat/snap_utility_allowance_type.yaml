@@ -261,7 +261,7 @@
     snap_utility_allowance_type: [IUA, SUA, IUA, SUA]
     snap_utility_allowance: [47, 405, 47, 405]
 
-- name: A reported energy payment qualifies a working-age Georgia household before the 2025 federal restriction.
+- name: Georgia applies the energy assistance restriction to new certifications starting November 2025.
   period: 2025
   input:
     age: 40
@@ -269,10 +269,40 @@
     snap_energy_assistance_payment_in_lookback_period:
       2025-07: 21
       2025-08: 21
+      2025-10: 21
+      2025-11: 21
   output:
     snap_utility_allowance_type:
       2025-07: SUA
-      2025-08: NONE
+      2025-08: SUA
+      2025-10: SUA
+      2025-11: NONE
+
+- name: Minnesota ongoing cases keep the heating allowance until recertification and actual heating still qualifies.
+  period: 2025-11
+  input:
+    state_code:
+      2025: [MN, MN, MN, MN]
+    age:
+      2025: [40, 40, 70, 40]
+    snap_last_certification_date: [2025-10-31, 2025-11-01, 2025-11-01, 2025-11-01]
+    snap_energy_assistance_payment_in_lookback_period: [21, 21, 21, 21]
+    has_heating_cooling_expense:
+      2025: [false, false, false, true]
+  output:
+    snap_utility_allowance_type: [SUA, NONE, SUA, SUA]
+
+- name: Reported certification dates distinguish cases across states on the federal enactment day.
+  period: 2025-07
+  input:
+    state_code:
+      2025: [GA, MN, MT, MT]
+    age:
+      2025: [40, 40, 40, 40]
+    snap_last_certification_date: [2025-07-04, 2025-07-04, 2025-07-03, 2025-07-04]
+    snap_energy_assistance_payment_in_lookback_period: [21, 21, 21, 21]
+  output:
+    snap_utility_allowance_type: [SUA, SUA, SUA, NONE]
 
 - name: A reported payment cannot replace Hawaii's phone allowance with an unavailable heating standard.
   period: 2026-01
@@ -283,3 +313,15 @@
     snap_energy_assistance_payment_in_lookback_period: 21
   output:
     snap_utility_allowance_type: IUA
+
+- name: Georgia reported vendor payments qualify at the FY 2017 heating rate.
+  period: 2016-10
+  input:
+    state_code:
+      2016: GA
+    age:
+      2016: 70
+    snap_energy_assistance_payment_in_lookback_period: 30
+  output:
+    snap_utility_allowance_type: SUA
+    snap_utility_allowance: 391

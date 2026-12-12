@@ -1,0 +1,16 @@
+description: These states continue to certify Supplemental Nutrition Assistance Program households under the earlier energy assistance rules during their transition to the 2025 elderly or disabled member requirement.
+values:
+  0000-01-01: []
+  2025-07-04:
+    - GA
+    - MN
+  2025-11-01: []
+metadata:
+  unit: list
+  period: day
+  label: SNAP states transitioning to the 2025 energy assistance requirement
+  reference:
+    - title: Georgia DFCS SNAP Manual, section 3617, November 2025 edition
+      href: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/0d6e55805b762aec5cc96839336d0d5cc7d14712/modules/snap/pages/3617.adoc#L185
+    - title: Minnesota DCYF, federal SNAP provisions, Section 10103
+      href: https://dcyf.mn.gov/get-involved/speak-snap/federal-snap-provisions-2025-reconciliation-bill-impacts-minnesota

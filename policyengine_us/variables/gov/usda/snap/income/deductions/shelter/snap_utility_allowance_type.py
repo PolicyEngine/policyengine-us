@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    read_at_dates,
+)
 
 
 class SNAPUtilityAllowanceType(Enum):
@@ -42,9 +45,25 @@ class snap_utility_allowance_type(Variable):
         deemed_sua = always_sua | (
             offers_sua & (payment > p.energy_assistance_payment_threshold)
         )
-        if p.heat_and_eat_requires_elderly_disabled:
-            elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
-            deemed_sua = deemed_sua & elderly_disabled
+        certification = spm_unit("snap_last_certification_date", period)
+        state = spm_unit.household("state_code_str", period)
+
+        # FNS applies the change at initial certification or recertification.
+        # Georgia and Minnesota began certifying under it in November 2025.
+        def requires_elderly_disabled(at_date):
+            utility = at_date.gov.usda.snap.income.deductions.utility
+            return utility.heat_and_eat_requires_elderly_disabled & ~np.isin(
+                state, utility.heat_and_eat_implementation_delayed_states
+            )
+
+        dates = np.minimum(certification, np.datetime64(period.stop.date))
+        restricted = (
+            read_at_dates(dates, parameters, requires_elderly_disabled)
+            if dates.size
+            else requires_elderly_disabled(parameters(period))
+        )
+        elderly_disabled = spm_unit("has_snap_elderly_disabled_member", period)
+        deemed_sua = deemed_sua & (~restricted | elderly_disabled)
         lua_is_defined = lua.active[region].astype(bool)
         # Under 7 CFR 273.9(d)(6)(iii)(A)(3), including telephone in the LUA
         # is a state option; where the state excludes it, a phone bill does

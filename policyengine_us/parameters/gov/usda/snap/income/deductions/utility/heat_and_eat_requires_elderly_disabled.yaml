@@ -1,9 +1,6 @@
 description: The Department of Agriculture requires an elderly or disabled SNAP household member for heating and cooling standard utility allowance eligibility based on energy assistance under the Supplemental Nutrition Assistance Program.
 
-# Section 10103 took effect upon enactment on July 4, 2025. Monthly SNAP
-# formulas evaluate policy at month start, so August 2025 is the first full
-# affected model month. Individual certification/recertification dates and
-# state administrative implementation dates are not modeled here.
+# The federal effective date applies at certification, subject to state implementation.
 values:
   0000-01-01: false
   2025-07-04: true
@@ -17,3 +14,5 @@ metadata:
       href: https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I
     - title: Public Law 119-21, Section 10103(a) - Standard Utility Allowance
       href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+    - title: USDA FNS implementation of Section 10103, August 29, 2025
+      href: https://fns-prod.azureedge.us/sites/default/files/resource-files/OBBB-LIHEAP-Implementation-Memo.pdf#page=2
