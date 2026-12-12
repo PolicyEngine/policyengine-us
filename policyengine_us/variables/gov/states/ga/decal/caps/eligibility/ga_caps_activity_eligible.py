@@ -32,17 +32,20 @@ class ga_caps_activity_eligible(Variable):
         # Policy Manual 6.8.1.7 and 6.8.1.8: each parent in a two-parent family unit
         # must meet the requirement, except that when one parent is disabled and
         # cannot provide care, care rests on the other parent's eligibility alone.
-        # So a parent with a disability is excused only when another head or spouse
-        # meets the requirement; a single parent gets no exception. is_disabled
-        # stands in for "disabled and cannot provide care for the child".
+        # So a parent with a disability is excused only when another parent of the
+        # family's children meets the requirement; a single parent gets no
+        # exception. ga_caps_is_parent decides who is a parent: a relative who
+        # files alone, such as a grandparent, is not one. is_disabled stands in for
+        # "disabled and cannot provide care for the child".
         # 6.8.1.8 speaks of "the non-disabled parent". Where both parents have a
         # disability and one of them still meets the requirement, we read the
         # exception as resting on that parent's eligibility too, so the family
         # passes. A narrower reading would require the parent who meets it to have
         # no disability.
         meets_own_activity = meets_work_requirement | is_student
+        is_parent = person("ga_caps_is_parent", period)
         other_parent_meets = spm_unit.project(
-            spm_unit.any(is_head_or_spouse & meets_own_activity)
+            spm_unit.any(is_parent & meets_own_activity)
         )
         individually_eligible = meets_own_activity | (is_disabled & other_parent_meets)
         all_heads_meet = ~spm_unit.any(is_head_or_spouse & ~individually_eligible)
