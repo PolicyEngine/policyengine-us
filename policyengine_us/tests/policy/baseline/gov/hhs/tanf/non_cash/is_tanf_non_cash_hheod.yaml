@@ -30,3 +30,41 @@
         state_code: AR
   output:
     is_tanf_non_cash_hheod: true
+
+- name: Georgia applies the higher gross income limit to a disabled parent with a nondisabled child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, is_usda_disabled: true}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        snap_gross_test_income: 2_700
+        snap_assets: 6_000
+    households:
+      household: {members: [parent, child], state_code: GA}
+  output:
+    is_tanf_non_cash_hheod: true
+    is_tanf_non_cash_eligible: true
+
+- name: In Georgia a nondisabled adult counts only if included in the SNAP unit.
+  period: 2026-01
+  input:
+    people:
+      senior_1: {age: 65}
+      adult_1: {age: 30, is_snap_excluded_member: true}
+      senior_2: {age: 65}
+      adult_2: {age: 30, is_snap_excluded_member: false}
+      child: {age: 7, is_usda_disabled: true}
+      parent: {age: 40, is_snap_excluded_member: false}
+    spm_units:
+      excluded: {members: [senior_1, adult_1]}
+      included: {members: [senior_2, adult_2]}
+      child_disabled: {members: [child, parent]}
+    households:
+      h1: {members: [senior_1, adult_1], state_code: GA}
+      h2: {members: [senior_2, adult_2], state_code: GA}
+      h3: {members: [child, parent], state_code: GA}
+  output:
+    is_tanf_non_cash_hheod: [true, false, false]
