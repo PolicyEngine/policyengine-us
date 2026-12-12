@@ -4,13 +4,12 @@
 #   > 10% to 50% FPL: 3% of income
 #   > 50% to 100% FPL: 5% of income
 #   > 100% FPL: 7% of income
-# Bracket thresholds shifted by 0.0001 because Appendix D uses
-# strict "above X%" semantics while single_amount brackets use "at or above".
 # Weekly fee = floor(annual_income * rate / 52)
 # Monthly fee = weekly_fee * 52 / 12
 # Fee waived (§ 9.5.1) for: minor parents (age <= 17),
 # children in DFCS custody, and income <= 10% FPL.
 #
+# The 2025 FPG applies in January and February 2026. It is $26,650 for three and $21,150 for two.
 # 2026 FPG family of 3: 15,960 + 5,680 * 2 = $27,320
 # 2026 FPG family of 2: 15,960 + 5,680 = $21,640
 
@@ -34,7 +33,7 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # FPL ratio = 30,000 / 27,320 = 1.098 -> 7% rate
+    # FPL ratio = 30,000 / 26,650 = 1.126 -> 7% rate
     # weekly fee = floor(30,000 * 0.07 / 52) = floor(40.38) = $40
     # monthly fee = 40 * 52 / 12 = $173.33
     ga_caps_family_fee: 173.33
@@ -59,7 +58,7 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # FPL ratio = 2,000 / 27,320 = 0.0732 -> 0% rate
+    # FPL ratio = 2,000 / 26,650 = 0.0750 -> 0% rate
     # fee = 0
     ga_caps_family_fee: 0
 
@@ -83,7 +82,7 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # FPL ratio = 10,000 / 27,320 = 0.3660 -> 3% rate
+    # FPL ratio = 10,000 / 26,650 = 0.3752 -> 3% rate
     # weekly fee = floor(10,000 * 0.03 / 52) = floor(5.77) = $5
     # monthly fee = 5 * 52 / 12 = $21.67
     ga_caps_family_fee: 21.67
@@ -108,7 +107,7 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # FPL ratio = 20,000 / 27,320 = 0.7320 -> 5% rate
+    # FPL ratio = 20,000 / 26,650 = 0.7505 -> 5% rate
     # weekly fee = floor(20,000 * 0.05 / 52) = floor(19.23) = $19
     # monthly fee = 19 * 52 / 12 = $82.33
     ga_caps_family_fee: 82.33
@@ -158,7 +157,7 @@
     # Parent age 17 <= 17 -> minor parent fee waiver -> $0
     ga_caps_family_fee: 0
 
-- name: Case 7, income just below 10 percent FPL boundary.
+- name: Case 7, January income above 10 percent of the 2025 FPG.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -178,8 +177,9 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # FPL ratio = 2,731 / 27,320 = 0.09996 -> < 0.1 -> 0% rate
-    ga_caps_family_fee: 0
+    # $2,731 exceeds 10% of $26,650 ($2,665).
+    # floor(2,731 * 0.03 / 52) = $1/week. 1 * 52 / 12 = $4.33/month.
+    ga_caps_family_fee: 4.33
 
 - name: Case 8, income above 10 percent FPL enters 3 percent tier.
   period: 2026-01
@@ -188,8 +188,6 @@
     people:
       person1:
         age: 30
-        # 10% of FPG for family of 2 = 21,640 * 0.10 = $2,164
-        # Above the 0.1001 bracket cutoff (21,640 * 0.1001 ≈ $2,166).
         employment_income: 2_200
       person2:
         age: 5
@@ -201,7 +199,7 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 2,200 / 21,640 = 0.10166 -> > 0.1001 -> 3% rate
+    # FPL ratio = 2,200 / 21,150 = 0.1040 -> 3% rate
     # weekly fee = floor(2,200 * 0.03 / 52) = floor(1.27) = $1
     # monthly fee = 1 * 52 / 12 = $4.33
     ga_caps_family_fee: 4.33
@@ -224,20 +222,18 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 5,000 / 21,640 = 0.231 -> > 0.1, < 0.5 -> 3% rate
+    # FPL ratio = 5,000 / 21,150 = 0.2364 -> > 0.1, < 0.5 -> 3% rate
     # weekly fee = floor(5,000 * 0.03 / 52) = floor(2.88) = $2
     # monthly fee = 2 * 52 / 12 = $8.67
     ga_caps_family_fee: 8.67
 
-- name: Case 10, income one dollar below 50 percent FPL stays in 3 percent tier.
+- name: Case 10, January income above 50 percent of the 2025 FPG.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        # 50% of FPG for family of 2 = 21,640 * 0.50 = $10,820
-        # One dollar below: $10,819
         employment_income: 10_819
       person2:
         age: 5
@@ -249,10 +245,9 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 10,819 / 21,640 = 0.49995 -> < 0.5 -> 3% rate
-    # weekly fee = floor(10,819 * 0.03 / 52) = floor(6.24) = $6
-    # monthly fee = 6 * 52 / 12 = $26.00
-    ga_caps_family_fee: 26.00
+    # $10,819 exceeds 50% of $21,150 ($10,575).
+    # floor(10,819 * 0.05 / 52) = $10/week. 10 * 52 / 12 = $43.33/month.
+    ga_caps_family_fee: 43.33
 
 - name: Case 11, income above 50 percent FPL enters 5 percent tier.
   period: 2026-01
@@ -261,7 +256,6 @@
     people:
       person1:
         age: 30
-        # Above the 0.5001 bracket cutoff (21,640 * 0.5001 ≈ $10,822).
         employment_income: 10_830
       person2:
         age: 5
@@ -273,19 +267,18 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 10,830 / 21,640 = 0.50046 -> > 0.5001 -> 5% rate
+    # FPL ratio = 10,830 / 21,150 = 0.5121 -> 5% rate
     # weekly fee = floor(10,830 * 0.05 / 52) = floor(10.41) = $10
     # monthly fee = 10 * 52 / 12 = $43.33
     ga_caps_family_fee: 43.33
 
-- name: Case 12, income one dollar below 100 percent FPL stays in 5 percent tier.
+- name: Case 12, January income above 100 percent of the 2025 FPG.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        # 100% of FPG for family of 2 = $21,640; one dollar below: $21,639
         employment_income: 21_639
       person2:
         age: 5
@@ -297,10 +290,9 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 21,639 / 21,640 = 0.99995 -> < 1.0 -> 5% rate
-    # weekly fee = floor(21,639 * 0.05 / 52) = floor(20.80) = $20
-    # monthly fee = 20 * 52 / 12 = $86.67
-    ga_caps_family_fee: 86.67
+    # $21,639 exceeds 100% of $21,150.
+    # floor(21,639 * 0.07 / 52) = $29/week. 29 * 52 / 12 = $125.67/month.
+    ga_caps_family_fee: 125.67
 
 - name: Case 13, income above 100 percent FPL enters 7 percent tier.
   period: 2026-01
@@ -309,7 +301,6 @@
     people:
       person1:
         age: 30
-        # Above the 1.0001 bracket cutoff (21,640 * 1.0001 ≈ $21,642).
         employment_income: 21_650
       person2:
         age: 5
@@ -321,7 +312,7 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 21,650 / 21,640 = 1.00046 -> > 1.0001 -> 7% rate
+    # FPL ratio = 21,650 / 21,150 = 1.0236 -> 7% rate
     # weekly fee = floor(21,650 * 0.07 / 52) = floor(29.14) = $29
     # monthly fee = 29 * 52 / 12 = $125.67
     ga_caps_family_fee: 125.67
@@ -348,8 +339,8 @@
         state_code: GA
   output:
     # Parent age 18 > 17 -> no fee waiver
-    # FPG family of 2: $21,640
-    # FPL ratio = 30,000 / 21,640 = 1.387 -> 7% rate
+    # FPG family of 2: $21,150
+    # FPL ratio = 30,000 / 21,150 = 1.418 -> 7% rate
     # weekly fee = floor(30,000 * 0.07 / 52) = floor(40.38) = $40
     # monthly fee = 40 * 52 / 12 = $173.33
     ga_caps_family_fee: 173.33
@@ -378,13 +369,13 @@
         members: [person1, person2, person3, person4, person5]
         state_code: GA
   output:
-    # FPG family of 5: 15,960 + 5,680 * 4 = $38,680
-    # FPL ratio = 20,000 / 38,680 = 0.5171 -> >= 0.5001 -> 5% rate
+    # FPG family of 5: 15,650 + 5,500 * 4 = $37,650
+    # FPL ratio = 20,000 / 37,650 = 0.5312 -> 5% rate
     # weekly fee = floor(20,000 * 0.05 / 52) = floor(19.23) = $19
     # monthly fee = 19 * 52 / 12 = $82.33
     ga_caps_family_fee: 82.33
 
-- name: Case 16, income at exactly 10 percent FPL stays in 0 percent tier.
+- name: Case 16, income at 10 percent of the 2026 FPG stays in the lower tier after adoption.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -403,10 +394,13 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 2,164 / 21,640 = 0.10000 -> < 0.1001 -> 0% rate
-    ga_caps_family_fee: 0
+    ga_caps_family_fee:
+      # $2,164 exceeds $2,115. floor(2,164 * 0.03 / 52) = $1/week.
+      2026-01: 4.33
+      # $2,164 = 10% of $21,640, so the fee is zero.
+      2026-11: 0
 
-- name: Case 17, income at exactly 50 percent FPL stays in 3 percent tier.
+- name: Case 17, income at 50 percent of the 2026 FPG stays in the lower tier after adoption.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -425,34 +419,51 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # FPL ratio = 10,820 / 21,640 = 0.50000 -> < 0.5001 -> 3% rate
-    # weekly fee = floor(10,820 * 0.03 / 52) = floor(6.24) = $6
-    # monthly fee = 6 * 52 / 12 = $26.00
-    ga_caps_family_fee: 26.00
+    ga_caps_family_fee:
+      # $10,820 exceeds $10,575. floor(10,820 * 0.05 / 52) = $10/week.
+      2026-01: 43.33
+      # $10,820 is 50% of $21,640. floor(10,820 * 0.03 / 52) = $6/week.
+      2026-11: 26.00
 
-- name: Case 18, income at exactly 100 percent FPL stays in 5 percent tier.
-  period: 2026-01
+- name: Case 18, income at the 2026 poverty guideline stays in the lower tier after adoption.
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       person1:
         age: 30
-        # 100% of FPG for family of 2 = $21,640
         employment_income: 21_640
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
       person2:
-        age: 5
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: ONE_STAR
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
     spm_units:
       spm_unit:
         members: [person1, person2]
+        ga_caps_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 5_200
     households:
       household:
         members: [person1, person2]
         state_code: GA
+        county_str: FULTON_COUNTY_GA
   output:
-    # FPL ratio = 21,640 / 21,640 = 1.00000 -> < 1.0001 -> 5% rate
-    # weekly fee = floor(21,640 * 0.05 / 52) = floor(20.80) = $20
-    # monthly fee = 20 * 52 / 12 = $86.67
-    ga_caps_family_fee: 86.67
+    ga_caps_family_fee:
+      # $21,640 exceeds $21,150. floor(21,640 * 0.07 / 52) = $29/week.
+      2026-01: 125.67
+      # $21,640 is 100% of the 2026 FPG. floor(21,640 * 0.05 / 52) = $20/week.
+      2026-11: 86.67
+    ga_caps:
+      # Subtract each fee from the $100 weekly charge and multiply by 52 / 12.
+      2026-01: 307.67
+      2026-11: 346.67
 
 - name: Case 19, child in DFCS custody waives the family fee.
   period: 2026-01
@@ -478,3 +489,413 @@
     # Same income/family as Case 1 (fee would be $173.33),
     # but child in DFCS custody triggers the § 9.5.1 waiver -> $0.
     ga_caps_family_fee: 0
+
+- name: Income one dollar above 10 percent of the guideline enters the 3 percent tier.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 2_165
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # $2,165 is $1 above 10% of $21,640.
+    # floor(2,165 * 0.03 / 52) = $1/week. 1 * 52 / 12 = $4.33/month.
+    ga_caps_family_fee:
+      2026-11: 4.33
+
+- name: Income one dollar above 50 percent of the guideline enters the 5 percent tier.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_821
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # $10,821 is $1 above 50% of $21,640.
+    # floor(10,821 * 0.05 / 52) = $10/week. 10 * 52 / 12 = $43.33/month.
+    ga_caps_family_fee:
+      2026-11: 43.33
+
+- name: Split earnings exactly at the seven-person guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 0.49}
+      b: {age: 35, employment_income: 50_039.51}
+      c: &young_child {age: 4}
+      d: *young_child
+      e: *young_child
+      f: *young_child
+      g: *young_child
+    spm_units: {family: {members: &seven [a, b, c, d, e, f, g]}}
+    households: {home: {members: *seven, state_code: GA}}
+  output:
+    # $0.49 + $50,039.51 = $50,040, exactly 100% of the guideline.
+    # floor(50,040 * 0.05 / 52) = $48/week. 48 * 52 / 12 = $208/month.
+    ga_caps_family_fee: {2026-11: 208}
+
+- name: Split earnings one cent above the nine-person guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 32_768.99}
+      b: {age: 35, employment_income: 28_631.02}
+      c: *young_child
+      d: *young_child
+      e: *young_child
+      f: *young_child
+      g: *young_child
+      h: *young_child
+      i: *young_child
+    spm_units: {family: {members: &nine [a, b, c, d, e, f, g, h, i]}}
+    households: {home: {members: *nine, state_code: GA}}
+  output:
+    # $32,768.99 + $28,631.02 = $61,400.01, one cent above $61,400.
+    # floor(61,400.01 * 0.07 / 52) = $82/week. 82 * 52 / 12 = $355.33/month.
+    ga_caps_family_fee: {2026-11: 355.33}
+
+- name: Split earnings exactly at the fourteen-person guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 24_578.99}
+      b: {age: 35, employment_income: 65_221.01}
+      c: *young_child
+      d: *young_child
+      e: *young_child
+      f: *young_child
+      g: *young_child
+      h: *young_child
+      i: *young_child
+      j: *young_child
+      k: *young_child
+      l: *young_child
+      m: *young_child
+      n: *young_child
+    spm_units: {family: {members: &fourteen [a, b, c, d, e, f, g, h, i, j, k, l, m, n]}}
+    households: {home: {members: *fourteen, state_code: GA}}
+  output:
+    # $24,578.99 + $65,221.01 = $89,800, exactly 100% of the guideline.
+    # floor(89,800 * 0.05 / 52) = $86/week. 86 * 52 / 12 = $372.67/month.
+    ga_caps_family_fee: {2026-11: 372.67}
+
+- name: November one dollar below the three-person 10 percent cutoff.
+  period: 2026
+  input:
+    people: {a: {age: 30, employment_income: 2_731}, b: *young_child, c: *young_child}
+    spm_units: {family: {members: &three [a, b, c]}}
+    households: {home: {members: *three, state_code: GA}}
+  output:
+    # $2,731 is below 10% of $27,320 ($2,732), so the fee is $0.
+    ga_caps_family_fee: {2026-11: 0}
+
+- name: November one dollar below the two-person 50 percent cutoff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: {age: 30, employment_income: 10_819}, b: *young_child}
+    spm_units: &two_spm {family: {members: &two [a, b]}}
+    households: &two_home {home: {members: *two, state_code: GA}}
+  output:
+    # $10,819 is below 50% of $21,640 ($10,820).
+    # floor(10,819 * 0.03 / 52) = $6/week. 6 * 52 / 12 = $26/month.
+    ga_caps_family_fee: {2026-11: 26}
+
+- name: November one dollar below the two-person 100 percent cutoff.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: {age: 30, employment_income: 21_639}, b: *young_child}
+    spm_units: *two_spm
+    households: *two_home
+  output:
+    # $21,639 is below $21,640.
+    # floor(21,639 * 0.05 / 52) = $20/week. 20 * 52 / 12 = $86.67/month.
+    ga_caps_family_fee: {2026-11: 86.67}
+
+- name: Case 20, the 2025 chart assigns 5 percent at the guideline and 7 percent above it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_cutoff:
+        age: 30
+        employment_income: 21_150
+      child_at_cutoff:
+        age: 4
+      parent_above_cutoff:
+        age: 30
+        employment_income: 21_151
+      child_above_cutoff:
+        age: 4
+    spm_units:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+    households:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+        state_code: GA
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+        state_code: GA
+  output:
+    # The chart effective March 1, 2025 gives $20/week at $21,150
+    # and $28/week at $21,151. Multiply by 52 / 12 for monthly fees.
+    ga_caps_family_fee:
+      2025-03: [86.67, 121.33]
+      2025-11: [86.67, 121.33]
+
+- name: Case 21, the fee uses supplied monthly countable income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+        ga_caps_countable_income:
+          2026-11: 1_804
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # $1,804 * 12 = $21,648, above the two-person guideline of $21,640.
+    # floor(21,648 * 0.07 / 52) = $29/week. 29 * 52 / 12 = $125.67/month.
+    ga_caps_family_fee:
+      2026-11: 125.67
+
+- name: Case 22, January and February 2027 use the 2026 guideline.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 21_641
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # $21,641 exceeds the 2026 two-person guideline of $21,640,
+    # so the rate is 7 percent.
+    # floor(21,641 * 0.07 / 52) = $29/week. 29 * 52 / 12 = $125.67/month.
+    ga_caps_family_fee:
+      2027-01: 125.67
+      2027-02: 125.67
+
+- name: Case 23, the 2025 guideline first applies to the March family fee.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 20_800
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_caps_family_fee:
+      # $20,800 exceeds the 2024 guideline of $20,440.
+      # floor(20,800 * 0.07 / 52) = $28/week, or $121.33/month.
+      2025-01: 121.33
+      2025-02: 121.33
+      # $20,800 is below the 2025 guideline of $21,150.
+      # floor(20,800 * 0.05 / 52) = $20/week, or $86.67/month.
+      2025-03: 86.67
+
+- name: Case 24, the October 2024 chart assigns 5 percent at the 2024 guideline and 7 percent above it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_cutoff:
+        age: 30
+        employment_income: 20_440
+      child_at_cutoff:
+        age: 4
+      parent_above_cutoff:
+        age: 30
+        employment_income: 20_441
+      child_above_cutoff:
+        age: 4
+    spm_units:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+    households:
+      at_cutoff:
+        members: [parent_at_cutoff, child_at_cutoff]
+        state_code: GA
+      above_cutoff:
+        members: [parent_above_cutoff, child_above_cutoff]
+        state_code: GA
+  output:
+    # February 2025 uses the 2024 two-person guideline of $20,440.
+    # floor(20,440 * 0.05 / 52) = $19/week. 19 * 52 / 12 = $82.33/month.
+    # floor(20,441 * 0.07 / 52) = $27/week. 27 * 52 / 12 = $117/month.
+    ga_caps_family_fee:
+      2025-02: [82.33, 117]
+
+- name: Case 25, the September 2018 chart assigns 5 percent at the guideline and 7 percent above it.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at_cutoff:
+        age: 30
+        employment_income: 25_100
+      spouse_at_cutoff:
+        age: 30
+      child_1_at_cutoff:
+        age: 4
+      child_2_at_cutoff:
+        age: 6
+      parent_above_cutoff:
+        age: 30
+        employment_income: 25_101
+      spouse_above_cutoff:
+        age: 30
+      child_1_above_cutoff:
+        age: 4
+      child_2_above_cutoff:
+        age: 6
+    spm_units:
+      at_cutoff:
+        members: [parent_at_cutoff, spouse_at_cutoff, child_1_at_cutoff, child_2_at_cutoff]
+      above_cutoff:
+        members: [parent_above_cutoff, spouse_above_cutoff, child_1_above_cutoff, child_2_above_cutoff]
+    households:
+      at_cutoff:
+        members: [parent_at_cutoff, spouse_at_cutoff, child_1_at_cutoff, child_2_at_cutoff]
+        state_code: GA
+      above_cutoff:
+        members: [parent_above_cutoff, spouse_above_cutoff, child_1_above_cutoff, child_2_above_cutoff]
+        state_code: GA
+  output:
+    # The chart effective September 16, 2018 sets the four-person 7 percent band
+    # at $25,101 or more, on the 2018 guideline of $25,100.
+    # floor(25,100 * 0.05 / 52) = $24/week. 24 * 52 / 12 = $104/month.
+    # floor(25,101 * 0.07 / 52) = $33/week. 33 * 52 / 12 = $143/month.
+    ga_caps_family_fee:
+      2018-11: [104, 143]
+
+- name: Case 26, preserve supplied income equal to the standard monthly sum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 41_873.56
+        child_support_received: 8_458.16
+        dividend_income: 2_560.62
+      person2:
+        age: 36
+        employment_income: 27_596.04
+        rental_income: 3_631.63
+      person3: *young_child
+      person4: *young_child
+      person5: *young_child
+      person6: *young_child
+      person7: *young_child
+      person8: *young_child
+      person9: *young_child
+      person10: *young_child
+      person11: *young_child
+      person12: *young_child
+      person13: *young_child
+    spm_units:
+      family:
+        members: &thirteen [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12, person13]
+        ga_caps_countable_income:
+          2026-11: 7_010
+    households:
+      home:
+        members: *thirteen
+        state_code: GA
+  output:
+    # The source amounts sum to $84,120.01. The supplied $7,010 monthly
+    # assessment annualizes to $84,120, exactly the 13-person guideline.
+    # floor(84,120 * 0.05 / 52) = $80/week, or $346.67/month.
+    ga_caps_family_fee:
+      2026-11: 346.67
+
+- name: Case 27, use the calendar-year guideline in 2021 and switch in March 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2021: 30
+          2022: 31
+        employment_income:
+          2021: 17_350
+          2022: 17_800
+      person2:
+        age:
+          2021: 4
+          2022: 5
+    spm_units:
+      family:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2021: GA
+          2022: GA
+  output:
+    ga_caps_family_fee:
+      # The 2021 fallback uses the $17,420 guideline. At 5% the fee is $16/week.
+      2021-01: 69.33
+      2021-02: 69.33
+      # $17,800 exceeds the 2021 guideline. At 7% the fee is $23/week.
+      2022-01: 99.67
+      2022-02: 99.67
+      # $17,800 is below the 2022 guideline of $18,310. At 5% the fee is $17/week.
+      2022-03: 73.67
