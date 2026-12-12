@@ -1,6 +1,8 @@
 description: Indiana budgets only the resources of the applicant and a co-resident community spouse under its Medicare Savings Programs.
 values:
   0000-01-01: false
+  # Section 3470.05 confirms the current community-spouse rule. The
+  # June 2014 conversion date is a proxy for its unverified start date.
   2014-06-01: true
 metadata:
   unit: bool

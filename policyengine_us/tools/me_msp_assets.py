@@ -3,11 +3,13 @@
 from policyengine_core import periods
 
 
+QUALIFYING_INVESTMENTS = "me_msp_qualifying_investment_assets"
 ASSET_INPUTS = (
     "bank_account_assets",
     "stock_assets",
     "bond_assets",
     "me_msp_interest_bearing_bank_assets",
+    QUALIFYING_INVESTMENTS,
 )
 
 
@@ -55,7 +57,7 @@ def complete_me_msp_asset_observations(situation, default_period, parameters):
 
     # An observation from any person creates a population-wide array. Core
     # otherwise initializes people absent from that month's array to zero.
-    # Only complete known annual amounts for Maine during its resource test.
+    # Restore the per-person defaults only during Maine's resource test.
     for name in ASSET_INPUTS:
         observed = {}
         for member, person in people.items():
@@ -86,6 +88,14 @@ def complete_me_msp_asset_observations(situation, default_period, parameters):
                         continue
                     person = people.get(member, {})
                     values = _values(person.get(name), default_period)
-                    annual = _annual_value(values, year)
-                    if annual is not None:
-                        person[name] = {**values, str(month): annual}
+                    if name == QUALIFYING_INVESTMENTS:
+                        # An override for one person suppresses the default
+                        # bond formula for everyone else in the same month.
+                        bonds = _values(person.get("bond_assets"), default_period)
+                        balance = bonds.get(
+                            str(month), bonds.get(month, _annual_value(bonds, year))
+                        )
+                    else:
+                        balance = _annual_value(values, year)
+                    if balance is not None:
+                        person[name] = {**values, str(month): balance}

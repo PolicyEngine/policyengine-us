@@ -45,3 +45,42 @@
   output:
     me_msp_countable_liquid_assets: [49_000, 51_000, 49_000, 51_000]
     msp_asset_eligible: [true, false, true, false]
+
+- name: Case 4, one Maine applicant's zero qualifying balance leaves other applicants' bonds eligible.
+  period: 2023-11
+  input:
+    people:
+      person1:
+        age: {2023: 68}
+        medicare_quarters_of_coverage: {2023: 40}
+        pension_income: {2023: 9_600}
+        bond_assets: {2023: 52_000}
+      person2:
+        age: {2023: 68}
+        medicare_quarters_of_coverage: {2023: 40}
+        pension_income: {2023: 9_600}
+        bond_assets: {2023: 52_000}
+        me_msp_qualifying_investment_assets: {2023-11: 0}
+      person3:
+        age: {2023: 68}
+        medicare_quarters_of_coverage: {2023: 40}
+        pension_income: {2023: 9_600}
+        bond_assets: {2023: 64_000, 2023-11: 54_000}
+    tax_units:
+      unit1: {members: [person1]}
+      unit2: {members: [person2]}
+      unit3: {members: [person3]}
+    marital_units:
+      single1: {members: [person1]}
+      single2: {members: [person2]}
+      single3: {members: [person3]}
+    households:
+      home1: {members: [person1], state_code: {2023: ME}}
+      home2: {members: [person2], state_code: {2023: ME}}
+      home3: {members: [person3], state_code: {2023: ME}}
+  output:
+    # The $8,000 exclusion applies only to the two interest-bearing accounts.
+    me_msp_qualifying_investment_assets: [52_000, 0, 54_000]
+    me_msp_countable_liquid_assets: [44_000, 52_000, 46_000]
+    msp_asset_eligible: [true, false, true]
+    msp_category: [QMB, NONE, QMB]

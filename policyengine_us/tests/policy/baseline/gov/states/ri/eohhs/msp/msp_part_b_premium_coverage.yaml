@@ -27,3 +27,15 @@
     people:
       applicant:
         msp_part_b_premium_coverage: 1_200
+
+- name: Rhode Island resource eligibility does not create a Part B premium on Part A alone.
+  period: 2026
+  input:
+    age: 68
+    state_code: RI
+    medicare_enrolled: true
+    medicare_part_b_enrolled: false
+    bank_account_assets: 8_000
+  output:
+    msp_qmb_slmb_asset_eligible: {2026-07: true}
+    msp_part_b_premium_coverage: 0

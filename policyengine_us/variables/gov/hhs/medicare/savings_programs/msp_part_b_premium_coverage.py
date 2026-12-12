@@ -27,7 +27,7 @@ class msp_part_b_premium_coverage(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_enrolled", period)
+        enrolled = person("medicare_part_b_enrolled", period)
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
         )

@@ -1,0 +1,14 @@
+description: Rhode Island counts parental resources for dependent children below this age for the Medicare Premium Payment Program.
+values:
+  2017-05-19: 18
+metadata:
+  unit: year
+  period: month
+  label: Rhode Island Medicare Premium Payment Program parental resource age limit
+  reference:
+    - title: Rhode Island Code of Regulations 210-40-05-1, sections 1.11.6(B) and 1.11.7(A)(3)
+      href: https://rules.sos.ri.gov/regulations/part/210-40-05-1
+    - title: 20 CFR 416.1202(b), parental resource deeming
+      href: https://www.law.cornell.edu/cfr/text/20/416.1202#b
+    - title: 20 CFR 416.1205(c), individual and couple reserves
+      href: https://www.law.cornell.edu/cfr/text/20/416.1205#c
