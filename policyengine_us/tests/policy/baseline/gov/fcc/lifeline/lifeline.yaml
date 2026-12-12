@@ -180,3 +180,133 @@
   output:
     is_lifeline_eligible: false
     lifeline: 0
+
+- name: December 2019 voice reduction
+  period: 2019
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+  output:
+    lifeline: 11 * 9.25 + 7.25
+
+- name: December 2020 voice reduction for a bundle meeting only the voice standard
+  period: 2020
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: BUNDLED_VOICE
+    phone_cost: 500
+  output:
+    lifeline: 11 * 7.25 + 5.25
+
+- name: 2021 waiver continues voice support in December
+  period: 2021
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+  output:
+    lifeline: 12 * 5.25
+
+- name: 2026 voice plan receives the voice rate despite separate broadband spending
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+    broadband_cost: 350
+  output:
+    lifeline: 12 * 5.25
+
+- name: 2026 bundled voice service receives the voice rate
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: BUNDLED_VOICE
+    phone_cost: 500
+    broadband_cost: 350
+  output:
+    lifeline: 12 * 5.25
+
+- name: 2026 broadband-standard plan receives the standard rate
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: QUALIFYING_BROADBAND
+    phone_cost: 500
+    broadband_cost: 350
+  output:
+    lifeline: 12 * 9.25
+
+- name: November 2027 is the last month of the voice waiver
+  period: 2027
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+  output:
+    lifeline: 11 * 5.25
+
+- name: Voice support expires after the waiver
+  period: 2028
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+  output:
+    lifeline: 0
+
+- name: Census block sole provider retains the voice rate for a bundle
+  period: 2028
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: BUNDLED_VOICE
+    phone_cost: 500
+    lifeline_sole_provider_in_census_block: true
+  output:
+    lifeline: 12 * 5.25
+
+- name: Tribal supplement requires a federally supported plan
+  period: 2028
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+    is_on_tribal_land: true
+    is_rural: true
+  output:
+    lifeline: 0
+
+- name: Sole provider retains enhanced Tribal support for voice
+  period: 2028
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+    is_on_tribal_land: true
+    is_rural: true
+    lifeline_sole_provider_in_census_block: true
+  output:
+    lifeline: 12 * (5.25 + 25)
+
+- name: Standalone voice cannot use its separate broadband bill to exceed phone expenses
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 24
+    broadband_cost: 350
+  output:
+    lifeline: 24
