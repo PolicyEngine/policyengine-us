@@ -70,6 +70,7 @@ class ga_dca_payment_standard(Variable):
         protection = parameters(period).gov.states.ga.dca.hcv.decrease_protection_months
         held = []
         previous = award = current
+        known = np.ones_like(continuing)
         for index, start in enumerate(effective):
             rate = current if start == effective[-1] else family_rate(start)
             if not index:
@@ -77,7 +78,9 @@ class ga_dca_payment_standard(Variable):
             else:
                 # Only protect a rate that was actually used for this contract.
                 floor = where(
-                    (contract < start) & (rate < previous), min_(award, previous), 0
+                    known & (contract < start) & (rate < previous),
+                    min_(award, previous),
+                    0,
                 )
                 held.append((start + protection, floor))
 
@@ -89,6 +92,14 @@ class ga_dca_payment_standard(Variable):
             revised = rate
             for expires, floor in held:
                 revised = where(review < expires, max_(revised, floor), revised)
-            award = where((review >= start) & (review >= contract), revised, award)
+            reviewed = (review >= start) & (review >= contract)
+            award = where(reviewed, revised, award)
             previous = rate
-        return where(continuing, award, current)
+            # A location missing from a schedule leaves no rate last used until
+            # the next review under a schedule that lists it; until then the
+            # current published rate applies.
+            listed = locations.isin(schedules[start].index)
+            gap = ~listed & (end >= contract)
+            held = [(expires, where(gap, 0, floor)) for expires, floor in held]
+            known = (known & ~gap) | (listed & reviewed)
+        return where(continuing & known, award, current)

@@ -224,3 +224,31 @@
     hud_utility_allowance: [1_932, 2_628]
     pha_payment_standard: [9_240, 11_640]
     hud_hap: [5_640, 8_040]
+
+- name: A contract whose ZIP the 2025 schedule omits receives the current standard until its anniversary review
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13013"
+    zip_code: "30517"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2023-11-01
+  output:
+    # No 2025 rate to protect: $1,850 January-August, then $1,665 from September,
+    # which the November 2026 review keeps.
+    pha_payment_standard: 1_850 * 8 + 1_665 * 4
+
+- name: An anniversary review under a schedule that lists the ZIP keeps its standard until the next review
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13013"
+    zip_code: "30517"
+    bedrooms: 2
+    ga_dca_hap_contract_start_date: 2025-06-01
+  output:
+    # $1,850 current rate January-May; the June 2026 anniversary review under a
+    # schedule that lists the ZIP re-establishes the contract's history at $1,850,
+    # which stays until the next review in June 2027, so the September 2026
+    # decrease does not reach this year: 1,850 x 12.
+    pha_payment_standard: 1_850 * 12
