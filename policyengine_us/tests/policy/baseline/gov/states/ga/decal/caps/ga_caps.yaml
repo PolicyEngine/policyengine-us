@@ -1,8 +1,9 @@
 # GA CAPS benefit
 # Subsidy = max(sum over children of min(child's charge, max rate) - fee, 0)
 #   * (1 + weighted_quality_bonus_rate)
-# A child's charge is the child's reported bill, or an even share of the SPM
-# unit's bill where only the total is reported.
+# A child's charge is the child's reported bill. Where only the SPM unit's total
+# is reported, the total splits among the children of CAPS age in proportion to
+# each child's maximum rate, or evenly where no child has a rate.
 #
 # 2025 FPG (Contiguous US):
 #   first_person = 15,650, additional = 5,500
@@ -324,13 +325,16 @@
     # weekly fee = floor(15,000 * 0.05 / 52) = floor(14.42) = $14
     # monthly fee = 14 * 52 / 12 = $60.67
     ga_caps_family_fee: 60.67
-    # expenses_monthly = 12,000 / 12 = $1,000, split evenly: $500 for each child
-    # Child1: min($500, $145 * 52/12 = $628.33) = $500.00
-    # Child2: min($500, $68 * 52/12 = $294.67) = $294.67
-    # base = $500.00 + $294.67 = $794.67
-    # net_base = max($794.67 - $60.67, 0) = $734.00
+    # expenses_monthly = 12,000 / 12 = $1,000.00, split in proportion to each
+    # child's maximum rate (145 + 68 = 213)
+    # Child1: share = $1,000.00 * 145 / 213 = $680.75
+    #   min($680.75, $145 * 52/12 = $628.33) = $628.33
+    # Child2: share = $1,000.00 * 68 / 213 = $319.25
+    #   min($319.25, $68 * 52/12 = $294.67) = $294.67
+    # base = $628.33 + $294.67 = $923.00
+    # net_base = max($923.00 - $60.67, 0) = $862.33
     # no quality bonus (NONE rating)
-    ga_caps: 734.00
+    ga_caps: 862.33
 
 - name: Case 8, zero income family gets maximum subsidy up to expenses.
   period: 2026-01
@@ -810,13 +814,16 @@
   output:
     ga_caps_eligible: true
     ga_caps_family_fee: 82.33
-    # 2,600.00 a month, split evenly: $1,300.00 for each child.
-    # Child with a disability: paid the full $1,300.00 share.
-    # Sibling, Zone 1 center toddler: min(1,300.00, 248 * 52 / 12 = 1,074.67).
-    # 1,300.00 + 1,074.67 = $2,374.67
+    # 2,600.00 a month, split in proportion to each child's maximum rate: 221 a
+    # week for the Zone 1 center preschooler and 248 for the toddler, 469 in all.
+    # Child with a disability: 2,600.00 * 221 / 469 = $1,225.16, paid in full,
+    # above the state maximum of 221 * 52 / 12 = $957.67.
+    # Sibling: 2,600.00 * 248 / 469 = $1,374.84, held to the toddler maximum of
+    # 248 * 52 / 12 = $1,074.67.
+    # 1,225.1599 + 1,074.6667 = $2,299.8266
     # Fee for three at 20,000 / 26,650 = 75% of the 2025 guideline: 5%, $82.33.
-    # 2,374.67 - 82.33 = $2,292.33
-    ga_caps: 2_292.33
+    # 2,299.8266 - 82.3333 = $2,217.49
+    ga_caps: 2_217.49
 
 - name: Case 16, an older sibling outside CAPS does not lower the limit for the child with a disability.
   period: 2026-01
@@ -941,11 +948,13 @@
     # Child with a disability: 350 a week = $1,516.67 a month, paid in full.
     # Sibling: 200 a week = $866.67, below the toddler maximum of $1,074.67.
     # 1,516.67 + 866.67 - 82.33 = $2,301.00
-    # An even split of the $2,383.33 total would lower the first child's limit
-    # to $1,191.67 and pay $2,184.00.
+    # With only the $2,383.33 total reported, the split by maximum rate would
+    # put 2,383.33 * 221 / 469 = $1,123.06 on the first child and $1,260.27 on
+    # the sibling, hold the sibling to $1,074.67, and pay
+    # 1,123.06 + 1,074.67 - 82.33 = $2,115.40.
     ga_caps: 2_301
 
-- name: Case 19, the maximum rate applies to each child's share, so one child's unused room doesn't cover a sibling's excess.
+- name: Case 19, an undivided bill splits by maximum rate, so the family is paid up to the sum of its children's maximums.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -986,13 +995,18 @@
     # care home $180 a week.
     ga_caps_maximum_weekly_benefit: [0, 260, 180]
     ga_caps_family_fee: 82.33
-    # $450 a week is 1,950.00 a month, split evenly: $975.00 for each child.
-    # Infant: min(975.00, 260 * 52 / 12 = 1,126.67) = $975.00
-    # Preschooler: min(975.00, 180 * 52 / 12 = 780.00) = $780.00
-    # 975.00 + 780.00 - 82.33 = $1,672.67
-    # A cap pooled across the children would pay
-    # min(1,950.00, 1,906.67) - 82.33 = $1,824.33.
-    ga_caps: 1_672.67
+    # $450 a week is 1,950.00 a month, split in proportion to each child's
+    # maximum rate (260 + 180 = 440).
+    # Infant: 1,950.00 * 260 / 440 = $1,152.27
+    #   min(1,152.27, 260 * 52 / 12 = 1,126.67) = $1,126.67
+    # Preschooler: 1,950.00 * 180 / 440 = $797.73
+    #   min(797.73, 180 * 52 / 12 = 780.00) = $780.00
+    # 1,126.6667 + 780.00 - 82.3333 = $1,824.33
+    # The total is above the sum of the two maximums, so each share is above its
+    # own maximum and the family is paid the two maximums less the fee. An even
+    # split would put $975.00 on each child and pay
+    # 975.00 + 780.00 - 82.33 = $1,672.67.
+    ga_caps: 1_824.33
 
 - name: Case 20, each child's reported bill meets that child's own maximum rate.
   period: 2026-01
@@ -1039,5 +1053,8 @@
     # Infant: 250 a week = $1,083.33 a month, below the maximum of $1,126.67.
     # Preschooler: 200 a week = $866.67, above the maximum of $780.00.
     # 1,083.33 + 780.00 - 82.33 = $1,781.00
-    # An even split of the same $1,950.00 would pay $1,672.67, as in Case 19.
+    # The infant's $43.33 of unused room doesn't cover the preschooler's $86.67
+    # excess. A maximum pooled across the children would pay
+    # min(1,950.00, 1,906.6667) - 82.3333 = $1,824.33, the amount Case 19 pays
+    # when only the same $1,950.00 total is reported.
     ga_caps: 1_781
