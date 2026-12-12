@@ -73,8 +73,8 @@ def create_increase_taxable_earnings_for_social_security_reform(
         return create_increase_taxable_earnings_for_social_security()
 
     threshold = parameters.gov.contrib.cbo.payroll.secondary_earnings_threshold
-    # Inspect dated overrides, as in the CA Proposition 3 reform, rather
-    # than only the simulation's start instant or a fixed lookahead window.
+    # Inspect dated overrides rather than only the simulation's start
+    # instant or a fixed lookahead window.
     if any(np.isfinite(value.value) for value in threshold.values_list):
         return create_increase_taxable_earnings_for_social_security()
     else:
