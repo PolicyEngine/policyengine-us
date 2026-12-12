@@ -1,6 +1,6 @@
 description: Maximum Lifeline benefit amount
 values:
-  2012-04-02: 9.25
+  2012-08-01: 9.25
 metadata:
   period: month
   unit: currency-USD
@@ -9,4 +9,6 @@ metadata:
     - title: 47 CFR § 54.403 - Lifeline support amount.
       href: https://www.law.cornell.edu/cfr/text/47/54.403
     - title: 77 FR 12967
-      href: https://www.govinfo.gov/content/pkg/FR-2012-03-02/pdf/2012-4978.pdf#page=17
+      href: https://www.govinfo.gov/content/pkg/FR-2012-03-02/pdf/2012-4978.pdf#page=16
+    - title: FCC DA 12-689, carrier election and mandatory flat-rate implementation
+      href: https://docs.fcc.gov/public/attachments/DA-12-689A1.pdf#page=2

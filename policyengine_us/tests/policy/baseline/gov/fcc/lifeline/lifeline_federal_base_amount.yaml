@@ -1,0 +1,27 @@
+- name: Voice rates change in December and only when the applicable waiver expires
+  period: 2027
+  input:
+    lifeline_service_type:
+      2019: STANDALONE_VOICE
+      2020: STANDALONE_VOICE
+      2027: STANDALONE_VOICE
+  output:
+    lifeline_federal_base_amount:
+      2019-11: 9.25
+      2019-12: 7.25
+      2020-11: 7.25
+      2020-12: 5.25
+      2027-11: 5.25
+      2027-12: 0
+
+- name: A provider using the old tiers through July switches to the flat rate in August
+  period: 2012
+  input:
+    lifeline_service_type: STANDALONE_VOICE
+    lifeline_federal_base_amount:
+      2012-07: 10
+  output:
+    lifeline_federal_base_amount:
+      2012-06: 0 # No carrier-specific rate was supplied.
+      2012-07: 10
+      2012-08: 9.25

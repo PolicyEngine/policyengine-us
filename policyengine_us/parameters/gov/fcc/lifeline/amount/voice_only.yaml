@@ -1,0 +1,17 @@
+description: The Federal Communications Commission provides this maximum monthly Lifeline base amount for standalone voice or a bundle meeting only the voice minimum service standard.
+values:
+  2012-08-01: 9.25
+  2019-12-01: 7.25
+  2020-12-01: 5.25
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Lifeline voice-only base amount
+  reference:
+    - title: 47 CFR § 54.403(a)(2)(i)-(iii), (v)
+      href: https://www.law.cornell.edu/cfr/text/47/54.403#a_2
+    - title: 77 FR 12967, federal Lifeline base support
+      href: https://www.govinfo.gov/content/pkg/FR-2012-03-02/pdf/2012-4978.pdf#page=16
+    - title: FCC DA 12-689, carrier election and mandatory flat-rate implementation
+      href: https://docs.fcc.gov/public/attachments/DA-12-689A1.pdf#page=2

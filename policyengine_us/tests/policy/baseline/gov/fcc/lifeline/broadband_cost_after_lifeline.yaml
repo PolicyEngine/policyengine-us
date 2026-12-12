@@ -10,3 +10,14 @@
     lifeline: 9.25
   output:
     broadband_cost_after_lifeline: 0.75
+
+- name: Lifeline on standalone voice leaves the separate broadband bill intact
+  period: 2026
+  input:
+    state_code: GA
+    is_lifeline_eligible: true
+    lifeline_service_type: STANDALONE_VOICE
+    phone_cost: 500
+    broadband_cost: 200
+  output:
+    broadband_cost_after_lifeline: 200
