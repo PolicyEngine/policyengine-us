@@ -1,0 +1,176 @@
+- name: Georgia permits both married parents when the designated principal earner works exactly 100 hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, monthly_hours_worked: 140}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 100}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 22, ga_medicaid_principal_earner_id: 22}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Grandparents claiming a child whose mother lives with them cannot also claim caretaker coverage
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 54, person_id: 11, employment_income: 6_500, tax_unit_role_input: HEAD}
+      grandfather: {age: 53, person_id: 12, tax_unit_role_input: SPOUSE}
+      mother: {age: 29, person_id: 21, parent_1_id: 11, parent_2_id: 12, employment_income: 5_500, tax_unit_role_input: HEAD}
+      child: {age: 8, person_id: 31, parent_1_id: 21, parent_2_id: 22, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      grandparents: {members: [grandmother, grandfather]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      grandparents: {members: [grandmother, grandfather, child], filing_status: JOINT}
+      mother: {members: [mother], filing_status: SINGLE}
+    households:
+      home: {members: [grandmother, grandfather, mother, child], state_code: GA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [false, false, true, false]
+    ga_medicaid_parent_deprivation_eligible: [false, false, true, false]
+    is_parent_for_medicaid_nfc: [false, false, true, false]
+    medicaid_category: [NONE, NONE, NONE, OLDER_CHILD]
+
+- name: A grandmother caring for her grandchild when both parents are absent can qualify
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 54, person_id: 11, employment_income: 5_000, tax_unit_role_input: HEAD}
+      child: {age: 8, person_id: 31, parent_1_id: 21, parent_2_id: 22, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: GA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, false]
+    ga_medicaid_parent_deprivation_eligible: [true, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+- name: Georgia excludes the two parents when the designated principal earner works above 100 hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, monthly_hours_worked: 101}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 20}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 22, ga_medicaid_principal_earner_id: 11}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Georgia admits an unlinked two-filer family if both parents are below the hours limit.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, monthly_hours_worked: 70}
+      person2: {age: 37, monthly_hours_worked: 90}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD]
+
+- name: Georgia qualifies a two-parent family through incapacity even if both work over 100 hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, monthly_hours_worked: 140, ga_medicaid_parent_is_incapacitated: true}
+      person2: {age: 37, monthly_hours_worked: 150}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Georgia recognizes a named absent parent despite the caretaker's working spouse.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, monthly_hours_worked: 200}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 160}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 33}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Georgia uses usual weekly hours when a family reports no monthly figure.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, weekly_hours_worked_before_lsr: 40}
+      person2: {age: 37, weekly_hours_worked_before_lsr: 30}
+      person3: {age: 8}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Georgia does not infer unemployment from missing hours of a parent who reports earnings.
+  period: 2026
+  input:
+    people:
+      person1: {age: 39, person_id: 11, employment_income: 7_000}
+      person2: {age: 37, person_id: 22, monthly_hours_worked: 20}
+      person3: {age: 8, parent_1_id: 11, parent_2_id: 22, ga_medicaid_principal_earner_id: 11}
+    tax_units:
+      family: {members: [person1, person2, person3]}
+    households:
+      home: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Co-resident Georgia parents on separate returns qualify while an unrelated housemate does not
+  period: 2026
+  input:
+    people:
+      parent1: {age: 39, person_id: 11, tax_unit_role_input: HEAD, monthly_hours_worked: 70}
+      parent2: {age: 37, person_id: 22, tax_unit_role_input: HEAD, monthly_hours_worked: 90}
+      child: {age: 8, parent_1_id: 11, parent_2_id: 22, tax_unit_role_input: DEPENDENT}
+      housemate: {age: 34, tax_unit_role_input: HEAD}
+    tax_units:
+      first: {members: [parent1, child], filing_status: SEPARATE, cohabitating_spouses: true}
+      second: {members: [parent2], filing_status: SEPARATE, cohabitating_spouses: true}
+      other: {members: [housemate]}
+    marital_units:
+      parents: {members: [parent1, parent2]}
+      child: {members: [child]}
+      housemate: {members: [housemate]}
+    households:
+      home: {members: [parent1, parent2, child, housemate], state_code: GA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, true, false, false]
+    ga_medicaid_parent_deprivation_eligible: [true, true, false, false]
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD, NONE]
+
+- name: A Georgia parent and co-resident spouse on another return care for a child whose other parent is absent
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 11, tax_unit_role_input: HEAD}
+      spouse: {age: 44, person_id: 22, tax_unit_role_input: HEAD}
+      child: {age: 7, parent_1_id: 11, parent_2_id: 33, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      first: {members: [parent, child], filing_status: SEPARATE, cohabitating_spouses: true}
+      second: {members: [spouse], filing_status: SEPARATE, cohabitating_spouses: true}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]

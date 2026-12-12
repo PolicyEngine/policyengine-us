@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dch.medicaid._caretakers import (
+    ga_medicaid_caretakers_of,
+)
 
 
 class is_medicaid_caretaker_of_dependent_child(Variable):
@@ -42,4 +45,14 @@ class is_medicaid_caretaker_of_dependent_child(Variable):
         # A person claimed as a tax dependent is not the caretaker filer,
         # even if the spouse-inference formula ranks an adult dependent as
         # the tax-unit spouse.
-        return is_head_or_spouse & ~is_dependent & has_dependent_child_in_tax_unit
+        tax_unit_caretaker = (
+            is_head_or_spouse & ~is_dependent & has_dependent_child_in_tax_unit
+        )
+        ga = person.household("state_code", period) == StateCode.GA
+        if not ga.any():
+            return tax_unit_caretaker
+        return where(
+            ga,
+            ga_medicaid_caretakers_of(person, period, is_dependent_child),
+            tax_unit_caretaker,
+        )

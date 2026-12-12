@@ -1,0 +1,10 @@
+description: Georgia considers the principal-earning parent unemployed through this number of hours worked per month for parent and caretaker Medicaid.
+values:
+  2014-01-01: 100
+metadata:
+  unit: hour
+  period: month
+  label: Georgia Medicaid principal earner maximum monthly hours
+  reference:
+    - title: Georgia Medicaid State Plan Amendment GA-13-0020-MM1, S25
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
