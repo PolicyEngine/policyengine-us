@@ -1,56 +1,98 @@
-- name: May 4 and May 5 ORR cohorts have different windows in the fifth month
+# WAC 388-466-0120(5), (8) and 45 CFR 400.220(b), modeled monthly.
+# Count a month if its first day is in [ORR eligibility, eligibility + N months).
+- name: Case 1, May 4 and May 5 cohorts both qualify in September but only one in October.
   period: 2025-09
   input:
     people:
-      grandfathered:
+      person1:
         immigration_status:
           2025: REFUGEE
-        wa_rca_orr_eligibility_date: "2025-05-04"
-      shortened_window:
+          2026: REFUGEE
+        orr_eligibility_date: "2025-05-04"
+      person2:
         immigration_status:
           2025: ASYLEE
-        wa_rca_orr_eligibility_date: "2025-05-05"
+          2026: ASYLEE
+        orr_eligibility_date: "2025-05-05"
     households:
       household:
-        members: [grandfathered, shortened_window]
+        members: [person1, person2]
         state_code:
           2025: WA
+          2026: WA
   output:
-    # 90 FR 13370 and WSR 25-08-068. May counts as month one.
-    wa_rca_immigration_window_eligible: [true, false]
+    # 90 FR 13370. May 4 + 12 months = May 4, 2026.
+    # May 5 + 4 months = September 5, 2025. Both first count June 1.
+    wa_rca_immigration_window_eligible:
+      2025-06: [true, true]
+      2025-08: [true, true]
+      2025-09: [true, true]
+      2025-10: [true, false]
+      2026-04: [true, false]
+      2026-05: [true, false]
+      2026-06: [false, false]
 
-- name: August is the fourth and last month for the May 5 cohort
-  period: 2025-08
+- name: Case 2, a June 15 eligibility date gives four payments from July through October.
+  period: 2025-10
   input:
     state_code:
       2025: WA
+    age:
+      2025: 30
     immigration_status:
       2025: REFUGEE
-    wa_rca_orr_eligibility_date: "2025-05-05"
+    orr_eligibility_date: "2025-06-15"
   output:
-    wa_rca_immigration_window_eligible: true
+    # 90 FR 13370. June 15 + 4 months = October 15.
+    # May 1 and June 1 precede eligibility. November 1 is too late.
+    wa_rca_immigration_window_eligible:
+      2025-05: false
+      2025-06: false
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+      2025-11: false
+      2025-12: false
+    # WAC 388-478-0020. One adult, $450 standard - $0 income = $450.
+    wa_rca:
+      2025-06: 0
+      2025-07: 450
+      2025-10: 450
+      2025-11: 0
+      2025-12: 0
 
-- name: December 31 cohort runs out in March while January 1 cohort is eligible in April
+- name: Case 3, December 31 and January 1 cohorts both qualify in April but only one in May.
   period: 2026-04
   input:
     people:
-      december_cohort:
+      person1:
         immigration_status:
+          2025: REFUGEE
           2026: REFUGEE
-        wa_rca_orr_eligibility_date: "2025-12-31"
-      january_cohort:
+        orr_eligibility_date: "2025-12-31"
+      person2:
         immigration_status:
+          2025: REFUGEE
           2026: REFUGEE
-        wa_rca_orr_eligibility_date: "2026-01-01"
+        orr_eligibility_date: "2026-01-01"
     households:
       household:
-        members: [december_cohort, january_cohort]
+        members: [person1, person2]
         state_code:
+          2025: WA
           2026: WA
   output:
-    wa_rca_immigration_window_eligible: [false, true]
+    # 90 FR 13370. The four month starts after December 31 run from January 1 to April 1.
+    # 91 FR 43107 as corrected by 91 FR 62534 gives January 1 twelve months.
+    wa_rca_immigration_window_eligible:
+      2025-12: [false, false]
+      2026-01: [true, true]
+      2026-03: [true, true]
+      2026-04: [true, true]
+      2026-05: [false, true]
 
-- name: October correction gives the January 2026 cohort twelve calendar months
+- name: Case 4, the corrected January 1 window includes December and excludes the anniversary.
   period: 2026-12
   input:
     state_code:
@@ -59,16 +101,16 @@
     immigration_status:
       2026: REFUGEE
       2027: REFUGEE
-    wa_rca_orr_eligibility_date: "2026-01-01"
+    orr_eligibility_date: "2026-01-01"
   output:
-    # 91 FR 62534 corrects 91 FR 43107 to 12 months for this cohort.
-    # June is inside the expanded window for possible retroactive payment.
+    # 91 FR 43107 and 62534. January 1, 2026 + 12 months = January 1, 2027.
+    # June is within the period for possible retroactive payment.
     wa_rca_immigration_window_eligible:
       2026-06: true
       2026-12: true
       2027-01: false
 
-- name: October is outside the four-month window for an estimated June eligibility date
+- name: Case 5, a September 2024 estimate keeps the twelve-month limit throughout 2025.
   period: 2025-10
   input:
     state_code:
@@ -76,11 +118,15 @@
     immigration_status:
       2025: REFUGEE
     years_since_us_entry:
-      2025: 0.325  # About 119 days before October 1, placing eligibility in June.
+      2025: 0.325
   output:
-    wa_rca_immigration_window_eligible: false
+    # January 1 less 0.325 * 365.25 days (119) = September 4, 2024.
+    # 87 FR 17312. September 1, 2025 precedes the anniversary, October 1 does not.
+    wa_rca_immigration_window_eligible:
+      2025-09: true
+      2025-10: false
 
-- name: June 2025 cohort has expired by December when elapsed years are supplied
+- name: Case 6, a half-year estimate in January 2025 expires before August.
   period: 2025-12
   input:
     state_code:
@@ -92,5 +138,72 @@
     years_since_us_entry:
       2025: 0.5
   output:
-    wa_rca_immigration_window_eligible: false
+    # January 1 less 183 days = July 2, 2024. Under 87 FR 17312 the
+    # last covered first day is July 1, 2025. No RCA is due in December.
+    wa_rca_immigration_window_eligible:
+      2025-07: true
+      2025-08: false
+      2025-12: false
     wa_rca: 0
+
+- name: Case 7, only the October 1 cohort qualifies in the ninth month.
+  period: 2022-06
+  input:
+    people:
+      person1:
+        immigration_status:
+          2022: REFUGEE
+        orr_eligibility_date: "2021-09-30"
+      person2:
+        immigration_status:
+          2022: REFUGEE
+        orr_eligibility_date: "2021-10-01"
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2022: WA
+  output:
+    # 87 FR 17312. September 30 + 8 months = May 30, 2022.
+    # October 1 + 12 months = October 1, 2022. June 1 is month nine for both.
+    wa_rca_immigration_window_eligible:
+      2022-05: [true, true]
+      2022-06: [false, true]
+      2022-09: [false, true]
+      2022-10: [false, false]
+
+- name: Case 8, estimated four-month windows do not restart during 2026.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        immigration_status:
+          2026: REFUGEE
+        years_since_us_entry:
+          2026: 0.25
+      person2:
+        immigration_status:
+          2026: REFUGEE
+        years_since_us_entry:
+          2026: 0.5
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: WA
+  output:
+    # January 1 less 91 or 183 days gives October 2 or July 2, 2025.
+    # Adding 4 months (90 FR 13370) gives February 2, 2026 or November 2, 2025.
+    wa_rca_immigration_window_eligible:
+      2026-01: [true, false]
+      2026-02: [true, false]
+      2026-03: [false, false]
+      2026-04: [false, false]
+      2026-05: [false, false]
+      2026-06: [false, false]
+      2026-07: [false, false]
+      2026-08: [false, false]
+      2026-09: [false, false]
+      2026-10: [false, false]
+      2026-11: [false, false]
+      2026-12: [false, false]
