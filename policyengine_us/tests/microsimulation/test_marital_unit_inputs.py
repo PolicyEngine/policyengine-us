@@ -659,3 +659,32 @@ def test_undated_role_inputs_set_units_for_the_default_input_year():
     sim = Simulation(situation={"people": people}, default_input_period=2024)
     assert len(set(sim.marital_unit.members_entity_id.tolist())) == 3
     assert sim.calculate("is_tax_unit_spouse", 2026).tolist() == [False, True, False]
+
+
+@pytest.mark.parametrize("own_age", [{}, {"age": {"2026": 40}}, {"age": 40}])
+@pytest.mark.parametrize(
+    "youngest, oldest, couple",
+    [(22, 23, False), (30, 35, True), (22, 35, False)],
+    ids=["student's ages", "older ages", "both"],
+)
+def test_an_axis_on_age_decides_who_can_be_a_spouse(youngest, oldest, couple, own_age):
+    # A full-time student under 24 can be the parent's qualifying child.
+    axis = {
+        "name": "age",
+        "index": 1,
+        "period": "2026",
+        "min": youngest,
+        "max": oldest,
+        "count": 2,
+    }
+    situation = {
+        "people": {
+            "parent": {"age": {"2026": 45}},
+            "other": {**own_age, "is_full_time_student": {"2026": True}},
+        },
+        "axes": [[axis]],
+    }
+    before = deepcopy(situation["people"])
+    units = infer_missing_marital_units(situation, "2026", system)["marital_units"]
+    assert len(units) == (1 if couple else 2)
+    assert situation["people"] == before
