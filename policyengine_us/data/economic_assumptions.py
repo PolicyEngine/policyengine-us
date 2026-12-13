@@ -1,11 +1,14 @@
+import pandas as pd
 import yaml
 
 from policyengine_us.data.dataset_schema import (
+    US_ENTITIES,
     USSingleYearDataset,
     USMultiYearDataset,
 )
 from policyengine_us.tools.per_capita_uprating import (
     DERIVED_FROM,
+    PER_CAPITA_SUFFIX,
     check_no_scoring_only_uprating,
     check_per_capita_series_is_current,
     is_national_total_path,
@@ -13,10 +16,13 @@ from policyengine_us.tools.per_capita_uprating import (
 )
 
 # The default end year for dataset extension is derived at runtime from
-# the CPI-U parameter YAML (gov.bls.cpi.cpi_u).  When the CPI-U YAML
+# the shipped CPI-U parameter YAML (gov.bls.cpi.cpi_u).  When the CPI-U YAML
 # is updated with new projection years, datasets will automatically
 # extend to match — no hardcoded year constant to maintain.
 CPI_U_PARAM_PATH = "gov.bls.cpi.cpi_u"
+# Storage continues at most this many years past the requested end year to
+# reach the end of a zero in an uprating index (see ``_storage_plan``).
+_MAX_YEARS_PAST_END = 10
 DEFAULT_MICRODATA_UPRATING = (
     "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 )
@@ -36,6 +42,15 @@ _EXACT_YEAR_COLA_OVERRIDES = (
 # enrollment and weighting, so generated future years drop them to force
 # recomputation rather than silently carrying base-year values forward.
 _EXACT_YEAR_DERIVED_COLUMNS = ("medicaid_slcsp_relative_cost_index",)
+
+# Core's population columns also have to survive taking a single year or
+# partitioning the dataset by household.
+_STRUCTURAL_COLUMNS = {
+    "role",
+    *(f"{entity}_id" for entity in US_ENTITIES),
+    *(f"person_{group}_id" for group in US_ENTITIES if group != "person"),
+    *(f"person_{group}_role" for group in US_ENTITIES if group != "person"),
+}
 
 MICRODATA_UPRATING_OVERRIDES = {
     "american_opportunity_credit": DEFAULT_MICRODATA_UPRATING,
@@ -95,10 +110,21 @@ def get_parameter_last_year(parameter) -> int:
     return int(date_keys[-1][:4])
 
 
-def _get_default_end_year(system) -> int:
-    """Derive the default end year from the CPI-U parameter's YAML."""
-    cpi_u = _resolve_parameter(system.parameters, CPI_U_PARAM_PATH)
-    return get_parameter_last_year(cpi_u)
+def _get_default_end_year(system=None) -> int:
+    """Derive the default end year from the shipped CPI-U parameter's YAML.
+
+    The horizon is the last year the shipped ``gov.bls.cpi.cpi_u`` file
+    covers, whatever CPI-U node ``system`` holds, so ``system`` is not read.
+    A reform can replace that node with an in-memory ``Parameter``, which
+    has no file, with one read from another YAML file, or remove it; none
+    of these moves the horizon. The system's own CPI-U values still drive
+    growth.
+    """
+    from policyengine_us.system import system as default_system
+
+    return get_parameter_last_year(
+        _resolve_parameter(default_system.parameters, CPI_U_PARAM_PATH)
+    )
 
 
 def extend_single_year_dataset(
@@ -114,7 +140,13 @@ def extend_single_year_dataset(
     tree.
 
     If ``end_year`` is not provided, it defaults to the latest year
-    covered by the CPI-U parameter (gov.bls.cpi.cpi_u).
+    covered by the shipped CPI-U parameter file (gov.bls.cpi.cpi_u). Years
+    past ``end_year`` can be stored when an uprating index is zero in
+    ``end_year`` and nonzero within ten years. Added years hold structural
+    columns and age input data, including the sources US Microsimulation
+    moves or backfills onto inputs, just as requested years do. Other
+    non-structural formula columns are left to their formulas. Each index
+    can stop storage for its own columns (``_storage_plan``).
 
     Variables without an uprating parameter are carried forward unchanged,
     except the four component COLA overrides and ``ss_calculator_cola_override``
@@ -130,20 +162,24 @@ def extend_single_year_dataset(
         system = _system
 
     if end_year is None:
-        end_year = _get_default_end_year(system)
+        end_year = _get_default_end_year()
 
     start_year = int(dataset.time_period)
     if end_year < start_year:
         raise ValueError(
             f"end_year ({end_year}) must be >= dataset base year ({start_year})."
         )
+    added_years = _storage_plan(dataset, end_year, system)
     # Copy the base year too, so the returned multi-year dataset never
     # holds the caller's DataFrames directly. ``deep=False`` shares
     # base-year buffers under pandas copy-on-write; uprating's whole-column
     # assignments then materialize only the columns they replace.
     datasets = [dataset.copy(deep=False)]
-    for year in range(start_year + 1, end_year + 1):
-        next_year = dataset.copy(deep=False)
+    for year in range(start_year + 1, max(added_years, default=end_year) + 1):
+        if year in added_years:
+            next_year = _only_columns(dataset, added_years[year])
+        else:
+            next_year = dataset.copy(deep=False)
         next_year.time_period = str(year)
         for name in _EXACT_YEAR_COLA_OVERRIDES:
             if name in next_year.person:
@@ -176,17 +212,22 @@ def _apply_uprating(
         dataset = dataset.copy()
 
     years = sorted(dataset.datasets.keys())
-    for year in years:
-        if year == years[0]:
+    for index, year in enumerate(years):
+        if index == 0:
             continue
         current = dataset.datasets[year]
         previous = dataset.datasets[year - 1]
-        _apply_single_year_uprating(current, previous, system)
+        _apply_single_year_uprating(
+            current,
+            previous,
+            system,
+            history=[dataset.datasets[earlier] for earlier in years[:index]],
+        )
 
     return dataset
 
 
-def _apply_single_year_uprating(current, previous, system):
+def _apply_single_year_uprating(current, previous, system, history=None):
     """Apply multiplicative uprating from previous year to current year.
 
     For each variable column in each entity DataFrame, looks up its
@@ -194,10 +235,22 @@ def _apply_single_year_uprating(current, previous, system):
     variables cannot use Core variable-level uprating, so their dataset-only
     upraters live in ``MICRODATA_UPRATING_OVERRIDES`` instead.
 
-    Variables without an uprating parameter (or whose uprating parameter
-    evaluates to 0 for the previous year) are left unchanged and carry the
-    base-year values forward.
+    Variables without an uprating parameter are left unchanged and carry the
+    base-year values forward. No growth is defined from a zero index: while
+    the index stays at zero the previous year's values carry, so a series a
+    reform zeroes keeps its columns at zero. When the index is nonzero
+    again, the column grows from the latest earlier year at which the index
+    was nonzero, as core uprates a stored input from that input's own year.
+    If the index has been zero since the earliest year in ``history``, the
+    previous year's values carry. ``history`` lists the aged frames up to
+    and including ``previous``, oldest first; ``_apply_uprating`` passes
+    every earlier year. It defaults to ``previous`` alone, so a caller that
+    chains years itself must pass it for a zero to recover. Core ages the
+    years after the stored ones, so ``extend_single_year_dataset`` stores
+    years through the end of a zero in the last requested year
+    (``_storage_plan``). Only the columns ``current`` holds are aged.
     """
+    history = (previous,) if history is None else history
     current_year = int(current.time_period)
     previous_year = int(previous.time_period)
     current_period = f"{current_year}-01-01"
@@ -207,18 +260,7 @@ def _apply_single_year_uprating(current, previous, system):
         current.table_names, current.tables, previous.tables
     ):
         for col in current_df.columns:
-            if col not in system.variables:
-                continue
-            var = system.variables[col]
-            uprating_path = MICRODATA_UPRATING_OVERRIDES.get(col) or getattr(
-                var, "uprating", None
-            )
-            if uprating_path is None:
-                continue
-
-            param = _resolve_uprating_parameter(
-                system.parameters, uprating_path, user=f"Dataset column {col}"
-            )
+            param = _uprating_parameter(col, system)
             if param is None:
                 continue
 
@@ -230,7 +272,30 @@ def _apply_single_year_uprating(current, previous, system):
                     )
             prev_val = param(previous_period)
             curr_val = param(current_period)
+            if prev_val is None or curr_val is None:
+                # An undefined uprating series (a reform can end one with
+                # None) has no growth to apply. Carrying the column forward
+                # would quietly freeze it, so refuse instead.
+                raise ValueError(
+                    f"Cannot age {col} from {previous_year} to {current_year}: "
+                    f"its uprating parameter {param.name} is undefined at "
+                    f"{previous_period if prev_val is None else current_period}."
+                )
             if prev_val == 0:
+                # No growth is defined from zero. The frame still holds the
+                # base year's values, which a reform that zeroed the series
+                # ended, so carry the previous year's while the zero lasts,
+                # and grow from the last nonzero year once it ends.
+                anchor = None if curr_val == 0 else _recovery_anchor(param, history)
+                if anchor is None:
+                    current_df[col] = prev_df[col]
+                    continue
+                anchor_frame, anchor_val = anchor
+                anchor_df = anchor_frame.tables[
+                    anchor_frame.table_names.index(table_name)
+                ]
+                # Whole-column assignment, as below.
+                current_df[col] = anchor_df[col] * (curr_val / anchor_val)
                 continue
 
             factor = curr_val / prev_val
@@ -239,6 +304,156 @@ def _apply_single_year_uprating(current, previous, system):
             # copy-on-write), and assignment replaces just this column in
             # just this year's frame, leaving the shared buffers intact.
             current_df[col] = prev_df[col] * factor
+
+
+def _uprating_parameter(column, system):
+    """The parameter that ages ``column``, or None if nothing ages it.
+
+    The index comes from ``MICRODATA_UPRATING_OVERRIDES`` first and from the
+    column's variable ``uprating`` otherwise, with a national total resolved
+    to its per-capita series (``_resolve_uprating_parameter``). Structural
+    columns keep their base-year values.
+    """
+    if column in _STRUCTURAL_COLUMNS or column not in system.variables:
+        return None
+    uprating_path = MICRODATA_UPRATING_OVERRIDES.get(column) or getattr(
+        system.variables[column], "uprating", None
+    )
+    if uprating_path is None:
+        return None
+    return _resolve_uprating_parameter(
+        system.parameters, uprating_path, user=f"Dataset column {column}"
+    )
+
+
+def _storage_plan(dataset, end_year, system):
+    """Map each year added after ``end_year`` to the columns it stores.
+
+    Core uprates from a column's latest stored input and holds its value if
+    the index was zero there. Store through a zero's recovery so Core has a
+    nonzero anchor. Start with the indices zero in ``end_year`` and check
+    every remaining index in each added year for further zeros.
+
+    Stop storing a column at an undefined index or at the start of a zero
+    that neither recovers by the ten-year limit nor stays zero for good.
+    Earlier stored years remain available to Core. A permanent zero can be
+    stored and needs no further year. Requested years always use the usual
+    aging rules, which raise on undefined indices.
+
+    Added years keep structural columns with their base-year values and
+    carry or age data as in requested years, including sources moved or
+    backfilled onto inputs. Other formula columns are left to their formulas,
+    and their indices play no part in the search.
+    """
+    from policyengine_us.system import _constructor_input_sources
+
+    names = {column for table in dataset.tables for column in table.columns}
+    input_sources = _constructor_input_sources(names)
+    columns = {
+        column
+        for column in names
+        if column not in _EXACT_YEAR_DERIVED_COLUMNS
+        and (
+            column in _STRUCTURAL_COLUMNS
+            or column not in system.variables
+            or column in input_sources
+            or system.variables[column].is_input_variable()
+        )
+    }
+    indices = {}
+    for column in columns:
+        try:
+            param = _uprating_parameter(column, system)
+        except ValueError:
+            # A column whose index cannot be resolved fails when it is aged.
+            continue
+        if param is not None:
+            _, indexed_columns = indices.setdefault(id(param), (param, set()))
+            indexed_columns.add(column)
+
+    added_years = {}
+    limit = end_year + _MAX_YEARS_PAST_END
+    last_year = end_year
+    year = end_year
+    while year <= last_year:
+        blocked = []
+        for key, (param, indexed_columns) in indices.items():
+            value = param(f"{year}-01-01")
+            if value == 0:
+                recovery = _first_nonzero_year_after(param, year, limit)
+                if recovery is not None:
+                    last_year = max(last_year, recovery)
+                    continue
+                if _zero_for_good(param, year):
+                    continue
+            elif value is not None:
+                continue
+            blocked.append(key)
+            columns.difference_update(indexed_columns)
+        for key in blocked:
+            del indices[key]
+        if year > end_year:
+            added_years[year] = frozenset(columns)
+        year += 1
+    return added_years
+
+
+def _only_columns(dataset, columns):
+    """A copy of ``dataset`` that holds only ``columns``, each table with
+    its rows. A table that holds none of them is left empty, so saving the
+    dataset skips it."""
+    tables = {}
+    for name, table in zip(dataset.table_names, dataset.tables):
+        kept = [column for column in table.columns if column in columns]
+        tables[name] = table[kept] if kept else pd.DataFrame()
+    return USSingleYearDataset(**tables, time_period=int(dataset.time_period))
+
+
+def _zero_for_good(param, year):
+    """Whether ``param``, zero in ``year``, is zero in every later year: in
+    each year through the one after its last listed value, from which its
+    value never changes, with that year at most ``_MAX_YEARS_PAST_END``
+    years after ``year``."""
+    listed = getattr(param, "values_list", None)
+    if not listed:
+        return True
+    last_listed = max(int(entry.instant_str[:4]) for entry in listed)
+    if last_listed + 1 > year + _MAX_YEARS_PAST_END:
+        return False
+    return all(
+        param(f"{later}-01-01") == 0 for later in range(year + 1, last_listed + 2)
+    )
+
+
+def _first_nonzero_year_after(param, year, limit):
+    """The first year after ``year`` whose January 1 value of ``param`` is
+    nonzero, or None.
+
+    The search stops at an undefined value, ``limit``, or the year following
+    ``param``'s last listed value, from which its value never changes.
+    """
+    listed = getattr(param, "values_list", None)
+    if not listed:
+        return None
+    last_listed = max(int(entry.instant_str[:4]) for entry in listed)
+    stop = min(limit, last_listed + 1)
+    for later in range(year + 1, stop + 1):
+        value = param(f"{later}-01-01")
+        if value is None:
+            return None
+        if value != 0:
+            return later
+    return None
+
+
+def _recovery_anchor(param, history):
+    """The latest frame in ``history`` at whose year ``param`` is nonzero,
+    with that value, or None if it is zero at every one of them."""
+    for frame in reversed(history):
+        value = param(f"{int(frame.time_period)}-01-01")
+        if value:
+            return frame, value
+    return None
 
 
 def _resolve_uprating_parameter(parameters, path, user="A dataset column"):
@@ -268,6 +483,20 @@ def _resolve_uprating_parameter(parameters, path, user="A dataset column"):
                 "CountryTaxBenefitSystem, or call add_per_capita_uprating."
             )
         return per_capita
+    if path.endswith(PER_CAPITA_SUFFIX) and is_national_total_path(
+        path[: -len(PER_CAPITA_SUFFIX)], parameters
+    ):
+        # An input already pointed at a derived series. If the total is in
+        # the tree but the series is not, refuse rather than skip the column.
+        series = _resolve_parameter(parameters, path)
+        total = path[: -len(PER_CAPITA_SUFFIX)]
+        if series is None and _resolve_parameter(parameters, total) is not None:
+            raise ValueError(
+                f"{path} is missing from the parameter tree, though {total} is "
+                "in it. Build the system with CountryTaxBenefitSystem, or call "
+                "add_per_capita_uprating."
+            )
+        return series
     return _resolve_parameter(parameters, path)
 
 

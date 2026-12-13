@@ -18,7 +18,7 @@ class state_and_local_sales_tax(Variable):
     reference = (
         # 26 U.S.C. 164(b)(5)(A) (election; actual amount) and (H) (tables
         # plus specified items).
-        "https://www.law.cornell.edu/uscode/text/26/164#b_5",
+        "https://uscode.house.gov/us/usc/t26/s164/#b-5",
         # Instructions for Schedule A, line 5a: actual expenses or the
         # optional sales tax tables, the sales tax deduction worksheet and the
         # married filing separately caution.
