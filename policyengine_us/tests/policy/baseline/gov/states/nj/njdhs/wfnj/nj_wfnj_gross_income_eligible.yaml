@@ -64,3 +64,23 @@
     employment_income_before_lsr: 18_492  # $1,442 plus $99/month
   output:
     nj_wfnj_gross_income_eligible: true
+
+# New Jersey raised its payments and these limits on August 1, 2019.
+- name: Three-person unit at $839 fails the screen in July 2019
+  period: 2019-07
+  input:
+    state_code: NJ
+    spm_unit_size: 3
+    employment_income_before_lsr: 10_068  # $839/month
+  output:
+    # 150% of the $466 payment is $699.
+    nj_wfnj_gross_income_eligible: false
+
+- name: Three-person unit at $839 passes the screen in August 2019
+  period: 2019-08
+  input:
+    state_code: NJ
+    spm_unit_size: 3
+    employment_income_before_lsr: 10_068  # $839/month
+  output:
+    nj_wfnj_gross_income_eligible: true
