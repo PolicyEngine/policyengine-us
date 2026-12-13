@@ -14,7 +14,7 @@ class cdcc_treated_as_unmarried(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/21#e_4",
+        "https://uscode.house.gov/us/usc/t26/s21/#e-4",
         "https://www.law.cornell.edu/uscode/text/26/129#a_2_C",
     )
 
