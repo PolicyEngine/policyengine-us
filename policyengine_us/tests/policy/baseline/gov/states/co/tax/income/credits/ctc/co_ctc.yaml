@@ -431,3 +431,125 @@
     age: 5
   output:
     co_ctc: 600
+
+# Colorado DOR's November 2026 Child Tax Credit guidance gives the
+# per-child amounts and inclusive AGI limits for these cases.
+# https://tax.colorado.gov/sites/default/files/2026-11/ITT_Child_Tax_Credit_Nov_2026.pdf#page=3
+- name: 2026 single filer at $26,500 receives the full credit
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SINGLE
+        adjusted_gross_income: 26_500
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    co_ctc: 1_200
+
+- name: 2026 head of household at $52,000 receives the middle-tier credit
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 52_000
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    co_ctc: 600
+
+- name: 2026 married separate filer at $79,000 and $79,001
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, child], filing_status: SEPARATE}
+    households:
+      home: {members: [parent, child], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: 79_000
+          max: 79_001
+          count: 2
+  output:
+    co_ctc: [200, 0]
+
+- name: 2026 surviving spouse at $27,000 receives the full credit
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SURVIVING_SPOUSE
+        adjusted_gross_income: 27_000
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    co_ctc: 1_200
+
+- name: 2026 joint filers at $37,000 receive the full credit
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      spouse: {age: 34}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        adjusted_gross_income: 37_000
+    households:
+      home: {members: [parent, spouse, child], state_code: CO}
+  output:
+    co_ctc: 1_200
+
+- name: 2026 joint filers at $62,000 receive the middle-tier credit
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      spouse: {age: 34}
+      child: {age: 4}
+    tax_units:
+      unit:
+        members: [parent, spouse, child]
+        filing_status: JOINT
+        adjusted_gross_income: 62_000
+    households:
+      home: {members: [parent, spouse, child], state_code: CO}
+  output:
+    co_ctc: 600
+
+- name: 2026 joint filers at $89,000 and $89,001
+  period: 2026
+  input:
+    people:
+      parent: {age: 32}
+      spouse: {age: 34}
+      child: {age: 4}
+    tax_units:
+      unit: {members: [parent, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse, child], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: 89_000
+          max: 89_001
+          count: 2
+  output:
+    co_ctc: [200, 0]

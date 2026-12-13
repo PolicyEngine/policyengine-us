@@ -28,8 +28,10 @@ class medicaid_ltss_countable_income(Variable):
         uses_couple_budget = (
             person("medicaid_ltss_assistance_unit_size", period) == 2
         ) & ((state == states.DE) | (state == states.TX))
-        return where(
+        computed = where(
             uses_couple_budget,
             person("medicaid_ltss_couple_countable_income", period),
             person("medicaid_ltss_individual_countable_income", period),
         )
+        override = person("medicaid_ltss_countable_income_override", period)
+        return where(override >= 0, override, computed)

@@ -51,7 +51,7 @@ class min_head_spouse_earned(Variable):
     label = "Lesser of head and spouse's CDCC earned income"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21#d"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/#d"
 
     def formula(tax_unit, period, parameters):
         return lesser_head_spouse_earned(

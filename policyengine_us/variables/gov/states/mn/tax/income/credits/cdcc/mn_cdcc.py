@@ -7,6 +7,11 @@ class mn_cdcc(Variable):
     label = "Minnesota child and dependent care expense credit"
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "Starting in 2026, the phaseout reduces the calculated credit. "
+        "Through 2025, the phaseout reduced a fixed cap determined by the number "
+        "of qualifying individuals."
+    )
     reference = (
         "https://www.revisor.mn.gov/statutes/2017/cite/290.067#stat.290.067.1",
         "https://www.revisor.mn.gov/laws/2017/1/1/",
@@ -15,6 +20,7 @@ class mn_cdcc(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_20.pdf#page=3",
         "https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1cd_22_0.pdf",
+        "https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1",
     )
     defined_for = "mn_cdcc_eligible"
 
@@ -39,10 +45,16 @@ class mn_cdcc(Variable):
         # calculate pre-phaseout credit amount
         # Line 5
         agi = tax_unit("adjusted_gross_income", period)
-        # Line 7
-        pre_phaseout_amount = capped_expenses * p.expense_fraction.calc(agi)
-        # calculate post-phaseout credit amount
-        # Line 8
+        # Schedule M1CD Table 3 and Minn. Stat. §290.067, subd. 1b:
+        # the percentage falls only when AGI exceeds a cutoff.
+        pre_phaseout_amount = capped_expenses * p.expense_fraction.calc(agi, right=True)
+
+        if p.phaseout_reduces_credit:
+            # Minn. Stat. §290.067, subd. 1(a), effective in 2026.
+            reduction = max_(0, agi - p.phaseout_threshold) * p.phaseout_rate
+            return max_(0, pre_phaseout_amount - reduction)
+
+        # Through 2025, excess AGI reduces the fixed cap on the credit.
         phaseout_amount = tax_unit("mn_cdcc_phase_out", period)
         smaller_of_expenses_and_reduced_credit = min_(
             pre_phaseout_amount, phaseout_amount

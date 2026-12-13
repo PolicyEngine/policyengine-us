@@ -28,7 +28,7 @@ class ia_itemized_deductions_reduction(Variable):
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
-        sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        sales_taxes = tax_unit("state_and_local_sales_tax", period)
         iowa_income_tax = where(
             income_taxes >= sales_taxes,
             add(tax_unit, period, ["ia_withheld_income_tax"]),

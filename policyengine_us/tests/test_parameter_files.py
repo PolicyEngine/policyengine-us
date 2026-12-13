@@ -248,3 +248,20 @@ def test_mi_2026_income_tax_rate_uses_official_annual_determination():
     assert parameter["metadata"]["reference"][-1]["href"].endswith(
         "425-income-tax-rate-for-individuals-and-fiduciaries-in-2026-tax-year"
     )
+
+
+def test_mt_capital_gains_thresholds_follow_hb_337():
+    path = PARAMETERS_DIR / "gov/states/mt/tax/income/main/capital_gains/threshold.yaml"
+    thresholds = yaml.safe_load(path.read_text())
+
+    # HB 337 secs. 1(2) and 2(2) set the thresholds for 2026 and 2027.
+    expected_thresholds = {
+        "JOINT": (95_000, 130_000),
+        "HEAD_OF_HOUSEHOLD": (71_250, 97_500),
+        "SURVIVING_SPOUSE": (95_000, 130_000),
+        "SINGLE": (47_500, 65_000),
+        "SEPARATE": (47_500, 65_000),
+    }
+    for status, expected in expected_thresholds.items():
+        values = thresholds[status]
+        assert (values[date(2026, 1, 1)], values[date(2027, 1, 1)]) == expected, status
