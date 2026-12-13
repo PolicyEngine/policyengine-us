@@ -18,7 +18,7 @@ class is_ssi_ineligible_child(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.1160#p-416.1160(d)",
         "https://www.ecfr.gov/current/title-20/section-416.1856",
-        "https://www.law.cornell.edu/uscode/text/42/1382c#c",
+        "https://uscode.house.gov/us/usc/t42/s1382c/#c",
         "https://secure.ssa.gov/poms.nsf/lnx/0501310115",
     )
 
