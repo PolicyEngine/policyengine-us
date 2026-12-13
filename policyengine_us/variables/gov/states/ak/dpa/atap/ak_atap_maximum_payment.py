@@ -8,7 +8,7 @@ class ak_atap_maximum_payment(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.akleg.gov/basis/aac.asp#7.45.523",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.523&secEnd=7.45.523",
         # PDF pages 2-3
         "http://dpaweb.hss.state.ak.us/POLICY/PDF/TA-Standards.pdf#page=2",
     )

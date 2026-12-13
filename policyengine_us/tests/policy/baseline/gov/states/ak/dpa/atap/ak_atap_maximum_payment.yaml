@@ -1,6 +1,6 @@
 # Unit tests for Alaska ATAP maximum payment
 # 7 AAC 45.523 - Maximum payment levels
-# https://www.akleg.gov/basis/aac.asp#7.45.523
+# https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.523&secEnd=7.45.523
 # Adult-included: $821 base + $102 per member above size 2
 
 - name: Family size 1 (1 adult, 0 dependents)

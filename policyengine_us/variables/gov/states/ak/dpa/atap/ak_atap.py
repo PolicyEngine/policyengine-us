@@ -9,7 +9,7 @@ class ak_atap(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/regulations/alaska/7-AAC-45.525",
-        "https://www.akleg.gov/basis/aac.asp#7.45.523",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.523&secEnd=7.45.523",
         "https://www.akleg.gov/pdf/billfiles/SLAs/SLA%202002/CH%2069%20SLA%202002.pdf#page=13",
     )
     defined_for = "ak_atap_eligible"

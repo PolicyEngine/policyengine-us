@@ -13,7 +13,7 @@ class ak_atap_assistance_unit_size(Variable):
         "https://health.alaska.gov/en/services/alaska-temporary-assistance/",
         # PDF pages 2-3
         "http://dpaweb.hss.state.ak.us/POLICY/PDF/TA-Standards.pdf#page=2",
-        "https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-260/subpart-A/section-260.30",
+        "https://www.ecfr.gov/current/title-45/section-260.30",
     )
     defined_for = StateCode.AK
 
