@@ -67,7 +67,8 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 38_200
     # 30,000 x 1.303 = 39,090, rounded down to a multiple of $50.
     2026-01-01: 39_050
-    # 30,000 x 1.343 = 40,290, rounded down to a multiple of $50.
+    # Maine's 2027 factor gives $30,000 x 1.343 = $40,290, rounded down
+    # to $40,250 in $50 increments.
     2027-01-01: 40_250
 JOINT:
   values:

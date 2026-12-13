@@ -1,3 +1,58 @@
+## [2.224.9] - 2026-12-13
+
+### Fixed
+
+- Apply Connecticut’s October 2024 Medicaid medically needy income limits for individuals and couples.
+- Apply the standard 10% HUD medical expense deduction threshold from January 1, 2024.
+
+
+## [2.224.8] - 2026-12-13
+
+### Changed
+
+- Run state program tests with households in that state.
+
+
+## [2.224.7] - 2026-12-13
+
+### Changed
+
+- The calendar-date tests no longer need PolicyEngine Core to load impossible dates.
+
+### Fixed
+
+- Correct the Illinois personal exemption for filers whom someone else can claim as dependents.
+
+
+## [2.224.6] - 2026-12-13
+
+### Fixed
+
+- Preserve each person's wages when a household simulation mixes employment income input fields.
+- Apply the published WorkFirst New Jersey TANF applicant income limits, including $839 per month for a three-person assistance unit.
+- Include DACA recipients in Marin County General Relief immigration eligibility from July 2025 and count California CAPI payments as income.
+- Fix Colorado CHP+ expense savings when pregnancy exemptions meet infinite scheduled copays.
+
+
+## [2.224.5] - 2026-12-13
+
+### Changed
+
+- Link Alaska public assistance references to the Alaska Administrative Code on akleg.gov.
+- Link SSA, SNAP, HUD, Pell Grant and other federal benefit references to the official U.S. Code and CFR pages.
+- Link federal income and payroll tax references to the official U.S. Code and CFR pages.
+- Link health program references to the official U.S. Code and CFR pages.
+- Link household input and state program references to the official U.S. Code and CFR pages.
+
+### Fixed
+
+- Correct the Missouri federal income tax deduction cap from $10,000 to $5,000 for single filers, heads of household and qualifying surviving spouses from 2021 onward.
+- Apply Connecticut’s 20% Temporary Family Assistance benefit reduction when monthly earnings equal 171% of the federal poverty guideline.
+- Count short-term disability payments in Mississippi Child Care Payment Program income beginning December 2025.
+- Restore Missouri Supplemental Nursing Care resource limits effective July 2024.
+- Use Wisconsin's January 2022 child care rates for licensed family, licensed group and certified care before October 2025.
+
+
 ## [2.224.4] - 2026-12-13
 
 ### Fixed
