@@ -154,6 +154,10 @@ def _person(h, role, adult_kind=None):
             "age": {YEAR: h["adult_age"]},
             "is_tax_unit_dependent": {YEAR: True},
             "is_in_secondary_school": {YEAR: h["adult_school"]},
+            "is_full_time_student": {YEAR: h["adult_school"]},
+            "mo_tanf_expected_to_complete_secondary_school_before_19": {
+                YEAR: h["adult_school"]
+            },
             "employment_income_before_lsr": {YEAR: 12 * h["adult_earned"]},
             "unemployment_compensation": {YEAR: 12 * h["adult_unearned"]},
             # SSI receipt stays with the household when adult_kind overrides
@@ -532,6 +536,8 @@ def test_default_parent_input_matches_the_pairwise_age_rule():
                 "age": {YEAR: 18},
                 "is_tax_unit_dependent": {YEAR: True},
                 "is_in_secondary_school": {YEAR: True},
+                "is_full_time_student": {YEAR: True},
+                "mo_tanf_expected_to_complete_secondary_school_before_19": {YEAR: True},
             }
         tax_units[f"t{i}"] = {"members": names}
         spm_units[f"s{i}"] = {"members": names}
@@ -599,7 +605,9 @@ def test_known_parent_ids_override_ages_and_stay_within_households():
             "is_tax_unit_dependent": {YEAR: True},
             "mo_tanf_dependent_child": {PERIOD: True},
             "parent_1_id": {YEAR: named_id if slot in ("first", "both") else 0},
+            "mo_tanf_parent_1_is_verified": {YEAR: slot in ("first", "both")},
             "parent_2_id": {YEAR: named_id if slot in ("second", "both") else 0},
+            "mo_tanf_parent_2_is_verified": {YEAR: slot in ("second", "both")},
         }
         members = [head, adult, child]
         tax_units[f"linked{i}_tax"] = {"members": members}
@@ -721,6 +729,10 @@ def test_unknown_parent_ids_reproduce_the_frozen_pre_d1049_rule(explicit_zero_id
                 "is_tax_unit_dependent": {YEAR: role in ("adult", "child")},
                 "own_children_in_household": {YEAR: int(count)},
                 "is_in_secondary_school": {YEAR: bool(role == "adult" and student)},
+                "is_full_time_student": {YEAR: bool(role == "adult" and student)},
+                "mo_tanf_expected_to_complete_secondary_school_before_19": {
+                    YEAR: bool(role == "adult" and student)
+                },
                 "mo_tanf_is_non_parent_caretaker": {
                     YEAR: role in ("head", "spouse") and marked
                 },

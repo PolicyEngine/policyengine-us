@@ -361,7 +361,7 @@ def test_each_household_alone_matches_the_shared_simulation(sim, i):
 @pytest.mark.parametrize("marked", [False, True])
 def test_teen_parent_exemption_is_for_parents_only(marked):
     # 13 CSR 40-2.310(9)(A)6. exempts the earnings of a parent under 19 in
-    # secondary school. Unmarked, the pre-NPCR rule holds; marked as a
+    # full-time secondary school. Unmarked, the pre-NPCR rule holds; marked as a
     # non-parent caretaker, the exemption never applies. Ages 18 and 19 keep
     # the caretaker out of the dependent-child definition, whose student
     # exemption under (9)(A)1. would otherwise also apply.
@@ -372,6 +372,7 @@ def test_teen_parent_exemption_is_for_parents_only(marked):
             "age": {YEAR: age},
             "is_tax_unit_dependent": {YEAR: False},
             "is_in_secondary_school": {YEAR: school},
+            "is_full_time_student": {YEAR: school},
             "employment_income_before_lsr": {YEAR: 6_000},
             "mo_tanf_is_non_parent_caretaker": {YEAR: marked},
         }

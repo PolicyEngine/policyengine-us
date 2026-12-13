@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    linked_parents,
+    tax_unit_parent_paths,
+)
 
 
 class is_mo_tanf_earned_income_exempt(Variable):
@@ -20,27 +24,29 @@ class is_mo_tanf_earned_income_exempt(Variable):
         # here by student status). The six-month calendar-year limitation on
         # this exclusion within the 185% gross income test is not modeled;
         # the exclusion is unlimited in the grant computation.
-        in_secondary_school = person("is_in_secondary_school", period.this_year)
-        student = person("is_full_time_student", period.this_year) | in_secondary_school
+        year = period.this_year
+        in_secondary_school = person("is_in_secondary_school", year)
+        full_time_student = person("is_full_time_student", year)
         dependent_child = person("mo_tanf_dependent_child", period)
-        student_child = dependent_child & student
-        # DSS Manual 0210.015.35.15 also excludes the earnings of a parent
-        # under age 19 who is a full-time student in a secondary school or an
-        # equivalent level of vocational or technical training.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
-        # The exemption is for a parent; a non-parent caretaker relative or
-        # legal guardian does not qualify. A parent claimed as someone else's
-        # tax dependent needs no separate test: under 19 and in secondary
-        # school, they are a dependent child, exempt above.
-        non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
-        parent = (
-            head_or_spouse
-            & ~is_dependent
-            & ~non_parent
-            & person.tax_unit.any(dependent_child)
-        )
+        student_child = dependent_child & (full_time_student | in_secondary_school)
+        # DSS Manual 0210.015.35.15 disregards earnings of a full-time
+        # secondary student under 19 who cares for their own child.
         age = person("monthly_age", period)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        teen_parent_student = parent & (age < p.student) & in_secondary_school
-        return student_child | teen_parent_student
+        teen_student = (age < p.student) & in_secondary_school & full_time_student
+        if not np.any(teen_student):
+            return student_child
+        unknown_child, tax_unit_parent = tax_unit_parent_paths(
+            person, period, dependent_child
+        )
+        presumed_parent = (
+            person("is_tax_unit_head_or_spouse", year)
+            & ~person("is_tax_unit_dependent", year)
+            & unknown_child
+        )
+        parent = (
+            presumed_parent
+            | tax_unit_parent
+            | linked_parents(person, year, dependent_child, same_spm_unit=True)
+        ) & ~person("mo_tanf_is_non_parent_caretaker", year)
+        return student_child | (parent & teen_student)

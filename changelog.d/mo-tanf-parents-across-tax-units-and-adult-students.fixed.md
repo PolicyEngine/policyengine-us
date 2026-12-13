@@ -1,0 +1,1 @@
+Include verified co-resident parents who file separately in Missouri Temporary Assistance, including when a child qualifies later in the year. Apply the caretaker and teen-parent earnings rules across tax units. Count unclaimed 18-year-old secondary students who meet the study and completion requirements and live with a parent or marked caretaker.

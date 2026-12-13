@@ -235,3 +235,41 @@
     mo_tanf_assistance_unit_size: 2
     mo_tanf: 234
 
+
+- name: A verified parent who files separately excludes the child's non-parent caretaker
+  period: 2026-01
+  input:
+    people:
+      grandma:
+        person_id: 11
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+      parent:
+        person_id: 22
+        age: 30
+        is_tax_unit_dependent: false
+      child:
+        person_id: 33
+        age: 5
+        parent_1_id: 22
+        is_tax_unit_dependent: true
+        mo_tanf_parent_1_is_verified: true
+    tax_units:
+      t0:
+        members: [grandma, child]
+      t1:
+        members: [parent]
+    spm_units:
+      s0:
+        members: [grandma, parent, child]
+    households:
+      home:
+        members: [grandma, parent, child]
+        state_code: MO
+  output:
+    # The parent lives with the child and replaces the grandmother in the
+    # cash unit. Appendix B gives $234 for two members at $0 countable income.
+    mo_tanf_non_parent_caretaker: [false, false, false]
+    mo_tanf_is_assistance_unit_member: [false, true, true]
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf: 234
