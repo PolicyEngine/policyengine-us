@@ -1,0 +1,10 @@
+Source: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf
+Retrieved: 2026-12-01
+SHA256 of source: 1149357d9ec2eee0bd86a76aec613d56216bc5b571bd9ffbfcf8b97371b02745
+Extraction: pdftotext -layout, excerpts from PDF pages 279 and 323
+
+PDF page 279, section 4.57
+GC N/A
+
+PDF page 323
+Since a GC child's earnings are not counted when determining eligibility

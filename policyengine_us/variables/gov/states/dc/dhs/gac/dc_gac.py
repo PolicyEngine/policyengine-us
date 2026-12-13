@@ -7,10 +7,13 @@ class dc_gac(Variable):
     label = "DC General Assistance for Children (GAC)"
     unit = USD
     definition_period = MONTH
-    reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a"
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(a)",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-208.04",
+    )
     defined_for = "dc_gac_eligible"
 
     def formula(spm_unit, period, parameters):
         countable_income = spm_unit("dc_gac_countable_income", period)
         standard_payment = spm_unit("dc_gac_standard_payment", period)
-        return max_(standard_payment - countable_income, 0)
+        return np.floor(max_(standard_payment - countable_income, 0))

@@ -1,0 +1,12 @@
+description: DC GAC FY2023 payment level by assistance unit size under the schedule effective October 2022.
+values:
+  2022-10-01: [0, 437, 545, 696, 851, 983, 1155, 1325, 1463, 1612, 1750, 1845, 1986, 2075, 2188, 2273, 2389, 2617, 2679, 2731]
+metadata:
+  unit: list
+  period: month
+  label: DC GAC FY2023 payment level
+  reference:
+    - title: 29 DCMR § 7200.1, adopted rule R0052462
+      href: https://dcregs.dc.gov/Common/DCMR/RuleDetail.aspx?RuleId=R0052462
+    - title: FY2025 final rule, which replaces the FY2023 schedule starting October 2024
+      href: https://dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N142377
