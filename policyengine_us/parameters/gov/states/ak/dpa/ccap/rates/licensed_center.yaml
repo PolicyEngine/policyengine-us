@@ -9,232 +9,327 @@ metadata:
     - ak_ccap_rate_region
     - ak_ccap_age_group
   reference:
-    - title: Alaska CCAP Provider Rate Schedule, pp. 1-4 (Revised December 1, 2021) — Licensed and Military Centers
+    - title: "Alaska CCAP Provider Rate Schedule (December 1, 2021 revision) #page 1-4"
       href: https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1
-    - title: Alaska CCAP Provider Rate Schedule, p. 2 (Revised December 1, 2021) — Licensed and Military Centers
-      href: https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=2
-    - title: Alaska CCAP Provider Rate Schedule, p. 3 (Revised December 1, 2021) — Licensed and Military Centers
-      href: https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=3
-    - title: Alaska CCAP Provider Rate Schedule, p. 4 (Revised December 1, 2021) — Licensed and Military Centers
-      href: https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=4
+    - title: "Alaska CCAP Provider Rate Schedule (July 13, 2026 revision) #page 1-5"
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
+    - title: 7 AAC 41.025(a), Register 260
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164625#page=7
+    - title: Alaska filing notice 2026200112
+      href: https://aws.state.ak.us/OnlinePublicNotices/Notices/View.aspx?id=225602
 
+# 7 AAC 41.025(a) adopts the July 13, 2026 schedule effective December 1, 2026.
 FT_MONTH:
   ALEUTIANS_EAST_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_208
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_107
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 886
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 914
+      2026-12-01: 951
   ALEUTIANS_WEST_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_208
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_107
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 886
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 914
+      2026-12-01: 951
   ANCHORAGE_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 1_135
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_148
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 1_019
+      2026-12-01: 1_150
     SCHOOL_AGE:
       2021-12-01: 884
+      2026-12-01: 919
   BETHEL_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_208
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_107
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 886
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 914
+      2026-12-01: 951
   BRISTOL_BAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_208
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_107
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 886
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 914
+      2026-12-01: 951
   DENALI_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_095
+      2026-12-01: 1_450
     TODDLER:
       2021-12-01: 976
+      2026-12-01: 1_100
     PRESCHOOL:
       2021-12-01: 900
+      2026-12-01: 995
     SCHOOL_AGE:
       2021-12-01: 750
+      2026-12-01: 995
   DILLINGHAM_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_208
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_107
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 975
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 914
   FAIRBANKS_NORTH_STAR_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_342
+      2026-12-01: 1_450
     TODDLER:
       2021-12-01: 1_100
+      2026-12-01: 1_164
     PRESCHOOL:
       2021-12-01: 900
+      2026-12-01: 995
     SCHOOL_AGE:
       2021-12-01: 750
+      2026-12-01: 995
   HAINES_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_162
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_004
+      2026-12-01: 1_175
     PRESCHOOL:
       2021-12-01: 884
+      2026-12-01: 1_042
     SCHOOL_AGE:
       2021-12-01: 1_002
+      2026-12-01: 1_042
   HOONAH_ANGOON_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_162
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_004
+      2026-12-01: 1_175
     PRESCHOOL:
       2021-12-01: 884
+      2026-12-01: 1_042
     SCHOOL_AGE:
       2021-12-01: 1_002
+      2026-12-01: 1_042
   JUNEAU_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_205
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_114
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 1_071
+      2026-12-01: 1_114
     SCHOOL_AGE:
       2021-12-01: 1_002
   KENAI_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 993
+      2026-12-01: 1_150
     TODDLER:
       2021-12-01: 900
+      2026-12-01: 1_150
     PRESCHOOL:
       2021-12-01: 750
+      2026-12-01: 855
     SCHOOL_AGE:
       2021-12-01: 758
+      2026-12-01: 824
   KETCHIKAN_GATEWAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 840
+      2026-12-01: 1_111
     TODDLER:
       2021-12-01: 750
+      2026-12-01: 1_013
     PRESCHOOL:
       2021-12-01: 650
+      2026-12-01: 878
     SCHOOL_AGE:
       2021-12-01: 575
+      2026-12-01: 838
   KODIAK_ISLAND_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_000
+      2026-12-01: 1_113
     TODDLER:
       2021-12-01: 975
+      2026-12-01: 1_150
     PRESCHOOL:
       2021-12-01: 725
+      2026-12-01: 875
     SCHOOL_AGE:
       2021-12-01: 674
+      2026-12-01: 875
   LAKE_AND_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_208
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_107
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 886
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 914
+      2026-12-01: 951
   MATANUSKA_SUSITNA_BOROUGH_AK:
     INFANT:
       2021-12-01: 805
+      2026-12-01: 1_050
     TODDLER:
       2021-12-01: 760
+      2026-12-01: 1_000
     PRESCHOOL:
       2021-12-01: 706
+      2026-12-01: 935
     SCHOOL_AGE:
       2021-12-01: 702
+      2026-12-01: 808
   NOME_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_073
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 995
+      2026-12-01: 1_250
     PRESCHOOL:
       2021-12-01: 905
+      2026-12-01: 1_250
     SCHOOL_AGE:
       2021-12-01: 1_202
+      2026-12-01: 1_250
   NORTH_SLOPE_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_331
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_331
+      2026-12-01: 1_384
     PRESCHOOL:
       2021-12-01: 905
+      2026-12-01: 1_250
     SCHOOL_AGE:
       2021-12-01: 1_202
+      2026-12-01: 1_250
   NORTHWEST_ARCTIC_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_073
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 995
+      2026-12-01: 1_250
     PRESCHOOL:
       2021-12-01: 905
+      2026-12-01: 1_250
     SCHOOL_AGE:
       2021-12-01: 1_202
+      2026-12-01: 1_250
   PETERSBURG_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_162
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_100
+      2026-12-01: 1_175
     PRESCHOOL:
       2021-12-01: 980
+      2026-12-01: 1_042
     SCHOOL_AGE:
       2021-12-01: 1_002
+      2026-12-01: 1_042
   PRINCE_OF_WALES_HYDER_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_210
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_100
+      2026-12-01: 1_175
     PRESCHOOL:
       2021-12-01: 980
+      2026-12-01: 1_042
     SCHOOL_AGE:
       2021-12-01: 1_002
+      2026-12-01: 1_042
   SITKA_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_320
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_182
+      2026-12-01: 1_197
     PRESCHOOL:
       2021-12-01: 945
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 650
+      2026-12-01: 676
   SKAGWAY_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 1_162
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_004
+      2026-12-01: 1_175
     PRESCHOOL:
       2021-12-01: 884
+      2026-12-01: 1_042
     SCHOOL_AGE:
       2021-12-01: 1_002
+      2026-12-01: 1_042
   SOUTHEAST_FAIRBANKS_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_095
+      2026-12-01: 1_450
     TODDLER:
       2021-12-01: 976
+      2026-12-01: 1_100
     PRESCHOOL:
       2021-12-01: 900
+      2026-12-01: 995
     SCHOOL_AGE:
       2021-12-01: 750
+      2026-12-01: 995
   CHUGACH_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_000
@@ -247,256 +342,367 @@ FT_MONTH:
   KUSILVAK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_208
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_107
+      2026-12-01: 1_230
     PRESCHOOL:
       2021-12-01: 886
+      2026-12-01: 1_087
     SCHOOL_AGE:
       2021-12-01: 914
+      2026-12-01: 951
   WRANGELL_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_162
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_004
+      2026-12-01: 1_175
     PRESCHOOL:
       2021-12-01: 884
+      2026-12-01: 1_042
     SCHOOL_AGE:
       2021-12-01: 1_002
+      2026-12-01: 1_042
   YAKUTAT_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 1_162
+      2026-12-01: 1_400
     TODDLER:
       2021-12-01: 1_004
+      2026-12-01: 1_175
     PRESCHOOL:
       2021-12-01: 884
+      2026-12-01: 1_042
     SCHOOL_AGE:
       2021-12-01: 1_002
+      2026-12-01: 1_042
   YUKON_KOYUKUK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 1_095
+      2026-12-01: 1_450
     TODDLER:
       2021-12-01: 976
+      2026-12-01: 1_100
     PRESCHOOL:
       2021-12-01: 900
+      2026-12-01: 995
     SCHOOL_AGE:
       2021-12-01: 750
+      2026-12-01: 995
 PT_MONTH:
   ALEUTIANS_EAST_BOROUGH_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 744
     TODDLER:
       2021-12-01: 551
+      2026-12-01: 744
     PRESCHOOL:
       2021-12-01: 537
+      2026-12-01: 629
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 480
   ALEUTIANS_WEST_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 744
     TODDLER:
       2021-12-01: 551
+      2026-12-01: 744
     PRESCHOOL:
       2021-12-01: 537
+      2026-12-01: 629
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 480
   ANCHORAGE_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 660
+      2026-12-01: 925
     TODDLER:
       2021-12-01: 717
+      2026-12-01: 925
     PRESCHOOL:
       2021-12-01: 574
+      2026-12-01: 770
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 500
   BETHEL_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 744
     TODDLER:
       2021-12-01: 551
+      2026-12-01: 744
     PRESCHOOL:
       2021-12-01: 537
+      2026-12-01: 629
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 480
   BRISTOL_BAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 744
     TODDLER:
       2021-12-01: 551
+      2026-12-01: 744
     PRESCHOOL:
       2021-12-01: 537
+      2026-12-01: 629
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 480
   DENALI_BOROUGH_AK:
     INFANT:
       2021-12-01: 650
+      2026-12-01: 811
     TODDLER:
       2021-12-01: 625
+      2026-12-01: 811
     PRESCHOOL:
       2021-12-01: 676
+      2026-12-01: 703
     SCHOOL_AGE:
       2021-12-01: 488
+      2026-12-01: 603
   DILLINGHAM_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 744
     TODDLER:
       2021-12-01: 551
+      2026-12-01: 744
     PRESCHOOL:
       2021-12-01: 537
+      2026-12-01: 629
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 480
   FAIRBANKS_NORTH_STAR_BOROUGH_AK:
     INFANT:
       2021-12-01: 650
+      2026-12-01: 811
     TODDLER:
       2021-12-01: 600
+      2026-12-01: 811
     PRESCHOOL:
       2021-12-01: 702
+      2026-12-01: 730
     SCHOOL_AGE:
       2021-12-01: 425
+      2026-12-01: 456
   HAINES_BOROUGH_AK:
     INFANT:
       2021-12-01: 641
+      2026-12-01: 765
     TODDLER:
       2021-12-01: 616
+      2026-12-01: 765
     PRESCHOOL:
       2021-12-01: 536
+      2026-12-01: 601
     SCHOOL_AGE:
       2021-12-01: 375
+      2026-12-01: 491
   HOONAH_ANGOON_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 750
+      2026-12-01: 850
     TODDLER:
       2021-12-01: 750
+      2026-12-01: 850
     PRESCHOOL:
       2021-12-01: 545
+      2026-12-01: 630
     SCHOOL_AGE:
       2021-12-01: 468
+      2026-12-01: 487
   JUNEAU_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 752
+      2026-12-01: 850
     TODDLER:
       2021-12-01: 666
+      2026-12-01: 850
     PRESCHOOL:
       2021-12-01: 536
+      2026-12-01: 693
     SCHOOL_AGE:
       2021-12-01: 475
   KENAI_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 649
+      2026-12-01: 811
     TODDLER:
       2021-12-01: 707
+      2026-12-01: 811
     PRESCHOOL:
       2021-12-01: 550
+      2026-12-01: 650
     SCHOOL_AGE:
       2021-12-01: 542
+      2026-12-01: 650
   KETCHIKAN_GATEWAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 494
+      2026-12-01: 765
     TODDLER:
       2021-12-01: 616
+      2026-12-01: 765
     PRESCHOOL:
       2021-12-01: 379
+      2026-12-01: 560
     SCHOOL_AGE:
       2021-12-01: 350
+      2026-12-01: 473
   KODIAK_ISLAND_BOROUGH_AK:
     INFANT:
       2021-12-01: 600
+      2026-12-01: 653
     TODDLER:
       2021-12-01: 437
+      2026-12-01: 612
     PRESCHOOL:
       2021-12-01: 589
+      2026-12-01: 612
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 608
   LAKE_AND_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 744
     TODDLER:
       2021-12-01: 551
+      2026-12-01: 744
     PRESCHOOL:
       2021-12-01: 537
+      2026-12-01: 629
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 480
   MATANUSKA_SUSITNA_BOROUGH_AK:
     INFANT:
       2021-12-01: 500
+      2026-12-01: 709
     TODDLER:
       2021-12-01: 477
+      2026-12-01: 601
     PRESCHOOL:
       2021-12-01: 445
+      2026-12-01: 601
     SCHOOL_AGE:
       2021-12-01: 438
+      2026-12-01: 538
   NOME_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 758
     TODDLER:
       2021-12-01: 562
+      2026-12-01: 758
     PRESCHOOL:
       2021-12-01: 545
+      2026-12-01: 611
     SCHOOL_AGE:
       2021-12-01: 519
+      2026-12-01: 540
   NORTH_SLOPE_BOROUGH_AK:
     INFANT:
       2021-12-01: 799
+      2026-12-01: 850
     TODDLER:
       2021-12-01: 799
+      2026-12-01: 850
     PRESCHOOL:
       2021-12-01: 545
+      2026-12-01: 611
     SCHOOL_AGE:
       2021-12-01: 519
+      2026-12-01: 540
   NORTHWEST_ARCTIC_BOROUGH_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 758
     TODDLER:
       2021-12-01: 562
+      2026-12-01: 758
     PRESCHOOL:
       2021-12-01: 545
+      2026-12-01: 611
     SCHOOL_AGE:
       2021-12-01: 519
+      2026-12-01: 540
   PETERSBURG_BOROUGH_AK:
     INFANT:
       2021-12-01: 641
+      2026-12-01: 850
     TODDLER:
       2021-12-01: 750
+      2026-12-01: 850
     PRESCHOOL:
       2021-12-01: 545
+      2026-12-01: 630
     SCHOOL_AGE:
       2021-12-01: 457
+      2026-12-01: 480
   PRINCE_OF_WALES_HYDER_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 641
+      2026-12-01: 850
     TODDLER:
       2021-12-01: 750
+      2026-12-01: 850
     PRESCHOOL:
       2021-12-01: 545
+      2026-12-01: 630
     SCHOOL_AGE:
       2021-12-01: 483
+      2026-12-01: 502
   SITKA_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 750
+      2026-12-01: 860
     TODDLER:
       2021-12-01: 820
+      2026-12-01: 860
     PRESCHOOL:
       2021-12-01: 375
+      2026-12-01: 860
     SCHOOL_AGE:
       2021-12-01: 375
+      2026-12-01: 613
   SKAGWAY_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 641
+      2026-12-01: 765
     TODDLER:
       2021-12-01: 616
+      2026-12-01: 765
     PRESCHOOL:
       2021-12-01: 536
+      2026-12-01: 630
     SCHOOL_AGE:
       2021-12-01: 375
+      2026-12-01: 480
   SOUTHEAST_FAIRBANKS_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 650
+      2026-12-01: 811
     TODDLER:
       2021-12-01: 625
+      2026-12-01: 811
     PRESCHOOL:
       2021-12-01: 676
+      2026-12-01: 703
     SCHOOL_AGE:
       2021-12-01: 488
+      2026-12-01: 603
   CHUGACH_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 600
@@ -509,256 +715,366 @@ PT_MONTH:
   KUSILVAK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 591
+      2026-12-01: 744
     TODDLER:
       2021-12-01: 551
+      2026-12-01: 744
     PRESCHOOL:
       2021-12-01: 537
+      2026-12-01: 629
     SCHOOL_AGE:
       2021-12-01: 450
+      2026-12-01: 480
   WRANGELL_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 641
+      2026-12-01: 765
     TODDLER:
       2021-12-01: 616
+      2026-12-01: 765
     PRESCHOOL:
       2021-12-01: 536
+      2026-12-01: 630
     SCHOOL_AGE:
       2021-12-01: 375
+      2026-12-01: 480
   YAKUTAT_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 641
+      2026-12-01: 765
     TODDLER:
       2021-12-01: 616
+      2026-12-01: 765
     PRESCHOOL:
       2021-12-01: 536
+      2026-12-01: 630
     SCHOOL_AGE:
       2021-12-01: 375
+      2026-12-01: 480
   YUKON_KOYUKUK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 650
+      2026-12-01: 811
     TODDLER:
       2021-12-01: 625
+      2026-12-01: 811
     PRESCHOOL:
       2021-12-01: 676
+      2026-12-01: 703
     SCHOOL_AGE:
       2021-12-01: 488
+      2026-12-01: 603
 FT_DAY:
   ALEUTIANS_EAST_BOROUGH_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 55
+      2026-12-01: 58
   ALEUTIANS_WEST_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 55
+      2026-12-01: 58
   ANCHORAGE_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 69
+      2026-12-01: 91
     TODDLER:
       2021-12-01: 70
+      2026-12-01: 83
     PRESCHOOL:
       2021-12-01: 62
+      2026-12-01: 70
     SCHOOL_AGE:
       2021-12-01: 54
+      2026-12-01: 56
   BETHEL_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 55
+      2026-12-01: 58
   BRISTOL_BAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 55
+      2026-12-01: 58
   DENALI_BOROUGH_AK:
     INFANT:
       2021-12-01: 66
+      2026-12-01: 88
     TODDLER:
       2021-12-01: 59
+      2026-12-01: 67
     PRESCHOOL:
       2021-12-01: 55
+      2026-12-01: 60
     SCHOOL_AGE:
       2021-12-01: 45
+      2026-12-01: 60
   DILLINGHAM_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 59
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 55
   FAIRBANKS_NORTH_STAR_BOROUGH_AK:
     INFANT:
       2021-12-01: 81
+      2026-12-01: 88
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 55
+      2026-12-01: 60
     SCHOOL_AGE:
       2021-12-01: 45
+      2026-12-01: 60
   HAINES_BOROUGH_AK:
     INFANT:
       2021-12-01: 70
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 61
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 63
     SCHOOL_AGE:
       2021-12-01: 61
+      2026-12-01: 63
   HOONAH_ANGOON_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 70
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 61
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 63
     SCHOOL_AGE:
       2021-12-01: 61
+      2026-12-01: 63
   JUNEAU_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 68
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 65
+      2026-12-01: 68
     SCHOOL_AGE:
       2021-12-01: 61
   KENAI_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 60
+      2026-12-01: 70
     TODDLER:
       2021-12-01: 55
+      2026-12-01: 70
     PRESCHOOL:
       2021-12-01: 45
+      2026-12-01: 52
     SCHOOL_AGE:
       2021-12-01: 46
+      2026-12-01: 50
   KETCHIKAN_GATEWAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 51
+      2026-12-01: 67
     TODDLER:
       2021-12-01: 45
+      2026-12-01: 61
     PRESCHOOL:
       2021-12-01: 39
+      2026-12-01: 53
     SCHOOL_AGE:
       2021-12-01: 35
+      2026-12-01: 51
   KODIAK_ISLAND_BOROUGH_AK:
     INFANT:
       2021-12-01: 61
+      2026-12-01: 70
     TODDLER:
       2021-12-01: 59
+      2026-12-01: 70
     PRESCHOOL:
       2021-12-01: 44
+      2026-12-01: 53
     SCHOOL_AGE:
       2021-12-01: 41
+      2026-12-01: 53
   LAKE_AND_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 55
+      2026-12-01: 58
   MATANUSKA_SUSITNA_BOROUGH_AK:
     INFANT:
       2021-12-01: 49
+      2026-12-01: 58
     TODDLER:
       2021-12-01: 46
+      2026-12-01: 58
     PRESCHOOL:
       2021-12-01: 43
+      2026-12-01: 51
     SCHOOL_AGE:
       2021-12-01: 43
+      2026-12-01: 49
   NOME_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 65
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 60
+      2026-12-01: 76
     PRESCHOOL:
       2021-12-01: 55
+      2026-12-01: 76
     SCHOOL_AGE:
       2021-12-01: 73
+      2026-12-01: 76
   NORTH_SLOPE_BOROUGH_AK:
     INFANT:
       2021-12-01: 81
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 81
+      2026-12-01: 84
     PRESCHOOL:
       2021-12-01: 55
+      2026-12-01: 76
     SCHOOL_AGE:
       2021-12-01: 73
+      2026-12-01: 76
   NORTHWEST_ARCTIC_BOROUGH_AK:
     INFANT:
       2021-12-01: 65
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 60
+      2026-12-01: 76
     PRESCHOOL:
       2021-12-01: 55
+      2026-12-01: 76
     SCHOOL_AGE:
       2021-12-01: 73
+      2026-12-01: 76
   PETERSBURG_BOROUGH_AK:
     INFANT:
       2021-12-01: 70
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 59
+      2026-12-01: 63
     SCHOOL_AGE:
       2021-12-01: 61
+      2026-12-01: 63
   PRINCE_OF_WALES_HYDER_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 59
+      2026-12-01: 63
     SCHOOL_AGE:
       2021-12-01: 61
+      2026-12-01: 63
   SITKA_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 80
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 72
+      2026-12-01: 73
     PRESCHOOL:
       2021-12-01: 57
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 39
+      2026-12-01: 51
   SKAGWAY_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 70
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 61
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 63
     SCHOOL_AGE:
       2021-12-01: 61
+      2026-12-01: 63
   SOUTHEAST_FAIRBANKS_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 66
+      2026-12-01: 88
     TODDLER:
       2021-12-01: 59
+      2026-12-01: 67
     PRESCHOOL:
       2021-12-01: 55
+      2026-12-01: 60
     SCHOOL_AGE:
       2021-12-01: 45
+      2026-12-01: 60
   CHUGACH_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 61
@@ -771,256 +1087,368 @@ FT_DAY:
   KUSILVAK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 73
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 67
+      2026-12-01: 75
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 66
     SCHOOL_AGE:
       2021-12-01: 55
+      2026-12-01: 58
   WRANGELL_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 70
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 61
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 63
     SCHOOL_AGE:
       2021-12-01: 61
+      2026-12-01: 63
   YAKUTAT_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 70
+      2026-12-01: 85
     TODDLER:
       2021-12-01: 61
+      2026-12-01: 71
     PRESCHOOL:
       2021-12-01: 54
+      2026-12-01: 63
     SCHOOL_AGE:
       2021-12-01: 61
+      2026-12-01: 63
   YUKON_KOYUKUK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 66
+      2026-12-01: 88
     TODDLER:
       2021-12-01: 59
+      2026-12-01: 67
     PRESCHOOL:
       2021-12-01: 55
+      2026-12-01: 60
     SCHOOL_AGE:
       2021-12-01: 45
+      2026-12-01: 60
 PT_DAY:
   ALEUTIANS_EAST_BOROUGH_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 45
     TODDLER:
       2021-12-01: 33
+      2026-12-01: 45
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 29
   ALEUTIANS_WEST_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 45
     TODDLER:
       2021-12-01: 33
+      2026-12-01: 45
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 29
   ANCHORAGE_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 40
+      2026-12-01: 56
     TODDLER:
       2021-12-01: 43
+      2026-12-01: 56
     PRESCHOOL:
       2021-12-01: 35
+      2026-12-01: 47
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 30
   BETHEL_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 45
     TODDLER:
       2021-12-01: 33
+      2026-12-01: 45
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 29
   BRISTOL_BAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 45
     TODDLER:
       2021-12-01: 33
+      2026-12-01: 45
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 29
   DENALI_BOROUGH_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 49
     TODDLER:
       2021-12-01: 38
+      2026-12-01: 49
     PRESCHOOL:
       2021-12-01: 41
+      2026-12-01: 43
     SCHOOL_AGE:
       2021-12-01: 30
+      2026-12-01: 37
   DILLINGHAM_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 45
     TODDLER:
       2021-12-01: 33
+      2026-12-01: 45
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 29
   FAIRBANKS_NORTH_STAR_BOROUGH_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 49
     TODDLER:
       2021-12-01: 36
+      2026-12-01: 49
     PRESCHOOL:
       2021-12-01: 43
+      2026-12-01: 44
     SCHOOL_AGE:
       2021-12-01: 26
+      2026-12-01: 28
   HAINES_BOROUGH_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 46
     TODDLER:
       2021-12-01: 37
+      2026-12-01: 46
     PRESCHOOL:
       2021-12-01: 32
+      2026-12-01: 36
     SCHOOL_AGE:
       2021-12-01: 23
+      2026-12-01: 30
   HOONAH_ANGOON_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 45
+      2026-12-01: 52
     TODDLER:
       2021-12-01: 45
+      2026-12-01: 52
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 28
+      2026-12-01: 29
   JUNEAU_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 46
+      2026-12-01: 52
     TODDLER:
       2021-12-01: 40
+      2026-12-01: 52
     PRESCHOOL:
       2021-12-01: 32
+      2026-12-01: 42
     SCHOOL_AGE:
       2021-12-01: 29
+      2026-12-01: 25
   KENAI_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 49
     TODDLER:
       2021-12-01: 43
+      2026-12-01: 49
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 39
     SCHOOL_AGE:
       2021-12-01: 33
+      2026-12-01: 39
   KETCHIKAN_GATEWAY_BOROUGH_AK:
     INFANT:
       2021-12-01: 30
+      2026-12-01: 46
     TODDLER:
       2021-12-01: 37
+      2026-12-01: 46
     PRESCHOOL:
       2021-12-01: 23
+      2026-12-01: 36
     SCHOOL_AGE:
       2021-12-01: 21
+      2026-12-01: 29
   KODIAK_ISLAND_BOROUGH_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 40
     TODDLER:
       2021-12-01: 26
+      2026-12-01: 37
     PRESCHOOL:
       2021-12-01: 36
+      2026-12-01: 37
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 37
   LAKE_AND_PENINSULA_BOROUGH_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 45
     TODDLER:
       2021-12-01: 33
+      2026-12-01: 45
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 29
   MATANUSKA_SUSITNA_BOROUGH_AK:
     INFANT:
       2021-12-01: 30
+      2026-12-01: 43
     TODDLER:
       2021-12-01: 29
+      2026-12-01: 36
     PRESCHOOL:
       2021-12-01: 27
+      2026-12-01: 36
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 33
   NOME_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 46
     TODDLER:
       2021-12-01: 34
+      2026-12-01: 46
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 37
     SCHOOL_AGE:
       2021-12-01: 31
+      2026-12-01: 33
   NORTH_SLOPE_BOROUGH_AK:
     INFANT:
       2021-12-01: 48
+      2026-12-01: 52
     TODDLER:
       2021-12-01: 48
+      2026-12-01: 52
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 37
     SCHOOL_AGE:
       2021-12-01: 31
+      2026-12-01: 33
   NORTHWEST_ARCTIC_BOROUGH_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 46
     TODDLER:
       2021-12-01: 34
+      2026-12-01: 46
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 37
     SCHOOL_AGE:
       2021-12-01: 31
+      2026-12-01: 33
   PETERSBURG_BOROUGH_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 52
     TODDLER:
       2021-12-01: 45
+      2026-12-01: 52
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 28
+      2026-12-01: 29
   PRINCE_OF_WALES_HYDER_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 52
     TODDLER:
       2021-12-01: 45
+      2026-12-01: 52
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 29
+      2026-12-01: 30
   SITKA_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 45
+      2026-12-01: 52
     TODDLER:
       2021-12-01: 50
+      2026-12-01: 52
     PRESCHOOL:
       2021-12-01: 23
+      2026-12-01: 52
     SCHOOL_AGE:
       2021-12-01: 23
+      2026-12-01: 37
   SKAGWAY_MUNICIPALITY_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 46
     TODDLER:
       2021-12-01: 37
+      2026-12-01: 46
     PRESCHOOL:
       2021-12-01: 32
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 23
+      2026-12-01: 29
   SOUTHEAST_FAIRBANKS_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 49
     TODDLER:
       2021-12-01: 38
+      2026-12-01: 49
     PRESCHOOL:
       2021-12-01: 41
+      2026-12-01: 43
     SCHOOL_AGE:
       2021-12-01: 30
+      2026-12-01: 37
   CHUGACH_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 36
@@ -1033,36 +1461,52 @@ PT_DAY:
   KUSILVAK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 36
+      2026-12-01: 45
     TODDLER:
       2021-12-01: 33
+      2026-12-01: 45
     PRESCHOOL:
       2021-12-01: 33
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 27
+      2026-12-01: 29
   WRANGELL_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 46
     TODDLER:
       2021-12-01: 37
+      2026-12-01: 46
     PRESCHOOL:
       2021-12-01: 32
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 23
+      2026-12-01: 29
   YAKUTAT_CITY_AND_BOROUGH_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 46
     TODDLER:
       2021-12-01: 37
+      2026-12-01: 46
     PRESCHOOL:
       2021-12-01: 32
+      2026-12-01: 38
     SCHOOL_AGE:
       2021-12-01: 23
+      2026-12-01: 29
   YUKON_KOYUKUK_CENSUS_AREA_AK:
     INFANT:
       2021-12-01: 39
+      2026-12-01: 49
     TODDLER:
       2021-12-01: 38
+      2026-12-01: 49
     PRESCHOOL:
       2021-12-01: 41
+      2026-12-01: 43
     SCHOOL_AGE:
       2021-12-01: 30
+      2026-12-01: 37
