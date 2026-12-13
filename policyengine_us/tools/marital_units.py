@@ -264,6 +264,23 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     return situation
 
 
+def _without_ages_in(person, axis_period, default_period):
+    """The person without their own ages for the year an axis on age replaces."""
+    ages = person.get("age")
+    if not isinstance(ages, dict):
+        ages = {default_period: ages}
+    try:
+        swept = None if axis_period is None else periods.period(axis_period).start.year
+        kept = {
+            key: age
+            for key, age in ages.items()
+            if key is not None and periods.period(key).start.year != swept
+        }
+    except ValueError as error:
+        raise _LeaveToCore from error
+    return {**person, "age": kept}
+
+
 def _infer_units(situation, people, default_period, system):
     tax_units = _membership(situation, "tax_units", people)
     households = _membership(situation, "households", people)
@@ -285,7 +302,10 @@ def _infer_units(situation, people, default_period, system):
                 dim[0].get("count") if dim and isinstance(dim[0], dict) else None
             )
             for ax in dim:
-                if not isinstance(ax, dict) or ax.get("name") != "monthly_age":
+                if not isinstance(ax, dict) or ax.get("name") not in (
+                    "age",
+                    "monthly_age",
+                ):
                     continue
                 ax_idx = ax.get("index", 0)
                 p_name = None
@@ -314,6 +334,10 @@ def _infer_units(situation, people, default_period, system):
                             ax_p_norm = str(periods.period(ax_p_raw))
                         except ValueError:
                             ax_p_norm = str(ax_p_raw)
+                    if ax["name"] == "age":
+                        people[p_name] = _without_ages_in(
+                            people[p_name], ax_p_norm, default_period
+                        )
                     axis_monthly_ages.setdefault(p_name, {})[ax_p_norm] = (
                         min(endpoints),
                         max(endpoints),
