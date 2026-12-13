@@ -121,3 +121,19 @@
     # Georgia: the SSTB proxy excludes the tips, giving min($0, $1,750).
     tip_income_deduction: 5_000
     ga_cash_tip_exclusion: 0
+
+- name: Georgia excludes tips from an SSTB with a loss during the federal transition
+  period: 2026
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    state_code: GA
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    sstb_self_employment_income: -10_000
+    tip_income: 5_000
+  output:
+    # The federal transition admits code 102. Georgia still excludes the SSTB.
+    tip_income_deduction_occupation_requirement_met: true
+    ga_cash_tip_exclusion: 0

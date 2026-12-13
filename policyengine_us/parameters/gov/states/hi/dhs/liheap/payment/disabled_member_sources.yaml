@@ -1,0 +1,27 @@
+description: Hawaii counts a household member with any of these benefits or statuses as a disabled individual under the Low Income Home Energy Assistance Program.
+# The manuals define a disabled individual by receipt of SSI, Social Security
+# disability or blindness payments, VA benefits for a 100% service-connected
+# disability, governmental disability retirement or Railroad Retirement
+# Disability.
+values:
+  2025-10-01:
+    - receives_ssi
+    - ssi
+    - social_security_disability
+    # The manuals don't say whether a total rating based on individual
+    # unemployability counts; this flag includes it.
+    - is_fully_disabled_service_connected_veteran
+    # Modeling decision: a member reported as disabled counts as disabled,
+    # although the manuals define the term by benefit receipt. This also covers
+    # governmental disability retirement and Railroad Retirement Disability,
+    # which have no input of their own.
+    - is_disabled
+metadata:
+  unit: list
+  period: year
+  label: Hawaii LIHEAP disabled member sources
+  reference:
+    - title: Hawaii Home Energy Assistance Program FY2026 Policies and Procedures, 1.2
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2025/07/Model-Plan-Packet-2026.pdf#page=55
+    - title: Hawaii Home Energy Assistance Program FY2027 Policies and Procedures, 1.2
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2026/09/H-HEAP-Model-Plan-for-DHS-Website.pdf#page=58

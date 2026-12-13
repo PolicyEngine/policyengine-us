@@ -1,4 +1,4 @@
-description: A scenario applies the IRS Notice 2025-69 enforcement transition to tips from a listed occupation, without imposing the specified service trade or business exclusion. The statutory baseline keeps the exclusion. Enable this for modeled deduction years when the assumed return filing dates fall in the IRS transition. The transition ends January 1 of the first calendar year after final regulations on SSTB determinations and related reporting.
+description: The statutory baseline excludes tips from a specified service trade or business (SSTB). Scenarios can apply IRS Notice 2025-69 relief for listed occupations in selected deduction years. The transition ends January 1 of the first calendar year after Treasury issues final regulations on SSTB determinations under section 224 and associated employer reporting.
 
 values:
   0000-01-01: false

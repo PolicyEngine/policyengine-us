@@ -9,7 +9,7 @@ class tip_income_after_sstb_net_income_limit(Variable):
     definition_period = YEAR
     reference = (
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=100",
-        "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=104",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=104",
     )
     documentation = (
         "Tips for the IRS SSTB transition after limiting tips from each "

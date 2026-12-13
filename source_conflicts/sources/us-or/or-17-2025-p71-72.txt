@@ -1,0 +1,358 @@
+Source: https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=71
+Pages 71-72, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order.
+
+If you're a resident, report the amount using subtraction code 309; if you're a part-year resident or nonresident, report the amount using modification code 602.
+
+Federal income tax liability
+(ORS 316.680, 316.685, 316.695)
+
+Amended returns. If your federal tax liability for
+a prior year is changed, see “Amended returns” to
+determine whether you should change the amount of
+the subtraction on your amended Oregon return.
+
+Part A: Federal income tax liability subtraction
+[Form OR-40, line 10] [Form OR-40-N or OR-40-P, line
+40]
+
+Part B: Federal income tax paid for a prior year
+
+Federal tax worksheet
+
+[Subtraction code 309] [Modification code 602]
+
+Part C: Foreign income tax subtraction
+
+Note: All references to federal Form 1040 in this
+worksheet also include references to Forms 1040-SR
+and 1040-NR, unless otherwise indicated.
+
+[Subtraction code 311] [Modification code 603]
+Current year’s federal income tax liability. Oregon
+allows a subtraction for your current year’s federal
+income tax liability after credits. The subtraction for
+2025 is limited to $8,500 ($4,250 if your filing status is
+married filing separately). It may be limited further
+based on your AGI; see Table 9.
+
+Instructions for Part A: Federal tax liability
+subtraction worksheet
+Line 1: Enter your federal tax liability after nonrefundable credits but before other taxes. This is found
+on Form 1040, line 22.
+
+The subtraction is based on the accrual method of
+accounting. This means you subtract the total amount
+of your federal tax liability after credits for the current tax year (not less than zero) as shown on your
+original return, regardless of when you pay it.
+
+Line 2: Do you have to repay some of the advance premium tax credit that you received during the year?
+If so, enter your excess advance premium tax credit
+repayment. This is found on Form 1040, Schedule 2,
+line 1a. Otherwise, enter $0.
+
+The subtraction is limited to income tax. This includes
+alternative minimum tax, tax on an IRA, and recapture taxes. You can’t include self-employment tax
+or Social Security (FICA) tax. You also can’t include
+penalties, interest, or any shared responsibility payment required by the federal Affordable Care Act.
+
+Line 3: Line 1 minus line 2. If the result is less than
+zero, enter $0.
+Line 4: Enter the total of any other taxes, plus any
+additions to tax that include only income tax, such
+as recapture taxes, from Form 1040, Schedule 2, lines
+8, 16, and 17. Include any tax on non-effectively connected income from Form 1040-NR, line 23a. Don’t
+include any additions to tax from Schedule 2, line
+17 that are penalties, interest, excise tax, or other
+amounts that aren’t income tax. If you have no other
+taxes, enter $0.
+
+Federal income tax credits, except for the EITC,
+reduce your federal tax subtraction. The credits for
+federal tax on special fuels, special oils, and a regulated investment company won’t reduce your federal
+tax subtraction.
+Don’t enter less than $0 or more than your limit. Use
+the federal tax worksheet to figure your subtraction.
+RDPs: Use amounts from your actual federal return(s),
+not your “as if” return.
+
+Line 5: Add lines 3 and 4. This is your federal income
+tax liability before refundable credits.
+
+Additional federal income tax paid or determined. If
+you paid additional federal tax because your federal
+return was amended or audited, you may be able to
+claim an additional subtraction or modification for it
+in the year the tax was paid or determined, whichever is later. Your additional prior year’s federal tax
+plus your current year’s federal tax can't be more
+than your current year federal tax subtraction limit.
+
+Line 8: Enter your total premium tax credit amount
+from federal Form 8962, line 24. This is your allowable premium credit regardless of any excess advance
+payments you received or credit you’re claiming on
+your federal return.
+Line 9: Add lines 6, 7, and 8. These are the total
+refundable credits that must be subtracted from your
+federal income tax liability.
+
+This subtraction applies only to additional federal
+income tax paid because your return was amended or
+audited. It doesn’t include withholding tax, advance
+tax payments, interest, penalties, or paying the tax
+due on your original federal return. Use Part B of the
+federal tax worksheet to figure your federal tax from
+a prior year.
+150-101-431 (Rev. 01-29-26)
+
+Line 10: Line 5 minus line 9. If less than zero, enter $0.
+This is your federal income tax liability after refundable credits (other than the EITC).
+Line 11: Enter your maximum allowable federal tax
+liability subtraction amount from Table 9. Don’t enter
+more than your limit or less than zero.
+
+71
+
+Subtractions
+
+Line 12: Enter the smaller of line 10 or line 11. This is
+your federal tax liability subtraction.
+
+Part C: Foreign income tax subtraction
+[Subtraction code 311] [Modification code 603]
+
+Part A: Federal tax liability subtraction
+
+If your total federal tax subtraction (Part A, line 12
+plus Part B, line 5) is $8,500 ($4,250 if your filing status is married filing separately), Stop—you can’t subtract your foreign tax (ORS 316.690). Otherwise, continue to Step 1.
+
+1. Federal tax liability
+(Form 1040, line 22).
+
+1. _________
+
+2. Excess advance
+premium tax credit (Form
+1040, Schedule 2, line 1a).
+
+2. _________
+
+3. Line 1 minus line 2. (If less than
+$0, enter $0.)
+
+3. _________
+
+4. Other taxes (see instructions).
+
+4. _________
+
+2. Enter your total federal tax liability
+subtraction (Part A, line 12 plus
+2. _________
+Part B, line 5).
+
+5. Line 3 plus line 4.
+
+5. _________
+
+3. Line 1 minus line 2.
+
+3. _________
+
+6. American Opportunity credit
+(Form 1040 or 1040-SR, line 29).
+
+6. _________
+
+7. Refundable adoption credit
+(Form 1040 or 1040-SR, line 30).
+
+7. _________
+
+4. Enter the amount paid in foreign
+tax, but not more than $3,000
+($1,500 if your filing status is
+married filing separately).
+
+4. _________
+
+8. Premium tax credit
+(Form 8962, line 24).
+
+8. _________
+
+9. Add lines 6, 7, and 8.
+
+9. _________
+
+10. Line 5 minus line 9. (If less than
+$0, enter $0).
+
+10. _________
+
+11. Maximum subtraction amount
+from Table 9.
+12. Smaller of line 10 or line 11.
+This is your federal tax
+liability subtraction.
+
+1. Enter $8,500 ($4,250 if your filing
+status is married filing separately). 1. _________
+
+5. Enter the smaller of line 3 or
+line 4 here and on Schedule
+OR-ASC section B (subtraction
+code 311) or Schedule OR-ASC-NP
+section D (modification code 603). 5. _________
+Table 9. Federal tax liability subtraction AGI phase-out
+and your federal AGI is:
+
+11. _________
+If your filing
+status is:
+
+12. _________
+
+Part B: Federal income tax paid for a prior year
+[Subtraction code 309] [Modification code 602]
+1. Enter maximum amount from
+Table 9 (Part A, line 11).
+
+1. _________
+
+2. Enter federal tax liability
+subtraction (Part A, line 12).
+
+2. _________
+
+Single
+
+Married filing
+separately
+
+3. Line 1 minus line 2. If the result is
+0, Stop—you can’t deduct your
+federal tax from a prior year. If
+greater than $0, continue to line 4. 3. _________
+4. Enter the amount of federal tax
+you paid in 2025 for a prior year.
+
+but less
+than—
+
+0
+$125,000
+$125,000
+$130,000
+$130,000
+$135,000
+$135,000
+$140,000
+$140,000
+$145,000
+$145,000 or more
+0
+$125,000
+
+$8,500
+$6,800
+$5,100
+$3,400
+$1,700
+$0
+$4,250
+
+$125,000
+
+$130,000
+
+$3,400
+
+$130,000
+
+$135,000
+
+$2,550
+
+$135,000
+
+$140,000
+
+$1,700
+
+$140,000
+
+$145,000
+
+$850
+
+$145,000 or more
+
+Married filing
+jointly
+
+4. _________
+
+5. Enter the smaller of line 3 or line
+4 here and on Schedule OR-ASC,
+section B (subtraction code 309) or
+Schedule OR-ASC-NP, section D
+5. _________
+(modification code 602).
+
+150-101-431 (Rev. 01-29-26)
+
+at least—
+
+72
+
+then your
+maximum
+allowable
+tax liability
+subtraction
+is:
+
+$0
+
+0
+
+$250,000
+
+$8,500
+
+$250,000
+
+$260,000
+
+$6,800
+
+$260,000
+
+$270,000
+
+$5,100
+
+Head of
+household
+
+$270,000
+
+$280,000
+
+$3,400
+
+$280,000
+
+$290,000
+
+$1,700
+
+Qualifying
+surviving spouse
+
+$290,000 or more
+
+$0
+
+Subtractions
+
+

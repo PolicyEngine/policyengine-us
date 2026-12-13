@@ -1,7 +1,8 @@
-description: California levies its use tax as a dollar amount by AGI for income below the top threshold.
+description: California's optional estimated use tax lookup assigns these fixed amounts by California adjusted gross income for eligible purchases.
 brackets:
   - threshold:
       2021-01-01: 0
+      2025-01-01: -.inf
     amount:
       2021-01-01: 0
       2022-01-01: 0
@@ -93,5 +94,9 @@ metadata:
       href: https://www.ftb.ca.gov/forms/2022/2022-540-booklet.html
     - title: CA personal income tax booklet (2023 instructions for Form 540)
       href: https://www.ftb.ca.gov/forms/2023/2023-540-booklet.html
-    - title: CA personal income tax booklet (2025 instructions for Form 540)
-      href: https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html
+    - title: 2025 Personal Income Tax Booklet, Line 91 – Use Tax
+      href: https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html#estimated-use-tax-lookup-table
+    - title: California Use Tax Table for the 2025 California Income Tax Return
+      href: https://cdtfa.ca.gov/taxes-and-fees/use-tax-table.htm
+    - title: 2025 California Resident Income Tax Return, Form 540, Side 2, lines 15–17
+      href: https://www.ftb.ca.gov/forms/2025/2025-540.pdf#page=2

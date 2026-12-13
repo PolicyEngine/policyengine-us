@@ -13,6 +13,7 @@ class ga_cash_tip_exclusion(Variable):
     defined_for = StateCode.GA
     # GA HB463 Section 2-4 adds O.C.G.A. § 48-7-27(a)(17).
     reference = (
+        # PDF pages 7-8
         "https://www.legis.ga.gov/api/legislation/document/20252026/249080#page=7"
     )
 
@@ -29,9 +30,11 @@ class ga_cash_tip_exclusion(Variable):
         # charged, and mandatory categories. Reasonable approximation in
         # practice, since `tip_income` typically reflects voluntary tips.
         #
-        # Use the federal occupation result for the Treasury list. Apply
-        # Georgia's SSTB proxy under § 48-7-27(a)(17)(D)(ii) in either
-        # federal relief setting.
+        # § 48-7-27(a)(17)(D)(ii) requires a Treasury code and bars
+        # "Occupations excluded under Section 63 of the Internal Revenue Code".
+        # IRC § 63(b)(5) points to § 224, so we use its SSTB exclusion as
+        # a proxy. The IRS enforcement transition does not change the Code
+        # that Georgia references.
         #
         # § 48-7-27(a) subtracts the exclusion from the taxpayer's federal
         # adjusted gross income. A dependent's tips are the dependent's own

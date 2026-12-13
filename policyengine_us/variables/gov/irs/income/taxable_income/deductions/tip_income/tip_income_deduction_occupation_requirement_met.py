@@ -3,7 +3,7 @@ from policyengine_us.model_api import *
 
 def is_sstb_for_tip_income_deduction(person, period):
     return person("business_is_sstb", period) | (
-        person("sstb_self_employment_income", period) > 0
+        person("sstb_self_employment_income", period) != 0
     )
 
 
@@ -12,12 +12,12 @@ class tip_income_deduction_occupation_requirement_met(Variable):
     entity = Person
     label = "Occupation requirement met for the tip income deduction"
     definition_period = YEAR
-    reference = [
+    reference = (
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/pdf/PLAW-119publ21.pdf#page=101",
         "https://www.irs.gov/irb/2026-18_IRB#TD-10044",
         # PDF pages 15-16, 18
         "https://www.irs.gov/pub/irs-drop/n-25-69.pdf#page=15",
-    ]
+    )
     documentation = (
         "A person meets the occupation requirement if they received tips "
         "in a Treasury-listed tipped occupation and not in the course of "
