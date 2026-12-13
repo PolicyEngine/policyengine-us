@@ -1,0 +1,48 @@
+description: Connecticut limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-231a(b)(4)(A): for benefit years beginning on or after the first
+  # Sunday in October 2018, at most 50% (rounded down) of the average wage of
+  # all workers in the state, a limit P.A. 18-126 added alongside the older
+  # 60% of the average wage of production and related workers; the increase
+  # is at most $18 a year, "effective as of the first Sunday in October", and
+  # there is no increase for benefit years beginning from the first Sunday in
+  # October 2024 until the first Sunday in October 2028.
+  # CT DOL: $667 for new filers "with a benefit year starting on or after
+  # October 4, 2020" (an $18 increase); $703 for a "new benefit year beginning
+  # on or after October 2, 2022"; $721 for "new claims effective on or after
+  # October 1, 2023". CT DOL's 2027 notice: "the maximum WBR remains at $721".
+  # No CT DOL notice of the 2021 increase was found. October 3, 2021, the
+  # first Sunday in October 2021, is inferred: the statute times each increase
+  # to that Sunday, U.S. DOL's tables list $667 effective July 2021 and $685
+  # effective January 2022, and $667 + $18 = $685 and $685 + $18 = $703 fit
+  # the $18 increases CT DOL announced in 2020 and 2022.
+  # Each value carries its true effective date. A YEAR run reads the value in
+  # force on January 1, so a claim effective on or after an October increase
+  # gets the prior maximum in that year's run and the new maximum applies
+  # from the next year's run. The series starts on October 4, 2020, so 2021
+  # is the first complete annual run it supports.
+  2020-10-04: 667
+  2021-10-03: 685
+  2022-10-02: 703
+  2023-10-01: 721
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Connecticut UI maximum weekly benefit amount
+  reference:
+    - title: Conn. Gen. Stat. § 31-231a(a)(4), (b)(4)
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231a
+    - title: CT DOL, Dept. of Labor Announces Increase to Weekly Benefit Allowance (September 30, 2020)
+      href: https://web.archive.org/web/20250109044255/https://www.ctdol.state.ct.us/communic/2020-9/Dept.%20Of%20Labor%20Announces%20Increase%20To%20Weekly%20Benefit%20Allowance%20And%20Provides%20Clarification%20For%20Restaurant%20Worker%20Wages.pdf#page=1
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, Effective July 2021
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2021.pdf#page=1
+    - title: U.S. DOL, Significant Provisions of State Unemployment Insurance Laws, Effective January 2022
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2022.pdf#page=1
+    - title: CT DOL press release, Updates on Weekly Benefit Rate Increase and Resources for Job Seekers (October 3, 2022)
+      href: https://portal.ct.gov/dol/communications/press-room/2022/ct-dept-of-labor-provides-updates-on-weekly-benefit-rate-increase-and-resources-for-job-seekers
+    - title: CT DOL press release, Unemployment Benefit Maximum Rate Goes Up (September 28, 2023)
+      href: https://portal.ct.gov/dol/communications/press-room/2023/ct-dept-of-labor-unemployment-benefit-maximum-rate-goes-up
+    - title: CT DOL, Important Information regarding Unemployment Insurance Tax and Benefits for 2027
+      href: https://portal.ct.gov/dol/divisions/unemployment-insurance-tax/important-information-regarding-unemployment-insurance-tax-and-benefits-for-2027

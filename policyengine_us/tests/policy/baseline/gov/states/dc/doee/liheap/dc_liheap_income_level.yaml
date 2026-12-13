@@ -1,7 +1,7 @@
 - name: Case 1, income 0, level 1.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     state_code: DC
   output:
     dc_liheap_income_level: 1
@@ -9,7 +9,7 @@
 - name: Case 2, income 2001, level 2.
   period: 2024
   input:
-    irs_gross_income: 2_001
+    dc_liheap_countable_income: 2_001
     state_code: DC
   output:
     dc_liheap_income_level: 2
@@ -17,7 +17,33 @@
 - name: Case 3, income 20000, level 10.
   period: 2024
   input:
-    irs_gross_income: 20_000
+    dc_liheap_countable_income: 20_000
     state_code: DC
   output:
     dc_liheap_income_level: 10
+
+- name: Case 4, Social Security net of the Part B premium sets the income level.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 67
+    ssi: 0
+    social_security_retirement: 24_000
+    # 2026 standard premium: 12 * 202.90.
+    medicare_part_b_premium: 2_434.80
+  output:
+    # 24,000 - 2,434.80 = 21,565.20; 20,000 < 21,565.20 <= 25,000
+    dc_liheap_countable_income: 21_565.20
+    dc_liheap_income_level: 5
+
+- name: Case 5, an SSI recipient's benefit sets the income level.
+  period: 2026
+  input:
+    state_code: DC
+    age: 67
+    # 2026 federal benefit rate: 12 * 994.
+    ssi: 11_928
+  output:
+    # 10,000 < 11,928 <= 15,000
+    dc_liheap_income_level: 3

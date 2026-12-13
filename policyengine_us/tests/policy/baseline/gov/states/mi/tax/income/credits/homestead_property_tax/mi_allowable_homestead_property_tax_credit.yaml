@@ -209,3 +209,16 @@
     mi_homestead_property_tax_credit_household_resource_exemption: 1_600
   output:
     mi_allowable_homestead_property_tax_credit: 1_500
+
+# MCL 206.520(15) and (16): $1,900 × 321.943 / 313.689 is just below
+# $1,950, so the 2026 credit cap rounds to $1,900.
+- name: 2026 homeowner receives the rounded maximum credit
+  period: 2026
+  input:
+    state_code: MI
+    age: 40
+    assessed_property_value: 150_000
+    real_estate_taxes: 6_000
+    mi_household_resources: 30_000
+  output:
+    mi_allowable_homestead_property_tax_credit: 1_900

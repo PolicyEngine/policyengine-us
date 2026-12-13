@@ -1,0 +1,37 @@
+description: Alabama sets the multiple of the weekly benefit amount in total benefits from this average seasonally adjusted statewide unemployment rate for the most recent July through September under the Unemployment Insurance program.
+
+# Ala. Code § 25-4-74(d): the average of the three months for the most recent
+# third calendar quarter of the seasonally adjusted statewide rate published by
+# the Alabama Department of Workforce. The statute names no date from which a
+# newly published quarter governs claims, so each value is dated January 1,
+# when YEAR variables read it, and uses the quarter and monthly rates the
+# Department had published by that day.
+values:
+  # July 2025 3.0% (revised), August 2025 2.9% (revised) and September 2025
+  # 2.8% (released December 5, 2025): 8.7 / 3 = 2.9%. The Department's later
+  # 2026 releases cite July and September 2025 at 2.8%; any average near these
+  # rates is far below 6.5% and gives 14 weeks.
+  2026-01-01: 0.029
+  # July 2026 3.4% (released August 21, 2026; the Department published no
+  # news release for August 2026 data), August 2026 3.4% (revised) and
+  # September 2026 3.5% (released October 16, 2026, unchanged on November 20,
+  # 2026): 10.3 / 3 = 3.4333%.
+  2027-01-01: 0.0343333333
+
+metadata:
+  unit: /1
+  period: year
+  label: Alabama UI average third-quarter unemployment rate
+  reference:
+    - title: Code of Alabama 1975, Section 25-4-74(d)
+      href: https://alaleg.gov/code-of-alabama?section=25-4-74
+    - title: Alabama Department of Workforce, news release, September 19, 2025 (August 2025 unemployment rate)
+      href: https://workforce.alabama.gov/news/2025/09/average-weekly-wages-see-increase-two-sectors-see-record-highs-unemployment-rate-drops-to-2-9/
+    - title: Alabama Department of Workforce, news release, December 5, 2025 (September 2025 unemployment rate)
+      href: https://workforce.alabama.gov/news/2025/12/alabamas-unemployment-rate-drops-in-september-over-the-year-22000-jobs-added/
+    - title: Alabama Department of Workforce, news release, August 21, 2026 (July 2026 unemployment rate)
+      href: https://workforce.alabama.gov/news/2026/08/alabama-sees-continued-job-growth-and-rising-wages-in-july-economic-data/
+    - title: Alabama Department of Workforce, news release, October 16, 2026 (September 2026 unemployment rate)
+      href: https://workforce.alabama.gov/news/2026/10/alabamas-prime-age-labor-force-participation-rate-increases/
+    - title: Alabama Department of Workforce, news release, November 20, 2026 (October 2026 unemployment rate)
+      href: https://workforce.alabama.gov/news/2026/11/alabamas-prime-age-labor-force-participation-rate-increases-in-october/

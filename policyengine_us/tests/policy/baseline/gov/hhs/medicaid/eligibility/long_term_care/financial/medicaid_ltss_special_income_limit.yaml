@@ -110,3 +110,27 @@
       h_co: {members: [co_1, co_2], state_code: {2026: CO}}
   output:
     medicaid_ltss_special_income_limit: [2_982, 0, 2_982, 0, 2_982, 0]
+
+- name: Case 4, Wyoming, Virginia, and Pennsylvania set 300% individual special income limits and zero for couples.
+  period: 2026-07
+  input:
+    people:
+      wy_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      wy_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+      va_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      va_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+      pa_1: {medicaid_ltss_non_delaware_assistance_unit_size: 1}
+      pa_2: {medicaid_ltss_non_delaware_assistance_unit_size: 2}
+    marital_units:
+      m1: {members: [wy_1]}
+      m2: {members: [wy_2]}
+      m3: {members: [va_1]}
+      m4: {members: [va_2]}
+      m5: {members: [pa_1]}
+      m6: {members: [pa_2]}
+    households:
+      h_wy: {members: [wy_1, wy_2], state_code: {2026: WY}}
+      h_va: {members: [va_1, va_2], state_code: {2026: VA}}
+      h_pa: {members: [pa_1, pa_2], state_code: {2026: PA}}
+  output:
+    medicaid_ltss_special_income_limit: [2_982, 0, 2_982, 0, 2_982, 0]

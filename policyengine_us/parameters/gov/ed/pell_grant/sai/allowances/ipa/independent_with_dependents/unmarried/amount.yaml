@@ -1,0 +1,53 @@
+description: The Department of Education subtracts this income protection allowance, by family size, from the total income of an unmarried independent student with dependents under the Student Aid Index formula.
+brackets:
+  - threshold:
+      2024-01-01: 2
+    amount:
+      2024-01-01: 51_960
+      2025-01-01: 53_710
+      2026-01-01: 54_950
+      2027-01-01: 57_050
+  - threshold:
+      2024-01-01: 3
+    amount:
+      2024-01-01: 64_700
+      2025-01-01: 66_880
+      2026-01-01: 68_430
+      2027-01-01: 71_040
+  - threshold:
+      2024-01-01: 4
+    amount:
+      2024-01-01: 79_880
+      2025-01-01: 82_570
+      2026-01-01: 84_480
+      2027-01-01: 87_700
+  - threshold:
+      2024-01-01: 5
+    amount:
+      2024-01-01: 94_260
+      2025-01-01: 97_440
+      2026-01-01: 99_700
+      2027-01-01: 103_500
+  - threshold:
+      2024-01-01: 6
+    amount:
+      2024-01-01: 110_230
+      2025-01-01: 113_950
+      2026-01-01: 116_590
+      2027-01-01: 121_030
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  label: Pell Grant income protection allowance by family size, unmarried independent student with dependents
+  reference:
+    - title: 20 U.S.C. 1087qq(b) - Family's available income
+      href: https://www.law.cornell.edu/uscode/text/20/1087qq#b
+    - title: 2024-25 FAFSA Pell Eligibility and SAI Guide, Table C3
+      href: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=28
+    - title: 2025-26 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table C3
+      href: https://fsapartners.ed.gov/sites/default/files/2024-08/20252026StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=28
+    - title: 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table C3
+      href: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=28
+    - title: 2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table C3
+      href: https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=29

@@ -1,0 +1,32 @@
+description: Vermont treats a person with any of these health coverage sources as insured under the Immigrant Health Insurance Plan program.
+# 33 V.S.A. 2092(b) covers residents "who are otherwise uninsured". Section
+# 2.00 of the rule defines uninsured as lacking "minimum essential coverage
+# including under government sponsored programs (e.g., Medicaid, Medicare),
+# employer sponsored plans, individual health plans, and other health benefits
+# coverage", and section 5.05(a) requires it. Reported Medicaid and CHIP
+# coverage is left out: the plan's own coverage is equivalent to Medicaid, and
+# the immigration test already sends a person who meets the federal test to
+# Medicaid. The plan began on July 1, 2022; the list has no start date because
+# the formula reads it for Vermont residents in every year.
+values:
+  0000-01-01:
+    - has_esi
+    - has_marketplace_health_coverage_at_interview
+    - has_non_marketplace_direct_purchase_health_coverage_at_interview
+    - medicare_enrolled
+    - has_tricare_health_coverage_at_interview
+    - has_champva_health_coverage_at_interview
+    - has_va_health_coverage_at_interview
+metadata:
+  unit: list
+  period: year
+  label: Vermont IHIP disqualifying health coverage sources
+  reference:
+    - title: 33 V.S.A. 2092(b)
+      href: https://legislature.vermont.gov/statutes/section/33/019/02092
+    - title: "Vermont Agency of Human Services, Immigrant Health Insurance Plan rule, sections 2.00 and 5.05 (effective July 1, 2022) #page 6,17"
+      href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/MedicaidPolicy/ImmigrantHealthInsurancePlan/IHIP-Act-48-Rule-adopted-clean.pdf#page=6
+    - title: 42 CFR 435.4, minimum essential coverage
+      href: https://www.ecfr.gov/current/title-42/section-435.4
+    - title: 26 U.S.C. 5000A(f)(1)
+      href: https://www.law.cornell.edu/uscode/text/26/5000A#f_1
