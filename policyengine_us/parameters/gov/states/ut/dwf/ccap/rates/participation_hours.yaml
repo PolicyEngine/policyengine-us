@@ -1,0 +1,39 @@
+description: Utah uses these hours and conversion factor to calculate Child Care Assistance participation tiers and determine the minimum need for care.
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: hour
+  period: week
+  label: Utah CCAP participation hours
+  reference:
+    - title: Utah DWS Eligibility Policy Manual 620-1 - Needs Test - Employment Support Child Care
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm
+    - title: Utah DWS Table 5 - Child Care Monthly Tiered Participation Maximum
+      href: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+
+tier_2:
+  2024-10-01: 15
+tier_3:
+  2024-10-01: 23
+tier_4:
+  2024-10-01: 32
+standard_ffn_or_preschool_tier_2:
+  2024-10-01: 15
+  2026-10-01: 15.1
+standard_noncenter_tier_3:
+  2024-10-01: 23
+  2026-10-01: 23.1
+minimum_monthly_hours:
+  metadata:
+    period: month
+    reference:
+      - title: Utah Admin. Code R986-700-702(3)
+        href: https://jobs.utah.gov/occ/provider/r986700.pdf#page=2
+  values:
+    2024-10-01: 8
+weeks_per_month:
+  metadata:
+    unit: week
+    period: month
+  values:
+    2024-10-01: 4.3

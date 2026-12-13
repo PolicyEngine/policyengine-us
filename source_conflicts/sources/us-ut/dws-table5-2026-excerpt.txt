@@ -1,0 +1,24 @@
+Source: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_5_Monthly_Tiered_Participation_Maximum.htm
+Retrieved: 2026-12-01
+Source SHA-256: 5b64ff70fcccbc93af533e3452990fda9fab38acfded018f319a4b61cd5c2300
+Extraction: HTML table cells, whitespace normalized.
+
+Table 5 - Child Care Monthly Tiered Participation Maximum
+Table Effective: October 1, 2026
+Provider Type | Weekly Participation Hours | Monthly Participation Unit | 0 to <24 months | 2 years old | 3 years old | 4 years old | 5 years old | 6 to <13 years
+License Exempt-Child/Provider home (Family, Friend and Neighbor –FFN) ---------- Commercial Preschools-License d | Tier 1 = 1 -14.9 1 - 64.6 monthly | 64.6 | 185 | 165 | 163 | 156 | 154 | 144
+Tier 2 = 15.1 - 22.9 64.7 - 99.3 monthly | 99.3 | 283 | 254 | 251 | 239 | 237 | 221
+Tier 3 = 23.1- 31.9 99.4 - 138.3 monthly | 138.3 | 395 | 353 | 349 | 332 | 330 | 308
+Tier 4 = 32+ 138.4+ monthly | 173.4 | 495 | 443 | 437 | 416 | 413 | 385
+License Exempt Center/Program ---------- Residential Certificate | Tier 1 = 1 -14.9 1 - 64.6 monthly | 64.6 | 252 | 225 | 223 | 212 | 210 | 196
+Tier 2 = 15.0- 22.9 64.7 - 99.3 monthly | 99.3 | 387 | 346 | 342 | 325 | 323 | 301
+Tier 3 = 23.1- 31.9 99.4 - 138.3 monthly | 138.3 | 538 | 482 | 476 | 453 | 450 | 419
+Tier 4 = 32+ 138.4+ monthly | 173.4 | 675 | 604 | 596 | 567 | 563 | 525
+Family Home - Licensed | Tier 1 = 1 -14.9 1 - 64.6 monthly | 64.6 | 317 | 280 | 271 | 265 | 261 | 239
+Tier 2 = 15.0 - 22.9 64.7 - 99.3 monthly | 99.3 | 487 | 430 | 416 | 407 | 402 | 367
+Tier 3 = 23.1- 31.9 99.4 - 138.3 monthly | 138.3 | 678 | 599 | 578 | 566 | 559 | 511
+Tier 4 = 32+ 138.4+ monthly | 173.4 | 850 | 750 | 725 | 710 | 700 | 640
+Center - Licensed | Tier 1 = 1 -14.9 1 - 64.6 monthly | 64.6 | 459 | 370 | 336 | 327 | 308 | 247
+Tier 2 = 15.0 - 22.9 64.7 - 99.3 monthly | 99.3 | 705 | 568 | 516 | 502 | 473 | 379
+Tier 3 = 23-31.9 99.4 - 138.3 monthly | 138.3 | 981 | 792 | 718 | 699 | 659 | 527
+Tier 4 = 32+ 138.4+ monthly | 173.4 | 1230 | 992 | 900 | 875 | 825 | 660
