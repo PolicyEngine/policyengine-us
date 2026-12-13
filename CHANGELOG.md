@@ -1,3 +1,15 @@
+## [2.224.11] - 2026-12-13
+
+### Changed
+
+- Extend the IRS income totals used to project incomes to tax year 2023.
+
+### Fixed
+
+- Add tests at the edges of three recent fixes.
+- Apply Missouri's federal income tax deduction rates at the income limits state law sets.
+
+
 ## [2.224.10] - 2026-12-13
 
 ### Fixed

@@ -2,7 +2,8 @@ description: North Dakota pays providers this additional share of the state maxi
 
 # Manual Letter 3819 introduced the state bonus effective June 1, 2024.
 # The initial FFY 2025-2027 CCDF State Plan specifies 30% of the base
-# maximum rate. Flat amounts replaced the percentage on January 1, 2026.
+# maximum rate for any licensed provider. Flat amounts, for providers rated
+# step 2 or higher, replaced the percentage on January 1, 2026.
 values:
   2020-01-01: 0
   2024-06-01: 0.3
