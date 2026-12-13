@@ -137,3 +137,17 @@
     # Box B has a zero base: at $13,000 AGI all $600 is taxable;
     # at $600 AGI, half ($300) is taxable. Box A retains the joint base.
     wi_unemployment_compensation_subtraction: [0, 100, 0, 100, 300, 600]
+
+- name: Taxable state income tax refund raises the worksheet base
+  period: 2026
+  input:
+    state_code: [WI, WI]
+    filing_status: [SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    taxable_unemployment_compensation: [600, 600]
+    salt_refund_income: [1_000, 400]
+    adjusted_gross_income: [13_000, 13_000]
+  output:
+    # 2026 Schedule SB unemployment worksheet, lines 3-10.
+    # $12,000 + $1,000 = $13,000 leaves no excess: all $600 is subtracted.
+    # $12,000 + $400 leaves $600 of excess: $600 - $600 / 2 = $300.
+    wi_unemployment_compensation_subtraction: [600, 300]

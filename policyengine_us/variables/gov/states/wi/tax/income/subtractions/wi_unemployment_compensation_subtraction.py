@@ -43,7 +43,10 @@ class wi_unemployment_compensation_subtraction(Variable):
             p.base[filing_status],
         )
         us_taxed_socsec = tax_unit("tax_unit_taxable_social_security", period)
-        ucsub_income = base_income + us_taxed_socsec
+        # Worksheet line 5: refunds in federal AGI (Schedule 1, line 1), which
+        # Wisconsin does not tax.
+        us_refunds = tax_unit_non_dep_add(tax_unit, period, ["salt_refund_income"])
+        ucsub_income = base_income + us_taxed_socsec + us_refunds
         excess_inc = max_(0, us_agi - ucsub_income)
         tuc_limit = excess_inc * p.rate  # WI Unemploy Compen Worksheet, Line 8
         wi_tuc = min_(tuc_limit, us_tuc)
