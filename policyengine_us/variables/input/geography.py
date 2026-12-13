@@ -111,9 +111,10 @@ class medicaid_rating_area(Variable):
             right_on="location",
         )
         county_lookup_failed = df_matched.rating_area.isna()
-        df_matched.location[county_lookup_failed] = three_digit_zip_code[
+        # Core's standalone builder can supply a numeric ZIP prefix.
+        df_matched.loc[county_lookup_failed, "location"] = three_digit_zip_code[
             county_lookup_failed
-        ]
+        ].astype(str)
         df_matched = pd.merge(
             df_matched,
             medicaid_rating_areas,

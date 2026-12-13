@@ -7,7 +7,8 @@
         age: 35
         ks_ui_high_quarter_wages: 10000
         ks_ui_base_period_wages: 30000
-        ks_ui_quarters_with_wages: 2
+        # The handbook example has wages in all four base-period quarters.
+        ks_ui_quarters_with_wages: 4
         weeks_unemployed: 17
     households:
       household:
@@ -31,7 +32,7 @@
         age: 35
         ks_ui_high_quarter_wages: 9412
         ks_ui_base_period_wages: 30000
-        ks_ui_quarters_with_wages: 2
+        ks_ui_quarters_with_wages: 4
         ks_ui_gross_weekly_earnings: 150
         weeks_unemployed: 5
     households:

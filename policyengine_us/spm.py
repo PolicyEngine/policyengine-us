@@ -12,6 +12,7 @@ import weakref
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
+from decimal import Decimal
 from functools import lru_cache, wraps
 from inspect import signature
 
@@ -26,7 +27,6 @@ from spm_calculator.policyengine_adapter import (
     PolicyEngineSPMProvider,
 )
 from spm_calculator.rolling_forecast import load_forecast
-
 
 CONFIG_FIELDS = frozenset(
     {
@@ -87,22 +87,29 @@ REJECTED_DATASET_INPUTS = (
 DATASET_SOURCE_INPUTS = frozenset({"is_spm_independent_minor_role"})
 
 # County FIPS keeps its lazy SPM_GEOGRAPHY_REQUIRED diagnostic.
+GEOGRAPHY_CODE_WIDTHS = {
+    "block_geoid": 15,
+    "cbsa_code": 5,
+    "place_fips": 5,
+    "puma": 5,
+    "three_digit_zip_code": 3,
+    "tract_geoid": 11,
+    "zcta": 5,
+    "zip_code": 5,
+}
+
 TEXT_GEOGRAPHY_INPUT_FORMS = {
-    "block_geoid": 'a 15-digit string (for example "360610001001000")',
-    "cbsa_code": 'a five-digit string (for example "35620")',
-    "county_str": "a county name string",
-    "place_fips": 'a five-digit string (for example "51000")',
-    "puma": 'a five-digit string (for example "03201")',
+    **{
+        name: f"text or an exact nonnegative whole number with at most {width} digits"
+        for name, width in GEOGRAPHY_CODE_WIDTHS.items()
+    },
+    "county_str": 'a county name string (for example "AUTAUGA_COUNTY_AL")',
     "sldl": 'a three-character string (for example "001")',
     "sldu": 'a three-character string (for example "001")',
     "state_code_str": 'a two-letter string (for example "CA")',
     "state_group_str": 'a state-group string (for example "CONTIGUOUS_US")',
     "tax_unit_state": 'a two-letter string (for example "CA")',
-    "three_digit_zip_code": 'a three-digit string (for example "021")',
-    "tract_geoid": 'an 11-digit string (for example "36061000100")',
     "vtd": 'a text code (for example "001")',
-    "zcta": 'a five-digit string (for example "02134")',
-    "zip_code": 'a five-digit string (for example "02134")',
 }
 
 
@@ -116,14 +123,13 @@ def _is_active_text_geography_variable(variable):
 
 
 def validate_text_geography_input(variable_name, value):
-    """Reject numbers and return the value for Core to store."""
+    """Restore leading zeroes on numeric codes without changing supplied text."""
     expected_form = TEXT_GEOGRAPHY_INPUT_FORMS.get(variable_name)
     if expected_form is None:
         return value
 
     import h5py
     import numpy as np
-    import pandas as pd
 
     if isinstance(value, h5py.Dataset):
         # HDF5 marks variable-length strings on an object dtype. Both string
@@ -132,23 +138,68 @@ def validate_text_geography_input(variable_name, value):
             return value
         # Pass the materialized values to Core if they survive validation.
         value = value[()]
-    if isinstance(value, np.ndarray) and value.dtype.kind in "SUT":
+    width = GEOGRAPHY_CODE_WIDTHS.get(variable_name)
+    error = f"{variable_name} must be supplied as {expected_form}."
+
+    def code_limit(dtype):
+        # Beyond the consecutive integers of this float type, a rounded
+        # identifier can look integral even though its last digits were lost.
+        limit = 10**width
+        if dtype.kind == "f":
+            limit = min(limit, 2 ** (np.finfo(dtype).nmant + 1))
+        return limit
+
+    # Keep the precision of typed columns and the individual types in
+    # mixed Python sequences (e.g. ["2134", 2134, True]).
+    array = np.asarray(value, dtype=None if hasattr(value, "dtype") else object)
+    if array.dtype.kind in "SUT" or not array.size:
         return value
-    for item in np.asarray(value, dtype=object).reshape(-1):
-        # Only real floating-point NaN is a numeric missing value. In
-        # particular, do not call np.isnan on Decimal, Fraction, huge ints, or
-        # complex identifiers; all of those are numeric input mistakes.
-        if item is None or item is pd.NA:
+    if array.dtype.kind in "bc":
+        raise ValueError(error)
+    if array.dtype.kind in "iuf":
+        missing = np.isnan(array)
+        has_missing = missing.any()
+        codes = array[~missing] if has_missing else array
+        if not codes.size:
+            return value
+        if (
+            width is None
+            or (codes < 0).any()
+            or (codes >= code_limit(codes.dtype)).any()
+            or (codes.dtype.kind == "f" and (codes != np.trunc(codes)).any())
+        ):
+            raise ValueError(error)
+        padded = np.char.zfill(codes.astype(np.int64, copy=False).astype(str), width)
+        if has_missing:
+            # Keep the original missing marker, including pandas.NA.
+            result = np.array(value, dtype=object, copy=True)
+            result[~missing] = padded
+            return result
+        return padded.item() if padded.ndim == 0 else padded
+
+    # Core's situation holders and mixed columns use object arrays. Copy
+    # only when a numeric entry needs replacing, never mutate caller data.
+    result = None
+    for index, item in enumerate(array.flat):
+        if not isinstance(item, (numbers.Number, np.bool_)):
             continue
         if isinstance(item, (float, np.floating)) and np.isnan(item):
             continue
-        if isinstance(item, numbers.Number):
-            raise ValueError(
-                f"{variable_name} must be supplied as {expected_form}; "
-                "numeric values are not converted to text because that would "
-                "lose leading zeroes."
-            )
-    return value
+        if (
+            width is None
+            or isinstance(item, (bool, np.bool_))
+            or not isinstance(item, (numbers.Real, Decimal))
+            or (isinstance(item, Decimal) and not item.is_finite())
+            or not 0 <= item < code_limit(np.asarray(item).dtype)
+            or item != int(item)
+        ):
+            raise ValueError(error)
+        if result is None:
+            result = array.copy()
+        result.flat[index] = str(int(item)).zfill(width)
+    if result is None:
+        return value
+    return result.item() if result.ndim == 0 else result
 
 
 COUNTY_FIPS_PATTERN = re.compile(r"[0-9]{5}")
@@ -1137,7 +1188,9 @@ class SPMSimulationMixin:
                         continue
                     array = holder.get_array(known_period, self.branch_name)
                     if array is not None:
-                        validate_text_geography_input(variable_name, array)
+                        repaired = validate_text_geography_input(variable_name, array)
+                        if repaired is not array:
+                            holder.set_input(known_period, repaired, self.branch_name)
         # Core applies the reform set to the system after building the
         # populations, and does not bind them to the result.
         self._rebind_holders()
