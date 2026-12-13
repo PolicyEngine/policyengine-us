@@ -1,1 +1,1 @@
-Update San Francisco County CAAP General Assistance and work program maximum grants effective October 1, 2026.
+Update San Francisco CAAP General Assistance and work program grants, raise the amount per person beyond ten to $37, and suppress payments below $5 effective October 1, 2026.
