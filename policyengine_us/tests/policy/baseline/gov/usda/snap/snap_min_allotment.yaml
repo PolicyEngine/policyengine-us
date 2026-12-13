@@ -184,6 +184,24 @@
     snap_normal_allotment:
       2024-10: [50, 50, 50, 51]
 
+- name: Maryland's first supplement brings a small benefit to $30 from October 2016
+  period: 2016
+  input:
+    age: 65
+    state_code: MD
+    is_snap_eligible:
+      2016-09: true
+      2016-10: true
+    snap_expected_contribution:
+      2016-09: 178
+      2016-10: 178
+  output:
+    # The $194 federal maximum minus $178 leaves $16 in both months.
+    # https://mgaleg.maryland.gov/2016RS/bills/hb/hb0445E.pdf#page=2
+    snap_normal_allotment:
+      2016-09: 16
+      2016-10: 30
+
 - name: Before Maryland's supplement took effect, Maryland follows the federal rules
   period: 2016-01
   input:

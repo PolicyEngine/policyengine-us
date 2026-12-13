@@ -37,3 +37,21 @@
     md_snap_is_elderly:
       2024-10: false
       2024-11: true
+
+- name: A spouse without a monthly age keeps the yearly one
+  period: 2024
+  input:
+    people:
+      p1:
+        age: 62
+      p2:
+        age: 60
+        monthly_age:
+          2024-10: 59
+    households:
+      household:
+        members: [p1, p2]
+        state_code: MD
+  output:
+    md_snap_is_elderly:
+      2024-10: [true, false]
