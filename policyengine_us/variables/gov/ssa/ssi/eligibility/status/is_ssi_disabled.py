@@ -8,10 +8,10 @@ class is_ssi_disabled(Variable):
     documentation = "Indicates whether a person is disabled for the Supplemental Security Income program"
     label = "SSI disabled"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1382c#a_3_A",
-        "https://www.law.cornell.edu/uscode/text/42/1382h#a_1",
-        "https://www.law.cornell.edu/cfr/text/20/416.261",
-        "https://www.law.cornell.edu/cfr/text/20/416.262",
+        "https://uscode.house.gov/us/usc/t42/s1382c/#a-3-A",
+        "https://uscode.house.gov/us/usc/t42/s1382h/#a-1",
+        "https://www.ecfr.gov/current/title-20/section-416.261",
+        "https://www.ecfr.gov/current/title-20/section-416.262",
     )
 
     def formula(person, period, parameters):

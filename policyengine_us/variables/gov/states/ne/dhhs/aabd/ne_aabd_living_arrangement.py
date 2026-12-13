@@ -5,8 +5,10 @@ class NEAABDLivingArrangement(Enum):
     INDEPENDENT = "Living independently"
     LONG_TERM_CARE = "Long-term care (Medicaid facility)"
     BOARD_AND_ROOM = (
-        "Board and room (including boarding homes, drug treatment centers, "
-        "and licensed centers for people with developmental disabilities)"
+        "Board and room facility (also covers Drug Treatment Center, "
+        "Licensed/Non-Licensed Boarding Home, and Licensed Center for "
+        "the Developmentally Disabled — all share the same rate per "
+        "469-000-211)"
     )
     ADULT_FAMILY_HOME = "Certified Adult Family Home"
     ASSISTED_LIVING_FACILITY = (

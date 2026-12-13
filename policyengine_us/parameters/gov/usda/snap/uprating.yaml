@@ -42,11 +42,11 @@ metadata:
   economy: false
   reference:
     - title: 7 U.S. Code § 2012(u)(3)(C)
-      href: https://www.law.cornell.edu/uscode/text/7/2012#u_3_C
+      href: https://uscode.house.gov/us/usc/t7/s2012/#u-3-C
     - title: 7 U.S. Code § 2012(u)(4) (2023 edition, before Pub. L. 119-21)
       href: https://www.govinfo.gov/content/pkg/USCODE-2023-title7/html/USCODE-2023-title7-chap51-sec2012.htm
     - title: 7 U.S. Code § 2014(g)(1)(B)
-      href: https://www.law.cornell.edu/uscode/text/7/2014#g_1_B
+      href: https://uscode.house.gov/us/usc/t7/s2014/
     - title: 7 CFR 273.10(e)(4)(ii)
       href: https://www.ecfr.gov/current/title-7/part-273/section-273.10#p-273.10(e)(4)(ii)
     - title: BLS Consumer Price Index for All Urban Consumers (CPI-U), all items, U.S. city average, not seasonally adjusted (CUUR0000SA0)

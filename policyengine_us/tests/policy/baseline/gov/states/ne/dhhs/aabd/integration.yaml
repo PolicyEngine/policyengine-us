@@ -809,14 +809,14 @@
         ssi_claim_is_joint: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
-        rent: 7_200
+        ne_aabd_board_and_room_charge: 600
       person2:
         age: 68
         is_ssi_eligible: true
         ssi_claim_is_joint: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
-        rent: 7_200
+        ne_aabd_board_and_room_charge: 600
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -834,12 +834,12 @@
     ssi: [725, 725]
     ne_aabd_living_arrangement: [BOARD_AND_ROOM, BOARD_AND_ROOM]
     # 469 NAC 3-006.02B3a(1)(b) and DHHS 477-000-044, p. 1.
-    # Per spouse, min($7,200 / 12 + $75 personal needs, $982) = $675.
+    # Per spouse, min($600 + $75 personal needs, $982) = $675.
     ne_aabd_standard_of_need: [675, 675]
     # Fill-the-gap: max(0, $675 - $1,450 / 2) = $0 each.
     ne_aabd: [0, 0]
 
-- name: Case 25, drug treatment with Medicaid paying less than half of care.
+- name: Case 25, drug treatment that Medicaid pays in part.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -847,14 +847,12 @@
     state_code: NE
     is_ssi_eligible: true
     ssi_countable_income: 0
-    ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+    ne_aabd_alternate_living_arrangement: LONG_TERM_CARE
     ssi_lives_in_medical_treatment_facility: true
-    # SSI cannot distinguish a 40% Medicaid share from no payment.
     ssi_medicaid_pays_majority_of_care: false
-    rent: 12_108
   output:
     ssi: 994
-    ne_aabd_living_arrangement: BOARD_AND_ROOM
+    ne_aabd_living_arrangement: LONG_TERM_CARE
     # DHHS Title 469 cash guidance (2026), PDF p. 3. Only personal needs count.
     ne_aabd_standard_of_need: 75
     # Fill-the-gap: max(0, $75 - $994) = $0.

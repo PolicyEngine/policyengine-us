@@ -52,8 +52,7 @@
         is_ssi_eligible: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
-        # $907/month plus $75 for personal needs exactly reaches $982.
-        rent: 10_884
+        # With no charge entered, need is the $982 maximum.
       person2:
         age: 70
         is_ssi_eligible: true
@@ -121,8 +120,8 @@
         is_ssi_eligible: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
-        # $1,009/month plus $75 for personal needs exceeds the $1,009 cap.
-        rent: 12_108
+        # $1,009 plus $75 for personal needs is above the $1,009 maximum.
+        ne_aabd_board_and_room_charge: 1_009
       person2:
         age: 70
         is_ssi_eligible: true
@@ -228,9 +227,8 @@
         ssi_countable_income:
           2023: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
-        # $929/month already reaches the maximum including personal needs.
-        rent:
-          2023: 11_148
+        # $854 plus $75 for personal needs is exactly the $929 maximum.
+        ne_aabd_board_and_room_charge: 854
       person2:
         age:
           2023: 70
@@ -279,23 +277,37 @@
 
 # DHHS 469-000-211, PDF p. 1. Board and room includes $64 for personal needs.
 # https://dhhs.ne.gov/Documents/469-000-211.pdf#page=1
-- name: Nebraska board and room with no reported charge in 2021
+- name: Nebraska board and room in 2021, with no charge entered and with one below the maximum
   period: 2021-01
   absolute_error_margin: 0.01
   input:
-    age: 70
-    state_code: NE
-    is_ssi_eligible: true
-    ssi_countable_income: 0
-    ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+    people:
+      person1:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+      person2:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 700
+    households:
+      household1:
+        members: [person1]
+        state_code: NE
+      household2:
+        members: [person2]
+        state_code: NE
   output:
-    ssi: 794
-    ne_aabd_standard_of_need: 64
-    ne_aabd: 0
+    ssi: [794, 794]
+    ne_aabd_standard_of_need: [798, 764]
+    ne_aabd: [4, 0]
 
 # Nebraska DHHS Title 469 cash guidance, PDF p. 3 (2026).
 # https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3
-- name: Nebraska board and room uses each resident's own charge below the maximum
+- name: Nebraska board and room uses each resident's own charge
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -305,13 +317,14 @@
         is_ssi_eligible: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
-        # $920/month plus $75 leaves $1 above the $994 federal rate.
-        rent: 11_040
+        # $920 plus $75 leaves $1 above the $994 federal rate.
+        ne_aabd_board_and_room_charge: 920
       person2:
         age: 70
         is_ssi_eligible: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 919
     marital_units:
       first:
         members: [person1]
@@ -326,6 +339,32 @@
         state_code: NE
   output:
     ssi: [994, 994]
-    # The second resident has no reported charge and keeps only personal needs.
-    ne_aabd_standard_of_need: [995, 75]
+    ne_aabd_standard_of_need: [995, 994]
     ne_aabd: [1, 0]
+
+- name: Nebraska board and room follows a charge that falls during the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: NE
+    is_ssi_eligible:
+      2026-01: true
+      2026-07: true
+    ssi_countable_income: 0
+    ne_aabd_alternate_living_arrangement:
+      2026-01: BOARD_AND_ROOM
+      2026-07: BOARD_AND_ROOM
+    ne_aabd_board_and_room_charge:
+      2026-01: 934
+      2026-07: 906
+  output:
+    ssi:
+      2026-01: 994
+      2026-07: 994
+    ne_aabd_standard_of_need:
+      2026-01: 1_009
+      2026-07: 981
+    ne_aabd:
+      2026-01: 15
+      2026-07: 0

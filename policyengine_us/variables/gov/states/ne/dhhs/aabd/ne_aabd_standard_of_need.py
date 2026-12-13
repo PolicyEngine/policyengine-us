@@ -42,18 +42,13 @@ class ne_aabd_standard_of_need(Variable):
             independent_total / 2,
             independent_total,
         )
-        # The board and room maximum includes personal needs. Use the
-        # resident's own rent for the fee, excluding other household costs.
-        personal_needs = p.board_and_room_personal_needs
-        # Medicaid-paid drug treatment allows only personal needs. SSI
-        # identifies majority payment only, so conservatively exclude the
-        # fee for treatment stays even when the federal rate is unreduced.
-        in_treatment = person("ssi_lives_in_medical_treatment_facility", period)
-        fee = where(in_treatment, 0, max_(person("rent", period), 0))
-        alternate_amount = p.alternate_living_standard[living_arrangement]
+        # The board and room standard is a maximum that includes personal needs.
+        # Use it in full unless the person reports what they pay.
+        standard = p.alternate_living_standard[living_arrangement]
+        charge = person("ne_aabd_board_and_room_charge", period)
         alternate_amount = where(
-            living_arrangement == LA.BOARD_AND_ROOM,
-            min_(fee + personal_needs, alternate_amount),
-            alternate_amount,
+            (living_arrangement == LA.BOARD_AND_ROOM) & (charge > 0),
+            min_(charge + p.board_and_room_personal_needs, standard),
+            standard,
         )
         return where(is_independent, independent_amount, alternate_amount)
