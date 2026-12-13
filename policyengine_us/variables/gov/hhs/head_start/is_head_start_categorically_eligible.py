@@ -22,15 +22,16 @@ class is_head_start_categorically_eligible(Variable):
         )
 
         # Family-level: family eligible for public assistance (aggregated at spm_unit)
+        spm_unit = person.spm_unit
         family_eligible = (
-            add(person.spm_unit, period, ["tanf", "ssi", "snap"]) > 0
-        ) | (
-            add(
-                person.spm_unit,
-                period,
-                ["receives_tanf", "receives_ssi", "receives_snap"],
+            (add(spm_unit, period, ["tanf", "ssi", "snap"]) > 0)
+            | (
+                add(
+                    spm_unit, period, ["receives_tanf", "receives_ssi", "receives_snap"]
+                )
+                > 0
             )
-            > 0
+            | (add(spm_unit, period, ["ne_adc_has_unissued_grant"]) > 0)
         )
 
         return family_eligible | person_eligible

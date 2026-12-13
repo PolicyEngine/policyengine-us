@@ -1,0 +1,7 @@
+Source: https://nebraskalegislature.gov/laws/statutes.php?statute=43-512
+Retrieved: 2026-11-30
+Source SHA-256: 98b6e99062ea153df2123f9bc9833f0459509e76b01ae0a4c569e347a205022f
+Extraction: Neb. Rev. Stat. § 43-512(3) extracted from legislative HTML.
+
+(3) The department shall make a finding as to whether the application referred to in subsection (1) of this section should be allowed or denied. If the department finds that the application should be allowed, the department shall further find the amount of monthly assistance which should be paid with reference to such dependent child. Except as may be otherwise provided, payments shall be made by unit size and shall be consistent with subdivisions (1)(p), (1)(q), (1)(t), (1)(u), and (1)(v) of section 68-1713. Beginning on August 30, 2015, the maximum payment level for monthly assistance shall be fifty-five percent of the standard of need described in section 43-513.
+No payments shall be made for amounts totaling less than ten dollars per month except in the recovery of overpayments.
