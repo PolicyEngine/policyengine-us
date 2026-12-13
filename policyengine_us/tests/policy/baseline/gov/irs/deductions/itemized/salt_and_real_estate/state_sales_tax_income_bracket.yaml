@@ -468,3 +468,41 @@
     # would leave it at $98,750.
     adjusted_gross_income: 98_000
     state_sales_tax_income_bracket: 10
+
+- name: A member the user marks as not a dependent counts, as their income does in AGI, 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 50_000
+        social_security_retirement: 10_000
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        takes_up_ssi_if_eligible: false
+      other:
+        age: 70
+        tax_unit_role_input: DEPENDENT
+        is_tax_unit_dependent: false
+        social_security_retirement: 12_000
+        tax_exempt_interest_income: 5_000
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse, other]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, other]
+    households:
+      household:
+        members: [head, spouse, other]
+        state_code: TX
+  output:
+    # Section 86 taxes 85% of the return's $22,000 of benefits, or $18,700,
+    # so AGI is $50,000 + $18,700 = $68,700. The row adds the other
+    # member's $5,000 of interest and the untaxed $3,300: $77,000.
+    adjusted_gross_income: 68_700
+    state_sales_tax_income_bracket: 7

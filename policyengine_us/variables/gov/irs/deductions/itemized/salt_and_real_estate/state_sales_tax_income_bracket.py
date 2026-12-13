@@ -17,16 +17,15 @@ class state_sales_tax_income_bracket(Variable):
         ).gov.irs.deductions.itemized.salt_and_real_estate.state_sales_tax_table
         person = tax_unit.members
         # Page 5 of the 2025 Schedule A instructions starts from the AGI on
-        # this return and adds the filer's nontaxable items. Dependents count
-        # only in family size. A person who files alone is the filer even if
-        # someone else claims them. On a return marked separate, the model's
-        # AGI still includes the spouse's income, because irs_gross_income
-        # counts every member who isn't a dependent, so the spouse's
-        # nontaxable items count too.
-        filer = charitable_deduction_eligible_members(tax_unit, period) | (
-            person("is_tax_unit_spouse", period)
-            & ~person("is_tax_unit_dependent", period)
-        )
+        # this return and adds the filers' nontaxable items. Dependents count
+        # only in family size. The model's AGI counts the income of every
+        # member who isn't a dependent (irs_gross_income), so their
+        # nontaxable items count here, a spouse on a return marked separate
+        # included. A person who files alone counts even if someone else
+        # claims them.
+        filer = ~person(
+            "is_tax_unit_dependent", period
+        ) | charitable_deduction_eligible_members(tax_unit, period)
         income = 0
         for source in p.income_sources:
             variable = tax_unit.entity.get_variable(source, check_existence=True)
@@ -36,10 +35,10 @@ class state_sales_tax_income_bracket(Variable):
                 amount = add(tax_unit, period, [source])
             income = income + amount
         # The part of the filers' Social Security that section 86 leaves out
-        # of this return's AGI. Section 86 runs once per return on the head's
-        # and spouse's benefits, so take its taxable amount whole. Adding
-        # each person's allocated share instead can miss a row's threshold
-        # by a rounding error.
+        # of this return's AGI. Section 86 runs once per return on the
+        # benefits of every member who isn't a dependent, so take its taxable
+        # amount whole. Adding each person's allocated share instead can miss
+        # a row's threshold by a rounding error.
         social_security = tax_unit.sum(
             where(filer, person("social_security", period), 0)
         )
