@@ -1,0 +1,19 @@
+description: The Department of Education adds these untaxed income and benefit sources to adjusted gross income when computing each contributor's total income under the Federal Pell Grant Student Aid Index formula.
+values:
+  2024-01-01:
+    - traditional_ira_deduction # Schedule 1 line 20.
+    - self_employed_pension_contribution_ald_person # Schedule 1 line 16.
+    - tax_exempt_interest_income # Form 1040 line 2a.
+    - tax_exempt_ira_distributions # Form 1040 line 4a minus 4b.
+    - tax_exempt_pension_income # Form 1040 line 5a minus 5b.
+metadata:
+  unit: list
+  period: year
+  label: Pell Grant Student Aid Index untaxed income sources
+  reference:
+    - title: 20 U.S.C. 1087vv(b)
+      href: https://www.law.cornell.edu/uscode/text/20/1087vv#b
+    - title: "2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula A lines b-e, Formula B lines b-e, Formula C lines b-e #page 11,13,20,25"
+      href: https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=11
+    - title: 2026-27 Federal Student Aid Handbook, Application and Verification Guide, Chapter 2, Federal tax information
+      href: https://fsapartners.ed.gov/sites/default/files/2026-2027/2026-2027_Federal_Student_Aid_Handbook/_knowledge-center_fsa-handbook_2026-2027_application-and-verification-guide_ch2-filling-out-fafsa-form.pdf#page=26

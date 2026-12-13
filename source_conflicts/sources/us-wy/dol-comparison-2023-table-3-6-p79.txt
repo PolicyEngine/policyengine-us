@@ -1,0 +1,73 @@
+Source: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/complete.pdf#page=79
+File page 79 (printed page 3-17), Table 3-6 of DOL's Comparison of State Unemployment Insurance Laws 2023, text extracted with pdftotext (poppler), layout mode.
+
+                                         MONETARY ENTITLEMENT
+
+                     TABLE 3-6: STATES WITH AUTOMATIC ADJUSTMENT TO BENEFIT AMOUNTS
+                         Method of Computation
+                                                                   Establishing the State’s Maximum and
+                                          Semiannually as % of      Minimum WBA as a Percentage of
+           Annually as % of AWW in
+                                            AWW in Covered                       State AWW
+            Covered Employment in:
+                                             Employment in:                                                       Effective
+ State                                   12 Months                                                               Date of New
+                       12
+                                12        Ending 6                                                                Amounts
+                     Months                               All
+          Preced-             Months      Months
+                     Ending                          Industries             Maximum                Minimum
+          ing CY              Ending       Before
+                     March                             in State
+                              June 30     Effective
+                       31
+                                            Date
+  VI                             X                                             65%                                 January 1
+
+                                                                                                                 1st Sunday in
+ WA         X                                                                  63%                    15%
+                                                                                                                      July
+
+ WV         X                                                                 66⅔%                                   July 1
+
+                                                                                                                 1st Sunday in
+ WY         X                                                                  55%                    4%
+                                                                                                                      July
+ 1 State AWW computed using 36-month period.
+
+
+
+
+                                               WAITING PERIOD
+        In most states, individuals who are otherwise eligible for benefits must serve a waiting period of one
+week, often called a waiting week, before being able to receive benefits. During the waiting period, benefits are
+not payable. In most states, the waiting period requirement for weeks of partial unemployment is the same as
+for weeks of total unemployment.
+
+         The waiting period is served in, or with respect to, a particular benefit year. Special provisions may
+exist for successive benefit years. For example, if an individual, after intervening employment, has an
+additional spell of unemployment that continues beyond the end of the first benefit year, then the individual may
+not, depending on state law, have to serve another waiting week if monetarily eligible for benefits in the second
+year. The following table provides information about states’ initial waiting periods.
+
+                                     TABLE 3-7: STATE INITIAL WAITING PERIODS
+            Duration1
+  State                   Becomes Compensable After                 May Be Waived Under These Circumstances
+              (week)
+   AL           1
+   AK           1
+   AZ           1
+   AR           1
+                                                              During a state of war emergency or a state of emergency if
+                                                            compliance with the waiting period requirement would prevent,
+   CA           12
+                                                          hinder, or delay the mitigation of the effects of a state of emergency
+                                                                                  (e.g., natural disaster)
+   CO           1
+   CT                                                   No waiting period
+   DE                                                   No waiting period
+
+
+
+                                                         3-17
+
