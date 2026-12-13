@@ -95,3 +95,33 @@
     railroad_benefits_nonretroactive_lump_sum: 255
   output:
     wy_power_gross_unearned_income: 0
+
+- name: Case 11, Wyoming POWER leaves out the railroad benefits of an SSI recipient.
+  # The manual exempts "income and assets of an SSI recipient".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+      child:
+        age: 5
+      grandfather:
+        age: 66
+        railroad_benefits: 4_800
+        receives_ssi: true
+    tax_units:
+      tax_unit1:
+        members: [mother, child]
+      tax_unit2:
+        members: [grandfather]
+    spm_units:
+      spm_unit:
+        members: [mother, child, grandfather]
+    households:
+      household:
+        members: [mother, child, grandfather]
+        state_code: WY
+  output:
+    # The grandfather's $400 per month doesn't count.
+    wy_power_gross_unearned_income: [0, 0, 0]

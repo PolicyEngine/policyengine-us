@@ -16,7 +16,8 @@ values:
     # household" from the grant, and its current income takes in "the cash
     # (including loans), food, housing, and other items that are received by
     # and available to the GR household", so railroad benefits count.
-    - railroad_benefits_excluding_retroactive_lump_sum
+    # Section 44-101 leaves out the income of public assistance recipients.
+    - la_general_relief_countable_railroad_benefits
     - tanf
 metadata:
   unit: list

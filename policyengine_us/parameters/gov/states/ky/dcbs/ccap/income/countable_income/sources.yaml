@@ -5,7 +5,8 @@ values:
     - self_employment_income
     - farm_operations_income
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    # Section 8(2) counts the income of the applicant and responsible adult.
+    - railroad_benefits_excluding_minors
     - total_unemployment_compensation
     - workers_compensation
     - pension_income

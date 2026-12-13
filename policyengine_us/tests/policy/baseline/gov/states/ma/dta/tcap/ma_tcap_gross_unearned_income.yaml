@@ -9,3 +9,33 @@
   output:
     # (12,480 - 480) / 12 = 1,000.
     ma_tcap_gross_unearned_income: 1_000
+
+- name: Case 2, Massachusetts TCAP leaves out the railroad benefits of an SSI recipient.
+  # 106 CMR 704.305(A)(5) leaves an SSI recipient out of the filing unit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+      child:
+        age: 5
+      grandfather:
+        age: 66
+        railroad_benefits: 4_800
+        receives_ssi: true
+    tax_units:
+      tax_unit1:
+        members: [mother, child]
+      tax_unit2:
+        members: [grandfather]
+    spm_units:
+      spm_unit:
+        members: [mother, child, grandfather]
+    households:
+      household:
+        members: [mother, child, grandfather]
+        state_code: MA
+  output:
+    # The grandfather's $400 per month doesn't count.
+    ma_tcap_gross_unearned_income: [0, 0, 0]

@@ -178,3 +178,33 @@
     nd_tanf_gross_unearned_income:
       2026-01: 0
       2027-01: 0
+
+- name: Case 17, North Dakota TANF leaves out the railroad benefits of an SSI recipient.
+  # 400-19-55-25: an SSI recipient isn't a member of the TANF household.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+      child:
+        age: 5
+      grandfather:
+        age: 66
+        railroad_benefits: 4_800
+        receives_ssi: true
+    tax_units:
+      tax_unit1:
+        members: [mother, child]
+      tax_unit2:
+        members: [grandfather]
+    spm_units:
+      spm_unit:
+        members: [mother, child, grandfather]
+    households:
+      household:
+        members: [mother, child, grandfather]
+        state_code: ND
+  output:
+    # The grandfather's $400 per month doesn't count.
+    nd_tanf_gross_unearned_income: [0, 0, 0]

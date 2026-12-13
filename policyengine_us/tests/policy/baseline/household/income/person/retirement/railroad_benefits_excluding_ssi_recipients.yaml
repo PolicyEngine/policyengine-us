@@ -1,0 +1,80 @@
+- name: Case 1, an SSI recipient has none and other people keep theirs.
+  # SSI comes from the model's own formula: $4,800 a year is less than the 2026 federal rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 66
+        railroad_benefits: 4_800
+        takes_up_ssi_if_eligible: true
+      other_adult:
+        age: 40
+        railroad_benefits: 4_800
+    tax_units:
+      tax_unit1:
+        members: [recipient]
+      tax_unit2:
+        members: [other_adult]
+    spm_units:
+      spm_unit:
+        members: [recipient, other_adult]
+    households:
+      household:
+        members: [recipient, other_adult]
+        state_code: OH
+  output:
+    # 4,800 / 12 = 400
+    railroad_benefits_excluding_ssi_recipients: [0, 400]
+
+- name: Case 2, an older person whose annuity exceeds the SSI limit keeps it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annuitant:
+        age: 66
+        railroad_benefits: 24_000
+        takes_up_ssi_if_eligible: true
+    tax_units:
+      tax_unit:
+        members: [annuitant]
+    spm_units:
+      spm_unit:
+        members: [annuitant]
+    households:
+      household:
+        members: [annuitant]
+        state_code: OH
+  output:
+    # 24,000 / 12 = 2,000
+    railroad_benefits_excluding_ssi_recipients: 2_000
+
+- name: Case 3, reported SSI receipt and a reported lump sum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 66
+        railroad_benefits: 4_800
+        receives_ssi: true
+      other_adult:
+        age: 40
+        railroad_benefits: 16_800
+        railroad_benefits_retroactive_lump_sum: 12_000
+    tax_units:
+      tax_unit1:
+        members: [recipient]
+      tax_unit2:
+        members: [other_adult]
+    spm_units:
+      spm_unit:
+        members: [recipient, other_adult]
+    households:
+      household:
+        members: [recipient, other_adult]
+        state_code: OH
+  output:
+    # (16,800 - 12,000) / 12 = 400
+    railroad_benefits_excluding_ssi_recipients: [0, 400]

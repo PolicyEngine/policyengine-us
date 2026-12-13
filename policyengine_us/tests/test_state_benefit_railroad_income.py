@@ -376,6 +376,12 @@ RAILROAD_DOLLARS = {
     NONRETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     RECEIPT_MONTH_LUMP_SUM: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     WITHOUT_LUMP_SUMS: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "railroad_benefits_excluding_ssi_recipients": TIER_1
+    | {REST_TAXABLE, REST_TAX_FREE},
+    "railroad_benefits_excluding_minors": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "la_general_relief_countable_railroad_benefits": TIER_1
+    | {REST_TAXABLE, REST_TAX_FREE},
+    "ca_cvrp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits_for_taxability": {
@@ -405,6 +411,10 @@ RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
 ALL_PAYMENT_KINDS = {"recurring", "retroactive", "nonretroactive"}
 RAILROAD_PAYMENT_KINDS = {
     WITHOUT_LUMP_SUMS: {"recurring"},
+    "railroad_benefits_excluding_ssi_recipients": {"recurring"},
+    "railroad_benefits_excluding_minors": {"recurring"},
+    "la_general_relief_countable_railroad_benefits": {"recurring"},
+    "ca_cvrp_countable_railroad_benefits": {"recurring"},
     "mi_ccap_countable_railroad_benefits": {"recurring"},
     "nc_tanf_countable_railroad_benefits": {"recurring"},
     "tx_ccs_countable_railroad_benefits": {"recurring"},

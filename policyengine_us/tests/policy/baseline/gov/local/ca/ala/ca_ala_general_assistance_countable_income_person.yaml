@@ -8,3 +8,30 @@
     railroad_benefits: 12_000
   output:
     ca_ala_general_assistance_countable_income_person: 1_000
+
+- name: Case 2, the railroad benefits of an SSI spouse don't count.
+  # Section 9-5-1.78 excludes "The income of an SSI/SSP spouse".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 55
+        is_tax_unit_head: true
+      spouse:
+        age: 66
+        railroad_benefits: 4_800
+        receives_ssi: true
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    spm_units:
+      spm_unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: CA
+  output:
+    ca_ala_general_assistance_countable_income_person: [0, 0]

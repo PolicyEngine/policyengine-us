@@ -12,7 +12,8 @@ values:
     - gi_cash_assistance
     - child_support_received
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    # CARB counts the income of household members ages 17 and older.
+    - ca_cvrp_countable_railroad_benefits
     - ssi
     - tanf
     - general_assistance

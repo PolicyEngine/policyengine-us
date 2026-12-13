@@ -10,7 +10,8 @@ values:
     - rental_income
     - total_unemployment_compensation
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    # TANF 501-1 excludes all income of an SSI recipient.
+    - railroad_benefits_excluding_ssi_recipients
     - veterans_benefits
     - workers_compensation
     # TANF 501-1 (Assistance Programs) and Mont. Admin. r. 37.78.402 count

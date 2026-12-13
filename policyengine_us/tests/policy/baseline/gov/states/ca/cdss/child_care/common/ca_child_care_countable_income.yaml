@@ -1,0 +1,57 @@
+- name: Case 1, an SSI recipient's railroad benefits don't count.
+  # Education Code 8263.1(a) leaves out an SSI/SSP recipient's income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+        employment_income: 30_000
+      child:
+        age: 5
+      grandfather:
+        age: 66
+        railroad_benefits: 4_800
+        receives_ssi: true
+    tax_units:
+      tax_unit1:
+        members: [mother, child]
+      tax_unit2:
+        members: [grandfather]
+    spm_units:
+      spm_unit:
+        members: [mother, child, grandfather]
+        ca_tanf: 0
+    households:
+      household:
+        members: [mother, child, grandfather]
+        state_code: CA
+  output:
+    # 30,000 / 12 = 2,500
+    ca_child_care_countable_income: 2_500
+
+- name: Case 2, a parent's railroad benefits count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+        employment_income: 30_000
+        railroad_benefits: 4_800
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [mother, child]
+    spm_units:
+      spm_unit:
+        members: [mother, child]
+        ca_tanf: 0
+    households:
+      household:
+        members: [mother, child]
+        state_code: CA
+  output:
+    # 30,000 / 12 + 4,800 / 12 = 2,900
+    ca_child_care_countable_income: 2_900

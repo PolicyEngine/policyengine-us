@@ -1,0 +1,27 @@
+- name: Case 1, a child's railroad survivor annuity doesn't count and a parent's annuity does.
+  # The PFA manual counts "income only from parents or guardians of the child".
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 24_000
+        railroad_benefits: 6_000
+      child:
+        age: 4
+        railroad_benefits: 9_600
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: IL
+  output:
+    # 24,000 + 6,000
+    il_isbe_countable_income: 30_000
