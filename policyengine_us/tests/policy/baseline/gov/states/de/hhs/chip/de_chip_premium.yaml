@@ -1,14 +1,14 @@
-# The CMS waiver covers January through June 2024, and the CMS-approved
-# state plan removes the premium from July 2024 onward.
+# DSSM 18700 removes premiums from January 2024. The waiver and state plan
+# give the same annual total at every income level: 6 x $0 + 6 x $0 = $0.
+# https://archive.regulations.delaware.gov/register/july2024/final/28%20DE%20Reg%2045%2007-01-24.htm
 # https://www.medicaid.gov/CHIP/Downloads/DE-23-0001-DRAL.pdf#page=1
 # https://www.medicaid.gov/CHIP/Downloads/DE-24-0003-DE-24-0003-CHIP.pdf#page=2
-- name: Delaware family at 160 percent FPL owes no CHIP premium in 2024
+- name: Case 1, No 2024 CHIP premium for a child in a Delaware tax unit at 160 percent FPL.
   period: 2024
   input:
     people:
       child:
         is_chip_eligible: true
-        is_chip_eligible_child: true
     tax_units:
       tax_unit:
         members: [child]
@@ -20,13 +20,12 @@
   output:
     de_chip_premium: 0
 
-- name: Delaware family at 200 percent FPL owes no CHIP premium in 2024
+- name: Case 2, No 2024 CHIP premium for a child in a Delaware tax unit at 200 percent FPL.
   period: 2024
   input:
     people:
       child:
         is_chip_eligible: true
-        is_chip_eligible_child: true
     tax_units:
       tax_unit:
         members: [child]
@@ -38,13 +37,12 @@
   output:
     de_chip_premium: 0
 
-- name: Delaware family at 130 percent FPL owes no CHIP premium in 2024
+- name: Case 3, No 2024 CHIP premium for a child in a Delaware tax unit at 130 percent FPL.
   period: 2024
   input:
     people:
       child:
         is_chip_eligible: true
-        is_chip_eligible_child: true
     tax_units:
       tax_unit:
         members: [child]
@@ -56,9 +54,9 @@
   output:
     de_chip_premium: 0
 
-# The CMS-approved disaster relief amendment waived every monthly premium.
+# The CMS-approved waiver covers all of 2021: 12 x $0 = $0.
 # https://www.medicaid.gov/CHIP/Downloads/DE/DE-20-0003_0.pdf#page=2
-- name: Delaware family at 160 percent FPL owes no CHIP premium in 2021
+- name: Case 4, No 2021 CHIP premium for a child in a Delaware tax unit at 160 percent FPL.
   period: 2021
   input:
     people:
@@ -76,9 +74,9 @@
   output:
     de_chip_premium: 0
 
-# The permanent removal applies for all 12 months of 2026.
+# Permanent removal covers all of 2026: 12 x $0 = $0.
 # https://www.medicaid.gov/CHIP/Downloads/DE-24-0003-DE-24-0003-CHIP.pdf#page=2
-- name: Delaware family at 160 percent FPL owes no CHIP premium in 2026
+- name: Case 5, No 2026 CHIP premium for a child in a Delaware tax unit at 160 percent FPL.
   period: 2026
   input:
     people:
