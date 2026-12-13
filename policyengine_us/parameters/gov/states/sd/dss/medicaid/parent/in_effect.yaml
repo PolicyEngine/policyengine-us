@@ -1,0 +1,14 @@
+description: South Dakota uses its family-size dollar standards for parent and caretaker relative Medicaid in these years.
+# ARSD 67:46:12:08 has set these amounts since July 29, 2014. PolicyEngine
+# turns the route on from 2021, the first year this correction verified;
+# earlier years keep the national ratio.
+values:
+  0000-01-01: false
+  2021-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: South Dakota Medicaid parent dollar standards in effect
+  reference:
+    - title: ARSD 67:46:12:08, Income limit - Parent/caretaker relative (41 SDR 7, effective July 29, 2014)
+      href: https://sdlegislature.gov/Rules/Administrative/67:46:12:08

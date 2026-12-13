@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
+    spouse_unearned_income_ssi_excludes,
+)
 
 
 class medicaid_medically_needy_income_from_spouse(Variable):
@@ -38,7 +41,9 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.limit.income
         budgets_together = p.budgets_couple_together[state].astype(bool)
         earned = person("ssi_earned_income", period)
-        unearned = person("ssi_unearned_income", period)
+        # Holds the interest and dividends SSI excludes where the state counts
+        # them.
+        unearned = person("medicaid_senior_or_disabled_unearned_income", period)
         # What remains of the spouse's income after the allocations for
         # ineligible children (20 CFR 416.1163(b)), before SSI's threshold.
         # Arkansas MS O-531 deducts a living allowance for each ineligible child
@@ -46,9 +51,11 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         spouse_earned = person(
             "ssi_earned_income_deemed_from_ineligible_spouse", period
         )
+        # SSI's amount leaves out the spouse's interest and dividends that SSI
+        # excludes. A state that counts them counts the spouse's too.
         spouse_unearned = person(
             "ssi_unearned_income_deemed_from_ineligible_spouse", period
-        )
+        ) + spouse_unearned_income_ssi_excludes(person, period, unearned)
         alone = _apply_ssi_exclusions(earned, unearned, parameters, period)
         combined = _apply_ssi_exclusions(
             earned + spouse_earned, unearned + spouse_unearned, parameters, period

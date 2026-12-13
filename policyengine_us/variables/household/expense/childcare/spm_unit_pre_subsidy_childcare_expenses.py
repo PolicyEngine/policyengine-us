@@ -6,5 +6,5 @@ class spm_unit_pre_subsidy_childcare_expenses(Variable):
     entity = SPMUnit
     label = "SPM unit pre subsidy child care expenses"
     definition_period = YEAR
-    uprating = "gov.bls.cpi.cpi_u"
+    uprating = "gov.bls.cpi.cpi_u_less_food_and_energy"
     unit = USD

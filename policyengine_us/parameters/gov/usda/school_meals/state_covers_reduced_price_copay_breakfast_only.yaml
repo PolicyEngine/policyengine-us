@@ -5,9 +5,9 @@ description: States provide breakfast, but not lunch, at no cost to students eli
 # Assume enrollment at a covered school; each state's conditions are noted
 # beside its entry. Budget-funded coverage ends at its enacted funding end;
 # standing statutes carry forward.
-# Federal nationwide waivers made all school meals free through June 30, 2022.
-# The model does not represent them, so values dated before July 1, 2022 show
-# state effects in calendar 2021 and 2022 that families did not see.
+# Federal nationwide waivers made all school meals free through June 30, 2022;
+# federal_universal_free_meals represents them, so values dated before
+# July 1, 2022 have no effect in calendar 2021 and 2022.
 metadata:
   propagate_metadata_to_children: true
   label: State covers reduced-price school breakfast copays only
@@ -17,7 +17,7 @@ metadata:
     - state_code
   reference:
     - title: 7 CFR 245.2 - Definitions (reduced price meal)
-      href: https://www.law.cornell.edu/cfr/text/7/245.2
+      href: https://www.ecfr.gov/current/title-7/section-245.2
 AA:
   0000-01-01: false
 AE:

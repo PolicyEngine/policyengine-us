@@ -1,0 +1,13 @@
+description: California uses this multiple of high quarter wages as the minimum total base period wages under the alternative wage test of the Unemployment Insurance program.
+
+values:
+  1992-01-01: 1.25
+
+metadata:
+  unit: /1
+  label: California UI alternative base period wages multiplier
+  reference:
+    - title: California Unemployment Insurance Code § 1281(a)(2), as amended by AB 798 (2007)
+      href: https://www.leginfo.ca.gov/pub/07-08/bill/asm/ab_0751-0800/ab_798_bill_20071005_chaptered.html
+    - title: California Employer's Guide (DE 44 Rev. 52, 4-26)
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/DE44.pdf#page=92

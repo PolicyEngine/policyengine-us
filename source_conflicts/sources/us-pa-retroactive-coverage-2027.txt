@@ -1,0 +1,17 @@
+Source: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm ; https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.12.html
+Extraction: Literal verbatim statutory and regulatory excerpts fetched 2026-12-05
+
+=== P.L. 119-21 § 71112 (139 Stat. 299) amending 42 U.S.C. §§ 1396a(a)(34), 1396d(a) ===
+SEC. 71112. REDUCING STATE MEDICAID COSTS.
+(a) In General.--Section 1902(a)(34) of the Social Security Act (42 U.S.C. 1396a(a)(34)) is amended to read as follows:
+"(34) provide that in the case of any individual who has been determined to be eligible for medical assistance under the plan and--
+  "(A) is enrolled under paragraph (10)(A)(i)(VIII), such assistance will be made available to the individual for care and services included under the plan and furnished in or after the month before the month in which the individual made application (or application was made on the individual's behalf in the case of a deceased individual) for such assistance if such individual was (or upon application would have been) eligible for such assistance at the time such care and services were furnished; or
+  "(B) is not described in subparagraph (A), such assistance will be made available to the individual for care and services included under the plan and furnished in or after the second month before the month in which the individual made application (or application was made on the individual's behalf in the case of a deceased individual) for such assistance if such individual was (or upon application would have been) eligible for such assistance at the time such care and services were furnished;".
+(b) Definition of Medical Assistance.--Section 1905(a) of the Social Security Act (42 U.S.C. 1396d(a)) is amended by striking "in or after the third month before the month in which the recipient makes application for assistance" and inserting ", with respect to an individual described in section 1902(a)(34)(A), in or after the month before the month in which the recipient makes application for assistance, and with respect to an individual described in section 1902(a)(34)(B), in or after the second month before the month in which the recipient makes application for assistance".
+(d) Effective Date.--The amendments made by this section shall apply to medical assistance, child health assistance, and pregnancy-related assistance with respect to individuals whose eligibility for such medical assistance, child health assistance, or pregnancy-related assistance is based on an application made on or after the first day of the first quarter that begins after December 31, 2026.
+
+=== 55 Pa. Code § 181.12(a) (Retroactive eligibility) ===
+§ 181.12. Retroactive eligibility.
+(a) The earliest possible date for retroactive MA benefits to begin is the first day of the third month preceding the month of application.
+(1) The period of eligibility for retroactive MA benefits under NMP-MA begins with the first day of the month in the retroactive period in which the first medical service was incurred, if the applicant was otherwise eligible during that month.
+(2) The period of eligibility for retroactive MA benefits under MNO-MA begins with the first day of the month in the retroactive period in which the first medical service was incurred, if the applicant was otherwise eligible during that month.
