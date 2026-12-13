@@ -47,9 +47,9 @@ values:
     - capped_va_educational_assistance_cash
     # Nontaxable combat pay - not available.
     - workers_compensation
-    # Nontaxable part of social security and railroad retirement benefits;
-    # railroad retirement benefits are not included.
-    - filer_tax_exempt_social_security
+    # Nontaxable part of social security and railroad retirement benefits:
+    # state_sales_tax_income_bracket adds the taxpayer's nontaxable Social
+    # Security. Railroad retirement benefits are not included.
     # Nontaxable IRA, pension, or annuity distributions (excluding rollovers).
     - tax_exempt_pension_income
     - tax_exempt_retirement_distributions

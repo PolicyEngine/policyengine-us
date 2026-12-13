@@ -145,3 +145,167 @@
   output:
     # $119,000 + $1,000 = $120,000.
     state_sales_tax_income_bracket: 11
+
+- name: A spouse's nontaxable income stays out of a separate return's row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        workers_compensation: 1_000
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # "If married filing separately, don't include your spouse's income."
+    state_sales_tax_income_bracket: 10
+
+- name: A minor who files alone keeps their own tax-exempt interest, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 17
+        tax_exempt_interest_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 19_000
+    spm_units:
+      spm_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    # The model treats a lone minor as a dependent, and the income is still
+    # theirs: $19,000 + $1,000 = $20,000.
+    state_sales_tax_income_bracket: 2
+    state_sales_tax: 535
+
+- name: A minor who files alone keeps their own Social Security, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 17
+        social_security_survivors: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+        adjusted_gross_income: 19_000
+    spm_units:
+      spm_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: TX
+  output:
+    # $19,000 + $1,000 = $20,000.
+    state_sales_tax_income_bracket: 2
+
+- name: The filer's SSI counts and a dependent's does not, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_500
+        ssi: 600
+      dependent:
+        age: 10
+        tax_unit_role_input: DEPENDENT
+        ssi: 6_000
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    # $19,500 + $600 = $20,100. The dependent's $6,000 would reach $26,100,
+    # still the second row, so the next case checks it alone.
+    state_sales_tax_income_bracket: 2
+
+- name: A dependent's SSI alone leaves the filer in the first row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_500
+      dependent:
+        age: 10
+        tax_unit_role_input: DEPENDENT
+        ssi: 6_000
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    state_sales_tax_income_bracket: 1
+
+- name: TANF shared by two returns counts by each return's members, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 19_400
+      dependent:
+        age: 10
+        tax_unit_role_input: DEPENDENT
+      other_filer:
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income: 19_400
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+      other_tax_unit:
+        members: [other_filer]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent, other_filer]
+        tanf: 1_500
+    households:
+      household:
+        members: [filer, dependent, other_filer]
+        state_code: TX
+  output:
+    # The model holds TANF for the SPM unit and gives each member an equal
+    # share: $1,000 for the first return's two members and $500 for the
+    # other. $19,400 + $1,000 = $20,400, and $19,400 + $500 = $19,900.
+    state_sales_tax_income_bracket: [2, 1]

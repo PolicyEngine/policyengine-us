@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.charitable_deduction_for_non_itemizers import (
+    charitable_deduction_eligible_members,
+)
 
 
 class state_sales_tax_income_bracket(Variable):
@@ -12,7 +15,28 @@ class state_sales_tax_income_bracket(Variable):
         p = parameters(
             period
         ).gov.irs.deductions.itemized.salt_and_real_estate.state_sales_tax_table
-        # Page 5 of the 2025 Schedule A instructions starts from "your" AGI, the
-        # filer's and a joint filer's spouse's. Dependents count in family size.
-        income = tax_unit_non_dep_add(tax_unit, period, p.income_sources)
+        person = tax_unit.members
+        # Page 5 of the 2025 Schedule A instructions starts from the AGI on
+        # this return and adds the taxpayer's nontaxable items: the head's,
+        # and the spouse's on a joint return ("If married filing separately,
+        # don't include your spouse's income"). A person who files alone is
+        # the taxpayer even if someone else claims them. Dependents count in
+        # family size.
+        taxpayer = charitable_deduction_eligible_members(tax_unit, period)
+        income = 0
+        for source in p.income_sources:
+            variable = tax_unit.entity.get_variable(source, check_existence=True)
+            if variable.entity.is_person:
+                amount = tax_unit.sum(where(taxpayer, person(source, period), 0))
+            else:
+                amount = add(tax_unit, period, [source])
+            income = income + amount
+        # The part of the taxpayer's Social Security that section 86 leaves
+        # out of this return's AGI.
+        nontaxable_social_security = person("social_security", period) - person(
+            "taxable_social_security", period
+        )
+        income = income + max_(
+            0, tax_unit.sum(where(taxpayer, nontaxable_social_security, 0))
+        )
         return p.income_bracket.calc(income)
