@@ -1,0 +1,18 @@
+description: North Dakota classifies children below this age in months, and past the toddler group, as preschool age for reimbursement rates under the Child Care Assistance Program.
+
+# The rate tables list Preschool as 3-5 years (36 through 71 months) and the
+# next group as 6 up to 13, whether or not the child is in school.
+values:
+  2022-10-01: 72
+
+metadata:
+  unit: month
+  period: year
+  label: North Dakota CCAP preschool maximum age in months
+  reference:
+    - title: DN 241 (10-2022) Sliding Fee Schedule, State Provider Rates
+      href: https://ndlegis.gov/assembly/68-2023/testimony/SHUMSER-2190-20230118-13895-F-HOGAN_KATHY.pdf
+    - title: North Dakota Legislative Council, Changes to the SMR - Full-Time Care, September 2026
+      href: https://ndlegis.gov/sites/default/files/resource/program-evaluation-document/27.9251.01000.pdf#page=25
+    - title: North Dakota HHS Child Care Assistance Program provider rates
+      href: https://www.hhs.nd.gov/human-services/providers/ccap

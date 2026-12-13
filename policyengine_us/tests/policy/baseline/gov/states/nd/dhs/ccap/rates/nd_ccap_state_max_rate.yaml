@@ -329,3 +329,27 @@
   output:
     # Legislative Council, September 2026, p. 25, full-time "Previous" columns.
     nd_ccap_state_max_rate: [980, 600, 388, 855]
+
+- name: Case 19, December 2025 center rates follow age, not school enrollment.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      five_in_school:
+        age: {2025: 5}
+        is_in_k12_school: {2025: true}
+        nd_ccap_provider_type: CENTER
+        childcare_hours_per_week: {2025: 40}
+      seven_not_in_school:
+        age: {2025: 7}
+        is_in_k12_school: {2025: false}
+        nd_ccap_provider_type: CENTER
+        childcare_hours_per_week: {2025: 40}
+    households:
+      household:
+        members: [five_in_school, seven_not_in_school]
+        state_code: {2025: ND}
+  output:
+    # Legislative Council, September 2026, p. 25: preschool is 36 through 71
+    # months and the next group is 6 up to 13.
+    nd_ccap_state_max_rate: [1_040, 855]

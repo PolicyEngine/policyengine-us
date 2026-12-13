@@ -1,1 +1,1 @@
-Correct North Dakota CCAP full-time rates for December 2025. Apply the 30% infant and toddler bonus to the base rate before the disability supplement from June 2024 through December 2025, then use flat amounts.
+Correct North Dakota's infant and toddler child care bonus before 2026, its December 2025 full-time rates, and the age at which children leave the preschool rate.

@@ -78,6 +78,30 @@
     nd_ccap_infant_toddler_bonus: [383.40, 372.90, 0]
     nd_ccap_state_max_rate: [1_278, 1_243, 1_040]
 
+- name: December 2025 infant bonus uses the part-time rate below 25 hours a week.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part_time:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_2}
+        childcare_hours_per_week: {2025: 24}
+      full_time:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_2}
+        childcare_hours_per_week: {2025: 25}
+    households:
+      household:
+        members: [part_time, full_time]
+        state_code: {2025: ND}
+  output:
+    # The model carries forward the 2022 part-time center rate of $900.
+    # 900 * 0.30 = 270 and 1,278 * 0.30 = 383.40.
+    nd_ccap_infant_toddler_bonus: [270, 383.40]
+
 - name: December 2025 infant bonus excludes the disability supplement.
   period: 2025-12
   absolute_error_margin: 0.01
