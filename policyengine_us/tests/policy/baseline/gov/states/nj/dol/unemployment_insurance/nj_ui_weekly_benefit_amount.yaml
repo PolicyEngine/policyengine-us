@@ -1,0 +1,204 @@
+# N.J.S.A. 43:21-3(c)(1): 60% of the average weekly wage (total base-year
+# wages / base weeks, at most 52 in the divisor, § 43:21-19(u)), computed to
+# the next lower dollar, at most $905 in 2026 and $937 in 2027; plus the
+# § 43:21-3(c)(2) dependency allowance.
+
+- name: Sixty percent of the average weekly wage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 10,000 / 20 = 500; 0.6 x 500 = 300.
+        nj_ui_weekly_benefit_amount: 300
+
+- name: A rate just below a whole dollar rounds down.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 9_999.99
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 9,999.99 / 20 = 499.9995; 0.6 x 499.9995 = 299.9997 -> 299.
+        nj_ui_weekly_benefit_amount: 299
+
+- name: Twenty base weeks at the 2026 base-week amount give the lowest rate a base-week claimant can have.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 6_200
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 20 x $310 = 6,200; 6,200 / 20 = 310; 0.6 x 310 = 186.
+        nj_ui_weekly_benefit_amount: 186
+
+- name: A rate just below the maximum is not capped.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 30_166.66
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 30,166.66 / 20 = 1,508.333; 0.6 x 1,508.333 = 904.9998 -> 904.
+        nj_ui_weekly_benefit_amount: 904
+
+- name: A rate reaching the maximum is the maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 30_166.67
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 30,166.67 / 20 = 1,508.3335; 0.6 x 1,508.3335 = 905.0001 -> 905,
+        # equal to the $905 maximum.
+        nj_ui_weekly_benefit_amount: 905
+
+- name: The 2026 maximum caps a high rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 40_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 40,000 / 20 = 2,000; 0.6 x 2,000 = 1,200 -> min(1,200, 905) = 905.
+        nj_ui_weekly_benefit_amount: 905
+
+- name: The 2027 maximum caps a high rate.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 40_000
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 0.6 x 2,000 = 1,200 -> min(1,200, 937) = 937.
+        nj_ui_weekly_benefit_amount: 937
+
+- name: No more than 52 base weeks go in the divisor.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        # Base weeks with two employers can exceed 52 (§ 43:21-19(t)(3)).
+        nj_ui_base_weeks: 60
+        nj_ui_base_period_wages: 31_200
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 31,200 / min(60, 52) = 600; 0.6 x 600 = 360.
+        nj_ui_weekly_benefit_amount: 360
+
+- name: A high wage with an odd number of base weeks keeps the exact cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 51
+        nj_ui_base_period_wages: 49_895
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 49,895 / 51 = 978.333...; 0.6 x 978.333... = 587 exactly.
+        nj_ui_weekly_benefit_amount: 587
+
+- name: No base weeks give no average weekly wage and no rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 0
+        nj_ui_base_period_wages: 15_500
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        nj_ui_weekly_benefit_amount: 0
+
+- name: Three dependents add fifteen percent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 10_000
+        nj_ui_dependent_count: 3
+    households:
+      household:
+        members: [claimant]
+        state_code: NJ
+  output:
+    people:
+      claimant:
+        # 300 x (1 + 0.07 + 0.04 + 0.04) = 345.
+        nj_ui_weekly_benefit_amount: 345

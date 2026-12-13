@@ -152,9 +152,13 @@ def build_mock_parameters(
 class MockVariable:
     """Minimal stand-in for a policyengine Variable metadata object."""
 
-    def __init__(self, name: str, uprating: str | None = None):
+    def __init__(self, name: str, uprating: str | None = None, formula=False):
         self.name = name
         self.uprating = uprating
+        self.formula = formula
+
+    def is_input_variable(self):
+        return not self.formula
 
 
 # Variables with uprating

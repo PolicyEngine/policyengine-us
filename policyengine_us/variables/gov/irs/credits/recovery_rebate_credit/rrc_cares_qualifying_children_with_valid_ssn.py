@@ -7,9 +7,9 @@ class rrc_cares_qualifying_children_with_valid_ssn(Variable):
     definition_period = YEAR
     label = "Count of CTC qualifying children with valid SSN for CARES RRC"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/6428#a_2",
-        "https://www.law.cornell.edu/uscode/text/26/6428#g_1_C",
-        "https://www.law.cornell.edu/uscode/text/26/6428A#g_3",
+        "https://uscode.house.gov/us/usc/t26/s6428/#a-2",
+        "https://uscode.house.gov/us/usc/t26/s6428/#g-1-C",
+        "https://uscode.house.gov/us/usc/t26/s6428A/#g-3",
     )
 
     def formula(tax_unit, period, parameters):
