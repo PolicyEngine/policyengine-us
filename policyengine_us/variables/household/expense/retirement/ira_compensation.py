@@ -17,9 +17,9 @@ class ira_compensation(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/219#f_1",
+        "https://uscode.house.gov/us/usc/t26/s219/#f-1",
         "https://www.ecfr.gov/current/title-26/section-1.219-1",
-        "https://www.law.cornell.edu/uscode/text/26/401#c_2",
+        "https://uscode.house.gov/us/usc/t26/s401/#c-2",
         "https://www.irs.gov/publications/p590a",
         "https://www.irs.gov/pub/irs-pdf/p4491.pdf#page=144",
     )

@@ -165,7 +165,48 @@
   output:
     # 2026 Schedule SB unemployment worksheet, lines 3-10.
     # Lived together during the year (box B): $0 + $1,000 leaves $13,000 of
-    # excess, so all $600 is taxable. Lived apart (box D): $12,000 + $1,000
-    # leaves $1,000 of excess: $600 - $1,000 / 2 = $100.
+    # excess, so all $600 is taxable. The second filer is taken to have lived
+    # apart all year (box C): $12,000 + $1,000 leaves $1,000 of excess, and
+    # $600 - $1,000 / 2 = $100.
     wi_unemployment_lived_with_spouse: [true, false]
     wi_unemployment_compensation_subtraction: [0, 100]
+
+- name: A decree of separate maintenance makes the filer unmarried for the year
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_separated: true
+        is_separated_under_decree: true
+      child:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_spouses_lived_apart_last_six_months: false
+        cohabitating_spouses: true
+        adjusted_gross_income: 13_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    wi_unemployment_lived_with_spouse: false
+
+- name: Filers with a decree keep the $12,000 base after sharing a home earlier in the year
+  period: 2026
+  input:
+    state_code: [WI, WI]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    is_separated: [true, true]
+    is_separated_under_decree: [true, true]
+    eitc_spouses_lived_apart_last_six_months: [false, false]
+    taxable_unemployment_compensation: [600, 600]
+    adjusted_gross_income: [13_000, 13_000]
+  output:
+    # Both are unmarried (box D): $13,000 - $12,000 leaves $1,000 of excess,
+    # and $600 - $1,000 / 2 = $100.
+    wi_unemployment_lived_with_spouse: [false, false]
+    wi_unemployment_compensation_subtraction: [100, 100]

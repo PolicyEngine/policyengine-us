@@ -14,8 +14,10 @@ class wi_unemployment_lived_with_spouse(Variable):
         "as living apart. Defaults to true when cohabitating_spouses is true, "
         "or when a separated filer reports that they did not live apart for "
         "the last six months. Otherwise defaults to false, which keeps the "
-        "$12,000 base. Set directly for other spouses who lived together "
-        "earlier in the year."
+        "$12,000 base. A filer under a decree of divorce or separate "
+        "maintenance is unmarried at the close of the year, so it also "
+        "defaults to false for them. Set directly for other spouses who lived "
+        "together earlier in the year."
     )
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/8",
@@ -25,12 +27,18 @@ class wi_unemployment_lived_with_spouse(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        separated = tax_unit.any(
-            person("is_tax_unit_head_or_spouse", period)
-            & person("is_separated", period)
+        filer = person("is_tax_unit_head_or_spouse", period)
+        separated = tax_unit.any(filer & person("is_separated", period))
+        # A decree makes the filer unmarried for the whole year, even if the
+        # spouses shared a home before it.
+        unmarried_by_decree = tax_unit.any(
+            filer & person("is_separated_under_decree", period)
         )
         # True by default for a separated filer, so false means they reported
         # sharing a home during the last six months.
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         shared_home_before_separating = separated & ~lived_apart
-        return tax_unit("cohabitating_spouses", period) | shared_home_before_separating
+        lived_together = (
+            tax_unit("cohabitating_spouses", period) | shared_home_before_separating
+        )
+        return lived_together & ~unmarried_by_decree
