@@ -1,0 +1,6 @@
+Source: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-8.htm
+Retrieved: 2026-12-01
+Official HTML SHA-256: 1ccd06e136b2d01e6f14b9f5348776736c6208fb1f5e01b64ca37b92fc94b73d
+Excerpt from § 40-5.2-8(7)(ii). HTML tags removed and whitespace normalized.
+
+Under the age of nineteen (19) and a full-time student in a secondary school (or in the equivalent level of vocational or educational training).

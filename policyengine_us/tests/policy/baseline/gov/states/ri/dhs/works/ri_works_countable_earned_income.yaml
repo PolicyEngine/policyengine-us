@@ -205,3 +205,17 @@
   output:
     # Negative SE income floors at 0
     ri_works_countable_earned_income: 0
+
+- name: The current per-earner calculation applies the disregard to both earners.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 35, tanf_gross_earned_income: 1_000}
+      partner: {age: 34, tanf_gross_earned_income: 1_000}
+      child: {age: 6}
+    spm_units: {family: {members: [worker, partner, child]}}
+    households: {family: {members: [worker, partner, child], state_code: RI}}
+  output:
+    # Under 218-RICR-20-00-2.15.5(B)(1)(b), each counts ($1,000 - $525) / 2.
+    # $237.50 + $237.50 = $475.
+    ri_works_countable_earned_income: 475
