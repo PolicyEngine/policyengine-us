@@ -239,3 +239,33 @@
     # Income too high for computed TANF/SSI/SNAP, but reported SNAP receipt
     # confers categorical eligibility
     is_head_start_categorically_eligible: [true, true]
+
+- name: Eligible zero-check enrollee keeps Head Start eligibility
+  period: 2026
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        pension_income:
+          2026: 16116
+        ssi: 0
+      child:
+        age:
+          2026: 4
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        snap: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2026: DE
+  output:
+    # $21,640 * 0.75 / 12 = $1,352.50. Pension income is $16,116 / 12 = $1,343.
+    # The $4.75 grant is below $10. Continued TANF status qualifies the family.
+    tanf: 0
+    is_head_start_categorically_eligible: [true, true]

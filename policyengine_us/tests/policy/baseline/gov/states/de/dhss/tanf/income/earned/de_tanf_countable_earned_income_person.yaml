@@ -1,6 +1,6 @@
 # Unit tests for Delaware TANF countable earned income per person
 # 16 Del. Admin. Code SS 4000-4008: $90 work expense + $30 flat + 1/3 disregard
-# Formula: max(0, gross - $90 - $30) * (1 - 0.33)
+# Formula: max(0, gross - $90 - $30) * (2/3)
 
 - name: Case 1, various earning levels.
   absolute_error_margin: 0.1
@@ -33,9 +33,9 @@
     # person1: $0 → $0
     # person2: $50 - $90 = $0 (absorbed by work expense)
     # person3: $100 - $90 = $10, $10 - $30 = $0 (absorbed by flat)
-    # person4: $500 - $90 - $30 = $380, $380 * 0.67 = $254.6
-    # person5: $1,000 - $90 - $30 = $880, $880 * 0.67 = $589.6
-    de_tanf_countable_earned_income_person: [0, 0, 0, 254.6, 589.6]
+    # person4: $500 - $90 - $30 = $380, $380 * 2/3 = $253.33
+    # person5: $1,000 - $90 - $30 = $880, $880 * 2/3 = $586.67
+    de_tanf_countable_earned_income_person: [0, 0, 0, 253.3333, 586.6667]
 
 - name: Case 2, boundary earnings at $90 and $120.
   absolute_error_margin: 0.1
@@ -64,6 +64,33 @@
   output:
     # person1: $90 - $90 = $0
     # person2: $120 - $90 - $30 = $0
-    # person3: $121 - $90 - $30 = $1, $1 * 0.67 = $0.67
-    # person4: $150 - $90 - $30 = $30, $30 * 0.67 = $20.1
-    de_tanf_countable_earned_income_person: [0, 0, 0.67, 20.1]
+    # person3: $121 - $90 - $30 = $1, $1 * 2/3 = $0.6667
+    # person4: $150 - $90 - $30 = $30, $30 * 2/3 = $20
+    de_tanf_countable_earned_income_person: [0, 0, 0.6667, 20]
+
+- name: Exhausted disregard resets after twelve months without TANF
+  period: 2026-01
+  input:
+    age: {2025: 30, 2026: 31, 2027: 32}
+    state_code: {2025: DE, 2026: DE, 2027: DE}
+    employment_income_before_lsr: {2025: 19_200, 2026: 19_200, 2027: 19_200}
+    receives_tanf:
+      2025-01: true
+      2025-02: true
+      2025-03: true
+      2025-04: true
+      2025-05: true
+      2025-06: true
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+      2025-11: true
+      2025-12: true
+      2026: false
+  output:
+    # After four full and eight flat months, only the $90 work expense applies.
+    # After twelve months without receipt, ($1,600 - $90 - $30) * 2/3 = $986.67.
+    de_tanf_countable_earned_income_person:
+      2026-01: 1_510
+      2027-01: 986.6667
