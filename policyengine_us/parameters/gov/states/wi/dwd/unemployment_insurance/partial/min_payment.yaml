@@ -1,0 +1,16 @@
+description: Wisconsin requires a calculated partial weekly benefit of at least this amount for payment under the Unemployment Insurance program.
+
+values:
+  1985-10-07: 5
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Wisconsin UI minimum partial weekly benefit
+  reference:
+    - title: Wis. Stat. § 108.05(3)(a)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108/05/3/a
+    - title: Wisconsin DWD 2026 Unemployment Insurance Employer Handbook
+      href: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=16
+    - title: "1985 Wis. Act 17 §§ 18, 67(2) #page 4,11"
+      href: https://docs.legis.wisconsin.gov/1985/related/acts/17.pdf#page=4

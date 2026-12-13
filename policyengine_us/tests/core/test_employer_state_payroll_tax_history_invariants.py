@@ -16,8 +16,10 @@ Three tests run without a simulation:
    default rate and taxable wage base equal the published value for that
    month, and so do New Jersey's employer TDI and workforce fund rates, Rhode
    Island's Job Development Fund rate and 2019 adjustment, and Alaska's
-   employee contribution rate. Alaska and Minnesota have published pre-2018
-   wage bases. Other wage bases use their January 2018 values in 2015–2017.
+   employee contribution rate. Alaska, Hawaii, Minnesota, New Jersey and
+   Rhode Island have published pre-2018 wage bases. Alaska, Hawaii and Rhode
+   Island also have pre-2018 employer rates. Histories without published
+   pre-2018 entries use their January 2018 values in 2015–2017.
 2. Dates: rates applied by calendar quarter begin at quarter starts. The
    Georgia rate at initial coverage is selected by month and starts on a
    month boundary.
@@ -657,10 +659,26 @@ PUBLISHED_SUTA = {
 }
 # END PUBLISHED_SUTA
 
-# Alaska actuarial study table 1.3 and DEED history of tax rate factors.
+# Alaska actuarial study Table 1.3, Hawaii DLIR trust fund evaluation
+# Appendix B, Minnesota DEED history of tax rate factors, New Jersey's rate
+# information and the U.S. Department of Labor's January 2015–2017 reports
+# for Rhode Island (page 4 in each edition).
 PRE_2018_WAGE_BASE = {
     "AK": {2015: 38_700, 2016: 39_700, 2017: 39_800},
+    "HI": {2015: 40_900, 2016: 42_200, 2017: 44_000},
     "MN": {2015: 30_000, 2016: 31_000, 2017: 32_000},
+    "NJ": {2015: 32_000, 2016: 32_600, 2017: 33_500},
+    "RI": {2015: 21_200, 2016: 22_000, 2017: 22_400},
+}
+# Alaska actuarial study Table 1.3 gives the 2015–2017 average employer rates.
+# Hawaii's new employers use the .0000 reserve ratio rate on schedule D in
+# 2015 and schedule C in 2016 and 2017 (HRS 383-66(a)(2) and 383-68(d)).
+# Rhode Island Division of Taxation, Q1 2016 (p. 5) and Q1 2017 (p. 7),
+# publishes the new-employer rates separately from the Job Development Fund.
+PRE_2018_RATE = {
+    "AK": {2015: 0.0153, 2016: 0.0128, 2017: 0.0101},
+    "HI": {2015: 0.03, 2016: 0.024, 2017: 0.024},
+    "RI": {2015: 0.0274, 2016: 0.0227, 2017: 0.0183},
 }
 
 # New Jersey Department of Labor and Workforce Development, rate information:
@@ -697,7 +715,7 @@ def _published(code, year):
 
 
 def _quarterly_rates(code, year):
-    rate, _ = _published(code, year)
+    rate = PRE_2018_RATE.get(code, {}).get(year, _published(code, year)[0])
     return rate if isinstance(rate, tuple) else (rate,) * 4
 
 
@@ -717,10 +735,9 @@ def _rate_in_month(code, year, month):
     # Georgia SB 160 applies to employers first covered from May 2023.
     if code == "GA" and year == 2023 and month >= 5:
         return 0.0264
-    if year < FIRST_PUBLISHED_YEAR:
-        # Backdating copies the first stored value to earlier years.
-        return _quarterly_rates(code, FIRST_PUBLISHED_YEAR)[0]
-    return _quarterly_rates(code, year)[(month - 1) // 3]
+    # Use the January 2018 rate where the earlier history has no dated rate.
+    quarter = (month - 1) // 3 if year >= FIRST_PUBLISHED_YEAR else 0
+    return _quarterly_rates(code, year)[quarter]
 
 
 def _wage_base(code, year):

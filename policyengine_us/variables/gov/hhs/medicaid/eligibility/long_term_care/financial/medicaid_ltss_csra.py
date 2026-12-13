@@ -31,22 +31,11 @@ def _is_variable_abolished(sim, var_name, period):
 
 
 def _core_latest_input_key(p_item, def_period):
-    try:
-        from policyengine_core.simulations.simulation import (
-            _latest_input_key as _pe_latest_input_key,
-        )
+    from policyengine_core.simulations.simulation import (
+        _latest_input_key as _pe_latest_input_key,
+    )
 
-        return _pe_latest_input_key(p_item, def_period)
-    except ImportError:
-        from policyengine_core import periods as _pe_periods
-
-        return (
-            p_item.unit == def_period,
-            p_item.start,
-            p_item.stop,
-            _pe_periods.unit_weight(p_item.unit),
-            str(p_item),
-        )
+    return _pe_latest_input_key(p_item, def_period)
 
 
 def _core_uprating_factor(sim, var_obj, src_p, period):
@@ -83,21 +72,9 @@ def _core_selected_input_with_uprating(sim, var_name, period, branch_name):
         return None, 1.0, Fraction(1, 1)
     if period in in_ps:
         return period, 1.0, Fraction(1, 1)
-    try:
-        from policyengine_core.simulations.simulation import (
-            _latest_input_key as _core_latest_input_key,
-        )
-    except ImportError:
-        from policyengine_core import periods as _pe_periods
-
-        def _core_latest_input_key(p_item, def_period):
-            return (
-                p_item.unit == def_period,
-                p_item.start,
-                p_item.stop,
-                _pe_periods.unit_weight(p_item.unit),
-                str(p_item),
-            )
+    from policyengine_core.simulations.simulation import (
+        _latest_input_key as _core_latest_input_key,
+    )
 
     def_period = getattr(var_obj, "definition_period", period.unit)
     # Core 3.40.0 uprating runs BEFORE auto-carry-over and selects strictly
@@ -803,21 +780,9 @@ def _resolve_nm_prior_award_exact64(person, period, parameters):
         from policyengine_core.data_storage.store_history import next_sequence_number
 
         _sh.record_derived(var_name, next_sequence_number())
-    try:
-        from policyengine_core.simulations.simulation import (
-            _latest_input_key as _core_latest_input_key,
-        )
-    except ImportError:
-        from policyengine_core import periods as _pe_periods
-
-        def _core_latest_input_key(p_item, def_period):
-            return (
-                p_item.unit == def_period,
-                p_item.start,
-                p_item.stop,
-                _pe_periods.unit_weight(p_item.unit),
-                str(p_item),
-            )
+    from policyengine_core.simulations.simulation import (
+        _latest_input_key as _core_latest_input_key,
+    )
 
     def_period = getattr(var_obj, "definition_period", period.unit)
     in_ps_sorted = sorted(
@@ -971,21 +936,9 @@ def _resolve_snapshot_exact64(
                 snap_has_up and sp.unit == snap_def_p and sp.start < target_period.start
             )
         ]
-        try:
-            from policyengine_core.simulations.simulation import (
-                _latest_input_key as _core_latest_input_key,
-            )
-        except ImportError:
-            from policyengine_core import periods as _pe_periods
-
-            def _core_latest_input_key(p_item, def_period):
-                return (
-                    p_item.unit == def_period,
-                    p_item.start,
-                    p_item.stop,
-                    _pe_periods.unit_weight(p_item.unit),
-                    str(p_item),
-                )
+        from policyengine_core.simulations.simulation import (
+            _latest_input_key as _core_latest_input_key,
+        )
 
         def _is_uprate_cand(sp):
             return (
@@ -1913,13 +1866,9 @@ def _resolve_snapshot_exact64(
                             _probe_done_seq = next_sequence_number()
                         except Exception:
                             _probe_done_seq = None
-                        _sh_s = (
-                            sim._get_store_history()
-                            if hasattr(sim, "_get_store_history")
-                            else getattr(sim, "_store_history", None)
-                        )
+                        _sh_s = sim._get_store_history()
                         s_map_s[target_period] = (
-                            id(_sh_s) if _sh_s is not None else None,
+                            id(_sh_s),
                             _probe_done_seq,
                         )
                 probe_cached_val = probe_arr32
@@ -2694,6 +2643,9 @@ class medicaid_ltss_csra(Variable):
         wyoming = state == states.WY
         virginia = state == states.VA
         pennsylvania = state == states.PA
+        michigan = state == states.MI
+        wisconsin = state == states.WI
+        rhode_island = state == states.RI
         floor = select(
             [
                 (state == states.TX)
@@ -2712,16 +2664,20 @@ class medicaid_ltss_csra(Variable):
                 | arkansas
                 | iowa
                 | virginia
-                | pennsylvania,
+                | pennsylvania
+                | michigan
+                | rhode_island,
                 state == states.DE,
                 washington,
                 south_carolina,
+                wisconsin,
             ],
             [
                 p.federal.csra.minimum,
                 max_(p.de.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.wa.csra.state_minimum, p.federal.csra.minimum),
                 max_(p.sc.csra.state_minimum, p.federal.csra.minimum),
+                max_(p.wi.csra.minimum, p.federal.csra.minimum),
             ],
             default=0,
         )
@@ -2766,6 +2722,15 @@ class medicaid_ltss_csra(Variable):
         pa_pre_1989 = pennsylvania & person(
             "pa_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        mi_pre_1989 = michigan & person(
+            "mi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        wi_pre_1989 = wisconsin & person(
+            "wi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ri_pre_1989 = rhode_island & person(
+            "ri_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         # 8.281.500.15(B)(1)(h) and (3)-(5) NMAC (NM), AHCCCS EPM MA0707 (AZ),
         # and TennCare Resource Assessment § 7.b (TN): an assessed CSRA
         # persists across calendar-year boundaries on continuing cases absent a
@@ -2800,6 +2765,9 @@ class medicaid_ltss_csra(Variable):
             | wy_pre_1989
             | va_pre_1989
             | pa_pre_1989
+            | mi_pre_1989
+            | wi_pre_1989
+            | ri_pre_1989
         )
         if np.any(need_first_snapshot):
             _reused_uncached_snap = None
@@ -3067,7 +3035,10 @@ class medicaid_ltss_csra(Variable):
                 | sc_pre_1989
                 | wy_pre_1989
                 | va_pre_1989
-                | pa_pre_1989,
+                | pa_pre_1989
+                | mi_pre_1989
+                | wi_pre_1989
+                | ri_pre_1989,
                 florida | georgia | alaska | mississippi | wyoming,
                 nevada,
                 colorado,
@@ -3112,6 +3083,9 @@ class medicaid_ltss_csra(Variable):
             | wyoming
             | virginia
             | pennsylvania
+            | michigan
+            | wisconsin
+            | rhode_island
         )
         valid_onset = (
             (start_year >= 1)
@@ -3120,7 +3094,16 @@ class medicaid_ltss_csra(Variable):
             & (onset <= period.start.year * 100 + period.start.month)
         )
         csra_cents = person("medicaid_ltss_csra_cents", period)
-        computed = where(
-            has_spouse & supported & (~washington | valid_onset), allowance, 0
+        mi_existing_ssi_exc = michigan & person(
+            "mi_medicaid_ltss_existing_ssi_related_recipient_exception", period
         )
-        return where(csra_cents >= 0, csra_cents.astype(np.float64) / 100.0, computed)
+        computed = where(
+            has_spouse & supported & (~washington | valid_onset) & ~mi_existing_ssi_exc,
+            allowance,
+            0,
+        )
+        computed = where(
+            csra_cents >= 0, csra_cents.astype(np.float64) / 100.0, computed
+        )
+        csra_ov = person("medicaid_ltss_csra_override", period)
+        return where(csra_ov >= 0, csra_ov, computed)

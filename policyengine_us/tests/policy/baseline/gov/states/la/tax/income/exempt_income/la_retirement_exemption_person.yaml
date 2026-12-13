@@ -269,3 +269,47 @@
     la_retirement_exemption_person: 12_000
     # 50,000 federal AGI - 20,000 public (02E/03E/05E) - 15,000 military (04E) - 12,000 Code 06E cap
     la_agi: 3_000
+
+- name: 2025 single filer with taxable pension reported as an aggregate
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 68
+        taxable_pension_income: 40_000
+    households:
+      household:
+        members: [filer]
+        state_code: LA
+  output:
+    # Schedule E Code 06E and R.S. 47:44.1(A): min(40,000, 12,000).
+    la_retirement_exemption_person: 12_000
+    la_agi: 28_000
+    # IT-540 lines 8 and 11: (28,000 - 12,500) * 3%.
+    la_income_tax_before_refundable_credits: 465
+
+- name: 2026 joint filers with aggregate and classified pensions
+  period: 2026
+  input:
+    people:
+      head:
+        age: 65
+        is_tax_unit_head: true
+        taxable_pension_income: 40_000
+        # The aggregate includes this fully exempt Louisiana public pension.
+        taxable_public_pension_income: 35_000
+      spouse:
+        age: 67
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: LA
+  output:
+    # Code 06E excludes the 35,000 public pension from the head's 40,000.
+    # RIB 26-019 caps the spouse's 15,000 private pension at 12,324.
+    la_retirement_exemption_person: [5_000, 12_324]

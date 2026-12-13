@@ -1,9 +1,12 @@
 description: Virginia disqualifies filers from the low income tax credit receiving amounts from these programs.
 values:
-  2022-01-01:
+  # The exclusions date to the credit's enactment in 2000 Va. Acts ch. 397.
+  2000-01-01:
     - va_aged_blind_exemption
     - va_age_deduction
-    - va_military_benefit_subtraction
+    # Va. Code § 58.1-339.8(D)(1) and (2) cite § 58.1-322.02(8) and (15).
+    - va_national_guard_subtraction
+    - va_military_basic_pay_subtraction
     - va_federal_state_employees_subtraction
 metadata:
   unit: list
@@ -16,5 +19,9 @@ metadata:
     href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2023-760-instructions.pdf
   - title: Virginia 2024 Form 760 Resident Individual Income Tax Booklet
     href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf#page=30
-  - title: Code of Virginia § 58.1-339.8. D
+  - title: Code of Virginia § 58.1-339.8(D)
     href: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-339.8/
+  - title: Code of Virginia § 58.1-322.02(8), (15), (16), and (18)
+    href: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/
+  - title: Virginia Tax 2000 Legislative Summary, HB 160
+    href: https://www.tax.virginia.gov/laws-rules-decisions/legislative-summaries/00-218

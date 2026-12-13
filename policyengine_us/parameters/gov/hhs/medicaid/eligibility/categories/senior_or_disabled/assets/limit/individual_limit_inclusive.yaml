@@ -22,6 +22,8 @@ metadata:
       href: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_C
     - title: N.J.A.C. 10:72-4.5(b) - Resource eligibility (no eligibility in a month in which countable resources "exceeds the limits")
       href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-72-4-5
+    - title: New York Social Services Law § 366(1)(c)(2)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
 
 AK:
   2015-01-01: false
@@ -102,6 +104,8 @@ NV:
   2015-01-01: false
 NY:
   2015-01-01: false
+  # NY Social Services Law § 366(1)(c)(2) allows resources that do not exceed the limit.
+  2025-01-01: true
 OH:
   2015-01-01: false
 OK:

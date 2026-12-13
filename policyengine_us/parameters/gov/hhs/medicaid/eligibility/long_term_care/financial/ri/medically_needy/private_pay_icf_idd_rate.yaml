@@ -1,0 +1,10 @@
+description: Rhode Island published projected monthly private-pay Intermediate Care Facility for I-DD (ICF/I-DD) rate used as the default medically needy private-pay income ceiling under 210-RICR-50-00-2 §§ 2.5(A) and 2.7(A) when ri_medicaid_ltss_private_pay_rate is omitted and ri_medicaid_ltss_facility_type is ICF_IDD.
+values:
+  2023-08-01: 22_350
+metadata:
+  unit: currency-USD
+  period: month
+  label: Rhode Island Medicaid LTSS default ICF/I-DD private-pay rate ceiling
+  reference:
+    - title: Rhode Island Code of Regulations, 210-RICR-50-00-2 §§ 2.5(A) & 2.7(A) (Projected Monthly Private Pay Costs by Institutional Level of Care, updated August 2023)
+      href: https://rules.sos.ri.gov/regulations/part/210-50-00-2

@@ -148,6 +148,40 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         pathways = pathway.possible_values
         assistance_unit_size = person("medicaid_ltss_assistance_unit_size", period)
         resources = person("medicaid_ltss_countable_resources", period)
+        _cr_sim = getattr(person, "simulation", None)
+        _cr_bn = getattr(_cr_sim, "branch_name", "default")
+        _cr_h = (
+            person.get_holder("medicaid_ltss_countable_resources")
+            if _cr_sim is not None
+            else None
+        )
+        _cr_direct_in = _cr_h is not None and (
+            period in _cr_h.get_input_periods(branch_name=_cr_bn)
+        )
+        if _cr_direct_in:
+            _cr_mk_h = (
+                person.get_holder("medicaid_ltss_countable_resources_explicit_marker")
+                if "medicaid_ltss_countable_resources_explicit_marker"
+                in _cr_sim.tax_benefit_system.variables
+                else None
+            )
+            if _cr_mk_h is not None and period in _cr_mk_h.get_input_periods(
+                branch_name=_cr_bn
+            ):
+                _cr_row_exp = np.asarray(
+                    person("medicaid_ltss_countable_resources_explicit_marker", period),
+                    dtype=bool,
+                )
+                if not np.all(_cr_row_exp):
+                    _ind_res = person(
+                        "medicaid_ltss_individual_countable_resources", period
+                    )
+                    _ind_res_au = where(
+                        assistance_unit_size == 2,
+                        person.marital_unit.sum(_ind_res),
+                        _ind_res,
+                    )
+                    resources = where(_cr_row_exp, resources, _ind_res_au)
 
         ssi_resource_limit = parameters(period).gov.ssa.ssi.eligibility.resources.limit
         texas_or_delaware = (state == states.TX) | (state == states.DE)
@@ -176,9 +210,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         individual_ssi_resource_state = texas_or_delaware | (
-            transfer_window_state & (state != states.MS) & (state != states.PA)
+            transfer_window_state
+            & (state != states.MS)
+            & (state != states.PA)
+            & (state != states.MI)
+            & (state != states.RI)
         )
         # Virginia Families & Children institutional group (DMAS M1460.200,
         # M1460.500, M0330.501, & M0310.105): children under age 18 (including
@@ -250,6 +290,45 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 & va_18_to_20_category
                 & ~person("medicaid_ltss_has_community_spouse", period)
             )
+        # Rhode Island 210-RICR-50-00-1 § 1.9(A)(1)(a)-(b): SSI-eligible
+        # beneficiaries (cash SSI recipients and confirmed § 1619(b)
+        # beneficiaries) without a group-size or LTSS-related re-evaluation
+        # trigger remain under the $2,000 SSI resource standard rather than
+        # the $4,000 general LTSS resource limit.
+        ri_ssi_group_limit = np.zeros_like(state == states.RI, dtype=bool)
+        if np.any(state == states.RI):
+            ri_sim_r = getattr(person, "simulation", None)
+            ri_bn_r = getattr(ri_sim_r, "branch_name", "default")
+            ri_ssi_h_r = (
+                person.get_holder("ssi")
+                if ri_sim_r is not None
+                and "ssi" in ri_sim_r.tax_benefit_system.variables
+                else None
+            )
+            ri_ssi_in_ps_r = (
+                set(ri_ssi_h_r.get_input_periods(branch_name=ri_bn_r))
+                & set(ri_ssi_h_r.get_known_periods(branch_name=ri_bn_r))
+                if ri_ssi_h_r is not None
+                else set()
+            )
+            ri_ssi_cash_r = np.zeros(person.count, dtype=bool)
+            if period in ri_ssi_in_ps_r:
+                ri_ssi_cash_r = ri_ssi_cash_r | (person("ssi", period) > 0)
+            if period.this_year in ri_ssi_in_ps_r:
+                ri_ssi_cash_r = ri_ssi_cash_r | (person("ssi", period.this_year) > 0)
+            from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
+
+            ri_ssi_elig_r = person(
+                "medicaid_ltss_has_section_1619b_ssi_status", period
+            ) | (
+                ~person("ri_medicaid_ltss_ssi_requires_reevaluation", period)
+                & (
+                    (person("medicaid_ltss_ssi_income", period) > 0)
+                    | receives_ssi_for_period(person, period, branch_name=ri_bn_r)
+                    | ri_ssi_cash_r
+                )
+            )
+            ri_ssi_group_limit = (state == states.RI) & ri_ssi_elig_r
         resource_limit = select(
             [
                 va_non_abd_18_to_20_unmarried & (assistance_unit_size == 1),
@@ -257,6 +336,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 texas_or_delaware & (assistance_unit_size == 2),
                 (state == states.WA) & (assistance_unit_size == 1),
                 (state == states.MS) & (assistance_unit_size == 1),
+                (state == states.MI) & (assistance_unit_size == 1),
+                ri_ssi_group_limit & (assistance_unit_size == 1),
+                (state == states.RI) & (assistance_unit_size == 1),
                 (state == states.PA)
                 & (pathway == pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
                 & (assistance_unit_size == 1),
@@ -270,6 +352,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 ssi_resource_limit.couple,
                 p.wa.resources.individual,
                 p.ms.resources.individual,
+                p.mi.resources.individual,
+                ssi_resource_limit.individual,
+                p.ri.resources.individual,
                 p.pa.resources.mno_individual,
                 p.pa.resources.nmp_individual,
             ],
@@ -393,13 +478,36 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 marker_holder is not None
                 and period in marker_holder.get_input_periods(branch_name=branch_name)
             )
+            b9_csra_mk_h = (
+                person.get_holder("medicaid_ltss_csra_explicit_marker")
+                if getattr(person, "simulation", None) is not None
+                and "medicaid_ltss_csra_explicit_marker"
+                in person.simulation.tax_benefit_system.variables
+                else None
+            )
+            has_b9_csra_mk = (
+                b9_csra_mk_h is not None
+                and period in b9_csra_mk_h.get_input_periods(branch_name=branch_name)
+            )
             if has_marker_for_period:
                 direct_csra_override_mask = np.asarray(
                     person("medicaid_ltss_csra_explicit_input_marker", period),
                     dtype=bool,
                 )
+            elif has_b9_csra_mk:
+                direct_csra_override_mask = np.asarray(
+                    person("medicaid_ltss_csra_explicit_marker", period),
+                    dtype=bool,
+                )
             else:
                 direct_csra_override_mask = np.ones(person.count, dtype=bool)
+        csra_ov_v = np.asarray(
+            person("medicaid_ltss_csra_override", period), dtype=np.float32
+        )
+        csra_ov_explicit = csra_ov_v >= 0
+        ri_csra_alias = (state == states.RI) & csra_ov_explicit
+        selected_csra_f32 = np.where(ri_csra_alias, csra_ov_v, csra_f32)
+        direct_csra_override_mask = direct_csra_override_mask | csra_ov_explicit
         csra_reformed = False
         var_fn = None
         if getattr(person, "simulation", None) is not None:
@@ -465,13 +573,24 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_abolished = bool(
             parameters(period).gov.abolitions.medicaid_ltss_csra
         ) or bool(getattr(var_obj, "is_neutralized", False))
+        # Rhode Island's resource test uses one order for the initial limit and
+        # the transfer cap, whether or not the override is present:
+        # medicaid_ltss_csra_cents, then medicaid_ltss_csra_override, then a
+        # direct medicaid_ltss_csra dollar input, then the calculated
+        # allowance. Outside Rhode Island a direct medicaid_ltss_csra or
+        # medicaid_ltss_csra_override dollar input outranks
+        # medicaid_ltss_csra_cents. Cents apply only when medicaid_ltss_csra
+        # is neither reformed nor abolished and is defined for the person.
         has_csra_cents = (
             (csra_cents >= 0)
-            & ~direct_csra_override_mask
+            & (~direct_csra_override_mask | (state == states.RI))
             & (not csra_abolished)
             & (not csra_reformed)
             & csra_df_mask
         )
+        # Rhode Island rows whose allowance comes from cents or the override
+        # read csra64 in both the initial limit and the transfer cap.
+        ri_csra_selected = ri_csra_alias | ((state == states.RI) & has_csra_cents)
 
         def _resolve_csra_carryover_64(explicit_mask_in):
             fb_arr = np.array(
@@ -494,14 +613,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 csra_in_ps = list(
                     csra_holder.get_input_periods(branch_name=branch_name)
                 )
-                try:
-                    from policyengine_core.simulations.simulation import (
-                        _latest_input_key as _core_latest_key,
-                    )
-                except ImportError:
-
-                    def _core_latest_key(p_k, dp):
-                        return (p_k.unit == dp, p_k.start, p_k.stop)
+                from policyengine_core.simulations.simulation import (
+                    _latest_input_key as _core_latest_key,
+                )
 
                 # Match Core's exact two-phase fallback order:
                 # 1) Explicit variable.uprating runs first on earlier
@@ -612,7 +726,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 person.simulation._cast_formula_result(fb_arr, var_obj)
             )
 
-        base_csra64 = _recover_cents_legacy(csra)
+        base_csra64 = _recover_cents_legacy(selected_csra_f32)
         if direct_csra_period and np.any(~direct_csra_override_mask):
             var_default = float(getattr(var_obj, "default_value", 0.0))
             var_end = getattr(var_obj, "end", None)
@@ -689,6 +803,19 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 base_csra64 = _resolve_csra_carryover_64(
                     np.zeros(person.count, dtype=bool)
                 )
+        _csra_dir_res = np.asarray(
+            person("medicaid_ltss_csra_precision_residual", period), dtype=np.float32
+        )
+        _csra_ov_res = np.asarray(
+            person("medicaid_ltss_csra_override_precision_residual", period),
+            dtype=np.float32,
+        )
+        _csra_eff_res = np.where(csra_ov_explicit, _csra_ov_res, _csra_dir_res)
+        base_csra64 = np.where(
+            direct_csra_override_mask & (_csra_eff_res != 0.0),
+            selected_csra_f32.astype(np.float64) + _csra_eff_res.astype(np.float64),
+            base_csra64,
+        )
         csra64 = where(
             has_csra_cents,
             csra_cents.astype(np.float64) / 100.0,
@@ -723,12 +850,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.SC)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         csra_floor64 = select(
-            [state == states.DE, state == states.SC],
+            [state == states.DE, state == states.SC, state == states.WI],
             [
                 float(max(p.de.csra.state_minimum, p.federal.csra.minimum)),
                 float(max(p.sc.csra.state_minimum, p.federal.csra.minimum)),
+                float(max(p.wi.csra.minimum, p.federal.csra.minimum)),
             ],
             default=float(p.federal.csra.minimum),
         )
@@ -773,6 +904,15 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         pa_pre_1989 = (state == states.PA) & person(
             "pa_medicaid_ltss_first_institutionalized_before_oct_1989", period
         )
+        mi_pre_1989 = (state == states.MI) & person(
+            "mi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        wi_pre_1989 = (state == states.WI) & person(
+            "wi_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
+        ri_pre_1989 = (state == states.RI) & person(
+            "ri_medicaid_ltss_first_institutionalized_before_oct_1989", period
+        )
         exact_snapshot_active = (
             has_snapshot_cents
             & federal_range_snapshot_state
@@ -787,6 +927,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             & ~wy_pre_1989
             & ~va_pre_1989
             & ~pa_pre_1989
+            & ~mi_pre_1989
+            & ~wi_pre_1989
+            & ~ri_pre_1989
             & ~has_csra_cents
             & ~direct_csra_override_mask
             & (not csra_reformed)
@@ -1568,7 +1711,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 _recover_cents(co_prior_award),
                 float(p.federal.csra.maximum),
             ),
-            effective_csra64,
+            where(ri_csra_selected, csra64, effective_csra64),
         )
         raw_awaiting_transfer = person(
             "medicaid_ltss_csra_resources_awaiting_transfer", period
@@ -1790,6 +1933,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         raw_refusal = np.asarray(
             person("medicaid_ltss_community_spouse_refusal_exception", period),
@@ -1802,6 +1948,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         if np.any(no_carryforward_refusal_state & raw_refusal):
             sim_ref = getattr(person, "simulation", None)
@@ -1987,7 +2136,11 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         csra_initial64 = where(
             exact_snapshot_active,
             exact_snapshot_csra64,
-            where(is_batch4_state | b4_csra_exact_mask, csra_u64, csra64),
+            where(
+                (is_batch4_state | b4_csra_exact_mask) & ~ri_csra_selected,
+                csra_u64,
+                csra64,
+            ),
         )
         initial_limit64 = csra_initial64 + ak_additional_csra64 + resource_limit64
         ordinary_initial_eligible = np.where(
@@ -2005,8 +2158,16 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             np.round(refusal_tested_resources, 6) < np.round(resource_limit64, 6),
             np.round(refusal_tested_resources, 6) <= np.round(resource_limit64, 6),
         )
-        initial_community_spouse_eligible = ordinary_initial_eligible | (
-            spousal_refusal_exception & refusal_initial_ok
+        mi_existing_ssi_exc = (state == states.MI) & person(
+            "mi_medicaid_ltss_existing_ssi_related_recipient_exception", period
+        )
+        mi_in_presumed_period = (state == states.MI) & person(
+            "mi_medicaid_ltss_in_presumed_asset_eligible_period", period
+        )
+        initial_community_spouse_eligible = (
+            ordinary_initial_eligible
+            | (spousal_refusal_exception & refusal_initial_ok)
+            | mi_existing_ssi_exc
         )
         continuing_ok = np.where(
             nm_pre_mcca,
@@ -2017,7 +2178,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
         community_spouse_eligible = (assistance_unit_size == 1) & where(
             is_initial_determination,
             initial_community_spouse_eligible,
-            continuing_ok,
+            mi_in_presumed_period | continuing_ok,
         )
         start_year = person(
             "wa_medicaid_ltss_most_recent_institutionalization_start_year", period
@@ -2091,7 +2252,10 @@ class medicaid_ltss_csra_resource_eligible(Variable):
             | sc_pre_1989
             | wy_pre_1989
             | va_pre_1989
-            | pa_pre_1989,
+            | pa_pre_1989
+            | mi_pre_1989
+            | wi_pre_1989
+            | ri_pre_1989,
             (assistance_unit_size == 1) & no_community_spouse_eligible,
             community_spouse_eligible,
         )

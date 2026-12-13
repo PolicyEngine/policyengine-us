@@ -1,0 +1,14 @@
+description: Texas sets the benefit year to this number of consecutive weeks under the Unemployment Insurance program.
+
+values:
+  1993-09-01: 52
+
+metadata:
+  unit: week
+  period: year
+  label: Texas UI weeks in a benefit year
+  reference:
+    - title: Tex. Labor Code § 201.011(5)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.201.htm#201.011
+    - title: TWC Unemployment Benefit Services Glossary
+      href: https://apps.twc.texas.gov/UBS/glossary.do
