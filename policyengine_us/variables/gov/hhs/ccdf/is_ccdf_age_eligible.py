@@ -7,7 +7,7 @@ class is_ccdf_age_eligible(Variable):
     definition_period = YEAR
     label = "Age eligibility for CCDF"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/9858n#4_A",
+        "https://uscode.house.gov/us/usc/t42/s9858n/#4-A",
         "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.20#p-98.20(a)(1)(i)",
     )
 

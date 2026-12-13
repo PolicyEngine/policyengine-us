@@ -239,3 +239,18 @@
     co_federal_deduction_addback: 15_100
     co_alternative_minimum_taxable_income: 375_000
     co_amt: 0
+
+- name: Colorado AMTI uses the charitable subtraction after the floor
+  period: 2026
+  input:
+    state_code: CO
+    filing_status: SINGLE
+    age: 30
+    employment_income: 75_000
+    charitable_cash_donations: 1_000
+    amt_income_less_exemptions: 10_000
+    co_additions: 0
+  output:
+    # Colorado subtraction = 1,000 - 0.005 x 75,000 - 500 = 125.
+    # 10,000 + 0 - 125 = 9,875.
+    co_alternative_minimum_taxable_income: 9_875
