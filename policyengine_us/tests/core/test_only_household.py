@@ -3,6 +3,7 @@
 import pytest
 
 from policyengine_us import Simulation
+from policyengine_us.system import system
 from policyengine_us.tools.only_household import put_everyone_in_only_household
 
 PEOPLE = {"parent": {"age": {"2026": 40}}, "child": {"age": {"2026": 9}}}
@@ -58,3 +59,14 @@ def test_other_situations_are_unchanged(households):
     people = {"one": {}, "2" if "2" in str(households) else "two": {}}
     situation = {"people": people, "households": households}
     assert put_everyone_in_only_household(situation) is situation
+
+
+def test_core_still_reports_a_member_who_is_not_a_person():
+    situation = {"people": {"one": {}}, "households": {"home": {"members": 0}}}
+    result = put_everyone_in_only_household(situation)
+    assert result["households"]["home"]["members"] == [0, "one"]
+
+
+def test_both_state_inputs_have_the_same_default():
+    default = system.variables["state_code"].default_value
+    assert system.variables["state_code_str"].default_value == default.name

@@ -21,7 +21,7 @@ def put_everyone_in_only_household(situation):
     ((name, household),) = households.items()
     if not isinstance(household, dict):
         return situation
-    members = household.get("members") or []
+    members = household.get("members", [])
     if isinstance(members, (str, int)):
         members = [members]
     if not isinstance(members, (list, tuple)):
