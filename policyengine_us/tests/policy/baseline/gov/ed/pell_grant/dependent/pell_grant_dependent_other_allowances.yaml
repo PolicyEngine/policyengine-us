@@ -1,0 +1,57 @@
+- name: Case 1, dependent student's income tax paid plus payroll tax allowance.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+        pell_grant_dependent_income_tax_paid: 300
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    # 20,000 x (1.45% + 6.2%) = 1,530
+    pell_grant_dependent_payroll_tax_allowance: [0, 1_530]
+    # 300 + 1,530
+    pell_grant_dependent_other_allowances: [0, 1_830]
+
+- name: Case 2, other allowances stay an input before the Student Aid Index applies.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    pell_grant_dependent_other_allowances: [0, 0]
+
+- name: Case 3, a tax unit head's dependent income tax paid input does not count.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_dependent: false
+        pell_grant_dependent_income_tax_paid: 300
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+        pell_grant_dependent_income_tax_paid: 300
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+  output:
+    # Formula A lines 23 and 24 apply only to the dependent student.
+    pell_grant_dependent_other_allowances: [0, 1_830]

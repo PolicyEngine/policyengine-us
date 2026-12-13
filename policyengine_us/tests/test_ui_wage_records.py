@@ -1,0 +1,661 @@
+"""Tests of the shared state UI wage-record consistency check.
+
+Real records come from four quarters of whole-cent wages (and, for the
+max_base_period_quarters tests, one to eight quarters), stored as float32 the
+way PolicyEngine Core stores float inputs. Every real record with wages
+must fit, with any combination of the optional inputs. Impossible records one
+cent outside an identity must fail below $131,072, where rounding the stored
+value recovers every cent.
+"""
+
+import itertools
+import warnings
+
+import numpy as np
+import pytest
+
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    nearest_cents,
+    reading_error_cents,
+    ui_wage_record_fits,
+)
+
+# Whole-cent quarter amounts: zero, small, either side of the float32 cent
+# limit ($131,072), and large amounts with cents.
+QUARTER_CENTS = [
+    0,
+    1,
+    99,
+    100_00,
+    1_234_56,
+    41_666_67,
+    65_535_99,
+    65_536_01,
+    131_071_99,
+    131_072_00,
+    131_072_01,
+    166_666_68,
+    262_144_03,
+    999_999_99,
+    1_048_576_07,
+    10_000_000_01,
+    999_999_999_99,
+]
+OPTIONAL = ("second", "consecutive", "quarters")
+
+
+def stored(cents):
+    """Dollar amounts as PolicyEngine Core stores them."""
+    return np.float32(np.asarray(cents, dtype=np.float64) / 100)
+
+
+def record(quarters):
+    """(B, H, S, C, Q) in cents for quarters q1..q4 in calendar order."""
+    ranked = sorted(quarters, reverse=True)
+    consecutive = max(quarters[i] + quarters[i + 1] for i in range(3))
+    return (
+        sum(quarters),
+        ranked[0],
+        ranked[1],
+        consecutive,
+        sum(q > 0 for q in quarters),
+    )
+
+
+def real_records():
+    rng = np.random.default_rng(20261211)
+    records = []
+    # Every positive record of four quarters drawn from a small value set,
+    # including ties and empty quarters.
+    small = [0, 1, 99, 41_666_67, 131_072_01, 166_666_68]
+    for quarters in itertools.product(small, repeat=4):
+        if any(quarters):
+            records.append(record(quarters))
+    # Random records from the full value set and from uniform cents.
+    for _ in range(4_000):
+        quarters = [int(rng.choice(QUARTER_CENTS)) for _ in range(4)]
+        if any(quarters):
+            records.append(record(quarters))
+    for scale in (10_000_00, 200_000_00, 2_000_000_00, 1_000_000_000_00):
+        for _ in range(4_000):
+            quarters = [int(x) for x in rng.integers(0, scale, 4)]
+            quarters[int(rng.integers(0, 4))] = max(quarters) or 1
+            records.append(record(quarters))
+    return np.array(records, dtype=np.int64)
+
+
+REAL = real_records()
+
+
+def fits(b, h, s=None, c=None, q=None, n=4, short=False):
+    return ui_wage_record_fits(
+        stored(b),
+        stored(h),
+        None if s is None else stored(s),
+        None if c is None else stored(c),
+        None if q is None else np.asarray(q, dtype=np.int32),
+        max_base_period_quarters=n,
+        base_period_wages_can_fall_short=short,
+    )
+
+
+@pytest.mark.parametrize(
+    "supplied",
+    [
+        combination
+        for size in range(len(OPTIONAL) + 1)
+        for combination in itertools.combinations(OPTIONAL, size)
+    ],
+    ids=lambda supplied: "+".join(supplied) or "base_and_high",
+)
+def test_every_real_record_fits(supplied):
+    b, h, s, c, q = REAL.T
+    result = fits(
+        b,
+        h,
+        s if "second" in supplied else None,
+        c if "consecutive" in supplied else None,
+        q if "quarters" in supplied else None,
+    )
+    rejected = REAL[~result]
+    assert not len(rejected), (
+        f"Real records rejected (cents B, H, S, C, Q): {rejected[:5]}"
+    )
+
+
+def test_every_real_record_fits_when_base_period_wages_can_fall_short():
+    # The option only drops identities, so every real record still fits.
+    assert fits(*REAL.T, short=True).all()
+
+
+def long_records(length, count):
+    """(B, H, Q) in cents for records of `length` quarters of whole cents."""
+    rng = np.random.default_rng(length)
+    rows = []
+    for _ in range(count):
+        wages = [int(rng.choice(QUARTER_CENTS)) for _ in range(length)]
+        wages[0] = wages[0] or 1
+        rows.append(wages)
+    for _ in range(count):
+        wages = [int(x) for x in rng.integers(0, 2_000_000_00, length)]
+        wages[int(rng.integers(0, length))] = max(wages) or 1
+        rows.append(wages)
+    rows.append([41_666_67] * length)
+    return np.array(
+        [(sum(w), max(w), sum(x > 0 for x in w)) for w in rows], dtype=np.int64
+    )
+
+
+@pytest.mark.parametrize("length", range(1, 9))
+def test_extended_base_period_records_fit(length):
+    # A state that extends the base period by up to four quarters passes 8.
+    b, h, q = long_records(length, 1_000).T
+    assert fits(b, h, n=8).all()
+    assert fits(b, h, q=q, n=8).all()
+
+
+def test_extended_base_period_bounds():
+    # B <= 8H and Q <= 8 with eight quarters; four is the default.
+    assert fits([800_000], [100_000], n=8).tolist() == [True]
+    assert fits([800_001], [100_000], n=8).tolist() == [False]
+    assert fits([800_000], [100_000], q=[8], n=8).tolist() == [True]
+    assert fits([100_000], [100_000], q=[9], n=8).tolist() == [False]
+    assert fits([500_001], [100_000], q=[5], n=8).tolist() == [False]
+    assert fits([100_001], [100_000], q=[1], n=8).tolist() == [False]
+    # Eight quarters with wages need seven cents beyond the high quarter.
+    assert fits([100_007], [100_000], q=[8], n=8).tolist() == [True]
+    assert fits([100_006], [100_000], q=[8], n=8).tolist() == [False]
+    assert fits([500_000], [100_000]).tolist() == [False]
+    assert fits([500_000], [100_000], q=[5]).tolist() == [False]
+    assert fits([500_000], [100_000], q=[5], n=5).tolist() == [True]
+    assert fits([500_000], [100_000], n=np.int64(5)).tolist() == [True]
+    # Above $131,072 the bound allows the reading error: eight quarters of
+    # $41,666.67 make $333,333.36, read within 2 cents.
+    assert fits([33_333_336], [4_166_667], q=[8], n=8).tolist() == [True]
+    assert fits([33_333_350], [4_166_667], n=8).tolist() == [False]
+
+
+def test_default_is_four_quarters():
+    # Called without the argument and with 4, at and above the bound.
+    b = stored([400_000, 400_001, 500_000])
+    h = stored([100_000, 100_000, 100_000])
+    q = np.int32([4, 4, 5])
+    for count in (None, q):
+        default = ui_wage_record_fits(b, h, quarters_with_wages=count)
+        assert default.tolist() == [True, False, False]
+        explicit = ui_wage_record_fits(
+            b, h, quarters_with_wages=count, max_base_period_quarters=4
+        )
+        assert explicit.tolist() == default.tolist()
+
+
+@pytest.mark.parametrize("n", [1, 2, 3, 12, 64])
+def test_other_limits(n):
+    assert fits([n * 100_000], [100_000], n=n).tolist() == [True]
+    assert fits([n * 100_000 + 1], [100_000], n=n).tolist() == [False]
+    assert fits([n * 100_000], [100_000], q=[n], n=n).tolist() == [True]
+    assert fits([100_000], [100_000], q=[n + 1], n=n).tolist() == [False]
+
+
+def test_exact_checks_and_rounding_with_eight_quarters():
+    # H <= B and Q = 1 stay exact above $131,072.
+    assert fits([13_107_202], [13_107_203], n=8).tolist() == [False]
+    assert fits([13_107_203], [13_107_202], q=[1], n=8).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], q=[1], n=8).tolist() == [True]
+    # Five quarters of $131,072.07 need the full allowance: B's error plus
+    # Q x H's (the coefficient follows Q and n, not four).
+    assert fits([65_536_035], [13_107_207], q=[5], n=8).tolist() == [True]
+    assert fits([65_536_035], [13_107_207], n=5).tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "n", [np.int8(8), np.int32(8), np.uint8(8), np.uint64(8)], ids=str
+)
+def test_numpy_integer_limits(n):
+    assert fits([800_000], [100_000], q=[8], n=n).tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "inputs",
+    [dict(s=[50_000]), dict(c=[100_000]), dict(s=[50_000], c=[100_000])],
+    ids=["second", "consecutive", "both"],
+)
+def test_second_and_consecutive_quarters_need_four_quarters(inputs):
+    with pytest.raises(ValueError):
+        fits([150_000], [100_000], n=8, **inputs)
+
+
+@pytest.mark.parametrize("n", [3, 5])
+def test_second_and_consecutive_quarters_need_exactly_four(n):
+    with pytest.raises(ValueError):
+        fits([150_000], [100_000], s=[50_000], n=n)
+
+
+@pytest.mark.parametrize("n", [0, -4, 65, 2**53])
+def test_base_period_needs_a_quarter(n):
+    with pytest.raises(ValueError):
+        fits([100_000], [100_000], n=n)
+
+
+@pytest.mark.parametrize(
+    "n",
+    [4.0, 4.5, True, np.True_, "4", None, np.array(4), np.timedelta64(4, "ns")],
+    ids=repr,
+)
+def test_base_period_length_is_a_whole_number(n):
+    with pytest.raises(TypeError):
+        fits([100_000], [100_000], n=n)
+
+
+def test_reading_error_is_zero_below_the_float32_cent_limit():
+    assert reading_error_cents(stored([0, 1, 13_107_199])).tolist() == [0, 0, 0]
+    assert reading_error_cents(
+        stored([13_107_200, 26_214_400, 52_428_800])
+    ).tolist() == [1, 2, 3]
+    assert reading_error_cents(stored(104_857_600)).tolist() == 6
+
+
+def test_reading_error_at_the_float32_extremes_raises_no_warning():
+    # np.spacing underflows at zero and overflows at the largest float32.
+    top = np.finfo(np.float32).max
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        assert reading_error_cents(np.float32(0)).tolist() == 0
+        assert reading_error_cents(top).tolist() == 50 * 2**104
+        assert reading_error_cents(np.array([0, top], dtype=np.float32)).tolist() == [
+            0,
+            50 * 2**104,
+        ]
+
+
+def test_high_earner_with_equal_quarters_fits():
+    # Four quarters of $41,666.67 make $166,666.68, which float32 stores as
+    # $166,666.6875. Read as 16,666,669 cents, it exceeds 4 x 4,166,667 by one
+    # cent, which the one-cent reading error above $131,072 allows.
+    assert fits([16_666_668], [4_166_667], q=[4]).tolist() == [True]
+    assert fits([16_666_668], [4_166_667], [4_166_667], [8_333_334], [4]).tolist() == [
+        True
+    ]
+
+
+def test_high_wages_past_the_reading_error_fail():
+    # $166,666.70 is stored as $166,666.703125 and read as 16,666,670 cents,
+    # two cents over 4 x 4,166,667. Base-period wages have a one-cent reading
+    # error and high-quarter wages none, so the record fails.
+    assert fits([16_666_670], [4_166_667]).tolist() == [False]
+    # C reads 16,666,670, two cents over H + S = 16,666,668, against C's
+    # one-cent error.
+    assert fits([16_666_670], [8_333_334], [8_333_334], [16_666_670]).tolist() == [
+        False
+    ]
+    # B reads 64,321,644, eight cents over H + 3S = 64,321,636, against
+    # errors of 3 (B) + 1 (H) + 3 x 1 (S) = 7 cents.
+    assert fits([64_321_644], [25_000_000], [13_107_212]).tolist() == [False]
+    # B reads 16,666,670, two cents over 2C = 16,666,668, against B's one-cent
+    # error; C is below $131,072 and has none.
+    assert fits([16_666_670], [5_000_000], c=[8_333_334]).tolist() == [False]
+    # H + S = 16,666,668 is two cents over B, read as 16,666,666 with a
+    # one-cent error; H and S have none.
+    assert fits([16_666_666], [8_333_334], [8_333_334]).tolist() == [False]
+    # B reads 16,666,670, two cents over Q x H = 2 x 8,333,334.
+    assert fits([16_666_670], [8_333_334], q=[2]).tolist() == [False]
+
+
+def test_two_input_identities_are_exact_at_high_wages():
+    # Reading keeps order and equality. $131,072.03 reads 13,107,203 cents
+    # and $131,072.02 reads 13,107,202, so a high quarter one cent above
+    # base-period wages fails although both have a one-cent reading error.
+    assert fits([13_107_202], [13_107_203]).tolist() == [False]
+    # Wages in one quarter (S = 0 or Q = 1) need B = H exactly.
+    assert fits([13_107_202], [13_107_200], s=[0]).tolist() == [False]
+    assert fits([13_107_202], [13_107_200], q=[1]).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], [0], [13_107_202], [1]).tolist() == [True]
+    # So does a one-quarter base period with no quarter count passed:
+    # $150,000.01 reads two cents above $150,000.00, within B <= nH's
+    # allowance.
+    assert fits([15_000_001], [15_000_000], n=1).tolist() == [False]
+    assert fits([15_000_000], [15_000_000], n=1).tolist() == [True]
+    # S one cent above H ($131,072.03 against $131,072.02), with B = H + S.
+    assert fits([26_214_405], [13_107_202], [13_107_203]).tolist() == [False]
+    # C one cent above B, with B = H.
+    assert fits([13_107_202], [13_107_202], c=[13_107_203]).tolist() == [False]
+    # H one cent above C ($131,072.03 against $131,072.02).
+    assert fits([20_000_000], [13_107_203], c=[13_107_202]).tolist() == [False]
+
+
+def test_second_quarter_links_to_the_consecutive_pair_and_the_count():
+    # S = 0 means wages in one quarter, so C = H exactly, even where B can
+    # fall short and C <= B is dropped. $131,072.00 reads a cent above
+    # $131,071.99, within C <= H + S's allowance.
+    assert fits([13_107_199], [13_107_199], [0], [13_107_200], short=True).tolist() == [
+        False
+    ]
+    assert fits([13_107_199], [13_107_199], [0], [13_107_199], short=True).tolist() == [
+        True
+    ]
+    # S = 0 also means Q <= 1. At $131,072.02, the reading allowance on
+    # B >= H + a cent would otherwise admit Q = 2 in the default mode.
+    assert fits([13_107_202], [13_107_202], [0], q=[2]).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], [0], q=[2], short=True).tolist() == [False]
+    assert fits([10_000_00], [10_000_00], [0], q=[1], short=True).tolist() == [True]
+    # Q = 1 means S = 0. One cent of S passes H + S <= B's allowance at
+    # $131,072.02, but it is a second quarter with wages.
+    assert fits([13_107_202], [13_107_202], [1], q=[1]).tolist() == [False]
+    assert fits([13_107_202], [13_107_202], [0], q=[1]).tolist() == [True]
+    # A count of the quarters that hold B's wages can leave S's quarter out.
+    assert fits([13_107_202], [13_107_202], [1], q=[1], short=True).tolist() == [True]
+
+
+# Impossible records one cent outside each identity, beside the record on its
+# boundary, all below $131,072. Amounts in cents: (B, H, S, C, Q).
+BOUNDARIES = {
+    "high quarter positive": ((4, 1, None, None, None), (4, 0, None, None, None)),
+    "high quarter at most base": (
+        (5_000_00, 5_000_00, None, None, None),
+        (4_999_99, 5_000_00, None, None, None),
+    ),
+    "base at most four high quarters": (
+        (20_000_00, 5_000_00, None, None, None),
+        (20_000_01, 5_000_00, None, None, None),
+    ),
+    "second quarter at most high": (
+        (10_000_00, 5_000_00, 5_000_00, None, None),
+        (10_000_01, 5_000_00, 5_000_01, None, None),
+    ),
+    "two highest at most base": (
+        (8_000_00, 5_000_00, 3_000_00, None, None),
+        (7_999_99, 5_000_00, 3_000_00, None, None),
+    ),
+    "base at most high plus three seconds": (
+        (14_000_00, 5_000_00, 3_000_00, None, None),
+        (14_000_01, 5_000_00, 3_000_00, None, None),
+    ),
+    "consecutive at least high": (
+        (9_000_00, 5_000_00, None, 5_000_00, None),
+        (9_000_00, 5_000_00, None, 4_999_99, None),
+    ),
+    "consecutive at most two highest": (
+        (9_000_00, 5_000_00, 3_000_00, 8_000_00, None),
+        (9_000_00, 5_000_00, 3_000_00, 8_000_01, None),
+    ),
+    "consecutive at most twice high": (
+        (10_000_00, 5_000_00, None, 10_000_00, None),
+        (10_000_01, 5_000_00, None, 10_000_01, None),
+    ),
+    "consecutive at most base": (
+        (6_000_00, 5_000_00, None, 6_000_00, None),
+        (6_000_00, 5_000_00, None, 6_000_01, None),
+    ),
+    "base at most two consecutives": (
+        (12_000_00, 5_000_00, None, 6_000_00, None),
+        (12_000_01, 5_000_00, None, 6_000_00, None),
+    ),
+    "one quarter means base equals high": (
+        (5_000_00, 5_000_00, None, None, 1),
+        (5_000_01, 5_000_00, None, None, 1),
+    ),
+    "base at most two quarters times high": (
+        (10_000_00, 5_000_00, None, None, 2),
+        (10_000_01, 5_000_00, None, None, 2),
+    ),
+    "base at most three quarters times high": (
+        (15_000_00, 5_000_00, None, None, 3),
+        (15_000_01, 5_000_00, None, None, 3),
+    ),
+    "a zero second quarter means base equals high": (
+        (5_000_00, 5_000_00, 0, None, None),
+        (5_000_01, 5_000_00, 0, None, None),
+    ),
+    "at most four quarters": (
+        (20_000_00, 5_000_00, None, None, 4),
+        (20_000_00, 5_000_00, None, None, 5),
+    ),
+    "a second quarter with wages adds a cent": (
+        (5_000_01, 5_000_00, None, None, 2),
+        (5_000_00, 5_000_00, None, None, 2),
+    ),
+    "three quarters with wages add two cents": (
+        (5_000_02, 5_000_00, None, None, 3),
+        (5_000_01, 5_000_00, None, None, 3),
+    ),
+    "four quarters with wages add three cents": (
+        (5_000_03, 5_000_00, None, None, 4),
+        (5_000_02, 5_000_00, None, None, 4),
+    ),
+}
+
+
+def one(values):
+    return [None if v is None else [v] for v in values]
+
+
+@pytest.mark.parametrize("identity", BOUNDARIES)
+def test_one_cent_outside_each_identity_fails(identity):
+    on_boundary, outside = BOUNDARIES[identity]
+    assert fits(*one(on_boundary)).tolist() == [True], on_boundary
+    assert fits(*one(outside)).tolist() == [False], outside
+
+
+def test_missing_optional_inputs_add_no_identity():
+    # An input left out adds no identity, so this record is checked on B and
+    # H alone.
+    assert fits([20_000_00], [5_000_00]).tolist() == [True]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        # Base-period wages above the high quarter need a second quarter, a
+        # consecutive pair and a quarter count above zero.
+        (12_000_00, 8_000_00, 0, None, None),
+        (5_000_00, 5_000_00, None, 0, None),
+        (5_000_00, 5_000_00, None, None, 0),
+    ],
+)
+def test_passed_zero_is_a_real_zero(values):
+    assert fits(*one(values)).tolist() == [False]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        (5_000_00, 5_000_00, -1, None, None),
+        (5_000_00, 5_000_00, None, -1, None),
+        (5_000_00, 5_000_00, None, None, -1),
+        (-1, 0, None, None, None),
+    ],
+)
+def test_negative_inputs_fail(values):
+    assert fits(*one(values)).tolist() == [False]
+
+
+def test_fractions_below_a_cent_and_of_a_quarter_fail():
+    dollars = np.float32([100])
+    # A negative second quarter that rounds to zero cents is still negative.
+    assert ui_wage_record_fits(dollars, dollars, np.float32([-0.004])).tolist() == [
+        False
+    ]
+    for count in (-0.5, 0.5, 2.5):
+        assert ui_wage_record_fits(
+            dollars, dollars, quarters_with_wages=np.float64([count])
+        ).tolist() == [False]
+
+
+INPUT_NAMES = (
+    "base_period_wages",
+    "high_quarter_wages",
+    "second_high_quarter_wages",
+    "highest_two_consecutive_quarter_wages",
+    "quarters_with_wages",
+)
+# Wages in two quarters, and wages in one quarter (where S = 0).
+VALID_RECORDS = [
+    dict(zip(INPUT_NAMES, (10_000.0, 5_000.0, 5_000.0, 10_000.0, 2))),
+    dict(zip(INPUT_NAMES, (5_000.0, 5_000.0, 0.0, 5_000.0, 1))),
+]
+
+
+# A signalling NaN, which warns when widened to float64 unless masked first.
+SIGNALLING_NAN = np.array([0x7F800001], dtype=np.uint32).view(np.float32)
+
+
+@pytest.mark.parametrize("name", INPUT_NAMES)
+@pytest.mark.parametrize(
+    "value",
+    [np.float32(np.nan), np.float32(np.inf), np.float32(-np.inf), SIGNALLING_NAN[0]],
+    ids=["nan", "inf", "-inf", "signalling_nan"],
+)
+@pytest.mark.parametrize("record", VALID_RECORDS, ids=["two_quarters", "one_quarter"])
+def test_non_finite_inputs_fail_without_warnings(name, value, record):
+    inputs = {k: np.asarray([v], dtype=np.float32) for k, v in record.items()}
+    assert ui_wage_record_fits(**inputs).tolist() == [True]
+    inputs[name] = np.full(1, value, dtype=np.float32)
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        assert ui_wage_record_fits(**inputs).tolist() == [False]
+
+
+@pytest.mark.parametrize("name", INPUT_NAMES[:4])
+@pytest.mark.parametrize("record", VALID_RECORDS, ids=["two_quarters", "one_quarter"])
+def test_amounts_beyond_float32_fail_without_warnings(name, record):
+    # A float64 amount above float32's range overflows to infinity when read.
+    inputs = {k: np.asarray([v], dtype=np.float64) for k, v in record.items()}
+    inputs[name] = np.float64([1e39])
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        assert ui_wage_record_fits(**inputs).tolist() == [False]
+        assert nearest_cents(np.float64([1e39])).tolist() == [0]
+        assert reading_error_cents(np.float64([1e39])).tolist() == [0]
+
+
+def test_huge_records_fit_without_overflow():
+    # Four quarters of 2**78 dollars, and four of a quarter of float32's
+    # largest finite value, are real records whose error budgets pass int64.
+    for quarter in (np.float32(2.0**78), np.finfo(np.float32).max / 4):
+        quarter = np.float32(quarter)
+        with warnings.catch_warnings(), np.errstate(all="raise"):
+            warnings.simplefilter("error")
+            result = ui_wage_record_fits(
+                np.float32([4 * np.float64(quarter)]),
+                np.float32([quarter]),
+                np.float32([quarter]),
+                np.float32([2 * np.float64(quarter)]),
+                np.int32([4]),
+            )
+        assert result.tolist() == [True]
+
+
+def test_scalar_and_empty_inputs():
+    with warnings.catch_warnings(), np.errstate(all="raise"):
+        warnings.simplefilter("error")
+        scalar = ui_wage_record_fits(100.0, 100.0, 0.0, 100.0, 1)
+        empty = ui_wage_record_fits(
+            np.zeros(0, np.float32),
+            np.zeros(0, np.float32),
+            np.zeros(0, np.float32),
+            np.zeros(0, np.float32),
+            np.zeros(0, np.int32),
+        )
+    assert scalar.shape == () and bool(scalar)
+    assert not bool(ui_wage_record_fits(400.01, 100.0))
+    assert empty.shape == (0,) and empty.dtype == bool
+
+
+def test_zero_quarters_with_positive_base_period_wages_fail():
+    # The invariant tests' contradictory record: every quarter input zero and
+    # base-period wages positive, whatever the quarter count.
+    for q in (None, 0, 2, 4):
+        assert fits(
+            [100_000_00], [0], [0], [0], None if q is None else [q]
+        ).tolist() == [False]
+
+
+def test_no_wages_fail():
+    # H > 0 is its own identity: with B = H = 0 the other identities hold.
+    assert fits([0], [0]).tolist() == [False]
+    assert fits([0], [0], [0], [0], [0]).tolist() == [False]
+
+
+def test_quarters_with_wages_lower_bound_allows_reading_error():
+    # Above $131,072 the bound H + (Q - 1) cents <= B allows B's and H's
+    # largest reading errors, one cent each at $150,000. A real record with a
+    # cent in a second quarter fits. The allowance is conservative: B = H with
+    # three quarters fits too, although float32 stores the real $150,000.02
+    # as $150,000.015625, which reads two cents above H.
+    assert fits([15_000_001], [15_000_000], q=[2]).tolist() == [True]
+    assert fits([15_000_000], [15_000_000], q=[3]).tolist() == [True]
+    assert fits([15_000_000], [15_000_000], q=[4]).tolist() == [False]
+    # A real collision the allowance must cover: $299,999.99 and two one-cent
+    # quarters make $300,000.01, and float32 stores both as $300,000.00.
+    assert stored([29_999_999]) == stored([30_000_001])
+    assert fits([30_000_001], [29_999_999], q=[3]).tolist() == [True]
+    # Eight quarters: $131,072.07 and seven one-cent quarters.
+    assert fits([13_107_214], [13_107_207], q=[8], n=8).tolist() == [True]
+
+
+def test_base_period_wage_shortfall_preserves_remaining_bounds():
+    # A Texas repeat claimant: $24,000 of benefit wage credits in three
+    # quarters, under a $30,000 high quarter whose wages qualified a claim.
+    assert fits([24_000_00], [30_000_00], q=[3]).tolist() == [False]
+    assert fits([24_000_00], [30_000_00], q=[3], short=True).tolist() == [True]
+    # Every wage reused: no credits and no credited quarters.
+    assert fits([0], [30_000_00], q=[0], short=True).tolist() == [True]
+    # B <= nH, B <= Q x H and Q = 1 (B <= H) still bind.
+    assert fits([120_000_01], [30_000_00], short=True).tolist() == [False]
+    assert fits([60_000_01], [30_000_00], q=[2], short=True).tolist() == [False]
+    assert fits([30_000_01], [30_000_00], q=[1], short=True).tolist() == [False]
+    assert fits([30_000_00], [30_000_00], q=[5], short=True).tolist() == [False]
+    # So do B <= H + 3S (S = 0 means B <= H), B <= 2C, S <= H and H <= C.
+    assert fits([20_000_00], [30_000_00], [0], short=True).tolist() == [True]
+    assert fits([30_000_01], [30_000_00], [0], short=True).tolist() == [False]
+    assert fits([50_000_00], [20_000_00], [10_000_00], short=True).tolist() == [True]
+    assert fits([50_000_01], [20_000_00], [10_000_00], short=True).tolist() == [False]
+    assert fits([80_000_00], [30_000_00], c=[40_000_00], short=True).tolist() == [True]
+    assert fits([80_000_01], [30_000_00], c=[40_000_00], short=True).tolist() == [False]
+    assert fits([0], [30_000_00], [30_000_01], short=True).tolist() == [False]
+    assert fits([0], [30_000_00], c=[29_999_99], short=True).tolist() == [False]
+    # C <= B is a lower bound on B, so it is dropped: C may exceed B.
+    assert fits([25_000_00], [20_000_00], c=[30_000_00]).tolist() == [False]
+    assert fits([25_000_00], [20_000_00], c=[30_000_00], short=True).tolist() == [True]
+    # Quarters of $30,000, $10,000, $10,000 and $10,000 with only the last
+    # two credited: B = $20,000 under H + S = $40,000 and under C = $40,000.
+    assert fits(
+        [20_000_00], [30_000_00], [10_000_00], [40_000_00], [2], short=True
+    ).tolist() == [True]
+    # H must be positive and B real.
+    assert fits([24_000_00], [0], short=True).tolist() == [False]
+    assert fits([-1], [30_000_00], short=True).tolist() == [False]
+    assert ui_wage_record_fits(
+        np.float32([np.nan]),
+        np.float32([100]),
+        base_period_wages_can_fall_short=True,
+    ).tolist() == [False]
+    # With S = 0, Q = 1 or n = 1, B <= H stays exact above $131,072:
+    # $150,000.01 reads two cents above $150,000.00, within the sum bounds'
+    # allowance.
+    assert fits([15_000_001], [15_000_000], [0], short=True).tolist() == [False]
+    assert fits([15_000_001], [15_000_000], q=[1], short=True).tolist() == [False]
+    assert fits([15_000_000], [15_000_000], [0], short=True).tolist() == [True]
+    assert fits([14_999_999], [15_000_000], q=[1], short=True).tolist() == [True]
+    assert fits([15_000_001], [15_000_000], n=1, short=True).tolist() == [False]
+    assert fits([14_999_999], [15_000_000], n=1, short=True).tolist() == [True]
+    assert fits([14_999_999], [15_000_000], n=1).tolist() == [False]
+    # Each claimant takes their own flag.
+    assert ui_wage_record_fits(
+        stored([24_000_00, 24_000_00]),
+        stored([30_000_00, 30_000_00]),
+        quarters_with_wages=np.int32([3, 3]),
+        base_period_wages_can_fall_short=np.array([True, False]),
+    ).tolist() == [True, False]
+
+
+def test_each_person_is_checked_on_their_own_inputs():
+    # Wages in one quarter; one cent over B <= H + 3S; four quarters.
+    result = fits(
+        [5_000_00, 14_000_01, 14_000_00],
+        [5_000_00, 5_000_00, 5_000_00],
+        [0, 3_000_00, 3_000_00],
+        [5_000_00, 8_000_00, 8_000_00],
+        [1, 4, 4],
+    )
+    assert result.tolist() == [True, False, True]

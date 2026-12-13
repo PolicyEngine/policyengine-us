@@ -1,0 +1,82 @@
+# Minnesota annual regular Unemployment Insurance payment.
+# Minn. Stat. §§ 268.034, 268.035 subd. 6, 268.07 subd. 2a, and 268.085 subds. 1 and 5.
+
+# WBA = max($7,800 / 104, $2,600 / 26) = $100.
+# The first otherwise eligible week pays $0. max(0, 1 - 1) × $100 = $0.
+# DEED handbook, Nonpayable week: https://mn.gov/uimn/assets/22c_tcm1068-193111.pdf#page=13
+- name: Minnesota nonpayable week consumes the first week claimed
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    mn_ui_base_period_wages: 7_800
+    mn_ui_high_quarter_wages: 2_600
+    weeks_unemployed: 1
+  output:
+    mn_ui: 0
+
+# WBA = max($7,800 / 104, $2,600 / 26) = $100.
+# MBA = min($7,800 / 3, 26 × $100) = $2,600.
+# Annual benefit = min((2 - 1) × $100, $2,600) = $100.
+- name: Minnesota pays the first benefit after the nonpayable week
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    mn_ui_base_period_wages: 7_800
+    mn_ui_high_quarter_wages: 2_600
+    weeks_unemployed: 2
+  output:
+    mn_ui: 100
+
+# WBA = max($7,800 / 104, $2,600 / 26) = $100 and MBA = $2,600.
+# Weekly payable = floor($100 - 0.50 × $99) = $50.
+# Annual benefit = min((31 - 1) × $50, $2,600) = $1,500.
+- name: Minnesota partial benefits continue past 26 weeks while the balance lasts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    mn_ui_base_period_wages: 7_800
+    mn_ui_high_quarter_wages: 2_600
+    mn_ui_gross_weekly_earnings: 99
+    weeks_unemployed: 31
+  output:
+    mn_ui: 1_500
+
+# WBA = max($7,800 / 104, $2,600 / 26) = $100 and MBA = $2,600.
+# Weekly payable = floor($100 - 0.50 × $50) = $75.
+# Paid weeks = min(40 - 1, 51) = 39, well past 26 and inside the benefit year.
+# Annual benefit = min(39 × $75, $2,600) = min($2,925, $2,600) = $2,600.
+# The balance, not a week count, ends payment, during the 35th paid week.
+# DEED: "The amount not paid for that week stays in your account."
+# https://www.uimn.org/applicants/getpaid/report-work/index.jsp
+- name: Minnesota partial benefits stop when the maximum benefit amount is used up
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    mn_ui_benefit_account_effective_date: 20260104
+    mn_ui_base_period_wages: 7_800
+    mn_ui_high_quarter_wages: 2_600
+    mn_ui_gross_weekly_earnings: 50
+    weeks_unemployed: 40
+  output:
+    mn_ui: 2_600
+
+# WBA = max($7,800 / 104, $2,600 / 26) = $100 and MBA = $2,600.
+# Weekly payable = floor($100 - 0.50 × $99) = $50.
+# For a 52-week account, 51 weeks remain after the waiting week.
+# Annual benefit = min(51 × $50, $2,600) = $2,550.
+- name: Minnesota partial benefits end when the ordinary benefit year expires
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    mn_ui_benefit_account_effective_date: 20260104
+    mn_ui_base_period_wages: 7_800
+    mn_ui_high_quarter_wages: 2_600
+    mn_ui_gross_weekly_earnings: 99
+    weeks_unemployed: 60
+  output:
+    mn_ui: 2_550

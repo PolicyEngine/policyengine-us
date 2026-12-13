@@ -1,0 +1,16 @@
+description: The Department of Education subtracts these tax return amounts of the parents, or of an independent student and spouse, as excludable income when computing total income under the Federal Pell Grant Student Aid Index formula.
+values:
+  2024-01-01:
+    - refundable_american_opportunity_credit # Form 1040 line 29.
+    - education_tax_credits # Schedule 3 line 3.
+metadata:
+  unit: list
+  period: year
+  label: Pell Grant Student Aid Index excludable income sources
+  reference:
+    - title: 20 U.S.C. 1087vv(e)(1)
+      href: https://www.law.cornell.edu/uscode/text/20/1087vv#e_1
+    - title: "2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Formula A line h, Formula B line h, Formula C line h #page 11,20,25"
+      href: https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=11
+    - title: 2026-27 Federal Student Aid Handbook, Application and Verification Guide, Chapter 2, Federal tax information
+      href: https://fsapartners.ed.gov/sites/default/files/2026-2027/2026-2027_Federal_Student_Aid_Handbook/_knowledge-center_fsa-handbook_2026-2027_application-and-verification-guide_ch2-filling-out-fafsa-form.pdf#page=26

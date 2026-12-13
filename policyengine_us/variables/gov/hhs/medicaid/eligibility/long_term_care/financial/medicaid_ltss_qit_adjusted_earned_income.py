@@ -87,6 +87,12 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | (state == states.IA)
             | (state == states.NV)
             | (state == states.SC)
+            | (state == states.WY)
+            | (state == states.VA)
+            | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -156,7 +162,93 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             return np.where(unique_cent, rounded, arr64)
 
         income = _recover_unique_cent(raw_income_f32)
-        raw_deposits = _recover_unique_cent(raw_dep_f32)
+        rep_res = np.asarray(
+            person(
+                "medicaid_ltss_reported_gross_earned_income_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        ov_e = person("medicaid_ltss_gross_earned_income_override", period)
+        ov_res = np.asarray(
+            person(
+                "medicaid_ltss_gross_earned_income_override_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        rep_e = person("medicaid_ltss_reported_gross_earned_income", period)
+        sim_q = getattr(person, "simulation", None)
+        bn_q = (
+            getattr(sim_q, "branch_name", "default") if sim_q is not None else "default"
+        )
+        ge_h_q = (
+            person.get_holder("medicaid_ltss_gross_earned_income")
+            if sim_q is not None
+            else None
+        )
+        gross_e_direct = ge_h_q is not None and period in ge_h_q.get_input_periods(
+            branch_name=bn_q
+        )
+        gross_e_reformed = False
+        if sim_q is not None:
+            from policyengine_us.tools.ltss_mn_inputs import _is_var_reformed
+
+            gross_e_reformed = _is_var_reformed(
+                sim_q.tax_benefit_system,
+                "medicaid_ltss_gross_earned_income",
+                period_obj=period,
+            )
+        direct_res = np.asarray(
+            person("medicaid_ltss_gross_earned_income_precision_residual", period),
+            dtype=np.float32,
+        )
+        use_direct_res = (
+            gross_e_direct
+            & (direct_res != 0)
+            & (np.abs(direct_res) <= 0.51 * np.spacing(np.abs(raw_income_f32)))
+        )
+        use_ov_res = (
+            (not gross_e_direct)
+            & (not gross_e_reformed)
+            & (ov_res != 0)
+            & (ov_e >= 0)
+            & (raw_income_f32 == np.asarray(ov_e, dtype=np.float32))
+        )
+        use_rep_res = (
+            (not gross_e_reformed)
+            & (not gross_e_direct)
+            & (ov_e < 0)
+            & (rep_res != 0)
+            & (raw_income_f32 == np.asarray(rep_e, dtype=np.float32))
+        )
+        income_res = np.where(
+            use_direct_res,
+            direct_res,
+            np.where(use_ov_res, ov_res, np.where(use_rep_res, rep_res, 0.0)),
+        )
+        income = np.where(
+            income_res != 0.0,
+            np.maximum(
+                raw_income_f32.astype(np.float64) + income_res.astype(np.float64), 0.0
+            ),
+            income,
+        )
+        dep_res = np.asarray(
+            person(
+                "medicaid_ltss_earned_income_deposited_to_qit_precision_residual",
+                period,
+            ),
+            dtype=np.float32,
+        )
+        raw_deposits = np.where(
+            dep_res != 0.0,
+            np.maximum(
+                raw_dep_f32.astype(np.float64) + dep_res.astype(np.float64),
+                0.0,
+            ),
+            _recover_unique_cent(raw_dep_f32),
+        )
         exempt_deposits = _recover_unique_cent(exempt_dep_f32)
         deposits = np.minimum(np.maximum(raw_deposits - exempt_deposits, 0.0), income)
         covered = np.minimum(
@@ -199,6 +291,8 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
         # CMS State Medicaid Manual § 3259.7(C) allowing any income (including
         # earned income) in a qualifying Miller Trust over NV MAM F-520.6(a)(2)
         # (see us-nv:medicaid-ltss-qit-earned-income-restriction).
+        from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
+
         hospital_no_qit = (
             (
                 (state == states.TN)
@@ -221,6 +315,16 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
                 & person("sc_medicaid_ltss_is_acute_care_only_hospital_stay", period)
                 & person("medicaid_ltss_is_hospital_inpatient", period)
             )
+            | (
+                (state == states.WY)
+                & (
+                    ltss_is_hospital_inpatient_at(person, period, parameters)
+                    | person("wy_medicaid_ltss_is_state_hospital_inpatient", period)
+                )
+            )
+        )
+        wy_hospice_no_qit = (state == states.WY) & person(
+            "wy_medicaid_ltss_is_hospice", period
         )
         return where(
             invalid_opening_deposit
@@ -228,7 +332,14 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | ok_invalid_trust
             | ia_invalid_trust
             | hospital_no_qit
+            | wy_hospice_no_qit
             | (state == states.WA)
+            | wy_hospice_no_qit
+            | (state == states.VA)
+            | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
             | (state == states.CO),
             income,
             np.maximum(base_net - additional_exclusion, 0.0),

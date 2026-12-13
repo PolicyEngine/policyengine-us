@@ -329,3 +329,41 @@
     wi_wheap_income_limit: 50_243
     wi_wheap_eligible: true
     wi_wheap: 173
+
+- name: Case 2027-1, Milwaukee family paid on the proxy floor for a six-room home in FFY2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 39_520
+      person2:
+        age: 34
+      person3:
+        age: 8
+      person4:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        heating_type: NATURAL_GAS
+        heating_expense: 400
+        wi_wheap_dwelling_type: SINGLE_FAMILY
+        tanf: 0
+        snap: 0
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: WI
+        bedrooms: 3
+        # Three bedrooms, living room, kitchen and dining room.
+        rooms: 6
+  output:
+    # Model year 2027 uses the 2026 guidelines: 15,960 + 3 x 5,680 = 33,000;
+    # ratio 39,520 / 33,000 = 1.19758. Proxy 354 + 60 x 6 = 714; the 400
+    # bill is below the floor 0.75 x 714 = 535.50.
+    # (2.66667 - 1.19758) / 2.94269 x 535.50 = 267.34 -> 267.
+    # Three bedrooms alone would give a floor of 400.50 and a benefit of 199.
+    wi_wheap_heating_cost: 535.5
+    wi_wheap: 267
