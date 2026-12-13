@@ -25,10 +25,10 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     definition_period = MONTH
     documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.601",
-        "https://www.law.cornell.edu/cfr/text/42/435.602",
-        "https://www.law.cornell.edu/cfr/text/42/435.121",
-        "https://www.law.cornell.edu/cfr/text/42/435.831",
+        "https://www.ecfr.gov/current/title-42/section-435.601",
+        "https://www.ecfr.gov/current/title-42/section-435.602",
+        "https://www.ecfr.gov/current/title-42/section-435.121",
+        "https://www.ecfr.gov/current/title-42/section-435.831",
         # Connecticut UPM 2015.05 A and C: separate assistance units.
         "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm2---assistance-unit-composition-categorical-eligibility-requirements/2015_05.doc?rev=964cdf0a191e40a3b794f57a90f6f74f",
         # 89 Ill. Adm. Code 120.390(b): individual AABD assistance units.

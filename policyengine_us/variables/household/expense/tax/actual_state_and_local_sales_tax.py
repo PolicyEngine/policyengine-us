@@ -24,7 +24,7 @@ class actual_state_and_local_sales_tax(Variable):
         # 26 U.S.C. 164(b)(5)(A) (election), (C) and (D) (general rate and
         # lower-rate items), (E) (compensating use taxes) and (F) (motor
         # vehicles above the general rate).
-        "https://www.law.cornell.edu/uscode/text/26/164#b_5",
+        "https://uscode.house.gov/us/usc/t26/s164/#b-5",
         # Instructions for Schedule A, line 5a, "Actual Expenses".
         "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=3",
         "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=3",
