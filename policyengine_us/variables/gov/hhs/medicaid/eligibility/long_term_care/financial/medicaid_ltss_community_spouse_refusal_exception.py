@@ -44,7 +44,7 @@ class medicaid_ltss_community_spouse_refusal_exception(Variable):
         "meet the individual limit."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#c_3",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#c-3",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-6-04",
         "https://www.law.cornell.edu/regulations/alabama/Ala-Admin-Code-r-560-X-25-.16",
         "https://www.medicaid.gov/Medicaid/spa/downloads/ID-21-0010.pdf#page=4",

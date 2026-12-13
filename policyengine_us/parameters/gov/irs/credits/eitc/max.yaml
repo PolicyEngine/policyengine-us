@@ -100,7 +100,7 @@ metadata:
   label: EITC maximum amount by number of children
   reference:
     - title: 26 U.S.C. § 32(b) - Earned Income Credit
-      href: https://www.law.cornell.edu/uscode/text/26/32#b
+      href: https://uscode.house.gov/us/usc/t26/s32/#b
       # Defines EITC percentages and maximum amounts by number of children
     - title: 2027 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=10

@@ -8,7 +8,7 @@ class chip_income_level(Variable):
     label = "CHIP-related income level"
     unit = "/1"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/457.315"
+    reference = "https://www.ecfr.gov/current/title-42/section-457.315"
 
     def formula(person, period, parameters):
         # 42 CFR 457.315(a) gives CHIP the Medicaid MAGI household income, so
