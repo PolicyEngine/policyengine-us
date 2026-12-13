@@ -1,3 +1,123 @@
+## [2.223.1] - 2026-12-12
+
+### Fixed
+
+- Update Allegany and Kent counties' Maryland local income tax rates for 2026.
+- Correct the 2025 New Hampshire State Supplement Program standard of need for three-person assistance groups.
+- Use South Dakota's published 2025 daily rate for the optional supplemental assisted living payment.
+
+
+## [2.223.0] - 2026-12-12
+
+### Added
+
+- Add single-month tests for 2023 Medicare Savings Program federal and state costs during the FFCRA phaseout.
+
+### Changed
+
+- Link federal above-the-line deduction parameters to the U.S. House of Representatives’ edition of the U.S. Code.
+- Link five federal alternative minimum tax references to the official U.S. Code.
+- Link federal charitable deduction limits to the U.S. House edition of 26 U.S.C. § 170.
+- Link federal income tax variables to the official U.S. Code and eCFR.
+- Link mortgage interest and mortgage insurance parameters to the official U.S. Code.
+- Document the joint filing rule and its exceptions for the New Jersey child tax credit and cite the 2022 and 2026 session laws. Eligibility results stay the same.
+- Clarified when PolicyEngine estimates an employer's total state unemployment tax and expanded the New Jersey tests for missing worker wages and a zero default rate. Model results remain unchanged.
+- Link SNAP eligibility references to the official U.S. Code and eCFR.
+- Link WIC eligibility, income, infant feeding and USDA disability references to the official U.S. Code and eCFR.
+
+### Fixed
+
+- Cite the 1999 IRS guidance and correct the 2013 citation for the earned income addition to the standard deduction for dependents.
+- Montana’s OBBBA subtraction now cites the pages of P.L. 119-21 for all four federal deductions it subtracts.
+- Link the 2020 and 2021 Recovery Rebate Credit to the official U.S. Code and correct four 2021 citations for credit amounts and income phase-outs.
+- Correct federal earned income tax credit maximums for 2015 and 2016 and phase-out thresholds for 2015, 2016, and 2018.
+- Correct the 2027 income limits for the saver’s credit on ABLE account contributions.
+- Cite both pages of the 2016 HHS poverty guidelines in the FY 2017 SNAP tests so readers can find the Hawaii table.
+
+
+## [2.222.14] - 2026-12-12
+
+### Fixed
+
+- Apply North Carolina's individual income tax rates of 3.49% for 2027–2029, 3.24% for 2030–2032 and 2.99% from 2033.
+- Stop subtracting Supplemental Security Income from payroll taxes when calculating the refundable Child Tax Credit for Puerto Rico residents.
+
+
+## [2.222.13] - 2026-12-12
+
+### Fixed
+
+- Apply Utah's child tax credit reform only in years when its switch is on.
+
+
+## [2.222.12] - 2026-12-12
+
+### Changed
+
+- Link federal child and dependent care credit variables to the House Office of the Law Revision Counsel’s text of 26 U.S.C. § 21.
+- Link Lifetime Learning Credit references to the U.S. House of Representatives’ edition of 26 U.S.C. § 25A.
+- Link federal LIHEAP eligibility and payment references to the official U.S. Code.
+- Link Pell Grant head income and allowance variables to the official U.S. Code.
+
+
+## [2.222.11] - 2026-12-12
+
+### Changed
+
+- Link student loan repayment variables to the same U.S. Code subsections on the House Office of the Law Revision Counsel website.
+
+
+## [2.222.10] - 2026-12-12
+
+### Fixed
+
+- Correct stale Boolean expectations in the categorical eligibility vectorization test.
+
+
+## [2.222.9] - 2026-12-12
+
+### Changed
+
+- Link school meal parameters and variables to the U.S. Code and the Electronic Code of Federal Regulations.
+- Reject release wheels that omit tracked package files or include unexpected ones. Keep the test suite out of the wheel.
+
+
+## [2.222.8] - 2026-12-12
+
+### Fixed
+
+- Count a pregnant household member in the CHIP household size of the other members under each state's own CHIP state plan election, which differs from the Medicaid election in Georgia, Mississippi, Pennsylvania, Texas and West Virginia. The Texas CHIP perinatal income test counts the expected children of the other pregnant members of the household, under 1 Tex. Admin. Code 370.807(h).
+- Set how each state counts a pregnant woman's expected children in the Medicaid household size of the other members of her household, from the state's approved state plan. In Texas before November 20, 2016, only the pregnant woman and the children in her household count them.
+
+
+## [2.222.7] - 2026-12-12
+
+### Fixed
+
+- Alaska unemployment insurance now rejects wage records that no real base period could produce.
+- Illinois unemployment insurance now rejects wage records that no real base period could produce, while the nonworking-spouse test still uses the statutory wage tests alone.
+- Oregon unemployment insurance now rejects wage records that no real base period could produce.
+
+
+## [2.222.6] - 2026-12-12
+
+### Fixed
+
+- Fix the Social Security input state-machine test helper for policyengine-core 3.48.0 and later, which record formula dependencies.
+
+
+## [2.222.5] - 2026-12-11
+
+### Fixed
+
+- Kansas unemployment insurance now rejects wage records that no real base period could produce.
+- Louisiana unemployment insurance now rejects wage records that no real base period could produce.
+- Minnesota unemployment insurance now rejects wage records that no real base period could produce.
+- Rhode Island unemployment insurance now rejects wage records that no real base period could produce.
+- Texas unemployment insurance now rejects wage records that no real base period could produce.
+- Wyoming unemployment insurance now rejects wage records that no real base period could produce.
+
+
 ## [2.222.4] - 2026-12-11
 
 ### Fixed
