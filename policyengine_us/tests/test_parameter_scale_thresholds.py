@@ -285,6 +285,9 @@ def test_calendar_date_guard_flags_impossible_dates_only():
         "2025-02-29",
         "2025-04-31",
     ]
+    # Each bad entry is reported, even when a date appears twice.
+    repeated = _loaded_with("2021-06-31", "2021-06-31")
+    assert _non_calendar_instants(repeated) == ["2021-06-31", "2021-06-31"]
     # Forms core's INSTANT_PATTERN or date.fromisoformat accept that are not
     # full YYYY-MM-DD days.
     for instant_str in ["2021", "2021-06", "20210630", "2021-W26-3"]:
