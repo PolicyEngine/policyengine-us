@@ -1,3 +1,11 @@
+## [2.224.15] - 2026-12-13
+
+### Changed
+
+- Test North Dakota, Wisconsin and Missouri benefit rules at their exact limits.
+- Made two tests work with the next PolicyEngine Core release.
+
+
 ## [2.224.14] - 2026-12-13
 
 ### Fixed
