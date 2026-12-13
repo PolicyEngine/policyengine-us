@@ -22,7 +22,7 @@
     people:
       claimant:
         age: 35
-        la_ui_high_quarter_wages: 2000
+        la_ui_high_quarter_wages: 3000
         la_ui_base_period_wages: 10099
     households:
       household:
