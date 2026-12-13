@@ -64,8 +64,29 @@ def checked_build_requirements(project: dict) -> dict[str, str]:
     return requirements
 
 
+def _check_package_files(wheel: ZipFile, expected: set[str]) -> None:
+    actual = {
+        entry.filename
+        for entry in wheel.infolist()
+        if entry.filename.startswith("policyengine_us/") and not entry.is_dir()
+    }
+    differences = []
+    for label, paths in (("missing", expected - actual), ("extra", actual - expected)):
+        if paths:
+            sample = ", ".join(sorted(paths)[:5])
+            differences.append(f"{len(paths)} {label}: {sample}")
+    if differences:
+        raise ValueError(
+            "Wheel package files differ from Git: " + "; ".join(differences)
+        )
+
+
 def wheel_identity(
-    path: Path, *, expected_version: str, hatchling_version: str
+    path: Path,
+    *,
+    expected_version: str,
+    hatchling_version: str,
+    expected_files: set[str],
 ) -> dict:
     """Bind wheel bytes to the requested release and its declared backend."""
     with ZipFile(path) as wheel:
@@ -74,6 +95,7 @@ def wheel_identity(
             raise ValueError(f"Invalid wheel member: {bad_member}")
         if any(name.startswith("policyengine_us/tests/") for name in wheel.namelist()):
             raise ValueError("The wheel must leave out policyengine_us/tests")
+        _check_package_files(wheel, expected_files)
         infos = [name for name in wheel.namelist() if name.endswith(".dist-info/WHEEL")]
         if len(infos) != 1:
             raise ValueError("Expected exactly one wheel metadata directory")
@@ -109,15 +131,25 @@ def write_build_receipt(root: Path = ROOT) -> Path:
     project = tomllib.loads((root / "pyproject.toml").read_text())
     lock = tomllib.loads((root / "uv.lock").read_text())
     requirements = checked_build_requirements(project)
+    wheels = sorted((root / "dist").glob("*.whl"))
+    if len(wheels) != 1:
+        raise ValueError("Expected exactly one freshly built release wheel")
+    tracked = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "policyengine_us", ":!policyengine_us/tests/"],
+        cwd=root,
+    )
+    wheel = wheel_identity(
+        wheels[0],
+        expected_version=project["project"]["version"],
+        hatchling_version=requirements["hatchling"],
+        expected_files={os.fsdecode(name) for name in tracked.split(b"\0") if name},
+    )
     frontend = version("build")
     locked_frontends = [
         item["version"] for item in lock["package"] if item["name"] == "build"
     ]
     if locked_frontends != [frontend]:
         raise ValueError("Installed build frontend differs from the registry lock")
-    wheels = sorted((root / "dist").glob("*.whl"))
-    if len(wheels) != 1:
-        raise ValueError("Expected exactly one freshly built release wheel")
     receipt = {
         "source_head": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=root, text=True
@@ -139,11 +171,7 @@ def write_build_receipt(root: Path = ROOT) -> Path:
         "uv": subprocess.check_output(["uv", "--version"], text=True).strip(),
         "frontend": {"name": "build", "version": frontend},
         "isolated_build_requirements": requirements,
-        "wheel": wheel_identity(
-            wheels[0],
-            expected_version=project["project"]["version"],
-            hatchling_version=requirements["hatchling"],
-        ),
+        "wheel": wheel,
     }
     output = root / "release-build" / "receipt.json"
     output.parent.mkdir(exist_ok=True)

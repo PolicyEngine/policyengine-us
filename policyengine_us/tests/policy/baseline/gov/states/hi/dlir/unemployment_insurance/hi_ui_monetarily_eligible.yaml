@@ -498,8 +498,9 @@
   output:
     people:
       person1:
-        # Two quarters besides the high quarter hold at least a cent each, so
-        # B >= $30,000.02 and both payments are $0.
+        # B = $30,000.01 clears 26 x $868 = $22,568 and 3 >= 2. The two paid
+        # quarters besides the high quarter need at least a cent each, so
+        # B needs $30,000.02 and both payments are $0.
         hi_ui_monetarily_eligible: false
         hi_ui_weekly_payable: 0
         hi_ui: 0
