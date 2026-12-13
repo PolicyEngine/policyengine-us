@@ -1,4 +1,6 @@
-description: Colorado taxes personal income at this flat rate.
+# Initiative 195 (Amendment 87) limits C.R.S. 39-22-104 (1.7)(c) to taxable
+# years before 2027; gov.states.co.tax.income.graduated_rate applies from 2027.
+description: Colorado taxes personal income at this flat rate through tax year 2026.
 metadata:
   period: year
   unit: /1
@@ -23,6 +25,8 @@ metadata:
       href: https://leg.colorado.gov/bills/SB24-228
     - title: 2025 Colorado Individual Tax Filing Guide 104 Book, Line 12
       href: https://tax.colorado.gov/sites/tax/files/documents/Book104_2025.pdf#page=11
+    - title: "Initiative 2025-2026 #195 (Amendment 87), final text, Section 3, C.R.S. 39-22-104 (1.7)(c)"
+      href: https://www.sos.state.co.us/pubs/elections/Initiatives/titleBoard/filings/2025-2026/195Final.pdf#page=3
 
 values:
   1987-01-01: 0.05    # form rate determined by Legislation

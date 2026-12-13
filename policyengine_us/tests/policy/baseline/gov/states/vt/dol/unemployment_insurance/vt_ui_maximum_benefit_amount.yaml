@@ -1,0 +1,21 @@
+# § 1340(a): lesser of 26 x WBA and 46% of base-period wages, rounded down under § 1301(22).
+- name: Base-period wage cap controls
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_000
+    vt_ui_second_high_quarter_wages: 9_000
+    vt_ui_base_period_wages: 20_000
+    state_code: VT
+  output:
+    # WBA=$400; min(26*$400=$10,400, 46%*$20,000=$9,200)=$9,200.
+    vt_ui_maximum_benefit_amount: 9_200
+- name: Weekly-benefit multiple controls
+  period: 2026
+  input:
+    vt_ui_high_quarter_wages: 9_000
+    vt_ui_second_high_quarter_wages: 9_000
+    vt_ui_base_period_wages: 30_000
+    state_code: VT
+  output:
+    # min(26*$400=$10,400, 46%*$30,000=$13,800)=$10,400.
+    vt_ui_maximum_benefit_amount: 10_400

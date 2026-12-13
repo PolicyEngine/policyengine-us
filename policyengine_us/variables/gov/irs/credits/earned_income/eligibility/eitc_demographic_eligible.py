@@ -7,8 +7,8 @@ class eitc_demographic_eligible(Variable):
     label = "Meets demographic eligibility for EITC"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_A",
-        "https://www.law.cornell.edu/uscode/text/26/32#c_3_D",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-3-D",
         "https://www.congress.gov/117/bills/hr1319/BILLS-117hr1319enr.pdf#page=150",
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
     )

@@ -1,0 +1,4 @@
+Source: https://www.mass.gov/doc/draft-2026-form-1-instructions/download#page=22
+Extracted from the December 3, 2026 draft PDF with pdftotext. Whitespace normalized.
+
+On line 9c, enter the amount entered on U.S. Form 1040, Schedule A, line 15, excluding the value of household goods or used clothing.
