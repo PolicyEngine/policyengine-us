@@ -97,3 +97,150 @@
     # Licensed family hourly 8.15 x 131 part-time monthly hours = 1,067.65,
     # not the certified hourly (7.34) x 131.
     wi_shares_monthly_max_rate: 1_067.65
+
+- name: Case 6, Milwaukee County licensed family full-time maximums before and after the October 2025 increase.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 0
+        childcare_hours_per_week: 40
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+      person2:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+      person3:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type:
+          2025-01: LICENSED_FAMILY
+          2025-09: LICENSED_FAMILY
+          2025-10: LICENSED_FAMILY
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+  output:
+    wi_shares_monthly_max_rate:
+      # 2022-2024 WI CCDF State Plan section 4.3.1 (PDF pp. 104-105).
+      2025-01: [1_196.17, 1_039.42, 957.24]
+      2025-09: [1_196.17, 1_039.42, 957.24]
+      # Statewide maximum rate table effective 10/1/2025, PDF p. 33.
+      2025-10: [1_304.44, 1_187.91, 1_087.04]
+
+- name: Licensed group full-time monthly rates in Adams and Rock Counties increase in October 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 1
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      person2:
+        age: 2
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      person3:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      person4:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      person5:
+        age: 1
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      person6:
+        age: 2
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      person7:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+      person8:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_GROUP, 2025-09: LICENSED_GROUP, 2025-10: LICENSED_GROUP}
+    households:
+      household1:
+        members: [person1, person2, person3, person4]
+        state_code: WI
+        county_str: ADAMS_COUNTY_WI
+      household2:
+        members: [person5, person6, person7, person8]
+        state_code: WI
+        county_str: ROCK_COUNTY_WI
+  output:
+    # January 2022: LFB Economic Support Programs, Attachment 4 (PDF pp. 61-62).
+    # October 2025: DCF statewide table.
+    wi_shares_monthly_max_rate:
+      2025-01: [913.11, 891.81, 870.50, 870.50, 1_095.73, 967.90, 847.67, 847.67]
+      2025-09: [913.11, 891.81, 870.50, 870.50, 1_095.73, 967.90, 847.67, 847.67]
+      2025-10: [1_543.59, 1_330.53, 1_239.22, 1_108.78, 1_487.06, 1_217.48, 1_000.07, 956.59]
+
+- name: Licensed family full-time monthly rates in Milwaukee and Dane Counties increase in October 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 1
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person2:
+        age: 2
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person3:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person4:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person5:
+        age: 1
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person6:
+        age: 2
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person7:
+        age: 4
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person8:
+        age: 6
+        childcare_hours_per_week: 40
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+    households:
+      household1:
+        members: [person1, person2, person3, person4]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+      household2:
+        members: [person5, person6, person7, person8]
+        state_code: WI
+        county_str: DANE_COUNTY_WI
+  output:
+    # January 2022: LFB Economic Support Programs, Attachment 4 (PDF pp. 61-62).
+    # October 2025: DCF statewide table.
+    wi_shares_monthly_max_rate:
+      2025-01: [1_196.17, 1_086.60, 1_039.42, 957.24, 1_304.23, 1_217.48, 1_152.04, 1_086.60]
+      2025-09: [1_196.17, 1_086.60, 1_039.42, 957.24, 1_304.23, 1_217.48, 1_152.04, 1_086.60]
+      2025-10: [1_304.44, 1_239.22, 1_187.91, 1_087.04, 1_521.85, 1_456.63, 1_413.15, 1_304.44]
