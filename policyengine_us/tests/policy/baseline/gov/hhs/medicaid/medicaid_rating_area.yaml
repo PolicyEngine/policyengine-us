@@ -1,0 +1,16 @@
+- name: Case 1, a known county takes priority over a numeric ZIP prefix.
+  period: 2024
+  input:
+    county_str: [AUTAUGA_COUNTY_AL, UNKNOWN]
+    three_digit_zip_code: [911, 911]
+  output:
+    medicaid_rating_area: [11, 15] # Autauga County, then Pasadena ZIP prefix.
+
+- name: Case 2, numeric and text ZIP codes select the same rating area.
+  period: 2024
+  input:
+    county_str: [UNKNOWN, UNKNOWN]
+    zip_code: [2134, "02134"]
+  output:
+    three_digit_zip_code: ["021", "021"]
+    medicaid_rating_area: [5, 5]

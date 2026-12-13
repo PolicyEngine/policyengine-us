@@ -1040,6 +1040,19 @@ def small_dataset():
     )
 
 
+def test_dataset_pads_numeric_zips_during_its_existing_load():
+    """Dataset loading uses set_input, without a constructor rescan."""
+    source = small_dataset()
+    source.household["county_str"] = "UNKNOWN"
+    source.household["zip_code"] = np.array([2134, 90034], dtype=np.int64)
+    simulation = Microsimulation(dataset=source)
+
+    assert simulation.calculate("zip_code", 2024).tolist() == ["02134", "90034"]
+    assert simulation.calculate("three_digit_zip_code", 2024).tolist() == ["021", "900"]
+    assert simulation.calculate("medicaid_rating_area", 2024).tolist() == [5, 16]
+    assert source.household["zip_code"].tolist() == [2134, 90034]
+
+
 def test_positional_microsimulation_dataset_uses_country_interception():
     source = small_dataset()
     simulation = Microsimulation(None, None, None, source)
