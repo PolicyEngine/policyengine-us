@@ -16,11 +16,20 @@ values:
   2022-01-01: 31.0080
   2023-01-01: 33.4050
   2024-01-01: 34.9945
+  # P60-290, endnote 24: $42.00 median weekly work expenses x 85%.
+  2025-01-01: 35.7000
 
 metadata:
   unit: currency-USD
-  period: year
-  uprating: gov.bls.cpi.cpi_u
+  period: week
+  # Published amounts apply for the entire calendar year. For years without
+  # a published amount, use December-to-December CPI-U as an annual forecast proxy.
+  uprating:
+    parameter: gov.bls.cpi.cpi_u
+    at_defined_interval:
+      start: "0001-12-01"
+      end: "0002-12-01"
+      enactment: "0003-01-01"
   label: Census SPM weekly work-expense deduction amount
   reference:
     - title: Supplemental Poverty Measure (SPM) Technical Documentation
@@ -29,3 +38,5 @@ metadata:
       href: https://www2.census.gov/library/publications/2024/demo/p60-283.pdf
     - title: Poverty in the United States 2024
       href: https://www2.census.gov/library/publications/2025/demo/p60-287.pdf
+    - title: Poverty in the United States 2025
+      href: https://www2.census.gov/library/publications/2026/demo/p60-290.pdf#page=16

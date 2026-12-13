@@ -86,3 +86,18 @@
   output:
     co_denver_property_tax_relief_renter_eligible: false
     co_denver_property_tax_relief: 0
+
+- name: Case 8, a disabled Denver renter under 62 qualifies without a county code.
+  period: 2025
+  input:
+    age: 61
+    is_disabled: true
+    co_denver_property_tax_relief_income: 29_450
+    real_estate_taxes: 0
+    rent: 6_000
+    in_denver: true
+  output:
+    # At Denver's one-person 30% AMI limit, the rebate is the $372 base.
+    co_denver_property_tax_relief_renter_income_limit: 29_450
+    co_denver_property_tax_relief_renter_eligible: true
+    co_denver_property_tax_relief: 372

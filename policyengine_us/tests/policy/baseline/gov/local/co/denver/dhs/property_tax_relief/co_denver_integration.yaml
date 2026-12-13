@@ -205,3 +205,35 @@
     # the 6,000 of rent paid.
     co_denver_renter_property_tax_relief: 725
     co_denver_property_tax_relief: 725
+
+- name: Case 8, a 61-year-old homeowner cannot qualify through a 62-year-old sibling.
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 61
+        is_tax_unit_head_or_spouse: true
+        real_estate_taxes: 1_000
+        rent: 0
+      sibling:
+        age: 62
+        is_tax_unit_head_or_spouse: false
+        rent: 0
+    spm_units:
+      spm_unit:
+        members: [owner, sibling]
+        co_denver_property_tax_relief_income: 83_400
+    tax_units:
+      tax_unit:
+        members: [owner, sibling]
+        tax_unit_dependents: 0
+    households:
+      household:
+        members: [owner, sibling]
+        in_denver: true
+        county_fips: "08031"
+  output:
+    # Income meets the two-person limit, but only the sibling meets the age test.
+    co_denver_property_tax_relief_homeowner_income_limit: 83_400
+    co_denver_property_tax_relief_homeowner_eligible: false
+    co_denver_property_tax_relief: 0

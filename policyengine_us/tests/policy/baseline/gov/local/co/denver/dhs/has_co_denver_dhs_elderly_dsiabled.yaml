@@ -55,3 +55,20 @@
         members: [p1, p2]
   output:
     has_co_denver_dhs_elderly_disabled: true
+
+- name: Family with a disabled member who is neither the head nor the spouse
+  period: 2025
+  input:
+    people:
+      head:
+        age: 61
+        is_tax_unit_head_or_spouse: true
+      sibling:
+        age: 61
+        is_tax_unit_head_or_spouse: false
+        is_disabled: true
+    spm_units:
+      spm_unit:
+        members: [head, sibling]
+  output:
+    has_co_denver_dhs_elderly_disabled: false

@@ -94,3 +94,34 @@
   output:
     co_denver_property_tax_relief_homeowner_eligible: false
     co_denver_property_tax_relief: 0
+
+- name: Case 8, Denver homeowners qualify through a 62-year-old spouse without a county code.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 61
+        is_tax_unit_head: true
+        real_estate_taxes: 1_000
+        rent: 0
+      spouse:
+        age: 62
+        is_tax_unit_spouse: true
+        rent: 0
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        tax_unit_dependents: 0
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        co_denver_property_tax_relief_income: 83_400
+    households:
+      household:
+        members: [head, spouse]
+        in_denver: true
+  output:
+    # At Denver's two-person 80% AMI limit, the rebate is the $372 base.
+    co_denver_property_tax_relief_homeowner_income_limit: 83_400
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief: 372
