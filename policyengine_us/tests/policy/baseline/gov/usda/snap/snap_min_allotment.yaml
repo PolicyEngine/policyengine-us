@@ -76,14 +76,38 @@
   output:
     snap_min_allotment: 22
 
+- name: Maryland raised small federal allotments to $30 in early 2022
+  period: 2022-01
+  input:
+    age: 62
+    state_code: MD
+    is_snap_eligible: true
+    snap_expected_contribution: 230
+  output:
+    # The $250 federal maximum minus $230 leaves $20. Maryland adds $10.
+    snap_normal_allotment: 30
+
+- name: Maryland raised small federal allotments to $40 from October 2022
+  period: 2023-01
+  input:
+    age: 62
+    state_code: MD
+    is_snap_eligible: true
+    snap_expected_contribution: 259
+  output:
+    # The $281 federal maximum minus $259 leaves $22. Maryland adds $18.
+    snap_normal_allotment: 40
+
 - name: Maryland raises small positive federal allotments to $50 from age 60
   period: 2024
   input:
     age: [60, 62]
     state_code: [MD, MD]
     is_snap_eligible:
+      2024-09: [true, true]
       2024-10: [true, true]
     snap_expected_contribution:
+      2024-09: [268, 268]
       2024-10: [269, 269]
   output:
     # USDA's FY2025 COLA memo confirms the federal minimum stayed at $23.
@@ -93,22 +117,56 @@
     snap_min_allotment:
       2024-09: [23, 23]
       2024-10: [23, 23]
-    # The $292 federal maximum minus $269 leaves $23. Maryland adds $27.
+    # September: the $291 federal maximum minus $268 leaves $23. Maryland adds
+    # $17 at age 62 and nothing at age 60.
+    # October: the $292 federal maximum minus $269 leaves $23. Maryland adds $27.
     snap_normal_allotment:
+      2024-09: [23, 40]
       2024-10: [50, 50]
+
+- name: Maryland does not top up a benefit because of an older person left out of SNAP
+  period: 2024
+  input:
+    people:
+      p1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      p2:
+        age: 60
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [p1, p2]
+        is_snap_eligible:
+          2024-10: true
+        snap_expected_contribution:
+          2024-10: 269
+    households:
+      household:
+        members: [p1, p2]
+        state_code: MD
+  output:
+    # One person counts toward the federal amount: $292 - $269 = $23.
+    snap_unit_size:
+      2024-10: 1
+    snap_normal_allotment:
+      2024-10: 23
 
 - name: Maryland does not supplement a zero federal allotment
   period: 2024
   input:
-    age: 60
+    age: 62
     snap_unit_size: 3
     state_code: MD
     is_snap_eligible:
+      2024-09: true
       2024-10: true
     snap_expected_contribution:
+      2024-09: 1_000
       2024-10: 1_000
   output:
     snap_normal_allotment:
+      2024-09: 0
       2024-10: 0
 
 - name: Before Maryland's supplement took effect, Maryland follows the federal rules

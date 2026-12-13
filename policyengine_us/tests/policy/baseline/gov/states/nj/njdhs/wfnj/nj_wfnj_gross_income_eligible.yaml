@@ -36,3 +36,31 @@
   output:
     # Gross income $321 <= $321
     nj_wfnj_gross_income_eligible: true
+
+# N.J.A.C. 10:90-3.2(a) and 10:90-3.3(a), Schedule I.
+- name: Three-person unit qualifies at the $839 Schedule I limit
+  period: 2024-01
+  input:
+    state_code: NJ
+    spm_unit_size: 3
+    employment_income_before_lsr: 10_068  # $839/month
+  output:
+    nj_wfnj_gross_income_eligible: true
+
+- name: Three-person unit fails the screen just above $839
+  period: 2024-01
+  input:
+    state_code: NJ
+    spm_unit_size: 3
+    employment_income_before_lsr: 10_068.12  # $839.01/month
+  output:
+    nj_wfnj_gross_income_eligible: false
+
+- name: Nine-person unit qualifies at the $1,541 Schedule I limit
+  period: 2024-01
+  input:
+    state_code: NJ
+    spm_unit_size: 9
+    employment_income_before_lsr: 18_492  # $1,442 plus $99/month
+  output:
+    nj_wfnj_gross_income_eligible: true

@@ -9441,7 +9441,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/md/usda/snap/min_allotment/amount.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11910
   state: ruled
   note: The September 2026 manual conflicts with the $50 minimum that took effect October 1, 2024. Maryland DHS Information Memo 25-02 confirms the statutory date and amount.
 - id: us-md:unmarried-childless-eitc-filing-status

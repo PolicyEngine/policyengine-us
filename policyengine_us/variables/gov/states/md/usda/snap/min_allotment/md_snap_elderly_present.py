@@ -11,4 +11,6 @@ class md_snap_elderly_present(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         elderly = person("md_snap_is_elderly", period)
-        return spm_unit.any(elderly)
+        # The supplement goes to households whose older member gets SNAP.
+        excluded = person("is_snap_excluded_member", period)
+        return spm_unit.any(elderly & ~excluded)

@@ -21,6 +21,7 @@
   input:
     people:
       p1:
+        age: 62
         md_snap_is_elderly: true
       p2:
         md_snap_is_elderly: false
@@ -39,8 +40,10 @@
   input:
     people:
       p1:
+        age: 62
         md_snap_is_elderly: true
       p2:
+        age: 62
         md_snap_is_elderly: true
     spm_units:
       spm_unit:
@@ -72,3 +75,25 @@
     md_snap_elderly_present:
       2024-09: false
       2024-10: true
+
+- name: An older person left out of SNAP does not bring in the Maryland supplement
+  period: 2024
+  input:
+    people:
+      p1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      p2:
+        age: 62
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [p1, p2]
+    households:
+      household:
+        members: [p1, p2]
+        state_code: MD
+  output:
+    md_snap_elderly_present:
+      2024-09: false
+      2024-10: false

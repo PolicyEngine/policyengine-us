@@ -1,1 +1,1 @@
-Apply Maryland’s $50 SNAP allotment to units that receive a positive federal allotment below $50 and include a member aged 60 or older starting October 2024.
+Raise small Maryland SNAP benefits to $50 a month from age 60, starting October 2024.
