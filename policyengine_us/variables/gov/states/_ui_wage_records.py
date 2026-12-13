@@ -26,10 +26,11 @@ possible.
   with no wages fails too. A state whose law lets a claimant qualify with no
   base-period wages, such as a Minnesota subsequent account, exempts that
   record in its own formula.
-- H <= B <= nH, since B adds up to n quarters, none above H.
+- H <= B <= nH, since B adds up to n quarters, none above H. With n = 1,
+  B = H (in read cents).
 - With S (n = 4): 0 <= S <= H, H + S <= B and B <= H + 3S, since the two
   other quarters are each at most S. S = 0 means wages in one quarter, so
-  B = H (in read cents; see below).
+  B = H (in read cents; see below), and with C, C = H.
 - With C (n = 4): H <= C, since the highest quarter and a neighbour form a
   consecutive pair; C <= H + S (or C <= 2H without S), since no two quarters
   add to more than the two highest; C <= B; and B <= 2C, since q1 + q2 and
@@ -38,6 +39,8 @@ possible.
   n, and H + (Q - 1) cents <= B <= Q x H, since each quarter with wages has at
   most H and each besides the highest has at least a cent. Q = 1 means B = H
   (in read cents), and with B >= H > 0, Q = 0 fails.
+- With S and Q: S = 0 means Q <= 1, and Q = 1 means S = 0, since S > 0 is a
+  second quarter with wages.
 
 Pass S, C or Q when a formula behind the state's eligibility test or benefit
 reads it, and leave it out otherwise. A passed input is part of the record,
@@ -51,13 +54,13 @@ Texas benefit wage credits leave out wages that qualified an earlier claim
 (Texas Labor Code section 207.004(b)), while its high quarter keeps them
 (section 207.002(a)). For such a claimant, pass
 base_period_wages_can_fall_short as True, or as a bool array with one entry per
-claimant. B is then at most the base-period total, so the identities that bound
-B from below (H <= B, H + S <= B, C <= B and H + (Q - 1) cents <= B) are
-dropped, and S = 0 or Q = 1 bounds B by H (in read cents) rather than fixing
-it. Every identity that bounds B from above, and every identity without B,
-still applies. There Q may count the quarters that hold B's wages, as Texas
-counts quarters with benefit wage credits, or every quarter with wages: the
-identities kept hold for either count.
+claimant. B can then be smaller than the base-period total, so the checks
+on its lower bounds (H <= B, H + S <= B, C <= B and H + (Q - 1) cents <= B)
+do not apply. With S = 0, Q = 1 or n = 1, the check still requires B <= H
+in read cents. Q = 1 can coexist with S > 0 when the second-highest quarter
+contributes no benefit wage credits. The remaining identities apply whether
+Q counts quarters with benefit wage credits, as in Texas, or all quarters
+with wages.
 
 PolicyEngine Core stores float inputs as float32. Rounding a stored value to
 the nearest cent recovers every whole-cent amount below $131,072 exactly, but
@@ -67,9 +70,9 @@ reading is off by at most e = floor(0.5 + 50 x spacing) cents, where spacing
 is the float32 gap at the stored value in dollars: one cent from $131,072, two
 from $262,144, three from $524,288 and six from $1,048,576. Reading keeps
 order and equality, so an identity between two inputs (H <= B, S <= H,
-H <= C, C <= B, B = H and, where B can fall short, B <= H) is checked exactly
+H <= C, C <= B, B = H, C = H and, where B can fall short, B <= H) is checked exactly
 on the read cents. Amounts that
-float32 stores alike read alike: with S = 0 or Q = 1, B of $150,000.24 and H
+float32 stores alike read alike: with S = 0, Q = 1 or n = 1, B of $150,000.24 and H
 of $150,000.23 count as equal. An identity with a sum or a
 multiple, L <= R, passes when L - R in read cents is at most the sum over its
 inputs of |coefficient| x e. Below $131,072 every identity is therefore exact,
@@ -184,6 +187,10 @@ def ui_wage_record_fits(
     fits = (
         b_valid & (h >= 1) & (short | (h <= b)) & (b - n * h <= b_error + n * h_error)
     )
+    if n == 1:
+        # One quarter holds every wage, so B <= H exactly on the read cents,
+        # as for S = 0 or Q = 1; with H <= B, that makes B = H.
+        fits = fits & (b <= h)
     # The two highest quarters, for C <= H + S, or C <= 2H without S.
     top_two, top_two_error = 2 * h, 2 * h_error
 
@@ -209,6 +216,10 @@ def ui_wage_record_fits(
             & (short | (c <= b))
             & (b - 2 * c <= b_error + 2 * c_error)
         )
+        if second_high_quarter_wages is not None:
+            # Wages in one quarter make that quarter the highest pair, so
+            # C = H exactly; C <= B <= H implies it unless B can fall short.
+            fits = fits & ((s != 0) | (c <= h))
 
     if quarters_with_wages is not None:
         with np.errstate(all="ignore"):
@@ -223,5 +234,9 @@ def ui_wage_record_fits(
             & ((q != 1) | (b <= h))
             & (short | (h + q - 1 - b <= h_error + b_error))
         )
+        if second_high_quarter_wages is not None:
+            # S > 0 is a second quarter with wages. A count of quarters that
+            # hold B's wages can leave it out, so Q = 1 with S > 0 fits there.
+            fits = fits & ((s != 0) | (q <= 1)) & (short | (q != 1) | (s == 0))
 
     return np.asarray(fits, dtype=bool)
