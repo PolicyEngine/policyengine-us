@@ -2,6 +2,7 @@ description: Alaska sets this threshold as the maximum unit size in the need sta
 
 values:
   2017-01-01: 8
+  2023-01-01: 10
 
 metadata:
   unit: /1
@@ -10,5 +11,5 @@ metadata:
   reference:
     - title: 7 AAC 45.520(a)(1) - Qualifying standards
       href: https://www.law.cornell.edu/regulations/alaska/7-AAC-45.520
-    - title: Temporary Assistance Need and Maximum Payment Standards
+    - title: "Temporary Assistance Need and Maximum Payment Standards #page 1-2"
       href: http://dpaweb.hss.state.ak.us/POLICY/PDF/TA-Standards.pdf#page=1

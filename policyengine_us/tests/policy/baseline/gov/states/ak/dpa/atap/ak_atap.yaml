@@ -224,6 +224,83 @@
         members: [parent1, parent2, child1, child2]
         state_code: AK
   output:
+    # Both parents can work, so one parent and two children count for need.
+    ak_atap_need_standard: 2_091
     # AS 47.27.025(b)(2) and 7 AAC 45.523(a)(1): $821 + $102 for the second child.
     ak_atap_maximum_payment: 923
     ak_atap: 923
+
+- name: A child qualifies whether or not the custodial parent claims the child
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 30
+        is_tax_unit_dependent: false
+        pre_subsidy_rent: 12_000
+      child1:
+        age: 7
+        is_tax_unit_dependent: true
+      parent2:
+        age: 30
+        is_tax_unit_dependent: false
+        pre_subsidy_rent: 12_000
+      child2:
+        age: 7
+        is_tax_unit_dependent: false
+    spm_units:
+      claimed:
+        members: [parent1, child1]
+      unclaimed:
+        members: [parent2, child2]
+    tax_units:
+      claimed:
+        members: [parent1, child1]
+      unclaimed:
+        members: [parent2, child2]
+    households:
+      claimed:
+        members: [parent1, child1]
+        state_code: AK
+      unclaimed:
+        members: [parent2, child2]
+        state_code: AK
+  output:
+    # Both units have size 2 and zero income: $1,908 * ($821 / $1,908).
+    ak_atap_eligible: [true, true]
+    ak_atap: [821, 821]
+    ak_atap_maximum_payment: [821, 821]
+
+- name: Two parents and one child when one parent cannot work full time
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: 35
+        pre_subsidy_rent: 12_000
+      parent2:
+        age: 33
+        is_permanently_and_totally_disabled: true
+        is_incapable_of_self_care: true
+      child1:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1]
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1]
+    marital_units:
+      parents:
+        members: [parent1, parent2]
+      child1:
+        members: [child1]
+    households:
+      household:
+        members: [parent1, parent2, child1]
+        state_code: AK
+  output:
+    # Both parents count. The size 3 maximum caps $2,149 * ($821 / $1,908).
+    ak_atap_need_standard: 2_149
+    ak_atap: 923
+    ak_atap_maximum_payment: 923

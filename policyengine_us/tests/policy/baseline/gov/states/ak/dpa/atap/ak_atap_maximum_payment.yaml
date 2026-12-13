@@ -1,7 +1,7 @@
 # Unit tests for Alaska ATAP maximum payment
 # 7 AAC 45.523 - Maximum payment levels
-# https://www.law.cornell.edu/regulations/alaska/7-AAC-45.523
-# Adult-included: $821 base + $102 per additional child
+# https://www.akleg.gov/basis/aac.asp#7.45.523
+# Adult-included: $821 base + $102 per member above size 2
 
 - name: Family size 1 (1 adult, 0 dependents)
   period: 2026-01
@@ -65,6 +65,71 @@
   output:
     # 2 dependents: $821 + 1 * $102 = $923
     ak_atap_maximum_payment: 923
+
+- name: Family size 2 with an 18-year-old secondary school student
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 40
+      child1:
+        age: 18
+        is_in_secondary_school: true
+        is_tax_unit_dependent: false
+    households:
+      household:
+        members: [adult, child1]
+        state_code: AK
+  output:
+    # The student meets the TANF age test through age 18.
+    ak_atap_maximum_payment: 821
+
+- name: An adult tax dependent does not increase the child's payment
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 40
+      dependent:
+        age: 18
+        is_in_secondary_school: false
+        is_tax_unit_dependent: true
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+    households:
+      household:
+        members: [adult, dependent, child1]
+        state_code: AK
+  output:
+    # Only one child meets the TANF age test.
+    ak_atap_maximum_payment: 821
+
+- name: An incapacitated grandparent is not a second parent of the child
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 70
+        person_id: 11
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+      parent:
+        age: 35
+        person_id: 22
+        parent_1_id: 11
+      child1:
+        age: 5
+        person_id: 33
+        parent_1_id: 22
+        is_tax_unit_dependent: true
+    households:
+      household:
+        members: [grandparent, parent, child1]
+        state_code: AK
+  output:
+    # Only the parent and child count for the size 2 maximum.
+    ak_atap_maximum_payment: 821
 
 - name: Family size 4 (1 adult, 3 dependents)
   period: 2026-01
