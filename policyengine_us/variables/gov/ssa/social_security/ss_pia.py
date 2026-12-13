@@ -10,7 +10,7 @@ class ss_pia(Variable):
     unit = USD
     reference = (
         "https://www.ssa.gov/OACT/COLA/piaformula.html",
-        "https://www.law.cornell.edu/uscode/text/42/415#a_1",
+        "https://uscode.house.gov/us/usc/t42/s415/",
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title42/html/USCODE-2023-title42-chap7-subchapII-sec415.htm",
     )
 

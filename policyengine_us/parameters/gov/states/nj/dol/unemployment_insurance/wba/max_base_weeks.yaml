@@ -1,0 +1,18 @@
+description: New Jersey divides base-year wages by no more than this many base weeks to compute the average weekly wage under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-19(u): "for the purpose of computing the average weekly
+  # wage, the maximum number of base weeks used in the divisor shall be 52."
+  # P.L.2001, c.17, s.2 shows the rule applying "For benefit years commencing
+  # on or after July 1, 1986".
+  1986-07-01: 52
+
+metadata:
+  unit: week
+  period: year
+  label: New Jersey UI maximum base weeks in the average weekly wage divisor
+  reference:
+    - title: N.J.S.A. 43:21-19(u)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm
+    - title: P.L.2001, c.17, s.2, amending R.S.43:21-19(u)
+      href: https://pub.njleg.gov/bills/2000/PL01/17_.HTM
