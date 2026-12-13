@@ -1,3 +1,10 @@
+## [2.224.19] - 2026-12-13
+
+### Changed
+
+- Link federal earned income tax credit references to the official U.S. Code.
+
+
 ## [2.224.18] - 2026-12-13
 
 ### Fixed
