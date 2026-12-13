@@ -132,3 +132,78 @@
     nm_property_tax_rebate_eligible: true
     # PIT-RC line 17c: ($6,000 * 0.06 - $180) / 2 = $90
     nm_property_tax_rebate: 90
+
+- name: Separate renter includes the subsidy paid to the landlord
+  period: 2025
+  input:
+    state_code: NM
+    age_head: 65
+    nm_modified_gross_income: 16_000
+    pre_subsidy_rent: 6_000
+    housing_assistance: 1_500
+    filing_status: SEPARATE
+  output:
+    rent: 4_500
+    # PIT-RC lines 16a, 16c and 17c: (($4,500 + $1,500) * 0.06 - $180) / 2.
+    nm_property_tax_rebate: 90
+
+- name: Spouses filing separately split the rebate on their combined property tax
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        employment_income: 8_000
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 215
+      person2:
+        age: 65
+        employment_income: 8_000
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 215
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-18(E), (F): at $16,000, ($215 + $215 - $180) / 2 = $125 each.
+    nm_property_tax_rebate: [125, 125]
+
+- name: Spouses filing separately share rent paid by one spouse and use both incomes
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        rent: 6_000
+      person2:
+        age: 65
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # PIT-RC Table 2 and line 17c: at $16,000, ($6,000 * 0.06 - $180) / 2 = $90 each.
+    nm_property_tax_rebate: [90, 90]

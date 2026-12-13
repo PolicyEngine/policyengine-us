@@ -23,7 +23,7 @@ the cap test lifts the maximum benefit amount.
    the fixture's values. A base period can span two calendar years, so its
    aggregate taxable wages can exceed one year's taxable wage base. The test
    checks for zero payment, not ineligibility: the
-   Missouri and Utah models can stay eligible but pay nothing.
+   Missouri model can stay eligible but pay nothing.
    KNOWN_HIGH_QUARTER_DEFECTS lists the cases that still pay, with the reason.
    Those cases raise KnownPositivePayment and are strict expected failures, so
    fixing one fails the test until its entry is removed, and any other failure
@@ -444,7 +444,7 @@ PROGRAMS_WITHOUT = {
 # Programs that have each input few programs have, or a dependency allowance,
 # which a test reads only where it is found.
 PROGRAMS_WITH = {
-    "weekly_hours": {"ut_ui"},
+    "weekly_hours": set(),
     "base_period_hours": {"or_ui", "wa_ui"},
     "dependents": {"nj_ui"},
     "allowances": set(
@@ -457,99 +457,18 @@ PROGRAMS_WITH = {
 # Benefit variables that gate monetary eligibility other than through
 # defined_for, with the reason. Read the formula before adding one; the
 # behavioural gate test still requires a zero benefit for them.
-ALTERNATIVE_GATES = {
-    "ut_ui": (
-        "ut_ui_weekly_benefit_amount multiplies by ut_ui_monetarily_eligible, "
-        "and ut_ui is the lesser of the weekly payable amount times weeks and "
-        "the weekly benefit amount times duration, so both are zero."
-    ),
-}
+ALTERNATIVE_GATES = {}
 FIXTURE_WAGES = "fixture_wages"
 HIGH_WAGES = "high_wages"
 BOTH = (FIXTURE_WAGES, HIGH_WAGES)
 # Programs that still pay on contradictory wage inputs, with the cases that
 # pay and the reason. Those cases must fail; once a model is fixed, remove its
 # entry.
-KNOWN_HIGH_QUARTER_DEFECTS = {
-    "ak_ui": (
-        BOTH,
-        "Eligibility reads base-period wages, quarter counts and adjusted "
-        "wages, and the WBA reads adjusted wages. Zero high-quarter wages "
-        "leave the wages unadjusted, so they pass.",
-    ),
-    "co_ui": (
-        BOTH,
-        "The WBA clips zero two-quarter wages up to the minimum, and "
-        "eligibility reads only base-period wages and that WBA.",
-    ),
-    "de_ui": (
-        BOTH,
-        "The WBA clips zero two-quarter wages up to the $20 minimum, and "
-        "eligibility reads only base-period wages and that WBA.",
-    ),
-    "fl_ui": (
-        BOTH,
-        "Eligibility reads base-period wages, quarter counts and a ratio that "
-        "zero high-quarter wages pass, and the WBA rises to the minimum.",
-    ),
-    "hi_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the $5 minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "il_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and the wages outside the high "
-        "quarter, and the WBA clips a zero prior weekly wage up to the minimum.",
-    ),
-    "ks_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "la_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA comes from base-period wages.",
-    ),
-    "mn_ui": (
-        BOTH,
-        "The first-account fixture qualifies on base-period wages (a "
-        "subsequent account qualifies on subsequent covered wages), and the "
-        "WBA is the larger of the base-period and high-quarter amounts.",
-    ),
-    "or_ui": (
-        BOTH,
-        "With base-period hours at zero, the wage route qualifies: it reads "
-        "base-period wages and a ratio that zero high-quarter wages pass, and "
-        "the WBA comes from base-period wages. The hours route, which needs "
-        "no high-quarter wages, is not tested.",
-    ),
-    "ri_ui": (
-        (HIGH_WAGES,),
-        "The alternate test reads only base-period wages, so high ones "
-        "qualify, and the WBA clips zero quarter wages up to the minimum.",
-    ),
-    "tx_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "wy_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA rises to the minimum.",
-    ),
-}
+KNOWN_HIGH_QUARTER_DEFECTS = {}
 # Programs with an hours route that needs no high-quarter wages, with the
 # reason. The contradictory-input test zeroes their base-period hours, so the
 # wage route is the one tested; other programs keep the fixture's hours.
-HOURS_ROUTES = {
-    "or_ui": (
-        "or_ui_monetarily_eligible accepts the wage route or the hours route, "
-        "and the hours route reads only base-period hours."
-    ),
-}
+HOURS_ROUTES = {}
 # Inputs that put a program's weekly earnings on its partial-benefit path.
 # Without them the program pays nothing on any earnings, so the earnings grid
 # checks nothing.
@@ -558,13 +477,12 @@ PARTIAL_BENEFIT_INPUTS = {}
 # fixture's claim reaches its duration limit before its dollar cap. In each,
 # the wage-based ceiling binds below the duration-limited amount.
 CAP_CLAIMS = {
-    # 2024: the WBA is ceil((2,613 + 2,613) / 52 - 0.5) = $100, so 14 weeks
+    # 2026: the WBA is ceil((2,613 + 2,613) / 52 - 0.5) = $100, so 14 weeks
     # pay $1,400, above the maximum of 25% x $5,400 = $1,350.
     "al_ui": {
         "al_ui_high_quarter_wages": 2_613,
         "al_ui_second_high_quarter_wages": 2_613,
         "al_ui_base_period_wages": 5_400,
-        "al_ui_quarters_with_wages": 3,
     },
     # 2026: the WBA is 4.25% x $10,000 = $425, so 16 weeks pay $6,800, above
     # the maximum of floor($15,001 / 3) = $5,000.
@@ -577,7 +495,7 @@ CAP_CLAIMS = {
 # Partial claims that must still reach the dollar cap, because reduced weekly
 # payments continue past the duration that sets the maximum benefit amount.
 PARTIAL_CAP_CLAIMS = {
-    # 2024 (the fixture's year): CAP_CLAIMS' wages give a $100 WBA and a
+    # 2026 (the fixture's year): CAP_CLAIMS' wages give a $100 WBA and a
     # $1,350 maximum. $60 of weekly earnings less the one-third disregard
     # ($33.33) leaves $26.67, so each week pays round($100 - $26.67) = $73.
     # 20 weeks less the waiting week pay 19 x $73 = $1,387, so the claim
@@ -585,7 +503,7 @@ PARTIAL_CAP_CLAIMS = {
     # §§ 25-4-73(a) and 25-4-74(a)).
     "al_ui": {
         **CAP_CLAIMS["al_ui"],
-        "al_ui_weekly_earnings": 60,
+        "al_ui_gross_weekly_earnings": 60,
         "weeks_unemployed": 20,
     },
 }

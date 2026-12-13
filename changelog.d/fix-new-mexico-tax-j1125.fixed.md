@@ -1,1 +1,1 @@
-Halve New Mexico's senior property tax rebate for married taxpayers filing separately before applying the rebate cap.
+Include rent subsidies paid to landlords in New Mexico's senior property tax rebate and give each eligible spouse filing separately half the rebate based on their combined income and expenses.

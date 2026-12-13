@@ -53,7 +53,7 @@ class ok_ui_monetarily_eligible(Variable):
         standard_test = (taxable >= p.minimum_taxable_wages) & (
             total >= p.high_quarter_multiple * high
         )
-        # Candidate: us-ok:ui-taxable-wage-base-2026
+        # Use the claim-year statutory wage base (Senate Bill 911 for 2026).
         taxable_wage_base = parameters(
             period
         ).gov.states.ok.tax.payroll.unemployment.taxable_wage_base
