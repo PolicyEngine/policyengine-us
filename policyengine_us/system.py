@@ -49,6 +49,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
+from .tools.monthly_ages import fill_missing_monthly_ages
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
@@ -3122,8 +3123,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = _mark_ltss_explicit_marital_separation_inputs(
             situation, default_period
         )
-        return preprocess_ltss_mn_situation(
+        situation = preprocess_ltss_mn_situation(
             situation, default_period, tax_benefit_system=self
+        )
+        # Last, so the steps above still see which monthly ages were entered.
+        return fill_missing_monthly_ages(
+            situation, default_period, self.variables["age"].default_value
         )
 
     def __init__(
