@@ -1,11 +1,9 @@
 # MO CCS income eligibility tests
 # mo_ccs_income_eligible is SPMUnit, MONTH.
-# Compares mo_ccs_adjusted_income (monthly) to monthly_fpg * rate.
-#   Traditional (new applicants): rate = 1.50.
-#   Transitional (mo_ccs_enrolled): rate = 2.42.
-# 2025 FPG (contiguous US): family of 2 = $21,150.
-#   150% FPL = $31,725/yr = $2,643.75/mo.
-#   242% FPL = $51,183/yr = $4,265.25/mo.
+# January 2025 uses DESE's October 2023 chart. For two people the
+# chart rounds $19,720 / 12 to $1,643 before applying each percentage.
+#   Traditional (150%): $2,464.50 rounds to $2,465.
+#   Transitional (242%): $3,976.06 rounds to $3,976.
 
 - name: Case 1, income below 150 percent FPL is eligible.
   period: 2025-01
@@ -13,7 +11,7 @@
     people:
       person1:
         age: 30
-        employment_income: 30_000
+        employment_income: 24_000
       person2:
         age: 5
     spm_units:
@@ -24,17 +22,17 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Monthly income = 30,000 / 12 = 2,500 <= 2,643.75 -> eligible.
+    # Monthly income = 24,000 / 12 = 2,000 <= 2,465 -> eligible.
     mo_ccs_income_eligible: true
 
-- name: Case 2, income exactly at 150 percent FPL is eligible.
+- name: Case 2, income at the posted 150 percent limit is eligible.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
     people:
       person1:
         age: 30
-        employment_income: 31_725
+        employment_income: 29_580
       person2:
         age: 5
     spm_units:
@@ -45,7 +43,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Monthly income = 31,725 / 12 = 2,643.75 = 150% FPL limit -> <= -> eligible.
+    # Monthly income = 29,580 / 12 = 2,465, the last eligible dollar.
     mo_ccs_income_eligible: true
 
 - name: Case 3, income above 150 percent FPL ineligible for new applicant.
@@ -65,7 +63,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Monthly income = 36,000 / 12 = 3,000 > 2,643.75 -> ineligible (traditional).
+    # Monthly income = 36,000 / 12 = 3,000 > 2,465 -> ineligible (traditional).
     mo_ccs_income_eligible: false
 
 - name: Case 4, existing family above 150 percent but below 242 percent is eligible.
@@ -86,8 +84,8 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Enrolled -> transitional limit 2.42 * monthly_fpg = 4,265.25.
-    # Monthly income = 3,000 <= 4,265.25 -> eligible.
+    # Enrolled -> transitional limit $3,976.
+    # Monthly income = 3,000 <= 3,976 -> eligible.
     mo_ccs_income_eligible: true
 
 - name: Case 5, existing family above 242 percent FPL is ineligible.
@@ -108,17 +106,17 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Monthly income = 54,000 / 12 = 4,500 > 4,265.25 -> ineligible.
+    # Monthly income = 54,000 / 12 = 4,500 > 3,976 -> ineligible.
     mo_ccs_income_eligible: false
 
-- name: Case 6, health insurance premiums reduce adjusted income below the limit.
+- name: Case 6, health insurance premiums reduce adjusted income to the limit.
   period: 2025-01
   input:
     people:
       person1:
         age: 30
         employment_income: 36_000
-        health_insurance_premiums: 6_000
+        health_insurance_premiums: 6_420
       person2:
         age: 5
     spm_units:
@@ -129,8 +127,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Countable = 3,000/mo; premiums = 500/mo; adjusted = 2,500 <= 2,643.75
-    # -> eligible (only medical premiums are deducted).
+    # $3,000 - ($6,420 / 12) = $2,465, the last eligible dollar.
     mo_ccs_income_eligible: true
 
 - name: Case 7, zero income family eligible.
@@ -158,7 +155,7 @@
     people:
       person1:
         age: 30
-        employment_income: 31_737
+        employment_income: 29_592
       person2:
         age: 5
     spm_units:
@@ -169,18 +166,18 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Monthly income = 31,737 / 12 = 2,644.75 > 2,643.75 (150% FPL size 2)
+    # Monthly income = 29,592 / 12 = 2,466 > 2,465 (150% FPL size 2)
     # -> just over the traditional limit -> ineligible.
     mo_ccs_income_eligible: false
 
-- name: Case 9, existing family exactly at 242 percent FPL is eligible.
+- name: Case 9, existing family at the posted 242 percent limit is eligible.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
     people:
       person1:
         age: 30
-        employment_income: 51_183
+        employment_income: 47_712
       person2:
         age: 5
     spm_units:
@@ -192,7 +189,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Monthly income = 51,183 / 12 = 4,265.25 = 242% FPL limit -> <= -> eligible.
+    # 242% FPL prints as 3,976 on the chart. 47,712 / 12 = 3,976 -> eligible.
     mo_ccs_income_eligible: true
 
 - name: Case 10, existing family just above 242 percent FPL is ineligible.
@@ -202,7 +199,7 @@
     people:
       person1:
         age: 30
-        employment_income: 51_195
+        employment_income: 47_724
       person2:
         age: 5
     spm_units:
@@ -214,7 +211,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # Monthly income = 51,195 / 12 = 4,266.25 > 4,265.25 (242% FPL size 2)
+    # Monthly income = 47,724 / 12 = 3,977 > 3,976 (242% FPL size 2)
     # -> just over the transitional limit -> ineligible.
     mo_ccs_income_eligible: false
 
@@ -222,7 +219,7 @@
 # typical sizes the FPG limit binds; for very large households the 85% SMI cap
 # is lower and binds first (CCDF State Plan secs. 4.7 / 2.3.2).
 # Size 10: 85% SMI = 105,825 * 1.44 * 0.85 / 12 = $10,794.15/mo;
-#   242% FPL = 65,150 * 2.42 / 12 = $13,138.58/mo.
+#   242% FPL = 5,070 * 2.42 = $12,269.40, rounded to $12,269/mo.
 - name: Case 11, large household below the 85 percent SMI cap is eligible.
   period: 2025-01
   input:
@@ -257,7 +254,7 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
         state_code: MO
   output:
-    # Income 120,000 / 12 = 10,000 <= 10,794.15 (85% SMI) and <= 13,138.58
+    # Income 120,000 / 12 = 10,000 <= 10,794.15 (85% SMI) and <= 12,269
     # (242% FPL) -> eligible.
     mo_ccs_income_eligible: true
 
@@ -295,7 +292,1380 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
         state_code: MO
   output:
-    # Income 144,000 / 12 = 12,000 <= 13,138.58 (242% FPL) but > 10,794.15
+    # Income 144,000 / 12 = 12,000 <= 12,269 (242% FPL) but > 10,794.15
     # (85% SMI) -> the 85% SMI cap binds -> ineligible (would be eligible on the
     # FPL limit alone).
     mo_ccs_income_eligible: false
+
+- name: October 2025, a family of two at each posted limit and one dollar above.
+  period: 2025-10
+  input:
+    state_code:
+      2025: [MO, MO, MO, MO]
+    spm_unit_size:
+      2025: [2, 2, 2, 2]
+    mo_ccs_enrolled: [false, false, true, true]
+    mo_ccs_adjusted_income: [2_465, 2_466, 3_976, 3_977]
+  output:
+    # The October 2023 chart uses $1,643 times 150% or 242%, rounded to dollars.
+    mo_ccs_income_eligible: [true, false, true, false]
+
+- name: November 2025, a family of two at each posted limit and one dollar above.
+  period: 2025-11
+  input:
+    state_code:
+      2025: [MO, MO, MO, MO]
+    spm_unit_size:
+      2025: [2, 2, 2, 2]
+    mo_ccs_enrolled: [false, false, true, true]
+    mo_ccs_adjusted_income: [2_644, 2_645, 4_265, 4_266]
+  output:
+    # The new chart uses $1,762.50 times 150% or 242%, rounded to dollars.
+    mo_ccs_income_eligible: [true, false, true, false]
+
+# Tops from DESE's chart headed November 2025 and updated July 1, 2026: 150% of the
+# 2025 guideline to the nearest dollar for new applicants, and Transitional Level 2
+# (215%) for existing families from July 1, 2026, when DESE removed Level 3.
+
+- name: New applicant of 2 at 2,644 dollars qualifies in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mo_ccs_adjusted_income: 2_644
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: true
+
+- name: New applicant of 2 at 2,645 dollars doesn't qualify in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        mo_ccs_adjusted_income: 2_645
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: false
+
+- name: New applicant of 3 at 3,331 dollars qualifies in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 3_331
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: true
+
+- name: New applicant of 3 at 3,332 dollars doesn't qualify in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 3_332
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: false
+
+- name: New applicant of 4 at 4,019 dollars qualifies in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+      person4:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        mo_ccs_adjusted_income: 4_019
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: true
+
+- name: New applicant of 4 at 4,020 dollars doesn't qualify in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+      person4:
+        age: 9
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        mo_ccs_adjusted_income: 4_020
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: false
+
+- name: New applicant of 3 at 3,331 dollars qualifies in 2025-11.
+  period: 2025-11
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 3_331
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2025: MO
+  output:
+    mo_ccs_income_eligible: true
+
+- name: New applicant of 3 at 3,332 dollars doesn't qualify in 2025-11.
+  period: 2025-11
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 3_332
+        mo_ccs_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2025: MO
+  output:
+    mo_ccs_income_eligible: false
+
+- name: Continuing family of 3 at 5,374 dollars qualifies in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 5_374
+        mo_ccs_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: true
+
+- name: Continuing family of 3 at 5,375 dollars doesn't qualify in 2026-06.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 5_375
+        mo_ccs_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: false
+
+- name: Continuing family of 3 at 4,775 dollars qualifies in 2026-07.
+  period: 2026-07
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 4_775
+        mo_ccs_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: true
+
+- name: Continuing family of 3 at 4,776 dollars doesn't qualify in 2026-07.
+  period: 2026-07
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        mo_ccs_adjusted_income: 4_776
+        mo_ccs_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: MO
+  output:
+    mo_ccs_income_eligible: false
+
+# Posted charts: each printed family size at its top passes and a dollar more
+# fails. Each case sets the unit's size directly and lists the outcomes in size
+# order, the top first.
+
+- name: DESE's July 1, 2026 chart holds new applicants to the lower of its maximum and 85% of SMI at sizes 1 to 20.
+  period: 2026-07
+  input:
+    people:
+      p1:
+        age:
+          2026: 30
+      p2:
+        age:
+          2026: 30
+      p3:
+        age:
+          2026: 30
+      p4:
+        age:
+          2026: 30
+      p5:
+        age:
+          2026: 30
+      p6:
+        age:
+          2026: 30
+      p7:
+        age:
+          2026: 30
+      p8:
+        age:
+          2026: 30
+      p9:
+        age:
+          2026: 30
+      p10:
+        age:
+          2026: 30
+      p11:
+        age:
+          2026: 30
+      p12:
+        age:
+          2026: 30
+      p13:
+        age:
+          2026: 30
+      p14:
+        age:
+          2026: 30
+      p15:
+        age:
+          2026: 30
+      p16:
+        age:
+          2026: 30
+      p17:
+        age:
+          2026: 30
+      p18:
+        age:
+          2026: 30
+      p19:
+        age:
+          2026: 30
+      p20:
+        age:
+          2026: 30
+      p21:
+        age:
+          2026: 30
+      p22:
+        age:
+          2026: 30
+      p23:
+        age:
+          2026: 30
+      p24:
+        age:
+          2026: 30
+      p25:
+        age:
+          2026: 30
+      p26:
+        age:
+          2026: 30
+      p27:
+        age:
+          2026: 30
+      p28:
+        age:
+          2026: 30
+      p29:
+        age:
+          2026: 30
+      p30:
+        age:
+          2026: 30
+      p31:
+        age:
+          2026: 30
+      p32:
+        age:
+          2026: 30
+      p33:
+        age:
+          2026: 30
+      p34:
+        age:
+          2026: 30
+      p35:
+        age:
+          2026: 30
+      p36:
+        age:
+          2026: 30
+      p37:
+        age:
+          2026: 30
+      p38:
+        age:
+          2026: 30
+      p39:
+        age:
+          2026: 30
+      p40:
+        age:
+          2026: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2026: 1
+        mo_ccs_adjusted_income: 1_956
+        mo_ccs_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2026: 1
+        mo_ccs_adjusted_income: 1_957
+        mo_ccs_enrolled: false
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2026: 2
+        mo_ccs_adjusted_income: 2_644
+        mo_ccs_enrolled: false
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2026: 2
+        mo_ccs_adjusted_income: 2_645
+        mo_ccs_enrolled: false
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2026: 3
+        mo_ccs_adjusted_income: 3_331
+        mo_ccs_enrolled: false
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2026: 3
+        mo_ccs_adjusted_income: 3_332
+        mo_ccs_enrolled: false
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2026: 4
+        mo_ccs_adjusted_income: 4_019
+        mo_ccs_enrolled: false
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2026: 4
+        mo_ccs_adjusted_income: 4_020
+        mo_ccs_enrolled: false
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2026: 5
+        mo_ccs_adjusted_income: 4_706
+        mo_ccs_enrolled: false
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2026: 5
+        mo_ccs_adjusted_income: 4_707
+        mo_ccs_enrolled: false
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2026: 6
+        mo_ccs_adjusted_income: 5_394
+        mo_ccs_enrolled: false
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2026: 6
+        mo_ccs_adjusted_income: 5_395
+        mo_ccs_enrolled: false
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2026: 7
+        mo_ccs_adjusted_income: 6_081
+        mo_ccs_enrolled: false
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2026: 7
+        mo_ccs_adjusted_income: 6_082
+        mo_ccs_enrolled: false
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2026: 8
+        mo_ccs_adjusted_income: 6_769
+        mo_ccs_enrolled: false
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2026: 8
+        mo_ccs_adjusted_income: 6_770
+        mo_ccs_enrolled: false
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2026: 9
+        mo_ccs_adjusted_income: 7_456
+        mo_ccs_enrolled: false
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2026: 9
+        mo_ccs_adjusted_income: 7_457
+        mo_ccs_enrolled: false
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2026: 10
+        mo_ccs_adjusted_income: 8_144
+        mo_ccs_enrolled: false
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2026: 10
+        mo_ccs_adjusted_income: 8_145
+        mo_ccs_enrolled: false
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2026: 11
+        mo_ccs_adjusted_income: 8_831
+        mo_ccs_enrolled: false
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2026: 11
+        mo_ccs_adjusted_income: 8_832
+        mo_ccs_enrolled: false
+      u23:
+        members: [p23]
+        spm_unit_size:
+          2026: 12
+        mo_ccs_adjusted_income: 9_519
+        mo_ccs_enrolled: false
+      u24:
+        members: [p24]
+        spm_unit_size:
+          2026: 12
+        mo_ccs_adjusted_income: 9_520
+        mo_ccs_enrolled: false
+      u25:
+        members: [p25]
+        spm_unit_size:
+          2026: 13
+        mo_ccs_adjusted_income: 10_206
+        mo_ccs_enrolled: false
+      u26:
+        members: [p26]
+        spm_unit_size:
+          2026: 13
+        mo_ccs_adjusted_income: 10_207
+        mo_ccs_enrolled: false
+      u27:
+        members: [p27]
+        spm_unit_size:
+          2026: 14
+        mo_ccs_adjusted_income: 10_894
+        mo_ccs_enrolled: false
+      u28:
+        members: [p28]
+        spm_unit_size:
+          2026: 14
+        mo_ccs_adjusted_income: 10_895
+        mo_ccs_enrolled: false
+      u29:
+        members: [p29]
+        spm_unit_size:
+          2026: 15
+        mo_ccs_adjusted_income: 11_581
+        mo_ccs_enrolled: false
+      u30:
+        members: [p30]
+        spm_unit_size:
+          2026: 15
+        mo_ccs_adjusted_income: 11_582
+        mo_ccs_enrolled: false
+      u31:
+        members: [p31]
+        spm_unit_size:
+          2026: 16
+        mo_ccs_adjusted_income: 12_269
+        mo_ccs_enrolled: false
+      u32:
+        members: [p32]
+        spm_unit_size:
+          2026: 16
+        mo_ccs_adjusted_income: 12_270
+        mo_ccs_enrolled: false
+      u33:
+        members: [p33]
+        spm_unit_size:
+          2026: 17
+        mo_ccs_adjusted_income: 12_766
+        mo_ccs_enrolled: false
+      u34:
+        members: [p34]
+        spm_unit_size:
+          2026: 17
+        mo_ccs_adjusted_income: 12_767
+        mo_ccs_enrolled: false
+      u35:
+        members: [p35]
+        spm_unit_size:
+          2026: 18
+        mo_ccs_adjusted_income: 12_998
+        mo_ccs_enrolled: false
+      u36:
+        members: [p36]
+        spm_unit_size:
+          2026: 18
+        mo_ccs_adjusted_income: 12_999
+        mo_ccs_enrolled: false
+      u37:
+        members: [p37]
+        spm_unit_size:
+          2026: 19
+        mo_ccs_adjusted_income: 13_230
+        mo_ccs_enrolled: false
+      u38:
+        members: [p38]
+        spm_unit_size:
+          2026: 19
+        mo_ccs_adjusted_income: 13_231
+        mo_ccs_enrolled: false
+      u39:
+        members: [p39]
+        spm_unit_size:
+          2026: 20
+        mo_ccs_adjusted_income: 13_462
+        mo_ccs_enrolled: false
+      u40:
+        members: [p40]
+        spm_unit_size:
+          2026: 20
+        mo_ccs_adjusted_income: 13_463
+        mo_ccs_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2026: MO
+      h2:
+        members: [p2]
+        state_code:
+          2026: MO
+      h3:
+        members: [p3]
+        state_code:
+          2026: MO
+      h4:
+        members: [p4]
+        state_code:
+          2026: MO
+      h5:
+        members: [p5]
+        state_code:
+          2026: MO
+      h6:
+        members: [p6]
+        state_code:
+          2026: MO
+      h7:
+        members: [p7]
+        state_code:
+          2026: MO
+      h8:
+        members: [p8]
+        state_code:
+          2026: MO
+      h9:
+        members: [p9]
+        state_code:
+          2026: MO
+      h10:
+        members: [p10]
+        state_code:
+          2026: MO
+      h11:
+        members: [p11]
+        state_code:
+          2026: MO
+      h12:
+        members: [p12]
+        state_code:
+          2026: MO
+      h13:
+        members: [p13]
+        state_code:
+          2026: MO
+      h14:
+        members: [p14]
+        state_code:
+          2026: MO
+      h15:
+        members: [p15]
+        state_code:
+          2026: MO
+      h16:
+        members: [p16]
+        state_code:
+          2026: MO
+      h17:
+        members: [p17]
+        state_code:
+          2026: MO
+      h18:
+        members: [p18]
+        state_code:
+          2026: MO
+      h19:
+        members: [p19]
+        state_code:
+          2026: MO
+      h20:
+        members: [p20]
+        state_code:
+          2026: MO
+      h21:
+        members: [p21]
+        state_code:
+          2026: MO
+      h22:
+        members: [p22]
+        state_code:
+          2026: MO
+      h23:
+        members: [p23]
+        state_code:
+          2026: MO
+      h24:
+        members: [p24]
+        state_code:
+          2026: MO
+      h25:
+        members: [p25]
+        state_code:
+          2026: MO
+      h26:
+        members: [p26]
+        state_code:
+          2026: MO
+      h27:
+        members: [p27]
+        state_code:
+          2026: MO
+      h28:
+        members: [p28]
+        state_code:
+          2026: MO
+      h29:
+        members: [p29]
+        state_code:
+          2026: MO
+      h30:
+        members: [p30]
+        state_code:
+          2026: MO
+      h31:
+        members: [p31]
+        state_code:
+          2026: MO
+      h32:
+        members: [p32]
+        state_code:
+          2026: MO
+      h33:
+        members: [p33]
+        state_code:
+          2026: MO
+      h34:
+        members: [p34]
+        state_code:
+          2026: MO
+      h35:
+        members: [p35]
+        state_code:
+          2026: MO
+      h36:
+        members: [p36]
+        state_code:
+          2026: MO
+      h37:
+        members: [p37]
+        state_code:
+          2026: MO
+      h38:
+        members: [p38]
+        state_code:
+          2026: MO
+      h39:
+        members: [p39]
+        state_code:
+          2026: MO
+      h40:
+        members: [p40]
+        state_code:
+          2026: MO
+  output:
+    # The chart's $5.00 row tops for sizes 1 to 20, except that the chart's
+    # July 1, 2026 clarification applies the lower of that top and its 85% State
+    # Median Income row, which binds from size 17 ($12,766.15 for 17).
+    mo_ccs_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: DESE's July 1, 2026 chart holds enrolled families to the lower of Transitional Level 2 and 85% of SMI at sizes 1 to 20.
+  period: 2026-07
+  input:
+    people:
+      p1:
+        age:
+          2026: 30
+      p2:
+        age:
+          2026: 30
+      p3:
+        age:
+          2026: 30
+      p4:
+        age:
+          2026: 30
+      p5:
+        age:
+          2026: 30
+      p6:
+        age:
+          2026: 30
+      p7:
+        age:
+          2026: 30
+      p8:
+        age:
+          2026: 30
+      p9:
+        age:
+          2026: 30
+      p10:
+        age:
+          2026: 30
+      p11:
+        age:
+          2026: 30
+      p12:
+        age:
+          2026: 30
+      p13:
+        age:
+          2026: 30
+      p14:
+        age:
+          2026: 30
+      p15:
+        age:
+          2026: 30
+      p16:
+        age:
+          2026: 30
+      p17:
+        age:
+          2026: 30
+      p18:
+        age:
+          2026: 30
+      p19:
+        age:
+          2026: 30
+      p20:
+        age:
+          2026: 30
+      p21:
+        age:
+          2026: 30
+      p22:
+        age:
+          2026: 30
+      p23:
+        age:
+          2026: 30
+      p24:
+        age:
+          2026: 30
+      p25:
+        age:
+          2026: 30
+      p26:
+        age:
+          2026: 30
+      p27:
+        age:
+          2026: 30
+      p28:
+        age:
+          2026: 30
+      p29:
+        age:
+          2026: 30
+      p30:
+        age:
+          2026: 30
+      p31:
+        age:
+          2026: 30
+      p32:
+        age:
+          2026: 30
+      p33:
+        age:
+          2026: 30
+      p34:
+        age:
+          2026: 30
+      p35:
+        age:
+          2026: 30
+      p36:
+        age:
+          2026: 30
+      p37:
+        age:
+          2026: 30
+      p38:
+        age:
+          2026: 30
+      p39:
+        age:
+          2026: 30
+      p40:
+        age:
+          2026: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2026: 1
+        mo_ccs_adjusted_income: 2_804
+        mo_ccs_enrolled: true
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2026: 1
+        mo_ccs_adjusted_income: 2_805
+        mo_ccs_enrolled: true
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2026: 2
+        mo_ccs_adjusted_income: 3_789
+        mo_ccs_enrolled: true
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2026: 2
+        mo_ccs_adjusted_income: 3_790
+        mo_ccs_enrolled: true
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2026: 3
+        mo_ccs_adjusted_income: 4_775
+        mo_ccs_enrolled: true
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2026: 3
+        mo_ccs_adjusted_income: 4_776
+        mo_ccs_enrolled: true
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2026: 4
+        mo_ccs_adjusted_income: 5_760
+        mo_ccs_enrolled: true
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2026: 4
+        mo_ccs_adjusted_income: 5_761
+        mo_ccs_enrolled: true
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2026: 5
+        mo_ccs_adjusted_income: 6_746
+        mo_ccs_enrolled: true
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2026: 5
+        mo_ccs_adjusted_income: 6_747
+        mo_ccs_enrolled: true
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2026: 6
+        mo_ccs_adjusted_income: 7_731
+        mo_ccs_enrolled: true
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2026: 6
+        mo_ccs_adjusted_income: 7_732
+        mo_ccs_enrolled: true
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2026: 7
+        mo_ccs_adjusted_income: 8_716
+        mo_ccs_enrolled: true
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2026: 7
+        mo_ccs_adjusted_income: 8_717
+        mo_ccs_enrolled: true
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2026: 8
+        mo_ccs_adjusted_income: 9_702
+        mo_ccs_enrolled: true
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2026: 8
+        mo_ccs_adjusted_income: 9_703
+        mo_ccs_enrolled: true
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2026: 9
+        mo_ccs_adjusted_income: 10_687
+        mo_ccs_enrolled: true
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2026: 9
+        mo_ccs_adjusted_income: 10_688
+        mo_ccs_enrolled: true
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2026: 10
+        mo_ccs_adjusted_income: 11_141
+        mo_ccs_enrolled: true
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2026: 10
+        mo_ccs_adjusted_income: 11_142
+        mo_ccs_enrolled: true
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2026: 11
+        mo_ccs_adjusted_income: 11_373
+        mo_ccs_enrolled: true
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2026: 11
+        mo_ccs_adjusted_income: 11_374
+        mo_ccs_enrolled: true
+      u23:
+        members: [p23]
+        spm_unit_size:
+          2026: 12
+        mo_ccs_adjusted_income: 11_605
+        mo_ccs_enrolled: true
+      u24:
+        members: [p24]
+        spm_unit_size:
+          2026: 12
+        mo_ccs_adjusted_income: 11_606
+        mo_ccs_enrolled: true
+      u25:
+        members: [p25]
+        spm_unit_size:
+          2026: 13
+        mo_ccs_adjusted_income: 11_837
+        mo_ccs_enrolled: true
+      u26:
+        members: [p26]
+        spm_unit_size:
+          2026: 13
+        mo_ccs_adjusted_income: 11_838
+        mo_ccs_enrolled: true
+      u27:
+        members: [p27]
+        spm_unit_size:
+          2026: 14
+        mo_ccs_adjusted_income: 12_069
+        mo_ccs_enrolled: true
+      u28:
+        members: [p28]
+        spm_unit_size:
+          2026: 14
+        mo_ccs_adjusted_income: 12_070
+        mo_ccs_enrolled: true
+      u29:
+        members: [p29]
+        spm_unit_size:
+          2026: 15
+        mo_ccs_adjusted_income: 12_301
+        mo_ccs_enrolled: true
+      u30:
+        members: [p30]
+        spm_unit_size:
+          2026: 15
+        mo_ccs_adjusted_income: 12_302
+        mo_ccs_enrolled: true
+      u31:
+        members: [p31]
+        spm_unit_size:
+          2026: 16
+        mo_ccs_adjusted_income: 12_534
+        mo_ccs_enrolled: true
+      u32:
+        members: [p32]
+        spm_unit_size:
+          2026: 16
+        mo_ccs_adjusted_income: 12_535
+        mo_ccs_enrolled: true
+      u33:
+        members: [p33]
+        spm_unit_size:
+          2026: 17
+        mo_ccs_adjusted_income: 12_766
+        mo_ccs_enrolled: true
+      u34:
+        members: [p34]
+        spm_unit_size:
+          2026: 17
+        mo_ccs_adjusted_income: 12_767
+        mo_ccs_enrolled: true
+      u35:
+        members: [p35]
+        spm_unit_size:
+          2026: 18
+        mo_ccs_adjusted_income: 12_998
+        mo_ccs_enrolled: true
+      u36:
+        members: [p36]
+        spm_unit_size:
+          2026: 18
+        mo_ccs_adjusted_income: 12_999
+        mo_ccs_enrolled: true
+      u37:
+        members: [p37]
+        spm_unit_size:
+          2026: 19
+        mo_ccs_adjusted_income: 13_230
+        mo_ccs_enrolled: true
+      u38:
+        members: [p38]
+        spm_unit_size:
+          2026: 19
+        mo_ccs_adjusted_income: 13_231
+        mo_ccs_enrolled: true
+      u39:
+        members: [p39]
+        spm_unit_size:
+          2026: 20
+        mo_ccs_adjusted_income: 13_462
+        mo_ccs_enrolled: true
+      u40:
+        members: [p40]
+        spm_unit_size:
+          2026: 20
+        mo_ccs_adjusted_income: 13_463
+        mo_ccs_enrolled: true
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2026: MO
+      h2:
+        members: [p2]
+        state_code:
+          2026: MO
+      h3:
+        members: [p3]
+        state_code:
+          2026: MO
+      h4:
+        members: [p4]
+        state_code:
+          2026: MO
+      h5:
+        members: [p5]
+        state_code:
+          2026: MO
+      h6:
+        members: [p6]
+        state_code:
+          2026: MO
+      h7:
+        members: [p7]
+        state_code:
+          2026: MO
+      h8:
+        members: [p8]
+        state_code:
+          2026: MO
+      h9:
+        members: [p9]
+        state_code:
+          2026: MO
+      h10:
+        members: [p10]
+        state_code:
+          2026: MO
+      h11:
+        members: [p11]
+        state_code:
+          2026: MO
+      h12:
+        members: [p12]
+        state_code:
+          2026: MO
+      h13:
+        members: [p13]
+        state_code:
+          2026: MO
+      h14:
+        members: [p14]
+        state_code:
+          2026: MO
+      h15:
+        members: [p15]
+        state_code:
+          2026: MO
+      h16:
+        members: [p16]
+        state_code:
+          2026: MO
+      h17:
+        members: [p17]
+        state_code:
+          2026: MO
+      h18:
+        members: [p18]
+        state_code:
+          2026: MO
+      h19:
+        members: [p19]
+        state_code:
+          2026: MO
+      h20:
+        members: [p20]
+        state_code:
+          2026: MO
+      h21:
+        members: [p21]
+        state_code:
+          2026: MO
+      h22:
+        members: [p22]
+        state_code:
+          2026: MO
+      h23:
+        members: [p23]
+        state_code:
+          2026: MO
+      h24:
+        members: [p24]
+        state_code:
+          2026: MO
+      h25:
+        members: [p25]
+        state_code:
+          2026: MO
+      h26:
+        members: [p26]
+        state_code:
+          2026: MO
+      h27:
+        members: [p27]
+        state_code:
+          2026: MO
+      h28:
+        members: [p28]
+        state_code:
+          2026: MO
+      h29:
+        members: [p29]
+        state_code:
+          2026: MO
+      h30:
+        members: [p30]
+        state_code:
+          2026: MO
+      h31:
+        members: [p31]
+        state_code:
+          2026: MO
+      h32:
+        members: [p32]
+        state_code:
+          2026: MO
+      h33:
+        members: [p33]
+        state_code:
+          2026: MO
+      h34:
+        members: [p34]
+        state_code:
+          2026: MO
+      h35:
+        members: [p35]
+        state_code:
+          2026: MO
+      h36:
+        members: [p36]
+        state_code:
+          2026: MO
+      h37:
+        members: [p37]
+        state_code:
+          2026: MO
+      h38:
+        members: [p38]
+        state_code:
+          2026: MO
+      h39:
+        members: [p39]
+        state_code:
+          2026: MO
+      h40:
+        members: [p40]
+        state_code:
+          2026: MO
+  output:
+    # Transitional Level 2 tops for sizes 1 to 20, except that the 85% State
+    # Median Income row binds from size 10 ($11,141.38 for 10).
+    mo_ccs_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
