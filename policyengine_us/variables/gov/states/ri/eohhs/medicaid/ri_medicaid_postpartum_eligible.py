@@ -9,7 +9,7 @@ class ri_medicaid_postpartum_eligible(Variable):
     defined_for = StateCode.RI
     reference = (
         "https://webserver.rilegislature.gov/Statutes/TITLE42/42-12.3/42-12.3-3.htm",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#e_16",
+        "https://uscode.house.gov/us/usc/t42/s1396a/",
         "https://www.medicaid.gov/medicaid/spa/downloads/RI-22-0024.pdf#page=7",
     )
 

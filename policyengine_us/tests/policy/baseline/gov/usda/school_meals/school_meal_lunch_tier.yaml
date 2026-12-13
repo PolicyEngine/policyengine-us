@@ -27,6 +27,8 @@
 - name: Only North Carolina's coverage of both meals makes reduced-price lunch free in 2021.
   period: 2021
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false, false, false, false, false]
     state_code: [NC, NH, MD, TX, WA, UT, FL]
     school_meal_fpg_ratio: [1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false, false, false, false, false, false]
@@ -37,6 +39,8 @@
 - name: Washington's coverage of both meals makes reduced-price lunch free in 2022.
   period: 2022
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false, false, false, false, false, false]
     state_code: [NC, NH, MD, TX, WA, UT, FL]
     school_meal_fpg_ratio: [1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false, false, false, false, false, false]

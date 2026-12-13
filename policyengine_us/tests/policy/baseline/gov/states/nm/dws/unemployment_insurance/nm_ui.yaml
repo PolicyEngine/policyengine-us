@@ -1,0 +1,30 @@
+# §§ 51-1-4(E), 51-1-5(A)(4): one waiting week and dollar-total MBA cap.
+- name: Waiting week consumes first claimed week
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_000
+    nm_ui_base_period_wages: 20_000
+    weeks_unemployed: 1
+    state_code: NM
+  output:
+    # max(1 - 1, 0) * $123 = $0.
+    nm_ui: 0
+
+- name: Partial claimant can claim beyond 26 weeks until dollar cap
+  period: 2026
+  input:
+    nm_ui_quarters_with_wages: 2
+    nm_ui_high_quarter_wages: 3_000
+    # $3,000 + $2,500 = $5,500 across the two wage quarters.
+    nm_ui_base_period_wages: 5_500
+    nm_ui_gross_weekly_earnings: 100
+    weeks_unemployed: 30
+    state_code: NM
+  output:
+    # WBA: floor($3,000 / 13 * .535) = floor(123.46) = $123.
+    # MBA: min(26 * $123 = $3,198, 60% * $5,500 = $3,300) = $3,198.
+    # Weekly: $123 - ($100 - $24.60) = $123 - $75.40 = $47.60, rounded down
+    # to $47. 29 payable weeks * $47 = $1,363, below $3,198 MBA.
+    # No 26-week count cap: § 51-1-4(E) limits the total amount of benefits.
+    nm_ui: 1_363

@@ -44,6 +44,7 @@ AGGREGATE_LISTS = [
     "gov/states/household/state_cdccs.yaml",
     "gov/hhs/ccdf/child_care_subsidy_programs.yaml",
     "gov/hhs/liheap/regular_payments.yaml",
+    "gov/hhs/liheap/regular_eligibility.yaml",
     "gov/household/household_state_benefits.yaml",
     "gov/states/household/state_property_tax_refunds.yaml",
 ]
@@ -69,6 +70,12 @@ ALLOWED_REMOVALS = {
     # child tax credit (Minn. Stat. 290.0661, subd. 4); mn_wfc models only the
     # pre-2023 working family credit formula.
     ("gov/states/household/state_eitcs.yaml", "2023-01-01"): {"mn_wfc"},
+    # From 2015, the first year the Medicare premium parameters cover, CBO
+    # social insurance benefits count Medicare net of premiums (medicare_cost)
+    # in place of gross spending per enrollee.
+    ("gov/household/cbo_social_insurance_benefits.yaml", "2015-01-01"): {
+        "medicare_gross_cost"
+    },
     # VT restructured its CDCC into a single vt_cdcc in 2022.
     ("gov/states/household/state_cdccs.yaml", "2022-01-01"): {
         "vt_low_income_cdcc",
@@ -172,7 +179,25 @@ BENEFIT_LISTS = [
 ]
 
 
-@pytest.mark.parametrize("list_path", [*AGGREGATE_LISTS, *BENEFIT_LISTS])
+# CBO and Census lists, which can also gain year blocks.
+INCOME_CONCEPT_LISTS = [
+    *sorted(
+        str(path.relative_to(PARAMETERS))
+        for path in (PARAMETERS / "gov/household").glob("cbo_*.yaml")
+    ),
+    *sorted(
+        str(path.relative_to(PARAMETERS))
+        for path in (PARAMETERS / "gov/household/census_money_income_sources").glob(
+            "*.yaml"
+        )
+        if path.name != "index.yaml"
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "list_path", [*AGGREGATE_LISTS, *BENEFIT_LISTS, *INCOME_CONCEPT_LISTS]
+)
 def test_no_silent_removals_between_year_blocks(list_path):
     blocks = blocks_of(list_path)
     for (_, prev), (date, curr) in zip(blocks, blocks[1:]):
@@ -243,6 +268,44 @@ def test_liheap_total_sums_every_registered_state_payment(variables):
     assert not double_counted, (
         f"{LIHEAP_PAYMENTS} lists {double_counted}, which "
         "LIHEAP_PAYMENT_STAND_INS replaces or leaves out on purpose."
+    )
+
+
+LIHEAP_ELIGIBILITY = "gov/hhs/liheap/regular_eligibility.yaml"
+
+# Eligibility flags of listed payments whose defined_for is not the flag.
+LIHEAP_ELIGIBILITY_FLAGS = {
+    # Alaska's flag is derived from its award.
+    "ak_hap": "ak_hap_eligible",
+    # These payments are gated by state and read the flag in the formula.
+    "al_liheap": "al_liheap_eligible",
+    "fl_liheap": "fl_liheap_eligible",
+    "ok_liheap": "ok_liheap_eligible",
+    # California's components each require its common household eligibility.
+    "ca_liheap_utility_heating": "ca_liheap_basic_eligible",
+    "ca_liheap_covered_liquid_heating": "ca_liheap_basic_eligible",
+}
+
+
+def test_liheap_eligibility_lists_the_flag_of_every_listed_payment(variables):
+    """A payment in the national total must have its flag in the eligibility list.
+
+    `liheap_eligible` is true when any listed state flag is true. Each payment
+    `liheap` sums is gated by an eligibility flag, usually its defined_for.
+    That flag belongs in the eligibility list, so a new state or cooling
+    payment cannot reach the total while its households read as ineligible.
+    """
+    listed = members_of(LIHEAP_ELIGIBILITY)
+    missing = sorted(
+        payment
+        for payment in members_of(LIHEAP_PAYMENTS)
+        if LIHEAP_ELIGIBILITY_FLAGS.get(payment, variables[payment].defined_for)
+        not in listed
+    )
+    assert not missing, (
+        f"{LIHEAP_ELIGIBILITY} lacks the eligibility flag of these payments "
+        f"in {LIHEAP_PAYMENTS}: {missing}. Add each flag to the list, or name "
+        "it in LIHEAP_ELIGIBILITY_FLAGS in this test."
     )
 
 

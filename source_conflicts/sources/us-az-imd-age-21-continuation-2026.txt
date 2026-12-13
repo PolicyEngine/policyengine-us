@@ -1,0 +1,21 @@
+Source: https://www.law.cornell.edu/uscode/text/42/1396d ; https://www.azahcccs.gov/Shared/Downloads/ACOM/PolicyFiles/100/109InstitutionMentalDisease15DayLimit.pdf#page=3 ; https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-28-406
+Extracted: Verbatim extraction from 42 U.S.C. § 1396d(h)(1)(C) (Cornell LII), AHCCCS Contractor Operations Manual (ACOM) Policy 109 p. 3 (pdftotext), and Ariz. Admin. Code § R9-28-406(A)(1)(b) (Cornell LII) on 2026-12-05
+
+=== 42 U.S.C. § 1396d(h)(1)(C) (verbatim) ===
+For purposes of paragraph (16) of subsection (a), the term "inpatient psychiatric hospital services for individuals under age 21" includes only—
+...
+(C) inpatient services which, in the case of any individual, are provided prior to
+  (i) the date such individual attains age 21, or
+  (ii) in the case of an individual who was receiving such services in the period immediately preceding the date on which he attained age 21,
+    (I) the date such individual no longer requires such services, or
+    (II) if earlier, the date such individual attains age 22;
+
+=== AHCCCS Contractor Operations Manual (ACOM) Policy 109 § D.1 (p. 3, verbatim) ===
+D. MEMBERS TURNING 21 OR 65 YEARS OF AGE
+1. The IMD restriction does not apply for a member who is admitted prior to age 21 and turns 21 during the IMD stay, until the member turns 22 years of age during the IMD stay. The Contractor is not required to report an IMD stay greater than 15 days when the member is admitted prior to age 21 even if the member turns 21 during the same IMD stay as long as the member is discharged prior to age 22.
+
+=== Ariz. Admin. Code § R9-28-406(A)(1)(b) (verbatim) ===
+A. Long-term care living arrangements. A person may be eligible for ALTCS services, under Article 2, while living in one of the following settings:
+1. Institutional settings:
+...
+b. An Institution for Mental Diseases (IMD) for a person who is either under age 21 or age 65 or older,
