@@ -7,7 +7,7 @@ metadata:
     - state_code
   reference:
     - title: 42 CFR 435.119(b)(4) - adult group mandatory-coverage exclusion
-      href: https://www.law.cornell.edu/cfr/text/42/435.119
+      href: https://www.ecfr.gov/current/title-42/section-435.119
     - title: Missouri DSS Manual § 1865.020.00 - Adult Expansion Group ("Not receiving SSI")
       href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/1865-000-00/1865-020-00/
     - title: North Dakota Medicaid Policy Manual § 510-03-30-05 - adult expansion group "may include SSI recipients ... who fail the Medicaid asset limits"
