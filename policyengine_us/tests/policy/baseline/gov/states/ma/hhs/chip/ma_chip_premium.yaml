@@ -42,3 +42,103 @@
         state_code: MA
   output:
     ma_chip_premium: 1008
+
+- name: Massachusetts MassHealth 2026 per-child premiums in all three tiers.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c1:
+        is_chip_eligible_child: true
+      c2:
+        is_chip_eligible_child: true
+      c3:
+        is_chip_eligible_child: true
+    tax_units:
+      tier1:
+        members: [c1]
+        tax_unit_medicaid_income_level: 1.75
+      tier2:
+        members: [c2]
+        tax_unit_medicaid_income_level: 2.25
+      tier3:
+        members: [c3]
+        tax_unit_medicaid_income_level: 2.75
+    households:
+      h1:
+        members: [c1]
+        state_code: MA
+      h2:
+        members: [c2]
+        state_code: MA
+      h3:
+        members: [c3]
+        state_code: MA
+  output:
+    # EOM 25-18, p. 2: monthly amounts multiplied by 12.
+    tax_units:
+      tier1:
+        ma_chip_premium: 158.4  # 13.20 * 12
+      tier2:
+        ma_chip_premium: 264  # 22 * 12
+      tier3:
+        ma_chip_premium: 369.6  # 30.80 * 12
+
+- name: Massachusetts MassHealth 2026 caps premiums for four children in all three tiers.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c1:
+        is_chip_eligible_child: true
+      c2:
+        is_chip_eligible_child: true
+      c3:
+        is_chip_eligible_child: true
+      c4:
+        is_chip_eligible_child: true
+      c5:
+        is_chip_eligible_child: true
+      c6:
+        is_chip_eligible_child: true
+      c7:
+        is_chip_eligible_child: true
+      c8:
+        is_chip_eligible_child: true
+      c9:
+        is_chip_eligible_child: true
+      c10:
+        is_chip_eligible_child: true
+      c11:
+        is_chip_eligible_child: true
+      c12:
+        is_chip_eligible_child: true
+    tax_units:
+      tier1:
+        members: [c1, c2, c3, c4]
+        tax_unit_medicaid_income_level: 1.75
+      tier2:
+        members: [c5, c6, c7, c8]
+        tax_unit_medicaid_income_level: 2.25
+      tier3:
+        members: [c9, c10, c11, c12]
+        tax_unit_medicaid_income_level: 2.75
+    households:
+      h1:
+        members: [c1, c2, c3, c4]
+        state_code: MA
+      h2:
+        members: [c5, c6, c7, c8]
+        state_code: MA
+      h3:
+        members: [c9, c10, c11, c12]
+        state_code: MA
+  output:
+    # EOM 25-18, p. 2: monthly family maximums multiplied by 12.
+    tax_units:
+      tier1:
+        ma_chip_premium: 475.2  # 39.60 * 12
+      tier2:
+        ma_chip_premium: 792  # 66 * 12
+      tier3:
+        ma_chip_premium: 1108.8  # 92.40 * 12

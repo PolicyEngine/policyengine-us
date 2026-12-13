@@ -8,5 +8,7 @@ metadata:
   period: month
   label: Florida TCA standard earned income disregard
   reference:
+    - title: Florida DCF Policy Manual 2420.0315 - Eligibility for $200 and 1/2 Disregard
+      href: https://ffic.myflfamilies.com/manual/2400.pdf#page=28
     - title: Florida DCF Policy Manual 2620.0111.01 - Income Test and Benefit Determination
       href: https://ffic.myflfamilies.com/manual/2600.pdf#page=21
