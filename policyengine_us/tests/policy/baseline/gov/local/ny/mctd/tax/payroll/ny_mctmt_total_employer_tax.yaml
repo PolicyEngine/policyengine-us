@@ -98,6 +98,14 @@
     # 4 * (450,000 * 0.006 + 200,000 * 0.00055) = 4 * 2,810.
     ny_mctmt_total_employer_tax: 11_240
 
+- name: Payroll split across both zones is exempt one cent below $312,500.
+  period: 2026
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_499.99
+  output:
+    ny_mctmt_total_employer_tax: 0
+
 - name: Payroll split across both zones is exempt at exactly $312,500.
   period: 2026
   input:
@@ -105,6 +113,16 @@
     employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_500
   output:
     ny_mctmt_total_employer_tax: 0
+
+- name: Payroll split across both zones is taxable one cent above $312,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_500.01
+  output:
+    # 4 * 312,500.01 * 0.00055.
+    ny_mctmt_total_employer_tax: 687.50
 
 - name: District payroll set one rate for both zones before July 2023.
   period: 2022

@@ -1,1 +1,1 @@
-Apply New York MCTMT employer tax rates by calendar quarter and test the payroll threshold across both zones.
+Apply New York MCTMT rates by calendar quarter and use reported payroll for the district threshold and each worker's applicable rate.

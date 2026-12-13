@@ -67,9 +67,77 @@
     state_code: NY
     county: WESTCHESTER_COUNTY_NY
     payroll_tax_gross_wages: 100_000
-    employer_quarterly_payroll_expense_override: 200_000
+    employer_headcount: 20
     employer_ny_mctmt_zone_1_quarterly_payroll_expense: 450_000
     employer_ny_mctmt_zone_2_quarterly_payroll_expense: 200_000
   output:
     # 100,000 * 0.00055.
     ny_mctmt_employer_tax: 55
+
+- name: Reported district payroll at the threshold exempts a Zone 1 worker's employer.
+  period: 2026
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_headcount: 20
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_500
+  output:
+    # Reported payroll is 312,500 even though wages and headcount imply 500,000.
+    ny_mctmt_employer_tax: 0
+
+- name: A Zone 1 worker's rate follows reported Zone 1 payroll.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_headcount: 10
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 450_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 200_000
+  output:
+    # 100,000 * 0.006.
+    ny_mctmt_employer_tax: 600
+
+- name: A worker's rate switches from district to zone payroll in July 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_headcount: 20
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 200_000
+  output:
+    # 400,000 district payroll, then 200,000 in Zone 1.
+    # 50,000 * (0.0023 + 0.0011).
+    ny_mctmt_employer_tax: 170
+
+- name: A worker's wages are taxable one cent above the district threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_headcount: 10
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_500.01
+  output:
+    # 100,000 * 0.00055.
+    ny_mctmt_employer_tax: 55
+
+- name: Wages and headcount determine the rate when payroll is missing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    county: NEW_YORK_COUNTY_NY
+    payroll_tax_gross_wages: 100_000
+    employer_headcount: 20
+  output:
+    # 100,000 * 20 / 4 = 500,000 per quarter, so 100,000 * 0.006.
+    ny_mctmt_employer_tax: 600

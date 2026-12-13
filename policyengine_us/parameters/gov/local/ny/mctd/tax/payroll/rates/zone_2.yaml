@@ -3,7 +3,7 @@ metadata:
   type: single_amount
   threshold_unit: currency-USD
   amount_unit: /1
-  period: year
+  period: quarter
   label: New York MCTMT employer tax rates for Zone 2
   reference:
     - title: New York Tax Law Section 801(a)(1)(A) and (D)
