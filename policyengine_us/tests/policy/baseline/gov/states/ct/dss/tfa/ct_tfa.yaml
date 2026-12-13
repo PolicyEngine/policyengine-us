@@ -414,3 +414,55 @@
     # $25,820 / 12 * 55% * 73% * 80% = $691.12 under CGS § 17b-112(d)(2).
     tanf_gross_earned_income: [256.08, 3_423.27, 0]
     ct_tfa: 691.12
+
+- name: Enrolled family of four one annual cent below the 171 percent cutoff
+  period: 2025-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 53_351.99
+      child1:
+        age: 5
+      child2:
+        age: 7
+      child3:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: CT
+  output:
+    # 171% of $31,200 is $53,352. $31,200 / 12 * 55% * 73% = $1,043.90.
+    ct_tfa: 1_043.90
+
+- name: Enrolled family of four at exactly 171 percent of the poverty guideline
+  period: 2025-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 53_352
+      child1:
+        age: 5
+      child2:
+        age: 7
+      child3:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: CT
+  output:
+    # $1,043.90 * 80% = $835.12 under CGS § 17b-112(d)(2).
+    ct_tfa: 835.12

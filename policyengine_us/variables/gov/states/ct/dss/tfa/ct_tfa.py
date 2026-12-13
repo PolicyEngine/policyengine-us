@@ -29,11 +29,14 @@ class ct_tfa(Variable):
         if p.high_earnings.in_effect:
             gross_earnings = add(spm_unit, period, ["tanf_gross_earned_income"])
             fpg = spm_unit("tanf_fpg", period)
-            high_income_threshold = p.high_earnings.rate * fpg
-            # Monthly conversion and aggregation can put equal float32 amounts
-            # a few representable steps apart. Allow for this at the cutoff.
-            threshold_tolerance = 3 * np.spacing(high_income_threshold)
-            high_income = gross_earnings >= high_income_threshold - threshold_tolerance
+            # Both monthly amounts come from annual dollars and cents divided
+            # by 12, which float32 can't hold exactly. Compare them in whole
+            # annual cents, so equal amounts match and one cent below doesn't.
+            annual_cents = 100 * MONTHS_IN_YEAR
+            earnings_cents = np.rint(gross_earnings.astype(np.float64) * annual_cents)
+            fpg_cents = np.rint(fpg.astype(np.float64) * annual_cents)
+            threshold_cents = np.round(p.high_earnings.rate * fpg_cents, 6)
+            high_income = earnings_cents >= threshold_cents
             reduction_multiplier = 1 - p.high_earnings.reduction_rate
             return where(
                 high_income,
