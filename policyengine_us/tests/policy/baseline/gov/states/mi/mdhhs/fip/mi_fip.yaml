@@ -60,3 +60,89 @@
     mi_fip_countable_income_for_benefit: 582
   output:
     mi_fip: 1
+
+- name: Two enrolled households use different wage input fields
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 14_208
+      person2:
+        age: 8
+      person3:
+        age: 4
+      person4:
+        age: 30
+        employment_income:
+          'year:2025:1': 6_000
+      person5:
+        age: 5
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+      tax_unit2:
+        members: [person4, person5]
+    spm_units:
+      spm_unit1:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: true
+      spm_unit2:
+        members: [person4, person5]
+        is_tanf_enrolled: true
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: MI
+      household2:
+        members: [person4, person5]
+        state_code: MI
+  output:
+    # MDHHS BEM 518, p. 5: ($1,184 - $200) × 50% = $492 and
+    # ($500 - $200) × 50% = $150 in budgetable income.
+    # https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/518.pdf#page=5
+    mi_fip_countable_income_for_benefit:
+      2025-01: [492, 150]
+    # MDHHS BEM 520, p. 5 and RFT 210, p. 1: $583 - $492 = $91
+    # and $478 - $150 = $328, paid each month with constant inputs.
+    # https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/520.pdf#page=5
+    # https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf#page=1
+    mi_fip:
+      2025-01: [91, 328]
+      '2025': [1_092, 3_936]
+
+- name: An explicit zero through the wage alias applies to its own year
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 0
+        employment_income_before_lsr:
+          'year:2025:1': 14_208
+          '2026': 14_208
+      person2:
+        age: 8
+      person3:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          '2025': true
+          '2026': true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          '2025': MI
+          '2026': MI
+  output:
+    # The same BEM 518 disregard and RFT 210 standard yield $583
+    # with no wages and $91 with $1,184 in monthly wages.
+    mi_fip:
+      2025-01: 583
+      2026-01: 91

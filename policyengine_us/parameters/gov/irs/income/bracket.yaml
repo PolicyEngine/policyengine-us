@@ -14,9 +14,9 @@ rates:
       # Rate reductions applied in (i)
       # Before 2018: the (a)-(d) tables as modified by (i)(1)-(3).
       - title: 26 U.S. Code § 1 - Tax imposed (a-d)
-        href: https://www.law.cornell.edu/uscode/text/26/1#i
+        href: https://uscode.house.gov/us/usc/t26/s1/#i
       - title: 26 U.S. Code § 1(j)(2) - Rate tables for 2018 and later
-        href: https://www.law.cornell.edu/uscode/text/26/1#j_2
+        href: https://uscode.house.gov/us/usc/t26/s1/#j-2
   1:
     2015-01-01: 0.1
     2018-01-01: 0.1
@@ -53,7 +53,7 @@ thresholds:
     propagate_metadata_to_children: true
     reference:
       - title: 26 U.S. Code § 1(j) - Tax rate tables
-        href: https://www.law.cornell.edu/uscode/text/26/1#j
+        href: https://uscode.house.gov/us/usc/t26/s1/#j
       - title: "2027 IRS data release #page 4-6"
         href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=4
       - title: 2026 IRS data release

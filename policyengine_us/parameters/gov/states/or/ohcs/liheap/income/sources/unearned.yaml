@@ -25,6 +25,27 @@ values:
   - strike_benefits
   - general_assistance
   - estate_income
+  2026-10-01:
+  - rental_income
+  - farm_rent_income
+  - social_security
+  - railroad_benefits
+  - ssi
+  - total_unemployment_compensation
+  - workers_compensation
+  - veterans_benefits
+  - pension_income
+  - military_retirement_income
+  - survivor_benefits
+  - disability_benefits
+  - alimony_income
+  - child_support_received
+  - ordinary_dividend_income
+  - strike_benefits
+  - general_assistance
+  - estate_income
+  # PY2027 manual, PDF pages 44 and 51: count the gross Paid Leave Oregon benefit.
+  - pfml_benefits
 metadata:
   unit: list
   period: year

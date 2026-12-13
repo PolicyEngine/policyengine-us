@@ -5,17 +5,21 @@ values:
   2024-07-07: 729
   2025-07-06: 757
   # Act 183 Secs. 52d-52e set (f)(1) at $25 plus 57% of the 2025 State average
-  # weekly wage, which the department puts at $751; § 1338(f)(2)(B) bars a
-  # decrease, so the maximum stays $757.
+  # weekly wage, which the department puts at $751. Section 1338(f)(2)(B), added
+  # by 2021 Act 51 Sec. 10, says the maximum "shall not decrease", and 2025 Act 40
+  # changed only the effective dates, so the statute keeps $757. The department
+  # and U.S. DOL publish $751; the model follows the statute.
   # Candidate: us-vt:ui-maximum-weekly-benefit-no-decrease
   2026-07-05: 757
 metadata:
   unit: currency-USD
-  period: year
+  period: week
   label: Vermont UI maximum weekly benefit amount
   reference:
     - title: 21 V.S.A. § 1338(f)
       href: https://legislature.vermont.gov/statutes/section/21/017/01338
+    - title: 2021 Acts and Resolves No. 51, Sec. 10, adding 21 V.S.A. § 1338(f)(2)
+      href: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT051/ACT051%20As%20Enacted.pdf#page=17
     - title: Vermont DOL Annual Determinations 2022-2023, Maximum Weekly Benefit Amount
       href: https://labor.vermont.gov/sites/labor/files/doc_library/2022-2023%20Annual%20Determinations%20%28Full%29.pdf#page=3
     - title: Vermont DOL Annual Determinations 2023, Maximum Weekly Benefit Amount

@@ -5,7 +5,7 @@ values:
   2026-07-05: 25
 metadata:
   unit: currency-USD
-  period: year
+  period: week
   label: Vermont UI weekly benefit additional amount
   reference:
     - title: 21 V.S.A. § 1338(e)
