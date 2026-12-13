@@ -1,3 +1,17 @@
+## [2.224.3] - 2026-12-13
+
+### Fixed
+
+- Restore Minnesota CCAP copayment schedules for families of two, three, and thirteen to their published 2023–2025 effective dates.
+- Account for New York City's payment of CCAP family copayments starting in September 2026.
+- Apply Monroe County's 75% enhanced informal child care market rate under New York CCAP.
+- Correct Oregon SSP room and board and nursing facility payment standards for 2022 through 2025.
+- Correct Philadelphia resident and nonresident wage tax rates for the yearly reductions from July 2026 through July 2029.
+- Apply Rhode Island CCAP licensed child care center infant reimbursement rates effective July 1, 2026.
+- Apply South Dakota's specialized infant and toddler family child care rate enhancement under the weekly Child Care Assistance schedule.
+- Update Tennessee CCAP weekly reimbursement rates for licensed child care providers effective October 1, 2026.
+
+
 ## [2.224.2] - 2026-12-13
 
 ### Fixed
