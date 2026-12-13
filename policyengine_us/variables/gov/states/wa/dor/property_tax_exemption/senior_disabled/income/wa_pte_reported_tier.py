@@ -6,11 +6,14 @@ from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
     map_county_string_to_enum,
 )
-from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.income.wa_pte_reported_combined_disposable_income import (
-    UNREPORTED_COMBINED_DISPOSABLE_INCOME,
-)
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.income.wa_pte_tier import (
     property_tax_exemption_tier,
+)
+from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_categorical_eligible import (
+    qualifies_by_disability,
+)
+from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_eligible import (
+    qualifying_filer,
 )
 from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
     County,
@@ -34,10 +37,9 @@ def washington_counties_by_fips():
 class wa_pte_reported_tier(Variable):
     value_type = int
     entity = TaxUnit
-    label = (
-        "Washington senior property tax exemption tier using reported assessment facts"
-    )
+    label = "Washington senior and disabled property tax exemption tier using reported assessment facts"
     documentation = (
+        "Enter the preceding assessment year's facts under the collection year. "
         "Report the Washington county as household county_fips or as an explicit "
         "household county enum when county_fips is blank."
     )
@@ -56,13 +58,19 @@ class wa_pte_reported_tier(Variable):
         person = tax_unit.members
         age = person("wa_pte_assessment_year_age", period)
         # The shared age parameter is expressed at the end of the collection year.
-        senior_claimant = tax_unit.any(np.isfinite(age) & (age >= p.age_threshold - 1))
-        single_occupant = tax_unit.household("household_size", period) == 1
+        senior = np.isfinite(age) & (age >= p.age_threshold - 1)
+        categorical = senior | qualifies_by_disability(person, period, p.veteran)
+        # A sole member is the reported claimant regardless of federal role.
+        # In larger tax units, use the bill estimate's head or joint spouse rule.
+        sole_member = person.tax_unit("tax_unit_size", period) == 1
+        claimant = sole_member | qualifying_filer(person, period)
+        has_qualifying_claimant = tax_unit.any(categorical & claimant)
         owner_occupant = tax_unit("wa_pte_owner_occupant", period)
         assessed_value = tax_unit("wa_pte_assessor_approved_value", period)
         income = tax_unit("wa_pte_reported_combined_disposable_income", period)
+        # Only negative zero marks an omitted report. A loss or ordinary zero counts.
         has_reported_income = np.isfinite(income) & (
-            income != UNREPORTED_COMBINED_DISPOSABLE_INCOME
+            (income != 0) | ~np.signbit(income)
         )
 
         fips = tax_unit.household("county_fips", period).astype(str)
@@ -80,8 +88,7 @@ class wa_pte_reported_tier(Variable):
         )
         has_approved_value = np.isfinite(assessed_value) & (assessed_value >= 0)
         valid_claim = (
-            senior_claimant
-            & single_occupant
+            has_qualifying_claimant
             & owner_occupant
             & has_approved_value
             & has_reported_income

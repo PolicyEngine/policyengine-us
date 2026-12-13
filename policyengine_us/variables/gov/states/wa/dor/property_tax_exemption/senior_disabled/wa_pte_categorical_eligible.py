@@ -1,6 +1,33 @@
 from policyengine_us.model_api import *
 
 
+def qualifies_by_disability(person, period, veteran_rules):
+    # RCW 84.36.381(3)(a)(i) requires retirement from regular gainful
+    # employment due to disability at filing, not generic disability.
+    retired_due_to_disability = person("wa_pte_retired_due_to_disability", period)
+    # RCW 84.36.381(3)(a)(ii): a veteran entitled to and receiving VA
+    # compensation at a combined service-connected evaluation rating of at
+    # least the threshold, or at a total disability rating for a
+    # service-connected disability. A 100 percent evaluation is a total
+    # rating (38 CFR 3.340(a)(2)).
+    veteran = person("is_veteran", period)
+    compensated = person("wa_pte_receives_va_disability_compensation", period)
+    rating = person("wa_pte_va_service_connected_rating", period)
+    total_rating = person("wa_pte_va_total_disability_rating", period) | (rating >= 1)
+    qualifying_rating = total_rating | (
+        rating >= veteran_rules.combined_rating_threshold
+    )
+    rated_veteran = compensated & qualifying_rating
+    # Before collection year 2016 the veteran pathway was a disability
+    # wholly service-connected and meeting 42 U.S.C. 423(d)(1)(A); see
+    # wa_pte_wholly_service_connected_disability for its default.
+    earlier_veteran = person("wa_pte_wholly_service_connected_disability", period)
+    veteran_pathway = veteran & where(
+        veteran_rules.rating_requirement_in_effect, rated_veteran, earlier_veteran
+    )
+    return retired_due_to_disability | veteran_pathway
+
+
 class wa_pte_categorical_eligible(Variable):
     value_type = bool
     entity = Person
@@ -22,31 +49,6 @@ class wa_pte_categorical_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wa.dor.property_tax_exemption.senior_disabled
         # RCW 84.36.381(3)(a)(i): age 61 at filing-year end corresponds to
-        # age 62 at collection-year end. Alternatively, the claimant retired
-        # from regular gainful employment by reason of disability at the time
-        # of filing. Generic disability establishes neither.
+        # age 62 at collection-year end.
         senior = person("age", period) >= p.age_threshold
-        retired_due_to_disability = person("wa_pte_retired_due_to_disability", period)
-        # RCW 84.36.381(3)(a)(ii): a veteran entitled to and receiving VA
-        # compensation at a combined service-connected evaluation rating of at
-        # least the threshold, or at a total disability rating for a
-        # service-connected disability. A 100 percent evaluation is a total
-        # rating (38 CFR 3.340(a)(2)).
-        veteran = person("is_veteran", period)
-        compensated = person("wa_pte_receives_va_disability_compensation", period)
-        rating = person("wa_pte_va_service_connected_rating", period)
-        total_rating = person("wa_pte_va_total_disability_rating", period) | (
-            rating >= 1
-        )
-        qualifying_rating = total_rating | (
-            rating >= p.veteran.combined_rating_threshold
-        )
-        rated_veteran = compensated & qualifying_rating
-        # Before collection year 2016 the veteran pathway was a disability
-        # wholly service-connected and meeting 42 U.S.C. 423(d)(1)(A); see
-        # wa_pte_wholly_service_connected_disability for its default.
-        earlier_veteran = person("wa_pte_wholly_service_connected_disability", period)
-        veteran_pathway = veteran & where(
-            p.veteran.rating_requirement_in_effect, rated_veteran, earlier_veteran
-        )
-        return senior | retired_due_to_disability | veteran_pathway
+        return senior | qualifies_by_disability(person, period, p.veteran)

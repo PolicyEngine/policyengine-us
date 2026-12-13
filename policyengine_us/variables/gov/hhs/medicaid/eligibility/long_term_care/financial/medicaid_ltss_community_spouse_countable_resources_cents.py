@@ -1,0 +1,22 @@
+from policyengine_us.model_api import *
+
+
+class medicaid_ltss_community_spouse_countable_resources_cents(Variable):
+    value_type = int
+    entity = Person
+    label = "Community spouse Medicaid LTSS countable resources (exact cents)"
+    definition_period = MONTH
+    default_value = -1
+    documentation = (
+        "Optional cent-exact integer override for "
+        "medicaid_ltss_community_spouse_countable_resources (in whole cents; "
+        "e.g., 16266001 represents $162,660.01). Preserves exact-cent "
+        "precision above PolicyEngine Core's $131,072 float32 ceiling (exact "
+        "up to $21,474,836.47 in int32). Default -1 falls back to "
+        "medicaid_ltss_community_spouse_countable_resources."
+    )
+    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2"
+
+    def formula(person, period, parameters):
+        # A formula stops a one-month override from carrying into later months.
+        return -1

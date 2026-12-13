@@ -8,12 +8,14 @@ FOUR_DECIMAL_LIMIT = 10_000_000_000
 
 
 def four_decimal_product(value, rate):
-    # A whole-percent rate times an assessment in cents has at most four
-    # decimals. Rounding there removes the error in the binary product. The
-    # floor, cap and residence bound then apply to the rounded percentage.
+    # Only whole-cent valuations at whole-percent rates are guaranteed to
+    # have at most four decimal places in the product. Avoid scaling large
+    # values in either rounding operation.
     product = value * rate
-    rounded = np.round(min_(product, FOUR_DECIMAL_LIMIT), 4)
-    return where(product < FOUR_DECIMAL_LIMIT, rounded, product)
+    small = product < FOUR_DECIMAL_LIMIT
+    whole_cents = value == np.round(where(small, value, 0), 2)
+    rounded = np.round(where(small, product, 0), 4)
+    return where(small & whole_cents, rounded, product)
 
 
 class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
@@ -27,13 +29,14 @@ class wa_pte_additional_regular_tax_exempt_assessed_value(Variable):
     definition_period = YEAR
     defined_for = StateCode.WA
     reference = (
-        "https://lawfilesext.leg.wa.gov/biennium/2023-24/Htm/Bills/Session%20Laws/House/1355-S.SL.htm",  # RCW 84.36.381(5)(b) as applicable to 2025 collection
+        "https://lawfilesext.leg.wa.gov/biennium/2023-24/Htm/Bills/Session%20Laws/House/1355-S.SL.htm",  # Former RCW 84.36.381(5)(b)
         "https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-140",  # (2)(b)
     )
 
     def __init__(self, baseline_variable=None):
         super().__init__(baseline_variable)
         # Preserve cents in the exempt value even for large assessments.
+        # Reforms using update_variable must repeat this override to keep float64.
         self.dtype = np.float64
 
     def formula(tax_unit, period, parameters):

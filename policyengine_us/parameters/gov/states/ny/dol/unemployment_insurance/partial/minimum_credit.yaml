@@ -1,0 +1,21 @@
+description: New York sets the minimum partial benefit credit at this amount under the Unemployment Insurance program.
+values:
+  # N.Y. Labor Law § 525 text in force on January 1, 2026 (NYS Open Legislation
+  # revision from 2025-02-07). Ch. 277 of 2021 § 33, as amended by Ch. 56 of
+  # 2024 Part Z, put this earnings-based credit in force no later than
+  # February 1, 2025. NYSDOL kept its hours-based partial rules until its
+  # Unemployment Services system launched on November 12, 2026.
+  # Candidate: us-ny:ui-partial-benefit-hours-tiers
+  # 2026-01-01 marks the start of modeled coverage.
+  2026-01-01: 100
+metadata:
+  unit: currency-USD
+  period: week
+  label: New York UI minimum partial benefit credit
+  reference:
+    - title: N.Y. Labor Law § 525
+      href: https://www.nysenate.gov/legislation/laws/LAB/525
+    - title: Ch. 56 of 2024 (S.8306-C), Part Z
+      href: https://legislation.nysenate.gov/pdf/bills/2023/S8306C#page=80
+    - title: "NYSDOL Unemployment Insurance Claimant Handbook (TC 320 (11/26)) #page 27-29"
+      href: https://itswebny.widen.net/content/ibt9hccoxd/original/Unemployment-Insurance-Claimant-Handbook.pdf#page=27

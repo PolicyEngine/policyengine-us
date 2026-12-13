@@ -4,12 +4,17 @@ from policyengine_us.model_api import *
 class mt_subtractions(Variable):
     value_type = float
     entity = Person
-    label = "Montana subtractions from federal adjusted gross income"
+    label = "Montana income subtractions"
+    documentation = (
+        "Subtractions from federal adjusted gross income through 2023 and from "
+        "federal taxable income from 2024."
+    )
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://law.justia.com/codes/montana/2022/title-15/chapter-30/part-21/section-15-30-2110/",
         "https://revenuefiles.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2022_Montana_Individual_Income_Tax_Return_Form_2.pdf#page=5",
+        # MCA 15-30-2120(3) governs the subtractions from 2024.
+        "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
     )
     defined_for = StateCode.MT
 

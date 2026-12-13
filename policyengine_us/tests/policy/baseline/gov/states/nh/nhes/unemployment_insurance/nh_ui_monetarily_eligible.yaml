@@ -1,0 +1,31 @@
+# RSA 282-A:25 I: at least $2,800 total and at least $1,400 in each of two quarters.
+- name: Just below total wage floor
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 2_799
+    nh_ui_high_quarter_wages: 1_400
+    nh_ui_second_high_quarter_wages: 1_399
+  output:
+    # Two $1,400 quarters already sum to $2,800, so the $2,800 floor is implied
+    # by the quarter tests and no consistent input fails the floor alone.
+    # $2,799 < $2,800 and $1,399 < $1,400, so this case fails both tests.
+    nh_ui_monetarily_eligible: false
+- name: At every eligibility threshold
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 2_800
+    nh_ui_high_quarter_wages: 1_400
+    nh_ui_second_high_quarter_wages: 1_400
+  output:
+    nh_ui_monetarily_eligible: true
+- name: Second quarter one dollar below threshold
+  period: 2026
+  input:
+    state_code: NH
+    nh_ui_base_period_wages: 5_000
+    nh_ui_high_quarter_wages: 3_601
+    nh_ui_second_high_quarter_wages: 1_399
+  output:
+    nh_ui_monetarily_eligible: false
