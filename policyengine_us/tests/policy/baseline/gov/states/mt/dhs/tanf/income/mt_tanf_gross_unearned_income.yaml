@@ -120,7 +120,7 @@
     # social_security: 2,400/year = 200/month; general_assistance: 0
     mt_tanf_gross_unearned_income: 200
 
-- name: Montana TANF railroad lump sum
+- name: Case 8, Montana TANF railroad lump sum.
   # ($12,000 gross - $12,000 retroactive) / 12 = $0 per month.
   period: 2026-01
   input:

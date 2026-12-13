@@ -1,4 +1,4 @@
-- name: Missouri excludes recoveries the Railroad Retirement Board withholds from SNC income.
+- name: Case 1, Missouri excludes recoveries the Railroad Retirement Board withholds from SNC income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -9,7 +9,7 @@
   output:
     mo_snc_countable_income: 1_100
 
-- name: Missouri counts a railroad retirement annuity without recovery withholding in full.
+- name: Case 2, Missouri counts a railroad retirement annuity without recovery withholding in full.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -19,7 +19,7 @@
   output:
     mo_snc_countable_income: 1_200
 
-- name: Missouri deducts a railroad recovery only in the month the board withholds it.
+- name: Case 3, Missouri deducts a railroad recovery only in the month the board withholds it.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -38,7 +38,7 @@
       2026-01: 1_100
       2026-02: 1_200
 
-- name: A negative railroad recovery does not create Missouri SNC income.
+- name: Case 4, A negative railroad recovery does not create Missouri SNC income.
   period: 2026-01
   input:
     state_code: MO
@@ -49,7 +49,7 @@
   output:
     mo_snc_countable_income: 0
 
-- name: Missouri SNC floors a negative railroad total at zero.
+- name: Case 5, Missouri SNC floors a negative railroad total at zero.
   period: 2026-01
   input:
     state_code: MO
@@ -59,7 +59,7 @@
   output:
     mo_snc_countable_income: 0
 
-- name: Missouri divides a reported annual railroad recovery evenly across months.
+- name: Case 6, Missouri divides a reported annual railroad recovery evenly across months.
   period: 2026
   absolute_error_margin: 0.01
   input:

@@ -4,17 +4,17 @@ values:
     # 89 Ill. Adm. Code 112.100 counts all unearned income that is not
     # specified as exempt, and defines unearned income as all income other
     # than wages or self-employment profits. The exemptions in 112.110 don't
-    # include pensions, annuities, veterans benefits, Railroad Retirement,
+    # include pensions, annuities, most veterans and railroad benefits,
     # union benefits or contributions. IDHS PM 08-01-07-c budgets private
     # pensions and union benefits as nonexempt income, and PM 08-01-07-e
     # budgets contributions from relatives and non-relatives as nonexempt
     # income.
     # NOTE: 112.110(aa) disregards a parent's disability-based Social
     # Security, Railroad Retirement and 100% VA disability payments up to the
-    # one-person SSI payment level. Only disability-based Social Security
-    # and 100% VA disability payments still count in full.
+    # one-person SSI payment level. The model still counts disability-based
+    # Social Security and 100% VA disability payments in full.
     - social_security
-    # Illinois disregards railroad disability payments up to the individual SSI rate.
+    # Illinois disregards a parent's railroad disability up to the individual SSI rate.
     - il_tanf_countable_railroad_benefits
     - veterans_benefits
     - disability_benefits

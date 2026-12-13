@@ -21,7 +21,7 @@
   output:
     tx_ccs_countable_income: 0
 
-- name: Texas CCS deducts a retroactive railroad award only in the year received.
+- name: Case 3, CCS deducts a retroactive railroad award only in the year received.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -44,7 +44,7 @@
       2026-01: 0
       2027-01: 1_000
 
-- name: Texas CCS excludes a nonretroactive one-time railroad payment.
+- name: Case 4, CCS excludes a nonretroactive one-time railroad payment.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -54,7 +54,7 @@
   output:
     tx_ccs_countable_income: 0
 
-- name: Texas CCS deducts both kinds of railroad lump sums.
+- name: Case 5, CCS deducts both kinds of railroad lump sums.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -65,7 +65,7 @@
   output:
     tx_ccs_countable_income: 250
 
-- name: Texas CCS floors railroad income at zero after the one-time deduction.
+- name: Case 6, CCS floors railroad income at zero after the one-time deduction.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -75,7 +75,7 @@
   output:
     tx_ccs_countable_income: 0
 
-- name: Texas CCS does not project a one-time railroad award.
+- name: Case 7, CCS does not project a one-time railroad award.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -98,7 +98,7 @@
       2026-01: 0
       2027-01: 0
 
-- name: Texas CCS school-attending child survivor payment
+- name: Case 8, CCS excludes a school-attending child's railroad annuity.
   # ($12,000 parent wages + $0 of the child's survivor annuity) / 12 = $1,000.
   period: 2026-01
   input:
@@ -113,3 +113,25 @@
       household: {members: [parent, child], state_code: TX}
   output:
     tx_ccs_countable_income: 1000
+
+- name: Case 9, Texas excludes a dependent's railroad annuity during part-time college attendance.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000}
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_k12_school: false
+        is_in_secondary_school: false
+        is_full_time_college_student: false
+        is_part_time_college_student: true
+        railroad_benefits: 12_000
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: TX}
+  output:
+    tx_ccs_countable_income: 1_000

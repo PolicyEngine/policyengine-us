@@ -133,8 +133,8 @@
     wy_ccap_gross_income: 1_000
     wy_ccap_countable_income: 1_000
 
-- name: Wyoming CCAP railroad death payment spent on burial
-  # ($255 death payment - $255 for burial) / 12 = $0 in both income totals.
+- name: Case 7, Wyoming excludes the railroad death payment spent on burial.
+  # $255 death payment - $255 for burial = $0.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -142,7 +142,23 @@
     age: 40
     railroad_benefits: 255
     railroad_benefits_nonretroactive_lump_sum: 255
+    railroad_benefits_lump_sum_received: {2026-01: 255}
     wy_ccap_railroad_death_benefits_used_for_expenses: 255
   output:
     wy_ccap_gross_income: 0
     wy_ccap_countable_income: 0
+    wy_ccap_income_eligible: {2026-01: true, 2026-02: true}
+
+- name: Case 8, a December railroad award bars Wyoming child care from January through May.
+  period: 2026-12
+  input:
+    state_code: {2026: WY, 2027: WY}
+    age: {2026: 40, 2027: 41}
+    railroad_benefits: {2026: 12_000}
+    railroad_benefits_retroactive_lump_sum: {2026: 12_000}
+    railroad_benefits_lump_sum_received: {2026-12: 12_000}
+  output:
+    wy_ccap_countable_income: 0
+    # Maximum monthly income = $15,960 × 2.25 / 12 = $2,992.50.
+    # Round $12,000 / ($2,992.50 + $1) up to five months.
+    wy_ccap_income_eligible: {2026-12: true, 2027-01: false, 2027-05: false, 2027-06: true}

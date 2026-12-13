@@ -17,8 +17,11 @@ class tx_ccs_countable_railroad_benefits(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         age = person("age", year)
-        school = person("is_in_k12_school", year) | person(
-            "is_full_time_college_student", year
+        school = (
+            person("is_in_k12_school", year)
+            | person("is_in_secondary_school", year)
+            | person("is_full_time_college_student", year)
+            | person("is_part_time_college_student", year)
         )
         parent_1, parent_2 = co_resident_parent_indices(person, year)
         child = (

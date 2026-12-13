@@ -7,3 +7,12 @@
     railroad_benefits: 12_000
   output:
     nc_lieap_gross_income_person: 12_000
+
+- name: Case 2, North Carolina LIEAP excludes retroactive railroad back pay.
+  period: 2026
+  input:
+    state_code: NC
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    nc_lieap_gross_income_person: 12_000

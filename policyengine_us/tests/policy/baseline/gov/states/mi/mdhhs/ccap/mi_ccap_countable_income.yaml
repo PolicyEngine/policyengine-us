@@ -8,7 +8,7 @@
   output:
     mi_ccap_countable_income: 1_000
 
-- name: Michigan CDC railroad lump sum
+- name: Case 2, Michigan excludes a retroactive railroad lump sum.
   # ($12,000 gross - $12,000 accumulated benefit) / 12 = $0 per month.
   period: 2026-01
   input:
@@ -17,3 +17,12 @@
     railroad_benefits_retroactive_lump_sum: 12000
   output:
     mi_ccap_countable_income: 0
+
+- name: Case 3, Michigan deducts recovery of a countable railroad payment in the withholding month.
+  period: 2026-11
+  input:
+    state_code: {2026: MI}
+    railroad_benefits: {2026: 12_000}
+    railroad_benefits_overpayment_withheld: {2026-11: 200}
+  output:
+    mi_ccap_countable_income: {2026-11: 800, 2026-12: 1_000}

@@ -165,7 +165,7 @@
     # under the age-18 threshold: 1,000 + 500 = 1,500
     id_iccp_countable_income: 1_500
 
-- name: Idaho ICCP railroad lump sum
+- name: Case 9, Idaho ICCP railroad lump sum.
   # ($12,000 gross - $12,000 retroactive) / 12 = $0 per month.
   period: 2026-01
   input:

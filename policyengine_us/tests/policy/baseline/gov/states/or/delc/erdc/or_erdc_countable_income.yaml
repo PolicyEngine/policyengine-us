@@ -144,7 +144,7 @@
       2026-12: 0
       2027-01: 0
 
-- name: Oregon ERDC deducts a retroactive railroad award only in the year received.
+- name: Case 7, Oregon ERDC deducts a retroactive railroad award only in the year received.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -167,7 +167,7 @@
       2026-12: 0
       2027-01: 1_000
 
-- name: Oregon ERDC excludes a railroad lump-sum death payment.
+- name: Case 8, Oregon ERDC excludes a railroad lump-sum death payment.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -178,7 +178,7 @@
   output:
     or_erdc_countable_income: 0
 
-- name: Oregon ERDC does not project a one-time railroad award.
+- name: Case 9, Oregon ERDC does not project a one-time railroad award.
   period: 2026-01
   absolute_error_margin: 0.01
   input:

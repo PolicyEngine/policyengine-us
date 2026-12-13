@@ -1,4 +1,41 @@
+import numpy as np
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.ccap.income.wy_ccap_countable_railroad_benefits import (
+    countable_railroad_award,
+)
+
+
+def has_railroad_lump_sum_disqualification(spm_unit, period, parameters):
+    simulation = spm_unit.simulation
+    receipts = simulation.get_holder("railroad_benefits_lump_sum_received")
+    barred = np.zeros(spm_unit.count, dtype=bool)
+    person = spm_unit.members
+    for receipt in receipts.get_input_periods(simulation.branch_name):
+        if receipt.unit != MONTH or receipt.start >= period.start:
+            continue
+        award = countable_railroad_award(person, receipt)
+        if not np.any(award > 0):
+            continue
+        child = person("is_child", receipt.this_year)
+        count_income = (
+            ~child
+            | person("is_parent", receipt.this_year)
+            | person("wy_ccap_eligible_child", receipt)
+        )
+        award = spm_unit.sum(where(count_income, award, 0))
+        maximum_share = parameters(
+            receipt
+        ).gov.states.wy.dfs.ccap.income.fpl_limit.continued
+        maximum_income = spm_unit("spm_unit_fpg", receipt) * maximum_share
+        duration = np.ceil(award / (maximum_income + 1))
+        months_elapsed = (
+            12 * (period.start.year - receipt.start.year)
+            + period.start.month
+            - receipt.start.month
+        )
+        barred |= months_elapsed <= duration
+    return barred
 
 
 class wy_ccap_income_eligible(Variable):
@@ -8,7 +45,8 @@ class wy_ccap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WY
     reference = (
-        "https://rules.wyo.gov/DownloadFile.aspx?source_id=24638&source_type_id=81&doc_type_id=110&include_meta_data=Y&file_type=pdf&filename=24638.pdf&token=189087205215053222164006221008072207044097222254",  # Wyo. Admin. Rules, DFS, Child Care - Purchase of Service, Ch. 1 §8(e)(i)(N), §8(e)(iv)(C) and Appendix A, eff. 05/07/2025 (PDF pp. 18, 19, 37)
+        # PDF pages 18-19, 21, 37
+        "https://rules.wyo.gov/DownloadFile.aspx?source_id=24638&source_type_id=81&doc_type_id=110&include_meta_data=Y&file_type=pdf&filename=24638.pdf&token=189087205215053222164006221008072207044097222254#page=18",
         "https://dfs.wyo.gov/about/policy-manuals/child-care-subsidy-policy-manual/",  # Wyoming DFS Child Care Subsidy Policy Manual §1101.A (Ch. 1100 PDF p. 1) and §1201.B (Ch. 1200 PDF p. 1)
         "https://drive.google.com/file/d/10TJ3S8d_nwyNxdkkbyk2gzCfHTk7CTcA/view#page=18",  # Wyoming CCDF State Plan FFY 2025-2027 §§2.2.2.f, 2.2.2.g (PDF p. 18)
     )
@@ -32,7 +70,9 @@ class wy_ccap_income_eligible(Variable):
         fpg = spm_unit("spm_unit_fpg", period)
         enrolled = spm_unit("wy_ccap_enrolled", period)
         fpg_share = where(enrolled, p.fpl_limit.continued, p.fpl_limit.initial)
-        income_eligible = countable_income <= fpg * fpg_share
+        income_eligible = (countable_income <= fpg * fpg_share) & (
+            ~has_railroad_lump_sum_disqualification(spm_unit, period, parameters)
+        )
         # Manual §502: POWER and Tribal TANF recipients are categorically
         # eligible.
         tanf_enrolled = spm_unit("is_tanf_enrolled", period)

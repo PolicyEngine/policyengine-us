@@ -170,3 +170,30 @@
   output:
     # 12,000 / 12 = 1,000
     la_ccap_countable_income: 1_000
+
+- name: Case 9, Louisiana excludes the railroad back payment and death benefit.
+  # LAC 28:CLXV.509.A.3.b counts only "recurring" unearned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        railroad_benefits: 20_655
+        railroad_benefits_retroactive_lump_sum: 6_000
+        railroad_benefits_nonretroactive_lump_sum: 255
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: LA
+  output:
+    # Recurring: 20,655 - 6,000 - 255 = 14,400; 14,400 / 12 = 1,200.
+    la_ccap_countable_income: 1_200

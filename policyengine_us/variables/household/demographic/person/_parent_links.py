@@ -166,3 +166,39 @@ def is_parent_of_any(person, period, children):
         unlinked_parent(person, period)
         & (person.tax_unit.sum(children_without_ids) > 0)
     )
+
+
+def parentage_reported(person):
+    """Whether the simulation was told who is a parent, apart from any ids.
+
+    is_parent is False both for someone reported not to be a parent and for
+    someone whose parentage nobody entered.
+    """
+    simulation = person.simulation
+    return any(
+        simulation.get_holder(variable).get_input_periods(simulation.branch_name)
+        for variable in ("is_parent", "own_children_in_household")
+    )
+
+
+def may_be_parent_of_child_in_spm_unit(person, period, children):
+    """Whether each person is, or may be, a parent of a child in their unit.
+
+    For rules that treat a non-parent caretaker differently from a parent. A
+    child with ids belongs only to the parents they name. A child without ids
+    may belong to any unlinked parent in the unit or, when nobody entered who
+    is a parent, to anyone in the unit who is not one of ``children``.
+    """
+    first, second = co_resident_parent_indices(person, period)
+    units = person.spm_unit.reference_entity.members_entity_id
+    first = first[children & (first >= 0) & (units[first] == units)]
+    second = second[children & (second >= 0) & (units[second] == units)]
+    parents = np.concatenate((first, second))
+    linked = np.bincount(parents, minlength=person.count) > 0
+    unlinked_child_present = person.spm_unit.any(
+        children & ~has_parent_ids(person, period)
+    )
+    presumed = unlinked_parent(person, period)
+    if not parentage_reported(person):
+        presumed = presumed | ~children
+    return linked | (presumed & unlinked_child_present)

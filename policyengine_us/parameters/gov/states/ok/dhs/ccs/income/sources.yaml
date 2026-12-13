@@ -14,7 +14,7 @@ values:
     # social_security already includes the disability, retirement, survivors,
     # and dependents components.
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     - total_unemployment_compensation
     - workers_compensation
     - child_support_received
@@ -54,5 +54,7 @@ metadata:
   period: year
   label: Oklahoma Child Care Subsidy countable income sources
   reference:
+    - title: "OAC 340:40-7-12(1), lump sum payments, as circulated for comment in January 2022 (WF 22-40) #page 66"
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-40%20Circulation.pdf#page=66
     - title: OAC 340:40-7-11
       href: https://www.law.cornell.edu/regulations/oklahoma/OAC-340-40-7-11

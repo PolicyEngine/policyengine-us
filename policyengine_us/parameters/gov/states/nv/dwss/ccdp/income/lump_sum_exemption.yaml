@@ -1,0 +1,12 @@
+description: Nevada exempts this amount of each lump-sum payment from countable income under the Child Care and Development Program.
+
+values:
+  2024-07-01: 5_000
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Nevada CCDP lump sum exemption
+  reference:
+    - title: "Nevada Child Care Policy Manual, MS 306.24 Lump Sum Payments #page 63-64"
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=63

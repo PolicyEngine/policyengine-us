@@ -246,3 +246,55 @@
         state_code: KS
   output:
     ks_ccap_countable_income: 0
+
+- name: Case 10, Kansas excludes a retroactive railroad lump sum.
+  # $30,000 gross railroad_benefits - $18,000 retroactive lump sum = $12,000 recurring a year.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 40}
+        railroad_benefits: {2026: 30_000}
+        railroad_benefits_retroactive_lump_sum: {2026: 18_000}
+      person2:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS}
+  output:
+    ks_ccap_countable_income: 1_000
+
+- name: Case 11, Kansas excludes a one-time railroad lump sum.
+  # $15,000 gross - $3,000 nonretroactive lump sum (for example a lump-sum death payment)
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2026: 40}
+        railroad_benefits: {2026: 15_000}
+        railroad_benefits_nonretroactive_lump_sum: {2026: 3_000}
+      person2:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: KS}
+  output:
+    ks_ccap_countable_income: 1_000

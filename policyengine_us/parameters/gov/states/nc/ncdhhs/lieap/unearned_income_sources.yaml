@@ -10,7 +10,7 @@ values:
     # "Social Security Benefits" (page 20). The plan checks "Including
     # MediCare deduction", so the benefit is counted gross.
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     # "Special Assistance (SA)" (page 20): facility SA, SA In-Home and SA for
     # the Certain Disabled. SA-5400 II also counts the SA In-Home payment for
     # Energy Programs.
@@ -61,7 +61,7 @@ metadata:
   reference:
     - title: North Carolina Energy Programs Manual, Section 300.09 A (pages 10-11)
       href: https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=10
-    - title: North Carolina Food and Nutrition Services Manual, FNS 300.01 B (page 1) and FNS 300.02 sources of income chart, pages 3, 5, 6, 9, 11, 16, 18, 20, 22, 24, 25 and 26
+    - title: North Carolina Food and Nutrition Services Manual, FNS 300.01 B and C (page 1) and FNS 300.02 sources of income chart, pages 3, 5, 6, 9, 11, 12, 16, 18, 20, 22, 24, 25 and 26
       href: https://policies.ncdhhs.gov/wp-content/uploads/fns-300-sources-of-income.pdf#page=1
     - title: North Carolina FY2026 state plan, item 1.9 countable income checklist, pages 6-7
       href: https://liheapch.acf.gov/docs/2026/state-plans/NC_Plan_2026.pdf#page=6

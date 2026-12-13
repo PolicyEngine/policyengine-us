@@ -16,4 +16,4 @@ class dc_ccsp_nonrecurrent_railroad_benefits(Variable):
         "award. Include these payments in railroad_benefits. Leave out amounts "
         "reported in railroad_disability_benefits."
     )
-    reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=13"
+    reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=14"

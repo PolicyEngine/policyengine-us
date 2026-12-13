@@ -7,7 +7,7 @@ values:
     # Regular monthly survivor / RSDI benefits are counted; only death and
     # burial lump sums are excluded (Manual sec. 5.6.1).
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     - pension_income
     # PolicyEngine records military retirement separately from pension_income.
     - military_retirement_income
@@ -47,5 +47,7 @@ metadata:
   period: year
   label: Missouri Child Care Subsidy countable income sources
   reference:
+    - title: "Child Care Subsidy Eligibility Policy Manual §5.3(4)"
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/05/Child%20Care%20Subsidy%20Eligibility%20Policy%20Manual_May%202026.pdf#page=9
     - title: 5 CSR 25-200.050(20) Definitions (Gross Income)
       href: https://www.law.cornell.edu/regulations/missouri/5-CSR-25-200-050

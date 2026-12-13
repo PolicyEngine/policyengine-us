@@ -174,7 +174,7 @@
   output:
     nc_tanf_countable_gross_unearned_income: 12_000
 
-- name: North Carolina counts the railroad retirement annuity net of a withheld Medicare premium.
+- name: Case 10, Work First deducts a withheld railroad Medicare premium.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -184,7 +184,7 @@
   output:
     nc_tanf_countable_gross_unearned_income: 12_000
 
-- name: A negative railroad Medicare withholding amount does not create North Carolina Work First income.
+- name: Case 11, a negative railroad Medicare withholding does not increase Work First income.
   period: 2026
   input:
     state_code: NC
@@ -193,7 +193,7 @@
   output:
     nc_tanf_countable_gross_unearned_income: 0
 
-- name: North Carolina Work First floors a negative railroad total at zero.
+- name: Case 12, Work First floors negative railroad income at zero.
   period: 2026
   input:
     state_code: NC
@@ -201,3 +201,80 @@
     railroad_benefits_medicare_premium_withheld: 0
   output:
     nc_tanf_countable_gross_unearned_income: 0
+
+- name: Case 13, an ongoing Work First recipient spends a railroad lump sum before February.
+  period: 2026
+  input:
+    state_code: NC
+    is_tanf_enrolled: {2026-01: true}
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    railroad_benefits_lump_sum_received: {2026-01: 12_000}
+    bank_account_assets: 0
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+    nc_tanf_countable_resources: 0
+
+- name: Case 14, Work First excludes the child-only caretaker and spouse's railroad annuities.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, is_parent: false, railroad_benefits: 12_000}
+      grandfather: {age: 62, is_parent: false, railroad_benefits: 6_000}
+      grandchild: {age: 8, railroad_benefits: 0}
+    spm_units:
+      spm_unit: {members: [grandmother, grandfather, grandchild]}
+    households:
+      household: {members: [grandmother, grandfather, grandchild], state_code: NC}
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: Case 15, Work First counts a railroad back payment for a new applicant.
+  period: 2026
+  input:
+    state_code: NC
+    is_tanf_enrolled: {2026-01: false}
+    railroad_benefits: 12_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    railroad_benefits_lump_sum_received: {2026-01: 12_000}
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 16, Work First counts an adult's railroad annuity when no one entered who is a parent.
+  period: 2026
+  input:
+    people:
+      adult: {age: 40, railroad_benefits: 12_000}
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [adult, child]}
+    spm_units:
+      spm_unit: {members: [adult, child]}
+    households:
+      household: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 17, Work First counts a step-parent's railroad annuity and excludes a grandmother's.
+  period: 2026
+  input:
+    people:
+      mother: {person_id: 1, age: 35}
+      stepfather: {person_id: 2, age: 40, railroad_benefits: 12_000}
+      child: {person_id: 3, parent_1_id: 1, age: 8}
+      grandmother: {person_id: 4, age: 66, railroad_benefits: 6_000}
+    tax_units:
+      couple: {members: [mother, stepfather, child]}
+      grandmother_unit: {members: [grandmother]}
+    marital_units:
+      married: {members: [mother, stepfather]}
+      child_unit: {members: [child]}
+      grandmother_marital_unit: {members: [grandmother]}
+    spm_units:
+      spm_unit: {members: [mother, stepfather, child, grandmother]}
+    households:
+      household: {members: [mother, stepfather, child, grandmother], state_code: NC}
+  output:
+    # WF-114 section I counts parents, "biological, adoptive, step", and not
+    # other adults: the stepfather's 12,000 and none of the grandmother's 6,000.
+    nc_tanf_countable_gross_unearned_income: 12_000

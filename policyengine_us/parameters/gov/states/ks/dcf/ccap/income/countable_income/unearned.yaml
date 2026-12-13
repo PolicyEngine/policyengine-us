@@ -3,7 +3,7 @@ values:
   2021-07-01:
     # Unearned income (KEESM 6200): benefits, pensions, settlements.
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     - total_unemployment_compensation
     - workers_compensation
     - pension_income
@@ -37,6 +37,8 @@ metadata:
   period: year
   label: Kansas CCAP countable unearned income sources
   reference:
+    - title: "KEESM 6410, Lump Sums"
+      href: https://content.dcf.ks.gov/ees/keesm/Current/keesm6410.htm
     - title: KEESM 6200 (Unearned Income)
       href: https://content.dcf.ks.gov/ees/keesm/Current/keesm6200.htm
     - title: KEESM 6410 (Income Exemptions)

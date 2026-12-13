@@ -382,3 +382,18 @@
     railroad_benefits: 12_000
   output:
     hi_ccap_countable_income: 1_000
+
+- name: Case 18, Hawaii excludes the railroad back payment and death benefit.
+  # HAR 17-798.3-11(5) excludes nonrecurring lump sum payments; 17-798.3-2 defines
+  # them as income not normally repeated or a cumulative amount.
+  # Gross: 12,000 recurring + 6,000 retroactive award + 2,400 death payment = 20,400.
+  # Countable annual: 20,400 - 6,000 - 2,400 = 12,000; monthly: 12,000 / 12 = 1,000.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    railroad_benefits: 20_400
+    railroad_benefits_retroactive_lump_sum: 6_000
+    railroad_benefits_nonretroactive_lump_sum: 2_400
+  output:
+    hi_ccap_countable_income: 1_000

@@ -9,7 +9,7 @@ values:
     - rental_income
     # Unearned income (Rule §2.C.4)
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     - pension_income
     - retirement_distributions
     - disability_benefits
@@ -31,5 +31,7 @@ metadata:
   period: year
   label: Maine CCAP countable income sources
   reference:
+    - title: 10-148 C.M.R. Chapter 6 §2.C.5(o)
+      href: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=19
     - title: "10-148 C.M.R. Chapter 6 §2.C.3-4 #page 13-16"
       href: https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=13

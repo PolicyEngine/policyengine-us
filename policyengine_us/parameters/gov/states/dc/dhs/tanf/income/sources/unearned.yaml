@@ -14,7 +14,8 @@ values:
     # D.C. Code 4-205.05(4) counts District and federal public assistance payments
     - general_assistance
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    # Section 4-205.33(b) counts nonrecurring and retroactive railroad payments for TANF.
+    - railroad_benefits
 
 metadata:
   unit: list
@@ -23,3 +24,7 @@ metadata:
   reference:
     - title: Code of the District of Columbia | § 4205.05. Definitions. (4)
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05#(4)
+    - title: D.C. Code § 4-205.30(2), definition of lump-sum payment
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.30
+    - title: D.C. Code § 4-205.33(b), treatment of TANF lump-sum payments
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.33

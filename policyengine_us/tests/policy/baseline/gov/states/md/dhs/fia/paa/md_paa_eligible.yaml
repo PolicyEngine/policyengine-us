@@ -1,10 +1,9 @@
 # Tests for md_paa_eligible variable.
 # Eligibility requires:
 #   - state_code = MD (defined_for filter)
-#   - ssi > 0 OR social_security_disability > 0 OR (oasi > 0 AND aged/blind/
-#     disabled) OR (railroad_benefits > 0 AND
-#     md_paa_receives_qualifying_railroad_annuity) OR pending §300.5
-#     application (federal cash benefit per COMAR 07.03.07.03(A)(2))
+#   - SSI or SSDI receipt, a qualifying railroad annuity, or SSI
+#     categorical status with other OASDI receipt or a pending federal
+#     benefit application (COMAR 07.03.07.03(A)(2) and (G)(1))
 #   - ssi_countable_resources <= $2,000 (parity with federal SSI per
 #     PAA Manual §500)
 #   - md_paa_living_arrangement != NONE (PAA Manual §300.3, §300.4)
@@ -556,7 +555,7 @@
   output:
     md_paa_eligible: true
 
-- name: Maryland PAA January qualification
+- name: Case 26, railroad qualification applies in the month reported.
   # $12,000 / 12 = $1,000 each month. Only January's payment qualifies.
   period: 2026-01
   input:
@@ -572,3 +571,24 @@
     md_paa_living_arrangement: CARE_HOME_LEVEL_B
   output:
     md_paa_eligible: {2026-01: true, 2026-02: false}
+
+- name: Case 27, an age-based railroad recipient below SSI age receives the full PAA gap.
+  period: 2025-01
+  input:
+    state_code: MD
+    age: 60
+    immigration_status: CITIZEN
+    is_blind: false
+    meets_ssi_disability_criteria: false
+    ssi: 0
+    receives_ssi: false
+    social_security: 0
+    railroad_benefits: 6_000
+    md_paa_receives_qualifying_railroad_annuity: true
+    ssi_countable_resources: 500
+    md_paa_living_arrangement: CARE_HOME_LEVEL_B
+  output:
+    md_paa_eligible: true
+    md_paa_imputed_federal_ssi: 0
+    # $875 provider rate + $102 allowance - ($500 annuity - $20 exclusion).
+    md_paa: 497

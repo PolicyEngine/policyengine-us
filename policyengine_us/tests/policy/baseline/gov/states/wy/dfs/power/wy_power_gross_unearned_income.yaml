@@ -74,7 +74,7 @@
   output:
     wy_power_gross_unearned_income: 1_000
 
-- name: Wyoming POWER excludes a retroactive railroad lump sum from income and counts the cash in resources.
+- name: Case 9, Wyoming POWER excludes a retroactive railroad lump sum from income and counts the cash in resources.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -86,7 +86,7 @@
     wy_power_gross_unearned_income: 0
     wy_power_resources_eligible: false
 
-- name: Wyoming POWER excludes a railroad lump-sum death payment.
+- name: Case 10, Wyoming POWER excludes a railroad lump-sum death payment.
   period: 2026-01
   absolute_error_margin: 0.01
   input:

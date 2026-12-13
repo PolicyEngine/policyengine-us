@@ -9,8 +9,12 @@ class wi_shares_countable_railroad_benefits(Variable):
     unit = USD
     label = "Railroad benefits counted by Wisconsin Shares"
     defined_for = StateCode.WI
-    reference = "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=63"
+    reference = (
+        # PDF pages 59, 63
+        "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=59",
+    )
 
     def formula(person, period, parameters):
         recurring, _, received = railroad_benefits_by_receipt_month(person, period)
-        return recurring + received
+        withheld = person("railroad_benefits_overpayment_withheld", period)
+        return max_(recurring + received - max_(withheld, 0), 0)

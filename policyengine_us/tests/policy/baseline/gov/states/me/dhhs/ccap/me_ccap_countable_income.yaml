@@ -7,3 +7,12 @@
     railroad_benefits: 12_000
   output:
     me_ccap_countable_income: 1_000
+
+- name: Case 2, Maine excludes retroactive railroad back pay for a prior eligibility period.
+  period: 2026-01
+  input:
+    state_code: ME
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    me_ccap_countable_income: 1_000

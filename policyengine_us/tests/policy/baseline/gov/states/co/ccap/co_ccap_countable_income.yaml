@@ -8,7 +8,7 @@
   output:
     co_ccap_countable_income: 1_000
 
-- name: Colorado CCAP receipt or average
+- name: Case 2, Colorado uses the more favorable budget for a dated railroad award.
   # January budget: min($12,000 received, $12,000 / 12) = $1,000.
   # February budget: min($0 received, $1,000 average) = $0.
   period: 2026-01

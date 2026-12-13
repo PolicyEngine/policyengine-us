@@ -19,7 +19,7 @@
   output:
     dc_ccsp_countable_income: 500
 
-- name: A negative railroad disability component does not create DC CCSP income.
+- name: Case 3, A negative railroad disability component does not create DC CCSP income.
   period: 2026-01
   input:
     state_code: DC
@@ -28,7 +28,7 @@
   output:
     dc_ccsp_countable_income: 0
 
-- name: DC CCSP floors a negative railroad total at zero.
+- name: Case 4, DC CCSP floors a negative railroad total at zero.
   period: 2026-01
   input:
     state_code: DC
@@ -37,7 +37,7 @@
   output:
     dc_ccsp_countable_income: 0
 
-- name: DC CCSP excludes a nonrecurrent railroad award.
+- name: Case 5, DC CCSP excludes a nonrecurrent railroad award.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -47,7 +47,7 @@
   output:
     dc_ccsp_countable_income: 0
 
-- name: DC CCSP deducts disjoint disability and nonrecurrent railroad payments.
+- name: Case 6, DC CCSP deducts disjoint disability and nonrecurrent railroad payments.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -58,7 +58,7 @@
   output:
     dc_ccsp_countable_income: 500
 
-- name: A negative nonrecurrent railroad payment adds no DC CCSP income.
+- name: Case 7, A negative nonrecurrent railroad payment adds no DC CCSP income.
   period: 2026-01
   input:
     state_code: DC
@@ -67,7 +67,7 @@
   output:
     dc_ccsp_countable_income: 0
 
-- name: DC CCSP deducts a nonrecurrent railroad award only in the year received.
+- name: Case 8, DC CCSP deducts a nonrecurrent railroad award only in the year received.
   period: 2027-01
   absolute_error_margin: 0.01
   input:
@@ -90,7 +90,7 @@
       2026-01: 0
       2027-01: 1_000
 
-- name: DC CCSP does not project a one-time railroad award.
+- name: Case 9, DC CCSP does not project a one-time railroad award.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -113,7 +113,7 @@
       2026-01: 0
       2027-01: 0
 
-- name: DC CCSP prior-year retroactive disability award
+- name: Case 10, DC CCSP excludes prior-year retroactive disability from projection.
   # The same $12,000 is a disability and retroactive award. $12,000 - $12,000 = $0. Only the $0 countable base can project.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -125,7 +125,7 @@
   output:
     dc_ccsp_countable_income: {2026-01: 0, 2027-01: 0}
 
-- name: DC CCSP deducts continuing railroad disability from a projected split total once.
+- name: Case 11, DC CCSP deducts continuing railroad disability from a projected split total once.
   # ($18,000 - $6,000) / 12 = $1,000. SSA projects this to $1,036.19 in 2027.
   reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
   period: 2026-01
@@ -136,3 +136,14 @@
     railroad_disability_benefits: {2026: 6_000}
   output:
     dc_ccsp_countable_income: {2026-01: 1_000, 2027-01: 1_036.19}
+
+- name: Case 12, DC CCSP projects the countable share of the split railroad annuity.
+  reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: DC, 2025: DC}
+    test_railroad_annuity_part: {2024: 18_000}
+    railroad_disability_benefits: {2024: 6_000}
+  output:
+    dc_ccsp_countable_income: {2024-01: 1_000, 2025-01: 1_024.87}

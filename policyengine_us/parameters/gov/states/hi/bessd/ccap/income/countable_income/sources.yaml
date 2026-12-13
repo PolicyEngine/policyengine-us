@@ -9,7 +9,7 @@ values:
     - social_security_survivors
     # HAR 17-798.3-10(b)(2)(A) counts railroad retirement insurance checks
     # from the U.S. government, prior to deductions for medical insurance.
-    - railroad_benefits
+    - railroad_benefits_excluding_retroactive_lump_sum
     # Recurring SSI is countable; HAR 17-798.2-11(5)(B) excludes only
     # retroactive lump-sum SSI, not recurring monthly SSI payments.
     - ssi
@@ -52,6 +52,8 @@ metadata:
   period: year
   label: Hawaii CCAP countable income sources
   reference:
+    - title: "HAR 17-798.3-11(5)"
+      href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=30
     - title: "HAR 17-798.3-10(b)(11) and 17-798.3-11 #page 27,29"
       href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=27
     - title: HAR 17-798.3-10(b)(11), Hawaii public assistance payments

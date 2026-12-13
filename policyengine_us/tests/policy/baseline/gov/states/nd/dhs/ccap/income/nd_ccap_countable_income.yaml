@@ -179,7 +179,7 @@
     nd_ccap_gross_income: 1_000
     nd_ccap_countable_income: 1_000
 
-- name: North Dakota CCAP excludes retroactive railroad lump sums from countable income.
+- name: Case 9, North Dakota CCAP excludes retroactive railroad lump sums from countable income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -204,7 +204,7 @@
     nd_ccap_gross_income: 0
     nd_ccap_countable_income: 0
 
-- name: North Dakota CCAP excludes a railroad lump-sum death payment.
+- name: Case 10, North Dakota CCAP excludes a railroad lump-sum death payment.
   period: 2026-01
   absolute_error_margin: 0.01
   input:

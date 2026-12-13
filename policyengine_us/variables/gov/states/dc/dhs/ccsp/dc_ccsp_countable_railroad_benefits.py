@@ -33,6 +33,10 @@ class dc_ccsp_countable_railroad_benefits(Variable):
             nonrecurrent,
             prior_year_components=("railroad_disability_benefits",),
         )
+        simulation = person.simulation
+        holder = simulation.get_holder("railroad_disability_benefits")
+        if period not in holder.get_input_periods(simulation.branch_name):
+            return after_disability
         disability = max_(person("railroad_disability_benefits", period), 0)
         # Use the larger of the projected and currently reported disability shares.
         return min_(after_disability, max_(regular - disability, 0))

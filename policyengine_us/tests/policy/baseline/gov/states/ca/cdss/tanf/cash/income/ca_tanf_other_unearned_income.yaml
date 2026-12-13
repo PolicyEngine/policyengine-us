@@ -20,7 +20,7 @@
     ca_tanf_other_unearned_income: 0
     ca_tanf_resources: 7_000
 
-- name: CalWORKs deducts a retroactive railroad award only in the year received.
+- name: Case 3, CalWORKs deducts a retroactive railroad award only in the year received.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -43,7 +43,7 @@
       2026: 0
       2027: 12_000
 
-- name: CalWORKs excludes a railroad lump-sum death payment.
+- name: Case 4, CalWORKs excludes a railroad lump-sum death payment.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -53,7 +53,7 @@
   output:
     ca_tanf_other_unearned_income: 0
 
-- name: CalWORKs does not project a one-time railroad award.
+- name: Case 5, CalWORKs projects no income from a one-time railroad award.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -76,7 +76,7 @@
       2026: 0
       2027: 0
 
-- name: CalWORKs uprates only the recurring part of a mixed railroad award.
+- name: Case 6, CalWORKs uprates only the recurring part of a mixed railroad award.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -99,7 +99,7 @@
       2026: 12_000
       2027: 12_374.06
 
-- name: CalWORKs does not project an award entered as part of a split railroad total.
+- name: Case 7, CalWORKs projects no one-time award from a split railroad total.
   # ($12,000 part - $12,000 retroactive) = $0. The recurring share uprates to $0.
   reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
   period: 2026
@@ -111,7 +111,7 @@
   output:
     ca_tanf_other_unearned_income: {2026: 0, 2027: 0}
 
-- name: CalWORKs preserves recurring direct totals when the total can also be derived.
+- name: Case 8, CalWORKs preserves a directly reported recurring railroad total.
   # ($18,000 - $6,000) * the 1.031171663 per-capita factor = $12,374.06.
   reforms: policyengine_us.tests.policy.baseline.gov.states.ca.cdss.tanf.cash.income.split_railroad_income.split_railroad_income
   period: 2026

@@ -1,9 +1,5 @@
-from policyengine_core.model_api import ADD, YEAR, max_, min_, where
+from policyengine_core.model_api import MONTH, YEAR, max_, min_, where
 from policyengine_core.parameters import get_parameter
-from policyengine_core.simulations.simulation import (
-    _latest_input_key,
-    _uprating_index_value,
-)
 
 from policyengine_us.tools.default_uprating import DEFAULT_DOLLAR_INPUT_UPRATING
 from policyengine_us.tools.per_capita_uprating import per_capita_path
@@ -11,8 +7,12 @@ from policyengine_us.tools.per_capita_uprating import per_capita_path
 
 def _source_period(holder, period, branch):
     inputs = holder.get_input_periods(branch)
+    if not inputs:
+        return None
     if period in inputs:
         return period
+    from policyengine_core.simulations.simulation import _latest_input_key
+
     # Core uprates from an earlier annual input before trying carryover.
     return max(
         (candidate for candidate in inputs if candidate.start <= period.start),
@@ -69,6 +69,8 @@ def railroad_benefits_after_one_time_exclusions(
 
         # A historical direct total remains usable when no split input is
         # available. Project its recurring share on the gross input's index.
+        from policyengine_core.simulations.simulation import _uprating_index_value
+
         index = get_parameter(
             simulation.tax_benefit_system.parameters,
             per_capita_path(DEFAULT_DOLLAR_INPUT_UPRATING),
@@ -83,19 +85,21 @@ def railroad_benefits_after_one_time_exclusions(
     return max_(gross * share, 0)
 
 
-def railroad_benefits_by_receipt_month(person, period):
+def railroad_benefits_by_receipt_month(person, period, *, spread_undated=True):
     year = period.this_year
     gross = max_(person("railroad_benefits", year), 0)
     reported_awards = max_(
         person("railroad_benefits_retroactive_lump_sum", year), 0
     ) + max_(person("railroad_benefits_nonretroactive_lump_sum", year), 0)
     awards = min_(gross, reported_awards)
-    dated_total = person("railroad_benefits_lump_sum_received", year, options=[ADD])
-    dated_total = max_(dated_total, 0)
+    dated_total = sum(
+        max_(person("railroad_benefits_lump_sum_received", month), 0)
+        for month in year.get_subperiods(MONTH)
+    )
     assigned = min_(dated_total, awards)
     dated_month = max_(person("railroad_benefits_lump_sum_received", period), 0)
-    received = (awards - assigned) / 12 + dated_month * assigned / where(
-        dated_total > 0, dated_total, 1
-    )
+    received = dated_month * assigned / where(dated_total > 0, dated_total, 1)
+    if spread_undated:
+        received = received + (awards - assigned) / 12
     recurring = person("railroad_benefits_excluding_retroactive_lump_sum", year) / 12
     return recurring, awards / 12, received

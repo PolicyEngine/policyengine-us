@@ -51,6 +51,11 @@ Invariants:
   The scan covers static attributes through the first call in a chain and
   literal path strings. Function arguments, dynamic lookups, other assignment
   forms and loop-carried bindings fall outside alias resolution.
+
+For a new Social Security reader, add the applicable railroad income or
+document the reason for its exclusion in NO_RAILROAD_INCOME. Record new gaps
+in federal sources that state or county programs use in FEDERAL_GAPS.
+Whichever of #10764, #10696 and #10722 merges last updates FEDERAL_GAPS.
 """
 
 import ast
@@ -83,7 +88,7 @@ PROGRAMS = [
     ("CO", "co_tanf_countable_gross_unearned_income", "9 CCR 2503-6 3.605"),
     ("CT", "ct_c4k_countable_income", "RCSA 17b-749 definitions"),
     ("DC", "dc_ccsp_countable_income", "CCSP policy manual 2.5.2–2.5.3"),
-    ("DC", "dc_tanf_gross_unearned_income", "D.C. Code 4-205.05"),
+    ("DC", "dc_tanf_gross_unearned_income", "D.C. Code 4-205.05 and 4-205.33(b)"),
     ("DE", "de_poc_countable_income", "16 Del. Admin. Code 11003"),
     ("FL", "fl_sr_countable_income", "Fla. Admin. Code 6M-4.200"),
     ("GA", "ga_caps_countable_income", "CAPS policy manual"),
@@ -109,7 +114,7 @@ PROGRAMS = [
     ("MS", "ms_ccpp_countable_income", "CCPP policy manual"),
     ("MT", "mt_tanf_gross_unearned_income_person", "TANF manual 501-1"),
     ("MT", "mt_ccap_countable_income", "Child care manual CC 2-6"),
-    ("NC", "nc_lieap_gross_income_person", "EP-300 300.09 and FNS 300.01 B"),
+    ("NC", "nc_lieap_gross_income_person", "EP-300 300.09 and FNS 300.01 B and C"),
     ("NC", "nc_tanf_countable_gross_unearned_income", "WF-114"),
     ("ND", "nd_tanf_gross_unearned_income", "Manual 400-19-55-20-15"),
     ("ND", "nd_ccap_gross_income", "NDAC 75-02-01.3-08"),
@@ -264,6 +269,16 @@ def test_railroad_benefits_count_as_received(state, variable, rule, amount):
     assert change == pytest.approx(received(variable, amount), abs=0.05), rule
 
 
+def test_railroad_benefits_without_lump_sums_match_entered_and_uprated_gross():
+    simulation = Simulation(situation=household("TX", {"railroad_benefits": 12_000}))
+    entered = simulation.calculate("railroad_benefits", YEAR)[0]
+    uprated = simulation.calculate("railroad_benefits", YEAR + 1)[0]
+    assert entered == 12_000
+    assert uprated > entered
+    for year, gross in ((YEAR, entered), (YEAR + 1, uprated)):
+        assert simulation.calculate(WITHOUT_LUMP_SUMS, year)[0] == pytest.approx(gross)
+
+
 # R2 compares pensions wherever a program counts them directly or through
 # another total. The programs below omit pension income in the tested total.
 NO_PENSION_LINE = {
@@ -295,19 +310,18 @@ SOCIAL_SECURITY = {
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    "taxable_social_security",
     "tax_exempt_social_security",
 }
-R3_SOCIAL_SECURITY = SOCIAL_SECURITY | {"taxable_social_security"}
 
 # Each railroad amount and the dollars it holds: the filers' taxable tier 1
 # social security equivalent benefits, a dependent's taxable tier 1 benefits,
 # the tax-free tier 1 benefits, and the taxable and tax-free rest of the annuity.
 # PolicyEngine/policyengine-us#10696 splits railroad_benefits into the tier 1
 # amount and the two parts of the rest, and defines the tax amounts. A
-# dependent's own return taxes the dependent's tier 1 benefits, and the tax unit's
-# tax-free tier 1 amount takes out only the filers' taxable part, so it holds a
-# dependent's taxable tier 1 dollars too. PolicyEngine/policyengine-us#10722 adds
-# the filers' tax-free tier 1 amount, which leaves dependents out.
+# dependent's own return taxes the dependent's tier 1 benefits. The tax unit's
+# tax-free tier 1 amount holds the head's and spouse's benefits and leaves
+# dependents out.
 TIER_1_TAXABLE = "taxable_railroad_social_security_equivalent_benefits"
 TIER_1_DEPENDENT = "dependent_taxable_railroad_social_security_equivalent_benefits"
 TIER_1_TAX_FREE = "tax_exempt_railroad_social_security_equivalent_benefits"
@@ -333,6 +347,8 @@ RAILROAD_DOLLARS = {
     "railroad_benefits_overpayment_withheld": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_disability_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "il_tanf_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "mi_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
+    "nv_ccdp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_benefits_medicare_premium_withheld": TIER_1
     | {REST_TAXABLE, REST_TAX_FREE},
     "nc_tanf_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -349,10 +365,9 @@ RAILROAD_DOLLARS = {
     },
     "taxable_railroad_benefits": {TIER_1_TAXABLE, REST_TAXABLE},
     "tax_unit_taxable_railroad_social_security_equivalent_benefits": {TIER_1_TAXABLE},
-    "filer_tax_exempt_railroad_social_security_equivalent_benefits": {TIER_1_TAX_FREE},
     TIER_1_TAXABLE: {TIER_1_TAXABLE},
     TIER_1_DEPENDENT: {TIER_1_DEPENDENT},
-    TIER_1_TAX_FREE: {TIER_1_TAX_FREE, TIER_1_DEPENDENT},
+    TIER_1_TAX_FREE: {TIER_1_TAX_FREE},
     REST_TAXABLE: {REST_TAXABLE},
     REST_TAX_FREE: {REST_TAX_FREE},
 }
@@ -372,7 +387,9 @@ RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
 ALL_PAYMENT_KINDS = {"recurring", "retroactive", "nonretroactive"}
 RAILROAD_PAYMENT_KINDS = {
     WITHOUT_LUMP_SUMS: {"recurring"},
+    "mi_ccap_countable_railroad_benefits": {"recurring"},
     "tx_ccs_countable_railroad_benefits": {"recurring"},
+    "wy_ccap_countable_railroad_benefits": {"recurring"},
     RETROACTIVE: {"retroactive"},
     NONRETROACTIVE: {"nonretroactive"},
     RECEIPT_MONTH_LUMP_SUM: {"retroactive", "nonretroactive"},
@@ -404,6 +421,11 @@ _STATE_CODE = "variables/gov/states/"
 # variable whose formula reads Social Security directly and takes railroad benefits
 # from a list passes through ALREADY_COUNTED instead.
 NO_RAILROAD_INCOME = {
+    _STATE_CODE + "md/dhs/fia/paa/md_paa_imputed_federal_ssi.py": (
+        "SSDI receipt establishes SSI disability status. Under 42 U.S.C. "
+        "1382c(a)(1), an age-based railroad annuity before age 65 does not "
+        "establish SSI categorical eligibility."
+    ),
     _COUNTY + "cc/general_assistance/countable_income/sources.yaml": UNRESOLVED,
     _COUNTY + "riv/general_relief/income/sources/unearned.yaml": UNRESOLVED,
     _STATES + "ca/cdss/tanf/cash/income/sources/db_unearned.yaml": DISABILITY_ONLY,
@@ -424,9 +446,8 @@ NO_RAILROAD_INCOME = {
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
     # RCW 84.36.383(7)(g) counts Social Security and railroad retirement benefits
-    # that AGI leaves out. The tax-free railroad amounts come with the federal
-    # treatment in PolicyEngine/policyengine-us#10696, and
-    # PolicyEngine/policyengine-us#10722 adds them to this list.
+    # that AGI leaves out. PolicyEngine/policyengine-us#10696 splits out the
+    # tax-free railroad amounts and adds them to this list.
     _STATES + "wa/dor/property_tax_exemption/senior_disabled/income/sources.yaml": (
         "Main has no tax-free railroad amount for this list to add."
     ),
@@ -522,7 +543,7 @@ def reads_without_railroad(path, text, *, exempt_method=None):
         scopes = parameter_lists(text)
     else:
         scopes = code_scopes(text, exempt_method)
-    return any(lacks_railroad(names, R3_SOCIAL_SECURITY) for names in scopes)
+    return any(lacks_railroad(names) for names in scopes)
 
 
 def r1_formula(variable_name):

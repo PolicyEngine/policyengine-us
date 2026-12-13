@@ -180,3 +180,22 @@
   output:
     # 500_000 + 40_000 + 60_000 = 600_000; no child support paid
     nv_ccdp_countable_income: 600_000
+
+- name: Nevada exempts a railroad lump sum of $5,000.
+  period: 2026
+  input:
+    state_code: NV
+    railroad_benefits: 17_000
+    railroad_benefits_retroactive_lump_sum: 5_000
+  output:
+    nv_ccdp_countable_income: 12_000
+
+- name: Nevada counts the part of a railroad lump sum above $5,000.
+  period: 2026
+  input:
+    state_code: NV
+    railroad_benefits: 20_000
+    railroad_benefits_retroactive_lump_sum: 8_000
+  output:
+    # $12,000 recurring plus $3,000 excess, or $1,250 per month for 12 months.
+    nv_ccdp_countable_income: 15_000

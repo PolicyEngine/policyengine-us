@@ -1,5 +1,5 @@
 
-- name: New Hampshire scholarship three generations
+- name: Case 1, New Hampshire excludes the grandparent's annuity in a three-generation household.
   # ($12,000 parent wages + $0 of the grandparent's annuity) / 12 = $1,000.
   period: 2026-01
   input:
@@ -15,3 +15,78 @@
       household: {members: [parent, grandparent, child], state_code: NH}
   output:
     nh_ccap_countable_income: 1000
+
+- name: Case 2, New Hampshire counts the mother's annuity when parent links show two generations.
+  period: 2026-01
+  input:
+    people:
+      filer: {person_id: 2, parent_1_id: 1, age: 32, employment_income: 24_000}
+      sibling: {person_id: 3, parent_1_id: 1, age: 5}
+      mother:
+        person_id: 1
+        age: 54
+        is_parent_of_filer_or_spouse: true
+        railroad_benefits: 12_000
+    tax_units:
+      tax_unit: {members: [filer, sibling, mother]}
+    spm_units:
+      spm_unit: {members: [filer, sibling, mother]}
+    households:
+      household: {members: [filer, sibling, mother], state_code: NH}
+  output:
+    nh_ccap_countable_income: 3_000
+
+- name: Case 3, New Hampshire excludes a grandparent's annuity when parent links show three generations.
+  period: 2026-01
+  input:
+    people:
+      parent: {person_id: 2, parent_1_id: 1, age: 40, employment_income: 12_000}
+      child: {person_id: 3, parent_1_id: 2, age: 4}
+      grandparent: {person_id: 1, age: 70, railroad_benefits: 12_000}
+    tax_units:
+      tax_unit: {members: [parent, child, grandparent]}
+    spm_units:
+      spm_unit: {members: [parent, child, grandparent]}
+    households:
+      household: {members: [parent, child, grandparent], state_code: NH}
+  output:
+    nh_ccap_countable_income: 1_000
+
+- name: Case 4, New Hampshire infers three generations from the filer's parent and grandparent.
+  period: 2026-01
+  input:
+    people:
+      filer: {age: 19, employment_income: 12_000}
+      parent: {age: 40, is_parent_of_filer_or_spouse: true, railroad_benefits: 6_000}
+      grandparent: {age: 70, is_grandparent_of_filer_or_spouse: true, railroad_benefits: 12_000}
+    tax_units:
+      tax_unit: {members: [filer, parent, grandparent]}
+    spm_units:
+      spm_unit: {members: [filer, parent, grandparent]}
+    households:
+      household: {members: [filer, parent, grandparent], state_code: NH}
+  output:
+    # The filer's wages and parent's annuity count. The grandparent's annuity is excluded.
+    nh_ccap_countable_income: 1_500
+
+- name: Case 5, New Hampshire infers three generations when only the filer's parent is linked.
+  period: 2026-01
+  input:
+    people:
+      filer: {person_id: 2, parent_1_id: 1, age: 32, employment_income: 24_000}
+      child: {person_id: 3, age: 4}
+      grandparent:
+        person_id: 1
+        age: 60
+        is_parent_of_filer_or_spouse: true
+        railroad_benefits: 12_000
+    tax_units:
+      tax_unit: {members: [filer, child, grandparent]}
+    spm_units:
+      spm_unit: {members: [filer, child, grandparent]}
+    households:
+      household: {members: [filer, child, grandparent], state_code: NH}
+  output:
+    # No id says whose child the minor is, so the tax unit's relationships
+    # decide, and the filer's parent is a grandparent: 24,000 / 12 = 2,000.
+    nh_ccap_countable_income: 2_000
