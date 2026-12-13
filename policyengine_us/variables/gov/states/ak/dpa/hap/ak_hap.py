@@ -14,8 +14,8 @@ class ak_hap(Variable):
         "http://dpaweb.hss.state.ak.us/manuals/HAP/3002/3002-1_households.htm",
         "http://dpaweb.hss.state.ak.us/manuals/HAP/3004/3004-5_grant_computation.htm",
         "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.44.010&secEnd=7.44.9001",
-        "https://www.law.cornell.edu/cfr/text/24/965.502",
-        "https://www.law.cornell.edu/cfr/text/24/982.517",
+        "https://www.ecfr.gov/current/title-24/section-965.502",
+        "https://www.ecfr.gov/current/title-24/section-982.517",
     )
     defined_for = StateCode.AK
 

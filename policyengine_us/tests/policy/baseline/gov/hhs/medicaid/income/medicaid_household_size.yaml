@@ -1,8 +1,8 @@
 # Medicaid MAGI household size (42 CFR 435.603(b) and (f)). A pregnant person
 # counts herself plus her expected children in her own household. In another
-# member's household she counts as the state elects (S10 of each state plan):
-# California and New Jersey count her expected children too; states not yet
-# researched count her as one person. See medicaid_household_pregnancies.
+# member's household she counts as the state elects on page S10 of its state
+# plan: herself, herself plus one, or herself plus her expected children. See
+# medicaid_household_pregnancies.
 - name: Case 1, Kansas joint filers with one child count the pregnancy only in the pregnant member's household.
   period: 2025
   input:
