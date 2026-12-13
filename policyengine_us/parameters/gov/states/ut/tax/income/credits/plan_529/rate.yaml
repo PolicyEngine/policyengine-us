@@ -1,4 +1,6 @@
 description: Utah applies this tax credit rate to eligible 529 plan contributions.
+# Section 59-10-1017(2)(b) requires this rate to match Utah's income tax
+# rate under Section 59-10-104(2) (gov.states.ut.tax.income.rate).
 values:
   2022-01-01: 0.0485
   2023-01-01: 0.0465

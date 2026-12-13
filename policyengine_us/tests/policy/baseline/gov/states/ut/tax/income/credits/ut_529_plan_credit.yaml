@@ -133,3 +133,36 @@
   output:
     # 2_560 * 0.0445
     ut_529_plan_credit: 113.92
+
+- name: Case 13, 2022 qualifying surviving spouse above the individual cap.
+  period: 2022
+  input:
+    state_code: UT
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_130 * 0.0485 = 103.305
+    ut_529_plan_credit: 103.305
+
+- name: Case 14, 2023 qualifying surviving spouse above the individual cap.
+  period: 2023
+  input:
+    state_code: UT
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_290 * 0.0465 = 106.485
+    ut_529_plan_credit: 106.485
+
+- name: Case 15, 2024 qualifying surviving spouse above the individual cap.
+  period: 2024
+  input:
+    state_code: UT
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # 2_410 * 0.0455 = 109.655
+    ut_529_plan_credit: 109.655
