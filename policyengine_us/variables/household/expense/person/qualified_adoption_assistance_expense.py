@@ -8,7 +8,7 @@ class qualified_adoption_assistance_expense(Variable):
     unit = USD
     definition_period = YEAR
     documentation = "Qualified adoption expense (as defined in 26 U.S. Code § 23(d)) made pursuant to an adoption assistance program."
-    reference = "https://www.law.cornell.edu/uscode/text/26/23#d"
+    reference = "https://uscode.house.gov/us/usc/t26/s23/#d"
 
     # Note that this is an above-the-line deduction. There is more
     # generous tax relief for qualified adoption expenses involving

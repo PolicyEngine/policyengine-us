@@ -1,0 +1,22 @@
+description: Delaware excludes this many initial weeks of each benefit year from payment under the Unemployment Insurance program.
+
+values:
+  # 79 Del. Laws c. 173, § 1 added a one-week waiting period to § 3315(5) for
+  # benefit years beginning January 1, 2014, and § 2 sunset it for benefit
+  # years beginning January 1, 2017. Section 3315(5)b. now reads
+  # "[Repealed.]" and Chapter 33 holds no waiting period. The 2004 value marks
+  # the start of the § 3313(k) formula; § 3315(5) had no waiting period before
+  # the 2013 act.
+  2004-01-01: 0
+  2014-01-01: 1
+  2017-01-01: 0
+
+metadata:
+  unit: week
+  period: year
+  label: Delaware UI waiting weeks
+  reference:
+    - title: 19 Del. C. § 3315(5)
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 79 Del. Laws c. 173, §§ 1-4
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=16195

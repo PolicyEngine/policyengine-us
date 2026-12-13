@@ -67,16 +67,16 @@ def _baseline_measurement_branch(simulation):
     simulation's own policy to them. ``simulation.baseline`` has the baseline
     policy, but its inputs need not be the simulation's:
 
-    - A branch shares its parent's baseline, and on policyengine-core before
-      #587 so does a clone, so their baseline holds the parent's inputs.
+    - A branch shares its parent's baseline, so that baseline holds the
+      parent's inputs.
     - A reform simulation's baseline is a branch taken while it was built,
       before this package moved ``employment_income`` and the other
       pre-response inputs to their ``_before_lsr`` variables, so a household
       baseline keeps them as overrides; later inputs never reach it.
 
     ``simulation.get_branch("baseline")``, used before, was worse: for a branch
-    or an early clone it made a new branch under the *reform* policy, so the
-    response was measured against the reform itself and came out zero.
+    it made a new branch under the *reform* policy, so the response was
+    measured against the reform itself and came out zero.
 
     So branch the simulation itself and give the branch a private copy of the
     baseline policy, as core does for a reform simulation's own baseline. Then
@@ -97,8 +97,11 @@ def _baseline_measurement_branch(simulation):
     branch.baseline = None
     # The copied holders were built for reform policy; its entities or
     # ETERNITY storage may differ from the baseline's, as after subsampling.
-    branch._drop_holders_built_for_another_policy()
+    # Binding drops the holders and inputs the baseline policy cannot use.
     branch._rebind_holders()
+    # The branch runs under another system than the simulation whose list of
+    # input variables it copied, so it keeps its own, as core's baseline does.
+    branch.input_variables = list(branch.input_variables)
     drop_inherited_values(branch)
     branch._isolate_parameter_tracing()
     # The policy copy's receipts list the counties the baseline read; record

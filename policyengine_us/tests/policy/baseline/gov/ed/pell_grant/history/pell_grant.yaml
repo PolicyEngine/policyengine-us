@@ -2,8 +2,9 @@
 # attends full time for a full academic year, and follows the regular award schedule
 # rather than the separate 2015-2016 eligible-career-pathway schedule.
 # Each annual model label Y represents award year Y-Y+1, beginning July 1 of Y.
-# These tests cover the maximum Scheduled Award, without additional year-round Pell.
-# The inputs supply a full nine-month EFC and full-time, full-year COA above the cap.
+# The first nine cases use a zero EFC and costs above the maximum Scheduled Award.
+# For positive EFCs, the model estimates the award under 20 USC 1070a(b)(2)-(4)
+# using the published limits, without the payment tables' EFC and cost midpoints.
 
 # Source: GEN-15-02, regular 2015-2016 maximum Scheduled Award.
 - name: Case 1, a regular full-time student reaches the AY 2015-2016 cap under model label 2015.
@@ -104,7 +105,7 @@
   output:
     pell_grant: 7_395
 
-- name: 2022 no award when EFC exceeds the maximum Pell award
+- name: Case 10, 2022 no award when the EFC exceeds the eligibility limit.
   period: 2022
   input:
     cost_of_attending_college: 20_000
@@ -114,9 +115,8 @@
     # GEN-22-04: 7,000 exceeds 6,206, so the award is 0.
     pell_grant: 0
 
-- name: 2022 Formula A EFC rounds down to the eligible limit
+- name: Case 11, 2022 Formula A rounds the student asset contribution down at the limit.
   period: 2022
-  absolute_error_margin: 0.001
   input:
     cost_of_attending_college: 20_000
     pell_grant_months_in_school: 9
@@ -127,15 +127,13 @@
     pell_grant_dependent_allowances: 7_040
     pell_grant_countable_assets: 1
   output:
-    # Income equals allowances. Raw EFC is 6,206 + 1 * 0.20 = 6,206.20.
-    # The 0.20 asset contribution rounds to 0 for eligibility, so the EFC is 6,206.
-    # (20,000 - 6,206.20) * 9/9 caps at 6,895.
-    pell_grant_efc: 6_206.20
-    pell_grant: 6_895
+    # 1 x 20% rounds to 0. The 6,895 - 6,206 = 689 estimate
+    # rises to the 692 minimum Scheduled Award (GEN-22-04).
+    pell_grant_efc: 6_206
+    pell_grant: 692
 
-- name: 2022 Formula A EFC rounds up above the eligible limit
+- name: Case 12, 2022 Formula A rounds the student asset contribution up above the limit.
   period: 2022
-  absolute_error_margin: 0.001
   input:
     cost_of_attending_college: 20_000
     pell_grant_months_in_school: 9
@@ -146,22 +144,21 @@
     pell_grant_dependent_allowances: 7_040
     pell_grant_countable_assets: 3
   output:
-    # Income equals allowances. Raw EFC is 6,206 + 3 * 0.20 = 6,206.60.
-    # The 0.60 asset contribution rounds to 1, so 6,206 + 1 exceeds the limit.
-    pell_grant_efc: 6_206.60
+    # 3 x 20% rounds to 1, so 6,206 + 1 exceeds the limit.
+    pell_grant_efc: 6_207
     pell_grant: 0
 
-- name: 2022 award at the whole-dollar EFC limit
+- name: Case 13, 2022 award at the whole-dollar EFC limit.
   period: 2022
   input:
     cost_of_attending_college: 20_000
     pell_grant_efc: 6_206
     pell_grant_months_in_school: 9
   output:
-    # GEN-22-04: 6,206 is eligible. (20,000 - 6,206) * 9/9 caps at 6,895.
-    pell_grant: 6_895
+    # GEN-22-04 sets the limit at 6,206 and the minimum at 692.
+    pell_grant: 692
 
-- name: 2022 no award immediately above the eligible EFC limit
+- name: Case 14, 2022 no award immediately above the eligible EFC limit.
   period: 2022
   input:
     cost_of_attending_college: 20_000
@@ -171,7 +168,7 @@
     # GEN-22-04: 6,206 + 1 is outside the eligible EFC range.
     pell_grant: 0
 
-- name: 2023 no award immediately above the eligible EFC limit
+- name: Case 15, 2023 no award immediately above the eligible EFC limit.
   period: 2023
   input:
     cost_of_attending_college: 20_000
@@ -181,31 +178,31 @@
     # GEN-23-02: 6,656 + 1 is outside the eligible EFC range.
     pell_grant: 0
 
-- name: 2022 cap applies separately to both students in a joint tax unit
+- name: Case 16, 2022 the cap applies separately to students in a joint tax unit.
   period: 2022
   input:
     people:
-      first:
+      person1:
         cost_of_attending_college: 6_895
         pell_grant_efc: 0
         pell_grant_months_in_school: 9
-      second:
+      person2:
         cost_of_attending_college: 10_000
         pell_grant_efc: 0
         pell_grant_months_in_school: 9
-      third:
+      person3:
         cost_of_attending_college: 10_000
         pell_grant_efc: 0
         pell_grant_months_in_school: 0
     tax_units:
       joint:
-        members: [first, second, third]
+        members: [person1, person2, person3]
         filing_status: JOINT
   output:
-    # The first two awards are min(COA, 6,895); the third is 10,000 * 0/9.
+    # The first two awards are min(COA, 6,895); the third attends for zero months.
     pell_grant: [6_895, 6_895, 0]
 
-- name: 2022 zero cost yields no award
+- name: Case 17, 2022 zero cost yields no award.
   period: 2022
   input:
     cost_of_attending_college: 0
@@ -216,9 +213,8 @@
     pell_grant: 0
 
 # The 2022–2023 EFC Formula Guide, pp. 7 and 10, rounds each contribution.
-- name: 2022 Formula A rounds 0.50 income up and 0.40 assets down
+- name: Case 18, 2022 Formula A rounds 0.50 income up and 0.40 assets down.
   period: 2022
-  absolute_error_margin: 0.001
   input:
     cost_of_attending_college: 20_000
     pell_grant_months_in_school: 9
@@ -230,13 +226,13 @@
     pell_grant_countable_assets: 2
   output:
     # (7,041 - 7,040) * 0.50 = 0.50 -> 1, and 2 * 0.20 = 0.40 -> 0.
-    # 6,205 + 1 + 0 = 6,206, so (20,000 - 6,205.90) * 9/9 caps at 6,895.
-    pell_grant_efc: 6_205.90
-    pell_grant: 6_895
+    # 6,205 + 1 + 0 = 6,206, eligible for the 692 minimum.
+    pell_grant_dependent_contribution: 1
+    pell_grant_efc: 6_206
+    pell_grant: 692
 
-- name: 2022 Formula A rounds 0.50 income and 0.60 assets up separately
+- name: Case 19, 2022 Formula A rounds 0.50 income and 0.60 assets up separately.
   period: 2022
-  absolute_error_margin: 0.001
   input:
     cost_of_attending_college: 20_000
     pell_grant_months_in_school: 9
@@ -249,20 +245,21 @@
   output:
     # (7,041 - 7,040) * 0.50 = 0.50 -> 1, and 3 * 0.20 = 0.60 -> 1.
     # 6,205 + 1 + 1 = 6,207, which exceeds the 6,206 eligibility limit.
-    pell_grant_efc: 6_206.10
+    pell_grant_dependent_contribution: 2
+    pell_grant_efc: 6_207
     pell_grant: 0
 
-- name: 2022 award with a supplied EFC just below the half-dollar boundary
+- name: Case 20, 2022 a supplied EFC just below the half-dollar boundary.
   period: 2022
   input:
     cost_of_attending_college: 20_000
     pell_grant_months_in_school: 9
     pell_grant_efc: 6_206.499
   output:
-    # 6,206.499 rounds to 6,206. (20,000 - 6,206.499) * 9/9 caps at 6,895.
-    pell_grant: 6_895
+    # 6,206.499 rounds to 6,206, eligible for the 692 minimum.
+    pell_grant: 692
 
-- name: 2022 no award with a supplied EFC at the half-dollar boundary
+- name: Case 21, 2022 a supplied EFC at the half-dollar boundary.
   period: 2022
   input:
     cost_of_attending_college: 20_000
@@ -272,9 +269,8 @@
     # 6,206.500 rounds to 6,207, above the 6,206 limit.
     pell_grant: 0
 
-- name: 2022 eligible Formula A award uses the unrounded EFC for sizing
+- name: Case 22, 2022 the same worksheet EFC determines eligibility and award size.
   period: 2022
-  absolute_error_margin: 0.001
   input:
     cost_of_attending_college: 7_200
     pell_grant_months_in_school: 9
@@ -285,13 +281,13 @@
     pell_grant_dependent_allowances: 7_040
     pell_grant_countable_assets: 1
   output:
-    # 6,206 + 0 + round(1 * 0.20) = 6,206 for eligibility.
-    # The simplified award is (7,200 - 6,206.20) * 9/9 = 993.80.
-    pell_grant: 993.80
+    # 6,206 + 0 + round(1 * 0.20) = 6,206. The remaining cost
+    # of 7,200 - 6,206 = 994 covers the 692 minimum.
+    pell_grant_efc: 6_206
+    pell_grant: 692
 
-- name: 2022 Formula A uses a supplied combined student contribution
+- name: Case 23, 2022 Formula A uses a supplied combined student contribution.
   period: 2022
-  absolute_error_margin: 0.001
   input:
     cost_of_attending_college: 20_000
     pell_grant_months_in_school: 9
@@ -304,5 +300,314 @@
     pell_grant_countable_assets: 0
   output:
     # The supplied 0.50 rounds to 1, so 6,206 + 1 exceeds the limit.
-    pell_grant_efc: 6_206.50
+    pell_grant_efc: 6_207
     pell_grant: 0
+
+# The 2022-2023 EFC Formula Guide, p. 10, line 44, floors income alone.
+- name: Case 24, income below allowances cannot reduce the parent contribution.
+  period: 2022
+  input: &dependent_student
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 8_000
+    pell_grant_dependent_available_income: 2_000
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 0
+    pell_grant_simplified_formula_applies: false
+  output:
+    # (2,000 - 7,040) x 50% = -2,520, so line 44 is zero.
+    pell_grant_dependent_contribution: 0
+    pell_grant_efc: 8_000
+    pell_grant: 0
+
+- name: Case 25, a student below the income allowance still contributes from assets.
+  period: 2022
+  input:
+    <<: *dependent_student
+    pell_grant_head_contribution: 6_206.40
+    pell_grant_dependent_available_income: 7_038
+    pell_grant_countable_assets: 7
+  output:
+    # 6,206 + 0 + round(7 x 20%) = 6,207.
+    pell_grant_dependent_contribution: 1
+    pell_grant_efc: 6_207
+    pell_grant: 0
+
+- name: Case 26, a supplied EFC overrides a higher parent contribution for both calculations.
+  period: 2022
+  input:
+    <<: *dependent_student
+    pell_grant_efc: 6_180.40
+  output:
+    # The supplied EFC rounds down to 6,180, so the award is 6,895 - 6,180.
+    pell_grant: 715
+
+- name: Case 27, high attendance costs do not erase the EFC reduction.
+  period: 2022
+  input:
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_efc: 3_000
+  output:
+    # 20 USC 1070a(b)(2)(A), 6,895 - 3,000 = 3,895.
+    pell_grant: 3_895
+
+- name: Case 28, a 2022 award between the 2022 and 2023 minimums.
+  period: 2022
+  input:
+    cost_of_attending_college: 6_900
+    pell_grant_months_in_school: 9
+    pell_grant_efc: 6_180
+  output:
+    # 6,895 - 6,180 = 715 exceeds 692 and fits within 720 of remaining cost.
+    pell_grant: 715
+
+- name: Case 29, the cost remaining at the EFC limit covers the 2022 minimum.
+  period: 2022
+  input:
+    cost_of_attending_college: 6_906
+    pell_grant_months_in_school: 9
+    pell_grant_efc: 6_206
+  output:
+    # 6,906 - 6,206 = 700 covers the 692 minimum.
+    pell_grant: 692
+
+# The EFC Formula Guide, pp. 7 and 9-10, rounds each intermediate result.
+- name: Case 30, Formula A rounds the parent asset contribution down before assessing income.
+  period: 2022
+  input: &parent_worksheet
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_dependents_in_college: 1
+    pell_grant_simplified_formula_applies: false
+    pell_grant_head_available_income: 10_020
+    pell_grant_head_assets: 4
+    pell_grant_dependent_available_income: 15_043
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 0
+  output:
+    # 4 x 12% rounds to 0. 10,020 x 22% rounds to 2,204.
+    # (15,043 - 7,040) x 50% rounds to 4,002.
+    pell_grant_contribution_from_assets: 0
+    pell_grant_head_contribution: 2_204
+    pell_grant_efc: 6_206
+    pell_grant: 692
+
+- name: Case 31, Formula A rounds the parent asset contribution up before assessing income.
+  period: 2022
+  input:
+    <<: *parent_worksheet
+    pell_grant_head_available_income: 10_006
+    pell_grant_head_assets: 5
+    pell_grant_dependent_available_income: 15_050
+    pell_grant_countable_assets: 2
+  output:
+    # 5 x 12% rounds to 1. 10,007 x 22% rounds to 2,202.
+    # (15,050 - 7,040) x 50% = 4,005 and 2 x 20% rounds to 0.
+    pell_grant_contribution_from_assets: 1
+    pell_grant_head_contribution: 2_202
+    pell_grant_efc: 6_207
+    pell_grant: 0
+
+- name: Case 32, Formula A rounds the total parent contribution before dividing it.
+  period: 2022
+  input:
+    <<: *parent_worksheet
+    pell_grant_head_assets: 5
+    pell_grant_dependents_in_college: 2
+    pell_grant_dependent_contribution: 0
+  output:
+    # 10,021 x 22% = 2,204.62 rounds to 2,205. Half rounds up to 1,103.
+    pell_grant_efc: 1_103
+    pell_grant: 5_792
+
+- name: Case 33, a negative parent amount cannot offset a student contribution.
+  period: 2022
+  input:
+    <<: *dependent_student
+    pell_grant_head_contribution: -750
+    pell_grant_dependent_contribution: 6_207
+  output:
+    # Formula A line 28 enters zero, leaving the student above the cutoff.
+    pell_grant_efc: 6_207
+    pell_grant: 0
+
+- name: Case 34, Formulas A, B and C round the head contribution at the half dollar.
+  period: 2022
+  input:
+    people:
+      person1: &head_boundary
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_formula: A
+        pell_grant_head_contribution: 6_206.40
+        pell_grant_dependent_contribution: 0
+      person2:
+        <<: *head_boundary
+        pell_grant_head_contribution: 6_206.50
+      person3:
+        <<: *head_boundary
+        pell_grant_formula: B
+      person4:
+        <<: *head_boundary
+        pell_grant_formula: B
+        pell_grant_head_contribution: 6_206.50
+      person5:
+        <<: *head_boundary
+        pell_grant_formula: C
+      person6:
+        <<: *head_boundary
+        pell_grant_formula: C
+        pell_grant_head_contribution: 6_206.50
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4, person5, person6]
+        pell_grant_primary_income: 70_000
+  output:
+    # In each pair only the first student stays at the GEN-22-04 limit.
+    pell_grant_efc: [6_206, 6_207, 6_206, 6_207, 6_206, 6_207]
+    pell_grant: [692, 0, 692, 0, 692, 0]
+
+- name: Case 35, invalid costs or months cannot produce a negative grant.
+  period: 2022
+  input:
+    people:
+      person1:
+        cost_of_attending_college: -1
+        pell_grant_efc: 0
+        pell_grant_months_in_school: 9
+      person2:
+        cost_of_attending_college: -1
+        pell_grant_efc: 6_207
+        pell_grant_months_in_school: 9
+      person3:
+        cost_of_attending_college: 10_000
+        pell_grant_efc: 0
+        pell_grant_months_in_school: -1
+  output:
+    pell_grant: [0, 0, 0]
+
+# In each pair, the first EFC is at the published ceiling and the second
+# is one dollar over. Maximum minus EFC falls below the minimum at each
+# ceiling, so the simplified estimate uses the year's minimum Scheduled Award.
+
+- name: Case 36, 2015 EFC limit and minimum award under GEN-15-02.
+  period: 2015
+  input:
+    people:
+      person1: &full_year
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_efc: 5_198
+      person2:
+        <<: *full_year
+        pell_grant_efc: 5_199
+  output:
+    pell_grant: [588, 0]
+
+- name: Case 37, 2016 EFC limit and minimum award under GEN-16-01.
+  period: 2016
+  input:
+    people:
+      person1:
+        <<: *full_year
+        pell_grant_efc: 5_234
+      person2:
+        <<: *full_year
+        pell_grant_efc: 5_235
+  output:
+    pell_grant: [590, 0]
+
+- name: Case 38, 2017 EFC limit and minimum award under GEN-16-19.
+  period: 2017
+  input:
+    people:
+      person1:
+        <<: *full_year
+        pell_grant_efc: 5_328
+      person2:
+        <<: *full_year
+        pell_grant_efc: 5_329
+  output:
+    pell_grant: [596, 0]
+
+- name: Case 39, 2018 EFC limit and minimum award under GEN-18-04.
+  period: 2018
+  input:
+    people:
+      person1:
+        <<: *full_year
+        pell_grant_efc: 5_486
+      person2:
+        <<: *full_year
+        pell_grant_efc: 5_487
+  output:
+    pell_grant: [650, 0]
+
+- name: Case 40, 2019 EFC limit and minimum award under GEN-19-01.
+  period: 2019
+  input:
+    people:
+      person1:
+        <<: *full_year
+        pell_grant_efc: 5_576
+      person2:
+        <<: *full_year
+        pell_grant_efc: 5_577
+  output:
+    pell_grant: [650, 0]
+
+- name: Case 41, 2020 EFC limit and minimum award under GEN-20-01.
+  period: 2020
+  input:
+    people:
+      person1:
+        <<: *full_year
+        pell_grant_efc: 5_711
+      person2:
+        <<: *full_year
+        pell_grant_efc: 5_712
+  output:
+    pell_grant: [639, 0]
+
+- name: Case 42, 2021 EFC limit and minimum award under GEN-21-01.
+  period: 2021
+  input:
+    people:
+      person1:
+        <<: *full_year
+        pell_grant_efc: 5_846
+      person2:
+        <<: *full_year
+        pell_grant_efc: 5_847
+  output:
+    pell_grant: [650, 0]
+
+- name: Case 43, the 2023 EFC limit leaves exactly the minimum in remaining costs.
+  period: 2023
+  input:
+    cost_of_attending_college: 7_406
+    pell_grant_months_in_school: 9
+    pell_grant_formula: B
+    pell_grant_head_contribution: 6_656.40
+  output:
+    # GEN-23-02 gives a 6,656 ceiling and 750 minimum. Under the simplified
+    # cost cap, 7,406 - 6,656 covers exactly that minimum.
+    pell_grant_efc: 6_656
+    pell_grant: 750
+
+- name: Case 44, negative discretionary assets cannot reduce parent available income.
+  period: 2022
+  input:
+    <<: *parent_worksheet
+    pell_grant_head_assets: -750
+  output:
+    # Formula A line 24 replaces -750 x 12% = -90 with zero.
+    # The parent and student still contribute 2,204 and 4,002 as in case 30.
+    pell_grant_contribution_from_assets: 0
+    pell_grant_efc: 6_206
+    pell_grant: 692

@@ -1,0 +1,10 @@
+description: The Department of Education denies a Pell Grant to students whose Student Aid Index equals or exceeds this multiple of the total maximum Pell Grant.
+values:
+  2026-01-01: 2
+metadata:
+  unit: /1
+  period: year
+  label: Pell Grant high Student Aid Index ineligibility multiple
+  reference:
+    - title: Pub. L. 119-21, section 83001(b) (20 U.S.C. 1070a(b)(1)(F))
+      href: https://www.law.cornell.edu/uscode/text/20/1070a

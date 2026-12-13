@@ -1,24 +1,33 @@
 from policyengine_us.model_api import *
 
 
-def dependent_contribution_components(person, period, parameters):
-    assets = person("pell_grant_countable_assets", period)
-    simplified = person("pell_grant_simplified_formula_applies", period)
-    income = person("pell_grant_dependent_available_income", period)
-    allowances = person("pell_grant_dependent_allowances", period)
-    p = parameters(period).gov.ed.pell_grant.dependent
-    adjusted_income = (income - allowances) * p.income_assessment_rate
-    adjusted_assets = assets * p.asset_assessment_rate * ~simplified
-    return adjusted_income, adjusted_assets
-
-
 class pell_grant_dependent_contribution(Variable):
     value_type = float
     entity = Person
     unit = USD
     label = "Pell Grant dependent contribution"
     definition_period = YEAR
+    reference = (
+        # PDF pages 7, 10
+        "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=7",
+        "https://www.law.cornell.edu/uscode/text/20/1087oo#g_1",
+        "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=14",
+    )
 
     def formula(person, period, parameters):
-        income, assets = dependent_contribution_components(person, period, parameters)
-        return income + assets
+        assets = person("pell_grant_countable_assets", period)
+        simplified = person("pell_grant_simplified_formula_applies", period)
+        income = person("pell_grant_dependent_available_income", period)
+        allowances = person("pell_grant_dependent_allowances", period)
+        p = parameters(period).gov.ed.pell_grant
+        # Only income has a floor (EFC line 44, SAI line 30).
+        income_contribution = max_(
+            (income - allowances) * p.dependent.income_assessment_rate,
+            p.dependent.min_income_contribution,
+        )
+        asset_contribution = assets * p.dependent.asset_assessment_rate * ~simplified
+        if not p.uses_sai:
+            # EFC line 51 adds the whole-dollar results of lines 44 and 50.
+            income_contribution = np.floor(income_contribution + 0.5)
+            asset_contribution = np.floor(asset_contribution + 0.5)
+        return income_contribution + asset_contribution

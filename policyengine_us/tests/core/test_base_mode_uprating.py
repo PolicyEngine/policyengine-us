@@ -20,8 +20,9 @@ level. These tests check, on the shipped parameter tree:
 (d) 26 U.S.C. 63(c)(2): the joint and surviving spouse standard deductions
     equal twice the single amount, and the separate amount the single
     amount, in every year;
-(e) a back-test of the amounts the IRS printed against each statute's
-    formula on the model's price series, with each departure pinned.
+(e) a back-test of the amounts the IRS and FNS printed against each
+    statute's formula on the model's price series, with each departure
+    pinned.
 
 The tests for each program's own index (test_uprating_extensions.py,
 test_hsa_contribution_limits.py,
@@ -34,7 +35,7 @@ import math
 import numbers
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Optional
+from typing import Optional, Union
 
 import pytest
 from hypothesis import given, settings, strategies as st
@@ -71,6 +72,12 @@ BASE_MODE_IDS = [parameter.name for parameter in BASE_MODE_PARAMETERS]
 
 NYC_THRESHOLDS = "gov.local.ny.nyc.tax.income.credits.income_tax_elimination"
 ME_STFC_START = "gov.states.me.tax.income.credits.fairness.sales_tax.reduction.start"
+UT_TAXPAYER = "gov.states.ut.tax.income.credits.taxpayer"
+UT_THRESHOLD = f"{UT_TAXPAYER}.phase_out.threshold"
+# Utah Code 59-10-1018(5)(a) indexes the (4)(a) single and (4)(b) head of
+# household amounts; separate filers have single filing status ((1)(d)(ii)).
+UT_INDEXED_STATUSES = ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD")
+MT_TUITION = "gov.states.mt.tax.income.subtractions.tuition"
 ME_STFC_STATUSES = (
     "SINGLE",
     "SEPARATE",
@@ -99,11 +106,17 @@ def test_base_mode_covers_the_statutory_amounts():
         "gov.states.az.tax.income.deductions.standard.amount.SEPARATE",
         "gov.states.az.tax.income.deductions.standard.amount.HEAD_OF_HOUSEHOLD",
         *(f"{ME_STFC_START}.{status}" for status in ME_STFC_STATUSES),
+        f"{UT_TAXPAYER}.personal_exemption",
+        *(f"{UT_THRESHOLD}.{status}" for status in UT_INDEXED_STATUSES),
+        f"{MT_TUITION}.cap",
+        f"{MT_TUITION}.joint_cap",
         *(
             "gov.irs.deductions.itemized.medical.long_term_care_premium_limit"
             f"[{bracket}].amount"
             for bracket in range(5)
         ),
+        "gov.usda.snap.asset_test.limit.standard",
+        "gov.usda.snap.asset_test.limit.elderly_disabled",
     }
     assert expected <= names, expected - names
     nyc = {name for name in names if name.startswith(NYC_THRESHOLDS)}
@@ -113,6 +126,14 @@ def test_base_mode_covers_the_statutory_amounts():
     assert names == expected | nyc
 
 
+def _at(period):
+    """The instant a base period names: January 1 of a year, or a date (core's
+    YAML loader keeps an unquoted date as its string)."""
+    if isinstance(period, str):
+        return period
+    return f"{period}-01-01"
+
+
 def _spec(parameter):
     """Index, base period, base value, rounding and floor of a parameter."""
     meta = parameter.metadata["uprating"]
@@ -120,7 +141,7 @@ def _spec(parameter):
     period = base["period"]
     value = base.get("value")
     if value is None:
-        value = parameter(f"{period}-01-01")
+        value = parameter(_at(period))
     index = get_parameter(PARAMETERS, meta["parameter"])
     return index, period, value, meta.get("rounding"), base.get("floor", False)
 
@@ -180,8 +201,9 @@ def test_projections_keep_the_base_mode_invariants(parameter):
         if previous_index is not None and current_index >= previous_index:
             assert value >= previous_value, year
         previous_value, previous_index = value, current_index
-    # Projections hold their last value.
-    assert parameter(f"{LAST_YEAR + 50}-01-01") == parameter(f"{LAST_YEAR}-01-01")
+    # Projections hold their value after the index's last date, which is
+    # January 1, 2100 for most indices and October 1, 2100 for SNAP's.
+    assert parameter(f"{LAST_YEAR + 50}-01-01") == parameter(f"{LAST_YEAR}-12-31")
 
 
 @pytest.mark.parametrize("parameter", BASE_MODE_PARAMETERS, ids=BASE_MODE_IDS)
@@ -189,7 +211,7 @@ def test_projections_match_the_formula_from_the_index(parameter):
     index, period, base, rounding, floor = _spec(parameter)
     for year in _projected_years(parameter):
         expected = _projection(
-            base, index(f"{year}-01-01"), index(f"{period}-01-01"), rounding, floor
+            base, index(f"{year}-01-01"), index(_at(period)), rounding, floor
         )
         actual = parameter(f"{year}-01-01")
         if rounding is None:
@@ -204,7 +226,8 @@ def test_projections_match_the_formula_from_the_index(parameter):
 # which"), and how it rounds the increase. Each index holds at period Y the
 # price level of calendar year Y - 1 (for the medical care index, August of
 # Y - 1; for Oregon's, period 2023 holds the second quarter of 2022), so a
-# statute's base year B is period B + 1.
+# statute's base year B is period B + 1. The SNAP index instead changes each
+# October 1, to the preceding June's CPI-U, so its base period is a date.
 
 
 @dataclass(frozen=True)
@@ -213,7 +236,8 @@ class Statute:
     index: str
     # None: the base is the parameter's own value at the base period.
     base: Optional[float]
-    period: int
+    # A year (January 1), or a date for an index that changes mid-year.
+    period: Union[int, str]
     floor: bool
     # "downwards", "upwards" or "nearest"; None for no rounding.
     rounding: Optional[str]
@@ -240,6 +264,16 @@ LTC_CITATION = "26 U.S.C. 213(d)(10)(A), (B)"
 NYC_INDEX = f"{NYC_THRESHOLDS}.cpi"
 OR_INDEX = "gov.states.or.tax.income.credits.ctc.cpi"
 AZ_SD = "gov.states.az.tax.income.deductions.standard.amount"
+UT_INDEX = f"{UT_TAXPAYER}.cpi"
+SNAP_LIMIT = "gov.usda.snap.asset_test.limit"
+SNAP_INDEX = "gov.usda.snap.uprating"
+# 7 U.S.C. 2014(g)(1)(B)(i): from October 1, 2008, each October 1 the
+# (g)(1)(A) amounts are adjusted for the CPI-U over the 12 months ending the
+# preceding June and rounded down to a $250 increment; (B)(ii) bases each
+# adjustment on the unrounded amount, so every year's amount is the base
+# times June CPI-U over June 2007 CPI-U. No "(if any)", so no floor.
+SNAP_JUNE_2007 = "2007-10-01"
+MT_TUITION_INDEX = f"{MT_TUITION}.cpi"
 STATUTE = {
     "gov.irs.deductions.standard.amount.SINGLE": SD_SINGLE,
     # 63(c)(2)(C), "any other case", covers separate returns too.
@@ -384,6 +418,67 @@ STATUTE = {
         )
         for status in ME_STFC_STATUSES
     },
+    # Utah Code 59-10-1018(6)(a)-(c): the (1)(g) $1,750 personal exemption,
+    # increased by "the percentage by which" the CPI for the preceding
+    # calendar year exceeds the CPI for calendar year 2020, rounded to the
+    # nearest whole dollar, with the CPI as 26 U.S.C. 1(f)(4)-(5) define it.
+    f"{UT_TAXPAYER}.personal_exemption": Statute(
+        "Utah Code 59-10-1018(1)(g), (6)", UT_INDEX, 1_750, 2021, True, "nearest", 1
+    ),
+    # 59-10-1018(5)(a)-(b), (d): the (4)(a) $15,095 and (4)(b) $22,643, which
+    # the commission shall "increase or decrease" by the percentage difference
+    # between the same two CPIs, so no floor; nearest whole dollar.
+    **{
+        f"{UT_THRESHOLD}.{status}": Statute(
+            "Utah Code 59-10-1018(4)(a)-(b), (5)",
+            UT_INDEX,
+            base,
+            2021,
+            False,
+            "nearest",
+            1,
+        )
+        for status, base in [
+            ("SINGLE", 15_095),
+            ("SEPARATE", 15_095),
+            ("HEAD_OF_HOUSEHOLD", 22_643),
+        ]
+    },
+    # (g)(1)(A): $2,000, and $3,000 for a household with an elderly or
+    # disabled member.
+    **{
+        f"{SNAP_LIMIT}.{name}": Statute(
+            "7 U.S.C. 2014(g)(1)",
+            SNAP_INDEX,
+            base,
+            SNAP_JUNE_2007,
+            False,
+            "downwards",
+            250,
+        )
+        for name, base in [("standard", 2_000), ("elderly_disabled", 3_000)]
+    },
+    # MCA 15-30-2120(5)(a) $4,500 and $9,000 (joint return); (11) multiplies
+    # them for each tax year after 2025 by the CPI-U for June of the previous
+    # tax year over June 2024, with no floor, rounded to the nearest $100.
+    f"{MT_TUITION}.cap": Statute(
+        "MCA 15-30-2120(5)(a), (11)",
+        MT_TUITION_INDEX,
+        4_500,
+        2025,
+        False,
+        "nearest",
+        100,
+    ),
+    f"{MT_TUITION}.joint_cap": Statute(
+        "MCA 15-30-2120(5)(a), (11)",
+        MT_TUITION_INDEX,
+        9_000,
+        2025,
+        False,
+        "nearest",
+        100,
+    ),
 }
 # NY Tax Law 1310(h)(1)(B)(iii): each 2025 amount times one plus the
 # percentage by which the CPI for the preceding year exceeds the 2024 CPI; no
@@ -452,7 +547,7 @@ def _statutory_value(statute, base, year):
     return _projection(
         base,
         index(f"{year}-01-01"),
-        index(f"{statute.period}-01-01"),
+        index(_at(statute.period)),
         rounding,
         statute.floor,
     )
@@ -466,7 +561,7 @@ def test_projections_follow_the_statute_table(parameter):
     statute = _statute(parameter.name)
     base = statute.base
     if base is None:
-        base = parameter(f"{statute.period}-01-01")
+        base = parameter(_at(statute.period))
     first = max(2028, _last_stated_year(parameter) + 1)
     for year in range(first, LAST_YEAR + 1):
         value = parameter(f"{year}-01-01")
@@ -679,6 +774,22 @@ def test_printed_amounts_against_the_statutory_formula(
     assert found == departures
 
 
+@pytest.mark.parametrize(
+    "name, base", [("standard", 2_000), ("elderly_disabled", 3_000)]
+)
+def test_printed_snap_resource_limits_against_the_statutory_formula(name, base):
+    """Each fiscal year's limit as FNS printed it, FY2016 through FY2027 (the
+    values limit.yaml states), against 7 U.S.C. 2014(g)(1)(B) on the model's
+    June CPI-U. Every year matches, so base mode can project the limits."""
+    limit = get_parameter(PARAMETERS, f"{SNAP_LIMIT}.{name}")
+    index = get_parameter(PARAMETERS, SNAP_INDEX)
+    june_2007 = index(SNAP_JUNE_2007)
+    for year in range(2015, 2027):
+        october = f"{year}-10-01"
+        increase = base * (index(october) / june_2007 - 1)
+        assert limit(october) == base + _down(increase, 250), year
+
+
 def test_earned_income_addition_before_tcja_follows_the_cpi_u():
     """63(c)(5)(B)'s $250 under 63(c)(4)(B)(ii), before TCJA: 1(f)(3) then
     divided the CPI-U for the preceding calendar year by the CPI-U for 1997,
@@ -825,3 +936,152 @@ def test_projection_oracle_agrees_and_adjacent_indices_are_monotone(
     )
     assert _projection(base, current, initial, None, floor) == expected_unrounded
     assert project_from_base(base, current, initial, None, floor) == expected_unrounded
+
+
+# Utah taxpayer credit: Utah Code 59-10-1018(5) and (6) index the phase-out
+# thresholds and the personal exemption by the CPI "as provided in Sections
+# 1(f)(4) and 1(f)(5), Internal Revenue Code": the unchained CPI-U averaged
+# over the 12 months ending August 31. Unlike the federal amounts, they do not
+# use the C-CPI-U of 1(f)(6), which gov.irs.uprating holds.
+
+UT = PARAMETERS.gov.states.ut.tax.income.credits.taxpayer
+UT_CPI_U = PARAMETERS.gov.bls.cpi.cpi_u
+# BLS CUUR0000SA0 (not seasonally adjusted) monthly values in cpi_u.yaml.
+# Calendar year 2020 under 1(f)(4): September 2019 - August 2020.
+UT_CPI_U_2020_WINDOW = (
+    ("2019-09-01", "256.759"),
+    ("2019-10-01", "257.346"),
+    ("2019-11-01", "257.208"),
+    ("2019-12-01", "256.974"),
+    ("2020-01-01", "257.971"),
+    ("2020-02-01", "258.678"),
+    ("2020-03-01", "258.115"),
+    ("2020-04-01", "256.389"),
+    ("2020-05-01", "256.394"),
+    ("2020-06-01", "257.797"),
+    ("2020-07-01", "259.101"),
+    ("2020-08-01", "259.918"),
+)
+# Calendar year 2026: September 2025 - August 2026. BLS published no October
+# 2025 CPI; the model carries September's 324.800 into October.
+UT_CPI_U_2026_WINDOW = (
+    ("2025-09-01", "324.800"),
+    ("2025-10-01", "324.800"),
+    ("2025-11-01", "324.122"),
+    ("2025-12-01", "324.054"),
+    ("2026-01-01", "325.252"),
+    ("2026-02-01", "326.785"),
+    ("2026-03-01", "330.213"),
+    ("2026-04-01", "333.020"),
+    ("2026-05-01", "335.123"),
+    ("2026-06-01", "333.952"),
+    ("2026-07-01", "333.918"),
+    ("2026-08-01", "334.980"),
+)
+# The windows sum to 3,092.650 and 3,951.019, so the tax year 2027 ratio is
+# 3,951.019 / 3,092.650 = 1.2775513. Rounded to the nearest whole dollar:
+#   $1,750 x 1.2775513 = $2,235.71 -> $2,236 (personal exemption)
+#   $15,095 x 1.2775513 = $19,284.64 -> $19,285 (single and separate)
+#   $22,643 x 1.2775513 = $28,927.59 -> $28,928 (head of household)
+#   2 x $19,285 = $38,570 (joint and surviving spouse, (5)(c))
+UT_2027 = {
+    "personal_exemption": 2_236,
+    "SINGLE": 19_285,
+    "SEPARATE": 19_285,
+    "HEAD_OF_HOUSEHOLD": 28_928,
+    "JOINT": 38_570,
+    "SURVIVING_SPOUSE": 38_570,
+}
+
+
+def test_ut_index_is_the_hand_computed_cpi_u_average():
+    for window, total in (
+        (UT_CPI_U_2020_WINDOW, Fraction("3092.650")),
+        (UT_CPI_U_2026_WINDOW, Fraction("3951.019")),
+    ):
+        for month, value in window:
+            if month != "2025-10-01":
+                assert UT_CPI_U(month) == float(value), month
+        assert sum(Fraction(value) for _, value in window) == total
+    assert UT.cpi("2021-01-01") == pytest.approx(3_092.650 / 12, rel=1e-12)
+    assert UT.cpi("2027-01-01") == pytest.approx(3_951.019 / 12, rel=1e-12)
+
+
+def test_ut_2027_amounts_follow_the_hand_computation():
+    assert UT.personal_exemption("2027-01-01") == UT_2027["personal_exemption"]
+    for status in ("SINGLE", "SEPARATE", "HEAD_OF_HOUSEHOLD", "JOINT"):
+        assert (
+            getattr(UT.phase_out.threshold, status)("2027-01-01") == UT_2027[status]
+        ), status
+    assert (
+        UT.phase_out.threshold.SURVIVING_SPOUSE("2027-01-01")
+        == UT_2027["SURVIVING_SPOUSE"]
+    )
+
+
+@pytest.mark.parametrize("status", ["JOINT", "SURVIVING_SPOUSE"])
+def test_ut_joint_and_surviving_spouse_follow_the_single_threshold(status):
+    assert getattr(UT.phase_out.threshold, status).metadata["uprating"] == {
+        "parameter": f"{UT_THRESHOLD}.SINGLE",
+        "rounding": {"type": "nearest", "interval": 1},
+    }
+
+
+def test_ut_joint_threshold_is_twice_the_single_threshold_in_every_year():
+    """59-10-1018(5)(c): after rounding, the (4)(c) joint amount is twice the
+    (4)(a) single amount; surviving spouses have joint filing status
+    ((1)(b)(ii)) and separate filers single filing status ((1)(d)(ii))."""
+    threshold = UT.phase_out.threshold
+    for year in range(2021, LAST_YEAR + 1):
+        period = f"{year}-01-01"
+        single = threshold.SINGLE(period)
+        assert threshold.JOINT(period) == 2 * single, year
+        assert threshold.SURVIVING_SPOUSE(period) == 2 * single, year
+        assert threshold.SEPARATE(period) == single, year
+
+
+# Amounts the Utah State Tax Commission printed in the TC-40 instructions
+# for 2022-2026. Each equals the statute's formula on the CPI-U index: base
+# x CPI(Y - 1) / CPI(2020), rounded to the nearest whole dollar. A chained
+# index would not reproduce them.
+UT_PRINTED = {
+    "personal_exemption": (
+        1_750,
+        {2022: 1_802, 2023: 1_941, 2024: 2_046, 2025: 2_111, 2026: 2_167},
+    ),
+    "SINGLE": (
+        15_095,
+        {2022: 15_548, 2023: 16_742, 2024: 17_652, 2025: 18_213, 2026: 18_696},
+    ),
+    "HEAD_OF_HOUSEHOLD": (
+        22_643,
+        {2022: 23_322, 2023: 25_114, 2024: 26_478, 2025: 27_320, 2026: 28_045},
+    ),
+}
+
+
+@pytest.mark.parametrize("amount", sorted(UT_PRINTED))
+def test_ut_printed_amounts_against_the_statutory_formula(amount):
+    base, printed = UT_PRINTED[amount]
+    statute = _statute(
+        f"{UT_TAXPAYER}.personal_exemption"
+        if amount == "personal_exemption"
+        else f"{UT_THRESHOLD}.{amount}"
+    )
+    for year, value in printed.items():
+        assert _statutory_value(statute, base, year) == value, (amount, year)
+
+
+# The 2026 caps the Montana Department of Revenue published
+# (revenue.mt.gov/news/recent-news/529-changes: "$9,200 and $4,600"). Each
+# equals the statute's formula on the June CPI-U index: base x CPI-U(June
+# 2025) / CPI-U(June 2024), rounded to the nearest $100.
+MT_PRINTED = {"cap": (4_500, {2026: 4_600}), "joint_cap": (9_000, {2026: 9_200})}
+
+
+@pytest.mark.parametrize("amount", sorted(MT_PRINTED))
+def test_mt_printed_tuition_caps_against_the_statutory_formula(amount):
+    base, printed = MT_PRINTED[amount]
+    statute = _statute(f"{MT_TUITION}.{amount}")
+    for year, value in printed.items():
+        assert _statutory_value(statute, base, year) == value, (amount, year)

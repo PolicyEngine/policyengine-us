@@ -24,7 +24,8 @@ class is_snap_abawd_exempt(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.24",
         "https://www.law.cornell.edu/uscode/text/7/2015#o",
-        # PDF pages 28-29: categories and September 2023 application date.
+        # PDF pages 28-29: categories and September 2023 application date;
+        # page 29 also has the October 1, 2030 sunset in section 311(b)(2).
         "https://www.congress.gov/118/plaws/publ5/PLAW-118publ5.pdf#page=28",
         "https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11",
     )
@@ -39,6 +40,8 @@ class is_snap_abawd_exempt(Variable):
             fra_age_date
         ).gov.usda.snap.work_requirements.abawd.age_threshold
         age = person("monthly_age", period)
+        # fra_exemptions_apply turns off at the October 1, 2030 sunset, so
+        # the pre-HR1 branch returns to the pre-FRA age bracket then.
         pre_hr1_age_exempt = where(
             p.fra_exemptions_apply,
             fra_age_threshold.exempted.calc(age),
@@ -75,7 +78,11 @@ class is_snap_abawd_exempt(Variable):
             | is_discretionary_exempt
             | in_waived_area
         )
-        # FRA categories apply from September 2023, until HR1 adoption.
+        # FRA categories apply from September 2023 until HR1 adoption. P.L.
+        # 118-5 section 311(b)(2) and 7 CFR 273.24(c)(10) end them on
+        # October 1, 2030. P.L. 119-21 replaced 7 U.S.C. 2015(o)(3) with no
+        # sunset, so only the pre-HR1 branch (a counterfactual without HR1)
+        # reaches that date.
         is_homeless = person.household("is_homeless", period)
         is_veteran = person("is_veteran", period)
         # 7 CFR 273.24(c)(9): aged 24 or younger and in foster care under
