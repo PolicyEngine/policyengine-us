@@ -10,7 +10,7 @@ class head_start_compulsory_school_age(Variable):
     documentation = (
         "Optional age in years at which the child is required to attend school. "
         "Supply the age that applies to the child under local attendance rules. "
-        "A value of -1 uses PolicyEngine's existing age range approximation."
+        "A value of -1 uses the default Head Start Preschool maximum age."
     )
     reference = (
         "https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(b)(2)(ii)"

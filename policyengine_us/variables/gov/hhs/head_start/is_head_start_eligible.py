@@ -12,25 +12,7 @@ class is_head_start_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.head_start
-
-        age = person("age", period)
-        age_at_cutoff = person("head_start_age_at_public_school_cutoff", period)
-        compulsory_school_age = person("head_start_compulsory_school_age", period)
-        minimum_age = p.minimum_preschool_age
-
-        # 45 CFR 1302.12(b)(2)(i) allows children to turn three by the cutoff.
-        turns_three_by_cutoff = (age < minimum_age) & (age_at_cutoff >= minimum_age)
-        # Apply the cutoff to the lower bound while retaining the default upper bound.
-        age_for_default_range = where(turns_three_by_cutoff, minimum_age, age)
-
-        # 45 CFR 1302.12(b)(2)(ii) includes the applicable compulsory age.
-        is_age_eligible = where(
-            compulsory_school_age >= 0,
-            ((age >= minimum_age) | turns_three_by_cutoff)
-            & (age <= compulsory_school_age),
-            p.age_range.calc(age_for_default_range),
-        )
+        is_age_eligible = person("is_head_start_age_eligible", period)
         is_program_eligible = person("is_head_start_categorically_eligible", period)
         is_income_eligible = person("is_head_start_income_eligible", period)
 
