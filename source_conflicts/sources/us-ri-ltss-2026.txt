@@ -1,0 +1,55 @@
+Source: https://rules.sos.ri.gov/regulations/part/210-50-00-2 ; https://rules.sos.ri.gov/regulations/part/210-50-00-6 ; https://rules.sos.ri.gov/Regulations/Part/210-50-00-8 ; https://rules.sos.ri.gov/Regulations/Part/210-40-00-3 ; https://risos-apa-production-public.s3.amazonaws.com/EOHHS/REG_13485_20260707162657508.pdf
+Extracted: Verbatim Rhode Island Code of Regulations excerpts on 2026-12-04
+
+=== 210-RICR-50-00-2 § 2.5(A) & § 2.7(A) — Private-Pay Income Ceiling ===
+2.5(A): To be considered for the medically needy pathway, an otherwise Medicaid eligible person must have income above the Federal cap of three hundred percent (300%) of the SSI rate. The LTSS eligibility requirements for Medicaid LTSS are outlined in § 1.9 of this Subchapter and are set forth in greater detail throughout this Part. All LTSS applicants with countable income above the Federal cap are automatically evaluated for the MN eligibility pathway. Total countable income must be at or below the projected cost for the type of LTSS the person is seeking or receiving, at the private pay rate, adjusted annually as set forth in § 2.6 of this Part.
+2.7(A) Rhode Island: Projected Monthly Private Pay Costs by Institutional Level of Care – updated August 2023: Nursing facility (average skilled) $10,190.00 / $335.00; Intermediate Care Facility for I-DD $22,350.00 / $735.00; Long-term hospital $55,500.00 / $1,825.00.
+
+=== 210-RICR-50-00-6 § 6.4(C)(2)-(3), § 6.4(F), & § 6.5(A) ===
+6.4(C)(2)(b): Adults between the ages of nineteen (19) and sixty-four (64). Medicare eligible or enrolled with countable income up to three hundred percent (300%) of the SSI rate using the method set forth in Part 40-00-3 of this Title; and
+6.4(C)(2)(c): Elders sixty-five (65) and older. Countable income up to three hundred percent (300%) of the SSI rate based on the SSI method in Part 40-00-3 of this Title.
+6.4(C)(3): LTSS medically needy adults – Adults with countable income above three hundred percent (300%) of the SSI rate may be eligible as medically needy if they meet the requirements set forth in Part 2 of this Subchapter. Except as provided herein, countable income is determined based on the SSI method in Part 40-00-3 of this Title.
+6.4(F): Distributions from long-term care insurance policies that are used to pay for long-term services and supports are not treated as income for the purposes of determining Medicaid LTSS eligibility. For these distributions to be exempt, the policy must be issued by an appropriately licensed and certified entity or under the auspices of a Qualified Long-Term Care Insurance Partnership (QLTCIP) program in this State or another State.
+6.5(A): The State has established a four thousand dollar ($4,000.00) resource limit for Medicaid LTSS eligibility except for ACA expansion adults as indicated in § 6.5.1 below.
+
+=== 210-RICR-50-00-6 § 6.5.2(B)(1), (C)(1)(a), (C)(2), (D)(6), & (D)(7) ===
+6.5.2(B)(1): Health institution – The first (1st) day of the month in which the LTSS applicant or beneficiary began to receive or is determined to have a need for services in a health institution that is expected to last for thirty (30) consecutive days or longer going forward.
+6.5.2(C)(1)(a): Purpose. The optional assessment calculates the total value of the couple’s combined countable resources, owned either jointly or separately, as of the date on which continuous LTSS in the health institution began.
+6.5.2(C)(2): Mandatory CSRA – In conjunction with the application for Medicaid, all countable resources owned by either spouse, jointly or separately, are pooled together as of either the date continuous LTSS began if in a health institution, or the date Medicaid LTSS eligibility will begin if not receiving LTSS or seeking HCBS coverage.
+6.5.2(D)(6): Spousal transfers – An LTSS beneficiary has ninety (90) days from the date of the eligibility determination to transfer any resources necessary into the non-LTSS spouse’s name. After the initial ninety (90) day period is over, the State counts all resources that remain in the LTSS applicant/beneficiary's name in determining Medicaid LTSS eligibility.
+6.5.2(D)(7): Annual increases – The maximum amount of resources available under the Community Spouse Resource Standard for a non-LTSS spouse is increased annually on July 1 by the Federal government.
+
+=== 210-RICR-50-00-8 § 8.6(C)(1)(d) — Excess Shelter Allowance Wording ===
+8.6(C)(1)(d): Excess shelter allowance. To determine the excess shelter allowance, the sum of all shelter costs is deducted from the minimum monthly maintenance of need allowance. Any expenses above the standard constitutes the excess shelter allowance and is added to the minimum monthly maintenance of needs allowance and the determination proceeds as follows:
+
+=== 210-RICR-40-00-3 § 3.6.3(3) — Dual LTSS Spouses Resource Unit ===
+For Medicaid LTSS, there is no deeming and the evaluation of resources is always based on the applicant or individual – that is, an FRU and Medicaid eligibility unit size of one (1) – unless both spouses are seeking coverage subsequent to the initial determination of eligibility.
+
+=== Federal 300% Gross Cap & Flat-Rate LTCI Payments — 42 U.S.C. § 1396b(f)(4)(C), 42 CFR § 435.1005, 20 CFR § 416.1103(a)(5), & SSA POMS SI 00815.050 D.2.c.1 ===
+42 U.S.C. § 1396b(f)(4)(C) (verbatim, https://uscode.house.gov/us/usc/t42/s1396b/):
+"(C) with respect to whom there is being paid, or who is eligible, or would be eligible if he were not in a medical institution, to have paid with respect to him, a State supplementary payment and is eligible for medical assistance equal in amount, duration, and scope to the medical assistance made available to individuals described in section 1396a(a)(10)(A) of this title, or who is a PACE program eligible individual enrolled in a PACE program under section 1396u–4 of this title, but only if the income of such individual (as determined under section 1382a of this title, but without regard to subsection (b) thereof) does not exceed 300 percent of the supplemental security income benefit rate established by section 1382(b)(1) of this title, at the time of the provision of the medical assistance giving rise to such expenditure."
+42 CFR § 435.1005 (verbatim, https://www.ecfr.gov/current/title-42/section-435.1005):
+"For beneficiaries in institutions whose Medicaid eligibility is based on a special income standard established under § 435.236, FFP is available in expenditures for services provided to those individuals only if their income before deductions, as determined by SSI budget methodology, does not exceed 300 percent of the SSI benefit amount payable under section 1611(b)(1) of the Act to an individual in his own home who has no income or resources."
+20 CFR § 416.1103(a)(5) (verbatim, https://www.ecfr.gov/current/title-20/section-416.1103):
+"(5) Cash provided by any nongovernmental medical care or medical services program or under a health insurance policy (except cash to cover food or shelter) if the cash is either: (i) Repayment for program-approved services you have already paid for; or (ii) A payment restricted to the future purchase of a program-approved service."
+SSA POMS SI 00815.050 D.2.c.1 (verbatim, https://secure.ssa.gov/poms.nsf/lnx/0500815050):
+"Cash from any insurance policy which pays a flat rate benefit to the recipient without regard to the actual charges or expenses incurred is income."
+Contrast 210-RICR-50-00-6 § 6.4(F) above, which excludes qualifying LTCI distributions used to pay for LTSS under Rhode Island's state regulation.
+
+=== 210-RICR-40-00-3 § 3.4.2(A)(1)(a)-(b) vs. 42 U.S.C. § 1382a(b)(3) — Infrequent/Irregular Income Cap ===
+210-RICR-40-00-3 § 3.4.2(A)(1) (verbatim, https://rules.sos.ri.gov/regulations/part/210-40-00-3):
+"1. Infrequent/Irregular Income Disregards – Income is considered to be infrequent if received only once during a calendar quarter from a single source. Income is considered to be received irregularly if a person is not expected to receive such income on a routine basis. Treatment of irregular and infrequent income is as follows:
+a. Disregarded. Amounts less than thirty dollars ($30.00) per calendar quarter of earned income and sixty dollars ($60.00) per calendar quarter of unearned income is disregarded.
+b. Countable. If the amount of irregular/infrequent income is above the amount allowed to be disregarded, all of the income is countable."
+42 U.S.C. § 1382a(b)(3) (https://uscode.house.gov/us/usc/t42/s1382a/) and 20 C.F.R. §§ 416.1112(c)(2) & 416.1124(c)(6) exclude the first $30 per calendar quarter of earned income and the first $60 per calendar quarter of unearned income received infrequently or irregularly (even when total quarterly amounts exceed $30/$60), overriding § 3.4.2(A)(1)(b)'s all-or-nothing cliff under 42 U.S.C. § 1396a(a)(10)(C)(i)(III).
+
+=== Approved RI State Plan SPA RI-19-0002 (Handling of Excess Income / Spenddown, p. 5) vs. 210-RICR-50-00-2 § 2.5(B)(2) — Projected Institutional Spenddown Deduction Rate ===
+Approved RI State Plan SPA RI-19-0002 (Handling of Excess Income / Spenddown, p. 5, Approval Date 06/04/2019, Effective Date 1/1/2019, https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/MACPro%20Income%20and%20Resource%20Standards.pdf#page=5, verbatim):
+"B. Types of Eligible Expenses
+2. The state also includes medical institutional expenses projected to the end of the budget period at the Medicaid reimbursement rate. [Yes]"
+42 C.F.R. § 435.831(g)(1) (verbatim, https://www.ecfr.gov/current/title-42/section-435.831):
+"(g) Determination of deductible incurred medical expenses: Optional deductions. In determining incurred medical expenses to be deducted from income, the agency— (1) May include medical institutional expenses (other than expenses in acute care facilities) projected to the end of the budget period at the Medicaid reimbursement rate;"
+Contrast 210-RICR-50-00-2 § 2.5(B)(2) (verbatim, https://rules.sos.ri.gov/regulations/part/210-50-00-2):
+"2. Income and Institutional Cost Comparison – The projected cost of LTSS at the private pay rate in the applicable health institution – nursing facility (NF), intermediate care facility for intellectually/developmentally disabled individuals (ICF/I-DD), or long-term hospital (LTH) – is deducted from the excess income.
+a. If excess income is absorbed by the cost of LTSS, the person is MN eligible and the provisions related to the post-eligibility treatment of income (PETI), set forth in Part 8 of this Subchapter, are applied to determine the amount of the person's gross income that is available to be applied toward the cost of care each month."
+PolicyEngine US follows controlling 42 C.F.R. § 435.831(g)(1) and Approved RI State Plan SPA RI-19-0002 p. 5 by deducting projected institutional care at the Medicaid reimbursement rate (`medicaid_ltss_cost_of_care`) in the spenddown balance test, while preserving `210-RICR-50-00-2 §§ 2.5(A), 2.7(A)`'s projected private-pay rate (`ri_medicaid_ltss_private_pay_rate`, defaulting to the published `$10,190/mo` nursing-facility rate) as the § 2.5(A) private-pay income ceiling.

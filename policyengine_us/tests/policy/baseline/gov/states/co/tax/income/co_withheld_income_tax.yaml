@@ -27,3 +27,27 @@
     state_code: CO
   output:
     co_withheld_income_tax: 0
+
+- name: From 2027 withholding applies the graduated rates to AGI less the standard deduction
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income_person: 100_000
+    filing_status: SINGLE
+    state_code: CO
+  output:
+    # 100,000 - 16,600 (2027 single standard deduction) = 83,400;
+    # 25,000 * 0.037 + 58,400 * 0.042 = 925 + 2,452.80 = 3,377.80.
+    co_withheld_income_tax: 3_377.80
+
+- name: From 2027 withholding reaches the 8.4% bracket above $1 million
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income_person: 1_200_000
+    filing_status: SINGLE
+    state_code: CO
+  output:
+    # 1,200,000 - 16,600 = 1,183,400; tax through $1,000,000 is 59,925,
+    # plus 183,400 * 0.084 = 15,405.60, for 75,330.60.
+    co_withheld_income_tax: 75_330.60

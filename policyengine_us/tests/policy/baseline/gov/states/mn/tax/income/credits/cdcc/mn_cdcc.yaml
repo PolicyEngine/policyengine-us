@@ -788,3 +788,70 @@
   output:
     mn_cdcc: 0
     mn_cdcc_phase_out: 0
+
+- name: In 2025 excess income reduces the fixed credit cap
+  period: 2025
+  absolute_error_margin: 0.01
+  # Minn. Stat. §290.067 (2025), subd. 1(h), and Schedule M1CD worksheet for line 8.
+  # The $307.50 cap ($600 - 5% × $5,850) is above the $200 calculated credit.
+  input:
+    people:
+      parent: {age: 35, employment_income: 70_000}
+      child: {age: 5}
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 1_000
+    households:
+      home: {members: [parent, child], state_code: MN}
+  output:
+    mn_cdcc: 200
+
+- name: In 2026 excess income reduces the calculated credit to a floor of zero
+  period: 2026
+  absolute_error_margin: 0.01
+  # Minn. Stat. §290.067, subd. 1(a) and 1b.
+  # The $200 calculated credit falls by 5% of AGI above $65,610.
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5}
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 1_000
+    households:
+      home: {members: [parent, child], state_code: MN}
+    axes:
+      - - name: employment_income
+          min: 65_610
+          max: 70_000
+          count: 3
+  output:
+    adjusted_gross_income: [65_610, 67_805, 70_000]
+    mn_cdcc: [200, 90.25, 0]
+
+- name: The Minnesota credit percentage falls only above the AGI cutoff
+  period: 2026
+  absolute_error_margin: 0.01
+  # Minn. Stat. §290.067, subd. 1a(b) and 1b(b).
+  # Two qualifying children allow $6,000 in expenses. AGI of $23,000
+  # reduces 35% by four points. The next dollar reduces it by five points.
+  input:
+    people:
+      parent: {age: 35}
+      first_child: {age: 5}
+      second_child: {age: 8}
+    tax_units:
+      unit:
+        members: [parent, first_child, second_child]
+        tax_unit_childcare_expenses: 6_000
+    households:
+      home: {members: [parent, first_child, second_child], state_code: MN}
+    axes:
+      - - name: employment_income
+          min: 23_000
+          max: 23_001
+          count: 2
+  output:
+    mn_cdcc: [1_860, 1_800]

@@ -4,15 +4,13 @@ from policyengine_us.model_api import *
 class medicaid_ltss_gross_earned_income_precision_residual(Variable):
     value_type = float
     entity = Person
-    label = "Medicaid LTSS direct gross earned income precision residual"
+    label = "Internal float64 precision residual for direct Medicaid LTSS gross earned income"
     unit = USD
     definition_period = MONTH
     default_value = 0
     documentation = (
         "Internal float64-minus-float32 precision residual captured for direct "
-        "medicaid_ltss_gross_earned_income inputs, isolated from "
-        "medicaid_ltss_gross_earned_income_override_precision_residual so an "
-        "unused override residual cannot leak onto a direct gross input under "
-        "an active reform."
+        "medicaid_ltss_gross_earned_income inputs and overrides, isolated from "
+        "medicaid_ltss_reported_gross_earned_income residuals."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#d_4_B"
+    reference = "https://www.ssa.gov/OP_Home/cfr20/416/416-0974.htm"

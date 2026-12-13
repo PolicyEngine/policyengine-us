@@ -71,6 +71,9 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -182,6 +185,9 @@ class medicaid_ltss_qit_adjusted_needs_based_income(Variable):
             | (state == states.WA)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         return where(
             invalid_qit,
