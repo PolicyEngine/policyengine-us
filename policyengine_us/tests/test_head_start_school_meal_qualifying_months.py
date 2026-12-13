@@ -22,6 +22,10 @@ import numpy as np
 import pytest
 
 from policyengine_us import Simulation
+from policyengine_us.variables.gov.hhs.head_start.is_head_start_categorically_eligible import (
+    HEAD_START_ASSISTANCE_AMOUNTS,
+    HEAD_START_REPORTED_ASSISTANCE,
+)
 
 YEAR = 2025
 MONTHS = [f"{YEAR}-{month:02d}" for month in range(1, 13)]
@@ -245,3 +249,52 @@ def test_full_year_head_start_values_match_the_supplied_path(results):
         [early_head_start] * 2,
         rtol=1e-6,
     )
+
+
+CATEGORICAL_PROGRAMS = HEAD_START_ASSISTANCE_AMOUNTS + HEAD_START_REPORTED_ASSISTANCE
+
+
+@pytest.mark.parametrize("program", CATEGORICAL_PROGRAMS)
+def test_each_categorical_program_counts_from_its_first_month(program):
+    # The months read the program lists that categorical eligibility reads.
+    # A program the model measures by month, from October alone, gives three
+    # months; one it measures by year gives the year. Earnings above the
+    # income limit leave the program as the only route.
+    members = ["parent", "child"]
+    simulation = Simulation(
+        situation={
+            "people": {
+                "parent": {"age": {YEAR: 30}, "employment_income": {YEAR: 80_000}},
+                "child": {"age": {YEAR: 4}},
+            },
+            "spm_units": {"spm_unit": {"members": members}},
+            "tax_units": {"tax_unit": {"members": members}},
+            "families": {"family": {"members": members}},
+            "marital_units": {
+                f"{person}_marital_unit": {"members": [person]} for person in members
+            },
+            "households": {
+                "household": {"members": members, "state_code": {YEAR: "GA"}}
+            },
+        }
+    )
+    system = simulation.tax_benefit_system
+    monthly = system.get_variable(program).definition_period == "month"
+    for name in CATEGORICAL_PROGRAMS:
+        variable = system.get_variable(name)
+        count = simulation.populations[variable.entity.key].count
+        on = name == program
+
+        def value(applies):
+            if variable.value_type == bool:
+                return np.full(count, applies)
+            return np.full(count, 100.0 if applies else 0.0)
+
+        if variable.definition_period == "month":
+            for index, month in enumerate(MONTHS):
+                simulation.set_input(name, month, value(on and index >= 9))
+        else:
+            simulation.set_input(name, YEAR, value(on))
+    assert simulation.calculate("is_head_start_categorically_eligible", YEAR)[1]
+    months = simulation.calculate("head_start_qualifying_months", YEAR)[1]
+    assert months == (3 if monthly else 12)

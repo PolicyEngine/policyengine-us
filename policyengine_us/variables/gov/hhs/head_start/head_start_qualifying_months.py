@@ -1,14 +1,7 @@
 from policyengine_us.model_api import *
-
-# Assistance the model measures by month. Any of these in the family's SPM
-# unit makes a child categorically eligible for Head Start
-# (is_head_start_categorically_eligible).
-MONTHLY_ASSISTANCE = (
-    "snap",
-    "ssi",
-    "receives_snap",
-    "receives_tanf",
-    "receives_ssi",
+from policyengine_us.variables.gov.hhs.head_start.is_head_start_categorically_eligible import (
+    HEAD_START_ASSISTANCE_AMOUNTS,
+    HEAD_START_REPORTED_ASSISTANCE,
 )
 
 
@@ -39,7 +32,8 @@ class head_start_qualifying_months(Variable):
         "the first month of assistance as a proxy for the determination. "
         "Income, homelessness, foster care, TANF benefits (which the model "
         "computes by year) and a supplied is_head_start_categorically_eligible "
-        "cover the whole year."
+        "cover the whole year. The programs come from the lists that "
+        "is_head_start_categorically_eligible reads."
     )
     reference = (
         "https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(j)",
@@ -59,17 +53,24 @@ class head_start_qualifying_months(Variable):
             person("is_head_start_income_eligible", period)
             | person.household("is_homeless", period)
             | person("was_in_foster_care", period)
-            | (person.spm_unit("tanf", period) > 0)
         )
+        # Programs the model measures by year cover the year. Test each
+        # program on its own, so that one program's negative amount cannot
+        # hide another's positive one.
+        monthly_programs = []
+        for program in HEAD_START_ASSISTANCE_AMOUNTS + HEAD_START_REPORTED_ASSISTANCE:
+            variable = person.entity.get_variable(program, check_existence=True)
+            if variable.definition_period == MONTH:
+                monthly_programs.append(program)
+            else:
+                whole_year = whole_year | (add(person.spm_unit, period, [program]) > 0)
         if whole_year.all():
             return full_year
-        # Count from the first month with any assistance, testing each
-        # program on its own so that one program's negative amount cannot
-        # hide another's positive one.
+        # Count from the first month with any monthly assistance.
         months = np.zeros(person.count, dtype=int)
         for index, month in enumerate(period.get_subperiods(MONTH)):
             assisted = np.zeros(person.count, dtype=bool)
-            for program in MONTHLY_ASSISTANCE:
+            for program in monthly_programs:
                 assisted = assisted | (add(person.spm_unit, month, [program]) > 0)
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)
         # A person with no assistance in any month qualifies, if at all, by
