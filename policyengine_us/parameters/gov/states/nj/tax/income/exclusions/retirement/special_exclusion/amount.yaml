@@ -3,7 +3,7 @@ metadata:
   propagate_metadata_to_children: true
   period: year
   unit: currency-USD
-  label: NJ other retirement income special exclusion.
+  label: NJ other retirement income special exclusion
   breakdown:
     - filing_status
   reference:

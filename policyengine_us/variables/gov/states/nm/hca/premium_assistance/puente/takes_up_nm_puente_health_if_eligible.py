@@ -15,4 +15,4 @@ class takes_up_nm_puente_health_if_eligible(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        return tax_unit("takes_up_aca_if_eligible", period)
+        return tax_unit("effective_takes_up_aca", period)

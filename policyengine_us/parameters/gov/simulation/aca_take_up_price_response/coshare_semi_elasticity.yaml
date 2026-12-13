@@ -1,0 +1,19 @@
+description: Semi-elasticity of subsidized ACA Marketplace take-up with respect to the statutory out-of-pocket co-share of the benchmark Silver premium.
+documentation: >-
+  Controls the response of subsidized ACA Marketplace enrollment to changes
+  in the tax unit's statutory out-of-pocket co-share of the benchmark Silver
+  premium, f = max(0, aca_ptc_slcsp - aca_ptc_before_filing_gate) / aca_ptc_slcsp,
+  relative to the stored reference-year co-share (aca_take_up_reference_coshare).
+  Because a given dollar increase in required contribution raises f far more
+  for younger adults with lower benchmark premiums than for older adults with
+  higher benchmark premiums, this term reproduces age-graded Marketplace
+  adverse selection (Tebaldi 2025) and smoothly grades new entry by subsidy
+  generosity.
+values:
+  0000-01-01: 1.5
+metadata:
+  unit: /1
+  label: ACA take-up benchmark co-share semi-elasticity
+  reference:
+    - title: "Tebaldi, Estimating Equilibrium in Health Insurance Exchanges: Price Competition and Subsidy Design under the ACA, Review of Economic Studies 92(1), 2025"
+      href: https://doi.org/10.1093/restud/rdae020

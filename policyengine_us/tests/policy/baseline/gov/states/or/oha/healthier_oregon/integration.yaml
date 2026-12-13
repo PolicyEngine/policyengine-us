@@ -15,8 +15,8 @@
         state_code: OR
   output:
     or_healthier_oregon_eligible: [true]
-    # Cost should be non-zero (Oregon expansion adult rate)
-    or_healthier_oregon_cost: [7_475.23]  # Oregon expansion adult per capita cost
+    # Cost should be non-zero (MACPAC FY2023 Oregon expansion adult rate: 6,248,000,000 / 818,000)
+    or_healthier_oregon_cost: [7_638.14]  # Oregon expansion adult per capita cost
 
 - name: Undocumented child gets higher income limit
   period: 2024
