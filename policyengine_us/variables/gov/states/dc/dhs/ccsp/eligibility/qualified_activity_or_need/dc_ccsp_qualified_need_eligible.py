@@ -12,7 +12,7 @@ class dc_ccsp_qualified_need_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.dc.dhs.ccsp.age_threshold
         person = spm_unit.members
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # child age < 19 and disabled
         is_dependent = person("is_tax_unit_dependent", period)
         is_disabled = person("is_disabled", period)

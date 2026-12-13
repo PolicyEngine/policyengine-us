@@ -15,7 +15,7 @@ class me_ccap_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dhhs.ccap.age_limit
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_disabled = person("is_disabled", period.this_year)
         # Section 2.A.7.c: a Child with Special Needs or a child under court
         # supervision (Definition 19(f)) shares the special-needs age limit.

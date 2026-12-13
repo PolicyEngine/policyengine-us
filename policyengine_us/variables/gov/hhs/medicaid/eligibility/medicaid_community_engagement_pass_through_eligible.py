@@ -42,7 +42,7 @@ class medicaid_community_engagement_pass_through_eligible(Variable):
             "receives_tanf", period
         )
 
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # Cast to bool: single_amount bool brackets return int (0/1), which
         # would make the ~ below a bitwise negation instead of a logical one.
         snap_age_exempt = snap_work.general.age_threshold.exempted.calc(age).astype(

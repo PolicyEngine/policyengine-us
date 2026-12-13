@@ -49,7 +49,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 )
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
-from .tools.monthly_ages import fill_missing_monthly_ages
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
@@ -582,6 +581,7 @@ def _install_ltci_multidim_hook():
                     dep_holders[id(h_obj)] = h_obj
         for dep_v in (
             "monthly_age",
+            "age_in_month",
             "is_child_of_medicaid_caretaker",
             "medicaid_ltss_csra",
             "medicaid_ltss_csra_resource_eligible",
@@ -839,6 +839,7 @@ def _install_ltci_multidim_hook():
                         "social_security_birth_month",
                         "social_security_birth_day",
                         "monthly_age",
+                        "age_in_month",
                         "is_aged",
                         "is_ssi_aged",
                         "is_ssi_disabled",
@@ -1006,6 +1007,7 @@ def _install_ltci_multidim_hook():
                         "social_security_birth_month",
                         "social_security_birth_day",
                         "monthly_age",
+                        "age_in_month",
                         "is_aged",
                         "is_ssi_aged",
                         "is_ssi_disabled",
@@ -3123,12 +3125,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         situation = _mark_ltss_explicit_marital_separation_inputs(
             situation, default_period
         )
-        situation = preprocess_ltss_mn_situation(
+        return preprocess_ltss_mn_situation(
             situation, default_period, tax_benefit_system=self
-        )
-        # Last, so the steps above still see which monthly ages were entered.
-        return fill_missing_monthly_ages(
-            situation, default_period, self.variables["age"].default_value
         )
 
     def __init__(

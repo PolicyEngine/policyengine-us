@@ -82,7 +82,7 @@ def family_tier_category(tax_unit, period, parameters, enrolled, child):
     anchored_child_count = tax_unit.sum(dependent_child)
 
     under_child_only_age = (
-        person("monthly_age", period) <= parameters(period).gov.aca.slcsp.max_child_age
+        person("age_in_month", period) <= parameters(period).gov.aca.slcsp.max_child_age
     )
     child_only_child = enrolled & under_child_only_age
     unanchored_adult_count = tax_unit.sum(enrolled & ~child_only_child)

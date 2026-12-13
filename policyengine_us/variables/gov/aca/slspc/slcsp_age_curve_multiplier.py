@@ -17,7 +17,7 @@ class slcsp_age_curve_multiplier(Variable):
 
     def formula(person, period, parameters):
         state_code = person.household("state_code_str", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         p = parameters(period).gov.aca.age_curves
 
         return select(
