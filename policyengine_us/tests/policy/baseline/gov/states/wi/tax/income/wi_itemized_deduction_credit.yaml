@@ -906,8 +906,7 @@
         members: [head, child]
   output:
     wi_itemized_deduction_credit_income_adjustment: 0
-    # 10,000.05 + 20,000 is above the 25,000 base amount. Neither side rounds
-    # differently when nothing is added to it.
+    # A zero direct difference returns exactly zero even if rounding differs.
     wi_itemized_deduction_credit_social_security_adjustment: 0
 
 - name: Wisconsin's contribution base is not negative

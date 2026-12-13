@@ -3,6 +3,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    entered_ssi_unearned_income_mask,
+    ltss_reported_unearned_income,
+    sources_added_to_entered_ssi_unearned_income,
+)
 from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
@@ -722,6 +727,7 @@ class is_medicaid_ltss_income_eligible(Variable):
             # medicaid_ltss_countable_interest_and_dividend_income.
             ssi_int_div_state = (st_t == st_vals.PA) | (st_t == st_vals.VA)
             ssi_u_direct_in = False
+            ssi_u_added_sources = []
             ssi_u_reformed = False
             ssi_u_includes_interest = True
             ssi_u_includes_dividend = True
@@ -739,7 +745,13 @@ class is_medicaid_ltss_income_eligible(Variable):
                 if ssi_u_h is not None and target_period.this_year in (
                     ssi_u_h.get_input_periods(branch_name=branch_name)
                 ):
-                    ssi_u_direct_in = True
+                    # Sources added to an entered ssi_unearned_income are in
+                    # gross unearned income, so the exclusion acts on them as
+                    # it does on income summed by source.
+                    ssi_u_added_sources = sources_added_to_entered_ssi_unearned_income(
+                        person, target_period.this_year, parameters
+                    )
+                    ssi_u_direct_in = not ssi_u_added_sources
                 from policyengine_us.system import system as _b8_base_sys
 
                 _su_v = sim_chk.tax_benefit_system.variables.get("ssi_unearned_income")
@@ -1249,13 +1261,24 @@ class is_medicaid_ltss_income_eligible(Variable):
                     )
                 elif div_v_direct_in:
                     div_v_direct_row = np.ones(person.count, dtype=bool)
-            rep_int_t = np.asarray(
-                person("medicaid_ltss_reported_interest_income", target_period),
-                dtype=np.float32,
+            entered_ssi = (
+                entered_ssi_unearned_income_mask(person, target_period.this_year)
+                if ssi_u_added_sources
+                else False
             )
-            rep_div_t = np.asarray(
-                person("medicaid_ltss_reported_dividend_income", target_period),
-                dtype=np.float32,
+            rep_int_t = ltss_reported_unearned_income(
+                person,
+                target_period,
+                "medicaid_ltss_reported_interest_income",
+                assessment_month_only=entered_ssi
+                & ("interest_income" in ssi_u_added_sources),
+            )
+            rep_div_t = ltss_reported_unearned_income(
+                person,
+                target_period,
+                "medicaid_ltss_reported_dividend_income",
+                assessment_month_only=entered_ssi
+                & ("dividend_income" in ssi_u_added_sources),
             )
             qit_u_direct_row = qit_u_row_direct
             pa_va_use_annual_u = (
@@ -2009,6 +2032,22 @@ class is_medicaid_ltss_income_eligible(Variable):
                     pa_ann_tot64 = _annual_unearned_total64(
                         person, yr_t, parameters, rep_u_val
                     )
+                    if ssi_u_added_sources:
+                        # That total takes the entered amount for every person,
+                        # so the exact route is kept only where it matches the
+                        # person's own gross unearned income.
+                        pa_va_use_annual_u = pa_va_use_annual_u & (
+                            (
+                                np.maximum(pa_ann_tot64, 0.0) / float(MONTHS_IN_YEAR)
+                            ).astype(np.float32)
+                            == np.asarray(
+                                person(
+                                    "medicaid_ltss_gross_unearned_income",
+                                    target_period,
+                                ),
+                                dtype=np.float32,
+                            )
+                        )
                 ann_int_div_excludable = np.maximum(
                     _active_annual_int_div64(yr_t)
                     - countable_excl_res_int_div * float(MONTHS_IN_YEAR),

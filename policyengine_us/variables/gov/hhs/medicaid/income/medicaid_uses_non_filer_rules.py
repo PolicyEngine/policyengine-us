@@ -6,7 +6,7 @@ class medicaid_uses_non_filer_rules(Variable):
     entity = Person
     label = "Uses Medicaid MAGI non-filer household rules"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#f_3"
+    reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)(3)"
 
     def formula(person, period, parameters):
         is_tax_dependent = person("medicaid_is_tax_dependent", period)

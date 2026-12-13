@@ -1,4 +1,6 @@
-description: SNAP standard medical deduction (SMD) for households with medical expenses exceeding the threshold.
+description: SNAP standard medical deduction (SMD) after the monthly medical expense disregard.
+# USDA SNAP Quality Control Table F.4 lists the expense ceiling and the net
+# deduction separately. Use the deduction column for FY 2022 through FY 2024.
 AK:
   2010-01-01: 0
   2021-10-01: 0
@@ -7,7 +9,7 @@ AL:
   2021-10-01: 175
 AR:
   2010-01-01: 0
-  2021-10-01: 138
+  2021-10-01: 103
   # FY 2025 Appendix D sets the expense allowance at $190 before the $35 disregard.
   2024-10-01:
     value: 155
@@ -15,12 +17,13 @@ AR:
       reference:
         - title: Arkansas SNAP certification manual, Appendix D, FY 2025 standards
           href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-04.05.2025.pdf#page=42
-        - title: Arkansas SNAP policy directives, standard medical deduction budgeting
-          href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Directives.pdf#page=119
+        - title: "Arkansas SNAP policy directives, standard medical deduction budgeting #page 118-119"
+          href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Directives.pdf#page=118
 AZ:
   2010-01-01: 0
-  2021-10-01: 0
-  2024-10-01: 
+  2021-10-01: 125
+  2023-08-01: 145
+  2024-10-01:
     value: 145
     metadata:
       reference:
@@ -64,7 +67,7 @@ FL:
   2021-10-01: 0
 GA:
   2010-01-01: 0
-  2021-10-01: 150
+  2021-10-01: 101
   # Georgia DFCS section 3614 gives $196 less the $35 disregard.
   2023-10-01:
     value: 161
@@ -80,7 +83,7 @@ HI:
   2021-10-01: 0
 IA:
   2010-01-01: 0
-  2021-10-01: 110
+  2021-10-01: 125
   # The Iowa manual gives the net deduction after the $35 disregard.
   2023-10-01:
     value: 140
@@ -99,14 +102,13 @@ ID:
   2021-10-01: 144
 IL:
   2010-01-01: 0
-  2021-10-01: 200
-  # The ordinary-household standard is $150 after the $35 disregard.
+  # These are the community rates. Illinois has a separate group home standard.
+  2021-10-01: 165
+  2021-12-01: 150
   2023-10-01:
     value: 150
     metadata:
       reference:
-        - title: USDA SNAP FY 2024 Quality Control technical documentation, table F.4
-          href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
         - title: Illinois Register, 89 Ill. Adm. Code 121.63(h)
           href: https://www.ilsos.gov/content/dam/departments/index/register/volume48/register_volume48_29.pdf#page=167
 IN:
@@ -120,13 +122,13 @@ KS:
     value: 140
     metadata:
       reference:
-        - title: USDA SNAP FY 2024 Quality Control technical documentation, table F.4
-          href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
         - title: Kansas DCF EES Policy Memo 25-12-10, Standard Medical Deduction
           href: https://content.dcf.ks.gov/EES/KEESM/Policy_Memo/25-12-10%20Standard%20Medical%20Deduction.htm
 KY:
   2010-01-01: 0
   2021-10-01: 0
+  # FY 2024 Table F.4, note c, dates implementation to October 2023.
+  2023-10-01: 137
   # The August 2025 manual specifies one $137 deduction per household ($172 - $35).
   2025-08-01:
     value: 137
@@ -154,13 +156,7 @@ ME:
   2021-10-01: 0
 MI:
   2010-01-01: 0
-  2021-10-01: 0
-  2023-10-01:
-    value: 165
-    metadata:
-      reference:
-        - title: Michigan Department of Health & Human Services | FAP ALLOWABLE EXPENSES AND EXPENSE BUDGETING | MEDICAL EXPENSES | Standard Medical Deduction (SMD)
-          href: https://dhhs.michigan.gov/olmweb/ex/BP/Public/BEM/554.pdf#page=9
+  2021-10-01: 165
   # BPB 2026-025 raises the net standard from $165 to $205.
   2026-10-01:
     value: 205
@@ -186,7 +182,7 @@ NC:
   2021-10-01: 0
 ND:
   2010-01-01: 0
-  # The state budgeting example subtracts $35 from the $175 standard expense.
+  # FY 2022 Table F.4 and the state budgeting example give $175 less $35.
   2021-10-01:
     value: 140
     metadata:
@@ -242,14 +238,12 @@ SC:
   2023-10-01: 175
 SD:
   2010-01-01: 0
-  2021-10-01: 165
+  2021-10-01: 180
   # South Dakota DSS budgets $200 less the $35 disregard.
   2023-10-01:
     value: 165
     metadata:
       reference:
-        - title: USDA SNAP FY 2024 Quality Control technical documentation, table F.4
-          href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
         - title: South Dakota DSS SNAP policy and procedure manual, section 10210
           href: https://dss.sd.gov/docs/economicassistance/snap/snapmanual.pdf#page=189
 TN:
@@ -283,10 +277,9 @@ WV:
   2021-10-01: 0
 WY:
   2010-01-01: 0
-  2021-10-01: 0
-  2023-01-01: 138
-  # Wyoming DFS section 907(P) gives $175 less the $35 disregard.
-  2025-10-01:
+  2021-10-01: 103
+  # FY 2024 Table F.4 and Wyoming DFS section 907(P) give $175 less $35.
+  2023-10-01:
     value: 140
     metadata:
       reference:
@@ -297,6 +290,12 @@ WY:
 metadata:
   label: SNAP standard medical deduction
   reference:
+    - title: USDA SNAP FY 2022 Quality Control technical documentation, Table F.4
+      href: https://snapqcdata.net/sites/default/files/2024-07/FY%202022%20Tech%20Doc.pdf#page=171
+    - title: USDA SNAP FY 2023 Quality Control technical documentation, Table F.4
+      href: https://snapqcdata.net/sites/default/files/2025-03/FY%202023%20Tech%20Doc.pdf#page=160
+    - title: USDA SNAP FY 2024 Quality Control technical documentation, Table F.4
+      href: https://snapqcdata.net/sites/default/files/2026-08/FY-2024-Tech-Doc.pdf#page=185
     - title: SNAP Screener Eligibility Parameters
       href: https://www.snapscreener.com/?p=table
     - title: Food Research & Action Center, The SNAP Standard Medical Deduction for Older Adults and People With Disabilities

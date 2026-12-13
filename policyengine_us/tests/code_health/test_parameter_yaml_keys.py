@@ -310,9 +310,7 @@ def test_no_reference_or_unit_outside_metadata():
 
 
 def test_parameter_files_have_no_keys_core_ignores():
-    parameter_key_warning = getattr(core_warnings, "ParameterKeyWarning", None)
-    if parameter_key_warning is None:
-        pytest.skip("policyengine-core < 3.32 does not flag unknown keys")
+    parameter_key_warning = core_warnings.ParameterKeyWarning
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always", parameter_key_warning)
         for directory in PARAMETER_DIRS:

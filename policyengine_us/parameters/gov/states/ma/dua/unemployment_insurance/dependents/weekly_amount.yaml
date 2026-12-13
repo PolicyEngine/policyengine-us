@@ -1,0 +1,14 @@
+description: Massachusetts adds this weekly amount for each qualifying child under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 25
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Massachusetts UI weekly allowance per dependent child
+  reference:
+    - title: "M.G.L. c. 151A, § 29(c)"
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151a/Section29
+    - title: "Massachusetts DUA Employer's Guide to Unemployment Insurance"
+      href: https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance/download#page=24

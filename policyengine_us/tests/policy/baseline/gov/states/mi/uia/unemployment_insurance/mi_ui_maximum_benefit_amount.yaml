@@ -1,0 +1,32 @@
+# MCL 421.27(d): 43% * 7,992 / 315 = 10.9097, raised to 14.
+# 14 * 315 = 4,410, even though 43% of base period wages is 3,436.56.
+- name: Minimum duration determines benefit amount
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 7_992
+    mi_ui_weekly_benefit_amount: 315
+  output:
+    mi_ui_maximum_benefit_amount: 4_410
+
+# 43% * 15,500 / 400 = 16.6625, floored to 16.5.
+# 16.5 * 400 = 6,600, not the unrounded $6,665.
+- name: Benefit amount based on half-week duration
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 15_500
+    mi_ui_weekly_benefit_amount: 400
+  output:
+    mi_ui_maximum_benefit_amount: 6_600
+
+# 43% * 40,000 / 530 = 32.4528, capped at 26.
+# 26 * 530 = 13,780.
+- name: Maximum duration determines benefit amount
+  period: 2026
+  input:
+    state_code: MI
+    mi_ui_base_period_wages: 40_000
+    mi_ui_weekly_benefit_amount: 530
+  output:
+    mi_ui_maximum_benefit_amount: 13_780

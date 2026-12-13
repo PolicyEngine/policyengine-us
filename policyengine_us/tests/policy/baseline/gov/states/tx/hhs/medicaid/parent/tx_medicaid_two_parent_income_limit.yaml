@@ -1,0 +1,57 @@
+# C-131.2 revision 15-4 effective October 1, 2015, two-parent column:
+# https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+# Published dollars for sizes 2-15: 161,251,285,332,367,412,447,500,535,587,
+# 622,675,710,762; each further member $52; size 1 is N/A.
+# Outputs are dollars x 12 / FPG + 0.05, with the 2021 guideline of $12,880
+# plus $4,540 per additional person. These are table-component records with
+# explicit Medicaid household sizes; the parent router decides who uses them.
+- name: Texas two-parent dollar-table components at the smallest, middle, largest and next sizes in 2021.
+  period: 2021
+  absolute_error_margin: 0.000001
+  input:
+    age:
+    - 30
+    - 30
+    - 30
+    - 30
+    state_code:
+    - TX
+    - TX
+    - TX
+    - TX
+    medicaid_household_size:
+    - 2
+    - 3
+    - 15
+    - 16
+  output:
+    # $161 x 12 = $1,932; $1,932 / $17,420 + 0.05 = 0.160907.
+    # $251 x 12 = $3,012; $3,012 / $21,960 + 0.05 = 0.187158.
+    # $762 x 12 = $9,144; $9,144 / $76,440 + 0.05 = 0.169623.
+    # ($762 + $52) x 12 = $9,768; $9,768 / $80,980 + 0.05 = 0.170622.
+    tx_medicaid_two_parent_income_limit:
+    - 0.160907
+    - 0.187158
+    - 0.169623
+    - 0.170622
+
+# C-131.2 shows N/A for a two-parent household of one, so the helper has no
+# standard to return there and gives zero. The parent router does not send
+# size-1 households to this column.
+- name: Texas two-parent helper has no standard for a household of one.
+  period: 2021
+  input:
+    age: 30
+    state_code: TX
+    medicaid_household_size: 1
+  output:
+    tx_medicaid_two_parent_income_limit: 0
+
+- name: Texas two-parent helper is zero outside Texas.
+  period: 2021
+  input:
+    age: 30
+    state_code: OK
+    medicaid_household_size: 3
+  output:
+    tx_medicaid_two_parent_income_limit: 0
