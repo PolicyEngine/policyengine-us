@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy import (
-    school_meal_daily_rate,
+    school_meal_annual_daily_rate,
 )
 
 
@@ -22,10 +22,12 @@ class reduced_price_school_meals(Variable):
 
     def formula(spm_unit, period, parameters):
         # Weight each school child's reduced-price meals by their net value.
-        reduced_value = school_meal_daily_rate(
+        reduced_value = school_meal_annual_daily_rate(
             spm_unit, period, parameters, net=True, tier="REDUCED"
         )
-        total_value = school_meal_daily_rate(spm_unit, period, parameters, net=True)
+        total_value = school_meal_annual_daily_rate(
+            spm_unit, period, parameters, net=True
+        )
         reduced_share = np.divide(
             reduced_value,
             total_value,

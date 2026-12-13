@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy import (
-    school_meal_daily_rate,
+    school_meal_annual_daily_rate,
 )
 
 
@@ -23,10 +23,12 @@ class free_school_meals(Variable):
 
     def formula(spm_unit, period, parameters):
         # Weight each school child's free meals by their value above paid.
-        free_value = school_meal_daily_rate(
+        free_value = school_meal_annual_daily_rate(
             spm_unit, period, parameters, net=True, tier="FREE"
         )
-        total_value = school_meal_daily_rate(spm_unit, period, parameters, net=True)
+        total_value = school_meal_annual_daily_rate(
+            spm_unit, period, parameters, net=True
+        )
         free_share = np.divide(
             free_value,
             total_value,

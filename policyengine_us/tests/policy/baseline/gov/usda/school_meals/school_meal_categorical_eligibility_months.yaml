@@ -1,0 +1,136 @@
+- name: No household categorical eligibility gives zero months.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    snap: 0
+  output:
+    meets_school_meal_categorical_eligibility: false
+    school_meal_categorical_eligibility_months: 0
+
+- name: SNAP from October gives three months.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 100
+      2025-11: 0
+      2025-12: 0
+  output:
+    meets_school_meal_categorical_eligibility: true
+    # The months after SNAP stops still count.
+    school_meal_categorical_eligibility_months: 3
+
+- name: SNAP in January gives the full year.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    snap:
+      2025-01: 100
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+  output:
+    school_meal_categorical_eligibility_months: 12
+
+- name: Reported SNAP receipt from March gives ten months.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    snap: 0
+    receives_snap:
+      2025-01: false
+      2025-02: false
+      2025-03: true
+      2025-04: true
+      2025-05: true
+      2025-06: true
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+      2025-11: true
+      2025-12: true
+  output:
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 10
+
+- name: Annual programs and homelessness cover the whole year.
+  period: 2025
+  input:
+    people:
+      tanf_person: {}
+      fdpir_person: {}
+      homeless_person: {}
+    spm_units:
+      tanf_unit:
+        members: [tanf_person]
+        tanf: 1_000
+        snap:
+          2025-10: 100
+      fdpir_unit:
+        members: [fdpir_person]
+        tanf: 0
+        fdpir: 1
+        snap:
+          2025-10: 100
+      homeless_unit:
+        members: [homeless_person]
+        tanf: 0
+        snap:
+          2025-10: 100
+    households:
+      tanf_household:
+        members: [tanf_person]
+        state_code: GA
+      fdpir_household:
+        members: [fdpir_person]
+        state_code: GA
+      homeless_household:
+        members: [homeless_person]
+        state_code: GA
+        is_homeless: true
+  output:
+    school_meal_categorical_eligibility_months: [12, 12, 12]
+
+- name: A supplied true categorical eligibility covers the whole year.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    meets_school_meal_categorical_eligibility: true
+    snap:
+      2025-10: 100
+  output:
+    school_meal_categorical_eligibility_months: 12
+
+- name: A supplied false categorical eligibility gives zero months despite SNAP.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    meets_school_meal_categorical_eligibility: false
+    snap:
+      2025-10: 100
+  output:
+    school_meal_categorical_eligibility_months: 0
