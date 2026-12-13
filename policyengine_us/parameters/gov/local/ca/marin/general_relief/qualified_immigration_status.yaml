@@ -11,8 +11,8 @@ values:
     - DEPORTATION_WITHHELD
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
-  # Section 4.4.3 of the revised standards explicitly includes DACA in PRUCOL.
-  # The revised standards apply to new applicants from July 1, 2025.
+  # Section 4.4.3 includes DACA holders and people with pending DACA
+  # applications under PRUCOL. The model only identifies DACA holders.
   2025-07-01:
     - CITIZEN
     - LEGAL_PERMANENT_RESIDENT
