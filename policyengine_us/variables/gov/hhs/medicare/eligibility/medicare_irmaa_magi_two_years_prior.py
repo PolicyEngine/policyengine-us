@@ -18,10 +18,20 @@ LOOKBACK_DEFLATOR = (
 
 def index_at(index, instant):
     """The index at ``instant``, held at its first value before the series
-    begins, as policyengine-core holds an uprating index."""
+    begins, as policyengine-core holds an uprating index.
+
+    A reform can leave the series undefined after it begins (a national total
+    set to None). There is no index to deflate by then, so refuse rather than
+    fall back to the first value.
+    """
     value = index(instant)
+    if value is not None:
+        return value
     # ``values_list`` runs from the latest instant to the earliest.
-    return index.values_list[-1].value if value is None else value
+    first = index.values_list[-1]
+    if str(instant) < first.instant_str:
+        return first.value
+    raise ValueError(f"{index.name} is undefined at {instant}.")
 
 
 class medicare_irmaa_magi_two_years_prior(Variable):

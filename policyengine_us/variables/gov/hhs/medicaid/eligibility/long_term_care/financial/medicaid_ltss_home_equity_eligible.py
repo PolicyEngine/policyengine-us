@@ -1148,6 +1148,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
             | ((state == states.IA) & raw_hosp)
             | ((state == states.WY) & raw_hosp)
             | ((state == states.VA) & raw_hosp)
+            | ((state == states.MI) & raw_hosp)
+            | ((state == states.WI) & raw_hosp)
+            | ((state == states.RI) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(

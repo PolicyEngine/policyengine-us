@@ -90,6 +90,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | (state == states.WY)
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
         )
         branch_name = getattr(person.simulation, "branch_name", "default")
 
@@ -334,6 +337,9 @@ class medicaid_ltss_qit_adjusted_earned_income(Variable):
             | wy_hospice_no_qit
             | (state == states.VA)
             | (state == states.PA)
+            | (state == states.MI)
+            | (state == states.WI)
+            | (state == states.RI)
             | (state == states.CO),
             income,
             np.maximum(base_net - additional_exclusion, 0.0),

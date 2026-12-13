@@ -24,8 +24,10 @@ metadata:
       interval: 10
   label: Minnesota CDCC phaseout threshold
   reference:
-  - title: Minnesota Statutes 290.067 DEPENDENT CARE CREDIT. Subd. 1.Amount of credit. (h)
+  - title: Minnesota Statutes 290.067, subdivision 1(a)
     href: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1
+  - title: 2025 Minnesota Statutes 290.067, subdivision 1(h)
+    href: https://www.revisor.mn.gov/statutes/2025/cite/290.067#stat.290.067.1
   - title: 2023 Minnesota Statutes Section 270C.22 — Cost Of Living Adjustment Subdivision 1.e
     href: https://www.revisor.mn.gov/statutes/cite/270c.22#stat.270C.22.1
   - title: 2021 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8

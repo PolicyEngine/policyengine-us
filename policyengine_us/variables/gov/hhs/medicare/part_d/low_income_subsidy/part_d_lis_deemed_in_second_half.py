@@ -1,0 +1,44 @@
+from policyengine_us.model_api import *
+from policyengine_us.tools.general import earliest_input_year
+from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
+    dated_ssi_receipt,
+    full_benefit_medicaid_enrolled,
+    lis_residence_eligible,
+    reported_msp_participation,
+)
+
+
+class part_d_lis_deemed_in_second_half(Variable):
+    value_type = bool
+    entity = Person
+    label = "Deemed eligible for Extra Help between July and December"
+    documentation = (
+        "Deeming in the second half of a year carries into the next year. "
+        "Supply the determination if it is known. The default uses annual "
+        "Medicare and full-benefit Medicaid enrollment and July through "
+        "December SSI or reported Medicare Savings Program payments. "
+        "Annual SSI and MSP totals leave payment dates unknown."
+    )
+    definition_period = YEAR
+    reference = (
+        # PDF pages 2-3
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=2",
+        # PDF pages 2-3
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-part418-subpartD.pdf#page=2",
+    )
+
+    def formula_2006(person, period, parameters):
+        first_input_year = earliest_input_year(person.simulation)
+        if first_input_year is None or first_input_year > period.start.year:
+            return person.filled_array(False)
+        in_jurisdiction = lis_residence_eligible(person, period, parameters)
+        medicare = person("medicare_enrolled", period) & in_jurisdiction
+        if not medicare.any():
+            return medicare
+        second_half = period.start.offset(6, MONTH).period(MONTH, 6)
+        medicaid = full_benefit_medicaid_enrolled(person, period)
+        ssi = dated_ssi_receipt(person, second_half)
+        msp = reported_msp_participation(
+            person, second_half, require_monthly_report=True
+        )
+        return medicare & (medicaid | ssi | msp)
