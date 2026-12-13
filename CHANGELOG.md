@@ -1,3 +1,15 @@
+## [2.2.3] - 2026-12-10
+
+### Changed
+
+- Build a reform's tax-benefit system from the already-built default system instead of reloading every parameter and variable file, and require policyengine-core 3.43.0 or later. Backported from policyengine-us#11129. With policyengine-core 3.43.0, a reform simulation's baseline is built the first time current-law values are needed, from the inputs the simulation holds then, rather than during construction; traces no longer record reads of `gov.abolitions` switches; branches copy arrays the first time they read them; an input set on a branch drops the values the branch holds that may have been calculated from the value it replaces, so the tax liability worked out in the `itemizing` branch, and the itemization choice made from it (`tax_unit_itemizes`), can change for some tax units (with policyengine-core 3.30.2 the branch kept every value it was created with, and its result for a household could depend on which other households were simulated with it); and `Reform.from_api`, `Reform.api_id` and `policyengine_core.charts.api` no longer exist. policyengine-core's changelog from 3.30.2 to 3.43.0 lists its other changes.
+
+### Fixed
+
+- Reforms to a parameter first dated after 2015 no longer change years outside the reform's period. Parameters are now backdated to 2015 before the reform is applied (and parameters a reform adds or replaces are backdated afterwards, as before), so a reform starting on or before a parameter's first dated value is no longer copied back to 2015, and a reform ending before that value no longer leaves the years in between undefined. CountryTaxBenefitSystem and Simulation(reform=...) also build with any start_instant from 2015 through 2023. Backported from policyengine-us#9628.
+- County and has_tin read stored values with the asking branch's name, so a branch reused for a later year keeps the household's county instead of falling to County.UNKNOWN, and a branch's own has_itin input reaches has_tin.
+
+
 ## [2.2.2] - 2026-11-09
 
 ### Changed

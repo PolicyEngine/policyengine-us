@@ -1,4 +1,6 @@
 import hashlib
+from copy import deepcopy
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
@@ -17,7 +19,10 @@ from policyengine_us.variables.household.demographic.geographic.state.in_state i
 from policyengine_us.variables.household.demographic.geographic.state_code import (
     StateCode,
 )
-from policyengine_us.tools.parameters import backdate_parameters
+from policyengine_us.tools.parameters import (
+    FIRST_MODELED_YEAR,
+    backdate_parameters,
+)
 from policyengine_us.reforms import create_structural_reforms_from_parameters
 from policyengine_core.parameters.operations.homogenize_parameters import (
     homogenize_parameter_structures,
@@ -41,9 +46,12 @@ from policyengine_us.data.dataset_schema import (
 from typing import Annotated
 from spm_calculator.policyengine_adapter import build_policyengine_variables
 from policyengine_us.spm import (
+    SHARED_TREE_MARK,
     SPMSimulationMixin,
+    bind_private_entities,
     clone_spm_system,
     create_spm_provider,
+    plain_policy_copy,
 )
 
 COUNTRY_DIR = Path(__file__).parent
@@ -65,6 +73,20 @@ DEFAULT_DATASET = "hf://datasets/policyengine/populace-us/populace_us_2024.h5@po
 DEFAULT_DATASET_SHA256 = (
     "6496cc4393d4d3c6574f76eca231de5898c803b9067645591fd5c4d3e65aee84"
 )
+
+
+@dataclass(frozen=True, eq=False)
+class UnreformedBuild:
+    """What a system built without a reform records to derive reform systems.
+
+    It holds no reference to the system, so a copy or clone that carries it
+    does not keep the original's parameter tree alive.
+    """
+
+    # The registry before the structural reforms and per-state variables.
+    variables_before_reforms: dict
+    # The registry when construction finished.
+    variables: dict
 
 
 class CountryTaxBenefitSystem(TaxBenefitSystem):
@@ -117,6 +139,39 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         self.parameters = propagate_parameter_metadata(self.parameters)
         add_default_uprating(self)
 
+        # Backdated before any reform is applied. Backdating copies each
+        # parameter's earliest value back to the start of FIRST_MODELED_YEAR,
+        # so on a parameter first dated after that it would copy a reform
+        # value that starts on or before that first date back to that year,
+        # and a reform ending before that date would leave the years between
+        # the two undefined.
+        self.parameters = backdate_parameters(
+            self.parameters, first_instant=f"{FIRST_MODELED_YEAR}-01-01"
+        )
+
+        # Nothing above depends on the reform. A system built without one
+        # records its variable registry as it stands here, before the
+        # structural reforms and the per-state variables, so that a reform
+        # system can be derived from it by running only the steps below. An
+        # empty reform counts as a reform here, as it does for a simulation,
+        # which derives its system whenever its reform is not None.
+        if reform is not None:
+            self._apply_reforms(reform, start_instant)
+            self._unreformed_build = None
+            return
+        variables_before_reforms = dict(self.variables)
+        self._apply_reforms(reform, start_instant)
+        self._unreformed_build = UnreformedBuild(
+            variables_before_reforms=variables_before_reforms,
+            variables=dict(self.variables),
+        )
+
+    def _apply_reforms(self, reform, start_instant):
+        """Apply ``reform`` and the structural reforms to processed policy.
+
+        These are the steps of construction that depend on the reform, so
+        ``derive_reform_system`` runs them on a copy of an unreformed system.
+        """
         if reform:
             # Applied after the parameter processing pipeline so that values
             # a reform inserts at future dates cannot act as defined values
@@ -126,6 +181,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             # structural-reform detection, which reads reformed parameter
             # values.
             self.apply_reform_set(reform)
+            # Backdates parameters the reform added or replaced, as before.
+            # Those it only updated already have a value dated by the start of
+            # FIRST_MODELED_YEAR, and ``Parameter.update`` never removes
+            # values dated before the period it sets, so they keep it.
+            self.parameters = backdate_parameters(
+                self.parameters, first_instant=f"{FIRST_MODELED_YEAR}-01-01"
+            )
 
         structural_reform = create_structural_reforms_from_parameters(
             self.parameters, start_instant
@@ -134,10 +196,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             reform = ()
         reform = (reform, structural_reform)
 
-        self.parameters = backdate_parameters(
-            self.parameters, first_instant="2015-01-01"
-        )
-
         for parameter in self.parameters.get_descendants():
             parameter.modified = False
 
@@ -145,6 +203,114 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             self.apply_reform_set(reform)
 
         self.add_variables(*create_50_state_variables())
+
+    def can_derive_reform_systems(self) -> bool:
+        """Whether ``derive_reform_system`` gives what a full rebuild would.
+
+        Only a system built without a reform, and changed in neither its
+        variable registry nor its parameters since, holds the policy that
+        construction reaches before it applies a reform. A clone drops the
+        record of the build (``clone_spm_system``); a shallow copy that still
+        reads the same registry objects and tree keeps it, and derives the
+        same system. A subclass with its own constructor may build more than
+        ``_apply_reforms`` gives a derived system, so it is rebuilt.
+
+        The check sees every change to the variable registry, and every
+        parameter change made through ``Parameter.update``, which marks the
+        parameter and its ancestors modified; reform dictionaries and most
+        ``modify_parameters`` modifiers change parameters that way. It does
+        not see changes that mark nothing: nodes added or replaced with
+        ``add_child``, ``_replace_child`` or ``merge`` (by a modifier, or by
+        ``load_extension`` for an extension's parameters), assignments to
+        ``values_list[i].value``, and edits to metadata or to a variable's
+        attributes. A reform system derived afterwards includes such changes,
+        as every simulation that shares this system's policy already does; a
+        full rebuild would not. Detecting them would need a comparison of the
+        whole tree on every derivation.
+        """
+        build = self.__dict__.get("_unreformed_build")
+        if build is None:
+            return False
+        if type(self).__init__ is not CountryTaxBenefitSystem.__init__:
+            return False
+        if self.variables.keys() != build.variables.keys() or any(
+            self.variables[name] is not variable
+            for name, variable in build.variables.items()
+        ):
+            return False
+        # Construction leaves every parameter unmodified, and
+        # ``Parameter.update`` marks what it changes. A node added after
+        # construction has no flag at all: an unmarked change, like those
+        # the docstring lists.
+        return not any(
+            getattr(parameter, "modified", False)
+            for parameter in self.parameters.get_descendants()
+        )
+
+    def derive_reform_system(
+        self,
+        reform,
+        start_instant: Annotated[
+            str, "ISO date format YYYY-MM-DD"
+        ] = DEFAULT_START_DATE,
+        spm: dict | None = None,
+    ) -> "CountryTaxBenefitSystem":
+        """The system ``CountryTaxBenefitSystem(reform, start_instant, spm)``
+        builds, without loading or processing any parameter or variable file.
+
+        Construction loads every parameter and variable file and then
+        homogenizes, interpolates, uprates and backdates the tree, none of
+        which depends on the reform. So copy this system's processed
+        parameters and its variable registry from before the structural
+        reforms, and run only the steps that follow (``_apply_reforms``):
+        apply the reform, backdate what it added, detect the structural
+        reforms from the reformed parameters at ``start_instant`` and add the
+        per-state variables.
+
+        Like core's ``Reform(baseline)``, this clones the parameter tree and
+        copies the variable dictionary, but the result is a
+        ``CountryTaxBenefitSystem``. A core ``Reform`` takes its class
+        attributes and methods from ``TaxBenefitSystem`` instead, which drops
+        ``auto_carry_over_input_variables`` and this class's ``clone``.
+
+        Variable objects are shared with this system, as ``share_spm_policy``
+        shares them with every ordinary simulation: each core operation a
+        reform performs on a variable binds a new object to the name.
+
+        Edits written directly into this system's objects, bypassing the
+        methods that mark parameters modified, carry over into the derived
+        system (see ``can_derive_reform_systems``).
+        """
+        if not self.can_derive_reform_systems():
+            raise ValueError(
+                "Only a system built without a reform, and unchanged since, "
+                "can derive reform systems; build CountryTaxBenefitSystem("
+                "reform=...) instead."
+            )
+        derived = plain_policy_copy(self)
+        derived._unreformed_build = None
+        # A simulation may have bound this system as its own; the derived
+        # system is not bound to any simulation yet.
+        derived.__dict__.pop("simulation", None)
+        # Core's clone copies the root node's attributes, including the mark
+        # that another system reads this tree and any tracer a traced request
+        # wrote there. A tree loaded from files has no mark (which reads as
+        # unshared) and no tracer.
+        build = self._unreformed_build
+        parameters = self.parameters.clone()
+        parameters.__dict__.pop(SHARED_TREE_MARK, None)
+        parameters.trace = False
+        parameters.tracer = None
+        parameters.branch_name = None
+        derived.parameters = parameters
+        derived._parameters_at_instant_cache = {}
+        derived.variables = dict(build.variables_before_reforms)
+        bind_private_entities(derived)
+        derived.spm_forecast_provider = create_spm_provider(spm)
+        derived.modelled_policies = deepcopy(self.modelled_policies)
+        derived.variable_module_metadata = dict(self.variable_module_metadata)
+        derived._apply_reforms(reform, start_instant)
+        return derived
 
     def clone(self):
         return clone_spm_system(self)
