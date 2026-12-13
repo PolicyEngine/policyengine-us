@@ -34,13 +34,17 @@ class is_snap_alien_military_connected(Variable):
         "under-applies the waiting period. Not modeled: the unremarried "
         "surviving spouse of a deceased veteran and the child of a deceased "
         "veteran who was dependent at the veteran's death. Set this variable "
-        "directly to override the proxies."
+        "directly to override the proxies. 8 U.S.C. 1613(b)(2) gives the same "
+        "exemption for other federal means-tested benefits, so "
+        "is_federal_medicaid_immigration_status_eligible (Medicaid and the "
+        "Medicare Savings Programs) and Nevada LIHEAP also use this variable; "
+        "an override, or a change to its parameters, changes them too."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/8/1612#a_2_C",
-        "https://www.law.cornell.edu/uscode/text/8/1613#b_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.4#a_6_ii_G",
+        "https://uscode.house.gov/us/usc/t8/s1612/#a-2-C",
+        "https://uscode.house.gov/us/usc/t8/s1613/#b-2",
+        "https://www.ecfr.gov/current/title-7/section-273.4#p-273.4(a)(6)(ii)(G)",
         "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-alien-eligibility.pdf#page=10",
         "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-alien-eligibility.pdf#page=11",
         "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-alien-eligibility-qas1.pdf#page=5",

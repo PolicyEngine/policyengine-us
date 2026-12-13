@@ -3,6 +3,13 @@ metadata:
   unit: /1
   period: year
   label: ACA contribution percentage - final rate per bracket
+  # After the last IRS-published year, rates are indexed under 26 U.S.C.
+  # 36B(b)(3)(A)(ii), Rev. Proc. 2014-37 sections 3-4, 90 FR 27074, and
+  # Rev. Proc. 2026-26 section 2 using CMS NHE Projections 2025-2034
+  # (calibration.gov.hhs.cms.phi_excluding_medigap_per_enrollee over
+  # calibration.gov.hhs.cms.gdp_per_capita) through 2035 and the 2026
+  # Medicare Trustees' long-range excess health cost growth through 2100;
+  # see extend_aca_required_contribution_percentage in uprating_extensions.py.
   reference:
     - title: 26 U.S.C. 36B(b)(3)(A) - Original 2014 applicable percentages
       href: https://www.govinfo.gov/content/pkg/USCODE-2014-title26/pdf/USCODE-2014-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec36B.pdf#page=1
@@ -24,6 +31,10 @@ metadata:
       href: https://www.irs.gov/pub/irs-drop/rp-25-25.pdf#page=3
     - title: IRS Revenue Procedure 2026-26 - Applicable percentage table for 2027
       href: https://www.irs.gov/pub/irs-drop/rp-26-26.pdf#page=3
+    - title: Patient Protection and Affordable Care Act; Marketplace Integrity and Affordability (90 FR 27074)
+      href: https://www.govinfo.gov/content/pkg/FR-2025-06-25/pdf/2025-11606.pdf#page=96
+    - title: 2026 Annual Report of the Boards of Trustees of the Federal Hospital Insurance and Federal Supplementary Medical Insurance Trust Funds
+      href: https://www.cms.gov/oact/tr/2026#page=173
 values:
   2014-01-01:
     - 0.02

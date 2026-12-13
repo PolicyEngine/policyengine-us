@@ -14,5 +14,5 @@ class adjusted_gross_income(Variable):
         above_the_line_deductions = tax_unit("above_the_line_deductions", period)
         agi = gross_income - above_the_line_deductions
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            agi += add(tax_unit, period, ["basic_income"])
+            agi += add(tax_unit, period, ["filer_basic_income"])
         return agi

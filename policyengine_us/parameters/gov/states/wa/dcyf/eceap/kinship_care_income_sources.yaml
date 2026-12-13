@@ -1,0 +1,28 @@
+description: Washington counts only these applicable payments for a child in kinship or relative care when determining Early Childhood Education and Assistance Program family income.
+
+values:
+  2021-07-01:
+    - wa_eceap_kinship_care_grant
+    - ssi
+    - social_security_disability
+  # The 2024-25 edition is the earliest verified listing of survivor benefits.
+  2024-07-01:
+    - wa_eceap_kinship_care_grant
+    - ssi
+    - social_security_disability
+    - social_security_survivors
+  2026-07-01: []
+
+metadata:
+  unit: list
+  period: month
+  label: Washington ECEAP kinship care income sources
+  reference:
+    - title: "DCYF 2021-22 ECEAP Performance Standards, PAO-44(2)(b) #page 6,44"
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=6
+    - title: "DCYF 2024-25 Birth-5 ECEAP Performance Standards, PAO-44(2)(b) #page 6,50"
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=6
+    - title: "DCYF 2025-26 ECEAP Performance Standards, PAO-44(2)(b) #page 6,48"
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=6
+    - title: "DCYF 2026-27 ECEAP Performance Standards, PAO-44(2)(b) #page 6,48"
+      href: https://www.dcyf.wa.gov/sites/default/files/pdf/ECEAP-2026-27performancestandards.pdf#page=6
