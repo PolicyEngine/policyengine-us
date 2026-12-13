@@ -29945,3 +29945,33 @@ candidates:
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
     correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
     CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
+- id: us-il:aabd-area-1-metered-gas-nine-ten
+  program: ssi-state-supplement
+  years:
+    from: 2020
+    type: calendar
+  question: Is the Illinois Aid to the Aged, Blind or Disabled metered gas allowance for a household of nine or ten in
+    Area 1 (Cook County) $16.85 a month, as 89 Ill. Adm. Code 113.259 prints, or $16.15, as the state manual prints?
+  sources:
+  - kind: regulation
+    citation: 89 Ill. Adm. Code 113.259, table "AREA 1", column "Metered Gas"
+    url: https://www.ilga.gov/commission/jcar/admincode/089/089001130D02590R.html
+  - kind: manual
+    citation: IDHS Workers' Action Guide 25-03-03, table "AREA 1 - COOK COUNTY", row "Metered Gas"
+    url: https://www.dhs.state.il.us/page.aspx?item=12668
+  readings:
+    statute: 305 ILCS 5/3-5 leaves the standards to the Department. The regulation's table prints 16.85 for nine or ten,
+      between 16.15 for seven or eight and 16.15 for eleven or twelve.
+    other: The manual's table prints 16.15 for every household of seven or more, including nine or ten.
+  example: A Cook County household of nine with $20 a month in metered gas costs gets a $16.85 allowance under the
+    regulation and $16.15 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/il/dhs/aabd/payment/utility/metered_gas.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12184
+  state: open
+  note: PE-US follows the regulation, which binds over the manual. The figure may be a misprint, because the allowance
+    falls back to 16.15 for eleven or twelve. The 1983 Illinois Register text (7 Ill. Reg. 907), which would show the
+    figure the state adopted, has not been read.
