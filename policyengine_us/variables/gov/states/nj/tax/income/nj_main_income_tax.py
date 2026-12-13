@@ -1,16 +1,19 @@
 from policyengine_us.model_api import *
 
 
+_FOURTH_BRACKET_INDEX = 3
+
+
 def _table_b_tax(taxable_income, schedule, p):
-    tax = schedule.calc(taxable_income)
-    # N.J.S.A. 54A:2-1(a) specifies a base tax for the fourth bracket.
-    lower = schedule.thresholds[3]
-    tax_at_lower = schedule.calc(taxable_income * 0 + lower)
-    base_tax_correction = p.table_b_fourth_bracket_base_tax - tax_at_lower
+    # N.J.S.A. 54A:2-1(a) gives the fourth bracket its own base.
+    # The next bracket has a separate base, so the adjustment ends here.
+    lower = schedule.thresholds[_FOURTH_BRACKET_INDEX]
+    upper = schedule.thresholds[_FOURTH_BRACKET_INDEX + 1]
+    rate = schedule.rates[_FOURTH_BRACKET_INDEX]
     return where(
-        taxable_income > lower,
-        tax + base_tax_correction,
-        tax,
+        (taxable_income > lower) & (taxable_income <= upper),
+        p.table_b_fourth_bracket_base_tax + rate * (taxable_income - lower),
+        schedule.calc(taxable_income),
     )
 
 

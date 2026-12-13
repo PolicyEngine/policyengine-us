@@ -38,15 +38,15 @@
     # $805 + .0245 * (56,000-50,000) = 952
     nj_main_income_tax: 952
 
-- name: Surviving spouse filer, taxable income is $1,100,000 in 2022 then tax is $83,408.
+- name: Surviving spouse filer, taxable income is $1,100,000 in 2022 then tax is $83,407.50.
   period: 2022
   input:
     nj_taxable_income: 1_100_000
     filing_status: SURVIVING_SPOUSE
     state_code: NJ
   output:
-    # Table B: $72,658 + .1075 * (1,100,000-1,000,000) = $83,408.
-    nj_main_income_tax: 83_408
+    # Table B: $72,657.50 + .1075 * ($1,100,000 - $1,000,000).
+    nj_main_income_tax: 83_407.50
 
 - name: Single filer, outside of NJ then tax is $0.
   period: 2022
@@ -84,7 +84,7 @@
     nj_taxable_income: 53_000
     nj_main_income_tax: 1_435.75
 
-- name: Head of household at the lower Table B boundary
+- name: Case 8, head of household at the lower Table B boundary.
   period: 2025
   absolute_error_margin: 0.001
   input:
@@ -95,7 +95,7 @@
     # N.J.S.A. 54A:2-1(a)(7) - $805 + .0245 * $20,000.
     nj_main_income_tax: 1_295
 
-- name: Head of household one dollar above the lower Table B boundary
+- name: Case 9, head of household one dollar above the lower Table B boundary.
   period: 2025
   absolute_error_margin: 0.001
   input:
@@ -106,7 +106,51 @@
     # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $1.
     nj_main_income_tax: 1_295.535
 
-- name: Joint filers use the statutory Table B base tax at $75,000
+- name: Case 10, joint filers at $70,000 still use the third bracket.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $805 + .0245 * $20,000.
+    nj_main_income_tax: 1_295
+
+- name: Case 11, joint filers enter the fourth bracket at $70,001.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_001
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $1.
+    nj_main_income_tax: 1_295.535
+
+- name: Case 12, joint filers at the start of the $70,100 NJ-1040 Tax Table row.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_100
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $100.
+    nj_main_income_tax: 1_299
+
+- name: Case 13, joint filers at the midpoint of the $70,100 NJ-1040 Tax Table row.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 70_125
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $125.
+    nj_main_income_tax: 1_299.875
+
+- name: Case 14, joint filers use the statutory Table B base tax at $75,000.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -117,7 +161,7 @@
     # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $5,000.
     nj_main_income_tax: 1_470.50
 
-- name: Surviving spouse at the upper Table B boundary
+- name: Case 15, surviving spouse at the upper Table B boundary.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -128,7 +172,7 @@
     # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $10,000.
     nj_main_income_tax: 1_645.50
 
-- name: Surviving spouse one dollar above the upper Table B boundary
+- name: Case 16, surviving spouse one dollar above the upper Table B boundary.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -136,10 +180,32 @@
     filing_status: SURVIVING_SPOUSE
     state_code: NJ
   output:
-    # Table B: $1,645.50 + .05525 * ($80,001 - $80,000).
-    nj_main_income_tax: 1_645.55525
+    # Table B: $1,645.00 + .05525 * ($80,001 - $80,000).
+    nj_main_income_tax: 1_645.05525
 
-- name: Joint filer in the $80,000 to $150,000 Table B bracket
+- name: Case 17, joint filers at $80,000 still use the fourth bracket.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_000
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $10,000.
+    nj_main_income_tax: 1_645.50
+
+- name: Case 18, joint filers use the fifth bracket base at $80,001.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_taxable_income: 80_001
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,645.00 + .05525 * $1.
+    nj_main_income_tax: 1_645.05525
+
+- name: Case 19, joint filers at $100,000 use the fifth bracket base.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -147,10 +213,10 @@
     filing_status: JOINT
     state_code: NJ
   output:
-    # Table B: $1,645.50 + .05525 * ($100,000 - $80,000).
-    nj_main_income_tax: 2_750.50
+    # Table B: $1,645.00 + .05525 * ($100,000 - $80,000).
+    nj_main_income_tax: 2_750
 
-- name: Joint filer in the $150,000 to $500,000 Table B bracket
+- name: Case 20, joint filers in the $150,000 to $500,000 Table B bracket.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -158,10 +224,10 @@
     filing_status: JOINT
     state_code: NJ
   output:
-    # Table B: $5,513 + .0637 * ($200,000 - $150,000).
-    nj_main_income_tax: 8_698
+    # Table B: $5,512.50 + .0637 * ($200,000 - $150,000).
+    nj_main_income_tax: 8_697.50
 
-- name: Joint filer in the $500,000 to $1,000,000 Table B bracket
+- name: Case 21, joint filers in the $500,000 to $1,000,000 Table B bracket.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -169,10 +235,10 @@
     filing_status: JOINT
     state_code: NJ
   output:
-    # Table B: $27,808 + .0897 * ($600,000 - $500,000).
-    nj_main_income_tax: 36_778
+    # Table B: $27,807.50 + .0897 * ($600,000 - $500,000).
+    nj_main_income_tax: 36_777.50
 
-- name: Joint filer above the $1,000,000 Table B threshold
+- name: Case 22, joint filers above the $1,000,000 Table B threshold.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -180,5 +246,5 @@
     filing_status: JOINT
     state_code: NJ
   output:
-    # Table B: $72,658 + .1075 * ($1,100,000 - $1,000,000).
-    nj_main_income_tax: 83_408
+    # Table B: $72,657.50 + .1075 * ($1,100,000 - $1,000,000).
+    nj_main_income_tax: 83_407.50

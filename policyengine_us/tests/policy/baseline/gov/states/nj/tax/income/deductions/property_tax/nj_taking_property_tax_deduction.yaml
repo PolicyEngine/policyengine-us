@@ -10,7 +10,7 @@
   output:
     nj_taking_property_tax_deduction: false
 
-- name: The Table B base tax makes a $1,420 deduction worth more than the credit
+- name: Case 2, the Table B base tax makes a $1,420 deduction worth more than the credit.
   period: 2025
   absolute_error_margin: 0.001
   input:
@@ -20,8 +20,9 @@
     filing_status: HEAD_OF_HOUSEHOLD
     state_code: NJ
   output:
-    # N.J.S.A. 54A:2-1(a)(7) - $1,345.20 before and $1,295 after the
-    # deduction. The $50.20 saving exceeds the $50 credit under 54A:3A-20.
+    # N.J.S.A. 54A:2-1(a)(7) - $1,295.50 + .035 * $1,420 = $1,345.20.
+    # At $70,000, $805 + .0245 * $20,000 = $1,295. The $50.20 saving
+    # exceeds the $50 credit under 54A:3A-20.
     nj_taking_property_tax_deduction: true
     nj_taxable_income: 70_000
     nj_main_income_tax: 1_295
@@ -49,3 +50,21 @@
     state_code: NJ
   output:
     nj_taking_property_tax_deduction: false
+
+- name: Case 5, joint filers keep the credit when a deduction crosses $80,000.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    nj_property_tax_deduction_eligible: true
+    # $50 / .035 rounded up to the next dollar.
+    nj_potential_property_tax_deduction: 1_429
+    nj_taxable_income_before_property_tax_deduction: 80_001
+    filing_status: JOINT
+    state_code: NJ
+  output:
+    # N.J.S.A. 54A:2-1(a)(7) - $1,645 + .05525 * $1 = $1,645.05525.
+    # At $78,572, $1,295.50 + .035 * $8,572 = $1,595.52.
+    # Saving $49.53525 is worth less than the $50 credit under 54A:3A-20.
+    nj_taking_property_tax_deduction: false
+    nj_taxable_income: 80_001
+    nj_main_income_tax: 1_645.05525
