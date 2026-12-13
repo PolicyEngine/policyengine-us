@@ -58,7 +58,7 @@
   output:
     ca_tanf_max_benefit_standard: 0
 
-- name: Three-person California maximum benefit standard in September 2026.
+- name: Case 4, three-person California maximum benefit standard in September 2026.
   period: 2026-09
   input:
     people:
@@ -76,10 +76,10 @@
         members: [person1, person2, person3]
         state_code: CA
   output:
-    # CDSS ACL 26-66, PDF page 7, old Region 1 non-exempt MAP.
+    # CDSS ACL 26-66, PDF page 7, Region 1 non-exempt, 3 people. Old MAP = $1,175.
     ca_tanf_max_benefit_standard: 1_175
 
-- name: Three-person California maximum benefit standard in October 2026.
+- name: Case 5, three-person California maximum benefit standard in October 2026.
   period: 2026-10
   input:
     people:
@@ -97,5 +97,5 @@
         members: [person1, person2, person3]
         state_code: CA
   output:
-    # CDSS ACL 26-66, PDF page 7, new Region 1 non-exempt MAP.
+    # CDSS ACL 26-66, PDF page 7, Region 1 non-exempt, 3 people. $1,175 + $21 = $1,196.
     ca_tanf_max_benefit_standard: 1_196
