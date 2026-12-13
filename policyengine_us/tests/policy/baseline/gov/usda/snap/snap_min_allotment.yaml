@@ -48,7 +48,7 @@
 - name: Above age threshold in 2017, Maryland provides a different minimum allotment amount 
   period: 2022-01
   input:
-    spm_unit_size: 1
+    snap_unit_size: 1
     md_snap_elderly_present: true
     state_code_str: MD
     state_group: CONTIGUOUS_US
@@ -69,7 +69,7 @@
 - name: Above age threshold in 2023, Maryland provides a different minimum allotment amount.
   period: 2023-01
   input:
-    spm_unit_size: 1
+    snap_unit_size: 1
     md_snap_elderly_present: true
     state_code_str: MD
     state_group: CONTIGUOUS_US
