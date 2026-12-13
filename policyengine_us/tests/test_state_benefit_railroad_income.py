@@ -462,6 +462,10 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
+    _STATE_CODE + "wa/dcyf/eceap/wa_eceap_income_eligible.py": (
+        "Checks whether the simulation has any prior-year income record, and "
+        "adds no income. wa_eceap_family_income counts railroad benefits."
+    ),
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
     _STATE_CODE + "wi/dhs/ssp/wi_ssp_countable_for_hud.py": SIGNAL,
