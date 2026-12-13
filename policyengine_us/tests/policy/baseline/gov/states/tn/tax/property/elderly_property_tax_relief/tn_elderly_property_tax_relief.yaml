@@ -215,3 +215,34 @@
     # SNAP counts $1,200 / 12 = $100.
     snap_unearned_income:
       2026-01: 100
+
+- name: Tennessee pays relief at exactly the income limit, with VA cash capped at reported assistance.
+  period: 2026
+  input:
+    state_code: TN
+    age: 65
+    employment_income: 37_471
+    assessed_property_value: 40_000
+    real_estate_taxes: 500
+    educational_assistance: 999
+    va_educational_assistance_cash: 1_000
+  output:
+    # $37,471 wages + min($999, $1,000) = $38,470, the limit.
+    # Relief is $500 x ($33,600 x 25%) / $40,000.
+    tn_elderly_property_tax_relief_income: 38_470
+    tn_elderly_property_tax_relief: 105
+
+- name: Tennessee pays no relief one dollar above the income limit.
+  period: 2026
+  input:
+    state_code: TN
+    age: 65
+    employment_income: 37_471
+    assessed_property_value: 40_000
+    real_estate_taxes: 500
+    educational_assistance: 1_000
+    va_educational_assistance_cash: 1_000
+  output:
+    # $37,471 wages + $1,000 book aid = $38,471.
+    tn_elderly_property_tax_relief_income: 38_471
+    tn_elderly_property_tax_relief: 0

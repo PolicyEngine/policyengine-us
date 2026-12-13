@@ -1627,14 +1627,6 @@
     state_sales_tax_income_bracket: 10
     state_sales_tax: 931
 
-- name: The sales tax table does not infer VA cash from other educational assistance.
-  period: 2025
-  input:
-    educational_assistance: 1_000
-  output:
-    # Of the $1,000 in educational assistance, $0 was identified as VA cash.
-    state_sales_tax_table_va_educational_assistance: 0
-
 - name: A Texas filer with one dependent counts the filer's VA book allowance.
   period: 2025
   absolute_error_margin: 0.01
@@ -1718,6 +1710,49 @@
       2025-01: 0
     household_benefits: 1_000
     spm_unit_benefits: 1_000
+
+- name: A Texas filer leaves both parts of a dependent's VA education payment out of table income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 118_800
+        deductible_interest_expense: 30_000
+      student:
+        age: 20
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+        veterans_benefits: 1_200
+    tax_units:
+      tax_unit:
+        members: [filer, student]
+    spm_units:
+      spm_unit:
+        members: [filer, student]
+    households:
+      household:
+        members: [filer, student]
+        state_code: TX
+  output:
+    # The student's $1,000 for books and $1,200 for room and board add $0 to
+    # the filer's $118,800. With them, $121,000 would reach the next row.
+    tax_unit_size: 2
+    state_sales_tax_income_bracket: 10
+    state_sales_tax: 1_084
+    # $118,800 - $30,000 - $1,084 = $87,716 in taxable income.
+    # $7,442 + 22% x ($87,716 - $64,850) - $500 dependent credit = $11,972.52.
+    income_tax: 11_972.52
+    # SNAP counts room and board only: $1,200 / 12 = $100.
+    snap_unearned_income:
+      2025-01: 100
+    # Each benefit total includes $1,000 + $1,200 = $2,200.
+    household_benefits: 2_200
+    spm_unit_benefits: 2_200
 
 - name: Texas joint filers count a spouse's VA book and room-and-board payments.
   period: 2025

@@ -85,3 +85,63 @@
     adjusted_gross_income: 300_000
   output:
     state_sales_tax_income_bracket: 19
+
+# "Your 2025 income is the amount shown on your Form 1040 or 1040-SR, line
+# 11b, plus any nontaxable items" (2025 Schedule A instructions, page 5). A
+# dependent's income is on the dependent's own return. Each $1,000 below would
+# alone move the filer from $119,000 to the $120,000-$140,000 row.
+- name: A dependent's nontaxable income stays out of the filer's row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      dependent:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        tax_exempt_interest_income: 1_000
+        veterans_benefits: 1_000
+        workers_compensation: 1_000
+        social_security_survivors: 1_000
+        tax_exempt_pension_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: TX
+  output:
+    adjusted_gross_income: 119_000
+    state_sales_tax_income_bracket: 10
+
+- name: A joint filer's spouse's nontaxable income counts in the row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        workers_compensation: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # $119,000 + $1,000 = $120,000.
+    state_sales_tax_income_bracket: 11
