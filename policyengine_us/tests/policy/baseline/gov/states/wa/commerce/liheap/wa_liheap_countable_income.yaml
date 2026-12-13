@@ -375,3 +375,20 @@
     # monthly, summed to 5,400 for the year and added once at the SPM-unit
     # level with TANF and SFA (both 0).
     wa_liheap_countable_income: 5_400
+
+- name: Case 27, VA benefits count under the FY2027 plan while insurance payments stay excluded.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    ssi: 0
+    wa_tanf: 0
+    wa_sfa: 0
+    age: 50
+    veterans_benefits: 20_000
+    disability_benefits: 5_000
+    life_insurance_benefits: 10_000
+  output:
+    # Same household as Case 13, one fiscal year later. The FY2027 plan ticks
+    # the VA benefits row of section 1.9, with no deduction: 20,000.
+    wa_liheap_countable_income: 20_000

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
+from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
 class medicaid_ltss_home_equity_eligible(Variable):
@@ -176,10 +177,21 @@ class medicaid_ltss_home_equity_eligible(Variable):
             p.financial.nm.home_equity.grandfathered_pre_march_2018_limit,
             federal_floor_limit,
         )
+        # CMS-approved SPA WY-26-0004 (approved June 12, 2026) increases
+        # Wyoming's home equity limit from the federal CPI-indexed floor
+        # ($752,000 Jan-Jun 2026) to $1,000,000 effective July 1, 2026.
+        wy_limit = min_(p.financial.wy.home_equity.limit, p.home_equity.limit)
+        wy_limit64 = min(
+            float(p.financial.wy.home_equity.limit), float(p.home_equity.limit)
+        )
         base_home_equity_limit = where(
-            elects_federal_maximum,
-            p.home_equity.limit,
-            federal_floor_limit,
+            state == states.WY,
+            wy_limit,
+            where(
+                elects_federal_maximum,
+                p.home_equity.limit,
+                federal_floor_limit,
+            ),
         )
         home_equity_limit = where(
             nm_grandfathered,
@@ -196,17 +208,31 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 federal_floor_limit64,
             ),
             np.where(
-                elects_federal_maximum,
-                float(p.home_equity.limit),
-                federal_floor_limit64,
+                state == states.WY,
+                wy_limit64,
+                np.where(
+                    elects_federal_maximum,
+                    float(p.home_equity.limit),
+                    federal_floor_limit64,
+                ),
             ),
         )
-        home_value = person("medicaid_ltss_home_market_value", period)
+        home_market_value = person("medicaid_ltss_home_market_value", period)
+        va_tax_assessed = person("va_medicaid_ltss_home_tax_assessed_value", period)
+        va_tax_res = person(
+            "va_medicaid_ltss_home_tax_assessed_value_precision_residual", period
+        )
+        use_va_tax = (state == states.VA) & (va_tax_assessed >= 0)
+        home_value = where(use_va_tax, va_tax_assessed, home_market_value)
         encumbrances = person("medicaid_ltss_home_encumbrances", period)
         home_value_cents = person("medicaid_ltss_home_market_value_cents", period)
         encumbrances_cents = person("medicaid_ltss_home_encumbrances_cents", period)
-        has_hv_cents = home_value_cents >= 0
+        has_hv_cents = (home_value_cents >= 0) & (~use_va_tax)
         has_enc_cents = encumbrances_cents >= 0
+        has_va_tax_res = use_va_tax & (va_tax_res != 0)
+        is_b8_precision_state = (
+            (state == states.WY) | (state == states.VA) | (state == states.PA)
+        )
         hv_res = np.asarray(
             person("medicaid_ltss_home_market_value_precision_residual", period),
             dtype=np.float32,
@@ -215,6 +241,10 @@ class medicaid_ltss_home_equity_eligible(Variable):
             person("medicaid_ltss_home_encumbrances_precision_residual", period),
             dtype=np.float32,
         )
+        has_hv_res = (
+            is_b8_precision_state & (~use_va_tax) & (~has_hv_cents) & (hv_res != 0)
+        )
+        has_enc_res = is_b8_precision_state & (~has_enc_cents) & (enc_res != 0)
         sim_vars = (
             person.simulation.tax_benefit_system.variables
             if getattr(person, "simulation", None) is not None
@@ -796,10 +826,18 @@ class medicaid_ltss_home_equity_eligible(Variable):
             person.marital_unit.sum(has_rational_share | has_hv_cents | has_enc_cents)
             > 0
         )
-        use_exact_fraction = np.where(
-            is_de,
-            any_exact_in_unit,
-            has_rational_share | has_hv_cents | has_enc_cents | is_exact_fraction_state,
+        use_exact_fraction = (
+            np.where(
+                is_de,
+                any_exact_in_unit,
+                has_rational_share
+                | has_hv_cents
+                | has_enc_cents
+                | is_exact_fraction_state,
+            )
+            | use_va_tax
+            | has_hv_res
+            | has_enc_res
         )
         if np.any(use_exact_fraction):
             from fractions import Fraction
@@ -808,7 +846,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
             hv_arr = np.asarray(home_value, dtype=np.float32)
             enc_arr = np.asarray(encumbrances, dtype=np.float32)
             hv_res_arr = np.asarray(hv_res, dtype=np.float32)
+            has_hv_res_arr = np.asarray(has_hv_res, dtype=bool)
+            va_tax_res_arr = np.asarray(va_tax_res, dtype=np.float32)
+            has_va_tax_res_arr = np.asarray(has_va_tax_res, dtype=bool)
             enc_res_arr = np.asarray(enc_res, dtype=np.float32)
+            has_enc_res_arr = np.asarray(has_enc_res, dtype=bool)
             hv_res_valid_arr = np.asarray(hv_res_valid, dtype=bool)
             enc_res_valid_arr = np.asarray(enc_res_valid, dtype=bool)
             hv_cents_arr = np.asarray(home_value_cents, dtype=np.int64)
@@ -985,25 +1027,41 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 hv_frac = (
                     Fraction(hv_cents_val, 100)
                     if use_hv_cents
-                    else _currency_to_exact_fraction(
-                        hv_f32_src,
-                        allow_hi,
-                        hv_res_arr[idx],
-                        bool(hv_res_valid_arr[idx]),
-                        exact_zero=hv_exact_zero,
-                        preserve_f64=hv_p64,
+                    else (
+                        Fraction(
+                            f"{float(hv_arr[idx]) + float(va_tax_res_arr[idx]):.2f}"
+                        )
+                        if has_va_tax_res_arr[idx]
+                        else (
+                            Fraction(
+                                f"{float(hv_arr[idx]) + float(hv_res_arr[idx]):.2f}"
+                            )
+                            if has_hv_res_arr[idx]
+                            else _currency_to_exact_fraction(
+                                hv_f32_src,
+                                allow_hi,
+                                hv_res_arr[idx],
+                                bool(hv_res_valid_arr[idx]),
+                                exact_zero=hv_exact_zero,
+                                preserve_f64=hv_p64,
+                            )
+                        )
                     )
                 )
                 enc_frac = (
                     Fraction(enc_cents_val, 100)
                     if use_enc_cents
-                    else _currency_to_exact_fraction(
-                        enc_f32_src,
-                        allow_hi,
-                        enc_res_arr[idx],
-                        bool(enc_res_valid_arr[idx]),
-                        exact_zero=enc_exact_zero,
-                        preserve_f64=enc_p64,
+                    else (
+                        Fraction(f"{float(enc_arr[idx]) + float(enc_res_arr[idx]):.2f}")
+                        if has_enc_res_arr[idx]
+                        else _currency_to_exact_fraction(
+                            enc_f32_src,
+                            allow_hi,
+                            enc_res_arr[idx],
+                            bool(enc_res_valid_arr[idx]),
+                            exact_zero=enc_exact_zero,
+                            preserve_f64=enc_p64,
+                        )
                     )
                 )
                 net_frac = max(hv_frac - enc_frac, Fraction(0, 1))
@@ -1041,7 +1099,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
         # swing-bed residents) provide no LTSS and are exempt from § 1396p(f),
         # whereas temporary hospitalizations of NF or ICF/IID residents /
         # bed-hold stays remain subject to § 1396p(f).
-        raw_hosp = person("medicaid_ltss_is_hospital_inpatient", period)
+        raw_hosp = ltss_is_hospital_inpatient_at(person, period, parameters)
         branch_name = getattr(person.simulation, "branch_name", "default")
         hosp_holder = (
             person.get_holder("medicaid_ltss_is_hospital_inpatient")
@@ -1088,6 +1146,11 @@ class medicaid_ltss_home_equity_eligible(Variable):
             )
             | ((state == states.KY) & raw_hosp)
             | ((state == states.IA) & raw_hosp)
+            | ((state == states.WY) & raw_hosp)
+            | ((state == states.VA) & raw_hosp)
+            | ((state == states.MI) & raw_hosp)
+            | ((state == states.WI) & raw_hosp)
+            | ((state == states.RI) & raw_hosp)
             | (
                 (state == states.NV)
                 & ~person(

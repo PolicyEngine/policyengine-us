@@ -1,0 +1,137 @@
+from policyengine_us.model_api import *
+
+
+class census_money_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Census money income"
+    unit = USD
+    definition_period = YEAR
+    documentation = (
+        "Money income as the Census Bureau reports it from the Current "
+        "Population Survey: the sum of the 18 sources in Current Population "
+        "Reports P60-200 (1998), Appendix A, which the survey's subject "
+        "definitions still list, before taxes. Each source is a list in "
+        "gov.household.census_money_income_sources. Retirement account "
+        "distributions count from age 58, as in the survey since the "
+        "redesigned processing system it introduced in 2019, which covers "
+        "2018 income. It leaves out capital "
+        "gains, discharged debt, tax refunds and credits, lump-sum insurance "
+        "payments, and noncash benefits such as SNAP, school meals, housing "
+        "assistance, child care subsidies and health coverage. A benefit the "
+        "model computes for a group goes to the reported recipient of that "
+        "payment. Without one, a group total the model sums from one amount "
+        "per person, such as an SSI state supplement, goes to members in "
+        "proportion to their own amounts when any is positive. Otherwise the "
+        "payment goes to the reported common recipient if supplied. An "
+        "unassigned payment within one family is split equally. When the "
+        "group spans families, TANF first goes to the oldest adult sharing "
+        "a family and SPM unit with a child, when available. Other "
+        "unassigned payments across families go to the oldest member. "
+        "The variable covers people of every "
+        "age, while Census asks the income questions of people 15 and older "
+        "and records SSI paid for a younger child in a parent's or guardian's "
+        "SSI income. The model has no separate variable for three sources "
+        "Appendix A lists: Black lung payments, military family allotments "
+        "and foreign government pensions; the default data puts the survey's "
+        "Black lung disability payments in disability_benefits. It has "
+        "foster child payments only for Los Angeles County, "
+        "and no variable for interest credited inside retirement accounts, "
+        "which the survey has counted as interest since the 1988 CPS ASEC."
+    )
+    reference = (
+        # PDF pages 1-3
+        "https://www2.census.gov/programs-surveys/cps/methodology/Appendix%20A%20P60-200%20income%20measurement%20definition.pdf#page=1",
+        "https://www.census.gov/programs-surveys/cps/technical-documentation/subject-definitions.html",
+        # SSI received on behalf of a disabled or blind child (RESNSSI1 and
+        # RESNSSI2, codes 3 and 4).
+        "https://www2.census.gov/programs-surveys/cps/datasets/2026/march/asec2026_ddl_pub_full.pdf#page=51",
+        # Retirement account interest in total income.
+        "https://www.census.gov/content/dam/Census/library/working-papers/2019/demo/sehsd-wp2019-18.pdf#page=6",
+    )
+
+    def formula(person, period, parameters):
+        sources = parameters(period).gov.household.census_money_income_sources
+        person_level = []
+        group_level = {}
+        # Group totals that add exactly one person-level variable, such as
+        # ca_state_supplement, which adds ca_state_supplement_person.
+        person_parts = {}
+        for item in sources:
+            for name in sources[item]:
+                variable = person.entity.get_variable(name)
+                if variable.entity.is_person:
+                    person_level.append(name)
+                    continue
+                group_level.setdefault(variable.entity.key, []).append(name)
+                parts = variable.adds
+                if (
+                    isinstance(parts, list)
+                    and len(parts) == 1
+                    and person.entity.get_variable(parts[0]).entity.is_person
+                ):
+                    person_parts[name] = parts[0]
+        total = add(person, period, person_level)
+        family_id = person.family.members_entity_id
+        common_recipient = person("census_group_income_recipient", period)
+        sources_received = person("census_group_income_sources_received", period)
+        # A shortcut, not a population-wide rule: with no reported payee
+        # anywhere, every payment keeps the share set below.
+        delimited_sources = None
+        if np.any(sources_received != ""):
+            # Delimit each name so a substring cannot match another source.
+            names = np.char.replace(sources_received.astype(str), " ", "")
+            delimited_sources = np.char.add(np.char.add(",", names), ",")
+        age = person("age", period)
+        for entity_key, group_sources in group_level.items():
+            group = person.simulation.populations[entity_key]
+            first_family = group.project(group.value_from_first_person(family_id))
+            crosses_families = group.project(group.any(family_id != first_family))
+            has_common_recipient = group.project(group.any(common_recipient))
+            common_share = where(
+                crosses_families | has_common_recipient,
+                person.get_rank(group, -age, common_recipient | ~has_common_recipient)
+                == 0,
+                1 / group.project(group.nb_persons()),
+            )
+            for name in group_sources:
+                share = common_share
+                if name == "tanf" and np.any(crosses_families & ~has_common_recipient):
+                    # Prefer an adult whose Census family includes a child in
+                    # this paying SPM unit.
+                    child = person("is_child", period)
+                    family_in_group = (
+                        family_id.astype(np.int64, copy=False) * group.count
+                        + group.members_entity_id
+                    )
+                    caregiver = ~child & np.isin(
+                        family_in_group, family_in_group[child]
+                    )
+                    has_caregiver = group.project(group.any(caregiver))
+                    share = where(
+                        crosses_families & ~has_common_recipient & has_caregiver,
+                        person.get_rank(group, -age, caregiver) == 0,
+                        share,
+                    )
+                if name in person_parts:
+                    # The payable total, which can differ from the sum of the
+                    # person amounts (an eligibility test on the group, or a
+                    # total supplied as data), goes to members in proportion
+                    # to their own amounts.
+                    amount = add(person, period, [person_parts[name]])
+                    group_amount = group.project(group.sum(amount))
+                    positive = group_amount > 0
+                    share = where(
+                        positive,
+                        amount / where(positive, group_amount, 1),
+                        share,
+                    )
+                if delimited_sources is not None:
+                    reported = np.char.find(delimited_sources, f",{name},") >= 0
+                    share = where(
+                        group.project(group.any(reported)),
+                        person.get_rank(group, -age, reported) == 0,
+                        share,
+                    )
+                total = total + group.project(group(name, period)) * share
+        return total
