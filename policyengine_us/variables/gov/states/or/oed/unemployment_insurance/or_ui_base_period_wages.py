@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 
 
 class or_ui_base_period_wages(Variable):
-    """Direct input for total wages in the standard base year; PolicyEngine cannot derive it from annual data."""
+    """Direct input for total wages in the base year, including any quarters an ORS 657.170 extension adds; PolicyEngine cannot derive it from annual data."""
 
     value_type = float
     entity = Person

@@ -1,0 +1,15 @@
+description: New York caps the high-quarter remuneration used for monetary eligibility at this multiple of the maximum weekly benefit amount under the Unemployment Insurance program.
+values:
+  # N.Y. Labor Law § 527(1)(d): high-quarter remuneration "shall not exceed an
+  # amount equal to twenty-two times the maximum benefit rate". Text in force
+  # on January 1, 2026 (NYS Open Legislation revision from 2025-02-07); the
+  # enactment date is not verified. 2026-01-01 marks the start of modeled
+  # coverage.
+  2026-01-01: 22
+metadata:
+  unit: /1
+  period: year
+  label: New York UI high-quarter remuneration cap multiple of the maximum weekly benefit amount
+  reference:
+    - title: N.Y. Labor Law § 527(1)(d)
+      href: https://www.nysenate.gov/legislation/laws/LAB/527
