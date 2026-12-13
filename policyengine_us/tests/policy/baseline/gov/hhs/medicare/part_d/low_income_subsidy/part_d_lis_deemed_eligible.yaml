@@ -1,0 +1,171 @@
+# Full-benefit dual eligibles, SSI recipients and Medicare Savings Program
+# enrollees are treated as eligible for the full subsidy (42 CFR
+# 423.773(c)(1)).
+
+- name: Medicaid enrollee is deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: true
+        ssi: 0
+        msp_eligible: false
+  output:
+    part_d_lis_deemed_eligible: true
+
+- name: Reported full-benefit Texas Medicaid confers Extra Help in 2006.
+  period: 2006
+  input:
+    state_code: TX
+    age: 70
+    immigration_status: CITIZEN
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: true
+    il_hbi_eligible: false
+    ri_medicaid_state_funded_postpartum_eligible: false
+    ssi: 0
+    msp_eligible: false
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # One Title XIX enrollee qualifies automatically under 42 CFR 423.773(c)(1).
+    part_d_lis_deemed_eligible: true
+    # 1 enrollee x $1,817 x 12/12, 2016 Medicare Trustees, Table IV.B9, PDF p. 154.
+    part_d_lis: 1_817
+
+- name: SSI recipient is deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: false
+        ssi: 1_200
+        msp_eligible: false
+  output:
+    part_d_lis_deemed_eligible: true
+
+- name: Medicare Savings Program eligible person is deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: true
+  output:
+    part_d_lis_deemed_eligible: true
+
+- name: None of the three is not deemed eligible.
+  period: 2026
+  input:
+    people:
+      person:
+        medicaid_enrolled: false
+        ssi: 0
+        msp_eligible: false
+  output:
+    part_d_lis_deemed_eligible: false
+
+- name: Illinois state-only coverage does not deem Extra Help.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        il_hbi_eligible: true
+        medicaid_category: NONE
+        medicare_enrolled: true
+        medicare_part_d_enrolled: true
+        ssi: 0
+        msp_eligible: false
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    # State-only coverage supplies zero of the three federal deeming routes.
+    medicaid_enrolled: true
+    part_d_lis_deemed_eligible: false
+
+- name: A concurrent Title XIX pathway still gives federal deeming.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        il_hbi_eligible: true
+        medicaid_category: SENIOR_OR_DISABLED
+        is_medicaid_immigration_status_eligible: true
+        ssi: 0
+        msp_eligible: false
+    households:
+      household:
+        members: [person]
+        state_code: IL
+  output:
+    # The Title XIX route suffices on its own, even with a state route.
+    medicaid_enrolled: true
+    part_d_lis_deemed_eligible: true
+
+- name: A Medicaid category with state-only immigration eligibility gives no deeming.
+  period: 2026
+  input:
+    state_code: IL
+    age: 70
+    il_hbi_eligible: true
+    medicaid_category: SENIOR_OR_DISABLED
+    is_medicaid_immigration_status_eligible: true
+    is_federal_medicaid_immigration_status_eligible: false
+    ssi: 0
+    msp_eligible: false
+  output:
+    # A category and state-only eligibility yield zero Title XIX routes.
+    medicaid_enrolled: true
+    part_d_lis_deemed_eligible: false
+
+- name: State-funded Medi-Cal alone provides no Extra Help deeming.
+  period: 2024
+  input:
+    state_code: CA
+    age: 70
+    immigration_status: TPS
+    medicare_quarters_of_coverage: 40
+    medicaid_category: SENIOR_OR_DISABLED
+    bank_account_assets: 50_000
+    ssi: 0
+    msp_eligible: false
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # Title XIX enrollment is required for the Medicaid deeming route.
+    # $50,000 > $15,720 + $1,500 = $17,220, so the resource test also fails.
+    # Zero eligible recipients x $2,833 per recipient gives $0.
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: true
+    is_federal_medicaid_immigration_status_eligible: false
+    part_d_lis_deemed_eligible: false
+    part_d_lis_eligible: false
+    part_d_lis: 0
+
+- name: Reported Title XIX Medicaid confers Extra Help in 2017.
+  period: 2017
+  input:
+    state_code: TX
+    age: 70
+    immigration_status: CITIZEN
+    medicare_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: true
+    il_hbi_eligible: false
+    ri_medicaid_state_funded_postpartum_eligible: false
+    ssi: 0
+    msp_eligible: false
+    part_d_lis_income_eligible: false
+    part_d_lis_resource_eligible: false
+    takes_up_part_d_lis_if_eligible: false
+  output:
+    # 1 Title XIX enrollee qualifies under 42 CFR 423.773(c)(1)(i), PDF p. 3.
+    # $2,156 x 12/12 = $2,156 (2026 Medicare Trustees, Table IV.B9, PDF p. 158).
+    part_d_lis_deemed_eligible: true
+    part_d_lis: 2_156
