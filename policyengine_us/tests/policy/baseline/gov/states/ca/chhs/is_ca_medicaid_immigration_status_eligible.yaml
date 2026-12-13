@@ -670,3 +670,127 @@
     # Emergency condition AND a Medicaid category AND NOT immigration eligible:
     # true AND true AND NOT true = false.
     is_emergency_medicaid_eligible: false
+
+# California's postpartum extension took effect April 1, 2022.
+# At age 30 the undocumented age schedule fails in all years tested below.
+
+- name: Case 52, the postpartum group passes the California and combined immigration tests in 2023.
+  period: 2023
+  input:
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    immigration_status: UNDOCUMENTED
+    state_code: CA
+  output:
+    # The 12-month flag alone gives 60 days, below California's 365-day limit.
+    count_days_postpartum: 60
+    is_pregnant_for_medicaid_nfc: true
+    # The combined test depends on California for this undocumented adult.
+    is_federal_medicaid_immigration_status_eligible: false
+    is_ca_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+
+- name: Case 53, neither pregnancy nor postpartum applies in 2023.
+  period: 2023
+  input:
+    age: 30
+    is_pregnant: false
+    under_60_days_postpartum: false
+    under_12_months_postpartum: false
+    immigration_status: UNDOCUMENTED
+    state_code: CA
+  output:
+    # With both flags false, the shared day count defaults to infinity.
+    is_ca_medicaid_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: false
+
+# These cases check the model's strict day comparison. It omits the rest
+# of the month containing day 365.
+- name: Case 54, day 364 passes the modeled postpartum test in 2023.
+  period: 2023
+  input:
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 364
+    immigration_status: UNDOCUMENTED
+    state_code: CA
+  output:
+    is_ca_medicaid_immigration_status_eligible: true
+
+- name: Case 55, day 365 fails the modeled postpartum test in 2023.
+  period: 2023
+  input:
+    age: 30
+    is_pregnant: false
+    count_days_postpartum: 365
+    immigration_status: UNDOCUMENTED
+    state_code: CA
+  output:
+    is_ca_medicaid_immigration_status_eligible: false
+
+- name: Case 56, calendar 2022 precedes the extension in the annual model.
+  period: 2022
+  input:
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    immigration_status: UNDOCUMENTED
+    state_code: CA
+  output:
+    # January 1 precedes the April 1 effective date.
+    is_ca_medicaid_immigration_status_eligible: false
+
+- name: Case 57, the first 60 days postpartum do not pass the state test in 2021.
+  period: 2021
+  input:
+    age: 30
+    is_pregnant: false
+    under_60_days_postpartum: true
+    immigration_status: UNDOCUMENTED
+    state_code: CA
+  output:
+    # Before the extension the state test checks current pregnancy only,
+    # even when the shared pregnancy group includes the person.
+    is_pregnant_for_medicaid_nfc: true
+    is_ca_medicaid_immigration_status_eligible: false
+
+- name: Case 58, current pregnancy still passes in 2023.
+  period: 2023
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: UNDOCUMENTED
+    state_code: CA
+  output:
+    # The shared pregnancy group includes current pregnancy without either flag.
+    is_ca_medicaid_immigration_status_eligible: true
+
+# Set both coverage inputs to false to isolate the pregnancy group during
+# the freeze. These cases test only the immigration criterion.
+- name: Case 59, the postpartum group alone passes the state test in 2026.
+  period: 2026
+  input:
+    age: 30
+    is_pregnant: false
+    under_12_months_postpartum: true
+    immigration_status: UNDOCUMENTED
+    receives_medicaid: false
+    has_medicaid_health_coverage_at_interview: false
+    state_code: CA
+  output:
+    is_ca_medicaid_immigration_status_eligible: true
+
+- name: Case 60, the state test fails without pregnancy or postpartum in 2026.
+  period: 2026
+  input:
+    age: 30
+    is_pregnant: false
+    under_60_days_postpartum: false
+    under_12_months_postpartum: false
+    immigration_status: UNDOCUMENTED
+    receives_medicaid: false
+    has_medicaid_health_coverage_at_interview: false
+    state_code: CA
+  output:
+    is_ca_medicaid_immigration_status_eligible: false
