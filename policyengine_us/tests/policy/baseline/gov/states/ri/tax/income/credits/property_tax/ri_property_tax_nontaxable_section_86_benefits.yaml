@@ -1,0 +1,95 @@
+- name: A dependent's repayment does not hide Social Security entered as the tax unit's total.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        employment_income_before_lsr: 35_000
+      child:
+        age: 10
+        social_security: -2_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_social_security: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: RI
+  output:
+    # A net 4,000 with the child's -2,000 leaves 6,000 that no member's input
+    # holds. The head's taxable part is 85% of it, 5,100.
+    adjusted_gross_income: 40_100
+    ri_property_tax_nontaxable_section_86_benefits: 900
+    # The gross 6,000 counts once: 35,000 + 6,000 = 41,000.
+    ri_property_tax_household_income: 41_000
+
+- name: A dependent's repayment does not hide tier 1 benefits entered as the tax unit's total.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        employment_income_before_lsr: 35_000
+      child:
+        age: 10
+        railroad_social_security_equivalent_benefits: -2_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_railroad_social_security_equivalent_benefits: 4_000
+    households:
+      household:
+        members: [head, child]
+        state_code: RI
+  output:
+    # As for Social Security above.
+    adjusted_gross_income: 40_100
+    ri_property_tax_nontaxable_section_86_benefits: 900
+    ri_property_tax_household_income: 41_000
+
+- name: Railroad benefits that a reform takes out of federal gross income still count.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # The 2025 federal gross income sources without the two railroad amounts.
+    gov.irs.gross_income.sources: [irs_employment_income, taxable_dependent_care_benefits, taxable_strike_benefits, self_employment_income, sstb_self_employment_income, partnership_s_corp_income, farm_operations_income, farm_rent_income, other_net_gain_gross_income, capital_gains, non_sch_d_capital_gains, taxable_interest_income, rental_income, dividend_income, taxable_pension_income, taxable_disability_benefits, debt_relief, estate_income, taxable_unemployment_compensation, taxable_social_security, illicit_income, taxable_retirement_distributions, taxable_roth_conversions, miscellaneous_income, gambling_winnings, ak_permanent_fund_dividend, taxable_alimony_income, salt_refund_income, military_retirement_income]
+    age: 70
+    state_code: RI
+    employment_income_before_lsr: 35_000
+    social_security_retirement: 3_000
+    railroad_social_security_equivalent_benefits: 3_000
+    taxable_railroad_pension_benefits: 2_000
+  output:
+    # Section 86 still figures 5,100 of taxable benefits, 2,550 for each kind,
+    # but gross income lists only the title II share.
+    adjusted_gross_income: 37_550
+    ri_property_tax_nontaxable_section_86_benefits: 3_450
+    ri_property_tax_railroad_pension_benefits_outside_agi: 2_000
+    # 44-33-3(7) counts AGI and the rest of the gross amounts, whatever AGI
+    # holds: 35,000 + 3,000 + 3,000 + 2,000 = 43,000.
+    ri_property_tax_household_income: 43_000
+
+- name: Social Security that a reform takes out of federal gross income still counts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # The 2025 federal gross income sources without taxable_social_security.
+    gov.irs.gross_income.sources: [irs_employment_income, taxable_dependent_care_benefits, taxable_strike_benefits, self_employment_income, sstb_self_employment_income, partnership_s_corp_income, farm_operations_income, farm_rent_income, other_net_gain_gross_income, capital_gains, non_sch_d_capital_gains, taxable_interest_income, rental_income, dividend_income, taxable_pension_income, taxable_railroad_pension_benefits, taxable_disability_benefits, debt_relief, estate_income, taxable_unemployment_compensation, taxable_railroad_social_security_equivalent_benefits, illicit_income, taxable_retirement_distributions, taxable_roth_conversions, miscellaneous_income, gambling_winnings, ak_permanent_fund_dividend, taxable_alimony_income, salt_refund_income, military_retirement_income]
+    age: 70
+    state_code: RI
+    employment_income_before_lsr: 35_000
+    social_security_retirement: 3_000
+    railroad_social_security_equivalent_benefits: 3_000
+    taxable_railroad_pension_benefits: 2_000
+  output:
+    # 35,000 of wages, 2,000 of the annuity and 2,550 of tier 1 benefits.
+    adjusted_gross_income: 39_550
+    ri_property_tax_nontaxable_section_86_benefits: 3_450
+    ri_property_tax_railroad_pension_benefits_outside_agi: 0
+    # The same gross amounts: 43,000.
+    ri_property_tax_household_income: 43_000

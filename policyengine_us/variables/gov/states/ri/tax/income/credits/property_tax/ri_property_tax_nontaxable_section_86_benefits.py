@@ -13,8 +13,9 @@ class ri_property_tax_nontaxable_section_86_benefits(Variable):
         "all persons of a household, and 44-33-3(7) counts the gross amount "
         "of the benefits, so a repayment does not lower any other benefits: "
         "each person's net repayment of either kind is floored at zero, the "
-        "gross amount the net inputs allow. A tax unit total entered without "
-        "the members' amounts counts at that total."
+        "gross amount the net inputs allow. A tax unit total above the "
+        "members' net sum adds the difference, a benefit entered for no one "
+        "member."
     )
     definition_period = YEAR
     reference = (
@@ -34,20 +35,27 @@ class ri_property_tax_nontaxable_section_86_benefits(Variable):
 
         def gross_benefits(member_variable, tax_unit_variable):
             # Candidate: us-ri:property-tax-relief-benefit-repayments
-            members_gross = tax_unit.sum(max_(person(member_variable, period), 0))
-            # The tax unit's amount nets repayments, so it exceeds the members'
-            # gross amounts only when it was entered without them.
-            return max_(members_gross, tax_unit(tax_unit_variable, period))
+            members = person(member_variable, period)
+            # The tax unit's amount is the members' net sum unless a caller
+            # enters it. Any excess is a benefit entered for no member.
+            unassigned = tax_unit(tax_unit_variable, period) - tax_unit.sum(members)
+            return tax_unit.sum(max_(members, 0)) + max_(unassigned, 0)
 
         title_ii = gross_benefits("social_security", "tax_unit_social_security")
         tier_1 = gross_benefits(
             "railroad_social_security_equivalent_benefits",
             "tax_unit_railroad_social_security_equivalent_benefits",
         )
-        # What AGI holds: irs_gross_income counts each person's positive amount
-        # and leaves a dependent's out.
-        in_agi = max_(person("taxable_social_security", period), 0) + max_(
-            person("taxable_railroad_social_security_equivalent_benefits", period), 0
-        )
+        # What AGI holds. As in irs_gross_income, each listed source counts the
+        # head's and spouse's positive amounts, and a dependent's stay out. A
+        # source that a reform takes out of gross income is not in AGI.
+        sources = parameters(period).gov.irs.gross_income.sources
+        in_agi = 0 * person("is_tax_unit_dependent", period)
+        for source in (
+            "taxable_social_security",
+            "taxable_railroad_social_security_equivalent_benefits",
+        ):
+            if source in sources:
+                in_agi = in_agi + max_(person(source, period), 0)
         is_dependent = person("is_tax_unit_dependent", period)
         return title_ii + tier_1 - tax_unit.sum(in_agi * ~is_dependent)

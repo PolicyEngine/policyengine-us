@@ -369,7 +369,7 @@
     tax_unit_taxable_social_security: 4_800
     taxable_railroad_benefits: 4_800
     adjusted_gross_income: 39_600
-    # AGI is below the $50,000 full-exemption limit. With line 6b on worksheet
-    # line 9, the exemption would be 9,600 and line 13 would subtract the
-    # same 4,800 of tier 1 benefits again.
+    # AGI is below the $50,000 full-exemption limit. The worksheet's question 3
+    # would exempt all of Form 1040 line 6b, 9,600, and line 13 would subtract
+    # the same 4,800 of tier 1 benefits again.
     vt_retirement_income_exemption: 4_800

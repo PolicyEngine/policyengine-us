@@ -56,6 +56,13 @@ S6. Adding railroad benefits (tier 1, and the taxable and tax-free rest of the
     subtraction in SOCIAL_SECURITY_SUBTRACTIONS stays at or below the taxable
     title II benefits, so with the taxable railroad benefits subtracted once,
     the two never exceed what federal AGI includes from both.
+R1. Rhode Island's household income for its property tax credit (R.I. Gen.
+    Laws 44-33-3) counts each member's title II, tier 1 and taxable annuity
+    amounts once and in full, whatever federal AGI holds: AGI and the two
+    amounts Rhode Island adds equal the wages, every member's positive
+    amounts and any benefit in a tax unit total above its members' net sum.
+    It holds for repayments, dependents and tax unit totals, and when a
+    reform takes the three amounts out of federal gross income.
 D1. Differential: walking the 2025 Schedule M1M line 12 worksheet step by step,
     with its published amounts and Form 1040 lines taken from the model, gives
     the model's subtraction for every filing status. At steps 12 and 13 the
@@ -82,9 +89,12 @@ status and every state, which YAML cannot.
 """
 
 import math
+from random import Random
 
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.periods import instant
+from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
 from policyengine_us.system import system
@@ -493,6 +503,156 @@ def test_s6_social_security_subtractions_stay_within_taxable_title_ii(
             variable,
             subtraction,
             taxable_title_ii[index],
+        )
+
+
+class drop_retirement_sources(Reform):
+    """Take Social Security and railroad benefits out of federal gross income."""
+
+    def apply(self):
+        def modify(parameters):
+            node = parameters.gov.irs.gross_income.sources
+            start = instant(f"{YEAR}-01-01")
+            dropped = {
+                "taxable_social_security",
+                "taxable_railroad_social_security_equivalent_benefits",
+                TIER_2,
+            }
+            assert dropped <= set(node(start))
+            kept = [source for source in node(start) if source not in dropped]
+            node.update(start=start, stop=instant(f"{YEAR}-12-31"), value=kept)
+            return parameters
+
+        self.modify_parameters(modify)
+
+
+# Net of repayments, so a member's amount can be negative.
+net_benefits = st.one_of(st.just(0), st.integers(min_value=-20_000, max_value=40_000))
+ri_members = st.fixed_dictionaries(
+    {"social_security": net_benefits, TIER_1: net_benefits, TIER_2: net_benefits}
+)
+
+
+def rhode_island_household(
+    earnings, head, spouse, dependent, unassigned_title_ii, unassigned_tier_1
+):
+    """Members, the tax unit's totals and the income R1 expects.
+
+    An unassigned amount is in the tax unit's total and in no member's input.
+    """
+    beneficiaries = [member for member in (head, spouse, dependent) if member]
+    members = [{"age": 70, "employment_income": earnings} | head]
+    if spouse:
+        members.append({"age": 70, "role": "spouse"} | spouse)
+    if dependent:
+        members.append({"age": 10} | dependent)
+    expected = earnings + sum(
+        max(member[benefit], 0)
+        for member in beneficiaries
+        for benefit in ("social_security", TIER_1, TIER_2)
+    )
+    totals = {}
+    for benefit, unassigned in (
+        ("social_security", unassigned_title_ii),
+        (TIER_1, unassigned_tier_1),
+    ):
+        net = sum(member[benefit] for member in beneficiaries)
+        totals[f"tax_unit_{benefit}"] = net + unassigned
+        expected += max(unassigned, 0)
+    return members, totals, expected
+
+
+def rhode_island_counted_income(simulation):
+    return (
+        calc(simulation, "adjusted_gross_income")
+        + calc(simulation, "ri_property_tax_nontaxable_section_86_benefits")
+        + calc(simulation, "ri_property_tax_railroad_pension_benefits_outside_agi")
+    )
+
+
+# A dependent's repayment beside a tax unit total: the head's 6,000 is in no
+# member's input.
+DEPENDENT_REPAYMENT = dict(
+    earnings=35_000,
+    head={"social_security": 0, TIER_1: 0, TIER_2: 0},
+    spouse=None,
+    dependent={"social_security": 0, TIER_1: -2_000, TIER_2: 0},
+    unassigned_title_ii=0,
+    unassigned_tier_1=6_000,
+)
+# A spouse's repayment gives the head more than all of the taxable amount.
+SPOUSE_REPAYMENT = dict(
+    earnings=30_600,
+    head={"social_security": 10_000, TIER_1: 0, TIER_2: 0},
+    spouse={"social_security": -2_000, TIER_1: 0, TIER_2: 0},
+    dependent=None,
+    unassigned_title_ii=0,
+    unassigned_tier_1=0,
+)
+
+
+@settings(max_examples=25, deadline=None, derandomize=True)
+@given(
+    earnings=wages,
+    head=ri_members,
+    spouse=st.one_of(st.none(), ri_members),
+    dependent=st.one_of(st.none(), ri_members),
+    unassigned_title_ii=net_benefits,
+    unassigned_tier_1=net_benefits,
+)
+@example(**DEPENDENT_REPAYMENT)
+@example(**SPOUSE_REPAYMENT)
+def test_r1_rhode_island_counts_gross_benefits_once(
+    earnings, head, spouse, dependent, unassigned_title_ii, unassigned_tier_1
+):
+    members, totals, expected = rhode_island_household(
+        earnings, head, spouse, dependent, unassigned_title_ii, unassigned_tier_1
+    )
+    built = situation([("RI", members)])
+    if unassigned_title_ii or unassigned_tier_1:
+        for total, amount in totals.items():
+            built["tax_units"]["h0"][total] = {YEAR: amount}
+    counted = float(rhode_island_counted_income(Simulation(situation=built))[0])
+    assert abs(counted - expected) <= tolerance(expected), (counted, expected)
+
+
+def test_r1_rhode_island_counts_benefits_a_reform_drops_once():
+    # One simulation holds every household, so the reform is built once.
+    random = Random(0)
+
+    def net():
+        return 0 if random.random() < 0.3 else random.randint(-20_000, 40_000)
+
+    def member():
+        return {"social_security": net(), TIER_1: net(), TIER_2: net()}
+
+    households = [DEPENDENT_REPAYMENT, SPOUSE_REPAYMENT] + [
+        dict(
+            earnings=random.randint(0, 150_000),
+            head=member(),
+            spouse=random.choice([None, member(), member()]),
+            dependent=random.choice([None, member(), member()]),
+            unassigned_title_ii=net(),
+            unassigned_tier_1=net(),
+        )
+        for _ in range(60)
+    ]
+    cases = [rhode_island_household(**household) for household in households]
+    built = situation([("RI", members) for members, _, _ in cases])
+    for i, (_, totals, _) in enumerate(cases):
+        for total, amount in totals.items():
+            built["tax_units"][f"h{i}"][total] = {YEAR: amount}
+    simulation = Simulation(situation=built, reform=drop_retirement_sources)
+    # The reform leaves only wages in federal AGI.
+    agi = calc(simulation, "adjusted_gross_income")
+    counted = rhode_island_counted_income(simulation)
+    for i, (household, (_, _, expected)) in enumerate(zip(households, cases)):
+        earnings = household["earnings"]
+        assert abs(agi[i] - earnings) <= tolerance(earnings), (household, agi[i])
+        assert abs(counted[i] - expected) <= tolerance(expected), (
+            household,
+            counted[i],
+            expected,
         )
 
 

@@ -15,7 +15,7 @@ values:
     # variable (RI-1040H line 24, title II and tier 1) and the tax-free
     # annuity input cover every member.
     - ri_property_tax_nontaxable_section_86_benefits
-    - ri_property_tax_dependent_taxable_railroad_pension_benefits
+    - ri_property_tax_railroad_pension_benefits_outside_agi
     - tax_exempt_railroad_pension_benefits
     - tax_exempt_unemployment_compensation
     # "alimony": the part outside federal AGI, since AGI already holds

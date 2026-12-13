@@ -13169,9 +13169,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10722
   state: ruled
   note: Ruled for the first reading (statute first). The benefit inputs are net of repayments (box 5), so each member's
-    title II amount and tier 1 amount are each floored at zero, the closest the inputs come to the gross amounts. PE-US
-    adds those amounts less the benefits federal AGI holds, so household income counts each benefit once however a
-    repayment changes AGI's part.
+    title II amount and tier 1 amount are each floored at zero, the closest the inputs come to the gross amounts. A tax
+    unit total above the members' net sum adds the difference. PE-US adds those amounts less the benefits federal AGI
+    holds, so household income counts each benefit once however a repayment or a reform changes AGI's part.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:
