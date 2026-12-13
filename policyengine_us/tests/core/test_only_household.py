@@ -1,6 +1,7 @@
 """People a situation leaves out of its only household live in it."""
 
 import pytest
+from policyengine_core.errors import SituationParsingError
 
 from policyengine_us import Simulation
 from policyengine_us.system import system
@@ -65,8 +66,51 @@ def test_core_still_reports_a_member_who_is_not_a_person():
     situation = {"people": {"one": {}}, "households": {"home": {"members": 0}}}
     result = put_everyone_in_only_household(situation)
     assert result["households"]["home"]["members"] == [0, "one"]
+    with pytest.raises(SituationParsingError, match="Unexpected value: 0"):
+        Simulation(situation=situation)
 
 
-def test_both_state_inputs_have_the_same_default():
-    default = system.variables["state_code"].default_value
-    assert system.variables["state_code_str"].default_value == default.name
+@pytest.mark.parametrize("members", [None, {"one": 1}])
+def test_core_rejects_invalid_members(members):
+    situation = {"people": {"one": {}}, "households": {"home": {"members": members}}}
+    with pytest.raises(SituationParsingError, match="members.*Invalid type"):
+        Simulation(situation=situation)
+
+
+def test_state_strings_follow_each_households_state_by_year():
+    assert system.variables["state_code_str"].default_value == ""
+    simulation = Simulation(
+        situation={
+            "people": {"one": {}, "two": {}},
+            "households": {
+                "first": {
+                    "members": ["one"],
+                    "state_code": {"2024": "MA", "2025": "NY"},
+                    "state_code_str": {"2024": "MA"},
+                },
+                "second": {
+                    "members": ["two"],
+                    "state_code": {"2024": "NY"},
+                    "state_code_str": {"2025": "MA"},
+                },
+            },
+        }
+    )
+    for year, states in [(2024, ["MA", "NY"]), (2025, ["NY", "MA"])]:
+        assert simulation.calculate("state_code_str", year).tolist() == states
+        assert (
+            simulation.calculate("state_code", year).decode_to_str().tolist() == states
+        )
+
+
+def test_person_outside_multiple_households_gets_the_default_state():
+    simulation = Simulation(
+        situation={
+            "people": {"one": {}, "two": {}, "three": {}},
+            "households": {
+                "first": {"members": ["one"], "state_code_str": {"2024": "MA"}},
+                "second": {"members": ["two"], "state_code": {"year:2024:1": "NY"}},
+            },
+        }
+    )
+    assert simulation.calculate("state_code_str", 2024).tolist() == ["MA", "NY", "CA"]

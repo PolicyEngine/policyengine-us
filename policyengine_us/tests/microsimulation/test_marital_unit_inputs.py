@@ -688,3 +688,48 @@ def test_an_axis_on_age_decides_who_can_be_a_spouse(youngest, oldest, couple, ow
     units = infer_missing_marital_units(situation, "2026", system)["marital_units"]
     assert len(units) == (1 if couple else 2)
     assert situation["people"] == before
+
+
+def test_parallel_age_axes_match_separate_situations():
+    def situation(b_age, c_age):
+        return {
+            "people": {
+                "a": {
+                    "age": {"2026": 60},
+                    "ms_wd_countable_unearned_income": {"2026-01": 2_000},
+                },
+                "b": {"age": {"2026": b_age}},
+                "c": {"age": {"2026": c_age}},
+            },
+            "tax_units": {"unit": {"members": ["a", "b", "c"]}},
+            "households": {
+                "home": {"members": ["a", "b", "c"], "state_code": {"2026": "MS"}}
+            },
+        }
+
+    sweep = situation(40, 35)
+    axis = {"name": "age", "period": "2026", "count": 2}
+    sweep["axes"] = [
+        [
+            {**axis, "index": 1, "min": 40, "max": 50},
+            {**axis, "index": 2, "min": 35, "max": 45},
+        ]
+    ]
+    simulation = Simulation(situation=sweep)
+    for index, ages in enumerate([(40, 35), (50, 45)]):
+        fixed = Simulation(situation=situation(*ages))
+        rows = slice(index * 3, (index + 1) * 3)
+        # Core numbers each point's marital units consecutively.
+        memberships = simulation.marital_unit.members_entity_id[rows]
+        np.testing.assert_array_equal(
+            memberships - memberships[0], fixed.marital_unit.members_entity_id
+        )
+        for variable in ("ms_wd_fpg", "ms_wd_unearned_income_eligible"):
+            np.testing.assert_array_equal(
+                simulation.calculate(variable, "2026-01")[rows],
+                fixed.calculate(variable, "2026-01"),
+            )
+
+    # In separate dimensions (40, 45) is reachable and changes the couple.
+    sweep["axes"] = [[axis] for axis in sweep["axes"][0]]
+    assert _fallback_pairs(sweep["people"], axes=sweep["axes"]) == []

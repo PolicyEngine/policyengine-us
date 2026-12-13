@@ -1466,6 +1466,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         norm_axes.append(ax_group)
                 situation["axes"] = norm_axes
 
+            _normalize_household_states(
+                people, situation.get("households"), default_period
+            )
             _normalize_mixed_wage_inputs(people, situation.get("axes"), default_period)
 
             def _tag_omitted_sparse_zero_default_inputs(
@@ -4039,6 +4042,56 @@ def _constructor_input_sources(columns):
     if state_target not in columns:
         sources.add(state_source)
     return sources
+
+
+def _normalize_household_states(people, households, default_period):
+    """Resolve state inputs by household and year before Core fills missing rows."""
+    from policyengine_core.periods import period
+
+    if not isinstance(households, dict):
+        return
+    source, target = _STATE_CODE_BACKFILL
+    for household in households.values():
+        if not isinstance(household, dict):
+            return
+        if source not in household and target not in household:
+            continue
+        # An explicit enum wins. Let state_code_str derive from it for everyone.
+        states = {}
+        try:
+            for variable in (source, target):
+                values = household.get(variable, {})
+                if not isinstance(values, dict):
+                    values = {default_period: values}
+                for date, value in values.items():
+                    if value is None or (variable == source and value == ""):
+                        continue
+                    # Core must find the same input array for equivalent periods.
+                    states[str(period(date))] = value
+        except ValueError:
+            # Leave invalid periods to Core's validation.
+            continue
+        household[target] = states
+        household.pop(source, None)
+
+    if len(households) < 2 or not any(target in home for home in households.values()):
+        return
+    # Core sizes the input arrays before adding a home for each unlisted person.
+    # Include those rows now so they receive state_code's own default.
+    listed = set()
+    for household in households.values():
+        members = household.get("members", [])
+        if isinstance(members, (str, int)):
+            members = [members]
+        if not isinstance(members, list):
+            return
+        listed.update(map(str, members))
+    for person in people:
+        if str(person) not in listed:
+            name = str(person)
+            while name in households:
+                name += "_"
+            households[name] = {"members": [person]}
 
 
 def _normalize_mixed_wage_inputs(people, axes, default_period):
