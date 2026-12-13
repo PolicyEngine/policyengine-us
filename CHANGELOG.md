@@ -1,3 +1,10 @@
+## [2.224.20] - 2026-12-13
+
+### Fixed
+
+- Correct Kentucky CCAP reimbursement rates for Clark and Cumberland counties.
+
+
 ## [2.224.19] - 2026-12-13
 
 ### Changed
