@@ -945,3 +945,227 @@
     mo_ccs_copay:
       2025-10: 66
       2025-11: 58
+
+- name: Case 26, size twenty at the October 2023 chart's last traditional dollar
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 168_360
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      person3:
+        age: 38
+      person4:
+        age: 30
+      person5:
+        age: 30
+      person6:
+        age: 30
+      person7:
+        age: 30
+      person8:
+        age: 30
+      person9:
+        age: 30
+      person10:
+        age: 30
+      person11:
+        age: 30
+      person12:
+        age: 30
+      person13:
+        age: 30
+      person14:
+        age: 30
+      person15:
+        age: 30
+      person16:
+        age: 30
+      person17:
+        age: 30
+      person18:
+        age: 30
+      person19:
+        age: 30
+      person20:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members:
+          [
+            person1,
+            person2,
+            person3,
+            person4,
+            person5,
+            person6,
+            person7,
+            person8,
+            person9,
+            person10,
+            person11,
+            person12,
+            person13,
+            person14,
+            person15,
+            person16,
+            person17,
+            person18,
+            person19,
+            person20,
+          ]
+    households:
+      household:
+        members:
+          [
+            person1,
+            person2,
+            person3,
+            person4,
+            person5,
+            person6,
+            person7,
+            person8,
+            person9,
+            person10,
+            person11,
+            person12,
+            person13,
+            person14,
+            person15,
+            person16,
+            person17,
+            person18,
+            person19,
+            person20,
+          ]
+        state_code: MO
+  output:
+    # $14,030 a month is the top of the $5 band on the October 2023 chart.
+    # The November 2025 chart raises that top to $15,019.
+    # Multiply each daily fee by 20 full days.
+    mo_ccs_copay:
+      2025-10: 100
+      2025-11: 100
+
+- name: Case 27, size twenty at the October 2023 chart's first transitional dollar
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 168_372
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      person3:
+        age: 38
+      person4:
+        age: 30
+      person5:
+        age: 30
+      person6:
+        age: 30
+      person7:
+        age: 30
+      person8:
+        age: 30
+      person9:
+        age: 30
+      person10:
+        age: 30
+      person11:
+        age: 30
+      person12:
+        age: 30
+      person13:
+        age: 30
+      person14:
+        age: 30
+      person15:
+        age: 30
+      person16:
+        age: 30
+      person17:
+        age: 30
+      person18:
+        age: 30
+      person19:
+        age: 30
+      person20:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members:
+          [
+            person1,
+            person2,
+            person3,
+            person4,
+            person5,
+            person6,
+            person7,
+            person8,
+            person9,
+            person10,
+            person11,
+            person12,
+            person13,
+            person14,
+            person15,
+            person16,
+            person17,
+            person18,
+            person19,
+            person20,
+          ]
+    households:
+      household:
+        members:
+          [
+            person1,
+            person2,
+            person3,
+            person4,
+            person5,
+            person6,
+            person7,
+            person8,
+            person9,
+            person10,
+            person11,
+            person12,
+            person13,
+            person14,
+            person15,
+            person16,
+            person17,
+            person18,
+            person19,
+            person20,
+          ]
+        state_code: MO
+  output:
+    # $14,031 a month starts the $7.50 band on the October 2023 chart. On the
+    # November 2025 chart it is still in the $5 band.
+    # Multiply each daily fee by 20 full days.
+    mo_ccs_copay:
+      2025-10: 150
+      2025-11: 100
