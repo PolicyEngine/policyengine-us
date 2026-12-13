@@ -16890,6 +16890,9 @@ candidates:
   - kind: statute
     citation: R.I. Gen. Laws § 44-30-12(c)(9)(i)(A) and (B)
     url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm
+  - kind: guidance
+    citation: Rhode Island Division of Taxation ADV 2026-24, p. 4, Pension/401(K)/Annuity Modification
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=4
   - kind: worksheet
     citation: 2025 RI-1040 instructions, line 1t worksheet
     url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf#page=10
@@ -16907,9 +16910,11 @@ candidates:
     - policyengine_us/variables/gov/states/ri/tax/income/agi/subtractions/taxable_retirement_income/ri_retirement_income_subtraction_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10398
+    - https://github.com/PolicyEngine/policyengine-us/pull/11939
   state: ruled
-  note: The eligibility tests cover AGI equal to the threshold in 2025 and 2026. The 2026 instructions'
-    question 2 is captured in source_conflicts/sources/us-ri/ri-1040-instructions-2026-p10.txt.
+  note: The Division's ADV 2026-24, p. 4, says federal AGI "is below a certain amount", consistent with the
+    statute. The eligibility tests cover AGI equal to the threshold in 2025 and 2026. The draft 2026 instructions'
+    line 1r questions and amounts appear in source_conflicts/sources/us-ri/ri-1040-instructions-2026-p10.txt.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:

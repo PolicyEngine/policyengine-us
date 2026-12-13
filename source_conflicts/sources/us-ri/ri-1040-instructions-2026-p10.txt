@@ -1,4 +1,25 @@
 Source: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/2026%201040R%20Instructions_112026_b.pdf#page=10
-PDF page 10 (printed page I-10), line 1r, question 2. Transcribed from the draft PDF text with line breaks normalized.
+Extraction: Draft 2026 RI-1040 instructions, line 1r through the filing status table. PDF page 10 (printed page I-10), text extracted with pdftotext 26.09.0 (poppler), left column with draft watermark omitted.
 
-2) Is your Federal AGI less than or equal to the amount listed below for your filing status?
+Line 1r - Modification up to $50,000 for taxable retirement income from cer-
+tain pension plans or annuities under R.I. Gen. Laws § 44-30-12(c)(9). For
+those taxpayers who have reached full retirement age, if you answer YES
+to the following two questions, complete the table on the next page to deter-
+mine how much taxable pension income you can deduct.
+
+1) Were you or your spouse (if applicable) born on or before January 1,
+1960?
+
+NOTE: Only retirement income received by the taxpayer born on or before
+January 1, 1960 qualifies for this modification.
+
+                                     AND
+
+2) Is your Federal AGI less than or equal to the amount listed below for your
+filing status?
+
+                   Single $110,500
+             Married Joint $138,100
+     Qualifying Widow(er) $138,100
+       Married Separate $110,500
+      Head of Household $110,500

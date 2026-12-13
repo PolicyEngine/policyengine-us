@@ -151,6 +151,142 @@
   output:
     ri_social_security_modification_eligible: false
 
+- name: Case 16, head of household just below the 2026 Social Security AGI limit.
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 67
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 110_499
+    households:
+      household:
+        members: [filer, child]
+        state_code: RI
+  output:
+    # $110,499 < $110,500 (ADV 2026-24, p. 4).
+    ri_social_security_modification_eligible: true
+
+- name: Case 17, head of household at the 2026 Social Security AGI limit.
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 67
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 110_500
+    households:
+      household:
+        members: [filer, child]
+        state_code: RI
+  output:
+    # $110,500 < $110,500 is false (ADV 2026-24, p. 4).
+    ri_social_security_modification_eligible: false
+
+- name: Case 18, married taxpayer filing separately just below the 2026 Social Security AGI limit.
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 67
+        is_tax_unit_head: true
+        is_separated: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SEPARATE
+        adjusted_gross_income: 110_499
+    households:
+      household:
+        members: [filer]
+        state_code: RI
+  output:
+    # $110,499 < $110,500 (ADV 2026-24, p. 4).
+    ri_social_security_modification_eligible: true
+
+- name: Case 19, married taxpayer filing separately at the 2026 Social Security AGI limit.
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 67
+        is_tax_unit_head: true
+        is_separated: true
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SEPARATE
+        adjusted_gross_income: 110_500
+    households:
+      household:
+        members: [filer]
+        state_code: RI
+  output:
+    # $110,500 < $110,500 is false (ADV 2026-24, p. 4).
+    ri_social_security_modification_eligible: false
+
+- name: Case 20, qualifying surviving spouse just below the 2026 Social Security AGI limit.
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 67
+        is_tax_unit_head: true
+        is_surviving_spouse: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SURVIVING_SPOUSE
+        adjusted_gross_income: 138_099
+    households:
+      household:
+        members: [filer, child]
+        state_code: RI
+  output:
+    # $138,099 < $138,100 (ADV 2026-24, p. 4).
+    ri_social_security_modification_eligible: true
+
+- name: Case 21, qualifying surviving spouse at the 2026 Social Security AGI limit.
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 67
+        is_tax_unit_head: true
+        is_surviving_spouse: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SURVIVING_SPOUSE
+        adjusted_gross_income: 138_100
+    households:
+      household:
+        members: [filer, child]
+        state_code: RI
+  output:
+    # $138,100 < $138,100 is false (ADV 2026-24, p. 4).
+    ri_social_security_modification_eligible: false
+
 # Retain the original fixture's synthetic 2027 income limits to isolate the
 # strict eligibility boundary after removal of the age requirement. These
 # assumptions are not published Rhode Island tax-year amounts.
