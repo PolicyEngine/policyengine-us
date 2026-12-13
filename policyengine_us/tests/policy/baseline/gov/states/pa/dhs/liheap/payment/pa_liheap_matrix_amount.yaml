@@ -442,3 +442,36 @@
     pa_liheap_benefit_income: [5_000, 5_000, 5_000]
   output:
     pa_liheap_matrix_amount: [773, 823, 756]
+
+# DHS Operations Memorandum 25-10-04, page 1, delayed the 2025-2026 regular
+# season opening to December 3. At the December 1 rolling-year start, the
+# ungated matrix still uses the 2024-2025 chart (Adams, PDF page 2,
+# size 1, income 5,000-5,999); this does not assert payment.
+- name: Case 25, December 1 still uses the prior fuel schedule.
+  period: year:2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA, PA, PA, PA, PA, PA]
+    county: [ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA]
+    heating_type: [ELECTRICITY, FUEL_OIL, COAL, NATURAL_GAS, KEROSENE, WOOD, FUEL_OIL]
+    pa_liheap_blended_fuel: [false, false, false, false, false, false, true]
+    pa_liheap_household_size: [1, 1, 1, 1, 1, 1, 1]
+    pa_liheap_benefit_income: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
+  output:
+    pa_liheap_matrix_amount: [490, 756, 469, 489, 791, 579, 773]
+
+# At the next supported rolling-year start after the December 3 opening,
+# all the same fuel rows use the 2025-2026 chart (Adams, PDF page 2,
+# size 1, income 5,000-5,999).
+- name: Case 26, January 1 uses the new fuel schedule after the delayed opening.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [PA, PA, PA, PA, PA, PA, PA]
+    county: [ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA, ADAMS_COUNTY_PA]
+    heating_type: [ELECTRICITY, FUEL_OIL, COAL, NATURAL_GAS, KEROSENE, WOOD, FUEL_OIL]
+    pa_liheap_blended_fuel: [false, false, false, false, false, false, true]
+    pa_liheap_household_size: [1, 1, 1, 1, 1, 1, 1]
+    pa_liheap_benefit_income: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
+  output:
+    pa_liheap_matrix_amount: [552, 761, 454, 551, 745, 607, 753]
