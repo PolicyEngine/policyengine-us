@@ -1,5 +1,18 @@
-# Tests for mo_ccs_fpg (SPMUnit, MONTH). DESE's chart updated July 1, 2026 prints the
-# 2025 guideline, and a lag of one holds it through 2026.
+# Tests for mo_ccs_fpg (SPMUnit, MONTH).
+- name: The October 2023 chart rounds the monthly guideline for two before applying percentages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: MO, 2024: MO, 2025: MO}
+    spm_unit_size: {2023: 2, 2024: 2, 2025: 2}
+  output:
+    # The old chart rounds $19,720 / 12 first. November uses $21,150 / 12 directly.
+    mo_ccs_fpg:
+      2023-10: 1_643
+      2024-01: 1_643
+      2025-10: 1_643
+      2025-11: 1_762.50
+
 - name: 2025-11 uses the 2025 guideline.
   period: 2025-11
   absolute_error_margin: 0.01

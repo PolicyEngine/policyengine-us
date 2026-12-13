@@ -13,7 +13,7 @@
         members: [person1]
         state_code: NY
   output:
-    ny_agi_subtractions: 30_000
+    ny_subtractions: 30_000
     ny_pension_exclusion: 0
 
 - name: NY public pension does not consume the $20,000 private pension exclusion cap
@@ -33,7 +33,7 @@
         state_code: NY
   output:
     ny_pension_exclusion: 20_000  # Capped at $20,000 for private pension
-    ny_agi_subtractions: 50_000  # 30,000 public + 20,000 private exclusion
+    ny_subtractions: 50_000  # 30,000 public + 20,000 private exclusion
 
 - name: A dependent child's public pension is not subtracted from the filer's NY AGI
   period: 2026
@@ -67,7 +67,7 @@
   output:
     # The child's pension is not in the filer's federal AGI (the child reports
     # it on their own return), so Tax Law 612(c)(3) does not subtract it.
-    ny_agi_subtractions: 0
+    ny_subtractions: 0
     # Federal AGI 50,000 (wages) - 0 subtractions.
     ny_agi: 50_000
 
@@ -109,4 +109,4 @@
         state_code: NY
   output:
     # 30,000 (head) + 5,000 (spouse); the child's 10,000 is not counted.
-    ny_agi_subtractions: 35_000
+    ny_subtractions: 35_000

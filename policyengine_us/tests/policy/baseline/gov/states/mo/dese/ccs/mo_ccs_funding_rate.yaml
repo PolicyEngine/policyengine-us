@@ -187,7 +187,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
-        mo_ccs_adjusted_income: 4_000
+        mo_ccs_adjusted_income: 3_533
         mo_ccs_enrolled: true
     households:
       household:
@@ -195,5 +195,5 @@
         state_code:
           2025: MO
   output:
-    # Level 2 tops out at round(215% * 21_150 / 12) = $3,789 for two.
+    # The October 2023 chart ends Level 2 at 215% of $1,643, or $3,532.
     mo_ccs_funding_rate: 0.5

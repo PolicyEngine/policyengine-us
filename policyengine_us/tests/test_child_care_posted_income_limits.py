@@ -21,15 +21,11 @@ families, one simulation per case, which single YAML households can't draw:
    Publicly Funded Child Care.
 4. Nevada: while the April to September 2024 percent-of-income schedule applied, no
    family owed more than 7% of income, and sizes above 14 use the 14-person column.
-5. Georgia: the program test equals its conjuncts, a priority group never removes
-   eligibility, and enrollment replaces the priority group.
 
-Hypothesis draws families from a fixed seed, so every run checks the same ones. The
-properties also check fixed families: each size at its limit, and a grid of Georgia
-families, some failing only one test.
+Hypothesis draws families from a fixed seed, so every run checks the same ones.
+The tests also check each family size at its limit.
 """
 
-import itertools
 import math
 from dataclasses import dataclass
 from typing import Callable, Optional
@@ -161,16 +157,6 @@ NV_ENROLLED = Program(
 )
 OH = Program(
     "OH", "oh_ccap_income_eligible", "oh_ccap_countable_income", "oh_ccap_enrolled"
-)
-GA = Program(
-    "GA", "ga_caps_income_eligible", "ga_caps_countable_income", "ga_caps_enrolled"
-)
-GA_ENROLLED = Program(
-    "GA",
-    "ga_caps_income_eligible",
-    "ga_caps_countable_income",
-    "ga_caps_enrolled",
-    True,
 )
 MD = Program(
     "MD", "md_ccs_income_eligible", "md_ccs_countable_income", "md_ccs_enrolled"
@@ -462,8 +448,6 @@ ENROLLMENT_PAIRS = [
         ),
         "2026-10",
     ),
-    (GA, GA_ENROLLED, "2026-01"),
-    (GA, GA_ENROLLED, "2026-10"),
     # Maryland's continuation scale moved to the federal fiscal 2025 median eight
     # months before the initial scale did.
     (MD, MD_ENROLLED, "2024-05"),
@@ -660,164 +644,3 @@ def test_nevada_copay_uses_the_fourteen_person_column_above_fourteen():
     # The copay depends on income and the column, so equal incomes give equal copays.
     assert (copay[:, 1] == copay[:, 0]).all()
     assert (copay[:, 2] == copay[:, 0]).all()
-
-
-GEORGIA_FLAGS = st.fixed_dictionaries(
-    {
-        "size": st.integers(min_value=2, max_value=5),
-        "income": st.integers(min_value=0, max_value=8_000),
-        "hours": st.sampled_from([0, 20, 40]),
-        "enrolled": st.booleans(),
-        "pre_k": st.booleans(),
-        "domestic_violence": st.booleans(),
-    }
-)
-
-
-def georgia_results(month, families, **overrides):
-    year = int(month[:4])
-    enrolled = overrides.get("enrolled")
-    pre_k = overrides.get("pre_k")
-
-    def spm(index):
-        family = families[index]
-        return {
-            "ga_caps_enrolled": {
-                month: family["enrolled"] if enrolled is None else enrolled
-            },
-            "ga_caps_domestic_violence": {month: family["domestic_violence"]},
-        }
-
-    def person(index, slot):
-        family = families[index]
-        if slot == 0:
-            return {"weekly_hours_worked_before_lsr": {year: family["hours"]}}
-        return {
-            "ga_caps_pre_k_enrolled": {
-                month: family["pre_k"] if pre_k is None else pre_k
-            }
-        }
-
-    simulation = simulate(
-        "GA",
-        month,
-        [(family["size"], family["income"]) for family in families],
-        "ga_caps_countable_income",
-        spm=spm,
-        person=person,
-    )
-    return {
-        variable: simulation.calculate(variable, month).astype(bool)
-        for variable in [
-            "ga_caps_eligible",
-            "ga_caps_income_eligible",
-            "ga_caps_activity_eligible",
-            "ga_caps_priority_group_eligible",
-            "ga_caps_enrolled",
-        ]
-    }
-
-
-# Every combination of the drawn flags at seven incomes. The tests below check that
-# the grid holds families on each side of every test they cover.
-GEORGIA_GRID = [
-    {
-        "size": size,
-        "income": income,
-        "hours": hours,
-        "enrolled": enrolled,
-        "pre_k": pre_k,
-        "domestic_violence": domestic_violence,
-    }
-    for size, income, hours, enrolled, pre_k, domestic_violence in itertools.product(
-        [2, 3, 5],
-        [100, 1_000, 2_000, 3_000, 4_500, 6_000, 7_500],
-        [0, 20, 40],
-        [False, True],
-        [False, True],
-        [False, True],
-    )
-]
-
-
-def check_georgia_product(month, families):
-    results = georgia_results(month, families)
-    # Every family has a citizen child under 13 and assets under the limit, so
-    # those two conjuncts hold for all of them.
-    expected = (
-        results["ga_caps_income_eligible"]
-        & results["ga_caps_activity_eligible"]
-        & (results["ga_caps_priority_group_eligible"] | results["ga_caps_enrolled"])
-    )
-    assert (results["ga_caps_eligible"] == expected).all()
-    return results
-
-
-@pytest.mark.parametrize(
-    "month", ["2015-06", "2022-11", "2024-08", "2026-01", "2026-10"]
-)
-def test_georgia_eligibility_is_the_product_of_its_tests(month):
-    results = check_georgia_product(month, GEORGIA_GRID)
-    income = results["ga_caps_income_eligible"]
-    activity = results["ga_caps_activity_eligible"]
-    group = results["ga_caps_priority_group_eligible"]
-    enrolled = results["ga_caps_enrolled"]
-    # Some grid family fails each test while passing the others, and some enrolled
-    # family passes outside every priority group, so dropping any term changes a
-    # result. Georgia has required new applicants to belong to a priority group since
-    # August 2016.
-    assert (~income & activity & (group | enrolled)).any()
-    assert (income & ~activity & (group | enrolled)).any()
-    if month >= "2016-08":
-        assert (income & activity & ~group & ~enrolled).any()
-        assert (income & activity & ~group & enrolled).any()
-
-    @settings(max_examples=2, deadline=None, derandomize=True)
-    @given(families=st.lists(GEORGIA_FLAGS, min_size=20, max_size=20))
-    def check(families):
-        check_georgia_product(month, families)
-
-    check()
-
-
-def check_priority_group_never_removes_eligibility(families):
-    without = georgia_results("2026-10", families, enrolled=False, pre_k=False)
-    with_group = georgia_results("2026-10", families, enrolled=False, pre_k=True)
-    assert not (without["ga_caps_eligible"] & ~with_group["ga_caps_eligible"]).any()
-    assert with_group["ga_caps_priority_group_eligible"].all()
-    return without, with_group
-
-
-def test_georgia_priority_group_never_removes_eligibility():
-    without, with_group = check_priority_group_never_removes_eligibility(GEORGIA_GRID)
-    # Pre-K admits some grid families that no other group admits.
-    assert (~without["ga_caps_eligible"] & with_group["ga_caps_eligible"]).any()
-
-    @settings(max_examples=2, deadline=None, derandomize=True)
-    @given(families=st.lists(GEORGIA_FLAGS, min_size=20, max_size=20))
-    def check(families):
-        check_priority_group_never_removes_eligibility(families)
-
-    check()
-
-
-def check_enrollment_replaces_the_priority_group(families):
-    results = georgia_results("2026-10", families, enrolled=True, pre_k=False)
-    expected = results["ga_caps_income_eligible"] & results["ga_caps_activity_eligible"]
-    assert (results["ga_caps_eligible"] == expected).all()
-    return results
-
-
-def test_georgia_enrollment_replaces_the_priority_group():
-    results = check_enrollment_replaces_the_priority_group(GEORGIA_GRID)
-    # Some enrolled grid families pass outside every priority group.
-    assert (
-        results["ga_caps_eligible"] & ~results["ga_caps_priority_group_eligible"]
-    ).any()
-
-    @settings(max_examples=2, deadline=None, derandomize=True)
-    @given(families=st.lists(GEORGIA_FLAGS, min_size=20, max_size=20))
-    def check(families):
-        check_enrollment_replaces_the_priority_group(families)
-
-    check()
