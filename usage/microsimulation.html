@@ -395,6 +395,15 @@ both a head and a spouse input, role or <code class="docutils literal notranslat
 periods, or a fourth-step couple that differs between years. With only a spouse
 input, on a person also input as a dependent, the fourth step pairs that person
 with the oldest other adult, and the role formulas give the same couple.</p>
+<p>For a joint return filed by two minors in the same household, supply both
+tax-unit roles when omitting <code class="docutils literal notranslate"><span class="pre">marital_units</span></code>. Set <code class="docutils literal notranslate"><span class="pre">is_tax_unit_head:</span> <span class="pre">true</span></code> on
+one filer and <code class="docutils literal notranslate"><span class="pre">is_tax_unit_spouse:</span> <span class="pre">true</span></code> on the other, or give them
+<code class="docutils literal notranslate"><span class="pre">tax_unit_role_input</span></code> values of <code class="docutils literal notranslate"><span class="pre">HEAD</span></code> and <code class="docutils literal notranslate"><span class="pre">SPOUSE</span></code>. The age-order fallback
+looks for an adult head, even with <code class="docutils literal notranslate"><span class="pre">filing_status:</span> <span class="pre">JOINT</span></code>. With only the spouse
+role supplied, the other minor is treated as a tax-unit dependent and the
+two are placed in separate marital units. When both roles are supplied and
+both spouses meet SSI’s age, blindness, or disability criteria,
+<code class="docutils literal notranslate"><span class="pre">ssi_marital_both_eligible</span></code> is true for each of them.</p>
 <p>Known limitations, which callers avoid by supplying <code class="docutils literal notranslate"><span class="pre">marital_units</span></code>:</p>
 <ul class="simple">
 <li><p>Like the role fallback, the fourth step pairs an adult who fails the age test
