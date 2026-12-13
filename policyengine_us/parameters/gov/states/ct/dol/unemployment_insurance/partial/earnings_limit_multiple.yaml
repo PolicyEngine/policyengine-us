@@ -1,0 +1,18 @@
+description: Connecticut treats a claimant as partially unemployed only when weekly earnings are below this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-229: partially unemployed if weekly remuneration "amounts to less
+  # than one and one-half times his benefit rate for total unemployment rounded
+  # to the next highest dollar". One and one-half times since the 1967 act.
+  # July 1, 1994, the effective date of the section's latest amendment
+  # (P.A. 94-116) and of the two-quarter benefit rate formula, starts this
+  # parameter series; it is not the date of the rule.
+  1994-07-01: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Connecticut UI partial unemployment earnings limit multiple
+  reference:
+    - title: Conn. Gen. Stat. § 31-229
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-229

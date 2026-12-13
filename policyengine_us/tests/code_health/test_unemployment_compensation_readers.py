@@ -38,11 +38,13 @@ ALLOWED_PYTHON_FILES = {
     # Input uprating keeps the raw input on the SOI series.
     "reforms/ssa/trustees_2025.py": "uprating under the 2025 Trustees reform",
     "tools/default_uprating.py": "default input uprating",
-    # TAXSIM supplies reported unemployment compensation as an input.
-    "tools/taxsim/generate_taxsim_tests.py": "TAXSIM test generator input",
     # The adapter that reads the reported amount and falls back to modeled UI.
     "variables/household/income/person/total_unemployment_compensation.py": (
         "total_unemployment_compensation formula"
+    ),
+    # Checks whether prior-year income inputs exist, so it names the input.
+    "variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py": (
+        "prior-year income record check"
     ),
 }
 

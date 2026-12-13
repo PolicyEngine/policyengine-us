@@ -359,9 +359,13 @@ jobs:
           version: "0.13.4"
       - name: Install dependencies
         run: uv sync --locked --extra dev
-      # A successful release run on main has every shard's JUnit and GNU time
-      # reports; a failed one can lack a lost runner's, which would skew the
-      # estimates. Without any, the plan counts each file the same.
+      # A release run on main has every shard's JUnit and GNU time reports
+      # when each of its Rest shard jobs succeeded and the download returns
+      # each of those shards' report artifact plus the variables YAML's. A later job
+      # such as Publish can fail without touching them, so the run's own
+      # conclusion does not decide. A run short of any report is skipped,
+      # since a missing report would skew the estimates. Without any, the
+      # plan counts each file the same.
       - name: Download recent Rest Python timings
         id: timings
         shell: bash
@@ -370,16 +374,36 @@ jobs:
         run: |
           set -uo pipefail
           runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow push.yaml \
-            --branch main --status success --limit 40 \
+            --branch main --status completed --limit 100 \
             --json databaseId,displayTitle \
             --jq '.[] | select(.displayTitle == "Update PolicyEngine US") | .databaseId') || runs=""
-          for run in $(echo "$runs" | head -n 3); do
+          tried=0
+          for run in $runs; do
+            [ "$tried" -lt 3 ] || break
+            # The run's Rest shard numbers, or nothing unless every shard
+            # in its latest attempt succeeded.
+            shards=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" \
+              --jq '[.jobs[] | select(.name | test("Full Suite - Rest \\(Python shard"))]
+                | if length > 0 and all(.conclusion == "success")
+                  then [.[].name | capture("shard (?<n>[0-9]+)\\)").n] | join(" ")
+                  else "" end') || shards=""
+            [ -n "$shards" ] || continue
+            tried=$((tried + 1))
             if gh run download "$run" --repo "$GITHUB_REPOSITORY" \
               --dir "rest-timings/$run" \
               --pattern 'rest-python-test-timings-*' \
               --pattern rest-variables-test-timings; then
-              echo "source=release run $run" >> "$GITHUB_OUTPUT"
-              exit 0
+              # Each of those shards' own report, and the variables YAML's.
+              # Reports an earlier attempt left behind may sit beside them.
+              complete=yes
+              for shard in $shards; do
+                [ -d "rest-timings/$run/rest-python-test-timings-shard-$shard" ] || complete=no
+              done
+              [ -d "rest-timings/$run/rest-variables-test-timings" ] || complete=no
+              if [ "$complete" = yes ]; then
+                echo "source=release run $run" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
             fi
             rm -rf "rest-timings/$run"
           done
@@ -432,7 +456,7 @@ jobs:
         shell: bash
         run: bash ./update_itemization.sh
       # Each planned process runs files of one group, one process at a time.
-      # SPM simulation/API contracts stay in the Microsimulation job.
+      # SPM simulation/API contracts run in the SPM job.
       - name: Run remaining Python tests
         if: ${{ !cancelled() && steps.system-ca.outcome == 'success' }}
         env:
@@ -518,16 +542,10 @@ jobs:
       - name: Turn off default branching
         shell: bash
         run: bash ./update_itemization.sh
-      # Keep simulation/API and dataset compatibility on this existing runner.
-      # Use separate, sequential processes: combining these suites in one
-      # pytest process previously accumulated enough memory to kill the runner.
-      - name: Run SPM Python tests
-        env:
-          PYTEST_ADDOPTS: "--durations=0 -v --junitxml=simulation-spm.xml -p no:unraisableexception -p no:threadexception"
-        run: /usr/bin/time -v -o simulation-spm-resources.txt uv run --no-sync make test-other-python-spm
+      # Dataset compatibility. The SPM simulation/API contracts run in the SPM
+      # job: both suites on one runner took 44-60 minutes in November 2026 and
+      # hit the 60-minute timeout on release runs 44389486017 and 44576070741.
       - name: Run microsimulation tests
-        # Continue after failures, but stop when the workflow is cancelled.
-        if: ${{ !cancelled() && steps.system-ca.outcome == 'success' }}
         env:
           PYTEST_ADDOPTS: "--durations=0 -v --junitxml=simulation-microsimulation.xml -p no:unraisableexception -p no:threadexception"
         run: /usr/bin/time -v -o simulation-microsimulation-resources.txt uv run --no-sync make test-microsimulation
@@ -539,6 +557,52 @@ jobs:
           path: |
             simulation-*.xml
             simulation-*-resources.txt
+  SPM:
+    # Starts with Microsimulation. PRs (python-tests.yaml) run it after
+    # Microsimulation instead, on the runner that job frees.
+    needs: ReleaseLock
+    name: Full Suite - SPM
+    runs-on: ubuntu-latest
+    # 17-23 minutes of tests in November 2026.
+    timeout-minutes: 45
+    if: |
+      (github.repository == 'PolicyEngine/policyengine-us')
+      && (github.event.head_commit.message == 'Update PolicyEngine US')
+    env:
+      PYTHONUNBUFFERED: 1
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+      - name: Update system certificate authorities
+        id: system-ca
+        uses: ./.github/actions/setup-system-ca
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.14
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          version: "0.13.4"
+      - name: Resolve latest compatible PolicyEngine Core
+        run: uv lock --upgrade-package policyengine-core
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+      - name: Turn off default branching
+        shell: bash
+        run: bash ./update_itemization.sh
+      - name: Run SPM Python tests
+        env:
+          PYTEST_ADDOPTS: "--durations=0 -v --junitxml=simulation-spm.xml -p no:unraisableexception -p no:threadexception"
+        run: /usr/bin/time -v -o simulation-spm-resources.txt uv run --no-sync make test-other-python-spm
+      - name: Upload SPM timing and memory reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spm-test-timings
+          path: |
+            simulation-spm.xml
+            simulation-spm-resources.txt
   Publish:
     runs-on: ubuntu-24.04
     # Oct 6-8: 25 runs, max 1.3 min.
@@ -546,7 +610,7 @@ jobs:
     if: |
       (github.repository == 'PolicyEngine/policyengine-us')
       && (github.event.head_commit.message == 'Update PolicyEngine US')
-    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation]
+    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM]
     # PyPI trusted publishing: PyPI accepts uploads only from this workflow in
     # the pypi environment, which is limited to main. No stored PyPI token.
     environment: pypi

@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium import (
+    coverage_family_selected_plan_premium,
+)
 
 
 def create_aca_ptc_minimum_premium() -> Reform:
@@ -62,7 +65,13 @@ def create_aca_ptc_minimum_premium() -> Reform:
             credit = max_(0, plan_cost - income * applicable_figure)
             enrolled_premium = max_(
                 plan_cost,
-                tax_unit("aca_ptc_coverage_family_premium", period),
+                coverage_family_selected_plan_premium(
+                    tax_unit,
+                    period,
+                    parameters,
+                    use_enrollment_gate=False,
+                    include_active_price_response_draws=True,
+                ),
             )
             minimum = tax_unit("aca_ptc_minimum_premium", period)
             return min_(credit, max_(0, enrolled_premium - minimum))
@@ -77,7 +86,13 @@ def create_aca_ptc_minimum_premium() -> Reform:
             credit = max_(0, plan_cost - income * applicable_figure)
             enrolled_premium = max_(
                 plan_cost,
-                tax_unit("aca_ptc_coverage_family_premium", period),
+                coverage_family_selected_plan_premium(
+                    tax_unit,
+                    period,
+                    parameters,
+                    use_enrollment_gate=False,
+                    include_active_price_response_draws=True,
+                ),
             )
             minimum = tax_unit("aca_ptc_minimum_premium", period)
             return min_(credit, max_(0, enrolled_premium - minimum))
@@ -118,9 +133,9 @@ def create_aca_ptc_minimum_premium_reform(parameters, period, bypass: bool = Fal
     p = parameters.gov.contrib.aca.minimum_premium
     current_period = period_(period)
 
-    # Check if reform is active within a 5-year lookahead window
+    # Check if reform is active within the lookahead window
     reform_active = False
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

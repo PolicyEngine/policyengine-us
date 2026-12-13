@@ -1,5 +1,7 @@
-description: Default employer-side unemployment insurance tax rate for California.
+description: California assigns this unemployment insurance contribution rate to each new employer.
 values:
+  # PE-US leaves out the 0.1% Employment Training Tax, which the Employment
+  # Development Department computes separately.
   0000-01-01: 0.034
 
 metadata:
@@ -7,7 +9,11 @@ metadata:
   unit: /1
   label: California default unemployment tax rate
   reference:
-    - title: California Unemployment Insurance Code Section 982
+    - title: U.S. Department of Labor, Tax Measures of State Unemployment Insurance Tax Systems, 2014
+      href: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys14.pdf#page=13
+    - title: California Unemployment Insurance Code Section 982(b), new employer rate
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=UIC&sectionNum=982.
-    - title: Tax Measures of State Unemployment Insurance Tax Systems, CY 2024
-      href: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys24.pdf#page=14
+    - title: California Employment Development Department, Tax Rates, Wage Limits, and Value of Meals and Lodging, DE 3395 Rev. 61 (12-17) (new employer rate for 2018)
+      href: https://web.archive.org/web/20180305035916/http://www.edd.ca.gov:80/pdf_pub_ctr/de3395.pdf#page=1
+    - title: California Employment Development Department, Tax Rates, Wage Limits, and Value of Meals and Lodging, DE 3395 (new employer rate by year from 2019)
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de3395.pdf#page=1

@@ -1,0 +1,58 @@
+# RCW 50.20.120(1), (4) caps the benefit-year balance at the lesser of
+# 26 times the weekly benefit amount or one-third of base-year wages, rounded down.
+
+# ESD worked example: quarter wages of $9,000, $10,000, $11,000, and $0.
+# floor($10,500 × 0.0385) = $404; min(26 × $404, $30,000 ÷ 3) = $10,000.
+# https://app.leg.wa.gov/ReportsToTheLegislature/home/GetPDF?fileName=2022-11-3-mwba-legislative-report_d7fbf92e-d8d8-47e7-97f8-07c5f005ae2a.pdf#page=5
+- name: Base-year wages cap the total in ESD's worked example
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 404
+        wa_ui_base_period_wages: 30_000
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_maximum_benefit_amount: 10_000
+
+# floor(min(26 × $400, $30,002 ÷ 3)) = floor($10,000.67) = $10,000.
+- name: Fractional maximum rounds down to the whole dollar
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 400
+        wa_ui_base_period_wages: 30_002
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_maximum_benefit_amount: 10_000
+
+# min(26 × $400, $36,000 ÷ 3) = min($10,400, $12,000) = $10,400.
+- name: Weekly benefit multiple caps the total
+  period: 2026
+  input:
+    people:
+      claimant:
+        wa_ui_monetarily_eligible: true
+        wa_ui_weekly_benefit_amount: 400
+        wa_ui_base_period_wages: 36_000
+    households:
+      household:
+        members: [claimant]
+        state_code: WA
+  output:
+    people:
+      claimant:
+        wa_ui_maximum_benefit_amount: 10_400

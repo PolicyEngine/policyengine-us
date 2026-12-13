@@ -227,7 +227,8 @@ def test_worksheet_properties(drawn):
     assert (claimable & wages_only & ~joint).any()
 
     for year in YEARS:
-        p = SYSTEM.parameters(year).gov.irs.deductions.standard
+        gov = SYSTEM.parameters(year).gov
+        p = gov.irs.deductions.standard
         values = {
             variable: np.asarray(simulation.calculate(variable, year))
             for variable in (
@@ -258,8 +259,9 @@ def test_worksheet_properties(drawn):
         assert (basic[claimable] <= regular[claimable] + 1e-6).all(), year
         assert (basic[claimable] >= p.dependent.amount - 1e-6).all(), year
         np.testing.assert_allclose(basic[~claimable], regular[~claimable])
-        hi_limited = values["hi_deductions"][rows["base"]][hi]
-        hi_regular = values["hi_standard_deduction"][rows["base"]][hi]
+        hi_amount = gov.states.hi.tax.income.deductions.standard.amount
+        hi_regular = np.where(joint[hi], hi_amount["JOINT"], hi_amount["SINGLE"])
+        hi_limited = values["hi_deductions"].reshape(len(VARIANTS), n)[:, hi]
         assert (hi_limited <= hi_regular + 1e-6).all(), year
 
         # 3. Monotonicity in box 1 wages, both ways.

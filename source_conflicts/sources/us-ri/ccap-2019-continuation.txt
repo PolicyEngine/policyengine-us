@@ -1,7 +1,35 @@
 Source: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_10838_20190822120618.pdf#page=31
-Child Care Assistance Program Rules and Regulations, § 4.6.1(A)(1)(a).
-Selected phrases on physical PDF pages 31–32. SHA-256 1a51e1503ef1370d6aae34b77fe14b0c6c0c95303dc2be39a8ed782aeaf67a5c.
+Copied from the PDF text extraction, pages 31–32, through § 4.6.1(A)(1)(a).
+The page break is omitted.
+PDF SHA-256: 1a51e1503ef1370d6aae34b77fe14b0c6c0c95303dc2be39a8ed782aeaf67a5c
 
-(1) "income remains below 225% FPL"
-(2) "When income rises above 225% FPL"
-(5) "until they reach 225% FPL"
+4.6.1 General Requirements and Criteria
+A.    Working families and families where a parent(s) is participating in an approved
+      education or training program, as well as YS participants not receiving RIW cash
+      assistance who meet the general requirements in § 4.3 of this Part and the
+      following criteria may be CCAP income eligible:
+      1.    Financial Determination.
+            a.     The countable income of the financial unit shall be at or below 180
+                   percent of the Federal Poverty Level (FPL), based on family size.
+                   (1)    Transitional Child Care allows families currently eligible for
+                          child care to continue to receive child care after their income
+                          exceeds 180% of the federal poverty level (FPL), as long as
+                          income remains below 225% FPL.
+                   (2)    When income rises above 225% FPL the family is no longer
+                          eligible.
+                   (3)    New child care assistance applicants with income over 180%
+                          FPL will not be eligible for Transitional Child Care.
+                   (4)    Eligibility for Transitional Child Care will be determined at
+                          normal recertification times or sooner if a currently eligible
+                         CCAP family submits evidence of increased income over
+                         180% FPL.
+                  (5)    Families found eligible will be continued on Transitional Child
+                         Care until they reach 225% FPL.
+                         (AA)    If approved for Transitional Child Care and income
+                                 later falls below 180% FPL, eligibility for transitional
+                                 child care ends and an application for child care
+                                 assistance under the regular CCAP program can
+                                 occur.
+                         (BB)    Families are eligible to resume Transitional Child
+                                 Care if their income were to again rise above 180%
+                                 FPL.

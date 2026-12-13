@@ -68,8 +68,7 @@ class student_loan_interest_ald_magi(Variable):
             total_gross_income - ald_sum_person + taxunit_adjustment_shared
         )
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            basic_income = person.tax_unit("basic_income", period)
-            # split basic income evenly between head and spouse
-            basic_income_shared = not_dependent * basic_income * frac
-            modified_adjusted_gross_income += basic_income_shared
+            modified_adjusted_gross_income += not_dependent * person(
+                "basic_income_person", period
+            )
         return modified_adjusted_gross_income

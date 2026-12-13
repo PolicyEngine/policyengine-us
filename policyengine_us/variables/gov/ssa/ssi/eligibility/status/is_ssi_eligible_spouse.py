@@ -7,7 +7,7 @@ class is_ssi_eligible_spouse(Variable):
     label = "Is an SSI-eligible spouse"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382c#b"
+    reference = "https://uscode.house.gov/us/usc/t42/s1382c/#b"
 
     def formula(person, period, parameters):
         # This label follows the tax-unit spouse role within a joint claim.

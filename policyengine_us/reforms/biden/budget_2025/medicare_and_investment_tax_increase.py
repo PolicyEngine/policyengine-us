@@ -70,15 +70,14 @@ def create_medicare_and_investment_tax_increase() -> Reform:
 def create_medicare_and_investment_tax_increase_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters,
+        period,
+        "gov.contrib.biden.budget_2025",
+        lambda p: (p.medicare.rate > 0) | (p.net_investment_income.rate > 0),
+    ):
         return create_medicare_and_investment_tax_increase()
-
-    p = parameters(period).gov.contrib.biden.budget_2025
-
-    if (p.medicare.rate > 0) | (p.net_investment_income.rate > 0):
-        return create_medicare_and_investment_tax_increase()
-    else:
-        return None
+    return None
 
 
 medicare_and_investment_tax_increase = (

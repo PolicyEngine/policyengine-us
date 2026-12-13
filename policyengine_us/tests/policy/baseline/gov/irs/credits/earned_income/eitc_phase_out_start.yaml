@@ -1,0 +1,53 @@
+- name: Case 1, 2015 phase-out thresholds for single filers.
+  # Rev. Proc. 2014-61, section 3.06(1).
+  period: 2015
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [8_240, 18_110, 18_110, 18_110]
+
+- name: Case 2, 2015 phase-out thresholds for joint filers.
+  # Rev. Proc. 2014-61, section 3.06(1).
+  period: 2015
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [13_750, 23_630, 23_630, 23_630]
+
+- name: Case 3, 2016 phase-out thresholds for single filers.
+  # Rev. Proc. 2015-53, section 3.06(1).
+  period: 2016
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [8_270, 18_190, 18_190, 18_190]
+
+- name: Case 4, 2016 phase-out thresholds for joint filers.
+  # Rev. Proc. 2015-53, section 3.06(1).
+  period: 2016
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [13_820, 23_740, 23_740, 23_740]
+
+- name: Case 5, 2018 phase-out thresholds for single filers.
+  # Rev. Proc. 2018-18, section 3.05(1).
+  period: 2018
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [8_490, 18_660, 18_660, 18_660]
+
+- name: Case 6, 2018 phase-out thresholds for joint filers.
+  # Rev. Proc. 2018-18, section 3.05(1).
+  period: 2018
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [14_170, 24_350, 24_350, 24_350]

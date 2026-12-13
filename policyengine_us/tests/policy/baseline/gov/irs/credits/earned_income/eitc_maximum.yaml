@@ -52,3 +52,19 @@
         members: [child_1, child_2, child_3, parent]
   output:
     eitc_maximum: 8_496
+
+- name: Case 5, 2015 maximum credit by qualifying child count.
+  # Rev. Proc. 2014-61, section 3.06(1).
+  period: 2015
+  input:
+    eitc_child_count: [0, 1, 2, 3, 4]
+  output:
+    eitc_maximum: [503, 3_359, 5_548, 6_242, 6_242]
+
+- name: Case 6, 2016 maximum credit by qualifying child count.
+  # Rev. Proc. 2015-53, section 3.06(1).
+  period: 2016
+  input:
+    eitc_child_count: [0, 1, 2, 3, 4]
+  output:
+    eitc_maximum: [506, 3_373, 5_572, 6_269, 6_269]

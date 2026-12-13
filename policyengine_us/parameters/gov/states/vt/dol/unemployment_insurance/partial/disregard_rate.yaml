@@ -1,0 +1,14 @@
+description: Vermont disregards this share of gross weekly earnings when determining partial benefits under the Unemployment Insurance program.
+values:
+  2014-07-01: 0.5
+metadata:
+  unit: /1
+  period: year
+  label: Vermont UI weekly earnings disregard rate
+  reference:
+    - title: 21 V.S.A. § 1338a(a)
+      href: https://legislature.vermont.gov/statutes/section/21/017/01338a
+    - title: 2014 Acts and Resolves No. 173, Sec. 8
+      href: https://legislature.vermont.gov/Documents/2014/Docs/ACTS/ACT173/ACT173%20As%20Enacted.pdf#page=8
+    - title: Vermont DOL Unemployment Insurance Claimant Handbook
+      href: https://labor.vermont.gov/sites/labor/files/documents/Unemployment%20Insurance%20Claimant%20Handbook.pdf#page=15
