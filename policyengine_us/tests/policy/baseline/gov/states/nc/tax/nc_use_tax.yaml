@@ -1,4 +1,4 @@
-- name: NC use tax with $3,500 of NC taxable income
+- name: Case 1, NC use tax on $3,500 of taxable income.
   period: 2021
   input:
     nc_taxable_income: 3_500
@@ -6,7 +6,7 @@
   output:
     nc_use_tax: 2
 
-- name: NC use tax with $15,000 of NC taxable income
+- name: Case 2, NC use tax on $15,000 of taxable income.
   period: 2021
   input:
     nc_taxable_income: 15_000
@@ -14,7 +14,7 @@
   output:
     nc_use_tax: 10
 
-- name: NC use tax with $1,500 of NC taxable income
+- name: Case 3, NC use tax on $1,500 of taxable income.
   period: 2021
   input:
     nc_taxable_income: 1_500
@@ -22,7 +22,7 @@
   output:
     nc_use_tax: 1
 
-- name: NC use tax with $60,000 of NC taxable income
+- name: Case 4, NC use tax on $60,000 of taxable income.
   period: 2021
   input:
     nc_taxable_income: 60_000
@@ -30,7 +30,7 @@
   output:
     nc_use_tax: 40.5
 
-- name: NC use tax with $82,000 of NC taxable income
+- name: Case 5, NC use tax on $82,000 of taxable income.
   period: 2021
   input:
     nc_taxable_income: 82_000
@@ -40,7 +40,7 @@
 
 # The 2025 D-401 uses a $12,750 single standard deduction (p. 14).
 # The use tax table (p. 26) gives $29 at $42,250 of NC taxable income.
-- name: NC use tax uses taxable income to select the flat amount
+- name: Case 6, NC taxable income determines the flat use tax amount.
   period: 2025
   input:
     employment_income: 55_000
@@ -51,7 +51,7 @@
     nc_use_tax: 29
 
 # The table applies 0.0675% to $60,000 of NC taxable income for $40.50.
-- name: NC use tax applies the top rate to North Carolina taxable income
+- name: Case 7, the top use tax rate applies to all NC taxable income.
   period: 2025
   input:
     employment_income: 72_750
@@ -60,3 +60,60 @@
     adjusted_gross_income: 72_750
     nc_taxable_income: 60_000
     nc_use_tax: 40.5
+
+# 2025 D-401, pp. 14 and 26: -$1 is below the first row ($0), so the estimate is $0.
+- name: Case 8, negative NC taxable income falls below the use tax table.
+  period: 2025
+  input:
+    nc_taxable_income: -1
+    state_code: NC
+  output:
+    nc_use_tax: 0
+
+# 2025 D-401, p. 26: $0 is in the $0 to under $2,200 row, which gives $1.
+- name: Case 9, zero NC taxable income starts the first use tax bracket.
+  period: 2025
+  input:
+    nc_taxable_income: 0
+    state_code: NC
+  output:
+    nc_use_tax: 1
+
+# 2025 D-401, p. 26: $2,200 is in the $2,200 to under $3,700 row, which gives $2.
+- name: Case 10, $2,200 starts the second use tax bracket.
+  period: 2025
+  input:
+    nc_taxable_income: 2_200
+    state_code: NC
+  output:
+    nc_use_tax: 2
+
+# 2025 D-401, p. 26: $43,700 <= $45,199 < $45,200 gives $30.
+- name: Case 11, $45,199 is in the last flat use tax bracket.
+  period: 2025
+  input:
+    nc_taxable_income: 45_199
+    state_code: NC
+  output:
+    nc_use_tax: 30
+
+# 2025 D-401, p. 26: $45,200 x 0.000675 = $30.51.
+- name: Case 12, the percentage rate starts at $45,200 of NC taxable income.
+  period: 2025
+  input:
+    nc_taxable_income: 45_200
+    state_code: NC
+  output:
+    nc_use_tax: 30.51
+
+# 2025 D-401, pp. 14 and 26: $5,000 - $12,750 = -$7,750.
+# No table row covers negative income, so the estimate is $0.
+- name: Case 13, a single filer's wages fall below the NC standard deduction.
+  period: 2025
+  input:
+    employment_income: 5_000
+    state_code: NC
+  output:
+    adjusted_gross_income: 5_000
+    nc_taxable_income: -7_750
+    nc_use_tax: 0
