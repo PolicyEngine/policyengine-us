@@ -192,3 +192,43 @@
   output:
     # 230 + 65 = 295.
     me_sales_tax_fairness_credit: 295
+
+- name: Case 16, surviving spouse with one dependent at the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 1
+    filing_status: SURVIVING_SPOUSE
+    me_sales_and_property_tax_fairness_credit_income: 53_700
+  output:
+    # 53,700 - 53,700 = 0 excess. Credit = 230 + 30 = 260.
+    me_sales_tax_fairness_credit: 260
+
+- name: Case 17, surviving spouse with one dependent one dollar over the threshold.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 1
+    filing_status: SURVIVING_SPOUSE
+    me_sales_and_property_tax_fairness_credit_income: 53_701
+  output:
+    # 260 - 20 x ceil(1 / 1,000) = 240.
+    me_sales_tax_fairness_credit: 240
+
+- name: Case 18, single filer with no income in the projected year 2028.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    me_sales_tax_fairness_credit_eligible: true
+    me_fairness_credit_qualifying_children: 0
+    filing_status: SINGLE
+    me_sales_and_property_tax_fairness_credit_income: 0
+  output:
+    # Any inflation from 0.2% to 3.1% takes 164.75 to between 165 and 170,
+    # which rounds down to 165.
+    me_sales_tax_fairness_credit: 165

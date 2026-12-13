@@ -47,7 +47,7 @@ class income_based_repayment_payment(Variable):
     definition_period = MONTH
     defined_for = "income_driven_repayment_eligible"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1098e#b_6_A",
+        "https://uscode.house.gov/us/usc/t20/s1098e/#b-6-A",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(e)(2)(i)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(f)(2)",
         "https://www.ecfr.gov/current/title-34/section-685.209#p-685.209(f)(3)",

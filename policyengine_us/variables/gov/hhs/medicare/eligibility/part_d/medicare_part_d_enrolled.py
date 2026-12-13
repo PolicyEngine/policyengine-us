@@ -11,6 +11,6 @@ class medicare_part_d_enrolled(Variable):
         "(medicare_enrolled), can enroll."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1395w-101#a_3_A"
+    reference = "https://uscode.house.gov/us/usc/t42/s1395w-101/#a-3-A"
     defined_for = "medicare_enrolled"
     adds = ["takes_up_medicare_part_d_if_eligible"]

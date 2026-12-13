@@ -5,10 +5,10 @@ SINGLE:
     2023-01-01: 140
     2024-01-01: 150
     2025-01-01: 155
-    # 2026: 125 x 1.279 = 159.88, rounded down to a multiple of $5, is 155,
-    # which uprating the 2025 value already gives.
-    # 125 x 1.318 = 164.75, rounded down to a multiple of $5.
-    2027-01-01: 160
+    # Uprating the 2025 value gives the 2026 and 2027 amounts:
+    # 125 x 1.279 = 159.88, rounded down to 155, and
+    # 125 x 1.318 = 164.75, rounded down to 160.
+    # Listing 160 for 2027 would make the 2028 projection $5 too low.
 JOINT:
   values:
     2021-01-01: 180

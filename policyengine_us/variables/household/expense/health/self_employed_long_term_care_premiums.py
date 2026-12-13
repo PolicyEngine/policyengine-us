@@ -17,7 +17,7 @@ class self_employed_long_term_care_premiums(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/162#l_2_C",
+        "https://uscode.house.gov/us/usc/t26/s162/#l-2-C",
         "https://www.irs.gov/pub/irs-prior/f7206--2024.pdf#page=1",  # Line 2
     )
     defined_for = "is_self_employed"

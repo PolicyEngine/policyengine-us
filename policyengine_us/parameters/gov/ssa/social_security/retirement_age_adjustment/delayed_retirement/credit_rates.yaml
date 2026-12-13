@@ -6,7 +6,7 @@ metadata:
   label: Delayed retirement credit rates by birth year
   reference:
     - title: 42 U.S. Code § 402(w)(6)
-      href: https://www.law.cornell.edu/uscode/text/42/402#w_6
+      href: https://uscode.house.gov/us/usc/t42/s402/#w-6
     - title: SSA POMS RS 00615.692D - Chart for Delayed Retirement Credits
       href: https://secure.ssa.gov/poms.nsf/lnx/0300615692
     - title: SSA Delayed Retirement Credits
