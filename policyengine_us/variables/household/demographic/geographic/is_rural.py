@@ -6,4 +6,4 @@ class is_rural(Variable):
     entity = Household
     definition_period = YEAR
     label = "Is in a rural area"
-    reference = "https://www.law.cornell.edu/cfr/text/47/54.505#b_3_i"
+    reference = "https://www.ecfr.gov/current/title-47/section-54.505#p-54.505(b)(3)(i)"

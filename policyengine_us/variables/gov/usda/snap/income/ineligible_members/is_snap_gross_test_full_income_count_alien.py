@@ -8,7 +8,7 @@ class is_snap_gross_test_full_income_count_alien(Variable):
         "SNAP ineligible alien with fully counted income under the gross income test"
     )
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/cfr/text/7/273.11#c_3_i"
+    reference = "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(3)(i)"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.snap.income.ineligible_members

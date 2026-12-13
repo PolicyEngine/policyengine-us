@@ -26,7 +26,9 @@ class il_ui_dependent_allowance(Variable):
     def formula_2026(person, period, parameters):
         p = parameters(period).gov.states.il.ides.unemployment_insurance
         marital_unit = person.marital_unit
-        spouse_unit_eligible = marital_unit.members("il_ui_monetarily_eligible", period)
+        # § 401(I)(C): a nonworking spouse is ineligible by reason of § 500(E),
+        # the statutory wage tests alone, without the wage-record check.
+        spouse_unit_eligible = marital_unit.members("il_ui_meets_wage_tests", period)
         has_dependent_spouse = (marital_unit.nb_persons() == 2) & (
             marital_unit.sum(spouse_unit_eligible) == 1
         )

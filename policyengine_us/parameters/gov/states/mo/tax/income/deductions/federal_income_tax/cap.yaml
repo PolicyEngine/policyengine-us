@@ -1,14 +1,14 @@
 description: Missouri allows filers to deduct up to this amount in federal income taxes, after applying the rate.
 SINGLE: 
-  2021-01-01: 10_000
+  2021-01-01: 5_000
 JOINT:
   2021-01-01: 10_000
 SEPARATE:
   2021-01-01: 5_000
 HEAD_OF_HOUSEHOLD: 
-  2021-01-01: 10_000
+  2021-01-01: 5_000
 SURVIVING_SPOUSE:
-  2021-01-01: 10_000
+  2021-01-01: 5_000
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD

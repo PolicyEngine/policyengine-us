@@ -17,8 +17,8 @@ class actc_earned_income(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#d_1_B_i",
-        "https://www.law.cornell.edu/uscode/text/26/32#c_2",
+        "https://uscode.house.gov/us/usc/t26/s24/#d-1-B-i",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-2",
         "https://www.irs.gov/instructions/i1040s8",
     )
 

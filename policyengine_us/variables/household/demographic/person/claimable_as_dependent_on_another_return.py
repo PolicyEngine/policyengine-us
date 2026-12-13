@@ -16,7 +16,7 @@ class claimable_as_dependent_on_another_return(Variable):
         "or the dependent standard-deduction limit."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/151#c",
+        "https://uscode.house.gov/us/usc/t26/s151/#c",
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=24",
     )
 
