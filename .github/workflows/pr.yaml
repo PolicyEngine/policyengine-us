@@ -278,6 +278,10 @@ jobs:
         run: uv lock --upgrade-package policyengine-core
       - name: Install dependencies
         run: uv sync --locked --extra dev
+      - name: Install the policyengine-core fixes under test
+        run: |
+          uv pip install "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@1ad2daea945f6c6c9c496125a957421fe22409bf"
+          uv run --no-sync python -c "import importlib.metadata as m; d = m.distribution('policyengine-core').read_text('direct_url.json'); print(d); assert '1ad2daea945f6c6c9c496125a957421fe22409bf' in d"
       - name: Turn off default branching
         shell: bash
         run: bash ./update_itemization.sh
