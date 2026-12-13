@@ -381,14 +381,53 @@ calculated routes must bypass population PIA and COLA factors, apply the other
 factors once, and perform their earnings test on the resulting payable amount.</p>
 <p><code class="docutils literal notranslate"><span class="pre">policyengine_us.tools.social_security_inputs.export_source_inputs(simulation)</span></code>
 exports all recorded pure-input periods and entity memberships as <code class="docutils literal notranslate"><span class="pre">sources</span></code>,
-with supplied formula-variable values in a separate <code class="docutils literal notranslate"><span class="pre">overrides</span></code> payload. Cached
-calculations are excluded. <code class="docutils literal notranslate"><span class="pre">reload_source_inputs(payload,</span> <span class="pre">...)</span></code> restores sources
-before final overrides. Core’s legacy <code class="docutils literal notranslate"><span class="pre">extract_person</span></code> retains every recorded
-input period for the four benefit components and their reported twins, excluding
-formula caches. This keeps later overrides final on reload and preserves their
-source histories and future uprating. Other variables keep Core’s usual first
-known period. Neither interface settles the separate API/application metadata
-and field-exposure contract.</p>
+with supplied formula-variable values in a separate <code class="docutils literal notranslate"><span class="pre">overrides</span></code> payload. It
+leaves out cached calculations. <code class="docutils literal notranslate"><span class="pre">reload_source_inputs(payload,</span> <span class="pre">...)</span></code> restores
+sources before final overrides. A snapshot of a simulation over a dataset also
+carries <code class="docutils literal notranslate"><span class="pre">&quot;_dataset_inputs&quot;:</span> <span class="pre">true</span></code>, so the reloaded simulation and its later
+branches read <code class="docutils literal notranslate"><span class="pre">spm_unit_capped_work_childcare_expenses</span></code> as a dataset simulation
+does. Reloaded with <code class="docutils literal notranslate"><span class="pre">reform=</span></code>, a marked snapshot raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, as does
+any simulation built with <code class="docutils literal notranslate"><span class="pre">reform=</span></code> from a situation that carries the mark;
+PolicyEngine/policyengine-us#11284 tracks support for that case.
+<code class="docutils literal notranslate"><span class="pre">export_source_inputs</span></code> raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a reform simulation whose inputs
+came from a dataset, and for its branches. Its baseline arm, and a dataset
+simulation built without <code class="docutils literal notranslate"><span class="pre">reform=</span></code>, export as above. The Medicaid state
+denominator (<code class="docutils literal notranslate"><span class="pre">medicaid_slcsp_state_denominator</span></code>), which sums the population
+over a dataset, reads a marked reload as a household. So do Alameda County
+residence for local aid (<code class="docutils literal notranslate"><span class="pre">in_ala</span></code>), the local sales tax’s county carryover and
+<code class="docutils literal notranslate"><span class="pre">county</span></code> itself. They can give the reload values that differ from its source’s.
+The unemployment calculation reads a marked reload as a household situation.
+It uses a supplied <code class="docutils literal notranslate"><span class="pre">unemployment_compensation_start_month</span></code>. Without that input,
+it starts from the person’s household position even when the reload carries
+<code class="docutils literal notranslate"><span class="pre">person_id</span></code>. In a one-person legacy dataset with <code class="docutils literal notranslate"><span class="pre">person_id=1</span></code> and one month of
+benefits, the dataset hash assigns February and the reload assigns January.
+Supplying start month <code class="docutils literal notranslate"><span class="pre">2</span></code> keeps February on reload.
+A reload raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when the snapshot’s <code class="docutils literal notranslate"><span class="pre">_dataset_inputs</span></code> key holds
+anything but a Python <code class="docutils literal notranslate"><span class="pre">bool</span></code>. The payload stays at version 1, and a snapshot
+without the key reloads as a household, with its overrides on the reform side
+alone. Core’s legacy <code class="docutils literal notranslate"><span class="pre">extract_person</span></code> retains every recorded input period for
+the four benefit components and their reported twins, excluding formula caches.
+This keeps later overrides final on reload and preserves their source histories
+and future uprating. Other variables keep Core’s usual first known period. A
+situation extracted from a dataset simulation carries the same key, and like
+the provenance envelope it loads only through this package’s builders. A
+simulation built from it reads the expense as a dataset simulation does.
+It uses household unemployment timing, with the same start-month input as a
+marked reload. Built with <code class="docutils literal notranslate"><span class="pre">reform=</span></code>, it raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>, as a marked reload
+does, and so does one built from a situation that <code class="docutils literal notranslate"><span class="pre">sample_person</span></code> takes. A
+builder raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when replacing the situation of either arm of a
+paired simulation if either set of inputs comes from a dataset. Build a new
+simulation for the replacement situation. Neither interface settles the
+separate API/application metadata and field-exposure contract.</p>
+<p>A dataset simulation without a baseline arm can be dumped through Core’s
+<code class="docutils literal notranslate"><span class="pre">dump_simulation</span></code>. The dump stores the mark as JSON true in
+<code class="docutils literal notranslate"><span class="pre">__entities__/dataset_inputs.json</span></code>. After restoring, the simulation continues
+to treat its child care expenses as reported payments. Dumping a dataset
+simulation with a baseline arm raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> before creating any
+directories because Core restores only one arm. This guard also applies to
+Core’s <code class="docutils literal notranslate"><span class="pre">dump_simulation</span></code> function imported before PolicyEngine US loads.
+Dump the baseline arm on its own for a baseline-only result, or rebuild both
+arms from the source dataset and reform.</p>
 <p>Annual benefit inputs retain Core’s period normalization. For example, supplying
 <code class="docutils literal notranslate"><span class="pre">social_security_retirement:</span> <span class="pre">{&quot;2024-07&quot;:</span> <span class="pre">500}</span></code> through a PE-US constructor stores
 500 under the rolling annual period <code class="docutils literal notranslate"><span class="pre">year:2024-07</span></code>, then migrates that exact
