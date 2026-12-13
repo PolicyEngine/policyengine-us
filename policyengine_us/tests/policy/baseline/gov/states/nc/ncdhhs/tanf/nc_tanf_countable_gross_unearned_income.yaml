@@ -244,7 +244,7 @@
   input:
     people:
       adult: {age: 40, railroad_benefits: 12_000}
-      child: {age: 8}
+      child: {age: 8, railroad_benefits: 600}
       parent: {age: 40, is_parent: true, railroad_benefits: 9_000}
       other_adult: {age: 66, railroad_benefits: 6_000}
       other_child: {age: 8}
@@ -265,9 +265,9 @@
       household: {members: [adult, child], state_code: NC}
       other_household: {members: [parent, other_adult, other_child], state_code: NC}
   output:
-    # No input identifies the first child's parent, so the adult's annuity
+    # No input identifies the first child's parent, so only the child's own 600
     # counts. The second household reports the parent, so only theirs does.
-    nc_tanf_countable_gross_unearned_income: [12_000, 9_000]
+    nc_tanf_countable_gross_unearned_income: [600, 9_000]
 
 - name: Case 17, Work First counts a step-parent's railroad annuity and excludes a grandmother's.
   period: 2026
@@ -326,18 +326,32 @@
     # counts.
     nc_tanf_countable_gross_unearned_income: [9_000, 0]
 
-- name: Case 19, a teen parent is not their own possible parent in Work First.
+- name: Case 19, a teen parent does not make another adult a parent in Work First.
   period: 2026
   input:
     people:
       adult: {age: 45, railroad_benefits: 12_000}
-      teen: {age: 17, own_children_in_household: 1}
+      teen: {age: 17, own_children_in_household: 1, railroad_benefits: 600}
       infant: {age: 0}
     spm_units:
       spm_unit: {members: [adult, teen, infant]}
     households:
       household: {members: [adult, teen, infant], state_code: NC}
   output:
-    # The teen may be the infant's parent, but nothing identifies the teen's, so
-    # the adult's annuity counts.
-    nc_tanf_countable_gross_unearned_income: 12_000
+    # Nothing identifies the adult as a parent. The teen's own 600 counts.
+    nc_tanf_countable_gross_unearned_income: 600
+
+- name: Case 20, Work First excludes caretakers' railroad annuities in a child-only household without parent ids.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, is_parent: false, railroad_benefits: 12_000}
+      grandfather: {age: 62, is_parent: false, railroad_benefits: 6_000}
+      grandchild: {age: 8}
+    spm_units:
+      spm_unit: {members: [grandmother, grandfather, grandchild]}
+    households:
+      household: {members: [grandmother, grandfather, grandchild], state_code: NC}
+  output:
+    # WF-114 section I does not count a non-parent caretaker's income.
+    nc_tanf_countable_gross_unearned_income: 0

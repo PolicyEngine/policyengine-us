@@ -333,3 +333,13 @@
     railroad_benefits_lump_sum_received: {2026-01: 12_000, 2026-02: -6_000}
   output:
     wi_shares_countable_income: {2026-01: 12_000, 2026-02: 0, 2026-03: 0}
+
+- name: Case 18, Wisconsin leaves out a railroad award without a receipt month.
+  period: 2026-01
+  input:
+    state_code: WI
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    # (24,000 - 12,000) / 12 = 1,000 every month.
+    wi_shares_countable_income: {2026-01: 1_000, 2026-12: 1_000}

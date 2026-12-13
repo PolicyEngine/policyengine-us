@@ -12,7 +12,7 @@ values:
     - gi_cash_assistance
     - child_support_received
     - social_security
-    - railroad_benefits_excluding_prior_lump_sums
+    - railroad_benefits_excluding_retroactive_lump_sum
     - ssi
     - tanf
     - general_assistance

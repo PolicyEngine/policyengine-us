@@ -5,7 +5,7 @@ values:
     - interest_income
     - dividend_income
     - social_security
-    - railroad_benefits_excluding_prior_lump_sums
+    - railroad_benefits_excluding_retroactive_lump_sum
     - total_unemployment_compensation
     - ca_state_disability_insurance
     - veterans_benefits

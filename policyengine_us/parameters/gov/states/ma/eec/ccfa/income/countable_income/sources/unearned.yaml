@@ -7,7 +7,7 @@ values:
     - interest_income
     - rental_income
     - pension_income
-    - railroad_benefits_excluding_prior_lump_sums
+    - railroad_benefits_excluding_retroactive_lump_sum
     - veterans_benefits
     - military_retirement_income
     - alimony_income
@@ -29,7 +29,7 @@ values:
     - dividend_income
     - rental_income
     - pension_income
-    - railroad_benefits_excluding_prior_lump_sums
+    - railroad_benefits_excluding_retroactive_lump_sum
     - military_retirement_income
     - alimony_income
     - total_unemployment_compensation
@@ -40,7 +40,7 @@ values:
     - dividend_income
     - rental_income
     - pension_income
-    - railroad_benefits_excluding_prior_lump_sums
+    - railroad_benefits_excluding_retroactive_lump_sum
     - military_retirement_income
     - alimony_income
     - total_unemployment_compensation

@@ -16,7 +16,7 @@ values:
     # Section 8.4.1 counts retirement and pension income. Section 8.4.2 excludes
     # only disability and survivors benefits from the Social Security
     # Administration, and the Railroad Retirement Board pays these benefits.
-    - railroad_benefits_excluding_prior_lump_sums
+    - railroad_benefits_excluding_retroactive_lump_sum
     - military_basic_pay
     # The following are counted per CAPS Policy Manual §8.4 but have
     # no matching variables:

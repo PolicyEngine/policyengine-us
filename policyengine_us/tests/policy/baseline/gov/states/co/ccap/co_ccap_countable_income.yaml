@@ -19,3 +19,13 @@
     railroad_benefits_lump_sum_received: {2026-01: 12_000}
   output:
     co_ccap_countable_income: {2026-01: 1000, 2026-02: 0}
+
+- name: Case 3, Colorado leaves out a railroad award without a receipt month.
+  period: 2026-01
+  input:
+    state_code: CO
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    # (24,000 - 12,000) / 12 = 1,000 every month.
+    co_ccap_countable_income: {2026-01: 1_000, 2026-12: 1_000}

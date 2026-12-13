@@ -147,3 +147,24 @@
     railroad_disability_benefits: {2024: 6_000}
   output:
     dc_ccsp_countable_income: {2024-01: 1_000, 2025-01: 1_024.87}
+
+- name: Case 13, DC CCSP excludes an award reported only as a railroad lump sum.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    # CCSP Policy Manual 2.5.3 excludes nonrecurrent income.
+    # (24,000 - 12,000) / 12 = 1,000.
+    dc_ccsp_countable_income: 1_000
+
+- name: Case 14, DC CCSP deducts an award reported in both lump-sum inputs once.
+  period: 2026-01
+  input:
+    state_code: DC
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+    dc_ccsp_nonrecurrent_railroad_benefits: 12_000
+  output:
+    dc_ccsp_countable_income: 1_000

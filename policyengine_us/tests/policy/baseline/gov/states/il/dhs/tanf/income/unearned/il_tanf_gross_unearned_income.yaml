@@ -263,3 +263,28 @@
   output:
     # The first parent's child count identifies them: 1,500 - 994 = 506.
     il_tanf_countable_unearned_income: [506, 0]
+
+- name: Case 14, a recurring amount entered in one household does not change Illinois railroad income in another.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, own_children_in_household: 1, railroad_benefits: 12_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+      other_parent:
+        age: 40
+        own_children_in_household: 1
+        railroad_benefits: 6_000
+        railroad_benefits_excluding_retroactive_lump_sum: 6_000
+      other_child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [other_parent, other_child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+      other_spm_unit: {members: [other_parent, other_child]}
+    households:
+      household: {members: [parent, child], state_code: IL}
+      other_household: {members: [other_parent, other_child], state_code: IL}
+  output:
+    # 12,000 / 12 = 1,000 and 6,000 / 12 = 500.
+    il_tanf_countable_unearned_income: [1_000, 500]

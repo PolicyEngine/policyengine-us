@@ -86,6 +86,11 @@ def railroad_benefits_after_one_time_exclusions(
 
 
 def railroad_benefits_by_receipt_month(person, period):
+    """Recurring benefits, the 12-month average of dated awards and the month's award.
+
+    An award without a receipt month counts in neither amount, because no input
+    shows whether it has arrived.
+    """
     year = period.this_year
     gross = max_(person("railroad_benefits", year), 0)
     reported_awards = max_(
@@ -96,9 +101,8 @@ def railroad_benefits_by_receipt_month(person, period):
         max_(person("railroad_benefits_lump_sum_received", month), 0)
         for month in year.get_subperiods(MONTH)
     )
-    assigned = min_(dated_total, awards)
+    dated_awards = min_(dated_total, awards)
     dated_month = max_(person("railroad_benefits_lump_sum_received", period), 0)
-    received = dated_month * assigned / where(dated_total > 0, dated_total, 1)
-    received = received + (awards - assigned) / 12
+    received = dated_month * dated_awards / where(dated_total > 0, dated_total, 1)
     recurring = person("railroad_benefits_excluding_retroactive_lump_sum", year) / 12
-    return recurring, awards / 12, received
+    return recurring, dated_awards / 12, received

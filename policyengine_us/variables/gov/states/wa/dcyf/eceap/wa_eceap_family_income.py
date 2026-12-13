@@ -25,16 +25,10 @@ def eceap_countable_family_income(
     benefit = person("social_security", period)
     child_benefit = where(is_child & ~unrelated, min_(benefit, 0), benefit)
     social_security = spm_unit.sum(where(unrelated, 0, child_benefit))
-    # PAO-44(1), PAO-45(2)(c)(ii) and (vi): a parent's or guardian's regular
-    # annuity and retirement payments count.
-    railroad = person("wa_eceap_countable_railroad_benefits", period)
-    railroad_benefits = spm_unit.sum(where(unrelated, 0, railroad))
     # PAO-45(3): the input is limited to documented, court-ordered payments
     # made by parents or guardians of ECEAP applicants in the family.
     support_paid = spm_unit.sum(max_(person("wa_eceap_child_support_paid", period), 0))
-    return max_(income + social_security + railroad_benefits - support_paid, 0).astype(
-        np.float32
-    )
+    return max_(income + social_security - support_paid, 0).astype(np.float32)
 
 
 class wa_eceap_family_income(Variable):
@@ -46,8 +40,7 @@ class wa_eceap_family_income(Variable):
     documentation = (
         "Calendar-year ordinary countable income of the SPM family. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
-        "18) in the income year, count a parent's or guardian's railroad "
-        "benefits, and deduct positive qualifying support paid, "
+        "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
         "supplied amount is treated as verified countable income. The family "
         "may have lived in another state in its income year. The monthly "

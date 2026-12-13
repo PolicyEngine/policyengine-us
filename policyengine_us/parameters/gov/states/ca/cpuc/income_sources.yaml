@@ -76,7 +76,7 @@ values:
   - wic
   # Social Security
   - social_security
-  - railroad_benefits_excluding_prior_lump_sums
+  - railroad_benefits_excluding_retroactive_lump_sum
   # Pensions
   - pension_income
   - retirement_distributions
@@ -119,7 +119,7 @@ values:
   - wic
   # Social Security
   - social_security
-  - railroad_benefits_excluding_prior_lump_sums
+  - railroad_benefits_excluding_retroactive_lump_sum
   # Pensions
   - pension_income
   - retirement_distributions

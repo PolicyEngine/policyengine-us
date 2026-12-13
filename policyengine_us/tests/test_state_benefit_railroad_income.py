@@ -51,6 +51,10 @@ Invariants:
   The scan covers static attributes through the first call in a chain and
   literal path strings. Function arguments, dynamic lookups, other assignment
   forms and loop-carried bindings fall outside alias resolution.
+- R6: a lump sum reported without a receipt month adds nothing to the income of any
+  program below. Annual amounts can't show whether a lump sum arrived before, during
+  or after the months a program assesses. Illinois TANF is the exception, because it
+  counted gross railroad benefits before these changes.
 
 For a new Social Security reader, add the applicable railroad income or
 document the reason for its exclusion in NO_RAILROAD_INCOME. Record new gaps
@@ -136,7 +140,6 @@ PROGRAMS = [
     ("VA", "va_ccsp_countable_income", "8 VAC 20-790-40(H)"),
     ("VT", "vt_ccfap_countable_income", "CCFAP regulations"),
     ("WA", "wa_wccc_countable_income", "WAC 110-15-0060(8)"),
-    ("WA", "wa_eceap_family_income", "ECEAP standards PAO-45(2)(c)"),
     ("WI", "wi_shares_countable_income", "Wisconsin Shares handbook"),
     ("WV", "wv_ccap_countable_income", "Child care policy 5.2.4"),
     ("WY", "wy_power_gross_unearned_income", "SNAP and POWER manual"),
@@ -176,6 +179,9 @@ ALREADY_COUNTED = [
     ("WY", "wy_lieap_countable_income", "LIEAP income list"),
 ]
 
+# Work First counts a parent's benefits only when an input identifies the parent.
+IDENTIFIED_PARENT = {"own_children_in_household": 1}
+
 # These totals count cash aid (ca_tanf, hi_tanf, ks_tanf or tanf) that falls as
 # income rises, so a benefit the aid program counts removes aid from a household
 # on the program. Wages above the aid programs' limits keep the aid at zero with and
@@ -192,9 +198,9 @@ BASE_INPUTS = {
     "hi_ccap_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ks_liheap_countable_unearned_income": WAGES_ABOVE_AID_LIMITS,
     "la_general_relief_gross_income": WAGES_ABOVE_AID_LIMITS,
+    "nc_tanf_countable_gross_unearned_income": IDENTIFIED_PARENT,
     "pa_liheap_income": WAGES_ABOVE_AID_LIMITS,
     "tx_dta_csfp_countable_income": WAGES_ABOVE_AID_LIMITS,
-    "wa_eceap_family_income": WAGES_ABOVE_AID_LIMITS,
 }
 
 COUNTIES = {
@@ -279,6 +285,24 @@ def test_railroad_benefits_without_lump_sums_match_entered_and_uprated_gross():
         assert simulation.calculate(WITHOUT_LUMP_SUMS, year)[0] == pytest.approx(gross)
 
 
+# Main already counted gross railroad benefits here, lump sums included.
+COUNTS_UNDATED_LUMP_SUMS = {"il_tanf_gross_unearned_income"}
+LUMP_SUM_ROWS = [row for row in PROGRAMS if row[1] not in COUNTS_UNDATED_LUMP_SUMS]
+
+
+@pytest.mark.parametrize(
+    "state, variable, rule", LUMP_SUM_ROWS, ids=[r[1] for r in LUMP_SUM_ROWS]
+)
+@given(AMOUNTS, AMOUNTS)
+@settings(max_examples=3, deadline=None)
+def test_an_undated_lump_sum_adds_no_income(state, variable, rule, recurring, award):
+    """R6. Count the recurring annuity and leave out each reported lump sum."""
+    expected = income(state, variable, {"railroad_benefits": recurring})
+    for lump_sum in (RETROACTIVE, NONRETROACTIVE):
+        inputs = {"railroad_benefits": recurring + award, lump_sum: award}
+        assert income(state, variable, inputs) == pytest.approx(expected, abs=0.05)
+
+
 # R2 compares pensions wherever a program counts them directly or through
 # another total. The programs below omit pension income in the tested total.
 NO_PENSION_LINE = {
@@ -335,12 +359,9 @@ RECEIPT_MONTH_LUMP_SUM = "railroad_benefits_lump_sum_received"
 WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_retroactive_lump_sum"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "railroad_benefits_excluding_prior_lump_sums": TIER_1
-    | {REST_TAXABLE, REST_TAX_FREE},
     "co_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "nh_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "tx_ccs_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "wa_eceap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "wi_shares_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     DC_NONRECURRENT: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -408,6 +429,11 @@ MINOR_SOCIAL_SECURITY_OR_DISABILITY = (
     "Social Security, not railroad benefits, and a minor's railroad annuity pays "
     "a child or survivor, not a disabled worker."
 )
+ECEAP = (
+    "ECEAP counts the annuity of the child's own parents or guardians. The family "
+    "total pools every child's parents, so railroad benefits wait for a total by "
+    "applicant."
+)
 UNRESOLVED = "The cited sources don't settle whether railroad benefits count."
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
@@ -438,6 +464,10 @@ NO_RAILROAD_INCOME = {
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
+    # Read both with the per-applicant income rules that
+    # PolicyEngine/policyengine-us#12304 tracks.
+    _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
+    _STATE_CODE + "wa/dcyf/eceap/wa_eceap_income_eligible.py": ECEAP,
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,

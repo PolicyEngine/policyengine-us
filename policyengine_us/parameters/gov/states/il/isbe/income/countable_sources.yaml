@@ -11,7 +11,7 @@ values:
     - pension_income
     - retirement_distributions
     - social_security
-    - railroad_benefits_excluding_prior_lump_sums
+    - railroad_benefits_excluding_retroactive_lump_sum
     - ssi
     - veterans_benefits
     - disability_benefits

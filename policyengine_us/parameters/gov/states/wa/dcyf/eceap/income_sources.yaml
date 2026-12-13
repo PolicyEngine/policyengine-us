@@ -1,4 +1,4 @@
-description: Washington counts these ordinary family income sources for the Early Childhood Education and Assistance Program. Social Security, railroad benefits and the kinship care exception are handled separately.
+description: Washington counts these ordinary family income sources for the Early Childhood Education and Assistance Program. Social Security and the kinship care exception are handled separately.
 
 values:
   2021-07-25:
@@ -19,7 +19,5 @@ metadata:
       href: https://www.dcyf.wa.gov/sites/default/files/forms/05-006.pdf#page=8
     - title: DCYF 2025-26 ECEAP Performance Standards, PAO-45 Which Income to Count
       href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
-    - title: DCYF 2021-22 ECEAP Performance Standards, PAO-45(2)(c)
-      href: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2021-22ECEAP-PerfStandards-Training.pdf#page=44
     - title: RCW 43.216.505 Eligible children
       href: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505

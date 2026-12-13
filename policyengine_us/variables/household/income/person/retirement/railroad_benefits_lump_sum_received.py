@@ -10,8 +10,8 @@ class railroad_benefits_lump_sum_received(Variable):
     documentation = (
         "Report the month and amount of a one-time railroad payment for Colorado "
         "CCAP and Wisconsin Shares. Include these dollars in the corresponding "
-        "annual railroad lump sum and annual gross benefits. Both programs "
-        "average any undated portion over the year."
+        "annual railroad lump sum and annual gross benefits. Neither program "
+        "counts a lump sum without a month."
     )
     calculate_output = calculate_output_add
     reference = (

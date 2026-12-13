@@ -31,8 +31,6 @@ def eceap_has_prior_income(person, prior_year, parameters):
         "social_security_disability",
         "social_security_retirement",
         "social_security_survivors",
-        "railroad_benefits",
-        "wa_eceap_countable_railroad_benefits",
         "wa_eceap_child_support_paid",
         "wa_eceap_kinship_care_grant",
     )
