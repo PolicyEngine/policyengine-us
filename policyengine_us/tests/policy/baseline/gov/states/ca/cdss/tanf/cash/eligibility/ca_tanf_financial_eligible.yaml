@@ -167,7 +167,30 @@
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
     ca_tanf: 3_696
-    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0, 2023-02: 1, 2023-03: 0}
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: -1, 2023-02: 1, 2023-03: -1}
+
+- name: A family reapplying in the month qualifying subsidized employment ends uses the recipient test
+  period: 2023
+  # The family reapplies after the job ends in January (EAS 44-207.111).
+  # $1,774 - $450 = $1,324 equals MBSAC. Recipient income is $587.
+  # Frozen-budget cash is 12 x ($895 - $587) = $3,696.
+  input:
+    people: *returner_people
+    spm_units:
+      au:
+        members: *family
+        is_tanf_enrolled: {2023-01: false}
+        ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households: *returner_households
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+    ca_tanf: 3_696
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2023-01: 0, 2023-02: -1}
 
 - name: A prior year's returner history does not bypass the applicant test
   period: 2023
@@ -189,7 +212,7 @@
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: false
     ca_tanf: 0
-    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2022-01: 1, 2023-01: 0}
+    ca_tanf_months_since_qualifying_subsidized_employment_ended: {2022-01: 1, 2023-01: -1}
 
 - name: December reapplication in the third calendar month uses the recipient test
   period: 2023

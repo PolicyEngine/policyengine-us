@@ -1,6 +1,7 @@
 - name: If ineligible, they get zero.
   period: 2023
   input:
+    state_code: DC
     dc_tanf_eligible: false
     dc_tanf_standard_payment: 100
     dc_tanf_countable_income: 0
@@ -10,6 +11,7 @@
 - name: If eligible, they get difference between grant standard and countable income.
   period: 2023
   input:
+    state_code: DC
     dc_tanf_eligible: true
     dc_tanf_standard_payment: 100
     dc_tanf_countable_income: 0
@@ -19,6 +21,7 @@
 - name: If eligible but countable income exceeds grant standard, they get 0.
   period: 2023
   input:
+    state_code: DC
     dc_tanf_eligible: true
     dc_tanf_standard_payment: 100
     dc_tanf_countable_income: 110

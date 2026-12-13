@@ -1,11 +1,188 @@
 # Tests for nd_ccap_infant_toddler_bonus (Person, MONTH, USD).
-# A flat per-child provider payment of $200 for an infant or $115 for a toddler
-# at a provider rated QRIS step 2 or higher, paid to providers other than
-# approved relatives (400-28-100-30; HHS 2026 update). Effective 2026-01-01.
-# The HHS source states the bonus "applies to all infants and toddlers in the
-# provider's care," so there is no minimum-hours condition. Preschool and
-# school-age children receive no bonus. Unrated and step-1 providers receive no
-# bonus. defined_for = nd_ccap_eligible_child.
+# Licensed providers receive 30% of the base rate per infant or toddler from
+# June 2024 through December 2025, whatever their quality rating. From January
+# 2026, those rated QRIS step 2 or higher receive $200 per infant or $115 per
+# toddler. Self-declared providers and approved relatives are not licensed.
+# These cases test amounts for eligible children. The model lacks actual
+# monthly attendance for the 40-hour CCAP minimum effective April 1, 2026
+# (Legislative Council, September 2026, p. 26).
+
+- name: No state infant or toddler bonus before June 2024.
+  period: 2024-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2024: 0.5}
+        nd_ccap_provider_type: {2024-05: CENTER}
+        nd_ccap_provider_qris_step: {2024-05: STEP_2}
+        childcare_hours_per_week: {2024: 40}
+      toddler:
+        age: {2024: 2}
+        nd_ccap_provider_type: {2024-05: LICENSED_FAMILY}
+        nd_ccap_provider_qris_step: {2024-05: STEP_3}
+        childcare_hours_per_week: {2024: 40}
+    households:
+      household:
+        members: [infant, toddler]
+        state_code: {2024: ND}
+  output:
+    # Manual Letter 3819 introduced the state bonus effective June 1, 2024.
+    nd_ccap_infant_toddler_bonus: [0, 0]
+
+- name: Percentage-based bonus starts in June 2024.
+  period: 2024-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2024: 0.5}
+        nd_ccap_provider_type: {2024-06: LICENSED_FAMILY}
+        nd_ccap_provider_qris_step: {2024-06: STEP_2}
+        childcare_hours_per_week: {2024: 40}
+    households:
+      household:
+        members: [infant]
+        state_code: {2024: ND}
+  output:
+    # ML 3819 and CCDF State Plan 4.3.3(a) establish the start and percentage.
+    # The model carries forward the 2022 family rate of $700. 700 * 0.30 = 210.
+    nd_ccap_infant_toddler_bonus: 210
+
+- name: December 2025 infant and toddler bonuses are 30 percent of the state maximum rates.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_2}
+        childcare_hours_per_week: {2025: 40}
+      toddler:
+        age: {2025: 2}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_3}
+        childcare_hours_per_week: {2025: 40}
+      preschooler:
+        age: {2025: 4}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_3}
+        childcare_hours_per_week: {2025: 40}
+    households:
+      household:
+        members: [infant, toddler, preschooler]
+        state_code: {2025: ND}
+  output:
+    # Legislative Council, September 2026, pp. 25-26, full-time center rates.
+    # 1,278 * 0.30 = 383.40 and 1,243 * 0.30 = 372.90.
+    nd_ccap_infant_toddler_bonus: [383.40, 372.90, 0]
+    nd_ccap_state_max_rate: [1_278, 1_243, 1_040]
+
+- name: December 2025 infant bonus uses the part-time rate below 25 hours a week.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part_time:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_2}
+        childcare_hours_per_week: {2025: 24}
+      full_time:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_2}
+        childcare_hours_per_week: {2025: 25}
+    households:
+      household:
+        members: [part_time, full_time]
+        state_code: {2025: ND}
+  output:
+    # The model carries forward the 2022 part-time center rate of $900.
+    # 900 * 0.30 = 270 and 1,278 * 0.30 = 383.40.
+    nd_ccap_infant_toddler_bonus: [270, 383.40]
+
+- name: In December 2025 a licensed provider needs no quality rating.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      step_1_center_infant:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_1}
+        childcare_hours_per_week: {2025: 40}
+      unrated_family_toddler:
+        age: {2025: 2}
+        nd_ccap_provider_type: {2025-12: LICENSED_FAMILY}
+        childcare_hours_per_week: {2025: 40}
+      self_declared_infant:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: SELF_DECLARED_TRIBAL}
+        childcare_hours_per_week: {2025: 40}
+      relative_infant:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: {2025-12: APPROVED_RELATIVE}
+        childcare_hours_per_week: {2025: 40}
+    households:
+      household:
+        members: [step_1_center_infant, unrated_family_toddler, self_declared_infant, relative_infant]
+        state_code: {2025: ND}
+  output:
+    # CCDF State Plan 4.3.3(a), p. 54, names licensed providers and no rating.
+    # 1,278 * 0.30 = 383.40 and 980 * 0.30 = 294.
+    nd_ccap_infant_toddler_bonus: [383.40, 294, 0, 0]
+
+- name: From January 2026 the same providers need a step 2 rating.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      step_1_center_infant:
+        age: {2026: 0.5}
+        nd_ccap_provider_type: {2026-01: CENTER}
+        nd_ccap_provider_qris_step: {2026-01: STEP_1}
+        childcare_hours_per_week: {2026: 40}
+      unrated_family_toddler:
+        age: {2026: 2}
+        nd_ccap_provider_type: {2026-01: LICENSED_FAMILY}
+        childcare_hours_per_week: {2026: 40}
+      self_declared_infant:
+        age: {2026: 0.5}
+        nd_ccap_provider_type: {2026-01: SELF_DECLARED_TRIBAL}
+        childcare_hours_per_week: {2026: 40}
+      relative_infant:
+        age: {2026: 0.5}
+        nd_ccap_provider_type: {2026-01: APPROVED_RELATIVE}
+        childcare_hours_per_week: {2026: 40}
+    households:
+      household:
+        members: [step_1_center_infant, unrated_family_toddler, self_declared_infant, relative_infant]
+        state_code: {2026: ND}
+  output:
+    # Release 26.1, p. 1: providers with a QRIS rating of 2 or higher.
+    nd_ccap_infant_toddler_bonus: [0, 0, 0, 0]
+
+- name: December 2025 infant bonus excludes the disability supplement.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2025: 0.5}
+        is_disabled: {2025: true}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_2}
+        childcare_hours_per_week: {2025: 40}
+    households:
+      household:
+        members: [infant]
+        state_code: {2025: ND}
+  output:
+    # CCDF State Plan 4.3.3(a), p. 54. Both payments use the $1,278 base.
+    nd_ccap_infant_toddler_bonus: 383.40  # 1,278 * 0.30
+    nd_ccap_state_max_rate: 1_405.80  # 1,278 * 1.10
 
 - name: Case 1, infant at a step-2 provider, $200 bonus.
   period: 2026-01
@@ -41,7 +218,7 @@
   output:
     nd_ccap_infant_toddler_bonus: 115
 
-- name: Case 3, infant at a step-4 provider with low hours still gets the bonus.
+- name: Case 3, January 2026 flat amount for an infant in part-time step-4 care.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -50,7 +227,9 @@
         age: 0.5
         nd_ccap_provider_type: CENTER
         nd_ccap_provider_qris_step: STEP_4
-        childcare_hours_per_week: 5  # the bonus has no minimum-hours condition
+        # Release 26.1, p. 1, addresses non-CCAP hours. This case assumes
+        # the infant meets any January CCAP attendance requirement.
+        childcare_hours_per_week: 20
     households:
       household:
         members: [person1]

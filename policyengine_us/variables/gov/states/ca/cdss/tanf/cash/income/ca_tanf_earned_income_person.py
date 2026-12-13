@@ -8,6 +8,20 @@ class ca_tanf_earned_income_person(Variable):
     label = "California CalWORKs gross earned income per person"
     unit = USD
     defined_for = StateCode.CA
-    reference = "http://epolicy.dpss.lacounty.gov/epolicy/epolicy/server/general/projects_responsive/ePolicyMaster/index.htm?&area=general&type=responsivehelp&ctxid=&project=ePolicyMaster#t=mergedProjects%2FCalWORKs%2FCalWORKs%2F44-101_Income_Definitions%2F44-101_Income_Definitions.htm%23Definitionsbc-4&rhtocid=_3_1_6_0_3"
+    reference = (
+        "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/income-definitions.html",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=48",
+    )
 
-    adds = "gov.states.ca.cdss.tanf.cash.income.sources.earned"
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ca.cdss.tanf.cash.income.sources
+        # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is
+        # excluded from the AU (MPP 82-832.1(d)), is not counted.
+        is_member = person("ca_tanf_is_assistance_unit_member", period.this_year)
+        # Combine annual sources at cent precision before dividing by 12.
+        # Adding separately converted monthly amounts can shift the MBSAC test.
+        annual_earned = sum(
+            np.round(person(source, period.this_year).astype(np.float64), 2)
+            for source in p.earned
+        )
+        return annual_earned * is_member / MONTHS_IN_YEAR

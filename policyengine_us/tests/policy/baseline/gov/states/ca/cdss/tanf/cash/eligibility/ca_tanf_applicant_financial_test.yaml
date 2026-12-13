@@ -378,3 +378,105 @@
     ca_tanf_recipient_financial_test: true
     ca_tanf_financial_eligible: true
     ca_tanf: 7_265.29
+
+- name: Aggregate gross earnings override exactly at MBSAC fails
+  period: 2023
+  # $34,186.56 - 12 x $450 + $1,201.44 = $29,988, the six-person limit.
+  input:
+    state_code: CA
+    ca_tanf_earned_income: 34_186.56
+    ca_tanf_db_unearned_income: 0
+    ca_tanf_other_unearned_income: 1_201.44
+    ca_tanf_income_limit: 29_988
+  output:
+    ca_tanf_applicant_financial_test: false
+
+- name: Los Angeles applicant with wages and self-employment exactly at MBSAC
+  period: 2023
+  # $12,666.31 + $33,977.49 - 12 x $450 + $984.20 = 12 x $3,519 = $42,228.
+  input:
+    people:
+      parent: {age: 30, employment_income: 12_666.31, self_employment_income: 33_977.49, immigration_status: CITIZEN}
+      child1: *child
+      child2: *child
+      child3: *child
+      child4: *child
+      child5: *child
+      child6: *child
+      child7: *child
+      child8: *child
+      child9: *child
+    spm_units:
+      au:
+        members: &mixed [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 984.20
+    households: &mixed_households
+      home: {members: *mixed, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_applicant_financial_test: false
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: false
+    ca_tanf: 0
+
+- name: Los Angeles applicant with wages and self-employment one annual cent below MBSAC
+  period: 2023
+  absolute_error_margin: 0.01
+  # $33,666.17 + $12,890.69 - 12 x $450 + $1,071.13 = $42,227.99 < $42,228.
+  # Cash is 12 x $2,767 - (($46,556.86 - 12 x $600) / 2 + $1,071.13) = $12,454.44.
+  input:
+    people:
+      parent: {age: 30, employment_income: 33_666.17, self_employment_income: 12_890.69, immigration_status: CITIZEN}
+      child1: *child
+      child2: *child
+      child3: *child
+      child4: *child
+      child5: *child
+      child6: *child
+      child7: *child
+      child8: *child
+      child9: *child
+    spm_units:
+      au:
+        members: *mixed
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 1_071.13
+    households: *mixed_households
+  output:
+    ca_tanf_applicant_financial_test: true
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+    ca_tanf: 12_454.44
+
+- name: Six-person Los Angeles applicant with two earners one monthly cent below MBSAC
+  period: 2023
+  absolute_error_margin: 0.01
+  # $5,401.44 + $35,386.44 - 24 x $450 = $29,987.88 < $29,988.
+  # Cash is 12 x $1,830 - ($40,787.88 - 12 x $600) / 2 = $5,166.06.
+  input:
+    people:
+      parent1: {age: 30, employment_income: 5_401.44, immigration_status: CITIZEN}
+      parent2: {age: 30, employment_income: 35_386.44, immigration_status: CITIZEN}
+      child1: *child
+      child2: *child
+      child3: *child
+      child4: *child
+    spm_units:
+      au:
+        members: &two_earners [parent1, parent2, child1, child2, child3, child4]
+        is_tanf_enrolled: {2023-01: false}
+        spm_unit_cash_assets: 0
+        ca_tanf_db_unearned_income: 0
+        ca_tanf_other_unearned_income: 0
+    households:
+      home: {members: *two_earners, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_countable_income_applicant: 29_987.88
+    ca_tanf_applicant_financial_test: true
+    ca_tanf_recipient_financial_test: true
+    ca_tanf_financial_eligible: true
+    ca_tanf: 5_166.06

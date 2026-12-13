@@ -24,9 +24,11 @@ class ca_tanf_countable_income_applicant(Variable):
             np.round(countable_earned_by_person, 2)
         )
         gross_earned = spm_unit("ca_tanf_earned_income", period)
+        # Compare at the stored aggregate's precision so a rounding difference
+        # cannot look like an override and cost the family a worker's disregard.
         gross_earned_from_people = add(
             spm_unit, period, ["ca_tanf_earned_income_person"]
-        )
+        ).astype(gross_earned.dtype)
         monthly_gross_earned = gross_earned.astype(np.float64) / period.size_in_months
         legacy_countable_earned = sum(
             max_(
