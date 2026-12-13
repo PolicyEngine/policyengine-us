@@ -1,0 +1,20 @@
+description: Kentucky limits initial Child Care Assistance Program income to this multiple of the previous year's federal poverty guideline.
+# Zero selects the SMI schedule, including the unverified pre-2022 fallback.
+# For eight people, Section 8(1)(a) gives $7,443 per month using the 2021
+# guideline. The HB 7 report lists $7,410 for that size.
+values:
+  2015-01-01: 0
+  2022-01-01: 2
+  2022-07-01: 0
+
+metadata:
+  unit: /1
+  period: month
+  label: Kentucky CCAP initial poverty guideline rate
+  reference:
+    - title: 922 KAR 2:160 former Section 8(1)(a)-(b), initial and continuing limits
+      href: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/
+    - title: "Kentucky DCBS 2022 HB 7 CCAP Data Report, Tables 1 and 2 #page 1-2"
+      href: https://apps.legislature.ky.gov/CommitteeDocuments/7/20742/09%2028%202022%20-%20DCBS%202022%20HB%207%20CCAP%20Data%20Report.pdf#page=1
+    - title: 922 KAR 2:160E Section 8(1), July 2022
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/12357/document.engrossed.pdf#page=8

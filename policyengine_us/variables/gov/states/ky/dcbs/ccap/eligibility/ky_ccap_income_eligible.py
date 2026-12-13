@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ky.dcbs.ccap.eligibility.ky_ccap_child_care_worker_income_exclusion import (
-    child_care_worker_exclusion_applies,
-)
 
 
 class ky_ccap_income_eligible(Variable):
@@ -11,8 +8,10 @@ class ky_ccap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.KY
     reference = (
+        "https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/12357/document.engrossed.pdf#page=8",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=7",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7",
         "https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/dcc11319.pdf#page=2",
     )
 
@@ -30,11 +29,13 @@ class ky_ccap_income_eligible(Variable):
         # The Section 4(5) working-foster-parent income exclusion is covered
         # by the P&P bypass above. The Section 9(6) six-month transition
         # after exceeding the income limit depends on an income change.
-        p = parameters(period).gov.states.ky.dcbs.ccap.income.smi_limit
+        p = parameters(period).gov.states.ky.dcbs.ccap.income
         countable_income = spm_unit("ky_ccap_countable_income", period)
         # Section 4(3), renumbered to 4(4) in 2024, excludes all household
         # income for eligibility when the verified worker pathway is funded.
-        exclusion_applies = child_care_worker_exclusion_applies(spm_unit, period)
+        exclusion_applies = spm_unit(
+            "ky_ccap_child_care_worker_exclusion_applies", period
+        )
         eligibility_income = where(exclusion_applies, 0, countable_income)
         family_size = spm_unit("spm_unit_size", period.this_year)
         # The income table lists limits for family sizes 2-8. For larger families,
@@ -42,9 +43,19 @@ class ky_ccap_income_eligible(Variable):
         # CCAP family always includes at least one adult and one child, so the
         # table's smallest size (2) is used as the floor for the lookup.
         capped_size = np.clip(family_size, 2, 8).astype(int)
-        base_limit = p.main[capped_size]
+        base_limit = p.smi_limit.main[capped_size]
         extra_members = max_(family_size - 8, 0)
-        income_limit = base_limit + extra_members * p.additional
+        smi_limit = base_limit + extra_members * p.smi_limit.additional
+
+        # Former Section 8(1)(a)-(b): January through June 2022 intake used
+        # the 2021 poverty guidelines. Renewals already used the SMI limit.
+        # The HB 7 report publishes monthly limits rounded to whole dollars.
+        enrolled = add(spm_unit, period.this_year, ["is_enrolled_in_ccdf"]) > 0
+        annual_fpg = spm_unit("spm_unit_fpg", period.last_year)
+        initial_limit = np.round(annual_fpg * p.initial_fpg_rate / MONTHS_IN_YEAR)
+        income_limit = where(
+            (p.initial_fpg_rate > 0) & ~enrolled, initial_limit, smi_limit
+        )
         is_tanf = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
         is_protection_permanency = spm_unit.any(

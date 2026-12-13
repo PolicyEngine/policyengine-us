@@ -85,3 +85,100 @@
     mt_disability_income_exclusion_eligible_person: true
   output:
     mt_disability_income_exclusion_person: 0
+
+- name: Adjusted gross income below $15,000 leaves the full exclusion.
+  period: 2022
+  input:
+    state_code: MT
+    disability_benefits: 5_200
+    mt_disability_income_exclusion_eligible_person: true
+    mt_agi_before_disability_income_exclusion: 14_000
+  output:
+    # Former MCA 15-30-2110(10); worksheet lines 9-11:
+    # max(14,000 - 15,000, 0) = 0; 5,200 - 0 = 5,200.
+    mt_disability_income_exclusion_person: 5_200
+
+- name: Adjusted gross income of exactly $15,000 leaves the full exclusion.
+  period: 2022
+  input:
+    state_code: MT
+    disability_benefits: 5_200
+    mt_disability_income_exclusion_eligible_person: true
+    mt_agi_before_disability_income_exclusion: 15_000
+  output:
+    # Only the excess over $15,000 reduces the exclusion: 5,200 - 0 = 5,200.
+    mt_disability_income_exclusion_person: 5_200
+
+- name: Adjusted gross income above $15,000 reduces the exclusion dollar for dollar.
+  period: 2022
+  input:
+    state_code: MT
+    disability_benefits: 5_200
+    mt_disability_income_exclusion_eligible_person: true
+    mt_agi_before_disability_income_exclusion: 17_000
+  output:
+    # 17,000 - 15,000 = 2,000; 5,200 - 2,000 = 3,200.
+    mt_disability_income_exclusion_person: 3_200
+
+- name: Adjusted gross income of $20,200 phases out the full exclusion.
+  period: 2022
+  input:
+    state_code: MT
+    disability_benefits: 5_200
+    mt_disability_income_exclusion_eligible_person: true
+    mt_agi_before_disability_income_exclusion: 20_200
+  output:
+    # 20,200 - 15,000 = 5,200; max(5,200 - 5,200, 0) = 0.
+    mt_disability_income_exclusion_person: 0
+
+- name: The reduction also applies in 2023, the last year before the repeal.
+  period: 2023
+  input:
+    state_code: MT
+    disability_benefits: 4_000
+    mt_disability_income_exclusion_eligible_person: true
+    mt_agi_before_disability_income_exclusion: 25_000
+  output:
+    # 25,000 - 15,000 = 10,000; max(4,000 - 10,000, 0) = 0.
+    mt_disability_income_exclusion_person: 0
+
+- name: Spouses' combined exclusion is reduced once and shared in proportion to their capped benefits.
+  period: 2022
+  input:
+    people:
+      head:
+        age: 60
+        is_tax_unit_head: true
+        retired_on_total_disability: true
+        disability_benefits: 5_200
+      spouse:
+        age: 58
+        is_tax_unit_spouse: true
+        retired_on_total_disability: true
+        disability_benefits: 2_600
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        mt_agi_before_disability_income_exclusion: 16_950
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MT
+  output:
+    # Worksheet line 4: 5,200 + 2,600 = 7,800.
+    # Lines 8-10: 16,950 - 15,000 = 1,950 on the spouses' combined income.
+    # Line 11: 7,800 - 1,950 = 5,850.
+    # Head: 5,850 x 5,200 / 7,800 = 3,900; spouse: 5,850 x 2,600 / 7,800 = 1,950.
+    mt_disability_income_exclusion_person: [3_900, 1_950]
+    mt_disability_income_exclusion: 5_850
+
+- name: After the repeal, adjusted gross income below $15,000 still gives no exclusion.
+  period: 2024
+  input:
+    state_code: MT
+    disability_benefits: 5_200
+    mt_disability_income_exclusion_eligible_person: true
+    mt_agi_before_disability_income_exclusion: 10_000
+  output:
+    # 2021 Mont. Laws ch. 503, sections 65 and 70(1).
+    mt_disability_income_exclusion_person: 0

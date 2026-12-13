@@ -49,10 +49,14 @@ class vt_aabd_ep_countable_income(Variable):
         # NOTE: Rule 2786 withholds the $20 exclusion from VA pension only; with
         # no pension-specific input, all veterans benefits are treated as pension.
         veterans = max_(person("veterans_benefits", period), 0)
+        # Rule 2786 counts income by the Reach Up rules, whose rule 2249(a)(2)
+        # counts income from capital investments, so SSI's interest and
+        # dividend exclusion is not applied.
         unearned = _ssi_couple_total(
             person,
             period.this_year,
-            in_household * max_(person("ssi_unearned_income", period) - veterans, 0),
+            in_household
+            * max_(person("ssi_gross_unearned_income", period) - veterans, 0),
         )
         general = exclusions.general
         remaining_general = max_(general - unearned, 0)

@@ -125,25 +125,25 @@
   period: 2023
   input:
     people:
-      applicant:
+      person1:
         age: 32
         employment_income: 50_400
         weekly_hours_worked_before_lsr: 30
-      dependent:
+      person2:
         age: 17
         employment_income: 7_200
-      child:
+      person3:
         age: 4
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
-        members: [applicant, dependent, child]
+        members: [person1, person2, person3]
     spm_units:
       spm_unit:
-        members: [applicant, dependent, child]
+        members: [person1, person2, person3]
     households:
       household:
-        members: [applicant, dependent, child]
+        members: [person1, person2, person3]
         state_code: KY
   output:
     # $50,400 / 12 = $4,200, below the $4,623 limit. Exclude $7,200 / 12 = $600.
@@ -155,123 +155,309 @@
   period: 2023
   input:
     people:
-      applicant:
+      person1:
         age: 32
         employment_income: 50_400
         weekly_hours_worked_before_lsr: 30
-      stepparent:
+        ky_ccap_is_applicant_or_responsible_adult: {2023-08: true}
+      person2:
         age: 32
         employment_income: 7_200
         weekly_hours_worked_before_lsr: 10
-      child:
+      person3:
         age: 4
         immigration_status: CITIZEN
     tax_units:
       tax_unit:
-        members: [applicant, stepparent, child]
+        members: [person1, person2, person3]
     spm_units:
       spm_unit:
-        members: [applicant, stepparent, child]
+        members: [person1, person2, person3]
     households:
       household:
-        members: [applicant, stepparent, child]
+        members: [person1, person2, person3]
         state_code: KY
   output:
     # ($50,400 + $7,200) / 12 = $4,800, above the $4,623 limit.
-    ky_ccap_countable_income: {2023-07: 4_800}
-    ky_ccap_income_eligible: {2023-07: false}
-    ky_ccap_eligible: {2023-07: false}
+    # In August only the applicant reports a role. The spouse still counts.
+    ky_ccap_countable_income: {2023-07: 4_800, 2023-08: 4_800}
+    ky_ccap_income_eligible: {2023-07: false, 2023-08: false}
+    ky_ccap_activity_eligible: {2023-07: true, 2023-08: true}
+    ky_ccap_eligible: {2023-07: false, 2023-08: false}
 
 - name: Case 9, reported CCAP roles override tax unit roles.
   period: 2023
   input:
     people:
-      teen_applicant:
+      person1:
         age: 17
         employment_income: 12_000
         ky_ccap_is_applicant_or_responsible_adult: {2023-07: true}
-      grandparent:
+      person2:
         age: 45
         employment_income: 24_000
         ky_ccap_is_applicant_or_responsible_adult: {2023-07: false}
-      child:
+      person3:
         age: 1
     spm_units:
       spm_unit:
-        members: [teen_applicant, grandparent, child]
+        members: [person1, person2, person3]
     households:
       household:
-        members: [teen_applicant, grandparent, child]
+        members: [person1, person2, person3]
         state_code: KY
   output:
     # The applicant earns $12,000 / 12 = $1,000. The grandparent earns $2,000.
     ky_ccap_countable_income: {2023-07: 1_000}
 
-- name: A working student can apply for her child while claimed as a tax dependent.
+- name: Case 10, a working student can apply for her child while claimed as a tax dependent.
   period: 2023
   input:
     people:
-      grandparent:
+      person1:
         age: 45
         ky_ccap_is_applicant_or_responsible_adult: {2023-08: false}
-      applicant:
+      person2:
         age: 22
         is_full_time_student: true
         employment_income: 57_600
         weekly_hours_worked_before_lsr: 30
         ky_ccap_is_applicant_or_responsible_adult: {2023-08: true}
-      child:
+      person3:
         age: 4
         immigration_status: CITIZEN
         ky_ccap_is_applicant_or_responsible_adult: {2023-08: false}
     tax_units:
       tax_unit:
-        members: [grandparent, applicant, child]
+        members: [person1, person2, person3]
     spm_units:
       spm_unit:
-        members: [grandparent, applicant, child]
+        members: [person1, person2, person3]
         meets_ccdf_activity_test: true
     households:
       household:
-        members: [grandparent, applicant, child]
+        members: [person1, person2, person3]
         state_code: KY
   output:
     people:
-      applicant:
+      person2:
         is_tax_unit_dependent: true
     # $57,600 / 12 = $4,800 exceeds $4,623, with inferred or reported roles.
     ky_ccap_countable_income: {2023-07: 4_800, 2023-08: 4_800}
     ky_ccap_income_eligible: {2023-07: false, 2023-08: false}
     ky_ccap_eligible: {2023-07: false, 2023-08: false}
 
-- name: Reporting only a teenager's false role preserves the parent's wages.
+- name: Case 11, reporting only a teenager's false role preserves the parent's wages.
   period: 2023
   input:
     people:
-      applicant:
+      person1:
         age: 32
         employment_income: 57_600
         weekly_hours_worked_before_lsr: 30
         ky_ccap_is_applicant_or_responsible_adult: {2023-09: true}
-      teenager:
+      person2:
         age: 17
         ky_ccap_is_applicant_or_responsible_adult: {2023-07: false, 2023-09: false}
-      child:
+      person3:
         age: 4
         immigration_status: CITIZEN
         ky_ccap_is_applicant_or_responsible_adult: {2023-09: false}
     tax_units:
       tax_unit:
-        members: [applicant, teenager, child]
+        members: [person1, person2, person3]
     spm_units:
       spm_unit:
-        members: [applicant, teenager, child]
+        members: [person1, person2, person3]
     households:
       household:
-        members: [applicant, teenager, child]
+        members: [person1, person2, person3]
         state_code: KY
   output:
-    # $57,600 / 12 = $4,800 exceeds $4,623 with partial, omitted, or complete roles.
+    # July's partial report expires. August has no roles and September has all three.
+    # $57,600 / 12 = $4,800 exceeds $4,623 each month.
     ky_ccap_countable_income: {2023-07: 4_800, 2023-08: 4_800, 2023-09: 4_800}
     ky_ccap_income_eligible: {2023-07: false, 2023-08: false, 2023-09: false}
     ky_ccap_eligible: {2023-07: false, 2023-08: false, 2023-09: false}
+
+- name: Case 12, an adult dependent who is not the eligible child's parent contributes no wages.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+      person2:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        employment_income: 14_400
+        ky_ccap_is_applicant_or_responsible_adult: {2023-08: false}
+      person3:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # $42,000 / 12 = $3,500. Exclude the sibling's $1,200 with or without a report.
+    ky_ccap_countable_income: {2023-07: 3_500, 2023-08: 3_500}
+    ky_ccap_income_eligible: {2023-07: true, 2023-08: true}
+    ky_ccap_eligible: {2023-07: true, 2023-08: true}
+
+- name: Case 13, July roles do not suppress a new applicant's August wages.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        tax_unit_role_input: HEAD
+        employment_income: 57_600
+        weekly_hours_worked_before_lsr: 30
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: false, 2023-09: true}
+      person2:
+        age: 61
+        tax_unit_role_input: DEPENDENT
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: true, 2023-09: false}
+      person3:
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The grandmother applies in July. Count the aunt's $57,600 / 12 = $4,800
+    # with omitted roles in August and with the new roles in September.
+    ky_ccap_countable_income: {2023-07: 0, 2023-08: 4_800, 2023-09: 4_800}
+    ky_ccap_income_eligible: {2023-07: true, 2023-08: false, 2023-09: false}
+    ky_ccap_eligible: {2023-08: false, 2023-09: false}
+
+- name: Case 14, a grandparent filing separately contributes neither wages nor hours.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 32
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+      person2:
+        age: 4
+        immigration_status: CITIZEN
+      person3:
+        age: 61
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+      tax_unit2:
+        members: [person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The child's tax unit has one caretaker working 30 hours and earning $3,500.
+    ky_ccap_countable_income: {2023-07: 3_500}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 15, a child's parent link identifies a minor applicant without a role report.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+      person2:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      person3:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # Only the baby's parent contributes $12,000 / 12 = $1,000 and 30 hours.
+    ky_ccap_countable_income: {2023-07: 1_000}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 16, a grandparent in the same tax unit is not the applicant's spouse.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 61
+        person_id: 1
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+      person2:
+        age: 32
+        person_id: 2
+        parent_1_id: 1
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+      person3:
+        age: 4
+        person_id: 3
+        parent_1_id: 2
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The parent links distinguish the two generations. Only $42,000 / 12 counts.
+    ky_ccap_countable_income: {2023-07: 3_500}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}

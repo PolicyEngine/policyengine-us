@@ -13,7 +13,7 @@ class medicaid_household_income_member(Variable):
         "medicaid_household_income floors the household's total."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#d"
+    reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)"
 
     def formula(person, period, parameters):
         excluded = person("medicaid_non_filer_child_age_eligible", period) & ~person(

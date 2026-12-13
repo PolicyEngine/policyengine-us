@@ -1,8 +1,7 @@
 # KY CCAP activity eligibility (Section 4(1)): single parent >= 20 hrs/wk;
 # couple combined >= 40 hrs/wk with lesser worker >= 5 hrs/wk; or Kentucky
 # Works enrollment (is_tanf_enrolled) as a categorical bypass.
-# weekly_hours_worked_before_lsr default is 40, so the "not working" cases
-# set it explicitly to a low value.
+# Missing weekly_hours_worked_before_lsr defaults to zero.
 
 - name: Case 1, single parent working 20 hours is activity-eligible.
   period: 2025-01
@@ -288,40 +287,40 @@
   output:
     ky_ccap_activity_eligible: true
 
-- name: Verified funded work establishes the activity requirement for a tax-dependent parent.
+- name: Case 12, verified funded work establishes the activity requirement for a tax-dependent parent.
   period: 2023
   input:
     people:
-      grandparent:
+      person1:
         age: {2022: 44, 2023: 45}
         ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
-      applicant:
+      person2:
         age: {2022: 21, 2023: 22}
         is_full_time_student: {2022: true, 2023: true}
         employment_income: {2022: 57_600, 2023: 57_600}
         weekly_hours_worked_before_lsr: {2022: 0, 2023: 30}
         ky_ccap_is_applicant_or_responsible_adult: {2022-09: true, 2023-07: true}
-      child:
+      person3:
         age: {2022: 3, 2023: 4}
         immigration_status: {2022: CITIZEN, 2023: CITIZEN}
         ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
     tax_units:
       tax_unit:
-        members: [grandparent, applicant, child]
+        members: [person1, person2, person3]
     spm_units:
       spm_unit:
-        members: [grandparent, applicant, child]
+        members: [person1, person2, person3]
         ky_ccap_child_care_worker_income_exclusion:
           # A pre-effective claim cannot establish eligibility.
           2022-09: true
           2023-07: true
     households:
       household:
-        members: [grandparent, applicant, child]
+        members: [person1, person2, person3]
         state_code: {2022: KY, 2023: KY}
   output:
     people:
-      child:
+      person3:
         ky_ccap_eligible_child: {2022-09: true, 2023-07: true}
     # $57,600 / 12 = $4,800 exceeds $4,623 in both months. September is
     # before October 24, 2022. In July 2023, 30 hours meets the 20-hour
@@ -330,3 +329,78 @@
     ky_ccap_income_eligible: {2022-09: false, 2023-07: true}
     ky_ccap_activity_eligible: {2022-09: false, 2023-07: true}
     ky_ccap_eligible: {2022-09: false, 2023-07: true}
+
+- name: Case 13, a dependent applicant's hours qualify without a funded worker override.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 45
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: false}
+      person2:
+        age: 22
+        is_full_time_student: true
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: true}
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    people:
+      person2:
+        is_tax_unit_dependent: true
+    # Only the applicant works. Her 30 hours exceed 20 and $48,000 / 12 = $4,000.
+    ky_ccap_countable_income: {2023-07: 4_000}
+    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 14, a minor parent's wages count and verified funded work qualifies from October.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+      person2:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        own_children_in_household: 1
+        employment_income: 57_600
+        # No reported hours. The certification supplies Section 4(1) compliance.
+      person3:
+        age: 1
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        ky_ccap_child_care_worker_income_exclusion: {2022-09: true, 2022-10: true}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # The teen earns $57,600 / 12 = $4,800. Exclude the grandparent's $2,000.
+    # A determination from October 24 excludes the $4,800 for eligibility only.
+    ky_ccap_countable_income: {2022-09: 4_800, 2022-10: 4_800}
+    ky_ccap_income_eligible: {2022-09: false, 2022-10: true}
+    ky_ccap_activity_eligible: {2022-09: false, 2022-10: true}
+    ky_ccap_eligible: {2022-09: false, 2022-10: true}

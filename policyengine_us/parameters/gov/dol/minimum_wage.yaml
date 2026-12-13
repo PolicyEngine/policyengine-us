@@ -1,4 +1,4 @@
-description: The US requires each employer to pay each of its employees the following federal minimum wage rate.
+description: The US requires each employer to pay each of its employees the following federal minimum wage rate. PolicyEngine uses this rate only as a threshold in program rules (the SNAP and Medicaid work requirements, the New Mexico child and dependent care credit income limit, and the South Dakota and Oklahoma child care activity tests); changing it does not change modeled wages or employment.
 values:
   2007-07-24: 5.85
   2008-07-24: 6.55

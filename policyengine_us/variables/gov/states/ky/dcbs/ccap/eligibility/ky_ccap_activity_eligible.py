@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ky.dcbs.ccap.eligibility.ky_ccap_child_care_worker_income_exclusion import (
-    child_care_worker_exclusion_applies,
-)
 
 
 class ky_ccap_activity_eligible(Variable):
@@ -10,7 +7,12 @@ class ky_ccap_activity_eligible(Variable):
     label = "Eligible for Kentucky CCAP based on activity requirements"
     definition_period = MONTH
     defined_for = StateCode.KY
-    reference = "https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=5"
+    reference = (
+        # PDF pages 5-6
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=5",
+        # PDF pages 5-6
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=5",
+    )
 
     def formula(spm_unit, period, parameters):
         # 922 KAR 2:160 Section 4(1): a single parent must work an average of at
@@ -33,7 +35,7 @@ class ky_ccap_activity_eligible(Variable):
         # meets_ccdf_activity_test input to represent them.
         p = parameters(period).gov.states.ky.dcbs.ccap.eligibility
         person = spm_unit.members
-        is_caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        is_caretaker = person("ky_ccap_is_caretaker", period)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
         num_caretakers = spm_unit.sum(is_caretaker)
         caretaker_hours = hours * is_caretaker
@@ -57,7 +59,9 @@ class ky_ccap_activity_eligible(Variable):
         )
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
         # The funded worker input already certifies Section 4(1) compliance.
-        verified_activity = child_care_worker_exclusion_applies(spm_unit, period)
+        verified_activity = spm_unit(
+            "ky_ccap_child_care_worker_exclusion_applies", period
+        )
         return (
             is_tanf
             | work_eligible
