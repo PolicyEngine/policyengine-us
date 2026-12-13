@@ -24,5 +24,7 @@ class mi_alternate_home_heating_credit_eligible(Variable):
 
         p = parameters(period).gov.states.mi.tax.income.credits.home_heating.alternate
         resource_cap = p.household_resources.cap.calc(exemptions)
-        resource_eligible = household_resources < resource_cap
+        # MCL 206.527a(1)(c)(ii): resources that "do not exceed" the cap
+        # qualify, so a claimant exactly at the cap is eligible.
+        resource_eligible = household_resources <= resource_cap
         return heat_not_in_rent & resource_eligible
