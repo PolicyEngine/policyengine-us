@@ -1,3 +1,10 @@
+## [2.224.17] - 2026-12-13
+
+### Fixed
+
+- Correct Wisconsin's unemployment compensation subtraction: use the right income threshold for surviving spouses and for married people who file separately after living together, and leave out state income tax refunds.
+
+
 ## [2.224.16] - 2026-12-13
 
 ### Changed
