@@ -47,7 +47,7 @@ class is_chip_eligible_child(Variable):
 
         # Check if family income is below CHIP threshold
         income_eligible = medicaid_income_eligible(
-            person, period, parameters, income_limit
+            person, period, parameters, income_limit, chip=True
         )
 
         has_disqualifying_coverage = person(

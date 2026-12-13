@@ -140,3 +140,170 @@
         wy_ui_monetarily_eligible: true
       july_claimant:
         wy_ui_monetarily_eligible: true
+
+# These cases exercise the wage-record consistency check and the benefits it gates.
+- name: Zero high quarter with $100,000 in base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 100_000
+        wy_ui_high_quarter_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $100,000 clears the $4,900 floor and 1.4 * $0, but H = $0 and B > 4H.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Zero high quarter with the fixture's base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 20_000
+        wy_ui_high_quarter_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $20,000 clears the $4,900 floor and 1.4 * $0, but H = $0 and B > 4H.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: One cent per quarter gives a consistent record below the wage floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 0.04
+        wy_ui_high_quarter_wages: 0.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # H = $0.01 is the smallest positive high quarter. B = 4 * $0.01 passes
+    # the record and ratio checks, but $0.04 < the $4,900 wage floor.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Base-period wages equal the high quarter but miss the statutory ratio
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 6_000
+        wy_ui_high_quarter_wages: 6_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # B = H = $6,000 fits the record and clears the floor, but is below
+    # 1.4 * $6,000 = $8,400.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Base-period wages one cent below the high quarter are rejected
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 5_999.99
+        wy_ui_high_quarter_wages: 6_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $5,999.99 clears the floor but is below H = $6,000 by a cent, and
+    # independently below the statutory ratio threshold of $8,400.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Four equal quarters meet the wage record ceiling exactly
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 20_000
+        wy_ui_high_quarter_wages: 5_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # B = 4 * $5,000 = $20,000, above the $4,900 floor and 1.4 * $5,000 = $7,000.
+    wy_ui_monetarily_eligible: true
+    # floor(4% * $5,000) = $200, within the weekly limits.
+    wy_ui_weekly_benefit_amount: 200
+    # 26 * $200 = $5,200, below 30% * $20,000 = $6,000, so the cap is $5,200.
+    wy_ui: 5_200
+
+- name: Base-period wages one cent above the four-quarter ceiling are rejected
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 20_000.01
+        wy_ui_high_quarter_wages: 5_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $20,000.01 clears the $4,900 floor and $7,000 ratio threshold, and
+    # no prior benefits were received. Only B > 4 * $5,000 rejects it.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Four equal high-wage quarters fit within float32 rounding
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 166_666.68
+        wy_ui_high_quarter_wages: 41_666.67
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # B = 4 * $41,666.67 = $166,666.68, above $4,900 and 1.4H (~$58,333.34).
+    # float32 stores B as $166,666.6875. It reads as $166,666.69, with the
+    # one-cent excess over 4H covered by the helper's rounding allowance.
+    wy_ui_monetarily_eligible: true
+    # floor(4% * $41,666.67) = $1,666, capped at $651.
+    wy_ui_weekly_benefit_amount: 651
+    # 26 * $651 = $16,926, below 30% * $166,666.68, so the cap is $16,926.
+    wy_ui: 16_926
