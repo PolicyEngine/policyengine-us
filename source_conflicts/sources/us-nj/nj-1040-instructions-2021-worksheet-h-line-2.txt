@@ -1,0 +1,4 @@
+Source: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2021/1040i.pdf#page=30
+Extraction: Text layer, PDF page 30, Worksheet H, line 2 (excerpt with line breaks joined).
+
+Enter $15,000 ($7,500 if you and your spouse file separate returns but maintained the same main home).
