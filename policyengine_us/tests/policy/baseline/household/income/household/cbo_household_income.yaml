@@ -14,6 +14,7 @@
 
 - name: CBO before-tax income adds social insurance and alias matches
   period: 2025
+  absolute_error_margin: 0.01
   input:
     employment_income: 40_000
     employer_sponsored_insurance_premiums: 6_000
@@ -35,13 +36,32 @@
     cbo_household_market_income: 49_102
     # CMS Medicare spending per enrollee, 2025.
     medicare_gross_cost: 17_751
-    # Deduct $2,220 for Part B and 0.8191 x $220.25 for ordinary Part D.
-    # Part A is premium-free with 40 quarters of coverage.
+    # Individual Medicare cost deducts $2,220 for Part B and
+    # 0.8191 x $220.25 for ordinary Part D. Part A is premium-free.
     medicare_cost: 15_350.593225
-    # $12,000 + $15,350.593225 + $2,000 + $1,000.
-    cbo_household_social_insurance_benefits: 30_350.593225
-    cbo_household_income_before_transfers_and_taxes: 79_452.593225
-    cbo_household_income: 79_452.593225
+    # $17,751 less 2025 premium income per Medicare enrollee ($82.26 Part A,
+    # $2,169.44 Part B, $215.04 Part D) and the $251.12 Part D low-income
+    # subsidy per Medicare enrollee.
+    cbo_medicare_benefit: 15_033.14
+    # $12,000 + $15,033.14 + $2,000 + $1,000.
+    cbo_household_social_insurance_benefits: 30_033.14
+    cbo_household_income_before_transfers_and_taxes: 79_135.14
+    cbo_household_income: 79_135.14
+
+- name: CBO income counts a Medicare enrollee net of premiums in 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    employment_income: 10_000
+  output:
+    # $11,683 - $60.98 - $1,213.05 - $210.66 - $449.04.
+    cbo_medicare_benefit: 9_749.27
+    # $10,891, the same household's CBO income without an enrollee, plus
+    # $9,749.27. Counting gross Medicare spending per enrollee ($11,683)
+    # instead gives $10,891 + $11,683 = $22,574.
+    cbo_household_income: 20_640.27
 
 - name: CBO means-tested transfers include only the listed programs
   period: 2026
@@ -58,6 +78,7 @@
     reduced_price_school_meals: 1
     spm_unit_energy_subsidy: 9
     general_assistance: 6
+    part_d_lis: 11
     # WIC is a child nutrition program (42 U.S.C. 1786).
     wic: 11
     # Medicare Savings Programs pay Medicare premiums and cost sharing for
@@ -75,8 +96,9 @@
     # CBO subtracts the premium tax credit from federal income taxes.
     used_aca_ptc: 100
   output:
-    # $55 from the federal programs above WIC, plus $11 + $12 + $13 + $14.
-    cbo_household_means_tested_transfers: 105
+    # $55 from the programs above LIS, plus $11 LIS + $11 WIC
+    # + $12 MSP cost + $13 state SSI supplement + $14 State Family Assistance.
+    cbo_household_means_tested_transfers: 116
 
 - name: CBO after-tax income uses federal taxes only, keeps negative income tax and subtracts the premium tax credit
   period: 2025
@@ -110,6 +132,45 @@
     cbo_household_federal_taxes: 2_452
     # $37,437 + $11,000 - $2,452.
     cbo_household_income_after_transfers_and_taxes: 45_985
+
+- name: CBO income after transfers adds the Part D low-income subsidy
+  period: 2026
+  input:
+    age: 70
+    medicare_enrolled:
+      2025: false
+      2026: true
+    medicare_part_d_enrolled: true
+    medicaid_enrolled: false
+    msp_eligible: false
+    social_security: 20_000
+    interest_income: 5_000
+    bank_account_assets: 15_000
+    state_code: TX
+    cbo_household_income_before_transfers_and_taxes: 20_000
+    cbo_household_federal_taxes: 1_000
+    medicaid: 0
+    chip: 0
+    snap: 0
+    housing_assistance: 0
+    ssi: 0
+    tanf: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    general_assistance: 0
+    wic: 0
+    msp_cost: 0
+    tx_ssi_state_supplement: 0
+  output:
+    # Eligible through the subsidy's own tests (countable income 19,760 <
+    # 23,940, resources 15,000 <= 18,090), valued at the 2026 Trustees
+    # average of $1,254 per subsidy enrollee, the only means-tested
+    # transfer here.
+    part_d_lis: 1_254
+    cbo_household_means_tested_transfers: 1_254
+    # $20,000 + $1,254 - $1,000 = $20,254.
+    cbo_household_income_after_transfers_and_taxes: 20_254
 
 - name: CBO federal taxes subtract the premium tax credit only up to the selected plan's premiums
   period: 2025
@@ -157,8 +218,9 @@
     cbo_household_means_tested_transfers: 0
     cbo_household_income_before_transfers_and_taxes: 110_742
 
-- name: A federal Part D premium receipt reduces CBO Medicare value
+- name: A federal Part D surcharge reduces individual Medicare cost
   period: 2025
+  absolute_error_margin: 0.01
   input:
     age: 65
     medicare_enrolled: true
@@ -174,10 +236,13 @@
     # $17,751 gross less $2,220 Part B, 0.8191 x $220.25 in ordinary Part D
     # premiums, and the $120 individual Part D surcharge.
     medicare_cost: 15_230.593225
-    cbo_household_social_insurance_benefits: 15_230.593225
+    # CBO Medicare uses population averages: $17,751 - $82.26 - $2,169.44
+    # - $215.04 - $251.12.
+    cbo_household_social_insurance_benefits: 15_033.14
 
-- name: Before 2015 CBO social insurance counts Medicare at gross spending per enrollee
+- name: CBO social insurance uses the 2013 Medicare net amounts
   period: 2013
+  absolute_error_margin: 0.01
   input:
     age: 70
     medicare_enrolled: true
@@ -185,13 +250,13 @@
     total_unemployment_compensation: 0
     workers_compensation: 0
   output:
-    # The premium parameters start in 2015, so 2013 counts the $11,483 of
-    # average spending per enrollee without subtracting premiums.
     medicare_gross_cost: 11_483
-    cbo_household_social_insurance_benefits: 11_483
+    # $11,483 - $64.76 - $1,201.53 - $188.56 - $441.87.
+    cbo_household_social_insurance_benefits: 9_586.28
 
-- name: CBO social insurance counts 2014 Medicare at gross spending per enrollee
+- name: CBO social insurance uses the 2014 Medicare net amounts
   period: 2014
+  absolute_error_margin: 0.01
   input:
     age: 70
     medicare_enrolled: true
@@ -200,10 +265,12 @@
     workers_compensation: 0
   output:
     medicare_gross_cost: 11_683
-    cbo_household_social_insurance_benefits: 11_683
+    # $11,683 - $60.98 - $1,213.05 - $210.66 - $449.04.
+    cbo_household_social_insurance_benefits: 9_749.27
 
-- name: From 2015 CBO social insurance counts Medicare net of premiums
+- name: CBO social insurance uses the 2015 Medicare net amounts
   period: 2015
+  absolute_error_margin: 0.01
   input:
     age: 70
     medicare_enrolled: true
@@ -215,7 +282,8 @@
     # $11,929 gross less $1,258.80 of Part B premiums ($104.90 x 12) and
     # 0.7517 x $277.60 = $208.67192 of ordinary Part D premiums.
     medicare_cost: 10_461.52808
-    cbo_household_social_insurance_benefits: 10_461.52808
+    # $11,929 - $57.57 - $1,214.54 - $224.86 - $460.52.
+    cbo_household_social_insurance_benefits: 9_971.51
 
 - name: Alimony adds to CBO market income without a direct federal tax entry
   period: 2024

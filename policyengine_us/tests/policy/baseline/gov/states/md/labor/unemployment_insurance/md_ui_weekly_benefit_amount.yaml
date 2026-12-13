@@ -1,0 +1,127 @@
+# Section 8-803(b) line 1 ends at $1,200.00 and $1,836 exceeds its $1,800 minimum for $50.
+- name: Highest wages on the minimum benefit line
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 1_200
+        md_ui_base_period_wages: 1_836
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 50
+
+# Line 2 starts at $1,200.01, and 1.5 × $1,224 = $1,836 qualifies the claimant for $51.
+- name: A cent above the minimum benefit line with enough qualifying wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 1_200.01
+        md_ui_base_period_wages: 1_836
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 51
+
+# $1,835.99 is below line 2's $1,836, but above line 1's $1,800, yielding $50.
+- name: Combined wages one cent short of the high-quarter line
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 1_200.01
+        md_ui_base_period_wages: 1_835.99
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 50
+
+# Line 57 is $106; line 51, six lines lower, pays $100 at 1.5 × $2,400 = $3,600.
+- name: Assign the qualifying amount six lines below the high-quarter line
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 2_520.01
+        md_ui_base_period_wages: 3_600
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 100
+
+# Line 380 ends at $10,296.00 and pays $429 with at least 1.5 × $10,296 = $15,444.
+- name: One cent below the maximum benefit line
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 10_296
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 429
+
+# Line 381 starts at $10,296.01 and pays $430 at its $15,480 qualifying wage minimum.
+- name: First cent of the maximum benefit line
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 10_296.01
+        md_ui_base_period_wages: 15_480
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 430
+
+# $15,479.99 falls below line 381's $15,480 total, but meets line 380's $15,444.
+- name: Combined wages one cent short of the maximum benefit line
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 10_296.01
+        md_ui_base_period_wages: 15_479.99
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 429
+
+# Line 381 takes all wages above $10,296.00, and $35,000 exceeds its $15,480 minimum.
+- name: Wages above the top line threshold still produce the maximum
+  period: 2026
+  input:
+    people:
+      claimant:
+        md_ui_high_quarter_wages: 20_000
+        md_ui_base_period_wages: 35_000
+        md_ui_quarters_with_wages: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: MD
+  output:
+    md_ui_weekly_benefit_amount: 430
