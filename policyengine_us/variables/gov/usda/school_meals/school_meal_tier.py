@@ -124,10 +124,7 @@ class school_meal_tier(Variable):
         "describes no family charge; it does not change the student's "
         "federal reimbursement category. Child-specific categorical "
         "eligibility applies in school_meal_child_breakfast_tier and "
-        "school_meal_child_lunch_tier. Categorical eligibility in any "
-        "month of the year gives the FREE tier; the meal values count the "
-        "months before it starts at "
-        "school_meal_tier_without_categorical_eligibility."
+        "school_meal_child_lunch_tier."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1758#b_1_A",

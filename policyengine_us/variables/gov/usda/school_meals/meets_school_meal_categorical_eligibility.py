@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.usda.school_meals.school_meal_categorical_eligibility_months import (
-    school_meal_household_categorical_months,
-)
 
 
 class meets_school_meal_categorical_eligibility(Variable):
@@ -19,8 +16,4 @@ class meets_school_meal_categorical_eligibility(Variable):
         "https://www.ecfr.gov/current/title-7/section-245.6#p-245.6(b)(7)",
         "https://uscode.house.gov/us/usc/119-124/t42/s1758/#b-12-A",
     )
-
-    def formula(spm_unit, period, parameters):
-        return (
-            school_meal_household_categorical_months(spm_unit, period, parameters) > 0
-        )
+    adds = "gov.usda.school_meals.categorical_eligibility"
