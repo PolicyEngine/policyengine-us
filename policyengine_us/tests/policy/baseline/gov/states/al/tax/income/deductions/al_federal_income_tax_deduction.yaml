@@ -453,3 +453,63 @@
     # 380 and the 2020-rule EITC is zero for a filer who does not take it
     # up, so 380.
     al_federal_income_tax_deduction: 380
+
+- name: Alabama excludes both unreported payroll tax and the retirement plan penalty
+  # With no payment credits, the deduction equals 5,000 - 400 - 700 = 3,900.
+  period: 2025
+  input:
+    state_code: AL
+    income_tax_before_refundable_credits: 5_000
+    unreported_payroll_tax: 400
+    qualified_retirement_penalty: 700
+    eitc: 0
+    refundable_american_opportunity_credit: 0
+    refundable_ctc: 0
+    claim_of_right_credit: 0
+    net_premium_tax_credit: 0
+    al_other_federal_payment_credits: 0
+  output:
+    al_federal_income_tax_deduction: 3_900
+
+- name: 2025 single filer pays unreported payroll tax
+  # Taxable income = 80,000 - 15,750 = 64,250.
+  # Income tax = 1,192.50 + 4,386 + 3,470.50 = 9,049.
+  # Federal total = 9,049 + 400 = 9,449. Alabama deducts 9,449 - 400 = 9,049.
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    state_code: AL
+    age: 40
+    employment_income: 80_000
+    unreported_payroll_tax: 400
+  output:
+    income_tax_before_refundable_credits: 9_449
+    al_federal_income_tax_deduction: 9_049
+
+- name: 2025 single filer pays a retirement plan penalty
+  # Taxable income = 80,000 - 15,750 = 64,250.
+  # Income tax = 1,192.50 + 4,386 + 3,470.50 = 9,049.
+  # Federal total = 9,049 + 700 = 9,749. Alabama deducts 9,749 - 700 = 9,049.
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    state_code: AL
+    age: 40
+    employment_income: 80_000
+    qualified_retirement_penalty: 700
+  output:
+    income_tax_before_refundable_credits: 9_749
+    al_federal_income_tax_deduction: 9_049
+
+- name: 2021 childless filer excludes unreported payroll tax in both parts
+  # Taxable income = 80,000 - 12,550 = 67,450.
+  # Income tax = 995 + 3,669 + 5,923.50 = 10,587.50.
+  # With no credits, Parts I and II both give 10,987.50 - 400 = 10,587.50.
+  absolute_error_margin: 1
+  period: 2021
+  input:
+    employment_income: 80_000
+    state_code: AL
+    unreported_payroll_tax: 400
+  output:
+    al_federal_income_tax_deduction: 10_587.5

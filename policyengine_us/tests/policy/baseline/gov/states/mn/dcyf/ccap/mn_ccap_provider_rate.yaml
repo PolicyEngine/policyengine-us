@@ -264,6 +264,28 @@
     mn_ccap_provider_rate:
       2024-12: 640
 
+- name: Aitkin County legal nonlicensed preschool care in December 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 3
+        childcare_hours_per_week: 40
+        childcare_hours_per_day: 8
+        mn_ccap_provider_type: LEGAL_NON_LICENSED
+    households:
+      household:
+        members: [child]
+        state_code: MN
+        county: AITKIN_COUNTY_MN
+  output:
+    # DHS-6441E, PDF p. 2, lists $5/hour and $170/week for licensed family care.
+    # Minn. Stat. 142E.17, subd. 2(b): 0.90 * min($5, $170 / 50) = $3.06/hour.
+    # $3.06 * 40 hours/week * 52 / 12 = $530.40/month.
+    mn_ccap_provider_rate:
+      2024-12: 530.40
+
 - name: January 2025 month-start rates precede the January 6 schedule change.
   period: 2025
   absolute_error_margin: 0.01

@@ -7,7 +7,7 @@ metadata:
   breakdown:
     - mn_ccap_age_group
   reference:
-    - title: Minn. Stat. 142E.17, subd. 1(a)-(b)
+    - title: Minn. Stat. 142E.17, subds. 1(a)-(b) and 2(b)
       href: https://www.revisor.mn.gov/statutes/2025/cite/142E.17#stat.142E.17.1
     - title: "Minnesota CCAP Standard Maximum Rates (DHS-6441E), effective Oct. 30, 2023 #page 2-31"
       href: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6441E-ENG#page=2
@@ -543,7 +543,8 @@ TODDLER:
     2025-01-06: 2.7
 PRESCHOOL:
   AITKIN_COUNTY_MN:
-    2023-10-30: 3.03
+    # DHS-6441E, PDF p. 2, prints $3.03. Subd. 2(b) gives 90% of min($5, $170 / 50).
+    2023-10-30: 3.06
     2025-01-06: 3.42
   ANOKA_COUNTY_MN:
     2023-10-30: 3.06
