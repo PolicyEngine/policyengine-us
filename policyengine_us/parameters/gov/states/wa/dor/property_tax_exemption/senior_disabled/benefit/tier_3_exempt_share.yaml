@@ -1,4 +1,4 @@
-description: Washington sets this share of total real estate taxes as fully exempt for tier-3 claimants under the Senior Citizens and Disabled Persons Property Tax Exemption program.
+description: PolicyEngine estimates the fully exempt share of Washington real estate taxes for qualifying senior or disabled claimants when the amount of qualifying levies is not reported.
 values:
   2008-01-01: 0.2
   2018-01-01: 0.3
@@ -13,6 +13,8 @@ metadata:
       href: https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.381
     - title: RCW 84.52.065
       href: https://app.leg.wa.gov/RCW/default.aspx?cite=84.52.065
+    - title: SHB 1355, Chapter 147, Laws of 2023, Sec. 1(5)
+      href: https://lawfilesext.leg.wa.gov/biennium/2023-24/Htm/Bills/Session%20Laws/House/1355-S.SL.htm
     - title: EHB 2242, Chapter 13, Laws of 2017 3rd sp.s., Sec. 311 (adds additional state property tax Part 2 to tier-3 full exemption effective 2018)
       href: https://lawfilesext.leg.wa.gov/biennium/2017-18/Pdf/Bills/Session%20Laws/House/2242.SL.pdf#page=37
     - title: ESSB 6162, Chapter 163, Laws of 2026, Sec. 301 (consolidates state property tax effective 2027)
@@ -29,5 +31,5 @@ metadata:
 # 2018-2026: adds the additional state school levy Part 2 -- ~30%.
 # 2027+: ESSB 6162 consolidates the state levy into a single rate, so this
 # tier exempts the entire state property tax -- ~45%.
-# PolicyEngine's real_estate_taxes is a single number; this share allocates
-# it between fully-exempt and regular components.
+# When wa_pte_levies_exempt_for_all_tiers is unavailable, this share allocates
+# real_estate_taxes between fully-exempt and remaining regular components.
