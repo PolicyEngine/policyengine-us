@@ -29974,3 +29974,33 @@ candidates:
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
     correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
     CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
+- id: us-ca:sf-caap-eight-person-paes-grant
+  program: ca_sf_caap
+  years:
+    from: 2026
+    type: calendar
+  question: Does the monthly San Francisco PAES maximum for eight people rise to $2,688 or fall to $2,504 on October 1, 2026?
+  sources:
+  - kind: statute
+    citation: San Francisco Administrative Code section 20.7-21(f), reproduced in the October 2026 CAAP Eligibility Manual, PDF page 56
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=56
+  - kind: guidance
+    citation: California Department of Social Services All County Letter 26-66, PDF page 2
+    url: https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=2
+  - kind: manual
+    citation: July 2026 CAAP Eligibility Manual, section 20.7-21(b), Maximum PAES Grant Amount, PDF page 43
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf#page=43
+  - kind: manual
+    citation: October 2026 CAAP Eligibility Manual, section 99.1-1, Maximum PAES/SSIP/CALM Grant Amount, PDF page 553
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=553
+  readings:
+    statute: Section 20.7-21(f) increases PAES maximums by the same percentage and on the same schedule as CalWORKs.
+      The October 1, 2026 increase of 1.8% raises the previous $2,640 to $2,687.52, or $2,688 rounded to the nearest dollar.
+    other: The October chart lists $2,504 for eight people, down from $2,640. It lists $2,466 for seven and $2,912 for nine.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/local/ca/sf/caap/amount/paes/by_family_size.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12308
+  state: open
