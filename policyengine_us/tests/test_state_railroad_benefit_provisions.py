@@ -506,20 +506,23 @@ def test_s6_social_security_subtractions_stay_within_taxable_title_ii(
         )
 
 
+RETIREMENT_SOURCES = {
+    "taxable_social_security",
+    "taxable_railroad_social_security_equivalent_benefits",
+    TIER_2,
+}
+
+
 class drop_retirement_sources(Reform):
     """Take Social Security and railroad benefits out of federal gross income."""
 
+    # Building a reformed system applies the reform more than once, so a source
+    # may already be gone.
     def apply(self):
         def modify(parameters):
             node = parameters.gov.irs.gross_income.sources
             start = instant(f"{YEAR}-01-01")
-            dropped = {
-                "taxable_social_security",
-                "taxable_railroad_social_security_equivalent_benefits",
-                TIER_2,
-            }
-            assert dropped <= set(node(start))
-            kept = [source for source in node(start) if source not in dropped]
+            kept = [s for s in node(start) if s not in RETIREMENT_SOURCES]
             node.update(start=start, stop=instant(f"{YEAR}-12-31"), value=kept)
             return parameters
 
@@ -617,6 +620,9 @@ def test_r1_rhode_island_counts_gross_benefits_once(
 
 
 def test_r1_rhode_island_counts_benefits_a_reform_drops_once():
+    sources = system.parameters.gov.irs.gross_income.sources(f"{YEAR}-01-01")
+    assert RETIREMENT_SOURCES <= set(sources)
+
     # One simulation holds every household, so the reform is built once.
     random = Random(0)
 
