@@ -68,6 +68,16 @@ periods, or a fourth-step couple that differs between years. With only a spouse
 input, on a person also input as a dependent, the fourth step pairs that person
 with the oldest other adult, and the role formulas give the same couple.
 
+For a joint return filed by two minors in the same household, supply both
+tax-unit roles when omitting `marital_units`. Set `is_tax_unit_head: true` on
+one filer and `is_tax_unit_spouse: true` on the other, or give them
+`tax_unit_role_input` values of `HEAD` and `SPOUSE`. The age-order fallback
+looks for an adult head, even with `filing_status: JOINT`. With only the spouse
+role supplied, the other minor is treated as a tax-unit dependent and the
+two are placed in separate marital units. When both roles are supplied and
+both spouses meet SSI's age, blindness, or disability criteria,
+`ssi_marital_both_eligible` is true for each of them.
+
 Known limitations, which callers avoid by supplying `marital_units`:
 
 - Like the role fallback, the fourth step pairs an adult who fails the age test
@@ -98,7 +108,7 @@ Known limitations, which callers avoid by supplying `marital_units`:
   formulas run again in any year without a role input. So a calculation for
   another year can give roles the units don't match. For example, a
   grandchild's undated `is_tax_unit_spouse: false` lands in the default input
-  year (2024), so the grandparents get their own units, while a 2026
+  year (2026), so the grandparents get their own units, while a 2025
   calculation still makes them head and spouse.
 
 These rules apply to Python household simulations and entity-form YAML tests,

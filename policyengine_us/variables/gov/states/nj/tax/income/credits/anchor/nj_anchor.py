@@ -9,15 +9,23 @@ class nj_anchor(Variable):
     definition_period = YEAR
     reference = (
         "https://www.nj.gov/treasury/taxation/anchor/",
+        # Division of Taxation: "The benefit is calculated using income on
+        # line 29 of your 2025 NJ-1040"
         "https://www.nj.gov/treasury/taxation/anchor/calculated.shtml",
+        # N.J.S.A. 54:4-8.58, "Gross income" (P.L. 2024, c. 88, s. 13)
+        "https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=12",
     )
     defined_for = "nj_anchor_eligible"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.credits.anchor
 
-        # Get gross income
-        gross_income = add(tax_unit, period, ["nj_gross_income"])
+        # New Jersey gross income as NJ-1040 line 29 reports it, which nj_agi
+        # computes: the head's and spouse's total income, without income New
+        # Jersey does not tax (such as interest on federal obligations), less
+        # the retirement exclusions. A dependent's income is on the
+        # dependent's own return.
+        gross_income = tax_unit("nj_agi", period)
 
         # Determine if senior (age 65+ for head or spouse)
         greater_age = tax_unit("greater_age_head_spouse", period)

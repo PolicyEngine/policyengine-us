@@ -15,6 +15,8 @@ metadata:
   unit: currency-USD
   label: South Dakota CCA hourly special-needs maximum
   reference:
+    - title: South Dakota out-of-school care reimbursement rates, effective June 1, 2016
+      href: https://web.archive.org/web/20160701175956id_/http://dss.sd.gov/docs/childcare/assistance/childcareostratechart.pdf#page=1
     - title: South Dakota FFY 2016-2018 Child Care and Development Fund State Plan, Section 4.3.2
       href: https://web.archive.org/web/20170131155227id_/https://dss.sd.gov/docs/childcare/ccs_state_plan_2016.pdf#page=105
     - title: South Dakota group family and center care reimbursement rates, effective June 16, 2018
@@ -23,6 +25,8 @@ metadata:
       href: https://web.archive.org/web/20191103203951id_/http://dss.sd.gov/docs/childcare/ccs_state_plan.pdf#page=150
     - title: South Dakota unregulated child care provider reimbursement guide, October 2016
       href: https://web.archive.org/web/20170201152738id_/http://dss.sd.gov/docs/childcare/assistance/UnRegManualupdated.pdf#page=14
+    - title: South Dakota family child care reimbursement rates, effective July 1, 2020
+      href: https://web.archive.org/web/20200728230556id_/https://dss.sd.gov/docs/childcare/assistance/Family_Child_Care_Chart.pdf#page=1
     - title: South Dakota FFY 2022-2024 Child Care and Development Fund State Plan, Section 4.3.3
       href: https://web.archive.org/web/20220323014108id_/https://dss.sd.gov/docs/childcare/state_plan/2022-2024_State_Plan.pdf#page=144
     - title: South Dakota updated FFY 2022-2024 Child Care and Development Fund State Plan, Section 4.3.3

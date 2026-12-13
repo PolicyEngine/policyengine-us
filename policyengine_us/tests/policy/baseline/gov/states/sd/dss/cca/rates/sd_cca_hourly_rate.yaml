@@ -528,6 +528,24 @@
       2016-05: 0
       2016-06: 3.95
 
+- name: DSS applies the June 2016 special-needs ceiling to approved after-school care.
+  period: 2016-06
+  absolute_error_margin: 0.0001
+  input:
+    age:
+      2016: 7
+    state_code:
+      2016: SD
+    county_str:
+      2016: MINNEHAHA_COUNTY_SD
+    meets_ccdf_activity_test:
+      2016: true
+    sd_cca_provider_type: BEFORE_AFTER_SCHOOL
+    sd_cca_special_needs_rate_approved: true
+  output:
+    # The June 2016 out-of-school chart sets the approved ceiling at $4.75.
+    sd_cca_hourly_rate: 4.75
+
 - name: DSS applies the June 2016 provider ceilings in Minnehaha County in 2017.
   period: 2017-07
   absolute_error_margin: 0.0001
@@ -623,6 +641,29 @@
     sd_cca_hourly_rate:
       2020-06: 4.05
       2020-07: 4.2
+
+- name: DSS keeps the June 2018 special-needs ceiling until the July 2020 family care update.
+  period: 2020
+  absolute_error_margin: 0.0001
+  input:
+    age: 2
+    state_code: SD
+    county_str: PENNINGTON_COUNTY_SD
+    meets_ccdf_activity_test: true
+    sd_cca_provider_type:
+      2020-06: FAMILY_DAY_CARE
+      2020-07: FAMILY_DAY_CARE
+    sd_cca_specialized_infant_toddler_rate_eligible:
+      2020-06: true
+      2020-07: true
+    sd_cca_special_needs_rate_approved:
+      2020-06: true
+      2020-07: true
+  output:
+    # The approved ceiling replaces the 25% infant and toddler increase.
+    sd_cca_hourly_rate:
+      2020-06: 5
+      2020-07: 5.15
 
 - name: The Minnehaha center infant ceiling changes in July 2022.
   period: 2022

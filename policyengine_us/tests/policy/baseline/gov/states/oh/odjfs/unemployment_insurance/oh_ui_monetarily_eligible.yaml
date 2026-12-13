@@ -1,0 +1,51 @@
+# ORC 4141.01(O)(2), (R)(1), (R)(3):
+# https://codes.ohio.gov/ohio-revised-code/section-4141.01
+# 2026: minimum 20 qualifying weeks and average weekly wage of $352.
+
+# 19 qualifying weeks < 20, even though $6,688 / 19 = $352.
+- name: Just below the qualifying weeks minimum
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 19
+    oh_ui_base_period_wages: 6_688
+  output:
+    oh_ui_monetarily_eligible: false
+
+# At both minima: 20 qualifying weeks; $7,040 / 20 = $352.
+- name: Exactly the qualifying weeks and wage minima
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 20
+    oh_ui_base_period_wages: 7_040
+  output:
+    oh_ui_monetarily_eligible: true
+
+# 20 qualifying weeks, but floor($7,039.80 / 20) = $351 < $352.
+- name: Just below the minimum average weekly wage
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 20
+    oh_ui_base_period_wages: 7_039.80
+  output:
+    oh_ui_monetarily_eligible: false
+
+# 26 qualifying weeks; floor($9,360 / 26) = $360 >= $352.
+- name: Above both qualifying thresholds
+  period: 2026
+  input:
+    state_code: OH
+    oh_ui_qualifying_weeks: 26
+    oh_ui_base_period_wages: 9_360
+  output:
+    oh_ui_monetarily_eligible: true
+
+# With no base-period inputs, 0 qualifying weeks < 20.
+- name: Default wage and qualifying weeks inputs
+  period: 2026
+  input:
+    state_code: OH
+  output:
+    oh_ui_monetarily_eligible: false
