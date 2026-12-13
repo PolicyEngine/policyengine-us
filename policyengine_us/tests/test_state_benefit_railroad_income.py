@@ -52,9 +52,8 @@ Invariants:
   literal path strings. Function arguments, dynamic lookups, other assignment
   forms and loop-carried bindings fall outside alias resolution.
 - R6: a lump sum reported without a receipt month adds nothing to the income of any
-  program below. Annual amounts can't show whether a lump sum arrived before, during
-  or after the months a program assesses. Illinois TANF is the exception, because it
-  counted gross railroad benefits before these changes.
+  program in PROGRAMS. Annual amounts can't show whether a lump sum arrived before,
+  during or after the months a program assesses.
 
 For a new Social Security reader, add the applicable railroad income or
 document the reason for its exclusion in NO_RAILROAD_INCOME. Record new gaps
@@ -84,45 +83,35 @@ PROGRAMS = [
     ("AK", "ak_ccap_countable_unearned_income", "CCAP manual 4080-3(1)"),
     ("AL", "al_ccsp_countable_income", "FFY 2025-2027 CCDF plan"),
     ("AR", "ar_sra_countable_income", "FFY 2025-2027 CCDF plan"),
-    ("CA", "ca_child_care_countable_income", "5 CCR 18078"),
     ("CA", "ca_tanf_other_unearned_income", "CalWORKs EAS 44-113.3"),
     ("CA", "ca_cpuc_countable_income", "CARE and FERA application"),
     ("CA", "ca_cvrp_countable_income", "CVRP Implementation Manual"),
-    ("CO", "co_ccap_countable_income", "8 CCR 1403-1"),
-    ("CO", "co_tanf_countable_gross_unearned_income", "9 CCR 2503-6 3.605"),
     ("CT", "ct_c4k_countable_income", "RCSA 17b-749 definitions"),
     ("DC", "dc_ccsp_countable_income", "CCSP policy manual 2.5.2–2.5.3"),
-    ("DC", "dc_tanf_gross_unearned_income", "D.C. Code 4-205.05 and 4-205.33(b)"),
     ("DE", "de_poc_countable_income", "16 Del. Admin. Code 11003"),
     ("FL", "fl_sr_countable_income", "Fla. Admin. Code 6M-4.200"),
     ("GA", "ga_caps_countable_income", "CAPS policy manual"),
     ("HI", "hi_ccap_countable_income", "HAR 17-798.3-10(b)(2)(A)"),
     ("ID", "id_iccp_countable_income", "IDAPA 16.06.12"),
-    ("IL", "il_tanf_gross_unearned_income", "89 Ill. Adm. Code 112.100"),
     ("IL", "il_hbwd_countable_unearned_income", "89 Ill. Adm. Code 120.330"),
     ("IL", "il_isbe_countable_income", "ISBE household income form"),
     ("KS", "ks_ccap_countable_income", "KEESM 6200"),
     ("KS", "ks_liheap_countable_unearned_income", "KEESM 13361"),
     ("KY", "ky_ccap_countable_income", "922 KAR 2:160"),
     ("LA", "la_ccap_countable_income", "LAC 28:CLXV.509.A.3.b"),
-    ("MA", "ma_tcap_gross_unearned_income", "106 CMR 704.210(B)"),
     ("MA", "ma_ccfa_countable_income_person", "EEC interim policies, Oct. 2023"),
     ("MD", "md_ccs_countable_income", "COMAR 13A.14.06.02"),
     ("ME", "me_ccap_countable_income", "CCAP rule"),
-    ("ME", "me_tanf_gross_unearned_income", "10-144 C.M.R. ch. 331"),
     ("MI", "mi_ccap_countable_income", "BEM 503"),
     ("MN", "mn_ccap_gross_unearned_income", "Minn. Stat. 256P.06"),
     ("MN", "mn_mfip_gross_unearned_income", "Minn. Stat. 256P.06"),
     ("MO", "mo_ccs_countable_income", "5 CSR 25-200.050"),
     ("MO", "mo_snc_countable_income", "SNC manual 0610.005"),
     ("MS", "ms_ccpp_countable_income", "CCPP policy manual"),
-    ("MT", "mt_tanf_gross_unearned_income_person", "TANF manual 501-1"),
     ("MT", "mt_ccap_countable_income", "Child care manual CC 2-6"),
     ("NC", "nc_lieap_gross_income_person", "EP-300 300.09 and FNS 300.01 B and C"),
     ("NC", "nc_tanf_countable_gross_unearned_income", "WF-114"),
-    ("ND", "nd_tanf_gross_unearned_income", "Manual 400-19-55-20-15"),
     ("ND", "nd_ccap_gross_income", "NDAC 75-02-01.3-08"),
-    ("NH", "nh_ccap_countable_income", "He-C 6910.06"),
     ("NJ", "nj_liheap_countable_income_person", "LIHEAP handbook 2.3.D"),
     ("NJ", "nj_ccap_countable_income", "FFY 2025-2027 CCDF plan"),
     ("NV", "nv_ccdp_countable_income", "Child care manual 306"),
@@ -142,14 +131,11 @@ PROGRAMS = [
     ("WA", "wa_wccc_countable_income", "WAC 110-15-0060(8)"),
     ("WI", "wi_shares_countable_income", "Wisconsin Shares handbook"),
     ("WV", "wv_ccap_countable_income", "Child care policy 5.2.4"),
-    ("WY", "wy_power_gross_unearned_income", "SNAP and POWER manual"),
     ("WY", "wy_ccap_gross_income", "Child care rules ch. 1, app. B"),
     ("WY", "wy_ccap_countable_income", "Child care rules ch. 1 §8(e)(iv)"),
     # County programs.
-    ("CA", "ca_ala_general_assistance_countable_income_person", "GA regulations"),
     ("CA", "ca_oc_general_relief_gross_unearned_income", "GR manual section 70.1"),
     ("CA", "ca_smc_general_assistance_countable_income", "GA fact sheet"),
-    ("CA", "la_general_relief_gross_income", "GR policy 44-101"),
     ("CA", "ca_la_ez_save_countable_income", "EZ-SAVE income definition"),
     ("CA", "ca_riv_liheap_countable_income", "2025 LIHEAP application"),
     ("CA", "ca_riv_share_countable_income", "SHARE program page"),
@@ -159,6 +145,7 @@ PROGRAMS = [
 # These programs already counted railroad benefits. R1 checks their totals.
 ALREADY_COUNTED = [
     ("IL", "il_aabd_gross_unearned_income", "89 Ill. Adm. Code 113.100"),
+    ("IL", "il_tanf_gross_unearned_income", "89 Ill. Adm. Code 112.100"),
     ("CO", "co_leap_countable_income_person", "LEAP income list"),
     ("CT", "ct_ceap_countable_income", "CEAP income list"),
     ("DC", "dc_liheap_countable_income", "LIHEAP income list"),
@@ -188,7 +175,6 @@ IDENTIFIED_PARENT = {"own_children_in_household": 1}
 # without the benefit.
 WAGES_ABOVE_AID_LIMITS = {"employment_income": 60_000}
 BASE_INPUTS = {
-    "ca_child_care_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ca_cpuc_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ca_cvrp_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ca_la_ez_save_countable_income": WAGES_ABOVE_AID_LIMITS,
@@ -197,7 +183,6 @@ BASE_INPUTS = {
     "dc_liheap_countable_income": WAGES_ABOVE_AID_LIMITS,
     "hi_ccap_countable_income": WAGES_ABOVE_AID_LIMITS,
     "ks_liheap_countable_unearned_income": WAGES_ABOVE_AID_LIMITS,
-    "la_general_relief_gross_income": WAGES_ABOVE_AID_LIMITS,
     "nc_tanf_countable_gross_unearned_income": IDENTIFIED_PARENT,
     "pa_liheap_income": WAGES_ABOVE_AID_LIMITS,
     "tx_dta_csfp_countable_income": WAGES_ABOVE_AID_LIMITS,
@@ -206,7 +191,6 @@ BASE_INPUTS = {
 COUNTIES = {
     "ca_oc_general_relief_gross_unearned_income": "ORANGE_COUNTY_CA",
     "ca_smc_general_assistance_countable_income": "SAN_MATEO_COUNTY_CA",
-    "la_general_relief_gross_income": "LOS_ANGELES_COUNTY_CA",
     "ca_la_ez_save_countable_income": "LOS_ANGELES_COUNTY_CA",
     "ca_riv_liheap_countable_income": "RIVERSIDE_COUNTY_CA",
     "ca_riv_share_countable_income": "RIVERSIDE_COUNTY_CA",
@@ -285,13 +269,8 @@ def test_railroad_benefits_without_lump_sums_match_entered_and_uprated_gross():
         assert simulation.calculate(WITHOUT_LUMP_SUMS, year)[0] == pytest.approx(gross)
 
 
-# Main already counted gross railroad benefits here, lump sums included.
-COUNTS_UNDATED_LUMP_SUMS = {"il_tanf_gross_unearned_income"}
-LUMP_SUM_ROWS = [row for row in PROGRAMS if row[1] not in COUNTS_UNDATED_LUMP_SUMS]
-
-
 @pytest.mark.parametrize(
-    "state, variable, rule", LUMP_SUM_ROWS, ids=[r[1] for r in LUMP_SUM_ROWS]
+    "state, variable, rule", PROGRAMS, ids=[r[1] for r in PROGRAMS]
 )
 @given(AMOUNTS, AMOUNTS)
 @settings(max_examples=3, deadline=None)
@@ -306,13 +285,13 @@ def test_an_undated_lump_sum_adds_no_income(state, variable, rule, recurring, aw
 # R2 compares pensions wherever a program counts them directly or through
 # another total. The programs below omit pension income in the tested total.
 NO_PENSION_LINE = {
-    "ca_ala_general_assistance_countable_income_person",
     "ca_tanf_other_unearned_income",
     "il_hbwd_countable_unearned_income",
-    "la_general_relief_gross_income",
 }
 PENSION_PROGRAMS = [row for row in PROGRAMS if row[1] not in NO_PENSION_LINE] + [
-    row for row in ALREADY_COUNTED if row[1] == "il_aabd_gross_unearned_income"
+    row
+    for row in ALREADY_COUNTED
+    if row[1] in {"il_aabd_gross_unearned_income", "il_tanf_gross_unearned_income"}
 ]
 
 
@@ -359,15 +338,12 @@ RECEIPT_MONTH_LUMP_SUM = "railroad_benefits_lump_sum_received"
 WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_retroactive_lump_sum"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "co_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "nh_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "tx_ccs_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "wi_shares_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     DC_NONRECURRENT: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_benefits_overpayment_withheld": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_disability_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "il_tanf_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "mi_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_benefits_medicare_premium_withheld": TIER_1
     | {REST_TAXABLE, REST_TAX_FREE},
@@ -376,11 +352,7 @@ RAILROAD_DOLLARS = {
     NONRETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     RECEIPT_MONTH_LUMP_SUM: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     WITHOUT_LUMP_SUMS: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "railroad_benefits_excluding_ssi_recipients": TIER_1
-    | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_benefits_excluding_minors": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "la_general_relief_countable_railroad_benefits": TIER_1
-    | {REST_TAXABLE, REST_TAX_FREE},
     "ca_cvrp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits": TIER_1,
@@ -411,9 +383,7 @@ RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
 ALL_PAYMENT_KINDS = {"recurring", "retroactive", "nonretroactive"}
 RAILROAD_PAYMENT_KINDS = {
     WITHOUT_LUMP_SUMS: {"recurring"},
-    "railroad_benefits_excluding_ssi_recipients": {"recurring"},
     "railroad_benefits_excluding_minors": {"recurring"},
-    "la_general_relief_countable_railroad_benefits": {"recurring"},
     "ca_cvrp_countable_railroad_benefits": {"recurring"},
     "mi_ccap_countable_railroad_benefits": {"recurring"},
     "nc_tanf_countable_railroad_benefits": {"recurring"},
@@ -445,6 +415,37 @@ ECEAP = (
     "applicant."
 )
 UNRESOLVED = "The cited sources don't settle whether railroad benefits count."
+SSI_RECEIPT = (
+    "The program leaves out the income of people who receive SSI, and in some "
+    "states a state supplement or section 1619(b) status. Railroad benefits wait "
+    "for a receipt test that doesn't depend on the SSI amount the model computes. "
+    "PolicyEngine/policyengine-us#11287 tracks it."
+)
+CO_CCAP = (
+    "8 CCR 1403-1 3.111 budgets a lump sum from the payment available at the "
+    "assessment. Railroad benefits wait for payment dates the program can read. "
+    "PolicyEngine/policyengine-us#11287 tracks it."
+)
+DC_TANF = (
+    "The policy manual leaves out an SSI recipient's income, and D.C. Code "
+    "4-205.33(b) counts a lump sum from the month of receipt. Railroad benefits "
+    "wait for both. PolicyEngine/policyengine-us#11287 tracks it."
+)
+ME_TANF = (
+    "The manual leaves out an SSI recipient's income and amounts the paying "
+    "agency withholds to recover an overpayment. Railroad benefits wait for both. "
+    "PolicyEngine/policyengine-us#11287 tracks it."
+)
+LA_GENERAL_RELIEF = (
+    "GR 44-101 exempts the income of people who receive public assistance and "
+    "counts a non-aided spouse's income only above the spouse's needs. Railroad "
+    "benefits wait for both. PolicyEngine/policyengine-us#11287 tracks it."
+)
+NH_CCAP = (
+    "He-C 6910.06(c)(1) leaves out a grandparent's income. Railroad benefits wait "
+    "for parent links that join both relationship inputs. "
+    "PolicyEngine/policyengine-us#11287 tracks it."
+)
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
 _STATE_CODE = "variables/gov/states/"
@@ -458,19 +459,30 @@ NO_RAILROAD_INCOME = {
         "1382c(a)(1), an age-based railroad annuity before age 65 does not "
         "establish SSI categorical eligibility."
     ),
+    _COUNTY + "ala/general_assistance/countable_income/sources.yaml": SSI_RECEIPT,
     _COUNTY + "cc/general_assistance/countable_income/sources.yaml": UNRESOLVED,
+    _COUNTY + "la/general_relief/income_sources.yaml": LA_GENERAL_RELIEF,
     _COUNTY + "riv/general_relief/income/sources/unearned.yaml": UNRESOLVED,
+    _STATES + "ca/cdss/child_care/income/sources.yaml": SSI_RECEIPT,
     _STATES + "ca/cdss/tanf/cash/income/sources/db_unearned.yaml": DISABILITY_ONLY,
     # An exemption list: counting railroad benefits here would exempt them.
     _STATES + "ca/chhs/wdp/eligibility/income/sources/disability.yaml": (
         "This list exempts disability income, and railroad_benefits doesn't "
         "separate disability annuities, so every railroad payment counts."
     ),
+    _STATES + "co/ccap/income/countable_income/sources.yaml": CO_CCAP,
+    _STATES + "co/cdhs/tanf/income/unearned.yaml": SSI_RECEIPT,
+    _STATES + "dc/dhs/tanf/income/sources/unearned.yaml": DC_TANF,
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
+    _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
+    _STATES + "me/dhhs/tanf/income/sources/unearned.yaml": ME_TANF,
     _STATES
     + "mn/dcyf/ccap/income/countable_income/rsdi_sources.yaml": SOCIAL_SECURITY_ONLY,
     _STATES + "ms/dom/wd/eligibility/income/sources/unearned.yaml": UNRESOLVED,
+    _STATES + "mt/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
     _STATES + "nc/ncdhhs/scca/income/sources.yaml": UNRESOLVED,
+    _STATES + "nd/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
+    _STATES + "nh/dhhs/ccap/income/countable_income/sources.yaml": NH_CCAP,
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
@@ -487,6 +499,7 @@ NO_RAILROAD_INCOME = {
     _STATES + "wa/dor/property_tax_exemption/senior_disabled/income/sources.yaml": (
         "Main has no tax-free railroad amount for this list to add."
     ),
+    _STATES + "wy/dfs/power/income/sources/unearned.yaml": SSI_RECEIPT,
     "variables/gov/local/ca/cc/ga/eligibility/"
     "ca_cc_general_assistance_eligible_person.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,

@@ -29974,28 +29974,3 @@ candidates:
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
     correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
     CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
-- id: us-dc:tanf-lump-sum-income
-  program: tanf
-  question: Does DC TANF count a nonrecurring railroad payment as income or treat it as a resource?
-  sources:
-  - kind: statute
-    citation: D.C. Code § 4-205.05(4)
-    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
-  - kind: statute
-    citation: D.C. Code § 4-205.30(2)
-    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.30
-  - kind: statute
-    citation: D.C. Code § 4-205.33(b)
-    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.33
-  readings:
-    statute: Section 4-205.33(b) counts a TANF lump-sum payment as income beginning in the month of receipt. Section 4-205.30(2) includes retroactive monthly benefits.
-    other: Section 4-205.05(4) treats nonrecurring lump sums as resources in its general definition of income.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/parameters/gov/states/dc/dhs/tanf/income/sources/unearned.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10764
-  state: unreviewed
-  note: PolicyEngine applies section 4-205.33(b), which covers TANF alone, over the general definition. It spreads annual railroad
-    inputs across the year's months.

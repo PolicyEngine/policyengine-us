@@ -64,16 +64,3 @@
   output:
     # 2,400 / 12 = 200
     me_tanf_gross_unearned_income: 200
-
-- name: Case 5, a railroad lump sum is an asset, not income.
-  # 22 M.R.S. 3762(11).
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    state_code: ME
-    age: 30
-    railroad_benefits: 24_000
-    railroad_benefits_retroactive_lump_sum: 12_000
-  output:
-    # (24,000 - 12,000) / 12 = 1,000
-    me_tanf_gross_unearned_income: 1_000

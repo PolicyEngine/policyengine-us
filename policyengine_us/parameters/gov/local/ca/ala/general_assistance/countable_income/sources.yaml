@@ -5,8 +5,6 @@ values:
     - self_employment_income
     - sstb_self_employment_income
     - social_security
-    # Section 9-5-1.78 excludes the income of an SSI/SSP spouse.
-    - railroad_benefits_excluding_ssi_recipients
     - total_unemployment_compensation
     - veterans_benefits
 

@@ -11,8 +11,6 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
-    # Section 3.604.2 leaves SSI recipients out of the budgetary unit.
-    - railroad_benefits_excluding_ssi_recipients
     - workers_compensation
     - disability_benefits
     # general_assistance is exempt under 9 CCR 2503-6, Section 3.605.4(A)(7)
