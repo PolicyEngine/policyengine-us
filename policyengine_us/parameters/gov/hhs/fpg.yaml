@@ -53,13 +53,18 @@ first_person:
     2026-01-01: 18_360
   # Add placeholders for Guam, Puerto Rico, and the Virgin Islands.
   # Poverty guidelines do not apply to these areas, but we include them for
-  # completeness and to avoid errors arising from uprating and breakdown
-  # metadata fields.
+  # completeness and to avoid errors on mixed-geography lookups, including
+  # the historical MSP eligibility proxy in Extra Help.
+  # Each territory keeps a 2024 zero so that uprating starts from a year
+  # gov.hhs.fpg_uprating covers (it begins in 2022).
   GU:
+    2006-01-01: 0
     2024-01-01: 0
   PR:
+    2006-01-01: 0
     2024-01-01: 0
   VI:
+    2006-01-01: 0
     2024-01-01: 0
 additional_person:
   # HHS publishes these amounts for each additional person. In 2016, the
@@ -117,11 +122,16 @@ additional_person:
     2025-01-01: 6_330
     2026-01-01: 6_530
   # Add placeholders for Guam, Puerto Rico, and the Virgin Islands.
+  # Each territory keeps a 2024 zero so that uprating starts from a year
+  # gov.hhs.fpg_uprating covers (it begins in 2022).
   GU:
+    2006-01-01: 0
     2024-01-01: 0
   PR:
+    2006-01-01: 0
     2024-01-01: 0
   VI:
+    2006-01-01: 0
     2024-01-01: 0
 
 metadata:

@@ -1,6 +1,11 @@
 description: The US counts these income sources as unearned income for Supplemental Security Income.
 values:
   1975-01-01:
+    # 42 U.S.C. 1382a(a)(2) and 20 CFR 416.1120 count all income that is not
+    # earned income, beyond the types 416.1121 names. Union strike benefits
+    # are not wages (1382a(a)(1)(A), 20 CFR 416.1110(a), POMS SI 00820.100
+    # B.1 and RS 01402.440), so they are unearned income.
+    - strike_benefits
     # (a) Annuities, pensions, and other periodic payments.
     - pension_income
     - social_security
@@ -30,12 +35,47 @@ values:
     # (f) Prizes and awards.
     # (g) Gifts and inheritances.
     # (h) Support and maintenance in kind.
+  # 42 U.S.C. 1382a(b)(23) and 20 CFR 416.1124(c)(22) exclude interest and
+  # dividends for benefits payable from July 1, 2004 (P.L. 108-203, section
+  # 430(c)), so the list leaves them out from then on.
+  # exclusions.unearned_sources names the two for programs that count them.
+  # NOTE: ssi_unearned_income is annual and reads this list at the start of
+  # the year, so the model applies the exclusion from 2005.
+  2004-07-01:
+    - strike_benefits
+    - pension_income
+    - social_security
+    - railroad_benefits
+    - disability_benefits
+    - veterans_benefits
+    - survivor_benefits
+    - workers_compensation
+    - total_unemployment_compensation
+    - retirement_distributions
+    - military_retirement_income
+    - gi_cash_assistance
+    - alimony_income
+    - child_support_received
+    - financial_assistance
+    - rental_income
 metadata:
   label: SSI unearned income sources
   reference:
+    - title: United States Code of Federal Regulations, Title 20, Subsection 416.1120
+      href: https://www.law.cornell.edu/cfr/text/20/416.1120
     - title: United States Code of Federal Regulations, Title 20, Subsection 416.1121
       href: https://www.law.cornell.edu/cfr/text/20/416.1121
-    - title: 42 U.S.C. 1382a(a)(2)(B)
+    - title: 42 U.S.C. 1382a(a)(2)(B), (b)(23)
       href: https://www.law.cornell.edu/uscode/text/42/1382a#a_2_B
+    - title: 20 CFR 416.1124(c)(22)
+      href: https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(22)
+    - title: Social Security Protection Act of 2004, P.L. 108-203, section 430
+      href: https://www.govinfo.gov/content/pkg/PLAW-108publ203/pdf/PLAW-108publ203.pdf#page=46
     - title: SSA POMS SI 00830.225 Railroad Retirement Payments
       href: https://secure.ssa.gov/poms.nsf/lnx/0500830225
+    - title: United States Code of Federal Regulations, Title 20, Subsection 416.1110(a)
+      href: https://www.law.cornell.edu/cfr/text/20/416.1110#a
+    - title: SSA POMS SI 00820.100 Wages - General
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500820100
+    - title: SSA POMS RS 01402.440 Definition of Strike Benefits
+      href: https://secure.ssa.gov/poms.nsf/lnx/0301402440

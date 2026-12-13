@@ -39,3 +39,135 @@
         state_code: IA
   output:
     ia_chip_premium: 480
+
+- name: Iowa Hawki tax unit below 181 percent FPL pays no premium.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.80
+    households:
+      household:
+        members: [child]
+        state_code: IA
+  output:
+    ia_chip_premium: 0
+
+- name: Iowa Hawki tax unit above 181 percent FPL with three children is capped at 20 dollars monthly.
+  period: 2026
+  input:
+    people:
+      child1:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+      child2:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+      child3:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2, child3]
+        tax_unit_medicaid_income_level: 1.82
+    households:
+      household:
+        members: [child1, child2, child3]
+        state_code: IA
+  output:
+    ia_chip_premium: 240
+
+- name: Iowa Hawki tax unit at 242 percent FPL stays in tier 1 at 10 dollars monthly per child.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 2.42
+    households:
+      household:
+        members: [child]
+        state_code: IA
+  output:
+    ia_chip_premium: 120
+
+- name: Iowa Hawki tax unit at 243 percent FPL moves to tier 2 at 20 dollars monthly per child.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 2.43
+    households:
+      household:
+        members: [child]
+        state_code: IA
+  output:
+    ia_chip_premium: 240
+
+- name: Iowa four-person family at 57000 dollars (172.7 percent FPL) pays no Hawki premium in 2026.
+  period: 2026
+  input:
+    people:
+      adult1:
+        age: 35
+        employment_income: 57_000
+      adult2:
+        age: 35
+      child1:
+        age: 5
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+      child2:
+        age: 3
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [adult1, adult2, child1, child2]
+    households:
+      household:
+        members: [adult1, adult2, child1, child2]
+        state_code: IA
+  output:
+    ia_chip_premium: 0
+
+- name: Iowa four-person family at 60000 dollars (181.8 percent FPL) pays 20 dollars monthly for two Hawki children in 2026.
+  period: 2026
+  input:
+    people:
+      adult1:
+        age: 35
+        employment_income: 60_000
+      adult2:
+        age: 35
+      child1:
+        age: 5
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+      child2:
+        age: 3
+        is_chip_eligible: true
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [adult1, adult2, child1, child2]
+    households:
+      household:
+        members: [adult1, adult2, child1, child2]
+        state_code: IA
+  output:
+    ia_chip_premium: 240
