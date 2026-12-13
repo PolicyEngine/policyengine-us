@@ -1,7 +1,7 @@
 - name: No income, household size of 1
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     dc_liheap_heating_type: ELECTRICITY
     heating_expense_person: 999
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -13,7 +13,7 @@
 - name: Some income, household size of 4
   period: 2024
   input:
-    irs_gross_income: 2_001
+    dc_liheap_countable_income: 2_001
     heat_expense_included_in_rent: true
     dc_liheap_housing_type: SINGLE_FAMILY
     spm_unit_size: 4
@@ -26,7 +26,7 @@
 - name: Some income, household size of 4, deprecated direct heating-type override.
   period: 2024
   input:
-    irs_gross_income: 2_001
+    dc_liheap_countable_income: 2_001
     dc_liheap_heating_type: HEAT_IN_RENT
     dc_liheap_housing_type: SINGLE_FAMILY
     spm_unit_size: 4
@@ -37,7 +37,7 @@
 - name: Some income, household size of 3, gas.
   period: 2024
   input:
-    irs_gross_income: 4_001
+    dc_liheap_countable_income: 4_001
     dc_liheap_heating_type: GAS
     heating_expense_person: 1_400
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -52,7 +52,7 @@
 - name: Legacy adapter, electricity heating uses pre_subsidy_electricity_expense.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     dc_liheap_heating_type: ELECTRICITY
     pre_subsidy_electricity_expense: 999
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -67,7 +67,7 @@
 - name: Legacy adapter, gas heating uses gas_expense.
   period: 2024
   input:
-    irs_gross_income: 4_001
+    dc_liheap_countable_income: 4_001
     dc_liheap_heating_type: GAS
     gas_expense: 1_400
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -83,7 +83,7 @@
 - name: Canonical inputs, electricity heating uses pre_subsidy_electricity_expense.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: ELECTRICITY
     pre_subsidy_electricity_expense: 999
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -98,7 +98,7 @@
 - name: Canonical inputs, natural gas heating uses gas_expense.
   period: 2024
   input:
-    irs_gross_income: 4_001
+    dc_liheap_countable_income: 4_001
     heating_type: NATURAL_GAS
     gas_expense: 1_400
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -116,7 +116,7 @@
 - name: Heat included in rent wins over a known canonical fuel.
   period: 2024
   input:
-    irs_gross_income: 2_001
+    dc_liheap_countable_income: 2_001
     heat_expense_included_in_rent: true
     heating_type: NATURAL_GAS
     gas_expense: 1_400
@@ -130,7 +130,7 @@
 - name: Known heating type with only the deprecated person-level input has no heating cost.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: ELECTRICITY
     heating_expense_person: 999
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -145,7 +145,7 @@
 - name: Canonical propane takes the oil row.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: PROPANE
     bottled_gas_expense: 2_000
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -159,7 +159,7 @@
 - name: Canonical kerosene takes the oil row, capped at the fuel oil bill.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: KEROSENE
     fuel_oil_expense: 600
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -173,7 +173,7 @@
 - name: Canonical fuel oil takes the oil row.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: FUEL_OIL
     fuel_oil_expense: 2_000
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -186,7 +186,7 @@
 - name: Canonical wood has no DC row, takes the electricity row, capped at the wood bill.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: WOOD
     wood_expense: 500
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -201,7 +201,7 @@
 - name: Canonical coal takes the electricity row.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: COAL
     coal_expense: 2_000
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -215,7 +215,7 @@
 - name: Canonical other fuel takes the electricity row, capped at the other-fuel bill.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: OTHER
     other_heating_fuel_expense: 300
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -228,7 +228,7 @@
 - name: Canonical solar takes the electricity row and reads the electricity bill.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: SOLAR
     pre_subsidy_electricity_expense: 999
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -241,7 +241,7 @@
 - name: Canonical no heating takes the electricity row with a zero heating cost.
   period: 2024
   input:
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_type: NONE
     gas_expense: 1_400
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -255,7 +255,7 @@
 - name: No heating with heat included in rent is contradictory; the heat-in-rent row still applies.
   period: 2024
   input:
-    irs_gross_income: 2_001
+    dc_liheap_countable_income: 2_001
     heating_type: NONE
     heat_expense_included_in_rent: true
     dc_liheap_housing_type: SINGLE_FAMILY
@@ -270,7 +270,7 @@
 - name: Legacy adapter, person-level total takes precedence over the per-fuel bill.
   period: 2024
   input:
-    irs_gross_income: 4_001
+    dc_liheap_countable_income: 4_001
     dc_liheap_heating_type: GAS
     heating_expense_person: 300
     gas_expense: 1_400
@@ -284,7 +284,7 @@
 - name: Legacy adapter, an explicit zero person-level input falls through to the per-fuel bill.
   period: 2024
   input:
-    irs_gross_income: 4_001
+    dc_liheap_countable_income: 4_001
     dc_liheap_heating_type: GAS
     heating_expense_person: 0
     gas_expense: 1_400
@@ -302,7 +302,6 @@
     people:
       person1:
         age: 30
-        irs_gross_income: 4_001
         heating_expense_person: 700
       person2:
         age: 28
@@ -312,6 +311,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
+        dc_liheap_countable_income: 4_001
         dc_liheap_heating_type: GAS
         dc_liheap_housing_type: SINGLE_FAMILY
     households:
@@ -325,7 +325,7 @@
 - name: Mixed vocabularies, the deprecated state override moves only the matrix row.
   period: 2024
   input:
-    irs_gross_income: 4_001
+    dc_liheap_countable_income: 4_001
     heating_type: NATURAL_GAS
     dc_liheap_heating_type: OIL
     gas_expense: 1_400
@@ -612,7 +612,7 @@
   input:
     state_code: DC
     age: 40
-    irs_gross_income: 0
+    dc_liheap_countable_income: 0
     heating_expense_person: 2_000
   output:
     # Multi-family electricity, level 1, size 1: min(904, 2_000) = 904.
@@ -624,7 +624,7 @@
   input:
     state_code: [DC, DC]
     age: [40, 40]
-    irs_gross_income: [0, 0]
+    dc_liheap_countable_income: [0, 0]
     heating_expense_person: [2_000, 2_000]
   output:
     # Each household receives min(904, 2_000) = 904, as it does alone.
@@ -635,7 +635,7 @@
   input:
     state_code: [DC, NY, IL]
     age: [40, 40, 40]
-    irs_gross_income: [0, 0, 0]
+    dc_liheap_countable_income: [0, 0, 0]
     heating_expense_person: [2_000, 2_000, 2_000]
   output:
     # DC receives min(904, 2_000) = 904; the state mask zeroes NY and IL.
@@ -660,8 +660,9 @@
   input:
     state_code: DC
     age: 40
-    irs_gross_income: 100_000
+    dc_liheap_countable_income: 100_000
     heating_expense_person: 2_000
+    snap: 0
   output:
     # The eligibility mask zeroes the payment despite the level 10 matrix row.
     dc_liheap_income_level: 10
@@ -673,8 +674,9 @@
   input:
     state_code: [DC, NY]
     age: [40, 40]
-    irs_gross_income: [100_000, 0]
+    dc_liheap_countable_income: [100_000, 0]
     heating_expense_person: [2_000, 2_000]
+    snap: [0, 0]
   output:
     # Neither household qualifies for DC LIHEAP, so both payments remain zero.
     dc_liheap_income_level: [10, 0]
@@ -729,7 +731,7 @@
   period: 2027
   input:
     state_code: [DC, DC, DC]
-    irs_gross_income: [30_000, 30_001, 36_000]
+    dc_liheap_countable_income: [30_000, 30_001, 36_000]
     spm_unit_size: [4, 4, 4]
     dc_liheap_housing_type: [SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY]
     heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]

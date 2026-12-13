@@ -40,6 +40,34 @@
   output:
     ok_tanf_eligible: false
 
+- name: Enrollment cannot make an empty assistance unit eligible
+  period: 2026-01
+  input:
+    people:
+      child:
+        age: 10
+        ok_ssp: 20
+      caregiver:
+        age: 60
+    spm_units:
+      family:
+        members: [child]
+        is_tanf_enrolled: true
+      nonapplicant:
+        members: [caregiver]
+    households:
+      home:
+        members: [child, caregiver]
+        state_code: OK
+  output:
+    spm_units:
+      family:
+        # OAC 340:10-3-57(a) excludes the SSP recipient, leaving 1 - 1 = 0 members.
+        # https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564
+        ok_tanf_eligible: false
+        # An ineligible unit receives $0.
+        ok_tanf: 0
+
 - name: Ineligible - income exceeds limit
   period: 2024-01
   input:
@@ -117,3 +145,147 @@
         state_code: OK
   output:
     ok_tanf_eligible: false
+
+- name: Sole part-time secondary student at age 18 is not eligible
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: 18
+        is_pregnant: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        tanf_gross_unearned_income: 120
+      caregiver: {age: 60}
+    spm_units:
+      applicant: {members: [student], is_tanf_enrolled: false}
+      nonapplicant: {members: [caregiver]}
+    households:
+      home: {members: [student, caregiver], state_code: OK}
+  output:
+    spm_units:
+      applicant:
+        # State Plan p. 5: the age extension requires full-time attendance.
+        # https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=5
+        # $120 passes the $398 * 1.85 = $736.30 gross test and $180 IX-A
+        # net test, but 0 qualifying children or pregnant members means
+        # no eligibility and no $180 - $120 = $60 grant.
+        ok_tanf_income_eligible: true
+        ok_tanf_eligible: false
+        ok_tanf: 0
+
+- name: Sole full-time secondary student at age 18 meets child age rule
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        tanf_gross_unearned_income: 80
+      caregiver: {age: 60}
+    spm_units:
+      applicant: {members: [student], is_tanf_enrolled: false}
+      nonapplicant: {members: [caregiver]}
+    households:
+      home: {members: [student, caregiver], state_code: OK}
+  output:
+    spm_units:
+      applicant:
+        # State Plan pp. 5 and 26: 18 < 19 and full-time secondary attendance
+        # qualifies. $80 < $193 * 1.85 = $357.05 and $80 < $104.
+        ok_tanf_eligible: true
+        # IX-B: $104 - $80 = $24 (at least the $10 minimum).
+        ok_tanf: 24
+
+- name: Pregnant part-time secondary student at age 18 remains eligible
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: 18
+        is_pregnant: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+        tanf_gross_unearned_income: 120
+      caregiver: {age: 60}
+    spm_units:
+      applicant: {members: [student], is_tanf_enrolled: false}
+      nonapplicant: {members: [caregiver]}
+    households:
+      home: {members: [student, caregiver], state_code: OK}
+  output:
+    spm_units:
+      applicant:
+        # State Plan p. 6 extends TANF to pregnant women with no other
+        # children. $120 < $736.30 gross cutoff and $120 < $180.
+        ok_tanf_eligible: true
+        # IX-A: $180 - $120 = $60.
+        ok_tanf: 60
+
+- name: Excluded citizen parent cannot qualify undocumented children
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 67
+        ssi: 500
+        ok_ssp: 0
+        taxable_pension_income: 3600
+        immigration_status: CITIZEN
+      older: {age: 10, immigration_status: UNDOCUMENTED}
+      younger: {age: 8, immigration_status: UNDOCUMENTED}
+    spm_units:
+      family: {members: [parent, older, younger], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, older, younger], state_code: OK}
+  output:
+    # SSI excludes the parent's $3600 / 12 = $300 monthly pension.
+    ok_tanf_countable_income: 0
+    # OAC 340:10-15-1(a): neither of the 2 included children is a citizen
+    # or qualified noncitizen. The excluded parent cannot satisfy this gate.
+    # https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=567
+    # $0 < $205 IX-B standard, but 0 qualified included members = ineligible.
+    ok_tanf_eligible: false
+    # No grant (otherwise $205 - $0 = $205).
+    ok_tanf: 0
+
+- name: Explicit negative demographic eligibility remains effective
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN}
+      child: {age: 8, immigration_status: CITIZEN}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_demographic_tanf_eligible: false
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: OK}
+  output:
+    # Schedule IX-A: $0 < $499 * 1.85 = $923.15 gross and $0 < $225 net.
+    # https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    # The explicit demographic denial yields $0 instead of $225 - $0.
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Explicit positive demographic eligibility remains effective
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, is_pregnant: false}
+    spm_units:
+      family:
+        members: [adult]
+        is_demographic_tanf_eligible: true
+        is_tanf_enrolled: false
+    households:
+      home: {members: [adult], state_code: OK}
+  output:
+    # The unit input supplies demographic eligibility in this contract case.
+    # Schedule IX-A: $0 < $398 * 1.85 = $736.30 gross and $0 < $180 net.
+    # https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+    ok_tanf_eligible: true
+    # Grant = $180 - $0 = $180.
+    ok_tanf: 180

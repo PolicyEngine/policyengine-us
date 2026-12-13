@@ -1,0 +1,70 @@
+- name: Oklahoma limits property taxes to the phased federal SALT cap
+  period: 2025
+  input:
+    state_code: OK
+    filing_status: SINGLE
+    adjusted_gross_income: 600_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 20_000
+  output:
+    # Federal cap: max(40,000 - 0.30 * 100,000, 10,000) = 10,000.
+    capped_property_taxes: 10_000
+    # Charity is exempt from Oklahoma's $17,000 itemized deduction limit.
+    # 40,000 + min(10,000, 17,000) = 50,000, rather than 57,000.
+    ok_itemized_deductions: 50_000
+
+- name: Oklahoma leaves property taxes below the federal cap unchanged
+  period: 2025
+  input:
+    state_code: OK
+    filing_status: SINGLE
+    adjusted_gross_income: 450_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 12_000
+  output:
+    # No phase-down: min(12,000, 40,000) = 12,000.
+    capped_property_taxes: 12_000
+    # 40,000 + min(12,000, 17,000) = 52,000.
+    ok_itemized_deductions: 52_000
+
+- name: Oklahoma retains the 2024 federal property tax cap
+  period: 2024
+  input:
+    state_code: OK
+    filing_status: SINGLE
+    adjusted_gross_income: 600_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 20_000
+  output:
+    # min(20,000, 10,000) = 10,000 before the phase-down.
+    capped_property_taxes: 10_000
+    # 40,000 + min(10,000, 17,000) = 50,000.
+    ok_itemized_deductions: 50_000
+
+- name: Oklahoma applies a partial SALT phase-down in 2026
+  period: 2026
+  input:
+    state_code: OK
+    filing_status: SINGLE
+    adjusted_gross_income: 590_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 20_000
+  output:
+    # 40,400 - 0.30 * (590,000 - 505,000) = 14,900.
+    capped_property_taxes: 14_900
+    # 40,000 + min(14,900, 17,000) = 54,900.
+    ok_itemized_deductions: 54_900
+
+- name: Oklahoma uses the reduced SALT cap for a separate filer
+  period: 2026
+  input:
+    state_code: OK
+    filing_status: SEPARATE
+    adjusted_gross_income: 300_000
+    charitable_deduction: 40_000
+    real_estate_taxes: 20_000
+  output:
+    # 20,200 - 0.15 * (300,000 - 252,500) = 13,075.
+    capped_property_taxes: 13_075
+    # 40,000 + min(13,075, 17,000) = 53,075.
+    ok_itemized_deductions: 53_075

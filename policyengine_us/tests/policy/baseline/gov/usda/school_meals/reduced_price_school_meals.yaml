@@ -71,6 +71,8 @@
   period: 2021
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -86,6 +88,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: false
     state_code: MD
     school_meal_fpg_ratio: 1.8
     meets_school_meal_categorical_eligibility: false
@@ -101,6 +105,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]

@@ -1,0 +1,162 @@
+- name: Case 1, adjusted gross income plus the head's and spouse's untaxed income minus education credits.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        traditional_ira_deduction: 2_000
+        self_employed_pension_contribution_ald_person: 1_000
+        tax_exempt_interest_income: 500
+        tax_exempt_ira_distributions: 1_500
+        tax_exempt_pension_income: 3_000
+      person2:
+        age: 44
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        tax_exempt_interest_income: 250
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        adjusted_gross_income: 60_000
+        section_911_excluded_income: 0
+        foreign_housing_deduction: 0
+        education_tax_credits: 1_000
+        refundable_american_opportunity_credit: 400
+  output:
+    # 60,000 + 2,000 + 1,000 + 500 + 1,500 + 3,000 + 250 - 1,000 - 400
+    pell_grant_primary_income: 66_850
+
+- name: Case 2, a dependent's untaxed income is not part of the parents' income.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        tax_exempt_interest_income: 1_000
+      person2:
+        age: 19
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        tax_exempt_interest_income: 700
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        adjusted_gross_income: 40_000
+        section_911_excluded_income: 0
+        foreign_housing_deduction: 0
+        education_tax_credits: 0
+        refundable_american_opportunity_credit: 0
+  output:
+    # 40,000 + 1,000; the dependent's 700 stays out.
+    pell_grant_primary_income: 41_000
+
+- name: Case 3, the foreign earned income exclusion counts without the foreign housing deduction.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 30_000
+        section_911_excluded_income: 12_000
+        foreign_housing_deduction: 2_000
+        education_tax_credits: 0
+        refundable_american_opportunity_credit: 0
+  output:
+    # 30,000 + (12,000 - 2,000)
+    pell_grant_primary_income: 40_000
+
+- name: Case 4, a negative Form 2555 line 45 counts as its absolute value.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 20_000
+        section_911_excluded_income: -1_500
+        foreign_housing_deduction: 0
+        education_tax_credits: 0
+        refundable_american_opportunity_credit: 0
+  output:
+    # 20,000 + |-1,500|
+    pell_grant_primary_income: 21_500
+
+- name: Case 5, total income can be negative.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        tax_exempt_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: -10_000
+        section_911_excluded_income: 0
+        foreign_housing_deduction: 0
+        education_tax_credits: 0
+        refundable_american_opportunity_credit: 0
+  output:
+    # -10,000 + 2,000
+    pell_grant_primary_income: -8_000
+
+- name: Case 6, the first Student Aid Index award year computes total income.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        tax_exempt_pension_income: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 25_000
+        section_911_excluded_income: 0
+        foreign_housing_deduction: 0
+        education_tax_credits: 1_500
+        refundable_american_opportunity_credit: 1_000
+  output:
+    # 25,000 + 4,000 - 1,500 - 1,000
+    pell_grant_primary_income: 26_500
+
+- name: Case 7, total income stays an input before the Student Aid Index applies.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        tax_exempt_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        adjusted_gross_income: 50_000
+  output:
+    pell_grant_primary_income: 0
