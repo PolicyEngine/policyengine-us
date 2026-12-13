@@ -46,7 +46,8 @@ metadata. It is never divided by population, and nothing may uprate by it:
   or dataset column that uprates by a national total whose per-capita sibling
   carries the marker, or by a series derived from a total that, or whose
   per-capita sibling, carries the marker, before the refresh replaces that
-  sibling or divides a marked total by population;
+  sibling or divides a marked total by population. Rebuilding existing
+  series checks them even when no variable reads them;
 - deriving a reform system from a default system whose built per-capita
   sibling has since been marked itself raises (``derive_reform_system``),
   since derivation removes or restores that sibling before the check; a
@@ -54,12 +55,12 @@ metadata. It is never divided by population, and nothing may uprate by it:
   rebuild checks it against what the reformed system uprates by;
 - a reform applied after the build that the check rejects raises
   ``ScoringOnlyUpratingError``; as with any reform that raises, core keeps
-  what its modifier wrote and the simulation is not refreshed, so build a
-  new one (``CountryTaxBenefitSystem.modify_parameters``);
+  what its modifier wrote, so build a new simulation;
 - and dataset extension rejects a column that uprates by it, or by a
   national total whose per-capita sibling is marked.
 """
 
+import copyreg
 import math
 
 from policyengine_core.parameters import Parameter
@@ -193,6 +194,23 @@ def check_no_scoring_only_uprating(parameters, uses: dict) -> None:
     )
 
 
+def _check_derived_series_rebuilds(parameters, series) -> None:
+    """Check even unreferenced derived series before a refresh changes them.
+
+    Each refresh rebuilds the sibling of the total named in ``derived_from``,
+    regardless of where a copy of an earlier series now sits. Check both
+    that sibling and the original path so neither marker is lost on refresh.
+    """
+    uses = {}
+    for path, node in series.items():
+        uses[f"Derived series {path}"] = path
+        total = node.metadata[DERIVED_FROM]
+        sibling = per_capita_path(total)
+        if sibling != path:
+            uses[f"Derived series {path} (derived from {total})"] = sibling
+    check_no_scoring_only_uprating(parameters, uses)
+
+
 def _is_unclassified_calibration_path(path: str | None) -> bool:
     """A ``calibration`` path this module cannot classify: not a national
     total, not already a per-person rate, not the population series."""
@@ -214,12 +232,29 @@ def _find(parameters, path: str):
     return node
 
 
-def _per_capita_values(total: Parameter, population: Parameter) -> dict[str, float]:
+def _per_capita_value(total_value, population_value) -> float | None:
+    """Total over population, or None where either is undefined.
+
+    A None total (a reform can end a series with ``None``), a None population
+    or a zero population leaves the per-capita series undefined at that
+    instant. Holding the previous value instead would let an input keep
+    growing on a series that no longer exists.
+    """
+    if total_value is None or not population_value:
+        return None
+    return total_value / population_value
+
+
+def _per_capita_values(
+    total: Parameter, population: Parameter
+) -> dict[str, float | None]:
     """Total divided by population at every instant either series changes.
 
     Instants are limited to the span the total covers. After its last value
     the total is flat only because the projection ends, so the per-capita
     series is held flat there too and amounts per record stop changing.
+    Where the total or population is undefined, so is the series
+    (``_per_capita_value``).
     """
     total_instants = [entry.instant_str for entry in total.values_list]
     first, last = min(total_instants), max(total_instants)
@@ -228,17 +263,45 @@ def _per_capita_values(total: Parameter, population: Parameter) -> dict[str, flo
         for entry in population.values_list
         if first <= entry.instant_str <= last
     }
-    values = {}
-    for instant_str in sorted(instants):
-        total_value = total(instant_str)
-        population_value = population(instant_str)
-        if total_value is None or not population_value:
-            continue
-        values[instant_str] = total_value / population_value
-    return values
+    return {
+        instant_str: _per_capita_value(total(instant_str), population(instant_str))
+        for instant_str in sorted(instants)
+    }
 
 
-def _add_per_capita_parameter(parameters, path: str) -> None:
+def _series_values(series: Parameter) -> dict[str, float | None]:
+    return {entry.instant_str: entry.value for entry in series.values_list}
+
+
+def _series_metadata(total_path: str, total: Parameter) -> dict[str, str]:
+    """The unit and label a series derived from ``total`` carries."""
+    name = total_path.rpartition(".")[2]
+    return {
+        "unit": total.metadata.get("unit", "currency-USD"),
+        "label": f"{total.metadata.get('label', name)} per capita",
+    }
+
+
+def _series_is_current(
+    series: Parameter, total_path: str, total: Parameter, population: Parameter
+) -> bool:
+    """Whether ``series`` holds what ``total`` over ``population`` gives: its
+    values, unit and label."""
+    return _series_values(series) == _per_capita_values(total, population) and all(
+        series.metadata.get(key) == value
+        for key, value in _series_metadata(total_path, total).items()
+    )
+
+
+def _add_per_capita_parameter(
+    parameters, path: str, keep_unchanged: bool = False
+) -> bool:
+    """Build or refresh ``<path>_per_capita``; return whether the tree changed.
+
+    With ``keep_unchanged``, a series that already holds the values its total
+    and population give is left in place, so a reform that changes neither
+    keeps every node, and the at-instant caches above it, as they were.
+    """
     total = _find(parameters, path)
     population = _find(parameters, POPULATION_PATH)
     if total is None or population is None:
@@ -256,7 +319,13 @@ def _add_per_capita_parameter(parameters, path: str) -> None:
             f"{path}. Rename one of them; PolicyEngine derives "
             f"<national total>{PER_CAPITA_SUFFIX} series itself."
         )
-    label = total.metadata.get("label", name)
+    if (
+        keep_unchanged
+        and existing is not None
+        and _series_is_current(existing, path, total, population)
+    ):
+        return False
+    metadata = _series_metadata(path, total)
     sibling = Parameter(
         per_capita_path(path),
         {
@@ -266,8 +335,8 @@ def _add_per_capita_parameter(parameters, path: str) -> None:
                 "it to uprate dollar inputs."
             ),
             "metadata": {
-                "unit": total.metadata.get("unit", "currency-USD"),
-                "label": f"{label} per capita",
+                "unit": metadata["unit"],
+                "label": metadata["label"],
                 "economy": False,
                 "household": False,
                 DERIVED_FROM: path,
@@ -280,6 +349,7 @@ def _add_per_capita_parameter(parameters, path: str) -> None:
     parent.add_child(sibling_name, sibling)
     # ``add_child`` leaves at-instant views built earlier without the child.
     parent.clear_parent_cache()
+    return True
 
 
 def _uprating_reference(parameter) -> str | None:
@@ -375,20 +445,44 @@ def add_per_capita_parameters_for_parameter_uprating(parameters) -> None:
         _add_per_capita_parameter(parameters, total_path)
 
 
-def add_per_capita_uprating(system) -> None:
+def add_per_capita_uprating(
+    system, keep_unchanged: bool = True, add_missing: bool = True, replaced=None
+) -> bool:
     """Point every input variable that uprates by a national total at its
     per-capita sibling, building or refreshing the sibling parameters.
 
-    Runs at the end of system init and again after every parameter reform, so
-    a reform to a national total or to the population series reaches the
-    series the variables uprate by.
+    Runs at the end of system init and again after every reform a
+    ``CountryTaxBenefitSystem`` or a simulation applies, so a reform to a
+    national total or to the population series reaches the series the
+    variables uprate by. Returns whether any series was added or replaced.
+
+    A series whose total and population are unchanged is left in place unless
+    ``keep_unchanged`` is false. Construction passes false: it replaces every
+    series it finds, and ``derive_reform_system`` undoes exactly those
+    replacements.
+
+    With ``add_missing`` false, only series already in the tree are refreshed,
+    and an input on a total with no series keeps the total. A built system
+    passes false: a simulation's branches share its variables but may read
+    other trees, so a series added to one tree would leave an input the
+    others read pointing at a series they lack.
+
+    Either way, a series a variable already reads is rebuilt where the tree
+    lacks it (``series_read_but_missing``): a reform that replaces the tree,
+    such as core's ``Reform.modify_parameters``, which installs a copy of its
+    baseline's tree, would otherwise leave that variable unable to uprate.
+
+    ``replaced`` is the tree a reform put this one in place of, if any. Each
+    series it held is rebuilt where this tree lacks it (``series_dropped``),
+    whether or not a variable reads it now: a simulation's branches share its
+    variables but can hold other trees, so an input that a later reform points
+    at the series on one tree reads it on every tree.
     """
     from policyengine_us.data.economic_assumptions import (
         MICRODATA_UPRATING_OVERRIDES,
     )
 
-    in_use = [variable.uprating for variable in system.variables.values()]
-    in_use += list(MICRODATA_UPRATING_OVERRIDES.values())
+    parameters = system.parameters
     uses = {
         **{
             f"Variable {name}": variable.uprating
@@ -400,21 +494,27 @@ def add_per_capita_uprating(system) -> None:
             for column, path in MICRODATA_UPRATING_OVERRIDES.items()
         },
     }
+    in_use = list(uses.values())
     # A national total resolves to its ``_per_capita`` sibling, and a series
     # derived earlier is refreshed from the total its ``derived_from`` names,
     # which replaces that total's sibling wherever the series itself sits. A
     # sibling built earlier may carry the marker, which the refresh below
     # would drop, so check every sibling the refresh replaces too.
+    referenced_totals = set()
     for user, path in list(uses.items()):
-        if is_national_total_path(path, system.parameters):
+        if is_national_total_path(path, parameters):
             uses[f"{user} (through {path})"] = per_capita_path(path)
-        node = _find(system.parameters, path) if path else None
+        node = _find(parameters, path) if path else None
         derived_from = getattr(node, "metadata", {}).get(DERIVED_FROM)
-        if derived_from and per_capita_path(derived_from) != path:
-            uses[f"{user} (derived from {derived_from})"] = per_capita_path(
-                derived_from
-            )
-    check_no_scoring_only_uprating(system.parameters, uses)
+        if derived_from:
+            referenced_totals.add(derived_from)
+            if per_capita_path(derived_from) != path:
+                uses[f"{user} (derived from {derived_from})"] = per_capita_path(
+                    derived_from
+                )
+    check_no_scoring_only_uprating(parameters, uses)
+    existing_series = derived_per_capita_series(parameters)
+    _check_derived_series_rebuilds(parameters, existing_series)
     unclassified = sorted({p for p in in_use if _is_unclassified_calibration_path(p)})
     if unclassified:
         raise ValueError(
@@ -424,27 +524,323 @@ def add_per_capita_uprating(system) -> None:
             "wrong, so add the family explicitly if it is a national total."
         )
 
-    totals = {
-        path for path in in_use if is_national_total_path(path, system.parameters)
-    }
+    totals = {path for path in in_use if is_national_total_path(path, parameters)}
+    # Readers may name a copy of a derived series grafted outside the national
+    # total families. Keep the refresh of the total named by such readers.
+    totals.update(referenced_totals)
     # Series derived earlier, by a previous call or for parameter uprating:
-    # refresh them from their totals.
-    for path in in_use:
-        parameter = _find(system.parameters, path) if path else None
-        derived_from = getattr(parameter, "metadata", {}).get(DERIVED_FROM)
-        if derived_from:
-            totals.add(derived_from)
+    # refresh them from their totals, whether or not a variable still uprates
+    # by them, since a formula can read one directly.
+    totals.update(series.metadata[DERIVED_FROM] for series in existing_series.values())
+    if not add_missing:
+        totals = {path for path in totals if derived_series_path(parameters, path)}
+    # A series a variable already reads is not a new one: put it back where a
+    # reform left the tree without it. Every system sharing the variable
+    # needs it already, so no reader gains a dependency.
+    totals |= series_read_but_missing(in_use, parameters)
+    if replaced is not None:
+        totals |= series_dropped(replaced, parameters)
+    changed = False
     for path in sorted(totals):
-        _add_per_capita_parameter(system.parameters, path)
-    for variable in system.variables.values():
-        # A reform can replace an input with a computed variable, which inherits
-        # the input's uprating. Assigning it would count as declaring uprating
-        # on a computed variable, which core rejects. The inherited path is read
-        # only in a period the variable has no formula for.
-        if variable.is_input_variable() and is_national_total_path(
-            variable.uprating, system.parameters
+        changed |= _add_per_capita_parameter(
+            parameters, path, keep_unchanged=keep_unchanged
+        )
+    for name, series in per_capita_targets(system.variables, parameters).items():
+        system.variables[name].uprating = series
+    return changed
+
+
+def total_uprated_inputs(variables, parameters=None) -> dict[str, str]:
+    """The input variables that uprate by a national total, with that total.
+
+    A reform can replace an input with a computed variable, which inherits the
+    input's uprating. Assigning it would count as declaring uprating on a
+    computed variable, which core rejects, so only inputs are listed. The
+    inherited path is read only in a period the variable has no formula for.
+    A series marked for scoring is not a national total, so a caller checking
+    a supplied core system can leave its rejection to the calculation check.
+    """
+    return {
+        name: variable.uprating
+        for name, variable in variables.items()
+        if is_national_total_path(variable.uprating, parameters)
+        and variable.is_input_variable()
+    }
+
+
+def per_capita_targets(variables, parameters) -> dict[str, str]:
+    """The inputs that uprate by a national total whose derived per-capita
+    series is in ``parameters``, with the path of that series.
+
+    A node at ``<total>_per_capita`` that this module did not derive from the
+    total is not a target: building over it is refused
+    (``_add_per_capita_parameter``).
+    """
+    targets = {}
+    for name, total in total_uprated_inputs(variables, parameters).items():
+        series = derived_series_path(parameters, total)
+        if series is not None:
+            targets[name] = series
+    return targets
+
+
+def derived_series_path(parameters, total: str) -> str | None:
+    """The path of the per-capita series this module derived from ``total``,
+    if ``parameters`` holds one and neither it nor its total is marked for
+    scoring, or None."""
+    path = per_capita_path(total)
+    if is_scoring_only_path(parameters, path):
+        return None
+    series = _find(parameters, path)
+    if series is not None and series.metadata.get(DERIVED_FROM) == total:
+        return path
+    return None
+
+
+def series_read_but_missing(paths, parameters) -> set[str]:
+    """The national totals whose derived series one of ``paths`` names but
+    ``parameters`` lacks, where the tree holds the total and the population.
+
+    A variable pointed at ``<total>_per_capita`` reads that node in every
+    tree a system sharing the variable holds. A reform can replace a tree
+    with one that lacks it: core's ``Reform.modify_parameters`` installs a
+    deep copy of the reform's baseline tree, which, for a supplied core
+    ``Reform`` instance, lacks the series construction built on a private
+    copy (``refresh_stale_per_capita_series``).
+    """
+    totals = set()
+    if _find(parameters, POPULATION_PATH) is None:
+        return totals
+    for path in paths:
+        if not path or not path.endswith(PER_CAPITA_SUFFIX):
+            continue
+        total = path[: -len(PER_CAPITA_SUFFIX)]
+        if (
+            is_national_total_path(total, parameters)
+            and _find(parameters, path) is None
+            and _find(parameters, total) is not None
         ):
-            variable.uprating = per_capita_path(variable.uprating)
+            totals.add(total)
+    return totals
+
+
+def series_dropped(replaced, parameters) -> set[str]:
+    """The national totals whose derived series ``replaced`` held but
+    ``parameters``, a tree a reform put in its place, lacks, where
+    ``parameters`` holds the total and the population.
+
+    A node at the series path that this module did not derive is not
+    counted: the path is not missing.
+    """
+    return series_read_but_missing(
+        (
+            per_capita_path(series.metadata[DERIVED_FROM])
+            for series in derived_per_capita_series(replaced).values()
+        ),
+        parameters,
+    )
+
+
+class DerivedSeriesWriteError(ValueError):
+    """A reform wrote to a series this module derives from a national total.
+
+    The series are rebuilt from their totals after every reform, so a value a
+    reform set on one would be replaced without notice.
+    """
+
+    def __init__(self, written: dict[str, str]):
+        self.written = dict(written)
+        super().__init__(
+            f"A reform set {sorted(written)}, which PolicyEngine derives from "
+            f"{sorted(set(written.values()))} over population and rebuilds after "
+            "every reform. Reform the national total instead."
+        )
+
+    def __reduce__(self):
+        # Rebuild without ``__init__``, from the ``args`` and attributes the
+        # error holds now: ``args`` holds the message and ``__dict__`` the
+        # series in ``written``, so pickle and ``copy`` keep both as they are,
+        # even after either was changed.
+        return copyreg.__newobj__, (type(self), *self.args), self.__dict__
+
+
+def marked_per_capita_series(parameters) -> dict[str, str]:
+    """The derived series ``Parameter.update`` marked modified, each with its
+    total. The series this module builds are never marked."""
+    return {
+        path: series.metadata[DERIVED_FROM]
+        for path, series in sorted(derived_per_capita_series(parameters).items())
+        if getattr(series, "modified", False)
+    }
+
+
+def newly_marked_per_capita_series(parameters, earlier) -> dict[str, str]:
+    """The derived series ``Parameter.update`` marked modified that were not
+    marked in ``earlier`` (a mapping from path to series), each with its
+    total."""
+    return {
+        path: total
+        for path, total in marked_per_capita_series(parameters).items()
+        if not getattr(earlier.get(path), "modified", False)
+    }
+
+
+def refuse_direct_writes(parameters) -> None:
+    """Raise if ``Parameter.update`` marked a derived series modified.
+
+    Used for a supplied system: core builds a ``Reform`` instance before
+    policyengine-us sees it. A mark is found whatever the value; the
+    instance's other writes are found by comparing its series with those of
+    the system it was built from (``refuse_supplied_instance_writes``).
+    """
+    written = marked_per_capita_series(parameters)
+    if written:
+        raise DerivedSeriesWriteError(written)
+
+
+def _reform_dictionaries(reform):
+    """The parameter dictionaries ``reform`` applies: itself if it is one, the
+    one a ``Reform.from_dict`` class holds, and each tuple member's."""
+    if isinstance(reform, tuple):
+        for member in reform:
+            yield from _reform_dictionaries(member)
+    elif isinstance(reform, dict):
+        yield reform
+    elif isinstance(getattr(reform, "parameter_values", None), dict):
+        yield reform.parameter_values
+
+
+def refuse_series_keys(parameters, reform) -> None:
+    """Raise, before any of ``reform`` applies, if a reform dictionary in it
+    names a series derived in ``parameters``."""
+    written = {}
+    for values in _reform_dictionaries(reform):
+        for key in values:
+            node = _find(parameters, str(key))
+            total = getattr(node, "metadata", {}).get(DERIVED_FROM)
+            if total:
+                written[str(key)] = total
+    if written:
+        raise DerivedSeriesWriteError(written)
+
+
+def per_capita_series_state(parameters) -> dict[str, Parameter]:
+    """A copy of each derived series in ``parameters``, by path, that later
+    writes to the tree do not reach."""
+    return {
+        path: detached_copy(series)
+        for path, series in derived_per_capita_series(parameters).items()
+    }
+
+
+def _same_series(series: Parameter, other: Parameter) -> bool:
+    return _series_values(series) == _series_values(other) and all(
+        series.metadata.get(key) == other.metadata.get(key) for key in ("unit", "label")
+    )
+
+
+def displaced_per_capita_series(parameters, before) -> dict[str, str]:
+    """The paths where ``before`` held a derived series and ``parameters`` now
+    holds a node that is not a series derived from the same total, each with
+    that total.
+
+    The checks, the rebuild and the extension's freshness check all find a
+    series by its ``derived_from`` mark. A reform that removes the mark, or
+    puts an unmarked parameter at the path, would leave a value none of them
+    sees as a series. A path the reform left empty is not counted: the
+    rebuild puts back a series an input reads (``series_read_but_missing``).
+    """
+    displaced = {}
+    for path, earlier in before.items():
+        total = earlier.metadata.get(DERIVED_FROM)
+        node = _find(parameters, path)
+        if node is None:
+            continue
+        if getattr(node, "metadata", {}).get(DERIVED_FROM) != total:
+            displaced[path] = total
+    return displaced
+
+
+def written_per_capita_series(parameters, before, *also_earlier) -> dict[str, str]:
+    """The derived series in ``parameters`` a reform wrote, each with its total.
+
+    ``before`` maps each path to the series as it stood before the reform
+    (``per_capita_series_state``, or the series of a tree the reform could
+    reach only through a copy). ``also_earlier`` are other states a series
+    may have been copied from. A series was written if ``before`` held it, it
+    matches none of those states, and it no longer holds its total over
+    population. A reform to a total or to population leaves the series as
+    they were until they are rebuilt, and a series that holds its total over
+    population loses nothing when it is rebuilt. A path ``before`` held that
+    now holds a node without the series' mark was written too
+    (``displaced_per_capita_series``), whatever its values.
+    """
+    population = _find(parameters, POPULATION_PATH)
+    written = displaced_per_capita_series(parameters, before)
+    for path, series in derived_per_capita_series(parameters).items():
+        if path not in before or path in written:
+            continue
+        if any(
+            path in state and _same_series(series, state[path])
+            for state in (before, *also_earlier)
+        ):
+            continue
+        total_path = series.metadata[DERIVED_FROM]
+        total = _find(parameters, total_path)
+        if (
+            total is not None
+            and population is not None
+            and _series_is_current(series, total_path, total, population)
+        ):
+            continue
+        written[path] = total_path
+    return written
+
+
+def refresh_existing_per_capita_series(parameters) -> bool:
+    """Rebuild each derived series already in ``parameters`` from its total
+    over population, leaving a current one in place. Adds no series and
+    touches no variable. Returns whether any series was replaced.
+
+    Construction calls this after each reform it applies, as core's
+    application of the reform after construction does through
+    ``refresh_per_capita_series_after_reform``, so a reform, or a later member
+    of a tuple, that reads a series after another reforms its total reads the
+    same values on every application.
+    """
+    changed = False
+    existing_series = derived_per_capita_series(parameters)
+    _check_derived_series_rebuilds(parameters, existing_series)
+    for series in existing_series.values():
+        changed |= _add_per_capita_parameter(
+            parameters, series.metadata[DERIVED_FROM], keep_unchanged=True
+        )
+    return changed
+
+
+def stale_per_capita_series(parameters) -> list[str]:
+    """The derived series that no longer equal their total over population,
+    in values, unit or label (``_series_is_current``).
+
+    Core builds a ``Reform`` instance (``Reform.from_dict(...)(system)``, or
+    the YAML test runner's inline reforms) by writing to a cloned tree without
+    running any policyengine-us code, so the series in that tree keep the
+    values derived before the reform.
+    """
+    population = _find(parameters, POPULATION_PATH)
+    stale = []
+    for path, series in sorted(derived_per_capita_series(parameters).items()):
+        total_path = series.metadata[DERIVED_FROM]
+        total = _find(parameters, total_path)
+        if (
+            is_scoring_only_path(parameters, path)
+            or is_scoring_only_path(parameters, per_capita_path(total_path))
+            or total is None
+            or population is None
+            or not _series_is_current(series, total_path, total, population)
+        ):
+            stale.append(path)
+    return stale
 
 
 def derived_per_capita_series(parameters) -> dict[str, Parameter]:
@@ -545,20 +941,31 @@ def check_per_capita_series_is_current(parameters, total_path: str, period: str)
     derived = _find(parameters, per_capita_path(total_path))
     if total is None or population is None or derived is None:
         return
-    total_value, population_value = total(period), population(period)
-    if total_value is None or not population_value:
+    # After the total's last value the series holds the value it had there
+    # (``_per_capita_values``), so a total that a reform ends early, such as
+    # ``{total: {"2026-01-01": v}}``, is compared at that last instant.
+    last = max(entry.instant_str for entry in total.values_list)
+    at = min(str(period), last)
+    expected = _per_capita_value(total(at), population(at))
+    actual = derived(period)
+    if expected is None and actual is None:
         return
-    expected = total_value / population_value
-    if not math.isclose(derived(period), expected, rel_tol=1e-9):
+    if (
+        expected is None
+        or actual is None
+        or not math.isclose(actual, expected, rel_tol=1e-9)
+    ):
         raise ValueError(
             f"{per_capita_path(total_path)} is out of date at {period}: "
-            f"{derived(period)} against {expected}. A parameter changed "
-            "outside modify_parameters; call add_per_capita_uprating(system)."
+            f"{actual} against {expected}. A parameter changed without "
+            "policyengine-us rebuilding the series; call "
+            "add_per_capita_uprating(system)."
         )
 
 
 __all__ = [
     "DERIVED_FROM",
+    "DerivedSeriesWriteError",
     "NATIONAL_TOTAL_MARKER",
     "NATIONAL_TOTAL_PREFIXES",
     "POPULATION_PATH",
@@ -570,12 +977,26 @@ __all__ = [
     "check_no_scoring_only_uprating",
     "check_per_capita_series_is_current",
     "derived_per_capita_series",
+    "derived_series_path",
     "detached_copy",
+    "displaced_per_capita_series",
     "is_national_total_path",
     "is_scoring_only_path",
+    "marked_per_capita_series",
     "per_capita_nodes_unchanged",
+    "refuse_direct_writes",
     "per_capita_path",
+    "newly_marked_per_capita_series",
+    "per_capita_series_state",
+    "refresh_existing_per_capita_series",
+    "refuse_series_keys",
     "remove_per_capita_series",
     "restore_child_order",
+    "per_capita_targets",
     "restore_per_capita_series",
+    "series_dropped",
+    "series_read_but_missing",
+    "stale_per_capita_series",
+    "total_uprated_inputs",
+    "written_per_capita_series",
 ]

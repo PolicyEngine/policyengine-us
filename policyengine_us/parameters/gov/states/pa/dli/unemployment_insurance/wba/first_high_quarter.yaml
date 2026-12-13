@@ -1,0 +1,21 @@
+description: Pennsylvania starts its benefit table at this highest quarterly wage under the Unemployment Insurance program.
+
+values:
+  # The 2026 table's first line is "$1,688—$1,712 | $68 | $2,718", the same as
+  # the first line of the section 404(e)(1) table. Highest quarterly wages below
+  # $1,688 appear on no line. L&I: "if your High Quarter was $1688, you must
+  # have at least $2,718 total qualifying wages". The 2026 table applies to
+  # benefit years beginning on or after January 1, 2026.
+  2026-01-01: 1_688
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Pennsylvania UI first high-quarter wage
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law § 404(e)(1), 43 P.S. § 804(e)(1) (L&I 2022 reprint, not an official copy)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=136
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+    - title: PA L&I, Calculating the Weekly Benefit Rate (UC benefit guide)
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html
