@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
+    full_benefit_medicaid_enrolled,
+)
 
 
 class il_smib_categorical_eligible(Variable):
@@ -7,8 +10,8 @@ class il_smib_categorical_eligible(Variable):
     label = "Illinois SMIB categorical eligibility"
     definition_period = MONTH
     documentation = (
-        "Eligible for SMIB based on categorical eligibility: "
-        "receiving AABD, TANF, or SSI benefits."
+        "Eligible for SMIB through AABD or TANF cash assistance, "
+        "or through SSI receipt with full AABD Medicaid coverage."
     )
     reference = (
         "https://www.ilga.gov/commission/jcar/admincode/089/089001200D00700R.html",
@@ -22,7 +25,14 @@ class il_smib_categorical_eligible(Variable):
         is_aabd = person("il_aabd_eligible_person", period)
         # TANF recipient (SPM unit level, check if person is in eligible unit)
         is_tanf = person.spm_unit("il_tanf_eligible", period)
-        # 89 Ill. Adm. Code 120.70(b)(1)(C) requires SSI income,
-        # not merely SSI eligibility before the income test.
-        is_ssi = person("ssi", period) > 0
-        return is_aabd | is_tanf | is_ssi
+        # 89 Ill. Adm. Code 120.70(b)(1)(C) requires SSI in the buy-in month.
+        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # Illinois applies its 209(b) AABD criteria to the SSI Medicaid group.
+        year = period.this_year
+        category = person("medicaid_category", year)
+        categories = category.possible_values
+        aabd_category = (category == categories.SSI_RECIPIENT) | (
+            category == categories.SENIOR_OR_DISABLED
+        )
+        aabd_medicaid = aabd_category & full_benefit_medicaid_enrolled(person, year)
+        return is_aabd | is_tanf | (receives_ssi & aabd_medicaid)

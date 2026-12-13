@@ -9,8 +9,9 @@ class il_smib_eligible(Variable):
     documentation = (
         "Eligible for Illinois Supplementary Medical Insurance Benefit "
         "(SMIB) Buy-In Program. The program pays Medicare Part B premiums "
-        "for eligible individuals receiving AABD, TANF, SSI, or who qualify "
-        "as QMB/SLMB/QI under the Medicare Savings Program."
+        "for people who receive AABD or TANF cash assistance, receive SSI "
+        "with full AABD Medicaid, or qualify as QMB, SLMB or QI under the "
+        "Medicare Savings Program."
     )
     reference = (
         "https://www.ilga.gov/commission/jcar/admincode/089/089001200D00700R.html",

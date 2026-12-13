@@ -8,6 +8,11 @@ description: Wisconsin caps the monthly subsidy for full-time licensed family ch
 # payments are capped at these licensed family monthly maximums.
 # Tribal-agency rows of the table are not transcribed (PolicyEngine has no
 # tribal geography).
+# The 2022-2024 CCDF State Plan (sections 4.3.1-4.3.2) documents three
+# Milwaukee County rates effective 6/1/2022. The 2025 Market Rate Survey
+# confirms rates did not change between 2022 and the survey, and Memo 25-02
+# establishes the next increase on 10/1/2025. Historical values for the
+# other cells and periods before 6/1/2022 remain unverified.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
@@ -22,6 +27,12 @@ metadata:
       href: https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=156
     - title: Wis. Stat. § 49.155(6)
       href: https://docs.legis.wisconsin.gov/statutes/statutes/49/III/155/6
+    - title: "Wisconsin CCDF State Plan (FFY 2022-2024), amended September 2023, Sections 4.3.1-4.3.2 #page 104-106"
+      href: https://dcf.wisconsin.gov/files/wishares/ccdbg/wi-ccdf-state-plan-amendment-09-2023.pdf#page=104
+    - title: 2025 Wisconsin Child Care Market Rate Survey
+      href: https://dcf.wisconsin.gov/files/publications/pdf/5872.pdf#page=6
+    - title: Wisconsin Shares Administrator's Memo 25-02
+      href: https://dcf.wisconsin.gov/files/wishares/adminmemos/2025adminmemos/admin-memo-25-02.pdf#page=1
 
 AGE_0_THROUGH_1:
   ADAMS_COUNTY_WI:
@@ -105,6 +116,7 @@ AGE_0_THROUGH_1:
   MENOMINEE_COUNTY_WI:
     2025-10-01: 1304.44
   MILWAUKEE_COUNTY_WI:
+    2022-06-01: 1196.17
     2025-10-01: 1304.44
   MONROE_COUNTY_WI:
     2025-10-01: 1087.04
@@ -395,6 +407,7 @@ AGE_4_THROUGH_5:
   MENOMINEE_COUNTY_WI:
     2025-10-01: 1187.91
   MILWAUKEE_COUNTY_WI:
+    2022-06-01: 1039.42
     2025-10-01: 1187.91
   MONROE_COUNTY_WI:
     2025-10-01: 869.63
@@ -540,6 +553,7 @@ AGE_6_AND_OLDER:
   MENOMINEE_COUNTY_WI:
     2025-10-01: 1087.04
   MILWAUKEE_COUNTY_WI:
+    2022-06-01: 957.24
     2025-10-01: 1087.04
   MONROE_COUNTY_WI:
     2025-10-01: 869.63
