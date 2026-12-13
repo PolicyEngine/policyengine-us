@@ -1,3 +1,18 @@
+## [2.224.10] - 2026-12-13
+
+### Fixed
+
+- Restore Missouri’s October 2023 Child Care Subsidy sliding-fee bands and apply the revised bands from November 2025.
+
+
+## [2.224.9] - 2026-12-13
+
+### Fixed
+
+- Apply Connecticut’s October 2024 Medicaid medically needy income limits for individuals and couples.
+- Apply the standard 10% HUD medical expense deduction threshold from January 1, 2024.
+
+
 ## [2.224.8] - 2026-12-13
 
 ### Changed
