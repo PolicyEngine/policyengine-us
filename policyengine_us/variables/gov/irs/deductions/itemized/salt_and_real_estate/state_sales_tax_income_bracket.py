@@ -32,11 +32,15 @@ class state_sales_tax_income_bracket(Variable):
                 amount = add(tax_unit, period, [source])
             income = income + amount
         # The part of the taxpayer's Social Security that section 86 leaves
-        # out of this return's AGI.
-        nontaxable_social_security = person("social_security", period) - person(
-            "taxable_social_security", period
+        # out of this return's AGI. Section 86 runs once per return, so take
+        # its taxable amount whole and subtract only what the model allocates
+        # to a spouse who files separately. Adding each person's allocated
+        # share instead can miss a row's threshold by a rounding error.
+        social_security = tax_unit.sum(
+            where(taxpayer, person("social_security", period), 0)
         )
-        income = income + max_(
-            0, tax_unit.sum(where(taxpayer, nontaxable_social_security, 0))
-        )
+        taxable_social_security = tax_unit(
+            "tax_unit_taxable_social_security", period
+        ) - tax_unit.sum(where(taxpayer, 0, person("taxable_social_security", period)))
+        income = income + max_(0, social_security - taxable_social_security)
         return p.income_bracket.calc(income)

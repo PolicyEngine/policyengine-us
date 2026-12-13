@@ -309,3 +309,62 @@
     # share: $1,000 for the first return's two members and $500 for the
     # other. $19,400 + $1,000 = $20,400, and $19,400 + $500 = $19,900.
     state_sales_tax_income_bracket: [2, 1]
+
+- name: Joint filers' unequal Social Security reaches a row's threshold exactly, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 90_000
+        social_security_retirement: 5_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 25_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Combined income is $90,000 + $30,000 / 2 = $105,000, so section 86
+    # taxes 85% of the $30,000: $25,500. AGI is $115,500, and the untaxed
+    # $4,500 brings the total to exactly $120,000.
+    adjusted_gross_income: 115_500
+    state_sales_tax_income_bracket: 11
+
+- name: A separate spouse's tax-exempt interest leaves the filer's Social Security in the row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 19_100
+        social_security_retirement: 1_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        tax_exempt_interest_income: 8_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Whatever part of the $1,000 section 86 taxes, AGI and the untaxed rest
+    # add up to $19,100 + $1,000 = $20,100. The spouse's $8,000 stays out.
+    state_sales_tax_income_bracket: 2
