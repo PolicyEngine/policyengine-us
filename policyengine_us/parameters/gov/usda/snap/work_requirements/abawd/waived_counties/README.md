@@ -135,6 +135,14 @@ From 2026-11-01 the good-faith exemption covers all 29 areas on its own.
 The same approval supplies the retained pre-HR1 exceptions in the
 `good_faith_exemption` parameters (for example, the 56-to-64 age band).
 
+FNS has posted no approval document for Alaska's good-faith exemption: its
+FY2025-2029 time-limit page lists only Alaska's FY2025 and FY2026 area
+responses. The 2027-10-31 end date and the covered areas therefore rest on
+the Alaska Division of Public Assistance FAQ. If FNS ends the exemption early
+(7 U.S.C. 2015(o)(7)(D)(ii)), end the `ak.yaml` list and set
+`gov.states.ak.dpa.snap.work_requirements.abawd.good_faith_exemption.in_effect`
+to false from that date; before 2026-11-01, remove only the nine marked areas.
+
 The Alaska Division of Public Assistance FAQ specifies which residents
 the exemption covers. USDA's November 2026 proposed rule explains that
 good-faith exemptions can cover individuals in specified geographic

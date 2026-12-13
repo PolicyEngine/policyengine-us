@@ -57,7 +57,7 @@ class ca_cchip_eligible(Variable):
         # otherwise CCHIP-eligible; chip_category reads both variables (acyclic).
         mcap_eligible = person("is_chip_fcep_eligible_person", period)
         income_eligible = medicaid_income_eligible(
-            person, period, parameters, p.income_limit
+            person, period, parameters, p.income_limit, chip=True
         )
         has_disqualifying_coverage = person(
             "has_chip_disqualifying_health_coverage", period
