@@ -51,7 +51,8 @@ def test_varying_one_households_wages_keeps_the_other_households_wages():
                     }
                 ]
             ],
-        }
+        },
+        default_input_period=2025,
     )
 
     benefits = simulation.calculate("mi_fip", "2025-01").reshape(2, 2)
