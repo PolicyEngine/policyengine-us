@@ -192,3 +192,72 @@
   output:
     # defined_for wi_shares_eligible_child zeroes the rate.
     wi_shares_hourly_max_rate: 0
+
+- name: Milwaukee County licensed family hourly rates increase in October 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 1
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person2:
+        age: 2
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person3:
+        age: 4
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+      person4:
+        age: 6
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: LICENSED_FAMILY, 2025-09: LICENSED_FAMILY, 2025-10: LICENSED_FAMILY}
+    households:
+      household1:
+        members: [person1, person2, person3, person4]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+  output:
+    # January 2022: LFB Economic Support Programs, Attachment 4 (PDF p. 62).
+    # October 2025: DCF statewide table (PDF p. 33).
+    wi_shares_hourly_max_rate:
+      2025-01: [7.86, 7.14, 6.83, 6.29]
+      2025-09: [7.86, 7.14, 6.83, 6.29]
+      2025-10: [8.58, 8.15, 7.81, 7.15]
+
+- name: Milwaukee County certified hourly rates round to the nearest cent until October 2025, then up.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 1
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: CERTIFIED, 2025-09: CERTIFIED, 2025-10: CERTIFIED}
+      person2:
+        age: 2
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: CERTIFIED, 2025-09: CERTIFIED, 2025-10: CERTIFIED}
+      person3:
+        age: 4
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: CERTIFIED, 2025-09: CERTIFIED, 2025-10: CERTIFIED}
+      person4:
+        age: 6
+        childcare_hours_per_week: 20
+        wi_shares_provider_type: {2025-01: CERTIFIED, 2025-09: CERTIFIED, 2025-10: CERTIFIED}
+    households:
+      household1:
+        members: [person1, person2, person3, person4]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+  output:
+    # January 2022: LFB Economic Support Programs, Attachment 4 (PDF p. 62).
+    # October 2025: DCF statewide table (PDF p. 33).
+    # 90% of $6.29 is $5.661, published as $5.66. 90% of $7.15 is $6.435, published as $6.44.
+    wi_shares_hourly_max_rate:
+      2025-01: [7.07, 6.43, 6.15, 5.66]
+      2025-09: [7.07, 6.43, 6.15, 5.66]
+      2025-10: [7.73, 7.34, 7.03, 6.44]
