@@ -1,0 +1,14 @@
+description: Minnesota divides base period wages by this number of weeks to calculate average weekly wages under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 52
+
+metadata:
+  unit: week
+  period: year
+  label: Minnesota UI base period wage divisor
+  reference:
+    - title: Minnesota Statutes § 268.07, subd. 2a(a)
+      href: https://www.revisor.mn.gov/statutes/2026/cite/268.07#stat.268.07.2a
+    - title: Minnesota DEED Information Handbook (October 2026 edition)
+      href: https://mn.gov/uimn/assets/22c_tcm1068-193111.pdf#page=10

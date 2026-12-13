@@ -10,7 +10,7 @@ class ar_itemized_deductions_indiv(Variable):
     reference = (
         "https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR3_ItemizedDeduction.pdf",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR3_ItemizedDeduction.pdf#page=1",
-        "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=22",
+        # PDF pages 12, 22
         "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=12",
         "https://www.dfa.arkansas.gov/wp-content/uploads/2021_AR1000F_and_AR1000NR_Instructions.pdf#page=20",
     )
@@ -35,7 +35,8 @@ class ar_itemized_deductions_indiv(Variable):
         total_agi = head_agi + spouse_agi
 
         # AR3 rounds the primary filer's AGI share to the nearest whole percent.
-        # Infer half-up ties from DFA's dollar-rounding example (instructions p. 12).
+        # DFA does not specify percentage ties. We use half-up, consistent
+        # with its dollar-rounding example (instructions p. 12).
         has_agi = total_agi > 0
         head_share = np.zeros_like(total_agi)
         head_percent = 100 * head_agi[has_agi] / total_agi[has_agi]

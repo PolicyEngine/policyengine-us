@@ -1,0 +1,1 @@
+# Local property tax assessment

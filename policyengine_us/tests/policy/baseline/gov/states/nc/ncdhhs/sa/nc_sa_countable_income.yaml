@@ -108,3 +108,27 @@
     ssi: [44.5, 44.5]
     # 711 - 20 = 691 + SSI 44.50 = 735.50; no restoration to 994 for a couple.
     nc_sa_countable_income: [735.5, 735.5]
+
+# A benefit of $1,636 a month, the amount in Case 2. A disabled worker's
+# benefit continues at the same amount as a retirement benefit from full
+# retirement age.
+- name: Case 6, interest on savings within the resource limit is not counted.
+  # 10A NCAC 71P .0905 uses the SSI income rules of 42 U.S.C. 1382a, and
+  # 42 U.S.C. 1382a(b)(23) excludes interest from countable resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 70
+    social_security_retirement: 19_632
+    # 1,800 of savings, under the 2,000 resource limit, at 4% pays 72 a year.
+    bank_account_assets: 1_800
+    taxable_interest_income: 72
+    nc_sa_care_setting: SPECIAL_CARE_UNIT
+  output:
+    # 19,632 / 12 = 1,636; 1,636 - 20 = 1,616 > 994, so no SSI.
+    ssi: 0
+    # Counting the 6 a month of interest would give 1,622.
+    nc_sa_countable_income: 1_616
+    # 1,792 + 70 - 1,616 = 246. Counting the interest would pay 240.
+    nc_sa: 246

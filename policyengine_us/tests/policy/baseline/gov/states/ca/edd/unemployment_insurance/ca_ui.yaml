@@ -1,0 +1,86 @@
+# California UIC §§1253(d), 1276, 1281: one unpaid waiting week, a 52-week
+# benefit year, and a monetary cap of ceil(min(26 * WBA, 0.5 * BPW)).
+
+# $19,728 HQW -> $450 WBA. No unemployment weeks -> $0.
+- name: No unemployment weeks
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+    weeks_unemployed: 0
+  output:
+    ca_ui: 0
+
+# $19,728 HQW -> $450 WBA. One claimed week minus one unpaid week = 0.
+- name: Waiting week is unpaid
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+    weeks_unemployed: 1
+  output:
+    ca_ui: 0
+
+# Two claimed weeks minus one unpaid week = 1. 1 * $450 = $450.
+- name: First payable week after the waiting week
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+    weeks_unemployed: 2
+  output:
+    ca_ui: 450
+
+# MBA = $11,700; 26 claimed weeks less one unpaid week yield
+# 25 * $450 = $11,250, so the maximum benefit is not yet reached.
+- name: One week before full benefit amount is exhausted
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+    weeks_unemployed: 26
+  output:
+    ca_ui: 11_250
+
+# 27 claimed weeks less one unpaid week yield 26 * $450 = $11,700.
+- name: Exhaust full benefit amount after 27 claimed weeks
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+    weeks_unemployed: 27
+  output:
+    ca_ui: 11_700
+
+# 28 claimed weeks less one unpaid week yield $12,150 before the cap.
+# min(27 * $450, $11,700) = $11,700.
+- name: Claim exceeds maximum benefit dollars
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+    weeks_unemployed: 28
+  output:
+    ca_ui: 11_700
+
+# $19,728 HQW -> $450 WBA. Earnings of $400 yield a $100 disregard,
+# $300 countable earnings and $150 payable per week. The 51 paid weeks
+# (52 claimed minus 1 waiting) yield $7,650, below the $11,700 MBA.
+# §1281 limits dollars, not paid partial-benefit weeks to 26.
+- name: Partial benefits can continue beyond 26 paid weeks
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 19_728
+    ca_ui_base_period_wages: 50_675
+    ca_ui_gross_weekly_earnings: 400
+    weeks_unemployed: 52
+  output:
+    ca_ui_weekly_payable: 150
+    ca_ui: 7_650

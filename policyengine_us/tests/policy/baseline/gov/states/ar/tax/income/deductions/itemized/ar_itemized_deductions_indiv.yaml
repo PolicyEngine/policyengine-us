@@ -286,6 +286,50 @@
     # The primary gets 62,000 of the 100,000 pool. The spouse gets 38,000.
     ar_itemized_deductions_indiv: [62_000, 38_000]
 
+- name: Swapping the primary filer at a 62.5 percent share changes Status 4 tax
+  period: 2025
+  input:
+    people:
+      higher1:
+        age: 45
+        employment_income: 100_000
+        real_estate_taxes: 100_000
+        tax_unit_role_input: HEAD
+      lower1:
+        age: 45
+        employment_income: 60_000
+        tax_unit_role_input: SPOUSE
+      higher2:
+        age: 45
+        employment_income: 100_000
+        real_estate_taxes: 100_000
+        tax_unit_role_input: SPOUSE
+      lower2:
+        age: 45
+        employment_income: 60_000
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [higher1, lower1]
+      tax_unit2:
+        members: [higher2, lower2]
+    households:
+      household1:
+        members: [higher1, lower1]
+        state_code: AR
+      household2:
+        members: [higher2, lower2]
+        state_code: AR
+  output:
+    ar_files_separately: [true, true]
+    ar_tax_unit_itemizes: [true, true]
+    # AR3 lines 33-35. Half-up rounding gives the primary 63% or 38% of 100,000.
+    ar_itemized_deductions_indiv: [63_000, 37_000, 62_000, 38_000]
+    # The 2025 table gives 1,025 + 496 or 1,064 + 462.
+    # Subtract 2 x 29 in personal credits and 60 for the lower earner.
+    state_income_tax_before_refundable_credits: [1_403, 1_408]
+    state_income_tax: [1_403, 1_408]
+
 - name: A primary AGI one dollar above the 62.5 percent boundary rounds up
   period: 2025
   input:
