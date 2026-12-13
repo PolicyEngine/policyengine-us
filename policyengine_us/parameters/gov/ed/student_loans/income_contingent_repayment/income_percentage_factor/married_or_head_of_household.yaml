@@ -5,71 +5,99 @@ description: The Department of Education multiplies the 12-year fixed payment by
 # factor is rounded to the nearest hundredth of a percent (Interpolation
 # section of the notice). The formula reads these rows as points, not as a step
 # function, and holds the first and last factors flat outside the table.
+# 89 FR 23990 applies to payments set or recalculated from July 1, 2024
+# through June 30, 2025.
 brackets:
   - threshold:
+      2024-07-01: 13_736
       2025-07-01: 13_722
       2026-07-01: 13_717
     amount:
+      2024-07-01: 0.5052
       2025-07-01: 0.5052
   - threshold:
+      2024-07-01: 21_672
       2025-07-01: 21_650
       2026-07-01: 21_641
     amount:
+      2024-07-01: 0.5668
       2025-07-01: 0.5668
   - threshold:
+      2024-07-01: 25_826
       2025-07-01: 25_800
       2026-07-01: 25_790
     amount:
+      2024-07-01: 0.5956
       2025-07-01: 0.5956
   - threshold:
+      2024-07-01: 33_764
       2025-07-01: 33_730
       2026-07-01: 33_717
     amount:
+      2024-07-01: 0.6779
       2025-07-01: 0.6779
   - threshold:
+      2024-07-01: 41_828
       2025-07-01: 41_786
       2026-07-01: 41_769
     amount:
+      2024-07-01: 0.7522
       2025-07-01: 0.7522
   - threshold:
+      2024-07-01: 52_536
       2025-07-01: 52_483
       2026-07-01: 52_462
     amount:
+      2024-07-01: 0.8761
       2025-07-01: 0.8761
   - threshold:
+      2024-07-01: 65_889
       2025-07-01: 65_823
       2026-07-01: 65_797
     amount:
+      2024-07-01: 1
       2025-07-01: 1
   - threshold:
+      2024-07-01: 79_249
       2025-07-01: 79_170
       2026-07-01: 79_138
     amount:
+      2024-07-01: 1
       2025-07-01: 1
   - threshold:
+      2024-07-01: 99_285
       2025-07-01: 99_186
       2026-07-01: 99_146
     amount:
+      2024-07-01: 1.094
       2025-07-01: 1.094
   - threshold:
+      2024-07-01: 132_667
       2025-07-01: 132_534
       2026-07-01: 132_481
     amount:
+      2024-07-01: 1.25
       2025-07-01: 1.25
   - threshold:
+      2024-07-01: 179_409
       2025-07-01: 179_230
       2026-07-01: 179_158
     amount:
+      2024-07-01: 1.406
       2025-07-01: 1.406
   - threshold:
+      2024-07-01: 250_911
       2025-07-01: 250_660
       2026-07-01: 250_560
     amount:
+      2024-07-01: 1.5
       2025-07-01: 1.5
   - threshold:
+      2024-07-01: 410_007
       2025-07-01: 409_597
       2026-07-01: 409_433
     amount:
+      2024-07-01: 2
       2025-07-01: 2
 
 metadata:
@@ -91,3 +119,5 @@ metadata:
       href: https://www.govinfo.gov/content/pkg/FR-2026-06-09/pdf/2026-11540.pdf#page=1
     - title: 90 FR 37477, Annual Updates to the Income-Contingent Repayment (ICR) Plan Formula for 2025, Attachment 1 (Married/head of household), applicable July 1, 2025 to June 30, 2026
       href: https://www.govinfo.gov/content/pkg/FR-2025-08-05/pdf/2025-14806.pdf#page=1
+    - title: "89 FR 23990, Annual Updates to the Income-Contingent Repayment (ICR) Plan Formula for 2024, Attachment 1 #page 1-2"
+      href: https://www.govinfo.gov/content/pkg/FR-2024-04-05/pdf/2024-07263.pdf#page=1
