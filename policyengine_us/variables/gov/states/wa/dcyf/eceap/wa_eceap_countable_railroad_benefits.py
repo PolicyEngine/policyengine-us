@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     linked_child_count,
-    unlinked_parent,
+    possible_parent,
 )
 
 
@@ -47,7 +47,7 @@ class wa_eceap_countable_railroad_benefits(Variable):
         # Without links, use inferred caregivers in the child's tax unit.
         inferred_caregiver = (
             (
-                unlinked_parent(person, period)
+                possible_parent(person, period)
                 | person("is_tax_unit_head_or_spouse", period)
             )
             & ~child
@@ -62,4 +62,5 @@ class wa_eceap_countable_railroad_benefits(Variable):
         counted = where(
             family_has_child, parent_or_guardian, ~person("is_child", period)
         )
-        return where(counted, person("railroad_benefits", period), 0)
+        railroad = person("railroad_benefits_excluding_prior_lump_sums", period)
+        return where(counted, railroad, 0)

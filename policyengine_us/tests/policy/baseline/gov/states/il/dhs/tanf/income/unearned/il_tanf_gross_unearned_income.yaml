@@ -241,3 +241,25 @@
   output:
     # 18,000 / 12 = 1,500. The reported parent's 1,500 - 994 = 506.
     il_tanf_countable_unearned_income: [1_500, 506]
+
+- name: Case 13, parentage reported in another household leaves a parent's Illinois disregard in place.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, own_children_in_household: 1, railroad_benefits: 18_000, railroad_disability_benefits: 18_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+      other_parent: {age: 40, is_parent: true}
+      other_child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      other_tax_unit: {members: [other_parent, other_child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+      other_spm_unit: {members: [other_parent, other_child]}
+    households:
+      household: {members: [parent, child], state_code: IL}
+      other_household: {members: [other_parent, other_child], state_code: IL}
+  output:
+    # The first parent's child count identifies them: 1,500 - 994 = 506.
+    il_tanf_countable_unearned_income: [506, 0]

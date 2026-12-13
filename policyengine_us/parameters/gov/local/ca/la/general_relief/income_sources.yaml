@@ -16,7 +16,7 @@ values:
     # household" from the grant, and its current income takes in "the cash
     # (including loans), food, housing, and other items that are received by
     # and available to the GR household", so railroad benefits count.
-    - railroad_benefits
+    - railroad_benefits_excluding_prior_lump_sums
     - tanf
 metadata:
   unit: list

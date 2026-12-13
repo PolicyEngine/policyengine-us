@@ -295,3 +295,49 @@
     # WF-114 section I counts parents, "biological, adoptive, step", and not
     # other adults: the stepfather's 12,000 and none of the grandmother's 6,000.
     nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 18, parentage reported in another household leaves a caretaker's annuity out of Work First income.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, own_children_in_household: 1, railroad_benefits: 9_000}
+      caretaker: {age: 45, railroad_benefits: 6_000}
+      child: {age: 8}
+      other_parent: {age: 40, is_parent: true}
+      other_child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+      caretaker_tax_unit: {members: [caretaker]}
+      other_tax_unit: {members: [other_parent, other_child]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      caretaker_unit: {members: [caretaker]}
+      child_unit: {members: [child]}
+      other_parent_unit: {members: [other_parent]}
+      other_child_unit: {members: [other_child]}
+    spm_units:
+      spm_unit: {members: [parent, caretaker, child]}
+      other_spm_unit: {members: [other_parent, other_child]}
+    households:
+      household: {members: [parent, caretaker, child], state_code: NC}
+      other_household: {members: [other_parent, other_child], state_code: NC}
+  output:
+    # The first parent's child count identifies them, so only their annuity
+    # counts.
+    nc_tanf_countable_gross_unearned_income: [9_000, 0]
+
+- name: Case 19, a teen parent is not their own possible parent in Work First.
+  period: 2026
+  input:
+    people:
+      adult: {age: 45, railroad_benefits: 12_000}
+      teen: {age: 17, own_children_in_household: 1}
+      infant: {age: 0}
+    spm_units:
+      spm_unit: {members: [adult, teen, infant]}
+    households:
+      household: {members: [adult, teen, infant], state_code: NC}
+  output:
+    # The teen may be the infant's parent, but nothing identifies the teen's, so
+    # the adult's annuity counts.
+    nc_tanf_countable_gross_unearned_income: 12_000

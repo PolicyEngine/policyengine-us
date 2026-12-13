@@ -5,7 +5,7 @@ values:
     - self_employment_income
     - farm_operations_income
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_prior_lump_sums
     - total_unemployment_compensation
     - workers_compensation
     - pension_income

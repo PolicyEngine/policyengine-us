@@ -14,7 +14,7 @@ values:
     - ca_state_disability_insurance
     # Social Security (excluding SSI)
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_prior_lump_sums
     # Support payments
     - child_support_received
     - alimony_income

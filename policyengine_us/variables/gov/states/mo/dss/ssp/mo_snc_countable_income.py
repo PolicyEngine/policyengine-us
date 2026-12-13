@@ -22,6 +22,6 @@ class mo_snc_countable_income(Variable):
 
     def formula(person, period, parameters):
         other_income = add(person, period, ["market_income", "social_security", "ssi"])
-        railroad = person("railroad_benefits", period)
+        railroad = person("railroad_benefits_excluding_prior_lump_sums", period)
         withheld = person("railroad_benefits_overpayment_withheld", period)
         return other_income + max_(railroad - max_(withheld, 0), 0)

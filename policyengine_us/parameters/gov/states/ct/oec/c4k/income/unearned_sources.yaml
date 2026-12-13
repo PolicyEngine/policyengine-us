@@ -2,7 +2,10 @@ description: Connecticut counts these unearned income sources as countable incom
 values:
   2020-01-01:
     - social_security
-    - railroad_benefits
+    # 17b-749-05(b)(2)(I) exempts lump sums that total less than $600 in a
+    # calendar year. Larger ones are not modeled
+    # (PolicyEngine/policyengine-us#11287).
+    - railroad_benefits_excluding_retroactive_lump_sum
     - pension_income
     - total_unemployment_compensation
     - workers_compensation

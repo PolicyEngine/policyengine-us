@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
-    unlinked_parent,
+    possible_parent,
 )
 
 
@@ -33,10 +33,15 @@ class nc_tanf_countable_railroad_benefits(Variable):
         parent = is_parent_of_child_in_spm_unit(person, period, child)
         parent_or_spouse = person.marital_unit.any(parent)
         # Count every adult's benefits when there is no child, or when a child
-        # has neither parent ids nor a possible parent among the unit's adults.
+        # has neither parent ids nor another unit member who may be their
+        # parent. An is_parent input of False can't settle that: one input
+        # anywhere gives everyone without one the same False. Parent ids can,
+        # including an id that names a parent who lives elsewhere.
         unit = person.spm_unit
-        parents_unknown = unit.any(child & ~has_parent_ids(person, period)) & ~unit.any(
-            unlinked_parent(person, period)
+        possible = possible_parent(person, period)
+        other_possible_parents = unit.sum(possible) - possible
+        parent_unknown = (
+            child & ~has_parent_ids(person, period) & (other_possible_parents == 0)
         )
-        counted = child | parent_or_spouse | parents_unknown | ~unit.any(child)
+        counted = child | parent_or_spouse | unit.any(parent_unknown) | ~unit.any(child)
         return where(counted, countable, 0)

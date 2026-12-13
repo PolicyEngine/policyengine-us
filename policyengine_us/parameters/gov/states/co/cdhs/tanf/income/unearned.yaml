@@ -11,7 +11,7 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_prior_lump_sums
     - workers_compensation
     - disability_benefits
     # general_assistance is exempt under 9 CCR 2503-6, Section 3.605.4(A)(7)

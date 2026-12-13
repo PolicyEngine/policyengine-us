@@ -154,6 +154,18 @@ def unlinked_parent(person, period):
     )
 
 
+def possible_parent(person, period):
+    """Whether a person may be the parent of a child whose ids name no one.
+
+    This is unlinked_parent, without its dependence on other households: one
+    is_parent input anywhere gives everyone without one False, so a person's
+    own child count identifies them too.
+    """
+    return unlinked_parent(person, period) | (
+        person("own_children_in_household", period) > linked_child_count(person, period)
+    )
+
+
 def is_parent_of_any(person, period, children):
     """Whether any of a boolean selection of people is each person's child.
 
@@ -172,7 +184,7 @@ def is_parent_of_child_in_spm_unit(person, period, children):
     """Whether each person is a parent of one of ``children`` in their SPM unit.
 
     A child with ids belongs only to the parents they name. A child without
-    ids may belong to any unlinked parent in the unit, as in is_parent_of_any.
+    ids may belong to any other possible parent in the unit.
     """
     first, second = co_resident_parent_indices(person, period)
     units = person.spm_unit.reference_entity.members_entity_id
@@ -181,6 +193,7 @@ def is_parent_of_child_in_spm_unit(person, period, children):
     parents = np.concatenate((first, second))
     linked = np.bincount(parents, minlength=person.count) > 0
     children_without_ids = children & ~has_parent_ids(person, period)
-    return linked | (
-        unlinked_parent(person, period) & person.spm_unit.any(children_without_ids)
+    others_without_ids = person.spm_unit.sum(children_without_ids) - (
+        children_without_ids
     )
+    return linked | (possible_parent(person, period) & (others_without_ids > 0))

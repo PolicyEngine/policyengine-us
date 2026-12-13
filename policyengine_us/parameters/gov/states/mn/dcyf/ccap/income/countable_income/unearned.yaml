@@ -12,7 +12,7 @@ values:
     # model applies to Social Security through rsdi_sources, doesn't name them.
     # railroad_benefits doesn't separate disability annuities, so the whole
     # amount counts.
-    - railroad_benefits
+    - railroad_benefits_excluding_prior_lump_sums
     - veterans_benefits
     # Military retirement pay and Survivor Benefit Plan annuities count as
     # retirement benefits under 256P.06, subd. 3(2)(ix), which has no income

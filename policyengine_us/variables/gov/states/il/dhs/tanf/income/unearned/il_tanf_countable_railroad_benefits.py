@@ -17,7 +17,9 @@ class il_tanf_countable_railroad_benefits(Variable):
     )
 
     def formula(person, period, parameters):
-        railroad = max_(person("railroad_benefits", period), 0)
+        railroad = max_(
+            person("railroad_benefits_excluding_prior_lump_sums", period), 0
+        )
         disability = max_(person("railroad_disability_benefits", period), 0)
         ssi_payment_level = parameters(period).gov.ssa.ssi.amount.individual
         disability_disregard = min_(min_(disability, railroad), ssi_payment_level)

@@ -190,12 +190,12 @@
   output:
     nv_ccdp_countable_income: 12_000
 
-- name: Nevada counts the part of a railroad lump sum above $5,000.
+- name: Nevada leaves out a railroad lump sum above $5,000.
+  # MS 306.24 spreads the excess from the month of receipt, which is not modeled.
   period: 2026
   input:
     state_code: NV
     railroad_benefits: 20_000
     railroad_benefits_retroactive_lump_sum: 8_000
   output:
-    # $12,000 recurring plus $3,000 excess, or $1,250 per month for 12 months.
-    nv_ccdp_countable_income: 15_000
+    nv_ccdp_countable_income: 12_000

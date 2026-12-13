@@ -10,7 +10,9 @@ values:
     - child_support_received
     - alimony_income
     - social_security
-    - railroad_benefits
+    # Manual 4080-3 C(2)(f) counts a lump sum above $500 from the application
+    # month, which is not modeled (PolicyEngine/policyengine-us#11287).
+    - railroad_benefits_excluding_retroactive_lump_sum
     - ssi
     - total_unemployment_compensation
     - veterans_benefits

@@ -171,3 +171,16 @@
     railroad_benefits: 12_000
   output:
     pa_ccw_countable_income: 1_000
+
+- name: Case 9, Pennsylvania counts a railroad lump sum only in the year entered.
+  # 55 Pa. Code chapter 3042, Appendix A, Part I(R) counts lump sums.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: PA, 2027: PA}
+    railroad_benefits: {2026: 24_000}
+    railroad_benefits_retroactive_lump_sum: {2026: 12_000}
+  output:
+    # 2026: 24,000 / 12 = 2,000. 2027 projects the recurring 12,000:
+    # 12,000 * 1.031171663 / 12 = 1,031.17.
+    pa_ccw_countable_income: {2026-01: 2_000, 2027-01: 1_031.17}

@@ -34,4 +34,5 @@ class nh_ccap_countable_railroad_benefits(Variable):
         inferred = (filer_parent & unlinked_minor_in_unit) | (
             filer_grandparent & filer_parent_present
         )
-        return where(grandparent | inferred, 0, person("railroad_benefits", period))
+        railroad = person("railroad_benefits_excluding_prior_lump_sums", period)
+        return where(grandparent | inferred, 0, railroad)

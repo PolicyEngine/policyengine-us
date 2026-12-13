@@ -12,7 +12,7 @@ values:
     - farm_income
     - tip_income
     - social_security_retirement
-    - railroad_benefits
+    - railroad_benefits_excluding_prior_lump_sums
     - social_security_disability
     - social_security_survivors
     - ssi

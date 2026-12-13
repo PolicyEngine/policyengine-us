@@ -5,7 +5,9 @@ values:
     - self_employment_income
     - farm_operations_income
     - social_security
-    - railroad_benefits
+    # Manual 5.3.2.1 spreads irregular income over the months it covers, which
+    # is not modeled (PolicyEngine/policyengine-us#11287).
+    - railroad_benefits_excluding_retroactive_lump_sum
     - ssi
     - total_unemployment_compensation
     - workers_compensation

@@ -10,7 +10,10 @@ values:
     - farm_operations_income
     # Unearned income (countable per MS 306).
     - social_security  # MS 306.34 RSDI umbrella (Retirement, Survivors, Disability)
-    - nv_ccdp_countable_railroad_benefits
+    # MS 306.24 exempts lump sums of $5,000 or less and spreads the excess from
+    # the month of receipt, which is not modeled
+    # (PolicyEngine/policyengine-us#11287).
+    - railroad_benefits_excluding_retroactive_lump_sum
     - disability_benefits  # MS 306.9 Disability Insurance Benefits (employer/private disability; distinct from RSDI 306.34 and workers' comp 306.49)
     - total_unemployment_compensation  # MS 306.45
     - workers_compensation  # MS 306.49

@@ -677,6 +677,59 @@
     wa_eceap_income_eligible:
       2026-01: [false, false]
 
+- name: A prior-year railroad annuity alone starts the ECEAP lookback.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 20_000
+        railroad_benefits: {2025: 36_000, 2026: 0}
+      child: {age: 4}
+    spm_units:
+      unit: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2025: WA, 2026: WA}}
+  output:
+    # TANF is left out because a 2025 TANF input would also start the lookback.
+    # The 2025 annuity is the only 2025 income record. The 2025 income year
+    # counts at least $36,000, above $34,103.82. The 2026 wages of $20,000
+    # would pass.
+    wa_eceap_income_eligible:
+      2026-01: [false, false]
+
+- name: Parentage reported in another household leaves a mother's annuity in ECEAP income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandfather: {age: 62}
+      grandmother: {age: 60}
+      mother: {age: 22, own_children_in_household: 1, is_tax_unit_dependent: true, railroad_benefits: 9_000}
+      child: {age: 4, is_tax_unit_dependent: true}
+      other_parent: {age: 40, is_parent: true}
+      other_child: {age: 4, is_tax_unit_dependent: true}
+    marital_units:
+      grandparents: {members: [grandfather, grandmother]}
+      mother_unit: {members: [mother]}
+      child_unit: {members: [child]}
+      other_parent_unit: {members: [other_parent]}
+      other_child_unit: {members: [other_child]}
+    spm_units:
+      unit: {members: [grandfather, grandmother, mother, child]}
+      other_unit: {members: [other_parent, other_child]}
+    tax_units:
+      unit: {members: [grandfather, grandmother, mother, child]}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [grandfather, grandmother, mother, child], state_code: WA}
+      other_home: {members: [other_parent, other_child], state_code: WA}
+  output:
+    # The mother's child count identifies her, though she is a dependent.
+    wa_eceap_countable_railroad_benefits: [0, 0, 9_000, 0, 0, 0]
+
 - name: An income year before the ECEAP age parameters counts every adult's railroad benefits.
   period: 2023
   absolute_error_margin: 0.01

@@ -15,7 +15,7 @@ values:
     - child_support_received
     - alimony_income
     - social_security
-    - railroad_benefits
+    - railroad_benefits_excluding_prior_lump_sums
     - ssi
     - tanf
     - snap
