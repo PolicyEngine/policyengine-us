@@ -368,3 +368,64 @@
     # Whatever part of the $1,000 section 86 taxes, AGI and the untaxed rest
     # add up to $19,100 + $1,000 = $20,100. The spouse's $8,000 stays out.
     state_sales_tax_income_bracket: 2
+
+- name: A separate filer keeps the untaxed part of their own Social Security, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 78_350
+        social_security_retirement: 5_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 20_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Section 86 taxes 85% of the unit's $25,000, or $21,250, and the model
+    # allocates $17,000 of that to the spouse. The filer's untaxed $750
+    # lifts AGI of $99,600 to $100,350.
+    adjusted_gross_income: 99_600
+    state_sales_tax_income_bracket: 10
+
+- name: A separate spouse's untaxed Social Security stays out of the filer's row, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        employment_income: 76_750
+        social_security_retirement: 5_000
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 20_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The filer's untaxed $750 lifts AGI of $98,000 to $98,750. The
+    # spouse's untaxed $3,000 would lift it past $100,000.
+    adjusted_gross_income: 98_000
+    state_sales_tax_income_bracket: 9
