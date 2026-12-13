@@ -1,0 +1,9 @@
+description: Utah FEP applies additional requirements to count an assistance-unit member as a child at this age.
+values:
+  2009-03-01: 18
+metadata:
+  unit: year
+  label: Utah FEP age below which the standard child definition applies
+  reference:
+    - title: Utah Administrative Code R986-200-202(1)(b)
+      href: https://rules.utah.gov/wp-content/uploads/uac09_03.pdf#page=259

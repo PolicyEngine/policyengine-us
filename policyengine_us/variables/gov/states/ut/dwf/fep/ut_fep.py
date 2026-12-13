@@ -8,7 +8,8 @@ class ut_fep(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-200-239"
+        "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=125",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/610-3_Issuance_Determination_-_Financial.htm",
     )
     defined_for = "ut_fep_eligible"
 
@@ -17,4 +18,6 @@ class ut_fep(Variable):
         payment_standard = spm_unit("ut_fep_payment_standard", period)
         countable_income = spm_unit("ut_fep_countable_income", period)
         benefit = max_(payment_standard - countable_income, 0)
-        return min_(benefit, payment_standard)
+        capped_benefit = min_(benefit, payment_standard)
+        # Keep half cents from the disregard before rounding down to dollars.
+        return np.floor(np.round(capped_benefit.astype(np.float64), 3))
