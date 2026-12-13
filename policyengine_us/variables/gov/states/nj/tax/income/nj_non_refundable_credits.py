@@ -8,3 +8,4 @@ class nj_non_refundable_credits(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.NJ
+    adds = "gov.states.nj.tax.income.credits.nonrefundable"

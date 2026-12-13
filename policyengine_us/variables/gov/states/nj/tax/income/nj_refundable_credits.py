@@ -8,9 +8,4 @@ class nj_refundable_credits(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.NJ
-    adds = [
-        "nj_property_tax_credit",
-        "nj_eitc",
-        "nj_cdcc",
-        "nj_ctc",
-    ]
+    adds = "gov.states.nj.tax.income.credits.refundable"

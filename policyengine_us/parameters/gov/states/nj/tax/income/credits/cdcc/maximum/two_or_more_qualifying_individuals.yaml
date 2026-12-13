@@ -1,0 +1,22 @@
+description: New Jersey limits the Child and Dependent Care Credit to this amount for two or more qualifying individuals.
+values:
+  # 2015 is the first model year. New Jersey introduced the credit in 2018.
+  2015-01-01: 0
+  2018-01-01: 1_000
+  # The 2021 amendment removed the limit.
+  2021-01-01: .inf
+metadata:
+  unit: currency-USD
+  period: year
+  label: New Jersey CDCC maximum for two or more qualifying individuals
+  reference:
+    - title: P.L. 2018, c.45, section 5(a)
+      href: https://pub.njleg.gov/bills/2018/PL18/45_.PDF#page=5
+    - title: P.L. 2021, c.308, sections 1 and 2
+      href: https://pub.njleg.gov/bills/2020/PL21/308_.PDF#page=1
+    - title: 2018 NJ-1040 instructions, Worksheet J
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2018/1040i.pdf#page=38
+    - title: 2019 NJ-1040 instructions, Worksheet J
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2019/1040i.pdf#page=37
+    - title: 2020 NJ-1040 instructions, Worksheet J
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2020/1040i.pdf#page=36

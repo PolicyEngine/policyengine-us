@@ -1,0 +1,15 @@
+description: New Jersey provides these nonrefundable income tax credits.
+values:
+  2015-01-01: []
+  2018-01-01:
+    - nj_cdcc
+  2021-01-01: []
+metadata:
+  unit: list
+  period: year
+  label: New Jersey nonrefundable income tax credits
+  reference:
+    - title: P.L. 2018, c.45, §5(b)
+      href: https://pub.njleg.gov/bills/2018/PL18/45_.PDF#page=5
+    - title: P.L. 2021, c.308, §§1–2
+      href: https://pub.njleg.gov/bills/2020/PL21/308_.PDF#page=1
