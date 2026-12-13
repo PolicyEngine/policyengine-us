@@ -10,4 +10,4 @@ class md_snap_is_elderly(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.md.usda.snap.min_allotment
-        return person("age", period.this_year) >= p.age_threshold
+        return person("monthly_age", period) >= p.age_threshold

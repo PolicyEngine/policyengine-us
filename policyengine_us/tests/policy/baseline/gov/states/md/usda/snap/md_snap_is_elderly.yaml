@@ -24,3 +24,16 @@
     state_code: [MD, MD]
   output:
     md_snap_is_elderly: [false, true]
+
+- name: A recipient who turns 60 in November 2024 qualifies from November
+  period: 2024
+  input:
+    age: 60
+    monthly_age:
+      2024-10: 59
+      2024-11: 60
+    state_code: MD
+  output:
+    md_snap_is_elderly:
+      2024-10: false
+      2024-11: true

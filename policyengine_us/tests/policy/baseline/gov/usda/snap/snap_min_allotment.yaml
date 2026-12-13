@@ -45,7 +45,7 @@
   output:
     snap_min_allotment: 250 * 0.08
 
-- name: Above age threshold in 2017, Maryland provides a different minimum allotment amount 
+- name: The federal minimum applies in Maryland in January 2022, before the state supplement
   period: 2022-01
   input:
     snap_unit_size: 1
@@ -66,7 +66,7 @@
     snap_unit_size: 1
     snap_min_allotment: 250 * 0.08
   
-- name: Above age threshold in 2023, Maryland provides a different minimum allotment amount.
+- name: The federal minimum applies in Maryland in January 2023, before the state supplement
   period: 2023-01
   input:
     snap_unit_size: 1
@@ -110,8 +110,8 @@
       2024-09: [268, 268]
       2024-10: [269, 269]
   output:
-    # USDA's FY2025 COLA memo confirms the federal minimum stayed at $23.
-    # https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-cola-fy25.pdf#page=1
+    # Maryland's memo uses the same $23 federal benefit and $27 supplement.
+    # https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2025/25-02%20IM%20Minimum%20State%20Supplement%20MSS-1.pdf#page=2
     # 2024 Laws of Maryland, Chapter 374, changes age 62/$40 to age 60/$50.
     # https://mgaleg.maryland.gov/2024RS/chapters_noln/Ch_374_sb0035T.pdf#page=2
     snap_min_allotment:
@@ -168,6 +168,21 @@
     snap_normal_allotment:
       2024-09: 0
       2024-10: 0
+
+- name: Maryland tops up any federal benefit from $1 to $49 for a family of three
+  period: 2024
+  input:
+    age: [62, 62, 62, 62]
+    snap_unit_size: [3, 3, 3, 3]
+    state_code: [MD, MD, MD, MD]
+    is_snap_eligible:
+      2024-10: [true, true, true, true]
+    snap_expected_contribution:
+      2024-10: [767, 719, 718, 717]
+  output:
+    # The $768 federal maximum leaves $1, $49, $50 and $51.
+    snap_normal_allotment:
+      2024-10: [50, 50, 50, 51]
 
 - name: Before Maryland's supplement took effect, Maryland follows the federal rules
   period: 2016-01
