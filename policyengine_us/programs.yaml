@@ -676,7 +676,13 @@ programs:
     variable: aca_ptc
     parameter_prefix: gov.aca
     verified_start_year: 2024
-    notes: 2014 PTC calculations use supplied MAGI and coverage eligibility; 2014-2017 benchmark premiums use estimates from 2018 rating-area premiums.
+    notes: >-
+      2014 PTC calculations use supplied MAGI and coverage eligibility.
+      2014-2017 benchmark premiums use estimates from 2018 rating-area premiums.
+      aca_ptc gives the credit available to eligible filers regardless of
+      take-up. Eligible tax units that would otherwise not file get aca_ptc
+      when they take up coverage with a positive credit.
+      used_aca_ptc gives the credit tax units receive.
 
   - id: medicare_part_d_lis
     name: Medicare Part D Extra Help

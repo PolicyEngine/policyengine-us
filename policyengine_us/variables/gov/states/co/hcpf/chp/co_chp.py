@@ -13,7 +13,7 @@ class co_chp(Variable):
 
     def formula(person, period, parameters):
         saving = 0
-        income_level = person("medicaid_income_level", period)
+        income_level = person("chip_income_level", period)
         is_pregnant = person("is_pregnant", period)
         p = parameters(period).gov.states.co.hcpf.chp
         # 10 CCR 2505-3 § 330.4 exempts Prenatal Care Program clients.
