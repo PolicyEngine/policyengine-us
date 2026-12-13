@@ -8,12 +8,12 @@ class is_aca_marketplace_enrollee(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/45/155.305#a",
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
         # The credit's plans are those enrolled in through an Exchange
         # established by a State (36B(c)(2)(A)); "State" means the 50 States
         # and the District of Columbia (42 U.S.C. 18024(d)).
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_2_A",
-        "https://www.law.cornell.edu/uscode/text/42/18024#d",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-2-A",
+        "https://uscode.house.gov/us/usc/t42/s18024/#d",
     )
     documentation = (
         "Whether a person meets the model's Marketplace enrollment conditions. "
