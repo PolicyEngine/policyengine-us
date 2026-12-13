@@ -8,9 +8,9 @@ class meets_snap_non_parent_student_exception(Variable):
     definition_period = YEAR
     defined_for = "is_snap_higher_ed_student"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#e",
-        "https://www.law.cornell.edu/cfr/text/7/273.5#b",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#c_2",
+        "https://uscode.house.gov/us/usc/t7/s2015/#e",
+        "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(2)",
     )
 
     def formula(person, period, parameters):
