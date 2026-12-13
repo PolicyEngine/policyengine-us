@@ -1,0 +1,16 @@
+description: Washington applies this rate to the statewide average weekly wage to set the maximum weekly benefit amount under the Unemployment Insurance program, subject to a statutory floor on the maximum.
+
+values:
+  2004-01-04: 0.63
+
+metadata:
+  unit: /1
+  period: week
+  label: Washington UI statewide maximum weekly benefit rate
+  reference:
+    - title: "RCW 50.20.120(3)(a) and (4)"
+      href: https://app.leg.wa.gov/rcw/default.aspx?cite=50.20.120
+    - title: "Washington ESD, 2026 average annual wage and benefit limits notice"
+      href: https://esd.wa.gov/about-us/news-release/2026/new-average-annual-wage-estimates-adjust-unemployment-insurance-and-paid-leave-benefits
+    - title: "Laws of 2005, ch. 133, § 3"
+      href: https://lawfilesext.leg.wa.gov/biennium/2005-06/Htm/Bills/Session%20Laws/House/2255.SL.htm

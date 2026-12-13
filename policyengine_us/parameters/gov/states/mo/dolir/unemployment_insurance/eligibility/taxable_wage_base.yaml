@@ -1,0 +1,18 @@
+description: Missouri uses this taxable wage base to determine the minimum total base period wages under the alternate wage test for the Unemployment Insurance program.
+
+values:
+  2023-01-01: 10_500
+  2024-01-01: 10_000
+  2025-01-01: 9_500
+  2026-01-01: 9_000
+  2027-01-01: 8_500
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Missouri UI taxable wage base
+  reference:
+    - title: RSMo § 288.036.2
+      href: https://revisor.mo.gov/main/OneSection.aspx?bid=33833&section=288.036
+    - title: Missouri Division of Employment Security Tax Rates (Taxable Wage Base)
+      href: https://labor.mo.gov/des/employers/tax-rates

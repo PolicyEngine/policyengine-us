@@ -1,189 +1,63 @@
-# Tests for Oklahoma UI partial weekly benefit (40 O.S. §2-105).
-# Formula: weekly_payable = max(0, WBA - max(0, weekly_earnings - $100)).
-# The first $100 of weekly earnings is disregarded; every dollar above $100
-# reduces WBA dollar-for-dollar; result is floored at $0.
-# Reference: 40 O.S. §2-105.
+# Claimant: $4,600 of base-period wages, all taxable, with $2,300 in the
+# high quarter. 2-207(A): 4,600 >= 1,500 and 4,600 >= 1.5 x 2,300 = 3,450.
+# 2-104: WBA = 2,300 / 23 = $100. 2-105 subtracts earnings above $100,
+# 2-102 rounds the payment down to the dollar, and 1-217 pays nothing once
+# earnings reach WBA + $100 = $200.
 
-- name: Case 1, weekly earnings below disregard - full WBA paid.
-  period: 2025
-  absolute_error_margin: 0.01
+# No earnings: the full $100.
+- name: No earnings pay the full weekly benefit amount
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        # HQW $9,200 -> floor($9,200 / 23) = $400 WBA (within 2025 range).
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
-        ok_ui_gross_weekly_earnings: 50
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # Earnings $50 < $100 disregard -> earnings_offset = max(0, 50 - 100) = $0.
-        # Payable = max(0, $400 - $0) = $400.
-        ok_ui_weekly_payable: 400
+      person: &eligible
+        ok_ui_base_period_taxable_wages: 4_600
+        ok_ui_base_period_wages: 4_600
+        ok_ui_high_quarter_wages: 2_300
+        ok_ui_high_quarter_taxable_wages: 2_300
+        ok_ui_gross_weekly_earnings: 0
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_payable: 100}
 
-- name: Case 2, weekly earnings exactly at disregard - full WBA paid.
-  period: 2025
-  absolute_error_margin: 0.01
+# 100 - max(100 - 100, 0) = 100.
+- name: Earnings at disregard
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
+      person:
+        <<: *eligible
         ok_ui_gross_weekly_earnings: 100
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # Earnings $100 = $100 disregard -> earnings_offset = max(0, 100 - 100) = $0.
-        # Payable = max(0, $400 - $0) = $400.
-        ok_ui_weekly_payable: 400
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_payable: 100}
 
-- name: Case 3, weekly earnings above disregard - dollar-for-dollar reduction.
-  period: 2025
-  absolute_error_margin: 0.01
+# 100 - (125.50 - 100) = 74.50, rounded down to 74.
+- name: Earnings above disregard reduce and cents round down
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
-        ok_ui_gross_weekly_earnings: 150
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # Earnings $150 > $100 -> earnings_offset = $150 - $100 = $50.
-        # Payable = max(0, $400 - $50) = $350.
-        ok_ui_weekly_payable: 350
+      person:
+        <<: *eligible
+        ok_ui_gross_weekly_earnings: 125.50
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_payable: 74}
 
-- name: Case 4, weekly earnings so high payable would be negative - floored at zero.
-  period: 2025
-  absolute_error_margin: 0.01
+# 199 < 200, so the week counts; 100 - (199 - 100) = 1.
+- name: Earnings one dollar below the unemployment limit pay one dollar
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
-        ok_ui_gross_weekly_earnings: 600
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # Earnings $600 > $100 -> earnings_offset = $600 - $100 = $500.
-        # Raw payable = $400 - $500 = -$100; max(0, -$100) = $0.
-        ok_ui_weekly_payable: 0
+      person:
+        <<: *eligible
+        ok_ui_gross_weekly_earnings: 199
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_payable: 1}
 
-# --- Disregard boundaries redistributed from edge_cases.yaml (§2-105). All use
-# 2025 HQW $9,200 -> WBA $400. ---
-
-- name: Case 5, weekly earnings exactly at $100 disregard - full WBA paid.
-  period: 2025
-  absolute_error_margin: 0.01
+# 200 is not less than 100 + 100, so 1-217 pays nothing.
+- name: Earnings at unemployment limit pay zero
+  period: 2026
   input:
     people:
-      person1:
-        age: 35
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
-        ok_ui_gross_weekly_earnings: 100
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # earnings_reduction = max(0, $100 - $100) = $0; payable = max(0, $400 - 0) = $400.
-        ok_ui_weekly_payable: 400
-
-- name: Case 6, weekly earnings one dollar above disregard - WBA reduced by $1.
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 35
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
-        ok_ui_gross_weekly_earnings: 101
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # earnings_reduction = max(0, $101 - $100) = $1; payable = max(0, $400 - $1) = $399.
-        ok_ui_weekly_payable: 399
-
-- name: Case 7, weekly earnings exactly at WBA + disregard - payable zero.
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 35
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
-        ok_ui_gross_weekly_earnings: 500
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # earnings_reduction = max(0, $500 - $100) = $400; payable = max(0, $400 - $400) = $0.
-        ok_ui_weekly_payable: 0
-
-- name: Case 8, weekly earnings above WBA + disregard - payable floored at zero.
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 35
-        ok_ui_high_quarter_taxable_wages: 9_200
-        ok_ui_base_period_taxable_wages: 9_200
-        ok_ui_base_period_total_wages: 30_000
-        ok_ui_gross_weekly_earnings: 501
-    households:
-      household:
-        members: [person1]
-        state_code: OK
-  output:
-    people:
-      person1:
-        ok_ui_weekly_benefit_rate: 400
-        # earnings_reduction = max(0, $501 - $100) = $401; raw payable = $400 - $401 = -$1 -> max(0, -1) = $0.
-        ok_ui_weekly_payable: 0
+      person:
+        <<: *eligible
+        ok_ui_gross_weekly_earnings: 200
+    households: {household: {members: [person], state_code: OK}}
+  output: {ok_ui_weekly_payable: 0}

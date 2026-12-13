@@ -1,0 +1,34 @@
+- name: Waiting week unpaid when claim not exhausted
+  period: 2026
+  input:
+    state_code: KY
+    ky_ui_high_quarter_wages: 10_000
+    ky_ui_base_period_wages: 30_000
+    ky_ui_last_two_quarters_wages: 10_000
+    weeks_unemployed: 1
+  output:
+    # KRS 341.350(2): the one week claimed is the waiting week. The $5,728
+    # balance never falls to $358 or less, so the waiting week is unpaid.
+    ky_ui: 0
+- name: Waiting week paid when claim exhausted
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 10_000, ky_ui_base_period_wages: 30_000, ky_ui_last_two_quarters_wages: 10_000, weeks_unemployed: 16}
+  output:
+    # KRS 341.350(2): 15 paid weeks (15 * $358 = $5,370) leave a $358 balance,
+    # no more than the waiting week's $358, so the waiting week is paid:
+    # 16 * $358 = $5,728, the maximum benefit amount.
+    ky_ui: 5_728
+- name: Annual amount capped by maximum benefit amount
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 10_000, ky_ui_base_period_wages: 30_000, ky_ui_last_two_quarters_wages: 10_000, weeks_unemployed: 20}
+  output:
+    # 20 * $358 = $7,160 >= 16 * $358 = $5,728, so the claim is exhausted and
+    # the waiting week is paid; the total is the $5,728 maximum.
+    ky_ui: 5_728
+- name: Partial claimant can claim beyond maximum weeks until dollar cap
+  period: 2026
+  input: {state_code: KY, ky_ui_high_quarter_wages: 10_000, ky_ui_base_period_wages: 30_000, ky_ui_last_two_quarters_wages: 10_000, ky_ui_gross_weekly_earnings: 200, weeks_unemployed: 25}
+  output:
+    # Weekly payable = 358 - 160 = 198; 25 * 198 = 4,950 < 5,728.
+    # 24 * 198 = 4,752; balance 976 > 198 so waiting week unpaid.
+    ky_ui: 4_752
