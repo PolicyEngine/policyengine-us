@@ -1,5 +1,18 @@
 description: Wyoming limits the minimum weekly benefit amount to this amount under the Unemployment Insurance program.
 values:
+  # W.S. 27-3-303(a): each amount applies to benefit years beginning on or
+  # after July 1. A benefit year begins with the first week of a valid initial
+  # claim and a week begins on Sunday (W.S. 27-3-102(a)(iii)(A), (xix)). DWS
+  # normally makes a claim effective on the Sunday of the filing week, unless
+  # the claimant asks for the following Sunday, or has excessive earnings that
+  # week and is separated from employment, or DWS changes the date for good
+  # cause (DWS rules, chapter 20, section 1(a)). So each amount is dated the
+  # first Sunday in July, the earliest start of an effective first week on or
+  # after July 1.
+  # DOL's July 2023 and January 2024 tables give a $43 minimum, which this
+  # file dates from July 2, 2023, while DWS's July 2023 memo RSC-23-024 gives
+  # $50 for FY2024. The difference is recorded in
+  # source_conflicts/candidates.yaml as us-wy:ui-min-weekly-benefit-july-2023.
   2023-07-02: 43
   2024-07-07: 45
   2025-07-06: 47
@@ -9,10 +22,14 @@ metadata:
   period: week
   label: Wyoming UI minimum weekly benefit amount
   reference:
-    - title: W.S. 27-3-303(a)
-      href: https://wyoleg.gov/statutes/compress/title27.pdf#page=37
+    - title: "W.S. 27-3-102(a)(iii), (xix) and 27-3-303(a) #page 14,18,37"
+      href: https://wyoleg.gov/statutes/compress/title27.pdf#page=14
+    - title: Wyoming DWS Unemployment Insurance Rules, chapter 20, section 1(a)
+      href: https://wyoleg.gov/AgencyRules/ARR23-051.pdf#page=24
     - title: Wyoming DWS Unemployment Insurance claimant FAQ
       href: https://dws.wyo.gov/dws-division/unemployment-insurance/claimants/faq2/
+    - title: U.S. DOL Significant Provisions of State UI Laws, July 2023
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/July2023.pdf#page=6
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2024
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=5
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2025

@@ -139,11 +139,11 @@ metadata:
 # the amendment in force because the check boxes are not in the PDF text
 # layer. A state comment names any other source used. Moot marks a state
 # whose dependent child age limit is already 19 (see age_limit.yaml),
-# where the option adds no one. In Hawaii, Maryland, Minnesota, Montana
-# and Nevada the state's own statute, regulation or manual sets a higher
-# plain age for the child than the S25 page does. An 18-year-old
-# full-time student counts under either text, so those values follow the
-# page, and the plain age is left to age_limit.yaml. In
+# where the option adds no one. In Maryland and Nevada the state's own
+# regulation or manual sets a higher plain age for the child than the
+# S25 page does. An 18-year-old full-time student counts under either
+# text, so those values follow the page, and the plain age is left to
+# age_limit.yaml. In
 # Medicaid-expansion states a parent outside the option moves to the
 # adult group, which requires the 18-year-old to have coverage (42 CFR
 # 435.119(c)): with coverage only the category changes, and without it
@@ -204,12 +204,11 @@ FL:
 # Candidate: us-ga:medicaid-parent-dependent-child-age until registered.
 GA:
   2014-01-01: false
-# Sourced: Hawaii's S25 checks the student option (HI-13-0007-MM1).
-# HAR § 17-1717-10(a), amended 11/10/2016, covers a caretaker of "a
-# child under age nineteen years" with no student condition. An
-# 18-year-old full-time student counts under either text, so the value
-# follows the page. Whether an 18-year-old who is not a student counts
-# is the age_limit.yaml question; that file holds 18 for Hawaii.
+# Moot: Hawaii covers caretakers of any child under 19 (see
+# age_limit.yaml, HAR § 17-1717-10(a)), subsuming the student option
+# its S25 checks (HI-13-0007-MM1).
+# Guard: keep this true - it is the S25 election, and it applies again
+# if Hawaii's age_limit is ever returned to 18.
 # Candidate: us-hi:medicaid-parent-dependent-child-age until registered.
 HI:
   2014-01-01: true
@@ -286,12 +285,11 @@ ME:
 # Sourced: Michigan's S25 checks the student option (MI-13-0100-MM1).
 MI:
   2014-01-01: true
-# Sourced: Minnesota's S25 checks the student option (MN-13-0027-MM1).
-# Minn. Stat. § 256B.055, subd. 3a covers "a caretaker relative of a
-# child under the age of 19" with no student condition. An 18-year-old
-# full-time student counts under either text, so the value follows the
-# page. Whether an 18-year-old who is not a student counts is the
-# age_limit.yaml question; that file holds 18 for Minnesota.
+# Moot: Minnesota covers caretaker relatives of any child under 19 (see
+# age_limit.yaml, Minn. Stat. § 256B.055, subd. 3a), subsuming the
+# student option its S25 checks (MN-13-0027-MM1).
+# Guard: keep this true - it is the S25 election, and it applies again
+# if Minnesota's age_limit is ever returned to 18.
 # Candidate: us-mn:medicaid-parent-dependent-child-age until registered.
 MN:
   2014-01-01: true
@@ -305,13 +303,12 @@ MO:
 # (18)" with no student extension.
 MS:
   2014-01-01: false
-# Sourced: Montana's S25 checks the student option (MT-17-0010,
+# Moot: Montana covers caretaker relatives of any child under 19 (see
+# age_limit.yaml, ARM 37.82.701(1)(k) and Family Medicaid Manual FMA
+# 201-1), subsuming the student option its S25 checks (MT-17-0010,
 # effective 07/01/2017; unchanged from MT-13-0042-MM and MT-15-0025).
-# Family Medicaid Manual FMA 201-1, effective 07/01/2016, covers "a
-# child under age 19" with no student condition. An 18-year-old
-# full-time student counts under either text, so the value follows the
-# page. Whether an 18-year-old who is not a student counts is the
-# age_limit.yaml question; that file holds 18 for Montana.
+# Guard: keep this true - it is the S25 election, and it applies again
+# if Montana's age_limit is ever returned to 18.
 # Candidate: us-mt:medicaid-parent-dependent-child-age until registered.
 MT:
   2014-01-01: true

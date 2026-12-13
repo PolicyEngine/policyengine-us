@@ -7,7 +7,7 @@ class net_investment_income_tax(Variable):
     definition_period = YEAR
     label = "Net Investment Income Tax"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1411",
+        "https://uscode.house.gov/us/usc/t26/s1411/",
         "https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=11",
     )
     unit = USD
