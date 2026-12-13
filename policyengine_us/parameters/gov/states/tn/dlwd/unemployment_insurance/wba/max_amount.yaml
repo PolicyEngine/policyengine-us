@@ -1,0 +1,17 @@
+description: Tennessee limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2001-08-05: 275
+  2023-12-01: 325
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Tennessee UI maximum weekly benefit amount
+  reference:
+    - title: Tennessee Code § 50-7-301(b), Benefit Table
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=291
+    - title: Tennessee Department of Labor and Workforce Development, Certify Weekly
+      href: https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html
+    - title: Tennessee General Assembly, HB 1039 (2021), Public Chapter 560
+      href: https://wapp.capitol.tn.gov/apps/BillInfo/Default?BillNumber=HB1039&ga=112
