@@ -1,3 +1,78 @@
+## [2.224.4] - 2026-12-13
+
+### Fixed
+
+- Pay Missouri child care subsidy rates from the July 2024 schedule before October 2025, and pay children with special needs outside protective services the base rate plus 25 percent.
+
+
+## [2.224.3] - 2026-12-13
+
+### Fixed
+
+- Restore Minnesota CCAP copayment schedules for families of two, three, and thirteen to their published 2023–2025 effective dates.
+- Account for New York City's payment of CCAP family copayments starting in September 2026.
+- Apply Monroe County's 75% enhanced informal child care market rate under New York CCAP.
+- Correct Oregon SSP room and board and nursing facility payment standards for 2022 through 2025.
+- Correct Philadelphia resident and nonresident wage tax rates for the yearly reductions from July 2026 through July 2029.
+- Apply Rhode Island CCAP licensed child care center infant reimbursement rates effective July 1, 2026.
+- Apply South Dakota's specialized infant and toddler family child care rate enhancement under the weekly Child Care Assistance schedule.
+- Update Tennessee CCAP weekly reimbursement rates for licensed child care providers effective October 1, 2026.
+
+
+## [2.224.2] - 2026-12-13
+
+### Fixed
+
+- Apply the 2025–2029 federal SALT cap phase-down to Delaware’s real estate tax deduction.
+- Restore New Mexico's 40% net capital gain deduction for qualifying business sales from 2025, subject to the $1 million gain limit.
+- Correct Oregon LIHEAP’s original PY2026 payment matrices and count Paid Leave Oregon benefits from PY2027.
+- Use reported parcel-specific exempt levies to calculate Washington senior and disabled property tax relief when available.
+
+
+## [2.224.1] - 2026-12-13
+
+### Fixed
+
+- Exclude unreported payroll tax and qualified retirement plan penalties from Alabama's federal income tax deduction.
+- Keep Python's recursion limit at 3,000 or higher when you import `policyengine_us` so deep formula chains can finish. Preserve any higher limit you set before import.
+- Fix Florida Temporary Cash Assistance to deny the additional earnings disregard when an applicant’s income after the standard deduction equals the payment standard.
+- Set Montana TANF test households to Montana and verify the program's residency restriction.
+- Correct Colorado ABLE contribution subtraction caps for 2026 and 2027.
+- Include eligible CHET contributions and qualifying funeral honor guard compensation in Connecticut's income tax subtractions.
+- Use the published 2025 Census SPM weekly work-expense deduction and keep forecast updates annual.
+- Apply Massachusetts' January 2026 MassHealth CHIP premium increases, including the family maximums.
+- Model Massachusetts ConnectorCare premium assistance for 2025, including the 500% FPL pilot and the published enrollee premiums.
+- Eliminate Michigan MIChild premiums starting January 1, 2024.
+- Correct Michigan's 2026 special disability income tax exemption to $3,500 and apply nearest-$100 rounding to projected amounts.
+- Correct Mississippi's FY2025 LIHEAP income bands for three-person households.
+- Correct Missouri's 2026 public pension deduction cap and project future caps using CPI-U instead of chained CPI-U.
+- Correct New Mexico's FFY2025 LIHEAP monthly energy standard allowance to $283.
+- Fix North Carolina LIEAP eligibility by extending the resource-test waiver through June 2027.
+- Correct the 2025 Ohio Works First payment standards to the published ODJFS amounts.
+- Apply Pennsylvania's updated LIHEAP poverty guidelines to rolling annual periods beginning during the heating season.
+- Correct the effective date of Pennsylvania’s 2025–26 LIHEAP heating benefit tables to the delayed December 3, 2025, season opening.
+- Increase Puerto Rico's education contribution deduction cap to $1,000 per beneficiary starting in 2025.
+- Use Vermont's documented November 2025 LIHEAP payment rate of 48% as the 2025-26 seasonal estimate.
+- Correct three historical Wisconsin Shares licensed family full-time monthly maximum rates in Milwaukee County before the October 2025 increase.
+- Restore Wisconsin Shares licensed group hourly maximum rates in effect before October 2025.
+
+
+## [2.224.0] - 2026-12-13
+
+### Added
+
+- Add baseline tests for zero DC General Assistance for Children receipt and for summing receipts across two SPM units in a household.
+
+### Fixed
+
+- Apply the statutory residential property assessment ratios in Arizona, Arkansas, and Connecticut.
+- Reduce Washington's standard State Supplementary Payment to $33 per month effective July 1, 2026.
+- Clarify the available, assigned and used ACA premium tax credit amounts in variable metadata and the program registry.
+- Clarify California’s state-funded Medi-Cal immigration label and references and document the child expansion’s first model year in CCHIP.
+- Floor aggregate employer wages at zero when calculating DC Paid Family Leave contributions.
+- Document the tax-unit roles needed to pair two minor joint filers when marital units are omitted.
+
+
 ## [2.223.1] - 2026-12-12
 
 ### Fixed

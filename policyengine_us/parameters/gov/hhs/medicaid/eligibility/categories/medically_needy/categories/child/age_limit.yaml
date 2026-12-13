@@ -7,9 +7,9 @@ metadata:
   period: year
   reference:
     - title: 42 CFR 435.301(b)(1)(ii) - medically needy coverage of individuals under 18
-      href: https://www.law.cornell.edu/cfr/text/42/435.301
+      href: https://www.ecfr.gov/current/title-42/section-435.301
     - title: 42 CFR 435.308 - medically needy coverage of individuals under age 21, 20, 19 or 18
-      href: https://www.law.cornell.edu/cfr/text/42/435.308
+      href: https://www.ecfr.gov/current/title-42/section-435.308
     - title: "Arkansas DHS Medical Services Policy Manual, O-420 and O-450 Medically Needy - Under 18 Categorical Relatedness #page 415,420"
       href: https://humanservices.arkansas.gov/wp-content/uploads/MS-Policy-9.26.pdf#page=415
     - title: "Arkansas Medicaid state plan, Attachment 2.2-A pages 24 and 25 (individuals under age 18; classes to 21), replaced August 1, 2026 #page 36-37"
