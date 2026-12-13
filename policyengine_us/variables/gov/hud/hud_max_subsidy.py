@@ -8,7 +8,7 @@ class hud_max_subsidy(Variable):
     unit = USD
     documentation = "Max subsidy for HUD programs"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1437a#b_2_B_5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1437a/"
 
     def formula(spm_unit, period, parameters):
         ttp = spm_unit("hud_ttp", period)

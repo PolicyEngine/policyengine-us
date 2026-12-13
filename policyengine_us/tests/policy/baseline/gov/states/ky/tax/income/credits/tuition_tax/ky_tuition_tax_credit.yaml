@@ -10,6 +10,7 @@
 - name: Ineligible
   period: 2022
   input:
+    state_code: KY
     american_opportunity_credit: 1500
     lifetime_learning_credit: 2000
     ky_tuition_tax_credit_eligible: false

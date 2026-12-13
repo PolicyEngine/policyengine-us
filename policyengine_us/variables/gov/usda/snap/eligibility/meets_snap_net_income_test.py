@@ -12,8 +12,8 @@ class meets_snap_net_income_test(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/uscode/text/7/2017#a",
-        "https://www.law.cornell.edu/uscode/text/7/2014#c",
-        "https://www.law.cornell.edu/cfr/text/7/273.9#a_3_ii",
+        "https://uscode.house.gov/us/usc/t7/s2014/#c",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(a)(3)(ii)",
     )
 
     def formula(spm_unit, period, parameters):

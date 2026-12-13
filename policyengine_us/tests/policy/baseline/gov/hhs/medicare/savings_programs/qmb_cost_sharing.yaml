@@ -3,6 +3,7 @@
   absolute_error_margin: 0.01
   input:
     msp_category: QMB
+    medicare_enrolled: true
   output:
     # $18,983 annual Medicare spending per enrollee (2026) / 12 * 20%.
     qmb_cost_sharing: 316.38
@@ -12,6 +13,7 @@
   absolute_error_margin: 0.01
   input:
     msp_category: SLMB
+    medicare_enrolled: true
   output:
     qmb_cost_sharing: 0
 
@@ -22,8 +24,10 @@
     people:
       qmb:
         msp_category: {2050-12: QMB, 2051-01: QMB, 2101-01: QMB}
+        medicare_enrolled: {2050: true, 2051: true, 2101: true}
       slmb:
         msp_category: {2050-12: SLMB, 2051-01: SLMB, 2101-01: SLMB}
+        medicare_enrolled: {2050: true, 2051: true, 2101: true}
     households:
       household:
         members: [qmb, slmb]
@@ -32,3 +36,12 @@
       2050-12: [1_016.58, 0]  # $60,994.64 / 12 x 20%
       2051-01: [1_054.13, 0]  # $60,994.64 x 1.03694202 / 12 x 20%
       2101-01: [6_089.90, 0]  # $365,393.86 / 12 x 20%, using 2100 spending
+
+- name: Case 4, QMB-eligible person not enrolled in Medicare has no cost sharing paid.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    msp_category: QMB
+    medicare_enrolled: false
+  output:
+    qmb_cost_sharing: 0

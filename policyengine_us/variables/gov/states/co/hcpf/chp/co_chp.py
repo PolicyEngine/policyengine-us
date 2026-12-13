@@ -6,14 +6,20 @@ class co_chp(Variable):
     entity = Person
     label = "Colorado Child Health Plan Plus expense savings"
     definition_period = YEAR
+    reference = (
+        "https://hcpf.colorado.gov/sites/hcpf/files/CHP%2024-02-23-A%20PRR%20-%20May%202025.pdf#page=16",
+    )
     defined_for = StateCode.CO
 
     def formula(person, period, parameters):
         saving = 0
-        income_level = person("medicaid_income_level", period)
+        income_level = person("chip_income_level", period)
         is_pregnant = person("is_pregnant", period)
         schedule = person("co_chp_copay_schedule", period)
         p = parameters(period).gov.states.co.hcpf.chp
+        # 10 CCR 2505-3 § 330.4 exempts Prenatal Care Program clients.
+        in_income_range = income_level <= p.income_limit
+        pregnancy_exemption = is_pregnant & in_income_range
         plan_limits = p.copays.managed_care_limit[schedule]
         elements = p.expenses
         for element in elements:
@@ -24,11 +30,9 @@ class co_chp(Variable):
             # the eligibility disregard can still have a plan-specific
             # copay even above the last finite statewide bracket.
             plan_copay = min_(state_copay, plan_limits[element])
-            copay = where(
-                income_level <= p.income_limit,
-                where(is_pregnant & np.isfinite(plan_copay), 0, plan_copay),
-                np.inf,
-            )
+            scheduled_copay = where(in_income_range, plan_copay, np.inf)
+            # Multiplying an infinite scheduled copay by zero yields NaN.
+            copay = where(pregnancy_exemption, 0, scheduled_copay)
             expense = person(element + "_expense", period)
             saving += max_(0, expense - copay)
         return saving
