@@ -151,3 +151,21 @@
     # $12,000 + $1,000 = $13,000 leaves no excess: all $600 is subtracted.
     # $12,000 + $400 leaves $600 of excess: $600 - $600 / 2 = $300.
     wi_unemployment_compensation_subtraction: [600, 300]
+
+- name: Separated filer who shared a home during the last six months uses a zero base
+  period: 2026
+  input:
+    state_code: [WI, WI]
+    filing_status: [SEPARATE, SEPARATE]
+    is_separated: [true, true]
+    eitc_spouses_lived_apart_last_six_months: [false, true]
+    taxable_unemployment_compensation: [600, 600]
+    salt_refund_income: [1_000, 1_000]
+    adjusted_gross_income: [14_000, 14_000]
+  output:
+    # 2026 Schedule SB unemployment worksheet, lines 3-10.
+    # Lived together during the year (box B): $0 + $1,000 leaves $13,000 of
+    # excess, so all $600 is taxable. Lived apart (box D): $12,000 + $1,000
+    # leaves $1,000 of excess: $600 - $1,000 / 2 = $100.
+    wi_unemployment_lived_with_spouse: [true, false]
+    wi_unemployment_compensation_subtraction: [0, 100]

@@ -8,7 +8,7 @@ class lifetime_learning_credit(Variable):
     unit = USD
     documentation = "Value of the non-refundable Lifetime Learning Credit"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/25A#c"
+    reference = "https://uscode.house.gov/us/usc/t26/s25A/#c"
 
     def formula(tax_unit, period, parameters):
         credit_limit = tax_unit("lifetime_learning_credit_credit_limit", period)
