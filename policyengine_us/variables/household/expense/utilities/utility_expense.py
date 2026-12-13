@@ -13,8 +13,8 @@ class utility_expense(Variable):
         "heating_cooling_expense input, as before the canonical heating inputs "
         "existed; a known heating type reads only the per-fuel bills, so the heating "
         "cost is never counted twice. electricity_expense is net of the CARE, "
-        "FERA, and EZ-SAVE electricity subsidies, while gas_expense is the bill "
-        "before any CARE gas discount."
+        "FERA, EZ-SAVE, and Georgia Power Income-Qualified Discount electricity "
+        "subsidies, while gas_expense is the bill before any CARE gas discount."
     )
     definition_period = YEAR
 
