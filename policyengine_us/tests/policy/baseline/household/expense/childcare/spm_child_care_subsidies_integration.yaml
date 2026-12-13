@@ -46,9 +46,11 @@
         state_code: NY
         county_fips: "36061"
   output:
-    child_care_subsidies: 13_916.40
-    # 14,000 - 13,916.40.
-    spm_unit_capped_work_childcare_expenses: 83.60
+    child_care_subsidies: 13_944.27
+    # The family share is 83.60 a year, or 6.97 a month. From September 2026
+    # New York City pays it, so the family pays it for eight months:
+    # 83.60 x 8 / 12 = 55.73, and 14,000 - 55.73 = 13,944.27.
+    spm_unit_capped_work_childcare_expenses: 55.73
 
 - name: New York, a child with no reported care hours gets no subsidy, so the expense stays
   period: 2026
