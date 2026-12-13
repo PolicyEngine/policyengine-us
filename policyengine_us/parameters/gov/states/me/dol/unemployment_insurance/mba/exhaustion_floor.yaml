@@ -1,0 +1,9 @@
+description: Maine does not consider unemployment benefits exhausted before this amount has been paid.
+values:
+  2023-01-01: 300
+metadata:
+  unit: currency-USD
+  label: Maine UI benefit exhaustion floor
+  reference:
+    - title: 26 MRSA §1191(5)
+      href: https://www.legislature.maine.gov/statutes/26/title26sec1191.html

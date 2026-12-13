@@ -1,0 +1,9 @@
+description: Rhode Island applies this multiplier in the monetary eligibility test under the Unemployment Insurance program.
+values:
+  1989-10-01: 1200
+metadata:
+  unit: /1
+  label: Rhode Island UI alternate base-period wage multiplier
+  reference:
+    - title: R.I. Gen. Laws § 28-44-11(b)(1)
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-11.htm
