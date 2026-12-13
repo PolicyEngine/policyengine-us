@@ -121,14 +121,19 @@ def test_saved_inputs_keep_who_entered_an_age():
 
 
 @pytest.mark.parametrize("infant_first", [True, False])
-def test_an_entry_for_the_year_beside_another_for_a_month(infant_first):
+@pytest.mark.parametrize(
+    "monthly, total",
+    [({}, 12 * 30), ({"monthly_age": {"2026-01": 29}}, 29 + 11 * 30)],
+    ids=["no monthly age", "a month"],
+)
+def test_one_persons_entry_for_the_whole_year(infant_first, monthly, total):
     # Massachusetts reads the months in an infant's year from this sum.
     people = {
         "infant": {"monthly_age": {"2026": 5}},
-        "parent": {"age": {"2026": 30}, "monthly_age": {"2026-01": 29}},
+        "parent": {"age": {"2026": 30}, **monthly},
     }
     if not infant_first:
         people = dict(reversed(people.items()))
     ages = simulate(people).calculate("age_in_month", 2026).tolist()
-    expected = [5, 29 + 11 * 30]
+    expected = [5, total]
     assert ages == pytest.approx(expected if infant_first else expected[::-1])
