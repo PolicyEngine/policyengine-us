@@ -1,0 +1,14 @@
+description: Missouri limits each quarter's wage credits to this multiple of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2011-04-13: 26
+
+metadata:
+  unit: week
+  period: quarter
+  label: Missouri UI quarterly wage credit weeks
+  reference:
+    - title: RSMo § 288.060.4
+      href: https://www.revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+    - title: Missouri Division of Employment Security Information for Workers (March 2026)
+      href: https://labor.mo.gov/sites/labor/files/media/pdf/2026/03/M-INF-170-11-AI_0.pdf#page=2

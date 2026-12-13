@@ -1,18 +1,20 @@
-description: Alabama excludes this many initial weeks from compensability under the Unemployment Compensation program.
+description: Alabama requires this many unpaid waiting weeks under the Unemployment Insurance program.
 
 values:
-  # The one-week waiting period applies to claims filed on or after 2012-08-01;
-  # a backdating pass covering earlier claims must add a 0-week tier before then.
-  2020-01-01: 1
+  # Ala. Code § 25-4-73(c): for benefit years effective on or after August 1,
+  # 2012, the first compensable week is an unpaid waiting week. From July 2008
+  # to that date the unpaid week was the 14th payable week, which this
+  # parameter does not cover.
+  2012-08-01: 1
 
 metadata:
   unit: week
   period: year
   label: Alabama UI waiting weeks
   reference:
-    - title: Alabama UC Benefit Rights and Responsibilities Handbook
-      href: https://labor.alabama.gov/docs/guides/uc_brr.pdf#page=9
-    - title: Ala. Admin. Code Chapter 480-4-3 — Benefits (waiting-week rule)
-      href: https://admincode.legislature.state.al.us/administrative-code/480-4-3
-    - title: U.S. DOL Comparison of State UI Laws 2023, Table 3-7
-      href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2023/monetary.pdf#page=17
+    - title: Code of Alabama 1975, Section 25-4-73(c)
+      href: https://alaleg.gov/code-of-alabama?section=25-4-73
+    - title: Alabama Department of Workforce, Unemployment FAQ
+      href: https://workforce.alabama.gov/unemployment/faq/
+    - title: "Alabama Department of Workforce, Benefit Rights and Responsibilities: A Handbook for Alabama Unemployment Compensation Claimants (Revised 10-2025)"
+      href: https://adol.alabama.gov/wp-content/uploads/2024/07/2025-11-Online-BRI-Eng-Lrg-Font.pdf#page=13

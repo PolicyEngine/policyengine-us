@@ -7,7 +7,7 @@ class aca_tax_family_size(Variable):
     label = "Premium tax credit tax family size"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#d_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#d-1",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-1#d",
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
     )

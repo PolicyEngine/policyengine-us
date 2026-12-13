@@ -1,0 +1,14 @@
+description: Michigan uses this multiple of high quarter wages as the minimum total base period wages for the regular monetary eligibility test under the Unemployment Insurance program.
+
+values:
+  2000-10-01: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Michigan UI minimum total wages multiplier
+  reference:
+    - title: MCL 421.46(b)(1)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46
+    - title: Michigan UIA Eligibility Requirements
+      href: https://www.michigan.gov/en/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements

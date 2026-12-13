@@ -51,11 +51,14 @@
     military_retirement_pay: 20_000
   output:
     # Federal AGI 35,000. RSMo 143.121.3(12) subtracts the 20,000 of
-    # military retirement benefits (Form MO-A, Part 1, line 10), so Missouri
-    # AGI is 15,000. 135.010(5)(b) adds back the total amount of all public
-    # pensions; Form MO-PTS line 3 takes pensions "not included in Line 1".
-    # 15,000 + 20,000 = 35,000.
-    mo_ptc_gross_income: 35_000
+    # military retirement benefits (Form MO-A, Part 1, line 10). The modeled
+    # 2025 Medicare Part B premium, 185 * 12 = 2,220, is paid without Social
+    # Security withholding, so Form 5695 counts it in full (Form MO-A, Part
+    # 1, line 13). Missouri AGI is 35,000 - 20,000 - 2,220 = 12,780.
+    # 135.010(5)(b) adds back the total amount of all public pensions; Form
+    # MO-PTS line 3 takes pensions "not included in Line 1".
+    # 12,780 + 20,000 = 32,780.
+    mo_ptc_gross_income: 32_780
 
 - name: Interest on U.S. obligations subtracted from Missouri AGI is added back.
   absolute_error_margin: 0.01
