@@ -32,9 +32,6 @@ dependencies = [
 [project.scripts]
 policyengine-us = "policyengine_us:main"
 
-[tool.uv.sources]
-policyengine-core = { git = "https://github.com/PolicyEngine/policyengine-core", rev = "55f36c14d27c5b24948f4c105b7a293dde35f21d" }
-
 [build-system]
 # Exact build requirements also constrain the isolated backend environment
 # created by python -m build; the runtime uv.lock does not pin that environment.
