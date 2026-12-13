@@ -120,7 +120,8 @@
   input:
     people:
       retiree: {age: 70, employment_income_before_lsr: 39_000, social_security: -2_000, real_estate_taxes: 3_000}
-      other_retiree: {age: 70, employment_income_before_lsr: 20_000}
+      # At 64, too young for SSI, which household income would count.
+      other_retiree: {age: 64, employment_income_before_lsr: 20_000}
     tax_units:
       tax_unit: {members: [retiree]}
       other_tax_unit: {members: [other_retiree], tax_unit_social_security: 4_000}
@@ -142,7 +143,8 @@
   input:
     people:
       retiree: {age: 70, employment_income_before_lsr: 39_000, railroad_social_security_equivalent_benefits: -2_000, real_estate_taxes: 3_000}
-      other_retiree: {age: 70, employment_income_before_lsr: 20_000}
+      # At 64, too young for SSI, which household income would count.
+      other_retiree: {age: 64, employment_income_before_lsr: 20_000}
     tax_units:
       tax_unit: {members: [retiree]}
       other_tax_unit: {members: [other_retiree], tax_unit_railroad_social_security_equivalent_benefits: 4_000}
