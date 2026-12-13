@@ -1,6 +1,7 @@
 - name: standard allowance, exemption of 3 at 25_000 household income
   period: 2022
   input:
+    state_code: MI
     mi_exemptions_count: 3
     # base = 888
     mi_household_resources: 25_000
@@ -12,6 +13,7 @@
 - name: standard allowance, exemption of 4 at 35_000 household income
   period: 2022
   input:
+    state_code: MI
     mi_exemptions_count: 4
     # base = 1_069
     mi_household_resources: 35_000
@@ -23,6 +25,7 @@
 - name: standard allowance, exemption of 7 at 35_000 household income
   period: 2022
   input:
+    state_code: MI
     mi_exemptions_count: 7
     # base = 1_433 + 182
     mi_household_resources: 45_000
@@ -34,6 +37,7 @@
 - name: standard allowance, exemption of 7 at 50_000 household income
   period: 2022
   input:
+    state_code: MI
     mi_exemptions_count: 7
     # base = 1_433 + 182
     mi_household_resources: 50_000
@@ -69,6 +73,7 @@
 - name: 2025 standard allowance, 1 exemption, Table A
   period: 2025
   input:
+    state_code: MI
     mi_exemptions_count: 1
     mi_household_resources: 10_000
     mi_standard_home_heating_credit_eligible: true
@@ -79,6 +84,7 @@
 - name: 2025 standard allowance, 3 exemptions, Table A
   period: 2025
   input:
+    state_code: MI
     mi_exemptions_count: 3
     mi_household_resources: 20_000
     mi_standard_home_heating_credit_eligible: true
@@ -89,6 +95,7 @@
 - name: 2025 standard allowance, 7 exemptions, Table A
   period: 2025
   input:
+    state_code: MI
     mi_exemptions_count: 7
     mi_household_resources: 30_000
     mi_standard_home_heating_credit_eligible: true
