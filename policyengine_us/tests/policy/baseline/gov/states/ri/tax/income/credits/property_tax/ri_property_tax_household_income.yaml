@@ -504,10 +504,63 @@
     age: 70
     state_code: RI
     employment_income_before_lsr: 35_000
-    social_security_retirement: -2_000
+    # The model rejects a negative amount for any one kind of Social Security
+    # benefit, so a net repayment goes in the total.
+    social_security: -2_000
     railroad_social_security_equivalent_benefits: 6_000
   output:
     # The mirror of the tier 1 repayment case. The gross 6,000 of tier 1
     # counts once, whatever part of it AGI holds, and none of the repayment
     # comes off: 35,000 + 6,000 = 41,000.
+    ri_property_tax_household_income: 41_000
+
+- name: One spouse's net title II repayment does not offset the other's title II benefits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        employment_income_before_lsr: 30_600
+        social_security: 10_000
+        real_estate_taxes: 3_000
+      spouse:
+        age: 70
+        social_security: -2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: RI
+  output:
+    # The gross 10,000 counts once, however federal AGI splits the taxable part
+    # between the spouses: 30,600 + 10,000 = 40,600, below the 40,730 ceiling
+    # for 2025. Property tax above 6% of it: 3,000 - 2,436 = 564.
+    ri_property_tax_household_income: 40_600
+    ri_property_tax_credit: 564
+
+- name: Social Security entered as the tax unit's total counts once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: RI
+    employment_income_before_lsr: 35_000
+    tax_unit_social_security: 6_000
+  output:
+    # 35,000 + 6,000 = 41,000.
+    ri_property_tax_household_income: 41_000
+
+- name: Tier 1 benefits entered as the tax unit's total count once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: RI
+    employment_income_before_lsr: 35_000
+    tax_unit_railroad_social_security_equivalent_benefits: 6_000
+  output:
     ri_property_tax_household_income: 41_000

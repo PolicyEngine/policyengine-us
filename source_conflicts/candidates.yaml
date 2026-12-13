@@ -13170,8 +13170,8 @@ candidates:
   state: ruled
   note: Ruled for the first reading (statute first). The benefit inputs are net of repayments (box 5), so each member's
     title II amount and tier 1 amount are each floored at zero, the closest the inputs come to the gross amounts. PE-US
-    adds those amounts less the taxable benefits in federal AGI, so a claimant's own repayment lowers AGI's part and
-    raises the rest by the same amount.
+    adds those amounts less the benefits federal AGI holds, so household income counts each benefit once however a
+    repayment changes AGI's part.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:
@@ -15833,8 +15833,14 @@ candidates:
   - kind: statute
     citation: 32 V.S.A. 5830e(a)
     url: https://legislature.vermont.gov/statutes/section/32/151/05830e
+  - kind: statute
+    citation: 2018 Acts and Resolves No. 11 (Sp. Sess.), Sec. H.5 (adds 32 V.S.A. 5830e)
+    url: https://legislature.vermont.gov/Documents/2018.1/Docs/ACTS/ACT011/ACT011%20As%20Enacted.pdf#page=216
+  - kind: statute
+    citation: 2022 Acts and Resolves No. 138, Sec. 7 (amends 32 V.S.A. 5830e from tax year 2022)
+    url: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT138/ACT138%20As%20Enacted.pdf#page=5
   - kind: worksheet
-    citation: 2024 Schedule IN-112 instructions, Retirement Income Exemption Worksheet, line 9
+    citation: 2024 Schedule IN-112 instructions, Retirement Income Exemption Worksheet, lines 3 and 9
     url: https://tax.vermont.gov/sites/tax/files/documents/IN-112%20Instr-2024.pdf#page=2
   - kind: instructions
     citation: 2024 Schedule IN-112 instructions, Part I, line 13 (railroad retirement)
@@ -15843,8 +15849,8 @@ candidates:
     statute: Subsection (a) excludes "federally taxable benefits received under the federal Social Security Act". Tier 1
       benefits come under the Railroad Retirement Act, and line 13 subtracts the taxable tier 1 and tier 2 benefits, so
       the exemption leaves them out.
-    other: Worksheet line 9 takes Form 1040 line 6b, which includes the taxable tier 1 benefits that line 13 also
-      subtracts.
+    other: The worksheet takes Form 1040 line 6b, for a full exemption (line 3) and a partial one (line 9). Line 6b
+      includes the taxable tier 1 benefits that line 13 also subtracts.
   example: A single filer with $10,000 of title II and $10,000 of tier 1 benefits ($9,600 of them taxable, half of each)
     and AGI of $39,600 in 2024. Under the statute the exemption is $4,800 and line 13 subtracts the other $4,800; under the
     worksheet the exemption is $9,600 and line 13 subtracts $4,800 again. PE-US exempts $4,800.
@@ -15855,8 +15861,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10722
   state: ruled
-  note: Ruled for the statute (statute first). Its text was read as in effect from January 1, 2025; earlier editions are not
-    checked.
+  note: Ruled for the statute (statute first). The 2018 act that added the section, the 2022 amendment and the text in
+    effect from January 1, 2025 all exempt benefits received under the Social Security Act and differ here only in the
+    income thresholds. Only the 2024 worksheet was read.
 - id: us-vt:snap-child-support-deduction
   program: snap
   years:
