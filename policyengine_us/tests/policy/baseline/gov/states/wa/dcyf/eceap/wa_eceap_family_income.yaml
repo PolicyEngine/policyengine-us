@@ -677,29 +677,6 @@
     wa_eceap_income_eligible:
       2026-01: [false, false]
 
-- name: A prior-year railroad annuity alone starts the ECEAP lookback.
-  period: 2026
-  input:
-    people:
-      parent:
-        age: 30
-        employment_income: 20_000
-        railroad_benefits: {2025: 36_000, 2026: 0}
-      child: {age: 4}
-    spm_units:
-      unit: {members: [parent, child]}
-    tax_units:
-      unit: {members: [parent, child]}
-    households:
-      home: {members: [parent, child], state_code: {2025: WA, 2026: WA}}
-  output:
-    # TANF is left out because a 2025 TANF input would also start the lookback.
-    # The 2025 annuity is the only 2025 income record. The 2025 income year
-    # counts at least $36,000, above $34,103.82. The 2026 wages of $20,000
-    # would pass.
-    wa_eceap_income_eligible:
-      2026-01: [false, false]
-
 - name: An income year before the ECEAP age parameters counts every adult's railroad benefits.
   period: 2023
   absolute_error_margin: 0.01

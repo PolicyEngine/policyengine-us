@@ -25,8 +25,10 @@ class nv_ccdp_countable_railroad_benefits(Variable):
         )
         retroactive = min_(retroactive, gross)
         nonretroactive = min_(nonretroactive, gross - retroactive)
-        # Each annual input represents one payment. CCDP uses a standard
-        # 12-month certification period, and its monthly readers divide by 12.
+        # Each annual input represents one payment. CCDP spreads the excess
+        # over the 12-month certification period, approximated here by the
+        # calendar year. The exemption took effect in July 2024, so this
+        # annual amount applies it from 2025.
         excess = max_(retroactive - p.lump_sum_exemption, 0) + max_(
             nonretroactive - p.lump_sum_exemption, 0
         )

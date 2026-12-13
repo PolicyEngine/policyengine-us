@@ -332,7 +332,6 @@ RETROACTIVE = "railroad_benefits_retroactive_lump_sum"
 NONRETROACTIVE = "railroad_benefits_nonretroactive_lump_sum"
 DC_NONRECURRENT = "dc_ccsp_nonrecurrent_railroad_benefits"
 RECEIPT_MONTH_LUMP_SUM = "railroad_benefits_lump_sum_received"
-WY_DEATH_EXPENSES = "wy_ccap_railroad_death_benefits_used_for_expenses"
 WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_retroactive_lump_sum"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -341,7 +340,6 @@ RAILROAD_DOLLARS = {
     "tx_ccs_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "wa_eceap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "wi_shares_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    "wy_ccap_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "dc_ccsp_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     DC_NONRECURRENT: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_benefits_overpayment_withheld": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
@@ -355,7 +353,6 @@ RAILROAD_DOLLARS = {
     RETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     NONRETROACTIVE: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     RECEIPT_MONTH_LUMP_SUM: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
-    WY_DEATH_EXPENSES: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     WITHOUT_LUMP_SUMS: TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "railroad_social_security_equivalent_benefits": TIER_1,
     "tax_unit_railroad_social_security_equivalent_benefits": TIER_1,
@@ -377,7 +374,6 @@ RAILROAD_INCOME = set(RAILROAD_DOLLARS) - {
     NONRETROACTIVE,
     DC_NONRECURRENT,
     RECEIPT_MONTH_LUMP_SUM,
-    WY_DEATH_EXPENSES,
     "railroad_benefits_overpayment_withheld",
     "railroad_benefits_medicare_premium_withheld",
 }
@@ -388,12 +384,11 @@ ALL_PAYMENT_KINDS = {"recurring", "retroactive", "nonretroactive"}
 RAILROAD_PAYMENT_KINDS = {
     WITHOUT_LUMP_SUMS: {"recurring"},
     "mi_ccap_countable_railroad_benefits": {"recurring"},
+    "nc_tanf_countable_railroad_benefits": {"recurring"},
     "tx_ccs_countable_railroad_benefits": {"recurring"},
-    "wy_ccap_countable_railroad_benefits": {"recurring"},
     RETROACTIVE: {"retroactive"},
     NONRETROACTIVE: {"nonretroactive"},
     RECEIPT_MONTH_LUMP_SUM: {"retroactive", "nonretroactive"},
-    WY_DEATH_EXPENSES: {"nonretroactive"},
 }
 
 SIGNAL = (

@@ -13,5 +13,5 @@ class railroad_benefits_medicare_premium_withheld(Variable):
         "the annuities reported in railroad_benefits."
     )
     reference = (
-        "https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=2"
+        "https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=1"
     )

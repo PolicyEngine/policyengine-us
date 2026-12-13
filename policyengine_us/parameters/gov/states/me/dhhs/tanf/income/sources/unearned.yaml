@@ -18,7 +18,9 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
-    - railroad_benefits
+    # 22 M.R.S. 3762(11) treats "any nonrecurring lump sum income received by a
+    # family as an asset, and not as income".
+    - railroad_benefits_excluding_retroactive_lump_sum
     # Chapter III, Section B(2)(d) excludes General Assistance, so
     # general_assistance is not counted
 
@@ -29,3 +31,5 @@ metadata:
   reference:
     - title: 10-144 C.M.R. Chapter 331, Chapter III - Eligibility Requirements (Financial), Section B
       href: https://www.law.cornell.edu/regulations/maine/C-M-R-10-144-ch-331-III
+    - title: 22 M.R.S. § 3762(11)
+      href: https://legislature.maine.gov/statutes/22/title22sec3762.html

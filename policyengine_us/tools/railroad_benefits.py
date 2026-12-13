@@ -85,7 +85,7 @@ def railroad_benefits_after_one_time_exclusions(
     return max_(gross * share, 0)
 
 
-def railroad_benefits_by_receipt_month(person, period, *, spread_undated=True):
+def railroad_benefits_by_receipt_month(person, period):
     year = period.this_year
     gross = max_(person("railroad_benefits", year), 0)
     reported_awards = max_(
@@ -99,7 +99,6 @@ def railroad_benefits_by_receipt_month(person, period, *, spread_undated=True):
     assigned = min_(dated_total, awards)
     dated_month = max_(person("railroad_benefits_lump_sum_received", period), 0)
     received = dated_month * assigned / where(dated_total > 0, dated_total, 1)
-    if spread_undated:
-        received = received + (awards - assigned) / 12
+    received = received + (awards - assigned) / 12
     recurring = person("railroad_benefits_excluding_retroactive_lump_sum", year) / 12
     return recurring, awards / 12, received

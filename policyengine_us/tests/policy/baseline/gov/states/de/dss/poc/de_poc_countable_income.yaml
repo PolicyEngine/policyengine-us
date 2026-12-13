@@ -7,3 +7,15 @@
     railroad_benefits: 12_000
   output:
     de_poc_countable_income: 1_000
+
+- name: Case 2, a railroad lump sum does not count.
+  # DSSM 11003.9.1(6)(N) excludes "Non-recurring lump sum payments".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    railroad_benefits: 24_000
+    railroad_benefits_retroactive_lump_sum: 12_000
+  output:
+    # (24,000 - 12,000) / 12 = 1,000
+    de_poc_countable_income: 1_000

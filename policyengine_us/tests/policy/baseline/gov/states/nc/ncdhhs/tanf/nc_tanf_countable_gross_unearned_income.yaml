@@ -202,58 +202,72 @@
   output:
     nc_tanf_countable_gross_unearned_income: 0
 
-- name: Case 13, an ongoing Work First recipient spends a railroad lump sum before February.
+- name: Case 13, Work First leaves a railroad lump sum out of income.
+  # WF-114 section XVI.
   period: 2026
+  absolute_error_margin: 0.01
   input:
     state_code: NC
-    is_tanf_enrolled: {2026-01: true}
-    railroad_benefits: 12_000
+    railroad_benefits: 24_000
     railroad_benefits_retroactive_lump_sum: 12_000
-    railroad_benefits_lump_sum_received: {2026-01: 12_000}
-    bank_account_assets: 0
+  output:
+    nc_tanf_countable_gross_unearned_income: 12_000
+
+- name: Case 14, a railroad lump sum stays out of Work First income the next year.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NC, 2027: NC}
+    railroad_benefits: {2026: 12_000}
+    railroad_benefits_retroactive_lump_sum: {2026: 12_000}
   output:
     nc_tanf_countable_gross_unearned_income: 0
-    nc_tanf_countable_resources: 0
 
-- name: Case 14, Work First excludes the child-only caretaker and spouse's railroad annuities.
+- name: Case 15, Work First excludes grandparents' railroad annuities when the child's parent lives elsewhere.
   period: 2026
   input:
     people:
-      grandmother: {age: 60, is_parent: false, railroad_benefits: 12_000}
-      grandfather: {age: 62, is_parent: false, railroad_benefits: 6_000}
-      grandchild: {age: 8, railroad_benefits: 0}
+      grandmother: {person_id: 1, age: 60, railroad_benefits: 12_000}
+      grandfather: {person_id: 2, age: 62, railroad_benefits: 6_000}
+      # No one in the household is person 9.
+      grandchild: {person_id: 3, parent_1_id: 9, age: 8, railroad_benefits: 600}
     spm_units:
       spm_unit: {members: [grandmother, grandfather, grandchild]}
     households:
       household: {members: [grandmother, grandfather, grandchild], state_code: NC}
   output:
-    nc_tanf_countable_gross_unearned_income: 0
+    # WF-114 section I: the child's own 600 counts.
+    nc_tanf_countable_gross_unearned_income: 600
 
-- name: Case 15, Work First counts a railroad back payment for a new applicant.
-  period: 2026
-  input:
-    state_code: NC
-    is_tanf_enrolled: {2026-01: false}
-    railroad_benefits: 12_000
-    railroad_benefits_retroactive_lump_sum: 12_000
-    railroad_benefits_lump_sum_received: {2026-01: 12_000}
-  output:
-    nc_tanf_countable_gross_unearned_income: 12_000
-
-- name: Case 16, Work First counts an adult's railroad annuity when no one entered who is a parent.
+- name: Case 16, parentage reported in one household does not change Work First income in another.
   period: 2026
   input:
     people:
       adult: {age: 40, railroad_benefits: 12_000}
       child: {age: 8}
+      parent: {age: 40, is_parent: true, railroad_benefits: 9_000}
+      other_adult: {age: 66, railroad_benefits: 6_000}
+      other_child: {age: 8}
     tax_units:
       tax_unit: {members: [adult, child]}
+      other_tax_unit: {members: [parent, other_child]}
+      other_adult_tax_unit: {members: [other_adult]}
+    marital_units:
+      adult_unit: {members: [adult]}
+      child_unit: {members: [child]}
+      parent_unit: {members: [parent]}
+      other_adult_unit: {members: [other_adult]}
+      other_child_unit: {members: [other_child]}
     spm_units:
       spm_unit: {members: [adult, child]}
+      other_spm_unit: {members: [parent, other_adult, other_child]}
     households:
       household: {members: [adult, child], state_code: NC}
+      other_household: {members: [parent, other_adult, other_child], state_code: NC}
   output:
-    nc_tanf_countable_gross_unearned_income: 12_000
+    # No input identifies the first child's parent, so the adult's annuity
+    # counts. The second household reports the parent, so only theirs does.
+    nc_tanf_countable_gross_unearned_income: [12_000, 9_000]
 
 - name: Case 17, Work First counts a step-parent's railroad annuity and excludes a grandmother's.
   period: 2026
@@ -263,8 +277,11 @@
       stepfather: {person_id: 2, age: 40, railroad_benefits: 12_000}
       child: {person_id: 3, parent_1_id: 1, age: 8}
       grandmother: {person_id: 4, age: 66, railroad_benefits: 6_000}
+    # The couple files separately. Their marriage, not a joint return, makes
+    # the husband a step-parent.
     tax_units:
-      couple: {members: [mother, stepfather, child]}
+      mother_unit: {members: [mother, child]}
+      stepfather_unit: {members: [stepfather]}
       grandmother_unit: {members: [grandmother]}
     marital_units:
       married: {members: [mother, stepfather]}

@@ -122,10 +122,10 @@
   period: 2026-01
   absolute_error_margin: 0.01
   input:
-    # No one entered who is a parent, so the adult is presumed to be one.
     people:
       parent:
         age: 40
+        is_parent: true
         railroad_benefits: 1_200
         railroad_disability_benefits: 1_200
       child: {age: 8}
@@ -165,7 +165,6 @@
     people:
       caretaker:
         age: 62
-        is_parent: false
         railroad_benefits: 18_000
         railroad_disability_benefits: 18_000
       grandchild: {age: 8}
@@ -197,3 +196,48 @@
   output:
     # $18,000 / 12 = $1,500, with no parent's disregard.
     il_tanf_countable_unearned_income: 1_500
+
+- name: Case 11, Illinois counts a parent's full annuity when the parent's own child is outside the TANF unit.
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+        person_id: 1
+        railroad_benefits: 18_000
+        railroad_disability_benefits: 18_000
+      # The caretaker's child receives SSI, so the child is not in the unit.
+      child: {age: 10, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, receives_ssi: true}
+      niece: {age: 8, person_id: 3, parent_1_id: 9, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [caretaker, child, niece]}
+    spm_units:
+      spm_unit: {members: [caretaker, child, niece]}
+    households:
+      household: {members: [caretaker, child, niece], state_code: IL}
+  output:
+    # PM 08-01-07-c: the disregard "only applies to a parent of a child
+    # included in the TANF unit". 18,000 / 12 = 1,500.
+    il_tanf_countable_unearned_income: 1_500
+
+- name: Case 12, parentage reported in one household does not change the Illinois disregard in another.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caretaker: {age: 62, railroad_benefits: 18_000, railroad_disability_benefits: 18_000}
+      grandchild: {age: 8, is_tax_unit_dependent: true}
+      parent: {age: 40, is_parent: true, railroad_benefits: 18_000, railroad_disability_benefits: 18_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [caretaker, grandchild]}
+      other_tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [caretaker, grandchild]}
+      other_spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [caretaker, grandchild], state_code: IL}
+      other_household: {members: [parent, child], state_code: IL}
+  output:
+    # 18,000 / 12 = 1,500. The reported parent's 1,500 - 994 = 506.
+    il_tanf_countable_unearned_income: [1_500, 506]

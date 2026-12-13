@@ -5,7 +5,9 @@ values:
     - self_employment_income
     - sstb_self_employment_income
     - social_security_retirement
-    - railroad_benefits
+    # DSSM 11003.9.1(5)(B)(viii) counts railroad retirement, and (6)(N)
+    # excludes "Non-recurring lump sum payments".
+    - railroad_benefits_excluding_retroactive_lump_sum
     - social_security_disability
     - social_security_survivors
     - ssi

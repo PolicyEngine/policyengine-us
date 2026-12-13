@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    may_be_parent_of_child_in_spm_unit,
+    is_parent_of_child_in_spm_unit,
 )
 
 
@@ -22,9 +22,10 @@ class il_tanf_countable_railroad_benefits(Variable):
         ssi_payment_level = parameters(period).gov.ssa.ssi.amount.individual
         disability_disregard = min_(min_(disability, railroad), ssi_payment_level)
         # PM 08-01-07-c: "only applies to a parent of a child included in the
-        # TANF unit".
+        # TANF unit". Parent ids, is_parent or own_children_in_household
+        # identify the parent. Without them, the full annuity counts.
         year = period.this_year
-        parent = may_be_parent_of_child_in_spm_unit(
-            person, year, person("il_tanf_eligible_child", period)
+        parent = is_parent_of_child_in_spm_unit(
+            person, year, person("il_tanf_payment_eligible_child", period)
         )
         return railroad - where(parent, disability_disregard, 0)
