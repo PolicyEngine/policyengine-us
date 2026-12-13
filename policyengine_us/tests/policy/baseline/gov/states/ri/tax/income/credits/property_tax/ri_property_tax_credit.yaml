@@ -45,6 +45,90 @@
   output:
     ri_property_tax_credit: 50
 
+# Each pair tests the last dollar of one band and the first of the next.
+# Subtract 3%, 4%, 4%, 5%, 5% and 6% of income from the respective taxes.
+# https://tax.ri.gov/sites/g/files/xkgbur541/files/2022-12/2022%20RI-1040H_v2_w.pdf#page=3
+- name: 2022 one-person household at each income band boundary
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: [RI, RI, RI, RI, RI, RI]
+    age: [70, 70, 70, 70, 70, 70]
+    household_size: [1, 1, 1, 1, 1, 1]
+    ri_property_tax_household_income: [6_000, 6_001, 9_000, 9_001, 12_000, 12_001]
+    real_estate_taxes: [500, 500, 650, 650, 1_000, 1_000]
+    rent: [0, 0, 0, 0, 0, 0]
+  output:
+    # $500 - $6,000 × 3% = $320. At $6,001 the rate rises to 4%.
+    ri_property_tax_credit: [320, 259.96, 290, 199.95, 400, 279.94]
+
+- name: 2022 two-person household at each income band boundary
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: [RI, RI, RI, RI, RI, RI]
+    age: [70, 70, 70, 70, 70, 70]
+    household_size: [2, 2, 2, 2, 2, 2]
+    ri_property_tax_household_income: [6_000, 6_001, 9_000, 9_001, 15_000, 15_001]
+    real_estate_taxes: [500, 500, 650, 650, 1_200, 1_200]
+    rent: [0, 0, 0, 0, 0, 0]
+  output:
+    ri_property_tax_credit: [320, 259.96, 290, 199.95, 450, 299.94]
+
+# https://tax.ri.gov/sites/g/files/xkgbur541/files/2023-12/2023%201040H_w.pdf#page=3
+- name: 2023 one-person household at each income band boundary
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: [RI, RI, RI, RI, RI, RI]
+    age: [70, 70, 70, 70, 70, 70]
+    household_size: [1, 1, 1, 1, 1, 1]
+    ri_property_tax_household_income: [6_495, 6_496, 9_740, 9_741, 12_985, 12_986]
+    real_estate_taxes: [500, 500, 650, 650, 1_000, 1_000]
+    rent: [0, 0, 0, 0, 0, 0]
+  output:
+    ri_property_tax_credit: [305.15, 240.16, 260.40, 162.95, 350.75, 220.84]
+
+- name: 2023 two-person household at each income band boundary
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: [RI, RI, RI, RI, RI, RI]
+    age: [70, 70, 70, 70, 70, 70]
+    household_size: [2, 2, 2, 2, 2, 2]
+    ri_property_tax_household_income: [6_495, 6_496, 9_740, 9_741, 16_230, 16_231]
+    real_estate_taxes: [500, 500, 650, 650, 1_200, 1_200]
+    rent: [0, 0, 0, 0, 0, 0]
+  output:
+    ri_property_tax_credit: [305.15, 240.16, 260.40, 162.95, 388.50, 226.14]
+
+# https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%201040H_w.pdf#page=3
+- name: 2024 one-person household at each income band boundary
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: [RI, RI, RI, RI, RI, RI]
+    age: [70, 70, 70, 70, 70, 70]
+    household_size: [1, 1, 1, 1, 1, 1]
+    ri_property_tax_household_income: [6_740, 6_741, 10_105, 10_106, 13_470, 13_471]
+    real_estate_taxes: [500, 500, 650, 650, 1_000, 1_000]
+    rent: [0, 0, 0, 0, 0, 0]
+  output:
+    ri_property_tax_credit: [297.80, 230.36, 245.80, 144.70, 326.50, 191.74]
+
+- name: 2024 two-person household at each income band boundary
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: [RI, RI, RI, RI, RI, RI]
+    age: [70, 70, 70, 70, 70, 70]
+    household_size: [2, 2, 2, 2, 2, 2]
+    ri_property_tax_household_income: [6_740, 6_741, 10_105, 10_106, 16_835, 16_836]
+    real_estate_taxes: [500, 500, 650, 650, 1_200, 1_200]
+    rent: [0, 0, 0, 0, 0, 0]
+  output:
+    ri_property_tax_credit: [297.80, 230.36, 245.80, 144.70, 358.25, 189.84]
+
 # Section 44-33-9(2): the September 2024 CPI-U increase of 2.4% takes the $675
 # cap to $695 after rounding up to $5.
 # https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm

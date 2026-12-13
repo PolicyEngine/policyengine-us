@@ -28,13 +28,7 @@ class wi_itemized_deduction_credit_income_adjustment(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        cap = parameters(
-            period
-        ).gov.states.wi.tax.income.credits.itemized_deduction.dependent_care_exclusion
-        wi_cap = where(
-            tax_unit("cdcc_treated_as_unmarried", period),
-            cap["SINGLE"],
-            cap[tax_unit("filing_status", period)],
-        )
-        exclusion = tax_unit("dependent_care_assistance_exclusion", period)
-        return max_(exclusion - wi_cap, 0) - tax_unit("excess_business_loss", period)
+        # Federal exclusion above Wisconsin's IRC 129(a)(2)(A) cap.
+        federal = tax_unit("dependent_care_assistance_exclusion", period)
+        wi_exclusion = tax_unit("wi_dependent_care_assistance_exclusion", period)
+        return federal - wi_exclusion - tax_unit("excess_business_loss", period)
