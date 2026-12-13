@@ -22,6 +22,9 @@ class nc_tanf_countable_railroad_benefits(Variable):
         # annual amount can't show, so it is left out too
         # (PolicyEngine/policyengine-us#11287).
         recurring = person("railroad_benefits_excluding_retroactive_lump_sum", period)
+        # WF-114 page 1 counts unearned income "actually received". It adds a
+        # withheld Medicare premium back for Social Security and doesn't say
+        # for railroad annuities, so the premium stays out.
         withheld = person("railroad_benefits_medicare_premium_withheld", period)
         countable = max_(recurring - max_(withheld, 0), 0)
         # WF-114 section I counts the income of children and their parents,

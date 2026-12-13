@@ -6,7 +6,8 @@ values:
     - social_security
     # 106 CMR 704.240(B)(7) excludes the first $600 of a lump sum in the month
     # received. The rest is not modeled (PolicyEngine/policyengine-us#11287).
-    # 106 CMR 704.305(A)(5) leaves SSI recipients out of the filing unit.
+    # 106 CMR 704.250(A)(1) never counts the income of a household member who
+    # receives SSI, for TAFDC or EAEDC.
     - railroad_benefits_excluding_ssi_recipients
     - total_unemployment_compensation
     - veterans_benefits
@@ -21,3 +22,5 @@ metadata:
       href: https://www.masslegalservices.org/content/62-what-income-counted
     - title: 106 CMR, § 704.210 - Types of Countable Income (B)
       href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-210
+    - title: 106 CMR 704.250(A)(1), income of an SSI recipient
+      href: https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=37

@@ -11,7 +11,7 @@
     ma_tcap_gross_unearned_income: 1_000
 
 - name: Case 2, Massachusetts TCAP leaves out the railroad benefits of an SSI recipient.
-  # 106 CMR 704.305(A)(5) leaves an SSI recipient out of the filing unit.
+  # 106 CMR 704.250(A)(1) never counts an SSI recipient's income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:

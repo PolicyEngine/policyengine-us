@@ -1,8 +1,4 @@
-Count railroad retirement benefits in state and county benefit income totals.
-Apply program-specific rules for withholding, disability payments, retroactive lump sums and other nonrecurring payments.
-Accept qualifying railroad annuities for Maryland Public Assistance to Adults in the month received.
-Project only recurring railroad payments into later years in state and county benefit programs.
-Exclude qualifying railroad lump sums and household members' exempt railroad income in the affected child care, energy and cash assistance programs.
-Budget dated railroad lump sums for Colorado CCAP and Wisconsin Shares.
-Limit Maryland's SSI imputation to applicants who meet SSI's categorical rules or report SSI or SSDI.
-Limit the Illinois railroad disability disregard to parents, and deduct railroad overpayment recoveries in Michigan and Wisconsin.
+Count recurring railroad retirement benefits in state and county benefit income totals, and leave out reported railroad lump sums.
+Count a railroad lump sum in the month received for Colorado CCAP and Wisconsin Shares.
+Apply each program's rules for withheld railroad overpayments, disability payments, Medicare premiums and the household members it exempts.
+Accept qualifying railroad annuities for Maryland Public Assistance to Adults in the month received, and limit its SSI imputation to applicants who meet SSI's categorical rules or report SSI or SSDI.
