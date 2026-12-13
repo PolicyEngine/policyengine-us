@@ -1,3 +1,31 @@
+## [2.224.1] - 2026-12-13
+
+### Fixed
+
+- Exclude unreported payroll tax and qualified retirement plan penalties from Alabama's federal income tax deduction.
+- Keep Python's recursion limit at 3,000 or higher when you import `policyengine_us` so deep formula chains can finish. Preserve any higher limit you set before import.
+- Fix Florida Temporary Cash Assistance to deny the additional earnings disregard when an applicant’s income after the standard deduction equals the payment standard.
+- Set Montana TANF test households to Montana and verify the program's residency restriction.
+- Correct Colorado ABLE contribution subtraction caps for 2026 and 2027.
+- Include eligible CHET contributions and qualifying funeral honor guard compensation in Connecticut's income tax subtractions.
+- Use the published 2025 Census SPM weekly work-expense deduction and keep forecast updates annual.
+- Apply Massachusetts' January 2026 MassHealth CHIP premium increases, including the family maximums.
+- Model Massachusetts ConnectorCare premium assistance for 2025, including the 500% FPL pilot and the published enrollee premiums.
+- Eliminate Michigan MIChild premiums starting January 1, 2024.
+- Correct Michigan's 2026 special disability income tax exemption to $3,500 and apply nearest-$100 rounding to projected amounts.
+- Correct Mississippi's FY2025 LIHEAP income bands for three-person households.
+- Correct Missouri's 2026 public pension deduction cap and project future caps using CPI-U instead of chained CPI-U.
+- Correct New Mexico's FFY2025 LIHEAP monthly energy standard allowance to $283.
+- Fix North Carolina LIEAP eligibility by extending the resource-test waiver through June 2027.
+- Correct the 2025 Ohio Works First payment standards to the published ODJFS amounts.
+- Apply Pennsylvania's updated LIHEAP poverty guidelines to rolling annual periods beginning during the heating season.
+- Correct the effective date of Pennsylvania’s 2025–26 LIHEAP heating benefit tables to the delayed December 3, 2025, season opening.
+- Increase Puerto Rico's education contribution deduction cap to $1,000 per beneficiary starting in 2025.
+- Use Vermont's documented November 2025 LIHEAP payment rate of 48% as the 2025-26 seasonal estimate.
+- Correct three historical Wisconsin Shares licensed family full-time monthly maximum rates in Milwaukee County before the October 2025 increase.
+- Restore Wisconsin Shares licensed group hourly maximum rates in effect before October 2025.
+
+
 ## [2.224.0] - 2026-12-13
 
 ### Added
