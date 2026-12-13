@@ -16,7 +16,7 @@ from copy import copy
 
 import pytest
 from policyengine_core.parameters import ParameterNode
-from policyengine_core.periods import YEAR
+from policyengine_core.periods import YEAR, instant
 from policyengine_core.reforms import Reform
 from policyengine_core.variables import Variable
 
@@ -136,7 +136,6 @@ PARAMETER_REFORM = {
     CTC_BASE_BRACKET_AMOUNT: {"2026-01-01.2100-12-31": 3_000},
     CTC_SWITCH: {"2026-01-01.2100-12-31": True},
     AGI_TOTAL: {"2030-01-01": REFORMED_AGI_TOTAL},
-    AGI_PER_CAPITA: {"2026-01-01": 50_000.0},
     RENTAL_INCOME_TOTAL: {"2030-01-01": REFORMED_RENTAL_INCOME_TOTAL},
     # Detected within five years of the start instant; the structural reform
     # it selects edits parameters, inside ``_apply_reforms``.
@@ -307,6 +306,49 @@ def test_a_reform_a_full_rebuild_rejects_is_rejected_when_derived():
     with pytest.raises(ValueError, match=re.escape(error)):
         CountryTaxBenefitSystem(reform=reform)
     with pytest.raises(ValueError, match=re.escape(error)):
+        system.derive_reform_system(reform)
+    assert system.can_derive_reform_systems()
+    # Parameter uprating builds some series, AGI per capita among them, before
+    # any reform applies. The build then replaces them, so both builds refuse
+    # a reform's write to one rather than drop it.
+    reform = {AGI_PER_CAPITA: {"2026-01-01": 50_000.0}}
+    error = "Reform the national total instead"
+    with pytest.raises(ValueError, match=error):
+        CountryTaxBenefitSystem(reform=reform)
+    with pytest.raises(ValueError, match=error):
+        system.derive_reform_system(reform)
+    assert system.can_derive_reform_systems()
+
+
+class WritesAgiPerCapitaWhereItDiffers(Reform):
+    """Writes only where the value differs, so of construction's two
+    applications only the first writes."""
+
+    def apply(self):
+        series = self.parameters.get_child(AGI_PER_CAPITA)
+        if series("2026-01-01") != 50_000.0:
+            series.update(start=instant("2026-01-01"), value=50_000.0)
+
+
+class AssignsAgiPerCapita(Reform):
+    """Writes without ``Parameter.update``, which marks nothing modified."""
+
+    def apply(self):
+        def assign(parameters):
+            parameters.get_child(AGI_PER_CAPITA).values_list[0].value = 50_000.0
+            return parameters
+
+        self.modify_parameters(assign)
+
+
+@pytest.mark.parametrize(
+    "reform", [WritesAgiPerCapitaWhereItDiffers, AssignsAgiPerCapita]
+)
+def test_construction_refuses_a_series_write_no_flag_records(reform):
+    """Construction compares the series around each application, the first
+    included, so a write that the second application skips, or that marks
+    nothing, is refused rather than replaced by the per-capita step."""
+    with pytest.raises(ValueError, match="Reform the national total instead"):
         system.derive_reform_system(reform)
     assert system.can_derive_reform_systems()
 

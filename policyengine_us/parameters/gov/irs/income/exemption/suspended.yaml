@@ -8,7 +8,7 @@ metadata:
   period: year
   reference:
     - title: 26 U.S. Code § 151(d)(5)(A) - Exemption amount is zero
-      href: https://www.law.cornell.edu/uscode/text/26/151#d_5_A
+      href: https://uscode.house.gov/us/usc/t26/s151/#d-5-A
 values:
   2013-01-01: false
   2018-01-01: true

@@ -1,0 +1,19 @@
+description: Kansas adds these exemptions to the total Kansas exemption amount.
+values:
+  2021-01-01:
+    - ks_personal_exemptions
+    - ks_dependent_exemptions
+    - ks_disabled_veteran_exemptions
+    - ks_unborn_child_exemptions
+
+metadata:
+  unit: list
+  period: year
+  label: Kansas exemptions
+  reference:
+    - title: K.S.A. 79-32,121
+      href: https://www.ksrevisor.gov/statutes/chapters/ch79/079_032_0121.html
+    - title: K.S.A. 79-32,121, 2023 statutory edition
+      href: https://kslegislature.gov/li_2024s/b2023_24/statute/079_000_0000_chapter/079_032_0000_article/079_032_0121_section/079_032_0121_k/
+    - title: "2026 Form K-40 instructions, Exemptions and Dependents, and Form K-40 #page 6,19"
+      href: https://www.ksrevenue.gov/pdf/ip26.pdf#page=6

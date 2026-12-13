@@ -8,7 +8,8 @@
         age: 35
         ks_ui_high_quarter_wages: 10000
         ks_ui_base_period_wages: 30000
-        ks_ui_quarters_with_wages: 2
+        # The handbook example has wages in all four base-period quarters.
+        ks_ui_quarters_with_wages: 4
     households:
       household:
         members: [person]

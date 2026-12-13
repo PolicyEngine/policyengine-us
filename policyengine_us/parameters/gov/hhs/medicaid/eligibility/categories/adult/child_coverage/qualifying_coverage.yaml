@@ -23,10 +23,10 @@ metadata:
   label: Medicaid adult group child coverage sources
   reference:
     - title: 42 CFR 435.119(c)(1) - coverage for dependent children
-      href: https://www.law.cornell.edu/cfr/text/42/435.119#c_1
+      href: https://www.ecfr.gov/current/title-42/section-435.119#p-435.119(c)(1)
     - title: 42 CFR 435.4 - definition of minimum essential coverage
-      href: https://www.law.cornell.edu/cfr/text/42/435.4
+      href: https://www.ecfr.gov/current/title-42/section-435.4
     - title: 26 U.S. Code § 5000A(f)(1) - Minimum essential coverage
-      href: https://www.law.cornell.edu/uscode/text/26/5000A#f_1
+      href: https://uscode.house.gov/us/usc/t26/s5000A/#f-1
     - title: New Jersey approved state plan S32 (NJ-13-0011-MM1), adult group child coverage condition
       href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=16
