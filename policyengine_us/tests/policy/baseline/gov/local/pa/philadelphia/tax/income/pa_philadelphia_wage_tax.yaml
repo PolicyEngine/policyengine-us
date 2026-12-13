@@ -54,6 +54,22 @@
     pa_philadelphia_wage_tax_person: [3_730, 3_420, 600]
     pa_philadelphia_wage_tax: 7_750
 
+- name: Philadelphia wage tax from July 2028 to June 2029
+  period: year:2028-07
+  input: *three_wage_earners
+  output:
+    # $100,000 x 3.72%, $100,000 x 3.41%, $40,000 x 1.5%.
+    pa_philadelphia_wage_tax_person: [3_720, 3_410, 600]
+    pa_philadelphia_wage_tax: 7_730
+
+- name: Philadelphia wage tax from July 2029 to June 2030
+  period: year:2029-07
+  input: *three_wage_earners
+  output:
+    # $100,000 x 3.7%, $100,000 x 3.39%, $40,000 x 1.5%.
+    pa_philadelphia_wage_tax_person: [3_700, 3_390, 600]
+    pa_philadelphia_wage_tax: 7_690
+
 - name: No Philadelphia wages, no tax
   period: 2024
   input:

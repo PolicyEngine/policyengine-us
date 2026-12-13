@@ -7,6 +7,8 @@ values:
   # City rate plus 1.5% PICA tax (Philadelphia Code §§ 19-1502(1)(a), 19-2803(1)(a)).
   2026-07-01: 0.03735
   2027-07-01: 0.0373
+  2028-07-01: 0.0372
+  2029-07-01: 0.037
 
 metadata:
   unit: /1
