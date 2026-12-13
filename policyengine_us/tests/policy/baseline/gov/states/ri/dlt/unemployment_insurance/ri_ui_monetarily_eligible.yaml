@@ -5,6 +5,7 @@
   input:
     state_code: RI
     ri_ui_high_quarter_wages: 3_199
+    ri_ui_second_high_quarter_wages: 3_199
     ri_ui_base_period_wages: 6_399
   output:
     ri_ui_monetarily_eligible: false
@@ -14,6 +15,7 @@
   input:
     state_code: RI
     ri_ui_high_quarter_wages: 3_200
+    ri_ui_second_high_quarter_wages: 3_200
     ri_ui_base_period_wages: 6_400
   output:
     ri_ui_monetarily_eligible: true
@@ -24,6 +26,360 @@
   input:
     state_code: RI
     ri_ui_high_quarter_wages: 13_000
+    ri_ui_second_high_quarter_wages: 6_200
     ri_ui_base_period_wages: 19_200
   output:
     ri_ui_monetarily_eligible: true
+
+# These cases exercise wage-record consistency and its effect on benefits.
+
+- name: Zero quarter wages with $100,000 in base-period wages
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 0
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 100_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # $100,000 >= $19,200 passes the alternate test, but H = $0 and
+    # B > 4 x $0. The eligibility gate zeros benefits and payable weeks.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Zero quarter wages with the invariant fixture's base-period wages
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 0
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 10_400
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # H = $0 and B = $10,400 > 4 x $0. The statutory tests also fail
+    # because $0 < $3,200 and $10,400 < $19,200, so benefits and weeks are 0.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Lowest qualifying high quarter has a possible wage record
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 3_200
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 6_400
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # A $0.01 high quarter cannot qualify. H = $3,200 is the lowest that can,
+    # with $6,400 = $3,200 + $2,000 + $1,200 + $0 >= 1.5 x $3,200.
+    # WBA = floor(3.85% x $2,600) = $100. One waiting week leaves 25 weeks.
+    # UI = min(25 x $100, 26 x $100, 33% x $6,400) = $2,112.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 100
+    ri_ui: 2_112
+
+- name: Base-period wages can equal the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # B = H = $20,000 >= $19,200 passes the alternate test with one wage quarter.
+    # WBA = floor(3.85% x $10,000) = $385.
+    # UI = min(25 x $385, 26 x $385, 33% x $20,000) = $6,600.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 385
+    ri_ui: 6_600
+
+- name: Base-period wages one cent below the high quarter are rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 19_999.99
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # $19,999.99 >= $19,200 passes the alternate test, but B < H by $0.01.
+    # The eligibility gate zeros benefits and payable weeks.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Base-period wages can equal four times the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_000
+        ri_ui_second_high_quarter_wages: 5_000
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # B = 4 x $5,000 = $20,000 >= $19,200 passes the alternate test.
+    # WBA = floor(3.85% x $5,000) = $192.
+    # UI = min(25 x $192, 26 x $192, 33% x $20,000) = $4,800.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 192
+    ri_ui: 4_800
+
+- name: Base-period wages one cent above four times the high quarter are rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 5_000
+        ri_ui_second_high_quarter_wages: 5_000
+        ri_ui_base_period_wages: 20_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # $20,000.01 >= $19,200 passes the alternate test, but B exceeds
+    # 4 x $5,000 by $0.01. The eligibility gate zeros benefits and weeks.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Second-highest quarter wages can equal zero
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # S = $0 and B = H = $22,000 >= $19,200 passes the alternate test.
+    # WBA = floor(3.85% x $11,000) = $423.
+    # UI = min(25 x $423, 26 x $423, 33% x $22,000) = $7,260.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 423
+    ri_ui: 7_260
+
+- name: Second-highest quarter wages one cent below zero are rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 22_000
+        ri_ui_second_high_quarter_wages: -0.01
+        ri_ui_base_period_wages: 22_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # $22,000 >= $19,200 passes the alternate test, but S = -$0.01.
+    # The eligibility gate zeros benefits and payable weeks.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Second-highest quarter wages can equal the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 6_000
+        ri_ui_second_high_quarter_wages: 6_000
+        ri_ui_base_period_wages: 18_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # S = H = $6,000 >= $3,200 and B = $18,000 >= $6,400 and 1.5 x H.
+    # WBA = floor(3.85% x $6,000) = $231.
+    # UI = min(25 x $231, 26 x $231, 33% x $18,000) = $5,775.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 231
+    ri_ui: 5_775
+
+- name: Second-highest quarter wages one cent above the high quarter are rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 6_000
+        ri_ui_second_high_quarter_wages: 6_000.01
+        ri_ui_base_period_wages: 18_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # H = $6,000 >= $3,200 and B = $18,000 >= $6,400 and 1.5 x H.
+    # S exceeds H by $0.01, so eligibility gates benefits and weeks to 0.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Base-period wages can equal the two highest quarters' sum
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 12_000
+        ri_ui_second_high_quarter_wages: 8_000
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # B = $12,000 + $8,000 = $20,000 >= $19,200 passes the alternate test.
+    # WBA = floor(3.85% x $10,000) = $385.
+    # UI = min(25 x $385, 26 x $385, 33% x $20,000) = $6,600.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 385
+    ri_ui: 6_600
+
+- name: Base-period wages one cent below the two highest quarters' sum are rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 12_000
+        ri_ui_second_high_quarter_wages: 8_000
+        ri_ui_base_period_wages: 19_999.99
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # $19,999.99 >= $19,200 passes the alternate test, but B is $0.01
+    # below $12,000 + $8,000. The eligibility gate zeros benefits and weeks.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Base-period wages can equal the high quarter plus three second-highest quarters
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 12_000
+        ri_ui_second_high_quarter_wages: 3_000
+        ri_ui_base_period_wages: 21_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # B = $12,000 + 3 x $3,000 = $21,000 >= $19,200 passes the alternate test.
+    # WBA = floor(3.85% x $7,500) = $288.
+    # UI = min(25 x $288, 26 x $288, 33% x $21,000) = $6,930.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 288
+    ri_ui: 6_930
+
+- name: Base-period wages one cent above the second-quarter cap are rejected
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 12_000
+        ri_ui_second_high_quarter_wages: 3_000
+        ri_ui_base_period_wages: 21_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # $21,000.01 >= $19,200 passes the alternate test, but B exceeds
+    # $12,000 + 3 x $3,000 by $0.01. Eligibility zeros benefits and weeks.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: A zero second-highest quarter cannot support wages above the high quarter
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 0
+        ri_ui_base_period_wages: 20_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # $20,000.01 >= $19,200 passes the alternate test and B <= 4 x $20,000.
+    # S = $0 requires B = H, but the extra $0.01 needs another wage quarter.
+    # The eligibility gate zeros benefits and payable weeks.
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+    ri_ui_payable_weeks: 0
+
+- name: Four equal high-wage quarters survive float32 rounding
+  period: 2026
+  input:
+    people:
+      person1:
+        ri_ui_high_quarter_wages: 41_666.67
+        ri_ui_second_high_quarter_wages: 41_666.67
+        ri_ui_base_period_wages: 166_666.68
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [person1]
+        state_code: RI
+  output:
+    # B = 4 x $41,666.67 = $166,666.68 >= $19,200. Float32 stores B as
+    # $166,666.6875, which reads as $166,666.69. The check allows the $0.01 gap.
+    # WBA = floor(3.85% x $41,666.67) = $1,604, capped at $745.
+    # UI = min(25 x $745, 26 x $745, 33% x $166,666.68) = $18,625.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 18_625
