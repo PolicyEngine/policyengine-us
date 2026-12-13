@@ -13,9 +13,9 @@ class ri_property_tax_nontaxable_section_86_benefits(Variable):
         "all persons of a household, and 44-33-3(7) counts the gross amount "
         "of the benefits, so a repayment does not lower any other benefits: "
         "each person's net repayment of either kind is floored at zero, the "
-        "gross amount the net inputs allow. A tax unit total above the "
-        "members' net sum adds the difference, a benefit entered for no one "
-        "member."
+        "gross amount the net inputs allow. A nonzero tax unit total above "
+        "the members' net sum adds the difference, a benefit entered for no "
+        "one member."
     )
     definition_period = YEAR
     reference = (
@@ -32,30 +32,36 @@ class ri_property_tax_nontaxable_section_86_benefits(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
+        claimant = ~person("is_tax_unit_dependent", period)
+        agi_sources = parameters(period).gov.irs.gross_income.sources
 
-        def gross_benefits(member_variable, tax_unit_variable):
+        def outside_agi(benefit, tax_unit_total, taxable_benefit):
             # Candidate: us-ri:property-tax-relief-benefit-repayments
-            members = person(member_variable, period)
-            # The tax unit's amount is the members' net sum unless a caller
-            # enters it. Any excess is a benefit entered for no member.
-            unassigned = tax_unit(tax_unit_variable, period) - tax_unit.sum(members)
-            return tax_unit.sum(max_(members, 0)) + max_(unassigned, 0)
+            members = person(benefit, period)
+            net = tax_unit.sum(members)
+            # The tax unit's total is the members' net sum unless a caller
+            # enters it. Any excess is a benefit entered for no member. A total
+            # entered for one tax unit gives every unit without one a total of
+            # zero, so a zero total says nothing about unassigned benefits.
+            total = tax_unit(tax_unit_total, period)
+            unassigned = where(total == 0, 0, max_(total - net, 0))
+            gross = tax_unit.sum(max_(members, 0)) + unassigned
+            # A source that a reform takes out of gross income is not in AGI.
+            if taxable_benefit not in agi_sources:
+                return gross
+            # As in irs_gross_income, AGI holds the head's and spouse's
+            # positive amounts, and a dependent's stay out.
+            in_agi = tax_unit.sum(claimant * max_(person(taxable_benefit, period), 0))
+            # A taxable amount entered without its gross benefit is in AGI
+            # already, and takes nothing off the other income.
+            return max_(gross - in_agi, 0)
 
-        title_ii = gross_benefits("social_security", "tax_unit_social_security")
-        tier_1 = gross_benefits(
+        return outside_agi(
+            "social_security",
+            "tax_unit_social_security",
+            "taxable_social_security",
+        ) + outside_agi(
             "railroad_social_security_equivalent_benefits",
             "tax_unit_railroad_social_security_equivalent_benefits",
-        )
-        # What AGI holds. As in irs_gross_income, each listed source counts the
-        # head's and spouse's positive amounts, and a dependent's stay out. A
-        # source that a reform takes out of gross income is not in AGI.
-        sources = parameters(period).gov.irs.gross_income.sources
-        in_agi = 0 * person("is_tax_unit_dependent", period)
-        for source in (
-            "taxable_social_security",
             "taxable_railroad_social_security_equivalent_benefits",
-        ):
-            if source in sources:
-                in_agi = in_agi + max_(person(source, period), 0)
-        is_dependent = person("is_tax_unit_dependent", period)
-        return title_ii + tier_1 - tax_unit.sum(in_agi * ~is_dependent)
+        )

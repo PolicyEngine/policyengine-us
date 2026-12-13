@@ -542,6 +542,8 @@ def rhode_island_household(
     """Members, the tax unit's totals and the income R1 expects.
 
     An unassigned amount is in the tax unit's total and in no member's input.
+    It counts unless the total nets to zero, which is also what Core gives a tax
+    unit that omits a total another unit enters.
     """
     beneficiaries = [member for member in (head, spouse, dependent) if member]
     members = [{"age": 70, "employment_income": earnings} | head]
@@ -561,7 +563,8 @@ def rhode_island_household(
     ):
         net = sum(member[benefit] for member in beneficiaries)
         totals[f"tax_unit_{benefit}"] = net + unassigned
-        expected += max(unassigned, 0)
+        if net + unassigned != 0:
+            expected += max(unassigned, 0)
     return members, totals, expected
 
 
@@ -645,9 +648,12 @@ def test_r1_rhode_island_counts_benefits_a_reform_drops_once():
     ]
     cases = [rhode_island_household(**household) for household in households]
     built = situation([("RI", members) for members, _, _ in cases])
-    for i, (_, totals, _) in enumerate(cases):
-        for total, amount in totals.items():
-            built["tax_units"][f"h{i}"][total] = {YEAR: amount}
+    # Households without an unassigned amount omit their totals, so Core gives
+    # them totals of zero beside the others.
+    for i, (household, (_, totals, _)) in enumerate(zip(households, cases)):
+        if household["unassigned_title_ii"] or household["unassigned_tier_1"]:
+            for total, amount in totals.items():
+                built["tax_units"][f"h{i}"][total] = {YEAR: amount}
     simulation = Simulation(situation=built, reform=drop_retirement_sources)
     # The reform leaves only wages in federal AGI.
     agi = calc(simulation, "adjusted_gross_income")
