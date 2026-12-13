@@ -62,7 +62,7 @@
         state_code:
           2026: TX
   output:
-    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 4_066.78]
+    medicaid_ltss_mmmna: [4_066.50, 4_066.50, 4_066.50]
 
 - name: Case 2, the Delaware federal formula uses the base, shelter threshold, and maximum.
   period: 2026-07
@@ -125,7 +125,7 @@
         state_code:
           2026: DE
   output:
-    medicaid_ltss_mmmna: [2_705, 2_705, 4_066.78]
+    medicaid_ltss_mmmna: [2_705, 2_705, 4_066.50]
 
 - name: Case 3, Washington uses its published July shelter threshold.
   period: 2026-07
@@ -253,7 +253,7 @@
         state_code:
           2026: DE
   output:
-    medicaid_ltss_mmmna: [4_066.78, 2_893.5]
+    medicaid_ltss_mmmna: [4_066.50, 2_893.5]
 
 - name: Case 7, the Delaware formula caps above the federal maximum and states without a community spouse pay nothing.
   period: 2026-07
@@ -313,7 +313,7 @@
         state_code:
           2026: WA
   output:
-    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 0, 0]
+    medicaid_ltss_mmmna: [4_066.50, 4_066.50, 0, 0]
 
 - name: Case 8, January 2026 uses the operative federal and published state standards.
   period: 2026-01
@@ -365,7 +365,7 @@
           2026: WA
   output:
     # Washington's published values: 2_644 + (1_000 - 794) = 2_850.
-    medicaid_ltss_mmmna: [4_066.78, 2_643.75, 2_850]
+    medicaid_ltss_mmmna: [4_066.50, 2_643.75, 2_850]
 
 - name: Case 9, June 2026 is the last month before the July 2026 federal minimum.
   period: 2026-06
@@ -423,7 +423,7 @@
       h_fl: {members: [fl_jan_shelter], state_code: {2026: FL}}
       h_co: {members: [co_jan_cap], state_code: {2026: CO}}
   output:
-    medicaid_ltss_mmmna: [2_643.75, 2_850.625, 4_066.78]
+    medicaid_ltss_mmmna: [2_643.75, 2_850.625, 4_066.50]
 
 - name: Case 11, New Jersey, Florida, and Colorado use the July 2026 federal MMMNA minimum and shelter threshold.
   period: 2026-07
@@ -460,7 +460,7 @@
       h_fl: {members: [fl_jul_shelter], state_code: {2026: FL}}
       h_co: {members: [co_jul_cap], state_code: {2026: CO}}
   output:
-    medicaid_ltss_mmmna: [2_705, 2_893.5, 4_066.78]
+    medicaid_ltss_mmmna: [2_705, 2_893.5, 4_066.50]
 
 - name: Case 12, Ohio (federal statutory minimum without downward shelter rounding), Oregon, and Alabama federal-formula MMMNA in July 2026.
   period: 2026-07
@@ -543,7 +543,7 @@
       h_in: {members: [in_spouse], state_code: {2026: IN}}
       h_id: {members: [id_spouse], state_code: {2026: ID}}
   output:
-    medicaid_ltss_mmmna: [4_066.78, 2_893.5, 2_893.5]
+    medicaid_ltss_mmmna: [4_066.50, 2_893.5, 2_893.5]
 
 - name: Case 14, Arizona and Tennessee federal-formula MMMNA and New Mexico CMS-approved State Plan flat federal-maximum MMMNA in July 2026.
   period: 2026-07
@@ -566,7 +566,8 @@
         medicaid_ltss_community_spouse_shelter_expenses: 1_000
       nm_zero_shelter:
         # Approved NM State Plan Attachment 2.6-A Page 4b (TN 00-10, PDF p. 102)
-        # elects the 42 USC 1396r-5(d)(3)(C),(g) flat federal maximum ($4,066.78 statutory; CMS CIB $4,066.50) even at $0 shelter.
+        # elects the 42 USC 1396r-5(d)(3)(C),(g) flat federal maximum even at $0 shelter. The case uses
+        # the CMS CIB published $4,066.50, not the $4,066.78 the direct statutory CPI-U ratio gives.
         medicaid_ltss_setting: INSTITUTIONAL
         is_ssi_aged_blind_disabled: {2026: true}
         medicaid_ltss_waiver: NONE
@@ -596,7 +597,7 @@
         members: [nm_zero_shelter, nm_capped]
         state_code: {2026: NM}
   output:
-    medicaid_ltss_mmmna: [3_093.5, 2_893.5, 4_066.78, 4_066.78]
+    medicaid_ltss_mmmna: [3_093.5, 2_893.5, 4_066.50, 4_066.50]
 - name: Case 15, South Dakota federal-formula MMMNA and Alaska and Mississippi flat-maximum MMMNA in July 2026.
   period: 2026-07
   input:
@@ -642,7 +643,7 @@
       h_ak: {members: [ak_flat_max], state_code: {2026: AK}}
       h_ms: {members: [ms_flat_max], state_code: {2026: MS}}
   output:
-    medicaid_ltss_mmmna: [2_893.5, 4_066.78, 4_066.78, 4_066.78]
+    medicaid_ltss_mmmna: [2_893.5, 4_066.50, 4_066.50, 4_066.50]
 
 - name: Case 16, South Dakota June 2026 federal $4,066.50 MMMNA maximum overrides archived $3,948 cap prior to 52 SDR 125.
   period: 2026-06
@@ -660,7 +661,7 @@
     households:
       h_sd: {members: [sd_june_capped], state_code: {2026: SD}}
   output:
-    medicaid_ltss_mmmna: [4_066.78]
+    medicaid_ltss_mmmna: [4_066.50]
 
 
 - name: Case 17, Oklahoma flat federal-maximum MMMNA ($4,066.50 overriding $4,067 schedule rounding) and Kentucky and Arkansas federal shelter-formula MMMNA.
@@ -699,7 +700,7 @@
       h_ky: {members: [ky_shelter_formula], state_code: {2026: KY}}
       h_ar: {members: [ar_shelter_formula], state_code: {2026: AR}}
   output:
-    medicaid_ltss_mmmna: [4_066.780, 3_093.50, 2_705.00]
+    medicaid_ltss_mmmna: [4_066.50, 3_093.50, 2_705.00]
 
 - name: Case 18, Round-4 Kentucky January 2026 MMMNA pinned to exact unrounded federal formula ($2,643.75 + ($1,000 - $793.125) = $2,850.625).
   period: 2026-01
@@ -754,9 +755,9 @@
       h_nv: {members: [nv_flat_max], state_code: {2026: NV}}
       h_sc: {members: [sc_flat_max], state_code: {2026: SC}}
   output:
-    medicaid_ltss_mmmna: [4_066.78, 4_066.78, 4_066.78]
+    medicaid_ltss_mmmna: [4_066.50, 4_066.50, 4_066.50]
 
-- name: Case 19, Wyoming flat federal-max MMMNA ($4,066.78) and Virginia/Pennsylvania exact Jan-Jun 2026 statutory shelter formula ($2,643.75 + $1,000 - $793.125 = $2,850.625, distinguishing VA M1480.410 $793.13 and PA 468 App A $2,644/$794).
+- name: Case 19, Wyoming flat federal-max MMMNA ($4,066.50) and Virginia/Pennsylvania exact Jan-Jun 2026 statutory shelter formula ($2,643.75 + $1,000 - $793.125 = $2,850.625, distinguishing VA M1480.410 $793.13 and PA 468 App A $2,644/$794).
   period: 2026-06
   input:
     people:
@@ -790,7 +791,7 @@
       h_va: {members: [va_exact_shelter], state_code: {2026: VA}}
       h_pa: {members: [pa_exact_shelter], state_code: {2026: PA}}
   output:
-    medicaid_ltss_mmmna: [4_066.78, 2_850.625, 2_850.625]
+    medicaid_ltss_mmmna: [4_066.50, 2_850.625, 2_850.625]
 
 - name: Case 20, Wyoming flat federal-max MMMNA and Virginia/Pennsylvania exact Jul-Dec 2026 statutory shelter formula ($2,705.00 + $1,000 - $811.50 = $2,893.50, distinguishing PA 468 App A $812 rounding).
   period: 2026-07
@@ -826,4 +827,59 @@
       h_va: {members: [va_exact_shelter], state_code: {2026: VA}}
       h_pa: {members: [pa_exact_shelter], state_code: {2026: PA}}
   output:
-    medicaid_ltss_mmmna: [4_066.78, 2_893.50, 2_893.50]
+    medicaid_ltss_mmmna: [4_066.50, 2_893.50, 2_893.50]
+
+
+- name: Case 22, Batch 9 Michigan & Rhode Island exact federal shelter-formula MMMNA vs Wisconsin 200% FPL MMMNA (Jan-Jun $3,525/$1,057.50 -> Jul-Dec $3,606.66/$1,082.00, cap $4,066.50).
+  input:
+    people:
+      mi_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+      wi_zero_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 0, 2026-07: 0}
+      wi_excess_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_257.50, 2026-07: 1_282.00}
+      wi_capped_shelter:
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 2_000, 2026-07: 2_000}
+      ri_shelter:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+        medicaid_ltss_waiver: {2026-06: NONE, 2026-07: NONE}
+        medicaid_ltss_non_delaware_assistance_unit_size: {2026-06: 1, 2026-07: 1}
+        medicaid_ltss_has_community_spouse: {2026-06: true, 2026-07: true}
+        medicaid_ltss_community_spouse_shelter_expenses: {2026-06: 1_000, 2026-07: 1_000}
+    marital_units:
+      m1: {members: [mi_shelter]}
+      m2: {members: [wi_zero_shelter]}
+      m3: {members: [wi_excess_shelter]}
+      m4: {members: [wi_capped_shelter]}
+      m5: {members: [ri_shelter]}
+    households:
+      h_mi: {members: [mi_shelter], state_code: {2026: MI}}
+      h_wi: {members: [wi_zero_shelter, wi_excess_shelter, wi_capped_shelter], state_code: {2026: WI}}
+      h_ri: {members: [ri_shelter], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_mmmna:
+      2026-06: [2_850.625, 3_525, 3_725, 4_066.50, 2_850.625]
+      2026-07: [2_893.50, 3_606.66, 3_806.66, 4_066.50, 2_893.50]

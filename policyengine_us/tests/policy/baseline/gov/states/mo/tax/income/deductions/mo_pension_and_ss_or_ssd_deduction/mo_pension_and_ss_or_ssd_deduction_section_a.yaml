@@ -274,6 +274,62 @@
     # Line 4: 47,633 - 0 (Line 3) = 47,633.
     mo_pension_and_ss_or_ssd_deduction_section_a: 47_633
 
+# RSMo 143.124(5) limits the deduction to the annual CPI-U-indexed cap.
+# The Missouri DOR Pension FAQs publish $48,967 for tax year 2026:
+# https://dor.mo.gov/faq/taxation/individual/pension.html
+
+- name: 2026 public pension above the $48,967 maximum social security benefit
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    mo_adjusted_gross_income: 60_000
+    taxable_social_security: 0
+    taxable_public_pension_income: 60_000
+    filing_status: SINGLE
+    mo_pension_and_ss_or_ssd_deduction_section_c: 0
+    state_code: MO
+  output:
+    mo_pension_and_ss_or_ssd_deduction_section_a: 48_967
+
+- name: 2026 public pension exactly at the maximum social security benefit
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    mo_adjusted_gross_income: 48_967
+    taxable_social_security: 0
+    taxable_public_pension_income: 48_967
+    filing_status: SINGLE
+    mo_pension_and_ss_or_ssd_deduction_section_c: 0
+    state_code: MO
+  output:
+    mo_pension_and_ss_or_ssd_deduction_section_a: 48_967
+
+- name: 2026 public pension just below the maximum social security benefit
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    mo_adjusted_gross_income: 48_966
+    taxable_social_security: 0
+    taxable_public_pension_income: 48_966
+    filing_status: SINGLE
+    mo_pension_and_ss_or_ssd_deduction_section_c: 0
+    state_code: MO
+  output:
+    mo_pension_and_ss_or_ssd_deduction_section_a: 48_966
+
+- name: 2026 public pension just above the maximum social security benefit
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    mo_adjusted_gross_income: 48_968
+    taxable_social_security: 0
+    taxable_public_pension_income: 48_968
+    filing_status: SINGLE
+    mo_pension_and_ss_or_ssd_deduction_section_c: 0
+    state_code: MO
+  output:
+    mo_pension_and_ss_or_ssd_deduction_section_a: 48_967
+
 # Form MO-A Part 3 Section A, Line 1 takes the taxable public pension of the
 # filer and spouse from their federal return (Form 1040, Line 5b). A tax-unit
 # dependent's pension is not in the filer's federal AGI (RSMo 143.124.13); the

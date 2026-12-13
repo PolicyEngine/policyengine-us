@@ -7,7 +7,7 @@ class medicaid_enrolled(Variable):
     label = "Medicaid enrolled"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a",
+        "https://uscode.house.gov/us/usc/t42/s1396a/",
         "https://www.medicaid.gov/CHIP/Downloads/RI-22-0025.pdf#page=4",
     )
     defined_for = "is_medicaid_eligible"

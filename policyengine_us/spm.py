@@ -5,12 +5,14 @@ input handling and policy resources. Geography is never inferred from a missing
 county: callers must explicitly select national or a particular metropolitan area.
 """
 
+import copyreg
 import re
+import weakref
 from collections.abc import Mapping
 from contextlib import contextmanager
 from copy import copy, deepcopy
-from functools import lru_cache
-from inspect import ismethod, signature
+from functools import lru_cache, wraps
+from inspect import signature
 
 from policyengine_core import periods as periods_
 from policyengine_core.parameters import Parameter, ParameterScale
@@ -351,6 +353,216 @@ def tree_is_shared(tree):
     return tree is not None and getattr(tree, SHARED_TREE_MARK, False)
 
 
+def watch_modifier(modifier):
+    """Wrap a ``modify_parameters`` modifier so the caller can see the tree
+    core hands it. Returns the modifier to pass to core and the list that
+    gets that tree, or ``modifier`` and None for a reform dictionary, which
+    core applies to the system's own tree."""
+    if not callable(modifier):
+        return modifier, None
+    handed = []
+
+    @wraps(modifier)
+    def watched(tree):
+        handed.append(tree)
+        return modifier(tree)
+
+    return watched, handed
+
+
+# The tree each system last put in place itself: a copy-on-write clone
+# (``detach_parameters``), or core's deep copy of a baseline tree
+# (``own_installed_tree``). Kept here rather than on the system, so a
+# copy or a pickle of a system does not inherit it.
+_OWN_TREES = weakref.WeakKeyDictionary()
+
+
+def record_own_tree(system, tree) -> None:
+    """Note that ``system`` put ``tree`` in place itself, so nothing else
+    reads it."""
+    try:
+        _OWN_TREES[system] = weakref.ref(tree)
+    except TypeError:
+        pass
+
+
+def holds_own_tree(system, tree) -> bool:
+    """Whether ``tree`` is the tree ``system`` last put in place itself, and
+    no branch has adopted it since (adoption marks it shared)."""
+    try:
+        ref = _OWN_TREES.get(system)
+    except TypeError:
+        return False
+    return ref is not None and ref() is tree and not tree_is_shared(tree)
+
+
+class ForeignParameterTreeError(ValueError):
+    """A reform left in place a parameter tree its system did not put there:
+    its ``apply`` assigned ``parameters``, or a ``modify_parameters`` modifier
+    returned a tree other than the one it was handed.
+
+    Such a tree may be another system's, so nothing rebuilds its derived
+    series; the reform's own writes have already reached it. On a built
+    system, a reform or ``modify_parameters`` modifier that left such a tree
+    in place and then failed for its own reason raises this error, with its
+    own error as the cause (``refuse_tree_after_failure``); so does a reform
+    applied to a simulation whose policy's series were never built (one core
+    built, ``PerCapitaReformMixin.apply_reform``). While a system is
+    being built with a reform (``CountryTaxBenefitSystem(reform=...)``,
+    ``derive_reform_system``), the reform's own error is raised instead, and
+    no system is returned.
+    """
+
+    def __init__(self):
+        super().__init__(
+            "A reform put in place a parameter tree this system did not build: "
+            "its `apply` assigned `parameters`, or its `modify_parameters` "
+            "modifier returned a tree other than the one it was handed. That "
+            "tree may be another system's, so PolicyEngine refuses it rather "
+            "than rebuild its derived per-capita series. Change values on "
+            "`self.parameters` in place, or change the tree the modifier is "
+            "handed and return that same tree. The reform's own writes reached "
+            "the tree it put in place; discard this system or simulation."
+        )
+
+    def __reduce__(self):
+        # Rebuild without ``__init__``, which takes no argument, from the
+        # ``args`` and attributes the error holds now, so pickle and ``copy``
+        # keep its message and notes even after ``args`` was reassigned.
+        return copyreg.__newobj__, (type(self), *self.args), self.__dict__
+
+
+def refuse_unowned_tree(system, tree_before) -> None:
+    """Raise ``ForeignParameterTreeError`` if a reform left in place of
+    ``tree_before`` a tree ``system`` did not put in place itself.
+
+    A reform's ``apply`` can assign ``parameters``, and so install a tree
+    other systems read: the module ``system``'s tree, another simulation's, or
+    one a simulation lends its branches. Every rebuild of the derived series
+    after the reform would then write to that tree. So right after a reform
+    applies, and before any series is rebuilt, the tree is accepted only if it
+    is ``tree_before`` or the tree this system last put in place itself
+    (``holds_own_tree``: a copy-on-write clone, or core's copy of a baseline
+    tree that ``modify_parameters`` kept). Anything else is refused, marked
+    shared or not, as a tree a modifier returns is (``own_installed_tree``).
+    One case passes: where the copy-on-write barrier is armed
+    (``Simulation.apply_reform``, a branch, a core ``Reform`` instance's
+    ``apply_reform_set``), a reform that assigns a tree marked shared and then
+    reads ``self.parameters`` gets a copy-on-write clone of it, as for any
+    shared tree, so it holds its own copy and the assigned tree gets nothing
+    written after that read. The barrier takes one copy per application:
+    ``detach_parameters`` disarms it whenever it copies a shared tree, as on
+    a reform's first read of one or in a ``modify_parameters`` call. So once
+    a reform has taken that copy, a marked tree it then assigns is read
+    through ``self.parameters`` as it is and takes the reform's later
+    writes. It is refused here unless a later call in the reform copies it
+    first: ``modify_parameters``, ``load_extension`` and
+    ``add_abolition_parameters`` copy a marked tree whether or not the
+    barrier is armed, and a nested ``apply_reform_set`` arms it again, so
+    its reform's first read does. That copy is recorded as the system's own
+    and passes, and the assigned tree keeps any write made before it.
+
+    One marked tree is accepted after that copy although nothing copies it:
+    ``tree_before`` itself. A reform that reads ``self.parameters``, which
+    takes the copy, and then puts back the shared tree it started with holds
+    that tree again, so it passes here by identity. Its writes through
+    ``self.parameters`` after that reach that tree, and every system that
+    reads it (the module ``system``, a lender, a parent), unless a later
+    call copies it first, as above. Nothing compares or rebuilds its series
+    (``_written_series``, ``refresh_per_capita_series_after_reform``), and
+    nothing empties the lender's cached views of it, after a failure either
+    (``_drop_parameter_views``). The copy-on-write barrier has always
+    allowed this sequence; it is a known limit, not detected here.
+
+    The refused system keeps the assigned tree (nothing is rolled back). Its
+    cache of parameter views is its own: setting ``parameters`` to another
+    tree gives a system an empty cache (the ``parameters`` setter), so a
+    simulation or branch that borrowed a tree caches no view of the assigned
+    one in its lender's cache, and the failure steps of
+    ``apply_refusing_series_writes`` empty it again
+    (``_drop_parameter_views``). Used further, the refused system would
+    calculate on that tree and rebuild series in it after a later reform,
+    so it must be discarded: a refused branch stays in its
+    parent's ``branches`` under its name, and a traced parent's later
+    tracing walk (``SPMSimulationMixin._isolate_parameter_tracing``) still
+    primes it, writing its tracer onto the root of the tree it holds.
+    """
+    if isinstance(system, SharedParameterPolicy):
+        tree = system.__dict__.get("shared_parameters")
+    else:
+        tree = getattr(system, "parameters", None)
+    if tree is None or tree is tree_before or holds_own_tree(system, tree):
+        return
+    raise ForeignParameterTreeError()
+
+
+def refuse_tree_after_failure(error, check, *args) -> None:
+    """Run ``check(*args)`` after a reform or ``modify_parameters`` modifier
+    failed with ``error``, and raise the refusal it raises, if any, with
+    ``error`` as its cause.
+
+    A reform that put a tree in place itself (assigning ``parameters``, also
+    from a modifier's closure) and then failed never reached the check that
+    follows a reform that returns. Its system keeps that tree, and the next
+    reform would take it as the system's own and rebuild series in it. So
+    ``check`` (``refuse_unowned_tree``, or the rebuild after a failed reform,
+    which calls it first) refuses that tree, and the caller learns to discard
+    the system. An existing ``ForeignParameterTreeError`` goes back to the
+    caller unchanged without running ``check``, which could replace the
+    refusal if the ownership lookup hashes a custom policy whose hash now
+    fails. When ``check`` passes, the caller re-raises ``error`` unchanged
+    too. Any other error ``check`` raises, such as the rebuild's own
+    ``ValueError`` on a tree it cannot rebuild, propagates in place of
+    ``error``, with ``error`` as its ``__context__``.
+
+    On a core ``Reform`` instance's system, ``modify_parameters`` checks a
+    failed modifier with ``refuse_unowned_tree``, not ``own_installed_tree``.
+    So a modifier that assigned the copy core handed it, through a closure,
+    and then raised is refused for that copy, though a modifier that returns
+    the copy has it adopted as the system's own.
+    """
+    if isinstance(error, ForeignParameterTreeError):
+        return
+    try:
+        check(*args)
+    except ForeignParameterTreeError as foreign:
+        raise foreign from error
+
+
+def own_installed_tree(system, tree_before, handed=None) -> None:
+    """Refuse the tree a ``modify_parameters`` call put in place of
+    ``tree_before``, unless it is a tree ``system`` can hold as its own.
+
+    Core installs whatever tree a ``modify_parameters`` modifier returns,
+    which can be a tree other systems read: the module ``system``'s tree,
+    another simulation's, or one a simulation lends its branches. The
+    reform's later writes and every rebuild of the derived series would then
+    reach that tree. So the tree is kept only if it is ``tree_before``, the
+    tree this system last put in place itself (``holds_own_tree``), or, with
+    ``handed`` (``watch_modifier``), the tree core handed the modifier: core's
+    ``Reform.modify_parameters`` makes that one as a deep copy of its
+    baseline's tree, which has one reader though it carries the baseline's
+    shared mark, which is dropped. Any other tree, marked shared or not,
+    raises ``ForeignParameterTreeError`` before any series is rebuilt on it,
+    as a tree a reform assigns itself does (``refuse_unowned_tree``). That
+    includes a fresh clone of the tree the modifier was handed: change the
+    handed tree and return it. Core has already put the refused tree in
+    place, and nothing is rolled back, so the system must be discarded.
+    """
+    shared_policy = isinstance(system, SharedParameterPolicy)
+    if shared_policy:
+        tree = system.__dict__.get("shared_parameters")
+    else:
+        tree = getattr(system, "parameters", None)
+    if tree is None or tree is tree_before or holds_own_tree(system, tree):
+        return
+    if handed is not None and any(tree is given for given in handed):
+        unmark_tree_shared(tree)
+        record_own_tree(system, tree)
+        return
+    raise ForeignParameterTreeError()
+
+
 SHARED_POLICY_BASES = {}
 
 
@@ -414,7 +626,18 @@ class SharedParameterPolicy:
 
     @parameters.setter
     def parameters(self, value):
+        replaced = value is not self.__dict__.get("shared_parameters")
         self.__dict__["shared_parameters"] = value
+        if replaced:
+            # A system that borrows a tree also borrows its lender's cache of
+            # parameter views (``share_spm_policy``, a branch), and core
+            # caches each view it reads in the cache the system holds. So
+            # another tree starts an empty cache of this system's own, and
+            # views of it never reach the lender's. The callers that set the
+            # cache themselves (core's ``modify_parameters``,
+            # ``isolate_parameter_tracing``, ``_adopt_detached_parameters``)
+            # still do so right after.
+            self._parameters_at_instant_cache = {}
 
     @property
     def shares_parameters(self):
@@ -434,7 +657,9 @@ class SharedParameterPolicy:
         # Clear the barrier first: cloning reads the tree through core, and
         # that read must not re-enter this method.
         self.__dict__["detaching_shared_parameters"] = False
-        self.__dict__["shared_parameters"] = unmark_tree_shared(tree.clone())
+        private = unmark_tree_shared(tree.clone())
+        self.__dict__["shared_parameters"] = private
+        record_own_tree(self, private)
         # The lender keeps its warm at-instant cache; this system starts cold
         # because its parameter values are about to differ.
         self._parameters_at_instant_cache = {}
@@ -453,14 +678,53 @@ class SharedParameterPolicy:
     def apply_reform_set(self, reform):
         # Core applies a reform to this system's own tree, so detach first
         # however the reform arrives.
-        with self.detaching_parameters():
-            return super().apply_reform_set(reform)
+        if getattr(type(self), "owns_installed_tree", False):
+            # A policyengine-us system refuses a tree a reform assigns itself
+            # in its own ``apply_reform_set``.
+            with self.detaching_parameters():
+                return super().apply_reform_set(reform)
+        # A core ``Reform`` instance's ``apply_reform_set`` is core's, which
+        # checks nothing, so refuse here a tree the reform assigned itself,
+        # before anything rebuilds a series on it. Core applies each member
+        # of a tuple through this method again, so each member is checked.
+        tree = self.__dict__.get("shared_parameters")
+        try:
+            with self.detaching_parameters():
+                result = super().apply_reform_set(reform)
+        except Exception as error:
+            # A reform that put a tree in place and then failed for its own
+            # reason is refused for that tree too, with its own error as the
+            # cause, so the caller learns to discard this system. A refusal
+            # already raised (a member's, say) goes on unchanged, with its own
+            # cause, and nothing is looked up for it.
+            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
+            raise
+        refuse_unowned_tree(self, tree)
+        return result
 
     def modify_parameters(self, modifier_function):
         # The documented way for a reform to edit parameters, and core hands
         # the live tree to the modifier rather than a copy.
         self.detach_parameters()
-        return super().modify_parameters(modifier_function)
+        if getattr(type(self), "owns_installed_tree", False):
+            # A policyengine-us system refuses a tree a modifier returns
+            # itself, before it rebuilds the series on it. Read the class: a
+            # core ``Reform`` instance answers an attribute it lacks from its
+            # baseline, a policyengine-us system.
+            return super().modify_parameters(modifier_function)
+        tree = self.__dict__["shared_parameters"]
+        watched, handed = watch_modifier(modifier_function)
+        try:
+            result = super().modify_parameters(watched)
+        except Exception as error:
+            # Core installs no tree when the modifier raises, but the
+            # modifier can have assigned this system's ``parameters`` through
+            # a closure first: refuse that tree as ``apply_reform_set`` does,
+            # even the copy core handed it (``refuse_tree_after_failure``).
+            refuse_tree_after_failure(error, refuse_unowned_tree, self, tree)
+            raise
+        own_installed_tree(self, tree, handed)
+        return result
 
     def load_extension(self, extension):
         # Core merges the extension's parameters into this tree in place.
@@ -500,6 +764,17 @@ def plain_policy_copy(system):
     if isinstance(system, SharedParameterPolicy):
         return system.unshared_copy()
     return copy(system)
+
+
+def parameters_without_detaching(system):
+    """The tree ``system`` reads, without tripping the copy-on-write barrier.
+
+    For reads only: a write must go through ``parameters``, so that a shared
+    tree is cloned first.
+    """
+    if isinstance(system, SharedParameterPolicy):
+        return system.__dict__.get("shared_parameters")
+    return getattr(system, "parameters", None)
 
 
 def with_parameter_barrier(system):
@@ -651,11 +926,13 @@ class LentParameters:
 
 
 def clone_spm_system(system, *, copy_receipts=True, parameters=None):
-    """Clone policy state without reconstructing partially defined reforms.
+    """Clone policy state, with every variable on the clone's own entities.
 
-    Core's Variable.clone() calls the variable class with no baseline metadata,
-    losing instance changes such as neutralization and inherited reform fields.
-    Let core clone parameters/entities, then copy the actual variable state.
+    Core's ``TaxBenefitSystem.clone`` copies the entities, but its variable
+    copies still point at the original system's entities, and it copies
+    ``entities``, ``person_entity`` and ``group_entities`` separately. Let
+    core clone the parameters and entities, keep one entity object per key,
+    then deep-copy the variables onto those entities.
 
     Pass ``parameters`` to give the clone that tree instead of a clone of
     ``system``'s own.
@@ -774,10 +1051,8 @@ class SPMSimulationMixin:
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Core switches the baseline system after cloning its populations.
-        baseline = self.branches.get("baseline")
-        if baseline is not None:
-            baseline._drop_holders_built_for_another_policy()
+        # Core applies the reform set to the system after building the
+        # populations, and does not bind them to the result.
         self._rebind_holders()
         # Core sets ``trace`` before this simulation owns its policy state.
         self._isolate_parameter_tracing()
@@ -824,62 +1099,35 @@ class SPMSimulationMixin:
         return branch
 
     def _rebind_holders(self):
-        """Bind populations and cached holders to their branch's policy state."""
-        self.tax_benefit_system.simulation = self
-        variables = self.tax_benefit_system.variables
-        for entity in self.tax_benefit_system.entities:
-            population = self.populations[entity.key]
-            population.entity = entity
-            for name, holder in list(population._holders.items()):
-                if name in variables:
-                    holder.variable = variables[name]
-                else:
-                    # A reform-only variable has no holder in baseline policy.
-                    del population._holders[name]
-        # Core shallow-copies this metadata; detach it before pruning inputs
-        # that exist only in the reform, so later cache invalidation is valid.
-        self._user_input_keys = {
-            key for key in self._user_input_keys if key[0] in variables
-        }
-        self.input_variables = [
-            name for name in self.input_variables if name in variables
-        ]
-        for branch in self.branches.values():
-            branch._rebind_holders()
+        """Bind this simulation and its branches to their own systems.
 
-    def _drop_holders_built_for_another_policy(self):
-        """Drop holders whose storage this simulation's policy cannot use.
+        A simulation's populations and holders can belong to another system
+        than the one it ends up with: construction builds them before core
+        applies the reform set to the system, ``clone`` copies the system,
+        and the baseline ``system.py`` rebuilds and the behavioural-response
+        measurement branch are branches given the baseline's system. Core's
+        ``_bind_to_tax_benefit_system`` binds them, as it binds the baselines
+        core builds: it drops holders for variables the system lacks or
+        defines for another entity or the other kind of ``ETERNITY`` storage,
+        with their input records. Core does not name the simulation on its
+        system, which ``_isolate_parameter_tracing`` reads, so that is done
+        here.
 
-        A reform's baseline arm is a branch of the reform, so its holders were
-        built for the reform's variables. Rebinding a holder to the baseline's
-        variable keeps the holder's population and storage. A holder in
-        another entity's population, or with storage for (or not for) an
-        ``ETERNITY`` variable, therefore cannot hold the baseline's
-        definition. Drop it with its recorded inputs, as core 3.32.21 and
-        later do in ``_bind_to_tax_benefit_system``; core 3.32.8 keeps it.
-
-        Only a baseline arm does this. ``apply_reform`` keeps a simulation's
-        own inputs, as core's does.
+        To be removed later: once this package stops giving existing
+        simulations another system (core does not yet offer a way to share
+        one system between simulations whose policies differ) and stops
+        copying the parameter tree's top node for each traced simulation,
+        nothing needs this, and core's private method is not called from
+        here.
         """
-        variables = self.tax_benefit_system.variables
-        dropped = set()
-        for population in self.populations.values():
-            for name, holder in list(population._holders.items()):
-                variable = variables.get(name)
-                if variable is not None and (
-                    variable.entity.key != population.entity.key
-                    or (variable.definition_period == periods_.ETERNITY)
-                    != holder._memory_storage.is_eternal
-                ):
-                    del population._holders[name]
-                    dropped.add(name)
-        if dropped:
-            self._user_input_keys = {
-                key for key in self._user_input_keys if key[0] not in dropped
-            }
-            self.input_variables = [
-                name for name in self.input_variables if name not in dropped
-            ]
+        self._bind_to_tax_benefit_system()
+        self._claim_tax_benefit_systems()
+
+    def _claim_tax_benefit_systems(self):
+        """Name this simulation, and each of its branches, on its own system."""
+        self.tax_benefit_system.simulation = self
+        for branch in self.branches.values():
+            branch._claim_tax_benefit_systems()
 
     def apply_reform(self, reform):
         policy = self.tax_benefit_system
@@ -889,8 +1137,9 @@ class SPMSimulationMixin:
             # reforms into this override again. Reading ``parameters`` inside
             # the armed window would itself trip the barrier and clone the
             # tree, which is exactly what a variable-only reform must not pay.
+            # Core's ``apply_reform`` binds this simulation and its branches.
             super().apply_reform(reform)
-            self._rebind_holders()
+            self._claim_tax_benefit_systems()
             return
         previous_children = getattr(policy.parameters, "children", None)
         with detaching():
@@ -899,7 +1148,7 @@ class SPMSimulationMixin:
         # A detached tree is a fresh root, carrying none of the trace state
         # core wrote onto the one it replaced.
         self._isolate_parameter_tracing()
-        self._rebind_holders()
+        self._claim_tax_benefit_systems()
 
     def _adopt_detached_parameters(self, previous_children):
         """Move branches off the pre-reform tree onto the detached copy.
@@ -1032,7 +1281,6 @@ class SPMSimulationMixin:
                 )
             )
         cloned._rebind_holders()
-        self._rebind_method_aliases(cloned)
         cloned._isolate_parameter_tracing()
         # Core copies the instance dictionary by reference, which shared this
         # simulation's measurements dictionary with the clone: a clone given
@@ -1047,23 +1295,6 @@ class SPMSimulationMixin:
         # holders.
         self.__dict__.pop(BEHAVIORAL_RESPONSE_CACHE_ATTR, None)
         super()._invalidate_all_caches()
-
-    def _rebind_method_aliases(self, cloned):
-        """Point copied bound-method aliases at the clone, not the original.
-
-        Core keeps backwards-compatibility aliases as bound methods on the
-        instance (``self.calc = self.calculate``, ``self.df =
-        self.calculate_dataframe``) and its ``clone`` copies the instance
-        dictionary verbatim, so every alias on the clone still called the
-        original simulation. ``clone.calc(...)`` therefore returned the
-        original's values under the original's policy, and recorded the
-        original's SPM receipts, while ``clone.calculate(...)`` - documented as
-        the same call - returned the clone's. Rebind by method name so an alias
-        core adds later is repaired too.
-        """
-        for name, value in list(cloned.__dict__.items()):
-            if ismethod(value) and value.__self__ is self:
-                cloned.__dict__[name] = getattr(cloned, value.__func__.__name__)
 
     def _record_county_input_types(self, period=None):
         """Tell this simulation's providers which counties were not text.
@@ -1126,21 +1357,13 @@ class SPMSimulationMixin:
         result = super().subsample(*args, **kwargs)
         baseline = self.branches.get("baseline")
         if baseline is not None:
-            # Core rebuilds the baseline arm by branching this simulation, so
-            # the new arm starts out as a copy of this one: its holders hold
-            # this simulation's variables, a reform's neutralized or replaced
-            # ones included, and its own ``baseline`` is the arm it replaces,
-            # on the population from before subsampling. Core then hands it
-            # the replaced arm's policy; before 3.32.21 it does not rebind the
-            # holders to that policy, and it never claims the policy for the
-            # new arm or primes the policy's private parameter-tracing root,
-            # which are this package's state. Give it what construction gives
-            # a baseline arm: no baseline of its own, so it computes no
-            # behavioural responses, holders bound to its own policy, and that
-            # policy's tracing primed for this arm.
-            baseline.baseline = None
-            baseline._drop_holders_built_for_another_policy()
-            baseline._rebind_holders()
+            # Core rebuilds the baseline arm as a branch of this simulation,
+            # gives it the replaced arm's policy, binds it to that policy and
+            # leaves it no baseline of its own. That policy still names the
+            # replaced arm as its simulation, and its parameter-tracing root is
+            # primed for that arm: this package's state, which core does not
+            # know about.
+            baseline._claim_tax_benefit_systems()
             baseline._isolate_parameter_tracing()
         # Core hands the rebuilt baseline arm the previous arm's policy and so
         # its provider, which recorded the counties the previous arm read.
