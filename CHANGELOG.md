@@ -1,3 +1,14 @@
+## [2.224.7] - 2026-12-13
+
+### Changed
+
+- The calendar-date tests no longer need PolicyEngine Core to load impossible dates.
+
+### Fixed
+
+- Correct the Illinois personal exemption for filers whom someone else can claim as dependents.
+
+
 ## [2.224.6] - 2026-12-13
 
 ### Fixed
