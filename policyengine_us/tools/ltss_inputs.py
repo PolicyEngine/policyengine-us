@@ -788,6 +788,12 @@ def install_ltss_input_sync():
                                 if po not in base_masks:
                                     base_masks[po] = np.zeros(n_base, dtype=bool)
                                 base_masks[po][idx_p] = True
+                        # One person's entry for the year also covers a month
+                        # that only someone else entered.
+                        for po, mask in base_masks.items():
+                            for longer, entered in base_masks.items():
+                                if longer.contains(po):
+                                    mask |= entered
                         bn_built = getattr(sim_built, "branch_name", "default")
                         ma_map = getattr(ma_h, "_ltss_monthly_age_explicit", None)
                         if not isinstance(ma_map, dict):

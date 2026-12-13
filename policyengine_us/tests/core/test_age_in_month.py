@@ -3,6 +3,10 @@
 import pytest
 
 from policyengine_us import Simulation
+from policyengine_us.tools.social_security_inputs import (
+    export_source_inputs,
+    reload_source_inputs,
+)
 
 MONTH = "2026-10"
 
@@ -104,3 +108,27 @@ def test_changing_an_age_later():
     assert simulation.calculate("age_in_month", MONTH).tolist() == [61, 30]
     simulation.get_holder("monthly_age").set_input(MONTH, [62, 32])
     assert simulation.calculate("age_in_month", MONTH).tolist() == [62, 32]
+
+
+def test_saved_inputs_keep_who_entered_an_age():
+    people = {
+        "older": {"age": {"2026": 60}},
+        "younger": {"age": {"2026": 30}, "monthly_age": {MONTH: 30}},
+        "newborn": {"age": {"2026": 1}, "monthly_age": {MONTH: 0}},
+    }
+    reloaded = reload_source_inputs(export_source_inputs(simulate(people)))
+    assert reloaded.calculate("age_in_month", MONTH).tolist() == [60, 30, 0]
+
+
+@pytest.mark.parametrize("infant_first", [True, False])
+def test_an_entry_for_the_year_beside_another_for_a_month(infant_first):
+    # Massachusetts reads the months in an infant's year from this sum.
+    people = {
+        "infant": {"monthly_age": {"2026": 5}},
+        "parent": {"age": {"2026": 30}, "monthly_age": {"2026-01": 29}},
+    }
+    if not infant_first:
+        people = dict(reversed(people.items()))
+    ages = simulate(people).calculate("age_in_month", 2026).tolist()
+    expected = [5, 29 + 11 * 30]
+    assert ages == pytest.approx(expected if infant_first else expected[::-1])
