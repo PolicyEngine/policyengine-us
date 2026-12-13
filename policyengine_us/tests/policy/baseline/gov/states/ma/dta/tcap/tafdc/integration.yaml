@@ -87,8 +87,9 @@
     # Work-related deduction: 10000 - 200*12 = 7600
     # 50% disregard less dependent care: 7600*0.5 - 44*12 = 3800 - 528 = 3272
     # Full disregard for the first 6 months, so countable = 3272 * 6/12 = 1636
-    # 7725 - 1636 + 350 = 6439 (clothing allowance is 350 for 2022)
-    ma_tafdc: 6439
+    # 7,725 - 1,636 + 400 = 6,489. Acts of 2022, Chapter 126, item
+    # 4403-2000 provides $400 in September 2022.
+    ma_tafdc: 6_489
 
 - name: Case 3, applicant and his spouse has 1 dependent child.
   period: 2022

@@ -1,0 +1,56 @@
+# Tests for the Connecticut UI maximum benefit amount.
+# Conn. Gen. Stat. § 31-231b: benefits in a benefit year may not exceed 26
+# times the total unemployment benefit rate.
+
+- name: Case 1, CT DOL Appendix C example, $152 x 26.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 4_000
+        ct_ui_second_high_quarter_wages: 3_908
+        ct_ui_base_period_wages: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # CT DOL Appendix C: rate $152; maximum benefits $152 x 26 = $3,952.
+    ct_ui_maximum_benefit_amount: 3_952
+
+- name: Case 2, maximum rate, $721 x 26.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 25_000
+        ct_ui_second_high_quarter_wages: 24_000
+        ct_ui_base_period_wages: 90_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Rate: ($25,000 + $24,000) / 2 = $24,500; / 26 = $942.31 -> $721 maximum.
+    # Maximum benefit amount: $721 x 26 = $18,746.
+    ct_ui_maximum_benefit_amount: 18_746
+
+- name: Case 3, minimum rate, $44 x 26.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_200
+        ct_ui_second_high_quarter_wages: 600
+        ct_ui_base_period_wages: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Rate: ($1,200 + $600) / 2 = $900; / 26 = $34.62 -> $34 -> $44 minimum.
+    # Maximum benefit amount: $44 x 26 = $1,144.
+    ct_ui_maximum_benefit_amount: 1_144
