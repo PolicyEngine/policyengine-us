@@ -464,66 +464,11 @@ BOTH = (FIXTURE_WAGES, HIGH_WAGES)
 # Programs that still pay on contradictory wage inputs, with the cases that
 # pay and the reason. Those cases must fail; once a model is fixed, remove its
 # entry.
-KNOWN_HIGH_QUARTER_DEFECTS = {
-    "ak_ui": (
-        BOTH,
-        "Eligibility reads base-period wages, quarter counts and adjusted "
-        "wages, and the WBA reads adjusted wages. Zero high-quarter wages "
-        "leave the wages unadjusted, so they pass.",
-    ),
-    "il_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and the wages outside the high "
-        "quarter, and the WBA clips a zero prior weekly wage up to the minimum.",
-    ),
-    "ks_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "la_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA comes from base-period wages.",
-    ),
-    "mn_ui": (
-        BOTH,
-        "The first-account fixture qualifies on base-period wages (a "
-        "subsequent account qualifies on subsequent covered wages), and the "
-        "WBA is the larger of the base-period and high-quarter amounts.",
-    ),
-    "or_ui": (
-        BOTH,
-        "With base-period hours at zero, the wage route qualifies: it reads "
-        "base-period wages and a ratio that zero high-quarter wages pass, and "
-        "the WBA comes from base-period wages. The hours route, which needs "
-        "no high-quarter wages, is not tested.",
-    ),
-    "ri_ui": (
-        (HIGH_WAGES,),
-        "The alternate test reads only base-period wages, so high ones "
-        "qualify, and the WBA clips zero quarter wages up to the minimum.",
-    ),
-    "tx_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "wy_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA rises to the minimum.",
-    ),
-}
+KNOWN_HIGH_QUARTER_DEFECTS = {}
 # Programs with an hours route that needs no high-quarter wages, with the
 # reason. The contradictory-input test zeroes their base-period hours, so the
 # wage route is the one tested; other programs keep the fixture's hours.
-HOURS_ROUTES = {
-    "or_ui": (
-        "or_ui_monetarily_eligible accepts the wage route or the hours route, "
-        "and the hours route reads only base-period hours."
-    ),
-}
+HOURS_ROUTES = {}
 # Inputs that put a program's weekly earnings on its partial-benefit path.
 # Without them the program pays nothing on any earnings, so the earnings grid
 # checks nothing.
