@@ -27,8 +27,7 @@ class is_or_child_for_medicaid_expansion_chip(Variable):
         income_eligible = medicaid_income_eligible(
             person, period, parameters, p.income_limit
         )
-        # Federal immigration eligibility keeps state-funded Healthier Oregon
-        # separate. Medicaid category precedence handles mandatory coverage.
+        # Healthier Oregon checks federal eligibility after Medicaid assigns a category.
         immigration_eligible = person(
             "is_federal_medicaid_immigration_status_eligible", period
         )
