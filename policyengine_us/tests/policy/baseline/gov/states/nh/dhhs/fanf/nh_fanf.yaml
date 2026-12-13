@@ -1,7 +1,9 @@
 # Tests for NH FANF benefit calculation
-# Formula: Benefit = max(Payment Standard - Net Countable Income, 0)
+# Formula: Subtract net countable income from the payment standard. From the
+# first model month beginning after December 17, 2021, round down and
+# apply the $10 pre-adjustment minimum.
 # Benefit is 0 if not eligible (handled by defined_for)
-# Source: SR 97-03 Dated 02/97; FAM 603
+# Source: He-W 670.03(b); SR 97-03 Dated 02/97; FAM 603
 
 - name: Case 1, maximum benefit with zero income.
   period: 2024-01
@@ -56,3 +58,70 @@
   output:
     # max(753 - 800, 0) = 0
     nh_fanf: 0
+
+- name: Monthly model boundary for the December 17, 2021 rule
+  period: 2021-12
+  input:
+    nh_fanf_eligible:
+      2021-12: true
+      2022-01: true
+    nh_fanf_payment_standard:
+      2021-12: 800
+      2022-01: 800
+    nh_fanf_countable_income:
+      2021-12: 795.50
+      2022-01: 795.50
+  output:
+    # 800 - 795.50 = 4.50. The model selects the formula at the start
+    # of each month. January first uses the dated rule and its rounded
+    # $4 is below $10. He-W 670.04 specifies semi-monthly issuance.
+    nh_fanf:
+      2021-12: 4.50
+      2022-01: 0
+
+- name: A ten-dollar grant with float32 noise in countable income
+  period: 2025-01
+  absolute_error_margin: 0
+  input:
+    state_code: NH
+    nh_fanf_eligible: true
+    nh_fanf_payment_standard: 1_332.50
+    nh_fanf_countable_income: 1_322.500122
+  output:
+    # To the cent, 1,332.50 - 1,322.50 = 10. The extra fraction is float32 noise.
+    nh_fanf: 10
+
+- name: Recipient grants a fraction of a cent below a whole dollar
+  period: 2026-03
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: tanf_gross_earned_income
+          period: 2026-03
+          count: 2
+          min: 2_142.01
+          max: 2_144.01
+  output:
+    # 2,142.01 * 0.50 = 1,071.005 and 2,144.01 * 0.50 = 1,072.005.
+    nh_fanf_countable_income: [1_071.005, 1_072.005]
+    nh_fanf_eligible: [true, true]
+    # Subtract from 1,082 to get 10.995 and 9.995. Floor to 10 and 9.
+    # The second grant falls below the $10 pre-adjustment minimum.
+    nh_fanf: [10, 0]
+
+- name: Negative countable income cannot raise the grant above the standard
+  period: 2025-12
+  input:
+    state_code: NH
+    nh_fanf_eligible: true
+    nh_fanf_payment_standard: 1_332.50
+    nh_fanf_countable_income: -15
+  output:
+    # 1,332.50 - (-15) = 1,347.50, capped at 1,332.50 and floored to 1,332.
+    nh_fanf: 1_332
