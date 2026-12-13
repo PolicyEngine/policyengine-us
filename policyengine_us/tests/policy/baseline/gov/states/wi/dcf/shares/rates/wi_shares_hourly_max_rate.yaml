@@ -38,6 +38,53 @@
   output:
     wi_shares_hourly_max_rate: 9.72
 
+- name: Licensed group hourly rates in Adams and Milwaukee Counties increase in October 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adams_infant:
+        age: 1
+        childcare_hours_per_week: 20
+      adams_toddler:
+        age: 2
+        childcare_hours_per_week: 20
+      adams_preschool:
+        age: 4
+        childcare_hours_per_week: 20
+      adams_school_age:
+        age: 6
+        childcare_hours_per_week: 20
+      milwaukee_infant:
+        age: 1
+        childcare_hours_per_week: 20
+      milwaukee_toddler:
+        age: 2
+        childcare_hours_per_week: 20
+      milwaukee_preschool:
+        age: 4
+        childcare_hours_per_week: 20
+      milwaukee_school_age:
+        age: 6
+        childcare_hours_per_week: 20
+    households:
+      adams_household:
+        members: [adams_infant, adams_toddler, adams_preschool, adams_school_age]
+        state_code: WI
+        county_str: ADAMS_COUNTY_WI
+      milwaukee_household:
+        members: [milwaukee_infant, milwaukee_toddler, milwaukee_preschool, milwaukee_school_age]
+        state_code: WI
+        county_str: MILWAUKEE_COUNTY_WI
+  output:
+    # Provider type defaults to licensed group. The January 2022 schedule
+    # is published in LFB Economic Support Programs, Attachment 4 (PDF pp. 61-62).
+    # October 2025 rates come from the DCF statewide table (PDF pp. 26, 33).
+    wi_shares_hourly_max_rate:
+      2025-01: [6, 5.86, 5.72, 5.72, 9.80, 8.57, 7.86, 7]
+      2025-09: [6, 5.86, 5.72, 5.72, 9.80, 8.57, 7.86, 7]
+      2025-10: [10.15, 8.75, 8.15, 7.29, 11.15, 9.72, 8.72, 7.86]
+
 - name: Case 3, Milwaukee County licensed family rate for a three-year-old.
   period: 2027-01
   absolute_error_margin: 0.01
