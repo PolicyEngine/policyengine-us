@@ -1,29 +1,32 @@
 description: Nebraska provides this amount as the monthly standard of need for individuals in alternate living arrangements under the Aid to the Aged, Blind, or Disabled program.
 
-# The 2025 Title 469 cash guidance and 477-000-044 payment referral
-# schedule agree on all six amounts. The latter also lists the 2026
-# amounts; the November 2025 N-FOCUS release confirms the AABD update.
+# DHHS 477-000-044 lists the January 2025 and 2026 rates on PDF page 1.
+# Title 469 cash guidance confirms the 2026 rates on PDF pages 3-4.
 LONG_TERM_CARE:
   2015-01-01: 50
   2017-01-01: 60
   # LB 227 increased the personal needs allowance effective September 2023.
   2023-09-01: 75
+# The maximum includes the personal needs allowance.
 BOARD_AND_ROOM:
   2015-01-01: 737
   2017-01-01: 739
   2021-01-01: 798
+  2023-09-01: 929
   2025-01-01: 982
   2026-01-01: 1_009
 ADULT_FAMILY_HOME:
   2015-01-01: 865
   2017-01-01: 867
   2021-01-01: 926
+  2023-09-01: 1_057
   2025-01-01: 1_110
   2026-01-01: 1_137
 ASSISTED_LIVING_FACILITY:
   2015-01-01: 1_175
   2017-01-01: 1_177
   2021-01-01: 1_236
+  2023-09-01: 1_367
   2025-01-01: 1_420
   2026-01-01: 1_447
 ASSISTED_LIVING_WAIVER:
@@ -36,6 +39,7 @@ GROUP_HOME_CHILDREN:
   2015-01-01: 801
   2017-01-01: 803
   2021-01-01: 862
+  2023-09-01: 993
   2025-01-01: 1_046
   2026-01-01: 1_073
 INDEPENDENT:
@@ -55,8 +59,8 @@ metadata:
       href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1006.01
     - title: Nebraska DHHS N-FOCUS August 2023 Major Release, AABD Standard of Need Increase
       href: https://dhhs.ne.gov/Documents/MajRel_23_AUG_EA.pdf#page=4
-    - title: "Nebraska DHHS Title 469 Guidance, 2025 AABD or SDP Standard of Need #page 4-5"
-      href: https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=4
+    - title: "Nebraska DHHS Title 469 Guidance, 2026 AABD or SDP Standard of Need #page 3-4"
+      href: https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3
     - title: Nebraska DHHS 477-000-044, ABD Standard of Need for payment referrals (2025 and 2026)
       href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS N-FOCUS November 2025 Interim Release, 2026 AABD Standard of Need Update

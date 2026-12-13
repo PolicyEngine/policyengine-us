@@ -9,6 +9,9 @@ class ne_aabd_standard_of_need(Variable):
     definition_period = MONTH
     defined_for = "ne_aabd_eligible"
     reference = (
+        # 469 NAC 3-006.02B2b and 3-006.02B3a(1), PDF pages 129-130
+        "https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=129",
+        "https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3",
         "https://dhhs.ne.gov/Documents/469-000-211.pdf",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ne.pdf#page=2",
     )
@@ -39,10 +42,18 @@ class ne_aabd_standard_of_need(Variable):
             independent_total / 2,
             independent_total,
         )
-        # Alternate-living standards already include the personal needs
-        # allowance (Neb. Rev. Stat. 68-1006.01). For LONG_TERM_CARE, the
-        # standard is the personal needs allowance alone. Per SSA 2011 PDF
-        # p.2 footnote a, alternate-living couples are treated as two
-        # individuals -- no pooling.
+        # The board and room maximum includes personal needs. Use the
+        # resident's own rent for the fee, excluding other household costs.
+        personal_needs = p.board_and_room_personal_needs
+        # Medicaid-paid drug treatment allows only personal needs. SSI
+        # identifies majority payment only, so conservatively exclude the
+        # fee for treatment stays even when the federal rate is unreduced.
+        in_treatment = person("ssi_lives_in_medical_treatment_facility", period)
+        fee = where(in_treatment, 0, max_(person("rent", period), 0))
         alternate_amount = p.alternate_living_standard[living_arrangement]
+        alternate_amount = where(
+            living_arrangement == LA.BOARD_AND_ROOM,
+            min_(fee + personal_needs, alternate_amount),
+            alternate_amount,
+        )
         return where(is_independent, independent_amount, alternate_amount)

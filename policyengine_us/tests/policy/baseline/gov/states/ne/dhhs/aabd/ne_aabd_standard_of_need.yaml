@@ -3,7 +3,7 @@
 # costs. The third adult uses the 2026 $1,447 assisted living standard,
 # giving $1,447 - $994 SSI = $453.
 # https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=130
-# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+# https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=4
 - name: Nebraska independently budgets the couple despite a third care resident
   period: 2026-01
   absolute_error_margin: 0.01
@@ -40,8 +40,8 @@
     ne_aabd_standard_of_need: [443.5, 443.5, 1447]
     ne_aabd: [0, 0, 453]
 
-# Nebraska DHHS Title 469 guidance, PDF pages 4-5 (effective January 1, 2025).
-# https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=4
+# Nebraska DHHS 477-000-044, PDF p. 1 (effective January 1, 2025).
+# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
 - name: Nebraska AABD alternate living standards in 2025
   period: 2025-01
   absolute_error_margin: 0.01
@@ -52,6 +52,8 @@
         is_ssi_eligible: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        # $907/month plus $75 for personal needs exactly reaches $982.
+        rent: 10_884
       person2:
         age: 70
         is_ssi_eligible: true
@@ -105,9 +107,9 @@
     # (the federal institutional rate is $30).
     ne_aabd: [15, 143, 453, 0, 79, 45]
 
-# Nebraska DHHS 477-000-044, 2026 payment referral standards; N-FOCUS
-# confirms the January 2026 AABD standard-of-need update.
-# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+# Nebraska DHHS Title 469 cash guidance, PDF pp. 3-4 (2026).
+# N-FOCUS confirms the January 2026 effective date.
+# https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3
 # https://dhhs.ne.gov/Documents/IR_25_Nov.pdf#page=3
 - name: Nebraska AABD alternate living standards in 2026
   period: 2026-01
@@ -119,6 +121,8 @@
         is_ssi_eligible: true
         ssi_countable_income: 0
         ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        # $1,009/month plus $75 for personal needs exceeds the $1,009 cap.
+        rent: 12_108
       person2:
         age: 70
         is_ssi_eligible: true
@@ -209,3 +213,119 @@
     ssi: 30
     ne_aabd_standard_of_need: 75
     ne_aabd: 45
+
+# DHHS N-FOCUS August 2023 Major Release, PDF p. 4 (effective September 1).
+# https://dhhs.ne.gov/Documents/MajRel_23_AUG_EA.pdf#page=4
+- name: Nebraska AABD alternate living standards in 2023-09
+  period: 2023-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2023: 70
+        is_ssi_eligible: true
+        ssi_countable_income:
+          2023: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        # $929/month already reaches the maximum including personal needs.
+        rent:
+          2023: 11_148
+      person2:
+        age:
+          2023: 70
+        is_ssi_eligible: true
+        ssi_countable_income:
+          2023: 0
+        ne_aabd_alternate_living_arrangement: ADULT_FAMILY_HOME
+      person3:
+        age:
+          2023: 70
+        is_ssi_eligible: true
+        ssi_countable_income:
+          2023: 0
+        ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+      person4:
+        age:
+          2023: 15
+        is_ssi_eligible: true
+        ssi_countable_income:
+          2023: 0
+        is_ssi_disabled:
+          2023: true
+        ne_aabd_alternate_living_arrangement: GROUP_HOME_CHILDREN
+    households:
+      household1:
+        members: [person1]
+        state_code:
+          2023: NE
+      household2:
+        members: [person2]
+        state_code:
+          2023: NE
+      household3:
+        members: [person3]
+        state_code:
+          2023: NE
+      household4:
+        members: [person4]
+        state_code:
+          2023: NE
+  output:
+    ssi: [914, 914, 914, 914]
+    ne_aabd_standard_of_need: [929, 1057, 1367, 993]
+    # Subtract the $914 individual federal SSI rate from each standard.
+    ne_aabd: [15, 143, 453, 79]
+
+# DHHS 469-000-211, PDF p. 1. Board and room includes $64 for personal needs.
+# https://dhhs.ne.gov/Documents/469-000-211.pdf#page=1
+- name: Nebraska board and room with no reported charge in 2021
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: NE
+    is_ssi_eligible: true
+    ssi_countable_income: 0
+    ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+  output:
+    ssi: 794
+    ne_aabd_standard_of_need: 64
+    ne_aabd: 0
+
+# Nebraska DHHS Title 469 cash guidance, PDF p. 3 (2026).
+# https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3
+- name: Nebraska board and room uses each resident's own charge below the maximum
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        # $920/month plus $75 leaves $1 above the $994 federal rate.
+        rent: 11_040
+      person2:
+        age: 70
+        is_ssi_eligible: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+    marital_units:
+      first:
+        members: [person1]
+      second:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    ssi: [994, 994]
+    # The second resident has no reported charge and keeps only personal needs.
+    ne_aabd_standard_of_need: [995, 75]
+    ne_aabd: [1, 0]
