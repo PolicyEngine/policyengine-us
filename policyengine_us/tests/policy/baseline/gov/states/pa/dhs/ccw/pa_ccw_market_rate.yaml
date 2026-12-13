@@ -255,3 +255,44 @@
     # 2025 PA Child Care Market Rate Survey Summary Report, Appendix Table B1:
     # Region 1 center full-time MCCA for infant, younger toddler, older toddler.
     pa_ccw_market_rate: [0, 51.13, 48.70, 46.38]
+
+- name: Region 1 center full-time rate for a child turning one on July 1.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+      child:
+        age: 1
+        monthly_age:
+          2025-07: 1
+          2025-08: 1.0833333333333333 # 13 months
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        pa_ccw_provider_type:
+          2025-07: CENTER
+          2025-08: CENTER
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+        pa_ccw_region: 1
+  output:
+    # 2025 PA Child Care Market Rate Survey Summary Report, Appendix Table B1:
+    # Region 1, CENTER, FT = $51.13/day for infants, $48.70/day for young toddlers.
+    pa_ccw_market_rate:
+      2025-07: [0, 51.13]
+      2025-08: [0, 48.70]
+    pa_ccw_maximum_monthly_payment:
+      2025-07: [0, 1_022.60] # 51.13 * 20
+      2025-08: [0, 974.00] # 48.70 * 20

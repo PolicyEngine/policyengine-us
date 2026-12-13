@@ -17,9 +17,13 @@ class pa_ccw_age_group(Variable):
     definition_period = MONTH
     label = "Pennsylvania CCW MCCA age group"
     defined_for = StateCode.PA
-    reference = "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter3042/055_3042.pdf#page=4"
+    reference = (
+        "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter3042/055_3042.pdf#page=4",
+        "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/documents/ocdel/c_263532.pdf#page=14",
+    )
 
     def formula(person, period, parameters):
-        age_in_months = person("age", period.this_year) * MONTHS_IN_YEAR
+        # monthly_age returns years and falls back to annual age when omitted.
+        age_in_months = person("monthly_age", period) * MONTHS_IN_YEAR
         p = parameters(period).gov.states.pa.dhs.ccw.age_group
         return p.months.calc(age_in_months)

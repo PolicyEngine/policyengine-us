@@ -120,3 +120,33 @@
       - OLD_TODDLER
       - PRE_SCHOOL
       - PRE_SCHOOL
+
+- name: Care levels change the month after the first three birthdays.
+  period: 2025
+  input:
+    people:
+      child1:
+        age: 1
+        monthly_age:
+          2025-07: 1
+          2025-08: 1.0833333333333333 # 13 months
+      child2:
+        age: 2
+        monthly_age:
+          2025-07: 2
+          2025-08: 2.0833333333333333 # 25 months
+      child3:
+        age: 3
+        monthly_age:
+          2025-07: 3
+          2025-08: 3.0833333333333333 # 37 months
+    households:
+      household:
+        members: [child1, child2, child3]
+        state_code: PA
+  output:
+    # OCDEL Enrollment & Co-Payment Manual, Section 408.7:
+    # July birthdays move to the next care level on August 1.
+    pa_ccw_age_group:
+      2025-07: [INFANT, YOUNG_TODDLER, OLD_TODDLER]
+      2025-08: [YOUNG_TODDLER, OLD_TODDLER, PRE_SCHOOL]
