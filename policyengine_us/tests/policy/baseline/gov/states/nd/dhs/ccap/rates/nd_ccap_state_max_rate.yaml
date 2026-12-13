@@ -2,7 +2,7 @@
 # The monthly state maximum rate is looked up by provider type, age group, and
 # level of care (full-time vs part-time), then multiplied by 1.10 for a
 # disabled child at a QRIS step-2-or-higher provider (400-28-100-30). Rates are
-# the statewide flat monthly maximums effective 2026-01-01. defined_for =
+# the statewide monthly maximums for the service month. defined_for =
 # nd_ccap_eligible_child, so each child is a citizen within the age limit.
 # Full-time requires 25+ child care hours per week; part-time is under 25.
 # Every provider type and age group is exercised at least once.
@@ -299,3 +299,33 @@
     # Unknown hours select the full-time ceiling. The final subsidy and
     # provider bonuses separately require positive care days or hours.
     nd_ccap_state_max_rate: 1_240
+
+- name: Case 18, December 2025 full-time rates by provider type and age group.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2025: 0.5}
+        nd_ccap_provider_type: LICENSED_FAMILY
+        childcare_hours_per_week: {2025: 40}
+      toddler:
+        age: {2025: 2}
+        nd_ccap_provider_type: SELF_DECLARED_TRIBAL
+        childcare_hours_per_week: {2025: 40}
+      preschooler:
+        age: {2025: 4}
+        nd_ccap_provider_type: APPROVED_RELATIVE
+        childcare_hours_per_week: {2025: 40}
+      school_child:
+        age: {2025: 8}
+        is_in_k12_school: {2025: true}
+        nd_ccap_provider_type: CENTER
+        childcare_hours_per_week: {2025: 40}
+    households:
+      household:
+        members: [infant, toddler, preschooler, school_child]
+        state_code: {2025: ND}
+  output:
+    # Legislative Council, September 2026, p. 25, full-time "Previous" columns.
+    nd_ccap_state_max_rate: [980, 600, 388, 855]

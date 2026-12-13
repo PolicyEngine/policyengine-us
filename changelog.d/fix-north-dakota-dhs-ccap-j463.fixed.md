@@ -1,1 +1,1 @@
-Correct North Dakota CCAP infant and toddler bonuses by applying the historical percentage-based payment before the January 2026 flat rates.
+Correct North Dakota CCAP full-time rates for December 2025. Apply the 30% infant and toddler bonus to the base rate before the disability supplement from June 2024 through December 2025, then use flat amounts.

@@ -1,12 +1,10 @@
 # Tests for nd_ccap_infant_toddler_bonus (Person, MONTH, USD).
-# From January 2026, a flat payment of $200 for an infant or $115 for a toddler
-# at a provider rated QRIS step 2 or higher, paid to providers other than
-# approved relatives (400-28-100-30; HHS 2026 update). Effective 2026-01-01.
-# The HHS source states the bonus "applies to all infants and toddlers in the
-# provider's care," so there is no minimum-hours condition. Preschool and
-# school-age children receive no bonus. Unrated and step-1 providers receive no
-# bonus. defined_for = nd_ccap_eligible_child.
-# From June 2024 to December 2025 the bonus was 30% of the state maximum rate.
+# Providers rated QRIS step 2 or higher, excluding approved relatives, receive
+# 30% of the base rate per infant or toddler from June 2024 through December
+# 2025, then $200 per infant or $115 per toddler from January 2026.
+# These cases test amounts for eligible children. The model lacks actual
+# monthly attendance for the 40-hour CCAP minimum effective April 1, 2026
+# (Legislative Council, September 2026, p. 26).
 
 - name: No state infant or toddler bonus before June 2024.
   period: 2024-05
@@ -41,13 +39,13 @@
         nd_ccap_provider_type: {2024-06: LICENSED_FAMILY}
         nd_ccap_provider_qris_step: {2024-06: STEP_2}
         childcare_hours_per_week: {2024: 40}
-        nd_ccap_state_max_rate: {2024-06: 700}
     households:
       household:
         members: [infant]
         state_code: {2024: ND}
   output:
-    # ML 3819 and FFY 2025-2027 CCDF State Plan 4.3.3(a): 700 * 30%.
+    # ML 3819 and CCDF State Plan 4.3.3(a) establish the start and percentage.
+    # The model carries forward the 2022 family rate of $700. 700 * 0.30 = 210.
     nd_ccap_infant_toddler_bonus: 210
 
 - name: December 2025 infant and toddler bonuses are 30 percent of the state maximum rates.
@@ -60,28 +58,45 @@
         nd_ccap_provider_type: {2025-12: CENTER}
         nd_ccap_provider_qris_step: {2025-12: STEP_2}
         childcare_hours_per_week: {2025: 40}
-        nd_ccap_state_max_rate: {2025-12: 1_278}
       toddler:
         age: {2025: 2}
         nd_ccap_provider_type: {2025-12: CENTER}
         nd_ccap_provider_qris_step: {2025-12: STEP_3}
         childcare_hours_per_week: {2025: 40}
-        nd_ccap_state_max_rate: {2025-12: 1_243}
       preschooler:
         age: {2025: 4}
         nd_ccap_provider_type: {2025-12: CENTER}
         nd_ccap_provider_qris_step: {2025-12: STEP_3}
         childcare_hours_per_week: {2025: 40}
-        nd_ccap_state_max_rate: {2025-12: 1_040}
     households:
       household:
         members: [infant, toddler, preschooler]
         state_code: {2025: ND}
   output:
-    # CCDF State Plan 4.3.3(a); use the pre-2026 full-time center rates
-    # reported by the ND Legislative Council, September 2026, pp. 25-26.
-    # 1,278 * 0.30 = 383.40; 1,243 * 0.30 = 372.90.
+    # Legislative Council, September 2026, pp. 25-26, full-time center rates.
+    # 1,278 * 0.30 = 383.40 and 1,243 * 0.30 = 372.90.
     nd_ccap_infant_toddler_bonus: [383.40, 372.90, 0]
+    nd_ccap_state_max_rate: [1_278, 1_243, 1_040]
+
+- name: December 2025 infant bonus excludes the disability supplement.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      infant:
+        age: {2025: 0.5}
+        is_disabled: {2025: true}
+        nd_ccap_provider_type: {2025-12: CENTER}
+        nd_ccap_provider_qris_step: {2025-12: STEP_2}
+        childcare_hours_per_week: {2025: 40}
+    households:
+      household:
+        members: [infant]
+        state_code: {2025: ND}
+  output:
+    # CCDF State Plan 4.3.3(a), p. 54. Both payments use the $1,278 base.
+    nd_ccap_infant_toddler_bonus: 383.40  # 1,278 * 0.30
+    nd_ccap_state_max_rate: 1_405.80  # 1,278 * 1.10
 
 - name: Case 1, infant at a step-2 provider, $200 bonus.
   period: 2026-01
@@ -117,7 +132,7 @@
   output:
     nd_ccap_infant_toddler_bonus: 115
 
-- name: Case 3, infant at a step-4 provider with low hours still gets the bonus.
+- name: Case 3, January 2026 flat amount for an infant in part-time step-4 care.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -126,7 +141,9 @@
         age: 0.5
         nd_ccap_provider_type: CENTER
         nd_ccap_provider_qris_step: STEP_4
-        childcare_hours_per_week: 5  # the bonus has no minimum-hours condition
+        # Release 26.1, p. 1, addresses non-CCAP hours. This case assumes
+        # the infant meets any January CCAP attendance requirement.
+        childcare_hours_per_week: 20
     households:
       household:
         members: [person1]

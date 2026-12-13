@@ -7,6 +7,10 @@ description: North Dakota provides these full-time monthly maximum reimbursement
 # are rounded down to whole dollars per the schedule note "State provider rates
 # will be rounded down when the rate is not a full dollar amount".
 #
+# The Legislative Council lists the full-time rates immediately before
+# January 1, 2026, but gives no start date. Use its "Previous" columns
+# only for the last service month before the change, December 2025.
+#
 # 2026-01-01: 2025 Market Rate Survey. Infant and toddler rates are set at the
 # 75th percentile of market rate; preschool and school-age rates at the 50th
 # percentile.
@@ -24,58 +28,76 @@ metadata:
       href: https://www.nd.gov/dhs/policymanuals/40028/40028.htm
     - title: DN 241 (10-2022) Sliding Fee Schedule, Child Care Assistance Program
       href: https://ndlegis.gov/assembly/68-2023/testimony/SHUMSER-2190-20230118-13895-F-HOGAN_KATHY.pdf
+    - title: North Dakota Legislative Council, Changes to the SMR - Full-Time Care, September 2026
+      href: https://ndlegis.gov/sites/default/files/resource/program-evaluation-document/27.9251.01000.pdf#page=25
     - title: North Dakota HHS Child Care Assistance Program provider rates
       href: https://www.hhs.nd.gov/human-services/providers/ccap
 
 CENTER:
   INFANT:
     2022-10-01: 913
+    2025-12-01: 1_278
     2026-01-01: 1_240
   TODDLER:
     2022-10-01: 888
+    2025-12-01: 1_243
     2026-01-01: 1_124
   PRESCHOOL:
     2022-10-01: 811
+    2025-12-01: 1_040
     2026-01-01: 940
   SCHOOL_AGE:
     2022-10-01: 760
+    2025-12-01: 855
     2026-01-01: 800
 LICENSED_FAMILY:
   INFANT:
     2022-10-01: 700
+    2025-12-01: 980
     2026-01-01: 900
   TODDLER:
     2022-10-01: 700
+    2025-12-01: 980
     2026-01-01: 880
   PRESCHOOL:
     2022-10-01: 680
+    2025-12-01: 823
     2026-01-01: 740
   SCHOOL_AGE:
     2022-10-01: 660
+    2025-12-01: 812
     2026-01-01: 700
 SELF_DECLARED_TRIBAL:
   INFANT:
     2022-10-01: 462
+    2025-12-01: 646
     2026-01-01: 646
   TODDLER:
     2022-10-01: 429
+    2025-12-01: 600
     2026-01-01: 600
   PRESCHOOL:
     2022-10-01: 420
+    2025-12-01: 588
     2026-01-01: 531
   SCHOOL_AGE:
     2022-10-01: 407
+    2025-12-01: 569
     2026-01-01: 529
 APPROVED_RELATIVE:
   INFANT:
     2022-10-01: 367
+    2025-12-01: 422
     2026-01-01: 422
   TODDLER:
     2022-10-01: 346
+    2025-12-01: 398
     2026-01-01: 398
   PRESCHOOL:
     2022-10-01: 338
+    2025-12-01: 388
     2026-01-01: 351
   SCHOOL_AGE:
     2022-10-01: 325
+    2025-12-01: 374
     2026-01-01: 348
