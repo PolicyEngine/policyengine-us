@@ -65,6 +65,9 @@ from .tools.ltss_inputs import (
     LTSS_PRECISION_PAIRS as _LTSS_PRECISION_PAIRS,
     install_ltss_input_sync,
 )
+from .tools.part_d_lis_payment_inputs import (
+    install_part_d_lis_payment_allocation_tracking,
+)
 from .tools.unemployment_compensation_inputs import install_start_month_validation
 from .tools.ltss_mn_inputs import (
     install_ltss_mn_input_hooks,
@@ -129,6 +132,7 @@ install_start_month_validation()
 install_ltss_home_share_sync()
 install_ltss_input_sync()
 install_ltss_mn_input_hooks()
+install_part_d_lis_payment_allocation_tracking()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -1460,6 +1464,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                     else:
                         norm_axes.append(ax_group)
                 situation["axes"] = norm_axes
+
+            _normalize_mixed_wage_inputs(people, situation.get("axes"), default_period)
 
             def _tag_omitted_sparse_zero_default_inputs(
                 var_name, omitted_sentinel=-0.0
@@ -4032,6 +4038,60 @@ def _constructor_input_sources(columns):
     if state_target not in columns:
         sources.add(state_source)
     return sources
+
+
+def _normalize_mixed_wage_inputs(people, axes, default_period):
+    """Combine wage aliases while each person's submitted values are known.
+
+    Core fills omitted rows with zeros when it builds each input array.
+    Once that happens, moving the public wage array erases wages on rows
+    supplied only through the pre-response name. For fixed inputs on the
+    same person and period, the public wage amount takes precedence, including
+    zero. Core applies axes to the combined inputs.
+    """
+    from policyengine_core.periods import period
+
+    public_name = "employment_income"
+    pre_response_name = PRE_RESPONSE_INPUTS[public_name]
+    people = [person for person in people.values() if isinstance(person, dict)]
+    wage_axes = [
+        axis
+        for dimension in (axes if isinstance(axes, (list, tuple)) else ())
+        if isinstance(dimension, (list, tuple))
+        for axis in dimension
+        if isinstance(axis, dict)
+        and axis.get("name") in (public_name, pre_response_name)
+    ]
+    axis_names = {axis["name"] for axis in wage_axes}
+    if not all(
+        name in axis_names or any(name in person for person in people)
+        for name in (public_name, pre_response_name)
+    ):
+        return
+
+    def dated_values(raw):
+        if not isinstance(raw, dict):
+            raw = {default_period: raw}
+        return {
+            str(period(input_period)): amount
+            for input_period, amount in raw.items()
+            if amount is not None
+        }
+
+    for person in people:
+        if public_name not in person and pre_response_name not in person:
+            continue
+        try:
+            wages = dated_values(person.get(pre_response_name))
+            wages.update(dated_values(person.get(public_name)))
+        except ValueError:
+            # Core reports invalid periods against the original input fields.
+            continue
+        person[pre_response_name] = wages
+        person.pop(public_name, None)
+
+    for axis in wage_axes:
+        axis["name"] = pre_response_name
 
 
 def _move_inputs_to_pre_response_variables(simulation):

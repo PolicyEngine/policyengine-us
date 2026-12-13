@@ -1200,6 +1200,11 @@ def test_a_subsampled_branch_matches_its_baseline_by_person(removal):
 # Core's axes append each cell's index to every person ID, so over 11 cells
 # person "1" in cell 10 and person "11" in cell 0 share the ID "110".
 AXIS_PERSON_IDS = [pid + str(cell) for cell in range(11) for pid in ("1", "11")]
+# PolicyEngine Core after 3.49.4 puts an underscore between a person's ID and
+# the axis cell, so the IDs no longer repeat.
+SEPARATED_AXIS_PERSON_IDS = [
+    pid + "_" + str(cell) for cell in range(11) for pid in ("1", "11")
+]
 
 
 def axes_situation(person_ids):
@@ -1259,7 +1264,7 @@ def test_a_subsampled_branch_finds_its_person_among_repeated_axis_ids():
     )
     try:
         ids = [str(pid) for pid in simulation.persons.ids]
-        assert ids == AXIS_PERSON_IDS
+        assert ids in (AXIS_PERSON_IDS, SEPARATED_AXIS_PERSON_IDS)
         pay = simulation.calculate("employment_income", YEAR)
         before = simulation.calculate("employment_income_before_lsr", YEAR)
         premiums = simulation.calculate("pre_tax_health_insurance_premiums", YEAR)

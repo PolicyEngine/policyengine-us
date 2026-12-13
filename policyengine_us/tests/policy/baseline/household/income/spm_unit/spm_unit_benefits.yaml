@@ -32,6 +32,38 @@
     # $6,048 GAC + $4,578 SNAP = $10,626.
     spm_unit_benefits: 10_626
 
+- name: SNAP counts in both benefit totals when the household receives no DC GAC.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 40
+        employment_income: 4_000
+        wic: 0
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        wic: 0
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+        dc_gac: 0
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Monthly SNAP net income rounds to $58 or $50 with zero GAC.
+    # 9 * ($546 - $18) + 3 * ($562 - $15) = $6,393.
+    snap: 6_393
+    household_state_benefits: 0
+    spm_unit_benefits: 6_393
+    household_benefits: 6_393
+
 - name: Benefits include housing subsidies by default.
   period: 2021
   input:

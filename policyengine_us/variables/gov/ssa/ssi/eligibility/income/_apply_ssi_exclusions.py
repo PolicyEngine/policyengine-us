@@ -7,6 +7,8 @@ def _apply_ssi_exclusions_monthly(
     parameters: ParameterNode,
     period: Period,
     general_exclusion: ArrayLike = None,
+    impairment_work_expense: ArrayLike = 0,
+    blind_work_expense: ArrayLike = 0,
 ) -> ArrayLike:
     """
     Applies standard SSI income exclusions to one month's earned and unearned
@@ -27,11 +29,14 @@ def _apply_ssi_exclusions_monthly(
     leftover_general = general_exclusion - applied_general
     total_earned_excl = p.earned + leftover_general
 
-    # Step 2 & 3: Apply the total earned exclusion, then exclude 50% of the rest
-    earned_after_flat = max_(earned_income - total_earned_excl, 0)
-    # The 'earned_share' parameter is the fraction excluded above the flat. Typically 0.5 => 50% excluded.
-    # So the fraction that remains is (1 - earned_share).
-    countable_earned = earned_after_flat * (1.0 - p.earned_share)
+    # Impairment expenses come before the one-half exclusion; blind work
+    # expenses come after it (20 CFR 418.3325(b)(5)–(7)).
+    earned_before_half_exclusion = max_(
+        earned_income - total_earned_excl - impairment_work_expense, 0
+    )
+    countable_earned = max_(
+        earned_before_half_exclusion * (1.0 - p.earned_share) - blind_work_expense, 0
+    )
 
     return countable_unearned + countable_earned
 

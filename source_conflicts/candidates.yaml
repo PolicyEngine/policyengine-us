@@ -586,16 +586,18 @@ candidates:
   pe_us:
     follows: statute
     code:
+    - policyengine_us/parameters/gov/states/al/dol/unemployment_insurance/mba/base_period_wage_rate.yaml
     - policyengine_us/variables/gov/states/al/dol/unemployment_insurance/al_ui_maximum_benefit_amount.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8283
     - https://github.com/PolicyEngine/policyengine-us/pull/12115
+    - https://github.com/PolicyEngine/policyengine-us/pull/12194
   state: ruled
   note: Statute-first rule applies. Section 25-4-74(a) sets the lesser-of formula, and the handbook is a manual. Workforce Alabama's duration FAQ agrees with the statute ("The total amount that you can draw for the year is the maximum benefit amount shown on your monetary determination"), as does its Spanish version (PDF page 4). Only the 2026 handbook was checked.
 - id: us-al:ui-partial-earnings-disregard
   program: unemployment-insurance
   years:
-    from: 2020
+    from: 2015
     type: calendar
   question: Does Alabama reduce a partially unemployed claimant's weekly payment by wages above one third of the weekly benefit amount, by wages above $15, or by all gross weekly earnings?
   sources:
@@ -616,11 +618,13 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/al/dol/unemployment_insurance/partial/disregard_rate.yaml
+    - policyengine_us/variables/gov/states/al/dol/unemployment_insurance/al_ui_weekly_payable.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8283
     - https://github.com/PolicyEngine/policyengine-us/pull/12115
+    - https://github.com/PolicyEngine/policyengine-us/pull/12194
   state: open
-  note: PE-US follows the statute until PolicyEngine rules. The rule, last amended effective September 17, 2012, keeps the $15 disregard that HB 19 (2015) replaced with one third of the weekly benefit amount. Under the source-conflict principles in CONTRIBUTING.md, a regulation that flatly contradicts its statute goes to the project lead. The Spanish FAQ is guidance, which the statute-first rule settles. The disregard parameter starts in 2020.
+  note: PE-US follows the statute until PolicyEngine rules. The rule, last amended effective September 17, 2012, keeps the $15 disregard that HB 19 (2015) replaced with one third of the weekly benefit amount. Under the source-conflict principles in CONTRIBUTING.md, a regulation that flatly contradicts its statute goes to the project lead. The Spanish FAQ is guidance, which the statute-first rule settles. The disregard parameter starts on August 1, 2015, when HB 19 (Act 2015-157) took effect.
 - id: us-ar:bound-rounding-ties-down
   program: income-tax
   years:
@@ -2861,6 +2865,40 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:chet-surviving-spouse-cap
+  program: income-tax
+  years:
+    from: 2022
+    type: tax
+  question: Does a qualifying surviving spouse receive the individual or joint-return CHET contribution subtraction cap?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701a
+    url: https://www.cga.ct.gov/2025/pub/chap_229.htm#sec_12-701a
+  - kind: instructions
+    citation: 2022 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/DRS/Forms/2022/Income/2022-CT-1040-Instructions_1222.pdf#page=9
+  - kind: instructions
+    citation: 2025 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=9
+  - kind: guidance
+    citation: IRS Publication 17 (2025), Qualifying Surviving Spouse
+    url: https://www.irs.gov/publications/p17
+  readings:
+    statute: Section 12-701a limits the subtraction to $5,000 per individual taxpayer and $10,000 for taxpayers
+      who file jointly. A qualifying surviving spouse files an individual return, even though they use joint tax rates.
+    other: The CT-1040 instructions, Schedule 1 Line 48, allow the $10,000 cap for qualifying surviving spouses as
+      well as joint filers.
+  example: A qualifying surviving spouse contributing $7,000 to CHET in 2025 can subtract $5,000 under the statute
+    or $7,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/tuition/cap.yaml
+    prs: []
+  state: unreviewed
+  note: The CHET correction retains the existing $5,000 cap under the standing statute-first rule; no case-specific
+    ruling is claimed. The 2022 and 2025 instructions establish the disagreement. Earlier instructions were not checked.
 - id: us-ct:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -5008,6 +5046,47 @@ candidates:
     disability rules, the unemployment insurance rules (HAR 12-5) or the employer handbook. A published agency reading
     would reopen this under the agency-breaks-ties principle if the text leaves the question open. Short excerpts are
     in source_conflicts/sources/us-hi/.
+- id: us-hi:ui-taxable-wage-base-2010-rounding
+  program: unemployment-insurance
+  years:
+    from: 2010
+    to: 2010
+    type: calendar
+  question: Is Hawaii's 2010 unemployment insurance taxable wage base $34,920 under HRS 383-61(b) and (c),
+    or $34,900 as published by DLIR?
+  sources:
+  - kind: statute
+    citation: HRS 383-61(b) and (c), as amended by Act 2, SLH 2010, section 3
+    url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
+  - kind: agency-practice
+    citation: Hawaii DLIR, testimony on H.B. 2169 H.D. 2, February 24, 2010, current law
+    url: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=5
+  - kind: agency-practice
+    citation: Hawaii DLIR, Annual Evaluation of the Unemployment Compensation Trust Fund, December 2019, Appendix B,
+      Total and Taxable Wages
+    url: https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29
+  readings:
+    statute: DLIR's February 2010 testimony confirms the pre-amendment wage base was $38,800 because the trust fund
+      fell below the adequate reserve. That is the rounded average under subsection (b). Subsection (c) excludes
+      wages above 90% of that average in 2010 and 2011. For 2010 that gives $34,920.
+    other: DLIR lists $34,900 for 2010, consistent with rounding the 90% result to the nearest hundred dollars.
+      DLIR's evaluation leaves the rounding order unspecified.
+  example: A worker paid $40,000 in 2010 has $34,920 of taxable wages under the statute's reading and $34,900 under
+    DLIR's, $20 apart, so each percentage point of contribution rate moves the employer's 2010 contribution by $0.20.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/hi/tax/payroll/unemployment/taxable_wage_base.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10770
+  state: ruled
+  note: Subsection (c) applies 90% to the average defined in subsection (b) without a rounding rule of its own.
+    The exact unrounded wage of $38,750.59 attributed to DLIR's 2010 maximum weekly wage base notice remains unverified,
+    but it is not needed because the rounded average is independently established. For 2011, 90% of $38,000 gives the published
+    $34,200. The 2010 difference precedes PE-US's FIRST_MODELED_YEAR of 2015.
+    See source_conflicts/sources/us-hi/hrs-383-61-b-c-ui-2010-excerpt.txt,
+    source_conflicts/sources/us-hi/dlir-ui-hb2169-2010-testimony-p5-excerpt.txt and
+    source_conflicts/sources/us-hi/dlir-ui-fund-evaluation-2019-p29-excerpt.txt.
 - id: us-hi:ui-qualifying-wages-unrounded-wba
   program: unemployment-insurance
   years:
@@ -12761,6 +12840,49 @@ candidates:
     including by repealing the provision that counted it, as for alimony; a doctrine with no statutory basis, such as
     the IRS's general welfare exclusion, doesn't remove it. Social security counts in full by the statute's own
     exception. The state-law half of the clause has its own entry, us-nd:renters-refund-state-income-tax-reductions.
+- id: us-nd:renters-refund-medicare-part-b
+  program: renter-credit
+  years:
+    from: 2025
+    type: tax
+  question: Does the renter's refund deduct unreimbursed Medicare Part B premiums, including directly paid premiums,
+    when the application excludes Medicare from line 10 and lists Part D separately?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-02-08.1(5)(c)-(d)
+    url: https://ndlegis.gov/cencode/t57c02.pdf#page=16
+  - kind: form
+    citation: SFN 24777 (10-2025), line 4 and the instructions for line 10, pages 1 and 2
+    url: https://www.tax.nd.gov/sites/www/files/documents/forms/homestead-disabled-renters/renters-refund-application.pdf#page=1
+  - kind: guidance
+    citation: Property Tax Credits for North Dakota Homeowners and Renters, items 13 and 37, pages 2 and 7
+    url: https://www.tax.nd.gov/sites/www/files/documents/guidelines/homestead-veterans-renters/credits-for-nd-homeowners-renters-guideline.pdf#page=2
+  - kind: guidance
+    citation: IRS Publication 502 (2025), Medicare Part B, page 8
+    url: https://www.irs.gov/pub/irs-prior/p502--2025.pdf#page=8
+  readings:
+    statute: Subdivision (c) counts Social Security benefits in full and deducts unreimbursed medical expenses paid by the
+      applicant or a dependent. Subdivision (d) adopts the state income-tax definition. Guideline item 13 adopts the
+      federal income-tax meaning of medical expenses, confirmed for renters by item 37; Publication 502 includes
+      Medicare Part B premiums as medical expenses.
+    other: SFN 24777 line 4 reports the applicant and spouse's Social Security net of Medicare. Line 10 excludes
+      Medicare from insurance premiums and lists Part D separately. The literal form therefore omits directly paid
+      Part B premiums not withheld from applicant or spouse Social Security.
+  example: With $30,000 of counted wages only and $1,200 of directly paid Part B, income under the statutory definition
+    is $28,800; the literal application yields $30,000. When Part B is withheld from the applicant's gross Social
+    Security, the form's net line 4 may achieve the same reduction instead of line 10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/property/renters_refund/nd_renters_refund_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10270
+  state: ruled
+  note: Preserve the statutory calculation of gross Social Security less unreimbursed Part B, including dependents'
+    direct payments. The form shortcut cannot override the definition of medical expenses. The supplied Schedule A
+    marker and the filer-only marker restore a dependent's omitted premiums, without double counting pooled subtotals.
+    The initial implementation pin uses a false value for cites_entry because the implementation file does not name
+    this id until the follow-up adds the registered marker.
 - id: us-nd:renters-refund-state-income-tax-reductions
   program: renter-credit
   years:
@@ -15797,6 +15919,45 @@ candidates:
   note: The model takes the federal in-kind support and maintenance value, so it follows POMS. The NOTE in _ok_ssp_income.py
     adds that federal SSI also runs a couple computation for an aged, blind or disabled spouse who is not eligible
     (issue 10243), so the deeming value applies even when 317:35-5-42(m)(4) deems nothing.
+- id: us-ok:tanf-gross-income-limit
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does Oklahoma apply a strict gross income test at 185 percent of the need standard for the applicable
+    assistance unit schedule, the printed whole-dollar maximum, or Schedule IX-A for every assistance unit?
+  sources:
+  - kind: regulation
+    citation: OAC 340:10-3-27
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+  - kind: instructions
+    citation: OAC 340:10-3-27 Instructions to Staff, item 1, and staff income conversion instructions (PDF pp. 27, 36, 41)
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
+  - kind: form
+    citation: Oklahoma TANF State Plan, July 1, 2023 Appendix C-1, Schedule IX-A and IX-B
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+  readings:
+    statute: The regulation defines the limit as 185 percent of the State Standard of Need and denies or closes the
+      case when gross income meets or exceeds it. Schedule IX-A supplies the need amounts for units with an adult,
+      and IX-B supplies the need amounts for units with no adult in the assistance payment.
+    other: The staff instructions point to IX-A alone. The applicable Appendix C-1 schedule also publishes a
+      whole-dollar gross column with an inclusive heading, and several IX-B amounts differ from the calculated limits.
+  example: A two-person unit with an adult passes at $923.10 under the $499 times 1.85 cutoff of $923.15.
+    Two children with $800 fail under IX-B ($380 times 1.85 equals $703) and would pass under IX-A.
+    Four children with $1,275 pass under the calculated IX-B cutoff of $1,278.35 and would fail under
+    the printed $1,270 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/eligibility/ok_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11385
+  state: ruled
+  note: The regulation's express percentage and denial at equality govern. The specific need standard schedules
+    determine which amounts the regulation multiplies, with IX-B used from the July 2023 appendix date.
+    The rounding instructions for converting specified pay frequencies concern income amounts and do not round the
+    limit. Captures are in source_conflicts/sources/us-ok/tanf-gross-income-rule.txt and
+    source_conflicts/sources/us-ok/tanf-schedule-ix-2023-07.txt.
 - id: us-ok:ui-taxable-wage-base-2026
   program: unemployment-insurance
   years:
@@ -15809,10 +15970,10 @@ candidates:
   sources:
   - kind: statute
     citation: 40 O.S. § 1-201(48), taxable wages
-    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=23
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=25
   - kind: statute
-    citation: 40 O.S. § 1-223, taxable wages, conditional factors and percentages
-    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=44
+    citation: 40 O.S. § 1-223, taxable wages, conditional factors and percentages (PDF pp. 48–49)
+    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os40.pdf#page=48
   - kind: statute
     citation: Laws 2025, chapter 140 (Senate Bill 911), section 1, amending § 1-223
     url: https://www.oklegislature.gov/cf_pdf/2025-26%20ENR/SB/SB911%20ENR.PDF#page=1
@@ -16972,6 +17133,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12130
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. DOL's Significant Provisions, July 2026, gives Rhode Island's benefit weeks payable as "17-26". integration.yaml ("Partial claimant exceeds maximum weeks but is capped only by dollars") pays a partial claimant for more than 26 weeks.
+- id: us-ri:ui-2016-new-employer-rate
+  program: unemployment-insurance
+  years:
+    from: 2016
+    to: 2016
+    type: calendar
+  question: Was Rhode Island's 2016 unemployment insurance rate for new employers 2.27% or 2.7%?
+  sources:
+  - kind: guidance
+    citation: Rhode Island Division of Taxation, 2016 First Quarter Newsletter, Rhode Island UI Wage Base Set
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/Tax-Website/TAX/newsletter/Rhode-Island-Division-of-Taxation-Newsletter----First-Quarter-2016.pdf#page=5
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, July 2016, Rhode Island
+    url: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/July2016.pdf#page=4
+  - kind: guidance
+    citation: U.S. Department of Labor, Significant Measures of State Unemployment Insurance Tax Systems 2016, Rhode Island
+    url: https://oui.doleta.gov/unemploy/pdf/sigmeasures/sigmeasuitaxsys16.pdf#page=49
+  readings:
+    state: The Division of Taxation, which administers employer taxes under DLT oversight, publishes 2.27% for 2016 and lists the 0.21% Job Development Fund assessment separately. The July federal Significant Provisions table also gives 2.27%.
+    other: The federal Significant Measures state profile gives 2.7% as Rhode Island's 2016 new-employer tax rate.
+  example: At the $22,000 ordinary wage base, the state rate gives $499.40 of UI contributions and the federal Significant Measures rate gives $594.00, a difference of $94.60.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ri/tax/payroll/unemployment/default_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10770
+  state: ruled
+  note: R.I. Gen. Laws § 28-43-8.3 sets the formula but does not specify the published annual rate. Follow the administering state's 2.27% figure, which its first-quarter 2017 newsletter also confirms. The 2016 new-employer case in ri_employer_state_unemployment_tax.yaml pins $499.40. The three publications are captured under source_conflicts/sources/us-ri/.
 - id: us-sc:2021-survivor-offset-surviving-spouse
   program: income-tax
   years:
@@ -19861,6 +20051,91 @@ candidates:
     statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
     and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
     by a $25 increase to all weekly benefit amounts in the new system".
+- id: us-wa:eceap-2024-25-income-basis
+  program: eceap
+  years:
+    from: 2024
+    to: 2025
+    type: program
+    note: DCYF standards year July 1, 2024 through June 30, 2025
+  question: Which income limits govern preschool and Birth to Three ECEAP in the 2024–25 standards year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), sections 3 and 5, PDF pages 6–7 and 8–9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6
+  - kind: regulation
+    citation: Former WAC 110-425-0080(1) and 110-425-0083(1), as filed in WSR 19-24-014
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2019/24/19-24-014.htm
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, PAO-38(1)(a), (1)(f), (6)(a) and PAO-39(1)(a), PDF pages 47–48
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=47
+  readings:
+    statute: Use federal poverty guidelines. Preschool uses 110 percent for standard eligibility, above 110 through 130 percent for space-available enrollment, and above 130 through 200 percent with a risk factor for space-available enrollment. Birth to Three uses 130 percent.
+    other: The manual uses state median income. Preschool uses 36 percent for standard eligibility and above 36 through 50 percent with a prioritization factor for space-available enrollment. Birth to Three uses 50 percent.
+  example: In June 2025 a three-person family's $40,000 is over the Birth to Three statutory limit of ($15,650 + 2 × $5,500) × 1.30 = $34,645 and below the manual's $131,054 × 0.84 × 0.50 = $55,042.68 using the model's FY 2025 SMI basis. A child age two with no other pathway fails the statutory test and meets the manual's income test. For a preschool child with a risk factor, $34,646 is above the statutory $34,645 income ceiling and within the risk band. Under the manual's $131,054 × 0.84 × 0.36 = $39,630.73 income ceiling, the same child qualifies by income.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_risk_factor_eligible.py
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/birth_to_three_eceap/wa_birth_to_three_eceap_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+  note: PolicyEngine applies the statutory limits and combines the two lower preschool income bands when estimating application eligibility as space is available.
+- id: us-wa:eceap-2024-basic-food-start
+  program: eceap
+  years:
+    from: 2024
+    to: 2024
+    type: calendar
+    note: July 1 through October 31, 2024
+  question: When does Basic Food first qualify a child for preschool or Birth to Three ECEAP during the 2024–25 standards year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), sections 3(1)(c) and 5(5), PDF pages 6 and 9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=6
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, introduction, PAO-38(6)(f) and PAO-39(1)(b), PDF pages 6 and 47–48
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=6
+  readings:
+    statute: Both pathways begin November 1, 2024. The preschool pathway is space-available and applies to children not already eligible under RCW 43.216.505.
+    other: The manual is effective July 1, 2024 and lists current Basic Food eligibility or receipt without specifying a delayed start for either pathway.
+  example: In October 2024 a two-person family at $60,000 is over the Birth to Three limit of ($15,060 + $5,380) × 1.30 = $26,572. With Basic Food and no other qualifying circumstance, a child age two fails the statutory test in October and qualifies in November. The manual lists that path throughout its standards year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/wa_eceap_meets_basic_food_requirement.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+- id: us-wa:eceap-2024-25-birth-to-three-age
+  program: eceap
+  years:
+    from: 2024
+    to: 2025
+    type: program
+    note: DCYF standards year July 1, 2024 through June 30, 2025
+  question: Does Birth to Three ECEAP apply its under-36-month age test at application or on August 31 of the school year?
+  sources:
+  - kind: statute
+    citation: 2024 c 225 (SHB 1945), section 5(5), PDF page 9
+    url: https://lawfilesext.leg.wa.gov/biennium/2023-24/Pdf/Bills/Session%20Laws/House/1945-S.SL.pdf#page=9
+  - kind: manual
+    citation: DCYF 2024–25 Birth-5 ECEAP Performance Standards, PAO-38(6), PDF page 47
+    url: https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2024-25-ECEAP-Performance-Standards.pdf#page=47
+  readings:
+    statute: A child applying for Birth to Three ECEAP must be under 36 months old to qualify. The provision gives no school-year age date.
+    other: The manual tests whether the child is less than 36 months old by August 31 of the school year.
+  example: A child who turned three in October 2024 is already 36 months old for a November 2024 application and fails the statutory age test. The child was under 36 months on August 31 and meets the manual's age test for the 2024–25 school year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wa/dcyf/eceap/birth_to_three_eceap/wa_birth_to_three_eceap_age_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11610
+  state: ruled
+  note: The model evaluates age for new applications. The separate rule governing continued enrollment is outside the application age test.
 - id: us-wa:liheap-minimum-benefit-cost-cap
   program: liheap
   years:
@@ -21999,6 +22274,35 @@ candidates:
     treats the 2016 ratio as a conversion over matching months. The separate vintage cutoff in 1(f)(6)(A) is tied to
     the preceding year's initial August release; the projection uses the vintages in the model inputs. The procedures
     state dollar amounts without identifying their windows. Published limits are encoded through 2027.
+- id: us:hud-hotma-medical-expense-threshold-effective-date
+  program: housing-assistance
+  years:
+    from: 2024
+    to: 2026
+    type: calendar
+  question: Which medical expense threshold applies to the national baseline for new admissions during the HOTMA compliance transition?
+  sources:
+  - kind: statute
+    citation: 42 USC § 1437a(b)(5)(D)
+    url: https://uscode.house.gov/us/usc/t42/s1437a/
+  - kind: regulation
+    citation: HOTMA final rule, 88 FR 9600 and 9659 (24 CFR § 5.611(a)(3))
+    url: https://www.govinfo.gov/content/pkg/FR-2023-02-14/pdf/2023-01617.pdf#page=1
+  - kind: guidance
+    citation: HUD Notice PIH 2026-15, Appendices A and B
+    url: https://www.hud.gov/sites/dfiles/hudclips/documents/PIH-2026-15.pdf#page=5
+  readings:
+    statute: Apply the 10% threshold in 42 USC § 1437a(b)(5)(D) beginning January 1, 2024, the effective date of the final rule implementing it.
+    other: Under HUD's enforcement schedule, PHAs that had yet to implement the deduction could still use the legacy 3% threshold. The July 1, 2025 deadline covered selected provisions. For most PHAs, HUD begins enforcing full compliance on January 1, 2027.
+  example: In 2025, a new applicant age 65 with $10,000 of HUD annual income and $1,500 in unreimbursed medical expenses has $8,975 of adjusted income under HOTMA ($500 medical and $525 elderly deductions). Using both legacy deductions would give $8,400 ($1,200 medical and $400 elderly deductions). The old model combined the legacy medical threshold with the HOTMA elderly deduction and gave $8,275.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hud/adjusted_income/deductions/moop/threshold.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11961
+  state: ruled
+  note: The standard rule assumes a new admission without a hardship exemption. Agency-specific implementation dates and the hardship provisions under 24 CFR § 5.611(c) are outside this calculation.
 - id: us:idr-10-year-cap-before-spousal-proration
   program: student-loans
   years:
@@ -22507,6 +22811,75 @@ candidates:
   note: The same instructions say on page 1 that income excepted under sections 1402(a)(1) through (17) "is subject to
     NIIT", and the self-employment bullet in line 4b's list removes income taken into account in self-employment
     income.
+- id: us:part-d-lis-2015-contiguous-poverty-increment
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2015
+    to: 2015
+    type: calendar
+  question: What poverty-guideline increment applies above family size eight for 2015 LIS applications in the 48 contiguous states and DC?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(A)(ii) and (C)(ii)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap7-subchapXVIII-partD-subpart2-sec1395w-114.pdf#page=3
+  - kind: guidance
+    citation: HHS Annual Update of the Poverty Guidelines, 80 FR 3236, PDF p. 2
+    url: https://www.govinfo.gov/content/pkg/FR-2015-01-22/pdf/2015-01120.pdf#page=2
+  - kind: guidance
+    citation: CMS 2015 Medicare Part D LIS Income and Resource Standards, Attachment 1, PDF p. 2
+    url: https://www.cms.gov/files/document/2015-lis-income-and-resourcespdf#page=2
+  readings:
+    statute: The statute incorporates the HHS poverty line under 42 U.S.C. 9902(2). HHS lists $4,160 per additional person.
+    other: The CMS memorandum prints $4,060 per additional person below the eight-person row.
+  example: A Texas household of nine in 2015 with $67,500 in countable income passes the HHS-based $67,575 limit. The CMS increment would give $67,425.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicare/part_d/low_income_subsidy/eligibility/historical_poverty_guidelines.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10127
+  state: unreviewed
+- id: us:part-d-lis-couple-resource-limit-2015
+  program: medicare-part-d-low-income-subsidy
+  years:
+    from: 2015
+    type: calendar
+  question: Is the 2015 couple resource limit for the Part D low-income subsidy $24,260, the statute's formula applied
+    to the 2014 limit, or the $24,250 that CMS and SSA published; and does each later limit build on the formula's
+    amount or on the published one?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1395w-114(a)(3)(E)(i)
+    url: https://www.law.cornell.edu/uscode/text/42/1395w-114#a_3_E_i
+  - kind: regulation
+    citation: 42 CFR 423.773(d)(2)(ii)
+    url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-P/section-423.773#p-423.773(d)(2)(ii)
+  - kind: guidance
+    citation: CMS, 2015 Medicare Part D Low-Income Subsidy (LIS) Income and Resource Standards, Attachment 4, PDF pp. 5-6
+    url: https://www.cms.gov/files/document/2015-lis-income-and-resourcespdf#page=5
+  - kind: manual
+    citation: SSA POMS HI 03030.025, resource limits for prior years
+    url: https://secure.ssa.gov/poms.nsf/lnx/0603030025
+  readings:
+    statute: The 2014 limit of $23,860 increased by the September 2013 to September 2014 CPI-U change (238.031 /
+      234.149) is $24,255.58, which rounds to $24,260. Each later year raises the previous year's limit as the formula
+      sets it, giving $24,620 in 2017 and $33,120 in 2026.
+    other: CMS's memo gives the 1.01658 factor and the rounding to $10 but prints $24,250, and POMS lists $24,250 for
+      2015 and 2016. SSA raises its own published amount each later year, giving $24,600 in 2017 and $33,100 in 2026.
+  example: In 2026 a married couple with $36,110 of resources, $3,000 of them set aside for burial, has $33,110 of
+    countable resources, within the statutory limit of $33,120 but over SSA's $33,100.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicare/part_d/low_income_subsidy/eligibility/resources/limit/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10127
+  state: ruled
+  note: Every other higher (partial subsidy, then full subsidy) limit SSA published from 2007 to 2026 equals the
+    formula applied to the previous published limit, and the memo's 1.01658 factor reproduces its other 2015 amounts
+    ($7,280, $10,930 and $12,140), so the $24,250 is the one cell the stated method doesn't produce. The model applies the formula as the
+    statute and 423.773(d)(2)(ii) state it, from the statute's 2006 amount of $20,000. The difference reaches only
+    couples whose countable resources fall within $10 to $20 of the limit.
 - id: us:recovery-rebate-joint-claimable-spouse
   program: recovery-rebate-credit
   years:
@@ -22668,14 +23041,19 @@ candidates:
   program: snap
   years:
     from: 2015
-    to: 2026
     type: calendar
   question: Should the BBCE income limit use an exact percentage of the guideline or the rounded amounts published
     in state charts?
   sources:
   - kind: regulation
-    citation: 7 CFR 273.2(j)(2); 273.9(a)(3)
-    url: null
+    citation: 7 CFR 273.2(j)(2), pp. 28–29
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-2.pdf#page=28
+  - kind: regulation
+    citation: 7 CFR 273.9(a)(3), p. 1
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-9.pdf#page=1
+  - kind: guidance
+    citation: Hawaii DHS SNAP Gross Monthly Income Eligibility Standards effective October 1, 2026
+    url: https://humanservices.hawaii.gov/bessd/snap/#:~:text=SNAP%20Gross%20Monthly%20Income%20Eligibility%20Standards
   - kind: guidance
     citation: State BBCE charts (e.g. CA, CO, DC, AZ)
     url: null
@@ -22695,23 +23073,26 @@ candidates:
     other: State charts apply their own rounding conventions. Where the BBCE screen is 130% of the guideline, as for
       Mississippi's elderly or disabled households from October 2015 to June 2019, the state manual and USDA print
       the gross standard rounded up to a whole dollar as 273.9(a)(3)(i) prescribes.
+      Hawaii's schedule effective October 2026 doubles the rounded 100% monthly standard.
   example: For one person in FY2026, California, Colorado, DC and Arizona publish $2,610 and Minnesota's Combined
     Manual 0019.06 (10/2025 issue) $2,609, where the exact 200% gives $2,608.33. For one person in FY2018, Mississippi's
     Table II and USDA's FY 2018 standards give $1,307, where the exact 130% gives $1,306.50.
+    For two people in Hawaii in FY2027, the exact 200% gives $4,148.33 and Hawaii DHS publishes $4,150.
   pe_us:
     follows: unknown
     code:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/hi/round_gross_fpg.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9243
     - https://github.com/PolicyEngine/policyengine-us/pull/11245
+    - https://github.com/PolicyEngine/policyengine-us/pull/11339
   state: open
-  note: PE-US uses the exact percentage of the poverty guideline, not any state chart's rounding, and the comment
-    notes that where a chart rounds up, a household between the two limits is ineligible here though the chart admits
-    it (tanf_non_cash_gross_income_limit.py, meets_tanf_non_cash_gross_income_test.py). This is a disputed gap-fill,
-    so neither statutory adherence nor following the charts is established. PR 11245 applies the same exact 130% to
+  note: For Hawaii from October 2026, PE-US fills the rounding gap using the administering agency's chart for both
+    household types. Each row, including the per-person increment above eight, doubles the published 100% standard.
+    The choice for other state charts remains open. PR 11245 applies the exact 130% to
     Mississippi's elderly or disabled BBCE screen from October 2015 to June 2019 (gross_hheod.yaml), so for one
     person in FY2018 gross income from $1,306.51 to $1,307 fails the screen here though the state table admits it.
     The gap for one person in Minnesota in FY2026 is $2,608.34 to $2,609. Review of PR 11245 asked whether to round
@@ -22797,18 +23178,26 @@ candidates:
   sources:
   - kind: statute
     citation: 7 U.S.C. 2017(a)
-    url: https://www.law.cornell.edu/uscode/text/7/2017#a
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title7/pdf/USCODE-2024-title7-chap51-sec2017.pdf#page=1
   - kind: regulation
     citation: 7 CFR 273.10(e)(2)(ii)(C)
-    url: https://www.law.cornell.edu/cfr/text/7/273.10
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=8
   - kind: guidance
-    citation: USDA FY2027 SNAP COLA memorandum (Aug 21, 2026), p. 5
-    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf
+    citation: USDA SNAP FY2025 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/media/file/FY2025-Minimum-Allotments.pdf#page=1
+  - kind: guidance
+    citation: USDA SNAP FY2026 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy26MinimumAllotments.pdf#page=1
+  - kind: guidance
+    citation: USDA SNAP FY2027 Minimum Allotments, p. 1
+    url: https://www.fna.usda.gov/sites/default/files/resource-files/snap-fy27MinimumAllotments.pdf#page=1
   readings:
-    statute: Both bases have been attributed to section 2017(a), so the statutory reading is unresolved.
-    other: The regulation uses the one-person maximum; the described USDA practice uses unrounded thrifty food plan
-      cost.
+    statute: Section 2017(a) applies 8 percent to the one-person Thrifty Food Plan cost as determined by the
+      Secretary, then rounds the minimum to the nearest dollar. USDA publishes the resulting minimum separately.
+    other: The regulation applies 8 percent to the one-person maximum allotment, then rounds to the nearest dollar.
   example: FY2023 gives $22 from the rounded maximum versus USDA's $23; FY2027 gives $24 versus USDA's $25.
+    In FY2025, 8% of $481 in Alaska Rural 1 and $431 in Guam rounds to $38 and $34, while USDA publishes $39 and $35.
+    In Hawaii for FY2026, 8% of $506 rounds to $40 and USDA publishes $41.
   pe_us:
     follows: unknown
     code:
@@ -22817,12 +23206,11 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9162
     - https://github.com/PolicyEngine/policyengine-us/pull/9623
+    - https://github.com/PolicyEngine/policyengine-us/pull/11339
   state: unreviewed
-  note: 'PE-US rounds 8% of the rounded-down one-person maximum, as the regulation does, and adds a published adjustment
-    where USDA''s figure, computed from the unrounded cost, differs: $1 in the 48 states and DC for FY2027 only
-    (snap_min_allotment.py, min_allotment/published_adjustment.yaml). Resolve the statutory base and year-specific
-    model behavior; the rounded method is reported for FY2023 and a guidance adjustment for FY2027, with no intervening-year
-    conflict established.'
+  note: PE-US uses the USDA-published minimum where rounding from the published maximum gives a dollar less.
+    It uses a $1 adjustment in Alaska Rural 1 and Guam for FY2025, Hawaii for FY2026, and the 48 states and DC
+    for FY2027. The adjustments represent the Secretary's published determination for those years.
 - id: us:snap-waiting-period-age-based-ssi
   program: snap
   years:
@@ -28891,6 +29279,66 @@ candidates:
     Massachusetts flags at true. How the groups operate under the deductible regulations and the section 1115
     demonstration is left unresolved. The paper state plan pages behind the check boxes were not found. The flags name groups only; final medically needy eligibility in the
     model still requires an aged, blind or disabled person. Cases 28 and 29 of is_in_medicaid_medically_needy_category.yaml pin this reading.
+- id: us-ut:ui-2026-maximum-wba
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: Is Utah's maximum weekly benefit amount for benefit years beginning in 2026 $806, as the January 2026 benefit schedule prints, or $801, as the Department of Workforce Services FAQ says?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(b)(ii), read with §§ 35A-4-201(11), (12) and (16) and 35A-4-208(2)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 1 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Frequently Asked Questions, question 12
+    url: https://jobs.utah.gov/ui/FAQ.html
+  - kind: guidance
+    citation: Utah DWS, Tax Rates, What is the Current Taxable Wage Base? (Internet Archive copy of October 29, 2026)
+    url: https://web.archive.org/web/20261029072651/https://jobs.utah.gov/ui/employer/Public/Questions/TaxRates.aspx
+  readings:
+    statute: The weekly benefit "may not exceed 62.5% of the insured average fiscal year weekly wage during the preceding fiscal year minus $5, disregarding any fraction of $1." DWS has not published the fiscal year 2025 wage, but the same wage sets the 2026 monetary base period wage requirement (8%, "rounded up to the next higher multiple of $100", § 35A-4-201(16)), which DWS publishes as $5,500, and the 2026 taxable wage base (75%, "rounded to the next higher multiple of $100", § 35A-4-208(2)), which DWS publishes as $50,700. Those figures place the wage at $67,500 to $67,600, so the statutory maximum is $806 or $807. A $801 maximum would need a wage below $67,142.40.
+    other: The FAQ says claimants receive "up to $801 for new claims effective on or after January 1, 2026." The schedule prints "Maximum weekly benefit amount (WBA) $806" and a $20,956 maximum benefit amount, 26 times $806.
+  example: High-quarter wages of $22,000 give floor(22,000 / 26) - $5 = $841 before the cap, so the weekly benefit is $806 under the schedule and $801 under the FAQ; 26 weeks pay $20,956 or $20,826.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ut/dws/unemployment_insurance/wba/max_amount.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: PolicyEngine uses the schedule's $806, the one published figure within the statutory range. The US DOL Significant Provisions of State UI Laws, July 2026, page 5, also lists $806. The FAQ gave $801 in Internet Archive captures of January 22, July 2 and November 2, 2026. DWS's Benefit Schedule computation page (https://jobs.utah.gov/UI/Employer/Public/Questions/TaxableWageBase.aspx, still showing 2007) derives the maximum weekly benefit, the monetary requirement and the taxable wage base from one average annual wage.
+- id: us-ut:ui-2026-benefit-schedule-misprint
+  program: unemployment-insurance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: For a benefit year beginning in 2026, does a claimant with high-quarter wages of $20,332.00 to $20,357.99 get the $777 weekly benefit that 1/26 minus $5 gives, or the $778 that the only benefit schedule row covering those wages prints?
+  sources:
+  - kind: statute
+    citation: Utah Code § 35A-4-401(2)(a)(ii)
+    url: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S401_1800010118000101.html
+  - kind: guidance
+    citation: Utah DWS, Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126, page 2 (Internet Archive copy of July 1, 2026)
+    url: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2
+  readings:
+    statute: The weekly benefit is "an amount equal to 1/26th minus $5, disregarding any fraction of $1," of high-quarter wages, so $20,332.00 gives $782 - $5 = $777, and each further $26 adds $1, up to $804 for $21,034.00 to $21,059.99.
+    other: The schedule's 28 rows from "20332.00 to 20383 | 778" through "21034.00 to 21085 | 805" each print a whole-dollar upper bound $51 above the lower bound, running into the next row, and a weekly benefit $1 above 1/26 minus $5 at the lower bound. No row prints $777, and the row before ends at $20,331.99.
+  example: High-quarter wages of $20,340 and base-period wages of $80,000 give floor(20,340 / 26) - $5 = $777 a week and 26 weeks (floor($21,600 / $777) = 27, capped at 26), a $20,202 maximum benefit amount. The schedule's $778 gives $20,228.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.py
+    - policyengine_us/tests/policy/baseline/gov/states/ut/dws/unemployment_insurance/ut_ui_weekly_benefit_amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12190
+  state: ruled
+  note: Read by the first row that covers the wages, the overlapping bounds give the statutory amount for whole-dollar wages from $20,358 through $21,085, so that reading differs from the statute only for $20,332.00 to $20,357.99 and for the cents just above the misprinted rows' whole-dollar upper bounds from $20,383 through $21,059 (for example $20,383.50, statute $778, next row $779). Read by lower bound, all 28 rows are $1 above the statute. The rows "21060.00 to 21085.99 | 805" and "21086.00 and above | 806" and the other rows match the formula, except "17316.00 to 17314.99 | 661", whose upper bound falls below its lower bound, so no row covers $17,316.00 to $17,341.99; its $661 matches the formula. The January 2025 schedule (form 04-13-0125, https://web.archive.org/web/20251121144014/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=2) ended with "20332.00 and above | 777".
 - id: us-ok:ui-2026-handbook-example-maximum
   program: unemployment-insurance
   years:
@@ -29045,3 +29493,514 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12188
   state: unreviewed
   note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.
+- id: us-ga:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a Georgia Medicaid household includes a pregnant woman, do the other members count her as herself plus
+    one, as the approved state plan page S10 marks, or as herself plus every child she expects, as the Georgia Medicaid
+    Policy Manual reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: Georgia approved state plan page S10, MAGI-Based Income Methodologies (GA-13-0022-MM3), approved 12/06/2013,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0022-MM3.pdf#page=7
+  - kind: manual
+    citation: Georgia Medicaid Policy Manual section 2610, MAGI Budget Groups (effective July 2026)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2610/
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Georgia's S10 marks "The pregnant woman is counted
+      as herself, plus one."
+    other: Manual section 2610 says "The BG also includes any unborn child of an individual included in the BG who is pregnant"
+      and "The BG size, for all other Modified Adjusted Gross Income (MAGI) Medical Assistance Class of Assistance (COA),
+      is increased accordingly if the pregnant woman is carrying more than one fetus per client statement."
+  example: A Georgia husband whose wife expects twins has a household of 3 under S10 (himself, and his wife counted as 2
+    people) and of 4 under the manual. When she expects one child both texts give 3.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: Georgia''s value is 1 from 2014, and Case 15 of medicaid_household_pregnancies.yaml pins
+    it. Both texts settle the case of one expected child. The manual counts every fetus, so the two differ when more than
+    one child is expected. No Georgia regulation on the point was found, and Georgia''s compiled state plan holds no later
+    S10 page. Section 2610 was read as in force in April 2025 and July 2026.'
+- id: us-ks:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a Kansas Medicaid household includes a pregnant woman, do the other members count her as one person, as
+    the corrected state plan page S10 marks, or as herself plus the children she expects, as K.A.R. 129-6-34(a)(8) and the
+    first S10 page read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: 'Kansas approved state plan page S10 (KS-15-0003), approved 08/07/2015, effective 04/01/2015, and its CMS
+      approval letter #page 2,4'
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+  - kind: plan
+    citation: Kansas approved MAGI-Based Methodologies (KS-19-0023), approved 07/10/2020, effective 10/01/2020
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-19-0023.pdf#page=11
+  - kind: plan
+    citation: Kansas first state plan page S10 (KS-14-0004-MM3), approved 05/02/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0004-MM3.pdf#page=5
+  - kind: regulation
+    citation: K.A.R. 129-6-34(a)(8), household size (effective February 28, 2014)
+    url: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-34
+  - kind: manual
+    citation: Kansas Family Medical Assistance Manual 3150 and its MAGI Individual Budget Unit (IBU) Examples of March 1,
+      2014
+    url: https://khap.kdhe.ks.gov/kfmam/policyDocs/MAGI_Individual_Budget_Unit_(IBU)_Examples_030114.pdf#page=1
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Kansas's S10 as replaced by KS-15-0003 from April
+      1, 2015 marks "The pregnant woman is counted just as herself", and KS-19-0023 marks the same from October 1, 2020.
+      The CMS approval letter for KS-15-0003 calls it "a technical amendment to correct an error in marking the original
+      submission" and adds "Kansas has indicated this is how the MAGI policy was implemented originally, so this will not
+      require a change in state procedures." The manual's examples of March 2014 add the expected child only to the pregnant
+      woman's own unit.
+    other: K.A.R. 129-6-34(a)(8), effective February 28, 2014, with no later amendment in its history note, says "For each
+      pregnant woman in the household, the household size shall include the woman and the number of children she is expected
+      to deliver." The first S10 page (KS-14-0004-MM3), in force from January 1, 2014 through March 31, 2015, marked "The
+      pregnant woman is counted as herself, plus the number of children she is expected to deliver."
+  example: A Kansas husband whose wife expects one child has a household of 2 under the corrected S10 page and the manual,
+    and of 3 under K.A.R. 129-6-34(a)(8).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows the corrected S10 page: Kansas''s value is 0 from 2014, and Case 8 of medicaid_household_pregnancies.yaml
+    pins it. For January 2014 through March 2015 the value follows the CMS letter''s account of how Kansas applied the rule,
+    not the mark on the page then in force. The regulation has not been amended to match and was read on Cornell''s copy,
+    captured in source_conflicts/sources/us-ks/kar-129-6-34.txt.'
+- id: us-nc:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a North Carolina Medicaid household includes a pregnant woman, do the other members count her as one person,
+    as the approved state plan page S10 and manual section MA-3240 read, or as herself plus one, as a sentence in manual
+    section MA-3306 reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: North Carolina approved state plan page S10, MAGI-Based Income Methodologies (NC-13-0015-MM3), approved 12/19/2013,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0015-MM3.pdf#page=8
+  - kind: manual
+    citation: North Carolina Family and Children's Medicaid Manual MA-3240, Pregnant Woman Coverage (revised 01/05/2026)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-3240-MPW-2.pdf#page=5
+  - kind: guidance
+    citation: North Carolina DMA Administrative Letter 01-14 (02/03/2014)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/ma_al01-14.pdf#page=2
+  - kind: manual
+    citation: North Carolina Family and Children's Medicaid Manual MA-3306, Modified Adjusted Gross Income, section III.A.3
+      (revised 01/18/2023)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-3306-MAGI-1.pdf#page=3
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. North Carolina's S10 marks "The pregnant woman is
+      counted just as herself." MA-3240 says "When the pregnant woman is included in the household and family size of another
+      individual, they are counted as one. Do not include the unborn(s)." Administrative Letter 01-14 says the same.
+    other: MA-3306 III.A.3 says "When determining the family size of a household containing at least one pregnant woman,
+      each pregnant woman is counted as herself plus one. If there is more than one fetus, request verification is required."
+      It does not separate her own household from another member's.
+  example: A North Carolina husband whose wife expects one child has a household of 2 under S10 and MA-3240, and of 3 under
+    the MA-3306 sentence read for every member.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: North Carolina''s value is 0 from 2014, and Case 18 of medicaid_household_pregnancies.yaml
+    pins it. The plan page and the manual section written for pregnant women support the same choice. The example in MA-3306
+    itself gives the parents of a pregnant daughter a household of 3 and the daughter 4.'
+- id: us-nh:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a New Hampshire Medicaid household includes a pregnant woman, do the other members count the children she
+    expects, as the approved state plan page S10 and Medical Assistance Manual 259.03 read, or does only the pregnant woman
+    count them, as a flow chart note in the ACA Director's Memo of October 1, 2013 reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: New Hampshire approved state plan page S10, MAGI-Based Income Methodologies (NH-13-019-MM3), approved 01/10/2014,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-019-MM3.pdf#page=7
+  - kind: manual
+    citation: New Hampshire Medical Assistance Manual 259.03, Tax Filer Rules and Non-Filer Rules for MAGI
+    url: https://www.dhhs.nh.gov/mam_htm/html/259_03_tax_filer_rules_and_non-filer_rules_for_magi_mam.htm
+  - kind: guidance
+    citation: New Hampshire Medical Assistance Manual, ACA Director's Memo of October 1, 2013, Appendix B flow chart
+    url: https://www.dhhs.nh.gov/mam_htm/html/introduction_aca_directors_memo_mam.htm
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. New Hampshire's S10 marks "The pregnant woman is
+      counted as herself, plus the number of children she is expected to deliver." Manual 259.03 says "Pregnant women include
+      their fetuses in their household composition as well as in all households that also include the pregnant woman."
+    other: 'A note in the Appendix B flow chart of the ACA Director''s Memo of October 1, 2013 says "NOTE: In New Hampshire,
+      unborn children are included in the household size for the pregnant woman only."'
+  example: A New Hampshire husband whose wife expects twins has a household of 4 under S10 and manual 259.03, and of 2 under
+    the flow chart note.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: New Hampshire''s value is unlimited from 2014, and the New Hampshire household in Case
+    12 of medicaid_household_pregnancies.yaml pins it. The plan page and the manual section on household composition support
+    the same choice. Appendix A of the same memo and its worked scenarios count the fetus for the other members.'
+- id: us-tx:medicaid-pregnant-member-family-size-2014-2016
+  program: medicaid
+  years:
+    from: 2014
+    to: 2016
+    type: calendar
+  question: From January 2014 until November 20, 2016, did every member of a Texas Medicaid household count the children
+    a pregnant member expected, as the approved state plan page S10 marks, or only the pregnant woman and a child in her
+    household, as 1 Tex. Admin. Code 366.1107(h) then read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: Texas approved state plan page S10 (TX-14-0003-MM3), approved 09/24/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TX/TX-14-0003-MM3.pdf#page=5
+  - kind: rulemaking
+    citation: Texas Register, February 14, 2014 (39 TexReg 828), proposed amendment to 1 Tex. Admin. Code 366.1107(h), showing
+      the text adopted for January 1, 2014 (38 TexReg 9467) as deletions; adopted without changes with effect from June
+      1, 2014 (39 TexReg 3981)
+    url: https://web.archive.org/web/20140516185232/http://www.sos.state.tx.us/texreg/archive/february142014/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: Texas Register, August 5, 2016 (41 TexReg 5652), proposed amendment to 1 Tex. Admin. Code 366.1107(h), showing
+      the text then in force as deletions
+    url: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: Texas Register, November 11, 2016 (41 TexReg 9008), adoption of the amendment to 1 Tex. Admin. Code 366.1107,
+      effective November 20, 2016
+    url: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+  - kind: manual
+    citation: Texas Works Handbook A-241.1.5, Inclusion of the Unborn, Revision 15-4 (effective October 1, 2015)
+    url: https://web.archive.org/web/20160624205849/http://www.dads.state.tx.us:80/handbooks/TexasWorks/A/200.htm
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Texas's S10, effective January 1, 2014, marks
+      "The pregnant woman is counted as herself, plus the number of children she is expected to deliver." The adoption notice
+      of November 11, 2016 amends section 366.1107 "to align state rules with federally required changes and the Medicaid
+      State Plan".
+    other: 'As adopted for January 1, 2014, 1 Tex. Admin. Code 366.1107(h) read "An unborn child is included in the household
+      composition of: (1) a pregnant woman; and (2) a child living in the household with a pregnant woman." From June 1,
+      2014 until November 20, 2016 paragraph (2) read "a child included in the household composition of a pregnant woman."
+      Section 366.1103(2) defines a child as "An adoptive, step, or natural child who is under age 19." Texas Works Handbook
+      A-241.1.5, Revision 15-4, includes the unborn child for "a pregnant woman, and any child under age 19 whose MAGI household
+      composition includes a pregnant woman certified on Medicaid". None includes the unborn child for another adult.'
+  example: In 2016 a Texas husband, his wife who expects one child and their 8-year-old each have a household of 4 under
+    S10. Under the rule as it then read the wife and the child have 4 and the husband has 3.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/tx/hhs/medicaid/household/other_adults_count_expected_children.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_household_pregnancies.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: PolicyEngine follows the rule Texas then applied. For 2014 through 2016 a pregnant woman and each child under 19
+    whose household includes her count the children she expects, and other adults do not. The model applies "child"
+    by age alone, so a spouse under 19 also counts them; section 366.1103(2) does not say whether a spouse can be a
+    child. Cases 16 and 17 of medicaid_household_pregnancies.yaml pin 2016 and 2017. The plan page and the rule agree for the pregnant woman and for a child and differ only for another
+    adult. The annual formula reads the rule in force on January 1, so the amended rule applies from 2017. For January through
+    May 2014 the rule reached any child living with the pregnant woman; the model applies the later wording to all of 2014.
+    From November 20, 2016 the rule matches S10. The earlier text says "An unborn child"; the model counts every child
+    she expects for a child in her household, as S10 does and as the 2016 notices describe the rule ("the number of unborn
+    children a pregnant individual is expected to deliver"). Excerpts of the three Texas Register notices are in
+    source_conflicts/sources/us-tx/.
+- id: us-ms:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Mississippi household includes a pregnant woman, does the Children's Health Insurance Program count
+    her in the other members' households as herself, as the approved CHIP state plan page CS15 marks and the Division
+    of Medicaid's eligibility manual reads, or as herself plus
+    the children she expects, as 23 Miss. Code R. 105-1.1(B) reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Mississippi approved CHIP state plan page CS15, MAGI-Based Income Methodologies (MS-13-0009), approved
+      03/14/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/MS/MS-13-0009.pdf#page=8
+  - kind: regulation
+    citation: 23 Miss. Code R. 105-1.1(B), Budgeting Rules for FCC Programs
+    url: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-105-1-1
+  - kind: regulation
+    citation: 23 Miss. Code R. 104-11.1(A), Income Rules
+    url: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-104-11-1
+  - kind: guidance
+    citation: Mississippi Division of Medicaid hospital presumptive eligibility training, Handout 1, filed with state
+      plan amendment MS-13-0024-MM7
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0024-MM7.pdf#page=14
+  - kind: manual
+    citation: Mississippi Division of Medicaid Eligibility Policy and Procedures Manual, Chapter 400 (revised July
+      2025), section 400.19, CHIP (COE-099), page 78
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=78
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, which counts a pregnant woman
+      in the family size of the other individuals in her household "at State option, as either 1 or 2 person(s) or as
+      herself plus the number of children she is expected to deliver", and a state with a separate CHIP marks its choice
+      on CHIP state plan page CS15. Mississippi's CS15 marks "The pregnant woman is counted just as herself." The training
+      handout says "A pregnant HH member (applying) is counted as herself + the number of babies expected for all HH members
+      in her budget group for Medicaid (not CHIP) purposes." The eligibility manual, section 400.19, says "The needs
+      of an unborn are not counted in the CHIP household size for any child qualifying for CHIP. This is a Medicaid
+      provision only."
+    other: 23 Miss. Code R. 105-1.1(B) says "Household or family size is the number of persons counted as members of an
+      individual's household. If one of the household members is pregnant, the pregnant woman is counted as herself plus
+      the number of children she is expected to deliver." The rule's scope includes CHIP, so the conflict is between the
+      CHIP plan page and CHIP's own regulation. The rule is titled "Budgeting Rules for FCC Programs", and 23 Miss. Code
+      R. 104-11.1(A) says "MAGI methodology and rules are required in determining eligibility for Medicaid or CHIP or an
+      1115 demonstration that involve FCC covered populations of children, pregnant women and parents and needy caretaker
+      relatives." Paragraph (F) of 105-1.1 sets a CHIP rule, under which children who lose Medicaid eligibility "during
+      the conversion to MAGI" through the loss of income disregards "will be granted a twelve (12) month protected period
+      of CHIP eligibility." Mississippi's Medicaid state plan page S10 (MS-13-0021-MM3) marks the same option for Medicaid.
+  example: In 2025 a single pregnant Mississippi mother who expects one child earns $52,000 and has a 10-year-old son. His
+    CHIP household is 2 under CS15 (246% of the poverty guideline, above the 214% limit) and 3 under the regulation (195%,
+    eligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
+  state: open
+  note: 'PolicyEngine follows CS15: Mississippi''s CHIP value is 0 from 2014, and Case 4 of chip_household_size.yaml pins
+    it. The regulation was read on Cornell''s copy, which carries no effective date. The training handout is a scan read
+    through character recognition. Mississippi has no CHIP eligibility amendment after 2014 on the medicaid.gov list.
+    The manual page is captured in source_conflicts/sources/us-ms/dom-eligibility-manual-chapter-400-2025-07-page-78.txt.'
+- id: us-tx:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Texas household includes a pregnant woman, does the Children's Health Insurance Program count her
+    in the other members' households as herself, as the approved CHIP state plan page CS15 and 1 Tex. Admin. Code 370.807(h)
+    read, or as herself plus the children she expects, as the Texas Works Handbook reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Texas approved CHIP state plan page CS15, MAGI-Based Income Methodologies (TX-14-0032-MC1), approved 09/25/2015,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/TX/TX-14-0032-MC1.pdf#page=4
+  - kind: regulation
+    citation: 1 Tex. Admin. Code 370.807(h), Determination of Household Composition (amended effective November 20,
+      2016)
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+  - kind: manual
+    citation: Texas Works Handbook A-241.1.5, MAGI household composition (Revision 16-4)
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-240-medical-programs
+  - kind: manual
+    citation: Texas Works Handbook D-321 and D-322, CHIP budget group (Revision 16-4)
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, and a state with a separate
+      CHIP marks its choice on CHIP state plan page CS15. Texas's CS15 marks "The pregnant woman is counted just as herself."
+      1 Tex. Admin. Code 370.807(h) says "The number of unborn children a pregnant individual is expected to deliver is
+      included in the household composition of that pregnant individual or an applicant under § 370.401 of this chapter
+      (relating to Perinates)". For a child's CHIP household it names no member other than the pregnant individual;
+      its perinate clause is the subject of us-tx:chip-perinatal-pregnant-member-family-size.
+    other: Handbook D-321 tells CHIP workers to "follow the policy described in A-240, Medical Programs". A-241.1.5 includes
+      the unborn children in the household of "any individual whose MAGI household composition includes a pregnant woman".
+      D-322 takes them out of a non-pregnant child's CHIP household only "when a pregnant child is included in the household".
+      Texas's Medicaid state plan page S10 (TX-14-0003-MM3) counts her expected children for every member.
+  example: In 2025 a single pregnant Texas mother who expects one child earns $50,000 and has a 10-year-old son. His CHIP
+    household is 2 under CS15 and the rule (236% of the poverty guideline, above the 206% limit) and 3 under the handbook
+    (188%, eligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
+  state: open
+  note: 'PolicyEngine follows CS15 and the rule: Texas''s CHIP value is 0 from 2014, and Case 1 of chip_household_size.yaml
+    pins it. A later amendment (TX-23-0029, approved 01/17/2024) still names TX-14-0032 as the CS15 in force. Before November
+    20, 2016 the rule counted an unborn child only for a perinate applicant, which gives the same CHIP household for a child.
+    Both wordings of section 370.807(h) are in the Texas Register excerpts in source_conflicts/sources/us-tx/, with
+    the handbook section. This entry covers the CHIP tests other than the perinatal one, where the model counts the
+    other pregnant members'' expected children (us-tx:chip-perinatal-pregnant-member-family-size).'
+- id: us-tx:chip-perinatal-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2017
+    type: calendar
+  question: 'When a Texas CHIP perinatal applicant''s household includes another pregnant woman, does the applicant''s
+    household count that woman as just herself, as the approved CHIP state plan page CS15 marks, or as herself plus
+    the children she expects, as 1 Tex. Admin. Code 370.807(h) and Texas Works Handbook D-321 read?'
+  sources:
+  - kind: regulation
+    citation: '42 CFR 457.315(a), Application of modified adjusted gross income and household definition'
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: 'Texas approved CHIP state plan page CS15, MAGI-Based Income Methodologies (TX-14-0032-MC1), approved
+      09/25/2015, effective 01/01/2014'
+    url: https://www.medicaid.gov/CHIP/Downloads/TX/TX-14-0032-MC1.pdf#page=4
+  - kind: regulation
+    citation: '1 Tex. Admin. Code 370.807(h), Determination of Household Composition (amended effective November 20,
+      2016)'
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+  - kind: manual
+    citation: 'Texas Works Handbook D-321, Who Is Included (Revision 16-4, effective October 1, 2016)'
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+  - kind: rulemaking
+    citation: 'Texas Register, August 5, 2016 (41 TexReg 5633), proposed amendment to 1 Tex. Admin. Code 370.807(h),
+      showing the text then in force as deletions'
+    url: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: 'Texas Register, November 11, 2016, adoption of the amendment to 1 Tex. Admin. Code 370.807, effective
+      November 20, 2016'
+    url: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+  - kind: manual
+    citation: 'Texas Works Handbook D-321, Who Is Included, Revision 15-4 (effective October 1, 2015), as captured on
+      September 4, 2016'
+    url: https://web.archive.org/web/20160904154212/http://www.dads.state.tx.us/handbooks/TexasWorks/D/300.htm
+  readings:
+    statute: 'No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, which counts a pregnant
+      woman in the family size of the other individuals in her household "at State option, as either 1 or 2 person(s)
+      or as herself plus the number of children she is expected to deliver", and a state with a separate CHIP marks
+      its choice on CHIP state plan page CS15. Texas''s CS15 marks "The pregnant woman is counted just as herself."'
+    other: 'Since November 20, 2016, 1 Tex. Admin. Code 370.807(h) reads "The number of unborn children a pregnant
+      individual is expected to deliver is included in the household composition of that pregnant individual or an
+      applicant under § 370.401 of this chapter (relating to Perinates)." Texas Works Handbook D-321, Revision 16-4,
+      says under "CHIP Perinatal": "If the CHIP perinatal MAGI household composition includes other pregnant women,
+      the expected number of unborn children of the other pregnant women are also included in the CHIP perinatal MAGI
+      household composition, regardless of whether the other pregnant women are certified on a medical program." The
+      adoption notice of November 11, 2016 says the amendment "aligns state rules with federally-required changes and
+      the CHIP State Plan".'
+  example: 'In 2025 an undocumented pregnant Texas mother who expects one child earns $60,320 and lives with her
+    pregnant 17-year-old daughter, who also expects one child. The mother''s perinatal household is 3 under CS15 (226%
+    of the poverty guideline, above the 207% limit) and 4 under the rule and the handbook (188%, eligible).'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/tx/hhs/chip/perinatal/household/counts_other_members_expected_children.yaml
+    - policyengine_us/variables/gov/hhs/chip/is_chip_fcep_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'The project lead ruled on 2026-12-11 to follow the rule and the handbook for the CHIP perinatal test. Cases
+    23 and 24 of is_chip_eligible_fcep.yaml pin 2025 and 2016. The model reads the Texas Medicaid household for this
+    test, since 1 Tex. Admin. Code 366.1107(h) counts the same children from the same date. Until November 20, 2016
+    the rule read "For an applicant under §370.401 of this chapter (relating to Perinates), an unborn child is
+    included in the household composition", and Handbook D-321, Revision 15-4, read "The needs of the unborn child are
+    included in the individual’s MAGI household composition for CHIP perinatal." Neither names another pregnant
+    member, so the model keeps the CS15 count through 2016. The annual formula reads the rule in force on January 1,
+    so the amended rule applies from 2017; the handbook revision took effect on October 1, 2016. The other Texas CHIP
+    tests keep the CS15 count (us-tx:chip-pregnant-member-family-size). Captures of the handbook section and of the
+    Texas Register notices are in source_conflicts/sources/us-tx/.'
+- id: us-ks:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Kansas household includes a pregnant woman, does the Children's Health Insurance Program count her
+    in the other members' households as herself plus the children she expects, as the first CHIP state plan page CS15
+    marked, or as herself, as Kansas's corrected Medicaid page reads and the unposted replacement CS15 may read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Kansas first CHIP state plan page CS15, MAGI-Based Income Methodologies (KS-14-0009), approved 06/25/2014,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/KS/KS-14-0009-MC1.pdf#page=6
+  - kind: plan
+    citation: Kansas CHIP state plan amendment KS-25-0014, superseding pages table naming KS-15-0005 as the CS15 in force
+      from 07/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/KS-25-0014.pdf#page=12
+  - kind: plan
+    citation: 'Kansas approved Medicaid state plan page S10 (KS-15-0003), approved 08/07/2015, effective 04/01/2015, and
+      its CMS approval letter #page 2,4'
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, and a state with a separate
+      CHIP marks its choice on CHIP state plan page CS15. Kansas's CS15 in force from July 1, 2014 is KS-15-0005, which
+      medicaid.gov does not post and which has not been read. Kansas replaced its Medicaid page S10 in 2015 to mark "The
+      pregnant woman is counted just as herself", and the CMS approval letter calls that "a technical amendment to correct
+      an error in marking the original submission".
+    other: The first CS15 (KS-14-0009), in force from January 1 through June 30, 2014, marked "The pregnant woman is counted
+      as herself, plus the number of children she is expected to deliver."
+  example: A Kansas child whose pregnant mother expects one child has a CHIP household one person larger under the first
+    CS15 than under the Medicaid reading.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
+  state: open
+  note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
+    correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
+    CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
+- id: us-ca:sf-caap-eight-person-paes-grant
+  program: ca_sf_caap
+  years:
+    from: 2026
+    type: calendar
+  question: Does the monthly San Francisco PAES maximum for eight people rise to $2,688 or fall to $2,504 on October 1, 2026?
+  sources:
+  - kind: statute
+    citation: San Francisco Administrative Code section 20.7-21(f), reproduced in the October 2026 CAAP Eligibility Manual, PDF page 56
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=56
+  - kind: guidance
+    citation: California Department of Social Services All County Letter 26-66, PDF page 2
+    url: https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=2
+  - kind: manual
+    citation: July 2026 CAAP Eligibility Manual, section 20.7-21(b), Maximum PAES Grant Amount, PDF page 43
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf#page=43
+  - kind: manual
+    citation: October 2026 CAAP Eligibility Manual, section 99.1-1, Maximum PAES/SSIP/CALM Grant Amount, PDF page 553
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=553
+  readings:
+    statute: Section 20.7-21(f) increases PAES maximums by the same percentage and on the same schedule as CalWORKs.
+      The October 1, 2026 increase of 1.8% raises the previous $2,640 to $2,687.52, or $2,688 rounded to the nearest dollar.
+    other: The October chart lists $2,504 for eight people, down from $2,640. It lists $2,466 for seven and $2,912 for nine.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/local/ca/sf/caap/amount/paes/by_family_size.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12308
+  state: open
