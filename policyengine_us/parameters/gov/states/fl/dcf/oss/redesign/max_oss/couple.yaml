@@ -1,9 +1,7 @@
 description: Florida limits the couple Redesign payment to this amount under the Optional State Supplementation program.
 values:
   2011-01-01: 156.8
-  2024-07-01: 368.8
-  # Appendix A-12 (01/01/2026) gives the same couple cap for 2025 and 2026.
-  2025-01-01: 386.8
+  2024-07-01: 386.8
 
 metadata:
   unit: currency-USD
@@ -12,7 +10,9 @@ metadata:
   reference:
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Florida, Table 1 (Redesign Max OSS $156.80(C), = 2 × $78.40(I))
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/fl.html
-    - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2024-07-01 — Redesign Max OSS $156.80(C) at Jan 2023 / Jan 2024 = 2×$78.40; $368.80(C) at Jul 2024 = 2×$184.40)
+    - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (Redesign Max OSS $156.80(C) at Jan 2023 / Jan 2024)
       href: https://www.myflfamilies.com/sites/default/files/2024-06/Appendix%20A-12.pdf
-    - title: FL DCF Appendix A-12, State Funded Programs Eligibility Standards (01/01/2026), OSS Redesign Standards
-      href: https://ffic.myflfamilies.com/manual/essfiles/30456.pdf#page=1
+    - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2025-01-01 - Redesign Max OSS $386.80(C) at Jul 2024 / Jan 2025)
+      href: https://web.archive.org/web/20251030232040/https://www.myflfamilies.com/sites/default/files/2025-05/Appendix%20A-12%20-%20State%20Funded%20Programs%20Eligibility%20Standards.pdf
+    - title: FL DCF Appendix A-12, State Funded Programs Eligibility Standards (edition dated 01/01/2026), OSS Redesign Standards
+      href: https://ffic.myflfamilies.com/manual/essfiles/30456.pdf
