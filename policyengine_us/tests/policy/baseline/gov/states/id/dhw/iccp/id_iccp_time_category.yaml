@@ -1,9 +1,10 @@
-- name: Case 1, weekly CCDF care maps to full-time ICCP care.
+- name: Case 1, 35 hours of care a week is full-time ICCP care.
   period: 2026-01
   input:
     people:
       person1:
-        ccdf_duration_of_care: WEEKLY
+        childcare_hours_per_day: 7
+        childcare_days_per_week: 5
     households:
       household:
         members: [person1]
@@ -11,15 +12,62 @@
   output:
     id_iccp_time_category: FULL_TIME
 
-- name: Case 2, non-weekly CCDF care maps to part-time ICCP care.
+- name: Case 2, 20 hours of care a week is part-time ICCP care.
   period: 2026-01
   input:
     people:
       person1:
-        ccdf_duration_of_care: DAILY
+        childcare_hours_per_day: 5
+        childcare_days_per_week: 4
     households:
       household:
         members: [person1]
         state_code: ID
   output:
     id_iccp_time_category: PART_TIME
+
+- name: Case 3, exactly 25 hours of care a week is full-time ICCP care.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        childcare_hours_per_day: 5
+        childcare_days_per_week: 5
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # 5 * 5 = 25 hours, at Idaho's 25-hour full-time minimum.
+    id_iccp_time_category: FULL_TIME
+
+- name: Case 4, 24 hours of care a week is part-time ICCP care.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        childcare_hours_per_day: 6
+        childcare_days_per_week: 4
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # 6 * 4 = 24 hours, which Idaho defines as part time.
+    id_iccp_time_category: PART_TIME
+
+- name: Case 5, 28 hours of care a week is full time under Idaho's own threshold.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        childcare_hours_per_day: 7
+        childcare_days_per_week: 4
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # 7 * 4 = 28 hours. New York's 30-hour weekly line made this part time;
+    # Idaho's 25-hour line makes it full time.
+    id_iccp_time_category: FULL_TIME

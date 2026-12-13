@@ -1,4 +1,4 @@
-description: Minnesota reduces the itemized deductions by a flat rate for filers with adjusted gross income above this threshold.
+description: When the alternate reduction switch is on, Minnesota reduces itemized deductions by the full alternate amount for filers whose adjusted gross income exceeds this threshold, instead of by the lesser of that amount and the preliminary reduction it computes from the ordinary reduction rates and income thresholds. PolicyEngine does not use this threshold while the switch is off.
 values:
   2021-01-01: 1_000_000
   2024-01-01: 1_053_750
@@ -15,10 +15,8 @@ metadata:
       type: downwards
       interval: 50
   reference:
-  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (b)
+  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (b), (e), tax years 2023 and later
     href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.2
-  - title: Minnesota Statutes 290.0122 ITEMIZED DEDUCTIONS. Subd. 3. Inflation adjustment
-    href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.3
   - title: Minnesota Department of Revenue 2026 Inflation-Adjusted Amounts (page 1)
     href: https://www.revenue.state.mn.us/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf#page=1
   - title: 2023 Minnesota Schedule M1SA form, Worksheet for Line 26

@@ -1,0 +1,10 @@
+description: Idaho limits weekly earnings to less than this multiple of the weekly benefit amount for a compensable week.
+metadata:
+  unit: /1
+  period: year
+  label: Idaho UI partial earnings eligibility ceiling
+  reference:
+    - title: Idaho Code § 72-1312
+      href: https://legislature.idaho.gov/statutesrules/idstat/Title72/T72CH13/SECT72-1312/
+values:
+  2025-01-01: 1.5

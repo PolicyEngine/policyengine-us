@@ -17,6 +17,12 @@ metadata:
       href: https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleWDf.pdf#page=2
     - title: 2025 Wisconsin Form 1 Schedule WD, Line 28
       href: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWDf.pdf#page=2
+    - title: 2021 Wisconsin Senate Bill 339, section 2 (enacted as Act 157)
+      href: https://content.govdelivery.com/attachments/WIGOV/2022/03/04/file_attachments/2095019/sb339.pdf#page=1
+    - title: 2026 Wisconsin Schedule WD instructions, line 28
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWD-Inst.pdf#page=2
+    - title: 2026 Wisconsin Form 1 instructions, filing status
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=12
 
 SINGLE:
   2021-01-01: 500
@@ -31,6 +37,7 @@ SEPARATE:
   2021-01-01: 500
   2023-01-01: 1_500
 HEAD_OF_HOUSEHOLD:
+  # Use SEPARATE for a head-of-household filer who is legally married.
   2021-01-01: 500
   2023-01-01: 3_000
 

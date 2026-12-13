@@ -1,0 +1,16 @@
+description: Montana increases its tuition subtraction caps by the change in this Consumer Price Index for All Urban Consumers from its June 2024 value, under MCA 15-30-2120(11).
+values:
+  # Computed in parameters/uprating_extensions.py
+  # (set_mt_tuition_subtraction_cpi): for each tax year, the CPI-U for June
+  # of the year before. Its 2025 value, the base, is the June 2024 index.
+  2025-01-01: 1
+metadata:
+  unit: /1
+  label: Montana tuition subtraction cost-of-living index
+  reference:
+    - title: MCA 15-30-2120(11), inflation adjustment of the family education savings account subtraction
+      href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
+    - title: MCA 15-30-2101(1), consumer price index
+      href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0010/0150-0300-0210-0010.html
+    - title: 2025 Montana Session Laws, chapter 734 (HB 845), section 1 (15-30-2120(10) as enacted)
+      href: https://archive.legmt.gov/content/Sessions/69th/Contractor_index/CH0734.pdf#page=6

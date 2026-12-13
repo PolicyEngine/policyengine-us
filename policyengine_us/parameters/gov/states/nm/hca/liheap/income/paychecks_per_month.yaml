@@ -1,0 +1,23 @@
+weekly:
+  description: New Mexico multiplies average weekly pay by this factor to determine monthly income under the Low Income Home Energy Assistance Program.
+  values:
+    2024-07-01: 4
+  metadata:
+    unit: /1
+    period: month
+    label: New Mexico LIHEAP weekly pay conversion factor
+    reference:
+      - title: 8.150.520.12 B(4)(a) NMAC
+        href: https://www.srca.nm.gov/parts/title08/08.150.0520.html
+
+biweekly:
+  description: New Mexico multiplies average biweekly pay by this factor to determine monthly income under the Low Income Home Energy Assistance Program.
+  values:
+    2024-07-01: 2
+  metadata:
+    unit: /1
+    period: month
+    label: New Mexico LIHEAP biweekly pay conversion factor
+    reference:
+      - title: 8.150.520.12 B(4)(b) NMAC
+        href: https://www.srca.nm.gov/parts/title08/08.150.0520.html

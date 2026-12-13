@@ -199,7 +199,7 @@ def _member_sum(sim, variable, year):
 
 
 LINES = {
-    "CA": ("ca_agi_subtractions", "ca_agi"),
+    "CA": ("ca_subtractions", "ca_agi"),
     "RI": ("ri_additions", "ri_agi"),
     "WI": ("wi_unemployment_compensation_subtraction", "wi_agi"),
 }
@@ -240,7 +240,7 @@ def test_state_lines_use_the_filers_own_amounts(simulations):
 
     ca = _state_slice("CA")
     np.testing.assert_allclose(
-        sim.calculate("ca_agi_subtractions", year)[ca],
+        sim.calculate("ca_subtractions", year)[ca],
         (filer_taxable + filer_refunds)[ca],
         atol=TOLERANCE,
     )
@@ -284,7 +284,7 @@ def test_units_without_dependents_match_the_sum_over_members(simulations):
         + _member_sum(sim, "salt_refund_income", year)
     )[ca]
     np.testing.assert_allclose(
-        sim.calculate("ca_agi_subtractions", year)[ca][no_dependents],
+        sim.calculate("ca_subtractions", year)[ca][no_dependents],
         member_ca[no_dependents],
         atol=TOLERANCE,
     )

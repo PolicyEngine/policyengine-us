@@ -503,7 +503,7 @@
     ssi_countable_resources: 130_000
     state_code: CA
   output:
-    # 26,400 is over the Aged and Disabled FPL limit (138% FPL, 22,024.80) and the
+    # 26,400 is over the Aged and Disabled FPL limit (138% FPL, 22,032) and the
     # SSI and SSP payment level. Limit 600 x 12 = 7,200; 26,400 - 19,500 = 6,900.
     # Assets equal the 130,000 limit.
     is_in_medicaid_medically_needy_category: true
@@ -1550,7 +1550,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 3_000
+        taxable_pension_income: 3_000
         takes_up_medicare_if_eligible: false
     marital_units:
       marital_unit:
@@ -1605,3 +1605,164 @@
     medicaid_medically_needy_income_from_spouse: [128, 0, 0]
     medicaid_medically_needy_income_limit: [2_599.92, 2_599.92, 1_299.96]
     is_medically_needy_for_medicaid: [true, false, false]
+
+# Threshold edge. Connecticut counts interest as unearned income (UPM 5050.21 A.1).
+# 20,400 - 240 - 10,140 = 10,020 would equal the limit of 12 x 835. The $48 of
+# interest makes it 10,068, above the limit.
+- name: Case 55, interest puts a Connecticut senior over the medically needy income limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 20_400
+    taxable_interest_income: 48
+    other_medical_expenses: 10_140
+    takes_up_medicare_if_eligible: false
+    state_code: CT
+  output:
+    medicaid_medically_needy_income_limit: 10_020
+    medicaid_medically_needy_ssi_countable_income_monthly: 20_208
+    is_medically_needy_for_medicaid: false
+
+# Case 53's couple, with $80 of interest on the spouse's savings. The SSI
+# exclusion leaves the spouse's $3,000 pension in the budget.
+- name: Case 56, Hawaii's medically needy test excludes an ineligible spouse's interest.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 70
+        social_security_retirement: 20_000
+        other_medical_expenses: 13_000
+        takes_up_medicare_if_eligible: false
+      person2:
+        is_tax_unit_spouse: true
+        age: 50
+        taxable_pension_income: 3_000
+        taxable_interest_income: 80
+        takes_up_medicare_if_eligible: false
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: HI
+  output:
+    medicaid_medically_needy_income_from_spouse: [3_000, 0]
+
+# The supplied budget of 1,000 a month replaces the 29,760 that the formula
+# computes from the Social Security. It is above the 994 federal benefit rate,
+# so no SSI is payable. 12,000 - 2,400 of medical expenses = 9,600, within the
+# 10,020 limit.
+- name: Case 57, a supplied monthly SSI countable income decides Connecticut's medically needy test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security_retirement: 30_000
+    ssi_countable_income_monthly: 12_000
+    other_medical_expenses: 2_400
+    takes_up_medicare_if_eligible: false
+    state_code: CT
+  output:
+    medicaid_medically_needy_income_limit: 10_020
+    medicaid_medically_needy_ssi_countable_income_monthly: 12_000
+    is_medically_needy_for_medicaid: true
+
+# 42 CFR 435.301(b)(1)(iii) and TennCare policy 015.050 continue medically
+# needy coverage after a pregnancy ends for a woman who had it while pregnant.
+# Tennessee has no medically needy group for disabled people, so the pregnancy
+# group alone puts her in a medically needy category. Her countable income is
+# 24,000 + 40,000 - 240 = 63,760 a year, less than her 70,000 of medical
+# expenses.
+- name: Case 58, a disabled Tennessee woman 30 days after her pregnancy ended keeps medically needy coverage.
+  period: 2026
+  input:
+    age: 32
+    meets_ssi_disability_criteria: true
+    social_security_disability: 24_000
+    taxable_private_pension_income: 40_000
+    other_medical_expenses: 70_000
+    bank_account_assets: 500
+    count_days_postpartum: 30
+    state_code: TN
+  output:
+    is_in_medicaid_medically_needy_category: true
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY
+
+# Texas covers medically needy children under 19 and has no medically needy group for
+# people with disabilities. The teenager's Social Security benefit of $1,200 a month on a
+# deceased parent's record is above SSI's $994 federal rate, and the mother's wages put
+# the household above the children's Medicaid limit. 1 Tex. Admin. Code 366.807(2) and
+# 366.823(b) test household income under the MAGI methodology, so the mother's 70,000 of
+# wages count: with the teenager's 14,400 of benefits, household income is at most 84,400.
+# The teenager's 90,000 of medical expenses exceed that, so the spend-down is met however
+# the benefit is counted. The model budgets the teenager's own income instead,
+# 12 x (1,200 - 20) = 14,160, which the same expenses bring within 12 x 104 = 1,248.
+- name: Case 59, a disabled 18-year-old in Texas spends down as a medically needy child.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        employment_income_before_lsr: 70_000
+      person2:
+        age: 18
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        social_security_survivors: 14_400
+        other_medical_expenses: 90_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_in_medicaid_medically_needy_category: [false, true]
+    is_medically_needy_for_medicaid: [false, true]
+    medicaid_category: [NONE, MEDICALLY_NEEDY]
+
+# The same household a year later: at 19 the child is past Texas's medically needy child
+# age, and no other Texas group covers a disabled 19-year-old with this income.
+- name: Case 60, a disabled 19-year-old in Texas is past the medically needy child age.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_tax_unit_head: true
+        employment_income_before_lsr: 70_000
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        social_security_survivors: 14_400
+        other_medical_expenses: 90_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_in_medicaid_medically_needy_category: [false, false]
+    is_medically_needy_for_medicaid: [false, false]
+    medicaid_category: [NONE, NONE]
