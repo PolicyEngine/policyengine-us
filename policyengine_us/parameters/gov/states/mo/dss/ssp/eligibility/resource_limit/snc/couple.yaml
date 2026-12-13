@@ -2,7 +2,8 @@ description: Missouri limits couple resources to this amount under the Supplemen
 values:
   2011-01-01: 2_000
   # $11,452 in July 2023, increased by 3.2% and rounded to the nearest
-  # nickel under RSMo § 208.010(2)(7); also published in the FY2026 DSS book.
+  # nickel under RSMo § 208.010(2)(7). The FY2026 DSS book prints the same
+  # amount for Supplemental Aid to the Blind.
   2024-07-01: 11_818.45
   2025-07-01: 12_137.55
   2026-07-01: 12_441
