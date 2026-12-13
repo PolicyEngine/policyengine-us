@@ -1,4 +1,4 @@
-- name: Eligible for increased amount.
+- name: Case 1, eligible for the increased rebate.
   period: 2022
   input:
     ca_cvrp_vehicle_rebate_amount: 4_500
@@ -7,7 +7,7 @@
   output:
     ca_cvrp: 7_000
 
-- name: Didn't purchase an eligible vehicle.
+- name: Case 2, no eligible vehicle purchased.
   period: 2022
   input:
     ca_cvrp_vehicle_rebate_amount: 0
@@ -16,7 +16,7 @@
   output:
     ca_cvrp: 0
 
-- name: Ineligible.
+- name: Case 3, ineligible for both rebates.
   period: 2022
   input:
     ca_cvrp_vehicle_rebate_amount: 2_000
@@ -25,7 +25,7 @@
   output:
     ca_cvrp: 0
 
-- name: Ineligible for increased amount.
+- name: Case 4, eligible for the standard rebate only.
   period: 2022
   input:
     ca_cvrp_vehicle_rebate_amount: 2_000
@@ -34,9 +34,9 @@
   output:
     ca_cvrp: 2_000
 
-# CARB lists a $2,000 standard BEV rebate for eligible purchases before closure.
+# Per CARB's Past Incentive Amounts, $2,000 standard + $0 increase = $2,000.
 # https://ww2.arb.ca.gov/our-work/programs/clean-vehicle-rebate-project/about
-- name: Eligible BEV applicant before CVRP closed in 2023
+- name: Case 5, standard BEV rebate for a 2023 application before closure.
   period: 2023
   input:
     state_code: CA
@@ -46,9 +46,9 @@
   output:
     ca_cvrp: 2_000
 
-# CARB closed the program to new applications on November 8, 2023.
+# CARB closed applications on November 8, 2023, so the 2024 rebate is $0.
 # https://ww2.arb.ca.gov/our-work/programs/clean-vehicle-rebate-project
-- name: No standard CVRP rebate in the first full year after closure
+- name: Case 6, no standard CVRP rebate in 2024, the first full year after closure.
   period: 2024
   input:
     state_code: CA
@@ -58,7 +58,8 @@
   output:
     ca_cvrp: 0
 
-- name: No increased CVRP rebate for a vehicle purchased in 2026
+# After CARB closed applications, $0 standard + $0 increase = $0.
+- name: Case 7, no standard or increased CVRP rebate for a 2026 application.
   period: 2026
   input:
     state_code: CA
