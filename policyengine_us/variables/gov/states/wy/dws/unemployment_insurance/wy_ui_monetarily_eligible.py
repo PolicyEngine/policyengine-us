@@ -1,10 +1,22 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    ui_wage_record_fits,
+)
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
     read_at_benefit_year_start,
 )
 
 
 class wy_ui_monetarily_eligible(Variable):
+    """Monetary eligibility for Wyoming Unemployment Insurance.
+
+    The formula also rejects wage inputs that no real four-quarter base period
+    could produce: base-period wages and high-quarter wages must meet the
+    necessary conditions listed in the _ui_wage_records module docstring. This
+    is an input-consistency check, not a statutory test. High-quarter wages
+    left at zero make the claimant ineligible.
+    """
+
     value_type = bool
     entity = Person
     label = "Monetarily eligible for Wyoming Unemployment Insurance"
@@ -19,6 +31,10 @@ class wy_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wy.dws.unemployment_insurance.eligibility
+        wage_record_fits = ui_wage_record_fits(
+            person("wy_ui_base_period_wages", period),
+            person("wy_ui_high_quarter_wages", period),
+        )
         base_period_wages = max_(person("wy_ui_base_period_wages", period), 0)
         high_quarter_wages = max_(person("wy_ui_high_quarter_wages", period), 0)
 
@@ -49,4 +65,9 @@ class wy_ui_monetarily_eligible(Variable):
             requalification_wages
             >= weekly_benefit_amount * p.requalification_wba_multiplier
         )
-        return meets_wage_floor & meets_high_quarter_test & meets_requalification_test
+        return (
+            wage_record_fits
+            & meets_wage_floor
+            & meets_high_quarter_test
+            & meets_requalification_test
+        )
