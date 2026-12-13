@@ -113,6 +113,24 @@
     # 500,000 * 0.26% + 500,000 * 0.75% = 1,300 + 3,750 = 5,050
     employer_total_additional_state_payroll_tax: 5_050
 
+- name: Both DC paid leave contributions are zero on negative wage inputs.
+  period: 2024
+  input:
+    state_code: DC
+    employment_income: -1_000
+    employer_total_dc_paid_leave_taxable_wages: -1_000
+  output:
+    dc_employer_paid_leave_tax: 0
+    employer_total_additional_state_payroll_tax: 0
+
+- name: A DC employer owes no paid leave tax on negative gross wages.
+  period: 2024
+  input:
+    state_code: DC
+    employer_total_payroll_tax_gross_wages: -1_000
+  output:
+    employer_total_additional_state_payroll_tax: 0
+
 - name: DC paid leave wages do not create a tax for a Virginia employer.
   period: 2024
   input:
