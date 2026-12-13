@@ -5,7 +5,7 @@ values:
   2018-01-01: 778_000
   2019-01-01: 808_000
   2020-01-01: 848_000
-  # COLA-adjusted, rounded to next lowest multiple of $1,000.
+  # DOR uses a cost-of-housing adjustment for the assessed value limit.
   2021-01-01: 884_000
   2022-01-01: 912_000
   2023-01-01: 1_025_000
