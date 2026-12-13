@@ -138,6 +138,73 @@
     # at $600 AGI, half ($300) is taxable. Box A retains the joint base.
     wi_unemployment_compensation_subtraction: [0, 100, 0, 100, 300, 600]
 
+- name: Spouses filing separate returns in one household use a zero base
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        taxable_unemployment_compensation: 600
+      person2:
+        age: 38
+        taxable_unemployment_compensation: 600
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # 2026 Schedule SB worksheet, box B: each subtracts
+    # $600 - min($600, $13,000 / 2) = $0.
+    wi_unemployment_compensation_subtraction: [0, 0]
+    wi_unemployment_lived_with_spouse: [true, true]
+
+- name: Spouses filing separate returns in different households keep the $12,000 base
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        taxable_unemployment_compensation: 600
+      person2:
+        age: 38
+        taxable_unemployment_compensation: 600
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        adjusted_gross_income: 13_000
+    households:
+      household1:
+        members: [person1]
+        state_code: WI
+      household2:
+        members: [person2]
+        state_code: WI
+  output:
+    # 2026 Schedule SB worksheet, box C: each subtracts
+    # $600 - ($13,000 - $12,000) / 2 = $100.
+    wi_unemployment_compensation_subtraction: [100, 100]
+    wi_unemployment_lived_with_spouse: [false, false]
+
 - name: Taxable state income tax refund raises the worksheet base
   period: 2026
   input:

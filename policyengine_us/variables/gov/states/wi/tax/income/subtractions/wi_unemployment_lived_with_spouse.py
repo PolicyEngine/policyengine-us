@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class wi_unemployment_lived_with_spouse(Variable):
@@ -11,9 +14,10 @@ class wi_unemployment_lived_with_spouse(Variable):
         "of household, set to true if they were married at the close of the "
         "tax year for tax purposes and lived with their spouse at any time "
         "during the year. Temporary absences from a shared home do not count "
-        "as living apart. Defaults to true when cohabitating_spouses is true, "
-        "or when a separated filer reports that they did not live apart for "
-        "the last six months. Otherwise defaults to false, which keeps the "
+        "as living apart. Defaults to true when the spouses share a household "
+        "and marital unit, when cohabitating_spouses is true, or when a "
+        "separated filer reports that they did not live apart for the last "
+        "six months. Otherwise defaults to false, which keeps the "
         "$12,000 base. A filer under a decree of divorce or separate "
         "maintenance is unmarried at the close of the year, so it also "
         "defaults to false for them. Set directly for other spouses who lived "
@@ -38,7 +42,11 @@ class wi_unemployment_lived_with_spouse(Variable):
         # sharing a home during the last six months.
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         shared_home_before_separating = separated & ~lived_apart
+        # Spouses can share a household and marital unit across tax units.
+        has_resident_spouse = _ssi_spouse_index(person, period) >= 0
         lived_together = (
-            tax_unit("cohabitating_spouses", period) | shared_home_before_separating
+            tax_unit("cohabitating_spouses", period)
+            | tax_unit.any(filer & has_resident_spouse)
+            | shared_home_before_separating
         )
         return lived_together & ~unmarried_by_decree
