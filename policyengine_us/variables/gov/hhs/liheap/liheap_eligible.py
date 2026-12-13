@@ -16,5 +16,5 @@ class liheap_eligible(Variable):
         "Michigan's Home Heating Credit, and crisis, weatherization and "
         "equipment assistance."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/8624#b_2"
+    reference = "https://uscode.house.gov/us/usc/t42/s8624/#b-2"
     adds = "gov.hhs.liheap.regular_eligibility"

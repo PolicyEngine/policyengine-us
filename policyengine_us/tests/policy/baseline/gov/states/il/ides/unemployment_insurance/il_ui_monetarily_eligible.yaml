@@ -74,3 +74,397 @@
     people:
       claimant:
         il_ui_monetarily_eligible: true
+
+# Wage-record consistency checks, including all eligibility-gated amounts.
+
+- name: Zero quarter wages with $100,000 in base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        il_ui_high_quarter_wages: 0
+        il_ui_second_high_quarter_wages: 0
+        il_ui_base_period_wages: 100_000
+        weeks_unemployed: 26
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      family:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: IL
+  output:
+    people:
+      claimant:
+        # B = $100,000 >= $1,600 and B - H = $100,000 >= $440.
+        # H = $0 fails H > 0; B > 4 x $0 and S = 0 with B > H.
+        # Eligibility gates the minimum $51 WBA and the child allowance,
+        # as well as the prior wage, maximum, weekly and annual payments.
+        il_ui_monetarily_eligible: false
+        il_ui: 0
+        il_ui_dependent_allowance: 0
+        il_ui_maximum_benefit_amount: 0
+        il_ui_prior_average_weekly_wage: 0
+        il_ui_weekly_benefit_amount: 0
+        il_ui_weekly_payable: 0
+
+- name: Zero quarter wages with the invariant fixture's $8,000 in base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 0
+        il_ui_second_high_quarter_wages: 0
+        il_ui_base_period_wages: 8_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = $8,000 >= $1,600 and B - H = $8,000 >= $440.
+    # H = $0 fails H > 0; B > 4 x $0 and S = 0 with B > H.
+    # Eligibility gates the prior wage, $51 minimum WBA and all benefits to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: One cent of high-quarter wages is consistent but below statutory minima
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 0.01
+        il_ui_second_high_quarter_wages: 0.01
+        il_ui_base_period_wages: 0.04
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # H = $0.01 is the first positive cent; B = 4 x $0.01 is possible.
+    # No such boundary record can satisfy the wage thresholds:
+    # B <= $0.04 < $1,600 and B - H <= $0.03 < $440.
+    # Statutory ineligibility gates all benefit amounts to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Base wages equal the high quarter with no second quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 1_600
+        il_ui_second_high_quarter_wages: 0
+        il_ui_base_period_wages: 1_600
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = H = $1,600 and S = $0 are consistent boundary values.
+    # No such record can qualify: B - H = $0 < $440.
+    # Statutory ineligibility gates all benefit amounts to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Base wages one cent below the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 1_600.01
+        il_ui_second_high_quarter_wages: 0
+        il_ui_base_period_wages: 1_600
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = $1,600 < H = $1,600.01. This cannot isolate consistency:
+    # B - H = -$0.01 < $440 also independently fails the statute.
+    # Ineligibility gates all benefit amounts to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Base wages equal four times the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 4_000
+        il_ui_second_high_quarter_wages: 4_000
+        il_ui_base_period_wages: 16_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = 4 x H = $16,000; four equal quarters; B - H = $12,000 >= $440.
+    # AWW = round($8,000 / 26) = $308; WBA = ceil(47% x $308) = $145.
+    # MBA = min($16,000, 26 x $145) = $3,770; 25 paid weeks x $145 = $3,625.
+    il_ui_monetarily_eligible: true
+    il_ui_weekly_benefit_amount: 145
+    il_ui: 3_625
+
+- name: Base wages one cent above four times the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 4_000
+        il_ui_second_high_quarter_wages: 4_000
+        il_ui_base_period_wages: 16_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = $16,000.01 > 4 x H = H + 3 x S = $16,000.
+    # B >= $1,600 and B - H = $12,000.01 >= $440; only consistency fails.
+    # Eligibility gates the otherwise $145 WBA and all benefit amounts to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Second-highest quarter equals the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 4_000
+        il_ui_second_high_quarter_wages: 4_000
+        il_ui_base_period_wages: 12_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # S = H = $4,000; three equal quarters give B = $12,000, with $8,000 outside H.
+    # AWW = round($8,000 / 26) = $308; WBA = ceil(47% x $308) = $145.
+    # MBA = min($12,000, 26 x $145) = $3,770; 25 paid weeks x $145 = $3,625.
+    il_ui_monetarily_eligible: true
+    il_ui_weekly_benefit_amount: 145
+    il_ui: 3_625
+
+- name: Second-highest quarter one cent above the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 4_000
+        il_ui_second_high_quarter_wages: 4_000.01
+        il_ui_base_period_wages: 12_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # S = $4,000.01 > H = $4,000; B = $12,000 >= $1,600 and B - H = $8,000 >= $440.
+    # Consistency alone fails; the otherwise $145 WBA and all benefits are $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Second-highest quarter one cent below zero
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 4_000
+        il_ui_second_high_quarter_wages: -0.01
+        il_ui_base_period_wages: 8_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # S = -$0.01 fails S >= 0; B = $8,000 also exceeds H + 3 x S = $3,999.97.
+    # B >= $1,600 and B - H = $4,000 >= $440; only consistency fails.
+    # Eligibility gates the prior wage, WBA and all benefit amounts to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Base wages equal the sum of the highest two quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 5_000
+        il_ui_second_high_quarter_wages: 3_000
+        il_ui_base_period_wages: 8_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = H + S = $8,000 and B - H = $3,000 >= $440.
+    # AWW = round($8,000 / 26) = $308; WBA = ceil(47% x $308) = $145.
+    # MBA = min($8,000, 26 x $145) = $3,770; 25 paid weeks x $145 = $3,625.
+    il_ui_monetarily_eligible: true
+    il_ui_weekly_benefit_amount: 145
+    il_ui: 3_625
+
+- name: Base wages one cent below the sum of the highest two quarters
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 5_000
+        il_ui_second_high_quarter_wages: 3_000
+        il_ui_base_period_wages: 7_999.99
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = $7,999.99 < H + S = $8,000; B >= $1,600 and B - H = $2,999.99 >= $440.
+    # Consistency alone fails; the otherwise $145 WBA and all benefits are $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Base wages equal the high quarter plus three times the second-highest quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 5_000
+        il_ui_second_high_quarter_wages: 3_000
+        il_ui_base_period_wages: 14_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = H + 3 x S = $5,000 + 3 x $3,000 = $14,000; B - H = $9,000 >= $440.
+    # AWW = round($8,000 / 26) = $308; WBA = ceil(47% x $308) = $145.
+    # MBA = min($14,000, 26 x $145) = $3,770; 25 paid weeks x $145 = $3,625.
+    il_ui_monetarily_eligible: true
+    il_ui_weekly_benefit_amount: 145
+    il_ui: 3_625
+
+- name: Base wages one cent above the high quarter plus three times the second-highest quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 5_000
+        il_ui_second_high_quarter_wages: 3_000
+        il_ui_base_period_wages: 14_000.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = $14,000.01 > H + 3 x S = $14,000 but B < 4 x H = $20,000.
+    # B >= $1,600 and B - H = $9,000.01 >= $440; only consistency fails.
+    # Eligibility gates the otherwise $145 WBA and all benefit amounts to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Zero second-highest quarter with wages outside the high quarter
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 4_000
+        il_ui_second_high_quarter_wages: 0
+        il_ui_base_period_wages: 8_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # S = $0 implies B = H; B = $8,000 > H = $4,000, also above H + 3 x S.
+    # B and H alone could describe two $4,000 quarters, and the statute passes:
+    # B >= $1,600 and B - H = $4,000 >= $440. Only consistency fails.
+    # Eligibility gates the prior wage, WBA and all benefit amounts to $0.
+    il_ui_monetarily_eligible: false
+    il_ui: 0
+    il_ui_dependent_allowance: 0
+    il_ui_maximum_benefit_amount: 0
+    il_ui_prior_average_weekly_wage: 0
+    il_ui_weekly_benefit_amount: 0
+    il_ui_weekly_payable: 0
+
+- name: Four equal high-earning quarters survive float32 cent rounding
+  period: 2026
+  input:
+    people:
+      claimant:
+        il_ui_high_quarter_wages: 41_666.67
+        il_ui_second_high_quarter_wages: 41_666.67
+        il_ui_base_period_wages: 166_666.68
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: IL
+  output:
+    # B = 4 x $41,666.67 = $166,666.68; B - H = $125,000.01 >= $440.
+    # Float32 stores B as $166,666.6875, giving a 1-cent read discrepancy.
+    # AWW = round($83,333.34 / 26) = $3,205; ceil(47% x $3,205) = $1,507.
+    # WBA capped at ceil(47% x $1,334.81) = $628; MBA = 26 x $628 = $16,328.
+    # 25 paid weeks x $628 = $15,700.
+    il_ui_monetarily_eligible: true
+    il_ui_weekly_benefit_amount: 628
+    il_ui: 15_700
