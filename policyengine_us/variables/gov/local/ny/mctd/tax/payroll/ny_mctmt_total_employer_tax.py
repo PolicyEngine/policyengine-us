@@ -27,16 +27,24 @@ class ny_mctmt_total_employer_tax(Variable):
         zone_2_quarterly_payroll = person(
             "employer_ny_mctmt_zone_2_quarterly_payroll_expense", period
         )
+        # The threshold applies to payroll across the whole district.
+        district_quarterly_payroll = zone_1_quarterly_payroll + zone_2_quarterly_payroll
         # Tax Law § 801(a)(1) sets rates by calendar quarter, including a
         # schedule change on July 1, 2025.
         quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
         total_tax = 0
         for quarter_start in quarter_starts:
-            p = parameters(quarter_start).gov.local.ny.mctd.tax.payroll.rates
-            zone_1_rate = p.zone_1.calc(zone_1_quarterly_payroll, right=True)
-            zone_2_rate = p.zone_2.calc(zone_2_quarterly_payroll, right=True)
-            total_tax += (
-                zone_1_rate * zone_1_quarterly_payroll
-                + zone_2_rate * zone_2_quarterly_payroll
+            p = parameters(quarter_start).gov.local.ny.mctd.tax.payroll
+            if p.separate_zones_in_effect:
+                zone_1_base = zone_1_quarterly_payroll
+                zone_2_base = zone_2_quarterly_payroll
+            else:
+                # Before July 2023, total district payroll set a single rate.
+                zone_1_base = zone_2_base = district_quarterly_payroll
+            tax = (
+                p.rates.zone_1.calc(zone_1_base, right=True) * zone_1_quarterly_payroll
+                + p.rates.zone_2.calc(zone_2_base, right=True)
+                * zone_2_quarterly_payroll
             )
+            total_tax += where(district_quarterly_payroll > p.threshold, tax, 0)
         return total_tax

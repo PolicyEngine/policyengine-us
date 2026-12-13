@@ -85,3 +85,33 @@
   output:
     # 1,000,000 * (2 * 0.0034 + 2 * 0.006).
     ny_mctmt_total_employer_tax: 18_800
+
+# The agency's example: payroll over $312,500 across both zones makes the
+# smaller zone taxable too.
+- name: Payroll in both zones counts toward the $312,500 threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 450_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 200_000
+  output:
+    # 4 * (450,000 * 0.006 + 200,000 * 0.00055) = 4 * 2,810.
+    ny_mctmt_total_employer_tax: 11_240
+
+- name: Payroll split across both zones is exempt at exactly $312,500.
+  period: 2026
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 112_500
+  output:
+    ny_mctmt_total_employer_tax: 0
+
+- name: District payroll set one rate for both zones before July 2023.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    employer_ny_mctmt_zone_1_quarterly_payroll_expense: 200_000
+    employer_ny_mctmt_zone_2_quarterly_payroll_expense: 200_000
+  output:
+    # 4 * 400,000 * 0.0023.
+    ny_mctmt_total_employer_tax: 3_680

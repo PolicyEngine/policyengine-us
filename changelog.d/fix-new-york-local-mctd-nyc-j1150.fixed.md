@@ -1,1 +1,1 @@
-Apply New York MCTMT employer tax rates in the calendar quarters when they are effective.
+Apply New York MCTMT employer tax rates by calendar quarter and test the payroll threshold across both zones.
