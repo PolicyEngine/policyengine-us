@@ -13,6 +13,12 @@ def _parameter(path):
     return system.parameters.get_child(path)
 
 
+def _amounts_in(year, parameter):
+    """``parameter`` on the first day of each month and the year's last day."""
+    days = [f"{year}-{month:02}-01" for month in range(1, 13)]
+    return [parameter(day) for day in [*days, f"{year}-12-31"]]
+
+
 MEDICALLY_NEEDY_INCOME = (
     "gov.hhs.medicaid.eligibility.categories.medically_needy.limit.income"
 )
@@ -41,22 +47,20 @@ def test_spm_work_expense_changes_each_january():
     amount = _parameter("gov.census.spm.work_expense.weekly_amount")
     cpi_u = _parameter("gov.bls.cpi.cpi_u")
     # Census P60-290, endnote 24: $42.00 median x 85% for all of 2025.
-    assert amount("2025-01-01") == amount("2025-12-31") == pytest.approx(35.70)
+    assert _amounts_in(2025, amount) == pytest.approx([35.70] * 13)
     for year in (2026, 2027):
         growth = cpi_u(f"{year - 1}-12-01") / cpi_u(f"{year - 2}-12-01")
         forecast = amount(f"{year - 1}-12-31") * growth
-        assert amount(f"{year}-01-01") == pytest.approx(forecast)
-        assert amount(f"{year}-12-31") == pytest.approx(forecast)
+        assert _amounts_in(year, amount) == pytest.approx([forecast] * 13)
 
 
-def test_missouri_social_security_maximum_follows_cpi_u_after_2026():
+def test_missouri_public_pension_cap_follows_cpi_u_after_2026():
     maximum = _parameter(
         "gov.states.mo.tax.income.deductions.social_security_and_public_pension"
         ".mo_max_social_security_benefit"
     )
     index = _parameter("gov.hhs.fpg_uprating")
     # Missouri Department of Revenue pension FAQs.
-    assert maximum("2026-01-01") == maximum("2026-12-31") == 48_967
+    assert _amounts_in(2026, maximum) == [48_967] * 13
     forecast = 48_967 * index("2027-01-01") / index("2026-01-01")
-    assert maximum("2027-01-01") == pytest.approx(forecast)
-    assert maximum("2027-12-31") == pytest.approx(forecast)
+    assert _amounts_in(2027, maximum) == pytest.approx([forecast] * 13)
