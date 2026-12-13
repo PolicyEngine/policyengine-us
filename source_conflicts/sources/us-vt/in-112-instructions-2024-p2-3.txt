@@ -1,0 +1,114 @@
+Source: https://tax.vermont.gov/sites/tax/files/documents/IN-112%20Instr-2024.pdf#page=2
+Pages 2-3, fetched December 12, 2026; text extracted with pdftotext -layout (poppler).
+
+                            RETIREMENT INCOME EXEMPTION WORKSHEET
+         PLEASE READ ALL INSTRUCTIONS CAREFULLY BEFORE COMPLETING THIS WORKSHEET.
+         Instructions: It is important that you answer the questions in Section I to determine if you qualify for
+         a full or partial exemption. If you qualify for a partial exemption, you may move on to Section II to
+         calculate the amount of the exemption.
+SECTION I: Do you qualify for the Vermont Retirement Income full or partial exemption?
+      1. Did you report an amount on federal Form 1040, U.S. Individual Income Tax Return, Line 6b, for Social Security
+         benefits that were taxable in the current tax year or did you receive retirement income from another eligible
+         retirement system? Income received from a contributory annuity, pension, endowment, or retirement system of the
+         U.S. government or a state government, including military retirement and the Civil Service Retirement System, is
+         eligible for a reduction in tax. The exemption only applies to benefits that are based on earnings not covered by the
+         Social Security Act (i.e., earnings that were not subject to Social Security tax withholding).
+                  c No, STOP. You do not qualify for this exemption.
+                  c Yes. Proceed to question 2.
+      2. If you are:
+         • Married filing jointly, is your Adjusted Gross Income (AGI) on Form IN-111, Vermont Income Tax Return, Line 1,
+             less than $75,000?
+         • Single, head of household, surviving spouse, or married filing separately, is your AGI on Form IN-111, Line 1, less
+             than $60,000?
+                  c No, STOP. You do not qualify for this exemption.
+                  c Yes. You qualify for Vermont’s Retirement Income exemption. Proceed to question 3.
+      3. If you are:
+         • Married filing jointly, is your AGI less than $65,000?
+         • Single, head of household, surviving spouse, or married filing separately, is your AGI less than $50,000?
+                  c No. Please proceed to Section II of this worksheet.
+                  c Yes. You qualify for a full exemption. If you elected the exemption for social security, please enter the
+                      full amount from federal Form 1040, Line 6b, on Schedule IN-112, Part I, Line 12. If you elected one of
+                      the other retirement exemptions, enter your eligible retirement system income or $10,000, whichever is
+                      less.
+SECTION II: Calculating your Partial Retirement Income Exemption
+       This section is for married joint filers with an Adjusted Gross Income (AGI) between $65,000-$75,000 and for
+       single, head of household, surviving spouse, or married separate filers with an AGI between $50,000-$60,000.
+     4. If you are:
+    		 • Married filing jointly, enter $75,000.
+    		 • All other filing statuses, enter $60,000. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .4. ________________
+     5. Enter your AGI from Form IN-111, Line 1.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5. ________________
+     6. Subtract Line 5 from Line 4. If Line 5 is greater than Line 4, enter -0-.. . . . . . . . . . . . . . . . . . 6. ________________
+     7. Divide Line 6 by $10,000. This value will be a decimal. Please round to the second
+        decimal place (Example: .481 would round to .48).. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7. ________________
+      8. Enter the lesser of Line 7 or the value 1 (This line should not be greater than 1).. . . . . . . . . . . 8. ________________
+  Please complete Lines 9 & 10 OR 11 & 12. You may only elect one exclusion per taxable year.
+ 		
+ If you elected to exempt your social security income:
+      9. Enter the amount from federal Form 1040, Line 6b.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9. ________________
+     10. Amount of partial exemption. Multiply Line 9 by Line 8.
+         Enter this amount on Schedule IN-112, Part I, Line 12.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10. ________________
+ If you elected one of the other allowable retirement income exemptions:
+     11. Enter the lesser of the retirement income you earned from that source or 10,000.. . . . . . . . . . 11. ________________
+     12. Amount of partial exemption. Multiply Line 11 by Line 8.
+         Enter this amount on Schedule IN-112, Part I, Line 12.. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12. ________________
+
+         Note about civil unions: If you are in a civil union and filing jointly, you should file for this exemption as
+         married filing jointly. If you are a civil union and filing separately, you should file as married filing separately.
+
+   		                                                                                                        2024 Schedule IN-112 Instructions
+   tax.vermont.gov                                                                                                                        Page 2 of 4
+Line 11        Medical Expenses Deduction. Complete the Medical Deduction Worksheet below.
+
+                                                MEDICAL DEDUCTION WORKSHEET
+                     1a. Medical and Dental Expense from federal Form 1040, Schedule A, Line 4. .  1a. __________________
+                     1b. Non-allowable expenses included in Line 1a (See instructions below*) . . . . 1b. __________________
+                     1c. Total. Line 1a minus Line 1b. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .  1c. __________________
+                      2. Amount from Vermont Form IN-111, Line 6. . . . . . . . . . . . . . . . . . . . . . . . . .  2. __________________
+                      3. Subtract Line 2 from Line 1c.
+                         Enter here and on Schedule IN-112, Part I, Line 11. . . . . . . . . . . . . . . . . . . . .  3. __________________
+
+                         If amount on Line 3 is negative, STOP. You do not qualify for this deduction.
+                *If you pay recurring monthly payments or entrance fees to a retirement community, these amounts are not
+                deductible. Please enter the fees on Line 1b. Please see our website at tax.vermont.gov for more information.
+
+Line 12        Retirement Benefits Exempt from Vermont Taxation. Complete the Retirement Income Exemption Worksheet
+               located in the instructions.
+Line 13        Railroad Retirement. Enter the amount you received in 2024 for Regular Railroad Retirement Benefits (Tier 1)
+               and Supplemental Railroad Annuity Payments (Tier 2). This income is taxable at the federal level, but exempt
+               from Vermont income tax. If you receive Social Security that includes Tier 1 or Tier 2 benefits, enter only the
+               portion included in your federal Adjusted Gross Income. You may be asked to provide the Required Supporting
+               Documents: Copies of 1099, 1099RB, WP-4, or any other document you received showing payment of these
+               benefits.
+Line 14        Bond/Note Interest Income. The interest or income from a bond or note of: 1) Vermont Student Assistance
+               Corporation, 2) Build America, 3) Vermont Telecommunications Authority, or 4) Vermont Public Power Supply
+               Authority is exempt from Vermont income tax to the extent the interest or income is included in federal Adjusted
+               Gross Income. Enter the amount of interest or income from these sources that is also included in your federal
+               Adjusted Gross Income.
+Line 15a       Student Loan Interest. Total student loan interest you paid in 2024 on qualified student loans.
+Line 15b       Student loan interest already deducted on federal Form 1040, Schedule 1, Line 21.
+Line 15c       Subtract Line 15b from Line 15a. If filing jointly and AGI is greater than $200,000, enter -0- . All other filers, if
+               AGI is greater than $120,000, enter -0-.
+Line 16        Reserved
+Line 17        Total Federal Adjusted Gross Income Subtractions. Add Lines 7 through 14 and Line 15c.
+Line 18        Net Modifications to Federal Adjusted Gross Income. Subtract Line 17 from Line 6. If Line 6 is less than
+               Line 17, use a hyphen “-” to indicate a negative. Enter on Form IN-111, Vermont Income Tax Return, Line 2.
+Part II Vermont Refundable Credits
+               Child Tax Credits and Earned Income Tax Credits are available to all qualifying Vermont residents regardless of
+               whether they, their spouse, or their qualified dependent have a Social Security Number or valid ITIN. Returns filed
+               for individuals with no SSN or ITIN will need to be paper filed and the federal Form 1040 must be filed following
+               all IRS rules reporting all income sources as required by the Federal Government to determine your eligibility. The
+               recomputed box needs to be marked on Vermont Form IN-111.
+Child and Dependent Care Credit - Residents and Part-Year Residents
+Line 1         Child and Dependent Care Credit (Vermont Residents and Part-Year Residents only)
+               Enter the amount of your federal Child and Dependent Care Credit from federal Form 2441, Line 11 for care
+               provided.
+Line 2         Vermont Child and Dependent Care Credit. Multiply Line 1 by 72% (0.72).
+Child Tax Credit - Residents and Part-Year Residents
+Line 3         Enter the number of qualifying children and provide their names and social security numbers in the space below.
+               Qualifying children are those born between 2019 and 2024.
+Line 4         Child Tax Credit. Multiply Line 3 by $1,000 or if your AGI is greater than $125,000, use the table to find the credit
+               amount per qualifying child to use on Line 4.
+
+
+     		                                                                                                   2024 Schedule IN-112 Instructions
+     tax.vermont.gov                                                                                                                   Page 3 of 4

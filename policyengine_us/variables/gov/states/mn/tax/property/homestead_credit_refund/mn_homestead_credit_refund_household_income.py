@@ -9,7 +9,8 @@ class mn_homestead_credit_refund_household_income(Variable):
     definition_period = YEAR
     documentation = (
         "Approximates Form M1PR lines 1 through 13 using modeled adjusted gross "
-        "income, nontaxable Social Security, government assistance (line 4), "
+        "income, nontaxable Social Security and railroad retirement "
+        "benefits, government assistance (line 4), "
         "the line 6 nontaxable income and deductions listed in "
         "gov.states.mn.tax.property.homestead_credit_refund.income_additions, "
         "alimony not in adjusted gross income, retirement add-backs and "
@@ -43,10 +44,30 @@ class mn_homestead_credit_refund_household_income(Variable):
         is_dependent = people("is_tax_unit_dependent", period) | people(
             "claimable_as_dependent_on_another_return", period
         )
-        social_security = people("social_security", period)
-        taxable_social_security = people("taxable_social_security", period)
-        nontaxable_social_security = tax_unit.sum(
-            max_(0, social_security - taxable_social_security) * ~is_dependent
+        # Candidate: us-mn:homestead-credit-refund-benefit-repayment-netting
+        # M1PR line 2: the head's and spouse's Social Security and tier 1
+        # railroad retirement benefits (box 5 of Forms SSA-1099 and RRB-1099)
+        # less the taxable part on Form 1040 line 6b. Minn. Stat. 290A.03,
+        # subd. 3(a)(2)(v) counts both kinds of benefits. The line nets the
+        # two boxes before it subtracts line 6b, so a net tier 1 repayment
+        # (a negative box 5) offsets Social Security benefits.
+        benefits = people("social_security", period) + people(
+            "railroad_social_security_equivalent_benefits", period
+        )
+        taxable_benefits = people("taxable_social_security", period) + people(
+            "taxable_railroad_social_security_equivalent_benefits", period
+        )
+        nontaxable_social_security = max_(
+            0, tax_unit.sum((benefits - taxable_benefits) * ~is_dependent)
+        )
+        # Subd. 3(a)(2)(v) counts a pension or annuity, railroad retirement
+        # benefits included, "which was not exclusively funded by the claimant
+        # or spouse". Railroad employers and employees both pay tier 2 tax (26
+        # U.S.C. 3201(b), 3221(b)), so the tax-free rest of the annuity counts
+        # and subd. 3(b)(2), for annuities the claimant alone funded, doesn't
+        # reach it.
+        tax_free_railroad_annuity = tax_unit.sum(
+            people("tax_exempt_railroad_pension_benefits", period) * ~is_dependent
         )
 
         # Lines 4 and 6 (subd. 3(a)(2)): government assistance, nontaxable
@@ -134,6 +155,7 @@ class mn_homestead_credit_refund_household_income(Variable):
 
         additions = (
             nontaxable_social_security
+            + tax_free_railroad_annuity
             + listed_additions
             + nontaxable_alimony
             + retirement_additions

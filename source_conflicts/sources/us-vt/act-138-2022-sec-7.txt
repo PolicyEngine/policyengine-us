@@ -1,0 +1,274 @@
+Source: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT138/ACT138%20As%20Enacted.pdf#page=5
+Pages 5-11 (the section alone), fetched December 12, 2026; text extracted with pdftotext -layout (poppler), which keeps the text the act strikes beside the text it adds.
+
+Sec. 7. 32 V.S.A. § 5830e is amended to read:
+
+§ 5830e. RETIREMENT INCOME; SOCIAL SECURITY INCOME
+
+   (a) Social Security income. The portion of federally taxable Social
+
+Security benefits excluded from taxable income under subdivision
+
+5811(21)(B)(iv) of this chapter shall be as follows:
+
+      (1) For taxpayers whose filing status is single, married filing separately,
+
+head of household, or qualifying widow or widower surviving spouse:
+
+                                                                    VT LEG #363634 v.1
+
+No. 138                                                                Page 6 of 15
+2022
+
+           (A) If the federal adjusted gross income of the taxpayer is less than or
+
+equal to $45,000.00 $50,000.00, all federally taxable benefits received under
+
+the federal Social Security Act shall be excluded.
+
+           (B) If the federal adjusted gross income of the taxpayer is greater
+
+than $45,000.00 $50,000.00 but less than $55,000.00 $60,000.00, the
+
+percentage of federally taxable benefits received under the Social Security Act
+
+to be excluded shall be proportional to the amount of the taxpayer’s federal
+
+adjusted gross income over $45,000.00 $50,000.00, determined by:
+
+              (i) subtracting the federal adjusted gross income of the taxpayer
+
+from $55,000.00 $60,000.00;
+
+              (ii) dividing the value under subdivision (i) of this subdivision (B)
+
+by $10,000.00; and
+
+              (iii) multiplying the value under subdivision (ii) of this
+
+subdivision (B) by the federally taxable benefits received under the Social
+
+Security Act.
+
+           (C) If the federal adjusted gross income of the taxpayer is equal to or
+
+greater than $55,000.00 $60,000.00, no amount of the federally taxable
+
+benefits received under the Social Security Act shall be excluded under this
+
+section.
+
+                                                                     VT LEG #363634 v.1
+
+No. 138                                                                Page 7 of 15
+2022
+
+      (2) For taxpayers whose filing status is married filing jointly:
+
+           (A) If the federal adjusted gross income of the taxpayer is less than or
+
+equal to $60,000.00 $65,000.00, all federally taxable benefits received under
+
+the Social Security Act shall be excluded.
+
+           (B) If the federal adjusted gross income of the taxpayer is greater
+
+than $60,000.00 $65,000.00 but less than $70,000.00 $75,000.00, the
+
+percentage of federally taxable benefits received under the Social Security Act
+
+to be excluded shall be proportional to the amount of the taxpayer’s federal
+
+adjusted gross income over $60,000.00 $65,000.00, determined by:
+
+              (i) subtracting the federal adjusted gross income of the taxpayer
+
+from $70,000.00 $75,000.00;
+
+              (ii) dividing the value under subdivision (i) of this subdivision (B)
+
+by $10,000.00; and
+
+              (iii) multiplying the value under subdivision (ii) of this
+
+subdivision (B) by the federally taxable benefits received under the Social
+
+Security Act.
+
+           (C) If the federal adjusted gross income of the taxpayer is equal to or
+
+greater than $70,000.00 $75,000.00, no amount of the federally taxable
+
+benefits received under the Social Security Act shall be excluded under this
+
+section.
+
+   (b) Civil Service Retirement System income. The portion of income
+
+received from the Civil Service Retirement System excluded from taxable
+
+                                                                     VT LEG #363634 v.1
+
+No. 138                                                                Page 8 of 15
+2022
+
+income under subdivision 5811(21)(B)(iv) of this title shall be subject to the
+
+limitations under subsection (e) of this section and shall be determined as
+
+follows:
+
+      (1) For taxpayers whose filing status is single, married filing separately,
+
+head of household, or surviving spouse:
+
+           (A) If the federal adjusted gross income of the taxpayer is less than or
+
+equal to $50,000.00, the first $10,000.00 of income received from the Civil
+
+Service Retirement System shall be excluded.
+
+           (B) If the federal adjusted gross income of the taxpayer is greater
+
+than $50,000.00 but less than $60,000.00, the percentage of the first
+
+$10,000.00 of income received from the Civil Service Retirement System to be
+
+excluded shall be proportional to the amount of the taxpayer’s federal adjusted
+
+gross income over $50,000.00, determined by:
+
+              (i) subtracting the federal adjusted gross income of the taxpayer
+
+from $60,000.00;
+
+              (ii) dividing the value under subdivision (i) of this subdivision (B)
+
+by $10,000.00; and
+
+              (iii) multiplying the value under subdivision (ii) of this
+
+subdivision (B) by the income received from the Civil Service Retirement
+
+System.
+
+                                                                     VT LEG #363634 v.1
+
+No. 138                                                               Page 9 of 15
+2022
+
+          (C) If the federal adjusted gross income of the taxpayer is equal to or
+
+greater than $60,000.00, no amount of the income received from the Civil
+
+Service Retirement System shall be excluded under this section.
+
+      (2) For taxpayers whose filing status is married filing jointly:
+
+          (A) If the federal adjusted gross income of the taxpayer is less than or
+
+equal to $65,000.00, the first $10,000.00 of income received from the Civil
+
+Service Retirement System shall be excluded.
+
+          (B) If the federal adjusted gross income of the taxpayer is greater
+
+than $65,000.00 but less than $75,000.00, the percentage of the first
+
+$10,000.00 of income received from the Civil Service Retirement System to be
+
+excluded shall be proportional to the amount of the taxpayer’s federal adjusted
+
+gross income over $65,000.00, determined by:
+
+             (i) subtracting the federal adjusted gross income of the taxpayer
+
+from $75,000.00;
+
+             (ii) dividing the value under subdivision (i) of this subdivision (B)
+
+by $10,000.00; and
+
+             (iii) multiplying the value under subdivision (ii) of this
+
+subdivision (B) by the income received from the Civil Service Retirement
+
+System.
+
+          (C) If the federal adjusted gross income of the taxpayer is equal to or
+
+greater than $75,000.00, no amount of the income received from the Civil
+
+Service Retirement System shall be excluded under this section.
+
+                                                                    VT LEG #363634 v.1
+
+No. 138                                                                Page 10 of 15
+2022
+
+   (c) Other contributory retirement systems; earnings not covered by Social
+
+Security. Other retirement income, except U.S. military retirement income
+
+pursuant to subsection (d) of this section, received by a taxpayer of this State
+
+shall be excluded pursuant to subsection (b) of this section as though the
+
+income were received from the Civil Service Retirement System and shall be
+
+subject to the limitations under subsection (e) of this section, provided that:
+
+      (1) the income is received from a contributory annuity, pension,
+
+endowment, or retirement system of:
+
+            (A) the U.S. government or a political subdivision or instrumentality
+
+of the U.S. government;
+
+            (B) this State or a political subdivision or instrumentality of this
+
+State; or
+
+            (C) another state or a political subdivision or instrumentality of
+
+another state; and
+
+      (2) the contributory system from which the income is received was
+
+based on earnings that were not covered by the Social Security Act.
+
+   (d) U.S. military retirement income. U.S. military retirement income
+
+received by a taxpayer of this State shall be excluded pursuant to subsection
+
+(b) of this section as though the income were received from the Civil Service
+
+Retirement System and shall be subject to the limitations under subsection (e)
+
+of this section.
+
+                                                                      VT LEG #363634 v.1
+
+No. 138                                                               Page 11 of 15
+2022
+
+   (e) Requirement to elect one exclusion. A taxpayer of this State who is
+
+eligible during the taxable year for the Social Security income exclusion under
+
+subsection (a) of this section and any of the exclusions under subsections (b)–
+
+(d) of this section shall elect either one of the exclusions for which the
+
+taxpayer is eligible under subsections (b)–(d) of this section or the Social
+
+Security income exclusion under subsection (a) of this section, but not both,
+
+for the taxable year. A taxpayer of this State who is eligible during the taxable
+
+year for more than one of the exclusions under subsections (b)–(d) of this
+
+section shall elect only one of the exclusions for which the taxpayer is eligible
+
+for the taxable year.

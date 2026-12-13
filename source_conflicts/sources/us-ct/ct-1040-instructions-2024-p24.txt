@@ -1,0 +1,30 @@
+Source: https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=24
+Page 24, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+Social Security Benefit Adjustment Worksheet - Line 41
+  Enter the amount from Form CT-1040, Line 1.. ...................................................................................
+  If your filing status is single or married filing separately, is the amount on Line 1 $75,000 or more?
+        Yes: Complete this worksheet.
+         No:         Do not complete this worksheet. Enter on Form CT-1040, Line 41, the amount of federally taxable Social Security benefits you
+                      reported on federal Form 1040, Line 6b, or federal Form 1040‑SR, Line 6b.
+  If your filing status is married filing jointly, qualifying surviving spouse, or head of household, is the amount on Line 1 $100,000 or more?
+        Yes: Complete this worksheet.
+         No:         Do not complete this worksheet. Enter on Form CT-1040, Line 41, the amount of federally taxable Social Security benefits you
+                      reported on federal Form 1040, Line 6b, or federal Form 1040‑SR, Line 6b.
+  A. Enter the amount reported on your 2024 federal Social Security Benefits Worksheet, Line 1.                                      A.
+  		 If Line A is zero or less, stop here and enter “0” on Line 41. Otherwise, go to Line B.
+  B. Enter the amount reported on your 2024 federal Social Security Benefits Worksheet, Line 9.
+     However, if filing separately and you lived with your spouse at any time during 2024,
+     enter the amount reported on Line 7 of your federal Social Security Benefits Worksheet.                                         B.
+  		                     If Line B is zero or less, stop here. Otherwise, go to Line C.
+  C. Enter the lesser of Line A or Line B.			                                                                                        C.
+  D. Multiply Line C by 25% (.25).			                                                                                                D.
+  E. Taxable amount of Social Security benefits reported on your 2024 federal Social Security
+     Benefits Worksheet, Line 18.			                                                                                                 E.
+  F. Social Security Benefit Adjustment - Subtract Line D from Line E. Enter the amount here
+     and on Form CT-1040, Line 41. If Line D is greater than or equal to Line E, enter “0.”                                          F.
+
+
+
+
+Form CT-1040 Instructions (Rev. 01/25)                                                                                                    Page 24 of 28

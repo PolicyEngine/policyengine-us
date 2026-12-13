@@ -1,0 +1,143 @@
+Source: https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf#page=7
+Pages 7-8, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+Line Instructions
+To apply for a refund, complete lines 1-13 to determine your total household income.
+If a line does not apply to you or if the amount is zero, leave the line blank.
+If you are filing Form M1PR only for the special refund, complete Schedule M1PR-SR, Special Refund, and lines 15 and 18-21 of Form M1PR.
+Below your address, provide the property ID number and county in which the property is located.
+
+Line 1 — Federal Adjusted Gross Income
+Enter the federal adjusted gross income from line 1 of your 2025 Form M1. If the amount is a negative number, enter as a negative number. If
+you did not file a 2025 federal income tax return, use the federal return and instructions to determine what your federal adjusted gross income
+would have been.
+If you and your spouse filed separate income tax returns, but are filing a joint property tax refund return, enter the total of both federal adjusted
+gross incomes on line 1 of the return.
+Note: If line 1 of this return does not match your federal adjusted gross income, enclose an explanation. Your refund will be delayed or de-
+nied if you do not provide an explanation.
+
+Line 2 — Nontaxable Social Security and/or Railroad Retirement Board Benefits
+Include your total amounts received in 2025 for these benefits:
+•     Social Security and Railroad Retirement Board benefits
+•     Social Security Disability Insurance (SSDI)
+•   Retirement Survivors and Disability Insurance (RSDI)
+Also, include amounts for Medicare Premium payments deducted from your Social Security or Railroad Retirement Board benefits.
+Enter the amount from box 5 of Form SSA-1099 or RRB-1099. If, however, a portion of the benefits was taxable and you listed an amount on
+line 6b of federal Form 1040 or 1040-SR, complete these steps to determine line 2:
+1. Total Social Security benefits or Railroad Retirement Board benefits (from box 5 of Form SSA-1099 or RRB-1099) . . . . .
+2. Taxable portion from line 6b of federal Form 1040 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3. Subtract step 2 from step 1. Enter here and on line 2 of your return . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Do not include Social Security income for dependents.
+
+Line 3 – Deductions for Qualified Retirement Plan Contributions
+Enter the sum of your deductions for your qualified retirement plan contributions from lines 16 and 20 of federal Schedule 1.
+
+Line 4 — Total Government Assistance Payments
+Include nontaxable payments you received from the Minnesota Family Investment Program (MFIP), Minnesota Supplemental Aid (MSA),
+Supplemental Security Income (SSI), General Assistance (GA), Minnesota Housing Support (formerly Group Residential Housing or GRH),
+the Diversionary Work Program (DWP), emergency assistance, refugee cash assistance, and “Pay-for-Performance” Success Payments under
+the federal Home Affordable Modification Program (HAMP).
+Do not include Medicaid payments or non-cash payments from government agencies, such as food stamps, clothing, medical supplies, fuel as-
+sistance, and child care assistance.
+If you repaid program payments during the year, you may subtract these repayments from your amount on line 4.
+
+Line 5 — Co-Occupant Income
+Use Worksheet 5 on page 13 to determine the total income for each co-occupant living with you. If total co-occupant income is a negative num-
+ber, enter the total as a negative. If you had multiple co-occupants, have each of them complete a separate worksheet. Include the worksheet(s)
+with your return.
+
+Line 6 — Additional Nontaxable Income
+You must use the table on page 1 of your Form M1PR to report the total amount of nontaxable income to include on line 6. Unless the type
+of nontaxable is specifically excluded below, it must be included in your Total Household Income Calculation. Write the type of income
+received in Column A and the amount of income in Column B. If you need more lines, include a separate statement with the type of income and
+amounts received. Sum the income in Column B on line 6 of Form M1PR.
+
+
+
+
+                                                                                                                                                                       7
+
+Line Instructions (cont.)
+Common examples of additional nontaxable income include:                  • Educator expenses
+• Acquisition or abandonment of property gain, reported on 1099-A,        • Health savings account and Archer MSA deductions
+  not included in your federal income                                     • Net operating loss carryforward or carryback
+• Adoption assistance – subsidy payments as well as employer-paid         • Passive activity losses in current year in excess of current year
+  expenses                                                                  passive activity income, including rental losses, even if actively
+• Alimony received to the extent not included in adjusted gross income      involved in real estate
+• Canceled, discharged, or forgiven debt not included in your federal     • Prior-year passive activity loss carryforward claimed in the current
+  adjusted gross income                                                     tax year for federal purposes
+• Community Access for Disability Inclusion Waivers                       Do not include:
+• Contributions to deferred compensation plans such as 401(k), 403(b),    • Amounts from a Section 1035 annuity exchange
+  457 deferred compensation, or SIMPLE/SEP plans                          • Annuity payments that are a return of after-tax contributions
+• Contributions to dependent care accounts and medical expense            • Bonus depreciation addition or subtraction
+  accounts                                                                • Car insurance settlement payments used to pay medical bills
+• Disability benefits (do not include veterans disability benefits)       • Certain federal adjustments to income such as moving expenses,
+• Distributions from a 529 education savings plan or other education        student loan interest deduction, penalty on early withdrawal, ½ self-
+  savings account not included in federal adjusted gross income             employment tax, self-employment health insurance, and alimony
+• Distributions from a ROTH or traditional IRA not included on line 1,      paid
+  including qualified charitable distributions made to charity            • Child care assistance
+• Employer paid education expenses                                        • Child support payments
+• Federal adjustments to income for contributions to IRA, Keogh, and      • Dependent’s income, including Social Security
+  SIMPLE/SEP plans, if not already included on line 3 of Form M1PR        • Dependent’s indemnity compensation
+• Federally nontaxed interest and mutual fund dividends, including        • Distributions from a pension or annuity which were funded
+  amortized bond premiums paid                                              exclusively by the taxpayer or their spouse (without any funding
+• Foreign earned income exclusion                                           from the employer) using after-tax dollars.
+• Foster care payments, including adult foster care                       • Employee’s mandatory contributions to a retirement plan
+• Gain on the sale of your home excluded from your federal income         • Employer’s contributions to filer’s deferred compensation or pension
+• G.I. Bill funding, including scholarships                                 plan
+• Housing allowance for military or clergy                                • Federal or state tax refunds not included on line 1
+• Income excluded by tax treaty                                           • FEMA emergency grants for disaster victims
+• Long-term care benefits not used for medical expenses                   • Foster care adoption bonus
+• Lump-sum distribution reported on line 1 of Schedule M1LS               • Gifts and inheritances
+• Medicaid Home & Community-Based Services Waiver program                 • Gulf War bonus
+  payments (from Line 8s of federal Schedule 1)
+                                                                          • Health and dental insurance contributions paid by employee or
+• Medicare Part B Premiums not included in lines 1 or 2
+                                                                            employer
+• Nontaxable Compensated Work Therapy (CWT) payments
+                                                                          • IRA rollovers, 401k rollovers, and rollovers of other retirement
+• Nontaxable employee transit and parking expenses
+                                                                            plans
+• Nontaxable military earned income, such as combat zone pay
+                                                                          • HSA funding distributions (distributions from a traditional IRA or
+• Nontaxable pension and annuity payments, including disability
+                                                                            a Roth IRA, made to an individual’s Health Savings Account as a
+  payments
+                                                                            contribution)
+• Nontaxable personal injury or settlement income (to the extent not
+                                                                          • IRS stimulus/rebate
+  used for medical expenses)
+                                                                          • Long-term care benefits used to pay medical expenses
+• Nontaxable scholarships, fellowships, grants for education, including
+                                                                          • Loss on sale of rental property
+  those from foreign sources, and tuition waivers or reductions
+                                                                          • Minnesota property tax refunds
+• Post-9/11 Veteran Service Bonus payments (to the extent not included
+                                                                          • Nontaxable Holocaust settlement payments
+  in adjusted gross income)
+                                                                          • Payments by someone else for your care by a nurse, nursing home, or
+• Public Safety Officer medical insurance exclusion
+                                                                            hospital
+• Reduction in rent for caretaking responsibilities (include the amount
+                                                                          • Payments from life insurance policies
+  shown on your CRP)
+                                                                          • Premium tax credit
+• Sick pay (to the extent not used for medical expenses)
+                                                                          • Reimbursements by employer for expenses paid, such as gas, meals,
+• Strike benefits
+                                                                            and lodging
+• VEBA contributions made by the employee
+                                                                          • Return of capital or investment
+• Worker’s compensation benefits (to the extent not used for medical
+                                                                          • Reverse mortgage proceeds
+  expenses)
+                                                                          • Special needs welfare benefits
+                                                                          • Spouse’s Social Security income when filing separately
+Also include these losses and deductions to the extent they reduced
+                                                                          • State income tax refunds not included on line 1
+federal adjusted gross income:
+                                                                          • Survivor benefits
+• Capital loss carryforward (use Worksheet 4 on page 12 to compute        • Veteran’s disability compensation paid under U.S. Code, title 38
+    amount)
+
+88

@@ -13,4 +13,12 @@ class wv_gross_household_income(Variable):
     definition_period = YEAR
     defined_for = StateCode.WV
 
-    adds = "gov.states.wv.tax.income.credits.heptc.gross_household_income.sources"
+    def formula(tax_unit, period, parameters):
+        sources = parameters(
+            period
+        ).gov.states.wv.tax.income.credits.heptc.gross_household_income.sources
+        # 11-21-23(a) compares property tax with "the taxpayer's gross
+        # household income", so the amounts that (d)(1) adds to federal AGI
+        # are the head's and spouse's, like AGI itself.
+        # Candidate: us-wv:heptc-gross-household-income-other-members
+        return tax_unit_non_dep_add(tax_unit, period, sources)

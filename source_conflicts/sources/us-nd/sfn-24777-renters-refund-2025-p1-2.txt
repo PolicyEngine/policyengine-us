@@ -1,0 +1,148 @@
+Source: https://www.tax.nd.gov/sites/www/files/documents/forms/homestead-disabled-renters/renters-refund-application.pdf#page=1
+Pages 1-2, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+                              APPLICATION FOR SENIOR CITIZENS OR
+                              PERMANENTLY AND TOTALLY DISABLED
+                              RENTER'S PROPERTY TAX REFUND                                                                            2025
+                              OFFICE OF STATE TAX COMMISSIONER
+                              SFN 24777 (10-2025)
+
+Name (If joint, use first name and initials of both)                                                                  Applicant's Social Security Number
+
+
+Mailing Address                                                                                                       Spouse's Social Security Number
+
+
+City, State, ZIP Code                                                                                                 Applicant's Date of Birth
+
+
+Physical Location of Rented Property (Street Address, City, State, ZIP Code)                                          Daytime Telephone Number
+
+
+Landlord's Name                                                        Landlord's Telephone Number                     Must be postmarked by May 31, 2026
+                                                                                                                         Office of State Tax Commissioner
+                                                                                                                         600 E Boulevard Ave., Dept. 127
+Is this address a nursing home or assisted living facility?      Have you lived at this address for all 12 months?
+                                                                                                                         Bismarck, ND 58505-0599
+   Yes      No                                                      Yes      No                                                Phone: 701-328-3127
+                                                                                                                               Fax: 701-328-3048
+
+                                                              Certification of Rent Paid in 2025
+
+ 1. Amount of annual rent paid personally by applicant for 2025
+ 2. Does your landlord pay for the following:
+     a. Heat                     Yes      No       If yes, multiply line 1 x 0.14
+
+     b. Water/garbage              Yes      No         If yes, multiply line 1 x 0.02
+
+     c. Electric                   Yes      No         If yes, multiply line 1 x 0.06
+     d. Does your landlord provide any furniture or appliances above the standard
+        accommodation?           Yes      No (See back for instructions)
+
+     e. Total (add lines a, b, c and d)
+
+ 3. Net rent paid (subtract line 2e from line 1)
+
+                                                        Total Income for Calendar Year 2025
+ 4. Applicant's and spouse's income from Social Security benefits
+    (exclude Medicare)
+
+ 5. Applicant's and spouse's income from salary and wages
+
+ 6. Applicant's and spouse's income from interest
+ 7. Applicant's and spouse's income from other sources (S.S.I., net rental income,
+    net income from business, capital gains, unemployment compensation, etc.)
+
+ 8. Dependent's income from all sources
+
+ 9. Total income from all sources (add lines 4, 5, 6, 7 and 8)
+
+10. Deductible medical expenses (see back for instructions)
+11. Total income less medical expenses (subtract line 10 from line 9)
+                              If the amount on line 11 exceeds $70,000, you are not eligible for the credit.
+
+                                                                   Refund Computation
+                     If you want the Office of State Tax Commissioner to compute your refund, do not complete this section
+
+12. Enter 20% of net rent paid (multiply line 3 x .20)
+
+
+13. Enter 4% of total income less medical expenses (multiply line 11 x .04)
+
+14. Amount of renter's credit (subtract line 13 from line 12). If line 13 is
+    larger than line 12, you are not eligible for the credit
+
+I declare under the penalties of N.D.C.C. § 12.1-11-02, which provides for a Class A misdemeanor for making a false statement in a governmental matter,
+that this return, including any accompanying schedules and statements, has been examined by me and to the best of my knowledge and belief is a true,
+correct, and complete return.
+Signature of Applicant                                                                                               Date
+
+
+Signature of Preparer if other than Applicant                                                                        Date
+
+    Application For Senior Citizen Or Permanently And Totally
+    Disabled Renter's Property Tax Refund For The Year 2025
+    SFN 24777 (10-2025), Page 2
+
+
+                        Application For Senior Citizen Or Permanently And
+                Totally Disabled Renter's Property Tax Refund For The Year 2025
+
+Any person 65 years of age or older with an income of $70,000 or less per year from all sources, including the income
+of any person dependent upon him or her, may qualify for a renter's property tax refund up to a maximum of $600
+annually.
+
+Any person, regardless of age, who is permanently and totally disabled, with an income of $70,000 or less per year, may
+also qualify for a renter's refund. A physician's certificate or written determination of disability from the Social Security
+Administration must accompany only the first application.
+
+                           Instructions for Numbered Lines on Front of Application
+
+  Line 2: The cost of the utilities and items provided          Line 10: Deductible medical expenses include
+  by the landlord are estimated by mulitplying the              unreimbursed payments for:
+  rent paid in Line 1 by the following percentages:
+    2a: 14% for heat                                            Medical insurance premiums
+                                                                (please exclude Medicare):
+    2b: 2% for water and garbage
+    2c: 6% for lights                                           Hospital insurance premiums:
+    2d: Furniture and appliances range from
+                                                                Medicare Part D premiums:
+    approximately $15 per month for used items in an
+    efficiency apartment to $100 per month for new
+                                                                Prescription medicine and drugs:
+    items in a two bedroom apartment. Do not
+    include an entry for additional furniture and               Doctor:
+    appliances if only the stove, refrigerator,
+    dishwasher, and/or air conditioner are furnished.           Dentist:
+    2e: Total (add lines a, b, c, and d)
+  Lines 4-9: Income from all sources includes the               Hospital:
+  income of a husband and wife, if they are living
+  together, and any other person dependent upon                 Eyeglasses:
+  the applicant. This income from all sources
+                                                                Dentures:
+  includes, but is not limited to, social security
+  benefits, pensions, salaries, dividends, interest,            Hearing aids & batteries:
+  net gains from the sale of property, net rental
+                                                                Assistive equipment purchased
+  income, net profit from any business, including
+                                                                (lift chair, compression hose, etc.):
+  ranching and farming, and unemployment
+  compensation. Life insurance death proceeds,
+                                                                Home nursing costs:
+  Workers' Compensation, and Veterans' Disability
+  are not included as income.                                   Nursing home costs:
+
+                                                                Nursing home insurance premiums:
+                                                                Transportation costs for medical care
+                                                                (total miles x $0.70, $110 per night lodging):
+                                                                Total (enter total on Line 10 on front
+                                                                of form):
+
+
+              Confidentiality. Income and medical expenses contained in this application are confidential.
+
+                                                  PRIVACY ACT NOTIFICATION
+     In compliance with the Privacy Act of 1974, disclosure of a social security number on this form is required under N.D.C.C.
+     §§ 57-01-15 and 57-02-08.1, and will be used for tax reporting, identification, and administration of North Dakota tax
+     laws. Disclosure is mandatory. Failure to provide the social security number may delay or prevent the processing of this
+     form.

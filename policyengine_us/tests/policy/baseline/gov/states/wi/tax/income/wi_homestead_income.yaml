@@ -100,6 +100,52 @@
     # add-back is the 5,000 non-SSTB loss.
     wi_homestead_income: 5_000
 
+- name: Railroad benefits count in full, as Wis. Stat. 71.52(6) requires.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    age: 70
+    state_code: WI
+    employment_income: 30_000
+    railroad_social_security_equivalent_benefits: 10_000
+    taxable_railroad_pension_benefits: 3_000
+    tax_exempt_railroad_pension_benefits: 2_000
+  output:
+    # AGI: 30,000 + 7,900 taxable of the 10,000 + 3,000 = 40,900.
+    # Add 2,100 of tier 1 and 2,000 of tier 2 outside AGI.
+    wi_homestead_income: 45_000
+
+- name: A dependent's railroad survivor annuity is not household income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 30_000
+      person2:
+        age: 17
+        is_tax_unit_dependent: true
+        railroad_social_security_equivalent_benefits: 6_000
+        tax_exempt_railroad_pension_benefits: 1_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # Hold TANF at zero, which would count too.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # The household is the claimant and spouse (Wis. Stat. 71.52(4)), so the
+    # grandchild's 6,000 of tier 1 and 1,000 of tier 2 stay out:
+    # 30,000 - 500 for one dependent = 29,500.
+    wi_homestead_income: 29_500
+
 # Hold TANF at zero to isolate the $500 dependent deduction on wage income.
 
 - name: "2025 single filer who can be claimed as a dependent: no Wisconsin homestead $500 dependent deduction"
@@ -659,6 +705,99 @@
     # Leave out the child's benefits: 6,000 - 1,000 - 500 = 4,500.
     adjusted_gross_income: 6_000
     wi_homestead_income: 4_500
+
+- name: Case 16b, qualifying tier 1 railroad repayments reduce a single claimant's household income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_tax_unit_head: true
+        taxable_pension_income: 6_000
+        railroad_social_security_equivalent_benefits: -1_000
+        ssi: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        tanf: 0
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    # As in case 12, with the repayment on tier 1: 6,000 - 1,000 = 5,000.
+    adjusted_gross_income: 6_000
+    wi_homestead_income: 5_000
+
+- name: Case 16c, a spouse's tier 1 repayment larger than the claimant's title II benefits reduces household income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_tax_unit_head: true
+        taxable_pension_income: 6_000
+        social_security: 1_000
+        ssi: 0
+      person2:
+        age: 64
+        is_tax_unit_spouse: true
+        railroad_social_security_equivalent_benefits: -2_000
+        ssi: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # As in case 13, with the spouse's repayment on tier 1:
+    # 6,000 + 1,000 - 2,000 = 5,000.
+    adjusted_gross_income: 6_000
+    wi_homestead_income: 5_000
+
+- name: Case 16d, a title II repayment is counted once when the spouse's tier 1 benefits are larger.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_tax_unit_head: true
+        taxable_pension_income: 6_000
+        social_security: -2_000
+        ssi: 0
+      person2:
+        age: 64
+        is_tax_unit_spouse: true
+        railroad_social_security_equivalent_benefits: 5_000
+        ssi: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # None of the tier 1 benefits is taxable, so household income is
+    # 6,000 - 2,000 + 5,000 = 9,000.
+    adjusted_gross_income: 6_000
+    wi_homestead_income: 9_000
 
 - name: Case 17, the claimant's state supplement and SSI-E count as household income.
   period: 2026

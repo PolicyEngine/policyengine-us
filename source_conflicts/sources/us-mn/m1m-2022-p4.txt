@@ -1,0 +1,58 @@
+Source: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m-22.pdf#page=4
+Page 4, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+Worksheet for line 12
+1 Enter the amount from line 9 of federal Form 1040 or 1040-SR  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2 Enter the amount from line 6b of federal Form 1040 or 1040-SR  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3 Subtract step 2 from step 1  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4 Enter the amount from line 6a of federal Form 1040 or 1040-SR  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5 Multiply step 4 by 50% (0.50) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6 Enter the amount you included or should have included on line 2a of federal Form 1040 or 1040-SR . . . . . . . . . . . . . . . . . . .
+7 Add steps 3, 5 and 6  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8 Enter the amount on line 26 of federal Schedule 1  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9 Enter the amount on line 21 of federal Schedule 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10 Subtract step 9 from step 8. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11 Subtract step 10 from step 7. If zero or less, enter 0  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12 Enter the amount for your filing status from below:  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+      Married Filing Jointly or Qualifying Widow(er): $82,770
+      Single or Head of household: $64,670
+      Married Filing Separate: $41,385
+13 Subtract step 12 from step 11. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+14 Multiply step 13 by 20% (.20)  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15 Enter the amount for your filing status from below  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+      Married Filing Jointly or Qualifying Widow(er): $5,450
+      Single or Head of household: $4,260
+      Married Filing Separate: $2,725
+16 Subtract step 14 from step 15. If zero or less, enter 0  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+17 Enter the amount from step 2  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18 Enter the amount of Tier 1 railroad retirement benefits included on line 17 of Schedule M1M. . . . . . . . . . . . . . . . . . . . . . . . . . .
+19 Subtract step 18 from step 17. If zero or less, enter 0. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+20 Enter step 16 or step 19​, whichever is less. Also enter this amount on line 12 of Schedule M1M  . . . . . . . . . . . . . . . . . . . . . . . .
+
+Line 13 — K-12 Education Expense Subtraction
+If you purchased qualifying educational materials or services in 2022 for your qualifying child’s K–12 education, you may be able to reduce
+your taxable income.
+If you qualify for the K-12 Education Credit, complete Schedule M1ED before entering an amount on this line (see instructions for line 3
+of Schedule M1REF, Refundable Credits). For this subtraction, you may use qualifying expenses you did not use for the credit and tuition
+expenses which do not qualify for the credit. You may not claim both the credit and a subtraction for the same expenses. Complete the Work-
+sheet for Line 13 if you entered an amount on line 18 of Schedule M1ED.
+To subtract your education expenses, the child must:
+• Be your child, adopted child, stepchild, grandchild, or foster child who lived with you in the United States for more than half of the year.
+• Have been in grades K–12 during 2022.
+• Have attended a public, private, or home school in Minnesota, Iowa, North Dakota, South Dakota, or Wisconsin.
+• Not be claimed as a qualifying child on another individual’s return.
+In addition to the above requirements, you must have purchased educational services or required materials during the year to help your child’s
+K–12 education. Education expenses that qualify for the credit also qualify for the subtraction. However, certain expenses qualify only for the
+subtraction. For examples of qualifying education expenses, see the Form M1 instructions.
+Subtraction Limits
+The maximum subtraction allowed for purchases of personal computer hardware and educational software is $200 per family. You may split
+qualifying computer expenses, up to $200, among your children any way you choose. The maximum amount of education expenses you can
+subtract is $1,625 for each child in grades Kindergarten through 6, and $2,500 for each child in grades 7 through 12.
+If you qualify for the K–12 Education Credit (Schedule M1REF, line 3) and you cannot use all your education expenses on Schedule M1ED,
+complete the Worksheet for Line 13. See Income Tax Fact Sheet 8, K–12 Education Subtraction and Credit, for more information.
+Enter your qualifying education expenses on line 13. Also, enter each child’s name and grade at the time the expenses were paid.
+
+
+
+
+                                                                                                  M1M-2                                                                                       Continued

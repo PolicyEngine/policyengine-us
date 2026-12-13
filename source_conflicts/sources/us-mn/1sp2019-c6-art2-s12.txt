@@ -1,0 +1,40 @@
+Source: https://www.revisor.mn.gov/laws/2019/1/6/#laws.2.12.0
+Section text extracted from the official HTML with Python html.parser (scripts and styles dropped, whitespace within each line collapsed); fetched December 9, 2026.
+
+Laws 2019, First Special Session chapter 6, article 2
+
+Sec. 12.
+
+Minnesota Statutes 2018, section 290.0132, subdivision 26, is amended to read:
+
+Subd. 26.
+
+Social Security benefits.
+
+(a) A portion ofnew text begin taxablenew text end Social Security benefits is allowed as a subtraction. The subtraction equals the lesser ofnew text begin taxablenew text end Social Security benefits or a maximum subtraction subject to the limits under paragraphs (b), (c), and (d).
+
+(b) For married taxpayers filing a joint return and surviving spouses, the maximum subtraction equals deleted text begin $4,500deleted text end new text begin $5,150new text end . The maximum subtraction is reduced by 20 percent of provisional income over deleted text begin $77,000deleted text end new text begin $78,180new text end . In no case is the subtraction less than zero.
+
+(c) For single or head-of-household taxpayers, the maximum subtraction equals deleted text begin $3,500deleted text end new text begin $4,020new text end . The maximum subtraction is reduced by 20 percent of provisional income over deleted text begin $60,200deleted text end new text begin $61,080new text end . In no case is the subtraction less than zero.
+
+(d) For married taxpayers filing separate returns, the maximum subtraction equals deleted text begin $2,250deleted text end new text begin one-half the maximum subtraction for joint returns under paragraph (b)new text end . The maximum subtraction is reduced by 20 percent of provisional income over deleted text begin $38,500deleted text end new text begin one-half the threshold amount specified in paragraph (b)new text end . In no case is the subtraction less than zero.
+
+(e) For purposes of this subdivision, "provisional income" means modified adjusted gross income as defined in section 86(b)(2) of the Internal Revenue Code, plus one-half of thenew text begin taxablenew text end Social Security benefits received during the taxable year, and "Social Security benefits" has the meaning given in section 86(d)(1) of the Internal Revenue Code.
+
+(f) The commissioner shall adjust the maximum subtraction and threshold amounts in paragraphs (b) to (d) deleted text begin by the percentage determined pursuant to the provisions of section 1(f) of the Internal Revenue Code, except that in section 1(f)(3)(B) of the Internal Revenue Code the word "2016" shall be substituted for the word "1992." For 2018, the commissioner shall then determine the percentage change from the 12 months ending on August 31, 2016, to the 12 months ending on August 31, 2017, and in each subsequent year, from the 12 months ending on August 31, 2016, to the 12 months ending on August 31 of the year preceding the taxable year. The determination of the commissioner pursuant to this subdivision must not be considered a rule and is not subject to the Administrative Procedure Act contained in chapter 14, including section 14.386deleted text end new text begin as provided in section 270C.22. The statutory year is taxable year 2019new text end . The maximum subtraction and threshold amounts as adjusted must be rounded to the nearest $10 amount. If the amount ends in $5, the amount is rounded up to the nearest $10 amount.
+
+new text begin
+EFFECTIVE DATE.
+new text end
+
+new text begin
+(a) The amendments to paragraphs (b), (c), and (d) are effective for taxable years beginning after December 31, 2018.
+new text end
+
+new text begin
+(b) The amendments to paragraphs (a) and (e) are effective retroactively for taxable years beginning after December 31, 2017.
+new text end
+
+new text begin
+(c) The amendments to paragraph (f) are effective for adjustments beginning with taxable years beginning after December 31, 2019.
+new text end

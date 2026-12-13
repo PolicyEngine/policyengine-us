@@ -1,0 +1,86 @@
+Source: https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=17
+Page 17, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+combined, head of household). If the sum of these deductions
+                                                                                LINE 6 - TAXABLE PENSION
+exceeds this limit, use the worksheet on MO-A, Part 2 to determine
+the state income tax portion of the state tax deduction.                       Include the taxable 2024 pension received from private sources
+                                                                               for each spouse. This information can be found on Federal Form
+ LINE 10 - EARNINGS TAXES                                                      1040 or Federal Form 1040-SR, Lines 4b and 5b. Do not include
+                                                                               any payments from public pensions, social security benefits, or
+If you entered an amount on Line 9 and you live or work in the
+                                                                               railroad retirement payments on this line.
+Kansas City or St. Louis area, you may have included earnings
+taxes. Include on Line 10 the amount of earnings taxes withheld
+                                                                                     Social Security or Social Security Disability Calculation
+shown on Form(s) W-2. See page 26, Diagram 1, Box 19.
+
+ LINE 12 - TOTAL MISSOURI ITEMIZED
+ DEDUCTIONS                                                                     LINE 1 - TAXABLE SOCIAL SECURITY BENEFITS
+                                                                               To take the social security exemption, you must be age 62 or older.
+If your total Missouri itemized deductions are less than your
+                                                                               An individual that receives social security retirement benefits, partial
+standard deduction (see page 8, Line 14), you should take the
+                                                                               benefits at age 62, full benefits at age 65 or older, or a disabled
+standard deduction on Form MO-1040, Line 14, unless you were
+                                                                               individual receiving Social Security Disability Income (SSDI), who
+re­quired to itemize your federal deductions.
+                                                                               reaches full retirement age during the taxable year and receives
+                                                                               retirement benefits should include on Line 1, the amount of federal
+
+PART 3 - PENSION AND                                                           taxable benefits, which can be found on Federal Form 1040 or
+                                                                               Federal Form 1040-SR, Line 6b.
+
+SOCIAL SECURITY/                                                               Taxable social security benefits must be allocated by each
+                                                                               spouse’s share of the benefits received for the year. To determine
+SOCIAL SECURITY                                                                each spouse’s portion of the taxable social security on Line 1,
+                                                                               complete Worksheet for Lines 1 and 2 below.
+
+DISABILITY                                                                      LINE 2 - TAXABLE SOCIAL SECURITY
+If you are claiming a pension, social security, or social security              DISABILITY BENEFITS
+disability, you must attach a copy of your federal return (pages 1             A disabled individual receiving Social Security Disability Income
+and 2), your Form(s) 1099-R, and SSA-1099. Failure to provide this             (SSDI) for the entire taxable year should enter on Line 2 the
+information may result in your exemption being disallowed.                     amount of federal taxable benefits, which can be found on
+                                                                               Federal Form 1040 or Federal Form 1040-SR, Line 6b.
+                    Public Pension Calculation                                 Taxable social security disability benefits must be allocated by each
+                                                                               spouse’s share of the benefits received for the year. To determine
+Public pensions are pensions received from any federal, state, or local        each spouse’s portion of the taxable social security disability on
+government. If you have questions about whether your pension is a              Line 2, complete the Worksheet for Lines 1 and 2 below.
+public or a private pension, contact your pension administrator.
+                                                                               Note: A taxpayer filing single, head of household, qualifying widow(er),
+                                                                               or married filing separate may not enter amounts on both Line 1,
+ LINE 1 - TAXABLE PUBLIC PENSION
+                                                                               Taxable Social Security Benefits, and Line 2, Taxable Social Security
+Include the taxable 2024 public pension(s) for each spouse. This               Disability Benefits. Report only Social Security Benefits on Line 1
+information can be found on Federal Form 1040 or Federal Form                  and Social Security Disability Benefits on Line 2. However, if you are
+1040-SR, Line 5b.                                                              married filing a combined return, one spouse may enter an amount on
+                                                                               Line 1 and the other spouse may enter an amount on Line 2.
+Do not include any payments from private pensions, social
+security benefits or railroad retirement payments on this line.
+(Exception: If you are 100 percent disabled, you may consider
+railroad retirement and military retirement benefits as taxable                                     Worksheet for Lines 1 and 2
+public pension.)                                                                1. Total social security - Enter amount
+Do not include military retirement benefits, this amount will be                   from Federal Form 1040 or Federal
+entered on MO-A, Part 1, Line 10.                                                  Form 1040-SR, Line 6a . . . . . . . . . . . . .  1) _________
+                                                                                		                                                                       Yourself Spouse
+ LINE 3 - SOCIAL SECURITY OR SOCIAL                                             2. Enter each spouse’s portion of
+ SECURITY DISABILITY EXEMPTION                                                     the total social security. . . . . . . . . . . . . 2Y _____ 2S _____
+                                                                                3. Divide Line 2Y and 2S by Line 1 . . . . . . 3Y ____% 3S ____%
+Include the amount from MO-A, Part 3, Lines 3Y and 3S (social
+                                                                                4. Taxable social security - Enter
+security or social security disability calculation).
+                                                                                   amount from Federal Form 1040
+                                                                                   or Federal Form 1040-SR, Line 6b . . . 4) _________
+                    Private Pension Calculation                                 5. Multiply Line 4 by percentages on 3Y
+                                                                                   and 3S and enter amounts here and
+                                                                                   on Lines 1 or 2 of Part 3 of the MO-A,
+ LINE 2 - TAXABLE SOCIAL SECURITY BENEFITS                                         Section C. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5Y _____ 5S _____
+
+Include the taxable 2024 social security benefits. This
+information can be found on Federal Form 1040 or Federal
+Form 1040-SR, Line 6b.
+
+
+
+
+                                                                          17

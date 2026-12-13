@@ -19,6 +19,12 @@ metadata:
   
 values:
   2012-01-01:
+    # W. Va. Code 11-21-23(a) measures "the taxpayer's gross household
+    # income", which (d)(1) defines as federal adjusted gross income plus the
+    # listed amounts, so they are the head's and spouse's. A tax unit
+    # dependent's amounts are their own (candidate
+    # us-wv:heptc-gross-household-income-other-members):
+    # wv_gross_household_income leaves them out of the person-level sources.
     - adjusted_gross_income
     - wv_additions
     - tax_exempt_interest_income
@@ -29,4 +35,8 @@ values:
     # the taxable part is already in federal AGI.
     - workers_compensation
     - tax_exempt_disability_benefits
-    - tax_exempt_social_security
+    # 11-21-23(d)(1)(D) counts "nontaxable Social Security benefits", and
+    # 11-21-9(a) gives terms their federal meaning. IRC 86(d)(1)(B) makes
+    # tier 1 railroad benefits social security benefits.
+    - filer_tax_exempt_social_security
+    - tax_exempt_railroad_social_security_equivalent_benefits

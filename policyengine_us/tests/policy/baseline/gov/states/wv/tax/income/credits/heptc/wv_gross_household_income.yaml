@@ -1,3 +1,17 @@
+- name: Tier 1 railroad benefits outside AGI count as nontaxable social security benefits.
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    age: 70
+    state_code: WV
+    employment_income: 30_000
+    railroad_social_security_equivalent_benefits: 10_000
+    taxable_railroad_pension_benefits: 3_000
+    tax_exempt_railroad_pension_benefits: 2_000
+  output:
+    # AGI: 30,000 + 7,900 taxable of the 10,000 + 3,000 = 40,900.
+    # Add the 2,100 of tier 1 outside AGI.
+    wv_gross_household_income: 43_000
 # W. Va. Code 11-21-23(d)(1): gross household income is federal adjusted gross
 # income plus "(C) Workers' compensation and loss of earnings insurance".
 # 2025 Schedule HEPTC-1 line 4c (page 11): "earnings replacement insurance
@@ -75,3 +89,112 @@
     # Line 8: 1,001 > 1,000. Line 9: 1,001 - 1,000 = 1.
     wv_homestead_excess_property_tax_credit_eligible: true
     wv_homestead_excess_property_tax_credit: 1
+
+- name: A dependent's title II benefits are not the claimant's gross household income.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 10
+        social_security_survivors: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # 11-21-23(a) uses "the taxpayer's gross household income": the parent's
+    # federal AGI of 20,000 plus the listed amounts of the parent's return.
+    # The child's 5,000 of title II benefits are the child's own.
+    wv_gross_household_income: 20_000
+
+- name: A dependent's tier 1 benefits are not the claimant's gross household income.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 10
+        railroad_social_security_equivalent_benefits: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # As with title II benefits, the child's 5,000 of tier 1 benefits are the
+    # child's own: 20,000.
+    wv_gross_household_income: 20_000
+
+- name: A dependent's workers' compensation does not lower the claimant's credit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+        real_estate_taxes: 1_000
+      child:
+        age: 18
+        workers_compensation: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: WV
+  output:
+    # 11-21-23(a) and (d)(1): the parent's federal AGI of 20,000. The child's
+    # 5,000 of workers' compensation is the child's own.
+    wv_gross_household_income: 20_000
+    # 1,000 - 4% x 20,000 = 200. Counting the child's 5,000 would give
+    # 1,000 - 4% x 25,000 = 0.
+    wv_homestead_excess_property_tax_credit: 200
+
+- name: The spouse's listed amounts count and a dependent's do not.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 60
+        employment_income: 20_000
+      spouse:
+        age: 60
+        tax_exempt_interest_income: 300
+        workers_compensation: 1_000
+        disability_benefits: 2_000
+        tax_exempt_disability_benefits: 2_000
+      dependent:
+        age: 18
+        tax_exempt_interest_income: 400
+        workers_compensation: 5_000
+        disability_benefits: 3_000
+        tax_exempt_disability_benefits: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, dependent]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: WV
+  output:
+    # 20,000 of AGI + the spouse's 300 + 1,000 + 2,000.
+    wv_gross_household_income: 23_300

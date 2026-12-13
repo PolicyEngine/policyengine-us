@@ -1,0 +1,77 @@
+Source: https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=23
+Page 23, fetched December 12, 2026; text extracted with pdftotext -layout (poppler).
+
+2025 Utah TC-40 Instructions                                                                                                           21
+(26) Gold and Silver Coin Sale Credit
+       (UCA §59-10-1028)                                                          Social Security Credit Worksheet
+                                                                       1. For yourself (and/or your spouse), enter
+Capital gains recognized on the sale or exchange of gold                  the amount from federal form 1040 or
+and silver coins issued by the United States government and               1040-SR, line 6b; or 1040-NR, Schedule
+reported on a federal individual income tax return are eligible           NEC, line 8                                   1 _________
+for an apportionable nonrefundable credit against Utah tax.            2. Did you report Native American Income
+You may also include any gold or silver coin or bullion, other            (code 77) or Railroad Retirement Income
+than that issued by the United States, if a court of competent            (code 78) as a subtraction from income on
+jurisdiction issues a final, unappealable judgment or order               TC-40, Schedule A, Part 2?
+determining that Utah may recognize the gold or silver coin               If yes, enter any Social Security benefit
+or bullion as legal tender in the state, or Congress enacts               included in those amounts. If no, enter “0”   2 _________
+legislation expressly providing that such coin or bullion is           3. Line 1 minus line 2                           3 _________
+legal tender.
+                                                                       4. Multiply line 3 by 0.045                      4 _________
+To qualify for the credit, all of the following conditions must
+                                                                       5. Enter the amount from TC-40, line 9
+be met:                                                                   (Utah taxable income/loss)                    5 _________
+1. The capital gain transaction must be for the sale or exchange       6. Enter municipal bond interest from
+   of gold or silver coin issued by the federal government for            TC-40, Schedule A, Part 1, code 57            6 _________
+   another form of legal tender,
+                                                                       7. Line 5 minus line 6                           7 _________
+2. the capital gain transaction must result in a short-term or
+   long-term capital gain (defined in IRC §1222) that is reported      8. Enter tax exempt interest from federal
+                                                                          form 1040, 1040-SR or 1040-NR, line 2a        8 _________
+   on Schedule D of your federal individual or fiduciary return,
+                                                                       9. Add lines 7 and 8                             9 _________
+3. any eligible capital gain must first be oﬀset by any capital
+   loss recognized for the year for federal purposes from the          10. Enter:                                      10 _________
+   sale of gold and/or silver coin, and                                    a. Married filing separately: $45,000
+4. the transaction must be made during the tax year.                       b. Married filing federal return 1040-NR: $45,000
+                                                                           c. Married filing joint: $90,000
+For more information, see UC Title 59, Chapter 1, Part 15,                 d. Single: $54,000
+Specie Legal Tender Act.                                                   e. Qualifying surviving spouse or
+                                                                              head of household: $90,000
+                                                                       11. Line 9 minus line 10 (not less than zero)    11 _________
+     Calculation of Gold and Silver Coin Sale Credit
+                                                                       12. Multiply line 11 by 0.025                    12 _________
+   1. Capital gains on all sales and
+      exchanges of gold and silver coins         1 _________           13. Social Security Benefits Credit              13 _________
+                                                                           Line 4 minus line 12 (not less than zero)
+   2. Capital losses on all sales and
+      exchanges of gold and silver coins         2 _________              If claiming this credit, enter the total amount on
+                                                                          TC-40A, Part 3, using code AH.
+   3. Subtract line 2 from line 1 (if a loss,
+      STOP, there is no credit)                  3 _________
+   4. Amount from federal form 1040, Schedule D,
+      line 16 (if a loss, STOP, there is no credit) 4 _________     Note: You may not carry forward or back any credit that is
+                                                                    more than your tax liability.
+   5. Enter the lesser of line 3 or line 4       5 _________
+   6. Credit percentage - 4.5%                   6   .045           (AJ) Military Retirement Credit
+   7. Credit - multiply line 5 by line 6         7 _________              (UCA §59-10-1043)
+      Enter this amount on TC-40A, Part 3, using code 26.           You may qualify for this credit if you (or your spouse, if fil-
+                                                                    ing jointly) received taxable military retirement pay. Military
+                                                                    retirement pay means retirement pay related to service in the
+Note: You may not carry forward or back any credit that is          armed forces, including retirement pay received by a survivor
+more than your tax liability.                                       of a deceased service member. It does not include Social
+                                                                    Security income, 401(k) or IRA distributions, or other sources
+There is no form for this credit. Keep all related documents        of income, such as non-military federal retirement. You may
+with your records.                                                  only claim this credit for military retirement income included
+                                                                    in adjusted gross income reported on this return.
+(AH) Social Security Benefits Credit
+       (UCA §59-10-1042)                                            Complete the Military Retirement Credit Worksheet, below,
+                                                                    to calculate this credit.
+You may qualify for this credit if you (or your spouse, if filing
+jointly) received taxable Social Security retirement, disability    You may not claim this credit if you (or your spouse, if filing
+or survivor benefits. Complete the Social Security Credit Work-     jointly) claim the Retirement Credit (code 18).
+sheet, below, to calculate this credit. You may only claim this
+credit for Social Security benefits included in adjusted gross                  Do not take this credit if you receive survivor
+income on this return.                                                          benefits for a service member who died while on
+                                                                                active duty or while in training. Instead, take the
+You may not claim this credit if you (or your spouse, if filing                 Military Survivor Benefits Credit (code AA). See
+jointly) claim the Retirement Credit (code 18).                                 page 26.

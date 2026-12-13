@@ -1,0 +1,54 @@
+Source: https://www.revisor.mn.gov/statutes/cite/290.0802
+Section text extracted from the official HTML with Python html.parser (scripts and styles dropped, whitespace within each line collapsed); fetched December 9, 2026.
+
+290.0802 SUBTRACTION FOR THE ELDERLY AND DISABLED.
+
+§
+
+Subdivision 1.Definitions.
+
+For purposes of this section, the following terms have the meanings given.
+
+(a) "Adjusted gross income" means federal adjusted gross income as used in section 22(d) of the Internal Revenue Code for the taxable year, plus a lump-sum distribution as defined in section 402(e)(3) of the Internal Revenue Code, and less any pension, annuity, or disability benefits included in federal gross income but not subject to state taxation other than the subtraction allowed under section 290.0132, subdivision 5.
+
+(b) "Disability income" means disability income as defined in section 22(c)(2)(B)(iii) of the Internal Revenue Code.
+
+(c) "Nontaxable retirement and disability benefits" means the amount of pension, annuity, or disability benefits that would be included in the reduction under section 22(c)(3) of the Internal Revenue Code and pension, annuity, or disability benefits included in federal gross income but not subject to state taxation.
+
+(d) "Qualified individual" means a qualified individual as defined in section 22(b) of the Internal Revenue Code.
+
+§
+
+Subd. 2.Subtraction.
+
+(a) A qualified individual is allowed a subtraction from federal adjusted gross income of the individual's subtraction base amount. The excess of the subtraction base amount over the taxable net income computed without regard to the subtraction for the elderly or a person with a disability under section 290.0132, subdivision 5, may be used to reduce the amount of a lump sum distribution subject to tax under section 290.032.
+
+(b)(1) The initial subtraction base amount equals
+
+(i) $12,000 for a married taxpayer filing a joint return if a spouse is a qualified individual,
+
+(ii) $9,600 for a single taxpayer, and
+
+(iii) $6,000 for a married taxpayer filing a separate federal return.
+
+(2) The qualified individual's initial subtraction base amount, then, must be reduced by the sum of nontaxable retirement and disability benefits and one-half of the amount of adjusted gross income in excess of the following thresholds:
+
+(i) $18,000 for a married taxpayer filing a joint return if both spouses are qualified individuals,
+
+(ii) $14,500 for a single taxpayer or for a married couple filing a joint return if only one spouse is a qualified individual, and
+
+(iii) $9,000 for a married taxpayer filing a separate federal return.
+
+(3) In the case of a qualified individual who is under the age of 65, the maximum amount of the subtraction base may not exceed the taxpayer's disability income.
+
+(4) The resulting amount is the subtraction base amount.
+
+§
+
+Subd. 3.Restrictions; married couples.
+
+Except in the case of spouses who live apart at all times during the taxable year, if the taxpayer is married at the close of the taxable year, the subtraction under subdivision 2 is allowable only if the taxpayers file joint federal and state income tax returns for the taxable year.
+
+History:
+
+1988 c 719 art 1 s 10; 1989 c 28 s 13,14,25; 1Sp1989 c 1 art 10 s 19; 1990 c 604 art 2 s 16; 1991 c 291 art 6 s 28,46; 1992 c 511 art 6 s 19; 1994 c 587 art 1 s 15,16; 2000 c 260 s 51; 2003 c 2 art 1 s 31; 2003 c 127 art 3 s 15; 2016 c 158 art 3 s 18,19; 1Sp2019 c 6 art 1 s 49; art 24 s 10,11

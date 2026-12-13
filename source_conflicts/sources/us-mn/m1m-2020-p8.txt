@@ -1,0 +1,55 @@
+Source: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m_20.pdf#page=8
+Page 8, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+Line 39 — Social Security Subtraction
+If you entered an amount on line 6b of federal Form 1040, complete the Worksheet for Line 39.
+
+Worksheet for line 39
+1  Enter the amount from line 9 of federal Form 1040 or 1040-SR  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2  Enter the amount from line 6b of federal Form 1040 or 1040-SR  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3  Subtract step 2 from step 1  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4  Enter the amount from line 6a of federal Form 1040 or 1040-SR  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+5  Multiply step 4 by 50% (0.50) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+6  Enter the amount you included or should have included on line 2a of federal Form 1040 or 1040-SR . . . . . . . . . . . . . . . . . . .
+7  Add steps 3, 5 and 6  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+8  Enter the total of amounts on lines 10 through 19, and any write-in adjustments on 10 through 19,
+   or line 22 of federal Schedule 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+9 Subtract step 8 from step 7. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+10 Enter the amount for your filing status from below: . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        Married Filing Jointly or Qualifying Widow(er): $79,480
+        Single or Head of household: $62,090
+        Married Filing Separate: $39,740
+11 Subtract step 10 from step 9. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+12 Multiply step 11 by 20% (.20) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+13 Enter the amount for your filing status from below  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+        Married Filing Jointly or Qualifying Widow(er): $5,240
+        Single or Head of household: $4,090
+        Married Filing Separate: $2,620
+14 Subtract step 12 from step 13. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+15 Enter the amount from step 2  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+16 Enter the amount of Tier 1 railroad retirement benefits included on line 24 of Schedule M1M . . . . . . . . . . . . . . . . . . . . . . . .
+17 Subtract step 16 from step 15. If zero or less, enter 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+18 Enter step 14 or step 17, whichever is less. Also enter this amount on line 39 of Schedule M1M. . . . . . . . . . . . . . . . . . . . . . . . .
+
+Line 40 — First-Time Home Buyers Savings Account
+If you contributed to a designated First-time Home Buyer Savings Account since 2017, you may be eligible to subtract your earnings on the
+account. Complete and include Schedule M1HOME, First-Time Homebuyer Savings Account, to determine your subtraction amount.
+Line 41 — Discharge of Indebtedness for Education Loans
+If you had a qualifying education loan forgiven because you completed an income-driven repayment program, enter the amount of debt
+discharged and included in federal adjusted gross income.
+Line 42 — Income From Prior Year Partnership Sale
+Complete this line if both of the following are true:
+• You filed Schedule M1AR, Accelerated Recognition of Installment Sale Gains, in a prior year to report income from the sale of a partner-
+  ship or S corporation.
+• You recognized a gain on your 2020 federal income tax return from the sale reported on Schedule M1AR in the prior year.
+  Include the gain recognized on your 2020 federal return that is included in your income.
+Line 43 — Deferred foreign income recognized under section 965 of the Internal Revenue Code
+Enter the amount of deferred foreign income recognized on your federal return under Internal Revenue Code section 965. This amount is the
+section 965(a) inclusion amount reduced by section 965(c).
+Line 44 — Global intangible low-taxed income included under section 951A of the Internal Revenue Code
+Include the amount of global intangible low-taxed income included in your gross income under section 951A of the Internal Revenue Code.
+
+
+
+
+                                                                                                  M1M-6

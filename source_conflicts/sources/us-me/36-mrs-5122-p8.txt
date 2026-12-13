@@ -1,0 +1,57 @@
+Source: https://legislature.maine.gov/statutes/36/title36sec5122.pdf#page=8
+Page 8, fetched December 9, 2026; text extracted with pdftotext -layout (poppler).
+
+                                   MRS Title 36, §5122. MODIFICATIONS
+
+
+
+          annuity income for federal income tax purposes and individual retirement account benefits
+          reported as individual retirement account distributions for federal income tax purposes.
+          "Retirement plan benefits" does not include distributions that are subject to the tax imposed by
+          the Code, Section 72(t); [PL 2017, c. 170, Pt. H, §2 (AMD).]
+      M-2. For tax years beginning on or after January 1, 2016:
+          (1) For each individual who is a primary recipient of retirement plan benefits, the reduction is
+          the sum of:
+              (a) Excluding military retirement plan benefits, an amount that is the lesser of:
+                  (i) The aggregate of retirement plan benefits under employee retirement plans or
+                  individual retirement accounts included in the individual's federal adjusted gross
+                  income; and
+                  (ii) The pension deduction amount reduced by the total amount of the individual’s
+                  social security benefits and railroad retirement benefits paid by the United States, but
+                  not less than $0; and
+              (b) An amount equal to the aggregate of retirement benefits under military retirement plans
+              included in the individual's federal adjusted gross income; and
+          (2) For purposes of this paragraph, the following terms have the following meanings.
+              (a) "Employee retirement plan" means a state, federal or military retirement plan or any
+              other retirement benefit plan established and maintained by an employer for the benefit of
+              its employees under the Code, Section 401(a), Section 403 or Section 457(b), except that
+              distributions made are not eligible for the deduction provided by this paragraph if they are
+              made prior to age 55 and are not part of a series of substantially equal periodic payments
+              made for the life of the primary recipient or the joint lives of the primary recipient and that
+              recipient's designated beneficiary.
+              (b) "Individual retirement account" means an individual retirement account under Section
+              408 of the Code, a Roth IRA under Section 408A of the Code, a simplified employee
+              pension under Section 408(k) of the Code or a simple retirement account for employees
+              under Section 408(p) of the Code.
+              (c) "Military retirement plan" means retirement plan benefits received as a result of service
+              in the active or reserve components of the United States Army, Navy, Air Force, Marines,
+              Coast Guard or Space Force. For tax years beginning on or after January 1, 2026, "military
+              retirement plan" means retirement plan benefits received as a result of service in the active
+              or reserve components of the uniformed services of the United States as defined in 37
+              United States Code, Section 101(3).
+              (d) "Pension deduction amount" means:
+                  (i) For tax years beginning prior to January 1, 2022, $10,000;
+                  (ii) For tax years beginning in 2022, $25,000;
+                  (iii) For tax years beginning in 2023, $30,000; and
+                  (iv) For tax years beginning on or after January 1, 2024, the maximum annual benefit
+                  that an individual eligible to retire at the retirement age, as defined in 42 United States
+                  Code, Section 416(l), as of January 1st of the tax year may receive under the federal
+                  Social Security Act and amendments to that Act as of June 28, 2023.
+              (e) "Primary recipient" means the individual upon whose earnings or contributions the
+              retirement plan benefits are based or the surviving spouse of that individual.
+
+
+
+8 |                                   §5122. Modifications
+                                                                                               Generated
+                                                                                              10.05.2026

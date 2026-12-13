@@ -24,8 +24,15 @@ class vt_renter_credit_countable_tax_exempt_ss(Variable):
         p = parameters(period).gov.states.vt.tax.income.credits.renter
         # 32 V.S.A. 6066(b)(1) tests "the claimant's income", and RCC-146
         # line 11 reads the claimant's own Form 1040 lines 6a and 6b, which
-        # hold the head's and spouse's benefits only.
-        return (
-            tax_unit("filer_tax_exempt_social_security", period)
-            * p.countable_tax_exempt_ss_fraction
+        # hold the head's and spouse's benefits only. Section 6061(18)(C)
+        # counts "Social Security benefits as defined under 26 U.S.C. § 86(d)",
+        # and 86(d)(1)(B) includes tier 1 railroad benefits.
+        excluded_benefits = add(
+            tax_unit,
+            period,
+            [
+                "filer_tax_exempt_social_security",
+                "tax_exempt_railroad_social_security_equivalent_benefits",
+            ],
         )
+        return excluded_benefits * p.countable_tax_exempt_ss_fraction
