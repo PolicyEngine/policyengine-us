@@ -1,0 +1,23 @@
+description: West Virginia disregards this amount of weekly earnings before reducing the partial weekly benefit under the Unemployment Insurance program.
+
+values:
+  # §21A-6-11 reduces the weekly benefit rate by wages "in excess of $60".
+  # SB 377 (1994), in effect from passage on March 9, 1994, last amended the
+  # section and sets "sixty dollars".
+  1994-03-09: 60
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: West Virginia UI partial benefit earnings disregard
+  reference:
+    - title: W. Va. Code §21A-6-11
+      href: https://code.wvlegislature.gov/21A-6-11/
+    - title: W. Va. Code §21A-6-11, Enrolled Committee Substitute for SB 377 (1994)
+      href: https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=SB377%20SUB1%20ENR.htm&yr=1994&sesstype=RS&i=377
+    - title: W. Va. Code §21A-6-10, Enrolled Committee Substitute for SB 841 (2024)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=27
+    - title: WorkForce West Virginia, Claimant Frequently Asked Questions
+      href: https://workforcewv.org/unemployment-insurance-benefits/unemployment-resources/frequently-asked-questions/
+    - title: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025)
+      href: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1

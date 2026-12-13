@@ -1,0 +1,20 @@
+description: Mississippi limits total regular benefits in a benefit year to base period wages divided by this number under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-507 caps total regular benefits at "one-third ( ⅓ ) of
+  # his total wages for insured work paid during his base period"; last amended
+  # by Laws 1983, ch. 364, § 3 (approved March 16, 1983). Stored as a divisor
+  # so that whole-dollar results are exact before rounding down.
+  1983-03-16: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Mississippi UI maximum benefit amount base period wages divisor
+  reference:
+    - title: Miss. Code Ann. § 71-5-507, Mississippi Employment Security Law (MDES compilation)
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=86
+    - title: MDES Benefit Eligibility Requirements
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/
+    - title: MDES Table of Weekly Benefit Amounts and Maximum Amounts, form UI-505.A (R-7/2009)
+      href: https://mdes.ms.gov/media/7140/Benefit_Chart1.pdf#page=1
