@@ -22,7 +22,7 @@ class unemployment_compensation_months(Variable):
         "receipt is treated as lasting all 12 months, which was the "
         "model's behavior before months of receipt were modeled."
     )
-    reference = "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_v"
+    reference = "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(v)"
 
     def formula(person, period, parameters):
         # Reported unemployment compensation, or modeled state unemployment
