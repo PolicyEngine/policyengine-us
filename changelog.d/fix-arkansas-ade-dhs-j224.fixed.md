@@ -1,1 +1,1 @@
-Use the Arkansas School Readiness Assistance school-age billing category from 60 months when the authorized category is unknown.
+Use kindergarten enrollment to choose between preschool and school-age billing for Arkansas School Readiness Assistance at 60-71 months when the authorized category is unknown.

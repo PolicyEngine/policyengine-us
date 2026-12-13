@@ -345,7 +345,7 @@
   output:
     ar_sra_daily_base_rate: 14.00
 
-- name: Authorized preschool billing at 71 months uses the preschool base rate
+- name: Case 21, authorized preschool billing at 71 months uses the preschool base rate.
   period: 2026-01
   absolute_error_margin: 0.01
   input:

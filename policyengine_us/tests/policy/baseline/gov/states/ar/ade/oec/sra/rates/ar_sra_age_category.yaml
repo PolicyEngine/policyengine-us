@@ -1,9 +1,10 @@
-# Age-based fallback brackets (months):
+# Billing categories when no authorized category is supplied (months):
 #   <=17 months -> INFANT
 #   18-35 months -> TODDLER
 #   36-59 months -> PRESCHOOL
-#   60+ months -> SCHOOL_AGED
-# Arkansas CCDF participant agreement, Section II.C (PDF p. 4).
+#   60-71 months -> SCHOOL_AGED if in kindergarten or above, else PRESCHOOL
+#   72+ months -> SCHOOL_AGED
+# Arkansas CCDF Agreement II.C (PDF p. 4) and State Plan 5.2.1 (PDF p. 64).
 #
 # Test inputs use age in years. The formula multiplies by MONTHS_IN_YEAR
 # to compare against month-based bracket thresholds.
@@ -112,12 +113,13 @@
   output:
     ar_sra_age_category: PRESCHOOL
 
-- name: Case 9, 59 months is the last PRESCHOOL fallback month.
+- name: Case 9, 59 months is below the school-age minimum even if enrolled.
   period: 2026-01
   input:
     people:
       person1:
         age: 4.9167
+        is_in_k12_school: true
     households:
       household:
         members: [person1]
@@ -125,7 +127,7 @@
   output:
     ar_sra_age_category: PRESCHOOL
 
-- name: Case 10, 60 months is the first SCHOOL_AGED fallback month.
+- name: Case 10, a 60-month-old defaults to SCHOOL_AGED with imputed enrollment.
   period: 2026-01
   input:
     people:
@@ -136,4 +138,43 @@
         members: [person1]
         state_code: AR
   output:
+    # 5 * 12 = 60 months. K-12 enrollment defaults to true at age 5.
     ar_sra_age_category: SCHOOL_AGED
+
+- name: Case 11, a 60-month-old who has not started kindergarten is PRESCHOOL.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 5
+        is_in_k12_school: false
+    households:
+      household:
+        members: [person1]
+        state_code: AR
+  output:
+    # 5 * 12 = 60 months. In the II.C overlap, State Plan 5.2.1
+    # places a child below kindergarten in preschool.
+    ar_sra_age_category: PRESCHOOL
+
+- name: Case 12, enrollment decides the category at 71 months but not at 72.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 5.9167
+        is_in_k12_school: true
+      person2:
+        age: 5.9167
+        is_in_k12_school: false
+      person3:
+        age: 6
+        is_in_k12_school: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: AR
+  output:
+    # 5.9167 * 12 is about 71 months, the last preschool month in II.C.
+    # At 6 * 12 = 72 months, only the school-age range still applies.
+    ar_sra_age_category: [SCHOOL_AGED, PRESCHOOL, SCHOOL_AGED]

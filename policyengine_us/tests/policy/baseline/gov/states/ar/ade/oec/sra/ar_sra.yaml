@@ -1,7 +1,7 @@
 # ar_sra unit tests — exercise the top-level formula's clamps and 4% cap.
 #
-# Reference parameters (Nov 1, 2025 rate sheet):
-#   AR SMI (FFY 2026, uprated to 2026-01-01, 4-person): $95,201.95/year
+# January 2026 two-person SMI: $90,280 * (0.52 + 0.16) = $61,390.40/year.
+# Cases 7 and 8 earn $19,200, below 40% of $61,390.40.
 # The first six cases use a single eligible toddler with 22 attending days/month.
 
 - name: Case 1, baseline LI eligible family at LE_40 SMI tier, no copay.
@@ -221,7 +221,7 @@
     # Without the per-child clamp, cap_savings would be $51.68 and ar_sra $51.68.
     ar_sra: 22.68
 
-- name: Five-year-old uses the statewide school-age part-time rate
+- name: Case 7, a five-year-old in kindergarten uses the statewide school-age part-time rate.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -233,6 +233,7 @@
         immigration_status: CITIZEN
       person2:
         age: 5
+        is_in_k12_school: true
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         childcare_hours_per_day: 4
@@ -250,8 +251,42 @@
         state_code: AR
         county_str: PULASKI_COUNTY_AR
   output:
-    # CCDF Agreement II.C allows school-age billing at 60 months.
-    # The November 2025 statewide part-time schedule pays $9.80 per
-    # school-age day at or below 40% SMI. Ten days pay $98, with a $42
-    # copay below 4% of the family's $1,600 monthly income.
+    # State Plan 5.2.1 puts kindergarten in the school-age group.
+    # November 2025 statewide part time, <= 40% SMI: 10 * $14 * 70% = $98.
+    # Copay = 10 * $4.20 = $42, below the $1,600 * 4% = $64 cap.
     ar_sra: 98
+
+- name: Case 8, a five-year-old in pre-K uses the statewide preschool part-time rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        weekly_hours_worked: 35
+        employment_income: 19_200
+        immigration_status: CITIZEN
+      person2:
+        age: 5
+        is_in_k12_school: false
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 4
+        childcare_attending_days_per_month: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+        county_str: PULASKI_COUNTY_AR
+  output:
+    # At 60 months, pre-K is preschool (Agreement II.C and State Plan 5.2.1).
+    # November 2025 statewide part time, <= 40% SMI: 100% share, no copay.
+    # min(10 * $16.50, $2,400 / 12) = min($165, $200) = $165.
+    ar_sra: 165

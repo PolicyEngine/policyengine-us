@@ -1,7 +1,8 @@
-description: PolicyEngine uses these thresholds in months to estimate the Arkansas School Readiness Assistance billing age category.
-# Both CCDF participant agreements allow school-age billing from 60 months
-# and preschool billing through 71 months. Supply the authorized
-# ar_sra_age_category when known.
+description: Arkansas sets these age thresholds in months for billing under the School Readiness Assistance program.
+# CCDF Agreement II.C allows both preschool and school-age billing at
+# 60-71 months. When the authorized category is unknown, State Plan
+# 5.2.1 places children in kindergarten or above in the school-age group.
+# The last threshold marks the first month beyond preschool.
 
 brackets:
   - threshold:
@@ -19,7 +20,11 @@ brackets:
   - threshold:
       2025-10-01: 60
     amount:
-      2025-10-01: 3  # SCHOOL_AGED (60+ months)
+      2025-10-01: 3  # SCHOOL_AGED if enrolled, otherwise PRESCHOOL (60-71 months)
+  - threshold:
+      2025-10-01: 72
+    amount:
+      2025-10-01: 3  # SCHOOL_AGED regardless of enrollment (72+ months)
 
 metadata:
   type: single_amount
@@ -32,5 +37,7 @@ metadata:
       href: https://dese.ade.arkansas.gov/Files/CCDF_Program_Participant_Agreement_11.03.25_OEC.pdf#page=4
     - title: Arkansas CCDF Program Participant Agreement (August 2024), Section II.C
       href: https://dese.ade.arkansas.gov/Files/CCDF_Program_Participant_Agreement_8.21.2024_OEC.pdf#page=4
+    - title: Arkansas FFY 2025-2027 CCDF State Plan, Section 5.2.1
+      href: https://dese.ade.arkansas.gov/Files/2025-2027_CCDF_State_Plan_Final_4.26.24.1REV_OEC.pdf#page=64
     - title: 20 CAR § 1025-101(13), (21), and (26)
       href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=127&levelType=section&partID=569&sectionID=51220&subChapterID=169&subPartID=7805&titleID=20
