@@ -1,3 +1,107 @@
+## [2.226.2] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now requires new applicants to belong to a priority group, treats each child in DFCS custody as a family unit of one, and applies the dated income limits and state median income tables DECAL posts.
+
+
+## [2.226.1] - 2026-12-14
+
+### Fixed
+
+- Fix Washington Refugee Cash Assistance time limits by checking each month's first day against the person's federal eligibility period.
+
+
+## [2.226.0] - 2026-12-14
+
+### Added
+
+- Add New Jersey's veteran exemption, alimony deduction and alternative business calculation adjustment.
+
+### Fixed
+
+- Correct New Jersey's Table B base tax, 1996-2003 joint-table rate, college-student age limit, spouse exemptions, special retirement exclusion age, Worksheet D, loss netting within each income category (across spouses on a joint return, with partnership and S corporation income kept apart), gambling losses, early-withdrawal penalty, and Stay NJ and ANCHOR years and limits, and point its income tax references at each year's NJ-1040 instructions.
+
+
+## [2.225.0] - 2026-12-14
+
+### Added
+
+- Add a contributed reform for CBO budget option 40, alternative 3, which limits the tax benefit of itemized deductions to 22 percent of their total value.
+
+### Changed
+
+- income_tax_before_credits now adds a new income_tax_before_surtax (regular tax plus the alternative minimum tax), which the CRFB AGI surtax and Working Americans Tax Cut Act reforms read, so reforms that add a tax after the AMT compose with them. Baseline values are unchanged.
+
+### Fixed
+
+- Update Indiana's income tax references for 2026, and fix the adopted-child exemption amount and years, the dependent-child relationship test, the disability retirement weekly cap, the civil service surviving-spouse age rule, the unemployment deduction for separate filers who lived together, Perry County's exclusion of Kentucky-taxed income, and add the Lake County residential income tax credit.
+- Update Minnesota's income tax references for 2026, and fix Minnesota's 10% medical expense floor, the 2026 alternative minimum tax additions and subtractions, the 2026 early childhood educator expense addition, the dependent care credit for separate filers and its employer benefit reduction and qualifying persons, the dependent filer standard deduction and exemption, the elderly and disabled subtraction for separate filers who lived together, the working family credit's separated-spouse exception, the child tax credit and K-12 qualifying child tests, and the marriage credit's earned income.
+
+
+## [2.224.32] - 2026-12-14
+
+### Changed
+
+- Update policyengine-core to 3.49.8.
+
+
+## [2.224.31] - 2026-12-14
+
+### Fixed
+
+- Count tips once in Florida School Readiness income.
+
+
+## [2.224.30] - 2026-12-14
+
+### Fixed
+
+- Correct Kentucky LIHEAP heating and cooling benefits so households in public or subsidized housing receive the most income points in the lowest income band.
+
+
+## [2.224.29] - 2026-12-14
+
+### Changed
+
+- Update CPI-U and CPI-W through November 2026, rebase CPI-W projections and use the published 2025 medical care CPI-U average.
+
+
+## [2.224.28] - 2026-12-14
+
+### Changed
+
+- A Medicaid long-term care test reuses a simulation of the same size, ready for Core to refuse resizing a simulation that holds inputs.
+
+
+## [2.224.27] - 2026-12-14
+
+### Fixed
+
+- Apply Arizona's child care quality premium history: 10 percent for accredited providers, 20 percent from April 2018, 35 percent from October 2021, 50 percent from November 2022 and 40 percent from November 2025.
+
+
+## [2.224.26] - 2026-12-14
+
+### Fixed
+
+- Withhold Rhode Island Works cash payments when the monthly grant is below $10. Families that otherwise qualify remain eligible.
+
+
+## [2.224.25] - 2026-12-14
+
+### Changed
+
+- Test the employer-size edges of the Delaware and Maine paid leave contributions.
+
+
+## [2.224.24] - 2026-12-13
+
+### Fixed
+
+- Applied Utah child care income limits by month and enrollment status, required approved special-needs care for the higher income limit, and used the provider's infant cap for approved care from age two.
+
+
 ## [2.224.23] - 2026-12-13
 
 ### Changed
