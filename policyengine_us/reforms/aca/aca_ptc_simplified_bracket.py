@@ -49,7 +49,9 @@ def create_aca_ptc_simplified_bracket() -> Reform:
             # so that all minimum-essential-coverage exclusions encoded in
             # gov.aca.ineligible_coverage (Basic Health Program, Oregon
             # Healthier Oregon, VA/CHAMPVA/TRICARE, Medicaid work-requirement,
-            # etc.) continue to block the reform, and married-filing-separately
+            # etc.) continue to block the reform; an Exchange's determination
+            # lifts the Medicaid, CHIP and Basic Health Program bars as in
+            # baseline (26 CFR 1.36B-2(c)(2)(v)); and married-filing-separately
             # remains ineligible.
             fstatus = person.tax_unit("filing_status", period)
             separate = fstatus == fstatus.possible_values.SEPARATE

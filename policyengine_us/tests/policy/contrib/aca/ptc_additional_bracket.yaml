@@ -415,3 +415,35 @@
     aca_ptc_below_fpl_advance_payment_exception: true
     pays_aca_premium: [true]
     is_aca_ptc_eligible: [true]
+
+# 26 CFR 1.36B-2(c)(2)(v): the reform reads the baseline coverage test through
+# pays_aca_premium, so advance payments on an eligible estimate also lift the
+# Medicaid bar (gov.aca.exchange_determination_coverage) above the poverty
+# line. 1.2 is income-eligible under the reform's own scale.
+- name: Reform keeps the Exchange's Medicaid determination (2026)
+  period: 2026
+  reforms: policyengine_us.reforms.aca.aca_ptc_additional_bracket.aca_ptc_additional_bracket
+  input:
+    gov.contrib.aca.ptc_additional_bracket.in_effect: true
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: true
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_chip_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        aca_magi_fraction: 1.2
+        aca_advance_ptc_paid_on_eligible_estimate: true
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: CA
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: false
+    pays_aca_premium: [true]
+    is_aca_ptc_eligible: [true]

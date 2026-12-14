@@ -14,6 +14,10 @@ class is_aca_marketplace_enrollee(Variable):
         # and the District of Columbia (42 U.S.C. 18024(d)).
         "https://www.law.cornell.edu/uscode/text/26/36B#c_2_A",
         "https://www.law.cornell.edu/uscode/text/42/18024#d",
+        # An Exchange's finding at enrollment that a person is not eligible
+        # for Medicaid, CHIP or a similar program holds for the credit.
+        "https://www.ecfr.gov/current/title-26/section-1.36B-2#p-1.36B-2(c)(2)(v)",
+        "https://www.ecfr.gov/current/title-45/section-155.305#p-155.305(f)(1)(ii)(B)",
     )
     documentation = (
         "Whether a person is enrolled in a Marketplace plan: the TIN, "
@@ -26,7 +30,18 @@ class is_aca_marketplace_enrollee(Variable):
         "the income test. A child beyond the three oldest is enrolled but pays no "
         "age-rated premium (45 CFR 147.102(c)(1)); pays_aca_premium is this "
         "variable restricted to those who pay one. So a supplied "
-        "pays_aca_premium of true also marks an enrollee."
+        "pays_aca_premium of true also marks an enrollee. When "
+        "aca_advance_ptc_paid_on_eligible_estimate is true, the tax unit's "
+        "tax-family members are treated as not eligible for the coverage in "
+        "gov.aca.exchange_determination_coverage (Medicaid, including the "
+        "Medicaid enrollment the model infers from Medicaid eligibility, CHIP "
+        "and a Basic Health Program), at any household income: an Exchange "
+        "authorizes advance payments only after finding them not eligible for "
+        "other minimum essential coverage (45 CFR 155.305(f)(1)(ii)(B)), and "
+        "26 CFR 1.36B-2(c)(2)(v) keeps that finding for the coverage period. "
+        "Reported Medicaid or CHIP coverage still bars the credit. The model "
+        "is annual and the input is a tax-unit flag, so the finding holds for "
+        "the whole year and for every tax-family member."
     )
 
     def formula(person, period, parameters):
@@ -39,12 +54,51 @@ class is_aca_marketplace_enrollee(Variable):
         is_status_eligible = taxpayer_has_tin & immigration_eligible
 
         p = parameters(period).gov.aca
-        is_coverage_eligible = add(person, period, p.ineligible_coverage) == 0
+        has_barring_coverage = add(person, period, p.ineligible_coverage) > 0
+        # 26 CFR 1.36B-2(c)(2)(v): "An individual is treated as not eligible
+        # for Medicaid, CHIP, or a similar program such as a Basic Health
+        # Program, for a period of coverage under a qualified health plan if,
+        # when the individual enrolls in the qualified health plan, an
+        # Exchange conducts an eligibility determination ... and determines
+        # or assesses the individual to be not eligible for coverage under the
+        # program." Before 2025 the first sentence reads "or a similar
+        # program" and "determines or considers ... the individual to be not
+        # eligible for Medicaid or CHIP" (1.36B-2(e)(6)). An Exchange
+        # authorizes advance payments only for an applicant who "is not
+        # eligible for minimum essential coverage" (45 CFR
+        # 155.305(f)(1)(ii)(B)), so advance payments on an eligible estimate
+        # carry that finding for the tax family, at any household income
+        # (Example 5 of 1.36B-2(c)(2)(vi): 130 percent of the poverty line).
+        # The rule's exception for intentional or reckless incorrect
+        # information (from 2017, 1.36B-2(e)(2)) is applied by leaving the
+        # input false.
+        exchange_determined = person.tax_unit(
+            "aca_advance_ptc_paid_on_eligible_estimate", period
+        ) & person("is_aca_tax_family_member", period)
+        # The interview coverage flag sums its own list, which counts
+        # modeled Medicaid enrollment and CHIP eligibility, so its sources are
+        # summed here directly, without the determined ones. Reported
+        # coverage still bars the credit.
+        sources = list(p.ineligible_coverage)
+        interview_flag = "has_qualifying_non_marketplace_health_coverage_at_interview"
+        if interview_flag in sources:
+            sources.remove(interview_flag)
+            sources += list(p.qualifying_non_marketplace_health_coverage)
+        undetermined_coverage = [
+            source
+            for source in sources
+            if source not in p.exchange_determination_coverage
+        ]
+        has_undetermined_coverage = add(person, period, undetermined_coverage) > 0
+        is_coverage_eligible = ~where(
+            exchange_determined, has_undetermined_coverage, has_barring_coverage
+        )
 
         # The Medicaid coverage gap: under the premium tax credit's income
         # floor, income-ineligible under the eligibility scale itself, with no
-        # Medicaid pathway (already required by ineligible_coverage above: a
-        # non-expansion state, or a status bar), and without either
+        # Medicaid pathway (already required by the coverage test above: a
+        # non-expansion state, a status bar, or an Exchange's determination
+        # under 26 CFR 1.36B-2(c)(2)(v)), and without either
         # below-poverty exception: for lawfully present immigrants (26 CFR
         # 1.36B-2(b)(5)), which 26 U.S.C. 36B(c)(1)(B) carried until P.L.
         # 119-21 repealed it from 2026, or for advance credit payments made on
