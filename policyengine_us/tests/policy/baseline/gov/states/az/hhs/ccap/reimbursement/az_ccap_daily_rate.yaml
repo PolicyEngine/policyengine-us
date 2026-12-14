@@ -114,6 +114,26 @@
     # 42 * 1.35
     az_ccap_daily_rate: 56.70
 
+- name: Center preschool quality rate in October 2022, before the increase to 50 percent.
+  period: 2022-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2022: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: AZ
+  output:
+    # 42 * 1.35
+    az_ccap_daily_rate: 56.70
+
 - name: Center preschool quality rate in November 2022, 50 percent premium.
   period: 2022-11
   absolute_error_margin: 0.01
