@@ -60,3 +60,79 @@
   output:
     # 3 household members - 1 unrelated ward = 2. The rent-allowance row is $753.
     ma_tafdc_payment_standard: 753
+
+- name: TAFDC payment standard excludes a ward who is not a tax dependent
+  period: 2025-05
+  input:
+    people:
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      own_child: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      ward:
+        age: {2025: 7}
+        is_tax_unit_dependent: {2025: false}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+    spm_units:
+      family: {members: [parent, own_child, ward]}
+    tax_units:
+      family: {members: [parent, own_child, ward]}
+    households:
+      family: {members: [parent, own_child, ward], state_code: {2025: MA}}
+  output:
+    # Only the parent and related child count. With no income, they get $753.
+    ma_tafdc_payment_standard: 753
+    ma_tafdc_potential_main_benefit: 753
+    ma_tafdc: 753
+
+- name: Public housing, nine people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 9
+    is_in_public_housing: true
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_580, 2025-04: 1_738}
+
+- name: Private housing, nine people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 9
+    is_in_public_housing: false
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_620, 2025-04: 1_778}
+
+- name: Public housing, ten people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 10
+    is_in_public_housing: true
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_714, 2025-04: 1_885}
+
+- name: Private housing, ten people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 10
+    is_in_public_housing: false
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_754, 2025-04: 1_925}
+
+- name: Public housing, eleven people
+  period: 2026-01
+  input:
+    spm_unit_size: 11
+    is_in_public_housing: true
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: 2_038 # $1,885 + $153.
+
+- name: Private housing, eleven people
+  period: 2026-01
+  input:
+    spm_unit_size: 11
+    is_in_public_housing: false
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: 2_078 # $1,925 + $153.

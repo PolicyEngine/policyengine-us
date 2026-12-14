@@ -104,10 +104,10 @@
     ssi: 967
     ne_aabd_eligible: true
     ne_aabd_living_arrangement: ASSISTED_LIVING_FACILITY
-    # Alternate living standard for ASSISTED_LIVING_FACILITY (2021 rates) = $1,236.
-    ne_aabd_standard_of_need: 1_236
-    # Fill-the-gap: max(0, $1,236 - $967) = $269.
-    ne_aabd: 269
+    # DHHS 477-000-044, PDF p. 1, lists $1,420 for 2025.
+    ne_aabd_standard_of_need: 1_420
+    # Fill-the-gap: max(0, $1,420 - $967) = $453.
+    ne_aabd: 453
 
 - name: Case 4, single SSI recipient in an Adult Family Home using 2017 rates.
   period: 2017-01
@@ -175,10 +175,10 @@
     ne_aabd_eligible: true
     # Federal Code D forces NE living arrangement to LONG_TERM_CARE.
     ne_aabd_living_arrangement: LONG_TERM_CARE
-    # Alternate living standard for LONG_TERM_CARE (2021 rates frozen) = $60.
-    ne_aabd_standard_of_need: 60
-    # Fill-the-gap: max(0, $60 - $30) = $30.
-    ne_aabd: 30
+    # Neb. Rev. Stat. 68-1006.01: $75 personal needs allowance.
+    ne_aabd_standard_of_need: 75
+    # Fill-the-gap: max(0, $75 - $30) = $45.
+    ne_aabd: 45
 
 - name: Case 6, large negative self-employment income does not inflate the benefit.
   period: 2025-01
@@ -616,11 +616,10 @@
     ssi: 967
     ne_aabd_eligible: true
     ne_aabd_living_arrangement: ASSISTED_LIVING_FACILITY
-    ne_aabd_standard_of_need: 1_236
-    # Fill-the-gap: max(0, $1,236 - $967 - max(0,-uncapped_ssi)).
-    # The income_excess clause prevents the formula from adding negative income to the
-    # supplement (which would otherwise produce a 1.2B benefit).
-    ne_aabd: 269
+    # DHHS 477-000-044, PDF p. 1, lists $1,420 for 2025.
+    ne_aabd_standard_of_need: 1_420
+    # Fill-the-gap: max(0, $1,420 - $967 federal SSI rate) = $453.
+    ne_aabd: 453
 
 - name: Case 19, single SSI recipient with $20 unearned income and additional excess.
   period: 2025-01
@@ -652,7 +651,7 @@
     ne_aabd_eligible: true
     # $0 shelter cost defaults: standard size 1 ($564) + $0 actual shelter = $564.
     ne_aabd_standard_of_need: 564
-    # Fill-the-gap: max(0, $564 - $937 - 0) = $0.
+    # Fill-the-gap: max(0, $564 - $967 federal SSI rate) = $0.
     ne_aabd: 0
 
 - name: Case 20, independent single with below-cap shelter cost (2021).
@@ -798,3 +797,63 @@
     ne_aabd_standard_of_need: [618, 618]
     # Fill-the-gap: max(0, $618 - $595.50) = $22.50 each.
     ne_aabd: [22.5, 22.5]
+
+- name: Case 24, eligible spouses each pay $600 a month for unlicensed board and room.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        is_ssi_eligible: true
+        ssi_claim_is_joint: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 600
+      person2:
+        age: 68
+        is_ssi_eligible: true
+        ssi_claim_is_joint: true
+        ssi_countable_income: 0
+        ne_aabd_alternate_living_arrangement: BOARD_AND_ROOM
+        ne_aabd_board_and_room_charge: 600
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    ssi: [725, 725]
+    ne_aabd_living_arrangement: [BOARD_AND_ROOM, BOARD_AND_ROOM]
+    # 469 NAC 3-006.02B3a(1)(b) and DHHS 477-000-044, p. 1.
+    # Per spouse, min($600 + $75 personal needs, $982) = $675.
+    ne_aabd_standard_of_need: [675, 675]
+    # Fill-the-gap: max(0, $675 - $1,450 / 2) = $0 each.
+    ne_aabd: [0, 0]
+
+- name: Case 25, drug treatment that Medicaid pays in part.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: NE
+    is_ssi_eligible: true
+    ssi_countable_income: 0
+    ne_aabd_alternate_living_arrangement: LONG_TERM_CARE
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: false
+  output:
+    ssi: 994
+    ne_aabd_living_arrangement: LONG_TERM_CARE
+    # DHHS Title 469 cash guidance (2026), PDF p. 3. Only personal needs count.
+    ne_aabd_standard_of_need: 75
+    # Fill-the-gap: max(0, $75 - $994) = $0.
+    ne_aabd: 0

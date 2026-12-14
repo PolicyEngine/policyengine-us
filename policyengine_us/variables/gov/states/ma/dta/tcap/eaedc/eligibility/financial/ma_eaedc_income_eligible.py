@@ -7,10 +7,9 @@ class ma_eaedc_income_eligible(Variable):
     label = "Eligible for the Massachusetts EAEDC based on income"
     definition_period = MONTH
     defined_for = StateCode.MA
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-285"
+    reference = (
+        "https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=47"
+    )
 
     def formula(spm_unit, period, parameters):
-        standard_assistance = spm_unit("ma_eaedc_standard_assistance", period)
-        # Income after deductions as applied in the net income test
-        net_income = spm_unit("ma_eaedc_net_income", period)
-        return net_income <= standard_assistance
+        return spm_unit("ma_eaedc_income_test_balance", period) >= 0

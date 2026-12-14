@@ -1,1 +1,1 @@
-Applied Massachusetts TAFDC caretaker relationship rules to dependent eligibility, payment standards, and infant benefits. Required the EAEDC caretaker custody test and corrected arrangement A grant standards.
+Corrected Massachusetts TAFDC caretaker relationships, infant benefits and payment standards for large families. Updated EAEDC caretaker eligibility, assistance unit sizes, spouse income and monthly grants using the published April 2025 standards.

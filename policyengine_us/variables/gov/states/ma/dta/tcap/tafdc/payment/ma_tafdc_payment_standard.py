@@ -8,6 +8,7 @@ class ma_tafdc_payment_standard(Variable):
     label = "Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC) payment standard"
     definition_period = MONTH
     reference = (
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118/Section1",
         "https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=50",
         "https://www.mass.gov/TAFDCPayments",
     )
@@ -17,10 +18,10 @@ class ma_tafdc_payment_standard(Variable):
         in_public_housing = spm_unit.household("is_in_public_housing", period)
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.income_limit
         person = spm_unit.members
-        dependent = person("is_tax_unit_dependent", period)
+        child = person("age", period) < person("ma_tafdc_age_limit", period)
         related = person("ma_tafdc_caretaker_relationship_eligible", period)
-        unrelated_dependents = spm_unit.sum(dependent & ~related)
-        unit_size = spm_unit("spm_unit_size", period) - unrelated_dependents
+        unrelated_children = spm_unit.sum(child & ~related)
+        unit_size = spm_unit("spm_unit_size", period) - unrelated_children
         capped_unit_size = min_(unit_size, p.max_unit_size)
         additional_people_in_unit = max_(0, unit_size - p.max_unit_size)
         # Calculate the base income limit for non-teen parents

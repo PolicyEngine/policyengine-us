@@ -1,0 +1,14 @@
+Source: https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/olg%20docs/guides/Helpful%20Charts%20and%20Figures.pdf#page=2
+Extraction: TAFDC payment columns for sizes nine and ten and the additional person row from the text of PDF page 2.
+
+Helpful Charts and Figures—TAFDC and EAEDC
+                 TAFDC Table of TAFDC Table of
+                    Need of        Need of
+ Household          Payment        Payment
+   Size            Standards      Standards
+                  (without Rent   (with Rent
+                   Allowance)     Allowance)
+       9              $1,738                 $1,778
+      10              $1,885                 $1,925
+      Add             +$153                  +$153
+ Last updated: 10/2026
