@@ -126,6 +126,7 @@ def case(request):
         "investment_limit": investment_limit,
         "income_limit": income_limits[joint],
         "income_limits": income_limits,
+        "eitc_parameters": sim.tax_benefit_system.parameters(year).gov.irs.credits.eitc,
         "agi": sim.calculate("adjusted_gross_income", year),
         "nj_eligible": sim.calculate("nj_eitc_income_eligible", year),
     }
@@ -137,18 +138,34 @@ def worksheet_1_investment_income(case):
     return case["interest"] + np.maximum(0, case["rental"] + case["passive"])
 
 
+def within_childless_table(case, limit):
+    # IRS Publication 596 requires both AGI and earned income (wages here)
+    # below the limit. IRC § 32(a)(2)(B) phases out on the greater amount.
+    income = np.maximum(case["agi"], case["wages"])
+    # Only the last $50 band can be short enough for its midpoint credit
+    # to round to zero. In that case the whole band is outside the table's
+    # positive-credit range.
+    width = limit % 50 or 50
+    rate = case["eitc_parameters"].phase_out.rate.calc(0)
+    if (width / 2) * rate < 0.5:
+        limit -= width
+    return income < limit
+
+
 def test_grid_preconditions(case):
-    """AGI is wages plus the three amounts, filing status follows the tax
-    unit's size, and no AGI falls between the completed phase-out the model
-    computes and the rounded Publication 596 income limit (for example,
-    21,426.99 against $21,430 in 2021), so the reference comparison tests
-    the investment income rule rather than that rounding."""
+    """Only wages count as earnings. AGI includes all three other amounts,
+    filing status follows the tax unit's size, and no AGI falls between the
+    computed phase-out end and the rounded Publication 596 income limit
+    (for example, 21,426.99 against $21,430 in 2021)."""
     year, joint = case["year"], case["joint"]
     expected = case["wages"] + case["interest"] + case["rental"] + case["passive"]
     np.testing.assert_allclose(case["agi"], expected)
+    np.testing.assert_allclose(
+        case["sim"].calculate("eitc_earned_income", year), case["wages"]
+    )
     is_joint = case["sim"].calculate("tax_unit_is_joint", year)
     assert np.all(is_joint == joint)
-    p = case["sim"].tax_benefit_system.parameters(year).gov.irs.credits.eitc
+    p = case["eitc_parameters"]
     completed_phase_out = (
         p.max.calc(0) / p.phase_out.rate.calc(0)
         + p.phase_out.start.calc(0)
@@ -161,7 +178,7 @@ def test_grid_preconditions(case):
 def test_matches_worksheet_1_reference(case):
     investment_income = worksheet_1_investment_income(case)
     passes_investment = investment_income <= case["investment_limit"]
-    under_income_limit = case["agi"] < case["income_limit"]
+    under_income_limit = within_childless_table(case, case["income_limit"])
     expected = under_income_limit & passes_investment
     np.testing.assert_array_equal(case["nj_eligible"], expected)
     # Guard against a vacuous pass. The grid has tax units under the income
@@ -177,13 +194,13 @@ def test_matches_worksheet_1_reference(case):
     ).any()
     assert (passes_investment & ~under_income_limit).any()
     single_limit, joint_limit = case["income_limits"]
-    between = (case["agi"] >= single_limit) & (case["agi"] < joint_limit)
+    between = (case["agi"] >= single_limit) & within_childless_table(case, joint_limit)
     assert (passes_investment & between).any()
 
 
 def test_agrees_with_federal_investment_income_test(case):
     federal = case["sim"].calculate("eitc_investment_income_eligible", case["year"])
-    under_income_limit = case["agi"] < case["income_limit"]
+    under_income_limit = within_childless_table(case, case["income_limit"])
     np.testing.assert_array_equal(
         case["nj_eligible"][under_income_limit], federal[under_income_limit]
     )
