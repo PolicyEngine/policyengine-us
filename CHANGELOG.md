@@ -1,3 +1,17 @@
+## [2.224.29] - 2026-12-14
+
+### Changed
+
+- Update CPI-U and CPI-W through November 2026, rebase CPI-W projections and use the published 2025 medical care CPI-U average.
+
+
+## [2.224.28] - 2026-12-14
+
+### Changed
+
+- A Medicaid long-term care test reuses a simulation of the same size, ready for Core to refuse resizing a simulation that holds inputs.
+
+
 ## [2.224.27] - 2026-12-14
 
 ### Fixed

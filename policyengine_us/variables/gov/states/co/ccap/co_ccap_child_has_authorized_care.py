@@ -10,7 +10,11 @@ class co_ccap_child_has_authorized_care(Variable):
         "between application and redetermination. An authorization selects "
         "continuation unless the unit reports an application or redetermination "
         "for that month. Stop reporting the authorization when the county "
-        "terminates it during the eligibility period under section 3.114(A)."
+        "terminates it during the eligibility period under section 3.114(A). "
+        "Without an active authorization the model defaults to a new application. "
+        "For each month the case is closed, report no active authorizations and "
+        "set co_ccap_is_in_entry_process and co_ccap_is_in_re_determination_process "
+        "to false."
     )
     reference = (
         # 8 CCR 1403-1 3.114(A), (B)(1) and 3.132(A), PDF pages 60-61, 125

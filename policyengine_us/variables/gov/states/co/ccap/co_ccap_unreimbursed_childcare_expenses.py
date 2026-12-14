@@ -35,11 +35,3 @@ def co_ccap_covered_charges(spm_unit, period):
     person = spm_unit.members
     childcare = person("co_ccap_childcare_charges", period)
     return spm_unit.sum(co_ccap_eligible_charges(person, period, childcare))
-
-
-def co_ccap_subsidy_exceeds_covered_charges(spm_unit, period):
-    subsidy = spm_unit("co_ccap_subsidy", period)
-    if not np.any(subsidy > 0):
-        return spm_unit.filled_array(False)
-    covered = co_ccap_covered_charges(spm_unit, period).astype(subsidy.dtype)
-    return (subsidy > covered) & ~np.isclose(subsidy, covered, rtol=1e-7, atol=0)

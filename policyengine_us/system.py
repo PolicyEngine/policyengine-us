@@ -50,7 +50,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from .tools.default_uprating import add_default_uprating
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
-from .tools.childcare_inputs import install_childcare_input_tracking
 from .tools.social_security_inputs import (
     SOCIAL_SECURITY_COMPONENTS,
     holds_dataset_inputs,
@@ -134,7 +133,6 @@ install_ltss_home_share_sync()
 install_ltss_input_sync()
 install_ltss_mn_input_hooks()
 install_part_d_lis_payment_allocation_tracking()
-install_childcare_input_tracking()
 
 COUNTRY_DIR = Path(__file__).parent
 
@@ -1356,7 +1354,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     # than the one it was handed or one this system put in place itself
     # (``own_installed_tree``); ``SharedParameterPolicy`` leaves that to it.
     owns_installed_tree = True
-    _track_childcare_inputs = True
     auto_carry_over_input_variables = True
     basic_inputs = [
         "state_name",

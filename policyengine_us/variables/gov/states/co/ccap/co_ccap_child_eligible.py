@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.co.ccap.entry.co_ccap_is_in_entry_process import (
-    co_ccap_review_flags,
-)
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
@@ -13,7 +10,8 @@ class co_ccap_child_eligible(Variable):
     label = "Child eligibility for Colorado Child Care Assistance Program"
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=17",
-        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=35",
+        # 8 CCR 1403-1 3.103(MM), 3.111(F) and 3.114(B)(1), PDF pages 8, 34-35, 61
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=8",
         "https://spl.cde.state.co.us/artemis/huserials/hu62510internet/hu62510202527internet.pdf#page=23",
     )
     definition_period = MONTH
@@ -39,10 +37,10 @@ class co_ccap_child_eligible(Variable):
         spm_unit = person.spm_unit.reference_entity
         authorized = person("co_ccap_child_has_authorized_care", period)
         has_authorization = spm_unit.any(authorized)
-        entry, redetermination = co_ccap_review_flags(
-            spm_unit, period, has_authorization
-        )
+        entry = spm_unit("co_ccap_is_in_entry_process", period)
+        redetermination = spm_unit("co_ccap_is_in_re_determination_process", period)
         ongoing = spm_unit.project(~(entry | redetermination) & has_authorization)
-        # Counties check age-outs at redetermination. The model uses the
-        # supplied annual age at application or review.
-        return where(ongoing, authorized, age_eligible & in_custody)
+        # Age-outs wait until redetermination. An authorization can override
+        # inferred dependency, but custody still applies on the days of care.
+        continuing = authorized & (custody != custody.possible_values.NOT_IN_CUSTODY)
+        return where(ongoing, continuing, age_eligible & in_custody)

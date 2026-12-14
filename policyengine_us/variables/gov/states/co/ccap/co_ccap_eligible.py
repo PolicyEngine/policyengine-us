@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.co.ccap.entry.co_ccap_is_in_entry_process import (
-    co_ccap_review_flags,
-)
 
 
 class co_ccap_eligible(Variable):
@@ -21,10 +18,11 @@ class co_ccap_eligible(Variable):
         authorized_care = spm_unit.any(
             spm_unit.members("co_ccap_child_has_authorized_care", period)
         )
-        in_entry_process, in_re_determination_process = co_ccap_review_flags(
-            spm_unit, period, authorized_care
-        )
+        in_entry_process = spm_unit("co_ccap_is_in_entry_process", period)
         entry_eligible = spm_unit("co_ccap_entry_eligible", period)
+        in_re_determination_process = spm_unit(
+            "co_ccap_is_in_re_determination_process", period
+        )
         re_determination_eligible = spm_unit(
             "co_ccap_re_determination_eligible", period
         )

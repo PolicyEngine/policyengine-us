@@ -371,3 +371,79 @@
       2026-11: 1_000
       # No review is reported in December. Both authorizations pay again.
       2026-12: 2_000
+
+- name: An eligible-only bill puts a court-supervised 18-year-old in care without reported hours
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income: 30_000}
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        co_ccap_aggregate_childcare_for_eligible_children: true
+    households:
+      home: {members: [parent, teen], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    # One child in care. The fee drops cents from
+    # 1% of $2,500 + 14% of ($2,500 - $1,762.50) = $128.25.
+    # The payment is $12,000 / 12 - $128.
+    co_ccap_subsidy: 872
+    co_ccap_childcare_charges: [0, 1_000]
+    co_ccap_child_in_care: [false, true]
+    co_ccap_parent_fee: 128
+
+- name: Continuing care respects reported noncustody even with an active authorization
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child:
+        age: 3
+        is_tax_unit_dependent: false
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true, 2026-10: true}
+        co_ccap_child_custody_status: {2026-10: NOT_IN_CUSTODY}
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # An authorization overrides the tax dependency proxy in September.
+      2026-09: 1_000
+      # Section 3.103(MM) requires custody on the days of care.
+      2026-10: 0
+
+- name: Ending the last authorization defaults to a new application unless both review flags are false
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true}
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: {2026-11: false}
+        co_ccap_is_in_re_determination_process: {2026-11: false}
+        co_ccap_parent_fee: {2026-09: 0, 2026-10: 0, 2026-11: 0}
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    co_ccap_is_in_entry_process: {2026-09: false, 2026-10: true, 2026-11: false}
+    co_ccap_subsidy:
+      # September continues care. October's default application also qualifies.
+      2026-09: 1_000
+      2026-10: 1_000
+      # November represents a closed case.
+      2026-11: 0
