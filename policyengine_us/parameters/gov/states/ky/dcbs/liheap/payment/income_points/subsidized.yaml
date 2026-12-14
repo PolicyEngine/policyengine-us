@@ -1,7 +1,9 @@
 description: Kentucky provides these income points by monthly income band to households in subsidized housing under the Low Income Home Energy Assistance Program.
-# Both points sheets give the lowest band the most points. Assisted
-# households receive a reduced share of their own band's benefit under
-# 921 KAR 4:116 Section 4(1)(c) and (e).
+# Both points sheets give the lowest band the most points. 921 KAR 4:116
+# Section 4(1)(c) gives the lowest incomes the highest benefits, and Section
+# 4(1)(e) lowers assisted households' benefits without setting the share or
+# which band's award it applies to. The model applies the workbooks' 30% rate
+# to the household's own band. Agency payments under this pairing are unconfirmed.
 brackets:
   - threshold:
       2024-10-01: 0

@@ -8154,8 +8154,8 @@ candidates:
     url: https://liheapch.acf.gov/docs/2026/benefits-matricies/KY_BenefitMatrix_Heat-Cool_2026.xlsx
   readings:
     statute: Section 1(15) covers heating and cooling. Section 4(1)(c) gives households with the lowest income and
-      highest fuel cost the highest benefits. Section 4(1)(e) lowers assisted households' benefits while preserving
-      that priority. Apply the points sheets' 4, 3, 2 and 1 points as income rises.
+      highest fuel cost the highest benefits. Section 4(1)(e) lowers assisted households' benefits but sets neither
+      the share nor which band's award it applies to. Apply the points sheets' 4, 3, 2 and 1 points as income rises.
     other: Both workbooks reverse the rows in the assisted housing formulas. The lowest band gets 30% of the
       highest band's award and vice versa, so assistance rises with income.
   example: For one public housing tenant in the lowest band, the FY2026 cooling formula uses 30% of $134, rounded
@@ -8174,8 +8174,10 @@ candidates:
     The regulation governs over the reversed workbook references because it sets the income priority for both
     seasons. The plans support that priority. The $100 and $200 cooling limits in Section 4(3)(c)2.a are ceilings
     and do not require higher payments at higher incomes. PE-US uses the workbooks for the point values and
-    rounding. It rounds the same band's award up to whole dollars, then rounds 30% of that amount up.
-    FY2027 carries forward the FY2026 points as an estimate pending issue #11659.
+    rounding. It rounds the same band's award up to whole dollars, then rounds 30% of that amount up. Applying the
+    30% rate to the household's own band is the model's reading; no source shows agency payments under it.
+    FY2027 carries forward the FY2026 points as an estimate pending issue #11659, and years before FY2025 reuse
+    them as estimates.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
