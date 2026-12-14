@@ -581,6 +581,48 @@
     reduced_price_school_meals: 0
     is_approved_for_free_or_reduced_price_school_meals: false
 
+- name: A supplied reduced-price meal value leaves meal approval as on main.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [child]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        snap: 0
+        reduced_price_school_meals: 0
+        receives_tanf:
+          2025-01: false
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: true
+          2025-11: true
+          2025-12: true
+    households:
+      household:
+        members: [child]
+        state_code: GA
+  output:
+    school_meal_categorical_eligibility_months: 3
+    # 1,078.20 * 3 / 12: before October the tier is reduced-price.
+    free_school_meals: 269.55
+    # 952.20 + 3 / 12 * (1,078.20 - 952.20)
+    school_meal_net_subsidy: 983.70
+    # Free meals exceed zero wherever main's do, so approval holds, as on
+    # main.
+    is_approved_for_free_or_reduced_price_school_meals: true
+
 - name: Supplied months take precedence over a supplied categorical eligibility.
   period: 2025
   absolute_error_margin: 0.01

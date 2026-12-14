@@ -28,6 +28,7 @@ changes take effect only from a later year.
 """
 
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -37,7 +38,7 @@ from policyengine_core.reforms import Reform
 from policyengine_us import CountryTaxBenefitSystem, Simulation
 from policyengine_us.model_api import Enum, Person, SPMUnit, Variable
 from policyengine_us.system import system
-from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.tools.general import MODEL_VARIABLES_DIR, reform_changed_variable
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
 )
@@ -662,6 +663,13 @@ class OneVariableSystem:
 
     def get_variable(self, name):
         return self.variable
+
+
+def test_the_check_reads_the_model_variables_directory():
+    # The check reads the package's variables directory, since a system that
+    # Core builds as a Reform has none of its own. It must be the one the
+    # model loads its variables from.
+    assert MODEL_VARIABLES_DIR == Path(system.variables_dir).resolve()
 
 
 def test_a_variable_without_a_model_file_counts_as_changed():
