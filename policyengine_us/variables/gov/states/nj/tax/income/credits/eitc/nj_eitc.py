@@ -24,7 +24,7 @@ class nj_eitc(Variable):
         #     Note: this implies that they have no children.
 
         # Otherwise, return 0.
-        # Worksheet reference: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=43
+        # Worksheet reference: https://www.state.nj.us/treasury/taxation/pdf/current/1040i.pdf#page=44
         federal_eitc_eligible_assuming_meets_income_test = tax_unit(
             "eitc_eligible", period
         )
