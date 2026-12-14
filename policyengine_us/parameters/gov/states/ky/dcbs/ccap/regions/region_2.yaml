@@ -7,6 +7,7 @@ values:
     - CARROLL_COUNTY_KY
     - CASEY_COUNTY_KY
     - CLINTON_COUNTY_KY
+    - CUMBERLAND_COUNTY_KY  # DCC-300 (R.10/22), row 29
     - ESTILL_COUNTY_KY
     - GALLATIN_COUNTY_KY
     - GARRARD_COUNTY_KY
@@ -29,7 +30,6 @@ values:
     - TRIMBLE_COUNTY_KY
     - WAYNE_COUNTY_KY
     - WOODFORD_COUNTY_KY
-    # - CUMBERLAND_COUNTY_KY  # Cumberland County not in PolicyEngine county_enum at the moment
 
 metadata:
   unit: list
