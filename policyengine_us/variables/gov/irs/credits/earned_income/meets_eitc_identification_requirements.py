@@ -8,12 +8,12 @@ class meets_eitc_identification_requirements(Variable):
     label = "Person meets EITC identification requirements"
     reference = (
         # IRC 32(c)(1)(E) specifies filer and spouse needs a taxpayer identification number.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_E",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-E",
         # IRC 32(c)(3)(D)(i) specifies qualifying children need a taxpayer identification number.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_3_D_i",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-3-D-i",
         # IRC 32(m) defines a taxpayer identification number as a SSN,
         # except for those listed in sections II and III of SSA 205(c)(2)(B)(i).
-        "https://www.law.cornell.edu/uscode/text/26/32#m",
+        "https://uscode.house.gov/us/usc/t26/s32/#m",
         # SSA 205(c)(2)(B)(i) defines SSNs used for benefits.
         "https://www.ssa.gov/OP_Home/ssact/title02/0205.htm",
     )

@@ -67,3 +67,78 @@
     # rate is 0 (the 2021 rate does not apply backward), so 0 x $3,000 = $0.
     or_tax_before_credits_in_prior_year: 3_000
     or_kicker: 0
+
+# 2017 Publication OR-40-FY, p. 18, line 36 example: Olivia had 2016 tax
+# liability of $3,000 and no credit for taxes paid to another state.
+- name: In 2017, OR returns 5.6 percent of prior year (2016) tax as a kicker
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    or_tax_before_credits_in_prior_year: 3_000
+  output:
+    # $3,000 x 0.056 = $168
+    or_kicker: 168
+
+# Same example: Hudson and Olivia, who each filed single 2016 returns, marry
+# and file a joint 2017 return. The joint credit is the sum of their separate
+# credits. The couple's combined prior-year amount is Hudson's $8,000 liability
+# less his $500 other-state credit, plus Olivia's $3,000: $10,500.
+- name: In 2017, the joint kicker example from Publication OR-40-FY
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hudson:
+        age: 40
+      olivia:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [hudson, olivia]
+        or_tax_before_credits_in_prior_year: 10_500
+    marital_units:
+      marital_unit:
+        members: [hudson, olivia]
+    households:
+      household:
+        members: [hudson, olivia]
+        state_code: OR
+  output:
+    filing_status: JOINT
+    # ($8,000 - $500) x 0.056 + $3,000 x 0.056 = $420 + $168 = $588
+    or_kicker: 588
+
+# 2015 Oregon Income Tax Full-year Resident Forms and Instructions
+# (150-101-043), pp. 21-22 example: Cortney and Orlando filed a joint 2014
+# return with $7,500 of tax liability and no other-state credit. They divorced
+# in February 2015, so Cortney's 2015 surplus credit is prorated by her 60%
+# share of their 2014 AGI. The $4,500 input is that prorated share; Cortney
+# then claims it on her 2015 joint return with Justin.
+- name: In 2015, OR returns 5.6 percent of prior year (2014) tax as a kicker
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    or_tax_before_credits_in_prior_year: 4_500
+  output:
+    # $7,500 x 0.60 = $4,500; $4,500 x 0.056 = $252
+    or_kicker: 252
+
+- name: In 2016, the 2015 kicker rate does not carry forward
+  period: 2016
+  input:
+    state_code: OR
+    or_tax_before_credits_in_prior_year: 1_000
+  output:
+    # The 2016 Publication OR-40-FY has no surplus credit line, so 0 x $1,000 = $0.
+    or_kicker: 0
+
+- name: In 2018, the 2017 kicker rate does not carry forward
+  period: 2018
+  input:
+    state_code: OR
+    or_tax_before_credits_in_prior_year: 1_000
+  output:
+    # Kicker rate is 0 in 2018 (even year), so 0 x $1,000 = $0.
+    or_kicker: 0

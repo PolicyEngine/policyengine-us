@@ -22,8 +22,8 @@ class educator_expense(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/62#a_2_D",
-        "https://www.law.cornell.edu/uscode/text/26/62#d_1",
+        "https://uscode.house.gov/us/usc/t26/s62/#a-2-D",
+        "https://uscode.house.gov/us/usc/t26/s62/#d-1",
         # Pub. L. 119-111, division B, section 1 (140 Stat. 1049).
         "https://www.govinfo.gov/content/pkg/PLAW-119publ111/html/PLAW-119publ111.htm",
     )

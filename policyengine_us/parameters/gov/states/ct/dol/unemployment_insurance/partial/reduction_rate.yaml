@@ -1,0 +1,19 @@
+description: Connecticut reduces the weekly benefit amount by this share of weekly earnings for a week of partial unemployment under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-229: the benefit rate is "reduced by an amount equal to two-thirds,
+  # rounded to the next higher whole dollar, of the total remuneration, rounded
+  # to the nearest whole dollar". The value is two-thirds (2/3) at double
+  # precision. Two-thirds with rounding up since P.A. 83-547. July 1, 1994,
+  # the effective date of the section's latest amendment (P.A. 94-116) and of
+  # the two-quarter benefit rate formula, starts this parameter series; it is
+  # not the date of the rule.
+  1994-07-01: 0.6666666666666666
+
+metadata:
+  unit: /1
+  period: year
+  label: Connecticut UI partial benefit earnings reduction rate
+  reference:
+    - title: Conn. Gen. Stat. § 31-229
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-229
