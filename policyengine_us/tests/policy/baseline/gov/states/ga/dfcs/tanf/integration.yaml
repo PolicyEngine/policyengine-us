@@ -585,7 +585,7 @@
     ga_tanf_eligible: false
     ga_tanf: 0
 
-- name: Case 18, recipient with the same child support keeps the full grant.
+- name: Case 18, recipient with the same child support has the amount above the Gap budgeted.
   period: 2025-01
   input:
     people:
@@ -606,15 +606,21 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Section 1645: the state collects a recipient's child support, so it
-    # is not in the budget
+    # Section 1645: a recipient's child support up to the Gap is a Gap
+    # payment and stays out of the budget; the amount above the Gap is
+    # budgeted
     ga_tanf_countable_income: 0
     ga_tanf_standard_of_need: 424
+    # Gap: 424 - 280 - 0 = 144
+    # Budgeted child support: 450 - 144 = 306
+    ga_tanf_countable_child_support: 306
+    # Gross: 306 <= 784
+    # Net: 306 < Standard of Need (424)
     ga_tanf_income_eligible: true
     ga_tanf_eligible: true
     ga_tanf_family_maximum: 280
-    ga_tanf: 280
-    # Benefit = MIN(424 - 0, 280) = 280
+    ga_tanf: 118
+    # Benefit = MIN(424 - 306, 280) = MIN(118, 280) = 118
 
 - name: Case 19, military retirement counts while interest and a student child's wages do not.
   period: 2025-01
