@@ -121,6 +121,7 @@
 - name: Net countable income of $200.50 rounds up to $201.
   period: 2025-01
   input:
+    state_code: GA
     ga_tanf_eligible: true
     ga_tanf_standard_of_need: 356
     ga_tanf_countable_income: 200.5
@@ -132,6 +133,7 @@
 - name: Net countable income of $200.49 rounds down to $200.
   period: 2025-01
   input:
+    state_code: GA
     ga_tanf_eligible: true
     ga_tanf_standard_of_need: 356
     ga_tanf_countable_income: 200.49
