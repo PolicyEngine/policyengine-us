@@ -12,6 +12,8 @@ metadata:
       href: https://www.tn.gov/content/dam/tn/human-services/documents/Current%20state%20rate%20and%20QRIS%20bonus%20table.pdf
     - title: TDHS Child Care Certificate Program Provider Weekly Reimbursement Rates, State Rate column, Group Homes (effective January 1, 2026)
       href: https://www.tn.gov/content/dam/tn/human-services/documents/Reimbursement_Rate_Chart_1.1.26.pdf
+    - title: TDHS Child Care Certificate Program Provider Weekly Reimbursement Rates, State Rate column, Group Homes (effective October 1, 2026)
+      href: https://www.tn.gov/content/dam/tn/human-services/documents/Reimbursement_Rate_Chart.pdf#page=1
 
 # SCHOOL_OUT rates are transcribed for completeness but are currently
 # unreachable: the model has no school-calendar input, so
@@ -19,22 +21,32 @@ metadata:
 TOP_TIER:
   INFANT:
     2024-10-01: 215
+    2026-10-01: 215
   TODDLER:
     2024-10-01: 200
+    2026-10-01: 200
   PRESCHOOL:
     2024-10-01: 184
+    2026-10-01: 193
   SCHOOL_IN:
     2024-10-01: 101
+    2026-10-01: 101
   SCHOOL_OUT:
     2024-10-01: 135
+    2026-10-01: 150
 LOWER_TIER:
   INFANT:
     2024-10-01: 143
+    2026-10-01: 150
   TODDLER:
     2024-10-01: 140
+    2026-10-01: 150
   PRESCHOOL:
     2024-10-01: 133
+    2026-10-01: 148
   SCHOOL_IN:
     2024-10-01: 75
+    2026-10-01: 75
   SCHOOL_OUT:
     2024-10-01: 100
+    2026-10-01: 130

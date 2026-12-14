@@ -157,7 +157,7 @@ metadata:
   propagate_metadata_to_children: true
   reference:
     - title: 26 U.S. Code § 63(c) - Standard deduction
-      href: https://www.law.cornell.edu/uscode/text/26/63#c
+      href: https://uscode.house.gov/us/usc/t26/s63/#c
     - title: 2027 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=13
     - title: 2026 IRS data release
