@@ -14,10 +14,12 @@ class az_tanf_fpg_baseline(Variable):
         # Arizona uses 1992 FPG values for payment standard calculations
         instant_str = "1992-01-01"
         household_size = spm_unit("spm_unit_size", period)
-        state_group = spm_unit.household("state_group_str", period)
 
+        # Arizona is in the contiguous states group. The formula runs for
+        # every unit in the simulation, and the Guam, Puerto Rico and Virgin
+        # Islands groups have no 1992 guideline to look up.
         p_fpg = parameters(instant_str).gov.hhs.fpg
-        p1 = p_fpg.first_person[state_group]
-        pn = p_fpg.additional_person[state_group]
+        p1 = p_fpg.first_person.CONTIGUOUS_US
+        pn = p_fpg.additional_person.CONTIGUOUS_US
 
         return p1 + pn * (household_size - 1)
