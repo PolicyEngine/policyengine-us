@@ -234,8 +234,8 @@ def test_state_frozen_switch_sets_only_when_the_exception_applies(year):
     )
 
 
-def nj_units(rows, marital_eligible):
-    """One-person New Jersey units with federal EITC results as inputs."""
+def nj_units(rows, marital_eligible, period):
+    """One row per New Jersey unit, with an identified, nonstudent filer."""
     (
         status,
         decree,
@@ -249,18 +249,27 @@ def nj_units(rows, marital_eligible):
     ) = map(np.asarray, zip(*rows))
     marital = np.asarray(marital_eligible, dtype=bool)
     eligible = other_federal.astype(bool) & marital
+    p = FEDERAL_EITC(period)
+    age_limits = p.eligibility.age
+    maximum = p.max.calc(child_count)
+    allowable = np.minimum(phased_in, np.maximum(0, maximum - reduction))
     zeros = np.zeros(len(rows))
     no_one = np.zeros(len(rows), dtype=bool)
     values = {
         "filing_status": status.view(FilingStatuses),
         "eitc_marital_eligible": marital,
         "eitc_child_count": child_count,
+        "filer_meets_eitc_identification_requirements": np.ones(len(rows), dtype=bool),
+        "eitc_childless_age_eligible": (age >= age_limits.min)
+        & (age <= age_limits.max),
         "nj_eitc_income_eligible": income_eligible.astype(bool),
         "eitc_eligible": eligible,
+        "eitc_maximum": maximum,
+        "eitc_phase_in_rate": p.phase_in_rate.calc(child_count),
         "eitc_phased_in": phased_in,
         "eitc_reduction": reduction,
         "takes_up_eitc": takes_up.astype(bool),
-        "eitc": np.maximum(phased_in - reduction, 0) * eligible * takes_up,
+        "eitc": allowable * eligible * takes_up,
         "foreign_earned_income_exclusion": zeros,
         "section_911_excluded_income": zeros,
         **{variable: zeros for variable in SECTION_911_LEAF_INPUTS},
@@ -270,6 +279,8 @@ def nj_units(rows, marital_eligible):
     }
     person_values = {
         "age": age,
+        # The single proxy row carries the unit's answer to any(qualifying child).
+        "is_eitc_qualifying_child": child_count > 0,
         "is_tax_unit_head_or_spouse": np.ones(len(rows), dtype=bool),
         "is_tax_unit_dependent": no_one,
         "is_separated_under_decree": decree.astype(bool),
@@ -278,8 +289,8 @@ def nj_units(rows, marital_eligible):
 
 
 def nj_eitc_for(rows, marital_eligible, year):
-    units = nj_units(rows, marital_eligible)
     period = f"{year}-01-01"
+    units = nj_units(rows, marital_eligible, period)
     for variable in (nj_eitc_separate_filer_eligible, nj_childless_eitc_age_eligible):
         units.values[variable.__name__] = variable.formula(units, period, parameters)
     return nj_eitc.formula(units, period, parameters)
