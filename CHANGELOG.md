@@ -1,3 +1,10 @@
+## [2.224.32] - 2026-12-14
+
+### Changed
+
+- Update policyengine-core to 3.49.8.
+
+
 ## [2.224.31] - 2026-12-14
 
 ### Fixed
