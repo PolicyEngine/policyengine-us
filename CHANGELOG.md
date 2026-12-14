@@ -1,3 +1,10 @@
+## [2.224.25] - 2026-12-14
+
+### Changed
+
+- Test the employer-size edges of the Delaware and Maine paid leave contributions.
+
+
 ## [2.224.24] - 2026-12-13
 
 ### Fixed
