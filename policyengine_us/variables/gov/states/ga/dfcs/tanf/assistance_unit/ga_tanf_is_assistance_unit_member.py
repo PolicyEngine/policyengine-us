@@ -21,7 +21,7 @@ class ga_tanf_is_assistance_unit_member(Variable):
         # anyone who does not meet the citizenship requirement. Section 1305
         # keeps out a dependent child past the age limit.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        meets_citizenship = person("is_citizen_or_legal_immigrant", period.this_year)
+        meets_citizenship = person("ga_tanf_immigration_status_eligible_person", period)
         is_child = person("ga_tanf_is_child", period)
         meets_age = person("ga_tanf_child_age_eligible", period)
         is_pregnant = person("current_pregnancies", period.this_year) > 0

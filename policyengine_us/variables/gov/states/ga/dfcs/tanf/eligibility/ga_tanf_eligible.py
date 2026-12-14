@@ -23,7 +23,7 @@ class ga_tanf_eligible(Variable):
         # for the caretaker, so the test looks at every child in the home
         # who meets the citizenship requirement.
         meets_age = person("ga_tanf_child_age_eligible", period)
-        meets_citizenship = person("is_citizen_or_legal_immigrant", period.this_year)
+        meets_citizenship = person("ga_tanf_immigration_status_eligible_person", period)
         # HB 129 allows pregnancy alone to establish a case from July 2023.
         # The unborn child count applies that date and the Section 1205
         # rules for an ineligible pregnant head of household.
