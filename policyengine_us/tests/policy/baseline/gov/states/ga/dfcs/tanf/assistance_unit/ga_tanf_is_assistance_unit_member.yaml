@@ -223,3 +223,28 @@
     ga_tanf_ineligible_member_allocation: [0, 0]
     ga_tanf_countable_income: [0, 0]
     ga_tanf: [235, 235]
+
+- name: Case 10, reporting twins by count alone excludes the spouse with no dependent children.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 28
+        current_pregnancies: 2
+      person2:
+        age: 30
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false]
+    ga_tanf_unborn_children_in_unit: 2
+    ga_tanf_assistance_unit_size: 3
+    ga_tanf: 280  # Family maximum for the mother and twins.

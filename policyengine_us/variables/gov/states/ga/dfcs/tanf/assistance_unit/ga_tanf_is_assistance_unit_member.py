@@ -30,7 +30,7 @@ class ga_tanf_is_assistance_unit_member(Variable):
             # has no dependent children in the unit. Section 1630 budgets his
             # income. The spouse is the other person in a two-person marital
             # unit.
-            is_pregnant = person("is_pregnant", period.this_year)
+            is_pregnant = person("current_pregnancies", period.this_year) > 0
             marital_unit = person.marital_unit
             spouse_is_pregnant = (
                 (marital_unit.nb_persons() == 2)
