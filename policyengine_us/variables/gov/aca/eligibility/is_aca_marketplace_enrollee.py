@@ -8,28 +8,36 @@ class is_aca_marketplace_enrollee(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/45/155.305#a",
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
         # The credit's plans are those enrolled in through an Exchange
         # established by a State (36B(c)(2)(A)); "State" means the 50 States
         # and the District of Columbia (42 U.S.C. 18024(d)).
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_2_A",
-        "https://www.law.cornell.edu/uscode/text/42/18024#d",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-2-A",
+        "https://uscode.house.gov/us/usc/t42/s18024/#d",
     )
     documentation = (
-        "Whether a person is enrolled in a Marketplace plan: the TIN, "
-        "immigration-status, other-minimum-essential-coverage and Medicaid "
-        "coverage-gap conditions of pays_aca_premium, without its premium "
-        "condition, outside Puerto Rico, Guam and the Virgin Islands, which "
-        "have no Exchange. A supplied pays_aca_premium of true still marks an "
-        "enrollee there, as it does for every other condition; the credit "
-        "stays 0, because the territories' infinite income fraction fails "
-        "the income test. A child beyond the three oldest is enrolled but pays no "
-        "age-rated premium (45 CFR 147.102(c)(1)); pays_aca_premium is this "
+        "Whether a person meets the model's Marketplace enrollment conditions. "
+        "These include the TIN, immigration-status, other-minimum-essential-"
+        "coverage and Medicaid coverage-gap conditions of pays_aca_premium, "
+        "without its premium condition, outside Puerto Rico, Guam and the "
+        "Virgin Islands, which have no Exchange. A supplied pays_aca_premium "
+        "of true still marks an enrollee there, as it does for every other "
+        "condition. The credit stays 0 because the territories' infinite "
+        "income fraction fails the income test. A child beyond the three "
+        "oldest counts as an enrollee without an age-rated premium "
+        "(45 CFR 147.102(c)(1)). pays_aca_premium is this "
         "variable restricted to those who pay one. So a supplied "
-        "pays_aca_premium of true also marks an enrollee."
+        "pays_aca_premium of true also marks an enrollee. This flag applies "
+        "regardless of Marketplace take-up. The tax unit's modeled enrollment "
+        "(enrolls_in_aca_marketplace) applies take-up and gates the calculated "
+        "selected-plan premium used by used_aca_ptc."
     )
 
     def formula(person, period, parameters):
+        if has_input_for_period(person.simulation, "pays_aca_premium", period):
+            supplied_pays = person("pays_aca_premium", period)
+            if period.start.year == 2014 or supplied_pays.all():
+                return supplied_pays
         immigration_eligible = person("is_aca_ptc_immigration_status_eligible", period)
         taxpayer_has_tin = person.tax_unit("taxpayer_has_tin", period)
         is_status_eligible = taxpayer_has_tin & immigration_eligible

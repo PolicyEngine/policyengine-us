@@ -6,7 +6,7 @@ class mt_tanf_immigration_screen_date(Variable):
     entity = Person
     label = "Montana TANF immigration eligibility assessment date"
     documentation = (
-        "Date within the assessment month when the five-year wait is tested. "
+        "Date within the assessment month when immigration status is tested. "
         "If omitted, the screen uses the first day of the month."
     )
     definition_period = MONTH

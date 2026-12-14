@@ -7,7 +7,7 @@ class ak_atap_gross_income(Variable):
     label = "Alaska ATAP gross income"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/alaska/7-AAC-45.470"
+    reference = "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.470&secEnd=7.45.470"
     defined_for = StateCode.AK
 
     adds = ["tanf_gross_earned_income", "tanf_gross_unearned_income"]

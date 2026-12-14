@@ -161,3 +161,26 @@
     mt_tanf_payment_eligible_requirements: [false, true]
     mt_tanf_assistance_unit_size: 1
     mt_tanf_eligible: true
+
+- name: A recent entry limits the grant to the citizen child even with 40 quarters.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2025-01-01"
+        mt_tanf_qualifying_quarters: 40
+      child: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    # Only one year since entry. With no income the child receives
+    # 35% of the one-person 2023 guideline, $14,580 / 12 x 0.35.
+    mt_tanf: 425.25
+    mt_tanf_assistance_unit_size: 1

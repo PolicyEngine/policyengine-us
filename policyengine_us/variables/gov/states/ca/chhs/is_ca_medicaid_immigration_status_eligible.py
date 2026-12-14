@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class is_ca_medicaid_immigration_status_eligible(Variable):
     value_type = bool
     entity = Person
-    label = "Eligible for California Medi-Cal without satisfactory immigration status"
+    label = "Passes California's state-funded Medi-Cal immigration test"
     definition_period = YEAR
     reference = (
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=14007.8.&lawCode=WIC",

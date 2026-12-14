@@ -208,7 +208,7 @@
       spm_unit:
         members: [person1, person2]
         snap: 0
-        tanf: 6_900
+        mt_tanf: {2026-03: 575}
     households:
       household:
         members: [person1, person2]
@@ -342,7 +342,7 @@
       spm_unit:
         members: [person1, person2, person3]
         snap: 0
-        tanf: 6_900
+        mt_tanf: {2026-03: 575}
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -450,11 +450,11 @@
     tax_units:
       unit: {members: [parent, child]}
     spm_units:
-      unit: {members: [parent, child], tanf: 1200, snap: 0}
+      unit: {members: [parent, child], mt_tanf: {2026-03: 100}, snap: 0}
     households:
       unit: {members: [parent, child], state_code: MT}
   output:
-    # TANF is $1,200 > 0, and SNAP and SSI are zero. The child receives TANF.
+    # March TANF is $100 > 0, and SNAP and SSI are zero. The child receives TANF.
     # The parent has 1 < 5 qualified years but their income and resources
     # count for the child, so 2 of 2 members are covered.
     mt_liheap_categorical_eligibility: SSI_TANF
@@ -470,9 +470,185 @@
       family: {members: [parent, child]}
       outsider: {members: [outsider]}
     spm_units:
-      unit: {members: [parent, child, outsider], tanf: 1200, snap: 0}
+      unit: {members: [parent, child, outsider], mt_tanf: {2026-03: 100}, snap: 0}
     households:
       unit: {members: [parent, child, outsider], state_code: MT}
   output:
-    # $1,200 TANF > 0; SSI and SNAP are zero. Only 2 of 3 members are covered.
+    # $100 March TANF > 0; SSI and SNAP are zero. Only 2 of 3 members are covered.
+    mt_liheap_categorical_eligibility: NONE
+
+- name: A barred co-resident parent files separately from the TANF child.
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 30, ssi: 0}
+      child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 8, ssi: 0}
+      other_parent: {person_id: 3, age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [other_parent]}
+    spm_units:
+      unit:
+        members: [parent, child, other_parent]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 100}
+        snap: 0
+    households:
+      unit: {members: [parent, child, other_parent], state_code: MT}
+  output:
+    # TANF 201-1, pp. 1–2. Both parents' finances count for the October
+    # grant even though only one parent receives TANF. All 3 are covered.
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: A barred tax filer is outside the TANF child's filing unit when the child names another parent.
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 30, ssi: 0}
+      child: {person_id: 2, parent_1_id: 1, age: 8, ssi: 0}
+      filer: {person_id: 3, age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, ssi: 0}
+    tax_units:
+      parent: {members: [parent]}
+      filer: {members: [filer, child]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      filer: {members: [filer]}
+    spm_units:
+      unit:
+        members: [parent, child, filer]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 100}
+        snap: 0
+    households:
+      unit: {members: [parent, child, filer], state_code: MT}
+  output:
+    # The filer is neither a parent nor a parent's spouse. Only 2 of 3
+    # members are covered by the October TANF case.
+    mt_liheap_categorical_eligibility: NONE
+
+- name: January TANF alone does not qualify a November LIHEAP applicant.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 1, ssi: 0}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-01: 100, 2026-10: 0}
+        snap: 0
+    households:
+      unit: {members: [parent, child], state_code: MT}
+  output:
+    # LIHEAP section 3.11 uses October TANF ($0) for November.
+    mt_liheap_categorical_eligibility: NONE
+
+- name: SNAP uses each household's application month and SSI uses the preceding month.
+  period: 2026
+  input:
+    state_code: [MT, MT, MT]
+    age: [30, 30, 30]
+    mt_liheap_application_month: [10, 11, 11]
+    snap:
+      2026-10: [100, 100, 0]
+      2026-11: [0, 0, 0]
+    is_snap_excluded_member: [false, false, false]
+    ssi: [0, 0, 0]
+    receives_ssi:
+      2026-01: [false, false, true]
+      2026-10: [false, false, false]
+    mt_tanf: [0, 0, 0]
+  output:
+    # Only the October applicant receives SNAP in the application month.
+    # January SSI is too early for the November applicant.
+    mt_liheap_categorical_eligibility: [SNAP, NONE, NONE]
+
+- name: A separate filer who clears the wait in November cannot count toward October coverage.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 8, ssi: 0}
+      outsider:
+        age: 35
+        ssi: 0
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_qualified_status_date: "2021-11-01"
+        mt_tanf_qualifying_quarters: 40
+    tax_units:
+      family: {members: [parent, child]}
+      outsider: {members: [outsider]}
+    spm_units:
+      unit:
+        members: [parent, child, outsider]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 100}
+        snap: 0
+    households:
+      unit: {members: [parent, child, outsider], state_code: MT}
+  output:
+    # Only 2 of 3 members were in October's payment unit.
+    mt_liheap_categorical_eligibility: NONE
+
+- name: January uses SSI received in December of the previous year.
+  period: 2026
+  input:
+    state_code: MT
+    age: 30
+    mt_liheap_application_month: 1
+    ssi: {2025-12: 100, 2026: 0}
+    snap: 0
+    mt_tanf: {2025-12: 0}
+  output:
+    # December SSI covers the sole member in the month before application.
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: Both co-resident parents count for an SSI child even when they file separately.
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 30, ssi: 0}
+      child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 8, ssi: {2026-10: 100}}
+      other_parent: {person_id: 3, age: 35, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [other_parent]}
+    spm_units:
+      unit:
+        members: [parent, child, other_parent]
+        mt_liheap_application_month: 11
+        mt_tanf: 0
+        snap: 0
+    households:
+      unit: {members: [parent, child, other_parent], state_code: MT}
+  output:
+    # LIHEAP section 3.11, p. 33. SSA considers both parents' income
+    # for their minor child's October SSI payment.
+    mt_liheap_categorical_eligibility: SSI_TANF
+
+- name: An unrelated tax head outside the child's tax unit does not count as a parent without links.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 8, ssi: 0}
+      outsider: {age: 35, ssi: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      outsider: {members: [outsider]}
+    spm_units:
+      unit:
+        members: [parent, child, outsider]
+        mt_liheap_application_month: 11
+        mt_tanf: {2026-10: 100}
+        snap: 0
+    households:
+      unit: {members: [parent, child, outsider], state_code: MT}
+  output:
+    # Only the parent's and child's finances count for their grant.
+    # Filing a separate return alone gives the outsider no TANF relationship.
     mt_liheap_categorical_eligibility: NONE

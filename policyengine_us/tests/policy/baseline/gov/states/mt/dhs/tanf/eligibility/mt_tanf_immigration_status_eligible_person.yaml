@@ -27,23 +27,29 @@
   input:
     people:
       recent_lpr:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {2026: 1}
       lpr_at_limit:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {2026: 5}
       lpr_past_limit:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {2026: 6}
       lpr_default:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
       recent_refugee:
         immigration_status: {2026: REFUGEE}
         years_since_us_entry: {2026: 1}
       recent_conditional_entrant:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2026: CONDITIONAL_ENTRANT}
         years_since_us_entry: {2026: 1}
       recent_parolee:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2026: PAROLED_ONE_YEAR}
         years_since_us_entry: {2026: 1}
     households:
@@ -62,11 +68,12 @@
     # refugee exemption at 1 year, then 1 < 5 for each other barred status.
     mt_tanf_immigration_status_eligible_person: [false, true, true, true, true, false, false]
 
-- name: A recently admitted ordinary LPR was barred on the first Montana parameter date.
+- name: A recently admitted ordinary LPR is barred at the start of Montana's modeled status list.
   period: 2009-07
   input:
     people:
       applicant:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2009: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {2009: 1}
     households:
@@ -82,6 +89,7 @@
   input:
     people:
       applicant:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
         years_since_us_entry: {2024: 1}
     households:
@@ -104,10 +112,12 @@
         mt_tanf_qualified_status_date: {2024: "2023-11-01"}
         mt_tanf_continuous_presence_until_qualified: {2024: true}
       interrupted:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
         mt_tanf_us_entry_date: {2024: "1995-01-01"}
         mt_tanf_qualified_status_date: {2024: "2023-11-01"}
       cutoff:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}
         mt_tanf_us_entry_date: {2024: "1996-08-22"}
         mt_tanf_qualified_status_date: {2024: "2023-11-01"}
@@ -161,8 +171,8 @@
         state_code: MT
   output:
     # 1 < 5 years. The lawfully resident veteran and qualifying survivor
-    # are exempt. The adjusted refugee's seven-year window ends before
-    # February. Covered humanitarian parole survives TPS, ordinary parole
+    # are exempt. The adjusted refugee reports an exemption only in
+    # January. Covered humanitarian parole survives TPS, ordinary parole
     # waits five years, and the veteran flag alone establishes no exemption.
     mt_tanf_immigration_status_eligible_person:
       2026-01: [true, true, true, false, true, false]
@@ -174,6 +184,7 @@
     state_code: MT
     immigration_status: LEGAL_PERMANENT_RESIDENT
     years_since_us_entry: 8
+    mt_tanf_qualifying_quarters: 40
     mt_tanf_us_entry_date: "2018-01-01"
     mt_tanf_qualified_status_date: "2025-01-01"
   output:
@@ -185,24 +196,30 @@
   input:
     people:
       midmonth:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: LEGAL_PERMANENT_RESIDENT
         years_since_us_entry: 4.88
         mt_tanf_qualified_status_date: "2021-02-15"
       statutory_boundary:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: LEGAL_PERMANENT_RESIDENT
         mt_tanf_qualified_status_date: "2021-02-02"
       exactly_five_years:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: LEGAL_PERMANENT_RESIDENT
         mt_tanf_qualified_status_date: "2021-02-01"
       day_before_anniversary:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: LEGAL_PERMANENT_RESIDENT
         mt_tanf_qualified_status_date: "2021-02-15"
         mt_tanf_immigration_screen_date: {2026-02: "2026-02-14"}
       on_anniversary:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: LEGAL_PERMANENT_RESIDENT
         mt_tanf_qualified_status_date: "2021-02-15"
         mt_tanf_immigration_screen_date: {2026-02: "2026-02-15"}
       qualified_before_entry:
+        mt_tanf_qualifying_quarters: 40
         immigration_status: LEGAL_PERMANENT_RESIDENT
         mt_tanf_us_entry_date: "2021-03-01"
         mt_tanf_qualified_status_date: "2021-02-01"
@@ -226,3 +243,157 @@
       2026-01: [false, false, false, false, false, false]
       2026-02: [false, false, true, false, true, false]
       2026-03: [true, true, true, true, true, true]
+
+- name: Known entry bounds the five-year fallback when the qualification date is missing.
+  period: 2026-01
+  input:
+    people:
+      recent:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2025-01-01"
+        mt_tanf_qualifying_quarters: 40
+      anniversary:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2021-01-01"
+        mt_tanf_qualifying_quarters: 40
+      shorter_duration:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2020-01-01"
+        years_since_us_entry: 1
+        mt_tanf_qualifying_quarters: 40
+    households:
+      household: {members: [recent, anniversary, shorter_duration], state_code: MT}
+  output:
+    # January 1, 2026 is one year after the first entry and exactly five
+    # after the second. The last applicant reports only one qualified year.
+    mt_tanf_immigration_status_eligible_person: [false, true, false]
+
+- name: Permanent residents need 40 verified quarters after serving the wait.
+  period: 2026-01
+  input:
+    people:
+      below:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2020-01-01"
+        mt_tanf_qualifying_quarters: 39
+      at_limit:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2020-01-01"
+        mt_tanf_qualifying_quarters: 40
+      above:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2020-01-01"
+        mt_tanf_qualifying_quarters: 41
+      unreported:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2020-01-01"
+    households:
+      household: {members: [below, at_limit, above, unreported], state_code: MT}
+  output:
+    # TANF 301-2, pp. 5, 9–10. All entered six years ago. 40 and 41 meet
+    # the threshold after allowable family credits and exclusions. An
+    # unreported count defaults to 40.
+    mt_tanf_immigration_status_eligible_person: [false, true, true, true]
+
+- name: Lawful COFA residents qualify starting on the enactment date.
+  period: 2024-03
+  input:
+    people:
+      before:
+        immigration_status: {2024: COFA_RESIDENT}
+        years_since_us_entry: {2024: 1}
+        mt_tanf_immigration_screen_date: {2024-03: "2024-03-08"}
+      on_date:
+        immigration_status: {2024: COFA_RESIDENT}
+        years_since_us_entry: {2024: 1}
+        mt_tanf_immigration_screen_date: {2024-03: "2024-03-09"}
+      later_arrival:
+        immigration_status: {2024: COFA_RESIDENT}
+        mt_tanf_us_entry_date: {2024: "2024-03-10"}
+        mt_tanf_immigration_screen_date: {2024-03: "2024-03-09"}
+    households:
+      household: {members: [before, on_date, later_arrival], state_code: {2024: MT}}
+  output:
+    # Public Law 118-42 took effect March 9, 2024, with no five-year wait.
+    # The third applicant does not reside in the U.S. until March 10.
+    mt_tanf_immigration_status_eligible_person: [false, true, false]
+
+- name: COFA residence, verified battered status and trafficking documentation have distinct rules.
+  period: 2026-10
+  input:
+    people:
+      resident:
+        immigration_status: {2026: COFA_RESIDENT}
+        years_since_us_entry: {2026: 1}
+      qualified:
+        immigration_status: {2026: QUALIFIED_BATTERED_NONCITIZEN}
+        years_since_us_entry: {2026: 6}
+        mt_tanf_qualifying_quarters: {2026-10: 40}
+      waiting:
+        immigration_status: {2026: QUALIFIED_BATTERED_NONCITIZEN}
+        years_since_us_entry: {2026: 1}
+        mt_tanf_qualifying_quarters: {2026-10: 40}
+      short_quarters:
+        immigration_status: {2026: QUALIFIED_BATTERED_NONCITIZEN}
+        years_since_us_entry: {2026: 6}
+        mt_tanf_qualifying_quarters: {2026-10: 39}
+      exempt:
+        immigration_status: {2026: QUALIFIED_BATTERED_NONCITIZEN}
+        years_since_us_entry: {2026: 1}
+        mt_tanf_immigration_exempt_from_five_year_bar: {2026-10: true}
+      pending:
+        immigration_status: {2026: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+      certified:
+        immigration_status: {2026: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+        mt_tanf_immigration_exempt_from_five_year_bar: {2026-10: true}
+    households:
+      household:
+        members: [resident, qualified, waiting, short_quarters, exempt, pending, certified]
+        state_code: {2026: MT}
+  output:
+    # TANF 301-2, pp. 8–10. A battered applicant needs five years and 40
+    # quarters unless independently exempt. A T application alone does
+    # not establish HHS certification and current refugee-like eligibility.
+    mt_tanf_immigration_status_eligible_person: [true, true, false, false, true, false, true]
+
+- name: Refugee-like eligibility ends with the first month beginning seven years after admission or designation.
+  period: 2026-01
+  input:
+    people:
+      refugee:
+        immigration_status: REFUGEE
+        mt_tanf_us_entry_date: "2019-02-01"
+      asylee:
+        immigration_status: ASYLEE
+        mt_tanf_us_entry_date: "2018-01-01"
+        mt_tanf_qualified_status_date: "2019-02-15"
+        mt_tanf_immigration_screen_date: {2026-02: "2026-02-15"}
+      withheld:
+        immigration_status: DEPORTATION_WITHHELD
+        mt_tanf_qualified_status_date: "2019-02-01"
+      entrant:
+        immigration_status: CUBAN_HAITIAN_ENTRANT
+        years_since_us_entry: 7
+      expired:
+        immigration_status: REFUGEE
+        mt_tanf_us_entry_date: "2018-01-01"
+      adjusted_lpr:
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        mt_tanf_us_entry_date: "2018-01-01"
+        mt_tanf_qualified_status_date: "2018-01-01"
+        mt_tanf_qualifying_quarters: 40
+      other_basis:
+        immigration_status: REFUGEE
+        mt_tanf_us_entry_date: "2018-01-01"
+        mt_tanf_immigration_exempt_from_five_year_bar: {2026-01: true}
+    households:
+      household: {members: [refugee, asylee, withheld, entrant, expired, adjusted_lpr, other_basis], state_code: MT}
+  output:
+    # TANF 301-2, pp. 10–11. February 1 ends the first and third windows.
+    # February 15 ends the second, so March is the first ineligible month.
+    # The adjusted LPR has 40 quarters and eight qualified years.
+    # The final refugee has a separate verified basis in January only.
+    mt_tanf_immigration_status_eligible_person:
+      2026-01: [true, true, true, false, false, true, true]
+      2026-02: [false, true, false, false, false, true, false]
+      2026-03: [false, false, false, false, false, true, false]

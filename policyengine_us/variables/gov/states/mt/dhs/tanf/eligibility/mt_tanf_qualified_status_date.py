@@ -6,9 +6,11 @@ class mt_tanf_qualified_status_date(Variable):
     entity = Person
     label = "Start of qualified immigration status for Montana TANF"
     documentation = (
-        "Date the person obtained qualified status for the five-year wait. "
-        "If omitted, Montana TANF uses years_since_us_entry as time in "
-        "qualified status."
+        "Date of first qualified status for the five-year wait or of admission "
+        "or designation for seven-year eligibility. Without this date the wait "
+        "uses years_since_us_entry bounded by time since known entry. The "
+        "seven-year limit uses entry, then years_since_us_entry if both dates "
+        "are missing."
     )
     definition_period = YEAR
     default_value = date.max

@@ -17,7 +17,7 @@ class loss_limited_net_capital_gains(Variable):
     reference = (
         dict(
             title="26 U.S. Code § 1211(b) - Limitation on capital losses",
-            href="https://www.law.cornell.edu/uscode/text/26/1211#b",
+            href="https://uscode.house.gov/us/usc/t26/s1211/#b",
         ),
         dict(
             title="2025 Schedule D (Form 1040), lines 13, 16 and 21",
