@@ -1,3 +1,10 @@
+## [2.226.4] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now excuses a parent with a disability from the activity requirement only when another parent in the family meets it.
+
+
 ## [2.226.3] - 2026-12-14
 
 ### Fixed
