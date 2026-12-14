@@ -1,0 +1,597 @@
+# A tax unit dependent's own income is not on the filers' Iowa return.
+# The IA 1040 has columns only for the taxpayer (A, "You or Joint") and the
+# spouse (B, filing status 3), and a dependent with net income of $5,000 or
+# more files their own return (Iowa Code 422.13(1)(a); 2021 and 2022 IA 1040
+# instructions, "Who Must File?", item c). Each case with a dependent's income
+# expects the same Iowa tax as its twin without it.
+#
+# Hand computations use these parameters:
+# - 2021 rate schedule: 0.33% to 1,676; 0.67% to 3,352; 2.25% to 6,704;
+#   4.14% to 15,084; 5.63% to 25,140; 5.96% to 33,520; 6.25% to 50,280;
+#   7.44% to 75,420; 8.53% above. Tax through 25,140 = 1,005.2648, through
+#   33,520 = 1,504.7128, through 50,280 = 2,552.2128, through 75,420 =
+#   4,422.6288.
+# - 2022 rate schedule: same rates; thresholds 1,743; 3,486; 6,972; 15,687;
+#   26,145; 34,860; 52,290; 78,435. Tax through 15,687 = 456.666, through
+#   34,860 = 1,564.8654, through 52,290 = 2,654.2404, through 78,435 =
+#   4,599.4284.
+# - Standard deduction: 5,240 (2021) and 5,450 (2022) for head of household
+#   and joint; 2,130 (2021) and 2,210 (2022) for each spouse filing separately
+#   on a combined return.
+# - Exemption credit: 40 per personal credit (2 for head of household or
+#   joint) plus 40 per dependent, so 120 in every case here.
+# - The alternate tax, (modified income - 13,500) x 8.53% before 2023, and the
+#   Iowa AMT exceed or fall below the regular tax by wide margins here, so
+#   the regular tax applies.
+
+- name: 2021 head of household with a dependent child who has no income (twin)
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    # Federal: 60,000 - 18,800 = 41,200 taxable; 1,420 + 12% x 27,000 = 4,660.
+    ia_fedtax_deduction: [4_660, 0]
+    ia_net_income: [60_000, 0]
+    # 60,000 - 4,660 - 5,240 = 50,100.
+    ia_taxable_income_indiv: [50_100, 0]
+    ia_modified_income: 60_000
+    # 1,504.7128 + 6.25% x (50,100 - 33,520) = 2,540.9628.
+    ia_income_tax_before_credits: 2_540.96
+    # 2,540.96 - 120 exemption credit; no Iowa EITC (federal EITC is zero at
+    # 60,000) or child care credit.
+    ia_income_tax: 2_420.96
+
+- name: 2021 dependent child's wages are not on the filer's Iowa return
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    # The child's 50,000 is their own gross income but not on this return.
+    ia_gross_income: [60_000, 50_000]
+    ia_net_income: [60_000, 0]
+    ia_prorate_fraction: [1, 0]
+    ia_taxable_income_indiv: [50_100, 0]
+    ia_taxable_income_joint: [50_100, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_420.96
+
+- name: 2021 dependent child's taxable interest is not on the filer's Iowa return
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        taxable_interest_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_net_income: [60_000, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_420.96
+
+- name: 2021 dependent child's qualified dividends are not on the filer's Iowa return
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        qualified_dividend_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        # The twin's federal tax. Pinned so this case tests Iowa's own lines:
+        # until the federal capital gains worksheet leaves dependents out
+        # (PR #9855), a dependent's qualified dividends lower the filer's
+        # federal tax, which flows into Iowa's federal tax deduction.
+        income_tax_before_refundable_credits: 4_660
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_fedtax_deduction: [4_660, 0]
+    ia_net_income: [60_000, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_420.96
+
+- name: 2021 dependent child's long-term capital gains are not on the filer's Iowa return
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        long_term_capital_gains: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        # Pinned to the twin's federal tax; see the qualified dividend case.
+        income_tax_before_refundable_credits: 4_660
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_fedtax_deduction: [4_660, 0]
+    ia_net_income: [60_000, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_420.96
+
+- name: 2021 self-employed dependent child's income and self-employment tax are not on the filer's Iowa return
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        self_employment_income: 50_000
+        # Keeps the child's business income out of the federal QBI deduction,
+        # which counts dependents until PR #9866 merges.
+        self_employment_income_would_be_qualified: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    # The child's own self-employment tax: 50,000 x 92.35% x 15.3% = 7,064.775.
+    self_employment_tax: [0, 7_064.78]
+    # IA 1040 line 28 adds back only the filer's own self-employment tax, so
+    # the federal tax deduction stays 4,660 (it was 0 when the child's
+    # 7,064.78 was subtracted from the filer's 4,660 of federal tax).
+    ia_fedtax_deduction: [4_660, 0]
+    ia_net_income: [60_000, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_420.96
+
+- name: 2021 married couple with a dependent child who has no income (twin)
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 70_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_spouse: true
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: IA
+  output:
+    # Federal: 100,000 - 25,100 = 74,900 taxable; 1,990 + 12% x 55,000 =
+    # 8,590, prorated 70% / 30% by Iowa net income.
+    ia_fedtax_deduction: [6_013, 2_577, 0]
+    ia_net_income: [70_000, 30_000, 0]
+    ia_prorate_fraction: [0.7, 0.3, 0]
+    # Separately on a combined return: 70,000 - 6,013 - 2,130 = 61,857 and
+    # 30,000 - 2,577 - 2,130 = 25,293.
+    ia_taxable_income_indiv: [61_857, 25_293, 0]
+    # 2,552.2128 + 7.44% x 11,577 = 3,413.5416; 1,005.2648 + 5.96% x 153 =
+    # 1,014.3836; together 4,427.9252.
+    ia_income_tax_indiv: 4_427.93
+    # Jointly: 100,000 - 8,590 - 5,240 = 86,170;
+    # 4,422.6288 + 8.53% x 10,750 = 5,339.6038.
+    ia_taxable_income_joint: [86_170, 0, 0]
+    ia_income_tax_joint: 5_339.60
+    ia_files_separately: true
+    # 4,427.93 - 120.
+    ia_income_tax: 4_307.93
+
+- name: 2021 married couple's dependent child's wages and interest are not on their Iowa return
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 70_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_spouse: true
+      child:
+        age: 15
+        employment_income: 50_000
+        taxable_interest_income: 10_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: IA
+  output:
+    ia_net_income: [70_000, 30_000, 0]
+    ia_prorate_fraction: [0.7, 0.3, 0]
+    ia_taxable_income_indiv: [61_857, 25_293, 0]
+    ia_income_tax_indiv: 4_427.93
+    ia_taxable_income_joint: [86_170, 0, 0]
+    ia_income_tax_joint: 5_339.60
+    ia_modified_income: 100_000
+    ia_income_tax: 4_307.93
+
+- name: 2021 dependent child's interest does not lower the Iowa child care credit fraction
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        taxable_interest_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        cdcc_potential: 1_000
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    # Iowa net income of 60,000 is in the 45,000-90,000 band: 30% for 2021.
+    # With the child's interest it was 110,000, which gets no credit.
+    ia_cdcc: 300
+
+- name: 2022 head of household with a dependent child who has no income (twin)
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    # Federal: 60,000 - 19,400 = 40,600 taxable; 1,465 + 12% x 25,950 = 4,579,
+    # less the 2,000 child tax credit = 2,579.
+    ia_fedtax_deduction: [2_579, 0]
+    ia_net_income: [60_000, 0]
+    # 60,000 - 2,579 - 5,450 = 51,971.
+    ia_taxable_income_indiv: [51_971, 0]
+    # 1,564.8654 + 6.25% x (51,971 - 34,860) = 2,634.3029.
+    ia_income_tax_before_credits: 2_634.30
+    # 2,634.30 - 120.
+    ia_income_tax: 2_514.30
+
+- name: 2022 dependent child's wages are not on the filer's Iowa return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_net_income: [60_000, 0]
+    ia_taxable_income_indiv: [51_971, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_514.30
+
+- name: 2022 dependent child's taxable interest is not on the filer's Iowa return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        taxable_interest_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_net_income: [60_000, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_514.30
+
+- name: 2022 dependent child's qualified dividends are not on the filer's Iowa return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        qualified_dividend_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        # Pinned to the twin's federal tax; see the 2021 qualified dividend case.
+        income_tax_before_refundable_credits: 2_579
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_fedtax_deduction: [2_579, 0]
+    ia_net_income: [60_000, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_514.30
+
+- name: 2022 dependent child's long-term capital gains are not on the filer's Iowa return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        long_term_capital_gains: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        # Pinned to the twin's federal tax; see the 2021 qualified dividend case.
+        income_tax_before_refundable_credits: 2_579
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    ia_fedtax_deduction: [2_579, 0]
+    ia_net_income: [60_000, 0]
+    ia_modified_income: 60_000
+    ia_income_tax: 2_514.30
+
+- name: 2022 self-employed dependent child's income and self-employment tax are not on the filer's Iowa return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        self_employment_income: 50_000
+        # See the 2021 self-employed case.
+        self_employment_income_would_be_qualified: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    self_employment_tax: [0, 7_064.78]
+    ia_fedtax_deduction: [2_579, 0]
+    ia_net_income: [60_000, 0]
+    ia_income_tax: 2_514.30
+
+- name: 2022 married couple's dependent child's wages are not on their Iowa return
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 70_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_spouse: true
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: IA
+  output:
+    # Federal: 100,000 - 25,900 = 74,100 taxable; 2,055 + 12% x 53,550 =
+    # 8,481, less the 2,000 child tax credit = 6,481, prorated 70% / 30%.
+    ia_fedtax_deduction: [4_536.7, 1_944.3, 0]
+    ia_net_income: [70_000, 30_000, 0]
+    ia_prorate_fraction: [0.7, 0.3, 0]
+    # 70,000 - 4,536.7 - 2,210 = 63,253.3; 30,000 - 1,944.3 - 2,210 = 25,845.7.
+    ia_taxable_income_indiv: [63_253.3, 25_845.7, 0]
+    # 2,654.2404 + 7.44% x 10,963.3 = 3,469.9099; 456.666 + 5.63% x 10,158.7
+    # = 1,028.6008; together 4,498.5107.
+    ia_income_tax_indiv: 4_498.51
+    # 100,000 - 6,481 - 5,450 = 88,069; 4,599.4284 + 8.53% x 9,634 = 5,421.2086.
+    ia_taxable_income_joint: [88_069, 0, 0]
+    ia_income_tax_joint: 5_421.21
+    ia_files_separately: true
+    ia_modified_income: 100_000
+    # 4,498.51 - 120; the same as with no income for the child.
+    ia_income_tax: 4_378.51
+
+- name: 2022 dependent child's wages do not end the filer's low-income exemption
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 12_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    # Modified income 12,000 is at most 13,500 (other than single, under 65).
+    ia_modified_income: 12_000
+    ia_is_tax_exempt: true
+    ia_income_tax_before_refundable_credits: 0
+    # Iowa EITC: 15% of the federal 3,733 (34% x 10,980, one child) = 559.95.
+    ia_income_tax: -559.95
+
+# 2023 and later start from federal taxable income, which leaves dependents
+# out, so a dependent's income never reached this path.
+- name: 2025 dependent child's wages, interest and capital income are not on the filer's Iowa return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 15
+        employment_income: 50_000
+        taxable_interest_income: 10_000
+        qualified_dividend_income: 10_000
+        long_term_capital_gains: 10_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: IA
+  output:
+    # Federal taxable income 60,000 - 23,625 = 36,375; 3.8% = 1,382.25;
+    # less the 120 exemption credit. The alternate tax, 4.3% x (60,000 -
+    # 13,500) = 1,999.50, is higher.
+    ia_taxable_income_consolidated: 36_375
+    ia_modified_income: 60_000
+    ia_income_tax: 1_262.25
