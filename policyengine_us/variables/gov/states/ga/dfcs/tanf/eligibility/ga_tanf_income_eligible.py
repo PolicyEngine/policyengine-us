@@ -16,9 +16,9 @@ class ga_tanf_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # Section 1645: an applicant's child support counts in both income
-        # tests. The state collects it once the family receives assistance.
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-        child_support = add(spm_unit, period, ["child_support_received"]) * ~is_enrolled
+        # tests. For an enrolled family, child support up to the Gap is
+        # excluded and the amount above the Gap counts in both tests.
+        child_support = spm_unit("ga_tanf_countable_child_support", period)
         gross_income = (
             add(
                 spm_unit,
