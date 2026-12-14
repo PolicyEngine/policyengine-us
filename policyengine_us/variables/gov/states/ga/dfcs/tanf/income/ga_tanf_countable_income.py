@@ -30,7 +30,7 @@ class ga_tanf_countable_income(Variable):
         ) + spm_unit.sum(unearned * head_or_spouse)
         allocation = spm_unit("ga_tanf_ineligible_member_allocation", period)
         other_net = spm_unit.sum((earned + unearned) * ~head_or_spouse)
-        # Section 1626: an ineligible parent's surplus counts as unearned
-        # income of the unit.
+        # Sections 1626 and 1630: the surplus of an ineligible parent or
+        # spouse counts as unearned income of the unit.
         deemed = spm_unit("ga_tanf_deemed_income", period)
         return max_(responsible_net - allocation, 0) + other_net + deemed
