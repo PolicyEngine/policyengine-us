@@ -4988,6 +4988,11 @@ def _refuse_series_written_in_core_replay(policy, before) -> None:
         raise DerivedSeriesWriteError(written)
 
 
+# Enough nested calls of one variable for prior-year earnings to reach
+# twenty years past their input.
+PRIOR_YEAR_SPIRAL_LIMIT = 20
+
+
 class Simulation(
     ScoringOnlyUpratingCheck,
     TobCalculationMixin,
@@ -5041,6 +5046,10 @@ class Simulation(
             kwargs["tax_benefit_system"], kwargs.get("reform"), system_supplied
         )
         super().__init__(*args, **kwargs)
+        # Prior-year earnings read themselves a year earlier, so a request more
+        # than ten years past their input nests more than Core's default ten
+        # calls and returns zero. Branches and clones copy this limit.
+        self.max_spiral_loops = max(self.max_spiral_loops, PRIOR_YEAR_SPIRAL_LIMIT)
         _refuse_series_written_in_core_replay(self.tax_benefit_system, replay_before)
 
         reform = create_structural_reforms_from_parameters(
@@ -7136,6 +7145,10 @@ class Microsimulation(
             kwargs["tax_benefit_system"], kwargs.get("reform"), system_supplied
         )
         super().__init__(*args, **kwargs)
+        # Prior-year earnings read themselves a year earlier, so a request more
+        # than ten years past their input nests more than Core's default ten
+        # calls and returns zero. Branches and clones copy this limit.
+        self.max_spiral_loops = max(self.max_spiral_loops, PRIOR_YEAR_SPIRAL_LIMIT)
         _refuse_series_written_in_core_replay(self.tax_benefit_system, replay_before)
 
         reform = create_structural_reforms_from_parameters(
