@@ -1043,3 +1043,138 @@
     # so it is "excludable from the gross income tax return". Line 29 =
     # 152,000 - 3,000 = 149,000, not over 150,000: benefit 1,500.
     nj_anchor: 1_500
+
+- name: Case 18, tax year 2025 homeowner benefit is capped by 2024 property taxes.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 60_000
+        real_estate_taxes:
+          2024: 1_200
+          2025: 1_400
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # FY2027 Appropriations Act: tax year 2025 benefits are based on the 2024
+    # property tax amounts. min($1,500, $1,200) = $1,200.
+    nj_anchor: 1_200
+
+- name: Case 19, tax year 2024 senior homeowner benefit is capped by 2023 property taxes.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 60_000
+        real_estate_taxes:
+          2023: 1_600
+          2024: 2_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # FY2026 Appropriations Act: tax year 2024 benefits are based on the 2023
+    # property tax amounts. min($1,750, $1,600) = $1,600.
+    nj_anchor: 1_600
+
+- name: Case 20, tax year 2025 homeowner with no prior-year property taxes uses this year's.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 60_000
+        real_estate_taxes:
+          2025: 1_400
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # No 2024 property taxes on the home ("as would have been assessed"), so
+    # the cap uses 2025 property taxes: min($1,500, $1,400) = $1,400.
+    nj_anchor: 1_400
+
+- name: Case 21, tax year 2026 homeowner benefit is capped by 2026 property taxes.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 60_000
+        real_estate_taxes:
+          2025: 1_200
+          2026: 1_400
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # From tax year 2026, N.J.S.A. 54:4-8.58a(4) bases benefits on the
+    # immediately preceding tax year before the benefit year, the income year.
+    # min($1,500, $1,400) = $1,400.
+    nj_anchor: 1_400
+
+- name: Case 22, tax year 2023 homeowner benefit keeps the current-year cap.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 60_000
+        real_estate_taxes:
+          2022: 1_200
+          2023: 1_400
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # Before tax year 2024 the cap uses the same year's property taxes.
+    # min($1,500, $1,400) = $1,400.
+    nj_anchor: 1_400

@@ -8,6 +8,6 @@ class hud_gross_rent(Variable):
     unit = USD
     documentation = "Gross rent for HUD programs"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/982.503"
+    reference = "https://www.ecfr.gov/current/title-24/section-982.503"
 
     adds = ["pre_subsidy_rent", "hud_utility_allowance"]
