@@ -1,0 +1,554 @@
+# A tax unit dependent's own income belongs on the dependent's own Arkansas
+# return (Ark. Code § 26-51-801(a); 26 CAR § 100-143(a)(1): "Every person
+# receiving gross income from Arkansas sources shall file an Arkansas
+# individual income tax return"). Form AR1000F has only a Primary/Joint
+# column (A) and a Spouse column (B, Status 4 only), so the filers' Arkansas
+# tax must equal the tax of the same household with no dependent income.
+#
+# 2025 parameters used below: standard deduction $2,470 (single, head of
+# household, and each spouse on Status 4) and $4,940 (joint); regular tax
+# = 3.9% x net taxable income - $419.96 for net taxable income from $26,400
+# to $94,700 (published 2025 reduction); personal tax credit $29 each for
+# the head, the spouse, a head of household, and each dependent; additional
+# tax credit for qualified individuals $60, less $5 per $100 (or part) of
+# net taxable income above $26,500 (doubled for a joint return).
+
+- name: Head of household with $60,000 of wages and a dependent child with no income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 60_000
+    ar_agi_indiv: [60_000, 0]
+    ar_agi_joint: [60_000, 0]
+    # 60,000 - 2,470 standard deduction = 57,530
+    ar_taxable_income_joint: [57_530, 0]
+    ar_files_separately: false
+    # 0.039 * 57,530 = 2,243.67; - 419.96 = 1,823.71
+    ar_income_tax_before_non_refundable_credits_unit: 1_823.71
+    # Head 29 + head of household 29 + dependent 29 = 87
+    ar_personal_credits: 87
+    # 57,530 - 26,500 = 31,030 -> 311 increments * 5 = 1,555 > 60
+    ar_additional_tax_credit_for_qualified_individuals: 0
+    # 1,823.71 - 87 = 1,736.71
+    ar_income_tax: 1_736.71
+
+- name: A dependent child's $50,000 of wages stays off the head's Arkansas return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 60_000
+    # The child's own Arkansas gross income is still computed for the
+    # child's own return, but none of it reaches the head's AGI.
+    ar_gross_income_joint: [60_000, 50_000]
+    ar_agi_indiv: [60_000, 0]
+    ar_agi_joint: [60_000, 0]
+    ar_taxable_income_joint: [57_530, 0]
+    ar_taxable_income_indiv: [57_530, 0]
+    ar_income_tax_before_non_refundable_credits_unit: 1_823.71
+    # Same as the no-child-income case.
+    ar_income_tax: 1_736.71
+
+- name: A dependent child's $50,000 of taxable interest stays off the head's Arkansas return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        taxable_interest_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    ar_agi_joint: [60_000, 0]
+    ar_agi_indiv: [60_000, 0]
+    ar_income_tax: 1_736.71
+
+- name: A dependent child's $50,000 of qualified dividends stays off the head's Arkansas return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        qualified_dividend_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    ar_agi_joint: [60_000, 0]
+    ar_agi_indiv: [60_000, 0]
+    ar_income_tax: 1_736.71
+
+- name: A dependent child's $50,000 long-term capital gain stays off the head's Arkansas return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        long_term_capital_gains: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    # Form AR1000D: 50% of the child's 50,000 net capital gain is taxable on
+    # the child's own return.
+    ar_taxable_capital_gains_joint: [0, 25_000]
+    ar_agi_joint: [60_000, 0]
+    ar_agi_indiv: [60_000, 0]
+    ar_income_tax: 1_736.71
+
+- name: A self-employed dependent child's $50,000 of net earnings stays off the head's Arkansas return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        self_employment_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    ar_agi_joint: [60_000, 0]
+    ar_agi_indiv: [60_000, 0]
+    ar_income_tax: 1_736.71
+
+- name: The head's Arkansas tax does not vary with a dependent child's wages
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+    axes:
+      - - name: employment_income
+          index: 1
+          min: 0
+          max: 400_000
+          count: 5
+  output:
+    # The child's wages run 0, 100,000, 200,000, 300,000 and 400,000.
+    ar_income_tax: [1_736.71, 1_736.71, 1_736.71, 1_736.71, 1_736.71]
+
+- name: The head's Arkansas tax does not vary with a dependent child's long-term capital gains
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+    axes:
+      - - name: long_term_capital_gains
+          index: 1
+          min: -40_000
+          max: 400_000
+          count: 5
+  output:
+    # The child's gains run -40,000, 70,000, 180,000, 290,000 and 400,000.
+    ar_income_tax: [1_736.71, 1_736.71, 1_736.71, 1_736.71, 1_736.71]
+
+- name: A low-wage head keeps the low income tax table when the dependent child has income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    ar_agi_joint: [15_000, 0]
+    # Regular table: 15,000 - 2,470 = 12,530; 0.03 * 12,530 - 223.97 = 151.93.
+    # Head of household low income table (one or no dependents): AGI of
+    # 15,000 is at or below 20,820, so the tax is 0.
+    ar_uses_low_income_tax_tables: true
+    ar_income_tax_before_non_refundable_credits_unit: 0
+    ar_income_tax: 0
+
+- name: Married couple filing jointly with a dependent child with no income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    filing_status: JOINT
+    ar_agi_joint: [60_000, 0, 0]
+    # Joint: 60,000 - 4,940 = 55,060; 0.039 * 55,060 - 419.96 = 1,727.38.
+    # Status 4: head 60,000 - 2,470 = 57,530 -> 1,823.71, spouse 0, less the
+    # spouse's $60 separate-path credit = 1,763.71, so joint is cheaper.
+    ar_taxable_income_joint: [55_060, 0, 0]
+    ar_files_separately: false
+    ar_income_tax_before_non_refundable_credits_unit: 1_727.38
+    # Head 29 + spouse 29 + dependent 29 = 87
+    ar_personal_credits: 87
+    # 55,060 - 26,500 = 28,560 -> 286 increments * 10 = 2,860 > 120
+    ar_additional_tax_credit_for_qualified_individuals: 0
+    # 1,727.38 - 87 = 1,640.38
+    ar_income_tax: 1_640.38
+
+- name: Married couple filing jointly; the dependent child's $50,000 of wages stays off their return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    filing_status: JOINT
+    ar_agi_joint: [60_000, 0, 0]
+    ar_taxable_income_joint: [55_060, 0, 0]
+    ar_files_separately: false
+    ar_income_tax_before_non_refundable_credits_unit: 1_727.38
+    ar_income_tax: 1_640.38
+
+- name: Married couple filing separately on the same return with a dependent child with no income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    filing_status: JOINT
+    ar_agi_indiv: [50_000, 30_000, 0]
+    # Status 4, column A: 50,000 - 2,470 = 47,530 -> 0.039 * 47,530 - 419.96
+    # = 1,433.71. Column B: 30,000 - 2,470 = 27,530 -> 0.039 * 27,530
+    # - 419.96 = 653.71. Total 2,087.42.
+    ar_taxable_income_indiv: [47_530, 27_530, 0]
+    ar_income_tax_before_non_refundable_credits_indiv: [1_433.71, 653.71, 0]
+    # Joint: 80,000 - 4,940 = 75,060 -> 0.039 * 75,060 - 419.96 = 2,507.38,
+    # so separate (2,087.42 less the $5 separate-path credit) is cheaper.
+    ar_files_separately: true
+    ar_income_tax_before_non_refundable_credits_unit: 2_087.42
+    ar_personal_credits: 87
+    # Column B: 27,530 - 26,500 = 1,030 -> 11 increments * 5 = 55; 60 - 55 = 5.
+    # Column A: 47,530 - 26,500 = 21,030 -> 211 increments * 5 > 60, so 0.
+    ar_additional_tax_credit_for_qualified_individuals: 5
+    # 2,087.42 - 87 - 5 = 1,995.42
+    ar_income_tax: 1_995.42
+
+- name: Married couple filing separately on the same return; the dependent child's $50,000 of wages stays off both columns
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        age: 40
+        employment_income: 30_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        employment_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    ar_agi_indiv: [50_000, 30_000, 0]
+    ar_taxable_income_indiv: [47_530, 27_530, 0]
+    ar_files_separately: true
+    ar_income_tax_before_non_refundable_credits_unit: 2_087.42
+    ar_income_tax: 1_995.42
+
+- name: Status 4 itemized deductions are prorated by the spouses' AGIs only
+  period: 2025
+  input:
+    people:
+      head:
+        ar_gross_income_indiv: 60_000
+        ar_exemptions: 0
+        real_estate_taxes: 10_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      spouse:
+        ar_gross_income_indiv: 40_000
+        ar_exemptions: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+      child:
+        ar_gross_income_indiv: 50_000
+        ar_exemptions: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: AR
+  output:
+    ar_agi_indiv: [60_000, 40_000, 0]
+    # Form AR3 lines 31-34: 60,000 / (60,000 + 40,000) = 60% of 10,000 to
+    # column A and the remaining 40% to column B.
+    ar_itemized_deductions_indiv: [6_000, 4_000, 0]
+
+- name: The Arkansas medical and miscellaneous deduction floors use only the filers' AGI
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        ar_gross_income_joint: 60_000
+        ar_exemptions: 0
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child:
+        age: 15
+        ar_gross_income_joint: 50_000
+        ar_exemptions: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        itemized_medical_expenses: 10_000
+        total_misc_deductions: 5_000
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    ar_agi_joint: [60_000, 0]
+    # Form AR3 line 2 uses AR1000F lines 25A and 25B:
+    # 10,000 - 10% * 60,000 = 4,000.
+    ar_medical_expense_deduction_joint: 4_000
+    # Form AR3 line 23 uses lines 25A and 25B: 5,000 - 2% * 60,000 = 3,800.
+    ar_misc_deduction_joint: 3_800
