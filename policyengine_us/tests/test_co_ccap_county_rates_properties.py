@@ -30,10 +30,17 @@ recompute each rate by the rule, apart from the model's formulas:
    above the county rate, and the family's child care expenses for the year
    come to the capped fees, less any after-school charges, which
    `childcare_expenses` leaves out of the charges.
-6. A lower county rate that stays above the fee cuts the payment and raises
-   the charges the provider absorbs by the same amount, so the family's
-   expense stays at the fee, in a household and over a dataset, whose
-   reported payment moves by the change in both.
+6. Where the county rate is below the charges, a lower rate that stays above
+   the fee cuts the payment and raises the charges the provider absorbs by
+   the same amount, so the family's expense stays at the fee, in a household
+   and over a dataset, whose reported payment moves by the change in both.
+   Where the lower rate still exceeds the charges, nothing moves.
+7. The provider absorbs charges only while the program pays, and only for a
+   program that child_care_subsidies counts. Repeal follows the switch Core
+   reads: January's for the annual state total, each month's for the monthly
+   payment. A program left off gov.hhs.ccdf.child_care_subsidy_programs
+   leaves its write-off out with its payment, and a cleared switch leaves
+   both in.
 
 Without daily hours, the model spreads a child's weekly hours over the days
 of care in a week: the larger of days a week and attending days a month x
@@ -722,4 +729,55 @@ def test_a_lower_county_rate_moves_the_payment_cut_onto_the_provider():
             assert values["childcare_expenses"] == pytest.approx(1_518, abs=TOLERANCE)
             assert values["spm_unit_capped_work_childcare_expenses"] == pytest.approx(
                 1_518, abs=TOLERANCE
+            )
+
+
+ANNUAL_SWITCH = "gov.abolitions.co_child_care_subsidies"
+MONTHLY_SWITCH = "gov.abolitions.co_ccap_subsidy"
+FIRST_HALF = "2026-01-01.2026-06-30"
+SECOND_HALF = "2026-07-01.2026-12-31"
+WHOLE_YEAR = "2026-01-01.2026-12-31"
+PROGRAMS = "gov.hhs.ccdf.child_care_subsidy_programs"
+
+
+def programs_without_colorado():
+    programs = Simulation(situation=full_time_family(14_000)).tax_benefit_system
+    listed = programs.parameters("2026-01-01").gov.hhs.ccdf.child_care_subsidy_programs
+    return [program for program in listed if program != "co_child_care_subsidies"]
+
+
+@pytest.mark.parametrize(
+    "change, absorbed, expense",
+    [
+        # The annual state total reads January's switch all year, as Core does
+        # for the payment, so a July repeal leaves both and a January one
+        # removes both.
+        ({ANNUAL_SWITCH: {SECOND_HALF: True}}, 2_497.60, 1_518),
+        ({ANNUAL_SWITCH: {FIRST_HALF: True}}, 0, 14_000),
+        # The monthly payment reads each month's switch: six months of
+        # $208.13 above the $958.53 monthly rate stay. The expense is left
+        # out, because Core reads only January's switch when it adds the
+        # monthly payment into the annual total.
+        ({MONTHLY_SWITCH: {FIRST_HALF: True}}, 1_248.80, None),
+        ({MONTHLY_SWITCH: {SECOND_HALF: True}}, 1_248.80, None),
+        # Off the shared list, the program's payment and write-off both drop
+        # out of the family's expense.
+        ({PROGRAMS: {WHOLE_YEAR: "drop Colorado"}}, 0, 14_000),
+        # A cleared switch leaves the program paying, as Core does.
+        ({ANNUAL_SWITCH: {WHOLE_YEAR: None}}, 2_497.60, 1_518),
+    ],
+)
+def test_the_write_off_follows_the_program(change, absorbed, expense):
+    # 7. The $14,000 family above, at Adams County's $44.24 a day.
+    if PROGRAMS in change:
+        change = {PROGRAMS: {WHOLE_YEAR: programs_without_colorado()}}
+    simulation = Simulation(situation=full_time_family(14_000))
+    simulation.apply_reform(Reform.from_dict(change, country_id="us"))
+    assert float(
+        simulation.calculate("child_care_charges_providers_absorb", 2026)[0]
+    ) == pytest.approx(absorbed, abs=TOLERANCE)
+    if expense is not None:
+        for name in ("childcare_expenses", "spm_unit_capped_work_childcare_expenses"):
+            assert float(simulation.calculate(name, 2026)[0]) == pytest.approx(
+                expense, abs=TOLERANCE
             )
