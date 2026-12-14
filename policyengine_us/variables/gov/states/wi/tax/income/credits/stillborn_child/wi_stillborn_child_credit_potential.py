@@ -26,5 +26,6 @@ class wi_stillborn_child_credit_potential(Variable):
         filing_status = tax_unit("filing_status", period)
         stillbirths = tax_unit("tax_unit_stillborn_children", period)
         # Wis. Stat. 71.07(8n)(c)4-6: an amount for each stillbirth, by
-        # filing status. 71.07(8n)(b): at most 2,000 for the taxable year.
-        return min_(stillbirths * p.amount[filing_status], p.max)
+        # filing status, each for the taxable year in which the stillbirth
+        # occurs (71.07(8n)(b)). The statute sets no other annual limit.
+        return stillbirths * p.amount[filing_status]

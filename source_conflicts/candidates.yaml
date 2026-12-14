@@ -20862,6 +20862,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/wi/tax/income/credits/childcare_expense/wi_childcare_expense_credit_potential.py
     - policyengine_us/parameters/gov/states/wi/tax/income/credits/childcare_expense/fraction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
   state: unreviewed
   note: 'PE-US reads (b)2 as 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
     the current federal cdcc_rate, so it matches Schedule WI-2441. The other reading takes the section 21 rate from
@@ -21244,6 +21246,8 @@ candidates:
     - policyengine_us/parameters/gov/states/wi/tax/income/credits/retirement_income_exclusion_refundable.yaml
     - policyengine_us/variables/gov/states/wi/tax/income/subtractions/wi_retirement_income_exclusion_elected.py
     - policyengine_us/variables/gov/states/wi/tax/income/credits/wi_refundable_credits.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
   state: unreviewed
   note: 'From 2026 retirement_income_exclusion_refundable.yaml lists wi_homestead_credit, so a filer who elects the
     subtraction keeps the homestead credit. For tax year 2025, Act 174 took effect April 4, 2026 with no initial
@@ -21279,6 +21283,41 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:stillborn-child-credit-per-stillbirth
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Is Wisconsin's stillborn child credit capped at $2,000 per return for the year, or allowed for each
+    stillbirth?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(8n)(b) and (c)4-6, created by 2025 Wisconsin Act 241
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=50
+  - kind: instructions
+    citation: 2026 Form 1 instructions, line 15 (PDF p. 17)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=17
+  readings:
+    statute: 'Paragraph (b): "a claimant may claim as a credit against the tax imposed under s. 71.02, up to the amount
+      of the tax, $2,000 for the taxable year in which the stillbirth occurs." Subdivision (c)4: "If a married couple
+      files a joint return, the maximum amount that may be claimed by the couple under this subsection is $2,000 for
+      each stillbirth." Subdivisions (c)5 and (c)6 set $1,000 for each stillbirth for each spouse filing separately
+      and each unmarried parent. No annual cap.'
+    other: 'Line 15: "Enter the amount specified below, but not more than $2,000, on line 15", with $2,000 for a joint
+      return and $1,000 for each stillbirth otherwise.'
+  example: A joint return with two stillbirths in 2026 claims $4,000 under the statute (before the limit to tax) and
+    $2,000 under the line 15 instructions. An unmarried parent with three stillbirths claims $3,000 under the statute
+    and $2,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/stillborn_child/wi_stillborn_child_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/stillborn_child/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: PE-US multiplies the number of stillbirths (tax_unit_stillborn_children) by the amount for the filing status
+    and applies no annual cap; wi_stillborn_child_credit_potential.yaml pins both examples.
 - id: us-wi:veterans-property-tax-credit-principal-dwelling-acreage
   program: wi_veterans_property_tax_credit
   years:
