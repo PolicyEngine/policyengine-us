@@ -1,0 +1,36 @@
+# Form 1 lines 1-3: federal adjusted gross income plus the Schedule I
+# adjustment (line 2), then Schedule AD additions and Schedule SB
+# subtractions give Wisconsin income on line 7.
+
+- name: 2026 single filer with $7,500 of employer dependent care benefits
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        # $60,000 of wages less the $7,500 federal exclusion (W-2 box 1).
+        employment_income: 52_500
+    tax_units:
+      tax_unit:
+        members: [person1]
+        dependent_care_assistance_exclusion: 7_500
+        cdcc_treated_as_unmarried: false
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    adjusted_gross_income: 52_500
+    # Schedule I: 7,500 - 5,000 = 2,500
+    wi_schedule_i_adjustment: 2_500
+    # 52,500 + 2,500 = 55,000
+    wi_agi: 55_000
+    # The single standard deduction falls by 12% of income above its
+    # phase-out start: 10,044 at 52,500, and 10,044 - 0.12 * 2,500 = 9,744.
+    wi_standard_deduction: 9_744
+    wi_exemption: 700
+    # 55,000 - 9,744 - 700 = 44,556
+    wi_taxable_income: 44_556
+    # 15,110 * 3.5% + (44,556 - 15,110) * 4.4% = 528.85 + 1,295.624
+    wi_income_tax: 1_824.47

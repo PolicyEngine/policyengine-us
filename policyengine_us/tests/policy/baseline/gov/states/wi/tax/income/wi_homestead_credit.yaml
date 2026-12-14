@@ -239,3 +239,29 @@
   output:
     # (24,000 - 8,060) x 8.785% = 1,400.329 phase-out, above 1,200: 0.
     wi_homestead_credit: 0
+
+- name: Case 14, 2026 renter age 65 with a $5,280 college savings account contribution
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 65
+        taxable_pension_income: 20_000
+        rent: 6_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1]
+        investment_in_529_plan: 5_280
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    # 20,000 - 5,280 = 14,720
+    wi_homestead_income: 14_720
+    # Rent with heat: 6,000 * 20% = 1,200
+    wi_homestead_property_tax: 1_200
+    # (14,720 - 8,060) * 8.785% = 585.081; (1,200 - 585.081) * 80% = 491.94
+    wi_homestead_credit: 491.94
