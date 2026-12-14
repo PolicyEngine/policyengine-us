@@ -18,6 +18,8 @@ metadata:
       href: https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open#page=8
     - title: 2025 North Carolina Tax Rate Schedule
       href: https://www.ncdor.gov/taxes-forms/individual-income-tax/tax-rate-schedules
+    - title: North Carolina Session Law 2026-41, Section 44.1(a), G.S. 105-153.7(a)
+      href: https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf#page=607
 
 values:
   2015-01-01: 0.0575
@@ -28,3 +30,6 @@ values:
   2024-01-01: 0.045
   2025-01-01: 0.0425
   2026-01-01: 0.0399
+  2027-01-01: 0.0349
+  2030-01-01: 0.0324
+  2033-01-01: 0.0299

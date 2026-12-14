@@ -8,7 +8,7 @@ class capped_advanced_main_air_circulating_fan_credit(Variable):
     label = "Capped advanced main air circulating fan credit"
     documentation = "Capped advanced main air circulating fan credit"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/25C#b_3_A"
+    reference = "https://uscode.house.gov/us/usc/t26/s25C/"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.credits.energy_efficient_home_improvement

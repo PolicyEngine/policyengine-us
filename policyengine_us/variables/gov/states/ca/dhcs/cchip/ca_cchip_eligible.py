@@ -41,13 +41,12 @@ class ca_cchip_eligible(Variable):
         # recipients and SHO #26-001 leaves intact after October 2026.
         immigration_eligible = person("is_chip_immigration_status_eligible", period)
         # WIC § 15853(a)(1)(A)-(B): the child must not qualify for the optional
-        # targeted low-income children group or no-cost Medi-Cal. The Medi-Cal
-        # exclusion is a complete floor: WIC § 14007.8 state-funded Medi-Cal
-        # (is_ca_medicaid_immigration_status_eligible) covers children under 19
-        # regardless of immigration status, and CCHIP shares Medi-Cal's age and
-        # residency rules, so every CCHIP-county child at or below the 266 percent
-        # FPL Medi-Cal child limit is Medi-Cal-eligible and no explicit lower-bound
-        # parameter is needed.
+        # targeted low-income children group or no-cost Medi-Cal. The annual
+        # model applies the WIC § 14007.8 expansion of state-funded Medi-Cal
+        # for undocumented children under 19 from 2017. The expansion took
+        # effect May 1, 2016. In earlier model years, these children still
+        # fail the CHIP immigration test. The Medi-Cal exclusion supplies
+        # the 266 percent FPL income floor for children who pass that test.
         medicaid_eligible = person("is_medicaid_eligible", period)
         # WIC § 15853(a)(1)(A): the child "does not qualify for the optional
         # targeted low-income children group or the Access program". The
@@ -59,7 +58,7 @@ class ca_cchip_eligible(Variable):
         # otherwise CCHIP-eligible; chip_category reads both variables (acyclic).
         mcap_eligible = person("is_chip_fcep_eligible_person", period)
         income_eligible = medicaid_income_eligible(
-            person, period, parameters, p.income_limit
+            person, period, parameters, p.income_limit, chip=True
         )
         has_disqualifying_coverage = person(
             "has_chip_disqualifying_health_coverage", period

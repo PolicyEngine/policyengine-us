@@ -70,9 +70,11 @@
   input:
     state_code: DE
     de_ui_high_quarter_wages: 5_000
-    de_ui_second_high_quarter_wages: 4_200
-    # Below the two-quarter total, to isolate the § 3315(6)a. reduction.
+    de_ui_second_high_quarter_wages: 2_020
     de_ui_base_period_wages: 7_020
+    # Set the unreduced WBA directly: possible wages reach a shortfall only
+    # at the $20 minimum WBA, where the $720 floor decides eligibility.
+    de_ui_unreduced_weekly_benefit_amount: 200
   output:
     # WBA = 200 - 5 = 195; min(26 x 195 = 5,070, 0.5 x 7,020 = 3,510) = 3,510.
     de_ui_maximum_benefit_amount: 3_510

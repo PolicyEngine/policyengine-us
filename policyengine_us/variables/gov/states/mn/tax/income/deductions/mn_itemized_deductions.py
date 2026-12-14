@@ -17,6 +17,8 @@ class mn_itemized_deductions(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2024-12/m1sa-24.pdf#page=1",
         # Minn. Stat. § 290.0122, subd. 2(d) and subd. 8
         "https://www.revisor.mn.gov/statutes/cite/290.0122",
+        # 2026 Schedule M1SA, lines 1-4 (medical expenses)
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1",
     )
     defined_for = StateCode.MN
 
@@ -47,10 +49,16 @@ class mn_itemized_deductions(Variable):
         # declared disasters from 2018.
         federal_casualty_loss = tax_unit("casualty_loss_deduction", period)
         mn_casualty_loss = tax_unit("mn_casualty_loss_deduction", period)
+        # Minn. Stat. 290.0122, subd. 6, and M1SA lines 1-4: the medical
+        # deduction uses Minnesota's own floor in place of the federal one.
+        federal_medical = tax_unit("medical_expense_deduction", period)
+        mn_medical = tax_unit("mn_medical_expense_deduction", period)
         mn_itm_deds = (
             itm_deds_less_salt
             - federal_casualty_loss
             + mn_casualty_loss
+            - federal_medical
+            + mn_medical
             + property_taxes
             + charity_adjustment
         )
@@ -66,7 +74,7 @@ class mn_itemized_deductions(Variable):
             tax_unit,
             period,
             [
-                "medical_expense_deduction",
+                "mn_medical_expense_deduction",
                 "investment_interest_expense",
                 "mn_casualty_loss_deduction",
                 "wagering_losses_deduction",

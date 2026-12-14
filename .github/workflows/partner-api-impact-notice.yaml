@@ -2,9 +2,8 @@ name: Partner API impact notice
 
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize]
-    paths:
-      - "policyengine_us/tests/policy/baseline/partners/**"
+    # edited: a stacked PR starts to count when it is retargeted to main.
+    types: [opened, reopened, synchronize, edited]
 
 # One notice at a time per PR, so each run reads the state the last one saved.
 concurrency:
@@ -19,28 +18,85 @@ permissions:
 jobs:
   notify-slack:
     name: Notify Slack
+    # Partners see what reaches the default branch, so a stacked PR stays quiet
+    # until it targets it. Of the edits, only a change of target branch counts.
+    if: >-
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      (github.event.action != 'edited' || github.event.changes.base.ref.from != '')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       STATE_ARTIFACT: partner-api-impact-notice-pr-${{ github.event.pull_request.number }}
     steps:
-      # pull_request_target checks out the base branch: no PR code runs here.
+      # Check both paths of a rename before deciding whether to send a notice.
+      - name: Find changed partner tests
+        id: partner-files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          pr="repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}"
+          # Read the target branch with the file list: a queued run's event
+          # can name a target the PR has since left.
+          revision() { gh api "$pr" --jq '[.base.ref, .head.sha] | @tsv'; }
+          before=$(revision)
+          if [ "${before%%$'\t'*}" != "$DEFAULT_BRANCH" ]; then
+            echo "The PR no longer targets ${DEFAULT_BRANCH}."
+            exit 0
+          fi
+          gh api --paginate "$pr/files?per_page=100" \
+            --jq '
+              def partner: startswith("policyengine_us/tests/policy/baseline/partners/");
+              .[] | [.filename, (if .status == "renamed" then (.previous_filename // empty) else empty end)] as $paths
+              | ($paths | map(select(partner)) | first) as $partner
+              | select($partner != null) | {partner: $partner, paths: $paths} | @json
+            ' > "$RUNNER_TEMP/partner-files.jsonl"
+          if [ -s "$RUNNER_TEMP/partner-files.jsonl" ]; then
+            after=$(revision)
+            if [ "${after%%$'\t'*}" != "$DEFAULT_BRANCH" ]; then
+              echo "The PR no longer targets ${DEFAULT_BRANCH}."
+              exit 0
+            fi
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            if [ "$before" = "$after" ]; then
+              printf 'head=%s\n' "${before#*$'\t'}" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::The PR changed while its files were read. Reporting all listed partner changes."
+            fi
+          fi
+      # A PR that moves onto the default branch after its parent PR is
+      # squash-merged lists the parent's partner changes until it merges main.
+      # Fetch both histories, without checking out the PR's files, so the
+      # notice can compare the result of merging the PR with main.
+      - name: Fetch the PR and default branch history
+        id: partner-history
+        if: steps.partner-files.outputs.head != ''
+        env:
+          HEAD_SHA: ${{ steps.partner-files.outputs.head }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          history="$RUNNER_TEMP/partner-history"
+          if git init --bare --quiet "$history" &&
+            git -C "$history" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" &&
+            timeout 90s git -C "$history" fetch --atomic --quiet --no-tags --filter=blob:none origin \
+              "${HEAD_SHA}:refs/partner-notice/head" \
+              "refs/heads/${DEFAULT_BRANCH}:refs/partner-notice/main"; then
+            printf 'path=%s\n' "$history" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Could not fetch the PR and default branch history. Reporting all listed partner changes."
+          fi
+      # Use the trusted pull_request_target checkout for the notice helper.
       - name: Checkout repo
+        if: steps.partner-files.outputs.changed == 'true'
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Find changed partner tests
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" \
-            --jq '.[].filename' > pr-files.txt
-          grep '^policyengine_us/tests/policy/baseline/partners/' pr-files.txt \
-            > partner-files.txt || true
       # The PR's last notice: when its thread started and which files it listed.
       - name: Restore the last notice
+        if: steps.partner-files.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -52,16 +108,20 @@ jobs:
             echo "::warning::Could not restore the last notice; this push starts a new one."
           fi
       - name: Notify Slack
+        if: steps.partner-files.outputs.changed == 'true'
         id: notice
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ steps.partner-files.outputs.head || github.event.pull_request.head.sha }}
+          PARTNER_HISTORY: ${{ steps.partner-history.outputs.path }}
           SLACK_PARTNER_BOT_TOKEN: ${{ secrets.SLACK_PARTNER_BOT_TOKEN }}
           SLACK_PARTNER_CHANNEL_ID: ${{ vars.SLACK_PARTNER_CHANNEL_ID }}
           SLACK_PARTNER_WEBHOOK_URL: ${{ secrets.SLACK_PARTNER_WEBHOOK_URL }}
-        run: python3 .github/partner_notice.py --files partner-files.txt --state notice-state/state.json
+        run: >-
+          python3 .github/partner_notice.py --files "$RUNNER_TEMP/partner-files.jsonl"
+          --state notice-state/state.json
       - name: Save this notice
         if: steps.notice.outputs.saved == 'true'
         uses: actions/upload-artifact@v4

@@ -8,8 +8,8 @@ class meets_lifetime_learning_credit_identification_requirements(Variable):
     documentation = "Whether the person has the taxpayer identification required for the Lifetime Learning Credit. For tax years beginning after 2025, the required identification is a Social Security number as defined in section 24(h)(7)."
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/25A#g_1",
-        "https://www.law.cornell.edu/uscode/text/26/24#h_7",
+        "https://uscode.house.gov/us/usc/t26/s25A/#g-1",
+        "https://uscode.house.gov/us/usc/t26/s24/#h-7",
     ]
 
     def formula(person, period, parameters):
