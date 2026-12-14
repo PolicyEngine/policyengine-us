@@ -1,3 +1,10 @@
+## [2.224.27] - 2026-12-14
+
+### Fixed
+
+- Apply Arizona's child care quality premium history: 10 percent for accredited providers, 20 percent from April 2018, 35 percent from October 2021, 50 percent from November 2022 and 40 percent from November 2025.
+
+
 ## [2.224.26] - 2026-12-14
 
 ### Fixed
