@@ -50,9 +50,9 @@ class nj_eitc(Variable):
             [regular_amount, p_fed.max.calc(0)],
             default=0,
         )
-        # us-nj:eitc-match-follows-take-up: a household that does not take
-        # up the federal EITC does not claim New Jersey's either. Both
-        # routes also require the same filing condition as the federal EITC.
+        # A household that does not take up the federal EITC does not
+        # claim New Jersey's either. Both routes also require the same
+        # filing condition as the federal EITC.
         claims = tax_unit("takes_up_eitc", period) & eitc_filing_requirement_met(
             tax_unit, period
         )

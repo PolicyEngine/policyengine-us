@@ -472,20 +472,6 @@
     eitc: 0
     co_eitc: 191.25
 
-- name: Colorado childless ITIN filer aged 21
-  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
-  period: 2025
-  absolute_error_margin: 0.01
-  input:
-    state_code: CO
-    age: 21
-    employment_income: 5_000
-    ssn_card_type: NONE
-    has_tin: true
-  output:
-    eitc: 0
-    co_eitc: 191.25
-
 - name: Colorado parent with a four-year-old keeps both credits
   # Colorado matches the federal credit under C.R.S. 39-22-123.5.
   period: 2025

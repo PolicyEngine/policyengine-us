@@ -152,7 +152,7 @@ def assert_invariants(households, year, r):
     assert not (age_path & federal_age).any()
     assert not (age_path & ~childless).any()
     assert not (age_path & ~r["filer_meets_eitc_identification_requirements"]).any()
-    # us-nj:eitc-match-follows-take-up applies to both routes. A claimant
+    # takes_up_eitc and the federal filing condition gate both routes. A claimant
     # with a zero federal payment still uses the allowable amount.
     files = (
         r["tax_unit_is_required_to_file"]

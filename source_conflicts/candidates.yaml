@@ -13983,9 +13983,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10525
   state: ruled
   note: The statute conditions the match on eligibility and the federal credit that would be allowed.
-    The 2021 instructions use the same claim wording on line 57. Under us-nj:eitc-match-follows-take-up, the
-    model treats a household that doesn't take up the federal credit as not claiming New Jersey's either;
-    the statute reading sets the amount for one that does.
+    The 2021 instructions use the same claim wording on line 57. In the model, takes_up_eitc and the federal
+    filing condition gate both routes, so a household that doesn't take up the federal credit doesn't claim
+    New Jersey's either. The statute reading sets the amount for one that does.
 - id: us-nj:liheap-cooling-amount
   program: liheap
   years:
