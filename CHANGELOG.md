@@ -1,3 +1,10 @@
+## [2.226.5] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now applies the maximum reimbursement rate to each child's child care bill, instead of comparing the family's total bill with the sum of the children's maximums.
+
+
 ## [2.226.4] - 2026-12-14
 
 ### Fixed
