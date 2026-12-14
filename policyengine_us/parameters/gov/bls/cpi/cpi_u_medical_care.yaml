@@ -1,6 +1,6 @@
 description: The Bureau of Labor Statistics estimates this medical care component of the Consumer Price Index for All Urban Consumers, averaged over each calendar year.
 values:
-  # BLS: the mean of the 12 published monthly indexes, series CUUR0000SAM
+  # BLS: the mean of the published monthly indexes, series CUUR0000SAM
   # (not seasonally adjusted), rounded to three decimals.
   2015-01-01: 446.752
   2016-01-01: 463.675
@@ -10,11 +10,12 @@ values:
   2020-01-01: 518.875
   2021-01-01: 525.276
   2022-01-01: 546.553
-  # CBO February 2026 forecast, calendar years: actual values (BLS data
-  # released as of December 3, 2025) for 2023 and 2024, projections after.
   2023-01-01: 549.081
   2024-01-01: 563.841
-  2025-01-01: 581.279
+  # BLS published no October 2025 index. Its annual average (M13) uses
+  # the other 11 months, 6,381.120 / 11, rounded to three decimals.
+  2025-01-01: 580.102
+  # CBO February 2026 projections for calendar years 2026 through 2036.
   2026-01-01: 600.332
   2027-01-01: 617.675
   2028-01-01: 636.697
@@ -34,8 +35,10 @@ metadata:
   label: CPI-U medical care
   economy: false
   reference:
-    - title: BLS | CPI-U, U.S. city average, medical care, not seasonally adjusted (CUUR0000SAM)
+    - title: BLS | CPI-U, U.S. city average, medical care, not seasonally adjusted (CUUR0000SAM), annual averages through December 2025
       href: https://data.bls.gov/timeseries/CUUR0000SAM
+    - title: BLS | October 2025 shutdown FAQ, question 10 on annual averages
+      href: https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm
     - title: CBO | Economic Projections | February 2026
       # Sheet "2. Calendar Year", row 59: "CPI-U, medical care", 1982-84=100.
       # cbo.gov refuses automated downloads; the copy read is the Wayback
