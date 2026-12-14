@@ -1,3 +1,14 @@
+## [2.227.0] - 2026-12-14
+
+### Added
+
+- Add a contributed reform for CBO budget option 39, alternative 2, which limits head of household filing status to unmarried filers with a qualifying child under 17.
+
+### Fixed
+
+- Cite D.C. Law 26-189 for the DC EITC match rates for 2025 through 2028 and for the DC basic standard deduction, and drop the 2025 DC EITC rate source-conflict candidate that the law resolved.
+
+
 ## [2.226.7] - 2026-12-14
 
 ### Fixed
