@@ -9,7 +9,7 @@ class meets_snap_categorical_eligibility(Variable):
     definition_period = MONTH
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
-        "https://pamms.dhs.ga.gov/dfcs/snap/3210/#_households_not_eligible_for_categorical_eligibility",
+        "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)(C)",
     )
 
     def formula(spm_unit, period, parameters):
@@ -23,9 +23,11 @@ class meets_snap_categorical_eligibility(Variable):
             | (add(spm_unit, period, spm_level_programs) > 0)
             | spm_unit("receives_tanf", period)
         )
-        # Georgia disqualifies the unit only when its head is work-sanctioned.
-        georgia = spm_unit.household("state_code", period.this_year) == StateCode.GA
+        # 7 CFR 273.2(j)(2)(vii)(C): no household is categorically eligible when
+        # its head is disqualified for failing the 7 CFR 273.7 work requirements.
+        # is_household_head stands in for the SNAP head of household; when no head
+        # is reported the rule does not apply.
         sanctioned_head = person("is_household_head", period) & ~person(
             "meets_snap_general_work_requirements", period
         )
-        return receives_qualifying_benefit & ~(georgia & spm_unit.any(sanctioned_head))
+        return receives_qualifying_benefit & ~spm_unit.any(sanctioned_head)

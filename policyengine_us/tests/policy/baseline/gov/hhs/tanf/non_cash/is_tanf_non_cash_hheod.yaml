@@ -68,3 +68,44 @@
       h3: {members: [child, parent], state_code: GA}
   output:
     is_tanf_non_cash_hheod: [true, false, false]
+
+- name: In Georgia a unit whose only adult is excluded still needs an elderly or disabled member.
+  period: 2026-01
+  input:
+    people:
+      # An excluded parent whose two children stay in the SNAP unit.
+      person1: {age: 35, is_usda_disabled: false, is_snap_excluded_member: true}
+      person2: {age: 8, is_usda_disabled: false, is_snap_excluded_member: false}
+      person3: {age: 5, is_usda_disabled: false, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The unit has no included nondisabled adult, but nobody in it is aged 60
+    # or over or disabled, so it has no elderly or disabled member.
+    is_tanf_non_cash_hheod: false
+
+- name: In Georgia a nondisabled member counts as an adult from age 18.
+  period: 2026-01
+  input:
+    people:
+      # A disabled parent with a nondisabled 17-year-old.
+      person1: {age: 45, is_usda_disabled: true, is_snap_excluded_member: false}
+      person2: {age: 17, is_usda_disabled: false, is_snap_excluded_member: false}
+      # A disabled parent with a nondisabled 18-year-old.
+      person3: {age: 45, is_usda_disabled: true, is_snap_excluded_member: false}
+      person4: {age: 18, is_usda_disabled: false, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: GA}
+      household2: {members: [person3, person4], state_code: GA}
+  output:
+    # At 17 the child is not an adult, so every adult member is disabled. At
+    # 18 the child is an included nondisabled adult.
+    is_tanf_non_cash_hheod: [true, false]
