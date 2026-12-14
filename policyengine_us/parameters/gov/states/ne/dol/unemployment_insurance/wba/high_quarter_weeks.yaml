@@ -1,0 +1,14 @@
+description: Nebraska divides high quarter wages by this number of weeks under the Unemployment Insurance program.
+
+values:
+  2018-01-01: 13
+
+metadata:
+  unit: week
+  period: year
+  label: Nebraska UI high quarter weeks
+  reference:
+    - title: Neb. Rev. Stat. § 48-624(2)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-624
+    - title: NDOL benefit amount overview
+      href: https://dol.nebraska.gov/UIBenefits/UIBenefitsOverview/BenefitAmounts

@@ -10,6 +10,7 @@ class md_ccs_weekly_copay(Variable):
     defined_for = StateCode.MD
     reference = (
         "https://regs.maryland.gov/us/md/exec/comar/13A.14.06.12",
+        "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=9.5-113",
         "https://mgaleg.maryland.gov/2024RS/Chapters_noln/CH_717_sb0362E.pdf#page=19",
         "https://mgaleg.maryland.gov/2022RS/Chapters_noln/CH_525_hb0995E.pdf#page=3",
     )
@@ -43,7 +44,10 @@ class md_ccs_weekly_copay(Variable):
 
         # Apply the modeled family income cap to the scheduled copay.
         countable_income = spm_unit("md_ccs_countable_income", period)
-        weekly_income = countable_income * MONTHS_IN_YEAR / WEEKS_IN_YEAR
+        annual_income = countable_income * MONTHS_IN_YEAR
+        if p.fpg_exempt_in_effect:
+            exempt |= annual_income <= spm_unit("spm_unit_fpg", period.this_year)
+        weekly_income = annual_income / WEEKS_IN_YEAR
         federal_cap = max_(weekly_income * p.federal_cap_rate, 0)
 
         return where(exempt, 0, min_(scheduled_weekly, federal_cap))

@@ -1,0 +1,56 @@
+# MO CCS 19 rate regions in use from July 2024 to September 2025
+# (2024 Missouri Child Care Market Rate Survey, Table 4).
+
+- name: Case 1, one county in each of the 19 regions.
+  period: 2025
+  input:
+    state_code: [MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO, MO]
+    county:
+      - ST_LOUIS_CITY_MO
+      - JEFFERSON_COUNTY_MO
+      - WARREN_COUNTY_MO
+      - JACKSON_COUNTY_MO
+      - CASS_COUNTY_MO
+      - CLINTON_COUNTY_MO
+      - GREENE_COUNTY_MO
+      - CHRISTIAN_COUNTY_MO
+      - POLK_COUNTY_MO
+      - JASPER_COUNTY_MO
+      - BOONE_COUNTY_MO
+      - HOWARD_COUNTY_MO
+      - BUCHANAN_COUNTY_MO
+      - ANDREW_COUNTY_MO
+      - COLE_COUNTY_MO
+      - CALLAWAY_COUNTY_MO
+      - ADAIR_COUNTY_MO
+      - JOHNSON_COUNTY_MO
+      - BARRY_COUNTY_MO
+  output:
+    mo_ccs_msa:
+      - MSA001C1
+      - MSA001N1
+      - MSA001N2
+      - MSA002C1
+      - MSA002N1
+      - MSA002N2
+      - MSA003C1
+      - MSA003N1
+      - MSA003N2
+      - MSA004C1
+      - MSA005C1
+      - MSA005N1
+      - MSA006C1
+      - MSA006N1
+      - MSA007C1
+      - MSA007N1
+      - MSA008M1
+      - MSA008M2
+      - MSA009R1
+
+- name: Case 2, St. Louis city and St. Louis County share a region.
+  period: 2025
+  input:
+    state_code: [MO, MO]
+    county: [ST_LOUIS_CITY_MO, ST_LOUIS_COUNTY_MO]
+  output:
+    mo_ccs_msa: [MSA001C1, MSA001C1]

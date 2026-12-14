@@ -53,13 +53,9 @@ EXEMPT = {
         ("<module>", "hash library"): 1,
         ("_file_sha256", "hash use"): 1,
     },
-    # Offline generator of YAML tests from TAXSIM output; the model never
-    # imports it (test_model_never_imports_offline_modules).
-    "tools/taxsim/generate_taxsim_tests.py": {
-        ("TaxSim35.generate_from_microsimulation", "sampling call"): 2,
-    },
     # SHA-256 verification of inputs and outputs in the offline federal
-    # tax history reference generator.
+    # tax history reference generator; the model never imports it
+    # (test_model_never_imports_offline_modules).
     "tools/taxsim/generate_federal_tax_history_reference.py": {
         ("<module>", "hash library"): 1,
         ("sha256", "hash use"): 1,
@@ -190,11 +186,11 @@ def _is_offline(name: str) -> bool:
 @pytest.mark.parametrize(
     "source",
     [
-        "import policyengine_us.tools.taxsim.generate_taxsim_tests\n",
-        "from policyengine_us.tools.taxsim import generate_taxsim_tests\n",
-        "from .taxsim import generate_taxsim_tests\n",
+        "import policyengine_us.tools.taxsim.generate_federal_tax_history_reference\n",
+        "from policyengine_us.tools.taxsim import generate_federal_tax_history_reference\n",
+        "from .taxsim import generate_federal_tax_history_reference\n",
         "import importlib\n"
-        "importlib.import_module('policyengine_us.tools.taxsim.generate_taxsim_tests')\n",
+        "importlib.import_module('policyengine_us.tools.taxsim.generate_federal_tax_history_reference')\n",
         "from importlib import import_module as load\n"
         "load('.taxsim', package='policyengine_us.tools')\n",
         "__import__('policyengine_us.tools.taxsim')\n",

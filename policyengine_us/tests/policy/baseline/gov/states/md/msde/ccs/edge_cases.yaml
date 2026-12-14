@@ -305,8 +305,7 @@
         members: [person1, person2]
         state_code: MD
   output:
-    # Weekly charges (100 / 52) are below the $3 copay.
-    # Monthly: max(100 / 52 - 3, 0) * 4.338 = 0.
+    # Monthly charges are below the copay: max(100 / 12 - 3 * 4.338, 0) = 0.
     md_ccs: 0
 
 # === Service unit boundary: hours per day ===

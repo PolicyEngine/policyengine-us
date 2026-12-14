@@ -63,7 +63,7 @@
     # === Benefit ===
     # 2025-01 uses 5/23/22 historical schedule (current schedule effective 2026-03-01).
     # Default county: Allegany = Region Z, Center, REGULAR, UNIT_3 -> $183/week
-    # Monthly: (min(12,000 / 52, 183) - 3) * 4.338 = 780.84.
+    # Monthly: (min(12,000 / (12 * 4.338), 183) - 3) * 4.338 = 780.84.
     md_ccs: 780.84
 
 - name: Case 2, two-parent family with two children and mixed income.
@@ -140,9 +140,9 @@
     # Default county: Allegany = Region Z, Center.
     # person3 (age 7, REGULAR, UNIT_3): $183 * 1 = $183/week
     # person4 (age 3, REGULAR, UNIT_2): $183 * (2/3) = $122/week
-    # The $18,000 family bill is split evenly: $9,000 / 52 per week each.
-    # Monthly: ((9,000 / 52 - 3) + (122 - 2)) * 4.338 = 1,258.35.
-    md_ccs: 1_258.35
+    # The $18,000 family bill splits evenly into $750 per month each.
+    # Monthly: 750 - 3 * 4.338 + (122 - 2) * 4.338 = 1,257.55.
+    md_ccs: 1_257.55
 
 - name: Case 3, TCA recipient family with zero copay.
   period: 2025-01
@@ -191,8 +191,8 @@
     md_ccs_weekly_copay: 0
 
     # === Benefit ===
-    # No copay. Monthly: (8,000 / 52) * 4.338 = 667.38.
-    md_ccs: 667.38
+    # No copay. Monthly: 8,000 / 12 = 666.67.
+    md_ccs: 666.67
 
 - name: Case 4, family at income boundary just below 75 percent SMI.
   period: 2025-01
@@ -256,7 +256,7 @@
     # === Benefit ===
     # 2025-01 uses 5/23/22 historical schedule. Default county: Allegany = Region Z, Center.
     # person3 (age 5, REGULAR, UNIT_3): $183; person4 (age 3, REGULAR, UNIT_3): $183
-    # Both children's charges (10,000 / 52) exceed $183 per week.
+    # Both children's charges (10,000 / (12 * 4.338)) exceed $183 per week.
     # Monthly: 2 * (183 - 3) * 4.338 = 1,561.68.
     md_ccs: 1_561.68
 
@@ -324,7 +324,7 @@
     # 2025-01 uses 5/23/22 historical schedule. Default county: Allegany = Region Z, Center.
     # person3 (age 6): REGULAR, UNIT_3 -> $183/week
     # person4 (age 2 = 24 months, not < 24): REGULAR, UNIT_3 -> $183/week
-    # Both children's charges (11,000 / 52) exceed $183 per week.
+    # Both children's charges (11,000 / (12 * 4.338)) exceed $183 per week.
     # Monthly: 2 * (183 - 3) * 4.338 = 1,561.68.
     md_ccs: 1_561.68
 
@@ -381,7 +381,7 @@
     # === Benefit ===
     # 2025-01 uses 5/23/22 historical schedule.
     # Default county: Allegany = Region Z, Center, REGULAR, UNIT_3 -> $183/week
-    # No copay. Monthly: min(15,000 / 52, 183) * 4.338 = 793.85.
+    # No copay. Monthly: min(15,000 / (12 * 4.338), 183) * 4.338 = 793.85.
     md_ccs: 793.85
 
 - name: Case 7, family with income above 85 percent SMI is not eligible even when enrolled.

@@ -1,5 +1,6 @@
 description: Maryland assigns one Child Care Scholarship service unit for care up to and including this many hours per day.
 values:
+  # Assume the current rule from chapter adoption. Its exact start is unverified.
   2010-01-04: 3
 
 metadata:

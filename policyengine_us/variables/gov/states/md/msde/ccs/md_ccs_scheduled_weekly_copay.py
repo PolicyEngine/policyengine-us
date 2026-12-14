@@ -15,7 +15,9 @@ class md_ccs_scheduled_weekly_copay(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.md.msde.ccs.copay
-        eligible = person("md_ccs_eligible_child", period)
+        provider = person("md_ccs_provider_type", period)
+        in_care = provider != provider.possible_values.NONE
+        eligible = person("md_ccs_eligible_child", period) & in_care
         age = person("age", period.this_year)
         rank = person.get_rank(person.spm_unit, age, condition=eligible)
         owes_copay = eligible & (rank < p.max_children_with_copay)

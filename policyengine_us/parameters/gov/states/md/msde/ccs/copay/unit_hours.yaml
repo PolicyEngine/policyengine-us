@@ -7,8 +7,8 @@ metadata:
   period: year
   label: Maryland CCS service units by daily hours
   reference:
-    - title: Maryland CCS Provider Resources - Units of Service
-      href: https://earlychildhood.marylandpublicschools.org/families/child-care-scholarship-program/child-care-scholarship-rates
+    - title: COMAR 13A.14.06.02B(59) - Units of service
+      href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.02
     - title: COMAR 13A.14.06.11 - Units of Service (general framework)
       href: https://regs.maryland.gov/us/md/exec/comar/13A.14.06.11
 

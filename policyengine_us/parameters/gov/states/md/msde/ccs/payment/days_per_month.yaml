@@ -1,5 +1,6 @@
 description: Maryland bases monthly Child Care Scholarship provider payments on this many days.
 values:
+  # Assume the current rule from chapter adoption. Its exact start is unverified.
   2010-01-04: 21.69
 
 metadata:

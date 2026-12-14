@@ -3,7 +3,8 @@
 #   Full-time (>=6 hrs/day, 3 units): $3/week
 #   Part-time (>3 to <6 hrs/day, 2 units): $2/week
 #   Hourly (<=3 hrs/day, 1 unit): $1/week
-# Exempt: TCA, SSI, SNAP, WIC recipients pay $0
+# TCA, SSI, SNAP and WIC recipients pay $0. From July 2026, families
+# at or below the federal poverty guideline also pay $0.
 # Federal 7% cap: annual copay cannot exceed 7% of countable income
 # Copay assessed for up to 3 children
 # COMAR 13A.14.06.12, Chapter 717 of 2024, and January 2026 45 CFR 98.45(l)(3)
@@ -275,8 +276,8 @@
     # Countable income: -12,000 x (1 - 30%) / 12 = -700 per month.
     # Weekly copay: min(3, max(0, -700 x 12 / 52 x 7%)) = 0.
     md_ccs_weekly_copay: 0
-    # The charges are below the voucher rate. (2,600 / 52) * 4.338 = 216.90.
-    md_ccs: 216.90
+    # The charges are below the voucher rate. 2,600 / 12 = 216.67.
+    md_ccs: 216.67
 
 - name: Only the three youngest eligible children owe a copay.
   period: 2026-01
@@ -317,3 +318,94 @@
     md_ccs_region: REGION_V
     # The operational copays are $3 + $3 = $6 before the nonbinding cap.
     md_ccs_weekly_copay: 6
+
+- name: A business loss and excluded personal stock gain yield zero copay.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked: 40
+        self_employment_income: -1_200
+        long_term_capital_gains: 10_000
+      child: {age: 5, immigration_status: CITIZEN, childcare_hours_per_day: 8}
+    spm_units:
+      family: {members: &loss_family [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      home: {members: *loss_family, state_code: MD, county: ALLEGANY_COUNTY_MD}
+  output:
+    # The stock gain is excluded. max($0, -$1,200 × 0.70 × 0.07 / 52) = $0.
+    # Expenses are below the provider rate cap, so the subsidy is $6,000 / 12.
+    md_ccs_countable_income: -70
+    md_ccs_weekly_copay: 0
+    md_ccs: 500
+
+- name: A child without a provider leaves all three copay slots available.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      youngest: {age: 2, md_ccs_eligible_child: true, md_ccs_provider_type: NONE, childcare_hours_per_day: 0}
+      second: &in_care
+        age: 4
+        md_ccs_eligible_child: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 7_800
+        md_ccs_payment_rate: 100
+      third: {<<: *in_care, age: 6}
+      oldest: {<<: *in_care, age: 8}
+    spm_units:
+      family:
+        members: &siblings [youngest, second, third, oldest]
+        md_ccs_eligible: true
+        md_ccs_countable_income: 3_000
+    households:
+      home: {members: *siblings, state_code: MD}
+  output:
+    # Three children in full-time care owe $3 each.
+    md_ccs_weekly_copay: 9
+    md_ccs_scheduled_weekly_copay: [0, 3, 3, 3]
+    # 3 * (100 - 3) * 4.338 = 1,262.36.
+    md_ccs: 1_262.36
+
+- name: The poverty exemption starts in July 2026 and includes the guideline.
+  period: 2026
+  input:
+    people:
+      below: {age: 30, employment_income: 21_639}
+      child1: &child_in_care {age: 5, childcare_hours_per_day: 8, immigration_status: CITIZEN}
+      at: {age: 30, employment_income: 21_640}
+      child2: *child_in_care
+      above: {age: 30, employment_income: 21_641}
+      child3: *child_in_care
+    spm_units:
+      below: {members: [below, child1]}
+      at: {members: [at, child2]}
+      above: {members: [above, child3]}
+    households:
+      below: {members: [below, child1], state_code: MD}
+      at: {members: [at, child2], state_code: MD}
+      above: {members: [above, child3], state_code: MD}
+  output:
+    # The two-person guideline is $15,960 + $5,680 = $21,640.
+    spm_unit_fpg: [21_640, 21_640, 21_640]
+    md_ccs_weekly_copay:
+      2026-06: [3, 3, 3]
+      2026-07: [0, 0, 3]
+
+- name: The poverty exemption waives the income-capped copay in December 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 2_000}
+      child: *child_in_care
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    # Before July the cap is $2,000 × 0.07 / 52. By December the family is exempt.
+    md_ccs_weekly_copay:
+      2026-06: 2.69
+      2026-12: 0

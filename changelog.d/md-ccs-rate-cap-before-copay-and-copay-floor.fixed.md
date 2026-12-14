@@ -1,1 +1,1 @@
-Corrected Maryland Child Care Scholarship provider payments, the three-child copayment limit, and historical service-unit thresholds.
+Corrected Maryland Child Care Scholarship payments, service units, income limits and treatment of property sales. Copays apply to the three youngest eligible children in care, cannot fall below zero and are waived at or below the federal poverty guideline from July 2026.
