@@ -101,6 +101,9 @@ def test_state_strings_follow_each_households_state_by_year():
         assert (
             simulation.calculate("state_code", year).decode_to_str().tolist() == states
         )
+        assert (
+            simulation.calculate("state_name", year).decode_to_str().tolist() == states
+        )
 
 
 def test_person_outside_multiple_households_gets_the_default_state():

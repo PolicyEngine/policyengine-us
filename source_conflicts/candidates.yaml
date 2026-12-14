@@ -16972,6 +16972,46 @@ candidates:
   note: 'PE-US requires a filer who is both aged 65 or older or disabled and not claimed (ri_property_tax_credit_eligible.py).
     Household members may choose the claimant between themselves, so either spouse may claim. Only the 2025 form was
     read; earlier editions are not checked.'
+- id: us-ri:property-tax-relief-september-cpi
+  program: property-tax-relief
+  years:
+    from: 2025
+    to: 2026
+    type: tax
+  question: Which income bands, eligibility ceiling and maximum credit apply when the Division's published amounts
+    diverge from annual September CPI-U indexing under R.I. Gen. Laws § 44-33-9?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 44-33-9(1)–(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
+  - kind: guidance
+    citation: RI Division of Taxation ADV 2026-24, Property Tax Relief Credit
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=5
+  - kind: guidance
+    citation: BLS historical CPI-U, September 12-month percentage changes for all items, U.S. city average, NSA
+    url: https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm
+  readings:
+    statute: Apply the published September-over-September percentage increase to the preceding year's rounded
+      band endpoints, eligibility ceiling and maximum credit. Round each result up to $5 and prevent decreases.
+      The income ceilings are $40,220 in 2025 and $41,430 in 2026, with credit caps of $695 and $720.
+    other: Apply the Division's published income bands and ceilings of $40,730 in 2025 and $41,425 in 2026,
+      with credit caps of $700 and $715.
+  example: An otherwise eligible 2025 single homeowner with $40,500 of household income and $4,000 in property tax
+    is over the statutory ceiling and receives $0. Under the Division's table, $4,000 minus 6% of $40,500 is
+    $1,570, so the homeowner qualifies for the published $700 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/max_amount.yaml
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/one_person.yaml
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/multiple_people.yaml
+    prs: []
+  state: ruled
+  note: Annual rounding reproduces the 2023 and 2024 Division tables. The 2025 published amounts can be reproduced
+    by repeating the prior year's 3.7% increase instead of September 2024's 2.4%. The 2026 amounts can be reproduced
+    by compounding from 2022 and rounding only the final result. The Division's advisory gives the amounts without
+    specifying either calculation. Source extracts are in source_conflicts/sources/us-ri/.
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
@@ -18694,6 +18734,36 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-ut:ccap-size-ten-special-needs-income-limit
+  program: child-care-assistance
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Does approved special-needs care for a household of ten in October 2026 use the $12,486 monthly income ceiling or the $12,846 endpoint in Table 4?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R986-700-717(6), PDF page 7
+    url: https://jobs.utah.gov/occ/provider/r986700.pdf#page=7
+  - kind: manual
+    citation: Utah DWS Table 4, effective October 1, 2026, PDF pages 1 and 7
+    url: https://jobs.utah.gov/occ/provider/table1026.pdf#page=7
+  - kind: guidance
+    citation: Utah DWS Child Care Subsidy Fact Sheet, PDF page 1
+    url: https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1
+  readings:
+    statute: R986-700-717(6) caps monthly countable income at 85% of state median income. That rounds to $12,486 for ten people, the ongoing ceiling in the fact sheet.
+    other: Table 4 sets group 16 as the threshold for families approved for special-needs care and prints an inclusive endpoint of $12,846 for ten people.
+  example: A household of ten with approved special-needs care and $12,487 in monthly countable income exceeds the 85% ceiling by $1. It would pass the literal Table 4 endpoint by $359.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/eligibility/ut_ccap_income_eligible.py
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/copay/income_limits.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11554
+  state: unreviewed
+  note: The model keeps the published Table 4 endpoint as a table value. The copayment lookup starts group 16 above the group 15 upper bound of $11,935. The income screen applies the 85% ceiling separately.
 - id: us-ut:ctc-modified-agi-other-state-bond-interest
   program: income-tax
   years:
@@ -29974,3 +30044,33 @@ candidates:
   note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
     correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
     CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
+- id: us-ca:sf-caap-eight-person-paes-grant
+  program: ca_sf_caap
+  years:
+    from: 2026
+    type: calendar
+  question: Does the monthly San Francisco PAES maximum for eight people rise to $2,688 or fall to $2,504 on October 1, 2026?
+  sources:
+  - kind: statute
+    citation: San Francisco Administrative Code section 20.7-21(f), reproduced in the October 2026 CAAP Eligibility Manual, PDF page 56
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=56
+  - kind: guidance
+    citation: California Department of Social Services All County Letter 26-66, PDF page 2
+    url: https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=2
+  - kind: manual
+    citation: July 2026 CAAP Eligibility Manual, section 20.7-21(b), Maximum PAES Grant Amount, PDF page 43
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf#page=43
+  - kind: manual
+    citation: October 2026 CAAP Eligibility Manual, section 99.1-1, Maximum PAES/SSIP/CALM Grant Amount, PDF page 553
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=553
+  readings:
+    statute: Section 20.7-21(f) increases PAES maximums by the same percentage and on the same schedule as CalWORKs.
+      The October 1, 2026 increase of 1.8% raises the previous $2,640 to $2,687.52, or $2,688 rounded to the nearest dollar.
+    other: The October chart lists $2,504 for eight people, down from $2,640. It lists $2,466 for seven and $2,912 for nine.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/local/ca/sf/caap/amount/paes/by_family_size.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12308
+  state: open

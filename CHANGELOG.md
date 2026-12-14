@@ -1,3 +1,79 @@
+## [2.224.24] - 2026-12-13
+
+### Fixed
+
+- Applied Utah child care income limits by month and enrollment status, required approved special-needs care for the higher income limit, and used the provider's infant cap for approved care from age two.
+
+
+## [2.224.23] - 2026-12-13
+
+### Changed
+
+- A Medicaid long-term care test sets each spouse's age with one axis, ready for Core to refuse two axes on the same input.
+
+
+## [2.224.22] - 2026-12-13
+
+### Fixed
+
+- Count state child care subsidies once in the Supplemental Poverty Measure from 2024. Net modeled subsidies from each household unit's gross regular and after-school bills. Preserve reported payments in the dataset SPM expense, adjusted by the change in subsidies under paired reforms, and require a child for the shared child care deduction. Allocate effective Tennessee subsidies within the aggregate aid for SNAP, keep paired populations aligned, and refuse single-arm dumps of dataset reforms before creating files.
+- Apply statutory September CPI-U indexing and upward rounding to Rhode Island’s property tax relief income bands and maximum credit.
+
+
+## [2.224.21] - 2026-12-13
+
+### Changed
+
+- Link federal ACA references to the official U.S. Code.
+- Link federal tax credit references to the official U.S. Code.
+- Link federal education aid references to the official U.S. Code.
+- Link federal Medicaid references to the official U.S. Code.
+- Correct eight cases in four test files that the next PolicyEngine Core release checks more strictly.
+
+
+## [2.224.20] - 2026-12-13
+
+### Fixed
+
+- Correct Kentucky CCAP reimbursement rates for Clark and Cumberland counties.
+
+
+## [2.224.19] - 2026-12-13
+
+### Changed
+
+- Link federal earned income tax credit references to the official U.S. Code.
+
+
+## [2.224.18] - 2026-12-13
+
+### Fixed
+
+- Update San Francisco CAAP General Assistance and work program grants, raise the amount per person beyond ten to $37, and suppress payments below $5 effective October 1, 2026.
+
+
+## [2.224.17] - 2026-12-13
+
+### Fixed
+
+- Correct Wisconsin's unemployment compensation subtraction: use the right income threshold for surviving spouses and for married people who file separately after living together, and leave out state income tax refunds.
+
+
+## [2.224.16] - 2026-12-13
+
+### Changed
+
+- Run 83 more state program tests with households in that state, and correct two source notes for Missouri and Alabama income tax.
+
+
+## [2.224.15] - 2026-12-13
+
+### Changed
+
+- Test North Dakota, Wisconsin and Missouri benefit rules at their exact limits.
+- Made two tests work with the next PolicyEngine Core release.
+
+
 ## [2.224.14] - 2026-12-13
 
 ### Fixed

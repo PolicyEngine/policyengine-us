@@ -47,3 +47,30 @@
   output:
     # floor($3,000 * 5%) = $150 total; $75 assigned to each eligible spouse.
     ms_wd_premium: [75, 75]
+
+- name: Case 5, age and student status swept together keep the couple below the premium threshold.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: {2026: 45}
+        ms_wd_eligible: true
+        ms_wd_countable_earned_income: 2_000
+      person2:
+        age: {2026: 24}
+        is_full_time_student: {2026: true}
+        ms_wd_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+    axes:
+      - - {name: age, period: 2026, index: 1, min: 23, max: 24, count: 2}
+        - {name: is_full_time_student, period: 2026, index: 1, min: 0, max: 1, count: 2}
+  output:
+    # At 23 without student status and 24 with it, the couple limit is
+    # $21,640 / 12 * 150% = $2,705. Neither point incurs a premium.
+    ms_wd_premium: [0, 0, 0, 0]

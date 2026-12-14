@@ -229,17 +229,19 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     return situation
 
 
-def _age_points(people, axes, default_period):
-    """Apply each reachable sweep point as ordinary dated age inputs.
+def _pairing_points(people, axes, default_period):
+    """Apply each reachable sweep point as ordinary dated role inputs.
 
-    Core uses one index for all axes in a dimension. Only dimensions that
-    change ages matter here. Keep the caller's age dictionaries untouched.
+    Core uses one index for all axes in a dimension, so an age and a
+    student flag swept together must change together. Copy the caller's
+    dated inputs before updating them.
     """
     if not isinstance(axes, (list, tuple)):
         yield people
         return
 
     names = list(people)
+    pairing_inputs = _FALLBACK_INPUTS + ("monthly_age",)
     dimensions = []
     for dimension in axes:
         if not isinstance(dimension, (list, tuple)) or not dimension:
@@ -251,10 +253,7 @@ def _age_points(people, axes, default_period):
             continue
         updates = []
         for axis in dimension:
-            if not isinstance(axis, dict) or axis.get("name") not in (
-                "age",
-                "monthly_age",
-            ):
+            if not isinstance(axis, dict) or axis.get("name") not in pairing_inputs:
                 continue
             index = axis.get("index")
             if index is None:
@@ -266,15 +265,15 @@ def _age_points(people, axes, default_period):
             if start is None or end is None:
                 continue
             name, variable = names[index], axis["name"]
-            ages = people[name].get(variable, {})
-            if not isinstance(ages, dict):
-                ages = {default_period: ages}
+            inputs = people[name].get(variable, {})
+            if not isinstance(inputs, dict):
+                inputs = {default_period: inputs}
             try:
-                key = _age_period(variable, axis.get("period") or default_period)
-                ages = {_age_period(variable, p): age for p, age in ages.items()}
+                key = _axis_period(variable, axis.get("period") or default_period)
+                inputs = {_axis_period(variable, p): v for p, v in inputs.items()}
             except ValueError as error:
                 raise _LeaveToCore from error
-            people[name] = {**people[name], variable: ages}
+            people[name] = {**people[name], variable: inputs}
             values = np.linspace(start, end, count, dtype=np.float32)
             updates.append((name, variable, key, values))
         if updates:
@@ -287,15 +286,15 @@ def _age_points(people, axes, default_period):
         yield people
 
 
-def _age_period(variable, key):
+def _axis_period(variable, key):
     if key is None:
         return None
     period = periods.period(key)
-    return str(period.start.year) if variable == "age" else str(period)
+    return str(period) if variable == "monthly_age" else str(period.start.year)
 
 
 def _infer_units(situation, people, default_period, system):
-    points = _age_points(people, situation.get("axes"), default_period)
+    points = _pairing_points(people, situation.get("axes"), default_period)
     units = _units_at_point(situation, next(points), default_period, system)
     # Membership is static. Keep a couple only if every point pairs them,
     # even when they exchange head and spouse roles.

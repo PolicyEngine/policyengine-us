@@ -733,3 +733,46 @@ def test_parallel_age_axes_match_separate_situations():
     # In separate dimensions (40, 45) is reachable and changes the couple.
     sweep["axes"] = [[axis] for axis in sweep["axes"][0]]
     assert _fallback_pairs(sweep["people"], axes=sweep["axes"]) == []
+
+
+def test_parallel_age_and_student_axes_match_separate_situations():
+    def situation(age, student):
+        return {
+            "people": {
+                "a": {
+                    "age": {"2026": 45},
+                    "ms_wd_eligible": {"2026-01": True},
+                    "ms_wd_countable_earned_income": {"2026-01": 2_000},
+                },
+                "b": {
+                    "age": {"2026": age},
+                    "is_full_time_student": {"2026": student},
+                    "ms_wd_eligible": {"2026-01": False},
+                },
+            },
+            "tax_units": {"unit": {"members": ["a", "b"]}},
+            "households": {
+                "home": {"members": ["a", "b"], "state_code": {"2026": "MS"}}
+            },
+        }
+
+    sweep = situation(24, True)
+    axis = {"index": 1, "period": "2026", "count": 2}
+    sweep["axes"] = [
+        [
+            {**axis, "name": "age", "min": 23, "max": 24},
+            {**axis, "name": "is_full_time_student", "min": 0, "max": 1},
+        ]
+    ]
+    simulation = Simulation(situation=sweep)
+    premiums = simulation.calculate("ms_wd_premium", "2026-01")
+    for index, point in enumerate([(23, False), (24, True)]):
+        fixed = Simulation(situation=situation(*point))
+        rows = slice(index * 2, (index + 1) * 2)
+        np.testing.assert_array_equal(
+            premiums[rows], fixed.calculate("ms_wd_premium", "2026-01")
+        )
+
+    # Only independent axes can reach age 23 with full-time student status.
+    sweep["axes"] = [[axis] for axis in sweep["axes"][0]]
+    assert _fallback_pairs(sweep["people"], axes=sweep["axes"]) == []

@@ -208,3 +208,42 @@
         is_on_tribal_land: false
   output:
     lifeline: [0, 111] # $9.25 per month for 12 months.
+
+- name: New York households using a state name or FIPS code get the federal rate when Massachusetts supplies both state codes
+  period: 2024
+  input:
+    people:
+      person1: {}
+      person2: {}
+      person3: {}
+    spm_units:
+      unit1:
+        members: [person1]
+        is_lifeline_eligible: false
+      unit2:
+        members: [person2]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+      unit3:
+        members: [person3]
+        is_lifeline_eligible: true
+        broadband_cost: 300
+        phone_cost: 0
+    households:
+      household1:
+        members: [person1]
+        state_code: MA
+        state_code_str: MA
+      household2:
+        members: [person2]
+        state_name: NY
+        is_rural: false
+        is_on_tribal_land: false
+      household3:
+        members: [person3]
+        state_fips: 36
+        is_rural: false
+        is_on_tribal_land: false
+  output:
+    lifeline: [0, 111, 111] # $9.25 per month for 12 months in New York.

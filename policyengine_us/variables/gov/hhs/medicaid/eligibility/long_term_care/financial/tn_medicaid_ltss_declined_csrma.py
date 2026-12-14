@@ -24,7 +24,7 @@ class tn_medicaid_ltss_declined_csrma(Variable):
         "42 USC 1396r-5(f)(1). Defaults to zero each month."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#c_2_B",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#c-2-B",
         "https://www.tn.gov/content/dam/tn/tenncare/documents/ResourceAssessment.pdf#page=5",
         "https://www.law.cornell.edu/regulations/tennessee/Tenn-Comp-R-Regs-1200-13-20-.08",
     )
