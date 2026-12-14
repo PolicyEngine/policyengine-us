@@ -1,0 +1,103 @@
+# Va. Code § 58.1-322.02(4): a person who claims the age deduction may not
+# also claim the disability income subtraction. Each eligible spouse claims
+# the one with the greater benefit (2026 Form 760 instructions, Line 4).
+
+- name: Single filer takes the larger disability subtraction over the age deduction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66 # born 1960
+        employment_income: 25_000
+        disability_benefits: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Federal AGI = 25,000 + 15,000 = 40,000, under the $50,000 threshold, so
+    # the age deduction would be $12,000; the disability subtraction is
+    # $15,000. The larger is the subtraction. (Before: 12,000 + 15,000.)
+    va_claims_age_deduction: [false]
+    va_age_deduction: 0
+    va_disability_income_subtraction: 15_000
+    # VAGI = 40,000 - 15,000 = 25,000.
+    va_agi: 25_000
+
+- name: Joint filers, one spouse takes the age deduction and the other the disability subtraction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 65_000
+      person2:
+        age: 66
+        disability_benefits: 15_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # Combined AFAGI = 80,000, $5,000 over the $75,000 threshold.
+    # Both claim the age deduction: 2 x 12,000 - 5,000 = 19,000.
+    # Only A claims: 12,000 - 5,000 = 7,000, plus B's disability 15,000 = 22,000.
+    # Only B claims: 7,000 + A's disability 0 = 7,000. Neither: 15,000.
+    va_claims_age_deduction: [true, false]
+    va_age_deduction: 7_000
+    va_age_deduction_person: [7_000, 0]
+    va_disability_income_subtraction_person: [0, 15_000]
+    va_agi: 58_000
+
+- name: Joint filers both claim the age deduction when neither has disability income
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 80_000
+      person2:
+        age: 66
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # 2 x 12,000 - (80,000 - 75,000) = 19,000, split equally (worksheet line 15).
+    va_claims_age_deduction: [true, true]
+    va_age_deduction: 19_000
+    va_age_deduction_person: [9_500, 9_500]
+
+- name: A spouse born before 1939 takes the fixed amount and the other the income-based amount
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 90 # born 1936
+        employment_income: 70_000
+      person2:
+        age: 70 # born 1956
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: VA
+  output:
+    # Fixed 12,000 for person1; income-based 12,000 - (70,000 - 75,000 -> 0)
+    # = 12,000 for person2.
+    va_age_deduction: 24_000
+    va_age_deduction_person: [12_000, 12_000]

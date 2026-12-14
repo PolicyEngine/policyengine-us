@@ -1,0 +1,143 @@
+# Va. Code § 58.1-339.8(D): no credit under subsection B (the low-income credit
+# and the non-refundable and refundable EITC) when the filer, spouse or a
+# dependent claims the National Guard, military basic pay or federal and state
+# employee subtraction, the aged or blind exemption, or the age deduction. The
+# filer claims whichever benefits them most (2026 Form 760 instructions, p. 26).
+# Virginia 2026 rates: 2% to 3,000, 3% to 5,000, 5% to 17,000, 5.75% above.
+
+- name: Aged head of household with two children claims the refundable EITC
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 20_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # Federal EITC (model) = 7,316.
+    # Claiming: VAGI 20,000; taxable 20,000 - 8,750 standard - 3 x 930
+    # exemptions = 8,460; tax 60 + 60 + 5% x 3,460 = 293; refundable EITC
+    # 20% x 7,316 = 1,463.20; tax 293 - 1,463.20 = -1,170.20.
+    # Not claiming: age deduction 12,000 (AFAGI under 50,000) and aged
+    # exemption 800 bring taxable income to 0; tax 0.
+    eitc: 7_316
+    va_claims_eitc_or_low_income_credit: true
+    va_age_deduction: 0
+    va_aged_blind_exemption: 0
+    va_taxable_income: 8_460
+    va_refundable_eitc: 1_463.20
+    va_income_tax: -1_170.20
+
+- name: Aged single filer without children keeps the age deduction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # No federal EITC over age 64 without children; VAGI 30,000 is above the
+    # one-person poverty guideline, so no credit to claim.
+    # VAGI 30,000 - 12,000 = 18,000; taxable 18,000 - 8,750 - 930 - 800 =
+    # 7,520; tax 60 + 60 + 5% x 2,520 = 246.
+    eitc: 0
+    va_claims_eitc_or_low_income_credit: false
+    va_age_deduction: 12_000
+    va_aged_blind_exemption: 800
+    va_income_tax: 246
+
+- name: Guard member with children gives up the Guard subtraction for the refundable EITC
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 20_000
+        va_national_guard_pay: 5_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # Keeping the subtraction: VAGI 15,000; taxable 15,000 - 8,750 - 2,790 =
+    # 3,460; tax 60 + 3% x 460 = 73.80, no credit.
+    # Claiming: taxable 8,460; tax 293 - 20% x 7,316 = -1,170.20.
+    va_claims_eitc_or_low_income_credit: true
+    va_national_guard_subtraction: 0
+    va_income_tax: -1_170.20
+
+- name: Guard member with a small EITC keeps the Guard subtraction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 57_000
+        va_national_guard_pay: 6_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # Keeping the subtraction (capped at 5,500): VAGI 51,500; taxable 51,500 -
+    # 8,750 - 2,790 = 39,960; tax 720 + 5.75% x 22,960 = 2,040.20.
+    # Claiming: taxable 45,460; tax 720 + 5.75% x 28,460 = 2,356.45, less 20%
+    # of a federal EITC of a few hundred dollars, still above 2,040.20.
+    va_claims_eitc_or_low_income_credit: false
+    va_national_guard_subtraction: 5_500
+    va_refundable_eitc: 0
+    va_income_tax: 2_040.20
+
+- name: Low-income filer with nothing to give up claims the credit without the election
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Nothing is barred, so both choices give the same tax and the election
+    # stays false; the credit is still allowed.
+    va_claims_eitc_or_low_income_credit: false
+    va_low_income_tax_credit_eligible: true
