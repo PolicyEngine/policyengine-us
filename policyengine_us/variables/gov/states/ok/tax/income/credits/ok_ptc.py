@@ -71,7 +71,7 @@ class ok_ptc(Variable):
         disabled_spouse = tax_unit("spouse_is_disabled", period)
         unit_eligible = elderly_head | elderly_spouse | disabled_head | disabled_spouse
         # Step 2: Check income eligibility (gross income <= $12,000)
-        income = tax_unit("ok_ptc_gross_income", period)
+        income = tax_unit("ok_gross_income", period)
         income_eligible = income <= p.income_limit
         eligible = unit_eligible & income_eligible
         # Step 3: Calculate credit if eligible

@@ -15534,13 +15534,13 @@ candidates:
   years:
     from: 2021
     type: tax
-  question: Do the Social Security, retirement, military retirement, civil service and 529 exclusions reduce Oklahoma
+  question: Do the Social Security, retirement, military retirement and civil service exclusions reduce Oklahoma
     adjusted gross income, which prorates the child credit and the earned income credit, or only Oklahoma taxable
     income?
   sources:
   - kind: statute
     citation: 68 O.S. 2358(E) ("The Oklahoma adjusted gross income of any individual taxpayer shall be further adjusted
-      as follows to arrive at Oklahoma taxable income"), with (E)(8), (9), (13), (16), (17) and (18)
+      as follows to arrive at Oklahoma taxable income"), with (E)(8), (9), (13), (17) and (18)
     url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
   - kind: statute
     citation: 68 O.S. 2357(B)(2) and 2357.43 (credits prorated "on the ratio that Oklahoma adjusted gross income bears
@@ -15562,8 +15562,11 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ok/tax/income/adjustments/adjustments.yaml
-  state: open
-  note: The form also puts some subsection A items after line 7 (Schedule 511-C lines for Indian employment, Safety Pays
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: ruled
+  note: Ruled under the statute-first principle (CONTRIBUTING, 2026-10-20). The 529 deduction is not part of the
+    question, since Schedule 511-C takes it after line 7 as the statute does. The form also puts some subsection A items after line 7 (Schedule 511-C lines for Indian employment, Safety Pays
     and poll workers), so it does not follow the statute's split in either direction. Section 2358(F) also calls the
     capital gain deduction a deduction from Oklahoma adjusted gross income; the model still takes it before.
 - id: us-ok:civil-service-annuity-section-86-reference
@@ -15586,15 +15589,19 @@ candidates:
       in the Federal AGI"), PDF p. 15
     url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=15
   readings:
-    statute: Read literally, only amounts included under section 86 are exempt, which no civil service annuity is.
-    other: The form exempts the whole annuity that is in federal AGI.
+    statute: Read so that paragraph (E)(18) has effect, the reference to section 86 measures the annuity included in
+      federal AGI, so all of it that is in federal AGI is exempt. The rule and the form exempt the same amount.
+    other: Read literally, only amounts included under section 86 are exempt, which no civil service annuity is, so
+      paragraph (E)(18) would exempt nothing.
   example: In 2026, a single filer aged 66 has a $40,000 civil service annuity paid in lieu of Social Security. Under
-    the form all $40,000 is excluded; read literally, the statute excludes none of it under (E)(18) and the general
-    retirement exclusion of $10,000 applies.
+    the statute read to have effect, and under the form, all $40,000 is excluded; read literally, the statute excludes
+    none of it under (E)(18) and the general retirement exclusion of $10,000 applies.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/ok/tax/income/subtractions/ok_civil_service_retirement_exclusion_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
   state: open
 - id: us-ok:eitc-prior-year-lookback-agi
   program: income-tax
@@ -15626,6 +15633,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ok/tax/income/credits/eitc/federal_credit/ok_federal_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
   state: unreviewed
 - id: us-ok:gross-household-income-deferred-wages
   program: income-tax
@@ -15633,7 +15642,7 @@ candidates:
     from: 2021
     type: tax
   question: Does gross household income for the sales tax relief credit include wages the filer defers into a
-    traditional 401(k) or 403(b) plan in the year?
+    traditional 401(k) or 403(b) plan in the year, and wages the filer contributes to a traditional IRA and deducts?
   sources:
   - kind: statute
     citation: 68 O.S. 5012 ("income of every type ... whether such income was taxable or nontaxable ... excluding
@@ -15643,21 +15652,27 @@ candidates:
     citation: OAC 710:50-15-96(c) ("does not include gifts, or income that is considered deferred")
     url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81
   - kind: instructions
-    citation: 2026 Form 538-S, gross household income ("Do not include income deferred for federal income tax purposes"),
-      PDF p. 3
+    citation: 2026 Form 538-S, gross household income ("Do not include income deferred for federal income tax purposes",
+      naming "Tax deductible contributions to ... a traditional IRA"), PDF p. 3
     url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
   readings:
-    statute: All income received counts and only gifts are excluded, so deferrals count in the year earned.
-    other: Deferred wages are left out until they are distributed.
+    statute: All income received counts, taxable or not, and only gifts are excluded, so 401(k) and 403(b) deferrals
+      and the wages a filer puts into a deductible traditional IRA count in the year earned.
+    other: Deferred wages and deductible traditional IRA contributions are left out until they are distributed.
   example: In 2026, a single filer aged 40 has $21,000 of wages, $2,000 of it deferred to a 401(k). The statute gives
-    $21,000 of income and no credit; the rule gives $19,000 and a $40 credit.
+    $21,000 of income and no credit; the rule gives $19,000 and a $40 credit. A filer with $21,000 of wages who puts
+    $2,000 into a deductible traditional IRA likewise gets $0 under the statute and $40 under the form.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
-    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_gross_income.py
+    - policyengine_us/parameters/gov/states/ok/tax/income/credits/gross_income_sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
   state: open
-  note: The property tax credit's definition (68 O.S. 2904(3)) and Form 538-H have no such exclusion, and OAC
-    710:50-15-96(c) applies only to its own section, so the model counts deferrals for the property tax credit.
+  note: OAC 710:50-15-96(c) is a rule, so under CONTRIBUTING this goes to the project lead; until then the model follows
+    68 O.S. 5012, whose only exclusion is gifts. The property tax credit's definition (68 O.S. 2904(3)) and Form 538-H
+    have no deferral exclusion, and the model counts deferrals and IRA contributions for both credits. We pin the 401(k)
+    case, the IRA case ($0 each) and the property tax credit cases in ok_gross_income.yaml.
 - id: us-ok:adoption-credit-cap-head-of-household
   program: income-tax
   years:
@@ -15685,6 +15700,8 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/parameters/gov/states/ok/tax/income/credits/nonrefundable.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
   state: unreviewed
   note: The 2025 edition has the same split at $2,000 and $4,000. The model has no Oklahoma adoption credit.
 - id: us-ok:sales-tax-relief-visa-holders
@@ -15714,7 +15731,46 @@ candidates:
     follows: not-modelled
     code:
     - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
   state: unreviewed
+- id: us-ok:sales-tax-relief-deceased-filer
+  program: income-tax
+  years:
+    from: 2005
+    type: tax
+  question: Does the sales tax relief credit count the personal exemption of a filer or spouse who died during the
+    year?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 5011(D) ("allowable personal exemption" means an exemption under the Oklahoma Income Tax Act,
+      except the blind and age 65 exemptions, inmates and persons who resided outside the state during the year)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282
+  - kind: regulation
+    citation: OAC 710:50-15-96(g)(5) ("If a taxpayer or spouse died during the tax year, the sales tax credit cannot be
+      claimed for the deceased"), citing 68 O.S. 5011
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=83
+  - kind: instructions
+    citation: 2026 Form 538-S, page 3, Exceptions
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
+  readings:
+    statute: Section 5011(D) lists three exclusions and no others, and the Income Tax Act allows a deceased spouse's
+      exemption on the joint return for the year of death, so that exemption counts.
+    other: The rule and the form drop the exemption of a filer or spouse who died during the year.
+  example: In 2026, a married couple aged 70 files jointly with $15,000 of wages; the spouse died during the year. The
+    statute gives 2 exemptions and $80; the rule and the form give 1 exemption and $40.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: open
+  note: The rule cites only section 5011, which has no such exclusion, and the Sales Tax Relief Act lets the Tax
+    Commission prescribe forms and require information (68 O.S. 5014) but gives it no power to narrow "allowable
+    personal exemption". A rule that adds an exclusion the statute's closed list lacks goes to the project lead under
+    CONTRIBUTING; until then the model follows the statute. We pin the joint return with a deceased spouse ($80) in
+    ok_stc.yaml; the rule's reading ($40) is in the example.
 - id: us-ok:liheap-child-earnings
   program: liheap
   years:

@@ -5,10 +5,17 @@ values:
     # Form 538-S line 1 counts wages "including nontaxable income from your
     # W-2s", and its definition names "a dependent care reimbursement
     # account" (2025 Form 511 packet, pages 50 and 52). Box 1 wages
-    # (irs_employment_income) leave these benefits out. Elective deferrals to
-    # a 401(k) or traditional IRA stay out: the definition excludes income
-    # "deferred for federal income tax purposes".
+    # (irs_employment_income) leave these benefits out.
     - dependent_care_employer_benefits
+    # 68 O.S. 5012 and 2904(3) count income "whether such income was taxable
+    # or nontaxable for federal or state income tax purposes" and exclude
+    # only gifts, so wages deferred to a 401(k) or 403(b) plan count in the
+    # year earned. Deductible traditional IRA contributions count too: they
+    # come out of wages already in irs_employment_income, which no IRA
+    # deduction reduces. OAC 710:50-15-96(c) and Form 538-S leave deferred
+    # income out; the choice awaits a ruling as a register candidate.
+    - traditional_401k_contributions
+    - traditional_403b_contributions
     # Pre-tax health premiums and HSA payroll contributions also leave Box 1
     # wages but are not deferred: 68 O.S. 2904(3) and 5012 count income
     # "whether such income was taxable or nontaxable", and lines 1 of Forms
@@ -95,6 +102,8 @@ values:
     # income credit received.
     - irs_employment_income
     - dependent_care_employer_benefits
+    - traditional_401k_contributions
+    - traditional_403b_contributions
     - pre_tax_health_insurance_premiums
     - health_savings_account_payroll_contributions
     - self_employment_income

@@ -9,15 +9,13 @@ class ok_stc_exemptions(Variable):
     documentation = (
         "Personal exemptions that count toward the Oklahoma sales tax credit: "
         "the federal personal exemptions (68 O.S. 5011(D) and 2358), less any "
-        "for a person who was an inmate at some point in the year and any for "
-        "a head or spouse who died during the year."
+        "for a person who was an inmate at some point in the year."
     )
     reference = (
         # 68 O.S. 5011(D)(2) and (E): no exemption for an inmate in the custody
         # of the Department of Corrections during all or any part of the year.
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282",
-        # OAC 710:50-15-96(g)(3) (inmates) and (g)(5) (a taxpayer or spouse who
-        # died during the tax year).
+        # OAC 710:50-15-96(g)(3) (inmates).
         # PDF page 83
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=83",
         # 2026 Form 538-S, page 3, Exceptions.
@@ -50,10 +48,12 @@ class ok_stc_exemptions(Variable):
         # part of the calendar year" was an inmate in the custody of the
         # Department of Corrections.
         inmate = add(person, period, ["is_incarcerated"]) > 0
-        # OAC 710:50-15-96(g)(5) and Form 538-S: a taxpayer or spouse who died
-        # during the tax year does not qualify.
-        deceased_filer = filer & person("is_deceased", period)
-        excluded = counted & (inmate | deceased_filer)
+        # Section 5011(D) excludes only the blind and age exemptions, inmates
+        # and part-year nonresidents. A filer or spouse who died during the
+        # year keeps the exemption the Income Tax Act allows on the final
+        # return, so it counts here too. OAC 710:50-15-96(g)(5) drops it; the
+        # choice awaits a ruling as a register candidate.
+        excluded = counted & inmate
         return max_(
             tax_unit("exemptions_count", period) - tax_unit.sum(excluded),
             0,

@@ -912,7 +912,7 @@
     # 3 * 40 = 120 (the model gave 4 * 40 = 160 before).
     ok_stc: 120
 
-- name: OK STC - 2026 - no exemption for a spouse who died during the year
+- name: OK STC - 2026 - a spouse who died during the year keeps the exemption
   period: 2026
   input:
     people:
@@ -931,7 +931,9 @@
         members: [head, spouse]
         state_code: OK
   output:
-    # OAC 710:50-15-96(g)(5) and Form 538-S: a taxpayer or spouse who died
-    # during the tax year does not qualify. 2 - 1 = 1 exemption: 1 * 40 = 40.
-    ok_stc_exemptions: 1
-    ok_stc: 40
+    # 68 O.S. 5011(D) excludes only the blind and age exemptions, inmates and
+    # part-year nonresidents, so both joint-return exemptions count: 2 * 40 =
+    # 80. OAC 710:50-15-96(g)(5) and Form 538-S drop the deceased spouse's
+    # exemption, which would give 1 * 40 = 40.
+    ok_stc_exemptions: 2
+    ok_stc: 80
