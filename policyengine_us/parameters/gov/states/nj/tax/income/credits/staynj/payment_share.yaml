@@ -1,0 +1,24 @@
+description: New Jersey pays this share of the annual Stay NJ Property Tax Credit program benefit, based on the quarterly installments funded.
+values:
+  2024-01-01: 0.75
+  2025-01-01: 1
+
+metadata:
+  unit: /1
+  period: year
+  label: New Jersey Stay NJ paid share of annual benefit
+  reference:
+    - title: P.L. 2024, c.88, Section 4 (N.J.S.A. 54:4-8.75e(a)(1)) - quarterly payments beginning February 1, 2026, in four equal installments
+      href: https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=5
+    - title: P.L.2026, c.27 (A-5327), FY2027 Appropriations Act - provides only the third quarter benefit in calendar year 2026
+      href: https://pub.njleg.state.nj.us/Bills/2026/AL26/27_.PDF#page=261
+    - title: NJ Division of Taxation - Stay NJ Program (2026 Stay NJ Program, 2024 Tax Year)
+      href: https://www.nj.gov/treasury/taxation/staynj/index.shtml
+# Tax year 2024 benefits are paid in calendar year 2026. The February and May
+# 2026 installments (first and second quarters) fell under the FY2026 budget.
+# The FY2027 Appropriations Act provides "only the third quarter property tax
+# benefit in calendar year 2026", split between August and November, so no
+# fourth-quarter installment is paid: three of four quarterly installments.
+# Tax year 2025 onward is modeled as the full annual benefit; for tax year 2025
+# that assumes the FY2028 Appropriations Act funds the third and fourth
+# quarters of calendar year 2027.

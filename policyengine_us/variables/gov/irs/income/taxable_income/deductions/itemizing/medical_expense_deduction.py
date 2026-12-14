@@ -6,7 +6,7 @@ class medical_expense_deduction(Variable):
     entity = TaxUnit
     definition_period = YEAR
     label = "Medical expense deduction"
-    reference = "https://www.law.cornell.edu/uscode/text/26/213#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s213/#a"
     unit = USD
     documentation = "Itemized medical expenses deducted from taxable income."
 
