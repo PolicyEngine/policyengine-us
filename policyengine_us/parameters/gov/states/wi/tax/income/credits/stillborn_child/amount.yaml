@@ -1,0 +1,34 @@
+description: Wisconsin provides this stillborn child credit amount for each stillbirth, by filing status.
+# A joint return claims up to 2,000 for the couple for each stillbirth; each
+# spouse filing separately, and each unmarried parent, claims up to 1,000.
+# 2025 Wisconsin Act 241 first applies to taxable years beginning in 2026.
+metadata:
+  propagate_metadata_to_children: true
+  label: Wisconsin stillborn child credit amount per stillbirth
+  period: year
+  unit: currency-USD
+  breakdown:
+    - filing_status
+  reference:
+    - title: Wisconsin Statutes 71.07(8n)(b) and (c)4-6
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=50
+    - title: 2025 Wisconsin Act 241, sections 1 and 3
+      href: https://docs.legis.wisconsin.gov/2025/related/acts/241.pdf#page=1
+    - title: 2026 Wisconsin Form 1 instructions, line 15
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=17
+
+SINGLE:
+  2025-01-01: 0
+  2026-01-01: 1_000
+JOINT:
+  2025-01-01: 0
+  2026-01-01: 2_000
+SEPARATE:
+  2025-01-01: 0
+  2026-01-01: 1_000
+HEAD_OF_HOUSEHOLD:
+  2025-01-01: 0
+  2026-01-01: 1_000
+SURVIVING_SPOUSE:
+  2025-01-01: 0
+  2026-01-01: 1_000
