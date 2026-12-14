@@ -4601,11 +4601,19 @@ candidates:
   - kind: manual
     citation: Georgia DFCS TANF Policy Manual, Section 1605 (effective May 2023), Gross Income Ceiling and Step 6
     url: https://pamms.dhs.ga.gov/dfcs/tanf/1605/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1645 (effective May 2023), Step 1 for child support
+      received directly from an absent parent and Step 1 for child support received from DCSS
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1645/
   readings:
     statute: Georgia law and Rule 290-2-28-.03 require compliance with the state plan. Both the plan and the
       specific eligibility test in Rule 290-2-28-.13(4) require gross income below the ceiling. Equality fails.
+      Manual Section 1645 Step 1 agrees for child support received directly from an absent parent. It denies
+      assistance when income is greater than or equal to the ceiling.
     other: Rule 290-2-28-.02(1)(j) defines the ceiling as the maximum income for potential eligibility. Manual
-      Section 1605 allows income equal to the ceiling and Step 6 denies only when income exceeds it.
+      Section 1605 allows income equal to the ceiling and Step 6 denies only when income exceeds it. Section
+      1645 Step 1 for child support received from DCSS also denies only when income is greater than the
+      ceiling.
   example: In January 2025 two parents earning $392 each with one child have monthly gross income of $784,
     exactly the ceiling for three. Net income is $284 after two $250 deductions. The state plan denies the
     family assistance. Under the manual they would receive $140 ($424 less $284).
