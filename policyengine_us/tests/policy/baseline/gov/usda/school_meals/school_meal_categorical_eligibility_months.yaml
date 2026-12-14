@@ -75,6 +75,44 @@
     meets_school_meal_categorical_eligibility: true
     school_meal_categorical_eligibility_months: 10
 
+- name: Reported TANF receipt in March counts once SNAP in October qualifies the household.
+  period: 2025
+  input:
+    state_code: GA
+    tanf: 0
+    snap:
+      2025-01: 0
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 100
+      2025-11: 0
+      2025-12: 0
+    receives_tanf:
+      2025-01: false
+      2025-02: false
+      2025-03: true
+      2025-04: false
+      2025-05: false
+      2025-06: false
+      2025-07: false
+      2025-08: false
+      2025-09: false
+      2025-10: false
+      2025-11: false
+      2025-12: false
+  output:
+    # The annual eligibility reads reported receipt in December only, but
+    # once SNAP qualifies the household, the months count from the first
+    # month of any route.
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 10
+
 - name: Annual programs and homelessness cover the whole year.
   period: 2025
   input:

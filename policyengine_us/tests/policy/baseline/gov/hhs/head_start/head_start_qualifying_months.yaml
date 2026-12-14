@@ -447,3 +447,64 @@
     # none and 13 as the year: 19,487.74 for Early Head Start.
     head_start: [0, 0, 0]
     early_head_start: [0, 0, 19_487.74]
+
+- name: Supplied months take precedence over a supplied categorical eligibility.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+        is_head_start_categorically_eligible: true
+        head_start_qualifying_months: 3
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # 11,313.96 * 3 / 12
+    head_start: [0, 2_828.49]
+
+- name: A person left out of supplied months gets the full year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+        head_start_qualifying_months: 3
+      sibling:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child, sibling]
+        tanf: 0
+        snap:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 100
+          2023-11: 0
+          2023-12: 0
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: GA
+  output:
+    # Supplying months for some people supplies them for everyone, and the
+    # people left out get the default of twelve, as on main.
+    head_start_qualifying_months: [12, 3, 12]
+    # 11,313.96 * 3 / 12 and 11,313.96.
+    head_start: [0, 2_828.49, 11_313.96]

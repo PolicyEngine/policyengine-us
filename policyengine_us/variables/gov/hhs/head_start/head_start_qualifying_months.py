@@ -13,7 +13,9 @@ def head_start_share_of_year(person, period, eligibility):
     so it covers the year. Months outside zero to twelve count as the nearer
     bound.
     """
-    if reform_changed_variable(person.simulation.tax_benefit_system, eligibility):
+    if reform_changed_variable(
+        person.simulation.tax_benefit_system, eligibility, period
+    ):
         return 1
     # A branch that supplies an input drops only the values calculated after
     # the input was first calculated or stored, and testing for an input
@@ -31,6 +33,7 @@ class head_start_qualifying_months(Variable):
     label = "Months of the year Head Start eligibility covers"
     unit = "month"
     definition_period = YEAR
+    default_value = MONTHS_IN_YEAR
     documentation = (
         "Twelve, unless the family qualifies for Head Start categorically and "
         "only through assistance the model measures by month (SNAP, SSI, or "
@@ -45,7 +48,10 @@ class head_start_qualifying_months(Variable):
         "the whole year. The programs come from the lists that "
         "is_head_start_categorically_eligible reads. Head Start and Early "
         "Head Start take the whole year without reading these months when a "
-        "caller supplies, or a reform changes, their own final eligibility."
+        "caller supplies, or a reform changes, their own final eligibility. "
+        "Supplied months take precedence over categorical eligibility, "
+        "supplied or not. Where the model does not calculate the months, as "
+        "for a neutralized variable, they default to twelve."
     )
     reference = (
         "https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(j)",
@@ -59,7 +65,9 @@ class head_start_qualifying_months(Variable):
         simulation = person.simulation
         # A categorical eligibility a reform changes names no month.
         if reform_changed_variable(
-            simulation.tax_benefit_system, "is_head_start_categorically_eligible"
+            simulation.tax_benefit_system,
+            "is_head_start_categorically_eligible",
+            period,
         ):
             return full_year
         # A branch that supplies an input drops only the values calculated

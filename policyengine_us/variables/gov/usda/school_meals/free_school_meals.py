@@ -28,7 +28,7 @@ class free_school_meals(Variable):
         # changes one, calculate the daily subsidy first, so that a branch
         # that supplies it later drops this value.
         if not school_meal_values_reform_changed(
-            spm_unit.simulation.tax_benefit_system
+            spm_unit.simulation.tax_benefit_system, period
         ):
             spm_unit("school_meal_daily_subsidy", period)
         # Weight each school child's free meals by their value above paid.

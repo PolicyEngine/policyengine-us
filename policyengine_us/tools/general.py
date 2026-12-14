@@ -6,6 +6,7 @@ from policyengine_us.tools.period_branch import (
     get_branch_for_period,
     get_override_branch,
 )
+import enum
 import inspect
 from pathlib import Path
 import pandas as pd
@@ -38,27 +39,96 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
-def reform_changed_variable(system, variable):
-    """Whether a reform neutralized the variable or gave it a class of its own.
+# The model loads its own variables from the files in this package's variables
+# directory. A system that Core builds as a ``Reform`` of another has no
+# variables directory of its own, so the check reads the package's.
+MODEL_VARIABLES_DIR = (Path(__file__).parent.parent / "variables").resolve()
 
-    Core marks a neutralized variable. Core loads the model's own variables
-    from the files in its variables directory, so a class defined anywhere
-    else came from a reform, whether ``update_variable`` or
-    ``replace_variable`` loaded it and whatever module name it declares. A
-    class with no source file also counts as changed, as does every variable
-    of a system without a variables directory.
+# Besides its formulas, the attributes through which a variable's class sets
+# what Core calculates for it.
+CALCULATION_ATTRIBUTES = (
+    "value_type",
+    "entity",
+    "definition_period",
+    "default_value",
+    "possible_values",
+    "defined_for",
+    "adds",
+    "subtracts",
+    "uprating",
+    "end",
+)
+
+
+def _defined_in(cls, directory):
+    try:
+        source = Path(inspect.getfile(cls)).resolve()
+    except TypeError:
+        return False
+    return source.is_relative_to(directory)
+
+
+def _same_attribute(first, second):
+    if first is second:
+        return True
+    # Core loads each variable file as a module of its own, so an enum that a
+    # reform imports is a copy of the model's. Compare enums by their names.
+    if all(
+        isinstance(value, type) and issubclass(value, enum.Enum)
+        for value in (first, second)
+    ):
+        return first.__name__ == second.__name__ and [
+            (member.name, member.value) for member in first
+        ] == [(member.name, member.value) for member in second]
+    if all(isinstance(value, enum.Enum) for value in (first, second)):
+        return (
+            type(first).__name__ == type(second).__name__ and first.name == second.name
+        )
+    key = getattr(first, "key", None)
+    if key is not None and key == getattr(second, "key", None):
+        return True
+    try:
+        return bool(first == second)
+    except (TypeError, ValueError):
+        return False
+
+
+def reform_changed_variable(system, variable, period):
+    """Whether a reform changed how the model calculates the variable in the
+    period.
+
+    Core marks a neutralized variable, and an abolition parameter that is
+    true for the period zeroes the variable. The model loads its own
+    variables from the files in its variables directory, so a class defined
+    anywhere else came from a reform, whatever module name it declares. A
+    class that ``replace_variable`` loads counts as changed in every period.
+    A class that ``update_variable`` loads keeps the formulas it updates
+    before its own first formula, so it counts as changed only in a period
+    whose formula, or one of whose calculation attributes, differs from the
+    model's. A class with no source file also counts as changed.
     """
     variable = system.get_variable(variable)
     if variable.is_neutralized:
         return True
-    variables_dir = getattr(system, "variables_dir", None)
-    if variables_dir is None:
-        return True
     try:
-        source = Path(inspect.getfile(type(variable))).resolve()
-    except TypeError:
+        abolitions = system.parameters(period).gov.abolitions
+        if variable.name in abolitions and bool(abolitions[variable.name]):
+            return True
+    except Exception:
+        pass
+    model = variable
+    while model.baseline_variable is not None:
+        model = model.baseline_variable
+    if not _defined_in(type(model), MODEL_VARIABLES_DIR):
         return True
-    return not source.is_relative_to(Path(variables_dir).resolve())
+    if model is variable:
+        return False
+    if variable.get_formula(period) is not model.get_formula(period):
+        return True
+    return not all(
+        _same_attribute(getattr(variable, name, None), getattr(model, name, None))
+        for name in CALCULATION_ATTRIBUTES
+    )
 
 
 def earliest_input_year(simulation):

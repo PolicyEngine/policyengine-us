@@ -7,6 +7,7 @@ class school_meal_categorical_eligibility_months(Variable):
     label = "Months of the year household school meal categorical eligibility covers"
     unit = "month"
     definition_period = YEAR
+    default_value = MONTHS_IN_YEAR
     documentation = (
         "Months of the year that the household's categorical eligibility for "
         "free school meals covers: zero without it, otherwise the months from "
@@ -19,7 +20,10 @@ class school_meal_categorical_eligibility_months(Variable):
         "meets_school_meal_categorical_eligibility or one a reform changes, "
         "cover the whole year. Each "
         "child's own categorical eligibility applies to that child for the "
-        "whole year, through the child meal tiers."
+        "whole year, through the child meal tiers. Supplied months take "
+        "precedence over categorical eligibility, supplied or not. Where the "
+        "model does not calculate the months, as for a neutralized variable, "
+        "they default to twelve."
     )
     reference = "https://www.ecfr.gov/current/title-7/section-245.6#p-245.6(c)(1)"
 
@@ -32,6 +36,7 @@ class school_meal_categorical_eligibility_months(Variable):
         ) or reform_changed_variable(
             spm_unit.simulation.tax_benefit_system,
             "meets_school_meal_categorical_eligibility",
+            period,
         ):
             return where(category, MONTHS_IN_YEAR, 0)
         months = np.zeros(spm_unit.count, dtype=int)
