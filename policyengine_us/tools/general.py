@@ -60,9 +60,12 @@ def earliest_input_year(simulation):
     ``social_security_survivors_cola_override`` and
     ``social_security_dependents_cola_override`` are excluded by exact name
     for the same reason. Legacy ``social_security_*_cola_withheld`` inputs
-    still count, preserving their existing income-history behavior. Formulas
-    that read this cache their result, so inputs set after they have run do
-    not change it.
+    still count, preserving their existing income-history behavior. A tax
+    unit's ``filing_status``, and the ``medicare_irmaa_missing_return_status``
+    marker written beside it, are skipped as well: a status reported for an
+    earlier tax year selects the IRMAA schedule for that year's return but
+    supplies none of its income. Formulas that read this cache their result,
+    so inputs set after they have run do not change it.
     """
     visible_branches = set(simulation._get_visible_branch_names())
     variables = simulation.tax_benefit_system.variables
@@ -79,6 +82,8 @@ def earliest_input_year(simulation):
                 "social_security_survivors_cola_override",
                 "social_security_dependents_cola_override",
             )
+            and variable
+            not in ("filing_status", "medicare_irmaa_missing_return_status")
             and variable in variables
             and not variables[variable].is_neutralized
         ):

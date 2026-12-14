@@ -7,11 +7,15 @@ class medicare_irmaa_lived_apart_all_tax_year(Variable):
     definition_period = YEAR
     default_value = False
     label = "Spouses lived apart throughout the Medicare IRMAA tax year"
-    reference = "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVIII-partB-sec1395r.htm"
+    reference = (
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVIII-partB-sec1395r.htm",
+        "https://www.law.cornell.edu/cfr/text/20/418.1120#b",
+        "https://www.law.cornell.edu/cfr/text/20/418.2120#b",
+    )
     documentation = (
-        "Provide this input for the benefit year when filing_status is SEPARATE. "
+        "Provide this input for the benefit year when the IRMAA return was filed separately. "
         "Set it to true if spouses lived apart throughout the tax year used to "
-        "determine Medicare Part B IRMAA MAGI, normally two years before the "
+        "determine Medicare Part B or Part D IRMAA, normally two years before the "
         "benefit year. "
         "If omitted, a separate filer uses the schedule for spouses who "
         "lived together at some point in the IRMAA tax year."
