@@ -188,7 +188,7 @@
     ga_tanf: 235
     # Benefit = MIN(356 - 0, 235) = 235
 
-- name: Case 7, family of 1 with no income receives maximum benefit.
+- name: Case 7, a 17-year-old living alone has no qualifying caretaker.
   period: 2025-01
   input:
     people:
@@ -207,10 +207,9 @@
     ga_tanf_standard_of_need: 235
     ga_tanf_income_eligible: true
     ga_tanf_resources_eligible: true
-    ga_tanf_eligible: true
+    ga_tanf_eligible: false
     ga_tanf_family_maximum: 155
-    ga_tanf: 155
-    # Benefit = MIN(235 - 0, 155) = 155
+    ga_tanf: 0  # Section 1335 requires a caretaker for the child.
 
 - name: Case 8, family of 4 with no income receives maximum benefit.
   period: 2025-01

@@ -1,48 +1,59 @@
-- name: Both income and resources eligible.
+- name: Case 1, both income and resources eligible.
   period: 2025-01
   input:
-    age: 10
-    is_citizen_or_legal_immigrant: true
-    state_code: GA
-    ga_tanf_income_eligible: true
-    ga_tanf_resources_eligible: true
+    people: &parent_and_child
+      person1: {age: 35}
+      person2: {age: 10}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ga_tanf_income_eligible: true
+        ga_tanf_resources_eligible: true
+    households: &georgia_household
+      household: {members: [person1, person2], state_code: GA}
   output:
     ga_tanf_eligible: true
 
-- name: Income eligible but resources ineligible.
+- name: Case 2, income eligible but resources ineligible.
   period: 2025-01
   input:
-    age: 10
-    is_citizen_or_legal_immigrant: true
-    state_code: GA
-    ga_tanf_income_eligible: true
-    ga_tanf_resources_eligible: false
+    people: *parent_and_child
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ga_tanf_income_eligible: true
+        ga_tanf_resources_eligible: false
+    households: *georgia_household
   output:
     ga_tanf_eligible: false
 
-- name: Resources eligible but income ineligible.
+- name: Case 3, resources eligible but income ineligible.
   period: 2025-01
   input:
-    age: 10
-    is_citizen_or_legal_immigrant: true
-    state_code: GA
-    ga_tanf_income_eligible: false
-    ga_tanf_resources_eligible: true
+    people: *parent_and_child
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ga_tanf_income_eligible: false
+        ga_tanf_resources_eligible: true
+    households: *georgia_household
   output:
     ga_tanf_eligible: false
 
-- name: Both income and resources ineligible.
+- name: Case 4, both income and resources ineligible.
   period: 2025-01
   input:
-    age: 10
-    is_citizen_or_legal_immigrant: true
-    state_code: GA
-    ga_tanf_income_eligible: false
-    ga_tanf_resources_eligible: false
+    people: *parent_and_child
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        ga_tanf_income_eligible: false
+        ga_tanf_resources_eligible: false
+    households: *georgia_household
   output:
     ga_tanf_eligible: false
 
-- name: A pregnant SSI recipient with no children is eligible as a unit of her unborn child.
+- name: Case 5, a pregnant SSI recipient with no children is eligible as a unit of her unborn child.
   period: 2025-01
   input:
     people:
@@ -100,3 +111,38 @@
     ga_tanf:
       2023-06: 0
       2023-07: 231  # $356 - $125
+
+- name: Case 7, full-time students living alone qualify only through pregnancy.
+  period: 2026-01
+  input:
+    people:
+      # All three students live permanently apart from their parents.
+      person1:
+        age: 18.5
+        is_full_time_college_student: true
+        employment_income_before_lsr: 1_800
+      person2:
+        age: 18.5
+        is_full_time_college_student: true
+        claimed_as_dependent_on_another_return: true
+      person3:
+        age: 18.5
+        is_full_time_college_student: true
+        is_pregnant: true
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+      spm_unit3: {members: [person3]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+      household3: {members: [person3], state_code: GA}
+  output:
+    ga_tanf_child_age_eligible: [true, true, true]
+    ga_tanf_is_child: [false, true, false]
+    ga_tanf_eligible: [false, false, true]
+    ga_tanf: [0, 0, 235]  # Two-person maximum for the applicant and unborn child.
