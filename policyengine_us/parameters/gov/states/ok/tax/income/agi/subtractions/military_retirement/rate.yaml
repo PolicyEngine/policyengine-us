@@ -1,4 +1,4 @@
-description: Oklahoma excludes this percentage of military retirement benefits under the retirement benefit subtraction.
+description: Oklahoma excludes this percentage of military retirement benefits under the retirement benefit subtraction; despite the parameter's path, this exclusion is an adjustment to Oklahoma adjusted gross income (ok_adjustments), not a subtraction from federal adjusted gross income.
 values:
   2006-01-01: 0.50
   2007-01-01: 0.75

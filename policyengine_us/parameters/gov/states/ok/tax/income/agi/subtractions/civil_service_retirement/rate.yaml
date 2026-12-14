@@ -1,4 +1,4 @@
-description: Oklahoma exempts this share of federal civil service retirement benefits paid in lieu of Social Security.
+description: Oklahoma exempts this share of federal civil service retirement benefits paid in lieu of Social Security; despite the parameter's path, this exclusion is an adjustment to Oklahoma adjusted gross income (ok_adjustments), not a subtraction from federal adjusted gross income.
 values:
   2007-01-01: 0.2
   2008-01-01: 0.4

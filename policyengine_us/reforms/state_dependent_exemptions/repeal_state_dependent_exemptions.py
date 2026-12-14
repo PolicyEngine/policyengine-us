@@ -528,12 +528,16 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             ok_cdcc = us_cdcc * p.child.cdcc_fraction
             # determine prorated fraction
             ok_agi = tax_unit("ok_agi", period)
-            # Compute OK AGI as a share of US AGI.
-            # Use a mask rather than where to avoid a divide-by-zero warning.
-            agi_ratio = np.zeros_like(us_agi)
-            mask = us_agi != 0
-            agi_ratio[mask] = ok_agi[mask] / us_agi[mask]
-            prorate = min_(1, max_(0, agi_ratio))
+            # OAC 710:50-15-71(d): the ratio is at most 100%, and 100% when
+            # federal AGI is zero or less.
+            positive_us_agi = us_agi > 0
+            agi_ratio = np.divide(
+                ok_agi,
+                us_agi,
+                out=np.ones_like(us_agi, dtype=float),
+                where=positive_us_agi,
+            )
+            prorate = where(positive_us_agi, min_(1, max_(0, agi_ratio)), 1)
             # receive greater of OK cdcc or OK ctc amounts prorated if AGI eligible
             return agi_eligible * prorate * ok_cdcc
 

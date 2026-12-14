@@ -1,4 +1,4 @@
-description: Oklahoma provides a minimum military retirement benefit subtraction for this amount, not to exceed military retirement income.
+description: Oklahoma provides a minimum military retirement benefit subtraction for this amount, not to exceed military retirement income; despite the parameter's path, this exclusion is an adjustment to Oklahoma adjusted gross income (ok_adjustments), not a subtraction from federal adjusted gross income.
 values:
   2006-01-01: 10_000
   2022-01-01: 0

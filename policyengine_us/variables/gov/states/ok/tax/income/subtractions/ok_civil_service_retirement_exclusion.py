@@ -9,6 +9,11 @@ class ok_civil_service_retirement_exclusion(Variable):
     )
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "Despite the subtractions folder, this feeds Oklahoma's adjustments to "
+        "Oklahoma adjusted gross income (ok_adjustments), not its subtractions "
+        "from federal adjusted gross income."
+    )
     reference = (
         # 68 O.S. § 2358(E)(18)
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297",

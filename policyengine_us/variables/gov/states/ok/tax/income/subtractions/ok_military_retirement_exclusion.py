@@ -7,6 +7,11 @@ class ok_military_retirement_exclusion(Variable):
     label = "Oklahoma military retirement exclusion"
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "Despite the subtractions folder, this feeds Oklahoma's adjustments to "
+        "Oklahoma adjusted gross income (ok_adjustments), not its subtractions "
+        "from federal adjusted gross income."
+    )
     reference = (
         # OAC 710:50-15-49(g)
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=53",

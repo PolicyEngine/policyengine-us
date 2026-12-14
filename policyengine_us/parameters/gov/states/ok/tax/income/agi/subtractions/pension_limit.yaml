@@ -1,4 +1,4 @@
-description: Oklahoma limit on taxable pension benefit AGI subtraction per person.
+description: Oklahoma limit on taxable pension benefit AGI subtraction per person; despite the parameter's path, this exclusion is an adjustment to Oklahoma adjusted gross income (ok_adjustments), not a subtraction from federal adjusted gross income.
 values:
   2021-01-01: 10_000
 

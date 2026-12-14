@@ -7,6 +7,11 @@ class ok_529_plan_deduction(Variable):
     label = "Oklahoma deduction for contributions to 529 plans"
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "Its parameters sit under agi/subtractions, but it feeds Oklahoma's adjustments to "
+        "Oklahoma adjusted gross income (ok_adjustments), not its subtractions "
+        "from federal adjusted gross income."
+    )
     reference = (
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=63",

@@ -1,4 +1,4 @@
-description: Oklahoma caps the 529 plan contributions deduction at this amount.
+description: Oklahoma caps the 529 plan contributions deduction at this amount; despite the parameter's path, this exclusion is an adjustment to Oklahoma adjusted gross income (ok_adjustments), not a subtraction from federal adjusted gross income.
 metadata:
   propagate_metadata_to_children: true
   label: Oklahoma 529 plan contribution deduction cap
