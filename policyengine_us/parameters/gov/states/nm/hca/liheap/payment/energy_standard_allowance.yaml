@@ -3,7 +3,9 @@ description: New Mexico uses this monthly energy standard allowance as the minim
 # utility costs are less than the standard or are not available. The FFY2027
 # guide labels the $298 amount the Standard Utility Allowance, and the FFY2027
 # ISD 017 card lists it as the LIHEAP Energy Standard Allowance (ESA).
+# The FFY2025 benefit matrix sets the monthly ESA at $283.
 values:
+  2024-10-01: 283
   2025-10-01: 291
   2026-10-01: 298
 
@@ -14,6 +16,8 @@ metadata:
   reference:
     - title: 8.150.620.9 A(4) NMAC
       href: https://www.srca.nm.gov/parts/title08/08.150.0620.html
+    - title: New Mexico LIHEAP FFY2025 Income Eligibility Guidelines, energy standard allowance
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/NM_BenefitMatrix_2025.pdf#page=1
     - title: New Mexico LIHEAP FFY2026 Heating and Cooling Point and Income Guide, energy points
       href: https://www.hca.nm.gov/wp-content/uploads/Heating-and-Cooling-Point-and-Income-Guide-2026.pdf
     - title: New Mexico LIHEAP FFY2027 Point and Income Guidelines, energy burden

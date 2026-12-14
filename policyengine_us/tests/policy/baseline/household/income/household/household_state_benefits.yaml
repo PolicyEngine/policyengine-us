@@ -53,6 +53,45 @@
     # $6,048 in state benefits + $4,578 SNAP = $10,626.
     household_benefits: 10_626
 
+- name: DC GAC receipts from two SPM units sum to one household total
+  period: 2026
+  input:
+    people:
+      first_caretaker:
+        age: 40
+        wic: 0
+      first_child:
+        age: 1
+        wic: 0
+      second_caretaker:
+        age: 40
+        wic: 0
+      second_child:
+        age: 1
+        wic: 0
+    tax_units:
+      first_unit:
+        members: [first_caretaker, first_child]
+      second_unit:
+        members: [second_caretaker, second_child]
+    spm_units:
+      first_unit:
+        members: [first_caretaker, first_child]
+        dc_gac: 120
+        snap: 0
+      second_unit:
+        members: [second_caretaker, second_child]
+        dc_gac: 240
+        snap: 0
+    households:
+      household:
+        members: [first_caretaker, first_child, second_caretaker, second_child]
+        state_code: DC
+  output:
+    spm_unit_benefits: [120, 240]
+    household_state_benefits: 360
+    household_benefits: 360
+
 - name: NC SCCA flows into household state benefits from 2024
   period: 2024
   input:

@@ -1,0 +1,18 @@
+description: Georgia requires a grandparent without a disability to be at least this age to join the Grandparents Raising Grandchildren priority group under the Childcare and Parent Services program.
+
+# CAPS/00-7, 7.13 covers participants in the DFCS Grandparents Raising Grandchildren
+# program, and this is that program's age limit. DFCS TANF Policy 1210 as effective
+# February 2025 is the version read. Earlier versions weren't, so the model applies
+# this age to earlier months as well.
+values:
+  2025-02-01: 55
+
+metadata:
+  unit: year
+  period: year
+  label: Georgia CAPS Grandparents Raising Grandchildren priority group minimum age
+  reference:
+    - title: Georgia DFCS TANF Policy Manual, Section 1210 (Grandparents Raising Grandchildren), Basic Eligibility Criteria
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1210/#basic-eligibility-criteria
+    - title: Georgia CAPS Policy CAPS/00-7, Section 7.13 (revised October 5, 2026)
+      href: https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=8

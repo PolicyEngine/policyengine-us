@@ -33,3 +33,105 @@
     state_code: CO
   output:
     co_able_contribution_subtraction: 25_000
+
+# Colorado DOR, Income Tax Topics: ABLE Contribution Subtraction
+# (November 2026), Per-Beneficiary Limits.
+# https://tax.colorado.gov/income-tax-topics-able-contribution-subtraction
+- name: 2026 single filer above the ABLE cap
+  period: 2026
+  input:
+    able_contributions: 30_000
+    filing_status: SINGLE
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 26_200
+
+- name: 2026 single filer just below the new ABLE cap
+  period: 2026
+  input:
+    able_contributions: 26_199
+    filing_status: SINGLE
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 26_199
+
+- name: 2026 joint filers above the ABLE cap
+  period: 2026
+  input:
+    able_contributions: 50_000
+    filing_status: JOINT
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 39_200
+
+- name: 2026 separate filer above the ABLE cap
+  period: 2026
+  input:
+    able_contributions: 30_000
+    filing_status: SEPARATE
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 26_200
+
+- name: 2026 head of household above the ABLE cap
+  period: 2026
+  input:
+    able_contributions: 30_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 26_200
+
+- name: 2026 surviving spouse above the ABLE cap
+  period: 2026
+  input:
+    able_contributions: 30_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 26_200
+
+- name: 2027 single filer above the ABLE cap
+  period: 2027
+  input:
+    able_contributions: 30_000
+    filing_status: SINGLE
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 29_400
+
+- name: 2027 joint filers above the ABLE cap
+  period: 2027
+  input:
+    able_contributions: 50_000
+    filing_status: JOINT
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 44_000
+
+- name: 2027 separate filer above the ABLE cap
+  period: 2027
+  input:
+    able_contributions: 30_000
+    filing_status: SEPARATE
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 29_400
+
+- name: 2027 head of household above the ABLE cap
+  period: 2027
+  input:
+    able_contributions: 30_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 29_400
+
+- name: 2027 surviving spouse above the ABLE cap
+  period: 2027
+  input:
+    able_contributions: 30_000
+    filing_status: SURVIVING_SPOUSE
+    state_code: CO
+  output:
+    co_able_contribution_subtraction: 29_400
