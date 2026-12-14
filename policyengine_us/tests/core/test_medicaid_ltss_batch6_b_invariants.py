@@ -5965,8 +5965,10 @@ def test_batch6_round47_regressions():
             "medicaid_ltss_csra": {"2026-03": np.array([50_000.0, 0.0])},
         },
         # Reuse a simulation that already has two people and two of every
-        # group, so the builder updates it at the same size; Core refuses to
-        # resize a simulation that holds inputs.
+        # group, so the builder updates it at the same size. Since
+        # policyengine-core#611, Core's simulation builder refuses to change
+        # the number of people or groups in a simulation it is given that
+        # already holds inputs.
         simulation=Simulation(
             situation={
                 "people": {
