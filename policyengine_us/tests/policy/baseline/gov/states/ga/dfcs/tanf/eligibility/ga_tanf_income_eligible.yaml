@@ -14,8 +14,8 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $356 × 1.85 = $658.60, SON = $356
-    # Gross income: $0 < $658.60 ✅
+    # Family size 2: GIC = $356 × 1.85 = $658.60, published as $659, SON = $356
+    # Gross income: $0 < $659 ✅
     # Countable income: $0 < $356 ✅
     ga_tanf_income_eligible: true
 
@@ -36,8 +36,8 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $658.60, SON = $356
-    # Gross: $500 < $658.60 ✅
+    # Family size 2: GIC = $659, SON = $356
+    # Gross: $500 < $659 ✅
     # Countable: $500 - $250 = $250 < $356 ✅
     ga_tanf_income_eligible: true
 
@@ -60,8 +60,8 @@
         members: [parent, child1, child2]
         state_code: GA
   output:
-    # Family size 3: GIC = $424 × 1.85 = $784.40
-    # Gross: $850 > $784.40 ✅ FAILS gross test
+    # Family size 3: GIC = $424 × 1.85 = $784.40, published as $784
+    # Gross: $850 > $784 ✅ FAILS gross test
     ga_tanf_income_eligible: false
 
 - name: Pass gross test but fail net income test.
@@ -83,8 +83,8 @@
         members: [parent, child1, child2]
         state_code: GA
   output:
-    # Family size 3: GIC = $784.40, SON = $424
-    # Gross: $750 < $784.40 ✅ PASSES gross test
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $750 < $784 ✅ PASSES gross test
     # Countable: $750 - $250 = $500 >= $424 ✅ FAILS net test
     ga_tanf_income_eligible: false
 
@@ -107,8 +107,8 @@
         members: [parent, child1, child2]
         state_code: GA
   output:
-    # Family size 3: GIC = $784.40, SON = $424
-    # Gross: $673 < $784.40 ✅
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $673 < $784 ✅
     # Countable: $673 - $250 = $423 < $424 ✅
     ga_tanf_income_eligible: true
 
@@ -130,8 +130,8 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $658.60, SON = $356
-    # Gross: $300 + $100 = $400 < $658.60 ✅
+    # Family size 2: GIC = $659, SON = $356
+    # Gross: $300 + $100 = $400 < $659 ✅
     # Countable: ($300 - $250) + $100 = $150 < $356 ✅
     ga_tanf_income_eligible: true
 
@@ -153,8 +153,8 @@
         members: [parent, child]
         state_code: GA
   output:
-    # Family size 2: GIC = $658.60, SON = $356
-    # Gross: $600 < $658.60 ✅
+    # Family size 2: GIC = $659, SON = $356
+    # Gross: $600 < $659 ✅
     # Net earned: ($600 - $250) - $200 = $150
     # Countable: $150 < $356 ✅
     ga_tanf_income_eligible: true
@@ -178,8 +178,8 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Family size 3: GIC = $424 × 1.85 = $784.40
-    # Gross: $784 <= $784.40 ✅ PASSES gross test
+    # Family size 3: GIC = $424 × 1.85 = $784.40, published as $784
+    # Gross: $784 <= $784 ✅ PASSES gross test
     # Countable: $784 - $250 = $534 >= $424 ❌ FAILS net test
     ga_tanf_income_eligible: false
 
@@ -202,8 +202,8 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Family size 3: GIC = $424 × 1.85 = $784.40
-    # Gross: $785 > $784.40 ❌ FAILS gross test
+    # Family size 3: GIC = $424 × 1.85 = $784.40, published as $784
+    # Gross: $785 > $784 ❌ FAILS gross test
     ga_tanf_income_eligible: false
 
 - name: An applicant's child support counts in the standard of need test.
@@ -226,8 +226,8 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Family size 3: GIC = $784.40, SON = $424
-    # Gross: $450 <= $784.40 passes
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $450 <= $784 passes
     # Net: $450 >= $424 fails
     ga_tanf_income_eligible: false
 
@@ -252,8 +252,8 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Family size 3: GIC = $784.40
-    # Gross: $400 + $400 = $800 > $784.40 fails
+    # Family size 3: GIC = $784
+    # Gross: $400 + $400 = $800 > $784 fails
     ga_tanf_income_eligible: false
 
 - name: A recipient's child support is collected by the state and stays out of both tests.
@@ -277,7 +277,7 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Gross: $400 <= $784.40 passes
+    # Gross: $400 <= $784 passes
     # Net: $400 - $250 = $150 < $424 passes
     ga_tanf_income_eligible: true
 
@@ -298,7 +298,7 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # Family size 2: GIC = $658.60
+    # Family size 2: GIC = $659
     # Chart 1530.1 excludes interest, so gross and net income are $0.
     ga_tanf_income_eligible: true
 
@@ -346,3 +346,59 @@
   output:
     # Net: $423.49 rounds to $423 < $424
     ga_tanf_income_eligible: true
+
+- name: Ceiling boundary, gross income equal to the $784 ceiling passes.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_704  # $392/month
+        is_tax_unit_dependent: false
+      person2:
+        age: 30
+        employment_income_before_lsr: 4_704  # $392/month
+        is_tax_unit_dependent: false
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $392 + $392 = $784 <= $784 passes
+    # Net: ($392 - $250) × 2 = $284 < $424 passes
+    ga_tanf_income_eligible: true
+
+- name: Ceiling boundary, gross income of $784.20 exceeds the whole-dollar ceiling.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 4_705.20  # $392.10/month
+        is_tax_unit_dependent: false
+      person2:
+        age: 30
+        employment_income_before_lsr: 4_705.20  # $392.10/month
+        is_tax_unit_dependent: false
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424
+    # Gross: $392.10 + $392.10 = $784.20 > $784 fails, although it is
+    # under 185% of the standard of need ($784.40)
+    ga_tanf_income_eligible: false

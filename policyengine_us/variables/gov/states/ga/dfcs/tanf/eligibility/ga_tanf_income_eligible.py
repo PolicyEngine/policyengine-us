@@ -28,6 +28,10 @@ class ga_tanf_income_eligible(Variable):
             + child_support
         )
         gross_income_ceiling = spm_unit("ga_tanf_gross_income_ceiling", period)
+        # Rule 290-2-28-.02(1)(j) defines the ceiling as the amount a family
+        # "may not exceed", and Section 1605 passes income "equal to or less
+        # than" it, so income equal to the ceiling passes. Rule 290-2-28-.13(4)
+        # and the state plan word the test as income "below" the ceiling.
         passes_gross_test = gross_income <= gross_income_ceiling
 
         # Section 1605: net countable income is rounded to the nearest

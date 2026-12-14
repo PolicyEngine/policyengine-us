@@ -19,5 +19,8 @@ class ga_tanf_gross_income_ceiling(Variable):
         # Gross income ceiling is 185% of the Standard of Need
         # per Ga. Comp. R. & Regs. 290-2-28-.02(j)
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
-
-        return standard_of_need * p.gross_income_ceiling_rate
+        # Appendix A publishes the ceiling in whole dollars ($784 for a unit
+        # of three, where 185% of $424 is $784.40). Rounding to the nearest
+        # dollar reproduces every amount it prints; the rounding is inferred
+        # from that table.
+        return np.floor(standard_of_need * p.gross_income_ceiling_rate + 0.5)
