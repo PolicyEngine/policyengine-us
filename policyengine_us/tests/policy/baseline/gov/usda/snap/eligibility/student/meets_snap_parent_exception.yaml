@@ -779,54 +779,19 @@
   output:
     meets_snap_parent_exception: [true, false, false]
 
-- name: Only one Georgia student parent can claim care of a child under six.
-  period: 2025
-  input:
-    people:
-      first: {age: 30, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
-      second: {age: 32, is_tax_unit_head_or_spouse: true, is_full_time_college_student: true}
-      child: {age: 4, is_tax_unit_head_or_spouse: false}
-    tax_units:
-      unit: {members: [first, second, child]}
-    spm_units:
-      unit: {members: [first, second, child], tanf: 0}
-    households:
-      household: {members: [first, second, child], state_code: GA}
-  output:
-    meets_snap_parent_exception: [true, false, false]
-    is_snap_ineligible_student: [false, true, false]
-
-- name: Georgia applies the caregiver cap starting with the first verified benefit month
-  period: 2022
-  input:
-    people:
-      worker:
-        age: 30
-        is_full_time_college_student: true
-        employment_income: 18_000
-        weekly_hours_worked_before_lsr: 10
-      spouse: {age: 32, is_full_time_college_student: true}
-      child: {age: 4}
-    families:
-      family: {members: [worker, spouse, child]}
-    spm_units:
-      unit: {members: [worker, spouse, child], tanf: 0}
-    tax_units:
-      unit: {members: [worker, spouse, child]}
-    marital_units:
-      couple: {members: [worker, spouse]}
-      child: {members: [child]}
-    households:
-      home: {members: [worker, spouse, child], state_code: GA}
-  output:
-    meets_snap_parent_exception:
-      2022-06: [true, true, false]
-      2022-07: [true, false, false]
-    snap_unit_size:
-      2022-06: 3
-      2022-07: 2
-
-- name: An immigration-ineligible student parent sits outside the Georgia cap while the citizen student keeps the sole claim.
+# Both parents are full-time students. The citizen works 10 hours a week,
+# under the 20-hour work exception, so only the under-six exception
+# applies. The undocumented parent is an excluded member outside the
+# assistance unit and outside Georgia's one-parent cap, and the citizen is
+# the only parent inside the unit, so both keep the exception and the
+# citizen's wages count in full.
+# Wages: federal minimum wage of $7.25 an hour: 10 x 52 x 7.25 = 3,770.
+# Earned income = 3,770 / 12 = 314.17; earned deduction 20% = 62.83;
+# standard deduction (one to three people) 209; no shelter costs.
+# Net = 314.17 - 62.83 - 209 = 42.33, rounded to 42;
+# contribution = 0.3 x 42 = 12.60, rounded up to 13.
+# SNAP = 546 two-person maximum - 13 = 533.
+- name: Case 51, An immigration-ineligible student parent sits outside the Georgia cap while the citizen student keeps the sole claim.
   period: 2026
   input:
     people:
@@ -834,7 +799,7 @@
       citizen:
         age: 30
         is_full_time_college_student: true
-        employment_income: 18_000
+        employment_income_before_lsr: 3_770
         weekly_hours_worked_before_lsr: 10
       child: {age: 4}
     marital_units:
@@ -857,16 +822,27 @@
     snap_unit_size:
       2026-01: 2
     snap:
-      2026-01: 248
+      2026-01: 533
 
-- name: In June 2024 one of two Georgia student parents can claim their four-year-old.
+# Both parents are citizen full-time students. The first works 10 hours a
+# week, under the 20-hour work exception, and the second does not work, so
+# each needs the under-six exception. Under Georgia's one-parent cap the
+# first-listed parent takes the single claim and the second is an
+# ineligible student outside the unit.
+# Wages: federal minimum wage of $7.25 an hour: 10 x 52 x 7.25 = 3,770.
+# Earned income = 3,770 / 12 = 314.17; earned deduction 20% = 62.83;
+# standard deduction (one to three people) 198; no shelter costs.
+# Net = 314.17 - 62.83 - 198 = 53.33, rounded to 53;
+# contribution = 0.3 x 53 = 15.90, rounded up to 16.
+# SNAP = 535 two-person maximum - 16 = 519.
+- name: Case 52, In June 2024 one of two Georgia student parents can claim their four-year-old.
   period: 2024
   input:
     people:
       first:
         age: 32
         is_full_time_college_student: true
-        employment_income: 18_000
+        employment_income_before_lsr: 3_770
         weekly_hours_worked_before_lsr: 10
       second: {age: 30, is_full_time_college_student: true}
       child: {age: 4}
@@ -879,12 +855,14 @@
     households:
       home: {members: [first, second, child], state_code: GA}
   output:
+    meets_snap_parent_exception:
+      2024-06: [true, false, false]
     is_snap_ineligible_student:
       2024-06: [false, true, false]
     snap_unit_size:
       2024-06: 2
     snap:
-      2024-06: 234
+      2024-06: 519
 
 # person1 is an undocumented student working 15 hours a week, under the
 # 20-hour work exception, so only the under-six exception applies. As an
@@ -900,7 +878,7 @@
 # Net = 314.17 - 62.83 - 209 = 42.33, rounded to 42;
 # contribution = 0.3 x 42 = 12.60, rounded up to 13.
 # SNAP = 546 two-person maximum - 13 = 533.
-- name: An immigration-ineligible Georgia student parent keeps the under-six exception and a prorated share of the wages counts.
+- name: Case 53, An immigration-ineligible Georgia student parent keeps the under-six exception and a prorated share of the wages counts.
   period: 2026-01
   input:
     people:

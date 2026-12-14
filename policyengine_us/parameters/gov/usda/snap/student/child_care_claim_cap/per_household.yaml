@@ -9,6 +9,8 @@ metadata:
   reference:
     - title: Georgia SNAP Policy Manual, section 3245, Students
       href: https://pamms.dhs.ga.gov/dfcs/snap/3245/
+    - title: Georgia DFCS Food Stamp Student Eligibility guide (FS Manual 3245), revised September 10, 2010
+      href: https://dfcs.georgia.gov/document/document/student-eligibility/download
     - title: Georgia DFCS SNAP Policy Manual, section 3245, July 2022 edition
       href: https://gadhs.gitlab.io/pamms-prototype/pamms/SNAP/3200/TFS3245.html
     - title: Georgia SNAP Policy Manual, section 3245, May 2024 edition
@@ -17,10 +19,11 @@ metadata:
       href: https://dssmanuals.mo.gov/food-stamps/1135-000-00/1135-025-00/
     - title: 7 CFR 273.5(b)(8) - Students, care of a dependent household member under the age of 6
       href: https://www.law.cornell.edu/cfr/text/7/273.5
-# Federal rule 7 CFR 273.5(b)(8) is silent on shared care. False entries
-# keep the uncapped federal reading. Missouri's cap is
-# modeled from 2025: the manual gives no effective date, so the start is a
-# modeling choice, not a finding that the policy differed before 2025.
+# Federal rule 7 CFR 273.5(b)(8) is silent on shared care. Only Georgia's
+# and Missouri's caps are modeled; false entries keep the uncapped federal
+# reading and do not assert that a state allows unlimited claims. Missouri's
+# cap is modeled from 2025: the manual gives no effective date, so the start
+# is a modeling choice, not a finding that the policy differed before 2025.
 AK:
   2005-01-01: false
 AL:
@@ -43,8 +46,14 @@ FL:
   2005-01-01: false
 GA:
   2005-01-01: false
-  # First verified edition of the Georgia manual.
-  2022-07-01: true
+  # A DFCS student eligibility guide revised September 10, 2010 already
+  # carries the note "Only one parent in the AU can claim the status of a
+  # caretaker responsible for the dependent child." The manual transmittal
+  # cover letters MT-60 to MT-68 (2020 to 2022) name no change to the note,
+  # and the July 2022 edition carries it. When the note first appeared is not
+  # established, so the start is the earliest dated source, not a finding
+  # that Georgia allowed two claims before it.
+  2010-09-01: true
 HI:
   2005-01-01: false
 IA:
