@@ -1,6 +1,7 @@
 # 26 M.R.S. § 850-F(5): an employer with 15 or more employees remits the full
-# 1% premium; one with fewer than 15 remits only the 0.5% employee share.
-# Both may deduct up to half the premium from wages. Wages of $100,000 sit
+# premium; one with fewer than 15 remits only the 50% employee share. Both may
+# deduct up to half the premium from wages. Section 850-F(3)(A) caps the
+# premium at 1% of wages, and the model uses 1% for 2026. Wages of $100,000 sit
 # under the Social Security wage base, and the default
 # employer_state_payroll_premium_deduction_share of 1 means the employer
 # deducts the full 0.5%.

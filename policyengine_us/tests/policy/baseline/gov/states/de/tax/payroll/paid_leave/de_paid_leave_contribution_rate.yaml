@@ -1,13 +1,15 @@
-# 19 Del. C. § 3701(7): an employer with fewer than 10 employees in Delaware is
-# not covered; 10 to 24 employees owe the parental leave rate only; 25 or more
-# owe all three rates. Rates from 2025-01-01: parental 0.32%, medical 0.40%,
-# family caregiving 0.08%. Wages of $100,000 sit under the Social Security
-# wage base, and the default employer_state_payroll_premium_deduction_share
+# 19 Del. C. § 3701(7): an employer with fewer than 10 employees in Delaware
+# during the previous 12 months is not covered; 10 to 24 employees owe the
+# parental leave rate only; 25 or more owe all three rates. employer_headcount
+# stands for that 12-month count. Rates for 2025 and 2026 under § 3705(b):
+# parental 0.32%, medical 0.40%, family caregiving 0.08%. Wages of $100,000 sit
+# under the Social Security wage base, and the default
+# employer_state_payroll_premium_deduction_share
 # of 1 means the employer deducts the full permitted employee half.
 
 - name: Delaware employer with 9 employees is not covered.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.0001
   input:
     state_code: DE
     employment_income: 100_000
@@ -19,7 +21,7 @@
 
 - name: Delaware employer with 10 employees owes the parental rate.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.0001
   input:
     state_code: DE
     employment_income: 100_000
@@ -33,7 +35,7 @@
 
 - name: Delaware employer with 24 employees still owes only the parental rate.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.0001
   input:
     state_code: DE
     employment_income: 100_000
@@ -45,7 +47,7 @@
 
 - name: Delaware employer with 25 employees owes all three rates.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.0001
   input:
     state_code: DE
     employment_income: 100_000
