@@ -1,3 +1,10 @@
+## [2.224.31] - 2026-12-14
+
+### Fixed
+
+- Count tips once in Florida School Readiness income.
+
+
 ## [2.224.30] - 2026-12-14
 
 ### Fixed
