@@ -9,8 +9,8 @@ class additional_medicare_tax_withheld(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/3102#f_1",
-        "https://www.law.cornell.edu/cfr/text/26/31.3102-4#a",
+        "https://uscode.house.gov/us/usc/t26/s3102/#f-1",
+        "https://www.ecfr.gov/current/title-26/section-31.3102-4#p-31.3102-4(a)",
     )
 
     def formula(person, period, parameters):

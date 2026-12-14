@@ -7,8 +7,9 @@ class is_medicaid_eligible(Variable):
     label = "Eligible for Medicaid"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#a_10",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#a-10",
         "https://www.kff.org/racial-equity-and-health-policy/fact-sheet/key-facts-on-health-coverage-of-immigrants",
+        "https://webserver.rilegislature.gov/Statutes/TITLE42/42-12.3/42-12.3-3.htm",
     )
 
     def formula(person, period, parameters):
@@ -19,11 +20,16 @@ class is_medicaid_eligible(Variable):
         )
         ca_ffyp_eligible = person("ca_ffyp_eligible", period)
         il_hbi_eligible = person("il_hbi_eligible", period)
+        ri_postpartum_eligible = person(
+            "ri_medicaid_state_funded_postpartum_eligible", period
+        )
 
-        p = parameters(period).gov.hhs.medicaid.eligibility
+        work_requirement_in_effect = person(
+            "is_medicaid_work_requirement_in_effect", period
+        )
         federal_work_requirement_eligible = True
         federal_medicaid_eligible = categorically_eligible & immigration_status_eligible
-        if p.work_requirements.applies:
+        if work_requirement_in_effect.any():
             work_requirement_eligible = person(
                 "medicaid_work_requirement_eligible", period
             )
@@ -31,7 +37,9 @@ class is_medicaid_eligible(Variable):
                 "is_medicaid_work_requirement_applicable_adult", period
             )
             federal_work_requirement_eligible = (
-                ~work_requirement_applicable | work_requirement_eligible
+                ~work_requirement_in_effect
+                | ~work_requirement_applicable
+                | work_requirement_eligible
             )
 
         ar_p = parameters(period).gov.states.ar.dhs.medicaid.work_requirements
@@ -51,4 +59,5 @@ class is_medicaid_eligible(Variable):
             )
             | ca_ffyp_eligible
             | il_hbi_eligible
+            | ri_postpartum_eligible
         )

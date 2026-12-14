@@ -5,6 +5,11 @@ class nm_additional_2021_income_rebate(Variable):
     value_type = float
     entity = TaxUnit
     label = "New Mexico additional 2021 income tax rebate"
+    documentation = (
+        "New Mexico additional rebate enacted in 2023 under NMSA 7-2-7.7. "
+        "PolicyEngine calculates the rebate for tax year 2021 only and includes "
+        "it in that year's nm_refundable_credits."
+    )
     definition_period = YEAR
     reference = (
         "https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503710/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgDsHHgEoANMmylCEAIqJCuAJ7QA5BskRCYXAiUr1WnXoMgAynlIAhdQCUAogBknANQCCAOQDCTyVIwACNoUnZxcSA",

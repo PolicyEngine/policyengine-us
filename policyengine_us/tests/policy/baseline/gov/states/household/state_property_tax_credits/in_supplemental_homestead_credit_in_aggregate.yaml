@@ -1,8 +1,7 @@
 # Guards that in_supplemental_homestead_credit flows through the
 # state_property_tax_credits umbrella (taxsim_state_property_tax_credit) from
 # 2026, stacking with the over-65 credit, and is excluded in 2025 by the
-# year-keyed list (the standalone variable has no in_effect gate, so only the
-# list protects earlier years).
+# year-keyed list.
 
 - name: 2026 umbrella stacks the supplemental homestead credit with the over-65 credit
   period: 2026
@@ -26,11 +25,17 @@
         members: [person1]
         state_code: IN
   output:
-    # Supplemental: 10% of 2,000 = 200. Over-65: $150 (senior, 2024 AGI 30,000
-    # under the limit, homeowner). Umbrella = 350.
-    in_supplemental_homestead_credit: 200
+    # By default real_estate_taxes > 0 qualifies the filer, and the homestead
+    # liability is real_estate_taxes after the $150 over-65 credit, which
+    # IC 6-1.1-20.6-3(3) and DLGF's order of operations (June 18, 2025 FAQ,
+    # questions 29 and 33) apply first: 2,000 - 150 = 1,850.
+    in_supplemental_homestead_credit_eligible: true
+    in_homestead_property_tax_liability: 1_850
+    # Supplemental: 10% of 1,850 = 185. Over-65: $150 (senior, 2024 AGI 30,000
+    # under the limit, homeowner). Umbrella = 335.
+    in_supplemental_homestead_credit: 185
     in_over_65_property_tax_credit: 150
-    taxsim_state_property_tax_credit: 350
+    taxsim_state_property_tax_credit: 335
 
 - name: 2025 umbrella excludes the supplemental homestead credit
   period: 2025
@@ -47,6 +52,5 @@
         members: [person1]
         state_code: IN
   output:
-    # The credit is only in the 2026 list block, so the umbrella is 0 in 2025
-    # even though the standalone variable would extrapolate a nonzero value.
+    # The credit first appears in the 2026 list block.
     taxsim_state_property_tax_credit: 0

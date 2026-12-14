@@ -5,6 +5,15 @@ class repayment_assistance_plan_eligible(Variable):
     value_type = bool
     entity = Person
     label = "Eligible for the Repayment Assistance Plan"
+    documentation = (
+        "The person has loans that the Repayment Assistance Plan can repay "
+        "and the plan is in effect (from July 1, 2026). A borrower whom "
+        "another taxpayer claims as a dependent is eligible like any other: "
+        "34 CFR 685.209(c)(6) lets any Direct Loan borrower with eligible "
+        "loans repay under the plan. Their base payment comes from their own "
+        "income (income_driven_repayment_dependent_adjusted_gross_income), "
+        "and the $10 minimum payment applies."
+    )
     definition_period = MONTH
     reference = (
         "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title20-section1087e&num=0&edition=prelim",
@@ -17,7 +26,4 @@ class repayment_assistance_plan_eligible(Variable):
         has_eligible_loans = (
             person("federal_student_loan_balance", period.this_year) > 0
         )
-        # NOTE: Tax dependents are excluded because their tax unit's AGI is
-        # their parents' income, not the borrower's own return.
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        return p.in_effect & has_eligible_loans & is_head_or_spouse
+        return p.in_effect & has_eligible_loans

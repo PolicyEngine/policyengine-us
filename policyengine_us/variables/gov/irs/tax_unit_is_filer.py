@@ -23,14 +23,14 @@ class tax_unit_is_filer(Variable):
     """
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/6012",
+        "https://uscode.house.gov/us/usc/t26/s6012/",
         # A section 911 election is filed with the return for its first year
         # and then stays in effect.
-        "https://www.law.cornell.edu/cfr/text/26/1.911-7",
+        "https://www.ecfr.gov/current/title-26/section-1.911-7",
         # "in the case of an individual claiming an exclusion under section
         # 911, he shall attach Form 2555 to the return required under this
         # paragraph"
-        "https://www.law.cornell.edu/cfr/text/26/1.6012-1",
+        "https://www.ecfr.gov/current/title-26/section-1.6012-1",
         # "Attach Form 2555 to Form 1040 or 1040-SR when filed."
         "https://www.irs.gov/pub/irs-pdf/i2555.pdf#page=2",
     )
@@ -50,9 +50,11 @@ class tax_unit_is_filer(Variable):
         files_voluntarily = tax_unit("would_file_taxes_voluntarily", period)
 
         # A section 911 exclusion is claimed on Form 2555 attached to a
-        # return (Treas. Reg. 1.911-7(a)(1) and 1.6012-1(a)(3)). Sections
-        # 24(d)(3) and 32(c)(1)(C) deny the claimant the refundable credits,
-        # so those credits cannot be its reason to file. A claimant under the
+        # return (Treas. Reg. 1.911-7(a)(1) and 1.6012-1(a)(3)). Section
+        # 32(c)(1)(C) denies every claimant the EITC, and section 24(d)(3)
+        # denies the refundable CTC to one who elects an exclusion (not one
+        # who claims only the housing deduction); eligible_for_refundable_credits
+        # handles which credit can be a reason to file. A claimant under the
         # filing threshold need not file in a later year of a continuing
         # election, so the propensity to file for a tax benefit decides.
         claims_section_911 = elects_section_911_exclusion(tax_unit, period)

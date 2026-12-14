@@ -25,7 +25,7 @@
   input:
     people:
       person1:
-        age: 30
+        age: 20
     households:
       household:
         members: [person1]
@@ -35,6 +35,8 @@
         members: [person1]
         nj_eitc_income_eligible: false
   output:
+    # 18 <= 20 < 25 clears the state and federal age gates. The income
+    # gate is false, so there is no age-path eligibility.
     nj_childless_eitc_age_eligible: false
 
 - name: Individual with child should not be eligible, regardless of income.
@@ -43,7 +45,7 @@
   input:
     people:
       person1:
-        age: 30
+        age: 20
       person2:
         age: 15
     households:
@@ -55,6 +57,7 @@
         members: [person1, person2]
         nj_eitc_income_eligible: true
   output:
+    # 18 <= 20 < 25, but the qualifying child bars the age path.
     nj_childless_eitc_age_eligible: false
 
 - name: Individual with child that does not qualify for EITC should still be eligible.
@@ -113,6 +116,35 @@
         nj_eitc_income_eligible: true
   output:
     nj_childless_eitc_age_eligible: true
+
+
+- name: 2025 the NJ age test applies to the filer, not to a dependent
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 17
+        employment_income: 5000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+      relative:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person_a, relative]
+        nj_eitc_income_eligible: true
+    households:
+      household:
+        members: [person_a, relative]
+        state_code: NJ
+  output:
+    # A 17-year-old filer misses the age-18 minimum even with an adult dependent.
+    nj_childless_eitc_age_eligible: false
 
 # P.L. 2021, c.130, section 1a(4): the filer "shall meet all qualifications,
 # except for the minimum or maximum age, for the federal earned income tax

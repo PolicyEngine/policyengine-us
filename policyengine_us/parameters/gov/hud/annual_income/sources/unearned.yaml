@@ -36,6 +36,7 @@ values:
     - sd_ssp
     - vt_aabd
     - va_ag
+    - ia_ssa_countable_for_hud
     - general_assistance
     - total_unemployment_compensation
     - child_support_received
@@ -53,4 +54,4 @@ metadata:
   label: HUD unearned income sources
   reference:
     - title: 24 CFR § 5.609(a)(1), (a)(2)
-      href: https://www.law.cornell.edu/cfr/text/24/5.609
+      href: https://www.ecfr.gov/current/title-24/section-5.609

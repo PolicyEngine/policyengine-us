@@ -19,14 +19,14 @@ class me_pro_forma_childless_eitc(Variable):
         "the bar on section 911 claimants) still apply, as does any reform of "
         "the federal credit. From 2021 an ITIN or an SSN issued by the federal "
         "return due date meets the identification requirement for a federal "
-        "filer (§ 5219-S(7)). Like the federal "
-        "credit, it is computed on the AGI of the return as filed; unlike it, "
-        "it applies no take-up, filing condition or separate-filer rule."
+        "filer (§ 5219-S(7)). The pro forma uses AGI as filed and applies "
+        "no take-up, filing or separate-filer test of its own."
     )
     definition_period = YEAR
     reference = (
         "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=6",
         # Maine Revenue Services, Worksheet for Earned Income Tax Credit (2024,
         # revised December 2024): complete Steps 1 through 6 of the federal
         # Form 1040 line 27 instructions, changing only the TIN and age answers.

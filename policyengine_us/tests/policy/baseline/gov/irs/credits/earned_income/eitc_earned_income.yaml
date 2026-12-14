@@ -360,7 +360,7 @@
     eitc_earned_income: 8500
     filer_adjusted_earnings: 8500
 
-- name: AMT kiddie-tax exemption retains its pre-2018 gross earnings cap
+- name: AMT kiddie-tax exemption caps at taxable earnings before 2018
   period: 2017
   absolute_error_margin: 0.01
   input:
@@ -384,11 +384,14 @@
   output:
     filer_adjusted_earnings: 8000
     # Ordinary exemption = 54,300 - 0.25 * (200,000 - 120,700) = 34,475.
-    # Historical cap uses gross earnings: 10,000 + 7,500 = 17,500.
-    # amt_exemption = min(34,475, 17,500) = 17,500.
-    amt_exemption: 17500
+    # IRC 59(j) earned income (IRC 911(d)(2)) counts amounts received; the
+    # deferral is not made available to the child (IRC 402(e)(3)), and the
+    # 2017 Form 8615 instructions use Form 1040 line 7 (taxable) wages.
+    # Historical cap: (10,000 - 2,000) + 7,500 = 15,500.
+    # amt_exemption = min(34,475, 15,500) = 15,500.
+    amt_exemption: 15500
 
-- name: AMT kiddie-tax exemption has no gross earnings cap from 2018
+- name: AMT kiddie-tax exemption has no earnings cap from 2018
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -437,3 +440,364 @@
     # No qualifying children: 7.65% x $8,260 = $632, and the $10,000 of AGI
     # is under the $10,330 phase-out threshold.
     eitc: 632
+
+# Dependent care benefits above the IRC 129 exclusion (Form 2441 line 26,
+# Form 1040 line 1e) are includible in gross income, so they are earned income
+# under IRC 32(c)(2)(A)(i).
+- name: Separate filer's taxable dependent care benefits count as earned income, 2024
+  period: 2024
+  input:
+    people:
+      person:
+        age: 35
+        employment_income: 20_000
+        dependent_care_employer_benefits: 5_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person, child]
+        filing_status: SEPARATE
+        # Independently known current-year work-care costs for these
+        # qualifying individuals, net of disallowed public reimbursement,
+        # before employer exclusion; no carryovers or forfeitures.
+        dependent_care_assistance_qualified_expenses: 5_000
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [person, child]
+        state_code: TX
+  output:
+    # Box 1 $20,000 - $5,000 = $15,000. Exclusion min($5,000, $2,500 MFS
+    # cap, $15,000, $5,000 of care expenses) = $2,500; line 1e $2,500.
+    # Earned income $17,500.
+    eitc_earned_income: 17_500
+
+- name: Part-time worker's line 1e benefits count toward the EITC, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 6_000
+        dependent_care_employer_benefits: 5_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        # Independently known current-year work-care costs for these
+        # qualifying individuals, net of disallowed public reimbursement,
+        # before employer exclusion; no carryovers or forfeitures.
+        dependent_care_assistance_qualified_expenses: 5_000
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    # Box 1 $1,000; exclusion min($5,000, $5,000, $1,000, $5,000 of care
+    # expenses) = $1,000; line 1e $4,000. Earned income $5,000.
+    eitc_earned_income: 5_000
+    # One child, 2024: 34% x $5,000 = $1,700 (below the $12,390 plateau).
+    eitc: 1_700
+
+- name: Joint filers' line 1e benefits count toward the EITC phase-out, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 25_000
+      spouse:
+        age: 30
+        employment_income: 6_000
+        dependent_care_employer_benefits: 5_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        # Independently known current-year work-care costs for these
+        # qualifying individuals, net of disallowed public reimbursement,
+        # before employer exclusion; no carryovers or forfeitures.
+        dependent_care_assistance_qualified_expenses: 5_000
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    # Box 1 $25,000 + $1,000; exclusion min($5,000, $5,000, $1,000, $5,000 of
+    # care expenses) = $1,000; line 1e $4,000. Earned income and AGI $30,000.
+    eitc_earned_income: 30_000
+    adjusted_gross_income: 30_000
+    # One child, 2024 joint: $4,213 - 15.98% x ($30,000 - $29,640) = $4,155.47.
+    eitc: 4_155.47
+
+- name: Live-in Medicaid waiver pay is excluded from AGI and not earned income without the election, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        # The pay is wages; the second input marks it as excludable.
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    # IRS Notice 2014-7: excludable difficulty of care payments (IRC 131),
+    # subtracted from gross income (Schedule 1 line 8s).
+    excluded_medicaid_waiver_payments: [20_000, 0]
+    irs_gross_income: [0, 0]
+    adjusted_gross_income: 0
+    # EIC worksheet line 2 and Schedule 8812 worksheet line 4 remove them.
+    eitc_excluded_medicaid_waiver_payments: [20_000, 0]
+    actc_excluded_medicaid_waiver_payments: [20_000, 0]
+    eitc_earned_income: 0
+    actc_earned_income: 0
+    eitc: 0
+    refundable_ctc: 0
+
+- name: Electing to count excluded Medicaid waiver pay as earned income raises the EITC and ACTC, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    # The election changes earned income only; AGI stays $0.
+    adjusted_gross_income: 0
+    eitc_excluded_medicaid_waiver_payments: [0, 0]
+    # The ACTC election follows the EITC election by default.
+    elects_medicaid_waiver_payments_in_actc_earned_income: [true, false]
+    eitc_earned_income: 20_000
+    actc_earned_income: 20_000
+    # One child, 2024: 34% x $20,000 = $6,800, capped at $4,213. The greater
+    # of AGI and earned income, $20,000, is below the $22,720 phase-out start.
+    eitc: 4_213
+    # ACTC: 15% x ($20,000 - $2,500) = $2,625, capped at $1,700 per child.
+    refundable_ctc: 1_700
+
+- name: Joint filers can make different Medicaid waiver pay elections, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 10_000
+        qualified_medicaid_waiver_payments: 10_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+      spouse:
+        age: 30
+        employment_income: 8_000
+        qualified_medicaid_waiver_payments: 8_000
+        elects_medicaid_waiver_payments_in_earned_income: false
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    adjusted_gross_income: 0
+    # Only the head's $10,000 counts.
+    eitc_earned_income: 10_000
+    # One child, 2024: 34% x $10,000 = $3,400 (below the $4,213 maximum).
+    eitc: 3_400
+    # ACTC: 15% x ($10,000 - $2,500) = $1,125 (below $1,700).
+    refundable_ctc: 1_125
+
+- name: The EITC and ACTC Medicaid waiver pay elections can differ, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+        elects_medicaid_waiver_payments_in_actc_earned_income: false
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    # EIC worksheet line 2 is $0; Schedule 8812 worksheet line 4 is $20,000.
+    eitc_earned_income: 20_000
+    actc_earned_income: 0
+    # The EITC election alone puts the pay on Form 1040 line 1z, so Form 2441
+    # earned income keeps it: $20,000 of wages, none taken back out.
+    adjusted_earnings: [20_000, 0]
+    # One child, 2024: 34% x $20,000 = $6,800, capped at $4,213.
+    eitc: 4_213
+    # No ACTC earned income above $2,500, and AGI of $0 leaves no tax for the
+    # nonrefundable credit.
+    refundable_ctc: 0
+
+- name: Excluded Medicaid waiver pay stays in market income and payroll tax wages, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: TX
+  output:
+    adjusted_gross_income: 0
+    # The pay is still cash income to the household.
+    market_income: [20_000, 0]
+    # Excludable payments "generally are wages for social security and
+    # Medicare tax purposes" (IRS Q&A 18): 6.2% and 1.45% of $20,000.
+    employee_social_security_tax: [1_240, 0]
+    employee_medicare_tax: [290, 0]
+
+- name: Elected Medicaid waiver pay counts toward the child and dependent care credit earned income limit, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 50_000
+      spouse:
+        age: 35
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    # The spouse's pay stays out of AGI.
+    adjusted_gross_income: 50_000
+    # Form 1040 line 1d puts the elected pay in line 1z, where Form 2441
+    # starts.
+    adjusted_earnings: [50_000, 20_000, 0]
+    # Expenses capped at $3,000 for one child, within the lower earner's
+    # $20,000. AGI of $50,000 lowers the 35% rate by 18 points (35,000 /
+    # 2,000 = 17.5, rounded up), to the 20% floor: 20% x $3,000 = $600.
+    # Income tax before credits, 10% x ($50,000 - $29,200) = $2,080, covers it.
+    cdcc: 600
+
+- name: Without the election, excluded Medicaid waiver pay is not earned income for the child and dependent care credit, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 50_000
+      spouse:
+        age: 35
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    adjusted_earnings: [50_000, 0, 0]
+    # The spouse has no earned income, so the earned income limit is $0.
+    cdcc: 0
+
+- name: The additional child tax credit election alone puts Medicaid waiver pay in child and dependent care credit earned income, 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 50_000
+      spouse:
+        age: 35
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        elects_medicaid_waiver_payments_in_earned_income: false
+        elects_medicaid_waiver_payments_in_actc_earned_income: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 5_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: TX
+  output:
+    adjusted_gross_income: 50_000
+    # Form 1040 line 1d takes the nontaxable payments "if you choose to
+    # include nontaxable payments in earned income for purposes of claiming
+    # a credit", here the additional child tax credit. Form 2441 lines 4 and
+    # 5 start from line 1z, which then holds them.
+    adjusted_earnings: [50_000, 20_000, 0]
+    # The EIC worksheet still subtracts them on line 2: 50,000 of earned
+    # income for the EITC, 70,000 on the Schedule 8812 worksheet.
+    eitc_earned_income: 50_000
+    actc_earned_income: 70_000
+    # 20% x min(5,000, 3,000 cap, 20,000 lower earner) = 600.
+    cdcc: 600

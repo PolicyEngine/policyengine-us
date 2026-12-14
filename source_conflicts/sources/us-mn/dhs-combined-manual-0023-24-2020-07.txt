@@ -1,0 +1,6 @@
+Source: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-321673.pdf#page=5
+Retrieved: 2026-12-01
+Source PDF SHA-256: c05b7c5f545ae5d4209524af40ff0d07e0647d7d1905284c27601f97200189c1
+PDF page 5, section 0023.24. Selected sentence extracted with pdftotext -layout.
+
+The amount of the MSA Housing Assistance allowance is $392.

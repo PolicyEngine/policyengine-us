@@ -2,6 +2,7 @@
   # 9 CCR 2503-5 3.533(B): 952 - 100 = 852/month, or 10,224/year.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 1_200
     ssi: 0
@@ -13,6 +14,7 @@
   # or 9,024/year.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 2_400
@@ -22,6 +24,7 @@
 - name: Case 3, total countable income above the grant standard.
   period: 2023
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 6_000
     ssi: 6_000
@@ -31,6 +34,7 @@
 - name: Case 4, 2026 grant standard.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 0
@@ -43,6 +47,7 @@
   # 189 x 12 = 2,268.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 0
     ssi: 11_928
@@ -53,6 +58,7 @@
   # 1,032 - 843 = 189/month.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 10_116
     ssi: 0
@@ -63,6 +69,7 @@
   # 1,032 - 800 = 232/month, or 2,784/year.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 9_600
     ssi: 0
@@ -73,6 +80,7 @@
   # 1,032 - 1,031.50 = 0.50/month, raised to 189.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_378
     ssi: 0
@@ -85,6 +93,7 @@
   # grant to raise.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 6_000
     ssi: 6_384
@@ -94,6 +103,7 @@
 - name: Case 10, income above the grant standard gets no floor.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 13_200
     ssi: 0
@@ -105,6 +115,7 @@
   # requirement by total expenditures until the 2026 rule.
   period: 2025
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_000
     ssi: 0
@@ -116,6 +127,7 @@
   # 1,100 exceeds the standard, so nothing is paid. 6 x 189 = 1,134.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     ssi: 0
     co_oap_countable_income:
@@ -137,6 +149,7 @@
 - name: Case 13, an ineligible person gets nothing.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: false
     co_oap_countable_income: 0
     ssi: 0
@@ -519,6 +532,7 @@
   # 12,383.9988 / 12 = 1,031.9999, the residue of an income of 1,032.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_383.9988
     ssi: 0
@@ -529,6 +543,7 @@
   # 12,383.94 / 12 = 1,031.995 leaves a grant of 0.005, raised to 189.
   period: 2026
   input:
+    state_code: CO
     co_oap_eligible: true
     co_oap_countable_income: 12_383.94
     ssi: 0
@@ -552,3 +567,63 @@
   output:
     co_oap_own_countable_income: 8_760.12
     co_oap: 3_612
+
+- name: Case 36, a Railroad Retirement annuity counts as unearned income.
+  # 3.520.785(B)(5) counts Railroad Retirement Board payments. 900/month, near
+  # the RRB's September 2025 average divorced spouse annuity of 893.35, less the
+  # $20 disregard is 880; SSI pays 994 - 880 = 114; 1,032 - 114 - 880 = 38,
+  # raised to 189.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 70
+        railroad_benefits: 10_800
+    households:
+      household:
+        members: [person]
+        state_code: CO
+  output:
+    ssi: 1_368
+    co_oap_countable_income: 10_560
+    co_oap: 2_268
+
+# State supplement regressions for an eligible couple sharing a household
+# and tax unit with a third adult, without explicit marital units.
+# Each case cites the state rule and computes its expectation independently.
+
+# 9 CCR 2503-5 3.533(A)(2)(c): married clients split the $20 disregard.
+# 3.534(C) exempts spouses receiving SSI/OAP within the $1,032 OAP limit.
+# https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=76
+# SSI = (1,491 - (300 + 200 - 20)) / 2 = $505.50 each; third = $614.
+# Own OAP incomes = $290/$190/$380. No spouse income is deemed.
+# Monthly OAP = 1,032 - 505.50 - 290/190 = $236.50/$336.50;
+# third = 1,032 - 614 - 380 = $38, raised to the $189 payment floor.
+- name: CO OAP counts only the spouse in a default marital unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband:
+        age: 70
+        pension_income: 3_600
+        is_tax_unit_head: true
+      wife:
+        age: 70
+        pension_income: 2_400
+        is_tax_unit_spouse: true
+      third_adult:
+        age: 70
+        pension_income: 4_800
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [husband, wife, third_adult]
+    households:
+      household:
+        members: [husband, wife, third_adult]
+        state_code: CO
+  output:
+    co_oap_own_countable_income: [3_480, 2_280, 4_560]
+    co_oap_deemed_income: [0, 0, 0]
+    co_oap: [2_838, 4_038, 2_268]

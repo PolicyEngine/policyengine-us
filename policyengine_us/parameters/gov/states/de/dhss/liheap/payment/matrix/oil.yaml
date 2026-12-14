@@ -1,0 +1,35 @@
+description: Delaware provides these regular heating benefits for oil under the Low Income Home Energy Assistance Program.
+
+# The PY2027 guidelines publish only each fuel's maximum (band 1) and
+# minimum (band 8). The full PY2027 matrix is not posted, so bands 2-7
+# keep their FY2026 amounts.
+1:
+  2026-10-01: 2414
+  2025-10-01: 2016
+2:
+  2025-10-01: 1724
+3:
+  2025-10-01: 1432
+4:
+  2025-10-01: 853
+5:
+  2025-10-01: 570
+6:
+  2025-10-01: 411
+7:
+  2025-10-01: 311
+8:
+  2026-10-01: 304
+  2025-10-01: 278
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Delaware LIHEAP oil benefit amounts
+  breakdown:
+    - range(1, 9)
+  reference:
+    - title: Delaware FY2026 Energy Assistance Program Benefit Matrix
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Delaware Energy Assistance Program Year 2027 Income and Benefit Guidelines
+      href: https://cdn.diocesanweb.org/beacon/ccwilm/wp-content/uploads/2026/07/LIHEAP_DEAP-PY-2027_INCOME-GUIDELINES.pdf#page=1

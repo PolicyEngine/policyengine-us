@@ -9,51 +9,83 @@ class nj_medical_expense_deduction(Variable):
     definition_period = YEAR
     defined_for = StateCode.NJ
     documentation = (
-        "New Jersey's separate self-employed health insurance deduction plus "
+        "The filers' separate self-employed health insurance deduction plus "
         "medical expenses above the state floor, excluding premiums already "
-        "deducted separately. Premium inputs follow payer attribution: each "
-        "person reports the premiums they paid, including family coverage "
-        "regardless of who is covered. Each dependent's exclusion is limited "
-        "to that dependent's own medical premiums. A dependent aggregate ALD "
-        "override must identify the corresponding person ALDs for exclusion; "
-        "the total alone does not establish which person paid the premiums."
+        "deducted separately. Worksheet F counts medical expenses the filers "
+        "paid for themselves and their dependents. Premium inputs follow payer "
+        "attribution: each person reports the premiums they paid, including "
+        "family coverage regardless of who is covered. So the head's and "
+        "spouse's premiums count, and a dependent's own premium payments, "
+        "after-tax or through payroll, do not. "
+        "For a legacy supplied subtotal, the formula subtracts any "
+        "dependents' deducted premiums still included after the reported "
+        "exclusion."
     )
     reference = (
         "https://pub.njleg.gov/bills/9899/PL99/222_.HTM",
         "https://www.nj.gov/treasury/taxation/njit13.shtml",
         "https://www.nj.gov/treasury/taxation/pdf/pubs/tb/tb39r.pdf#page=1",
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=25",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=25",
     )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.deductions.medical_expenses
-        # nj_agi counts every member's income, dependents included, so the
-        # dependents' self-employed health insurance deductions count too.
-        self_employed_medical_expense_deduction = add(
-            tax_unit,
-            period,
-            [
-                "self_employed_health_insurance_ald",
-                "dependents_self_employed_health_insurance_ald",
-            ],
+        # Worksheet F line 5 applies to the self-employed filer under C.54A:3-5.
+        # A dependent's self-employment income and deduction go on their own
+        # return, outside the filers' nj_agi.
+        self_employed_medical_expense_deduction = tax_unit(
+            "self_employed_health_insurance_ald", period
         )
         # C.54A:3-3 excludes premiums counted by the separate SE deduction
-        # under C.54A:3-5, including dependents' deductions recognized by NJ.
-        # The federal base already excludes the filers' deduction. Apply
-        # each dependent's deduction only to that person's own paid premiums.
-        person = tax_unit.members
-        excluded_dependent_premiums = tax_unit.sum(
-            person("self_employed_health_insurance_ald_excluded_premiums", period)
-            * person("is_tax_unit_dependent", period)
-        )
+        # under C.54A:3-5, including a dependent's deduction on their own
+        # return.
+        # The computed federal base and supplied Schedule A subtotals already
+        # exclude dependent-paid health premiums. Other supplied subtotals
+        # retain the state medical exclusion for dependents' premiums beyond
+        # any already covered by the reported exclusion above the filers' own.
+        excluded_dependent_premiums = 0
+        if has_input_for_period(
+            tax_unit.simulation, "itemized_medical_expenses", period
+        ):
+            dependent_exclusion = tax_unit(
+                "itemized_medical_expenses_excluded_dependent_premiums", period
+            )
+            # The filer-only marker also means no dependent premiums remain.
+            dependent_exclusion = where(
+                tax_unit("itemized_medical_expenses_filer_only", period),
+                0,
+                dependent_exclusion,
+            )
+            filer_exclusion = add(
+                tax_unit,
+                period,
+                [
+                    "itemized_medical_expenses_excluded_premiums",
+                    "itemized_medical_expenses_excluded_long_term_care_premiums",
+                ],
+            )
+            supplied_exclusion = max_(
+                0, tax_unit("itemized_medical_expenses_applied_exclusion", period)
+            )
+            already_excluded = min_(
+                dependent_exclusion, max_(0, supplied_exclusion - filer_exclusion)
+            )
+            excluded_dependent_premiums = where(
+                tax_unit("itemized_medical_expenses_is_schedule_a", period),
+                0,
+                dependent_exclusion - already_excluded,
+            )
         # New Jersey includes salary-reduction cafeteria-plan premiums in
-        # taxable wages (TB-39(R)), so these employee-paid premiums also
-        # qualify for the medical expense deduction. The separate payroll
-        # input is disjoint from the after-tax premium inputs.
+        # taxable wages (TB-39(R)), so the filers' own payroll premiums also
+        # qualify. The separate payroll input is disjoint from the after-tax
+        # premium inputs and, like them, sits on the person who paid.
+        filer_payroll_premiums = tax_unit_non_dep_sum(
+            "pre_tax_health_insurance_premiums", tax_unit, period
+        )
         medical_expenses = (
             tax_unit("itemized_medical_expenses", period)
             - excluded_dependent_premiums
-            + add(tax_unit, period, ["pre_tax_health_insurance_premiums"])
+            + filer_payroll_premiums
         )
         agi = tax_unit("nj_agi", period)
         floor = p.rate * agi

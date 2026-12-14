@@ -85,39 +85,32 @@ def build_situation(households, year):
 def meets_federal_age(h, year):
     """Whether the head or spouse meets the federal childless age range."""
     if year == 2021:
-        minimum, student_minimum, maximum = 19, 24, np.inf
+        minimum, student_minimum, ceiling = 19, 24, np.inf
     else:
-        minimum, student_minimum, maximum = 25, 25, 64
+        minimum, student_minimum, ceiling = 25, 25, 65
     head_minimum = student_minimum if h["student"] else minimum
-    if head_minimum <= h["head_age"] <= maximum:
+    if head_minimum <= h["head_age"] < ceiling:
         return True
     # The spouse is never a full-time student in these households.
     spouse = h["spouse_age"]
-    return spouse is not None and minimum <= spouse <= maximum
+    return spouse is not None and minimum <= spouse < ceiling
 
 
-def head_or_spouse_age_in(h, minimum, maximum):
+def head_or_spouse_age_in(h, minimum, ceiling):
     """Whether the head or spouse is aged between minimum and maximum."""
     ages = [h["head_age"], h["spouse_age"]]
-    return any(age is not None and minimum <= age <= maximum for age in ages)
+    return any(age is not None and minimum <= age < ceiling for age in ages)
 
 
-def federal_maximum_age(year):
+def federal_age_ceiling(year):
     # 26 U.S.C. 32(n)(2) removed the maximum age for 2021 only.
-    return np.inf if year == 2021 else 64
+    return np.inf if year == 2021 else 65
 
 
 def maine_childless_rate(year):
     # 36 M.R.S. 5219-S(1): 20% for 2021; (1-A): 50% without a qualifying
     # child from 2022.
     return 0.2 if year == 2021 else 0.5
-
-
-def maine_known_gap(h, year):
-    """A 2021 full-time student aged 19-23, whom the model still leaves out
-    of Maine's 18-24 cohort (an open follow-up): it tests the age against
-    the ordinary federal minimum of 19, not the student minimum of 24."""
-    return year == 2021 and h["student"] and 19 <= h["head_age"] <= 23
 
 
 def calculate(households, year):
@@ -153,17 +146,24 @@ def assert_invariants(households, year, r):
     assert not (age_path & federal_age).any()
     assert not (age_path & ~childless).any()
     assert not (age_path & ~r["filer_meets_eitc_identification_requirements"]).any()
-    # A federally eligible filer gets exactly 40% of the federal credit,
-    # whatever its size, and nothing else.
-    eligible = nj & r["eitc_eligible"]
-    np.testing.assert_allclose(
-        r["nj_eitc"][eligible], nj_match * r["eitc"][eligible], atol=tol
+    # The regular match uses the allowable federal amount even when the
+    # filer omits the federal claim.
+    pro_forma = np.minimum(
+        r["eitc_phased_in"],
+        np.maximum(0, r["eitc_maximum"] - r["eitc_reduction"]),
     )
-    # A New Jersey filer who meets the federal age test, or has a qualifying
-    # child, gets 40% of the federal credit and never the age-path amount.
+    eligible = nj & r["eitc_eligible"]
+    regular_match = nj_match * np.where(r["eitc"] > 0, r["eitc"], pro_forma)
+    np.testing.assert_allclose(
+        r["nj_eitc"][eligible], regular_match[eligible], atol=tol
+    )
+    # A filer who meets the federal age test or has a qualifying child
+    # receives the regular match if eligible, and otherwise gets zero.
     federal_only = nj & (federal_age | ~childless)
     np.testing.assert_allclose(
-        r["nj_eitc"][federal_only], nj_match * r["eitc"][federal_only], atol=tol
+        r["nj_eitc"][federal_only],
+        np.where(eligible, regular_match, 0)[federal_only],
+        atol=tol,
     )
     # Otherwise the credit is 40% of the childless maximum or nothing.
     rest = nj & ~eligible
@@ -172,13 +172,23 @@ def assert_invariants(households, year, r):
         np.isclose(paid, 0, atol=tol)
         | np.isclose(paid, nj_match * childless_maximum, atol=tol)
     ), paid
-    # The age path pays only when a federal credit recomputed without the age
-    # test would be positive (the federal earned income and AGI limits).
-    pro_forma = np.minimum(
-        r["eitc_phased_in"],
-        np.maximum(0, r["eitc_maximum"] - r["eitc_reduction"]),
+    # First zero band or statutory limit in Pub. 596's childless columns
+    # (nonjoint, joint). The 2026 limits are from Rev. Proc. 2025-32.
+    nonjoint_limit, joint_limit = {
+        2021: (21_430, 27_380),
+        2022: (16_480, 22_600),
+        2025: (19_100, 26_214),
+        2026: (19_540, 26_820),
+    }[year]
+    positive_table_credit = np.array(
+        [
+            h["wages"] >= 1
+            and h["wages"] + h["unemployment"]
+            < (joint_limit if h["spouse_age"] is not None else nonjoint_limit)
+            for h in households
+        ]
     )
-    assert not (nj & (r["nj_eitc"] > 0) & ~r["eitc_eligible"] & (pro_forma <= 0)).any()
+    assert not (nj & (r["nj_eitc"] > 0) & ~eligible & ~positive_table_credit).any()
     assert (r["nj_eitc"] >= 0).all()
 
     # Maryland's pro forma is the federal computation without the minimum
@@ -219,14 +229,14 @@ def assert_invariants(households, year, r):
     # New Jersey pays such a filer who fails only the federal age test 40%
     # of the federal childless maximum whenever the federal credit
     # recomputed without the age test would be positive.
-    nj_age_only = nj & qualified & ~federal_age & (pro_forma > 0)
+    nj_age_only = nj & qualified & ~federal_age & positive_table_credit
     np.testing.assert_allclose(
         r["nj_eitc"][nj_age_only], nj_match * childless_maximum, atol=tol
     )
     # Maryland's pro forma is the whole recomputed federal credit for such a
     # filer when the filer or spouse is under the federal maximum age.
     under_maximum = np.array(
-        [head_or_spouse_age_in(h, 0, federal_maximum_age(year)) for h in households]
+        [head_or_spouse_age_in(h, 0, federal_age_ceiling(year)) for h in households]
     )
     md_qualified = md & qualified & under_maximum
     np.testing.assert_allclose(
@@ -237,9 +247,8 @@ def assert_invariants(households, year, r):
     # Maine's pro forma is the whole recomputed federal credit for such a
     # filer aged 18 to 24 who fails the federal age test, and Maine pays its
     # childless rate on it (5219-S(5)-(6)).
-    me_cohort = np.array([head_or_spouse_age_in(h, 18, 24) for h in households])
-    gap = np.array([maine_known_gap(h, year) for h in households])
-    me_qualified = me & qualified & me_cohort & ~federal_age & ~gap
+    me_cohort = np.array([head_or_spouse_age_in(h, 18, 25) for h in households])
+    me_qualified = me & qualified & me_cohort & ~federal_age
     np.testing.assert_allclose(
         r["me_pro_forma_childless_eitc"][me_qualified],
         pro_forma[me_qualified],
@@ -319,7 +328,7 @@ def test_grid_invariants_2021():
     # there was no maximum (26 U.S.C. 32(n), as added by ARPA section 9621).
     r, entitled = check(GRID, 2021)
     # A full-time student aged 20 fails the 2021 student minimum and takes
-    # New Jersey's age path. Maine's only 2021 cohort members in the grid are
-    # such students, the known gap, so its check has none to test this year.
+    # the age path in both New Jersey and Maine.
     assert (entitled["nj"] & (r["nj_eitc"] > 0)).any()
     assert (entitled["md"] & (r["federal_eitc_without_age_minimum"] > 0)).any()
+    assert (entitled["me"] & (r["me_eitc"] > 0)).any()

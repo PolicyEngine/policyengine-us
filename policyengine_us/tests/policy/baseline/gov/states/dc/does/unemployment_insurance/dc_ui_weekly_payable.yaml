@@ -1,0 +1,17 @@
+# D.C. Code § 51-107(e): min(WBA, floor(WBA + $50 - 66% of earnings)).
+- name: Earnings below effective disregard
+  # floor($200 + $50 - 0.66 * $50) = $217, capped at $200.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, dc_ui_gross_weekly_earnings: 50}
+  output: {dc_ui_weekly_payable: 200}
+- name: Earnings above effective disregard
+  # Official handbook example: floor($200 + $50 - 0.66 * $100) = $184.
+  # https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=15
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, dc_ui_gross_weekly_earnings: 100}
+  output: {dc_ui_weekly_payable: 184}
+- name: Earnings at partial unemployment ceiling
+  # floor($200 + $50 - 0.66 * ($250 / .66)) = $0.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, dc_ui_gross_weekly_earnings: 378.7878788}
+  output: {dc_ui_weekly_payable: 0}

@@ -8,8 +8,8 @@ class basic_standard_deduction(Variable):
     definition_period = YEAR
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/63#c_2",
-        "https://www.law.cornell.edu/uscode/text/26/63#c_5",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-2",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
         # Standard Deduction Worksheet for Dependents: "Use this worksheet
         # only if someone can claim you, or your spouse if filing jointly,
         # as a dependent."
@@ -19,7 +19,11 @@ class basic_standard_deduction(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.deductions.standard
         filing_status = tax_unit("filing_status", period)
-        separate_filer_itemizes = tax_unit("separate_filer_itemizes", period)
+        # IRC 63(c)(6)(A) applies only to a married individual filing a
+        # separate return.
+        separate_filer_itemizes = tax_unit("separate_filer_itemizes", period) & (
+            filing_status == filing_status.possible_values.SEPARATE
+        )
         # A joint return uses the dependent worksheet, with the couple's
         # earned income and the joint amount as the cap, when either spouse
         # can be claimed.

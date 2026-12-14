@@ -1130,12 +1130,14 @@ def test_reported_twins_are_pure_and_original_dataset_names_keep_their_uprater()
 @pytest.mark.parametrize(
     "source", ["supplied_aime", "supplied_pia", "supplied_ratio_survivor", "history"]
 )
-def test_reserved_sources_fail_explicitly_instead_of_using_reported_fallback(source):
+def test_unmatched_sources_fail_explicitly_instead_of_using_reported_fallback(source):
     public = SOCIAL_SECURITY_COMPONENTS[0]
     simulation = make_simulation(
         inputs={f"{public}_source": {2024: source}, f"{public}_reported": {2024: 0}}
     )
-    with pytest.raises(NotImplementedError, match="reserved"):
+    with pytest.raises(
+        ValueError, match="must match the supported ss_calculator_source"
+    ):
         simulation.calculate(public, 2024)
 
 
@@ -1358,6 +1360,26 @@ def test_multi_year_zero_rows_do_not_require_annual_allocation():
     all_zero.set_input(reported, multi_year, [0, 0])
     drop_inherited_values(all_zero)
     np.testing.assert_array_equal(all_zero.calculate(public, multi_year), [0, 0])
+
+
+@pytest.mark.parametrize(
+    "public", ("social_security_dependents", "social_security_survivors")
+)
+def test_multi_year_reported_offset_benefit_requires_annual_amounts(public):
+    """A 2021-2023 pension offset is charged by year, so a total must be split."""
+    assert public in SOCIAL_SECURITY_COMPONENTS
+    reported = f"{public}_reported"
+    multi_year = "year:2022:2"
+    with_pension = make_simulation(
+        inputs={
+            reported: {multi_year: 24_000},
+            "noncovered_government_pension": {2022: 12_000, 2023: 12_000},
+        }
+    )
+    with pytest.raises(ValueError, match="Government Pension Offset"):
+        with_pension.calculate(public, multi_year)
+    without_pension = make_simulation(inputs={reported: {multi_year: 24_000}})
+    assert amount(without_pension, public, multi_year) == 24_000
 
 
 def test_dimensionless_benefit_factors_keep_annual_levels_on_monthly_requests():

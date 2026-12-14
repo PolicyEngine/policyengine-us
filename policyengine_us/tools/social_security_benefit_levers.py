@@ -7,6 +7,7 @@ are statutory rates; projections use the system's January-keyed Q3 schedule.
 from decimal import Decimal, ROUND_HALF_UP
 
 import numpy as np
+from policyengine_core.commons.formulas import MONTHS_IN_YEAR
 from policyengine_core.model_api import Enum
 
 from policyengine_us.tools.ssa_cola_history import validate_cola_rounding_rule
@@ -72,9 +73,13 @@ def joint_cola_factor(events, first_payment, through_year, pp_changes, withheld)
 
 def cola_event_multiplier(rate, delta, withheld):
     """Shared scalar/vector algebra for an exposed payment event."""
-    if not np.isfinite(rate) or rate < 0 or not np.isfinite(delta):
+    if (
+        not np.all(np.isfinite(rate))
+        or np.any(np.asarray(rate) < 0)
+        or not np.all(np.isfinite(delta))
+    ):
         raise ValueError("COLA rates must be nonnegative and changes finite")
-    numerator = np.where(withheld, 1, 1 + max(0, rate + delta))
+    numerator = np.where(withheld, 1, 1 + np.maximum(0, rate + delta))
     return numerator / (1 + rate)
 
 
@@ -100,7 +105,7 @@ def cola_events(parameters, through_year):
     last_actual = max(e["payment_year"] for e in events)
     if through_year > last_actual:
         indices = {
-            year: parameters(f"{year}-01-01").gov.ssa.uprating
+            year: parameters.gov.ssa.uprating(f"{year}-01-01")
             for year in range(last_actual, through_year + 1)
         }
         for year, rate in projected_cola_rates(indices).items():
@@ -120,15 +125,118 @@ def cola_events(parameters, through_year):
     )
 
 
+def benefit_with_levers(person, period, component):
+    """Selected benefit source with applicable levers, before any pension offset."""
+    prefix = f"social_security_{component}"
+    base = person(f"{prefix}_base", period)
+    reported = (
+        person(f"{prefix}_source", period) == SocialSecurityBenefitSource.reported
+    )
+    reported_benefit = (
+        base
+        * np.where(
+            reported,
+            person(f"{prefix}_joint_cola_factor", period)
+            * person(f"{prefix}_pia_ratio_factor", period),
+            1,
+        )
+        * person("social_security_across_the_board_factor", period)
+        * person(f"{prefix}_payable_factor", period)
+    )
+    # The calculator applies the complete payment policy before its
+    # earnings test. Its public route must not repeat any of those factors.
+    return np.where(reported, reported_benefit, base)
+
+
+def _first_entitled_month(person, period, component):
+    """First month of the period year with entitlement (13 if none)."""
+    prefix = f"social_security_{component}"
+    year = period.start.year
+    entitlement_year = person(f"{prefix}_entitlement_year", period)
+    entitlement_month = np.clip(
+        person(f"{prefix}_entitlement_month", period), 1, MONTHS_IN_YEAR
+    )
+    # An entitlement year of zero means the date was not supplied, so the
+    # benefit is treated as payable for the whole year.
+    return np.select(
+        [entitlement_year == year, entitlement_year > year],
+        [entitlement_month, MONTHS_IN_YEAR + 1],
+        1,
+    )
+
+
+def government_pension_offsets(person, period):
+    """Annual Government Pension Offset borne by dependents and survivors benefits.
+
+    42 U.S.C. 402(k)(5)(A) reduces the benefit for each month, but not below
+    zero, by the monthly offset. Each benefit is treated as paid evenly from
+    its first month of entitlement in the year through December. A spouse's
+    benefit ends when the worker dies (402(b)(1)(F)) and only one of these
+    benefits is paid for a month (402(k)(2)(B)), so when a survivor's benefit
+    begins later in the year, the dependents benefit is treated as ending the
+    month before. In any month both are payable, the dependents benefit bears
+    the offset first.
+    """
+    monthly_offset = person("ss_gpo_amount", period) / MONTHS_IN_YEAR
+    if not np.any(monthly_offset > 0):
+        no_offset = np.zeros_like(monthly_offset)
+        return no_offset, no_offset
+    dependents = benefit_with_levers(person, period, "dependents")
+    survivors = benefit_with_levers(person, period, "survivors")
+    dependents_start = _first_entitled_month(person, period, "dependents")
+    survivors_start = _first_entitled_month(person, period, "survivors")
+    dependents_end = np.where(
+        (survivors > 0) & (survivors_start > dependents_start),
+        survivors_start - 1,
+        MONTHS_IN_YEAR,
+    )
+    dependents_months = np.maximum(dependents_end - dependents_start + 1, 0)
+    survivors_months = MONTHS_IN_YEAR + 1 - survivors_start
+    shared_months = np.maximum(
+        dependents_end - np.maximum(dependents_start, survivors_start) + 1, 0
+    )
+    monthly_dependents = dependents / np.maximum(dependents_months, 1)
+    monthly_survivors = survivors / np.maximum(survivors_months, 1)
+    dependents_offset = dependents_months * np.minimum(
+        monthly_dependents, monthly_offset
+    )
+    unabsorbed_offset = np.maximum(monthly_offset - monthly_dependents, 0)
+    survivors_offset = shared_months * np.minimum(
+        monthly_survivors, unabsorbed_offset
+    ) + (survivors_months - shared_months) * np.minimum(
+        monthly_survivors, monthly_offset
+    )
+    return dependents_offset, survivors_offset
+
+
 def selected_reported_benefit(person, period, component):
     prefix = f"social_security_{component}"
     source = person(f"{prefix}_source", period)
-    if np.any(source != SocialSecurityBenefitSource.reported):
+    reported = source == SocialSecurityBenefitSource.reported
+    amount = person(f"{prefix}_reported", period)
+    if np.all(reported):
+        return amount
+    if component not in ("retirement", "survivors"):
         raise NotImplementedError(
-            "Calculated Social Security source modes are reserved; "
-            "this implementation supports the reported route only"
+            "The calculator supports own retirement and restricted survivor records"
         )
-    return person(f"{prefix}_reported", period)
+    calculator_source = person("ss_calculator_source", period)
+    allowed = (
+        ((SocialSecurityBenefitSource.supplied_ratio_survivor, "survivor"),)
+        if component == "survivors"
+        else (
+            (SocialSecurityBenefitSource.supplied_aime, "aime"),
+            (SocialSecurityBenefitSource.supplied_pia, "pia"),
+        )
+    )
+    valid = reported.copy()
+    for selector, calculator_mode in allowed:
+        valid |= (source == selector) & (calculator_source == calculator_mode)
+    if not np.all(valid):
+        raise ValueError(
+            "Public Social Security source must match the supported ss_calculator_source"
+        )
+    return np.where(reported, amount, person(f"ss_calculated_{component}", period))
 
 
 def reported_joint_cola_factor(person, period, parameters, component):
@@ -139,10 +247,10 @@ def reported_joint_cola_factor(person, period, parameters, component):
     if not np.any(reported):
         return 1
     year = period.start.year
-    p = parameters(period).gov.contrib.ssa.benefit_levers.cola
+    raw_policy = parameters.gov.contrib.ssa.benefit_levers.cola
+    p = raw_policy(str(period.start))
     if not 1 <= p.effective_month <= 12:
         raise ValueError("COLA effective month must lie in [1, 12]")
-    raw_policy = parameters.gov.contrib.ssa.benefit_levers.cola
     # An earlier withheld or adjusted COLA remains in the payment level after
     # a policy is switched off. Inspect the parameter history, not just today.
     active = any(
@@ -151,6 +259,11 @@ def reported_joint_cola_factor(person, period, parameters, component):
         for name in ("withholding_enabled", "pp_change", "alternative_rate")
         for entry in getattr(raw_policy, name).values_list
     )
+    means_test_ever_enabled = any(
+        entry.instant_str <= f"{year}-12-31" and bool(entry.value)
+        for entry in raw_policy.means_test.enabled.values_list
+    )
+    active |= means_test_ever_enabled
     if not active:
         return 1
     events = cola_events(parameters, year)
@@ -185,6 +298,21 @@ def reported_joint_cola_factor(person, period, parameters, component):
         elif identifier != "":
             raise ValueError("Social Security worker_id does not identify a person")
     entitlement = person(f"{prefix}_entitlement_year", period)
+    from policyengine_us.tools.social_security.means_test import (
+        component_eligibility_year,
+        component_receipt_month,
+        component_receipt_year,
+        component_withholding,
+        indexed_cola_rate,
+    )
+
+    # A5's manual channel needs no calculator or tax-history inputs. Keep
+    # calculated rows outside population validation when E3 has never applied.
+    means_eligibility = receipt_year = receipt_month = None
+    if means_test_ever_enabled:
+        means_eligibility = component_eligibility_year(person, period, component)
+        receipt_year = component_receipt_year(person, period, component)
+        receipt_month = component_receipt_month(person, period, component)
     age = person("age", period)
     if component == "retirement":
         eligibility = year - age + 62
@@ -221,7 +349,7 @@ def reported_joint_cola_factor(person, period, parameters, component):
         if not np.any(exposed):
             continue
         validate_cola_rounding_rule(event["rounding_rule"])
-        policy = parameters(f"{payment_year}-01-01").gov.contrib.ssa.benefit_levers.cola
+        policy = raw_policy(f"{payment_year}-01-01")
         effective = event["effective_date"]
         applies = (
             (
@@ -242,15 +370,43 @@ def reported_joint_cola_factor(person, period, parameters, component):
             raise ValueError(
                 "COLA change must be finite; alternative rate must be nonnegative or -1"
             )
-        rate = (
-            (alternative if alternative >= 0 else baseline) + policy.pp_change
-            if applies
+        index_rate = (
+            indexed_cola_rate(
+                person,
+                period,
+                parameters,
+                component,
+                payment_year,
+                baseline,
+                eligibility_year=means_eligibility,
+                receipt_year=receipt_year,
+                receipt_month=receipt_month,
+            )
+            if policy.means_test.enabled
             else baseline
         )
+        rate = (
+            (alternative if alternative >= 0 else index_rate) + policy.pp_change
+            if applies
+            else index_rate
+        )
         withheld = (
-            person(f"{prefix}_cola_withheld", payment_year)
-            if policy.withholding_enabled
-            else False
+            component_withholding(
+                person,
+                payment_year,
+                parameters,
+                component,
+                eligibility_year=means_eligibility,
+                receipt_year=receipt_year,
+                receipt_month=receipt_month,
+                use_explicit=True,
+            )
+            if policy.means_test.enabled
+            else (
+                person(f"{prefix}_cola_withheld", payment_year)
+                if policy.withholding_enabled
+                else False
+            )
         )
         multiplier = cola_event_multiplier(baseline, rate - baseline, withheld)
         result *= np.where(exposed, multiplier, 1)

@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 from policyengine_us import Simulation
+
 from policyengine_us.variables.household.demographic.geographic.state_code import (
     StateCode,
 )
@@ -36,7 +37,10 @@ def situation(year, state="IN"):
 
 
 @pytest.mark.parametrize("year", [2027, 2030, 2035])
-@pytest.mark.parametrize("state,benefit", [("IN", "in_ssp"), ("KS", "ks_sspp")])
+@pytest.mark.parametrize(
+    "state,benefit",
+    [("IN", "in_ssp"), ("KS", "ks_sspp"), ("CO", "co_state_supplement")],
+)
 def test_ssp_snap_medicaid_calculation_order(year, state, benefit):
     """YAML cannot express repeated calculations in different orders."""
     variables = (benefit, "snap", "medicaid_enrolled")
@@ -54,7 +58,67 @@ def test_ssp_snap_medicaid_calculation_order(year, state, benefit):
     assert results[0]["snap"][1] > 0
     # Kansas does not cover this childless adult through Medicaid expansion;
     # SNAP pass-through does not replace Medicaid's category requirement.
-    assert results[0]["medicaid_enrolled"].tolist() == [True, state == "IN"]
+    # Colorado AND-CS reads Medicaid enrollment for its deeming exemption
+    # (9 CCR 2503-5 3.549(F)).
+    assert results[0]["medicaid_enrolled"].tolist() == [True, state != "KS"]
+
+
+def co_couple(year, snap_input):
+    """A disabled AND-CS client and a spouse with an $800/month pension whose
+    Medicaid community engagement exemption is SNAP receipt."""
+    unit = {"members": ["client", "spouse"]}
+    spm_unit = dict(unit)
+    if snap_input:
+        spm_unit["snap"] = {year: 1_200}
+    return {
+        "people": {
+            "client": {
+                "age": {year: 45},
+                "is_disabled": {year: True},
+                "meets_ssi_disability_criteria": {year: True},
+            },
+            "spouse": {
+                "age": {year: 40},
+                "pension_income": {year: 9_600},
+                # Subject to SNAP's work requirement, so SNAP receipt passes
+                # through to Medicaid's community engagement requirement.
+                "is_snap_workfare_participant": {year: True},
+            },
+        },
+        "tax_units": {"unit": unit},
+        "marital_units": {"unit": unit},
+        "families": {"unit": unit},
+        "spm_units": {"unit": spm_unit},
+        "households": {"unit": {**unit, "state_code": {year: "CO"}}},
+    }
+
+
+@pytest.mark.parametrize("snap_input", [False, True])
+def test_co_and_cs_spouse_medicaid_through_snap(snap_input):
+    """9 CCR 2503-5 3.549(F) deems nothing from a spouse enrolled in Medicaid
+    with income within the SSI limit. Here enrollment rests on SNAP receipt
+    (42 CFR 435.554(c)(7)), and SNAP counts AND-CS as income. The exemption,
+    and so the supplement, must not depend on which of AND-CS, SNAP and
+    Medicaid is calculated first."""
+    year = 2030
+    variables = ("co_state_supplement", "snap", "medicaid_enrolled")
+    results = []
+    for order in (variables, variables[::-1]):
+        simulation = Simulation(situation=co_couple(year, snap_input))
+        result = {name: simulation.calculate(name, year) for name in order}
+        result["exempt"] = simulation.calculate(
+            "co_state_supplement_deeming_exempt", f"{year}-01"
+        )
+        results.append(result)
+        assert not any(
+            "co_adult_financial_medicaid" in name for name in simulation.branches
+        )
+    for name in results[0]:
+        np.testing.assert_array_equal(results[0][name], results[1][name])
+    assert results[0]["medicaid_enrolled"].tolist() == [True, True]
+    assert results[0]["exempt"].tolist() == [True, True]
+    # SSI deems the spouse's pension; AND-CS does not, so the client is paid.
+    assert results[0]["co_state_supplement"][0] > 0
 
 
 def co_oap_couple(year, snap=None):
@@ -109,7 +173,7 @@ def test_co_oap_medicaid_without_a_consistent_outcome():
     $31,250/year pension. With the spouse's income deemed, OAP is lower and
     the unit gets SNAP, which enrolls the spouse in Medicaid through the
     pass-through; with the spouse exempt, OAP is higher and the unit gets no
-    SNAP. co_oap_medicaid_enrolled decides enrollment on the SNAP received
+    SNAP. co_adult_financial_medicaid_enrolled decides enrollment on the SNAP received
     while the spouse's income is still deemed, so the spouse is exempt and
     the client gets the full 1,032/month."""
     year = 2027
@@ -219,6 +283,138 @@ def test_ssp_preserves_medicaid_inputs_set_after_initialization(
         False,
     ]
     assert simulation.calculate(variable, 2030).tolist() == [False, True]
+
+
+SSP = {"IN": ("in_ssp", "in_ssp_sapn_eligible"), "KS": ("ks_sspp", "ks_sspp_eligible")}
+SSP_MEDICAID = "medicaid_enrolled_for_ssi_state_supplement"
+PASS_THROUGH = "medicaid_community_engagement_pass_through_eligible"
+# Variables a caller may calculate before the SSP's Medicaid enrollment, each
+# with the period it is asked for.
+CALCULATED_FIRST = {
+    "medicaid_enrolled": 2027,
+    "is_medicaid_eligible": 2027,
+    PASS_THROUGH: "2027-01",
+    "snap": "2027-01",
+    "in_ssp": "2027-01",
+    "ks_sspp": "2027-01",
+}
+
+
+def supplied_situation(state, supplied, year=2027):
+    """``situation`` with one value on the SNAP-SSP-Medicaid cycle supplied.
+
+    Supplying SNAP or the pass-through means calculating medicaid_enrolled no
+    longer runs the SSP on the way, so medicaid_enrolled can be stored before
+    the SSP's Medicaid enrollment is first asked for.
+    """
+    data = situation(year, state)
+    if supplied == "snap":
+        data["spm_units"]["recipient"]["snap"] = {year: 0}
+        data["spm_units"]["adult"]["snap"] = {year: 1_200}
+    elif supplied == "pass_through":
+        data["people"]["adult"][PASS_THROUGH] = {f"{year}-01": True}
+    elif supplied == "medicaid_enrolled":
+        data["people"]["recipient"]["medicaid_enrolled"] = {year: True}
+        data["people"]["adult"]["medicaid_enrolled"] = {year: True}
+    return data
+
+
+def test_ssp_medicaid_enrollment_does_not_depend_on_calculation_order():
+    hypothesis = pytest.importorskip("hypothesis")
+    st = pytest.importorskip("hypothesis.strategies")
+
+    @hypothesis.settings(max_examples=6, deadline=None, derandomize=True)
+    # The reproducing case: with SNAP supplied, the SNAP pass-through adult's SSP
+    # enrollment was False asked alone, but True once medicaid_enrolled, which
+    # keeps the pass-through, had been calculated.
+    @hypothesis.example(state="IN", supplied="snap", first=["medicaid_enrolled"])
+    @hypothesis.given(
+        state=st.sampled_from(["IN", "KS"]),
+        supplied=st.sampled_from([None, "snap", "pass_through", "medicaid_enrolled"]),
+        first=st.lists(
+            st.sampled_from(list(CALCULATED_FIRST)), unique=True, max_size=4
+        ),
+    )
+    def check_order(state, supplied, first):
+        benefit, eligibility = SSP[state]
+        fresh = Simulation(situation=supplied_situation(state, supplied))
+        simulation = Simulation(situation=supplied_situation(state, supplied))
+        for name in first:
+            simulation.calculate(name, CALCULATED_FIRST[name])
+        for name, year in (
+            (SSP_MEDICAID, 2027),
+            (eligibility, "2027-01"),
+            (benefit, 2027),
+        ):
+            np.testing.assert_array_equal(
+                simulation.calculate(name, year), fresh.calculate(name, year)
+            )
+
+    check_order()
+
+
+@pytest.mark.parametrize("route", ["snap", "tanf"])
+@pytest.mark.parametrize("first", [(), ("medicaid_enrolled",)])
+def test_pass_through_adult_drops_the_exclusion_in_either_order(route, first):
+    """The adult is enrolled in Medicaid only through the SNAP or TANF
+    exclusion from the community engagement requirement. SNAP is supplied, so
+    medicaid_enrolled can be stored first. The SSP's enrollment drops the
+    exclusion whether or not medicaid_enrolled was calculated first."""
+    data = supplied_situation("IN", "snap")
+    if route == "tanf":
+        data["people"]["adult"].pop("is_snap_workfare_participant")
+        data["spm_units"]["adult"]["snap"] = {2027: 0}
+        data["spm_units"]["adult"]["receives_tanf"] = {2027: True}
+        data["spm_units"]["adult"]["meets_tanf_work_requirements"] = {2027: True}
+    simulation = Simulation(situation=data)
+    for name in first:
+        simulation.calculate(name, CALCULATED_FIRST[name])
+    assert simulation.calculate(SSP_MEDICAID, 2027).tolist() == [True, False]
+    assert simulation.calculate("medicaid_enrolled", 2027).tolist() == [True, True]
+
+
+@pytest.mark.parametrize("first", [(), ("medicaid_enrolled",)])
+def test_ssi_recipient_in_the_adult_group_gets_the_same_sapn_in_either_order(first):
+    """A reform that ends Indiana's Medicaid coverage of SSI recipients puts
+    this 40-year-old, institutionalized SSI recipient with no disability
+    finding in the adult group, where the community engagement requirement
+    applies; ``is_ssi_recipient_for_medicaid: False`` does the same here. The
+    recipient is exempt through the supplied SNAP pass-through."""
+    year = 2027
+    people = {
+        "recipient": {
+            "age": {year: 40},
+            "receives_ssi": {year: True},
+            "ssi": {f"{year}-01": 30},
+            "is_ssi_recipient_for_medicaid": {year: False},
+            "ssi_lives_in_medical_treatment_facility": {year: True},
+            "ssi_medicaid_pays_majority_of_care": {year: True},
+            PASS_THROUGH: {f"{year}-01": True},
+        }
+    }
+    unit = {"unit": {"members": ["recipient"]}}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            **{e: unit for e in ("tax_units", "spm_units", "families")},
+            "households": {
+                "unit": {"members": ["recipient"], "state_code": {year: "IN"}}
+            },
+        }
+    )
+    for name in first:
+        simulation.calculate(name, CALCULATED_FIRST[name])
+    # Ask for the SSP before medicaid_enrolled, so that with nothing
+    # calculated first this is the order in which the SSP comes first.
+    assert simulation.calculate(SSP_MEDICAID, year).tolist() == [True]
+    assert simulation.calculate("in_ssp_sapn_eligible", f"{year}-01").tolist() == [True]
+    # January is $52 - $30. All 12 months reach the $22 individual cap.
+    assert simulation.calculate("in_ssp_sapn", f"{year}-01").tolist() == [22]
+    assert simulation.calculate("in_ssp", year).tolist() == [264]
+    assert simulation.calculate("medicaid_category", year).decode_to_str().tolist() == [
+        "ADULT"
+    ]
+    assert simulation.calculate("medicaid_enrolled", year).tolist() == [True]
 
 
 @pytest.mark.parametrize("year", [2027, 2030, 2035])

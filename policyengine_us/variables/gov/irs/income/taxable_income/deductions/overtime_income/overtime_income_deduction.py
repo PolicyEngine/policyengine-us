@@ -9,11 +9,16 @@ class overtime_income_deduction(Variable):
     definition_period = YEAR
     defined_for = "overtime_income_deduction_ssn_requirement_met"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/225",
+        "https://uscode.house.gov/us/usc/t26/s225/",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=1",
     )
 
     def formula(tax_unit, period, parameters):
+        # Section 225 applies to taxable years beginning after December 31,
+        # 2024, and 225(g) allows no deduction for any taxable year beginning
+        # after December 31, 2028.
+        if not parameters(period).gov.irs.deductions.overtime_income.in_effect:
+            return 0
         person = tax_unit.members
         overtime_income = person("fsla_overtime_premium", period)
         # 26 U.S.C. 225(b)(2)(B): modified adjusted gross income adds back

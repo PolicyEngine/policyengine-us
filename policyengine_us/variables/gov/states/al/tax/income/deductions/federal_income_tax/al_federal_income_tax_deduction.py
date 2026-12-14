@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import drop_recomputed_values
 from policyengine_us.tools.pinned_tbs import (
     CREDIT_DEPENDENT_VARIABLES,
     IRC_2020_RECOMPUTED_VARIABLES,
@@ -13,6 +14,12 @@ class al_federal_income_tax_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        # Ala. Admin. Code r. 810-3-15-.20(1)(b) and (1)(d)2, PDF pages 1-2
+        "https://admincode.alaleg.gov/api/rule/810-3-15-.20#page=1",
+        # 2025 Alabama Form 40 booklet, Federal Income Tax Deduction Worksheet
+        "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=31",
+        # PDF pages 1-2
+        "https://www.irs.gov/pub/irs-prior/f1040s2--2025.pdf#page=1",
         # 2021 Alabama Form 40 booklet, Federal Income Tax Deduction Worksheet
         "https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40abk.pdf#page=20",
         # Act 2022-37 (HB 231), section 1.
@@ -23,14 +30,26 @@ class al_federal_income_tax_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.al.tax.income.deductions.federal_tax
-        # `income_tax_before_refundable_credits` is the federal income tax after
-        # non-refundable credits plus the net investment income tax, i.e. Part I
-        # line 3 (2021 Form 1040 line 22 plus Form 8960 net investment income
-        # tax) of the worksheet.
-        federal_tax = tax_unit("income_tax_before_refundable_credits", period)
+        # Worksheet line 3 adds Form 8960 net investment income tax to
+        # Form 1040 line 22. Schedule 2 Part II carries payroll tax on unreported
+        # tips (Form 4137) and wages (Form 8919), and the early-withdrawal tax, to
+        # line 23, so exclude them. Alabama's rule also names the tip and
+        # withdrawal taxes (r. 810-3-15-.20(1)(b)3 and 5).
+        federal_tax = max_(
+            tax_unit("income_tax_before_refundable_credits", period)
+            - add(
+                tax_unit,
+                period,
+                ["unreported_payroll_tax", "qualified_retirement_penalty"],
+            ),
+            0,
+        )
 
-        # Part I (worksheet lines 1-6): subtract the actual refundable federal
-        # credits (EITC, refundable CTC/ACTC, American Opportunity Credit).
+        # The regulation subtracts all federal payment credits, including net
+        # PTC and section 1341 relief. Non-refundable credits already reduced
+        # federal_tax, so the AOC entry includes only its refundable portion.
+        # The regulation's current text (amended 2010) governs every modeled
+        # year, so the same list applies from 2015.
         part_i = max_(federal_tax - add(tax_unit, period, p.credits), 0)
 
         # Part II (Act 2022-37) applies only to tax year 2021, the one year the
@@ -60,18 +79,19 @@ class al_federal_income_tax_deduction(Variable):
         simulation = tax_unit.simulation
         branch = get_branch_for_period(simulation, "al_2020_irc", period)
         branch.tax_benefit_system = get_2020_irc_tbs(simulation.tax_benefit_system)
-        for variable in branch.tax_benefit_system.variables:
-            if any(
-                key in variable
-                for key in (
-                    "ctc",
-                    "cdcc",
-                    "eitc",
-                    *CREDIT_DEPENDENT_VARIABLES,
-                    *IRC_2020_RECOMPUTED_VARIABLES,
-                )
-            ):
-                branch.delete_arrays(variable)
+        # Recalculate the credits' formula variables under the 2020 IRC, a
+        # supplied current-law value included; keep plain inputs such as
+        # takes_up_eitc.
+        drop_recomputed_values(
+            branch,
+            [
+                "ctc",
+                "cdcc",
+                "eitc",
+                *CREDIT_DEPENDENT_VARIABLES,
+                *IRC_2020_RECOMPUTED_VARIABLES,
+            ],
+        )
         recomputed_ctc = branch.tax_unit("ctc", period)
         recomputed_refundable_ctc = branch.tax_unit("refundable_ctc", period)
         # Under the 2020 IRC the CDCC is non-refundable (limited by tax), so the
@@ -80,12 +100,17 @@ class al_federal_income_tax_deduction(Variable):
         recomputed_cdcc = branch.tax_unit("cdcc", period)
         recomputed_eitc = branch.tax_unit("eitc", period)
 
-        # Worksheet line 11 (2021 Form 1040 line 29) is the REFUNDABLE portion of
-        # the American Opportunity Credit (Form 8863 line 8). The non-refundable
-        # portion already reduced `federal_tax`, so subtracting the total would
-        # double-count it.
-        refundable_american_opportunity_credit = tax_unit(
-            "refundable_american_opportunity_credit", period
+        # Only EITC and refundable CTC are replaced with 2020-rule amounts.
+        # All other payment credits, including refundable AOC, remain actual
+        # current-year amounts in both alternatives.
+        other_payment_credits = add(
+            tax_unit,
+            period,
+            [
+                credit
+                for credit in p.credits
+                if credit not in ("eitc", "refundable_ctc")
+            ],
         )
 
         # `federal_tax` (Part I line 3) includes the net investment income tax,
@@ -112,7 +137,7 @@ class al_federal_income_tax_deduction(Variable):
             + niit
             - recomputed_eitc
             - recomputed_refundable_ctc
-            - refundable_american_opportunity_credit,
+            - other_payment_credits,
             0,
         )
 

@@ -5,6 +5,12 @@ class nm_supplemental_2021_income_rebate(Variable):
     value_type = float
     entity = TaxUnit
     label = "New Mexico supplemental 2021 income tax rebate"
+    documentation = (
+        "New Mexico supplemental rebates enacted in 2022 under NMSA 7-2-7.5. "
+        "This variable combines the two payments for tax year 2021. "
+        "PolicyEngine includes the combined amount in that year's "
+        "nm_refundable_credits."
+    )
     definition_period = YEAR
     reference = (
         "https://nmonesource.com/nmos/nmsa/en/item/4340/index.do#!fragment/zoupio-_Toc140503706/BQCwhgziBcwMYgK4DsDWszIQewE4BUBTADwBdoAvbRABwEtsBaAfX2zgEYAWABgFYeAZgDsPAGwBKADTJspQhACKiQrgCe0AOSapEQmFwJlqjdt37DIAMp5SAIQ0AlAKIAZZwDUAggDkAws5SpGAARtCk7BISQA",

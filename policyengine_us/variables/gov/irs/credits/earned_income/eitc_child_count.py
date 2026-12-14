@@ -10,9 +10,9 @@ class eitc_child_count(Variable):
     definition_period = YEAR
     reference = (
         # IRC 32(c)(3)(D)(i) specifies qualifying children need a taxpayer identification number.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_3_D_i",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-3-D-i",
         # IRC 32(c)(3)(A) applies the IRC 152(c) qualifying-child definition.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_3_A",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-3-A",
     )
 
     def formula(tax_unit, period, parameters):

@@ -8,7 +8,7 @@ class auto_loan_interest_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/163#h_4",
+        "https://uscode.house.gov/us/usc/t26/s163/#h-4",
         "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf#page=2",
         "https://www.congress.gov/bill/119th-congress/house-bill/1/text",
         "https://www.irs.gov/taxtopics/tc505",
@@ -16,12 +16,13 @@ class auto_loan_interest_deduction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        auto_loan_interest = add(
-            tax_unit,
-            period,
-            ["qualified_passenger_vehicle_loan_interest"],
-        )
         p = parameters(period).gov.irs.deductions.auto_loan_interest
+        if not p.in_effect:
+            return 0
+
+        auto_loan_interest = tax_unit(
+            "tax_unit_qualified_passenger_vehicle_loan_interest", period
+        )
         capped_interest = min_(auto_loan_interest, p.cap)
         # Get filing status.
         filing_status = tax_unit("filing_status", period)

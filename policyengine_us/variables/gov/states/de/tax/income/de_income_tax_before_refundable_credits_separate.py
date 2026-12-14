@@ -9,31 +9,32 @@ class de_income_tax_before_refundable_credits_separate(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf#page=10"
+    # Section 1117(b): EITC belongs to the spouse with greater remaining tax.
+    reference = (
+        "https://delcode.delaware.gov/title30/c011/sc02/index.html#1117",
+        "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/PIT-RSS_2025-01_PaperInteractiveIPM.pdf#page=1",
+    )
     defined_for = StateCode.DE
 
     def formula(tax_unit, period, parameters):
-        # Combined separate (FS4) path: per-column non-refundable credits are
-        # already applied in de_income_tax_after_non_refundable_credits_indv
-        # (PIT-RES Line 33). This step applies Line 34 (non-refundable EITC)
-        # to the higher-income spouse's column, capped at that column's tax.
-        members = tax_unit.members
-        is_head = members("is_tax_unit_head", period)
-        is_spouse = members("is_tax_unit_spouse", period)
+        _, remaining_tax = de_combined_separate_eitc_and_tax(tax_unit, period)
+        return remaining_tax
 
-        line33 = members("de_income_tax_after_non_refundable_credits_indv", period)
-        head_line33 = tax_unit.sum(is_head * line33)
-        spouse_line33 = tax_unit.sum(is_spouse * line33)
 
-        # Tie-break: when taxable incomes are equal, head is treated as the
-        # higher-income spouse, so EITC routes to head.
-        person_taxable = members("de_taxable_income_indv", period)
-        head_taxable = tax_unit.sum(is_head * person_taxable)
-        spouse_taxable = tax_unit.sum(is_spouse * person_taxable)
-        head_higher = head_taxable >= spouse_taxable
+def de_combined_separate_eitc_and_tax(tax_unit, period):
+    """Return the applied nonrefundable EITC and the remaining Status 4 tax."""
+    members = tax_unit.members
+    is_head = members("is_tax_unit_head", period)
+    is_spouse = members("is_tax_unit_spouse", period)
 
-        eitc = tax_unit("de_non_refundable_eitc", period)
-        head_eitc = where(head_higher, min_(eitc, head_line33), 0)
-        spouse_eitc = where(~head_higher, min_(eitc, spouse_line33), 0)
+    line33 = members("de_income_tax_after_non_refundable_credits_indv", period)
+    head_line33 = tax_unit.sum(is_head * line33)
+    spouse_line33 = tax_unit.sum(is_spouse * line33)
+    higher_tax = max_(head_line33, spouse_line33)
+    lower_tax = min_(head_line33, spouse_line33)
 
-        return max_(head_line33 - head_eitc, 0) + max_(spouse_line33 - spouse_eitc, 0)
+    # PIT-RSS lines 12 and 17 cap the credit at the higher Line 33 balance.
+    potential_eitc = tax_unit("de_non_refundable_eitc_potential", period)
+    applied_eitc = min_(potential_eitc, higher_tax)
+    remaining_tax = max_(higher_tax - applied_eitc, 0) + max_(lower_tax, 0)
+    return applied_eitc, remaining_tax

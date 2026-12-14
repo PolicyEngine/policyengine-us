@@ -1,4 +1,7 @@
-description: New York provides the following refundable tax credits.
+description: >-
+  New York provides the following refundable tax credits. One-time rebates are included
+  for the eligibility tax year identified by the return, even when payment occurs later.
+  A standalone rebate value does not establish inclusion in this total.
 values:
   2019-01-01:
     - ny_eitc
@@ -16,6 +19,7 @@ values:
     - ny_real_property_tax_credit
     - ny_college_tuition_credit
     - ny_additional_ctc
+    - ny_pass_through_entity_tax_credit
 
   2022-01-01:
     - ny_eitc
@@ -24,6 +28,7 @@ values:
     - ny_cdcc
     - ny_real_property_tax_credit
     - ny_college_tuition_credit
+    - ny_pass_through_entity_tax_credit
 
   2023-01-01:
     - ny_eitc
@@ -34,6 +39,7 @@ values:
     - ny_college_tuition_credit
     - ny_additional_ctc
     - ny_inflation_refund_credit
+    - ny_pass_through_entity_tax_credit
 
   2024-01-01:
     - ny_eitc
@@ -42,6 +48,7 @@ values:
     - ny_cdcc
     - ny_real_property_tax_credit
     - ny_college_tuition_credit
+    - ny_pass_through_entity_tax_credit
 
   2025-01-01:
     - ny_eitc
@@ -50,6 +57,7 @@ values:
     - ny_cdcc
     - ny_real_property_tax_credit
     - ny_college_tuition_credit
+    - ny_pass_through_entity_tax_credit
 
   2026-01-01:
     - ny_eitc
@@ -58,8 +66,16 @@ values:
     - ny_cdcc
     - ny_real_property_tax_credit
     - ny_college_tuition_credit
+    - ny_pass_through_entity_tax_credit
 
 metadata:
   unit: list
   period: year
   label: New York refundable tax credits
+  reference:
+    - title: N.Y. Tax Law § 606(kkk)(4)
+      href: https://www.nysenate.gov/legislation/laws/TAX/606
+    - title: 2025 Instructions for Form IT-653, Pass-Through Entity Tax Credit
+      href: https://www.tax.ny.gov/pdf/2025/inc/it653i_2025.pdf
+    - title: 2025 Form IT-201-ATT, line 12 (other refundable credits)
+      href: https://www.tax.ny.gov/pdf/2025/inc/it201att_2025_fill_in.pdf#page=1
