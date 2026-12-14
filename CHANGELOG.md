@@ -1,3 +1,10 @@
+## [2.224.26] - 2026-12-14
+
+### Fixed
+
+- Withhold Rhode Island Works cash payments when the monthly grant is below $10. Families that otherwise qualify remain eligible.
+
+
 ## [2.224.25] - 2026-12-14
 
 ### Changed
