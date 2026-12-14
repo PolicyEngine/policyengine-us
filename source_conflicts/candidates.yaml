@@ -4533,6 +4533,55 @@ candidates:
     describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
     that yields more than $26, so no claim that fails the 150 percent test could pass. The ga_ui_weekly_benefit_amount.yaml
     test "Highest-quarter alternate calculation" pins the inclusive reading at exactly $14,600.
+- id: us-ga:tanf-gross-income-ceiling-equality
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Georgia TANF family whose gross countable income equals the gross income ceiling pass the gross
+    income test?
+  sources:
+  - kind: statute
+    citation: "O.C.G.A. §§ 49-4-182(b) and 49-4-183(a) #page 181-182"
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t49-t50-ch1-12-%28v38%29-2023-pdf.pdf#page=181
+  - kind: regulation
+    citation: Ga. Comp. R. & Regs. 290-2-28-.02(1)(j), .03(1), (3) and .13(4)
+    url: https://rules.sos.ga.gov/gac/290-2-28
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2023, as amended #page 36-37,66"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2023-amendment/download#page=36
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2026 #page 29-30,56"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=29
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1605 (effective May 2023), Gross Income Ceiling and Step 6
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1605/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1645 (effective May 2023), Step 1 for child support
+      received directly from an absent parent and Step 1 for child support received from DCSS
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1645/
+  readings:
+    statute: Georgia law and Rule 290-2-28-.03 require compliance with the state plan. Both the plan and the
+      specific eligibility test in Rule 290-2-28-.13(4) require gross income below the ceiling. Equality fails.
+      Manual Section 1645 Step 1 agrees for child support received directly from an absent parent. It denies
+      assistance when income is greater than or equal to the ceiling.
+    other: Rule 290-2-28-.02(1)(j) defines the ceiling as the maximum income for potential eligibility. Manual
+      Section 1605 allows income equal to the ceiling and Step 6 denies only when income exceeds it. Section
+      1645 Step 1 for child support received from DCSS also denies only when income is greater than the
+      ceiling.
+  example: In January 2025 two parents earning $392 each with one child have monthly gross income of $784,
+    exactly the ceiling for three. Net income is $284 after two $250 deductions. The state plan denies the
+    family assistance. Under the manual they would receive $140 ($424 less $284).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12332
+  state: unreviewed
+  note: The model follows the specific eligibility test and the state plan. The definition addresses potential
+    eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
+    ceiling fails" isolates the gross income test for a family that passes the net test.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
