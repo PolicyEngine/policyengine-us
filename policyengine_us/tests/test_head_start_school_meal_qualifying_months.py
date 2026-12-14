@@ -375,29 +375,35 @@ def school_child(ratio, state="GA", **unit_inputs):
     }
 
 
-# Each case calculates a value, then supplies, on a branch, an input that the
-# value's formulas test for. The formulas calculate the input before testing
+# Each case calculates a value, then supplies, on a branch, inputs that the
+# value's formulas test for. The formulas calculate each input before testing
 # for it, so the branch drops the value and calculates it again.
 BRANCH_CASES = {
     "categorical eligibility": (
         head_start_family,
         "head_start_qualifying_months",
-        "is_head_start_categorically_eligible",
-        [True, True],
+        {"is_head_start_categorically_eligible": [True, True]},
+        ["head_start_qualifying_months", "head_start"],
+    ),
+    "final eligibility": (
+        head_start_family,
+        "head_start_qualifying_months",
+        {
+            "is_head_start_eligible": [False, True],
+            "is_early_head_start_eligible": [False, False],
+        },
         ["head_start_qualifying_months", "head_start"],
     ),
     "daily subsidy": (
         lambda: school_child(1.6, school_meal_net_subsidy=1_000),
         "free_school_meals",
-        "school_meal_daily_subsidy",
-        [6.80],
+        {"school_meal_daily_subsidy": [6.80]},
         ["free_school_meals", "reduced_price_school_meals"],
     ),
     "paid daily subsidy": (
         lambda: school_child(3),
         "school_meal_net_subsidy",
-        "school_meal_paid_daily_subsidy",
-        [0.81],
+        {"school_meal_paid_daily_subsidy": [0.81]},
         ["school_meal_daily_subsidy", "school_meal_net_subsidy"],
     ),
 }
@@ -405,13 +411,14 @@ BRANCH_CASES = {
 
 @pytest.mark.parametrize("case", BRANCH_CASES, ids=list(BRANCH_CASES))
 def test_a_branch_that_supplies_an_input_matches_a_new_simulation(case):
-    situation, first, supplied, value, compared = BRANCH_CASES[case]
+    situation, first, inputs, compared = BRANCH_CASES[case]
     simulation = Simulation(situation=situation())
     simulation.calculate(first, YEAR)
     branch = simulation.get_branch("supplied")
-    branch.set_input(supplied, YEAR, np.array(value))
     new = Simulation(situation=situation())
-    new.set_input(supplied, YEAR, np.array(value))
+    for variable, value in inputs.items():
+        branch.set_input(variable, YEAR, np.array(value))
+        new.set_input(variable, YEAR, np.array(value))
     changed = False
     for variable in compared:
         expected = np.asarray(new.calculate(variable, YEAR))
@@ -421,7 +428,7 @@ def test_a_branch_that_supplies_an_input_matches_a_new_simulation(case):
         changed = changed or not np.allclose(
             simulation.calculate(variable, YEAR), expected
         )
-    # The input changes some value, so the case tests the branch.
+    # The inputs change some value, so the case tests the branch.
     assert changed
 
 
