@@ -36,3 +36,65 @@
     adjusted_gross_income: 40_000
     # 7,500 - 0.1 * (40,000 - 1.38 * 21,640)
     basic_income: 6_486.32
+
+- name: A zero-width phase-out range keeps the full payment at or below the poverty-guideline threshold and ends it above.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 1_000
+    gov.contrib.ubi_center.basic_income.phase_out.by_rate: false
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1
+    # Only single filers get a range; every other filing status keeps the
+    # default threshold and end of 0, a zero-width range.
+    gov.contrib.ubi_center.basic_income.phase_out.end.SINGLE: 50_000
+    people:
+      single_filer:
+        age: 40
+        employment_income: 40_000
+      couple_below_head:
+        age: 40
+        employment_income: 20_000
+      couple_below_spouse:
+        age: 40
+      couple_above_head:
+        age: 40
+        employment_income: 30_000
+      couple_above_spouse:
+        age: 40
+    tax_units:
+      single_unit:
+        members: [single_filer]
+        filing_status: SINGLE
+      couple_below_unit:
+        members: [couple_below_head, couple_below_spouse]
+        filing_status: JOINT
+      couple_above_unit:
+        members: [couple_above_head, couple_above_spouse]
+        filing_status: JOINT
+    spm_units:
+      single_spm_unit:
+        members: [single_filer]
+      couple_below_spm_unit:
+        members: [couple_below_head, couple_below_spouse]
+      couple_above_spm_unit:
+        members: [couple_above_head, couple_above_spouse]
+    households:
+      single_household:
+        members: [single_filer]
+        state_code: TX
+      couple_below_household:
+        members: [couple_below_head, couple_below_spouse]
+        state_code: TX
+      couple_above_household:
+        members: [couple_above_head, couple_above_spouse]
+        state_code: TX
+  output:
+    # 2026 guidelines in the contiguous US: 15,960 for one, 21,640 for two.
+    tax_unit_fpg: [15_960, 21_640, 21_640]
+    adjusted_gross_income: [40_000, 20_000, 30_000]
+    # Single: the range runs from 15,960 to 65,960; 24,040 of 50,000 is
+    # 48.08% phased out, leaving 1,000 * 0.5192.
+    # Joint, $20,000: below the 21,640 threshold, so the full 2 * 1,000.
+    # Joint, $30,000: above a zero-width range, so fully phased out.
+    basic_income: [519.20, 2_000, 0]
+    basic_income_person: [519.20, 1_000, 1_000, 0, 0]

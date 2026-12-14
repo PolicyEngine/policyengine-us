@@ -24,7 +24,15 @@ class basic_income_phase_out(Variable):
         # Phase out as a rate above the threshold if selected.
         if p.by_rate:
             return min_(income_over_threshold * p.rate, basic_income)
-        # Otherwise phase out linearly until the end of the region.
+        # Otherwise phase out linearly until the end of the region. A range
+        # with no width (the end at or below the threshold) is a cliff: the
+        # full basic income at or below the threshold, none above it.
         phase_out_width = p.end[filing_status] - threshold
-        pct_phase_out = min_(income_over_threshold / phase_out_width, 1)
+        has_width = phase_out_width > 0
+        safe_width = where(has_width, phase_out_width, 1)
+        pct_phase_out = where(
+            has_width,
+            min_(income_over_threshold / safe_width, 1),
+            income_over_threshold > 0,
+        )
         return basic_income * pct_phase_out
