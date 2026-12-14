@@ -1,3 +1,10 @@
+## [2.228.0] - 2026-12-14
+
+### Added
+
+- Add a basic income phase-out threshold as a percentage of the tax unit's federal poverty guideline.
+
+
 ## [2.227.4] - 2026-12-14
 
 ### Fixed
