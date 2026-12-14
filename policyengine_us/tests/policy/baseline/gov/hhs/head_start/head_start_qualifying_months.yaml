@@ -346,9 +346,6 @@
     # 237,082,753 / 22,245 and 103,643,695 / 6,303 (2021-09-01).
     head_start: [10_657.80, 0]
     early_head_start: [16_443.55, 0]
-    # Supplied eligibility for both programs covers the year, and the
-    # months read no SNAP.
-    head_start_qualifying_months: [12, 12]
 
 - name: Reported SSI receipt from August gives five months.
   period: 2023

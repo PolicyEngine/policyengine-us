@@ -29,6 +29,15 @@ SUPPLIED_SCHOOL_MEAL_VALUES = (
 )
 
 
+def school_meal_values_reform_changed(system):
+    """Whether a reform changes a meal tier, daily subsidy or paid daily
+    subsidy."""
+    return any(
+        reform_changed_variable(system, variable)
+        for variable in SUPPLIED_SCHOOL_MEAL_VALUES
+    )
+
+
 def _school_meal_tiers_without_household_category(spm_unit, period, parameters):
     """Return each meal's SPM-unit and member tiers, as strings, without the
     household's categorical eligibility. Each child's own categorical
@@ -116,16 +125,14 @@ def school_meal_household_category_share(spm_unit, period):
     before the categorical eligibility, which reads SNAP, is calculated.
     """
     simulation = spm_unit.simulation
-    if any(
-        reform_changed_variable(simulation.tax_benefit_system, variable)
-        for variable in SUPPLIED_SCHOOL_MEAL_VALUES
-    ):
+    if school_meal_values_reform_changed(simulation.tax_benefit_system):
         return None
     # A branch that supplies an input drops only the values calculated after
     # the input was first calculated or stored, and testing for an input
     # calculates nothing. So calculate the paid daily subsidy before testing
     # for it. The caller has calculated the tiers, and the free and
-    # reduced-price formulas calculate the daily subsidy.
+    # reduced-price formulas calculate the daily subsidy unless a reform
+    # changes a meal value.
     spm_unit("school_meal_paid_daily_subsidy", period)
     if any(
         has_input_for_period(simulation, variable, period)

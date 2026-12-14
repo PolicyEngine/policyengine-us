@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy import (
     school_meal_annual_daily_rate,
+    school_meal_values_reform_changed,
 )
 
 
@@ -22,10 +23,14 @@ class free_school_meals(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # The weights below keep the full year when the daily subsidy is
-        # supplied. Calculate it first, so that a branch that supplies it
-        # later drops this value.
-        spm_unit("school_meal_daily_subsidy", period)
+        # The weights below keep the full year when a reform changes a meal
+        # value or a caller supplies the daily subsidy. Unless a reform
+        # changes one, calculate the daily subsidy first, so that a branch
+        # that supplies it later drops this value.
+        if not school_meal_values_reform_changed(
+            spm_unit.simulation.tax_benefit_system
+        ):
+            spm_unit("school_meal_daily_subsidy", period)
         # Weight each school child's free meals by their value above paid.
         free_value = school_meal_annual_daily_rate(
             spm_unit, period, parameters, net=True, tier="FREE"

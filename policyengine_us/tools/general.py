@@ -6,6 +6,7 @@ from policyengine_us.tools.period_branch import (
     get_branch_for_period,
     get_override_branch,
 )
+import inspect
 from pathlib import Path
 import pandas as pd
 from policyengine_us.typing import Formula
@@ -40,17 +41,24 @@ def has_input_for_period(simulation, variable, period):
 def reform_changed_variable(system, variable):
     """Whether a reform neutralized the variable or gave it a class of its own.
 
-    Core marks a neutralized variable, gives a variable that
-    ``update_variable`` loads the variable it updates, and names the module
-    only of a variable it loads from the model's own files, so a variable
-    that ``replace_variable`` loads has no module name.
+    Core marks a neutralized variable. Core loads the model's own variables
+    from the files in its variables directory, so a class defined anywhere
+    else came from a reform, whether ``update_variable`` or
+    ``replace_variable`` loaded it and whatever module name it declares. A
+    class with no source file also counts as changed, as does every variable
+    of a system without a variables directory.
     """
     variable = system.get_variable(variable)
-    return (
-        variable.is_neutralized
-        or variable.baseline_variable is not None
-        or not variable.module_name
-    )
+    if variable.is_neutralized:
+        return True
+    variables_dir = getattr(system, "variables_dir", None)
+    if variables_dir is None:
+        return True
+    try:
+        source = Path(inspect.getfile(type(variable))).resolve()
+    except TypeError:
+        return True
+    return not source.is_relative_to(Path(variables_dir).resolve())
 
 
 def earliest_input_year(simulation):

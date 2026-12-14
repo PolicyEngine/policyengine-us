@@ -21,8 +21,9 @@ Invariants:
   free meals replace them.
 
 Further cases use Core features that YAML cannot reach: a branch that
-supplies an input after a value was calculated, and reforms that neutralize,
-update or replace the variables whose inputs keep the full year.
+supplies an input after a value was calculated, reforms that neutralize,
+update or replace the variables whose inputs keep the full year, and a reform
+that makes variables main leaves uncalculated read SNAP.
 """
 
 from functools import lru_cache
@@ -388,12 +389,9 @@ BRANCH_CASES = {
     ),
     "final eligibility": (
         head_start_family,
-        "head_start_qualifying_months",
-        {
-            "is_head_start_eligible": [False, True],
-            "is_early_head_start_eligible": [False, False],
-        },
-        ["head_start_qualifying_months", "head_start"],
+        "head_start",
+        {"is_head_start_eligible": [False, True]},
+        ["head_start"],
     ),
     "daily subsidy": (
         lambda: school_child(1.6, school_meal_net_subsidy=1_000),
@@ -469,7 +467,11 @@ def always_eligible(name, entity):
 
 class replace_tier_and_head_start_categorical_eligibility(Reform):
     def apply(self):
-        self.replace_variable(paid_school_meal_tier())
+        # Core gives the model's own tier this module name, and a reform's
+        # class can declare it too.
+        tier = paid_school_meal_tier()
+        tier.module_name = "gov.usda.school_meals.school_meal_tier"
+        self.replace_variable(tier)
         self.replace_variable(
             always_eligible("is_head_start_categorically_eligible", Person)
         )
@@ -482,6 +484,23 @@ class update_eligibility_and_neutralize_daily_subsidy(Reform):
             always_eligible("meets_school_meal_categorical_eligibility", SPMUnit)
         )
         self.neutralize_variable("school_meal_daily_subsidy")
+
+
+class read_snap_for_early_head_start_eligibility_and_daily_subsidy(Reform):
+    """Makes two variables that Head Start and free meals need not calculate
+    read SNAP, which raises for Puerto Rico."""
+
+    def apply(self):
+        class is_early_head_start_eligible(Variable):
+            def formula(person, period, parameters):
+                return person.spm_unit("snap", period.first_month) > 0
+
+        class school_meal_daily_subsidy(Variable):
+            def formula(spm_unit, period, parameters):
+                return 6.80 + 0.01 * spm_unit("snap", period.first_month)
+
+        self.update_variable(is_early_head_start_eligible)
+        self.update_variable(school_meal_daily_subsidy)
 
 
 @lru_cache(maxsize=None)
@@ -523,6 +542,10 @@ CHANGED = {
         "meets_school_meal_categorical_eligibility",
         "school_meal_daily_subsidy",
     },
+    read_snap_for_early_head_start_eligibility_and_daily_subsidy: {
+        "is_early_head_start_eligible",
+        "school_meal_daily_subsidy",
+    },
 }
 
 
@@ -533,6 +556,32 @@ def test_reforms_mark_only_the_variables_they_change():
         assert {
             name for name in GATED if reform_changed_variable(reformed, name)
         } == changed
+
+
+class OneVariableSystem:
+    """Stands in for a tax-benefit system that holds one variable."""
+
+    def __init__(self, variable, variables_dir=system.variables_dir):
+        self.variable = variable
+        self.variables_dir = variables_dir
+
+    def get_variable(self, name):
+        return self.variable
+
+
+def test_a_variable_without_a_model_file_counts_as_changed():
+    tier = system.get_variable("school_meal_tier")
+    assert not reform_changed_variable(OneVariableSystem(tier), "school_meal_tier")
+    # A system without a variables directory names no model file.
+    assert reform_changed_variable(
+        OneVariableSystem(tier, variables_dir=None), "school_meal_tier"
+    )
+    # Nor does a class whose module has no source file.
+    unfiled = paid_school_meal_tier()
+    unfiled.__module__ = "builtins"
+    assert reform_changed_variable(
+        OneVariableSystem(unfiled(baseline_variable=None)), "school_meal_tier"
+    )
 
 
 REPORTED_FROM_OCTOBER = {month: index >= 9 for index, month in enumerate(MONTHS)}
@@ -616,11 +665,56 @@ def test_a_reform_that_changes_final_or_school_meal_eligibility_keeps_the_year()
 
 
 def test_a_reform_keeps_the_months_for_the_variables_it_leaves():
-    # The reform changes neither categorical eligibility nor Early Head Start
-    # eligibility, so the months still start in October.
+    # The reform leaves categorical eligibility, so the months still start in
+    # October.
     simulation = reformed_simulation(
         update_eligibility_and_neutralize_daily_subsidy, head_start_family()
     )
     np.testing.assert_array_equal(
         simulation.calculate("head_start_qualifying_months", YEAR), [3, 3]
+    )
+
+
+def puerto_rico_and_georgia_with_supplied_values():
+    """The families above, with supplied Head Start categorical and income
+    eligibility, a supplied free tier and a supplied $1,000 net subsidy, so
+    that main reads neither family's SNAP for Head Start or free meals."""
+    situation = puerto_rico_and_georgia()
+    for person in situation["people"].values():
+        person["is_head_start_categorically_eligible"] = {YEAR: True}
+        person["is_head_start_income_eligible"] = {YEAR: False}
+    for unit in situation["spm_units"].values():
+        unit["school_meal_tier"] = {YEAR: "FREE"}
+        unit["school_meal_net_subsidy"] = {YEAR: 1_000}
+    return situation
+
+
+def test_head_start_calculates_no_early_head_start_eligibility():
+    # Head Start needs neither Early Head Start eligibility nor, with these
+    # supplied values, SNAP. Each four-year-old gets its state's full year.
+    simulation = reformed_simulation(
+        read_snap_for_early_head_start_eligibility_and_daily_subsidy,
+        puerto_rico_and_georgia_with_supplied_values(),
+    )
+    p = system.parameters(f"{YEAR}-01-01").gov.hhs.head_start
+    per_child = [p.spending[state] / p.enrollment[state] for state in ["PR", "GA"]]
+    np.testing.assert_allclose(
+        simulation.calculate("head_start", YEAR),
+        [0, per_child[0], 0, 0, per_child[1], 0],
+        rtol=1e-6,
+    )
+
+
+def test_supplied_meal_values_calculate_no_daily_subsidy():
+    # A supplied tier and net subsidy give the free meals without the daily
+    # subsidy, so a reformed daily subsidy that reads SNAP stays uncalculated.
+    simulation = reformed_simulation(
+        read_snap_for_early_head_start_eligibility_and_daily_subsidy,
+        puerto_rico_and_georgia_with_supplied_values(),
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("free_school_meals", YEAR), [1_000, 1_000]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("reduced_price_school_meals", YEAR), [0, 0]
     )

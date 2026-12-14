@@ -40,11 +40,12 @@ class head_start_qualifying_months(Variable):
         "participating, so the months after the assistance stops still "
         "count. The model uses the first month of assistance as a proxy for "
         "the determination. Income, homelessness, foster care, TANF benefits "
-        "(which the model computes by year), a supplied "
-        "is_head_start_categorically_eligible or one a reform changes, and "
-        "supplied is_head_start_eligible and is_early_head_start_eligible "
-        "cover the whole year. The programs come from the lists that "
-        "is_head_start_categorically_eligible reads."
+        "(which the model computes by year), and a supplied "
+        "is_head_start_categorically_eligible or one a reform changes, cover "
+        "the whole year. The programs come from the lists that "
+        "is_head_start_categorically_eligible reads. Head Start and Early "
+        "Head Start take the whole year without reading these months when a "
+        "caller supplies, or a reform changes, their own final eligibility."
     )
     reference = (
         "https://www.ecfr.gov/current/title-45/section-1302.12#p-1302.12(j)",
@@ -56,22 +57,15 @@ class head_start_qualifying_months(Variable):
     def formula(person, period, parameters):
         full_year = np.full(person.count, MONTHS_IN_YEAR)
         simulation = person.simulation
-        # A branch that supplies an input drops only the values calculated
-        # after the input was first calculated or stored, and testing for an
-        # input calculates nothing. So calculate each eligibility tested
-        # below before testing for it.
-        person("is_head_start_eligible", period)
-        person("is_early_head_start_eligible", period)
-        # Supplied eligibility for both programs names no month.
-        if has_input_for_period(
-            simulation, "is_head_start_eligible", period
-        ) and has_input_for_period(simulation, "is_early_head_start_eligible", period):
-            return full_year
         # A categorical eligibility a reform changes names no month.
         if reform_changed_variable(
             simulation.tax_benefit_system, "is_head_start_categorically_eligible"
         ):
             return full_year
+        # A branch that supplies an input drops only the values calculated
+        # after the input was first calculated or stored, and testing for an
+        # input calculates nothing. So calculate the categorical eligibility
+        # before testing for it.
         categorical = person("is_head_start_categorically_eligible", period)
         # A supplied categorical eligibility names no month.
         if has_input_for_period(
