@@ -13,10 +13,11 @@ class is_separated_under_decree(Variable):
     Defaults to false because survey data cannot tell a decree from an
     informal separation, so is_separated alone keeps the married reading
     for the EITC and Income-Contingent Repayment. Only the EITC marital test
-    (IRC 32(d)), New Jersey's separate-filer rule and the Income-Contingent
-    Repayment table for a borrower claimed as a dependent read this input,
-    and the federal EITC test reads it only from 2021. Filing status and
-    other rules do not read it yet.
+    (IRC 32(d)), New Jersey's separate-filer rule, Wisconsin's unemployment
+    compensation subtraction and the Income-Contingent Repayment table for a
+    borrower claimed as a dependent read this input, and the federal EITC
+    test reads it only from 2021. Filing status and other rules do not read
+    it yet.
     """
     definition_period = YEAR
     default_value = False
