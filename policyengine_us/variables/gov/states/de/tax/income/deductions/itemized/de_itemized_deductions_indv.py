@@ -10,7 +10,11 @@ EXPENSE_SOURCES = {
     "charitable_deduction": ["total_charitable_donations"],
     "interest_deduction": ["deductible_interest_expense"],
     "casualty_loss_deduction": ["casualty_loss"],
+    "wagering_losses_deduction": ["gambling_losses"],
 }
+# Deductions that count only the head's and spouse's expenses, so a
+# dependent's expense leaves nothing unallocated.
+FILER_ONLY_DEDUCTIONS = ("wagering_losses_deduction",)
 
 
 def _share(numerator, denominator):
@@ -88,8 +92,13 @@ class de_itemized_deductions_indv(Variable):
                 ) * _share(filer_premium_expense, total_premium_expense)
                 amount = max_(amount - premiums, 0)
             expense = add(person, period, expense_sources)
+            if deduction in FILER_ONLY_DEDUCTIONS:
+                expense = head_or_spouse * expense
             total_expense = person.tax_unit.sum(expense)
             allocated += amount * _share(head_or_spouse * expense, total_expense)
+        allocated *= person.tax_unit(
+            "itemized_taxable_income_deductions_allowed_share", period
+        )
         # Prorate what could not be specifically allocated.
         unit_deductions = person.tax_unit("de_itemized_deductions_unit", period)
         # An aggregate override can be below the traced deductions; never

@@ -20,24 +20,25 @@ metadata:
   unit: currency-USD
   period: year
   label: Educator expense deduction cap
-  # Values after the last IRS publication are computed in
-  # parameters/uprating_extensions.py per 26 U.S.C. 62(d)(3): the statutory
-  # $250 increased by the 1(f)(3) cost-of-living adjustment with calendar
-  # year 2014 as the base year, each increase rounded to the nearest multiple
-  # of $50. Computing from the $250 base rather than chaining from the
-  # rounded $350 puts each projected $50 step in the year the statute does on
-  # the model's CPI projection; those values supersede this uprating rule,
-  # which describes the index and rounding.
   uprating:
-    parameter: gov.irs.uprating
+    # 26 U.S.C. 62(d)(3): the statutory $250 plus its 1(f)(3) cost-of-living
+    # increase with calendar year 2014 as the base year, rounded to the
+    # nearest multiple of $50. The index's 2015 value covers calendar year
+    # 2014. Projecting from the $250 base rather than chaining from a rounded
+    # published value puts each $50 step in the year the statute does.
+    parameter: gov.irs.indexing.c_cpi_u
+    base:
+      period: 2015
+      value: 250
+      floor: true
     rounding:
       type: nearest
       interval: 50
   reference:
     - title: 26 U.S. Code § 62(a)(2)(D) - Educator expenses
-      href: https://www.law.cornell.edu/uscode/text/26/62#a_2_D
+      href: https://uscode.house.gov/us/usc/t26/s62/#a-2-D
     - title: 26 U.S. Code § 62(d)(3) - Inflation adjustment
-      href: https://www.law.cornell.edu/uscode/text/26/62#d_3
+      href: https://uscode.house.gov/us/usc/t26/s62/#d-3
     - title: 2016 Form 1040 instructions, line 23, educator expenses (2016)
       href: https://www.irs.gov/pub/irs-prior/i1040gi--2016.pdf#page=31
     - title: Rev. Proc. 2016-55, section 3.12 (2017)

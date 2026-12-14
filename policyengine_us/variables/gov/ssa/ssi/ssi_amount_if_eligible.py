@@ -10,7 +10,7 @@ class ssi_amount_if_eligible(Variable):
     label = "SSI amount if eligible"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382#b"
+    reference = "https://uscode.house.gov/us/usc/t42/s1382/#b"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.ssa.ssi.amount
@@ -26,7 +26,7 @@ class ssi_amount_if_eligible(Variable):
         # SSI-eligible. ssi_claim_is_joint remains true for state SSPs.
 
         couple_computation = person("ssi_couple_computation_applies", period)
-        deeming_applies = person("is_ssi_spousal_deeming_applies", period.this_year)
+        deeming_applies = person("is_ssi_spousal_deeming_applies_monthly", period)
 
         individual_or_deeming_amount = where(
             deeming_applies,

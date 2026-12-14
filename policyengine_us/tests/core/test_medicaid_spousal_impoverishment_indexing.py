@@ -1,17 +1,6 @@
-"""CMS cumulative CPI indexing and projection of federal spousal standards.
+"""Check published federal spousal standards and CPI-U fallback projections."""
 
-These parameter-tree checks cannot use the YAML policy runner: they exercise
-projection coverage, published precedence and forecast normalization without
-building additional simulations. Published values are from the chart page of
-CMS's SSI and spousal impoverishment bulletins for 2021, 2022, 2025 and
-2026; statute 42 USC 1396r-5(g) sets the September 1988 reference period.
-
-The 2020 bulletin publishes a 114.4% cumulative increase, whereas BLS's
-September 2019 index (256.759) over September 1988 (119.8) gives 114.3%
-after rounding. CMS does not explain the discrepancy in that bulletin.
-Keep its published amounts as explicit values rather than deriving 2020
-with a special-case rule; projections begin after the final published year.
-"""
+from decimal import Decimal, ROUND_HALF_UP
 
 import pytest
 
@@ -25,31 +14,59 @@ from policyengine_us.system import system
 FEDERAL = (
     system.parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
 )
-PUBLISHED_STANDARDS = {
-    # year: (cumulative CPI increase %, CSRA minimum, CSRA maximum, MMMNA maximum)
-    2021: (117.3, 26_076, 130_380, 3_259.5),
-    2022: (129.0, 27_480, 137_400, 3_435),
-    2025: (163.2, 31_584, 157_920, 3_948),
-    2026: (171.1, 32_532, 162_660, 4_066.5),
+CPI_U_STANDARDS = {
+    # year: (prior_sept_cpi_u, CSRA minimum, CSRA maximum, MMMNA maximum)
+    2020: ("256.759", 25_718.76, 128_593.82, 3_214.85),
+    2021: ("260.280", 26_071.45, 130_357.26, 3_258.93),
+    2022: ("274.310", 27_476.79, 137_383.97, 3_434.60),
+    2025: ("315.301", 31_582.74, 157_913.69, 3_947.84),
+    2026: ("324.800", 32_534.22, 162_671.12, 4_066.78),
+    2027: ("336.940", 33_750.25, 168_751.25, 4_218.78),
 }
 
 
-@pytest.mark.parametrize("year, published", PUBLISHED_STANDARDS.items())
-def test_cumulative_indexing_reproduces_cms(year, published):
-    percentage, minimum, maximum, mmmna = published
+@pytest.mark.parametrize("year, expected", CPI_U_STANDARDS.items())
+def test_cumulative_indexing_from_statutory_bases(year, expected):
+    cpi_str, minimum, maximum, mmmna = expected
     multiplier = get_cms_spousal_impoverishment_multiplier(system.parameters, year)
-    assert multiplier == pytest.approx(1 + percentage / 100)
+    expected_ratio = float(Decimal(cpi_str) / Decimal("119.8"))
+    assert multiplier == pytest.approx(expected_ratio, rel=0.0, abs=1e-12)
     date = f"{year}-01-01"
-    assert FEDERAL.csra.minimum_base(date) * multiplier == pytest.approx(minimum)
-    assert FEDERAL.csra.maximum_base(date) * multiplier == pytest.approx(maximum)
-    assert FEDERAL.mmmna.maximum_base(date) * multiplier == pytest.approx(mmmna)
+    assert round(FEDERAL.csra.minimum_base(date) * multiplier, 2) == pytest.approx(
+        minimum, rel=0.0, abs=1e-9
+    )
+    assert round(FEDERAL.csra.maximum_base(date) * multiplier, 2) == pytest.approx(
+        maximum, rel=0.0, abs=1e-9
+    )
+    assert round(FEDERAL.mmmna.maximum_base(date) * multiplier, 2) == pytest.approx(
+        mmmna, rel=0.0, abs=1e-9
+    )
 
 
-def test_published_and_projected_standards_are_january_parameters():
-    assert FEDERAL.csra.minimum("2026-01-01") == 32_532
-    assert FEDERAL.csra.maximum("2026-01-01") == 162_660
-    assert FEDERAL.mmmna.maximum("2026-01-01") == 4_066.5
-    for year in range(2027, 2041):
+# (Minimum CSRA, maximum CSRA, maximum MMMNA)
+PUBLISHED_STANDARDS = {
+    2020: (25_728, 128_640, 3_216),
+    2021: (26_076, 130_380, 3_259.50),
+    2022: (27_480, 137_400, 3_435),
+    2025: (31_584, 157_920, 3_948),
+    2026: (32_532, 162_660, 4_066.50),
+    2027: (33_744, 168_720, 4_218),
+}
+
+
+@pytest.mark.parametrize("year, expected", PUBLISHED_STANDARDS.items())
+def test_published_standards_apply_throughout_the_year(year, expected):
+    for month in ("01", "02", "07", "12"):
+        date = f"{year}-{month}-01"
+        assert (
+            FEDERAL.csra.minimum(date),
+            FEDERAL.csra.maximum(date),
+            FEDERAL.mmmna.maximum(date),
+        ) == expected
+
+
+def test_unpublished_standards_use_january_cpi_u_projections():
+    for year in range(2028, 2041):
         multiplier = get_cms_spousal_impoverishment_multiplier(system.parameters, year)
         for parameter, statutory_base in (
             (FEDERAL.csra.minimum, FEDERAL.csra.minimum_base),
@@ -57,15 +74,19 @@ def test_published_and_projected_standards_are_january_parameters():
             (FEDERAL.mmmna.maximum, FEDERAL.mmmna.maximum_base),
         ):
             current = parameter(f"{year}-01-01")
-            assert current == pytest.approx(
-                statutory_base(f"{year}-01-01") * multiplier
+            expected = float(
+                (
+                    Decimal(str(statutory_base(f"{year}-01-01")))
+                    * Decimal(str(multiplier))
+                ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             )
+            assert current == pytest.approx(expected, rel=0.0, abs=1e-9)
             for month in ("02", "07", "12"):
                 assert parameter(f"{year}-{month}-01") == current
     assert FEDERAL.csra.minimum("2027-01-01") > FEDERAL.csra.minimum("2026-01-01")
 
 
-def _parameters(published_maximum=False, minimum_base=12_000):
+def _parameters(published_maximum=False, minimum_base=12_000, rounding_interval=0.1):
     maximum = {"2026-01-01": 162_660}
     if published_maximum:
         maximum["2027-01-01"] = 200_000
@@ -86,7 +107,9 @@ def _parameters(published_maximum=False, minimum_base=12_000):
                                                 "values": {"1989-01-01": 9}
                                             },
                                             "percentage_rounding_interval": {
-                                                "values": {"1989-01-01": 0.1}
+                                                "values": {
+                                                    "1989-01-01": rounding_interval
+                                                }
                                             },
                                         },
                                         "csra": {
@@ -138,19 +161,28 @@ def _parameters(published_maximum=False, minimum_base=12_000):
 
 
 def test_projection_normalizes_to_the_last_published_nsa_level():
-    parameters = _parameters()
-    # 324.8 x (312 / 300) / 119.8 = 2.81963272...; CMS rounds the
-    # cumulative increase to 182.0%, giving the multiplier 2.820.
+    parameters = _parameters(rounding_interval=0.1)
+    # 324.8 x (312 / 300) / 119.8 = 2.81963272...; with 0.1% rounding,
+    # 182.0% gives multiplier 2.820.
     assert get_cms_spousal_impoverishment_multiplier(parameters, 2027) == 2.820
-    # Published 2026 uses NSA 324.8 directly, not the SA level of 300.
     assert get_cms_spousal_impoverishment_multiplier(parameters, 2026) == 2.711
     extend_medicaid_spousal_impoverishment_standards(parameters, end_year=2030)
     federal = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
     assert federal.csra.minimum("2027-01-01") == 33_840
     assert federal.csra.maximum("2027-01-01") == 169_200
     assert federal.mmmna.maximum("2027-01-01") == 4_230
-    # Chaining the rounded 2026 standard by 4% would produce $33,833.28.
     assert federal.csra.minimum("2027-01-01") != 32_532 * 1.04
+
+    # With statutory rounding_interval=0, no intermediate 0.1% rounding occurs.
+    direct_params = _parameters(rounding_interval=0)
+    assert get_cms_spousal_impoverishment_multiplier(
+        direct_params, 2027
+    ) == pytest.approx(324.8 * (312 / 300) / 119.8)
+    extend_medicaid_spousal_impoverishment_standards(direct_params, end_year=2027)
+    direct_fed = (
+        direct_params.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
+    )
+    assert direct_fed.csra.maximum("2027-01-01") == pytest.approx(169_177.96)
 
 
 @pytest.mark.parametrize("published_maximum", [False, True])
@@ -168,8 +200,6 @@ def test_each_standard_respects_its_own_published_coverage(published_maximum):
 def test_historical_published_standards_are_preserved():
     parameters = _parameters()
     federal = parameters.gov.hhs.medicaid.eligibility.long_term_care.financial.federal
-    # CMS cib062420-new.pdf p.2: this published year differs from the
-    # rounded raw-index ratio and must remain authoritative for its year.
     published = (
         (federal.csra.minimum, 25_728),
         (federal.csra.maximum, 128_640),

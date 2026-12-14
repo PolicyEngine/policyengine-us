@@ -10,8 +10,8 @@ class is_tax_unit_head(Variable):
     label = "Head of tax unit"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/6013",
-        "https://www.law.cornell.edu/uscode/text/26/152",
+        "https://uscode.house.gov/us/usc/t26/s6013/",
+        "https://uscode.house.gov/us/usc/t26/s152/",
     )
 
     def formula(person, period, parameters):
@@ -26,10 +26,10 @@ class is_tax_unit_head(Variable):
         # dependents (26 USC 152(b)(2)). So when two such adults share a
         # two-person marital unit within this tax unit, the older of the
         # couple heads it, even if another adult is older. When a situation
-        # omits marital units, Core puts everyone in one unit, so this changes
-        # nothing there: a two-person unit gives the same head.
-        # A separated member doesn't form such a couple: is_tax_unit_spouse
-        # gives no one the spouse role in a unit with a separated member.
+        # omits marital units, tools/marital_units.py pairs the head and
+        # spouse this fallback picks, so the couple's older member is that
+        # same head.
+        # A separated member doesn't form such a couple for head selection.
         # NOTE: the older adult then becomes the couple's dependent whatever
         # their income. If that adult files instead, claiming a couple who
         # don't file jointly, supply is_tax_unit_head or tax_unit_role_input.

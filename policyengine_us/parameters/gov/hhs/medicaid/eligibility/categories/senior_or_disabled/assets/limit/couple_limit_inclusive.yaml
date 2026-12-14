@@ -6,6 +6,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: N.Y. Social Services Law § 366(1)(c)(2) and (2)(a)(4)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
     - title: Missouri Revised Statutes 208.010.2(7)
       href: https://revisor.mo.gov/main/OneSection.aspx?section=208.010
     - title: Missouri Revised Statutes 208.010.2(4) (version effective October 11, 2013 to August 28, 2016)
@@ -19,7 +21,9 @@ metadata:
     - title: Cal. Code Regs. Tit. 22, § 50420(a) - Property Limit
       href: https://www.law.cornell.edu/regulations/california/22-CCR-50420
     - title: 42 U.S.C. 1396a(m)(1)(C)
-      href: https://www.law.cornell.edu/uscode/text/42/1396a#m_1_C
+      href: https://uscode.house.gov/us/usc/t42/s1396a/#m-1-C
+    - title: N.J.A.C. 10:72-4.5(b) - Resource eligibility (no eligibility in a month in which countable resources "exceeds the limits")
+      href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-72-4-5
 
 AK:
   2015-01-01: false
@@ -90,13 +94,17 @@ NE:
 NH:
   2015-01-01: false
 NJ:
-  2015-01-01: false
+  # Eligibility fails only when resources exceed the limit (N.J.A.C. 10:72-4.5(b)).
+  2015-01-01: true
 NM:
   2015-01-01: false
 NV:
   2015-01-01: false
 NY:
   2015-01-01: false
+  # N.Y. Social Services Law § 366(1)(c)(2) includes resources that do not
+  # exceed the applicable standard.
+  2025-01-01: true
 OH:
   2015-01-01: false
 OK:

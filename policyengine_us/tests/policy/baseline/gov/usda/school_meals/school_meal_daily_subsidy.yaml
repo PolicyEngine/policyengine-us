@@ -45,11 +45,11 @@
     school_meal_daily_subsidy: [7.30, 6.60, 0.87, 11.81, 11.11, 1.38, 9.48, 8.78, 1.11]
 
 # The standard uprater first projects rates on July 1, 2027, so calendar 2028
-# uses the CPI-U proxy ratio 340.3 / 333.979. Round each meal and tier down
+# uses the CPI-U proxy ratio 340.3 / 335.123. Round each meal and tier down
 # separately to cents. These are model projections, not published USDA rates.
 # Contiguous FREE: floor(4.76 * ratio * 100) / 100 +
-# floor(2.54 * ratio * 100) / 100 = 4.85 + 2.58 = 7.43.
-# Contiguous REDUCED: 4.44 + 2.28 = 6.72; PAID: 0.45 + 0.42 = 0.87.
+# floor(2.54 * ratio * 100) / 100 = 4.83 + 2.57 = 7.40.
+# Contiguous REDUCED: 4.42 + 2.27 = 6.69; PAID: 0.45 + 0.42 = 0.87.
 - name: Calendar 2028 uses standard CPI-U projections rounded down by meal and tier.
   period: 2028
   absolute_error_margin: 0.001
@@ -57,7 +57,7 @@
     state_code: [NC, NC, NC, AK, AK, AK, HI, HI, HI]
     school_meal_tier: [FREE, REDUCED, PAID, FREE, REDUCED, PAID, FREE, REDUCED, PAID]
   output:
-    school_meal_daily_subsidy: [7.43, 6.72, 0.87, 12.02, 11.31, 1.40, 9.65, 8.93, 1.12]
+    school_meal_daily_subsidy: [7.40, 6.69, 0.87, 11.98, 11.27, 1.39, 9.62, 8.90, 1.11]
 
 # Per-meal tiers: the School Breakfast Program rate follows
 # school_meal_breakfast_tier and the National School Lunch Program rate
@@ -111,6 +111,8 @@
   period: 2021
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -125,6 +127,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: false
     state_code: MD
     school_meal_fpg_ratio: 1.8
     meets_school_meal_categorical_eligibility: false
@@ -260,3 +264,76 @@
     school_meal_breakfast_tier: [FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, PAID, PAID, PAID, PAID, PAID, PAID, PAID, FREE]
     school_meal_lunch_tier: [FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, FREE, PAID, PAID, PAID, PAID, PAID, PAID, PAID, PAID, FREE]
     school_meal_daily_subsidy: [7.30, 7.30, 7.30, 7.30, 7.30, 7.30, 9.48, 11.81, 7.30, 7.30, 2.99, 0.87, 0.87, 0.87, 0.87, 1.11, 1.38, 0.87, 7.30]
+
+# Guam, Puerto Rico and the Virgin Islands share Hawaii's rate column from SY
+# 2020-21; Puerto Rico shares it from SY 2016-17. Calendar 2026 reads SY
+# 2025-26 (90 FR 34827, 34829): lunch FREE 5.98, REDUCED 5.58, PAID 0.57;
+# breakfast FREE 3.18, REDUCED 2.88, PAID 0.51. FREE 5.98 + 3.18 = 9.16;
+# REDUCED 5.58 + 2.88 = 8.46; PAID 0.57 + 0.51 = 1.08.
+- name: Territories use the Guam, Hawaii, Puerto Rico and Virgin Islands rates in calendar 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [GU, GU, GU, PR, PR, PR, VI, VI, VI]
+    school_meal_tier: [FREE, REDUCED, PAID, FREE, REDUCED, PAID, FREE, REDUCED, PAID]
+  output:
+    school_meal_daily_subsidy: [9.16, 8.46, 1.08, 9.16, 8.46, 1.08, 9.16, 8.46, 1.08]
+
+# Calendar 2027 reads SY 2026-27 (91 FR 43597, 43599): FREE 6.19 + 3.29 =
+# 9.48; REDUCED 5.79 + 2.99 = 8.78; PAID 0.59 + 0.52 = 1.11.
+- name: Territories use the Guam, Hawaii, Puerto Rico and Virgin Islands rates in calendar 2027.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [GU, GU, GU, PR, PR, PR, VI, VI, VI]
+    school_meal_tier: [FREE, REDUCED, PAID, FREE, REDUCED, PAID, FREE, REDUCED, PAID]
+  output:
+    school_meal_daily_subsidy: [9.48, 8.78, 1.11, 9.48, 8.78, 1.11, 9.48, 8.78, 1.11]
+
+# Guam and the Virgin Islands used the contiguous-state rates through SY
+# 2019-20 (84 FR 38590: "The District of Columbia, Virgin Islands, and Guam
+# use the figures specified for the contiguous States"), read in calendar
+# 2020: lunch free 0.32 + 3.09 = 3.41, breakfast free 1.84, total 5.25. SY
+# 2020-21 (85 FR 44270) lists one column for Guam, Hawaii, Puerto Rico and
+# the Virgin Islands, read in calendar 2021: lunch free 0.39 + 3.72 = 4.11,
+# breakfast free 2.21, total 6.32.
+- name: Guam and the Virgin Islands receive the contiguous-state free rates in calendar 2020.
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    state_code: [GU, VI]
+    school_meal_tier: [FREE, FREE]
+  output:
+    school_meal_daily_subsidy: [5.25, 5.25]
+
+- name: Guam and the Virgin Islands receive the Hawaii free rates in calendar 2021.
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    state_code: [GU, VI]
+    school_meal_tier: [FREE, FREE]
+  output:
+    school_meal_daily_subsidy: [6.32, 6.32]
+
+# Puerto Rico used the contiguous-state rates in SY 2015-16 (80 FR 42470),
+# read in calendar 2016: lunch free 0.29 + 2.78 = 3.07, breakfast free 1.66,
+# total 4.73. From SY 2016-17 the notices list "Hawaii and Puerto Rico"
+# together (81 FR 51842), read in calendar 2017: lunch free 0.35 + 3.34 =
+# 3.69, breakfast free 1.99, total 5.68.
+- name: Puerto Rico receives the contiguous-state free rates in calendar 2016.
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    state_code: PR
+    school_meal_tier: FREE
+  output:
+    school_meal_daily_subsidy: 4.73
+
+- name: Puerto Rico receives the Hawaii free rates in calendar 2017.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: PR
+    school_meal_tier: FREE
+  output:
+    school_meal_daily_subsidy: 5.68

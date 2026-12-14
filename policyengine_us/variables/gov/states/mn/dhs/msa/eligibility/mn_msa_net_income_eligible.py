@@ -45,13 +45,21 @@ class mn_msa_net_income_eligible(Variable):
         ssi_fbr = person("ssi_amount_if_eligible", period)
         p = parameters(period).gov.ssa.ssi.income.exclusions
         disregard = where(is_medicaid_facility, 0, p.general)
+        # Minn. Stat. 256D.435 subd. 4a gives MSA the income exclusions "used
+        # to determine benefits for Supplemental Security Income", so SSI's
+        # interest and dividend exclusion (42 U.S.C. 1382a(b)(23)) applies
+        # and ssi_unearned_income leaves them out. Combined Manual 0017.15.42
+        # counts them for MSA. Minn. Stat. 256P.06 subd. 3(2)(i) includes
+        # them in the gross amount that subd. 1 starts from, so
+        # mn_msa_gross_income, for the gross income test, keeps them.
+        # Candidate: us-mn:msa-interest-and-dividends until registered.
         raw_unearned = add(
             person,
             period,
             [
                 "ssi_unearned_income",
-                "ssi_unearned_income_deemed_from_ineligible_spouse",
-                "ssi_unearned_income_deemed_from_ineligible_parent",
+                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
 
@@ -74,7 +82,7 @@ class mn_msa_net_income_eligible(Variable):
             period.this_year,
             [
                 "ssi_earned_income",
-                "ssi_earned_income_deemed_from_ineligible_spouse",
+                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
             ],
         )
         annual_unearned = add(
@@ -82,8 +90,8 @@ class mn_msa_net_income_eligible(Variable):
             period.this_year,
             [
                 "ssi_unearned_income",
-                "ssi_unearned_income_deemed_from_ineligible_spouse",
-                "ssi_unearned_income_deemed_from_ineligible_parent",
+                "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
         )
         couple_earned = _ssi_couple_total(person, period.this_year, annual_earned)
