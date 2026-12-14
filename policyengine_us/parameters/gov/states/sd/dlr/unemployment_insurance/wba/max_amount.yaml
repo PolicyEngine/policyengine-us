@@ -1,0 +1,17 @@
+description: South Dakota limits the weekly benefit amount to this amount under the Unemployment Insurance program.
+
+values:
+  2025-07-06: 553
+  2026-07-05: 575
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: South Dakota UI maximum weekly benefit amount
+  reference:
+    - title: SDCL § 61-6-2
+      href: https://sdlegislature.gov/api/Statutes/Statute/61-6-2
+    - title: South Dakota DLR Benefit Amount/Wage Requirements (2025 snapshot)
+      href: http://web.archive.org/web/20251217095019/https://dlr.sd.gov/ra/individuals/wage_requirements.aspx/
+    - title: South Dakota DLR Benefit Amount/Wage Requirements (2026 snapshot)
+      href: http://web.archive.org/web/20260814155613/https://dlr.sd.gov/ra/individuals/wage_requirements.aspx/

@@ -1,0 +1,19 @@
+description: Indiana excludes, from the county tax base of residents of these counties, income earned in an adjacent county of another state and subject to a local income tax there.
+values:
+  # IC 6-3.6-8-7 (added by P.L.243-2015), modeled from 2021-01-01, the start of
+  # the county tax rates.
+  2021-01-01:
+    - PERRY_COUNTY_IN
+metadata:
+  unit: list
+  period: year
+  label: Indiana county tax adjacent-state income exclusion counties
+  reference:
+    - title: IC 6-3.6-2-2(2) "Adjusted gross income"
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3.6-2-2
+    - title: IC 6-3.6-8-7 Perry County; adjusted gross income earned in an adjacent county located in another state
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3.6-8-7
+    - title: 2026 Schedule CT-40, lines 4 to 6
+      href: https://forms.in.gov/Download.aspx?id=17279#page=1
+    - title: 2026 IT-40 Booklet, Schedule CT-40 lines 5 and 6 instructions
+      href: https://forms.in.gov/Download.aspx?id=17336#page=53

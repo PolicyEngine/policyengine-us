@@ -1,7 +1,8 @@
 - name: No income, no reduction
   period: 2022
   absolute_error_margin: 0
-  input: {}
+  input:
+    state_code: OK
   output:
     ok_federal_eitc_reduction: 0
 
