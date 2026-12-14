@@ -7,9 +7,9 @@ metadata:
     - state_code
   reference:
     - title: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
-      href: https://www.law.cornell.edu/cfr/text/42/457.315
+      href: https://www.ecfr.gov/current/title-42/section-457.315
     - title: 42 CFR 435.603(b), family size
-      href: https://www.law.cornell.edu/cfr/text/42/435.603#b
+      href: https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(b)
     - title: Alabama CHIP State Plan Amendment AL-14-0016-MC1, CS15 MAGI-Based Income Methodologies
       href: https://www.medicaid.gov/CHIP/Downloads/AL/AL-14-0016-MC1.pdf#page=9
     - title: Alabama CHIP State Plan Amendment AL-20-0019, CS15 MAGI-Based Income Methodologies

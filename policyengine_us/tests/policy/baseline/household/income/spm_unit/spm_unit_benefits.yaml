@@ -32,6 +32,38 @@
     # $6,048 GAC + $4,578 SNAP = $10,626.
     spm_unit_benefits: 10_626
 
+- name: SNAP counts in both benefit totals when the household receives no DC GAC.
+  period: 2026
+  input:
+    people:
+      caretaker:
+        age: 40
+        employment_income: 4_000
+        wic: 0
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        wic: 0
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+        dc_gac: 0
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Monthly SNAP net income rounds to $58 or $50 with zero GAC.
+    # 9 * ($546 - $18) + 3 * ($562 - $15) = $6,393.
+    snap: 6_393
+    household_state_benefits: 0
+    spm_unit_benefits: 6_393
+    household_benefits: 6_393
+
 - name: Benefits include housing subsidies by default.
   period: 2021
   input:
@@ -197,6 +229,52 @@
     unemployment_compensation_months: 6
     snap: 738
     spm_unit_benefits: 10_238
+
+- name: Before 2024 three child care subsidies stay resources, because the SPM expense has no formula to lower.
+  period: 2023
+  input:
+    co_ccap_subsidy: 1
+    wa_child_care_subsidies: 2
+    wv_child_care_subsidies: 4
+    spm_unit_capped_housing_subsidy: 0
+    social_security: 0
+    ssi: 0
+    ca_cvrp: 0
+    snap: 0
+    wic: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    tanf: 0
+    high_efficiency_electric_home_rebate: 0
+    residential_efficiency_electrification_rebate: 0
+    unemployment_compensation: 0
+    basic_income: 0
+  output:
+    spm_unit_benefits: 1 + 2 + 4
+
+- name: From 2024 child care subsidies leave resources and lower the SPM expense instead.
+  period: 2024
+  input:
+    co_ccap_subsidy: 1
+    wa_child_care_subsidies: 2
+    wv_child_care_subsidies: 4
+    spm_unit_capped_housing_subsidy: 0
+    social_security: 0
+    ssi: 0
+    ca_cvrp: 0
+    snap: 0
+    wic: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    tanf: 0
+    high_efficiency_electric_home_rebate: 0
+    residential_efficiency_electrification_rebate: 0
+    unemployment_compensation: 0
+    basic_income: 0
+  output:
+    spm_unit_benefits: 0
 
 # A one-adult household with enough earnings to rule out every means-tested
 # benefit, so each case isolates one payment. Each case also checks that
