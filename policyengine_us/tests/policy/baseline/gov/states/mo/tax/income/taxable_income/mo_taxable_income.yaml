@@ -89,3 +89,98 @@
     # 100 percent on Line 7S." Line 6 adds the columns: 15,000. With no
     # deductions Line 26 is 15,000, all of it spouse 2's.
     mo_taxable_income: [0, 15_000]
+
+- name: Line 7 percentages are rounded to whole percents
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 40
+        is_tax_unit_head: true
+        mo_adjusted_gross_income: 30_000
+      spouse_2:
+        age: 40
+        is_tax_unit_spouse: true
+        mo_adjusted_gross_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+        mo_federal_income_tax_deduction: 0
+        tax_unit_itemizes: false
+        standard_deduction: 0
+        mo_itemized_deductions: 0
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MO
+  output:
+    # 30,000 / 70,000 = 42.9% and 57.1%; "round to the nearest percentage"
+    # (2023 instructions, page 7): 43% and 57% of 70,000.
+    mo_taxable_income: [30_100, 39_900]
+
+- name: Line 7 percentages that both end in .5 still add up to 100
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 40
+        is_tax_unit_head: true
+        mo_adjusted_gross_income: 42_500
+      spouse_2:
+        age: 40
+        is_tax_unit_spouse: true
+        mo_adjusted_gross_income: 57_500
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+        mo_federal_income_tax_deduction: 0
+        tax_unit_itemizes: false
+        standard_deduction: 0
+        mo_itemized_deductions: 0
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MO
+  output:
+    # 42.5% and 57.5%. The larger is rounded half up, as "97.5 percent would
+    # be shown as 98 percent", to 58%, and the other takes 42%, so the total
+    # is 100% whichever spouse is listed first.
+    mo_taxable_income: [42_000, 58_000]
+
+- name: Line 7 rounding with the head and spouse labels exchanged
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 40
+        is_tax_unit_spouse: true
+        mo_adjusted_gross_income: 42_500
+      spouse_2:
+        age: 40
+        is_tax_unit_head: true
+        mo_adjusted_gross_income: 57_500
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+        mo_federal_income_tax_deduction: 0
+        tax_unit_itemizes: false
+        standard_deduction: 0
+        mo_itemized_deductions: 0
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MO
+  output:
+    mo_taxable_income: [42_000, 58_000]

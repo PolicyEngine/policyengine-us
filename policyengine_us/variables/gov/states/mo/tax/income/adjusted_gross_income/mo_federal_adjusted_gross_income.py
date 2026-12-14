@@ -10,7 +10,6 @@ BUSINESS_LOSS_SOURCES = [
     "estate_income",
     "partnership_s_corp_income",
 ]
-CAPITAL_GAIN_CHARACTERS = ["short_term_capital_gains", "long_term_capital_gains"]
 
 
 class mo_federal_adjusted_gross_income(Variable):
@@ -122,14 +121,19 @@ class mo_federal_adjusted_gross_income(Variable):
             attribute(own_capital_gain, allowed_against_gains),
             attribute(own_capital_loss, allowed_against_gains),
         )
+        short_term = person("short_term_capital_gains", period)
+        long_term = person("long_term_capital_gains", period)
+        characters = [
+            short_term,
+            # Capital gain distributions are long-term gains.
+            long_term + max_(0, person("non_sch_d_capital_gains", period)),
+            # A gain or loss entered without a short-term and long-term split
+            # nets in its own group.
+            person("capital_gains", period) - short_term - long_term,
+        ]
         responsibility = 0
-        for character in CAPITAL_GAIN_CHARACTERS:
-            amount = filer * person(character, period)
-            if character == "long_term_capital_gains":
-                # Capital gain distributions are long-term gains.
-                amount = amount + filer * max_(
-                    0, person("non_sch_d_capital_gains", period)
-                )
+        for amount in characters:
+            amount = filer * amount
             excess = max_(0, -tax_unit.sum(amount))
             own_loss = max_(0, -amount)
             unit_loss = tax_unit.sum(own_loss)
@@ -137,10 +141,6 @@ class mo_federal_adjusted_gross_income(Variable):
             mask = unit_loss > 0
             share[mask] = own_loss[mask] / unit_loss[mask]
             responsibility = responsibility + excess * share
-        # Without a short-term and long-term split, each spouse's net loss.
-        responsibility = where(
-            tax_unit.sum(responsibility) > 0, responsibility, own_capital_loss
-        )
         limited_share = attribute(responsibility, limited_capital_loss)
         own_losses = (
             attribute(own_business_loss, business_loss) + allowed_share + limited_share

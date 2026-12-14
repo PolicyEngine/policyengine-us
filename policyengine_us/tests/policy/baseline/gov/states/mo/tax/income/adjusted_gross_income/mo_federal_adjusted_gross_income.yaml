@@ -391,8 +391,10 @@
         members: [primary, secondary]
         state_code: MO
   output:
-    # 26 U.S.C. 223(b)(5) divides a married couple's limit equally unless
-    # they agree otherwise: 2,000 each.
+    # No input says whose account it is, so the deduction is divided
+    # equally: 2,000 each. This is a modeling assumption; 26 U.S.C. 223(b)(5)
+    # divides a married couple's contribution limit equally in the same way
+    # unless they agree otherwise.
     mo_federal_adjusted_gross_income: [38_000, 18_000]
 
 - name: 12 CSR 10-2.010(2) Example No. 1, both spouses responsible for the excess capital loss
@@ -455,9 +457,12 @@
         state_code: MO
   output:
     # The 5,500 excess is 200 + 5,000 for spouse 1 (short-term and the net
-    # long-term loss) and 300 for spouse 2. The regulation's allocation:
-    # "Spouse 1 (5,200/5,500 x 3,000) and Spouse 2 (300/5,500 x 3,000)",
-    # 2,836.36 and 163.64. Its table rounds them to 2,850 and 150.
+    # long-term loss) and 300 for spouse 2. This follows the regulation's
+    # stated allocation, "Spouse 1 (5,200/5,500 x 3,000) and Spouse 2
+    # (300/5,500 x 3,000)": 2,836.36 and 163.64. The regulation's table shows
+    # 2,850 and 150 (MAGI 7,150 and 4,850), which that formula does not
+    # produce. Its facts print spouse 2's long-term amount as ($3,000); the
+    # long-term total of ($5,000) and the FAGI of 12,000 need +3,000.
     # Spouse 2's long-term gain nets against spouse 1's losses and is in
     # neither column.
     adjusted_gross_income: 12_000
@@ -547,3 +552,75 @@
         state_code: MO
   output:
     mo_federal_adjusted_gross_income: [40_000, 0]
+
+- name: A capital loss entered without a short-term and long-term split nets on its own
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 10_000
+        capital_gains: -8_000
+      spouse_2:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 5_000
+        capital_gains: 2_000
+        short_term_capital_gains: -1_000
+        long_term_capital_gains: 3_000
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MO
+  output:
+    # Losses 8,000 exceed gains 2,000: the 2,000 netted against spouse 2's
+    # gain drops out, and the 3,000 excess deduction goes by responsibility.
+    # Spouse 2's short-term loss nets with the short-term group (1,000);
+    # spouse 1's 8,000, with no character, nets in a group of its own. So
+    # 3,000 x 8/9 = 2,666.67 and 3,000 x 1/9 = 333.33.
+    # (Before review, spouse 1's unsplit loss was ignored and spouse 2 took
+    # the whole 3,000: 10,000 and 2,000.)
+    adjusted_gross_income: 12_000
+    mo_federal_adjusted_gross_income: [7_333.33, 4_666.67]
+
+- name: One spouse's IRA deduction can lower the other's column through taxable Social Security
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 65
+        is_tax_unit_head: true
+        employment_income: 25_000
+        social_security: 10_000
+        traditional_ira_contributions: 3_000
+      spouse_2:
+        age: 65
+        is_tax_unit_spouse: true
+        social_security: 10_000
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MO
+  output:
+    # Provisional income 25,000 - 3,000 + 10,000 = 32,000, the joint base
+    # amount, so no Social Security is taxable. Without the IRA deduction it
+    # would be 35,000, making 1,500 taxable, which 12 CSR 10-2.010(3) divides
+    # by each spouse's share of benefits: 750 each (25,750 and 750). The
+    # deduction is spouse 1's, but the taxable benefits it removes are
+    # computed jointly.
+    mo_federal_adjusted_gross_income: [22_000, 0]

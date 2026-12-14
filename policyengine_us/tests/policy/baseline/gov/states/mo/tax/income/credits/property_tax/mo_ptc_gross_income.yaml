@@ -26,3 +26,89 @@
         state_code: MO
   output:
     mo_ptc_gross_income: 29_000  # 29 = 13 + 9 + 4 + 3
+
+# 2025 MO-1040 instructions, page 18, MO-PTS Line 7: "Only the portion of the
+# nonbusiness loss that actually reduced FAGI down to $0 (the remaining amount
+# after the ignored portion) must be added back."
+- name: From 2024, a capital loss ignored by the negative-FAGI floor is not added back
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 1_000
+        long_term_capital_gains: -3_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MO
+  output:
+    # Federal AGI 1,000 - 3,000 = -2,000, so Line 1 and Line 6 are 0. The loss
+    # reduced federal AGI from 1,000 to 0: add back 1,000.
+    mo_ptc_gross_income: 1_000
+
+- name: From 2024, a loss wholly ignored by the floor adds nothing back
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        self_employment_income: -3_000
+        long_term_capital_gains: -2_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MO
+  output:
+    # The instructions' first row: federal AGI (5,000), nonbusiness loss
+    # 2,000, Line 7 $0.
+    mo_ptc_gross_income: 0
+
+- name: A loss that does not take federal AGI below zero is added back in full
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 8_000
+        long_term_capital_gains: -3_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MO
+  output:
+    # The instructions' last row: federal AGI 5,000, loss 3,000, Line 7 3,000.
+    # Line 1 5,000 + 3,000.
+    mo_ptc_gross_income: 8_000
+
+- name: Through 2023, the whole loss reduced Line 1 and is added back
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 1_000
+        long_term_capital_gains: -3_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: MO
+  output:
+    # Line 1 and Line 6 are -2,000; add back 3,000.
+    mo_ptc_gross_income: 1_000

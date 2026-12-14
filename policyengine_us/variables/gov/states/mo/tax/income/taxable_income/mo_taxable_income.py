@@ -58,10 +58,22 @@ class mo_taxable_income(Variable):
         # income ... enter zero percent on Line 7Y and 100 percent on Line
         # 7S." (use a mask rather than where to avoid a divide-by-zero
         # warning with default share value being zero)
-        positive_mo_agi = max_(0, mo_agi)
+        positive_mo_agi = max_(0, mo_agi).astype(float)
         unit_positive_mo_agi = tax_unit.sum(positive_mo_agi)
-        ind_agi_share = np.zeros_like(unit_positive_mo_agi)
+        percent = np.zeros_like(unit_positive_mo_agi)
         mask = unit_positive_mo_agi > 0
-        ind_agi_share[mask] = positive_mo_agi[mask] / unit_positive_mo_agi[mask]
+        percent[mask] = 100 * positive_mo_agi[mask] / unit_positive_mo_agi[mask]
+        # "The total entered on Line 7 must equal 100 percent - round to the
+        # nearest percentage. For example, 84.3 percent would be shown as 84
+        # percent and 97.5 percent would be shown as 98 percent." The larger
+        # column is rounded that way and the other column takes the rest, so
+        # two columns ending in .5 still add up to 100.
+        larger_percent = tax_unit.max(percent)
+        larger_rounded = np.floor(larger_percent + 0.5)
+        rounded_percent = where(
+            percent == larger_percent,
+            np.floor(percent + 0.5),
+            where(percent > 0, 100 - larger_rounded, 0),
+        )
 
-        return ind_agi_share * unit_taxinc
+        return rounded_percent / 100 * unit_taxinc

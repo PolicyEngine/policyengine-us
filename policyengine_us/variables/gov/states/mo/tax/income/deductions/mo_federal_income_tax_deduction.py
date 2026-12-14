@@ -9,6 +9,8 @@ class mo_federal_income_tax_deduction(Variable):
     definition_period = YEAR
     reference = (
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2021.pdf#page=7",
+        # Line 12 chart: "$25,000 or less" takes 35%.
+        "https://dor.mo.gov/forms/MO-1040%20Instructions_2023.pdf#page=8",
         "https://revisor.mo.gov/main/OneSection.aspx?section=143.171&bid=49937&hl=federal+income+tax+deduction%u2044",
     )
     defined_for = StateCode.MO
@@ -26,9 +28,10 @@ class mo_federal_income_tax_deduction(Variable):
         federal_income_tax_ignoring_credits = max_(
             0, uncapped_federal_income_tax_ignoring_credits
         )
-        # Apply rate based on MO AGI.
+        # Apply rate based on MO AGI (Form MO-1040 Line 6, which can be
+        # negative; the Line 12 chart's lowest range is "$25,000 or less").
         tax_unit_mo_agi = add(tax_unit, period, ["mo_adjusted_gross_income"])
-        rate = p.rate.calc(tax_unit_mo_agi)
+        rate = p.rate.calc(max_(0, tax_unit_mo_agi))
         uncapped = federal_income_tax_ignoring_credits * rate
         # Apply cap based on filing status.
         cap = p.cap[tax_unit("filing_status", period)]

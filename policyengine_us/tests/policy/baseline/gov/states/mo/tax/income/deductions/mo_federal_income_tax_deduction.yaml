@@ -166,3 +166,35 @@
     state_code: MO
   output:
     mo_federal_income_tax_deduction: 0
+
+- name: Negative Missouri AGI takes the lowest range's rate
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_1:
+        age: 40
+        is_tax_unit_head: true
+        taxable_interest_income: 100_000
+        us_govt_interest_person: 100_000
+      spouse_2:
+        age: 40
+        is_tax_unit_spouse: true
+        self_employment_income: -60_000
+    tax_units:
+      tax_unit:
+        members: [spouse_1, spouse_2]
+    marital_units:
+      marital_unit:
+        members: [spouse_1, spouse_2]
+    households:
+      household:
+        members: [spouse_1, spouse_2]
+        state_code: MO
+  output:
+    # Federal AGI 40,000; taxable income 40,000 - 27,700 = 12,300; tax 10% =
+    # 1,230. Line 5 is 100,000 - 100,000 = 0 and -60,000, so Line 6 is
+    # -60,000. The Line 12 chart gives 35% for "$25,000 or less":
+    # 1,230 x 35% = 430.50.
+    mo_adjusted_gross_income: [0, -60_000]
+    mo_federal_income_tax_deduction: 430.50
