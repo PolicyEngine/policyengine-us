@@ -14,8 +14,10 @@ class co_ccap_child_in_part_time_care(Variable):
         "Care averaging fewer than 13 full-time equivalent units a month is part "
         "time (section 3.124(U)), and so is care of up to 5 hours a day for a "
         "child in grades 1 to 12 (section 3.124(W)). The model also reads a "
-        "child in grades 1 to 12 whose only reported care is an after-school "
-        "expense as in part-time care. Care schedules do not change within a "
+        "child in grades 1 to 12 with no reported hours or days of care whose "
+        "only care is an after-school expense as in part-time care. It takes "
+        "a child in school aged 6 or older to be in grade 1 or above. Care "
+        "schedules do not change within a "
         "year here, so the majority-of-months rule in section 3.124(V) gives "
         "the same answer."
     )

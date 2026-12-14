@@ -21,8 +21,9 @@ class co_ccap_care_unit(Variable):
         hours = person("co_ccap_care_hours_per_day", period)
         # Without hours of care, read the full-time unit: the schedule that
         # the daily rate prices. A user who knows the hours enters them. A
-        # child in grade 1 or above whose only care comes after school reads
-        # the part-time unit instead, as the parent fee does.
+        # child in grade 1 or above with no reported days whose only care
+        # comes after school reads the part-time unit instead, as the parent
+        # fee does.
         part_time_unit = p.care_unit.amounts[0]
         unit_without_hours = where(
             person("co_ccap_after_school_care_only", period),

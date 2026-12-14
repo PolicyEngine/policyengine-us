@@ -11,7 +11,9 @@ class co_ccap_after_school_care_only(Variable):
     label = "Colorado Child Care Assistance Program child in grade 1 or above whose only reported care comes after school"
     documentation = (
         "A child in grade 1 or above with no hours or days of care whose only "
-        "care expense is after school. After-school care fills part of a school "
+        "care expense is after school. The model takes a child in school aged "
+        "6 or older to be in grade 1 or above. After-school care fills part of "
+        "a school "
         "day, and the child has it in most months (section 3.124(V)), so the "
         "parent fee and the county rate both read it as part-time care."
     )
