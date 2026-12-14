@@ -3,17 +3,16 @@ from policyengine_us.model_api import *
 
 class ca_claim_of_right_prior_year_tax_decrease(Variable):
     value_type = float
-    entity = Person
+    entity = TaxUnit
     label = (
         "California prior-year tax decrease from excluding repaid claim of right income"
     )
     unit = USD
     documentation = (
-        "Decrease in California income tax for the earlier year or years that "
-        "would result solely from excluding the amount repaid this year "
-        "(claim_of_right_repayment) from the gross income required to be "
-        "shown on the California return for that year. The tax unit uses the "
-        "sum for its head and spouse."
+        "Decrease in the filers' California income tax for the earlier year or "
+        "years that would result solely from excluding all the income they "
+        "repaid this year (claim_of_right_repayment) from the gross income "
+        "required to be shown on the California return for that year."
     )
     definition_period = YEAR
     reference = (

@@ -1,0 +1,77 @@
+# Cal. Rev. & Tax. Code 17049: when a filer repays more than $3,000 of income
+# included in an earlier year under a claim of right, California tax is the
+# lesser of the tax with a deduction for the repayment and the tax without it
+# minus the decrease in the earlier year's California tax. The excess of the
+# decrease over the tax is refunded (17049(b)).
+- name: Case 1, the credit is the prior-year California tax decrease under the credit method.
+  period: 2025
+  input:
+    claim_of_right_repayment: 10_000
+    ca_claim_of_right_credit_applies: true
+    ca_claim_of_right_prior_year_tax_decrease: 700
+    state_code: CA
+  output:
+    ca_claim_of_right_eligible: true
+    ca_claim_of_right_credit: 700
+    ca_claim_of_right_deduction: 0
+
+- name: Case 2, the deduction is the whole repayment under the deduction method.
+  period: 2025
+  input:
+    claim_of_right_repayment: 10_000
+    ca_claim_of_right_credit_applies: false
+    ca_claim_of_right_prior_year_tax_decrease: 700
+    state_code: CA
+  output:
+    ca_claim_of_right_credit: 0
+    ca_claim_of_right_deduction: 10_000
+
+- name: Case 3, a repayment of exactly $3,000 gives neither.
+  # 17049(a): "the amount of that deduction exceeds three thousand dollars".
+  period: 2025
+  input:
+    claim_of_right_repayment: 3_000
+    ca_claim_of_right_prior_year_tax_decrease: 240
+    state_code: CA
+  output:
+    ca_claim_of_right_eligible: false
+    ca_claim_of_right_credit_applies: false
+    ca_claim_of_right_credit: 0
+    ca_claim_of_right_deduction: 0
+
+- name: Case 4, a joint return counts the spouses' repayments, not a dependent's.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        claim_of_right_repayment: 2_000
+      person2:
+        age: 44
+        claim_of_right_repayment: 1_500
+      person3:
+        age: 20
+        is_tax_unit_dependent: true
+        claim_of_right_repayment: 9_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        ca_claim_of_right_credit_applies: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+  output:
+    ca_claim_of_right_eligible: true
+    ca_claim_of_right_deduction: 3_500
+
+- name: Case 5, neither outside California.
+  period: 2025
+  input:
+    claim_of_right_repayment: 10_000
+    ca_claim_of_right_prior_year_tax_decrease: 700
+    state_code: NV
+  output:
+    ca_claim_of_right_eligible: false
+    ca_claim_of_right_credit: 0
+    ca_claim_of_right_deduction: 0

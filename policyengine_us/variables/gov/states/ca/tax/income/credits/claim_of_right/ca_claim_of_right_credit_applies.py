@@ -40,7 +40,6 @@ class ca_claim_of_right_credit_applies(Variable):
         tax_if_deduction = tax_unit(
             "ca_income_tax_if_claiming_claim_of_right_deduction", period
         )
-        # Ties go to the deduction; the tolerance keeps floating-point noise
-        # from deciding a tie.
-        TOLERANCE = 0.01
-        return eligible & (tax_if_credit < tax_if_deduction - TOLERANCE)
+        # Ties go to the deduction. Comparing to the cent keeps floating-point
+        # noise from deciding a tie.
+        return eligible & (np.round(tax_if_credit, 2) < np.round(tax_if_deduction, 2))

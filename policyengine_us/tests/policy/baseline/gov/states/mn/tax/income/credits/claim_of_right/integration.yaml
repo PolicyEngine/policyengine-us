@@ -1,0 +1,180 @@
+# Minnesota claim of right repayments, end to end (Minn. Stat. 290.07,
+# subdivision 4; Minn. R. 8007.0300; 2025 Schedule M1REF, line 11, and
+# Schedule M1SA, line 24). Minnesota compares its own deduction and credit
+# whichever method the federal return uses.
+#
+# 2025 values for a single filer: rates of 5.35% to $32,570 and 6.8% to
+# $106,990; a $14,950 standard deduction.
+#
+# Cases 1 to 3: wages of $100,000, $20,000 of interest deducted and a $10,000
+# repayment. With Minnesota's deduction, itemized deductions are $30,000,
+# taxable income $70,000 and tax 5.35% x 32,570 + 6.8% x 37,430 = 4,287.735.
+# Without it, itemized deductions are $20,000, taxable income $80,000 and tax
+# 4,967.735. The deduction saves 680.
+- name: Case 1, the deduction when it saves more than the prior-year decrease.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 100_000
+        claim_of_right_repayment: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        interest_deduction: 20_000
+        mn_claim_of_right_prior_year_tax_decrease: 100
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    claim_of_right_credit_applies: false
+    mn_claim_of_right_credit_applies: false
+    mn_claim_of_right_deduction: 10_000
+    mn_itemized_deductions: 30_000
+    mn_taxable_income: 70_000
+    mn_basic_tax: 4_287.735
+    mn_claim_of_right_credit: 0
+
+- name: Case 2, the credit when the federal return deducts the repayment.
+  # A prior-year Minnesota decrease of $1,000 is worth more than the $680 the
+  # deduction saves; Minnesota then leaves out the federal deduction.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 100_000
+        claim_of_right_repayment: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        interest_deduction: 20_000
+        mn_claim_of_right_prior_year_tax_decrease: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    claim_of_right_credit_applies: false
+    claim_of_right_deduction: 10_000
+    mn_claim_of_right_credit_applies: true
+    mn_claim_of_right_deduction: 0
+    mn_itemized_deductions: 20_000
+    mn_taxable_income: 80_000
+    mn_basic_tax: 4_967.735
+    mn_claim_of_right_credit: 1_000
+
+- name: Case 3, the deduction when the federal return takes the section 1341 credit.
+  # A prior-year federal decrease of $4,000 beats the federal deduction,
+  # which saves 22% x 10,000 = 2,200.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 100_000
+        claim_of_right_repayment: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        interest_deduction: 20_000
+        claim_of_right_prior_year_tax_decrease: 4_000
+        mn_claim_of_right_prior_year_tax_decrease: 100
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    claim_of_right_credit_applies: true
+    claim_of_right_deduction: 0
+    mn_claim_of_right_credit_applies: false
+    mn_claim_of_right_deduction: 10_000
+    mn_itemized_deductions: 30_000
+    mn_taxable_income: 70_000
+
+# Cases 4 and 5: wages of $39,950, $9,950 of interest and a $10,000
+# repayment. With Minnesota's deduction, itemized deductions of $19,950 beat
+# the standard deduction: taxable income 20,000, tax 5.35% x 20,000 =
+# 1,070.00. Without it, the $9,950 of interest is below the standard
+# deduction: taxable income 25,000, tax 1,337.50. The deduction saves 267.50.
+- name: Case 4, equal tax keeps the deduction (Minn. R. 8007.0300, subpart 2).
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 39_950
+        claim_of_right_repayment: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        interest_deduction: 9_950
+        mn_claim_of_right_prior_year_tax_decrease: 267.5
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_claim_of_right_credit_applies: false
+    mn_itemizing: true
+    mn_taxable_income: 20_000
+    mn_basic_tax: 1_070
+
+- name: Case 5, one cent more of prior-year decrease switches to the credit and the standard deduction.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 39_950
+        claim_of_right_repayment: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        interest_deduction: 9_950
+        mn_claim_of_right_prior_year_tax_decrease: 267.51
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_claim_of_right_credit_applies: true
+    mn_itemizing: false
+    mn_taxable_income: 25_000
+    mn_basic_tax: 1_337.5
+    mn_claim_of_right_credit: 267.51
+
+- name: Case 6, a decrease above the year's tax is refunded.
+  # Wages of $20,000: the $5,000 repayment is below the standard deduction,
+  # so deducting it saves nothing. Taxable income is 5,050 and tax 5.35% x
+  # 5,050 = 270.175, less the $600 decrease.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+        claim_of_right_repayment: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        mn_claim_of_right_prior_year_tax_decrease: 600
+        mn_child_and_working_families_credits: 0
+        mn_renters_credit: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    mn_claim_of_right_credit_applies: true
+    mn_basic_tax: 270.175
+    mn_claim_of_right_credit: 600
+    mn_income_tax: -329.825
