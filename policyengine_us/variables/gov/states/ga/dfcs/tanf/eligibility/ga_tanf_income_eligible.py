@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
-    normalize_monthly_income,
     round_net_income,
+    truncate_monthly_amount,
 )
 
 
@@ -25,7 +25,7 @@ class ga_tanf_income_eligible(Variable):
         # tests. For an enrolled family, child support up to the Gap is
         # excluded and the amount above the Gap counts in both tests.
         child_support = spm_unit("ga_tanf_countable_child_support", period)
-        gross_income = normalize_monthly_income(
+        gross_income = truncate_monthly_amount(
             add(
                 spm_unit,
                 period,
