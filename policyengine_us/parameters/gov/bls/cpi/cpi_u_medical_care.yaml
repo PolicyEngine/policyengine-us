@@ -1,6 +1,6 @@
 description: The Bureau of Labor Statistics estimates this medical care component of the Consumer Price Index for All Urban Consumers, averaged over each calendar year.
 values:
-  # BLS: the mean of the published monthly indexes, series CUUR0000SAM
+  # BLS: the mean of the 12 published monthly indexes, series CUUR0000SAM
   # (not seasonally adjusted), rounded to three decimals.
   2015-01-01: 446.752
   2016-01-01: 463.675
@@ -10,6 +10,9 @@ values:
   2020-01-01: 518.875
   2021-01-01: 525.276
   2022-01-01: 546.553
+  # CBO February 2026 forecast, calendar years: actual values (BLS data
+  # released as of December 3, 2025) for 2023 and 2024. CBO's 2023 value
+  # differs from the 12-month BLS mean (549.084) by 0.003.
   2023-01-01: 549.081
   2024-01-01: 563.841
   # BLS published no October 2025 index. Its annual average (M13) uses
