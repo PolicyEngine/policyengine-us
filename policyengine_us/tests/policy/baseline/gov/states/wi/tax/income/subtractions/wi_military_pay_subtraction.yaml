@@ -1,0 +1,112 @@
+# Schedule SB line 18: active-duty armed forces pay (Wis. Stat.
+# 71.05(6)(b)56, 2021+) and, from 2026, National Guard and reserve 37 USC
+# 204(a)(2) basic pay and 206 or 206a inactive-duty training pay (subd. 57m,
+# 2025 Wisconsin Act 205). No dollar cap.
+
+- name: 2026 active-duty member subtracts all $40,000 of basic pay
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        military_service_income: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_military_pay_subtraction: 40_000
+    wi_income_subtractions: 40_000
+
+- name: 2025 Guard member's $6,000 of drill pay is not subtracted
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 50_000
+        military_service_income: 6_000
+        wi_military_reserve_inactive_duty_pay: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_military_pay_subtraction: 0
+
+- name: 2026 Guard member subtracts $6,000 of drill pay
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 50_000
+        military_service_income: 6_000
+        wi_military_reserve_inactive_duty_pay: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_military_pay_subtraction: 6_000
+
+- name: 2025 reservist with active-duty and drill pay subtracts the active-duty part
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 30_000
+        military_service_income: 30_000
+        wi_military_reserve_inactive_duty_pay: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    # 30,000 - 5,000 = 25,000
+    wi_military_pay_subtraction: 25_000
+
+- name: 2026 joint filers each subtract their own pay; a dependent's pay is on the dependent's return
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        military_service_income: 40_000
+      person2:
+        age: 29
+        employment_income: 7_000
+        military_service_income: 7_000
+        wi_military_reserve_inactive_duty_pay: 7_000
+      person3:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 3_000
+        military_service_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: WI
+  output:
+    wi_military_pay_subtraction_person: [40_000, 7_000, 0]
+    # 40,000 + 7,000 = 47,000
+    wi_military_pay_subtraction: 47_000

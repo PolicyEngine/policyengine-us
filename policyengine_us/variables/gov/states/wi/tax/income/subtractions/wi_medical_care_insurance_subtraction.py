@@ -48,13 +48,14 @@ class wi_medical_care_insurance_subtraction(Variable):
         )
         uncapped = max_(0, premiums - deducted_federally)
         # Worksheet 1 line 9 and Worksheet 2 line 6: Form 1 line 5 (federal
-        # adjusted gross income plus additions) less the other Schedule SB
-        # subtractions, floored at zero. NOTE: the statute limits the
-        # subtraction to "wages, salary, tips, unearned income, and net
-        # earnings from a trade or business that are taxable by this state"
-        # (subd. 19.dm, 35.d, 38.d and 42.d), but does not say whether federal
-        # adjustments to income, such as IRA contributions, reduce that
-        # amount. The worksheet nets them, since it starts from Form 1 line 5.
+        # adjusted gross income plus the Schedule I adjustment and additions)
+        # less the other Schedule SB subtractions, floored at zero. NOTE: the
+        # statute limits the subtraction to "wages, salary, tips, unearned
+        # income, and net earnings from a trade or business that are taxable
+        # by this state" (subd. 19.dm, 35.d, 38.d and 42.d), but does not say
+        # whether federal adjustments to income, such as IRA contributions,
+        # reduce that amount. The worksheet nets them, since it starts from
+        # Form 1 line 5.
         # This follows the worksheet because it is the Department of
         # Revenue's published computation of the limit, the one filers use,
         # and the statute's wording does not rule it out.
@@ -69,7 +70,11 @@ class wi_medical_care_insurance_subtraction(Variable):
             0, tax_unit_non_dep_add(tax_unit, period, p.sources) - retirement
         )
         income_before_subtraction = (
-            add(tax_unit, period, ["adjusted_gross_income", "wi_additions"])
+            add(
+                tax_unit,
+                period,
+                ["adjusted_gross_income", "wi_schedule_i_adjustment", "wi_additions"],
+            )
             - other_subtractions
         )
         return min_(uncapped, max_(0, income_before_subtraction))

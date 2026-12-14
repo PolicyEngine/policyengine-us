@@ -143,3 +143,110 @@
         state_code: WI
   output:
     wi_married_couple_credit_potential: 120  # = 0.03 * 4_000
+
+# Wis. Stat. 71.07(6)(am)1m; 2026 Form 1 Schedule 2 lines 3-5: qualified
+# earned income is each spouse's earned income less that spouse's IRA and
+# self-employed retirement plan deductions, disability income exclusion and
+# pay not taxable by Wisconsin, floored at zero.
+- name: 2026 spouse's IRA deduction lowers that spouse's qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+      person2:
+        age: 40
+        employment_income: 12_000
+        traditional_ira_contributions: 6_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    traditional_ira_deduction: [0, 6_000]
+    # Smaller of 50,000 and 12,000 - 6,000 = 6,000; 3% * 6,000 = 180
+    wi_married_couple_credit_potential: 180
+
+- name: 2026 active-duty military pay is not qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 45_000
+        military_service_income: 40_000
+      person2:
+        age: 30
+        employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # Smaller of 45,000 - 40,000 = 5,000 and 30,000; 3% * 5,000 = 150
+    wi_married_couple_credit_potential: 150
+
+- name: 2026 adjustments above earned income floor that spouse at zero
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+      person2:
+        age: 40
+        employment_income: 5_000
+        military_service_income: 5_000
+        traditional_ira_contributions: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # 5,000 - 5,000 - 3,000 < 0, so 0
+    wi_married_couple_credit_potential: 0
+
+- name: 2026 spouse's disability income exclusion lowers that spouse's qualified earned income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 8_000
+      person2:
+        age: 50
+        # $5,000 of disability retirement pay reported as wages.
+        employment_income: 9_000
+        retired_on_total_disability: true
+        total_disability_payments: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # Schedule 2440W: 5,000 less (17,000 - 15,000) = 3,000
+    wi_disability_income_exclusion: 3_000
+    wi_disability_income_exclusion_person: [0, 3_000]
+    # Smaller of 8,000 and 9,000 - 3,000 = 6,000; 3% * 6,000 = 180
+    wi_married_couple_credit_potential: 180

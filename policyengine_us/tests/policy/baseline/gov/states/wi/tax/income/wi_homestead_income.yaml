@@ -1118,3 +1118,80 @@
   output:
     # 15,000 - 1,200 = 13,800.
     wi_homestead_income: 13_800
+
+# Household income starts from Wisconsin adjusted gross income (Wis. Stat.
+# 71.52(6); 2026 Schedule H instructions, line 7): the college savings
+# account subtraction and state income tax refunds are not added back, the
+# Schedule I adjustment is included, and military pay is added back.
+- name: Case 37, a college savings account contribution lowers household income.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 65
+        taxable_pension_income: 20_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1]
+        investment_in_529_plan: 5_280
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    wi_529_plan_deduction: 5_280
+    # 20,000 - 5,280 = 14,720
+    wi_homestead_income: 14_720
+
+- name: Case 38, a state income tax refund in federal income is not household income.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    age: 65
+    state_code: WI
+    taxable_pension_income: 20_000
+    salt_refund_income: 400
+  output:
+    adjusted_gross_income: 20_400
+    # 20,400 - 400 = 20,000
+    wi_homestead_income: 20_000
+
+- name: Case 39, the Schedule I dependent care adjustment is household income.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        # $20,000 of wages less the $7,500 federal exclusion.
+        employment_income: 12_500
+    tax_units:
+      tax_unit:
+        members: [person1]
+        dependent_care_assistance_exclusion: 7_500
+        cdcc_treated_as_unmarried: false
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    # 7,500 - 5,000 = 2,500
+    wi_schedule_i_adjustment: 2_500
+    # 12,500 + 2,500 = 15,000
+    wi_homestead_income: 15_000
+
+- name: Case 40, subtracted active-duty military pay stays in household income.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    age: 40
+    state_code: WI
+    employment_income: 18_000
+    military_service_income: 18_000
+  output:
+    wi_military_pay_subtraction: 18_000
+    wi_agi: 0
+    # Compensation for service in the armed forces is added back.
+    wi_homestead_income: 18_000
