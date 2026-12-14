@@ -256,7 +256,7 @@
     # Gross: $400 + $400 = $800 > $784 fails
     ga_tanf_income_eligible: false
 
-- name: A recipient's child support is collected by the state and stays out of both tests.
+- name: A recipient's child support above the Gap counts in both tests.
   period: 2025-01
   input:
     people:
@@ -277,9 +277,12 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Gross: $400 <= $784 passes
-    # Net: $400 - $250 = $150 < $424 passes
-    ga_tanf_income_eligible: true
+    # Family size 3: GIC = $784, SON = $424, family maximum = $280
+    # Net countable income: $400 - $250 = $150
+    # Gap: max($424 - $280 - $150, 0) = $0, so all $400 of child support counts
+    # Gross: $400 + $400 = $800 > $784 fails
+    # Net: $150 + $400 = $550 >= $424 fails
+    ga_tanf_income_eligible: false
 
 - name: Investment interest alone does not count in either test.
   period: 2025-01

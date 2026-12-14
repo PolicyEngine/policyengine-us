@@ -1,0 +1,94 @@
+# Georgia DFCS TANF Policy Manual, Section 1205 (Assistance Units), and
+# Manual Transmittal 72 (House Bill 129, effective July 1, 2023)
+
+- name: Case 1, the unborn child of a pregnant member is in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # The parent is in the unit, so her one unborn child counts.
+    ga_tanf_unborn_children_in_unit: 1
+
+- name: Case 2, the unborn child of a pregnant head of household outside the unit is in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # The parent fails the citizenship rule and is outside the unit.
+    ga_tanf_is_assistance_unit_member: [false, true]
+    # Section 1205 leaves out the unborn child of an ineligible pregnant
+    # person only when she is not the head of household. The parent is the
+    # tax unit head, so her unborn child counts.
+    ga_tanf_unborn_children_in_unit: 1
+
+- name: Case 3, the unborn child of a pregnant dependent outside the unit is not in the unit.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 17
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 10
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The pregnant 17-year-old fails the citizenship rule and is outside
+    # the unit.
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+    # She is a tax dependent, not the tax unit head or spouse, so her
+    # unborn child is left out.
+    ga_tanf_unborn_children_in_unit: 0
+
+- name: Case 4, an unborn child does not count before July 2023.
+  period: 2023-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+      person2:
+        age: 6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # House Bill 129 took effect for TANF on July 1, 2023.
+    ga_tanf_unborn_children_in_unit: 0

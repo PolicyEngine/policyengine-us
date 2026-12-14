@@ -141,3 +141,123 @@
   output:
     # MIN(356 - 200, 235) = 156
     ga_tanf: 156
+
+- name: An enrolled family with child support equal to the Gap keeps the family maximum.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 1_728  # $144/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: SON = $424, family maximum = $280
+    # Gap: 424 - 280 - 0 net income = 144
+    # Budgeted child support: max(144 - 144, 0) = 0
+    # MIN(424 - 0, 280) = MIN(424, 280) = 280
+    ga_tanf: 280
+
+- name: An enrolled family whose budgeted child support reaches the standard of need is ineligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 6_816  # $568/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424, family maximum = $280
+    # Gap: 424 - 280 - 0 net income = 144
+    # Budgeted child support: 568 - 144 = 424
+    # Gross: 424 <= 784 passes
+    # Net: 424 is not below the standard of need (424), so the family is
+    # ineligible and the grant is 0
+    ga_tanf_eligible: false
+    ga_tanf: 0
+
+- name: From February 2025 the surplus income of a pregnant woman's spouse with no dependent children reduces the grant.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 28
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_cash_assets: 500
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1205: the husband has no dependent children in the unit and
+    # is outside it, so the unit is the pregnant woman and her unborn child
+    # Unit size 2: GIC = $659, SON = $356, family maximum = $235
+    # Section 1630: 700 - 250 = 450, less the standard of need for the
+    # husband alone (235) = 215 deemed to the unit
+    # Gross: 215 <= 659 passes
+    # Net: 215 < 356 passes
+    # MIN(356 - 215, 235) = MIN(141, 235) = 141
+    ga_tanf: 141
+
+- name: An applicant's child support received by a parent outside the unit makes the family ineligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 5_400  # $450/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The mother fails the citizenship rule and is outside the unit, so the
+    # unit is the two children
+    # Unit size 2: GIC = $659, SON = $356
+    # Section 1626: the mother has no earnings or unearned income of her
+    # own, so nothing is deemed
+    # Sections 1205 and 1645: the child support she receives for the
+    # children counts in full at application: 450
+    # Gross: 450 <= 659 passes
+    # Net: 450 is not below the standard of need (356), so the family is
+    # ineligible and the grant is 0
+    ga_tanf: 0
