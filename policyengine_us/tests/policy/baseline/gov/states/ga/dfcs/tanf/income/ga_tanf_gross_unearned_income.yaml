@@ -1,0 +1,119 @@
+- name: Military retirement counts as unearned income
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        military_retirement_pay: {2026: 6000}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # $6,000 / 12 = $500 of military retirement counts.
+    # $500 >= $356, so the unit receives $0.
+    ga_tanf_gross_unearned_income: [500, 0]
+    ga_tanf: 0
+
+- name: Active rental management earns the work deduction
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        rental_income: {2026: 3600}
+        ga_tanf_rental_management_hours: {2026-03: 20}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # At 20 hours/week, $3,600 / 12 = $300 is earned.
+    # $300 - $250 = $50 net. The grant is min($356 - $50, $235) = $235.
+    ga_tanf_gross_earned_income: [300, 0]
+    ga_tanf_gross_unearned_income: [0, 0]
+    ga_tanf_countable_income: 50
+    ga_tanf: 235
+
+- name: Explicit TANF aggregate unearned income remains countable
+  period: 2026-03
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_unearned_income: {2026-03: 200}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # The $200 reported unearned total counts in full.
+    # The grant is $356 - $200 = $156.
+    ga_tanf_gross_unearned_income: [200, 0]
+    ga_tanf_countable_income: 200
+    ga_tanf: 156
+
+- name: Rental management below 20 hours leaves income unearned
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        rental_income: {2026: 3_600}
+        ga_tanf_rental_management_hours: {2026-03: 19.99}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # 19.99 is below 20 hours. $3,600 / 12 = $300 counts as unearned.
+    # With no work deduction the grant is $356 - $300 = $56.
+    ga_tanf_gross_earned_income: [0, 0]
+    ga_tanf_gross_unearned_income: [300, 0]
+    ga_tanf: 56
+
+- name: Separately reported investment interest is excluded from a legacy total
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_unearned_income: {2026-03: 250}
+        interest_income: {2026: 600}
+      child:
+        age: {2026: 6}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: GA}
+  output:
+    # $250 includes $600 / 12 = $50 of investment interest.
+    # Count $250 - $50 = $200. The grant is $356 - $200 = $156.
+    ga_tanf_gross_unearned_income: [200, 0]
+    ga_tanf: 156

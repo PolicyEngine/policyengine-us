@@ -16,9 +16,14 @@ class ga_tanf_eligible(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
 
-        # Must meet demographic requirements (minor child OR pregnant woman)
-        # Use federal demographic eligibility directly
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        if not has_input_for_period(
+            spm_unit.simulation, "is_demographic_tanf_eligible", period
+        ):
+            demographic_eligible = spm_unit.any(
+                person("is_ga_tanf_dependent_child", period)
+                | person("is_pregnant", period)
+            )
 
         # Must have at least one citizen or legal immigrant
         # Use federal immigration eligibility

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._spouse_allocation import (
+    spousal_allocation,
+)
 
 
 class ga_tanf_countable_income(Variable):
@@ -7,32 +10,21 @@ class ga_tanf_countable_income(Variable):
     label = "Georgia TANF countable income"
     unit = USD
     definition_period = MONTH
-    reference = (
-        "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
-        "https://pamms.dhs.ga.gov/dfcs/tanf/1615/",
-    )
+    # PDF pages 278-280, 285-286
+    reference = "https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=278"
     defined_for = StateCode.GA
 
     def formula(spm_unit, period, parameters):
-        # PAMMS 1605 Step 8: "Allow all applicable earned income deductions
-        # to the gross countable earned income of each employed individual
-        # to determine the net earned income"
-        # PAMMS 1615: "Deductions are applied in the order listed:
-        # 1. $250 standard work expense, 2. Dependent care"
-
-        # Sum person-level earned income after work expense disregard
-        earned_after_disregard = add(
-            spm_unit, period, ["ga_tanf_earned_income_after_disregard"]
+        person = spm_unit.members
+        earned = person("ga_tanf_earned_income_after_disregard", period)
+        unearned = person("ga_tanf_gross_unearned_income", period)
+        care = spm_unit("ga_tanf_childcare_deduction", period)
+        net_earned = max_(spm_unit.sum(earned) - care, 0)
+        allocation = spousal_allocation(
+            spm_unit, period, parameters, earned, unearned, care
         )
+        net_income = net_earned + spm_unit.sum(unearned) - allocation
 
-        # Apply childcare deduction to earned income only
-        childcare_deduction = spm_unit("ga_tanf_childcare_deduction", period)
-        net_earned = max_(earned_after_disregard - childcare_deduction, 0)
-
-        # PAMMS 1605 Step 9: "Add the unearned income of all individuals
-        # to the net earned income to determine the net countable income"
-        # PAMMS 1605: "Deductions are not allowed to unearned income"
-        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-
-        # Net countable income = net earned + unearned
-        return net_earned + unearned
+        p = parameters(period).gov.states.ga.dfcs.tanf.income
+        net_cents = np.rint(net_income * 100)
+        return where(p.round_net_income, np.floor((net_cents + 50) / 100), net_income)

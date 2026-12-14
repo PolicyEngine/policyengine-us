@@ -297,12 +297,12 @@
   output:
     # Gross Income Ceiling for 3: $784.4 (185% × $424)
     # 750 < 784.4, passes gross income test
-    # Work expense: $250
-    # Countable earned: 750 - 250 = 500
-    ga_tanf_countable_income: 500
+    # $750 >= $424, so the applicant fails the trial budget.
+    # The $250 work deduction is unavailable. The final budget stops here.
+    ga_tanf_passes_trial_budget: false
+    ga_tanf_earned_income_after_disregard: [750, 0, 0]
     ga_tanf_standard_of_need: 424
     ga_tanf_income_eligible: false
-    # Passes GIC (750 < 784) but fails net test: countable (500) >= SON (424)
     ga_tanf_resources_eligible: true
     ga_tanf_eligible: false
     ga_tanf_family_maximum: 280
@@ -411,6 +411,7 @@
       spm_unit:
         members: [person1, person2, person3]
         spm_unit_cash_assets: 600
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]
@@ -442,6 +443,7 @@
       spm_unit:
         members: [person1, person2, person3]
         spm_unit_cash_assets: 600
+        is_tanf_enrolled: true
     households:
       household:
         members: [person1, person2, person3]

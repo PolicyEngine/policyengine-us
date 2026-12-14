@@ -1,0 +1,13 @@
+description: Georgia TANF rounds net countable income to the nearest dollar, with 50 cents rounded up, when this is true.
+
+values:
+  0001-01-01: false
+  2023-05-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Georgia TANF rounds net countable income to whole dollars
+  reference:
+    - title: Georgia DFCS TANF Policy Manual, Section 1605, Basic Budgeting
+      href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=278
