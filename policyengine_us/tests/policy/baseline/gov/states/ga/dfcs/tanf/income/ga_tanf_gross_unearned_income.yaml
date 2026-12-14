@@ -37,7 +37,7 @@
   output:
     ga_tanf_gross_unearned_income: 0
 
-- name: Case 5, workers' compensation defaults to unearned when job status is unknown.
+- name: Case 5, workers' compensation counts as unearned income.
   period: 2025-01
   input:
     state_code: GA
@@ -45,3 +45,27 @@
   output:
     ga_tanf_gross_earned_income: 0
     ga_tanf_gross_unearned_income: 600
+
+- name: Case 6, workers' compensation stays unearned when a parent also receives wages.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        workers_compensation: 3_600
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [100, 0]
+    ga_tanf_gross_unearned_income: [300, 0]
+    ga_tanf_countable_income: 300  # The $250 work deduction absorbs the $100 in wages.
+    ga_tanf: 56  # $356 - $300

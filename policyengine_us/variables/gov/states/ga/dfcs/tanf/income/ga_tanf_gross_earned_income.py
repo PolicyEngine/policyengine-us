@@ -42,9 +42,5 @@ class ga_tanf_gross_earned_income(Variable):
         )
         under_student_age = person("monthly_age", period) < p.student
         student_child = is_dependent & is_student & under_student_age
-        wages = person("tanf_gross_earned_income", period)
-        # Chart 1530.1 treats compensation during continued employment
-        # separately from the student wage exclusion.
-        returning = person("ga_tanf_retains_job_and_expects_to_return", period)
-        compensation = person("workers_compensation", period)
-        return where(student_child, 0, wages) + where(returning, compensation, 0)
+        earned = person("tanf_gross_earned_income", period)
+        return where(student_child, 0, earned)
