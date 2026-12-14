@@ -28,20 +28,19 @@ class co_ccap_full_time_daily_rate(Variable):
         # county nor a county FIPS code gets Adams County, which county's
         # formula assigns as Colorado's first county, unless other
         # households in the simulation report a county; then it gets
-        # UNKNOWN, and so Denver's rates. The tables' county
-        # breakdown fills them with every county in the country at zero, so
-        # their keys can't tell Colorado's counties apart; the state suffix
-        # in each county's name does.
+        # UNKNOWN, and so Denver's rates. The tables list Colorado's 64
+        # counties only, so any other county would fail the lookup; the state
+        # suffix in each county's name picks out the ones they hold.
         in_colorado = np.char.endswith(county.astype(str), "_CO")
         county = np.where(in_colorado, county, "DENVER_COUNTY_CO")
         tier = person("co_ccap_quality_tier", period)
-        center = p.licensed_center[county][person("co_ccap_center_age_band", period)][
-            tier
+        center = p.licensed_center[person("co_ccap_center_age_band", period)][tier][
+            county
         ]
-        home = p.licensed_home[county][person("co_ccap_home_age_band", period)][tier]
-        qualified_exempt = p.qualified_exempt[county][
+        home = p.licensed_home[person("co_ccap_home_age_band", period)][tier][county]
+        qualified_exempt = p.qualified_exempt[
             person("co_ccap_qualified_exempt_age_band", period)
-        ]
+        ][county]
         provider_type = person("co_ccap_provider_type", period)
         return select(
             [

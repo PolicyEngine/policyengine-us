@@ -103,8 +103,28 @@ TIER_RATINGS = {"TIER_1_2": 0, "TIER_3": 3, "TIER_4_5": 5}
 
 
 def table(name):
+    """A rate table keyed county first: county, band[, tier], date. The files
+    put the county last (band[, tier], county, date), so their breakdown
+    covers only the band and tier and Core doesn't fill the table out with
+    every county in the country."""
     tree = yaml.safe_load((RATES / f"{name}.yaml").read_text())
-    return {key: value for key, value in tree.items() if key.endswith("_CO")}
+    by_county = {}
+
+    def walk(node, path):
+        for key, value in node.items():
+            if isinstance(key, str) and key.endswith("_CO"):
+                cell = by_county.setdefault(key, {})
+                for step in path[:-1]:
+                    cell = cell.setdefault(step, {})
+                if path:
+                    cell[path[-1]] = value
+                else:
+                    by_county[key] = value
+            elif isinstance(value, dict):
+                walk(value, path + [key])
+
+    walk({k: v for k, v in tree.items() if k not in ("description", "metadata")}, [])
+    return by_county
 
 
 CENTER_RATES = table("licensed_center")
@@ -698,8 +718,8 @@ def test_a_lower_county_rate_moves_the_payment_cut_onto_the_provider():
     # The dataset reports the $1,518 the family paid, and the child's charges
     # stay at the $14,000 price the program reads.
     rate = (
-        "gov.states.co.ccap.rates.licensed_center.ADAMS_COUNTY_CO"
-        ".MONTHS_36_TO_YEARS_6.TIER_1_2"
+        "gov.states.co.ccap.rates.licensed_center.MONTHS_36_TO_YEARS_6"
+        ".TIER_1_2.ADAMS_COUNTY_CO"
     )
     reform = Reform.from_dict({rate: {"2026-01-01.2026-12-31": 40}}, country_id="us")
     household = Simulation(situation=full_time_family(14_000), reform=reform)
