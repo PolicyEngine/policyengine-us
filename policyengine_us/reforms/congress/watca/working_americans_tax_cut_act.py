@@ -125,15 +125,7 @@ def create_watca() -> Reform:
         unit = USD
 
         def formula(tax_unit, period, parameters):
-            standard_tax = add(
-                tax_unit,
-                period,
-                [
-                    "income_tax_main_rates",
-                    "capital_gains_tax",
-                    "alternative_minimum_tax",
-                ],
-            )
+            standard_tax = tax_unit("income_tax_before_surtax", period)
             alternative_max = tax_unit("watca_alternative_max_tax", period)
             eligible = tax_unit("watca_alternative_tax_eligible", period)
             # The alternative max tax cap is not separately gated by

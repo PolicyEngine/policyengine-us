@@ -1,0 +1,97 @@
+# Md. Code, Lab. & Empl. §§ 8-801(b)(2), 8-803(d), and 8-804(b)(2).
+
+# $200 - max($0, $50 - $50) = $200.
+- name: Weekly earnings at the disregard leave the full benefit
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 200
+    md_ui_gross_weekly_earnings: 50
+  output:
+    md_ui_weekly_payable: 200
+
+# $200 - ($60 - $50) = $190. The guide uses $60 gross earnings to
+# illustrate reporting and explains the $50 disregard on the same page.
+# https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=15
+- name: Weekly earnings above the disregard reduce benefits dollar for dollar
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 200
+    md_ui_gross_weekly_earnings: 60
+  output:
+    md_ui_weekly_payable: 190
+
+# $200 - ($50.01 - $50) = $199.99, rounded down to $199.
+- name: A one-cent deduction rounds the remaining benefit down
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 200
+    md_ui_gross_weekly_earnings: 50.01
+  output:
+    md_ui_weekly_payable: 199
+
+# $207.99 < $200 + $8. Round $208 - ($207.99 - $50) down to $50.
+- name: Earnings just below the benefit including the allowance remain payable
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 200
+    md_ui_dependent_allowance: 8
+    md_ui_gross_weekly_earnings: 207.99
+  output:
+    md_ui_weekly_payable: 50
+
+# $208 = $200 + $8, so no benefit is payable under § 8-801(b)(2).
+- name: Earnings equal to the benefit including the allowance bar payment
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 200
+    md_ui_dependent_allowance: 8
+    md_ui_gross_weekly_earnings: 208
+  output:
+    md_ui_weekly_payable: 0
+
+# Maryland Labor's Study on System Reforms gives a $300 WBA and $320 gross
+# earnings example. $320 >= $300, so payment is $0 despite the $50 disregard.
+# https://dlslibrary.state.md.us/publications/Exec/MDL/SB817Ch45HB907Ch46%28%28c%29%282%29%29%282021%29_2021.pdf#page=29
+- name: Maryland Labor example with earnings above the weekly amount
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 300
+    md_ui_gross_weekly_earnings: 320
+  output:
+    md_ui_weekly_payable: 0
+
+# $75.10 < $200. Exclude $5.10 of election pay, then $200 - ($70 - $50) = $180.
+- name: Election judge pay is excluded from the reduction
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 200
+    md_ui_gross_weekly_earnings: 75.10
+    md_ui_election_judge_weekly_earnings: 5.10
+  output:
+    md_ui_weekly_payable: 180
+
+# $200 = $200, so no benefit is payable even though $150 is election judge pay.
+- name: Election judge pay counts in the gross earnings eligibility test
+  period: 2026
+  input:
+    state_code: MD
+    md_ui_monetarily_eligible: true
+    md_ui_weekly_benefit_amount: 200
+    md_ui_gross_weekly_earnings: 200
+    md_ui_election_judge_weekly_earnings: 150
+  output:
+    md_ui_weekly_payable: 0

@@ -1,5 +1,5 @@
 """Regression checks for the opt-in Medicaid LTSS financial-threshold screen:
-batch 6 long-term care insurance axis and review rounds 44-47.
+batch 6 long-term care insurance axis and review rounds 32-72.
 
 Moved verbatim from test_medicaid_ltss_financial_invariants.py, which had grown
 to over an hour in one file, longer than a CI shard can safely run.
@@ -3905,10 +3905,10 @@ def test_batch6_round47_regressions():
         [95_000.0, 50_000.0], abs=0.01
     )
     assert bool(sim_6.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
-    # R49 P2 #2a: Clearing cents award to -1 restores statutory $32,534.22 (not $0) alongside unrelated dollar override.
+    # R49 P2 #2a: Clearing cents award to -1 restores the published federal $32,532 minimum (not $0) alongside unrelated dollar override.
     sim_6.set_input("medicaid_ltss_csra_cents", PERIOD, [-1, -1])
     assert list(sim_6.calculate("medicaid_ltss_csra", PERIOD)) == pytest.approx(
-        [32_534.22, 50_000.0], abs=0.01
+        [32_532, 50_000.0], abs=0.01
     )
     del child_6, sim_6
     gc.collect()
@@ -5964,11 +5964,25 @@ def test_batch6_round47_regressions():
             },
             "medicaid_ltss_csra": {"2026-03": np.array([50_000.0, 0.0])},
         },
+        # Reuse a simulation that already has two people and two of every
+        # group, so the builder updates it at the same size. Since
+        # policyengine-core#611, Core's simulation builder refuses to change
+        # the number of people or groups in a simulation it is given that
+        # already holds inputs.
         simulation=Simulation(
             situation={
-                "people": {"x": {"is_ssi_aged_blind_disabled": {YEAR: True}}},
-                "marital_units": {"mx": {"members": ["x"]}},
-                "households": {"hx": {"members": ["x"], "state_code": {YEAR: "KY"}}},
+                "people": {
+                    "x": {"is_ssi_aged_blind_disabled": {YEAR: True}},
+                    "y": {"is_ssi_aged_blind_disabled": {YEAR: True}},
+                },
+                "tax_units": {"tx": {"members": ["x"]}, "ty": {"members": ["y"]}},
+                "families": {"fx": {"members": ["x"]}, "fy": {"members": ["y"]}},
+                "spm_units": {"sx": {"members": ["x"]}, "sy": {"members": ["y"]}},
+                "marital_units": {"mx": {"members": ["x"]}, "my": {"members": ["y"]}},
+                "households": {
+                    "hx": {"members": ["x"], "state_code": {YEAR: "KY"}},
+                    "hy": {"members": ["y"], "state_code": {YEAR: "KY"}},
+                },
             }
         ),
     )
@@ -6052,7 +6066,7 @@ def test_batch6_round47_regressions():
     )
     assert list(
         _saf61.get_holder("medicaid_ltss_csra").get_array("2026-03")
-    ) == pytest.approx([32_534.22, 100_000.0], abs=0.02)
+    ) == pytest.approx([32_532, 100_000.0], abs=0.02)
     _sva61 = Simulation(
         situation={
             "people": {"p0": {"is_ssi_aged_blind_disabled": {YEAR: True}}},
