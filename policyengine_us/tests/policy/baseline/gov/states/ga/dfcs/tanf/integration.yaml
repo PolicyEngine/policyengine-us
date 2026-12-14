@@ -897,7 +897,7 @@
     # MIN(356 - 0, 235) = 235
     ga_tanf: 235
 
-- name: Case 25b, a pregnant applicant who fails the citizenship rule and has no children is ineligible.
+- name: Case 25b, a pregnant applicant who fails the citizenship rule and has no children is eligible as a unit of her unborn child.
   period: 2025-01
   input:
     people:
@@ -910,8 +910,20 @@
         members: [person1]
         state_code: GA
   output:
-    # O.C.G.A. 49-4-184(a)(1): with no minor child, the family is eligible
-    # only through the pregnant woman, and she is outside the unit
+    # Section 1205: she fails the citizenship rule and is outside the unit;
+    # her unborn child stays in the unit because she is the head of
+    # household, so the unit is the unborn child alone
     ga_tanf_is_assistance_unit_member: [false]
-    ga_tanf_eligible: false
-    ga_tanf: 0
+    ga_tanf_unborn_children_in_unit: 1
+    ga_tanf_assistance_unit_size: 1
+    # Section 1626: she has no income, so nothing is deemed
+    ga_tanf_deemed_income: 0
+    ga_tanf_countable_income: 0
+    ga_tanf_standard_of_need: 235
+    # Gross: 0 <= 435
+    # Net: 0 < Standard of Need (235)
+    ga_tanf_income_eligible: true
+    ga_tanf_eligible: true
+    ga_tanf_family_maximum: 155
+    # MIN(235 - 0, 155) = 155
+    ga_tanf: 155

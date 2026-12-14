@@ -1,5 +1,6 @@
 # Georgia DFCS TANF Policy Manual, Section 1205 (Assistance Units), and
-# Manual Transmittal 72 (House Bill 129, effective July 1, 2023)
+# Manual Transmittals 72 (House Bill 129, effective July 1, 2023) and 79
+# (spouse of a pregnant woman, effective February 2025)
 
 - name: Case 1, parent and two children.
   period: 2025-01
@@ -129,4 +130,26 @@
     # The pregnant 17-year-old fails the citizenship rule and is not the
     # head of household, so neither she nor her unborn child is in the unit.
     # Parent (1) + child (1) = 2
+    ga_tanf_assistance_unit_size: 2
+
+- name: Case 7, from February 2025 the spouse of a pregnant woman with no dependent children is not counted.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1205 leaves the husband out of the unit because he has no
+    # dependent children in it.
+    # Pregnant woman (1) + unborn child (1) = 2
     ga_tanf_assistance_unit_size: 2

@@ -1,5 +1,5 @@
-# Georgia DFCS TANF Policy Manual, Section 1626 (Budgeting the Income of an
-# Ineligible Parent)
+# Georgia DFCS TANF Policy Manual, Sections 1626 (Budgeting the Income of an
+# Ineligible Parent) and 1630 (Budgeting the Income of an Ineligible Spouse)
 
 - name: Case 1, surplus of a single ineligible parent.
   period: 2025-01
@@ -108,3 +108,27 @@
         state_code: GA
   output:
     ga_tanf_deemed_income: 0
+
+- name: Case 6, surplus of the spouse of a pregnant woman with no dependent children.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 8_400  # $700/month
+      person2:
+        age: 28
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1205 leaves the husband out of the unit from February 2025,
+    # and Section 1630 budgets his income. The unborn child is in the unit,
+    # so the standard of need covers the husband alone.
+    # 700 - 250 = 450, less the standard of need for one (235) = 215
+    ga_tanf_deemed_income: 215

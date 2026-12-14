@@ -175,3 +175,88 @@
     # Gap: $424 - $280 - $0 = $144
     # Counted: max($100 - $144, 0) = max(-$44, 0) = $0
     ga_tanf_countable_child_support: 0
+
+- name: Case 8, child support received by a parent outside the unit counts.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 5_400  # $450/month
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The mother fails the citizenship rule and is outside the unit.
+    ga_tanf_is_assistance_unit_member: [false, true, true]
+    # Sections 1205 and 1645: the child support is paid for the children in
+    # the unit, so it counts although their mother receives it. The family
+    # is an applicant, so all $450 counts.
+    ga_tanf_countable_child_support: 450
+
+- name: Case 9, child support entered on a child outside the unit does not count.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 10
+        receives_ssi: true
+        child_support_received: 5_400  # $450/month
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The 10-year-old receives SSI and is outside the unit.
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+    # Section 1205: the income of a child outside the unit is not
+    # considered, so the child's $450 stays out.
+    ga_tanf_countable_child_support: 0
+
+- name: Case 10, an enrolled family's Gap leaves out the unborn child.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        child_support_received: 2_400  # $200/month
+      person2:
+        age: 6
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Mother (1) + children (2) + unborn child (1) = 4
+    ga_tanf_assistance_unit_size: 4
+    # Section 1645: the unborn child is left out of the unit size for the
+    # Gap, so the Gap uses a unit of 3: SON = $424, family maximum = $280
+    # Net countable income: $0
+    # Gap: $424 - $280 - $0 = $144
+    # Counted: max($200 - $144, 0) = $56
+    ga_tanf_countable_child_support: 56

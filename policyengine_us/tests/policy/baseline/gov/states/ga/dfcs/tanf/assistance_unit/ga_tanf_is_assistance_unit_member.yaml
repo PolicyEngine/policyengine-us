@@ -1,4 +1,5 @@
-# Georgia DFCS TANF Policy Manual, Sections 1205 (Assistance Units) and 1305 (Age)
+# Georgia DFCS TANF Policy Manual, Sections 1205 (Assistance Units) and 1305 (Age),
+# and Manual Transmittal 79 (spouse of a pregnant woman, effective February 2025)
 
 - name: Case 1, a child who receives SSI is outside the unit.
   period: 2025-01
@@ -100,4 +101,73 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
+    ga_tanf_is_assistance_unit_member: [true, true, true]
+
+- name: Case 6, the spouse of a pregnant woman with no dependent children is in the unit until February 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # The two adults are the tax unit head and spouse, so they share a
+    # marital unit. Manual Transmittal 79 added the spouse rule to Section
+    # 1205 effective February 2025: the husband is in the unit in January
+    # and outside it from February.
+    ga_tanf_is_assistance_unit_member:
+      2025-01: [true, true]
+      2025-02: [false, true]
+
+- name: Case 7, from February 2025 the spouse of a pregnant woman with no dependent children is outside the unit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+        is_pregnant: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Section 1205: the husband has no dependent child in the unit, so he
+    # is left out. The pregnant woman stays in.
+    ga_tanf_is_assistance_unit_member: [false, true]
+
+- name: Case 8, the spouse of a pregnant woman stays in the unit when a dependent child is in it.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+        is_pregnant: true
+      person3:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1205 leaves the spouse out only when he has no dependent
+    # children in the unit. The 5-year-old is a dependent child in the unit.
     ga_tanf_is_assistance_unit_member: [true, true, true]
