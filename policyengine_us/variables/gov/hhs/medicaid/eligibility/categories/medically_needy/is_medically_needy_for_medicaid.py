@@ -30,10 +30,14 @@ class is_medically_needy_for_medicaid(Variable):
     def formula(person, period, parameters):
         in_category = person("is_in_medicaid_medically_needy_category", period)
         is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
-        personal_income = person("ssi_countable_income", period)
+        # SSI countable income, with the interest and dividends SSI excludes
+        # where the state counts them.
+        personal_income = person(
+            "medicaid_medically_needy_ssi_countable_income_monthly", period
+        )
         medical_expenses = person("medicaid_medically_needy_medical_expenses", period)
         # A child's resources include the excess of ineligible parents'
-        # resources (20 CFR 416.1202(b)), as ssi_countable_income already
+        # resources (20 CFR 416.1202(b)), as SSI countable income already
         # includes their deemed income. SSI's allocation gates apply: a child
         # whose own resources exceed the SSI individual limit, or who fails
         # SSI's immigration test, is deemed nothing.

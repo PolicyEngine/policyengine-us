@@ -295,12 +295,18 @@ def test_simulation_reform_leaves_earlier_years():
         },
     }
     before = RANGE_START_YEAR - 1
-    tip_deduction_before = {TIP_DEDUCTION_SWITCH: {f"year:{before}:1": True}}
-    baseline = Simulation(situation=situation, reform=tip_deduction_before)
+    # Enable the deductions during the historical years that exercise the caps.
+    deduction_switches = {
+        TIP_DEDUCTION_SWITCH: {f"year:{before}:1": True},
+        "gov.irs.deductions.auto_loan_interest.in_effect": {
+            f"{EARLY_SCALAR_YEAR - 1}-01-01.{EARLY_SCALAR_YEAR + 1}-12-31": True
+        },
+    }
+    baseline = Simulation(situation=situation, reform=deduction_switches)
     reformed_simulation = Simulation(
         situation=situation,
         reform={
-            **tip_deduction_before,
+            **deduction_switches,
             RANGE_PARAMETER: {f"{RANGE_START_YEAR}-01-01.2100-12-31": RANGE_VALUE},
             EARLY_SCALAR: {f"year:{EARLY_SCALAR_YEAR}:1": EARLY_SCALAR_VALUE},
         },
@@ -334,6 +340,27 @@ def test_simulation_reform_leaves_earlier_years():
         auto_loan_deduction(reformed_simulation, EARLY_SCALAR_YEAR)
         == EARLY_SCALAR_VALUE
     )
+
+
+def test_auto_loan_interest_with_cap_removed_after_expiry():
+    simulation = Simulation(
+        situation={
+            "people": {
+                "filer": {
+                    "age": {2029: 40},
+                    "employment_income": {2029: 65_000},
+                    "qualified_passenger_vehicle_loan_interest_person": {
+                        2029: AUTO_LOAN_INTEREST
+                    },
+                },
+            },
+        },
+        reform=Reform.from_dict(
+            {"gov.irs.deductions.auto_loan_interest.cap": {"2029-01-01": None}},
+            country_id="us",
+        ),
+    )
+    assert simulation.calculate("auto_loan_interest_deduction", 2029)[0] == 0
 
 
 def test_structural_reform_detected_at_start_instant_before_2024():

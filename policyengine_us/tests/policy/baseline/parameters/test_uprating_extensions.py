@@ -68,11 +68,6 @@ def test_all_uprating_factors_extend_to_2100():
         ("CPI-U", parameters.gov.bls.cpi.cpi_u, "-02-01"),
         ("Chained CPI-U", parameters.gov.bls.cpi.c_cpi_u, "-02-01"),
         ("CPI-W", parameters.gov.bls.cpi.cpi_w, "-02-01"),
-        (
-            "CMS Medicare spending per enrollee",
-            parameters.calibration.gov.hhs.medicare.per_capita_cost,
-            "-01-01",
-        ),
     ]
 
     for name, param, date_suffix in uprating_params:
@@ -232,16 +227,58 @@ def test_cms_direct_purchase_premium_per_enrollee_glides_to_long_range_growth():
     assert parameter("2150-01-01") == parameter("2100-01-01")
 
 
-def test_medicare_part_b_premium_holds_last_projected_growth_rate():
+def test_medicare_part_b_premium_glides_to_long_range_part_b_growth():
     """Reported Part B premium inputs keep growing after the Trustees' 2035
-    projection, at the 2034-2035 growth rate."""
+    projection, gliding from the 2034-2035 growth rate to the Trustees'
+    long-range growth in Part B spending per enrollee: Part B cost growth of
+    3.8% in 2050 and 2100, compounded with a -0.1% demographic mix."""
     parameter = PARAMETERS.calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
-    last_growth = parameter("2035-01-01") / parameter("2034-01-01")
+    last_growth = parameter("2035-01-01") / parameter("2034-01-01") - 1
+    long_range = 1.038 * 0.999 - 1
+
+    def growth(year):
+        return parameter(f"{year}-01-01") / parameter(f"{year - 1}-01-01") - 1
 
     assert parameter("2035-01-01") == 360.6
-    for year in [2036, 2037, 2050, 2100]:
-        growth = parameter(f"{year}-01-01") / parameter(f"{year - 1}-01-01")
-        assert growth == pytest.approx(last_growth, rel=1e-12)
+    assert last_growth == pytest.approx(360.6 / 338.5 - 1, rel=1e-12)
+    # 2036 is one fifteenth of the way from the 2035 rate to 3.6962% in 2050:
+    # 0.0652880 + (0.036962 - 0.0652880) / 15 = 0.0633996, so 2036 is
+    # 360.6 * 1.0633996 = 383.46 (hand computed).
+    assert growth(2036) == pytest.approx(
+        last_growth + (long_range - last_growth) / 15, rel=1e-12
+    )
+    assert parameter("2036-01-01") == pytest.approx(383.46, abs=0.01)
+    for year in [2050, 2051, 2075, 2100]:
+        assert growth(year) == pytest.approx(long_range, rel=1e-12)
+    # The 2034-2035 rate every year gave $931 in 2050 and $21,998 in 2100.
+    assert parameter("2050-01-01") == pytest.approx(751.26, abs=0.01)
+    assert parameter("2100-01-01") == pytest.approx(4_612.46, abs=0.01)
+    assert parameter("2150-01-01") == parameter("2100-01-01")
+
+
+def test_medicare_per_capita_cost_glides_to_long_range_growth():
+    """Medicare spending per enrollee keeps growing after CMS's 2034
+    projection, gliding from the 2031-2032 growth rate, which skips the end
+    of sequestration in 2033, to the Medicare Trustees' long-range growth in
+    Medicare spending per enrollee: cost growth of 3.8% in 2050 and 3.7% in
+    2100, compounded with a -0.1% demographic mix."""
+    parameter = PARAMETERS.calibration.gov.hhs.medicare.per_capita_cost
+    short_range = parameter("2032-01-01") / parameter("2031-01-01") - 1
+
+    def growth(year):
+        return parameter(f"{year}-01-01") / parameter(f"{year - 1}-01-01") - 1
+
+    assert parameter("2034-01-01") == 30_129
+    assert short_range == pytest.approx(26_552 / 25_185 - 1, rel=1e-12)
+    # 2035 is one sixteenth of the way from the 2031-2032 rate to 3.6962% in
+    # 2050: 0.0542783 + (0.036962 - 0.0542783) / 16 = 0.0531961, so 2035 is
+    # 30,129 * 1.0531961 = 31,731.74 (hand computed).
+    assert growth(2035) == pytest.approx(
+        short_range + (1.038 * 0.999 - 1 - short_range) / 16, rel=1e-12
+    )
+    assert parameter("2035-01-01") == pytest.approx(31_731.74, abs=0.01)
+    assert growth(2050) == pytest.approx(1.038 * 0.999 - 1, rel=1e-12)
+    assert growth(2100) == pytest.approx(1.037 * 0.999 - 1, rel=1e-12)
     assert parameter("2150-01-01") == parameter("2100-01-01")
 
 
@@ -585,8 +622,10 @@ CBO_2026_02_CBB = {
 
 # The latest actuals that each projection grows from.
 SSA_2026Q3_CPI_W = 328.746  # BLS CWUR0000SA0, July-September 2026 mean
-JUNE_2026_CPI_W = 327.075  # BLS CWUR0000SA0
 JUNE_2026_CPI_U = 333.952  # BLS CUUR0000SA0
+# November 2026 unadjusted BLS observations for the CPI-W projection ratio.
+NOVEMBER_2026_CPI_W = 328.896  # https://data.bls.gov/timeseries/CWUR0000SA0
+NOVEMBER_2026_CPI_U = 336.040  # https://data.bls.gov/timeseries/CUUR0000SA0
 NAWI_2025 = 72_800.33  # SSA AWI series
 HHS_2026 = 328.4  # CBO January 2025 calendar-2026 CPI-U (328.446)
 CALENDAR_2025_CPI_U = 321.943  # BLS CUUR0000SA0 annual average (11 months)
@@ -619,17 +658,17 @@ def _cbo_2026_02_projection_cases():
         cases.append(
             ("gov.hhs.fpg_uprating", f"{year}-01-01", CALENDAR_2025_CPI_U * growth, 3)
         )
-    # CPI-W: each CBO CPI-U quarter at the June 2026 CPI-W / CPI-U ratio, at
+    # CPI-W: each CBO CPI-U quarter at the November 2026 CPI-W / CPI-U ratio, at
     # the quarter's middle month.
     for quarter, cpi_u in quarterly.items():
-        if quarter < "2026Q3":
+        if quarter < "2027Q1":
             continue
         year, month = int(quarter[:4]), 3 * int(quarter[-1]) - 1
         cases.append(
             (
                 "gov.bls.cpi.cpi_w",
                 f"{year}-{month:02d}-01",
-                cpi_u * JUNE_2026_CPI_W / JUNE_2026_CPI_U,
+                cpi_u * NOVEMBER_2026_CPI_W / NOVEMBER_2026_CPI_U,
                 3,
             )
         )
@@ -670,10 +709,18 @@ def test_upraters_encode_cbo_february_2026_projections(path, date, expected, dec
     A monthly BLS refresh writes observed values over projection instants (see
     get_average_for_12_months_ending_august). When it does, start the CPI-W
     cases after the last observed quarter and the CPI-U and chained CPI-U cases
-    after the last observed February, and update JUNE_2026_CPI_W and
-    JUNE_2026_CPI_U if the projections are re-anchored.
+    after the last observed February, and update NOVEMBER_2026_CPI_W and
+    NOVEMBER_2026_CPI_U if the projections are re-anchored.
     """
     assert PARAMETERS.get_child(path)(date) == round(expected, decimals)
+
+
+@pytest.mark.parametrize(
+    "date, expected", [("2026-08-01", 328.481), ("2026-11-01", NOVEMBER_2026_CPI_W)]
+)
+def test_cpi_w_actuals_replace_2026_quarterly_projections(date, expected):
+    """The built series keeps the BLS CWUR0000SA0 observations after extension."""
+    assert PARAMETERS.gov.bls.cpi.cpi_w(date) == expected
 
 
 def test_projected_payroll_caps_follow_430b_through_2036():
@@ -735,6 +782,7 @@ def test_irs_uprating_grows_at_cbo_tax_year_chained_cpi_u_rates():
         ("gov.bls.cpi.cpi_u", 2036, "-02-01"),
         ("gov.bls.cpi.c_cpi_u", 2036, "-02-01"),
         ("gov.bls.cpi.cpi_w", 2036, "-02-01"),
+        ("gov.bls.cpi.cpi_u_less_food_and_energy", 2036, "-02-01"),
     ],
 )
 def test_upraters_extrapolate_only_after_cbo_projections(
@@ -762,6 +810,7 @@ EXTENDED_SERIES = [
     "gov.bls.cpi.cpi_u",
     "gov.bls.cpi.c_cpi_u",
     "gov.bls.cpi.cpi_w",
+    "gov.bls.cpi.cpi_u_less_food_and_energy",
 ]
 
 

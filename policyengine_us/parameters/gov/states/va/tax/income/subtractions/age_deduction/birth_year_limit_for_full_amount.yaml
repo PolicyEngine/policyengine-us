@@ -4,7 +4,7 @@ values:
   
 metadata:
   unit: year
-  label: Birth year threshold for Virginia Age Deduction.
+  label: Birth year threshold for Virginia Age Deduction
   reference:
   - title: Code of Virginia § 58.1-322.03.(5)(a)(b)
     href: https://law.lis.virginia.gov/vacodefull/title58.1/chapter3/article2/

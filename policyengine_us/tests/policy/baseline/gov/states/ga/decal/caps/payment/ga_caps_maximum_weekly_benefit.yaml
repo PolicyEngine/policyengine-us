@@ -423,3 +423,56 @@
   output:
     # Zone 2, Family, Toddler, Before-After-School = $58/week (not daily)
     ga_caps_maximum_weekly_benefit: [0, 58]
+
+- name: Bryan County has a Zone 2 full-time preschool center maximum.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+      child:
+        age: {"2026": 4}
+        immigration_status: {"2026": CITIZEN}
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: ONE_STAR
+    spm_units:
+      family:
+        members: [parent, child]
+        ga_caps_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {"2026": GA}
+        county: {"2026": BRYAN_COUNTY_GA}
+  output:
+    # Appendix C, pages 1–2: Zone 2 full-time preschool center care is $150/week.
+    ga_caps_maximum_weekly_benefit: [0, 150]
+
+- name: Case 19, Zone 1 center full-time toddler who fails only the immigration test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 2
+        immigration_status: UNDOCUMENTED
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    # CAPS can't cover the child, but the child is of CAPS age, so the rate is
+    # still defined: it weighs the split of an undivided bill in ga_caps.
+    ga_caps_eligible_child: [false, false]
+    # Zone 1, Center, Toddler, Full-time = $248/week
+    ga_caps_maximum_weekly_benefit: [0, 248]

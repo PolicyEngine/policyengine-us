@@ -6,7 +6,7 @@ class eitc_investment_income_eligible(Variable):
     entity = TaxUnit
     label = "Meets investment income eligibility for EITC"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/32#i"
+    reference = "https://uscode.house.gov/us/usc/t26/s32/#i"
 
     def formula(tax_unit, period, parameters):
         eitc = parameters.gov.irs.credits.eitc(period)

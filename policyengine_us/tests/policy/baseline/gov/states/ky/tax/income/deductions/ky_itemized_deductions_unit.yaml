@@ -175,3 +175,103 @@
     state_code: KY
   output:
     ky_itemized_deductions_unit: 31_000
+
+- name: Kentucky applies section 68 to a $100,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    # (100,000 - 5,000) x 35/37 = 89,864.86.
+    ky_itemized_deductions_unit: 89_864.86
+
+- name: Kentucky applies section 68 to a $110,000 gift
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 110_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    # (110,000 - 5,000) x 35/37 = 99,324.32.
+    ky_itemized_deductions_unit: 99_324.32
+
+- name: Kentucky uses the federal share when income above the bracket is smaller than deductions
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 700_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    # 96,500 x (1 - 3,210.81 / 106,500) = 93,590.67.
+    ky_itemized_deductions_unit: 93_590.67
+
+- name: Kentucky tax uses the reduced itemized amount
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    # 3.5% x (1,000,000 - 89,864.86) = 31,854.73.
+    ky_income_tax: 31_854.73
+
+- name: Kentucky allows the full $100,000 gift in 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: KY
+  output:
+    # 100,000 x 1 = 100,000 in 2025.
+    ky_itemized_deductions_unit: 100_000
