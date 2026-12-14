@@ -86,7 +86,7 @@ class medicaid_ltss_qit_adjusted_unearned_income(Variable):
     reference = (
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=54",
-        "https://www.law.cornell.edu/uscode/text/42/1396p#d_4_B",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#d-4-B",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1340",
         "https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2014/14-15_Qualified_Income_Trust.pdf#page=1",

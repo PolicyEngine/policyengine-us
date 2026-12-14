@@ -12,6 +12,9 @@ from .congress.romney.family_security_act import (
 from .cbo.payroll import (
     create_increase_taxable_earnings_for_social_security_reform,
 )
+from .cbo.itemized_deduction_value_cap import (
+    create_itemized_deduction_value_cap_reform,
+)
 from .ssa.owners_draw import create_owners_draw_reform
 from .congress.wyden_smith import create_ctc_expansion_reform
 from .biden.budget_2025 import (
@@ -384,6 +387,9 @@ def create_structural_reforms_from_parameters(parameters, period):
     increase_taxable_earnings_for_social_security_reform = (
         create_increase_taxable_earnings_for_social_security_reform(parameters, period)
     )
+    itemized_deduction_value_cap = create_itemized_deduction_value_cap_reform(
+        parameters, period
+    )
     medicare_and_investment_tax_increase = (
         create_medicare_and_investment_tax_increase_reform(parameters, period)
     )
@@ -615,6 +621,7 @@ def create_structural_reforms_from_parameters(parameters, period):
         dc_tax_threshold_joint_ratio_reform,
         remove_head_of_household,
         increase_taxable_earnings_for_social_security_reform,
+        itemized_deduction_value_cap,
         ctc_expansion,
         medicare_and_investment_tax_increase,
         capital_gains_tax_increase,

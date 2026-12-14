@@ -2,6 +2,7 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_eligible: true
     dc_ccsp_copay: 10
     dc_ccsp_maximum_subsidy_amount: 20
@@ -15,6 +16,7 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_eligible: false
     dc_ccsp_copay: 10
     dc_ccsp_maximum_subsidy_amount: 20
