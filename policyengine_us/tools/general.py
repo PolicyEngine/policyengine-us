@@ -37,6 +37,22 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
+def reform_changed_variable(system, variable):
+    """Whether a reform neutralized the variable or gave it a class of its own.
+
+    Core marks a neutralized variable, gives a variable that
+    ``update_variable`` loads the variable it updates, and names the module
+    only of a variable it loads from the model's own files, so a variable
+    that ``replace_variable`` loads has no module name.
+    """
+    variable = system.get_variable(variable)
+    return (
+        variable.is_neutralized
+        or variable.baseline_variable is not None
+        or not variable.module_name
+    )
+
+
 def earliest_input_year(simulation):
     """The earliest year for which the simulation holds a supplied input.
 

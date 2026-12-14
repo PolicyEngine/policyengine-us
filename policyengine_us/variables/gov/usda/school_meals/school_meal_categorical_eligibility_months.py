@@ -15,8 +15,9 @@ class school_meal_categorical_eligibility_months(Variable):
         "effect for the school year, so the months after the assistance stops "
         "still count. The model uses the first month of assistance as a proxy "
         "for the determination. TANF benefits and FDPIR, which the model "
-        "computes by year, homelessness and a supplied "
-        "meets_school_meal_categorical_eligibility cover the whole year. Each "
+        "computes by year, homelessness, and a supplied "
+        "meets_school_meal_categorical_eligibility or one a reform changes, "
+        "cover the whole year. Each "
         "child's own categorical eligibility applies to that child for the "
         "whole year, through the child meal tiers."
     )
@@ -24,9 +25,13 @@ class school_meal_categorical_eligibility_months(Variable):
 
     def formula(spm_unit, period, parameters):
         category = spm_unit("meets_school_meal_categorical_eligibility", period)
-        # A supplied categorical eligibility names no month.
+        # A supplied categorical eligibility, or one a reform changes, names
+        # no month.
         if has_input_for_period(
             spm_unit.simulation, "meets_school_meal_categorical_eligibility", period
+        ) or reform_changed_variable(
+            spm_unit.simulation.tax_benefit_system,
+            "meets_school_meal_categorical_eligibility",
         ):
             return where(category, MONTHS_IN_YEAR, 0)
         months = np.zeros(spm_unit.count, dtype=int)
@@ -51,6 +56,5 @@ class school_meal_categorical_eligibility_months(Variable):
                     months = where(starts, MONTHS_IN_YEAR - index, months)
         # Categorical eligibility casts the year's sum of the programs to
         # true or false, so a negative sum with no positive month also
-        # qualifies, as does a reform's own route. Such a household keeps
-        # the year.
+        # qualifies. Such a household keeps the year.
         return where(category, where(months > 0, months, MONTHS_IN_YEAR), 0)

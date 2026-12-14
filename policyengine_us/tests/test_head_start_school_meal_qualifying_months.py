@@ -21,8 +21,8 @@ Invariants:
   free meals replace them.
 
 Further cases use Core features that YAML cannot reach: a branch that
-supplies an input after a value was calculated, and reforms that neutralize
-or replace the school meal tier.
+supplies an input after a value was calculated, and reforms that neutralize,
+update or replace the variables whose inputs keep the full year.
 """
 
 from functools import lru_cache
@@ -32,8 +32,9 @@ import pytest
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
-from policyengine_us.model_api import Enum, SPMUnit, Variable
+from policyengine_us.model_api import Enum, Person, SPMUnit, Variable
 from policyengine_us.system import system
+from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
 )
@@ -432,25 +433,55 @@ def test_a_branch_that_supplies_an_input_matches_a_new_simulation(case):
     assert changed
 
 
-class neutralize_school_meal_tier(Reform):
+def paid_school_meal_tier():
+    class school_meal_tier(Variable):
+        value_type = Enum
+        possible_values = SchoolMealTier
+        default_value = SchoolMealTier.PAID
+        entity = SPMUnit
+        definition_period = "year"
+        label = "School meal tier"
+
+        def formula(spm_unit, period, parameters):
+            return np.full(spm_unit.count, SchoolMealTier.PAID)
+
+    return school_meal_tier
+
+
+def always_eligible(name, entity):
+    """A variable class named name whose formula makes everyone eligible."""
+
+    def formula(population, period, parameters):
+        return np.ones(population.count, dtype=bool)
+
+    return type(
+        name,
+        (Variable,),
+        {
+            "value_type": bool,
+            "entity": entity,
+            "definition_period": "year",
+            "label": name,
+            "formula": formula,
+        },
+    )
+
+
+class replace_tier_and_head_start_categorical_eligibility(Reform):
     def apply(self):
-        self.neutralize_variable("school_meal_tier")
+        self.replace_variable(paid_school_meal_tier())
+        self.replace_variable(
+            always_eligible("is_head_start_categorically_eligible", Person)
+        )
 
 
-class replace_school_meal_tier(Reform):
+class update_eligibility_and_neutralize_daily_subsidy(Reform):
     def apply(self):
-        class school_meal_tier(Variable):
-            value_type = Enum
-            possible_values = SchoolMealTier
-            default_value = SchoolMealTier.PAID
-            entity = SPMUnit
-            definition_period = "year"
-            label = "School meal tier"
-
-            def formula(spm_unit, period, parameters):
-                return np.full(spm_unit.count, SchoolMealTier.PAID)
-
-        self.update_variable(school_meal_tier)
+        self.update_variable(always_eligible("is_head_start_eligible", Person))
+        self.update_variable(
+            always_eligible("meets_school_meal_categorical_eligibility", SPMUnit)
+        )
+        self.neutralize_variable("school_meal_daily_subsidy")
 
 
 @lru_cache(maxsize=None)
@@ -467,54 +498,124 @@ def release_reformed_systems():
     reformed_system.cache_clear()
 
 
-@pytest.mark.parametrize(
-    "reform", [neutralize_school_meal_tier, replace_school_meal_tier]
-)
-def test_a_reformed_tier_keeps_the_full_year_value(reform):
-    # Below the free income limit, SNAP from October changes no tier. Both
-    # reforms give the paid tier, which the months before SNAP keep, so the
-    # child gets nothing above the paid rates all year.
-    simulation = Simulation(
-        situation=school_child(1), tax_benefit_system=reformed_system(reform)
-    )
-    assert simulation.calculate("school_meal_net_subsidy", YEAR)[0] == 0
-    assert simulation.calculate("school_meal_daily_subsidy", YEAR)[0] == pytest.approx(
-        0.39 + 0.42
-    )
+# The variables whose supplied inputs, or changes by a reform, keep the full
+# year, and the ones each reform changes.
+GATED = {
+    "school_meal_tier",
+    "school_meal_breakfast_tier",
+    "school_meal_lunch_tier",
+    "school_meal_child_breakfast_tier",
+    "school_meal_child_lunch_tier",
+    "school_meal_daily_subsidy",
+    "school_meal_paid_daily_subsidy",
+    "meets_school_meal_categorical_eligibility",
+    "is_head_start_categorically_eligible",
+    "is_head_start_eligible",
+    "is_early_head_start_eligible",
+}
+CHANGED = {
+    replace_tier_and_head_start_categorical_eligibility: {
+        "school_meal_tier",
+        "is_head_start_categorically_eligible",
+    },
+    update_eligibility_and_neutralize_daily_subsidy: {
+        "is_head_start_eligible",
+        "meets_school_meal_categorical_eligibility",
+        "school_meal_daily_subsidy",
+    },
+}
 
 
-def test_a_neutralized_tier_reads_no_puerto_rico_snap():
-    # Puerto Rico has no SNAP region, so reading its SNAP raises. A
-    # neutralized tier needs no categorical eligibility, so neither do the
-    # months. Each household takes the contiguous rates and a $21,000
-    # guideline, which Puerto Rico would otherwise lack.
-    members = {"pr": "PR", "ga": "GA"}
-    situation = {
-        "people": {
-            person: {"age": {YEAR: 10}, "is_in_k12_school": {YEAR: True}}
-            for person in members
-        },
-        "spm_units": {
-            f"{person}_unit": {
-                "members": [person],
-                "tanf": {YEAR: 0},
-                "school_meal_fpg": {YEAR: 21_000},
-            }
-            for person in members
-        },
-        "households": {
-            f"{person}_home": {
-                "members": [person],
-                "state_code": {YEAR: state},
-                "state_group_str": {YEAR: "CONTIGUOUS_US"},
-            }
-            for person, state in members.items()
-        },
-    }
-    simulation = Simulation(
-        situation=situation,
-        tax_benefit_system=reformed_system(neutralize_school_meal_tier),
+def test_reforms_mark_only_the_variables_they_change():
+    assert not [name for name in GATED if reform_changed_variable(system, name)]
+    for reform, changed in CHANGED.items():
+        reformed = reformed_system(reform)
+        assert {
+            name for name in GATED if reform_changed_variable(reformed, name)
+        } == changed
+
+
+def puerto_rico_and_georgia():
+    """A family in Puerto Rico and one in Georgia, each with a parent, a
+    four-year-old and a schoolchild. The Georgia family gets SNAP from
+    October.
+
+    Puerto Rico has no SNAP region, so reading its SNAP raises. Each
+    household takes the contiguous school meal rates and a $21,000
+    guideline, which Puerto Rico would otherwise lack.
+    """
+    people, units, households = {}, {}, {}
+    for state in ["PR", "GA"]:
+        members = [f"{state}_parent", f"{state}_child", f"{state}_pupil"]
+        people[members[0]] = {"age": {YEAR: 30}, "employment_income": {YEAR: 80_000}}
+        people[members[1]] = {"age": {YEAR: 4}}
+        people[members[2]] = {"age": {YEAR: 10}, "is_in_k12_school": {YEAR: True}}
+        units[f"{state}_unit"] = {
+            "members": members,
+            "tanf": {YEAR: 0},
+            "school_meal_fpg": {YEAR: 21_000},
+            **({"snap": OCTOBER} if state == "GA" else {}),
+        }
+        households[f"{state}_home"] = {
+            "members": members,
+            "state_code": {YEAR: state},
+            "state_group_str": {YEAR: "CONTIGUOUS_US"},
+        }
+    return {"people": people, "spm_units": units, "households": households}
+
+
+def reformed_simulation(reform, situation):
+    return Simulation(situation=situation, tax_benefit_system=reformed_system(reform))
+
+
+def test_a_reform_that_changes_a_tier_keeps_the_year_and_reads_no_snap():
+    # The reform gives the paid tier, which the months before October would
+    # otherwise keep, so neither family gets anything above the paid rates.
+    simulation = reformed_simulation(
+        replace_tier_and_head_start_categorical_eligibility,
+        puerto_rico_and_georgia(),
     )
     np.testing.assert_array_equal(
         simulation.calculate("school_meal_net_subsidy", YEAR), [0, 0]
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("school_meal_daily_subsidy", YEAR), [0.81, 0.81]
+    )
+
+
+def test_a_reform_that_changes_categorical_eligibility_keeps_the_year():
+    simulation = reformed_simulation(
+        replace_tier_and_head_start_categorical_eligibility,
+        puerto_rico_and_georgia(),
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("head_start_qualifying_months", YEAR), [12] * 6
+    )
+    # The Georgia four-year-old gets the full year's funding per child.
+    assert simulation.calculate("head_start", YEAR)[4] == pytest.approx(
+        12_826.99, abs=0.01
+    )
+
+
+def test_a_reform_that_changes_final_or_school_meal_eligibility_keeps_the_year():
+    simulation = reformed_simulation(
+        update_eligibility_and_neutralize_daily_subsidy, puerto_rico_and_georgia()
+    )
+    head_start = simulation.calculate("head_start", YEAR)
+    assert head_start[1] > 0
+    assert head_start[4] == pytest.approx(12_826.99, abs=0.01)
+    np.testing.assert_array_equal(
+        simulation.calculate("school_meal_categorical_eligibility_months", YEAR),
+        [12, 12],
+    )
+
+
+def test_a_reform_keeps_the_months_for_the_variables_it_leaves():
+    # The reform changes neither categorical eligibility nor Early Head Start
+    # eligibility, so the months still start in October.
+    simulation = reformed_simulation(
+        update_eligibility_and_neutralize_daily_subsidy, head_start_family()
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("head_start_qualifying_months", YEAR), [3, 3]
     )

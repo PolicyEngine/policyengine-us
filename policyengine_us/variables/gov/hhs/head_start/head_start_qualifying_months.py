@@ -9,9 +9,12 @@ def head_start_share_of_year(person, period, eligibility):
     """Return the share of the year a Head Start or Early Head Start value
     covers.
 
-    A supplied eligibility input names no month, so it covers the year.
-    Months outside zero to twelve count as the nearer bound.
+    A supplied eligibility input, or one a reform changes, names no month,
+    so it covers the year. Months outside zero to twelve count as the nearer
+    bound.
     """
+    if reform_changed_variable(person.simulation.tax_benefit_system, eligibility):
+        return 1
     # A branch that supplies an input drops only the values calculated after
     # the input was first calculated or stored, and testing for an input
     # calculates nothing. So calculate the eligibility before testing for it.
@@ -38,9 +41,9 @@ class head_start_qualifying_months(Variable):
         "count. The model uses the first month of assistance as a proxy for "
         "the determination. Income, homelessness, foster care, TANF benefits "
         "(which the model computes by year), a supplied "
-        "is_head_start_categorically_eligible, and supplied "
-        "is_head_start_eligible and is_early_head_start_eligible cover the "
-        "whole year. The programs come from the lists that "
+        "is_head_start_categorically_eligible or one a reform changes, and "
+        "supplied is_head_start_eligible and is_early_head_start_eligible "
+        "cover the whole year. The programs come from the lists that "
         "is_head_start_categorically_eligible reads."
     )
     reference = (
@@ -63,6 +66,11 @@ class head_start_qualifying_months(Variable):
         if has_input_for_period(
             simulation, "is_head_start_eligible", period
         ) and has_input_for_period(simulation, "is_early_head_start_eligible", period):
+            return full_year
+        # A categorical eligibility a reform changes names no month.
+        if reform_changed_variable(
+            simulation.tax_benefit_system, "is_head_start_categorically_eligible"
+        ):
             return full_year
         categorical = person("is_head_start_categorically_eligible", period)
         # A supplied categorical eligibility names no month.
@@ -100,6 +108,5 @@ class head_start_qualifying_months(Variable):
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)
         # Categorical eligibility sums signed amounts across programs, so a
         # family can qualify with no program positive in any month (a
-        # negative amount in one program, say), as can a family that a
-        # reform's own route qualifies. Such a family keeps the year.
+        # negative amount in one program, say). Such a family keeps the year.
         return where(whole_year | (months == 0), MONTHS_IN_YEAR, months)
