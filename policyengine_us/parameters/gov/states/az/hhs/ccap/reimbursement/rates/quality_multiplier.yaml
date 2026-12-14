@@ -1,10 +1,14 @@
 description: Arizona uses this share to increase provider rates under the Child Care Assistance Program.
 values:
-  # One rate applies to Quality First three-, four- and five-star providers
-  # and nationally accredited providers from October 2021. Before then
-  # Arizona paid 5% to 20% depending on the star rating or accreditation,
-  # which a single quality flag cannot represent, so earlier periods carry
-  # the October 2021 value.
+  # Before October 2021 the premium depended on the provider's credential.
+  # These rows give the rate for nationally accredited providers. Arizona
+  # also paid some Quality First star-rated providers smaller premiums from
+  # 2018, which a single quality flag cannot represent. The model starts in
+  # 2015; the 10% rate was in effect before April 2018.
+  2015-01-01: 1.1
+  2018-04-01: 1.2
+  # From October 2021 one rate applies to Quality First three-, four- and
+  # five-star providers and nationally accredited providers.
   2021-10-01: 1.35
   2022-11-01: 1.5
   2025-11-01: 1.4
@@ -14,13 +18,17 @@ metadata:
   period: year
   label: Arizona CCAP quality enhanced rate multiplier
   reference:
+    - title: Arizona DES news release, February 20, 2018 (accredited providers from 10% to 20% beginning April 1)
+      href: https://des.az.gov/sites/default/files/media/newsrelease-02-20-2018-DES-Announces-Increased-Investment-in-Quality-Child-Care-for-Arizona-Families.pdf#page=1
     - title: Arizona DES Provider Contract Overview 2021-2026, slide 16 (35% from October 1, 2021)
       href: https://des.az.gov/sites/default/files/media/Provider-Contract-Overview-2021-2026.pdf#page=16
     - title: Arizona CCDF State Plan FFY 2022-2024, Amendment 3, approval letter (section 4.3.3 effective November 1, 2022)
       href: https://des.az.gov/sites/default/files/media/AZ-CCDF-State-Plan-FFY-2022-2024-Amendment-3.pdf#page=2
+    - title: Arizona CCDF State Plan FFY 2022-2024, Amendment 3, section 4.3.2(d), amended effective November 1, 2022 (50% for three- to five-star or accredited providers)
+      href: https://des.az.gov/sites/default/files/media/AZ-CCDF-State-Plan-FFY-2022-2024-Amendment-3.pdf#page=118
     - title: Arizona JLBC FY 2027 Baseline, Department of Economic Security, page 164 (50% to 40% from November 2025)
       href: https://www.azjlbc.gov/27baseline/des.pdf#page=14
     - title: Arizona DES Maximum Reimbursement Rates for Child Care
-      href: https://des.az.gov/sites/default/files/dl/CCA-1227A.pdf
+      href: https://des.az.gov/sites/default/files/dl/CCA-1227A.pdf#page=1
     - title: Arizona DES Contracted Child Care Centers and Group Homes Rates FAQs
       href: https://des.az.gov/services/child-and-family/child-care/des-contracted-child-care-provider-resources
