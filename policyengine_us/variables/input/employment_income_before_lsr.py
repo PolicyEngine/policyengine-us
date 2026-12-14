@@ -7,5 +7,5 @@ class employment_income_before_lsr(Variable):
     label = "employment income before labor supply responses"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/3401#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s3401/#a"
     uprating = "calibration.gov.irs.soi.employment_income"

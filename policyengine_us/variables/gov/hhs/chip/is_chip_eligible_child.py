@@ -16,9 +16,9 @@ class is_chip_eligible_child(Variable):
         "https://www.ssa.gov/OP_Home/ssact/title21/2110.htm",
         "https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels",
         "https://www.healthcare.gov/medicaid-chip/childrens-health-insurance-program/",
-        "https://www.law.cornell.edu/uscode/text/8/1611#a",
-        "https://www.law.cornell.edu/uscode/text/8/1641#b",
-        "https://www.law.cornell.edu/cfr/text/45/155.20",
+        "https://uscode.house.gov/us/usc/t8/s1611/#a",
+        "https://uscode.house.gov/us/usc/t8/s1641/#b",
+        "https://www.ecfr.gov/current/title-45/section-155.20",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-12-002.pdf",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=28",
     )
@@ -47,7 +47,7 @@ class is_chip_eligible_child(Variable):
 
         # Check if family income is below CHIP threshold
         income_eligible = medicaid_income_eligible(
-            person, period, parameters, income_limit
+            person, period, parameters, income_limit, chip=True
         )
 
         has_disqualifying_coverage = person(

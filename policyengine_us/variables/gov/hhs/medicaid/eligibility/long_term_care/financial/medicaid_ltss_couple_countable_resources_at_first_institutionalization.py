@@ -26,4 +26,4 @@ class medicaid_ltss_couple_countable_resources_at_first_institutionalization(Var
         "measured for the most recent continuous period. The model does not "
         "reconstruct or adjudicate the snapshot."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/"
