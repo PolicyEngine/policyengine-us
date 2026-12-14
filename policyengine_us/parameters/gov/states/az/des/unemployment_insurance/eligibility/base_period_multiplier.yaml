@@ -1,0 +1,13 @@
+description: Arizona multiplies highest-quarter wages by this amount to determine the minimum base-period wages under the high-quarter eligibility test for Unemployment Insurance.
+
+values:
+  2012-08-02: 1.5
+
+metadata:
+  unit: /1
+  label: Arizona UI high-quarter wages multiplier for base-period wages
+  reference:
+    - title: A.R.S. § 23-771(A)(6)(a)
+      href: https://www.azleg.gov/ars/23/00771.htm
+    - title: Arizona DES, A Guide to Arizona UI Benefits
+      href: https://des.az.gov/sites/default/files/legacy/dl/UIB-1240A.pdf#page=8

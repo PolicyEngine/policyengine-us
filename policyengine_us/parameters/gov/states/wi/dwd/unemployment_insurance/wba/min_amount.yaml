@@ -1,0 +1,16 @@
+description: Wisconsin requires a calculated weekly benefit amount of at least this amount to qualify under the Unemployment Insurance program.
+
+values:
+  2009-01-04: 54
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Wisconsin UI minimum weekly benefit amount
+  reference:
+    - title: Wis. Stat. § 108.05(1)(r)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108/05/1/r
+    - title: Wisconsin DWD Weekly Benefit Rate Chart
+      href: https://dwd.wisconsin.gov/sites/default/files/2026-08/wbrchart.pdf#page=1
+    - title: "2007 Wis. Act 59 § 31 #page 5-6"
+      href: https://docs.legis.wisconsin.gov/2007/related/acts/59.pdf#page=5

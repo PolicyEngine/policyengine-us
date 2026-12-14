@@ -47,3 +47,69 @@
     state_code: MT
   output:
     mt_tanf_eligible_child: false
+
+- name: Case 6, monthly attendance overrides annual high school at age 18.
+  period: 2026-09
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: true}
+    mt_tanf_school_attendance: {2026-09: ATTENDING, 2026-10: NONE}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Neither part-time attendance nor leaving school qualifies at 18.
+    mt_tanf_eligible_child: {2026-09: false, 2026-10: false}
+    mt_tanf_gross_earned_income_person: {2026-09: 800, 2026-10: 800}
+
+- name: Case 7, full-time equivalent training at age 18 qualifies only for child status.
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: false}
+    is_full_time_student: {2026: true}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    mt_tanf_eligible_child: true
+    # TANF 502-1 p. 2 requires actual school attendance to exclude $9,600 / 12.
+    mt_tanf_gross_earned_income_person: 800
+
+- name: Case 8, a dependent student filing separately counts once in the assistance unit.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+      child:
+        age: {2026: 18.5}
+        is_tax_unit_dependent: {2026: false}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+    tax_units:
+      parent_tax_unit: {members: [parent]}
+      child_tax_unit: {members: [child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+  output:
+    mt_tanf_eligible_child: [false, true]
+    mt_tanf_payment_eligible_parent: [true, false]
+    mt_tanf_assistance_unit_size: 2
+    mt_tanf_gross_earned_income_person: [0, 0]
+
+- name: Case 9, annual part-time high school attendance at age 18.
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    is_in_k12_school: {2026: true}
+    is_full_time_student: {2026: false}
+  output:
+    mt_tanf_eligible_child: false

@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.mt.dhs.tanf.income.earned.mt_tanf_school_attendance import (
-    MTTANFSchoolAttendance,
-)
 
 
 class mt_tanf_gross_earned_income_person(Variable):
@@ -21,30 +18,19 @@ class mt_tanf_gross_earned_income_person(Variable):
         sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
         return add(person, period, sources.earned)
 
-    # January 1999 is the first full month under the December 1998 minor-child definition.
+    # Start in the first full month covered by the modeled age thresholds.
     def formula_1999_01_01(person, period, parameters):
         earnings = mt_tanf_gross_earned_income_person.formula(
             person, period, parameters
         )
-        p = parameters(period).gov.states.mt.dhs.tanf.age_threshold
-        age = person("monthly_age", period)
+        child = person("mt_tanf_eligible_child", period)
         attendance = person("mt_tanf_school_attendance", period)
-        use_annual = attendance == MTTANFSchoolAttendance.USE_ANNUAL
-        year = period.this_year
+        status = attendance.possible_values
+        # TANF 502-1 requires elementary or high school attendance. Equivalent
+        # training alone can qualify a child for the unit but not this exclusion.
         attending = where(
-            use_annual,
-            person("is_in_k12_school", year),
-            attendance != MTTANFSchoolAttendance.NONE,
+            attendance == status.USE_ANNUAL,
+            person("is_in_k12_school", period.this_year),
+            attendance != status.NONE,
         )
-        full_time_high_school = where(
-            use_annual,
-            person("is_in_secondary_school", year)
-            & person("is_full_time_student", year),
-            attendance == MTTANFSchoolAttendance.FULL_TIME_HIGH_SCHOOL,
-        )
-        # The SPM unit supplies the filing-unit members for the income calculation.
-        excluded = attending & (
-            (age < p.minor_child)
-            | ((age < p.student_dependent) & full_time_high_school)
-        )
-        return where(excluded, 0, earnings)
+        return where(child & attending, 0, earnings)

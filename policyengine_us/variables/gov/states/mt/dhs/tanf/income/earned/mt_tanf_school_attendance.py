@@ -13,8 +13,11 @@ class mt_tanf_school_attendance(Variable):
     possible_values = MTTANFSchoolAttendance
     default_value = MTTANFSchoolAttendance.USE_ANNUAL
     entity = Person
-    label = "Elementary or high school attendance for Montana TANF earned income"
+    label = "Elementary or high school attendance for Montana TANF"
     definition_period = MONTH
     set_input = set_input_dispatch_by_period
     defined_for = StateCode.MT
-    reference = "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.415"
+    reference = (
+        "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103",
+        "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.415",
+    )

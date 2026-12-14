@@ -156,3 +156,73 @@
     mt_tanf_gross_income: 1_240
     # Apply $200 per worker, then 25%: ($200 + $400 + $40) * 0.75 = $480.
     mt_tanf_countable_income: 480
+
+- name: An independent parent attending high school full time keeps countable wages
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 18.5}
+        weekly_hours_worked: {2026: 35}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+      child:
+        age: {2026: 2}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+  output:
+    # The parent earns $9,600 / 12 = $800. Only the toddler is a dependent.
+    mt_tanf_gross_earned_income_person: [800, 0]
+    # TANF 602-1 p. 1 leaves ($800 - $200) * 0.75 = $450 after disregards.
+    mt_tanf_countable_income: 450
+
+- name: A 17-year-old parent living only with a toddler has countable wages
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 17}
+        own_children_in_household: {2026: 1}
+        is_in_k12_school: {2026: true}
+        employment_income_before_lsr: {2026: 9_600}
+      child:
+        age: {2026: 2}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+  output:
+    # No caretaker supports the parent as a dependent. Count $9,600 / 12.
+    mt_tanf_gross_earned_income_person: [800, 0]
+    mt_tanf_eligible_child: [false, true]
+
+- name: Missing K-12 attendance defaults to school at age 16 until monthly NONE
+  period: 2026-09
+  input:
+    state_code: {2026: MT}
+    age: {2026: 16}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: false}
+    mt_tanf_school_attendance: {2026-10: NONE}
+    employment_income_before_lsr: {2026: 9_600}
+  output:
+    # Impute attendance in September. Count $9,600 / 12 = $800 in October.
+    mt_tanf_gross_earned_income_person: {2026-09: 0, 2026-10: 800}
+
+- name: The model starts excluding student earnings in January 1999
+  period: 1998-12
+  input:
+    state_code: {1998: MT, 1999: MT}
+    age: {1998: 16, 1999: 16}
+    is_tax_unit_dependent: {1998: true, 1999: true}
+    is_in_k12_school: {1998: true, 1999: true}
+    employment_income_before_lsr: {1998: 9_600, 1999: 9_600}
+  output:
+    # The same $9,600 / 12 = $800 counts only before the modeled start.
+    mt_tanf_gross_earned_income_person: {1998-12: 800, 1999-01: 0}

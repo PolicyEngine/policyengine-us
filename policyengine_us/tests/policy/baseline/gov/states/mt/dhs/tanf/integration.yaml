@@ -533,3 +533,33 @@
     mt_tanf_gross_income: 0
     mt_tanf_countable_income: 0
     mt_tanf_eligible: true
+
+- name: Monthly full-time high school attendance qualifies an 18-year-old for the grant
+  period: 2026-10
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        weekly_hours_worked: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+      child:
+        age: {2026: 18.5}
+        is_tax_unit_dependent: {2026: true}
+        mt_tanf_school_attendance: FULL_TIME_HIGH_SCHOOL
+        employment_income_before_lsr: {2026: 9_600}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: MT}}
+  output:
+    mt_tanf_eligible_child: [false, true]
+    mt_tanf_assistance_unit_size: 2
+    # TANF 502-1 p. 2 excludes $9,600 / 12 = $800 before work deductions.
+    mt_tanf_gross_earned_income_person: [0, 0]
+    mt_tanf_countable_income: 0
+    mt_tanf_eligible: true
+    # TANF 001 p. 2 gives $575 for two people, to the nearest dollar.
+    mt_tanf: 575

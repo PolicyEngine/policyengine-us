@@ -13,4 +13,9 @@ class mt_tanf_payment_eligible_parent(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         eligible_requirements = person("mt_tanf_payment_eligible_requirements", period)
 
-        return is_head_or_spouse & eligible_requirements
+        # A dependent who files separately can head a tax unit.
+        return (
+            is_head_or_spouse
+            & ~person("mt_tanf_eligible_child", period)
+            & eligible_requirements
+        )
