@@ -535,14 +535,19 @@ def test_reforms_mark_only_the_variables_they_change():
         } == changed
 
 
+REPORTED_FROM_OCTOBER = {month: index >= 9 for index, month in enumerate(MONTHS)}
+
+
 def puerto_rico_and_georgia():
     """A family in Puerto Rico and one in Georgia, each with a parent, a
-    four-year-old and a schoolchild. The Georgia family gets SNAP from
+    four-year-old and a schoolchild. The Georgia family reports SNAP from
     October.
 
-    Puerto Rico has no SNAP region, so reading its SNAP raises. Each
-    household takes the contiguous school meal rates and a $21,000
-    guideline, which Puerto Rico would otherwise lack.
+    Puerto Rico has no SNAP region, so calculating its SNAP raises. No
+    family supplies SNAP amounts, which would give Puerto Rico a supplied
+    zero, so a value these families calculate without raising reads no
+    SNAP for Puerto Rico. Each household takes the contiguous school meal
+    rates and a $21,000 guideline, which Puerto Rico would otherwise lack.
     """
     people, units, households = {}, {}, {}
     for state in ["PR", "GA"]:
@@ -554,7 +559,7 @@ def puerto_rico_and_georgia():
             "members": members,
             "tanf": {YEAR: 0},
             "school_meal_fpg": {YEAR: 21_000},
-            **({"snap": OCTOBER} if state == "GA" else {}),
+            **({"receives_snap": REPORTED_FROM_OCTOBER} if state == "GA" else {}),
         }
         households[f"{state}_home"] = {
             "members": members,

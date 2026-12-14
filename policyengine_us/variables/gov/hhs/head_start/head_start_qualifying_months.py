@@ -106,7 +106,8 @@ class head_start_qualifying_months(Variable):
             for program in monthly_programs:
                 assisted = assisted | (add(person.spm_unit, month, [program]) > 0)
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)
-        # Categorical eligibility sums signed amounts across programs, so a
-        # family can qualify with no program positive in any month (a
-        # negative amount in one program, say). Such a family keeps the year.
+        # Categorical eligibility needs a positive total across the programs
+        # or reported receipt in December, so the loop finds a first month for
+        # every family that qualifies through them. A family it finds none for
+        # keeps the year.
         return where(whole_year | (months == 0), MONTHS_IN_YEAR, months)
