@@ -63,6 +63,7 @@
         state_code: GA
   output:
     ga_tanf_assistance_unit_size: 3
+    ga_tanf_eligible: true  # The two children already establish eligibility.
 
 - name: Case 4, expected twins count as two.
   period: 2025-01

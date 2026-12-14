@@ -1,7 +1,7 @@
 - name: Both income and resources eligible.
   period: 2025-01
   input:
-    is_person_demographic_tanf_eligible: true
+    age: 10
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: true
@@ -12,7 +12,7 @@
 - name: Income eligible but resources ineligible.
   period: 2025-01
   input:
-    is_person_demographic_tanf_eligible: true
+    age: 10
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: true
@@ -23,7 +23,7 @@
 - name: Resources eligible but income ineligible.
   period: 2025-01
   input:
-    is_person_demographic_tanf_eligible: true
+    age: 10
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: false
@@ -34,7 +34,7 @@
 - name: Both income and resources ineligible.
   period: 2025-01
   input:
-    is_person_demographic_tanf_eligible: true
+    age: 10
     is_citizen_or_legal_immigrant: true
     state_code: GA
     ga_tanf_income_eligible: false
@@ -67,3 +67,36 @@
     # Net: 0 < Standard of Need (235)
     # Resources: 0 <= 1,000
     ga_tanf_eligible: true
+
+- name: Case 6, pregnancy alone establishes eligibility from July 2023.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+      person2:
+        age: 30
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 7_320  # $610 per month
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_unborn_children_in_unit:
+      2023-06: 0
+      2023-07: 1
+    ga_tanf_eligible:
+      2023-06: false
+      2023-07: true
+    # The spouse's $610 less $250 for work and $235 for his needs leaves $125.
+    ga_tanf:
+      2023-06: 0
+      2023-07: 231  # $356 - $125

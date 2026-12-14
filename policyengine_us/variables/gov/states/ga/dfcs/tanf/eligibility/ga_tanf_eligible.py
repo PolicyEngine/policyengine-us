@@ -22,16 +22,14 @@ class ga_tanf_eligible(Variable):
         # Section 1335: a child who receives SSI still establishes the case
         # for the caretaker, so the test looks at every child in the home
         # who meets the citizenship requirement.
-        child_or_pregnant = person("is_person_demographic_tanf_eligible", period)
+        meets_age = person("ga_tanf_child_age_eligible", period)
         meets_citizenship = person("is_citizen_or_legal_immigrant", period.this_year)
-        # O.C.G.A. 49-4-184(a)(1): a family with no minor child is eligible
-        # only when the applicant is a pregnant woman, so a pregnancy
-        # establishes the case through the woman herself. Section 1205 keeps
-        # the unborn child of an ineligible head of household in the unit,
-        # so an unborn child counted in the unit establishes the case too.
+        # HB 129 allows pregnancy alone to establish a case from July 2023.
+        # The unborn child count applies that date and the Section 1205
+        # rules for an ineligible pregnant head of household.
         has_unborn_child = spm_unit("ga_tanf_unborn_children_in_unit", period) > 0
         has_eligible_child = (
-            spm_unit.any(child_or_pregnant & meets_citizenship) | has_unborn_child
+            spm_unit.any(meets_age & meets_citizenship) | has_unborn_child
         )
         has_members = spm_unit("ga_tanf_assistance_unit_size", period) > 0
         income_eligible = spm_unit("ga_tanf_income_eligible", period)
