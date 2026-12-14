@@ -5964,11 +5964,23 @@ def test_batch6_round47_regressions():
             },
             "medicaid_ltss_csra": {"2026-03": np.array([50_000.0, 0.0])},
         },
+        # Reuse a simulation that already has two people and two of every
+        # group, so the builder updates it at the same size; Core refuses to
+        # resize a simulation that holds inputs.
         simulation=Simulation(
             situation={
-                "people": {"x": {"is_ssi_aged_blind_disabled": {YEAR: True}}},
-                "marital_units": {"mx": {"members": ["x"]}},
-                "households": {"hx": {"members": ["x"], "state_code": {YEAR: "KY"}}},
+                "people": {
+                    "x": {"is_ssi_aged_blind_disabled": {YEAR: True}},
+                    "y": {"is_ssi_aged_blind_disabled": {YEAR: True}},
+                },
+                "tax_units": {"tx": {"members": ["x"]}, "ty": {"members": ["y"]}},
+                "families": {"fx": {"members": ["x"]}, "fy": {"members": ["y"]}},
+                "spm_units": {"sx": {"members": ["x"]}, "sy": {"members": ["y"]}},
+                "marital_units": {"mx": {"members": ["x"]}, "my": {"members": ["y"]}},
+                "households": {
+                    "hx": {"members": ["x"], "state_code": {YEAR: "KY"}},
+                    "hy": {"members": ["y"], "state_code": {YEAR: "KY"}},
+                },
             }
         ),
     )
