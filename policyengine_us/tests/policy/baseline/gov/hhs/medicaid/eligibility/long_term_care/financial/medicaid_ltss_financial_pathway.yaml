@@ -5615,3 +5615,37 @@
         UNMODELED,
         UNMODELED,
       ]
+
+# Both applicants have $2,982.01 in SSI-method countable income.
+# The reported $0.01 must survive float32 rounding for the second applicant.
+- name: RI reported residual survives another applicant's adjusted input
+  period: 2026-07
+  input:
+    people:
+      adjusted:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_qit_adjusted_unearned_income: 3_002.01
+        medicaid_ltss_reported_gross_unearned_income: 262_144.02
+        medicaid_ltss_cost_of_care: 2_500
+      reported:
+        age: {2026: 75}
+        is_ssi_aged_blind_disabled: {2026: true}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_reported_gross_unearned_income: 262_144.01
+        medicaid_ltss_excluded_non_income: 259_142
+        medicaid_ltss_cost_of_care: 2_500
+    marital_units:
+      m1: {members: [adjusted]}
+      m2: {members: [reported]}
+    households:
+      h1: {members: [adjusted], state_code: {2026: RI}}
+      h2: {members: [reported], state_code: {2026: RI}}
+  output:
+    medicaid_ltss_financial_pathway:
+      [INSTITUTIONAL_MEDICALLY_NEEDY, INSTITUTIONAL_MEDICALLY_NEEDY]

@@ -1,0 +1,217 @@
+# Integration tests for Montana Unemployment Insurance (MT UI).
+# End-to-end households checking mt_ui with its intermediate variables.
+# 2026 values: AAW $59,106.64 (7% = $4,137.4648; 50% = $29,553.32);
+# minimum WBA $228; maximum WBA $767; one unpaid waiting week.
+# References: MCA 39-51-2101, 39-51-2104, 39-51-2105, 39-51-2201,
+# 39-51-2202, 39-51-2204; DLI benefits estimator and partial benefit
+# calculator.
+
+# Quarters $12,000 / $11,000 / $9,000 / $8,000 -> BPW $40,000.
+# Eligible: $40,000 >= 1.5 x $12,000 = $18,000 and >= $4,137.4648.
+# WBA: 1% x $40,000 = $400 vs 1.9% x $23,000 = $437 -> $437.
+# Ratio $40,000 / $12,000 = 3.33 -> 24 weeks; MBA = $437 x 24 = $10,488.
+# 18 - 1 = 17 paid weeks x $437 = $7,429 < $10,488.
+- name: Case 1, single claimant with steady wages and full unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        mt_ui_high_quarter_wages: 12_000
+        mt_ui_second_high_quarter_wages: 11_000
+        mt_ui_base_period_wages: 40_000
+        weeks_unemployed: 18
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 437
+    mt_ui_max_weeks: 24
+    mt_ui_maximum_benefit_amount: 10_488
+    mt_ui_weekly_payable: 437
+    mt_ui: 7_429
+
+# Claimant: quarters $9,000 / $8,000 / $5,000 / $3,000 -> BPW $25,000.
+# Eligible: $25,000 >= 1.5 x $9,000 = $13,500 and >= $4,137.4648.
+# WBA: 1% x $25,000 = $250 vs 1.9% x $17,000 = $323 -> $323.
+# Ratio $25,000 / $9,000 = 2.78 -> 22 weeks; MBA = $323 x 22 = $7,106.
+# Part-time earnings $250.40 < 2 x $323 = $646 -> $250; one-fourth WBA
+# $80.75 -> $80; excess $170; reduction $85; payable $323 - $85 = $238.
+# 26 - 1 = 25 paid weeks x $238 = $5,950 < $7,106.
+# Spouse works and has no UI wage inputs (BPW $0, no high quarter) ->
+# ineligible -> $0; with no high quarter wages there is no table line, so
+# 0 weeks.
+- name: Case 2, married couple with one partially employed claimant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        mt_ui_high_quarter_wages: 9_000
+        mt_ui_second_high_quarter_wages: 8_000
+        mt_ui_base_period_wages: 25_000
+        mt_ui_gross_weekly_earnings: 250.40
+        weeks_unemployed: 26
+      person2:
+        age: 34
+        employment_income: 50_000
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    people:
+      person1:
+        mt_ui_monetarily_eligible: true
+        mt_ui_weekly_benefit_amount: 323
+        mt_ui_max_weeks: 22
+        mt_ui_maximum_benefit_amount: 7_106
+        mt_ui_weekly_payable: 238
+        mt_ui: 5_950
+      person2:
+        mt_ui_monetarily_eligible: false
+        mt_ui_weekly_benefit_amount: 0
+        mt_ui_max_weeks: 0
+        mt_ui_maximum_benefit_amount: 0
+        mt_ui_weekly_payable: 0
+        mt_ui: 0
+
+# Quarters $3,000 / $2,000 / $1,000 / $500 -> BPW $6,500.
+# Eligible: $6,500 >= 1.5 x $3,000 = $4,500 and >= $4,137.4648.
+# WBA: 1% x $6,500 = $65 vs 1.9% x $5,000 = $95 -> $95 -> minimum $228.
+# Ratio $6,500 / $3,000 = 2.17 -> 16 weeks; MBA = $228 x 16 = $3,648.
+# 20 - 1 = 19 paid weeks x $228 = $4,332 -> capped at $3,648.
+- name: Case 3, low-wage single parent at the minimum benefit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        mt_ui_high_quarter_wages: 3_000
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 6_500
+        weeks_unemployed: 20
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MT
+  output:
+    people:
+      person1:
+        mt_ui_monetarily_eligible: true
+        mt_ui_weekly_benefit_amount: 228
+        mt_ui_max_weeks: 16
+        mt_ui_maximum_benefit_amount: 3_648
+        mt_ui: 3_648
+      person2:
+        mt_ui_monetarily_eligible: false
+        mt_ui: 0
+
+# Seasonal high earner: quarters $40,000 / $10,000 / $2,000 / $0 -> BPW $52,000.
+# 1.5 x $40,000 = $60,000 > $52,000, but $52,000 >= $29,553.32 -> eligible.
+# WBA: 1% x $52,000 = $520 vs 1.9% x $50,000 = $950 -> $950 -> maximum $767.
+# Ratio $52,000 / $40,000 = 1.30 -> 10 weeks; MBA = $767 x 10 = $7,670.
+# 12 - 1 = 11 paid weeks x $767 = $8,437 -> capped at $7,670.
+- name: Case 4, seasonal high earner at the maximum benefit with 10 weeks.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        mt_ui_high_quarter_wages: 40_000
+        mt_ui_second_high_quarter_wages: 10_000
+        mt_ui_base_period_wages: 52_000
+        weeks_unemployed: 12
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_max_weeks: 10
+    mt_ui_maximum_benefit_amount: 7_670
+    mt_ui: 7_670
+
+# Quarters $8,000 / $2,000 -> BPW $10,000 < 1.5 x $8,000 = $12,000 and
+# < $29,553.32 -> ineligible -> $0.
+- name: Case 5, claimant with wages concentrated in one quarter is ineligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        mt_ui_high_quarter_wages: 8_000
+        mt_ui_second_high_quarter_wages: 2_000
+        mt_ui_base_period_wages: 10_000
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: false
+    mt_ui: 0
+
+# Nearest cents are H 3,611,418, S 1,073,826 and B 4,685,244. B exceeds the
+# $29,553.32 alternative floor, B/H = 1.2974 -> 10 weeks, and WBA is max(
+# floor(1% x $46,852.44) = $468, floor(1.9% x $46,852.44) = $890) capped at
+# $767. MBA = 10 x $767 = $7,670.
+- name: Consistent sub-cent record one pays on its single nearest-cent tuple.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 36_114.178
+        mt_ui_second_high_quarter_wages: 10_738.264
+        mt_ui_base_period_wages: 46_852.442
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_max_weeks: 10
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_maximum_benefit_amount: 7_670
+
+# Nearest cents are H 8,063,644, S 2,532,632 and B 10,596,275. B exceeds the
+# $29,553.32 alternative floor, B/H = 1.3141 -> 10 weeks, and floor(1% x
+# $105,962.75) = $1,059 and floor(1.9% x $105,962.76) = $2,013; the greater
+# calculation is capped at $767. MBA = 10 x $767 = $7,670.
+- name: Consistent sub-cent record two pays on its single nearest-cent tuple.
+  period: 2026
+  input:
+    people:
+      person1:
+        mt_ui_high_quarter_wages: 80_636.436
+        mt_ui_second_high_quarter_wages: 25_326.315
+        mt_ui_base_period_wages: 105_962.751
+    households:
+      household:
+        members: [person1]
+        state_code: MT
+  output:
+    mt_ui_monetarily_eligible: true
+    mt_ui_max_weeks: 10
+    mt_ui_weekly_benefit_amount: 767
+    mt_ui_maximum_benefit_amount: 7_670

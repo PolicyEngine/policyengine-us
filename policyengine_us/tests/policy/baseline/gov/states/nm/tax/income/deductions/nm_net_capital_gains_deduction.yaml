@@ -34,11 +34,11 @@
   output:
     nm_net_capital_gains_deduction: 500
 
-# HB0037 (2024) restricts the 40% element to business-sale gains from
-# 2025-01-01; PolicyEngine does not model business-sale gains separately,
-# so the 40% element is zero and only the capped element applies.
+# 2024 HB252, sections 8 and 42(B), restricts the 40% element to
+# qualifying business-sale gains from 2025-01-01; without those gains
+# only the capped $2,500 element applies.
 
-- name: 2025 single — only the capped $2,500 element applies (no business-sale modeling)
+- name: 2025 single — only the capped $2,500 element applies without qualifying business-sale gains
   period: 2025
   input:
     filing_status: SINGLE
@@ -65,14 +65,123 @@
   output:
     nm_net_capital_gains_deduction: 1_250
 
-- name: 2024 above $1M — pre-HB0037 40% element still applies
+- name: 2024 above $1M — unrestricted 40% element still applies
   period: 2024
   input:
     filing_status: SINGLE
     long_term_capital_gains: 3_000_000
+    nm_business_sale_net_capital_gain: 100_000
     state_code: NM
   output:
     nm_net_capital_gains_deduction: 1_200_000
+
+# NMSA 7-2-34(A)(2) as amended by 2024 HB252 section 8 (PDF p.30),
+# and 2025 PIT-ADJ line 16 (PDF p.50): compare $2,500 (limited to
+# net capital gains) with 40% of up to $1 million of qualifying gains.
+
+- name: 2025 qualifying business sale earns the 40% deduction
+  period: 2025
+  input:
+    filing_status: SINGLE
+    long_term_capital_gains: 100_000
+    nm_business_sale_net_capital_gain: 100_000
+    state_code: NM
+  output:
+    # max(2,500, 100,000 * 0.4) = 40,000.
+    nm_net_capital_gains_deduction: 40_000
+
+- name: 2026 only the qualifying portion of gains earns the 40% deduction
+  period: 2026
+  input:
+    filing_status: SINGLE
+    long_term_capital_gains: 100_000
+    nm_business_sale_net_capital_gain: 20_000
+    state_code: NM
+  output:
+    # max(2,500, 20,000 * 0.4) = 8,000.
+    nm_net_capital_gains_deduction: 8_000
+
+- name: 2025 ordinary capped element exceeds the business-sale element
+  period: 2025
+  input:
+    filing_status: SINGLE
+    long_term_capital_gains: 10_000
+    nm_business_sale_net_capital_gain: 4_000
+    state_code: NM
+  output:
+    # max(2,500, 4,000 * 0.4) = 2,500.
+    nm_net_capital_gains_deduction: 2_500
+
+- name: 2025 qualifying business sale below the $1 million gain limit
+  period: 2025
+  input:
+    filing_status: SINGLE
+    long_term_capital_gains: 999_000
+    nm_business_sale_net_capital_gain: 999_000
+    state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 399_600
+
+- name: 2025 qualifying business sale at the $1 million gain limit
+  period: 2025
+  input:
+    filing_status: SINGLE
+    long_term_capital_gains: 1_000_000
+    nm_business_sale_net_capital_gain: 1_000_000
+    state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 400_000
+
+- name: 2025 qualifying business sale above the $1 million gain limit
+  period: 2025
+  input:
+    filing_status: SINGLE
+    long_term_capital_gains: 1_001_000
+    nm_business_sale_net_capital_gain: 1_001_000
+    state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 400_000
+
+- name: 2025 business-sale gain deduction is limited to net capital gains after losses
+  period: 2025
+  input:
+    filing_status: SINGLE
+    long_term_capital_gains: 100_000
+    short_term_capital_gains: -50_000
+    nm_business_sale_net_capital_gain: 100_000
+    state_code: NM
+  output:
+    # 40% of the 50,000 net gain = 20,000.
+    nm_net_capital_gains_deduction: 20_000
+
+- name: 2025 separate couple applies the business-sale cap jointly before splitting
+  period: 2025
+  input:
+    people:
+      person1:
+        long_term_capital_gains: 600_000
+      person2:
+        long_term_capital_gains: 600_000
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        nm_business_sale_net_capital_gain: 600_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_business_sale_net_capital_gain: 600_000
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # NMSA 7-2-34(B): each spouse gets half the joint deduction
+    # (40% of min(1,200,000, 1,000,000) / 2).
+    nm_net_capital_gains_deduction: [200_000, 200_000]
 
 # "Net capital gains" follow IRC Section 1222(11): net long-term capital gain
 # less any net short-term capital loss. NMSA 7-2-34 has adopted that
@@ -455,7 +564,7 @@
         state_code: NM
   output:
     # Combined net capital gains = 3,000 + 1,000 = 4,000.
-    # Joint deduction = min(4,000, 2,500) = 2,500 (the 40% element is zero).
+    # Joint deduction = min(4,000, 2,500) = 2,500 (no qualifying business gains).
     # Each spouse: 0.5 x 2,500 = 1,250 (before: min(3,000, 2,500) / 2 = 1,250
     # and min(1,000, 2,500) / 2 = 500).
     nm_net_capital_gains_deduction: [1_250, 1_250]

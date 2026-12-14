@@ -9,7 +9,7 @@ class snap_net_income(Variable):
     label = "SNAP net income"
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2014",
+        "https://uscode.house.gov/us/usc/t7/s2014/",
         # 7 CFR 273.10(e)(1)(ii)(A).
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)(A)",
     )
