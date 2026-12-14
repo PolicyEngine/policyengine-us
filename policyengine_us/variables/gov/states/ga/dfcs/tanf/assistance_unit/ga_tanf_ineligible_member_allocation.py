@@ -24,15 +24,20 @@ class ga_tanf_ineligible_member_allocation(Variable):
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         is_dependent = person("is_tax_unit_dependent", period.this_year)
         meets_age = person("is_person_demographic_tanf_eligible", period)
-        # Section 1635 allocates to an ineligible spouse or child, and not
-        # to an SSI recipient or a child ineligible because of age.
-        allocable = ~member & ~receives_ssi & (~is_dependent | meets_age)
-        # Sections 1626 and 1630 Step 10: allocation is considered when the
-        # ineligible parent's or spouse's own budget shows no surplus. A
-        # surplus already covers that person and the dependents outside the
-        # unit.
-        no_surplus = spm_unit("ga_tanf_deemed_income", period) == 0
-        size = spm_unit.sum(allocable) * no_surplus
+        # Section 1635 allows an adult allocation only from a spouse in the AU.
+        marital_unit = person.marital_unit
+        unit_id = spm_unit.members_entity_id
+        spouse_in_unit = (
+            (marital_unit.nb_persons() == 2)
+            & marital_unit.any(member)
+            & (marital_unit.min(unit_id) == marital_unit.max(unit_id))
+        )
+        allocable = (
+            ~member & ~receives_ssi & where(is_dependent, meets_age, spouse_in_unit)
+        )
+        # Step 10 of Sections 1626 and 1630 requires a deficit for allocation.
+        balance = spm_unit("ga_tanf_responsibility_budget_balance", period)
+        size = spm_unit.sum(allocable) * (balance < 0)
         # Section 1635 Steps 1-3: the standard of need for the people to
         # whom income can be allocated.
         return ga_tanf_standard_for_size(p.standard_of_need, p.max_table_size, size)
