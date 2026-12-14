@@ -229,3 +229,22 @@
     sd_liheap_income_limit: [63_432, 63_432]
     sd_liheap_countable_income: [63_432, 63_432.01]
     sd_liheap_eligible: [true, false]
+
+# FY2027 plan, section 2.1 (SD_Plan_2027.pdf#page=9): 60% of state median income
+# for sizes 4-6 gives annual limits of $70,800, $82,128 and $93,456 (see
+# sd_liheap_income_limit Case 6). Size 3 keeps 200% of the 2026 guideline,
+# $54,640. Income at each limit is eligible; one cent above is not.
+- name: Case 8, FY2027 income limits for sizes three to six include the limit and exclude one cent above.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [SD, SD, SD, SD, SD, SD, SD, SD]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000, 2_000]
+    sd_liheap_household_size: [3, 3, 4, 4, 5, 5, 6, 6]
+    sd_liheap_countable_income: [54_640, 54_640.01, 70_800, 70_800.01, 82_128, 82_128.01, 93_456, 93_456.01]
+    snap:
+      2027-01: [0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    sd_liheap_income_limit: [54_640, 54_640, 70_800, 70_800, 82_128, 82_128, 93_456, 93_456]
+    sd_liheap_eligible: [true, false, true, false, true, false, true, false]
