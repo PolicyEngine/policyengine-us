@@ -15,10 +15,10 @@ class ok_federal_eitc_prior_year_earned_income(Variable):
         # spouses' earned income for the preceding year. Printed as a note to
         # 26 U.S.C. 32 in the 2020 edition of the United States Code.
         "https://www.govinfo.gov/content/pkg/USCODE-2020-title26/html/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
-        # IRC 32(c)(2)(A): wages includible in gross income plus net earnings
-        # from self-employment, less the IRC 164(f) deduction.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_2",
-        "https://www.law.cornell.edu/uscode/text/26/164#f",
+        # IRC 32(c)(2)(A), in the same 2020 edition above: wages includible
+        # in gross income plus net earnings from self-employment, less the
+        # IRC 164(f) deduction.
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec164.htm",
     )
     defined_for = StateCode.OK
     documentation = """
