@@ -1,3 +1,10 @@
+## [2.226.1] - 2026-12-14
+
+### Fixed
+
+- Fix Washington Refugee Cash Assistance time limits by checking each month's first day against the person's federal eligibility period.
+
+
 ## [2.226.0] - 2026-12-14
 
 ### Added
