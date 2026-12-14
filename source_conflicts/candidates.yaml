@@ -8955,6 +8955,43 @@ candidates:
     dependency condition in the section is (a)(2)(ii)'s, for a spouse on a separate return. COMAR 03.04.02.02B
     assigns the dependent taxpayer filing status and says nothing about the exemption. Main counted the filer, as
     the statute does. The booklet was read for 2025 only.
+- id: us-md:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2020
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maryland EITC when the filer and spouse have valid
+    SSNs, given that Instruction 18 speaks only of a filer or spouse without one?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(c)(1)(i), (c)(2)(iii), (d)(1)(i) and (e)(2)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instruction 18
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The state credit, the refund and the county credit start from the federal credit allowable "or that would
+      have been allowable but for the limitation under 32(m)". Section 32(m) defines the number that sections 32(c)(1)(E)
+      and 32(c)(3)(D) require, so a qualifying child with an ITIN or any Social Security number counts.
+    other: Instruction 18 lets a filer calculate the federal credit "disregarding the SSN requirement" when "you or your
+      spouse do not possess a valid SSN", so a filer and spouse with valid SSNs compute the federal credit as written,
+      and a child without a valid SSN drops out.
+  example: In 2025 an unmarried citizen parent with $10,000 of wages, no state tax and an only child who has an ITIN gets
+    a $1,530 refund (45% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $649 (the
+    full childless amount) under Instruction 18.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_eitc_child_count.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/local/credits/md_local_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (md_eitc_child_count.py) and takes that
+    federal credit as the basis for the state credit, the refund and the county credit
+    (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
+    ITIN" for any dependent claim. Recheck if the Comptroller revises Instruction 18.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:
