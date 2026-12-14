@@ -7,8 +7,8 @@ from policyengine_us.tools.period_branch import (
     get_override_branch,
 )
 import enum
-import inspect
-from pathlib import Path
+import sys
+import weakref
 import pandas as pd
 from policyengine_us.typing import Formula
 
@@ -39,33 +39,95 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
-# The model loads its own variables from the files in this package's variables
-# directory. A system that Core builds as a ``Reform`` of another has no
-# variables directory of its own, so the check reads the package's.
-MODEL_VARIABLES_DIR = (Path(__file__).parent.parent / "variables").resolve()
+# The classes of the variables that a CountryTaxBenefitSystem loads from the
+# model's variables directory. Core loads each variable file as a module of
+# its own for each system, so each system adds its own classes here.
+MODEL_VARIABLE_CLASSES = weakref.WeakSet()
 
-# Besides its formulas, the attributes through which a variable's class sets
-# what Core calculates for it.
-CALCULATION_ATTRIBUTES = (
-    "value_type",
-    "entity",
-    "definition_period",
-    "default_value",
-    "possible_values",
-    "defined_for",
-    "adds",
-    "subtracts",
-    "uprating",
-    "end",
+# The model's package, whose variables modules declare the same classes.
+MODEL_VARIABLES_PACKAGE = "policyengine_us.variables."
+
+# Attributes that describe a variable without changing what Core calculates
+# for it, and those the check compares apart. It compares every other
+# attribute, so one it does not list here counts as a change.
+DESCRIPTIVE_ATTRIBUTES = frozenset(
+    {
+        "name",
+        "label",
+        "documentation",
+        "reference",
+        "unit",
+        "cerfa_field",
+        "metadata",
+        "category",
+        "module_name",
+        "index_in_module",
+        "hidden_input",
+        "_explicit_attribute_names",
+        # The check compares these apart, below.
+        "baseline_variable",
+        "is_neutralized",
+        "formulas",
+        "end",
+    }
 )
 
 
-def _defined_in(cls, directory):
-    try:
-        source = Path(inspect.getfile(cls)).resolve()
-    except TypeError:
+def record_model_variable_classes(system):
+    """Record the classes of the variables a system loaded from the model's
+    variables directory. Call it before any reform changes the variables."""
+    MODEL_VARIABLE_CLASSES.update(
+        type(variable) for variable in system.variables.values()
+    )
+
+
+def _model_class(cls):
+    """Whether a class is the model's own declaration of a variable: one
+    that Core loaded from the model's variables directory, or the class the
+    package's own module declares."""
+    if cls in MODEL_VARIABLE_CLASSES:
+        return True
+    module = sys.modules.get(cls.__module__)
+    return (
+        cls.__module__.startswith(MODEL_VARIABLES_PACKAGE)
+        and getattr(module, cls.__name__, None) is cls
+    )
+
+
+def _model_formula_owner(formula):
+    """The model declaration that a formula belongs to, or None."""
+    owner_name = getattr(formula, "__qualname__", "").partition(".")[0]
+    owner = getattr(
+        sys.modules.get(getattr(formula, "__module__", None)), owner_name, None
+    )
+    return owner if isinstance(owner, type) and _model_class(owner) else None
+
+
+def _same_formula(first, second):
+    if first is second:
+        return True
+    if first is None or second is None:
         return False
-    return source.is_relative_to(directory)
+    # Core's copy of a variable file and the package's import of it declare
+    # the same formula as two functions with equal code.
+    first_owner = _model_formula_owner(first)
+    second_owner = _model_formula_owner(second)
+    return (
+        first_owner is not None
+        and second_owner is not None
+        and first_owner.__name__ == second_owner.__name__
+        and first.__name__ == second.__name__
+        and first.__code__ == second.__code__
+        and first.__defaults__ == second.__defaults__
+        and first.__closure__ is None
+        and second.__closure__ is None
+    )
+
+
+def _ended(variable, period):
+    """Whether the variable's end date falls before the period, as Core
+    tests it."""
+    return variable.end is not None and to_period(period).start.date > variable.end
 
 
 def _same_attribute(first, second):
@@ -98,36 +160,41 @@ def reform_changed_variable(system, variable, period):
     period.
 
     Core marks a neutralized variable, and an abolition parameter that is
-    true for the period zeroes the variable. The model loads its own
-    variables from the files in its variables directory, so a class defined
-    anywhere else came from a reform, whatever module name it declares. A
-    class that ``replace_variable`` loads counts as changed in every period.
-    A class that ``update_variable`` loads keeps the formulas it updates
-    before its own first formula, so it counts as changed only in a period
-    whose formula, or one of whose calculation attributes, differs from the
-    model's. A class with no source file also counts as changed.
+    true for the period zeroes the variable. Otherwise the check follows the
+    variable's ``baseline_variable`` links back to the first class loaded
+    for it. That class must be the model's own declaration: one a
+    CountryTaxBenefitSystem loaded from the model's variables directory, or
+    the class the package's own module declares. A class that
+    ``replace_variable`` loads from anywhere else counts as changed in every
+    period, whatever module it declares. A class that ``update_variable``
+    loads counts as changed in a period whose formula differs from the
+    model's, whose end date falls before the period where the model's does
+    not, or the reverse, or in any period when an attribute other than its
+    descriptive ones differs.
     """
     variable = system.get_variable(variable)
     if variable.is_neutralized:
         return True
     try:
-        abolitions = system.parameters(period).gov.abolitions
-        if variable.name in abolitions and bool(abolitions[variable.name]):
+        if bool(system.parameters(period).gov.abolitions[variable.name]):
             return True
     except Exception:
         pass
     model = variable
     while model.baseline_variable is not None:
         model = model.baseline_variable
-    if not _defined_in(type(model), MODEL_VARIABLES_DIR):
+    if not _model_class(type(model)):
         return True
     if model is variable:
         return False
-    if variable.get_formula(period) is not model.get_formula(period):
+    if not _same_formula(variable.get_formula(period), model.get_formula(period)):
         return True
+    if _ended(variable, period) != _ended(model, period):
+        return True
+    names = (set(vars(variable)) | set(vars(model))) - DESCRIPTIVE_ATTRIBUTES
     return not all(
         _same_attribute(getattr(variable, name, None), getattr(model, name, None))
-        for name in CALCULATION_ATTRIBUTES
+        for name in names
     )
 
 

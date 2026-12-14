@@ -172,3 +172,211 @@
       2025-10: 100
   output:
     school_meal_categorical_eligibility_months: 0
+
+# Part-year household categorical eligibility. Georgia, 2025, at the
+# January 2025 rates for the contiguous states (SY 2024-25): free breakfast
+# $2.37 and lunch $4.43, reduced price $2.07 and $4.03, paid $0.39 and
+# $0.42, over 180 school days. A child's free meals are worth
+# (6.80 - 0.81) * 180 = $1,078.20 a year above the paid rates, and
+# reduced-price meals (6.10 - 0.81) * 180 = $952.20.
+
+- name: A negative SNAP amount alone keeps the full year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        tanf: 0
+        snap:
+          2025-01: -1
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # Amounts are non-negative in the model's domain. Categorical
+    # eligibility casts the year's sum of SNAP to true or false, so a
+    # negative sum also qualifies. With no positive month, the household
+    # keeps the year.
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 12
+    free_school_meals: 1_078.20
+
+- name: A negative SNAP amount, then SNAP in December, gives one month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        tanf: 0
+        snap:
+          2025-01: -1
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # December's SNAP starts the count, so with a negative amount
+    # earlier, adding it lowers the value: 1,078.20 / 12.
+    school_meal_categorical_eligibility_months: 1
+    free_school_meals: 89.85
+
+- name: Supplied months take precedence over a supplied categorical eligibility.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [child]
+        school_meal_fpg_ratio: 3
+        meets_school_meal_categorical_eligibility: true
+        school_meal_categorical_eligibility_months: 3
+    households:
+      household:
+        members: [child]
+        state_code: GA
+  output:
+    # 1,078.20 * 3 / 12
+    school_meal_net_subsidy: 269.55
+    free_school_meals: 269.55
+
+- name: A unit left out of supplied months gets the full year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_child:
+        age: 8
+        is_in_k12_school: true
+      second_child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      first_unit:
+        members: [first_child]
+        school_meal_fpg_ratio: 3
+        tanf: 0
+        school_meal_categorical_eligibility_months: 3
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+      second_unit:
+        members: [second_child]
+        school_meal_fpg_ratio: 3
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      first_household:
+        members: [first_child]
+        state_code: GA
+      second_household:
+        members: [second_child]
+        state_code: GA
+  output:
+    # Supplying months for one unit supplies them for every unit, and the
+    # unit left out gets the default of twelve, as on main.
+    school_meal_categorical_eligibility_months: [3, 12]
+    # 1,078.20 * 3 / 12 and 1,078.20.
+    school_meal_net_subsidy: [269.55, 1_078.20]
+
+- name: A parameter input, which builds a reformed system, keeps the months.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    # Core builds a reformed system for any parameter input, even one that
+    # changes nothing, as this one does.
+    gov.abolitions.wic: false
+    people:
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [child]
+        school_meal_fpg_ratio: 3
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [child]
+        state_code: GA
+  output:
+    school_meal_categorical_eligibility_months: 3
+    # 1,078.20 * 3 / 12
+    school_meal_net_subsidy: 269.55

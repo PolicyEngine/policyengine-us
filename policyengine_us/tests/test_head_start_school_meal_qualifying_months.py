@@ -23,12 +23,14 @@ Invariants:
 Further cases use Core features that YAML cannot reach: a branch that
 supplies an input after a value was calculated, reforms that neutralize,
 update or replace the variables whose inputs keep the full year, a reform
-that makes variables main leaves uncalculated read SNAP, and a reform whose
-changes take effect only from a later year.
+that makes variables main leaves uncalculated read SNAP, a reform whose
+changes take effect only from a later year, and one that changes only
+attributes and adds a parameter to the school meal program list.
 """
 
+import sys
+import types
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -36,11 +38,12 @@ from policyengine_core.periods import instant
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
-from policyengine_us.model_api import Enum, Person, SPMUnit, Variable
+from policyengine_us.model_api import FLOW, Enum, Person, SPMUnit, Variable
 from policyengine_us.system import system
-from policyengine_us.tools.general import MODEL_VARIABLES_DIR, reform_changed_variable
+from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
+    school_meal_tier as declared_school_meal_tier,
 )
 from policyengine_us.variables.gov.hhs.head_start.is_head_start_categorically_eligible import (
     HEAD_START_ASSISTANCE_AMOUNTS,
@@ -446,45 +449,53 @@ def test_a_branch_that_supplies_an_input_matches_a_new_simulation(case):
     assert changed
 
 
-SUPPLIED_TIERS = {
-    "school_meal_tier": "spm_units",
-    "school_meal_breakfast_tier": "spm_units",
-    "school_meal_lunch_tier": "spm_units",
-    "school_meal_child_breakfast_tier": "people",
-    "school_meal_child_lunch_tier": "people",
-}
-
-
-@pytest.mark.parametrize("tier", SUPPLIED_TIERS)
-def test_each_supplied_tier_keeps_the_full_year(tier):
-    # SNAP from October makes every tier free. A free tier supplied for one
-    # meal, with the model's free tier for the other, keeps the year's
-    # $1,078.20 of free meals instead of three months of them.
-    situation = school_child(3)
-    group = situation[SUPPLIED_TIERS[tier]]
-    entity = group["spm_unit"] if "spm_unit" in group else group["child"]
-    entity[tier] = {YEAR: "FREE"}
-    simulation = Simulation(situation=situation)
-    for variable in ["school_meal_net_subsidy", "free_school_meals"]:
-        assert simulation.calculate(variable, YEAR)[0] == pytest.approx(
-            1_078.20, abs=0.01
-        )
-
-
 def test_an_abolished_free_meal_value_keeps_the_year_split():
     # A parameter reform that abolishes free meals changes them, so
     # reduced-price meals keep the year's split, as on main. SNAP from
     # October makes the tier free for the year, so the family gets no
     # reduced-price meals and no approval.
     simulation = Simulation(
-        situation=school_child(1.6),
+        situation=school_child(1.6, school_meal_net_subsidy=1_000),
         reform={"gov.abolitions.free_school_meals": {"2025-01-01.2100-12-31": True}},
     )
-    assert simulation.calculate("free_school_meals", YEAR)[0] == 0
     assert simulation.calculate("reduced_price_school_meals", YEAR)[0] == 0
+    # Keeping the year with a supplied net subsidy, reduced-price meals need
+    # neither the daily subsidy nor the months.
+    assert uncalculated(
+        simulation,
+        "free_school_meals",
+        "school_meal_daily_subsidy",
+        "school_meal_categorical_eligibility_months",
+    )
+    assert simulation.calculate("free_school_meals", YEAR)[0] == 0
     assert not simulation.calculate(
         "is_approved_for_free_or_reduced_price_school_meals", YEAR
     )[0]
+
+
+def uncalculated(simulation, *variables):
+    """Whether the simulation holds no value of any of these variables."""
+    return not any(
+        simulation.get_holder(variable).get_known_periods() for variable in variables
+    )
+
+
+def test_supplied_free_meals_keep_reduced_price_meals_off_the_months():
+    # With free meals and the net subsidy supplied, reduced-price meals keep
+    # the year's split, as on main, so they calculate neither the daily
+    # subsidy nor the months, which read every month's receipt. SNAP from
+    # October makes the tier free for the year, so reduced-price meals are
+    # zero.
+    simulation = Simulation(
+        situation=school_child(1.6, free_school_meals=0, school_meal_net_subsidy=1_000)
+    )
+    assert simulation.calculate("reduced_price_school_meals", YEAR)[0] == 0
+    assert uncalculated(
+        simulation,
+        "school_meal_daily_subsidy",
+        "school_meal_paid_daily_subsidy",
+        "school_meal_categorical_eligibility_months",
+    )
 
 
 def paid_school_meal_tier():
@@ -578,6 +589,38 @@ class read_snap_now_and_change_more_from_2026(Reform):
         self.modify_parameters(abolish_paid_daily_subsidy)
 
 
+class end_eligibility_order_daily_subsidy_and_add_a_parameter_route(Reform):
+    """Changes only attributes: Head Start eligibility ends at the end of
+    2025, and the daily subsidy needs household net income first, which
+    raises if anything calculates it before then. It also adds the federal
+    universal free meals parameter to the programs that give school meal
+    categorical eligibility, and makes it true from 2026."""
+
+    def apply(self):
+        class is_head_start_eligible(Variable):
+            end = "2025-12-31"
+
+        class school_meal_daily_subsidy(Variable):
+            requires_computation_after = "household_net_income"
+
+        def add_parameter_route(parameters):
+            p = parameters.gov.usda.school_meals
+            programs = p.categorical_eligibility("2025-01-01")
+            p.categorical_eligibility.update(
+                start=instant("2025-01-01"),
+                stop=instant("2100-12-31"),
+                value=[*programs, "gov.usda.school_meals.federal_universal_free_meals"],
+            )
+            p.federal_universal_free_meals.update(
+                start=instant("2026-01-01"), stop=instant("2100-12-31"), value=True
+            )
+            return parameters
+
+        self.update_variable(is_head_start_eligible)
+        self.update_variable(school_meal_daily_subsidy)
+        self.modify_parameters(add_parameter_route)
+
+
 @lru_cache(maxsize=None)
 def reformed_system(reform):
     """Built once per reform: constructing a reformed system takes seconds."""
@@ -621,6 +664,9 @@ CHANGED = {
         "is_early_head_start_eligible",
         "school_meal_daily_subsidy",
     },
+    end_eligibility_order_daily_subsidy_and_add_a_parameter_route: {
+        "school_meal_daily_subsidy",
+    },
 }
 # What the last reform also changes from 2026 only.
 CHANGED_FROM_2026 = {
@@ -654,6 +700,61 @@ def test_a_reform_from_2026_keeps_the_months_in_2025():
     )
 
 
+def test_an_end_date_after_the_year_keeps_the_months():
+    # Head Start eligibility keeps the model's formula through 2025, so the
+    # months still start in October: three twelfths of $12,826.99.
+    reformed = reformed_system(
+        end_eligibility_order_daily_subsidy_and_add_a_parameter_route
+    )
+    assert reform_changed_variable(reformed, "is_head_start_eligible", 2026)
+    simulation = Simulation(situation=head_start_family(), tax_benefit_system=reformed)
+    assert simulation.calculate("head_start", YEAR)[1] == pytest.approx(
+        12_826.99 * 3 / 12, abs=0.01
+    )
+
+
+def test_a_prerequisite_on_the_daily_subsidy_keeps_it_uncalculated():
+    # The daily subsidy now needs household net income first. The reform
+    # changes it, so free and reduced-price meals keep the full year without
+    # calculating it, and with the supplied tiers and net subsidies they
+    # match main.
+    simulation = Simulation(
+        situation=puerto_rico_and_georgia_with_supplied_values(),
+        tax_benefit_system=reformed_system(
+            end_eligibility_order_daily_subsidy_and_add_a_parameter_route
+        ),
+    )
+    np.testing.assert_allclose(
+        simulation.calculate("free_school_meals", YEAR), [1_000, 1_000]
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("reduced_price_school_meals", YEAR), [0, 0]
+    )
+
+
+def test_a_parameter_in_the_program_list_covers_the_year_while_true():
+    # Core adds a list entry that names a parameter as the parameter's
+    # value. False in 2025, it leaves the months from October; true in 2026,
+    # it covers the year for a family without SNAP.
+    reformed = reformed_system(
+        end_eligibility_order_daily_subsidy_and_add_a_parameter_route
+    )
+    simulation = Simulation(situation=school_child(3), tax_benefit_system=reformed)
+    assert (
+        simulation.calculate("school_meal_categorical_eligibility_months", YEAR)[0] == 3
+    )
+    without_snap = school_child(3)
+    unit = without_snap["spm_units"]["spm_unit"]
+    unit["snap"] = {2026: 0}
+    unit["tanf"] = {2026: 0}
+    unit["school_meal_fpg_ratio"] = {2026: 3}
+    simulation = Simulation(situation=without_snap, tax_benefit_system=reformed)
+    assert (
+        simulation.calculate("school_meal_categorical_eligibility_months", 2026)[0]
+        == 12
+    )
+
+
 class OneVariableSystem:
     """Stands in for a tax-benefit system that holds one variable, without
     a variables directory, as a system Core builds as a Reform has none."""
@@ -665,48 +766,74 @@ class OneVariableSystem:
         return self.variable
 
 
-def test_the_check_reads_the_model_variables_directory():
-    # The check reads the package's variables directory, since a system that
-    # Core builds as a Reform has none of its own. It must be the one the
-    # model loads its variables from.
-    assert MODEL_VARIABLES_DIR == Path(system.variables_dir).resolve()
+def changed(variable, period=YEAR):
+    return reform_changed_variable(OneVariableSystem(variable), variable.name, period)
 
 
-def test_a_variable_without_a_model_file_counts_as_changed():
-    # The stand-in, like a system Core builds as a Reform, has no variables
-    # directory, and the model's own tier still counts as unchanged.
+def test_only_the_models_own_declaration_counts_as_unchanged():
     tier = system.get_variable("school_meal_tier")
-    assert not reform_changed_variable(
-        OneVariableSystem(tier), "school_meal_tier", YEAR
+    model_class = type(tier)
+    assert not changed(tier)
+    # The package declares the same class, so replacing or updating the
+    # tier with it changes nothing.
+    assert not changed(declared_school_meal_tier(baseline_variable=None))
+    assert not changed(declared_school_meal_tier(baseline_variable=tier))
+    # A replacement that copies the model class's namespace, module included,
+    # or declares the package's module, is a reform's.
+    paid = paid_school_meal_tier()
+    copied = type(
+        "school_meal_tier",
+        model_class.__bases__,
+        {**vars(model_class), "formula": paid.formula},
     )
+    assert changed(copied(baseline_variable=None))
+    paid.__module__ = declared_school_meal_tier.__module__
+    assert changed(paid(baseline_variable=None))
 
-    # An update that changes only metadata keeps the model's calculation,
-    # even when it declares the tier's enum, which a reform imports as a copy
-    # of the model's. One that changes a calculation attribute does not.
+
+def test_a_class_without_a_source_file_counts_as_changed(monkeypatch):
+    # As in a notebook or `python -c`, where __main__ has no file.
+    monkeypatch.setitem(sys.modules, "__main__", types.ModuleType("__main__"))
+    interactive = paid_school_meal_tier()
+    interactive.__module__ = "__main__"
+    assert changed(interactive(baseline_variable=None))
+
+
+def test_an_update_counts_as_changed_only_where_it_changes_the_calculation():
+    tier = system.get_variable("school_meal_tier")
+
     def updated_tier(**attributes):
         return type("school_meal_tier", (Variable,), attributes)(baseline_variable=tier)
 
-    relabelled = updated_tier(
-        value_type=Enum,
-        possible_values=SchoolMealTier,
-        default_value=SchoolMealTier.PAID,
-        entity=SPMUnit,
-        definition_period="year",
-        label="Tier",
+    # An update that changes only descriptions keeps the model's calculation,
+    # even when it declares the tier's enum, which a reform imports as a copy
+    # of the model's.
+    assert not changed(
+        updated_tier(
+            value_type=Enum,
+            possible_values=SchoolMealTier,
+            default_value=SchoolMealTier.PAID,
+            entity=SPMUnit,
+            definition_period="year",
+            label="Tier",
+            documentation="The tier.",
+            reference="https://www.ecfr.gov/current/title-7/section-245.6",
+            unit="tier",
+        )
     )
-    assert not reform_changed_variable(
-        OneVariableSystem(relabelled), "school_meal_tier", YEAR
-    )
-    restricted = updated_tier(defined_for="takes_up_school_meals_if_eligible")
-    assert reform_changed_variable(
-        OneVariableSystem(restricted), "school_meal_tier", YEAR
-    )
-    # Nor does a class whose module has no source file.
-    unfiled = paid_school_meal_tier()
-    unfiled.__module__ = "builtins"
-    assert reform_changed_variable(
-        OneVariableSystem(unfiled(baseline_variable=None)), "school_meal_tier", YEAR
-    )
+    # An end date after the period changes nothing until it passes.
+    ending = updated_tier(end="2025-12-31")
+    assert not changed(ending, 2025)
+    assert changed(ending, 2026)
+    # Any other attribute changes the calculation, including those the
+    # check has no name for.
+    for attributes in [
+        {"defined_for": "takes_up_school_meals_if_eligible"},
+        {"requires_computation_after": "employment_income"},
+        {"quantity_type": FLOW},
+        {"exhaustive_parameter_dependencies": ["gov.usda.school_meals.amount"]},
+    ]:
+        assert changed(updated_tier(**attributes)), attributes
 
 
 REPORTED_FROM_OCTOBER = {month: index >= 9 for index, month in enumerate(MONTHS)}
@@ -797,6 +924,19 @@ def test_a_reform_that_changes_final_or_school_meal_eligibility_keeps_the_year()
         np.testing.assert_allclose(
             simulation.calculate(variable, YEAR), [expected] * 2, atol=0.01
         )
+
+
+def test_a_reformed_daily_subsidy_keeps_reduced_price_meals_off_free_meals():
+    # Where a reform changes a meal value, the weights keep the year without
+    # testing for a supplied free meal value, so reduced-price meals do not
+    # calculate free meals, as on main.
+    simulation = reformed_simulation(
+        update_eligibility_and_neutralize_daily_subsidy, puerto_rico_and_georgia()
+    )
+    np.testing.assert_array_equal(
+        simulation.calculate("reduced_price_school_meals", YEAR), [0, 0]
+    )
+    assert uncalculated(simulation, "free_school_meals")
 
 
 def test_a_reform_keeps_the_months_for_the_variables_it_leaves():

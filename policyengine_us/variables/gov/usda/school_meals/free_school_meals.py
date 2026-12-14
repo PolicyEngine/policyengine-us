@@ -16,7 +16,10 @@ class free_school_meals(Variable):
         "Modeled value of meals with no family charge, including state-paid "
         "reduced-price copays and meals made free by state policies that "
         "cover only breakfast or only lunch. This is not a count of federally "
-        "certified free-meal students or an estimate of state spending."
+        "certified free-meal students or an estimate of state spending. "
+        "Free and reduced-price meals split the net subsidy by each tier's "
+        "share of the year's meal value, so a supplied net subsidy splits "
+        "the same way as one the model calculates."
     )
     reference = (
         "https://www.govinfo.gov/content/pkg/FR-2026-07-16/pdf/2026-14252.pdf#page=3",

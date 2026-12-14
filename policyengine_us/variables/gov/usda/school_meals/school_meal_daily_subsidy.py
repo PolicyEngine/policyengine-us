@@ -130,9 +130,10 @@ def school_meal_household_category_share(spm_unit, period):
     # A branch that supplies an input drops only the values calculated after
     # the input was first calculated or stored, and testing for an input
     # calculates nothing. So calculate the paid daily subsidy before testing
-    # for it. The caller has calculated the tiers, and the free and
-    # reduced-price formulas calculate the daily subsidy unless a reform
-    # changes a meal value.
+    # for it. The caller has calculated the tiers. Unless a reform changes a
+    # meal value, the free meal formula calculates the daily subsidy first,
+    # and the reduced-price formula reaches this only after calculating free
+    # meals.
     spm_unit("school_meal_paid_daily_subsidy", period)
     if any(
         has_input_for_period(simulation, variable, period)

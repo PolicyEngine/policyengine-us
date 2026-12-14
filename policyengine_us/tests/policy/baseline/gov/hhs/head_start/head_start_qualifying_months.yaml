@@ -425,6 +425,58 @@
     head_start_qualifying_months: [12, 12]
     head_start: [0, 0]
 
+- name: Reported TANF receipt in March counts once SNAP in October qualifies the family.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 100
+          2023-11: 0
+          2023-12: 0
+        receives_tanf:
+          2023-01: false
+          2023-02: false
+          2023-03: true
+          2023-04: false
+          2023-05: false
+          2023-06: false
+          2023-07: false
+          2023-08: false
+          2023-09: false
+          2023-10: false
+          2023-11: false
+          2023-12: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # SNAP in October qualifies the family. The months then count from the
+    # first month of any listed assistance, reported TANF in March: ten
+    # months, 11,313.96 * 10 / 12 = 9,428.30 for the child.
+    is_head_start_categorically_eligible: [true, true]
+    head_start_qualifying_months: [10, 10]
+    head_start: [0, 9_428.30]
+
 - name: Supplied months outside zero to twelve count as the nearer bound.
   period: 2023
   absolute_error_margin: 0.01
