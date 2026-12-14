@@ -34,7 +34,7 @@
     state_code: GA
     spm_unit_size: 12
   output:
-    # Appendix A adds $44 to the $1,591 ceiling for 11 people.
+    # The $24 standard of need increment at 185% gives $44.40, rounded to $44.
     ga_tanf_gross_income_ceiling: 1_635
 
 - name: Case 5, only calculates for GA.
@@ -114,3 +114,13 @@
     spm_unit_size: 14
   output:
     ga_tanf_gross_income_ceiling: 1_723  # $1,591 + 3 × $44
+
+- name: Case 8, changing the ceiling rate also changes the per-person increment.
+  period: 2026-01
+  input:
+    state_code: GA
+    spm_unit_size: 13
+    gov.states.ga.dfcs.tanf.financial_standards.gross_income_ceiling_rate: 2
+  output:
+    # At 200%, the ceiling for 11 is $1,720 and each extra member adds $48.
+    ga_tanf_gross_income_ceiling: 1_816

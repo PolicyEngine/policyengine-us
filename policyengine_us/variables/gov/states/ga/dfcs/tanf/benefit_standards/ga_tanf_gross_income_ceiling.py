@@ -18,10 +18,13 @@ class ga_tanf_gross_income_ceiling(Variable):
 
         size = spm_unit("spm_unit_size", period)
         extra_members = max_(size - p.max_table_size, 0)
-        # Appendix A sets a separate increment for the gross ceiling.
-        # Apply the rate only to the standard of need for the table size.
+        rate = p.gross_income_ceiling_rate
+        additional_need = p.standard_of_need.additional
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
-        table_need = standard_of_need - extra_members * p.standard_of_need.additional
-        # Whole-dollar rounding is inferred from the published table.
-        table_ceiling = np.floor(table_need * p.gross_income_ceiling_rate + 0.5)
-        return table_ceiling + extra_members * p.gross_income_ceiling_additional
+        table_need = standard_of_need - extra_members * additional_need
+
+        # Rounding the base and the per-person increment separately
+        # reproduces the whole-dollar amounts in Appendix A.
+        table_ceiling = np.floor(table_need * rate + 0.5)
+        increment = np.floor(additional_need * rate + 0.5)
+        return table_ceiling + extra_members * increment
