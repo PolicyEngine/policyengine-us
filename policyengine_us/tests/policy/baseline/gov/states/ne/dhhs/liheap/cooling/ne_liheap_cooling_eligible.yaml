@@ -2,8 +2,8 @@
 # https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/476%20NAC%202%20(06-26-2022).pdf/1747#page=2
 # A household must qualify for LIHEAP, pay a cooling cost or rent unsubsidized housing with
 # utilities in the rent, and include a member who is a child under 6 receiving Aid to Dependent
-# Children or a member age 70 or older. The medical-statement and prior-air-conditioner routes
-# have no existing inputs.
+# Children, a member age 70 or older, or a member with a provider-verified condition aggravated
+# by extreme heat (2-003(C)). The prior-air-conditioner route has no existing input.
 
 # Retirees with $1,200 a month of Social Security ($14,400 a year), under the $23,475
 # one-person limit. Age 69 has no qualifying member; age 70 does.
@@ -190,5 +190,80 @@
         state_code: NE
   output:
     ne_liheap_household_size: 2
+    ne_liheap_income_eligible: true
+    ne_liheap_cooling_eligible: false
+
+# 476 NAC 2-003(C); FY2027 plan section 3.3; FY2027 Guidance Document
+# (Form IM-55). Two adults age 40 living alone, each with $14,400 a year of Social Security
+# disability and a cooling cost. FY2027 reads the 2026 guideline: the one-person limit is
+# 150% x $15,960 = $23,940. Only the member with a provider-verified condition aggravated by
+# extreme heat qualifies the household.
+- name: Case 7, a member with a verified heat-aggravated condition qualifies the household in FY2027.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [40, 40]
+    social_security_disability: [14_400, 14_400]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    has_cooling_expense: [true, true]
+    has_medical_need_for_cooling: [false, true]
+  output:
+    ne_liheap_income_eligible: [true, true]
+    ne_liheap_cooling_eligible: [false, true]
+
+# Boundary: the medical route still needs LIHEAP income eligibility. $23,940 is exactly 150% of
+# the 2026 one-person guideline and qualifies; $23,941 does not.
+- name: Case 8, the medical route at the FY2027 one-person income limit and one dollar above it.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [40, 40]
+    social_security_disability: [23_940, 23_941]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    has_cooling_expense: [true, true]
+    has_medical_need_for_cooling: [true, true]
+  output:
+    ne_liheap_income_eligible: [true, false]
+    ne_liheap_cooling_eligible: [true, false]
+
+# 476 NAC 2-002.02 excludes the undocumented member from the household, so the member's
+# provider-verified condition cannot qualify it. A citizen age 45 earns $15,600; the member is 40.
+- name: Case 9, an excluded noncitizen member with a verified condition cannot qualify the household.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income_before_lsr: 15_600
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+      person2:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        has_medical_need_for_cooling: true
+        ssi: 0
+        ne_aabd: 0
+        general_assistance: 0
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+        heating_type: NATURAL_GAS
+        has_cooling_expense: true
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NE
+  output:
+    ne_liheap_household_size: 1
     ne_liheap_income_eligible: true
     ne_liheap_cooling_eligible: false

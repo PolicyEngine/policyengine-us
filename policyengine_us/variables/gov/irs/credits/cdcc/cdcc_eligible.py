@@ -8,21 +8,20 @@ class is_cdcc_eligible(Variable):
     label = "CDCC-eligible"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/21#b_1",
-        "https://www.law.cornell.edu/uscode/text/26/21#e_5",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://uscode.house.gov/us/usc/t26/s21/#b-1",
+        "https://uscode.house.gov/us/usc/t26/s21/#e-5",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-1",
         # Publication 503, Who Is a Qualifying Person?
         "https://www.irs.gov/pub/irs-prior/p503--2025.pdf#page=3",
-        "https://www.irs.gov/pub/irs-pdf/i2441.pdf#page=1",
+        "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf#page=1",
     )
 
     def formula(person, period, parameters):
         age = person("age", period)
         monthly_ages = cdcc_monthly_ages(person, period, age)
         if monthly_ages is not None:
-            colorado = person.household("state_code", period) == StateCode.CO
-            reimbursed = person.spm_unit("co_ccap_subsidy", period, options=[ADD]) > 0
-            age = where(colorado & reimbursed, np.minimum.reduce(monthly_ages), age)
+            # Count a child once if they qualified in any month.
+            age = np.minimum.reduce(monthly_ages)
         return cdcc_eligible_at_age(person, period, parameters, age)
 
 
@@ -31,12 +30,13 @@ def cdcc_monthly_ages(person, period, annual_age):
     supplied = [childcare_input_mask(person, "monthly_age", month) for month in months]
     if not any(np.any(mask) for mask in supplied):
         return None
-    return [
-        where(mask, person("monthly_age", month), annual_age)
-        if np.any(mask)
-        else annual_age
-        for month, mask in zip(months, supplied)
-    ]
+    ages = []
+    for month, mask in zip(months, supplied):
+        age = annual_age
+        if np.any(mask):
+            age = where(mask, person("monthly_age", month), annual_age)
+        ages.append(age)
+    return ages
 
 
 def cdcc_eligible_at_age(person, period, parameters, age):

@@ -22,10 +22,11 @@ class ut_ccap_eligible_child(Variable):
         # is_disabled proxies the latter, without assigning it to court cases.
         # The r986700.pdf edition (last changed March 31, 2022) numbers this
         # rule (4)(b); State Plan FFY 2025-2027 2.2.1(b)-(c) also covers it.
+        approved = person("ut_ccap_special_needs_approved", period)
         is_disabled = person("is_disabled", period.this_year)
         under_court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(
-            is_disabled | under_court_supervision,
+            approved | is_disabled | under_court_supervision,
             p.disabled_child_age_limit,
             p.child_age_limit,
         )

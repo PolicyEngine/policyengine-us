@@ -457,3 +457,20 @@
   output:
     # CO: 750 Cash Back only; MA: 500 premium pay + 100 62F; FL: none.
     state_income_tax_rebate_adjustment: [750, 600, 0]
+
+- name: California Middle Class Tax Refund
+  period: 2020
+  input:
+    state_code: CA
+    ca_middle_class_tax_refund: 700
+  output:
+    state_income_tax_rebate_adjustment: 700
+
+- name: California 2021 restores no Middle Class Tax Refund
+  period: 2021
+  input:
+    state_code: CA
+    ca_middle_class_tax_refund: 700
+  output:
+    # The dated refundable-credit list includes the refund only for 2020.
+    state_income_tax_rebate_adjustment: 0

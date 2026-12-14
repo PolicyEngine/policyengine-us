@@ -1,0 +1,18 @@
+description: Connecticut limits the total dependency allowance to this share of the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # Sec. 31-234: allowances shall not "exceed the number of whole dollars in one
+  # hundred per cent of the total unemployment benefit rate". P.A. 99-154
+  # raised the cap from 50% to 100% for benefit years commencing on or after
+  # October 3, 1999.
+  1999-10-03: 1
+
+metadata:
+  unit: /1
+  period: year
+  label: Connecticut UI dependency allowance cap as share of weekly benefit amount
+  reference:
+    - title: Conn. Gen. Stat. § 31-234
+      href: https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-234
+    - title: CT DOL, Employer's Guide to Unemployment Compensation (April 2026)
+      href: https://portal.ct.gov/dol/-/media/dol/2022-new-design-system/about/divisions/unemployment-insurance-tax/updated-employer-guide-april-23-2026.pdf#page=28

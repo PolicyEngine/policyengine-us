@@ -21,6 +21,19 @@
   output:
     co_ccap_subsidy: 1_400
 
+- name: Case 1b, with flat inputs, in 2023, a child's $2,200 of charges less an $800 parent fee leaves $1,400.
+  period: 2023
+  input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
+    pre_subsidy_childcare_expenses: 1_000
+    after_school_expenses: 1_200
+    co_ccap_parent_fee: 800
+    co_ccap_eligible: true
+  output:
+    co_ccap_subsidy: 1_400
+
 - name: Case 2, in December 2022, a child's $2,200 of monthly charges less an $800 parent fee leaves $1,400.
   period: 2022
   input:
@@ -42,6 +55,21 @@
       household:
         members: [parent, child]
         state_code: CO
+  output:
+    co_ccap_subsidy:
+      2022-12: 1_400
+
+- name: Case 2b, with flat inputs, in December 2022, a child's $2,200 of monthly charges less an $800 parent fee leaves $1,400.
+  period: 2022
+  input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
+    pre_subsidy_childcare_expenses: 12 * 1_000
+    after_school_expenses: 12 * 1_200
+    co_ccap_parent_fee:
+      2022-12: 800
+    co_ccap_eligible: true
   output:
     co_ccap_subsidy:
       2022-12: 1_400

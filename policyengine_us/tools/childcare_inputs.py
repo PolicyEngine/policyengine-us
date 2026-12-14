@@ -3,11 +3,11 @@
 from functools import wraps
 
 import numpy as np
-
-from policyengine_core.periods import period as to_period, key_period_size
+from policyengine_core.periods import key_period_size
+from policyengine_core.periods import period as to_period
 from policyengine_core.simulations.simulation_builder import SimulationBuilder
-from policyengine_us.tools.general import has_input_for_period
 
+from policyengine_us.tools.general import has_input_for_period
 
 CHILDCARE_TOTALS = (
     "tax_unit_childcare_expenses",
@@ -17,6 +17,7 @@ CHILDCARE_TOTALS = (
 )
 TRACKED_INPUTS = (
     *CHILDCARE_TOTALS,
+    "pre_subsidy_childcare_expenses",
     "co_ccap_is_in_entry_process",
     "co_ccap_is_in_re_determination_process",
     "monthly_age",
@@ -77,9 +78,13 @@ def install_childcare_input_tracking():
                         )
                         mask[axis.get("index", 0)] = True
 
-            unit = holder.variable.definition_period
+            # Core can store a whole year's input starting in the supplied
+            # month. Match the stored starts instead of subdividing a month.
+            stored_periods = holder.get_input_periods()
             for source_period in sorted(by_period, key=key_period_size):
-                for period in source_period.get_subperiods(unit):
+                for period in stored_periods:
+                    if not source_period.start <= period.start <= source_period.stop:
+                        continue
                     number = holder._stored_sequence_number(period)
                     if number is not None:
                         mask = np.tile(

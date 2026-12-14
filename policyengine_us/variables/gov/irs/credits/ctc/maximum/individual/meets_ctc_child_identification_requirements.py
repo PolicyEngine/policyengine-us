@@ -7,8 +7,8 @@ class meets_ctc_child_identification_requirements(Variable):
     definition_period = YEAR
     label = "Child meets CTC identification requirements"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#e_1",
-        "https://www.law.cornell.edu/uscode/text/26/24#h_7",
+        "https://uscode.house.gov/us/usc/t26/s24/#e-1",
+        "https://uscode.house.gov/us/usc/t26/s24/#h-7",
         "https://www.irs.gov/pub/irs-prior/p972--2017.pdf#page=3",
     )
 

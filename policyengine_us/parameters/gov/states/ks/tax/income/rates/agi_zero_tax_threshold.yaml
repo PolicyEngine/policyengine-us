@@ -12,6 +12,8 @@ metadata:
     href: https://www.ksrevenue.gov/pdf/ip24.pdf#page=3
   - title: 2025 Form K-40 instructions
     href: https://www.ksrevenue.gov/pdf/ip25.pdf#page=3
+  - title: 2026 Form K-40 instructions
+    href: https://www.ksrevenue.gov/pdf/ip26.pdf#page=3
 
 # Before 2024, the taxable-income zero-tax band in zero_tax_threshold.yaml
 # applies instead.
