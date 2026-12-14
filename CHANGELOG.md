@@ -1,3 +1,10 @@
+## [2.226.2] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now requires new applicants to belong to a priority group, treats each child in DFCS custody as a family unit of one, and applies the dated income limits and state median income tables DECAL posts.
+
+
 ## [2.226.1] - 2026-12-14
 
 ### Fixed
