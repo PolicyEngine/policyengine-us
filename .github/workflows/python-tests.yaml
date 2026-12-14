@@ -32,6 +32,10 @@ jobs:
           version: "0.13.4"
       - name: Install dependencies
         run: uv sync --locked --extra dev
+      - name: Install the policyengine-core fixes under test
+        run: |
+          uv pip install "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@7d9e61cd44fea5362865477396ae4cc9b278f613"
+          uv run --no-sync python -c "import importlib.metadata as m; d = m.distribution('policyengine-core').read_text('direct_url.json'); print(d); assert '7d9e61cd44fea5362865477396ae4cc9b278f613' in d"
       # A release run on main has every shard's JUnit and GNU time reports
       # when each of its Rest shard jobs succeeded and the download returns
       # each of those shards' report artifact plus the variables YAML's. A later job
@@ -122,6 +126,10 @@ jobs:
         run: uv lock --upgrade-package policyengine-core
       - name: Install dependencies
         run: uv sync --locked --extra dev
+      - name: Install the policyengine-core fixes under test
+        run: |
+          uv pip install "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@7d9e61cd44fea5362865477396ae4cc9b278f613"
+          uv run --no-sync python -c "import importlib.metadata as m; d = m.distribution('policyengine-core').read_text('direct_url.json'); print(d); assert '7d9e61cd44fea5362865477396ae4cc9b278f613' in d"
       - name: Turn off default branching
         shell: bash
         run: bash ./update_itemization.sh
@@ -200,6 +208,10 @@ jobs:
         run: uv lock --upgrade-package policyengine-core
       - name: Install dependencies
         run: uv sync --locked --extra dev
+      - name: Install the policyengine-core fixes under test
+        run: |
+          uv pip install "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@7d9e61cd44fea5362865477396ae4cc9b278f613"
+          uv run --no-sync python -c "import importlib.metadata as m; d = m.distribution('policyengine-core').read_text('direct_url.json'); print(d); assert '7d9e61cd44fea5362865477396ae4cc9b278f613' in d"
       - name: Turn off default branching
         shell: bash
         run: bash ./update_itemization.sh
@@ -248,6 +260,10 @@ jobs:
         run: uv lock --upgrade-package policyengine-core
       - name: Install dependencies
         run: uv sync --locked --extra dev
+      - name: Install the policyengine-core fixes under test
+        run: |
+          uv pip install "policyengine-core @ git+https://github.com/PolicyEngine/policyengine-core@7d9e61cd44fea5362865477396ae4cc9b278f613"
+          uv run --no-sync python -c "import importlib.metadata as m; d = m.distribution('policyengine-core').read_text('direct_url.json'); print(d); assert '7d9e61cd44fea5362865477396ae4cc9b278f613' in d"
       - name: Turn off default branching
         shell: bash
         run: bash ./update_itemization.sh
