@@ -23,7 +23,7 @@ class ga_tanf_ineligible_member_allocation(Variable):
         member = person("ga_tanf_is_assistance_unit_member", period)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         is_child = person("ga_tanf_is_child", period)
-        meets_age = person("is_person_demographic_tanf_eligible", period)
+        meets_age = person("ga_tanf_child_age_eligible", period)
         # Section 1635 allows an adult allocation only from a spouse in the AU.
         marital_unit = person.marital_unit
         unit_id = spm_unit.members_entity_id

@@ -156,3 +156,39 @@
     ga_tanf_deemed_income: 0
     ga_tanf_ineligible_member_allocation: 0
     ga_tanf: 0  # $700 - $250 exceeds the $424 standard.
+
+- name: Case 7, allocation for a full-time college student ends at age 19.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 42
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 8_400  # $700 per month
+      person2:
+        age: 18
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 19
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      person4: {age: 10, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    ga_tanf_child_age_eligible: [false, true, false, true]
+    # Section 1635 allows the 18-year-old's needs only.
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 215  # $700 - $250 - $235
+    ga_tanf: 141  # $356 - $215
