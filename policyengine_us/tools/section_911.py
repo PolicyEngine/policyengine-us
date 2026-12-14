@@ -61,8 +61,9 @@ def elects_section_911_exclusion(tax_unit, period):
 
     Section 911(a)(1) and (2) provide separate earned-income and housing
     exclusion elections, so housing-only filers also elect section 911.
-    Positive Form 2555 amounts identify the election even when deductions or
-    an explicit aggregate override reduce the federal stacking amount to zero.
+    A positive gross exclusion on Form 2555 line 43 also establishes an
+    election when supplied alone or when deductions or an explicit override
+    reduce the federal stacking amount to zero.
 
     This is the broad test: whether the filer claims the benefits of section
     911 at all, including a filer who claims only the section 911(c)(4)
@@ -85,6 +86,7 @@ def elects_section_911_exclusion(tax_unit, period):
             tax_unit(variable, period) > 0
             for variable in (
                 "foreign_earned_income_exclusion",
+                "foreign_earned_income_exclusion_gross",
                 "section_911_excluded_income",
                 *SECTION_911_LEAF_INPUTS,
             )

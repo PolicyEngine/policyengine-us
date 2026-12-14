@@ -448,3 +448,129 @@
     eitc: 0
     federal_eitc_without_age_minimum: 0
     md_eitc: 0
+
+- name: Maryland retains the pre-2021 bar when the only child lacks a TIN
+  # Former IRC 32(c)(1)(F) denied credit when no qualifying child counted.
+  period: 2020
+  input:
+    people:
+      head:
+        age: 64.5
+        employment_income: 5_000
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: MD
+  output:
+    eitc_child_count: 0
+    eitc: 0
+    federal_eitc_without_age_minimum: 0
+    md_qualifies_for_unmarried_childless_eitc: false
+    md_income_tax_before_credits: 0
+    md_married_or_has_child_refundable_eitc: 0
+    md_eitc: 0
+
+- name: Maryland uses the parent rate at age 64.5 when the only child lacks a TIN
+  # IRC 32(c)(3)(D) affects the amount only. Md. Tax-Gen. 10-704(c)(2)
+  # refunds 45% of $382.50 when state tax is zero.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 64.5
+        employment_income: 5_000
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: MD
+  output:
+    eitc_child_count: 0
+    eitc: 382.5
+    federal_eitc_without_age_minimum: 382.5
+    md_qualifies_for_unmarried_childless_eitc: false
+    md_income_tax_before_credits: 0
+    md_married_or_has_child_refundable_eitc: 172.125
+    md_eitc: 172.125
+
+- name: Maryland uses the parent rate at age 65 when the only child lacks a TIN
+  # IRC 32(c)(3)(D) affects the amount only. Md. Tax-Gen. 10-704(c)(2)
+  # refunds 45% of $382.50 when state tax is zero.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        employment_income: 5_000
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: MD
+  output:
+    eitc_child_count: 0
+    eitc: 382.5
+    federal_eitc_without_age_minimum: 382.5
+    md_qualifies_for_unmarried_childless_eitc: false
+    md_income_tax_before_credits: 0
+    md_married_or_has_child_refundable_eitc: 172.125
+    md_eitc: 172.125
+
+- name: Form 2555 line 43 alone bars the federal credit and Maryland recomputation
+  # IRC 32(c)(1)(C) bars anyone claiming section 911 benefits.
+  period: 2025
+  input:
+    state_code: MD
+    age: 64.5
+    employment_income: 5_000
+    foreign_earned_income_exclusion_gross: 1_000
+  output:
+    eitc: 0
+    federal_eitc_without_age_minimum: 0
+    md_eitc: 0
+
+- name: Form 2555 line 43 alone bars the federal and MD credits for a parent
+  # IRC 32(c)(1)(C) bars anyone claiming section 911 benefits.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 5_000
+      child:
+        age: 5
+    tax_units:
+      unit:
+        members: [head, child]
+        foreign_earned_income_exclusion_gross: 1_000
+    households:
+      household:
+        members: [head, child]
+        state_code: MD
+  output:
+    eitc: 0
+    md_eitc: 0

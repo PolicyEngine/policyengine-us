@@ -13576,8 +13576,9 @@ candidates:
     statute: Eligibility under IRC section 32 controls. New Jersey matches the federal amount that would be allowed,
       even if the taxpayer omitted the federal credit.
     other: The NJ-1040 directs filers to enter a match on the federal credit they claimed and were allowed.
-  example: A single 40-year-old with $5,000 in wages in 2025 who files a federal return and omits the EITC
-    gets $153 under the statute on the model schedule and $0 under the instructions.
+  example: A single 40-year-old with $5,000 in wages in 2025 who takes up the EITC and files a federal return,
+    but whose federal EITC is entered as $0, gets $153 under the statute on the model schedule and $0 under
+    the instructions.
   pe_us:
     follows: statute
     code:
@@ -13586,7 +13587,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10525
   state: ruled
   note: The statute conditions the match on eligibility and the federal credit that would be allowed.
-    The 2021 instructions use the same claim wording on line 57.
+    The 2021 instructions use the same claim wording on line 57. Under us-nj:eitc-match-follows-take-up, the
+    model treats a household that doesn't take up the federal credit as not claiming New Jersey's either;
+    the statute reading sets the amount for one that does.
 - id: us-nj:liheap-cooling-amount
   program: liheap
   years:

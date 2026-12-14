@@ -11,7 +11,7 @@ class me_pro_forma_childless_eitc(Variable):
         "Federal earned income credit recomputed for the 18-24 childless "
         "cohort Maine restores under 36 M.R.S. § 5219-S(5)-(6), ignoring the "
         "federal minimum-age floor. The other federal § 32 requirements "
-        "(earnings, phase-out, investment income, the bar on section 911 "
+        "(marital status, earnings, phase-out, investment income, the bar on section 911 "
         "claimants) still apply. Section 5219-S(7) also accepts an ITIN in "
         "place of an SSN from 2021, which this variable does not yet model: "
         "it still requires an SSN."
@@ -56,10 +56,14 @@ class me_pro_forma_childless_eitc(Variable):
         # individual who claims the benefits of section 911. The Maine
         # worksheet keeps the federal Form 2555 stop.
         section_911_eligible = eitc_section_911_eligible(tax_unit, period)
+        # IRC 32(d)(2)(B) requires a qualifying child for the separated
+        # spouse exception, which a childless filer cannot satisfy.
+        marital_eligible = tax_unit("eitc_marital_eligible", period)
         return (
             min_(phased_in, max_(0, maximum - reduction))
             * investment_eligible
             * filer_has_ssn
             * ~dependent_filer
             * section_911_eligible
+            * marital_eligible
         )

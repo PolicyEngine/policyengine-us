@@ -212,6 +212,13 @@ def test_losses_do_not_change_the_investment_income_test(case):
     federal = sim.calculate("eitc_investment_income_eligible", year)
     eitc = sim.calculate("eitc", year)
     nj_eitc = sim.calculate("nj_eitc", year)
+    files = (
+        sim.calculate("tax_unit_is_required_to_file", year)
+        | sim.calculate("would_file_taxes_voluntarily", year)
+        | sim.calculate("would_file_if_eligible_for_refundable_credit", year)
+    )
+    claims = sim.calculate("takes_up_eitc", year) & files
+    np.testing.assert_array_equal(nj_eitc[~claims], 0)
     # For each profile and interest amount, the tax unit with no rental or
     # passive amount.
     no_rental_or_passive = (rental == 0) & (passive == 0)
@@ -234,4 +241,4 @@ def test_losses_do_not_change_the_investment_income_test(case):
     assert fails_on_interest.any()
     passes_on_interest = losses & (interest <= case["investment_limit"])
     assert (eitc[passes_on_interest] > 0).any()
-    assert (nj_eitc[passes_on_interest & (case["age"] == 20)] > 0).any()
+    assert (nj_eitc[passes_on_interest & (case["age"] == 20) & claims] > 0).any()

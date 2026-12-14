@@ -25,6 +25,10 @@ STATES = ("NJ", "MD", "ME")
 TAX_UNIT_OUTPUTS = [
     "eitc",
     "eitc_eligible",
+    "tax_unit_is_required_to_file",
+    "would_file_taxes_voluntarily",
+    "would_file_if_eligible_for_refundable_credit",
+    "eitc_marital_eligible",
     "eitc_child_count",
     "eitc_phased_in",
     "eitc_maximum",
@@ -124,7 +128,9 @@ def assert_invariants(households, year, r):
     state = np.array([h["state"] for h in households])
     nj, md, me = (state == s for s in STATES)
     excludes = np.array([h["exclusion"] > 0 for h in households])
-    childless = r["eitc_child_count"] == 0
+    # The children generated here all qualify before identification.
+    childless = np.array([not h["child_ages"] for h in households])
+    np.testing.assert_array_equal(childless, r["eitc_child_count"] == 0)
     federal_age = np.array([meets_federal_age(h, year) for h in households])
     nj_match = 0.4
     childless_maximum = r["eitc_maximum"][childless].max() if childless.any() else 0
@@ -146,14 +152,21 @@ def assert_invariants(households, year, r):
     assert not (age_path & federal_age).any()
     assert not (age_path & ~childless).any()
     assert not (age_path & ~r["filer_meets_eitc_identification_requirements"]).any()
-    # The regular match uses the allowable federal amount even when the
-    # filer omits the federal claim.
+    # us-nj:eitc-match-follows-take-up applies to both routes. A claimant
+    # with a zero federal payment still uses the allowable amount.
+    files = (
+        r["tax_unit_is_required_to_file"]
+        | r["would_file_taxes_voluntarily"]
+        | r["would_file_if_eligible_for_refundable_credit"]
+    )
+    claims = files & np.array([h["takes_up"] for h in households])
+    assert (r["nj_eitc"][nj & ~claims] == 0).all()
     pro_forma = np.minimum(
         r["eitc_phased_in"],
         np.maximum(0, r["eitc_maximum"] - r["eitc_reduction"]),
     )
     eligible = nj & r["eitc_eligible"]
-    regular_match = nj_match * np.where(r["eitc"] > 0, r["eitc"], pro_forma)
+    regular_match = claims * nj_match * np.where(r["eitc"] > 0, r["eitc"], pro_forma)
     np.testing.assert_allclose(
         r["nj_eitc"][eligible], regular_match[eligible], atol=tol
     )
@@ -229,7 +242,7 @@ def assert_invariants(households, year, r):
     # New Jersey pays such a filer who fails only the federal age test 40%
     # of the federal childless maximum whenever the federal credit
     # recomputed without the age test would be positive.
-    nj_age_only = nj & qualified & ~federal_age & positive_table_credit
+    nj_age_only = nj & qualified & ~federal_age & positive_table_credit & claims
     np.testing.assert_allclose(
         r["nj_eitc"][nj_age_only], nj_match * childless_maximum, atol=tol
     )
@@ -248,7 +261,9 @@ def assert_invariants(households, year, r):
     # filer aged 18 to 24 who fails the federal age test, and Maine pays its
     # childless rate on it (5219-S(5)-(6)).
     me_cohort = np.array([head_or_spouse_age_in(h, 18, 25) for h in households])
-    me_qualified = me & qualified & me_cohort & ~federal_age
+    me_qualified = (
+        me & qualified & me_cohort & ~federal_age & r["eitc_marital_eligible"]
+    )
     np.testing.assert_allclose(
         r["me_pro_forma_childless_eitc"][me_qualified],
         pro_forma[me_qualified],

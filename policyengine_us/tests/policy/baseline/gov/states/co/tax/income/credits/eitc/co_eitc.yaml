@@ -427,3 +427,124 @@
     # wages, so federal earned income is $6,000 (Form 1040 EIC Worksheet B,
     # line 4b, combines both spouses' amounts on a joint return).
     co_eitc: 229.5
+
+- name: Colorado uses the federal age floor for half-time specified students
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  # IRC 32(n)(1)(B) sets age 24 for specified students and 18 for qualified youth.
+  period: 2021
+  input:
+    state_code: CO
+    age: 23
+    employment_income: 5_000
+    is_part_time_college_student: true
+    is_eitc_specified_student: true
+    is_eitc_qualified_youth: false
+  output:
+    eitc: 0
+    co_eitc: 0
+
+- name: Colorado uses the federal age floor for full-time specified students
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  # IRC 32(n)(1)(B) sets age 24 for specified students and 18 for qualified youth.
+  period: 2021
+  input:
+    state_code: CO
+    age: 23
+    employment_income: 5_000
+    is_full_time_college_student: true
+    is_eitc_specified_student: true
+    is_eitc_qualified_youth: false
+  output:
+    eitc: 0
+    co_eitc: 0
+
+- name: Colorado childless ITIN filer aged 40
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 5_000
+    ssn_card_type: NONE
+    has_tin: true
+  output:
+    eitc: 0
+    co_eitc: 191.25
+
+- name: Colorado childless ITIN filer aged 21
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 21
+    employment_income: 5_000
+    ssn_card_type: NONE
+    has_tin: true
+  output:
+    eitc: 0
+    co_eitc: 191.25
+
+- name: Colorado parent with a four-year-old keeps both credits
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 5_000
+      child:
+        age: 4
+    tax_units:
+      unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: CO
+  output:
+    eitc: 1_700
+    co_eitc: 850
+    co_refundable_ctc: 375
+
+- name: Colorado ITIN route retains the housing exclusion bar
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  # IRC 32(c)(1)(C) keeps the section 911 bar.
+  period: 2025
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 5_000
+    ssn_card_type: NONE
+    has_tin: true
+    foreign_housing_exclusion: 1_000
+  output:
+    co_eitc: 0
+
+- name: Colorado childless SSN filer aged 21 keeps the under-25 credit
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 21
+    employment_income: 5_000
+  output:
+    co_eitc: 191.25
+
+- name: Colorado ITIN calculation admits a qualified youth at age 18
+  # Colorado matches the federal credit under C.R.S. 39-22-123.5.
+  # IRC 32(n)(1)(B) sets age 24 for specified students and 18 for qualified youth.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 18
+    employment_income: 5_000
+    ssn_card_type: NONE
+    has_tin: true
+    is_eitc_qualified_youth: true
+  output:
+    eitc: 0
+    co_eitc: 76.5
