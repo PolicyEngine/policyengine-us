@@ -1,0 +1,96 @@
+- name: A July switch leaves the monthly share of annual SSI income unchanged.
+  period: 2026-07
+  reforms: &switches policyengine_us.tests.core.abolition_periods.MidyearSwitches
+  input:
+    ssi_countable_income: {2026: 1_200}
+  output:
+    # The annual input was active January 1. Each month gets $1,200 / 12.
+    ssi_countable_income_monthly: 100
+
+- name: Georgia CAPS keeps annual dividend cents when the July switch changes.
+  period: 2026-07
+  reforms: *switches
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: GA}
+    age: {2026: 35}
+    dividend_income: {2026: 107_964.99}
+    employment_income: {2026: 1_235}
+  output:
+    # $109,199.99 is one cent below $147 * 52 / 7%. The weekly fee
+    # rounds down to $146, so the monthly fee is $146 * 52 / 12.
+    ga_caps_family_fee: 632.67
+
+- name: Kentucky retains the January caretaker relationship in August.
+  period: 2026-08
+  reforms: *switches
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        medicaid_ltss_setting: INSTITUTIONAL
+        medicaid_ltss_waiver: NONE
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_countable_income: 1_000
+      child:
+        age: {2026: 10}
+        is_child_of_medicaid_caretaker: {2026: true}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      unit: {members: [parent]}
+    households:
+      home: {members: [parent, child], state_code: {2026: KY}}
+  output:
+    people:
+      parent:
+        is_medicaid_ltss_financial_threshold_eligible: true
+
+- name: Arizona retains the annual resource snapshot when the July switch changes.
+  period: 2026-07
+  reforms: *switches
+  input:
+    state_code: {2026: AZ}
+    medicaid_ltss_has_community_spouse: true
+    medicaid_ltss_is_initial_eligibility_determination: true
+    medicaid_ltss_couple_countable_resources_at_first_institutionalization: {2026: 100_000}
+  output:
+    # Half of the January snapshot is between the federal floor and ceiling.
+    medicaid_ltss_csra: 50_000
+
+- name: Arkansas deducts the monthly share of annual insurance receipts.
+  period: 2026-07
+  reforms: *switches
+  input:
+    state_code: {2026: AR}
+    medicaid_ltss_reported_gross_unearned_income: 3_700
+    medicaid_ltss_long_term_care_insurance_income: {2026: 12_000}
+  output:
+    # July still excludes $12,000 / 12 of the reported $3,700.
+    medicaid_ltss_individual_countable_income: 2_700
+
+- name: An annual gross income input still supplies the months after January.
+  period: 2026-07
+  reforms: *switches
+  input:
+    state_code: {2026: TX}
+    medicaid_ltss_gross_earned_income: {2026: 12_000}
+  output:
+    # A January-only switch leaves the normal input route open for July.
+    medicaid_ltss_gross_earned_income_override: 1_000
+    medicaid_ltss_gross_earned_income: 1_000
+
+- name: Arizona uses only December for a monthly stock in the annual SSI source list.
+  period: 2026-07
+  reforms: *switches
+  input:
+    state_code: {2026: AZ}
+    alimony_income: {2026: 36_000}
+    dividend_income: {2026: 1_440}
+  output:
+    # December is off. Neither the stock nor its dividend component enters
+    # the budget. The regular dividend exclusion leaves $36,000 / 12.
+    strike_benefits: {2026: 0}
+    medicaid_ltss_individual_countable_income: 3_000

@@ -1937,6 +1937,7 @@ def test_batch8_round33_regressions():
         == "GROUP_I"
     )
     del sim_9
+    gc.collect()
 
     # R36 P1 #1: PA spenddown on standard singular person/household input (no NameError on h_obj).
     sim_r36_sing = Simulation(
@@ -2198,8 +2199,8 @@ def test_batch8_round33_regressions():
     assert bool(sim_r36_sb.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_r36_sb
 
-    # R38 P2 #1: Annual ssi_unearned_income directly consuming a Jan-only abolished
-    # monthly dividend alias receives $0 from Core and must NOT deduct $1,320 -> FAIL.
+    # Only January is off. February through December contribute 11 × ($1,440 / 12)
+    # in dividends, all excluded. 6 × ($3,000 - $20 - $2,500) = $2,880 > $2,550.
     class _R38DirectJanAb(Reform):
         def apply(self):
             class r38_jan_ab_mo(Variable):
@@ -2252,8 +2253,11 @@ def test_batch8_round33_regressions():
             "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
         },
     )
+    assert sim_r38_1.calculate("r38_jan_ab_mo", YEAR)[0] == 1_320
+    assert sim_r38_1.calculate("ssi_unearned_income", YEAR)[0] == 36_000 + 1_320
     assert not bool(sim_r38_1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_r38_1
+    gc.collect()
 
     # R38 P2 #2: Deleting hospital override on read-only-forked target and with two
     # unregistered descendants reconciles ancestors before descendants -> [True, False].
@@ -2306,7 +2310,7 @@ def test_batch8_round33_regressions():
     #     span inside broader INSTITUTIONAL span, plus legacy HOSP_EXPLICIT_BIT + HCBS;
     # (2) Branch delete_arrays on exact June UNKNOWN restores inherited Jun-Jul span;
     # (3) Abolished medicaid_ltss_setting returns UNKNOWN despite covering span;
-    # (4) Nested annual alias inside monthly wrapper honors Jan abolition ($36,000).
+    # (4) Nested annual alias inside monthly wrapper retains February through December.
     import tempfile
 
     sim_r38_4 = Simulation(
@@ -2490,7 +2494,7 @@ def test_batch8_round33_regressions():
     )
     del sim_r39_ab_s
 
-    # R39 P2 #6: Nested annual proxy inside monthly wrapper honors Jan abolition ($36,000)
+    # The annual proxy passes 11 × $120 to the outer monthly wrapper ($110/month).
     class _R39NestedJanAb(Reform):
         def apply(self):
             from policyengine_core.periods import YEAR as PE_YEAR
@@ -2561,12 +2565,19 @@ def test_batch8_round33_regressions():
             "households": {"h": {"members": ["p"], "state_code": {YEAR: "PA"}}},
         },
     )
-    assert float(
-        sim_r39_nest.calculate("ssi_unearned_income", YEAR)[0]
-    ) == pytest.approx(36_000.0, abs=0.01)
+    for name in ("r39_jan_ab_inner_mo", "r39_ann_proxy", "r39_outer_mo"):
+        assert sim_r39_nest.calculate(name, YEAR)[0] == 1_320
+    assert sim_r39_nest.calculate("ssi_unearned_income", YEAR)[0] == 36_000 + 1_320
     # 6 * ($3,000 - $20 - $2,555) = 6 * $425 = $2,550 exact <= $2,550 PASS
     assert bool(sim_r39_nest.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
     del sim_r39_nest
+
+
+def test_batch8_round40_regressions():
+    from policyengine_core import periods
+    from policyengine_core.variables import Variable
+    from policyengine_us.model_api import MONTH, USD, Person
+    from policyengine_us.tools.ltss_mn_inputs import ltss_setting_at
 
     # R40 P2 #3, #5, #6: Leaf delete on ancestor branch_name="mid", clone isolation, and latest-start span precedence
     sim_r40_span = Simulation(

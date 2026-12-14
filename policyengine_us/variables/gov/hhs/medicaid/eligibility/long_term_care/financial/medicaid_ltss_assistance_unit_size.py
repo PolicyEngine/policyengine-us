@@ -257,6 +257,8 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                 return False
             if getattr(vo, "is_neutralized", False) or getattr(vo, "is_deleted", False):
                 return False
+            if vo.definition_period != tgt_p.unit:
+                return False
             try:
                 ab_t = parameters(tgt_p).gov.abolitions
                 if var_name in ab_t and bool(ab_t[var_name]):

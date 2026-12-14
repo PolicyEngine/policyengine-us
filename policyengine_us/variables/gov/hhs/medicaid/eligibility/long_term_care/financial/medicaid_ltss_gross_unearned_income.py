@@ -53,6 +53,8 @@ def _annual_unearned_total64(person, year, parameters, shape_ref):
             v_obj, "is_deleted", False
         ):
             return False
+        if v_obj.definition_period != year.unit:
+            return False
         try:
             ab = parameters(year).gov.abolitions
             if var_name in ab and bool(ab[var_name]):
@@ -114,7 +116,7 @@ def _annual_unearned_total64(person, year, parameters, shape_ref):
             "ssi_unearned_income"
         )
         base_obj = _baseline_system.variables.get("ssi_unearned_income")
-        if var_obj is None or base_obj is None:
+        if var_obj is None or base_obj is None or var_obj.definition_period != YEAR:
             ssi_reformed = True
         else:
             var_fn = var_obj.get_formula(year)
@@ -274,7 +276,7 @@ class medicaid_ltss_gross_unearned_income(Variable):
 
             var_obj = tbs_vars.get("ssi_unearned_income")
             base_obj = _baseline_system.variables.get("ssi_unearned_income")
-            if var_obj is None or base_obj is None:
+            if var_obj is None or base_obj is None or var_obj.definition_period != YEAR:
                 ssi_reformed = True
             else:
                 var_fn = var_obj.get_formula(year)
@@ -297,8 +299,6 @@ class medicaid_ltss_gross_unearned_income(Variable):
                     or getattr(var_obj, "is_deleted", False)
                     or abolished
                     or end_changed
-                    or getattr(var_obj, "definition_period", None)
-                    != getattr(base_obj, "definition_period", None)
                     or getattr(var_obj, "defined_for", None)
                     != getattr(base_obj, "defined_for", None)
                     or getattr(var_obj, "default_value", None)
@@ -326,6 +326,7 @@ class medicaid_ltss_gross_unearned_income(Variable):
                 )
                 and ssi_var_cur is not None
                 and getattr(ssi_var_cur, "definition_period", None) == MONTH
+                and ssi_var_cur.quantity_type != STOCK
             ):
                 yr_num = year.start.year
                 ssi_unearned_value = np.zeros_like(reported, dtype=np.float64)
@@ -366,6 +367,8 @@ class medicaid_ltss_gross_unearned_income(Variable):
             if getattr(v_obj, "is_neutralized", False) or getattr(
                 v_obj, "is_deleted", False
             ):
+                return False
+            if v_obj.definition_period != year.unit:
                 return False
             try:
                 ab = parameters(year).gov.abolitions

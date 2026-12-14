@@ -1,1 +1,1 @@
-Read gov.abolitions switches by month and by year the way policyengine-core does once policyengine-core#783 lands.
+Apply abolition switches to monthly flows month by month, to monthly stocks in December for annual totals, and to yearly variables on January 1 in Medicaid long-term care, SSI and Georgia child care calculations.
