@@ -109,15 +109,19 @@
   output:
     ga_tanf_gross_earned_income: [400, 0]
 
-- name: Case 6, an 18-year-old dependent in college part-time has wages excluded.
+- name: Case 6, a 17-year-old dependent attending college part-time has wages excluded.
   period: 2025-01
   input:
     people:
       person1:
         age: 40
+        employment_income_before_lsr: 6_000
         is_tax_unit_dependent: false
       person2:
-        age: 18
+        # Section 1305 requires full-time attendance at age 18.
+        age: 17
+        is_in_k12_school: false
+        is_in_secondary_school: false
         # 15 hours a week at the $7.25 federal minimum wage
         # (29 U.S.C. 206(a)(1)(C)): 15 x 52 x $7.25
         employment_income_before_lsr: 5_655  # $471.25/month
@@ -131,4 +135,128 @@
         members: [person1, person2]
         state_code: GA
   output:
+    ga_tanf_gross_earned_income: [500, 0]
+    ga_tanf: 106  # $356 - ($500 - $250)
+
+- name: Case 7, a student living with a parent files a separate tax return.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 6_000
+      person2:
+        age: 16
+        person_id: 2
+        parent_1_id: 1
+        is_in_secondary_school: true
+        self_employment_income_before_lsr: 3_600
+        tax_unit_role_input: HEAD
+      person3:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+    tax_units:
+      tax_unit1:
+        members: [person1, person3]
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Sections 1205 and 1530 exclude the student's $300 monthly earnings.
+    is_tax_unit_dependent: [false, false, true]
+    ga_tanf_gross_earned_income: [500, 0, 0]
+    ga_tanf: 174  # $424 - ($500 - $250)
+
+- name: Case 8, a student claimed on another return has no reported parent IDs.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+      person2:
+        age: 16
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+        employment_income_before_lsr: 3_600
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
     ga_tanf_gross_earned_income: [0, 0]
+
+- name: Case 9, a student parent heads a TANF case with their own child.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 17
+        person_id: 1
+        tax_unit_role_input: HEAD
+        claimed_as_dependent_on_another_return: true
+        employment_income_before_lsr: 4_800
+      person2:
+        age: 1
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [400, 0]
+
+- name: Case 10, combine a parent's annual self-employment income before monthly conversion.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        # Two year-round businesses with no deductible costs.
+        self_employment_income_before_lsr: 5_402
+        sstb_self_employment_income_before_lsr: 2_080
+        child_support_received: 600  # $50/month through DCSS
+      person2:
+        age: 5
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1540: ($5,402 + $2,080) / 12 = $623.50.
+    ga_tanf_gross_earned_income:
+      2026-06: [623.50, 0, 0]
+    ga_tanf_countable_income:
+      2026-06: 373.50  # $623.50 - $250
+    # Sections 1605 and 1645: $373.50 + $50 rounds up to the $424 standard.
+    ga_tanf_income_eligible:
+      2026-06: false
+    ga_tanf:
+      2026-06: 0

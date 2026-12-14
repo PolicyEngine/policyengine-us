@@ -63,7 +63,7 @@
     ga_tanf_is_assistance_unit_member: [false]
     ga_tanf_assistance_unit_size: 1
     # The income of an SSI recipient is not considered, so nothing is deemed
-    # Gross: 0 <= 435
+    # Gross: 0 < 435
     # Net: 0 < Standard of Need (235)
     # Resources: 0 <= 1,000
     ga_tanf_eligible: true

@@ -176,7 +176,33 @@
     # Counted: max($100 - $144, 0) = max(-$44, 0) = $0
     ga_tanf_countable_child_support: 0
 
-- name: Case 8, child support received by a parent outside the unit counts.
+- name: Case 8, truncate each recipient's support before calculating the amount above the Gap.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 35
+        child_support_received: 1_202
+      person2:
+        age: 37
+        child_support_received: 1_198
+      person3:
+        age: 5
+      person4:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: GA
+  output:
+    # $100.16 + $99.83 less the Gap of $500 - $330.
+    ga_tanf_countable_child_support: 29.99
+
+- name: Case 9, child support received by a parent outside the unit counts.
   period: 2025-01
   input:
     people:
@@ -204,7 +230,7 @@
     # is an applicant, so all $450 counts.
     ga_tanf_countable_child_support: 450
 
-- name: Case 9, child support entered on a child outside the unit does not count.
+- name: Case 10, child support entered on a child outside the unit does not count.
   period: 2025-01
   input:
     people:
@@ -231,7 +257,7 @@
     # considered, so the child's $450 stays out.
     ga_tanf_countable_child_support: 0
 
-- name: Case 10, an enrolled family's Gap leaves out the unborn child.
+- name: Case 11, an enrolled family's Gap leaves out the unborn child.
   period: 2025-01
   input:
     people:

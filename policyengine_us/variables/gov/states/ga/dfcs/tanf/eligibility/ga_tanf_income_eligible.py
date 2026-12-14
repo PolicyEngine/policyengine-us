@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    round_net_income,
+    truncate_monthly_amount,
+)
 
 
 class ga_tanf_income_eligible(Variable):
@@ -8,6 +12,8 @@ class ga_tanf_income_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://rules.sos.ga.gov/gac/290-2-28",
+        # PDF pages 29-30,56
+        "https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=29",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1635/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1645/",
@@ -34,18 +40,15 @@ class ga_tanf_income_eligible(Variable):
         responsible_gross = max_(spm_unit.sum(gross * head_or_spouse) - allocation, 0)
         other_gross = spm_unit.sum(gross * ~head_or_spouse)
         deemed = spm_unit("ga_tanf_deemed_income", period)
-        gross_income = responsible_gross + other_gross + deemed + child_support
+        gross_income = truncate_monthly_amount(
+            responsible_gross + other_gross + deemed + child_support
+        )
         gross_income_ceiling = spm_unit("ga_tanf_gross_income_ceiling", period)
-        # Rule 290-2-28-.02(1)(j) defines the ceiling as the amount a family
-        # "may not exceed", and Section 1605 passes income "equal to or less
-        # than" it, so income equal to the ceiling passes. Rule 290-2-28-.13(4)
-        # and the state plan word the test as income "below" the ceiling.
-        passes_gross_test = gross_income <= gross_income_ceiling
+        # Rule 290-2-28-.13(4) and the state plan require income below the ceiling.
+        passes_gross_test = gross_income < gross_income_ceiling
 
-        # Section 1605: net countable income is rounded to the nearest
-        # dollar, with 50 cents rounded up.
         countable_income = spm_unit("ga_tanf_countable_income", period)
-        net_income = np.floor(countable_income + child_support + 0.5)
+        net_income = round_net_income(countable_income + child_support)
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
         passes_net_test = net_income < standard_of_need
 

@@ -193,11 +193,43 @@
     # Family size 3: GIC = $784, SON = $424, family maximum = $280
     # Gap: 424 - 280 - 0 net income = 144
     # Budgeted child support: 568 - 144 = 424
-    # Gross: 424 <= 784 passes
+    # Gross: 424 < 784 passes
     # Net: 424 is not below the standard of need (424), so the family is
     # ineligible and the grant is 0
     ga_tanf_eligible: false
     ga_tanf: 0
+
+- name: Case 15, an enrolled family's income rounds up for both the Gap and the grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 3_602.88
+        military_retirement_pay: 603.12
+        child_support_received: 1_200
+      person2:
+        age: 5
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # $300.24 - $250 + $50.26 = $100.50 rounds to $101.
+    # Section 1645 sets the Gap at $424 - $280 - $101 = $43.
+    ga_tanf_countable_child_support:
+      2026-06: 57  # $100 - $43
+    # Section 1605 rounds $100.50 + $57 to $158.
+    ga_tanf:
+      2026-06: 266  # $424 - $158
 
 - name: From February 2025 the surplus income of a pregnant woman's spouse with no dependent children reduces the grant.
   period: 2026-01
@@ -223,7 +255,7 @@
     # Unit size 2: GIC = $659, SON = $356, family maximum = $235
     # Section 1630: 700 - 250 = 450, less the standard of need for the
     # husband alone (235) = 215 deemed to the unit
-    # Gross: 215 <= 659 passes
+    # Gross: 215 < 659 passes
     # Net: 215 < 356 passes
     # MIN(356 - 215, 235) = MIN(141, 235) = 141
     ga_tanf: 141
@@ -257,7 +289,7 @@
     # own, so nothing is deemed
     # Sections 1205 and 1645: the child support she receives for the
     # children counts in full at application: 450
-    # Gross: 450 <= 659 passes
+    # Gross: 450 < 659 passes
     # Net: 450 is not below the standard of need (356), so the family is
     # ineligible and the grant is 0
     ga_tanf: 0

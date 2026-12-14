@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.benefit_standards._standard_for_size import (
     ga_tanf_standard_for_size,
 )
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    sum_monthly_sources,
+)
 
 
 class ga_tanf_deemed_income(Variable):
@@ -11,6 +14,8 @@ class ga_tanf_deemed_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1610/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1626/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1630/",
     )
@@ -40,7 +45,9 @@ class ga_tanf_deemed_income(Variable):
             p.standard_of_need, p.max_table_size, needs_size
         )
         # Step 8: child support and alimony paid to people outside the home.
-        support_paid = add(person, period, ["child_support_expense", "alimony_expense"])
+        support_paid = sum_monthly_sources(
+            person, period, ["child_support_expense", "alimony_expense"]
+        )
         support = spm_unit.sum(support_paid * ineligible_adult)
         # Step 10: only a surplus is deemed to the unit.
         return max_(income - needs - support, 0)

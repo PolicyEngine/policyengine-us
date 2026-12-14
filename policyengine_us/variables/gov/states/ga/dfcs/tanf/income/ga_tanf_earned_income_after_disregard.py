@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    truncate_monthly_amount,
+)
 
 
 class ga_tanf_earned_income_after_disregard(Variable):
@@ -20,4 +23,4 @@ class ga_tanf_earned_income_after_disregard(Variable):
         # PAMMS 1605 Step 8: Apply earned income deductions to
         # "each employed individual"
         gross_earned = person("ga_tanf_gross_earned_income", period)
-        return max_(gross_earned - p.work_expense, 0)
+        return truncate_monthly_amount(max_(gross_earned - p.work_expense, 0))

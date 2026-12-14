@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.benefit_standards._standard_for_size import (
     ga_tanf_standard_for_size,
 )
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    round_net_income,
+    truncate_monthly_amount,
+)
 
 
 class ga_tanf_countable_child_support(Variable):
@@ -14,6 +18,8 @@ class ga_tanf_countable_child_support(Variable):
         "https://pamms.dhs.ga.gov/dfcs/tanf/1645/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1530/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1205/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1610/",
     )
     defined_for = StateCode.GA
 
@@ -26,7 +32,7 @@ class ga_tanf_countable_child_support(Variable):
         # the unit, so it counts when a member or an adult outside the unit
         # receives it. The income of a child outside the unit is not
         # considered.
-        received = person("child_support_received", period)
+        received = truncate_monthly_amount(person("child_support_received", period))
         child_support = spm_unit.sum(received * (member | ~is_dependent))
         # Section 1645: the Gap is the standard of need minus the family
         # maximum, minus net countable income. An unborn child is left out
@@ -41,7 +47,7 @@ class ga_tanf_countable_child_support(Variable):
         family_maximum = ga_tanf_standard_for_size(
             p.family_maximum, p.max_table_size, gap_size
         )
-        net_income = np.floor(spm_unit("ga_tanf_countable_income", period) + 0.5)
+        net_income = round_net_income(spm_unit("ga_tanf_countable_income", period))
         gap = max_(standard_of_need - family_maximum - net_income, 0)
         # Section 1645 and Chart 1530.1: an applicant's child support counts
         # in full. For an enrolled family, child support up to the Gap is a
