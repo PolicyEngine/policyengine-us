@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.assistance_unit._allocation import (
+    ga_tanf_allocation,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     round_net_income,
     truncate_monthly_amount,
@@ -24,7 +27,6 @@ class ga_tanf_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("ga_tanf_is_assistance_unit_member", period)
-        is_child = person("ga_tanf_is_child", period)
         # Section 1645: an applicant's child support counts in both income
         # tests. For an enrolled family, child support up to the Gap is
         # excluded and the amount above the Gap counts in both tests.
@@ -34,14 +36,11 @@ class ga_tanf_income_eligible(Variable):
             period,
             ["ga_tanf_gross_earned_income", "ga_tanf_gross_unearned_income"],
         )
-        # Section 1635 Step 3: the allocation to an ineligible spouse or
-        # child comes off the responsible member's gross income.
-        allocation = spm_unit("ga_tanf_ineligible_member_allocation", period)
-        responsible_gross = max_(spm_unit.sum(gross * ~is_child) - allocation, 0)
-        other_gross = spm_unit.sum(gross * is_child)
+        # Section 1635 Step 3 uses gross income before any work or care deductions.
+        allocation = ga_tanf_allocation(spm_unit, period, parameters, gross)
         deemed = spm_unit("ga_tanf_deemed_income", period)
         gross_income = truncate_monthly_amount(
-            responsible_gross + other_gross + deemed + child_support
+            spm_unit.sum(gross) - allocation + deemed + child_support
         )
         gross_income_ceiling = spm_unit("ga_tanf_gross_income_ceiling", period)
         # Rule 290-2-28-.13(4) and the state plan require income below the ceiling.
