@@ -16,6 +16,8 @@ class mo_ccs(Variable):
         person = spm_unit.members
         daily_benefit = person("mo_ccs_maximum_daily_benefit", period)
         year = period.this_year
+        # Attendance excludes payable absences and holidays. The model lacks
+        # the authorized units and billed absences needed to include them.
         days = person("childcare_attending_days_per_month", year)
         bill_share = person("pre_subsidy_childcare_expenses", year)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
@@ -24,14 +26,16 @@ class mo_ccs(Variable):
         in_care = (is_child | eligible_child) & (days > 0)
         count_in_care = spm_unit.sum(in_care)
 
-        # Core tracks person inputs by year and simulation branch.
+        # Without a person input, Core calculates equal shares for all children.
+        # With one, it fills missing charges in other families with zeros.
         simulation = person.simulation
         bill_holder = simulation.get_holder("pre_subsidy_childcare_expenses")
-        itemized_bill = year in bill_holder.get_input_periods(simulation.branch_name)
+        has_input = year in bill_holder.get_input_periods(simulation.branch_name)
+        itemized_bill = has_input & spm_unit.any(bill_share != 0)
         use_attendance = (
             p.payment_rules_in_effect
             & (unit_bill > 0)
-            & (not itemized_bill)
+            & ~itemized_bill
             & (count_in_care > 0)
         )
         attending_share = spm_unit.project(unit_bill / max_(count_in_care, 1)) * in_care
@@ -53,9 +57,8 @@ class mo_ccs(Variable):
         )
         covered = protective | (eligible_child & spm_unit.project(ordinary_eligible))
         reimbursable = (not p.payment_rules_in_effect) | (covered & (days > 0))
-        reimbursement = where(
-            reimbursable, min_(daily_benefit * days, monthly_bill_share), 0
-        )
+        capped_charge = min_(daily_benefit * days, monthly_bill_share)
+        reimbursement = where(reimbursable, max_(capped_charge, 0), 0)
         protective_reimbursement = spm_unit.sum(where(protective, reimbursement, 0))
         ordinary_reimbursement = spm_unit.sum(where(protective, 0, reimbursement))
         copay = spm_unit("mo_ccs_copay", period)

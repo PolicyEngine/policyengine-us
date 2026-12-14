@@ -1,8 +1,8 @@
-description: Missouri Child Care Subsidy applies modeled bill allocation and child-level payment rules during the FFY 2025-2027 state plan.
+description: Missouri Child Care Subsidy applies the modeled bill allocation and child-level payment rules starting with the FFY 2025-2027 state plan.
+# Project these rules beyond September 2027 until a replacement is available.
 values:
   2015-01-01: false
   2024-10-01: true
-  2027-10-01: false
 metadata:
   label: Missouri Child Care Subsidy FFY 2025-2027 payment rules in effect
   unit: bool
