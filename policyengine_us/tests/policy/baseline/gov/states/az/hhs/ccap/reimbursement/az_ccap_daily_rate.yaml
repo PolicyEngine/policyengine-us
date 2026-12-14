@@ -31,6 +31,84 @@
   output:
     az_ccap_daily_rate: 58.80
 
+# Quality premium by period, on the same $42 preschool center base:
+# 35% from October 2021, 50% from November 2022, 40% from November 2025.
+- name: Center preschool quality rate in October 2022, 35 percent premium.
+  period: 2022-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 4
+        childcare_attending_days_per_month: 20
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # 42 * 1.35
+    az_ccap_daily_rate: 56.70
+
+- name: Center preschool quality rate in November 2022, 50 percent premium.
+  period: 2022-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 4
+        childcare_attending_days_per_month: 20
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # 42 * 1.5
+    az_ccap_daily_rate: 63.00
+
+- name: Center preschool quality rate in October 2025, before the cut to 40 percent.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 4
+        childcare_attending_days_per_month: 20
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # 42 * 1.5
+    az_ccap_daily_rate: 63.00
+
+- name: Center preschool quality rate in November 2025, 40 percent premium.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 4
+        childcare_attending_days_per_month: 20
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code: AZ
+  output:
+    # 42 * 1.4
+    az_ccap_daily_rate: 58.80
+
 - name: Case 3, special needs rate for a quality provider.
   period: 2026-01
   absolute_error_margin: 0.01
