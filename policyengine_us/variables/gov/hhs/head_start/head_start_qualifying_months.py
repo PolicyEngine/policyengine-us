@@ -10,10 +10,16 @@ def head_start_share_of_year(person, period, eligibility):
     covers.
 
     A supplied eligibility input names no month, so it covers the year.
+    Months outside zero to twelve count as the nearer bound.
     """
+    # A branch that supplies an input drops only the values calculated after
+    # the input was first calculated or stored, and testing for an input
+    # calculates nothing. So calculate the eligibility before testing for it.
+    person(eligibility, period)
     if has_input_for_period(person.simulation, eligibility, period):
         return 1
-    return person("head_start_qualifying_months", period) / MONTHS_IN_YEAR
+    months = person("head_start_qualifying_months", period)
+    return np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR
 
 
 class head_start_qualifying_months(Variable):
@@ -23,16 +29,18 @@ class head_start_qualifying_months(Variable):
     unit = "month"
     definition_period = YEAR
     documentation = (
-        "Twelve, unless the family qualifies for Head Start only through "
-        "assistance the model measures by month (SNAP, SSI, or reported SNAP, "
-        "TANF or SSI receipt). Then it counts the months from the family's "
-        "first month of that assistance through December. A child whom a "
-        "program determines eligible stays eligible while participating, so "
-        "the months after the assistance stops still count. The model uses "
-        "the first month of assistance as a proxy for the determination. "
-        "Income, homelessness, foster care, TANF benefits (which the model "
-        "computes by year) and a supplied is_head_start_categorically_eligible "
-        "cover the whole year. The programs come from the lists that "
+        "Twelve, unless the family qualifies for Head Start categorically and "
+        "only through assistance the model measures by month (SNAP, SSI, or "
+        "reported SNAP, TANF or SSI receipt). Then it counts the months from "
+        "the family's first month of that assistance through December. A "
+        "child whom a program determines eligible stays eligible while "
+        "participating, so the months after the assistance stops still "
+        "count. The model uses the first month of assistance as a proxy for "
+        "the determination. Income, homelessness, foster care, TANF benefits "
+        "(which the model computes by year), a supplied "
+        "is_head_start_categorically_eligible, and supplied "
+        "is_head_start_eligible and is_early_head_start_eligible cover the "
+        "whole year. The programs come from the lists that "
         "is_head_start_categorically_eligible reads."
     )
     reference = (
@@ -44,13 +52,30 @@ class head_start_qualifying_months(Variable):
 
     def formula(person, period, parameters):
         full_year = np.full(person.count, MONTHS_IN_YEAR)
+        simulation = person.simulation
+        # A branch that supplies an input drops only the values calculated
+        # after the input was first calculated or stored, and testing for an
+        # input calculates nothing. So calculate each eligibility tested
+        # below before testing for it.
+        person("is_head_start_eligible", period)
+        person("is_early_head_start_eligible", period)
+        # Supplied eligibility for both programs names no month.
+        if has_input_for_period(
+            simulation, "is_head_start_eligible", period
+        ) and has_input_for_period(simulation, "is_early_head_start_eligible", period):
+            return full_year
+        categorical = person("is_head_start_categorically_eligible", period)
         # A supplied categorical eligibility names no month.
         if has_input_for_period(
-            person.simulation, "is_head_start_categorically_eligible", period
+            simulation, "is_head_start_categorically_eligible", period
         ):
             return full_year
+        # Only categorical eligibility through assistance can start partway
+        # through the year. Without categorical eligibility, any eligibility
+        # covers the year.
         whole_year = (
-            person("is_head_start_income_eligible", period)
+            ~categorical
+            | person("is_head_start_income_eligible", period)
             | person.household("is_homeless", period)
             | person("was_in_foster_care", period)
         )
@@ -73,6 +98,8 @@ class head_start_qualifying_months(Variable):
             for program in monthly_programs:
                 assisted = assisted | (add(person.spm_unit, month, [program]) > 0)
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)
-        # A person with no assistance in any month qualifies, if at all, by
-        # another route.
+        # Categorical eligibility sums signed amounts across programs, so a
+        # family can qualify with no program positive in any month (a
+        # negative amount in one program, say), as can a family that a
+        # reform's own route qualifies. Such a family keeps the year.
         return where(whole_year | (months == 0), MONTHS_IN_YEAR, months)

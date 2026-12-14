@@ -14,9 +14,10 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     compute_school_meal_tier,
 )
 
-# Supplied tiers or daily subsidies fix the meal values without saying what
-# the household's categorical eligibility changed, so they keep the year's
-# values whatever the eligibility's months.
+# Supplied tiers, daily subsidies or paid daily subsidies fix the meal values
+# without saying what the household's categorical eligibility changed, so
+# they keep the year's values whatever the eligibility's months. So does a
+# reform that neutralizes one of these variables.
 SUPPLIED_SCHOOL_MEAL_VALUES = (
     "school_meal_tier",
     "school_meal_breakfast_tier",
@@ -24,16 +25,21 @@ SUPPLIED_SCHOOL_MEAL_VALUES = (
     "school_meal_child_breakfast_tier",
     "school_meal_child_lunch_tier",
     "school_meal_daily_subsidy",
+    "school_meal_paid_daily_subsidy",
 )
 
 
-def _school_meal_tiers_without_household_category(spm_unit, period, parameters):
-    """Return each meal's SPM-unit and member tiers, as strings, without the
-    household's categorical eligibility. Each child's own categorical
-    eligibility still gives that child free meals."""
+def _school_meal_rule_tiers(spm_unit, period, parameters, *, household_category):
+    """Return each meal's SPM-unit and member tiers, as strings, from the
+    model's own tier rules, with or without the household's categorical
+    eligibility. Each child's own categorical eligibility still gives that
+    child free meals."""
     tier = SchoolMealTier.encode(
         compute_school_meal_tier(
-            spm_unit, period, parameters, include_household_category=False
+            spm_unit,
+            period,
+            parameters,
+            include_household_category=household_category,
         )
     )
     child_categorical = _school_meal_child_categorical_eligibility(
@@ -57,6 +63,27 @@ def _school_meal_tiers_without_household_category(spm_unit, period, parameters):
     return tiers
 
 
+def _school_meal_tiers_follow_rules(spm_unit, period, parameters):
+    """Return the SPM units whose tier variables give what the model's own
+    tier rules give.
+
+    A reform that replaces a tier formula can give other tiers. The rules
+    then cannot say what the tiers would be without the household's
+    categorical eligibility, so those units keep the full-year values.
+    """
+    rules = _school_meal_rule_tiers(
+        spm_unit, period, parameters, household_category=True
+    )
+    follow = np.ones(spm_unit.count, dtype=bool)
+    for meal, (common_rule, child_rule) in rules.items():
+        common = spm_unit(f"school_meal_{meal}_tier", period).decode_to_str()
+        child = spm_unit.members(
+            f"school_meal_child_{meal}_tier", period
+        ).decode_to_str()
+        follow = follow & (common == common_rule) & spm_unit.all(child == child_rule)
+    return follow
+
+
 def school_meal_daily_rate(
     spm_unit, period, parameters, *, net=False, tier=None, household_category=True
 ):
@@ -73,7 +100,9 @@ def school_meal_daily_rate(
     tiers = (
         None
         if household_category
-        else _school_meal_tiers_without_household_category(spm_unit, period, parameters)
+        else _school_meal_rule_tiers(
+            spm_unit, period, parameters, household_category=False
+        )
     )
     result = 0
     for meal, program in (("breakfast", "sbp"), ("lunch", "nslp")):
@@ -104,14 +133,28 @@ def school_meal_daily_rate(
     return result
 
 
-def school_meal_household_category_share(spm_unit, period):
+def school_meal_household_category_share(spm_unit, period, parameters):
     """Return the SPM units whose household categorical eligibility covers
     part of the year, and the share of the year it covers.
 
     Returns None when no unit has part-year household categorical
-    eligibility, or when a caller supplied a meal tier or daily subsidy.
+    eligibility, or when a caller supplied, or a reform neutralized, a meal
+    tier, daily subsidy or paid daily subsidy. Units whose tiers differ from
+    the model's own tier rules keep the full year.
     """
     simulation = spm_unit.simulation
+    system = simulation.tax_benefit_system
+    if any(
+        system.get_variable(variable).is_neutralized
+        for variable in SUPPLIED_SCHOOL_MEAL_VALUES
+    ):
+        return None
+    # A branch that supplies an input drops only the values calculated after
+    # the input was first calculated or stored, and testing for an input
+    # calculates nothing. So calculate the paid daily subsidy before testing
+    # for it. The caller has calculated the tiers, and the free and
+    # reduced-price formulas calculate the daily subsidy.
+    spm_unit("school_meal_paid_daily_subsidy", period)
     if any(
         has_input_for_period(simulation, variable, period)
         for variable in SUPPLIED_SCHOOL_MEAL_VALUES
@@ -122,6 +165,11 @@ def school_meal_household_category_share(spm_unit, period):
         return None
     months = spm_unit("school_meal_categorical_eligibility_months", period)
     part_year = category & (months < MONTHS_IN_YEAR)
+    if not part_year.any():
+        return None
+    part_year = part_year & _school_meal_tiers_follow_rules(
+        spm_unit, period, parameters
+    )
     if not part_year.any():
         return None
     return part_year, np.clip(months, 0, MONTHS_IN_YEAR) / MONTHS_IN_YEAR
@@ -136,7 +184,7 @@ def school_meal_annual_daily_rate(
     the rates of the tiers they have without it.
     """
     rate = school_meal_daily_rate(spm_unit, period, parameters, net=net, tier=tier)
-    share = school_meal_household_category_share(spm_unit, period)
+    share = school_meal_household_category_share(spm_unit, period, parameters)
     if share is None:
         return rate
     part_year, covered = share

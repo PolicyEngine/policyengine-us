@@ -21,6 +21,10 @@ class reduced_price_school_meals(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        # The weights below keep the full year when the daily subsidy is
+        # supplied. Calculate it first, so that a branch that supplies it
+        # later drops this value.
+        spm_unit("school_meal_daily_subsidy", period)
         # Weight each school child's reduced-price meals by their net value.
         reduced_value = school_meal_annual_daily_rate(
             spm_unit, period, parameters, net=True, tier="REDUCED"

@@ -342,3 +342,107 @@
     # 237,082,753 / 22,245 and 103,643,695 / 6,303 (2021-09-01).
     head_start: [10_657.80, 0]
     early_head_start: [16_443.55, 0]
+    # Supplied eligibility for both programs covers the year, and the
+    # months read no SNAP.
+    head_start_qualifying_months: [12, 12]
+
+- name: Reported SSI receipt from August gives five months.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+        receives_ssi:
+          2023-01: false
+          2023-02: false
+          2023-03: false
+          2023-04: false
+          2023-05: false
+          2023-06: false
+          2023-07: false
+          2023-08: true
+          2023-09: true
+          2023-10: true
+          2023-11: true
+          2023-12: true
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    is_head_start_categorically_eligible: [true, true]
+    head_start_qualifying_months: [5, 5]
+    # 11,313.96 * 5 / 12.
+    head_start: [0, 4_714.15]
+
+- name: Reported TANF receipt in March alone gives no categorical eligibility.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 60_000
+      child:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+        snap: 0
+        receives_tanf:
+          2023-01: false
+          2023-02: false
+          2023-03: true
+          2023-04: false
+          2023-05: false
+          2023-06: false
+          2023-07: false
+          2023-08: false
+          2023-09: false
+          2023-10: false
+          2023-11: false
+          2023-12: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # The annual eligibility reads reported receipt in December only, so
+    # March alone does not qualify the family. Without categorical
+    # eligibility the months cover the year.
+    is_head_start_categorically_eligible: [false, false]
+    head_start_qualifying_months: [12, 12]
+    head_start: [0, 0]
+
+- name: Supplied months outside zero to twelve count as the nearer bound.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 4
+        head_start_qualifying_months: -1
+      infant:
+        age: 1
+        head_start_qualifying_months: 13
+    households:
+      household:
+        members: [parent, child, infant]
+        state_code: GA
+  output:
+    # Without income the family is income-eligible. -1 months counts as
+    # none and 13 as the year: 19,487.74 for Early Head Start.
+    head_start: [0, 0, 0]
+    early_head_start: [0, 0, 19_487.74]

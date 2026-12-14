@@ -270,6 +270,174 @@
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20
 
+- name: A supplied paid daily subsidy keeps the full-year value.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        school_meal_paid_daily_subsidy: 0.81
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    school_meal_daily_subsidy: 6.80
+    school_meal_net_subsidy: 1_078.20
+    free_school_meals: 1_078.20
+
+- name: Reported TANF receipt from October gives three months of free meals.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        receives_tanf:
+          2025-01: false
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: true
+          2025-11: true
+          2025-12: true
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    school_meal_categorical_eligibility_months: 3
+    # 1,078.20 * 3 / 12
+    school_meal_net_subsidy: 269.55
+    free_school_meals: 269.55
+
+- name: A negative SNAP amount alone keeps the full year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        tanf: 0
+        snap:
+          2025-01: -1
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # Amounts are non-negative in the model's domain. Categorical
+    # eligibility casts the year's sum of SNAP to true or false, so a
+    # negative sum also qualifies. With no positive month, the household
+    # keeps the year.
+    meets_school_meal_categorical_eligibility: true
+    school_meal_categorical_eligibility_months: 12
+    free_school_meals: 1_078.20
+
+- name: A negative SNAP amount, then SNAP in December, gives one month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        tanf: 0
+        snap:
+          2025-01: -1
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # December's SNAP starts the count, so with a negative amount
+    # earlier, adding it lowers the value: 1,078.20 / 12.
+    school_meal_categorical_eligibility_months: 1
+    free_school_meals: 89.85
+
 - name: Paid-only meals stay at zero and do not qualify a Pell applicant.
   period: 2023
   absolute_error_margin: 0.000001

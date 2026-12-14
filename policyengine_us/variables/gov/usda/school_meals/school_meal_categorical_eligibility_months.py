@@ -49,7 +49,8 @@ class school_meal_categorical_eligibility_months(Variable):
                 for program in monthly_programs:
                     starts = (months == 0) & (add(spm_unit, month, [program]) > 0)
                     months = where(starts, MONTHS_IN_YEAR - index, months)
-        # Categorical eligibility sums the programs over the year, so some
-        # program is positive in some month wherever it holds; the fallback
-        # keeps the full year if that ever fails.
+        # Categorical eligibility casts the year's sum of the programs to
+        # true or false, so a negative sum with no positive month also
+        # qualifies, as does a reform's own route. Such a household keeps
+        # the year.
         return where(category, where(months > 0, months, MONTHS_IN_YEAR), 0)
