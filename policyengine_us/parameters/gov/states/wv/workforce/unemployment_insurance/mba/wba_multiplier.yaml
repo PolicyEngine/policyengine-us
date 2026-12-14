@@ -1,0 +1,26 @@
+description: West Virginia sets the maximum benefit amount at this multiple of the weekly benefit rate under the Unemployment Insurance program.
+
+values:
+  # §21A-6-10(b): "The maximum benefit for each wage class shall be equal to
+  # 26 times the weekly benefit rate"; §21A-6-13 caps total benefits in a
+  # benefit year at that column (D) amount. Dated from SB 195 (1985), passed
+  # March 6, 1985 and in effect July 1, 1985, which set "twenty-six times"
+  # in place of the twenty-eight times of HB 1286 (1979); SB 246 (2009) and
+  # SB 841 (2024) reenacted it.
+  1985-07-01: 26
+
+metadata:
+  unit: week
+  period: year
+  label: West Virginia UI maximum benefit amount weekly benefit multiple
+  reference:
+    - title: W. Va. Code §21A-6-10(b), Enrolled Committee Substitute for SB 841 (2024)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2024_SESSIONS/RS/bills/sb841%20sub1%20enr.pdf#page=10
+    - title: W. Va. Code §21A-6-13
+      href: https://code.wvlegislature.gov/21A-6-13/
+    - title: W. Va. Code §21A-6-10(b)(1), Enrolled Committee Substitute for SB 246 (2009)
+      href: https://www.wvlegislature.gov/Bill_Text_HTML/2009_SESSIONS/RS/Bills/SB246%20SUB1%20enr.htm
+    - title: W. Va. Code §21A-6-10, Enrolled Committee Substitute for SB 195 (1985)
+      href: https://code.wvlegislature.gov/signed_bills/1985/1985-RS-SB195-SUB1%20ENR_signed.pdf#page=8
+    - title: WorkForce West Virginia Claimant Handbook (July 2024)
+      href: https://workforcewv.org/wp-content/uploads/2024/05/WFWV-Claimant-Handbook-08.23-2.pdf#page=7

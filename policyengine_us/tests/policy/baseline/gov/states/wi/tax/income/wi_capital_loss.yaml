@@ -39,3 +39,47 @@
     filing_status: JOINT
   output:
     wi_capital_loss: 2_000
+
+- name: A married Wisconsin head of household uses the separate-return loss cap
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 25_000
+        long_term_capital_gains: -2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        wi_school_property_tax_credit_marital_status: MARRIED
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    wi_capital_loss: 1_500  # Schedule WD line 28(b)
+
+- name: An unmarried Wisconsin head of household uses the $3,000 loss cap
+  period: 2026
+  input:
+    state_code: WI
+    employment_income: 25_000
+    long_term_capital_gains: -4_000
+    filing_status: HEAD_OF_HOUSEHOLD
+    wi_school_property_tax_credit_marital_status: UNMARRIED
+  output:
+    wi_capital_loss: 3_000
+
+- name: A Wisconsin head of household with unreported marital status uses the default cap
+  period: 2026
+  input:
+    state_code: WI
+    employment_income: 25_000
+    long_term_capital_gains: -4_000
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    wi_capital_loss: 3_000

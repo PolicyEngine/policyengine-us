@@ -1,100 +1,97 @@
-# Tests for Alabama UI maximum benefit weeks (Code of Alabama § 25-4-74(a)).
-# Weeks = 14 + one week per completed 0.5-percentage-point increment of the
-# state unemployment rate above 6.5%, capped at 20 weeks once the rate reaches
-# 9.5%. The single_amount bracket lower bounds give >= semantics, so each week
-# tier begins exactly at its threshold (>= 6.5% -> 14, >= 7.0% -> 15, ...,
-# >= 9.5% -> 20) and holds until the next 0.5pp threshold is reached.
+# Ala. Code § 25-4-74(a): 14 times the WBA at a state average unemployment rate
+# at or below 6.5%, one more for each completed 0.5 point above 6.5%, and 20 at
+# 9.5% or more. § 25-4-74(d): the average of the most recent third calendar
+# quarter's seasonally adjusted monthly rates; the model reads the quarter
+# published by January 1.
 #
-# MEMORY NOTE: each DISTINCT dotted-path parameter override below makes
-# policyengine-core deep-copy and cache a full tax-benefit system for the
-# whole test process (all AL tests share one CI subprocess). Keep the number
-# of distinct state_unemployment_rate override values at or below FOUR —
-# a 14-value sweep of this file OOM-killed the states-shard-1 runner at every
-# batch layout. The four probes below pin the schedule's semantics (floor
-# threshold, completed-increment interior, exact interior step, cap); the
-# bracket table itself is source-verified parameter data.
+# Each distinct parameter override makes policyengine-core build and cache a
+# separate tax-benefit system for the test process, so the Alabama tests keep
+# to four distinct override values (0.069, 0.07, 0.0949, 0.095).
 
-- name: Case 1, UR at 6.5 percent gets 14 weeks.
-  period: 2024
+- name: Case 1, 2026 uses July-September 2025.
+  period: 2026
   input:
-    gov.states.al.dol.unemployment_insurance.state_unemployment_rate: 0.065
     people:
       person1:
-        age: 30
+        age: 40
     households:
       household:
         members: [person1]
         state_code: AL
   output:
-    people:
-      person1:
-        al_ui_max_weeks: 14
+    # (3.0 + 2.9 + 2.8) / 3 = 2.9% < 7.0% -> 14.
+    al_ui_max_weeks: 14
 
-- name: Case 2, UR 7.4 percent (one completed step, below the 7.5 step) gets 15 weeks.
-  period: 2024
+- name: Case 2, 2027 uses July-September 2026.
+  period: 2027
   input:
-    gov.states.al.dol.unemployment_insurance.state_unemployment_rate: 0.074
     people:
       person1:
-        age: 30
+        age: 40
     households:
       household:
         members: [person1]
         state_code: AL
   output:
-    people:
-      person1:
-        # 7.4% has completed exactly one 0.5pp step above 6.5% (>= 7.0%) but
-        # not the next (7.5%), so weeks are 15 — pinning the
-        # completed-increment reading against the over-granting
-        # just-past-each-half-point interpretation.
-        al_ui_max_weeks: 15
+    # (3.4 + 3.4 + 3.5) / 3 = 3.4333% < 7.0% -> 14.
+    al_ui_max_weeks: 14
 
-- name: Case 3, UR at 9.0 percent gets 19 weeks.
-  period: 2024
+- name: Case 3, a rate above 6.5% short of a full 0.5 point stays at 14.
+  period: 2026
   input:
-    gov.states.al.dol.unemployment_insurance.state_unemployment_rate: 0.09
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.069
     people:
       person1:
-        age: 30
+        age: 40
     households:
       household:
         members: [person1]
         state_code: AL
   output:
-    people:
-      person1:
-        al_ui_max_weeks: 19
+    # 6.9% is 0.4 point above 6.5%, no completed 0.5-point increase -> 14.
+    al_ui_max_weeks: 14
 
-- name: Case 4, UR at 9.5 percent reaches the 20-week cap.
-  period: 2024
+- name: Case 4, the first completed 0.5 point adds a week.
+  period: 2026
   input:
-    gov.states.al.dol.unemployment_insurance.state_unemployment_rate: 0.095
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.07
     people:
       person1:
-        age: 30
+        age: 40
     households:
       household:
         members: [person1]
         state_code: AL
   output:
-    people:
-      person1:
-        al_ui_max_weeks: 20
+    # 7.0% = 6.5% + 0.5 -> 14 + 1 = 15.
+    al_ui_max_weeks: 15
 
-- name: Case 5, natural 2024 ALUR baseline gets 14 weeks.
-  period: 2024
+- name: Case 5, just below the 9.5% maximum.
+  period: 2026
   input:
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.0949
     people:
       person1:
-        age: 30
+        age: 40
     households:
       household:
         members: [person1]
         state_code: AL
   output:
+    # 9.49% has five completed 0.5-point increases above 6.5% -> 19.
+    al_ui_max_weeks: 19
+
+- name: Case 6, a rate of 9.5% reaches 20.
+  period: 2026
+  input:
+    gov.states.al.dol.unemployment_insurance.duration.unemployment_rate: 0.095
     people:
       person1:
-        # No override: the January 2024 ALUR value (~2.9%) is far below 6.5%,
-        # so the schedule returns the 14-week floor.
-        al_ui_max_weeks: 14
+        age: 40
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # "equals or exceeds 9.5 percent" -> 20.
+    al_ui_max_weeks: 20

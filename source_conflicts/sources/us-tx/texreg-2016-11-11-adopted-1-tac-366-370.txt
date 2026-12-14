@@ -1,0 +1,84 @@
+Source: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+Extracted: pandoc -f html -t plain --wrap=none from the Wayback Machine capture saved on 2026-12-06. Excerpts only; [...] marks omitted text. Marks: the notice underlines added words and strikes deleted words. Here added words are {+like this+} and deleted words are [~~like this~~].
+
+=== Texas Register, November 11, 2016, Adopted Rules: TITLE 1. ADMINISTRATION; PART 15. TEXAS HEALTH AND HUMAN SERVICES COMMISSION ===
+
+=== Chapter 366: heading and preamble paragraphs on section 366.1107 ===
+
+CHAPTER 366. MEDICAID ELIGIBILITY FOR WOMEN, CHILDREN, YOUTH, AND NEEDY FAMILIES
+
+The Texas Health and Human Services Commission (HHSC) adopts amendments to §366.319, concerning Child Support and Medical Support; §366.703, concerning Definitions; §366.707, concerning Eligible Group; §366.821, concerning Child Support and Medical Support and §366.847, concerning Exempt Resources; and §366.1107, concerning Determination of Household Composition, without changes to the proposed text as published in the August 5, 2016, issue of the Texas Register (41 TexReg 5652) and will not be republished.
+
+HHSC adopts amended §366.1107, concerning Determination of Household Composition for the Modified Adjusted Gross Income Methodology used for Medicaid programs, to align state rules with federally required changes and the Medicaid State Plan. The adopted amendment clarifies that the number of unborn children a pregnant individual is expected to deliver is included in the household composition of that pregnant individual and in the household composition of any individual whose household includes the pregnant individual.
+
+[...]
+
+=== Chapter 366: the rule item that lists section 366.1107, in full ===
+
+SUBCHAPTER K. MODIFIED ADJUSTED GROSS INCOME METHODOLOGY
+
+1 TAC §366.1107
+
+The amendment is adopted under Texas Government Code §531.033, which provides the Executive Commissioner of HHSC with broad rulemaking authority, and Texas Human Resources Code §32.021 and Texas Government Code §531.021(a), which provide HHSC with the authority to administer the federal medical assistance (Medicaid) program in Texas. Amendments related to the school-based savings accounts are proposed under Texas Human Resources Code §32.02611.
+
+The agency certifies that legal counsel has reviewed the adoption and found it to be a valid exercise of the agency's legal authority.
+
+Filed with the Office of the Secretary of State on October 31, 2016.
+
+TRD-201605625
+
+Karen Ray
+
+Chief Counsel
+
+Texas Health and Human Services Commission
+
+Effective date: November 20, 2016
+
+Proposal publication date: August 5, 2016
+
+For further information, please call: (512) 424-6900
+
+[...]
+
+=== Chapter 370: heading and preamble paragraphs on section 370.807 ===
+
+CHAPTER 370. STATE CHILDREN'S HEALTH INSURANCE PROGRAM
+
+The Texas Health and Human Services Commission (HHSC) adopts amendments to §370.307, concerning Continuous Enrollment Period; and §370.807, concerning Determination of Household Composition, without changes to the proposed text as published in the August 5, 2016, issue of the Texas Register (41 TexReg 5633). The rule text will not be republished in this issue of the Texas Register.
+
+The amendment to §370.807 requires that the number of unborn children a pregnant individual is expected to deliver is included in the household composition of the pregnant individual for purposes of CHIP. The adopted amendment aligns state rules with federally-required changes and the CHIP State Plan.
+
+[...]
+
+=== Chapter 370: the rule item that lists section 370.807, in full ===
+
+SUBCHAPTER I. MODIFIED ADJUSTED GROSS INCOME METHODOLOGY
+
+DIVISION 1. ENROLLMENT AND DISENROLLMENT
+
+1 TAC §370.807
+
+STATUTORY AUTHORITY
+
+The amendment is adopted under the authority granted to HHSC by Texas Government Code §531.033, which authorizes the Executive Commissioner of HHSC to adopt rules necessary to implement HHSC's duties under Chapter 531 of the Texas Government Code, and Texas Health and Safety Code §62.051(d), which directs HHSC to adopt rules necessary to implement the Children's Health Insurance Program.
+
+The agency certifies that legal counsel has reviewed the adoption and found it to be a valid exercise of the agency's legal authority.
+
+Filed with the Office of the Secretary of State on October 31, 2016
+
+TRD-201605627
+
+Karen Ray
+
+Chief Counsel
+
+Texas Health and Human Services Commission
+
+Effective date: November 20, 2016
+
+Proposal publication date: August 5, 2016
+
+For further information, please call: (512) 424-6900
+
+[...]
