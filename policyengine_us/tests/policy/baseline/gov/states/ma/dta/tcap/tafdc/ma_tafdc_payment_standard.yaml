@@ -160,3 +160,52 @@
   output:
     # The family has 3 people less 1 ward. The other unit reports 3.
     ma_tafdc_payment_standard: [753, 901]
+
+- name: A 19-year-old co-parent who files separately counts toward the payment standard
+  period: 2025-05
+  input: &co_parents
+    people: &family_members
+      parent: {age: {2025: 24}, rent: {2025: 12_000}}
+      co_parent: &co_parent
+        age: {2025: 19}
+        is_in_secondary_school: {2025: false}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+      child: {age: {2025: 1}}
+    spm_units:
+      family: {members: &members [parent, co_parent, child]}
+    tax_units:
+      parent: {members: [parent, child]}
+      co_parent: {members: [co_parent]}
+    households:
+      family: {members: *members, state_code: {2025: MA}}
+  output:
+    # Both parents and their child count. The rent-allowance row for 3 is $901.
+    ma_tafdc_payment_standard: 901
+
+- name: Pregnancy does not reduce the payment standard for the same co-parents
+  period: 2025-05
+  input:
+    <<: *co_parents
+    people:
+      <<: *family_members
+      co_parent:
+        <<: *co_parent
+        is_pregnant: {2025: true}
+        current_pregnancy_month: 6
+  output:
+    # Pregnancy does not make the 19-year-old an unrelated child.
+    ma_tafdc_payment_standard: 901
+
+- name: A 17-year-old co-parent who files separately also counts
+  period: 2025-05
+  input:
+    <<: *co_parents
+    people:
+      <<: *family_members
+      co_parent:
+        <<: *co_parent
+        age: {2025: 17}
+        tax_unit_role_input: {2025: HEAD}
+  output:
+    # The younger parent heads a separate tax unit even though under 18.
+    ma_tafdc_payment_standard: 901

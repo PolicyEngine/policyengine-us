@@ -16,15 +16,22 @@ class ma_tafdc_payment_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         in_public_housing = spm_unit.household("is_in_public_housing", period)
-        p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.income_limit
+        eligibility = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility
         person = spm_unit.members
-        child = person("age", period) < person("ma_tafdc_age_limit", period)
+        # Pregnancy can qualify a parent without extending dependent child status.
+        age_limit = eligibility.age_limit
+        student = person("is_in_secondary_school", period)
+        child = person("age", period) < where(
+            student, age_limit.student_dependent, age_limit.dependent
+        )
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         related = person("ma_tafdc_caretaker_relationship_eligible", period)
-        unrelated_children = spm_unit.sum(child & ~related)
+        unrelated_children = spm_unit.sum(child & ~head_or_spouse & ~related)
         spm_size = spm_unit("spm_unit_size", period)
         unit_size = (
             where(spm_size > 0, spm_size, spm_unit.nb_persons()) - unrelated_children
         )
+        p = eligibility.income_limit
         capped_unit_size = min_(unit_size, p.max_unit_size)
         additional_people_in_unit = max_(0, unit_size - p.max_unit_size)
         # Calculate the base income limit for non-teen parents

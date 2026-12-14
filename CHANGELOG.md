@@ -1,3 +1,10 @@
+## [2.224.30] - 2026-12-14
+
+### Fixed
+
+- Correct Kentucky LIHEAP heating and cooling benefits so households in public or subsidized housing receive the most income points in the lowest income band.
+
+
 ## [2.224.29] - 2026-12-14
 
 ### Changed
