@@ -1,1 +1,1 @@
-Georgia TANF now applies the deprivation requirement: a family with two able-bodied parents in the home qualifies only when a parent has a recent connection to the work force.
+Georgia TANF now applies the deprivation requirement: a family with two able-bodied parents in the home qualifies only when a parent has a recent connection to the work force. Parents are identified from the children's parent links or from a reported child of their own, and the tax unit head and spouse stand in only when the household gives neither.
