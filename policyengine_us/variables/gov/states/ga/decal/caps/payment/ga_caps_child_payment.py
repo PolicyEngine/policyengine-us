@@ -16,6 +16,7 @@ class ga_caps_child_payment(Variable):
         # PDF pages 27, 54-55, 57, 59
         "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=27",
         "https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=2",
+        "https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixD-Family%20Fee%20Assessment%20Chart.pdf",
     )
 
     def formula(person, period, parameters):
@@ -80,10 +81,15 @@ class ga_caps_child_payment(Variable):
         published_rate_child = licensed_provider & (dfcs_child | with_disability)
         scholarship = where(published_rate_child, charge, min_(charge, max_monthly))
 
-        # Manual 9.4.3 distributes the family fee among the family's scholarships
-        # and gives no formula. The fee comes off each child's payment in proportion
-        # to it here. That leaves the family's total as the scholarships less the
-        # fee, and sets what each child's provider is paid.
+        # Manual 9.4.3 (p.54) says the family fee "will be distributed among the
+        # scholarships", and Appendix D says it "will be divided among all children
+        # in care". Neither gives a formula: the manual's revision history (p.55)
+        # records "evenly distributed" in July 2018 and "distributed" from October
+        # 2024. The fee comes off each child's payment in proportion to it here.
+        # That keeps every child's net payment at or above zero and leaves the
+        # family's total as the scholarships less the fee. The split sets only what
+        # each child's provider is paid, and with it the Quality Rated add-on. An
+        # even split would move those shares.
         family_base = spm_unit.sum(scholarship * family_child)
         family_fee = spm_unit("ga_caps_family_fee", period)
         family_net = max_(family_base - family_fee, 0)
