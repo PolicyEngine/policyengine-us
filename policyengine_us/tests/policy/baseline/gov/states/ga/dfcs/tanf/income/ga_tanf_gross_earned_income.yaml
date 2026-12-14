@@ -109,15 +109,19 @@
   output:
     ga_tanf_gross_earned_income: [400, 0]
 
-- name: Case 6, an 18-year-old dependent in college part-time has wages excluded.
+- name: Case 6, a 17-year-old dependent attending college part-time has wages excluded.
   period: 2025-01
   input:
     people:
       person1:
         age: 40
+        employment_income_before_lsr: 6_000
         is_tax_unit_dependent: false
       person2:
-        age: 18
+        # Section 1305 requires full-time attendance at age 18.
+        age: 17
+        is_in_k12_school: false
+        is_in_secondary_school: false
         # 15 hours a week at the $7.25 federal minimum wage
         # (29 U.S.C. 206(a)(1)(C)): 15 x 52 x $7.25
         employment_income_before_lsr: 5_655  # $471.25/month
@@ -131,7 +135,8 @@
         members: [person1, person2]
         state_code: GA
   output:
-    ga_tanf_gross_earned_income: [0, 0]
+    ga_tanf_gross_earned_income: [500, 0]
+    ga_tanf: 106  # $356 - ($500 - $250)
 
 - name: Case 7, a student living with a parent files a separate tax return.
   period: 2026-01
