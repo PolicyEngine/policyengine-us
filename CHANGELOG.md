@@ -1,3 +1,10 @@
+## [2.227.4] - 2026-12-14
+
+### Fixed
+
+- Correct SNAP standard medical deduction amounts for eligible households in eleven states.
+
+
 ## [2.227.3] - 2026-12-14
 
 ### Fixed
