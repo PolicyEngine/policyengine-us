@@ -8,6 +8,7 @@ class mn_marriage_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.revisor.mn.gov/statutes/cite/290.0675",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_22.pdf",
     )
@@ -19,7 +20,7 @@ class mn_marriage_credit(Variable):
         # determine filing status eligibility
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
-        # determine individual income eligibility
+        # Determine the lesser-earning spouse's income.
         person = tax_unit.members
         income = add(person, period, p.income_sources) - person(
             "self_employment_tax_ald_person", period
@@ -29,12 +30,7 @@ class mn_marriage_credit(Variable):
         is_spouse = person("is_tax_unit_spouse", period)
         spouse_income = tax_unit.sum(is_spouse * income)
         min_income = min_(head_income, spouse_income)
-        individual_income_eligible = min_income >= p.minimum_individual_income
-        # determine taxable income eligibility
         taxinc0 = tax_unit("mn_taxable_income", period)
-        taxable_income_eligible = taxinc0 >= p.minimum_taxable_income
-        # determine overall eligibility for credit
-        eligible = joint & individual_income_eligible & taxable_income_eligible
         # determine credit amount
         std_ded = mn_itax.deductions.standard.base[filing_status]
         fractional_std_ded = p.standard_deduction_fraction * std_ded
@@ -44,5 +40,8 @@ class mn_marriage_credit(Variable):
         itax2 = mn_itax.rates.single.calc(taxinc2)
         itax0 = tax_unit("mn_basic_tax", period)
         amount = max_(0, itax0 - itax1 - itax2)
-        # capped credit only for eligibles
-        return eligible * min_(amount, p.maximum_amount)
+        # Use the rounded Schedule M1MA maximum for years with a published value.
+        maximum_amount = getattr(p, "maximum_amount", np.inf)
+        # Candidate: us-mn:marriage-credit-income-minimums
+        # Minn. Stat. § 290.0675, subds. 2–3, allows the tax difference to joint filers.
+        return joint * min_(amount, maximum_amount)

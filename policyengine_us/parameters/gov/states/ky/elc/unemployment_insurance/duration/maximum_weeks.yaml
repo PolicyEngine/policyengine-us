@@ -1,0 +1,12 @@
+description: Kentucky provides this maximum number of weeks of regular benefits under the Unemployment Insurance program.
+values:
+  2026-01-01: 16
+metadata:
+  unit: week
+  period: year
+  label: Kentucky UI maximum weeks of regular benefits
+  reference:
+    - title: KRS 341.385
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54211#page=1
+    - title: Kentucky Career Center, 2026 Eligible Weeks Update
+      href: https://kcc.ky.gov/career/resources/Documents/Flyers/2026%20Eligible%20Weeks%20Flyer-Digital.pdf#page=1

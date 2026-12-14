@@ -7,7 +7,7 @@ class aca_ptc_income_eligible(Variable):
     label = "Household income meets the ACA premium tax credit income test"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1_A",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1-A",
         # Worksheet 2 (line 5): compare household income with 400% of the
         # poverty line in dollars, then truncate the percentage.
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=9",
