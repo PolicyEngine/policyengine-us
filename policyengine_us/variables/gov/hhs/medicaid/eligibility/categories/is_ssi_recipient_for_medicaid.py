@@ -20,7 +20,7 @@ class is_ssi_recipient_for_medicaid(Variable):
         "https://www.law.cornell.edu/uscode/text/42/1396a#f",
         "https://uscode.house.gov/us/usc/t42/s1382h/#b",
         "https://www.ecfr.gov/current/title-42/section-435.120#p-435.120(c)",
-        "https://www.ecfr.gov/current/title-42/section-435.121#p-435.121(b)(3)",
+        "https://www.ecfr.gov/current/title-42/section-435.121#p-435.121(b)",
         "https://secure.ssa.gov/poms.nsf/lnx/0502302010",
         "https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-more-restrictive-requirements-1902f-209bstates.pdf#page=3",
     )
@@ -45,12 +45,11 @@ class is_ssi_recipient_for_medicaid(Variable):
         ssi_state_covered = (
             (receives_ssi | section_1619b) & is_covered & covered_classification
         )
-        # 42 U.S.C. 1382h(b)(3) and 42 CFR 435.121(b)(3): a Section 209(b)
-        # state keeps covering a person in section 1619(a) or 1619(b) status
-        # who was eligible for Medicaid in the month before first qualifying
-        # under section 1619, even if they fail the state's own criteria.
-        # The reported eligibility follows the statute's "was eligible"
-        # (candidate us:medicaid-209b-section-1619-reference-month).
+        # 42 U.S.C. 1382h(b)(3) and 42 CFR 435.121(b)(1) and (b)(3): a
+        # Section 209(b) state keeps covering a person in section 1619(a) or
+        # 1619(b) status who was eligible for Medicaid in the month before
+        # first qualifying under section 1619, even if they fail the state's
+        # own criteria.
         section_1619a_only = person("is_ssi_disabled_only_under_section_1619a", period)
         continued = np.zeros(person.count, dtype=bool)
         for month in period.get_subperiods(MONTH):
