@@ -95,3 +95,28 @@
     child_care_charges_providers_absorb: 4_055.40
     # $24,000 - $4,055.40 = 12 x $1,662.05.
     childcare_expenses: 19_944.60
+
+- name: Case 4, repealing the program's payment ends the write-off, since no fiscal agreement bars the charges.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.co_ccap_subsidy: true
+    people:
+      parent:
+        age: 30
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 24_000
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        co_ccap_parent_fee: 100
+        co_ccap_eligible: true
+    households:
+      household:
+        members: [parent, infant]
+        state_code: CO
+  output:
+    co_ccap_subsidy: 0
+    co_ccap_charges_above_rate: 0

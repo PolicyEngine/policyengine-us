@@ -30,6 +30,10 @@ recompute each rate by the rule, apart from the model's formulas:
    above the county rate, and the family's child care expenses for the year
    come to the capped fees, less any after-school charges, which
    `childcare_expenses` leaves out of the charges.
+6. A lower county rate that stays above the fee cuts the payment and raises
+   the charges the provider absorbs by the same amount, so the family's
+   expense stays at the fee, in a household and over a dataset, whose
+   reported payment moves by the change in both.
 
 Without daily hours, the model spreads a child's weekly hours over the days
 of care in a week: the larger of days a week and attending days a month x
@@ -49,6 +53,7 @@ import pytest
 import yaml
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
+from policyengine_core.reforms import Reform
 
 import policyengine_us
 from policyengine_us import Simulation
@@ -638,3 +643,83 @@ def test_the_family_pays_only_the_capped_fee(year, unit):
     assert results["childcare_expenses"][0] == pytest.approx(
         max(capped_fees - after_school * MONTHS_IN_YEAR, 0), abs=tolerance
     )
+
+
+def full_time_family(unit_bill, child_bill=None):
+    """A parent earning $30,000 and a 3-year-old in full-time care, with no
+    county, so the household reads Adams County's rate. The SPM unit carries
+    `unit_bill`; `child_bill`, if given, sets the child's own charges."""
+    year = 2026
+    members = ["parent", "child"]
+    child = {
+        "age": {year: 3},
+        "childcare_hours_per_day": {year: 8},
+        "childcare_days_per_week": {year: 5},
+        "childcare_attending_days_per_month": {year: 21},
+        "is_tax_unit_dependent": {year: True},
+    }
+    if child_bill is not None:
+        child["pre_subsidy_childcare_expenses"] = {year: child_bill}
+    return {
+        "people": {
+            "parent": {
+                "age": {year: 30},
+                "employment_income": {year: 30_000},
+                "weekly_hours_worked": {year: 40},
+                "is_tax_unit_head": {year: True},
+                "is_household_head": {year: True},
+            },
+            "child": child,
+        },
+        "tax_units": {"tax_unit": {"members": members}},
+        "families": {"family": {"members": members}},
+        "spm_units": {
+            "spm_unit": {
+                "members": members,
+                "spm_unit_pre_subsidy_childcare_expenses": {year: unit_bill},
+            }
+        },
+        "households": {"household": {"members": members, "state_code": {year: "CO"}}},
+    }
+
+
+def test_a_lower_county_rate_moves_the_payment_cut_onto_the_provider():
+    # 6. Adams County pays $44.24 a day for this care, $11,502.40 over 260
+    # weekdays, so a $14,000 bill leaves the $1,518 fee to the family, $9,984.40
+    # to the county and $2,497.60 to the provider. At $40 a day the county pays
+    # $10,400 - $1,518 = $8,882, and the provider absorbs $1,102.40 more.
+    # The dataset reports the $1,518 the family paid, and the child's charges
+    # stay at the $14,000 price the program reads.
+    rate = (
+        "gov.states.co.ccap.rates.licensed_center.ADAMS_COUNTY_CO"
+        ".MONTHS_36_TO_YEARS_6.TIER_1_2"
+    )
+    reform = Reform.from_dict({rate: {"2026-01-01.2026-12-31": 40}}, country_id="us")
+    household = Simulation(situation=full_time_family(14_000), reform=reform)
+    dataset = Simulation(situation=full_time_family(1_518, 14_000), reform=reform)
+    dataset.is_over_dataset = True
+    dataset.baseline.is_over_dataset = True
+    for simulation in (household, dataset):
+        for arm, subsidy, absorbed in (
+            (simulation.baseline, 9_984.40, 2_497.60),
+            (simulation, 8_882, 3_600),
+        ):
+            values = {
+                name: float(arm.calculate(name, 2026)[0])
+                for name in (
+                    "child_care_subsidies",
+                    "child_care_charges_providers_absorb",
+                    "childcare_expenses",
+                    "spm_unit_capped_work_childcare_expenses",
+                )
+            }
+            assert values["child_care_subsidies"] == pytest.approx(
+                subsidy, abs=TOLERANCE
+            )
+            assert values["child_care_charges_providers_absorb"] == pytest.approx(
+                absorbed, abs=TOLERANCE
+            )
+            assert values["childcare_expenses"] == pytest.approx(1_518, abs=TOLERANCE)
+            assert values["spm_unit_capped_work_childcare_expenses"] == pytest.approx(
+                1_518, abs=TOLERANCE
+            )

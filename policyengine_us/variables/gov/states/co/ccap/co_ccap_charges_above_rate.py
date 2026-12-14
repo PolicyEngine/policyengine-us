@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
+    subsidy_in_effect,
+)
 
 
 class co_ccap_charges_above_rate(Variable):
@@ -9,7 +12,9 @@ class co_ccap_charges_above_rate(Variable):
     label = "Colorado Child Care Assistance Program charges above the county rate"
     documentation = (
         "The eligible children's charges above the county reimbursement rate, "
-        "which the provider may not collect from the family."
+        "which the provider may not collect from the family. A reform that "
+        "repeals co_ccap_subsidy or co_child_care_subsidies leaves no fiscal "
+        "agreement to bar them, so the family pays them."
     )
     defined_for = "co_ccap_eligible"
     reference = (
@@ -20,6 +25,15 @@ class co_ccap_charges_above_rate(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        # The bar comes with the provider's CCCAP fiscal agreement, so it
+        # lasts only while the program pays. A child whose parent fee covers
+        # the whole reimbursement gets no payment but is still in CCCAP, so
+        # the test reads the program, not the payment.
+        if not all(
+            subsidy_in_effect(spm_unit, name, period, parameters)
+            for name in ("co_ccap_subsidy", "co_child_care_subsidies")
+        ):
+            return spm_unit.filled_array(0)
         # The county pays each eligible child's charges up to the county rate
         # (co_ccap_reimbursement), and the provider absorbs the rest. CDEC
         # lets a provider charge the family for care the county hasn't
