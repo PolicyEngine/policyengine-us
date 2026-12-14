@@ -13,6 +13,10 @@ class va_low_income_tax_credit_eligible(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        # This eligibility covers every credit under Va. Code 58.1-339.8(B):
+        # the low-income credit (B 1) and the non-refundable (B 2) and
+        # refundable (B 3) EITC. The filer can give up the barred items to
+        # claim a credit (va_claims_eitc_or_low_income_credit).
         # Criteria 1: Not qualified to claim EITC if anyone in the tax unit claimed any of the following:
         p = parameters(period).gov.states.va.tax.income.credits.eitc.low_income_tax
         program_eligible = add(tax_unit, period, p.ineligible_programs) == 0
