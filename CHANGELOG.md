@@ -1,3 +1,10 @@
+## [2.226.3] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now pays up to the provider's charge for a child with a disability or a child in DFCS custody at a center or family child care home, instead of the state maximum rate. It reads each child's own child care bill where the household reports one, and otherwise splits the household's bill among the children of CAPS age in proportion to each child's maximum rate.
+
+
 ## [2.226.2] - 2026-12-14
 
 ### Fixed
