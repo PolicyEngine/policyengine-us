@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    round_net_income,
+)
 
 
 class ga_tanf(Variable):
@@ -22,10 +25,8 @@ class ga_tanf(Variable):
         is_enrolled = spm_unit("is_tanf_enrolled", period)
         child_support = spm_unit("ga_tanf_countable_child_support", period)
         budgeted_child_support = where(is_enrolled, child_support, 0)
-        # Section 1605: net countable income is rounded to the nearest
-        # dollar, with 50 cents rounded up.
-        countable_income = np.floor(
-            spm_unit("ga_tanf_countable_income", period) + budgeted_child_support + 0.5
+        countable_income = round_net_income(
+            spm_unit("ga_tanf_countable_income", period) + budgeted_child_support
         )
         family_maximum = spm_unit("ga_tanf_family_maximum", period)
 

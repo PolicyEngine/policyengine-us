@@ -198,3 +198,35 @@
     # ineligible and the grant is 0
     ga_tanf_eligible: false
     ga_tanf: 0
+
+- name: Case 15, an enrolled family's income rounds up for both the Gap and the grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 3_602.88
+        military_retirement_pay: 603.12
+        child_support_received: 1_200
+      person2:
+        age: 5
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # $300.24 - $250 + $50.26 = $100.50 rounds to $101.
+    # Section 1645 sets the Gap at $424 - $280 - $101 = $43.
+    ga_tanf_countable_child_support:
+      2026-06: 57  # $100 - $43
+    # Section 1605 rounds $100.50 + $57 to $158.
+    ga_tanf:
+      2026-06: 266  # $424 - $158

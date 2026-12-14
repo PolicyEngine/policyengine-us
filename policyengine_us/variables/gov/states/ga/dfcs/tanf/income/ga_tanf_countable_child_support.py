@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    round_net_income,
+)
 
 
 class ga_tanf_countable_child_support(Variable):
@@ -15,10 +18,8 @@ class ga_tanf_countable_child_support(Variable):
 
     def formula(spm_unit, period, parameters):
         child_support = add(spm_unit, period, ["child_support_received"])
-        # Section 1645: the Gap is the standard of need minus the family
-        # maximum, minus net countable income. Section 1605 rounds net
-        # countable income to the nearest dollar, with 50 cents rounded up.
-        net_income = np.floor(spm_unit("ga_tanf_countable_income", period) + 0.5)
+        # Section 1645 computes the Gap before counting child support.
+        net_income = round_net_income(spm_unit("ga_tanf_countable_income", period))
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
         family_maximum = spm_unit("ga_tanf_family_maximum", period)
         gap = max_(standard_of_need - family_maximum - net_income, 0)

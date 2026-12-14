@@ -405,3 +405,76 @@
     # Gross: $392.10 + $392.10 = $784.20 > $784 fails, although it is
     # under 185% of the standard of need ($784.40)
     ga_tanf_income_eligible: false
+
+- name: Case 18, one more cent of annual child support puts net income at $423.50.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 6_881.76
+        child_support_received: 1_200.23
+      person2:
+        age: 5
+      person3:
+        age: 8
+      person4:
+        age: 40
+        employment_income_before_lsr: 6_881.76
+        child_support_received: 1_200.24
+      person5:
+        age: 5
+      person6:
+        age: 8
+    spm_units:
+      unit1:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: false
+      unit2:
+        members: [person4, person5, person6]
+        is_tanf_enrolled:
+          2026-06: false
+    households:
+      household1:
+        members: [person1, person2, person3]
+        state_code: GA
+      household2:
+        members: [person4, person5, person6]
+        state_code: GA
+  output:
+    # Section 1605 rounds $573.48 - $250 + $1,200.23 / 12 down to $423.
+    # With $1,200.24 in support, $423.50 rounds up to the $424 limit.
+    ga_tanf_income_eligible:
+      2026-06: [true, false]
+    # Section 1645 excludes DCSS support from the applicant's grant.
+    # The first family receives $424 - $323 = $101.
+    ga_tanf:
+      2026-06: [101, 0]
+
+- name: Case 19, wages and child support add up to the $784 gross ceiling.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 7_798.20
+        child_support_received: 1_609.80
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+      person3:
+        age: 8
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        childcare_expenses: 2_100
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # $649.85 + $134.15 = $784 gross. Net is $784 - $250 - $175 = $359.
+    ga_tanf_income_eligible: true

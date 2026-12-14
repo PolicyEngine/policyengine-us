@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    normalize_monthly_income,
+    round_net_income,
+)
 
 
 class ga_tanf_income_eligible(Variable):
@@ -19,7 +23,7 @@ class ga_tanf_income_eligible(Variable):
         # tests. For an enrolled family, child support up to the Gap is
         # excluded and the amount above the Gap counts in both tests.
         child_support = spm_unit("ga_tanf_countable_child_support", period)
-        gross_income = (
+        gross_income = normalize_monthly_income(
             add(
                 spm_unit,
                 period,
@@ -34,10 +38,8 @@ class ga_tanf_income_eligible(Variable):
         # and the state plan word the test as income "below" the ceiling.
         passes_gross_test = gross_income <= gross_income_ceiling
 
-        # Section 1605: net countable income is rounded to the nearest
-        # dollar, with 50 cents rounded up.
         countable_income = spm_unit("ga_tanf_countable_income", period)
-        net_income = np.floor(countable_income + child_support + 0.5)
+        net_income = round_net_income(countable_income + child_support)
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
         passes_net_test = net_income < standard_of_need
 
