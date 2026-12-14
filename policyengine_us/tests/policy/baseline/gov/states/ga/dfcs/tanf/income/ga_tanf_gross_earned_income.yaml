@@ -1,5 +1,5 @@
 # Ga. Comp. R. & Regs. 290-2-28-.13(4)(c) and Georgia DFCS TANF Policy Manual,
-# Chart 1530.1 (Wages of a Child)
+# Chart 1530.1 (Wages of a Child) and Section 1347 (School Attendance)
 
 - name: Case 1, a parent's wages count and a school-age dependent child's wages do not.
   period: 2025-01
@@ -108,3 +108,27 @@
         state_code: GA
   output:
     ga_tanf_gross_earned_income: [400, 0]
+
+- name: Case 6, an 18-year-old dependent in college part-time has wages excluded.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_dependent: false
+      person2:
+        age: 18
+        # 15 hours a week at the $7.25 federal minimum wage
+        # (29 U.S.C. 206(a)(1)(C)): 15 x 52 x $7.25
+        employment_income_before_lsr: 5_655  # $471.25/month
+        is_part_time_college_student: true
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_gross_earned_income: [0, 0]

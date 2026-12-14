@@ -8,8 +8,8 @@ class snap_expense_counted_share(Variable):
     definition_period = MONTH
     unit = "/1"
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.11#c_2_iii",
-        "https://www.law.cornell.edu/cfr/text/7/273.11#d_1",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(d)(1)",
     )
 
     def formula(spm_unit, period, parameters):

@@ -8,5 +8,5 @@ class hud_annual_income(Variable):
     unit = USD
     documentation = "Annual income for HUD programs"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/5.609"
+    reference = "https://www.ecfr.gov/current/title-24/section-5.609"
     adds = ["hud_countable_earned_income", "hud_countable_unearned_income"]

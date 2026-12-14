@@ -20,7 +20,7 @@ class pell_grant_primary_income(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087vv#a",
+        "https://uscode.house.gov/us/usc/t20/s1087vv/#a",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=11",
     )
 

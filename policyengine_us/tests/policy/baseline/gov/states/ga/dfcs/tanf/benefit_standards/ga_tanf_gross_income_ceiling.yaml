@@ -5,8 +5,8 @@
     ga_tanf_assistance_unit_size: 1
   output:
     # Standard of need: $235
-    # Gross income ceiling: 235 * 1.85 = 434.75
-    ga_tanf_gross_income_ceiling: 434.75
+    # Gross income ceiling: 235 * 1.85 = 434.75, published as $435
+    ga_tanf_gross_income_ceiling: 435
 
 - name: Case 2, family size 3.
   period: 2025-01
@@ -15,8 +15,8 @@
     ga_tanf_assistance_unit_size: 3
   output:
     # Standard of need: $424
-    # Gross income ceiling: 424 * 1.85 = 784.4
-    ga_tanf_gross_income_ceiling: 784.4
+    # Gross income ceiling: 424 * 1.85 = 784.4, published as $784
+    ga_tanf_gross_income_ceiling: 784
 
 - name: Case 3, family size 11 at max table size.
   period: 2025-01
@@ -35,8 +35,9 @@
     ga_tanf_assistance_unit_size: 12
   output:
     # Standard of need: $884 (860 + 24)
-    # Gross income ceiling: 884 * 1.85 = 1635.4
-    ga_tanf_gross_income_ceiling: 1_635.4
+    # Gross income ceiling: 884 * 1.85 = 1635.4, rounded to $1,635
+    # (Appendix A: $1,591 plus $44 for the additional member)
+    ga_tanf_gross_income_ceiling: 1_635
 
 - name: Case 5, only calculates for GA.
   period: 2025-01

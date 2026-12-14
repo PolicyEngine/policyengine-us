@@ -1,6 +1,7 @@
 - name: Senior, renter, larger credit than cap
   period: 2021
   input:
+    state_code: MI
     mi_is_senior_for_tax: true
     rent: 14_000
     mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_336.416
@@ -12,6 +13,7 @@
 - name: Non-senior
   period: 2021
   input:
+    state_code: MI
     mi_is_senior_for_tax: false
     rent: 14_000
     mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_336.416
@@ -23,6 +25,7 @@
 - name: Senior, no rent
   period: 2021
   input:
+    state_code: MI
     mi_is_senior_for_tax: true
     rent: 0
     mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_200
@@ -34,6 +37,7 @@
 - name: Senior, rent below 40% of household resources
   period: 2021
   input:
+    state_code: MI
     mi_is_senior_for_tax: true
     rent: 2_000
     mi_homestead_property_tax_credit_pre_alternate_senior_amount: 1_200
