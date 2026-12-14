@@ -1,3 +1,10 @@
+## [2.224.28] - 2026-12-14
+
+### Changed
+
+- A Medicaid long-term care test reuses a simulation of the same size, ready for Core to refuse resizing a simulation that holds inputs.
+
+
 ## [2.224.27] - 2026-12-14
 
 ### Fixed
