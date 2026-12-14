@@ -15,7 +15,7 @@ class nj_childless_eitc_age_eligible(Variable):
         "https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM",
         "https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii",
         # 2025 NJ-1040 instructions, line 58.
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=44",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44",
     )
     defined_for = StateCode.NJ
 

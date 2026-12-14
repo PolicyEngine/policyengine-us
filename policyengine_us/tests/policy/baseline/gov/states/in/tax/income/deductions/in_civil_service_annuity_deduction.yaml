@@ -152,3 +152,67 @@
         state_code: IN
   output:
     in_civil_service_annuity_deduction: 0
+
+- name: A surviving spouse under 62 has no age requirement.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 55
+        is_surviving_spouse: true
+        taxable_public_pension_income: 14_500
+        taxable_federal_pension_income: 14_500
+        social_security_survivors: 1_200
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+  output:
+    # 2026 booklet p.20, Marie: min(14,500, 16,000) - 1,200 = 13,300.
+    in_civil_service_annuity_deduction: 13_300
+
+- name: A surviving spouse's deduction is capped at $16,000.
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 50
+        is_surviving_spouse: true
+        taxable_public_pension_income: 20_000
+        taxable_federal_pension_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: IN
+  output:
+    in_civil_service_annuity_deduction: 16_000
+
+- name: An annuitant who turns 62 in the year qualifies; one aged 61 who is not a surviving spouse does not.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 62
+        is_tax_unit_head: true
+        taxable_public_pension_income: 10_000
+        taxable_federal_pension_income: 10_000
+      person2:
+        age: 61
+        is_tax_unit_spouse: true
+        taxable_public_pension_income: 10_000
+        taxable_federal_pension_income: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: IN
+  output:
+    in_civil_service_annuity_deduction: 10_000
