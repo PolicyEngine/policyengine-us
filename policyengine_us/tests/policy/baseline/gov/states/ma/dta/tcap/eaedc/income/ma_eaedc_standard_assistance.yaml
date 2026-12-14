@@ -685,3 +685,48 @@
     spm_units:
       explicit: {ma_eaedc_standard_assistance: 573.90} # Published two-person D row.
       unreported: {ma_eaedc_standard_assistance: 441.10} # 441.10 + 0 increments.
+
+- name: A membership report in another unit preserves the inferred one-person unit
+  period: 2026-05
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      elder: {age: {2026: 65}, is_ssi_eligible: false}
+      spouse: {age: {2026: 65}, is_ssi_eligible: true, ma_tcap_gross_unearned_income: 500}
+      applicant:
+        age: {2026: 65}
+        is_ssi_eligible: false
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      partner: {age: {2026: 55}, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+    households:
+      inferred: {members: *pair, state_code: {2026: MA}}
+      reported: {members: &reported [applicant, partner], state_code: {2026: MA}}
+    spm_units:
+      inferred: {members: *pair, ma_eaedc_living_arrangement: A, ma_eaedc_reported_assistance_unit_size: 1}
+      reported: {members: *reported, ma_eaedc_living_arrangement: A}
+    marital_units:
+      inferred: {members: *pair}
+      reported: {members: *reported}
+    tax_units:
+      inferred: {members: *pair, filing_status: {2026: JOINT}}
+      reported: {members: *reported, filing_status: {2026: JOINT}}
+  output:
+    # The first unit gets $441.10 - ($500 - $294.10). Both spouses apply in the second.
+    ma_eaedc_if_claimed: [235.20, 573.90]
+    ma_eaedc_assistance_unit_member: [true, false, true, true]
+    ma_eaedc_net_income: [205.90, 0]
+    ma_eaedc_standard_assistance: [441.10, 573.90]
+
+- name: No EAEDC applicants means no standard or grant
+  period: 2026-05
+  input:
+    age: {2026: 67}
+    is_ssi_eligible: false
+    state_code: {2026: MA}
+    ma_eaedc_living_arrangement: A
+    ma_eaedc_reported_assistance_unit_membership: EXCLUDED
+  output:
+    # The one-person row starts with one applicant.
+    ma_eaedc_standard_assistance: 0
+    ma_eaedc_eligible: false
+    ma_eaedc: 0

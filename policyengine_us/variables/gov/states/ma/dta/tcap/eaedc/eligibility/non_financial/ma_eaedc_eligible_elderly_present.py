@@ -12,9 +12,10 @@ class ma_eaedc_eligible_elderly_present(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ma.dta.tcap.eaedc.age_threshold
         person = spm_unit.members
+        member = person("ma_eaedc_assistance_unit_member", period)
         age = person("monthly_age", period)
         is_ssi_eligible = person("is_ssi_eligible", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         elderly = age >= p.elderly
 
-        return spm_unit.any(elderly & is_head_or_spouse & ~is_ssi_eligible)
+        return spm_unit.any(member & elderly & is_head_or_spouse & ~is_ssi_eligible)

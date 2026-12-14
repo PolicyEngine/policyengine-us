@@ -570,14 +570,18 @@
 
 - name: A guardian reports only one of two wards in the assistance unit
   period: 2025-05
-  input:
+  input: &two_wards
     people:
-      guardian: {<<: *guardian, ma_eaedc_assistance_unit_member: true}
-      child: {<<: *ward, ma_eaedc_assistance_unit_member: true}
-      other_ward:
+      guardian: &applying_guardian
+        <<: *guardian
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      child: &included_ward
+        <<: *ward
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      other_ward: &excluded_ward
         <<: *ward
         ma_eaedc_caretaker_custody_eligible: false
-        ma_eaedc_assistance_unit_member: false
+        ma_eaedc_reported_assistance_unit_membership: EXCLUDED
         ma_tcap_gross_unearned_income: 100
     spm_units:
       family: {members: [guardian, child, other_ward], ma_eaedc_living_arrangement: A}
@@ -591,3 +595,38 @@
     ma_eaedc_standard_assistance: 573.90
     ma_eaedc_net_income: 0
     ma_eaedc: 573.90
+
+- name: Only the excluded ward meets the caretaker custody requirement
+  period: 2025-05
+  input:
+    <<: *two_wards
+    people:
+      guardian: *applying_guardian
+      child: {<<: *included_ward, ma_eaedc_caretaker_custody_eligible: false}
+      other_ward: {<<: *excluded_ward, ma_eaedc_caretaker_custody_eligible: true}
+  output:
+    # The included child lacks verification, so the $573.90 standard is not payable.
+    ma_eaedc: 0
+    ma_eaedc_eligible_caretaker_family: false
+
+- name: A nonapplying elderly spouse cannot qualify a younger applicant
+  period: 2025-05
+  input:
+    people:
+      applicant:
+        age: {2025: 40}
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      spouse:
+        age: {2025: 67}
+        is_ssi_eligible: false
+        ma_eaedc_reported_assistance_unit_membership: EXCLUDED
+    spm_units:
+      couple: {members: &couple [applicant, spouse], ma_eaedc_living_arrangement: A}
+    tax_units:
+      couple: {members: *couple, filing_status: {2025: JOINT}}
+    households:
+      couple: {members: *couple, state_code: {2025: MA}}
+  output:
+    # The sole applicant is under 65 and has no other qualifying category.
+    ma_eaedc: 0
+    ma_eaedc_eligible_elderly_present: false

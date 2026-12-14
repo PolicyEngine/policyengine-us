@@ -21,7 +21,10 @@ class ma_tafdc_payment_standard(Variable):
         child = person("age", period) < person("ma_tafdc_age_limit", period)
         related = person("ma_tafdc_caretaker_relationship_eligible", period)
         unrelated_children = spm_unit.sum(child & ~related)
-        unit_size = spm_unit("spm_unit_size", period) - unrelated_children
+        spm_size = spm_unit("spm_unit_size", period)
+        unit_size = (
+            where(spm_size > 0, spm_size, spm_unit.nb_persons()) - unrelated_children
+        )
         capped_unit_size = min_(unit_size, p.max_unit_size)
         additional_people_in_unit = max_(0, unit_size - p.max_unit_size)
         # Calculate the base income limit for non-teen parents

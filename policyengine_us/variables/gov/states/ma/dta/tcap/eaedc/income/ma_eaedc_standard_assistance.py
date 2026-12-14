@@ -61,8 +61,9 @@ class ma_eaedc_standard_assistance(Variable):
             unit_size - row_size
         )
         # Arrangement E keeps the existing allowance and approved per diem.
-        return where(
+        standard = where(
             living_arrangement == living_arrangement.possible_values.E,
             ma_eaedc_standard_assistance.formula(spm_unit, period, parameters),
             standard,
         )
+        return where(member_count > 0, standard, 0)

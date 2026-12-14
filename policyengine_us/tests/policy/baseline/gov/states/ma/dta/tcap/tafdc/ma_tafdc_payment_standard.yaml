@@ -136,3 +136,27 @@
     state_code: MA
   output:
     ma_tafdc_payment_standard: 2_078 # $1,925 + $153.
+
+- name: A size reported by another unit does not erase the family with a ward
+  period: 2025-05
+  input:
+    people:
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      own_child: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      ward:
+        age: {2025: 7}
+        is_tax_unit_dependent: {2025: false}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+      other: {age: {2025: 40}, rent: {2025: 12_000}}
+    spm_units:
+      family: {members: &family [parent, own_child, ward]}
+      reported: {members: [other], spm_unit_size: {2025: 3}}
+    tax_units:
+      family: {members: *family}
+      reported: {members: [other]}
+    households:
+      family: {members: *family, state_code: {2025: MA}}
+      reported: {members: [other], state_code: {2025: MA}}
+  output:
+    # The family has 3 people less 1 ward. The other unit reports 3.
+    ma_tafdc_payment_standard: [753, 901]

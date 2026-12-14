@@ -10,6 +10,9 @@ class ma_eaedc_eligible(Variable):
     reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-010"
 
     def formula(spm_unit, period, parameters):
+        has_applicant = spm_unit.any(
+            spm_unit.members("ma_eaedc_assistance_unit_member", period)
+        )
         financial_eligible = spm_unit("ma_eaedc_financial_eligible", period)
         non_financial_eligible = spm_unit("ma_eaedc_non_financial_eligible", period)
-        return financial_eligible & non_financial_eligible
+        return has_applicant & financial_eligible & non_financial_eligible
