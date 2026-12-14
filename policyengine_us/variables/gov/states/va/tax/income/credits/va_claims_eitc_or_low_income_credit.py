@@ -22,8 +22,9 @@ class va_claims_eitc_or_low_income_credit(Variable):
 
     def formula(tax_unit, period, parameters):
         # Va. Code 58.1-339.8(D) allows no credit under subsection B when the
-        # filer, the spouse or a dependent claims any of those items; the
-        # instructions say "Claim the credit that benefits you the most."
+        # filer, the spouse or a dependent claims any of those items. The filer
+        # takes whichever gives the lower tax ("Claim the credit that benefits
+        # you the most", 2026 Form 760 instructions, PDF page 32).
         simulation = tax_unit.simulation
         claiming_branch = get_override_branch(
             simulation,
