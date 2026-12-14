@@ -341,3 +341,58 @@
     # Zero base amounts give each parent 5,100 of taxable benefits, not
     # below 4,400, so neither is a qualifying relative.
     head_of_household_eligible: false
+
+- name: A disabled parent at the qualifying relative income limit cannot qualify a filer for head of household, but a disabled child can.
+  period: 2024
+  input:
+    people:
+      first_filer:
+        age: 35
+      parent:
+        age: 55
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        dependent_gross_income: 5_050
+      second_filer:
+        age: 55
+      child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        dependent_gross_income: 5_050
+    tax_units:
+      first:
+        members: [first_filer, parent]
+      second:
+        members: [second_filer, child]
+  output:
+    head_of_household_eligible: [false, true]
+
+- name: Only the resident disabled adult child meets the separated filer's child requirement.
+  period: 2024
+  input:
+    people:
+      first_filer:
+        age: 35
+        is_separated: true
+      parent:
+        age: 55
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        is_tax_unit_dependent: true
+      second_filer:
+        age: 55
+        is_separated: true
+      child:
+        age: 30
+        is_permanently_and_totally_disabled: true
+        is_tax_unit_dependent: true
+    tax_units:
+      first:
+        members: [first_filer, parent]
+      second:
+        members: [second_filer, child]
+  output:
+    # IRC 7703(b)(1) requires a child even if the parent is a qualifying relative.
+    head_of_household_eligible: [false, true]

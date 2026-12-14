@@ -6,13 +6,9 @@ class is_child_dependent(Variable):
     entity = Person
     label = "Is a child dependent based on the IRS definition"
     documentation = """
-    A person qualifies as a child dependent if they are a tax unit dependent
-    and meet any of the following criteria:
-    1. Qualifying child: meets the age test (under 19, or under 24 if student)
-       per IRC 152(c)(3)(A)
-    2. Qualifying relative: fails age test but has gross income below threshold
-       per IRC 152(d)
-    3. Permanently disabled: exempt from age test per IRC 152(c)(3)(B)
+    Includes qualifying children and older children who qualify as
+    dependents under IRC 152(d). A parent or grandparent can be a
+    qualifying relative without being a child dependent.
     """
     reference = [
         "https://uscode.house.gov/us/usc/t26/s152/#c-3-A",
@@ -23,11 +19,7 @@ class is_child_dependent(Variable):
     defined_for = "is_tax_unit_dependent"
 
     def formula(person, period, parameters):
-        # Three pathways to qualify as a child dependent:
-        # 1. Qualifying child (meets age test)
-        is_qualifying_child = person("is_qualifying_child_dependent", period)
-        # 2. Qualifying relative (fails age test but meets income test)
-        is_qualifying_relative = person("is_qualifying_relative_dependent", period)
-        # 3. Permanently disabled (exempt from age test)
-        is_disabled = person("is_permanently_and_totally_disabled", period)
-        return is_qualifying_child | is_qualifying_relative | is_disabled
+        qualifying_child = person("is_irs_qualifying_child", period)
+        qualifying_relative = person("is_qualifying_relative_dependent", period)
+        ancestor = person("is_parent_or_grandparent_of_filer_or_spouse", period)
+        return qualifying_child | (qualifying_relative & ~ancestor)

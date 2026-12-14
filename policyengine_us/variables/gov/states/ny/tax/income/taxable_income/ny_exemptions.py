@@ -18,9 +18,16 @@ class ny_exemptions(Variable):
         dependent_filer = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        count_dependents = where(
-            dependent_filer, 0, tax_unit("tax_unit_child_dependents", period)
+        # IRC 151(c) also covers qualifying relatives outside the child
+        # count, including a dependent parent or grandparent.
+        person = tax_unit.members
+        other_relatives = person("is_qualifying_relative_dependent", period) & ~person(
+            "is_child_dependent", period
         )
+        dependents = tax_unit("tax_unit_child_dependents", period) + tax_unit.sum(
+            other_relatives
+        )
+        count_dependents = where(dependent_filer, 0, dependents)
         dependent_exemption = parameters(
             period
         ).gov.states.ny.tax.income.exemptions.dependent

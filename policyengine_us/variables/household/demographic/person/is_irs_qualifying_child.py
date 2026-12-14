@@ -1,0 +1,27 @@
+from policyengine_us.model_api import *
+
+
+class is_irs_qualifying_child(Variable):
+    value_type = bool
+    entity = Person
+    label = "Qualifying child under the modeled IRS age and relationship tests"
+    definition_period = YEAR
+    reference = "https://www.law.cornell.edu/uscode/text/26/152#c"
+    documentation = """
+    IRC 152(c)(2) covers children, siblings and their descendants. The
+    relationship flags identify parents and grandparents but cannot rule
+    out every other ineligible relationship. The age test uses the dependent
+    age limits and disability exception. Programs that compare the child's
+    age to the filer's age do so separately.
+    """
+
+    def formula(person, period, parameters):
+        # IRC 152(c)(3)(B) waives only the age test.
+        disabled_dependent = person("is_tax_unit_dependent", period) & person(
+            "is_permanently_and_totally_disabled", period
+        )
+        meets_age_test = (
+            person("is_qualifying_child_dependent", period) | disabled_dependent
+        )
+        ancestor = person("is_parent_or_grandparent_of_filer_or_spouse", period)
+        return meets_age_test & ~ancestor

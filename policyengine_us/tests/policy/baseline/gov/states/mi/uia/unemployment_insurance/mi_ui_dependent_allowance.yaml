@@ -198,3 +198,37 @@
         mi_ui_dependent_allowance: 19.33
       child:
         mi_ui_dependent_allowance: 0
+
+- name: Michigan counts a disabled adult child and a disabled parent under 65 but excludes a disabled grandparent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+      child:
+        age: 21
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+      parent:
+        age: 60
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+      grandparent:
+        age: 80
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit:
+        members: [claimant, child, parent, grandparent]
+    households:
+      household:
+        members: [claimant, child, parent, grandparent]
+        state_code: MI
+  output:
+    # MCL 421.27(b)(4)(a) and (c). Two dependents at $19.33 each.
+    people:
+      claimant:
+        mi_ui_dependent_allowance: 38.66

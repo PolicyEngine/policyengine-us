@@ -1,0 +1,11 @@
+- name: Both parent and grandparent flags identify relatives outside the child relationship test.
+  period: 2024
+  input:
+    people:
+      parent:
+        is_parent_of_filer_or_spouse: true
+      grandparent:
+        is_grandparent_of_filer_or_spouse: true
+      child: {}
+  output:
+    is_parent_or_grandparent_of_filer_or_spouse: [true, true, false]

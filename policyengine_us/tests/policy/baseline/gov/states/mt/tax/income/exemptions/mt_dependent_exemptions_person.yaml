@@ -745,3 +745,130 @@
     # Montana gross income = 1,500 (unemployment compensation is excluded and
     # losses are not gross income) <= 2,710, so one exemption of 2,710.
     mt_dependent_exemptions_person: [0, 2_710]
+
+- name: An unmarried filer supporting a disabled parent gets one dependent exemption and files as head of household.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 35
+        employment_income: 50_000
+      parent:
+        age: 55
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        is_disabled: true
+    tax_units:
+      unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: MT
+  output:
+    # Form 2, lines 14-18. Standard deduction = 20% of $50,000.
+    # ($50,000 - $10,000 - 2 x $2,960) x 6.75% - $656 = $1,644.40.
+    filing_status: HEAD_OF_HOUSEHOLD
+    mt_income_tax: 1_644.40
+    mt_dependent_exemptions_person: [0, 2_960]
+
+- name: The single filing status caps the standard deduction for a filer supporting a disabled parent.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 35
+        employment_income: 50_000
+      parent:
+        age: 55
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        is_disabled: true
+    tax_units:
+      unit:
+        members: [filer, parent]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, parent]
+        state_code: MT
+  output:
+    # ($50,000 - $5,540 - 2 x $2,960) x 6.75% - $656 = $1,945.45.
+    mt_dependent_exemptions_person: [0, 2_960]
+    mt_income_tax: 1_945.45
+
+- name: A disabled adult son gets the additional Montana child exemption.
+  period: 2023
+  input:
+    people:
+      filer:
+        age: 55
+        employment_income: 50_000
+      son:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        is_disabled: true
+    tax_units:
+      unit:
+        members: [filer, son]
+    households:
+      household:
+        members: [filer, son]
+        state_code: MT
+  output:
+    mt_dependent_exemptions_person: [0, 5_920]
+
+- name: A ten-year-old child without a disability gets one Montana exemption.
+  period: 2023
+  input:
+    people:
+      filer:
+        age: 35
+        employment_income: 50_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: MT
+  output:
+    mt_dependent_exemptions_person: [0, 2_960]
+
+- name: Disabled parents and grandparents face the inclusive Montana gross income limit.
+  period: 2023
+  input:
+    people:
+      filer:
+        age: 35
+      parent:
+        age: 55
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        is_disabled: true
+        employment_income: 2_960
+      grandparent:
+        age: 75
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        is_disabled: true
+        employment_income: 2_961
+    tax_units:
+      unit:
+        members: [filer, parent, grandparent]
+    households:
+      household:
+        members: [filer, parent, grandparent]
+        state_code: MT
+  output:
+    mt_dependent_exemptions_person: [0, 2_960, 0]
