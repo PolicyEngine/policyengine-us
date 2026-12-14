@@ -9,7 +9,7 @@ class rrc_arpa_dependents_with_valid_ssn(Variable):
     entity = TaxUnit
     definition_period = YEAR
     label = "Count of dependents with valid SSN for ARPA RRC"
-    reference = "https://www.law.cornell.edu/uscode/text/26/6428B#e_2_C"
+    reference = "https://uscode.house.gov/us/usc/t26/s6428B/#e-2-C"
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members

@@ -77,3 +77,40 @@
     ut_ccap: 9_597
     ut_child_care_subsidies: 9_597
     child_care_subsidies: 9_597
+
+- name: An open case qualifies when the October SMI takes effect.
+  # $72,000 / 12 - $200 = $5,800. Monthly SMI is $117,667 x 0.68 / 12
+  # through September and $122,407 x 0.68 / 12 from October. The rounded
+  # 85% limits are $5,668 and $5,896. From October, the benefit is
+  # $900 - $366 = $534. The annual benefit is 3 x $534 = $1,602.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 72_000
+        weekly_hours_worked_before_lsr: 40
+        own_children_in_household: 1
+      child:
+        age: 3
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        ut_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: UT
+  output:
+    ut_ccap:
+      2026-09: 0
+      2026-10: 534
+      2026-11: 534
+      2026-12: 534
+    ut_child_care_subsidies: 1_602
+    ut_ccap_smi:
+      2026-09: 6_667.80
+      2026-10: 6_936.40

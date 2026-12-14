@@ -33,7 +33,7 @@ class pre_obbba_cdcc_potential(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21#a_2"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/#a-2"
 
     def formula(tax_unit, period, parameters):
         if not obbba_amends_section_21(period):
@@ -71,7 +71,7 @@ class pre_obbba_cdcc(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/"
 
     def formula(tax_unit, period, parameters):
         if not obbba_amends_section_21(period):

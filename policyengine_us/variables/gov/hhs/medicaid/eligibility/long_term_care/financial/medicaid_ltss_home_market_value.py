@@ -19,6 +19,6 @@ class medicaid_ltss_home_market_value(Variable):
         "tax-assessed value differs from fair market value."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#f",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#f",
         "https://www.dmas.virginia.gov/media/hvka3cem/chapter-m14-long-term-care.pdf#page=147",
     )

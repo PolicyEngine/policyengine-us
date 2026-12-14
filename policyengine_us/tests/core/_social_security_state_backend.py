@@ -62,8 +62,10 @@ from policyengine_core.data_storage.store_history import (
     advance_sequence_past,
     next_sequence_number,
 )
+from policyengine_core.holders import holder as core_holder
 from policyengine_core.periods import Period
 from policyengine_core.simulations import simulation as core_simulation
+from policyengine_core.simulations import simulation_builder as core_builder
 
 
 as_period = periods.period
@@ -113,7 +115,8 @@ def execute(source, names, namespace, class_name=None):
 
 
 @lru_cache(maxsize=None)
-def compiled_hooks(source):
+def compiled_definitions(source):
+    """Every assignment, class and function of a module, without its imports."""
     tree = source_tree(source)
     body = [
         n
@@ -570,6 +573,11 @@ class Backend:
                 core_simulation, "_note_unrecorded_simulation", None
             ),
         )
+        # Later Core releases move parts of these routes into new functions.
+        # Take any the fixture doesn't replace from the installed Core.
+        for core_module in (core_holder, core_simulation, core_builder):
+            for name, value in vars(core_module).items():
+                namespace.setdefault(name, value)
         holder_methods = (
             "clone",
             "_get_array_from_storage",
@@ -626,7 +634,8 @@ class Backend:
         helpers.__dict__.update(namespace)
         helpers.__dict__["__name__"] = helpers.__name__
         helpers.__dict__["__package__"] = "policyengine_core.holders"
-        core_helpers = execute(helper_source, helper_names, helpers.__dict__)
+        exec(compiled_definitions(helper_source), helpers.__dict__)
+        core_helpers = {name: helpers.__dict__[name] for name in helper_names}
         namespace.update(core_helpers)
         # Variable supplies this default handler for yearly FLOW variables.
         for variable in system.variables.values():
@@ -826,7 +835,7 @@ class Backend:
         hook_namespace = hook_module.__dict__
         # Keep every assignment, class and function from the real hook module;
         # execute anew for each example so all mutable state stays private.
-        exec(compiled_hooks(hook_source), hook_namespace)
+        exec(compiled_definitions(hook_source), hook_namespace)
         hook_namespace["install_social_security_input_compatibility"]()
         self.Simulation = Simulation
         self.DelegatingSimulation = DelegatingSimulation
