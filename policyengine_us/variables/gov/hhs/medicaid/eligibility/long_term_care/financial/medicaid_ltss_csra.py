@@ -2584,7 +2584,7 @@ class medicaid_ltss_csra(Variable):
         "period of institutionalization."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#f_2",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#f-2",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=69",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1355",
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-4-8",
