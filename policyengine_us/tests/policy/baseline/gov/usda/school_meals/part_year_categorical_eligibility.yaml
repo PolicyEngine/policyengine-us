@@ -308,6 +308,54 @@
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20
 
+- name: Supplied tiers keep the full year and read no Puerto Rico SNAP.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pr_child:
+        age: 8
+        is_in_k12_school: true
+      ga_parent:
+        age: 30
+        employment_income: 80_000
+      ga_child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      pr_unit:
+        members: [pr_child]
+        tanf: 0
+        school_meal_fpg: 21_000
+        school_meal_tier: FREE
+      ga_unit:
+        members: [ga_parent, ga_child]
+        tanf: 0
+        school_meal_fpg: 21_000
+        school_meal_tier: FREE
+        receives_snap:
+          2025-10: true
+          2025-11: true
+          2025-12: true
+    households:
+      pr_home:
+        members: [pr_child]
+        state_code: PR
+        state_group_str: CONTIGUOUS_US
+      ga_home:
+        members: [ga_parent, ga_child]
+        state_code: GA
+        state_group_str: CONTIGUOUS_US
+  output:
+    # Puerto Rico has no SNAP region, so calculating its SNAP raises.
+    # Georgia reports SNAP rather than supplying amounts, which would give
+    # Puerto Rico a supplied zero. Each household takes the contiguous rates
+    # and a $21,000 guideline, which Puerto Rico would otherwise lack. The
+    # supplied free tiers keep the full year at the free rates.
+    school_meal_daily_subsidy: [6.80, 6.80]
+    free_school_meals: [1_078.20, 1_078.20]
+    school_meal_net_subsidy: [1_078.20, 1_078.20]
+
 - name: Reported TANF receipt from October gives three months of free meals.
   period: 2025
   absolute_error_margin: 0.01

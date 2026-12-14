@@ -327,8 +327,10 @@
       ga_unit:
         members: [ga]
         tanf: 0
-        snap:
-          2022-10: 100
+        receives_snap:
+          2022-10: true
+          2022-11: true
+          2022-12: true
     households:
       pr_home:
         members: [pr]
@@ -337,8 +339,10 @@
         members: [ga]
         state_code: GA
   output:
-    # Puerto Rico has no SNAP region, so reading its SNAP raises. The
-    # supplied eligibility keeps both values from the year's funding:
+    # Puerto Rico has no SNAP region, so calculating its SNAP raises.
+    # Georgia reports SNAP rather than supplying amounts, which would give
+    # Puerto Rico a supplied zero. The supplied eligibility keeps both
+    # values from the year's funding:
     # 237,082,753 / 22,245 and 103,643,695 / 6,303 (2021-09-01).
     head_start: [10_657.80, 0]
     early_head_start: [16_443.55, 0]
