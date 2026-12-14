@@ -28,9 +28,9 @@ class ok_federal_eitc_with_prior_year_earned_income(Variable):
     """
 
     def formula(tax_unit, period, parameters):
-        # Sec. 211(b)(2): on a joint return, the sum of both spouses'
-        # preceding-year earned income.
-        prior_earnings = tax_unit("tax_unit_earned_income_last_year", period)
+        # Sec. 211(b): the preceding year's IRC 32(c)(2) earned income, summed
+        # over both spouses on a joint return.
+        prior_earnings = tax_unit("ok_federal_eitc_prior_year_earned_income", period)
         agi = tax_unit("adjusted_gross_income", period)
         maximum = tax_unit("ok_federal_eitc_maximum", period)
         phase_in_rate = tax_unit("ok_federal_eitc_phase_in_rate", period)

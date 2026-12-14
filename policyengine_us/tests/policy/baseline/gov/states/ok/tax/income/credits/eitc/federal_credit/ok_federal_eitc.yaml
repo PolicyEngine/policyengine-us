@@ -169,3 +169,87 @@
     # $2,400. Credit $5,920; Oklahoma 5% = $296.
     ok_federal_eitc: 5_920
     ok_eitc: 296
+
+- name: Self-employment both years compares earned income net of half the self-employment tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        self_employment_income: 8_000
+        self_employment_income_last_year: 8_000
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # Each year: net earnings $8,000 x (1 - 0.0765) = $7,388; self-employment
+    # tax $7,388 x 15.3% = $1,130.364, half deductible = $565.182; IRC
+    # 32(c)(2) earned income $8,000 - $565.182 = $7,434.818 in both years, so
+    # earnings did not fall and there is no election.
+    # Credit: $7,434.818 x 0.34 = $2,527.838; Oklahoma 5% = $126.39 (was
+    # $136.00 on gross prior-year earnings of $8,000).
+    ok_federal_eitc_prior_year_earned_income: 7_434.818
+    ok_federal_eitc: 2_527.838
+    ok_eitc: 126.39
+
+- name: 401(k) deferral both years compares wages in gross income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 6_000
+        traditional_401k_contributions: 600
+        employment_income_last_year: 6_000
+        pre_tax_contributions_last_year: 600
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # Each year: wages in gross income $6,000 - $600 = $5,400, so earnings
+    # did not fall and there is no election.
+    # Credit: $5,400 x 0.34 = $1,836; Oklahoma 5% = $91.80 (was $102.00 on
+    # gross prior-year wages of $6,000).
+    ok_federal_eitc_prior_year_earned_income: 5_400
+    ok_federal_eitc: 1_836
+    ok_eitc: 91.8
+
+- name: Prior-year self-employment loss offsets prior-year wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 5_000
+        employment_income_last_year: 12_000
+        self_employment_income_last_year: -4_000
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OK
+  output:
+    # Prior year: $12,000 - $4,000 = $8,000, with no self-employment tax on
+    # a loss. $8,000 x 0.34 = $2,720 beats this year's $5,000 x 0.34 = $1,700.
+    ok_federal_eitc_prior_year_earned_income: 8_000
+    ok_federal_eitc: 2_720
+    ok_eitc: 136

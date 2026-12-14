@@ -61,8 +61,11 @@ class ok_federal_eitc(Variable):
         # preceding year's, the filer may elect to compute the credit with the
         # preceding year's earned income. Form 511-EIC lines 15-20 carry the
         # 2025 and 2026 columns for this.
+        # Sec. 211(b)(1) measures both years' earned income under IRC
+        # 32(c)(2), so the comparison uses this year's EITC earned income and
+        # the prior year's on the same basis.
         earnings = tax_unit("eitc_earned_income", period)
-        prior_earnings = tax_unit("tax_unit_earned_income_last_year", period)
+        prior_earnings = tax_unit("ok_federal_eitc_prior_year_earned_income", period)
         prior_year_credit = tax_unit(
             "ok_federal_eitc_with_prior_year_earned_income", period
         )

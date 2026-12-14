@@ -5,7 +5,7 @@
 - name: Prior-year earnings on the plateau give the maximum
   period: 2026
   input:
-    tax_unit_earned_income_last_year: 12_000
+    ok_federal_eitc_prior_year_earned_income: 12_000
     adjusted_gross_income: 5_000
     eitc_child_count: 1
     state_code: OK
@@ -17,7 +17,7 @@
 - name: Phase-out tests this year's AGI with the prior-year earnings
   period: 2026
   input:
-    tax_unit_earned_income_last_year: 12_000
+    ok_federal_eitc_prior_year_earned_income: 12_000
     adjusted_gross_income: 25_000
     eitc_child_count: 1
     state_code: OK
@@ -30,7 +30,7 @@
 - name: Phase-out tests prior-year earnings when they exceed this year's AGI
   period: 2026
   input:
-    tax_unit_earned_income_last_year: 30_000
+    ok_federal_eitc_prior_year_earned_income: 30_000
     adjusted_gross_income: 5_000
     eitc_child_count: 1
     state_code: OK
@@ -42,7 +42,7 @@
 - name: No prior-year earnings, no credit
   period: 2026
   input:
-    tax_unit_earned_income_last_year: 0
+    ok_federal_eitc_prior_year_earned_income: 0
     adjusted_gross_income: 5_000
     eitc_child_count: 1
     state_code: OK
