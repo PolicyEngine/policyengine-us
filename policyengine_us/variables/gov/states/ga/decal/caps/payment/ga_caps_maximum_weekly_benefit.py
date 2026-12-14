@@ -10,7 +10,10 @@ class ga_caps_maximum_weekly_benefit(Variable):
     unit = USD
     label = "Georgia CAPS maximum weekly benefit per child"
     definition_period = MONTH
-    defined_for = "ga_caps_eligible_child"
+    # The rate is defined for every child of CAPS age, so a sibling CAPS can't
+    # cover for immigration status still weighs in the split of an undivided
+    # bill. ga_caps pays only for covered children.
+    defined_for = "ga_caps_age_eligible_child"
     reference = (
         "https://caps.decal.ga.gov/assets/downloads/CAPS/AppendixC-CAPS%20Reimbursement%20Rates.pdf#page=1",
         "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=58",
