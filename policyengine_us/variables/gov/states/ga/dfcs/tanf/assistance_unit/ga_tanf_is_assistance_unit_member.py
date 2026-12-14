@@ -22,9 +22,9 @@ class ga_tanf_is_assistance_unit_member(Variable):
         # keeps out a dependent child past the age limit.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         meets_citizenship = person("is_citizen_or_legal_immigrant", period.this_year)
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
+        is_child = person("ga_tanf_is_child", period)
         meets_age = person("is_person_demographic_tanf_eligible", period)
-        eligible = ~receives_ssi & meets_citizenship & ~(is_dependent & ~meets_age)
+        eligible = ~receives_ssi & meets_citizenship & ~(is_child & ~meets_age)
         if p.pregnant_woman_spouse_excluded:
             # Section 1205 keeps out the spouse of a pregnant woman when he
             # has no dependent children in the unit. Section 1630 budgets his
@@ -37,6 +37,6 @@ class ga_tanf_is_assistance_unit_member(Variable):
                 & marital_unit.any(is_pregnant)
                 & ~is_pregnant
             )
-            has_dependent_child = person.spm_unit.any(eligible & is_dependent)
+            has_dependent_child = person.spm_unit.any(eligible & is_child)
             return eligible & ~(spouse_is_pregnant & ~has_dependent_child)
         return eligible

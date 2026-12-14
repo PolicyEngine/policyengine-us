@@ -18,7 +18,7 @@ class ga_tanf_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("ga_tanf_is_assistance_unit_member", period)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        is_child = person("ga_tanf_is_child", period)
         earned = person("ga_tanf_earned_income_after_disregard", period) * member
         unearned = person("ga_tanf_gross_unearned_income", period) * member
         childcare = spm_unit("ga_tanf_childcare_deduction", period)
@@ -26,10 +26,10 @@ class ga_tanf_countable_income(Variable):
         # of an ineligible spouse or child, after the earned income
         # deductions.
         responsible_net = max_(
-            spm_unit.sum(earned * head_or_spouse) - childcare, 0
-        ) + spm_unit.sum(unearned * head_or_spouse)
+            spm_unit.sum(earned * ~is_child) - childcare, 0
+        ) + spm_unit.sum(unearned * ~is_child)
         allocation = spm_unit("ga_tanf_ineligible_member_allocation", period)
-        other_net = spm_unit.sum((earned + unearned) * ~head_or_spouse)
+        other_net = spm_unit.sum((earned + unearned) * is_child)
         # Sections 1626 and 1630: the surplus of an ineligible parent or
         # spouse counts as unearned income of the unit.
         deemed = spm_unit("ga_tanf_deemed_income", period)

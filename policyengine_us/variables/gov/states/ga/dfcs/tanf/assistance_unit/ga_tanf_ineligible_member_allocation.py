@@ -22,7 +22,7 @@ class ga_tanf_ineligible_member_allocation(Variable):
         person = spm_unit.members
         member = person("ga_tanf_is_assistance_unit_member", period)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
+        is_child = person("ga_tanf_is_child", period)
         meets_age = person("is_person_demographic_tanf_eligible", period)
         # Section 1635 allows an adult allocation only from a spouse in the AU.
         marital_unit = person.marital_unit
@@ -32,9 +32,7 @@ class ga_tanf_ineligible_member_allocation(Variable):
             & marital_unit.any(member)
             & (marital_unit.min(unit_id) == marital_unit.max(unit_id))
         )
-        allocable = (
-            ~member & ~receives_ssi & where(is_dependent, meets_age, spouse_in_unit)
-        )
+        allocable = ~member & ~receives_ssi & where(is_child, meets_age, spouse_in_unit)
         # Step 10 of Sections 1626 and 1630 requires a deficit for allocation.
         balance = spm_unit("ga_tanf_responsibility_budget_balance", period)
         size = spm_unit.sum(allocable) * (balance < 0)

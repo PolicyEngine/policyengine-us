@@ -29,13 +29,13 @@ class ga_tanf_responsibility_budget_balance(Variable):
         person = spm_unit.members
         member = person("ga_tanf_is_assistance_unit_member", period)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
+        is_child = person("ga_tanf_is_child", period)
         # Section 1205 does not consider the income of an SSI recipient or
         # of an ineligible child, so the budget covers adults outside the
         # unit who do not receive SSI: an ineligible parent (Section 1626)
         # and the spouse of a pregnant woman with no dependent children
         # (Section 1630). Both sections budget in the same steps.
-        ineligible_adult = ~member & ~receives_ssi & ~is_dependent
+        ineligible_adult = ~member & ~receives_ssi & ~is_child
         # Steps 1-4: earnings less the standard work deduction, plus
         # unearned income.
         earned = person("ga_tanf_earned_income_after_disregard", period)
@@ -43,7 +43,8 @@ class ga_tanf_responsibility_budget_balance(Variable):
         income = spm_unit.sum((earned + unearned) * ineligible_adult)
         # Steps 5-7: the standard of need for the parent or spouse and the
         # tax dependents outside the unit.
-        needs_size = spm_unit.sum(ineligible_adult | (~member & is_dependent))
+        tax_dependent = person("is_tax_unit_dependent", period.this_year)
+        needs_size = spm_unit.sum(ineligible_adult | (~member & tax_dependent))
         needs = ga_tanf_standard_for_size(
             p.standard_of_need, p.max_table_size, needs_size
         )

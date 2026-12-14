@@ -171,3 +171,55 @@
     # Section 1205 leaves the spouse out only when he has no dependent
     # children in the unit. The 5-year-old is a dependent child in the unit.
     ga_tanf_is_assistance_unit_member: [true, true, true]
+
+- name: Case 9, a mother claimed as a dependent qualifies while a nonstudent sibling filing separately is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The grandparent receives SSI and claims the mother and her toddler.
+      person1: {age: 53, person_id: 1, tax_unit_role_input: HEAD, receives_ssi: true}
+      person2:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_female: true
+        is_full_time_college_student: true
+        is_full_time_student: true
+      person3: {age: 2, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+      # The older sibling in the second home files a separate return.
+      person4: {age: 42, person_id: 4, tax_unit_role_input: HEAD}
+      person5:
+        age: 18.5
+        person_id: 5
+        parent_1_id: 4
+        tax_unit_role_input: HEAD
+        is_full_time_student: false
+        is_in_secondary_school: false
+        employment_income_before_lsr: 10_200
+      person6: {age: 10, person_id: 6, parent_1_id: 4, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person6]}
+      tax_unit3: {members: [person5]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3]}
+      spm_unit2: {members: [person4, person5, person6]}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5, person6], state_code: GA}
+  output:
+    # Sections 1205 and 1305 include the toddler's parent and exclude
+    # the older sibling's $850 monthly wages from the second unit's budget.
+    ga_tanf_is_child: [false, false, true, false, true, true]
+    ga_tanf_is_assistance_unit_member: [false, true, true, true, false, true]
+    ga_tanf_assistance_unit_size: [2, 2]
+    ga_tanf_gross_earned_income: [0, 0, 0, 0, 850, 0]
+    ga_tanf_deemed_income: [0, 0]
+    ga_tanf_ineligible_member_allocation: [0, 0]
+    ga_tanf_countable_income: [0, 0]
+    ga_tanf: [235, 235]

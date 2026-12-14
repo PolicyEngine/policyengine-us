@@ -24,7 +24,7 @@ class ga_tanf_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("ga_tanf_is_assistance_unit_member", period)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        is_child = person("ga_tanf_is_child", period)
         # Section 1645: an applicant's child support counts in both income
         # tests. For an enrolled family, child support up to the Gap is
         # excluded and the amount above the Gap counts in both tests.
@@ -37,8 +37,8 @@ class ga_tanf_income_eligible(Variable):
         # Section 1635 Step 3: the allocation to an ineligible spouse or
         # child comes off the responsible member's gross income.
         allocation = spm_unit("ga_tanf_ineligible_member_allocation", period)
-        responsible_gross = max_(spm_unit.sum(gross * head_or_spouse) - allocation, 0)
-        other_gross = spm_unit.sum(gross * ~head_or_spouse)
+        responsible_gross = max_(spm_unit.sum(gross * ~is_child) - allocation, 0)
+        other_gross = spm_unit.sum(gross * is_child)
         deemed = spm_unit("ga_tanf_deemed_income", period)
         gross_income = truncate_monthly_amount(
             responsible_gross + other_gross + deemed + child_support
