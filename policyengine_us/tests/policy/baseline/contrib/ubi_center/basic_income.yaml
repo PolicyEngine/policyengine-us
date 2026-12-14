@@ -6,3 +6,33 @@
     basic_income_eligible: true
   output:
     basic_income: 6_000
+
+- name: A newborn's basic income phases out above 138% of the tax unit's poverty guideline.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.contrib.ubi_center.basic_income.amount.person.by_age[0].amount: 7_500
+    gov.contrib.ubi_center.basic_income.phase_out.rate: 0.1
+    gov.contrib.ubi_center.basic_income.phase_out.fpg_percent: 1.38
+    people:
+      parent:
+        age: 30
+        employment_income: 40_000
+      newborn:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent, newborn]
+    spm_units:
+      spm_unit:
+        members: [parent, newborn]
+    households:
+      household:
+        members: [parent, newborn]
+        state_code: TX
+  output:
+    # 2026 guideline for two in the contiguous US: 15,960 + 5,680.
+    tax_unit_fpg: 21_640
+    adjusted_gross_income: 40_000
+    # 7,500 - 0.1 * (40,000 - 1.38 * 21,640)
+    basic_income: 6_486.32
