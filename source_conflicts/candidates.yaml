@@ -13955,6 +13955,39 @@ candidates:
   state: ruled
   note: A filer separated under a decree of divorce or separate maintenance is not married (IRC 7703(a)(2)) and can
     claim the credit on a separate return.
+- id: us-nj:income-tax-table-b-fourth-bracket
+  program: income-tax
+  years:
+    from: 2026
+    to: 2026
+    type: tax
+  question: For joint, head of household and surviving spouse filers with taxable income over $70,000 through
+    $80,000, does New Jersey use the statutory formula or the NJ-1040 Tax Table amount for the income range?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:2-1(a)(7), P.L. 2020, c. 94, section 1
+    url: https://pub.njleg.state.nj.us/Bills/2020/PL20/94_.HTM
+  - kind: instructions
+    citation: '2026 NJ-1040 instructions, line 43, Tax Table and Tax Rate Schedules Table B #page 33,62,65'
+    url: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=33
+  readings:
+    statute: Tax is $1,295.50 plus 3.5% of the excess over $70,000 through $80,000. Table B on PDF page 65
+      gives the same result by subtracting $1,154.50 from 3.5% of taxable income.
+    other: Line 43 directs filers with less than $100,000 on line 42 to use the Tax Table. On PDF page 62,
+      the column for statuses 2, 4 and 5 gives $1,299 for at least $70,100 but less than $70,150.
+  example: At exactly $70,100 on a 2026 joint return, both readings give $1,299. At the row midpoint of $70,125,
+    the statute gives $1,295.50 + 0.035 * $125 = $1,299.875 ($1,300 rounded), while the table still gives $1,299.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/tax/income/main/table_b_fourth_bracket_base_tax.yaml
+    - policyengine_us/variables/gov/states/nj/tax/income/nj_main_income_tax.py
+    - policyengine_us/variables/gov/states/nj/tax/income/property_tax/nj_taking_property_tax_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11934
+  state: open
+  note: Cases 12 and 13 in nj_main_income_tax.yaml apply the statutory formula without rounding. Only the 2026
+    Tax Table was checked. Excerpts of the statute and instructions are in source_conflicts/sources/us-nj/.
 - id: us-nj:liheap-cooling-amount
   program: liheap
   years:

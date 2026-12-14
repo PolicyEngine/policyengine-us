@@ -1,0 +1,12 @@
+Source: https://pub.njleg.state.nj.us/Bills/2020/PL20/94_.HTM
+P.L. 2020, c. 94, section 1, N.J.S.A. 54A:2-1(a), filing statuses and selected rows of (a)(7).
+Extracted from cached HTML text. Spacing, damaged layout characters and dot leaders normalized to spaces.
+
+a. For married individuals filing a joint return and individuals filing as head of household or as surviving spouse for federal income tax purposes:
+
+(7) for taxable years beginning on or after January 1, 2020:
+If the taxable income is: The tax is:
+
+Over $50,000.00 but not over $70,000.00 $805.00 plus 2.450% of the excess over $50,000.00
+Over $70,000.00 but not over $80,000.00 $1,295.50 plus 3.500% of the excess over $70,000.00
+Over $80,000.00 but not over $150,000.00 $1,645.00 plus 5.525% of the excess over $80,000.00

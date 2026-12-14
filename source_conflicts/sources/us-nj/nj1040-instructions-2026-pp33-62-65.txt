@@ -1,0 +1,23 @@
+Source: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf
+2026 NJ-1040 instructions, physical PDF pages 33, 62 and 65.
+Extracted from cached PDF text. Selected columns and rows, joined wrapped words and lines, normalized spacing and calculation symbols.
+
+PDF page 33, printed page 31
+Line 43 - Tax on Amount on Line 42
+If the income on line 42 is less than $100,000, use the Tax Table on page 54. Otherwise, calculate the tax by using the Tax Rate Schedules on page 63. Use the correct column or schedule for your filing status. Enter the tax on line 43.
+
+PDF page 62, printed page 60
+2026 NEW JERSEY TAX TABLE (NJ-1040)
+If Line 42 (New Jersey Taxable Income) Is - And You Checked Filing Status Line -
+At Least    But Less Than    1 or 3    2, 4, or 5
+                             Your Tax Is-
+70,100      70,150           2,382     1,299
+
+PDF page 65, printed page 63
+FILING STATUS: Married/CU couple, filing joint return    Table B
+               Head of household
+               Qualifying widow(er)/surviving CU partner
+If Taxable Income (Line 42) is:
+Over        But not over    Multiply Line 42 by:    Subtract
+$ 70,000    $ 80,000        .035                    $ 1,154.50
+$ 80,000    $ 150,000       .05525                  $ 2,775.00
