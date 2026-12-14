@@ -1,3 +1,10 @@
+## [2.226.7] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now pays the full-time rate, not the part-time daily rate, when a child needs care more than two days a week.
+
+
 ## [2.226.6] - 2026-12-14
 
 ### Fixed
