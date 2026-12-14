@@ -1,9 +1,16 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     sum_monthly_sources,
+    truncate_monthly_amount,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+)
+
+
+SELF_EMPLOYMENT_SOURCES = (
+    "self_employment_income_before_lsr",
+    "sstb_self_employment_income_before_lsr",
 )
 
 
@@ -17,6 +24,7 @@ class ga_tanf_gross_earned_income(Variable):
         "https://rules.sos.ga.gov/gac/290-2-28",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1205/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1530/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1540/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1347/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1610/",
@@ -53,5 +61,12 @@ class ga_tanf_gross_earned_income(Variable):
         if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
             earned = person("tanf_gross_earned_income", period)
         else:
-            earned = sum_monthly_sources(person, period, p.income.sources.earned)
+            # Section 1540 combines each person's self-employment income
+            # before dropping fractional cents from the monthly amount.
+            sources = p.income.sources.earned
+            business = [s for s in sources if s in SELF_EMPLOYMENT_SOURCES]
+            other = [s for s in sources if s not in SELF_EMPLOYMENT_SOURCES]
+            earned = sum_monthly_sources(person, period, other)
+            if business:
+                earned = earned + truncate_monthly_amount(add(person, period, business))
         return where(student_child, 0, earned)

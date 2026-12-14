@@ -225,3 +225,38 @@
         state_code: GA
   output:
     ga_tanf_gross_earned_income: [400, 0]
+
+- name: Case 10, combine a parent's annual self-employment income before monthly conversion.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        # Two year-round businesses with no deductible costs.
+        self_employment_income_before_lsr: 5_402
+        sstb_self_employment_income_before_lsr: 2_080
+        child_support_received: 600  # $50/month through DCSS
+      person2:
+        age: 5
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Section 1540: ($5,402 + $2,080) / 12 = $623.50.
+    ga_tanf_gross_earned_income:
+      2026-06: [623.50, 0, 0]
+    ga_tanf_countable_income:
+      2026-06: 373.50  # $623.50 - $250
+    # Sections 1605 and 1645: $373.50 + $50 rounds up to the $424 standard.
+    ga_tanf_income_eligible:
+      2026-06: false
+    ga_tanf:
+      2026-06: 0
