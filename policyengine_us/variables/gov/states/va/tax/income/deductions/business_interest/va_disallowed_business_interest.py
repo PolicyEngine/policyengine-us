@@ -12,4 +12,6 @@ class va_disallowed_business_interest(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.VA
-    reference = "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/"
+    reference = (
+        "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/"
+    )
