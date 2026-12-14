@@ -1,3 +1,11 @@
+## [2.228.1] - 2026-12-14
+
+### Fixed
+
+- The Georgia TANF model excludes investment interest and dependent students' wages and counts military retirement and workers' compensation as unearned income. Applicants' child support counts only in income tests. For enrolled families, support above the Gap counts in both income tests and the grant. The model combines each person's self-employment income before dropping fractional cents from monthly income and expenses. It rounds net income to the nearest dollar. Gross income must fall below the published ceiling, which increases by $44 for each member beyond 11.
+- Added the Veterans and Survivors Pension Benefit to Lifeline's qualifying programs (47 CFR 54.409(a)(2)), through a new reported-receipt input, receives_veterans_pension.
+
+
 ## [2.228.0] - 2026-12-14
 
 ### Added
