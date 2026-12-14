@@ -274,8 +274,13 @@
         members: [parent, child]
         state_code: CO
   output:
-    child_care_subsidies: 12_482
-    # 14,000 - 12,482.
+    # Adams County, the first county listed, pays $44.24 a day for this
+    # 3-year-old's full-time care, or $11,502.40 for 260 weekdays. The
+    # subsidy covers that less the $1,518 parent fee, and the provider
+    # absorbs the other $2,497.60 of the $14,000 (8 CCR 1403-1 3.128(T)).
+    child_care_subsidies: 9_984.40
+    child_care_charges_providers_absorb: 2_497.60
+    # 14,000 - 9,984.40 - 2,497.60.
     spm_unit_capped_work_childcare_expenses: 1_518
 
 - name: District of Columbia, a program the 2024 list left out

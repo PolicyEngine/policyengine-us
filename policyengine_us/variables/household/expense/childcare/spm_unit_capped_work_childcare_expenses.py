@@ -30,7 +30,9 @@ class spm_unit_capped_work_childcare_expenses(Variable):
         "subsidies in spm_unit_pre_subsidy_childcare_expenses. Enter "
         "after-school costs before "
         "subsidies in after_school_expenses. The SPM expense subtracts "
-        "modeled subsidies from the combined bills. To set the capped work "
+        "modeled subsidies from the combined bills, along with any charges a "
+        "subsidy program bars the provider from collecting. To set the capped "
+        "work "
         "and child care expense directly, supply "
         "spm_unit_capped_work_childcare_expenses; in a simulation with more "
         "than one SPM unit, supply it for every unit, because a value given "
@@ -57,11 +59,14 @@ class spm_unit_capped_work_childcare_expenses(Variable):
         else:
             after_school_expenses = add(spm_unit, period, ["after_school_expenses"])
             subsidies = spm_unit("child_care_subsidies", period)
+            # Charges a subsidy program bars the provider from collecting
+            # never reach the family.
+            absorbed = spm_unit("child_care_charges_providers_absorb", period)
             regular_expenses = spm_unit(
                 "spm_unit_pre_subsidy_childcare_expenses", period
             )
             out_of_pocket_expenses = (
-                regular_expenses + after_school_expenses - subsidies
+                regular_expenses + after_school_expenses - subsidies - absorbed
             )
         earned_cap = spm_unit("spm_unit_head_spouse_earned_cap", period)
         return min_(work_expenses + max_(out_of_pocket_expenses, 0), earned_cap)
