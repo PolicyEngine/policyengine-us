@@ -953,6 +953,7 @@
     # the sibling, hold the sibling to $1,074.67, and pay
     # 1,123.06 + 1,074.67 - 82.33 = $2,115.40.
     ga_caps: 2_301
+
 - name: Case 19, a sibling CAPS can't cover for immigration status still takes a share of the bill.
   period: 2026-01
   absolute_error_margin: 0.01
