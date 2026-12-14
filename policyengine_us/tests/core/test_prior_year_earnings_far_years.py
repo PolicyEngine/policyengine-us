@@ -2,11 +2,11 @@
 
 ``employment_income_last_year`` reads itself a year earlier from 2024 on and
 uprates by the SOI wage series, so a 2024 input of $50,000 should give
-$50,000 times S(Y - 1) / S(2023) for any later year Y. A cold request (no
-earlier year computed) nests one call per year back to the input. Core stops
-a variable that nests itself more than ``max_spiral_loops`` times and returns
-its default, so with Core's default of ten a cold request for 2035 or later
-returned zero.
+$50,000 times S(Y - 1) / S(2023) for any later year Y. Core stops a variable
+that nests itself more than ``max_spiral_loops`` times (ten by default) and
+returns its default, so a cold request (no earlier year computed) for 2035 or
+later used to return zero. The formula now calculates the earlier years first,
+oldest first, so the distance from the input no longer matters.
 """
 
 import pytest
@@ -37,7 +37,7 @@ def _simulation():
     )
 
 
-@pytest.mark.parametrize("year", [2030, 2034, 2035, 2040, 2044])
+@pytest.mark.parametrize("year", [2030, 2034, 2035, 2045, 2054])
 def test_cold_request_keeps_uprated_prior_year_earnings(year):
     sim = _simulation()
     wage_series = (
@@ -48,7 +48,9 @@ def test_cold_request_keeps_uprated_prior_year_earnings(year):
     assert actual == pytest.approx(expected, rel=1e-4)
 
 
-def test_branches_keep_the_raised_limit():
-    sim = _simulation()
-    assert sim.max_spiral_loops >= 20
-    assert sim.get_branch("prior_year").max_spiral_loops == sim.max_spiral_loops
+def test_cold_request_matches_requests_in_order():
+    cold = _simulation().calculate("employment_income_last_year", 2045)[0]
+    in_order = _simulation()
+    for year in range(INPUT_YEAR, 2046):
+        warm = in_order.calculate("employment_income_last_year", year)[0]
+    assert cold == pytest.approx(warm, rel=1e-6)
