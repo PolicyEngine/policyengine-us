@@ -4586,30 +4586,29 @@ candidates:
   question: Does a Georgia TANF family whose gross countable income equals the gross income ceiling pass the gross
     income test?
   sources:
+  - kind: statute
+    citation: "O.C.G.A. §§ 49-4-182(b) and 49-4-183(a) #page 181-182"
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t49-t50-ch1-12-%28v38%29-2023-pdf.pdf#page=181
   - kind: regulation
-    citation: Ga. Comp. R. & Regs. 290-2-28-.02(1)(j)
-    url: https://rules.sos.ga.gov/gac/290-2-28
-  - kind: regulation
-    citation: Ga. Comp. R. & Regs. 290-2-28-.13(4)
+    citation: Ga. Comp. R. & Regs. 290-2-28-.02(1)(j), .03(1), (3) and .13(4)
     url: https://rules.sos.ga.gov/gac/290-2-28
   - kind: plan
-    citation: Georgia TANF State Plan, federal fiscal year 2026, PDF page 30
-    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=30
+    citation: "Georgia TANF State Plan, federal fiscal year 2023, as amended #page 36-37,66"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2023-amendment/download#page=36
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2026 #page 29-30,56"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=29
   - kind: manual
     citation: Georgia DFCS TANF Policy Manual, Section 1605 (effective May 2023), Gross Income Ceiling and Step 6
     url: https://pamms.dhs.ga.gov/dfcs/tanf/1605/
   readings:
-    statute: No statute is supplied; Rule 290-2-28-.02(1)(j) defines the gross income ceiling as the amount of income
-      "that a family may not exceed to be potentially eligible", so income equal to the ceiling passes. Manual Section
-      1605 reads it the same way; gross countable income "must be equal to or less than the GIC for the AU size", and
-      Step 6 denies only when it "is greater than the GIC".
-    other: Rule 290-2-28-.13(4) says "the income of all family members must be below the gross income ceiling", and
-      the state plan says "The countable gross income must be below Georgia's Gross Income Ceiling (GIC)", so income
-      equal to the ceiling fails.
-  example: In January 2025 two parents who each earn $392 a month and have one child have gross countable income of
-    $784, the ceiling Appendix A prints for a unit of three. Under the definition and the manual they pass the gross
-    income test and receive $140 ($424 less net income of $284). Under Rule 290-2-28-.13(4) and the plan they are
-    ineligible.
+    statute: Georgia law and Rule 290-2-28-.03 require compliance with the state plan. Both the plan and the
+      specific eligibility test in Rule 290-2-28-.13(4) require gross income below the ceiling. Equality fails.
+    other: Rule 290-2-28-.02(1)(j) defines the ceiling as the maximum income for potential eligibility. Manual
+      Section 1605 allows income equal to the ceiling and Step 6 denies only when income exceeds it.
+  example: In January 2025 two parents earning $392 each with one child have monthly gross income of $784,
+    exactly the ceiling for three. Net income is $284 after two $250 deductions. The state plan denies the
+    family assistance. Under the manual they would receive $140 ($424 less $284).
   pe_us:
     follows: statute
     code:
@@ -4617,10 +4616,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12332
   state: unreviewed
-  note: The two provisions of the rule disagree only when income equals the ceiling to the cent. The model keeps the
-    inclusive comparison because the definition controls and the manual, which the agency applies, reads the rule the
-    same way. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784 ceiling passes"
-    pins that reading. The rule's amendment history and manual editions before May 2023 were not read.
+  note: The model follows the specific eligibility test and the state plan. The definition addresses potential
+    eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
+    ceiling fails" isolates the gross income test for a family that passes the net test.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:

@@ -193,7 +193,7 @@
     # Family size 3: GIC = $784, SON = $424, family maximum = $280
     # Gap: 424 - 280 - 0 net income = 144
     # Budgeted child support: 568 - 144 = 424
-    # Gross: 424 <= 784 passes
+    # Gross: 424 < 784 passes
     # Net: 424 is not below the standard of need (424), so the family is
     # ineligible and the grant is 0
     ga_tanf_eligible: false

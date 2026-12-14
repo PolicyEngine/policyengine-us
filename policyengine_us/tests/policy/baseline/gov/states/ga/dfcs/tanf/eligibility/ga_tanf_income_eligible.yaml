@@ -159,7 +159,7 @@
     # Countable: $150 < $356 ✅
     ga_tanf_income_eligible: true
 
-- name: Gross income exactly at GIC boundary passes.
+- name: Gross income exactly at GIC boundary fails.
   period: 2025-01
   input:
     people:
@@ -179,7 +179,7 @@
         state_code: GA
   output:
     # Family size 3: GIC = $424 × 1.85 = $784.40, published as $784
-    # Gross: $784 <= $784 ✅ PASSES gross test
+    # Gross: $784 equals the ceiling and fails the gross test
     # Countable: $784 - $250 = $534 >= $424 ❌ FAILS net test
     ga_tanf_income_eligible: false
 
@@ -227,7 +227,7 @@
         state_code: GA
   output:
     # Family size 3: GIC = $784, SON = $424
-    # Gross: $450 <= $784 passes
+    # Gross: $450 < $784 passes
     # Net: $450 >= $424 fails
     ga_tanf_income_eligible: false
 
@@ -350,7 +350,7 @@
     # Net: $423.49 rounds to $423 < $424
     ga_tanf_income_eligible: true
 
-- name: Ceiling boundary, gross income equal to the $784 ceiling passes.
+- name: Ceiling boundary, gross income equal to the $784 ceiling fails.
   period: 2025-01
   input:
     people:
@@ -374,9 +374,9 @@
         state_code: GA
   output:
     # Family size 3: GIC = $784, SON = $424
-    # Gross: $392 + $392 = $784 <= $784 passes
+    # Gross: $392 + $392 = $784 fails the strict ceiling test
     # Net: ($392 - $250) × 2 = $284 < $424 passes
-    ga_tanf_income_eligible: true
+    ga_tanf_income_eligible: false
 
 - name: Ceiling boundary, gross income of $784.20 exceeds the whole-dollar ceiling.
   period: 2025-01
@@ -458,8 +458,8 @@
     people:
       person1:
         age: 40
-        employment_income_before_lsr: 7_798.20
-        child_support_received: 1_609.80
+        employment_income_before_lsr: 7_789.80
+        child_support_received: 1_618.20
       person2:
         age: 5
         is_tax_unit_dependent: true
@@ -476,5 +476,43 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # $649.85 + $134.15 = $784 gross. Net is $784 - $250 - $175 = $359.
-    ga_tanf_income_eligible: true
+    # $649.15 + $134.85 = $784 gross. Net is $784 - $250 - $175 = $359.
+    ga_tanf_income_eligible: false
+
+- name: Case 20, a family of two must have gross income below $659.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 7_907.88
+      person2:
+        age: 5
+        is_tax_unit_dependent: true
+      person3:
+        age: 35
+        employment_income_before_lsr: 7_908
+      person4:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      unit1:
+        members: [person1, person2]
+        childcare_expenses: 2_100
+      unit2:
+        members: [person3, person4]
+        childcare_expenses: 2_100
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: GA
+      household2:
+        members: [person3, person4]
+        state_code: GA
+  output:
+    # Both net amounts round to $234 after $250 for work and $175 for care.
+    # Only the family earning $658.99 passes the gross test.
+    ga_tanf_income_eligible:
+      2026-06: [true, false]
+    ga_tanf:
+      2026-06: [122, 0]  # $356 - $234 for the eligible family.

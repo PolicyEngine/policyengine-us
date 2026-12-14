@@ -12,6 +12,8 @@ class ga_tanf_income_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://rules.sos.ga.gov/gac/290-2-28",
+        # PDF pages 29-30,56
+        "https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=29",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1645/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/appendix-a/",
@@ -32,11 +34,8 @@ class ga_tanf_income_eligible(Variable):
             + child_support
         )
         gross_income_ceiling = spm_unit("ga_tanf_gross_income_ceiling", period)
-        # Rule 290-2-28-.02(1)(j) defines the ceiling as the amount a family
-        # "may not exceed", and Section 1605 passes income "equal to or less
-        # than" it, so income equal to the ceiling passes. Rule 290-2-28-.13(4)
-        # and the state plan word the test as income "below" the ceiling.
-        passes_gross_test = gross_income <= gross_income_ceiling
+        # Rule 290-2-28-.13(4) and the state plan require income below the ceiling.
+        passes_gross_test = gross_income < gross_income_ceiling
 
         countable_income = spm_unit("ga_tanf_countable_income", period)
         net_income = round_net_income(countable_income + child_support)
