@@ -365,20 +365,20 @@ def head_start_family():
     }
 
 
-def school_child(ratio, state="GA", **unit_inputs):
+def school_child(ratio, state="GA", year=YEAR, **unit_inputs):
     """A schoolchild whose family qualifies through SNAP from October."""
     unit = {
         "members": ["child"],
-        "school_meal_fpg_ratio": {YEAR: ratio},
-        "tanf": {YEAR: 0},
-        "snap": OCTOBER,
+        "school_meal_fpg_ratio": {year: ratio},
+        "tanf": {year: 0},
+        "snap": {f"{year}-{month:02d}": 100 * (month == 10) for month in range(1, 13)},
     }
-    unit.update({name: {YEAR: value} for name, value in unit_inputs.items()})
+    unit.update({name: {year: value} for name, value in unit_inputs.items()})
     return {
-        "people": {"child": {"age": {YEAR: 10}, "is_in_k12_school": {YEAR: True}}},
+        "people": {"child": {"age": {year: 10}, "is_in_k12_school": {year: True}}},
         "spm_units": {"spm_unit": unit},
         "households": {
-            "household": {"members": ["child"], "state_code": {YEAR: state}}
+            "household": {"members": ["child"], "state_code": {year: state}}
         },
     }
 
@@ -734,25 +734,20 @@ def test_a_prerequisite_on_the_daily_subsidy_keeps_it_uncalculated():
 
 def test_a_parameter_in_the_program_list_covers_the_year_while_true():
     # Core adds a list entry that names a parameter as the parameter's
-    # value. False in 2025, it leaves the months from October; true in 2026,
-    # it covers the year for a family without SNAP.
+    # value. For a family with SNAP from October, the parameter leaves the
+    # months from October in 2025, where it is false, and covers the year in
+    # 2026, where it is true.
     reformed = reformed_system(
         end_eligibility_order_daily_subsidy_and_add_a_parameter_route
     )
-    simulation = Simulation(situation=school_child(3), tax_benefit_system=reformed)
-    assert (
-        simulation.calculate("school_meal_categorical_eligibility_months", YEAR)[0] == 3
-    )
-    without_snap = school_child(3)
-    unit = without_snap["spm_units"]["spm_unit"]
-    unit["snap"] = {2026: 0}
-    unit["tanf"] = {2026: 0}
-    unit["school_meal_fpg_ratio"] = {2026: 3}
-    simulation = Simulation(situation=without_snap, tax_benefit_system=reformed)
-    assert (
-        simulation.calculate("school_meal_categorical_eligibility_months", 2026)[0]
-        == 12
-    )
+    for year, months in [(2025, 3), (2026, 12)]:
+        simulation = Simulation(
+            situation=school_child(3, year=year), tax_benefit_system=reformed
+        )
+        assert (
+            simulation.calculate("school_meal_categorical_eligibility_months", year)[0]
+            == months
+        ), year
 
 
 class OneVariableSystem:
@@ -821,10 +816,12 @@ def test_an_update_counts_as_changed_only_where_it_changes_the_calculation():
             unit="tier",
         )
     )
-    # An end date after the period changes nothing until it passes.
-    ending = updated_tier(end="2025-12-31")
-    assert not changed(ending, 2025)
-    assert changed(ending, 2026)
+    # An end date changes nothing until the period starts after it, as Core
+    # still calculates a year that starts before the end date.
+    for end in ["2025-12-31", "2025-06-30"]:
+        ending = updated_tier(end=end)
+        assert not changed(ending, 2025), end
+        assert changed(ending, 2026), end
     # Any other attribute changes the calculation, including those the
     # check has no name for.
     for attributes in [
