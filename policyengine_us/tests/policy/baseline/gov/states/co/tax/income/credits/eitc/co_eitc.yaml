@@ -427,3 +427,33 @@
     # wages, so federal earned income is $6,000 (Form 1040 EIC Worksheet B,
     # line 4b, combines both spouses' amounts on a joint return).
     co_eitc: 229.5
+
+- name: Colorado EITC covers a childless ITIN filer aged 19 in secondary school in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 8_000
+        is_in_secondary_school: true
+        is_tax_unit_head: true
+        has_tin: true
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CO
+  output:
+    # A secondary school student is not a specified student (IRC
+    # 32(n)(1)(C)), so the 2021 federal minimum age of 19 applies.
+    # 8,000 x 15.3% phase-in = 1,224, below the 1,502 maximum and before
+    # the 11,610 phase-out start; Colorado's 2021 match is 10%.
+    co_eitc: 122.4

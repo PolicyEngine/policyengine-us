@@ -348,3 +348,14 @@
     # of withholding or estimated payments, even if no return was required.
     eitc_demographic_eligible: false
     basic_standard_deduction: 2_450
+
+- name: Secondary school student in 2021 eligible at age 19.
+  period: 2021
+  input:
+    age: 19
+    is_in_secondary_school: true
+  output:
+    # IRC 32(n)(1)(C): the age-24 minimum applies to a specified student,
+    # an eligible student under section 25A(b)(3). 20 USC 1091(a)(1)
+    # excludes anyone enrolled in a secondary school.
+    eitc_demographic_eligible: true

@@ -570,6 +570,7 @@ _FALLBACK_INPUTS = (
     "is_full_time_student",
     "is_full_time_college_student",
     "is_in_k12_school",
+    "is_in_secondary_school",
     "is_permanently_and_totally_disabled",
 )
 
@@ -839,9 +840,12 @@ def _fallback_pair_in_year(
                 return False
             student = value(name, "is_full_time_student", None)
             if student is None:
-                # is_full_time_student's formula: college or K-12 enrolment.
-                student = _is_true(value(name, "is_full_time_college_student")) or (
-                    _is_true(value(name, "is_in_k12_school"))
+                # is_full_time_student's formula: college, K-12 or secondary
+                # school enrolment.
+                student = (
+                    _is_true(value(name, "is_full_time_college_student"))
+                    or _is_true(value(name, "is_in_k12_school"))
+                    or _is_true(value(name, "is_in_secondary_school"))
                 )
             limit = limits.student if _is_true(student) else limits.non_student
             return (

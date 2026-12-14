@@ -311,3 +311,23 @@
         state_code: ME
   output:
     me_childless_eitc_age_eligible: false
+
+- name: 2021 childless secondary school student aged 22 is outside the cohort
+  period: 2021
+  input:
+    people:
+      head:
+        age: 22
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: ME
+  output:
+    # A secondary school student is not a specified student (IRC
+    # 32(n)(1)(C)), so the 2021 federal minimum age is 19 and the federal
+    # credit already covers this filer.
+    me_childless_eitc_age_eligible: false

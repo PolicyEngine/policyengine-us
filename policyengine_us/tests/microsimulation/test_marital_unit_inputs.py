@@ -266,6 +266,14 @@ def _fallback_pairs(people, **groups):
             },
             [],
         ),
+        # in college or in secondary school,
+        (
+            {
+                "parent": {"age": 50},
+                "child": {"age": 21, "is_in_secondary_school": True},
+            },
+            [],
+        ),
         # or permanently and totally disabled.
         (
             {
