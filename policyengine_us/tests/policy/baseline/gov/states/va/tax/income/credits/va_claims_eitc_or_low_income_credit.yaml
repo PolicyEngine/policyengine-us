@@ -2,7 +2,7 @@
 # and the non-refundable and refundable EITC) when the filer, spouse or a
 # dependent claims the National Guard, military basic pay or federal and state
 # employee subtraction, the aged or blind exemption, or the age deduction. The
-# filer claims whichever benefits them most (2026 Form 760 instructions, p. 26).
+# filer claims whichever benefits them most.
 # Virginia 2026 rates: 2% to 3,000, 3% to 5,000, 5% to 17,000, 5.75% above.
 
 - name: Aged head of household with two children claims the refundable EITC
@@ -141,3 +141,169 @@
     # stays false; the credit is still allowed.
     va_claims_eitc_or_low_income_credit: false
     va_low_income_tax_credit_eligible: true
+
+- name: Head of household with a blind child claims the refundable EITC
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+      person2:
+        age: 8
+        is_blind: true
+        is_tax_unit_dependent: true
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # The blind child has no income and so claims no aged or blind exemption
+    # on a return of their own; the exemption is never on this return.
+    # Taxable 20,000 - 8,750 - 3 x 930 = 8,460; tax 60 + 60 + 5% x 3,460 =
+    # 293; refundable EITC 20% x 7,316 = 1,463.20; tax 293 - 1,463.20 =
+    # -1,170.20.
+    va_claims_eitc_or_low_income_credit: true
+    va_low_income_tax_credit_eligible: true
+    va_aged_blind_exemption: 0
+    va_taxable_income: 8_460
+    va_refundable_eitc: 1_463.20
+    va_income_tax: -1_170.20
+
+- name: Head of household with a dependent parent aged 70 claims the refundable EITC
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 20_000
+      person2:
+        age: 8
+        is_tax_unit_dependent: true
+      person3:
+        age: 70
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # Federal EITC with one qualifying child (model) = 4,427.
+    # Taxable 20,000 - 8,750 - 3 x 930 = 8,460; tax 293; refundable EITC
+    # 20% x 4,427 = 885.40; tax 293 - 885.40 = -592.40.
+    eitc: 4_427
+    va_claims_eitc_or_low_income_credit: true
+    va_low_income_tax_credit_eligible: true
+    va_aged_blind_exemption: 0
+    va_refundable_eitc: 885.40
+    va_income_tax: -592.40
+
+- name: Aged head of household with a blind child gives up the age items for the refundable EITC
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66
+        employment_income: 20_000
+      person2:
+        age: 8
+        is_blind: true
+        is_tax_unit_dependent: true
+      person3:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # Claiming: taxable 8,460; tax 293 - 20% x 7,316 = -1,170.20.
+    # Not claiming: the age deduction (12,000) and aged exemption (800) bring
+    # taxable income to 0; tax 0.
+    va_claims_eitc_or_low_income_credit: true
+    va_age_deduction: 0
+    va_aged_blind_exemption: 0
+    va_refundable_eitc: 1_463.20
+    va_income_tax: -1_170.20
+
+- name: Aged filer claiming the credit keeps the disability income subtraction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 66 # born 1960
+        employment_income: 20_000
+        disability_benefits: 5_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # Federal AGI 25,000; federal EITC (model) = 7,316 - 21.06% x (25,000 -
+    # 23,890) = 7,082.23.
+    # Claiming: no age deduction, so the disability subtraction (5,000) is
+    # not displaced; VAGI 20,000; taxable 20,000 - 8,750 - 3 x 930 = 8,460;
+    # tax 293 - 20% x 7,082.23 = 293 - 1,416.45 = -1,123.45.
+    # Not claiming: the age deduction (12,000) beats the disability
+    # subtraction; VAGI 13,000; taxable 13,000 - 8,750 - 2,790 - 800 = 660;
+    # tax 13.20.
+    va_claims_eitc_or_low_income_credit: true
+    va_claims_age_deduction: [false, false, false]
+    va_age_deduction: 0
+    va_disability_income_subtraction: 5_000
+    va_agi: 20_000
+    va_refundable_eitc: 1_416.45
+    va_income_tax: -1_123.45
+
+- name: Service member with children gives up the military basic pay subtraction for the refundable EITC
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 20_000
+        military_basic_pay: 5_000
+      person2:
+        age: 8
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: VA
+  output:
+    # Keeping the subtraction (5,000, under the 15,000 threshold): VAGI
+    # 15,000; taxable 15,000 - 8,750 - 2,790 = 3,460; tax 60 + 3% x 460 =
+    # 73.80, no credit.
+    # Claiming: taxable 8,460; tax 293 - 20% x 7,316 = -1,170.20.
+    va_claims_eitc_or_low_income_credit: true
+    va_military_basic_pay_subtraction: 0
+    va_income_tax: -1_170.20

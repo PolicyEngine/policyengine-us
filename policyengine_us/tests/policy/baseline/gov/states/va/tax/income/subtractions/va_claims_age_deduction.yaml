@@ -101,3 +101,31 @@
     # = 12,000 for person2.
     va_age_deduction: 24_000
     va_age_deduction_person: [12_000, 12_000]
+
+- name: Single filer with an equal age deduction and disability subtraction keeps the subtraction
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 66 # born 1960
+        employment_income: 25_000
+        disability_benefits: 12_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: VA
+  output:
+    # Federal AGI = 25,000 + 12,000 = 37,000, under the $50,000 threshold, so
+    # the age deduction would be $12,000, equal to the $12,000 disability
+    # subtraction. On a tie the filer keeps the subtraction, which does not
+    # bar the credits.
+    va_claims_age_deduction: [false]
+    va_age_deduction: 0
+    va_disability_income_subtraction: 12_000
+    # VAGI = 37,000 - 12,000 = 25,000; taxable 25,000 - 8,750 - 930 - 800 =
+    # 14,520; tax 60 + 60 + 5% x 9,520 = 596.
+    va_agi: 25_000
+    va_income_tax: 596

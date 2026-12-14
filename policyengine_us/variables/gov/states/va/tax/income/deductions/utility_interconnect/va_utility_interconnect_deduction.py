@@ -16,5 +16,6 @@ class va_utility_interconnect_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.va.tax.income.deductions.utility_interconnect
-        expenses = tax_unit("va_utility_interconnect_upgrade_expenses", period)
-        return where(p.in_effect, expenses, 0)
+        if p.in_effect:
+            return tax_unit("va_utility_interconnect_upgrade_expenses", period)
+        return 0

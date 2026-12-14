@@ -33,14 +33,20 @@ class va_low_income_tax_credit_eligible(Variable):
 
         # Criteria 3: Va. Code 58.1-339.8(D)(4) also bars the credit when
         # "any person claimed as a dependent" claims the additional exemption
-        # for blind or aged taxpayers on their own return. The model has no
-        # input for a dependent's own return, so a blind or aged dependent is
-        # taken to claim it. (Before, this came from counting dependents in
-        # va_aged_blind_exemption, which now goes to filers only.)
+        # for blind or aged taxpayers on their own return; the exemption
+        # belongs to that taxpayer (58.1-322.03(2)(b)), so it is never on this
+        # return. The model has no Virginia return for a dependent. A blind or
+        # aged dependent is taken to claim the exemption unless the tax unit
+        # claims the credits: a dependent with no income claims nothing, and
+        # one who files can forgo it as the head and spouse forgo theirs
+        # (va_claims_eitc_or_low_income_credit).
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
         aged_or_blind = person("is_irs_aged", period) | person("is_blind", period)
-        dependent_claims_exemption = tax_unit.any(dependent & aged_or_blind)
+        claims_credit = tax_unit("va_claims_eitc_or_low_income_credit", period)
+        dependent_claims_exemption = (
+            tax_unit.any(dependent & aged_or_blind) & ~claims_credit
+        )
 
         return (
             program_eligible
