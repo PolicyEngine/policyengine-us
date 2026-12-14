@@ -8,12 +8,20 @@ class is_ssi_recipient_for_medicaid(Variable):
     documentation = (
         "Qualifies for Medicaid due to receiving SSI in Section 1634 and "
         "SSI-criteria states, or due to satisfying a Section 209(b) state's "
-        "more restrictive SSI-recipient Medicaid criteria."
+        "more restrictive SSI-recipient Medicaid criteria. Section 1619(b) "
+        "status counts as receiving SSI. In a Section 209(b) state, a person "
+        "in section 1619(a) or 1619(b) status also qualifies when reported "
+        "eligible for Medicaid in the month before first qualifying under "
+        "section 1619."
     )
     definition_period = YEAR
     reference = (
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501715010",
         "https://www.law.cornell.edu/uscode/text/42/1396a#f",
+        "https://uscode.house.gov/us/usc/t42/s1382h/#b",
+        "https://www.ecfr.gov/current/title-42/section-435.120#p-435.120(c)",
+        "https://www.ecfr.gov/current/title-42/section-435.121#p-435.121(b)(3)",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502302010",
         "https://www.medicaid.gov/resources-for-states/downloads/macpro-ig-more-restrictive-requirements-1902f-209bstates.pdf#page=3",
     )
 
@@ -29,6 +37,35 @@ class is_ssi_recipient_for_medicaid(Variable):
         receives_ssi = (person("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )
-        return (receives_ssi & is_covered & covered_classification) | person(
-            "is_209b_ssi_recipient_for_medicaid", period
+        # 42 U.S.C. 1382h(b)(1) and 42 CFR 435.120(c): a person in section
+        # 1619(b) status is considered to be receiving SSI for Medicaid.
+        section_1619b = (
+            add(person, period, ["medicaid_ltss_has_section_1619b_ssi_status"]) > 0
+        )
+        ssi_state_covered = (
+            (receives_ssi | section_1619b) & is_covered & covered_classification
+        )
+        # 42 U.S.C. 1382h(b)(3) and 42 CFR 435.121(b)(3): a Section 209(b)
+        # state keeps covering a person in section 1619(a) or 1619(b) status
+        # who was eligible for Medicaid in the month before first qualifying
+        # under section 1619, even if they fail the state's own criteria.
+        # The reported eligibility follows the statute's "was eligible"
+        # (candidate us:medicaid-209b-section-1619-reference-month).
+        section_1619a_only = person("is_ssi_disabled_only_under_section_1619a", period)
+        continued = np.zeros(person.count, dtype=bool)
+        for month in period.get_subperiods(MONTH):
+            paid = (person("ssi", month) > 0) | person("receives_ssi", month)
+            in_section_1619 = person(
+                "medicaid_ltss_has_section_1619b_ssi_status", month
+            ) | (paid & section_1619a_only)
+            continued = continued | (
+                in_section_1619 & person("medicaid_eligible_before_section_1619", month)
+            )
+        section_209b_continued = (
+            classified == classifications.SECTION_209B
+        ) & continued
+        return (
+            ssi_state_covered
+            | section_209b_continued
+            | person("is_209b_ssi_recipient_for_medicaid", period)
         )
