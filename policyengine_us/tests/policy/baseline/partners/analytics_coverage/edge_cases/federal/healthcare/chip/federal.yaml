@@ -717,11 +717,14 @@
         chip: 1_456.51
         chip_category: 2  # PREGNANT_FCEP
         is_chip_eligible: true
-        is_aca_ptc_eligible: false
+        # FCEP covers the unborn child, so it does not bar the pregnant
+        # person's credit (CMS SHO #14-002).
+        is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 2_406.29
-        premium_tax_credit: 2_406.29
+        # The credit now covers both spouses' benchmark, not the head's alone.
+        aca_ptc: 9_465.31
+        premium_tax_credit: 9_465.31
 # Robustness: single parent with negative self-employment income. The Medicaid
 # income level floors at 0.0 FPL, routing both to Medicaid (TX parent limit 0.19,
 # young-child limit 1.49), so chip stays 0 and benefits are not inflated.

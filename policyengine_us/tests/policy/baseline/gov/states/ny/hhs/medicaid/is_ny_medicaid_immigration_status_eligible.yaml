@@ -202,13 +202,14 @@
   output:
     # The schedule leaves age 30 out of the Medicaid route at 2025-01-01, so
     # the person fails the Medicaid immigration test. The CHIP unborn-child
-    # route applies, as it did before this route existed, and it blocks the
-    # model's Essential Plan.
+    # route applies, as it did before this route existed. It covers the
+    # unborn child, not her, so it does not bar the Essential Plan
+    # (42 CFR 600.305(a)(3)). Compare Case 12, the same adult not pregnant.
     is_medicaid_immigration_status_eligible: false
     is_medicaid_eligible: false
     is_chip_fcep_eligible_person: true
     chip_category: PREGNANT_FCEP
-    is_basic_health_program_eligible: false
+    is_basic_health_program_eligible: true
 
 # The Essential Plan's ages were 19 to 64. Younger recipients keep the
 # Medicaid route.
