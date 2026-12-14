@@ -286,3 +286,38 @@
     # Gap: $424 - $280 - $0 = $144
     # Counted: max($200 - $144, 0) = $56
     ga_tanf_countable_child_support: 56
+
+- name: Case 12, support paid through a parent for an only child receiving SSI stays outside the unit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        child_support_received: 3_600  # $300 per month for person2
+      person2:
+        age: 10
+        receives_ssi: true
+      person3:
+        age: 35
+      person4:
+        age: 10
+        receives_ssi: true
+      person5:
+        age: 8
+        child_support_received: 3_600
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4, person5]}
+    spm_units:
+      spm_unit1: {members: [person1, person2], is_tanf_enrolled: false}
+      spm_unit2: {members: [person3, person4, person5], is_tanf_enrolled: false}
+    households:
+      household1: {members: [person1, person2], state_code: GA}
+      household2: {members: [person3, person4, person5], state_code: GA}
+  output:
+    # Section 1335 keeps the first caretaker eligible for the $155 maximum.
+    # The included sibling's $300 passes the $356 standard. Section 1645
+    # excludes DCSS support from the applicant's grant, leaving $235.
+    ga_tanf_countable_child_support: [0, 300]
+    ga_tanf: [155, 235]
