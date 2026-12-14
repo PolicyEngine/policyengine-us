@@ -374,3 +374,154 @@
   output:
     is_chip_immigration_status_eligible: true
     ca_cchip_eligible: true
+
+# Cases 21 to 24 describe employer offers with the offer inputs. The county
+# handbook requires that the child "Not have employer-sponsored coverage
+# available", with no cost test. Cases 21 to 23 are married parents with one
+# child in 2026: the three-person FPG is 15,960 + 2 x 5,680 = 27,320, so wages
+# of 80,000 are 80,000 / 27,320 = 2.928 times the FPG, above the 2.66 Medi-Cal
+# child limit (72,671.20) and at or below the 3.22 CCHIP limit (87,970.40).
+# The federal affordability line is 0.0996 x 80,000 = 7,968.
+- name: Case 21, a parent's family coverage offer that costs more than the federal affordability line still makes the child ineligible.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 80_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 9_000
+      person2:
+        age: 38
+      person3:
+        age: 8
+        immigration_status: CITIZEN
+    families:
+      family:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    aca_magi: 80_000
+    medicaid_income_level: [2.928, 2.928, 2.928]
+    is_medicaid_eligible: [false, false, false]
+    # Family 9,000 > 7,968, so the offer does not bar the child from the
+    # premium tax credit, but the child may join it, so coverage is available.
+    offered_aca_disqualifying_esi: [true, false, false]
+    ca_cchip_eligible: [false, false, false]
+
+- name: Case 22, a parent's family coverage the child may not join leaves the child eligible.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 80_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 9_000
+      person2:
+        age: 38
+      person3:
+        age: 8
+        immigration_status: CITIZEN
+        esi_family_coverage_eligible: false
+    families:
+      family:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    medicaid_income_level: [2.928, 2.928, 2.928]
+    is_medicaid_eligible: [false, false, false]
+    ca_cchip_eligible: [false, false, true]
+
+- name: Case 23, a parent's offer without family coverage leaves the child eligible.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 80_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: false
+      person2:
+        age: 38
+      person3:
+        age: 8
+        immigration_status: CITIZEN
+    families:
+      family:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    medicaid_income_level: [2.928, 2.928, 2.928]
+    is_medicaid_eligible: [false, false, false]
+    ca_cchip_eligible: [false, false, true]
+
+- name: Case 24, a child offered coverage by the child's own employer is not eligible, whatever it costs.
+  period: 2026
+  input:
+    age: 17
+    state_code: CA
+    county_str: SANTA_CLARA_COUNTY_CA
+    is_medicaid_eligible: false
+    medicaid_income_level: 3
+    employment_income: 10_000
+    offered_esi: true
+    esi_self_only_required_contribution: 3_000
+  output:
+    # Self-only 3,000 > 996 (0.0996 x 10,000), so the offer does not bar the
+    # child from the premium tax credit, but coverage is available.
+    offered_aca_disqualifying_esi: false
+    ca_cchip_eligible: false

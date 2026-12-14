@@ -432,3 +432,47 @@
     aca_magi: 50_000
     offered_aca_disqualifying_esi: [true, true, true, false]
     is_aca_eshi_eligible: [true, true, true, false]
+
+# (c)(3)(v)(A)(8): an individual with offers from more than one employer,
+# "either as an employee or a related individual, has an offer of affordable
+# coverage if at least one of the offers of coverage is affordable".
+- name: Case 18, one affordable offer bars each member even though the other spouse's offer is affordable for no one.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        offered_esi: true
+        esi_self_only_required_contribution: 8_500
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 9_000
+      person2:
+        age: 38
+        employment_income: 30_000
+        offered_esi: true
+        esi_self_only_required_contribution: 1_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 7_000
+      person3:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # aca_magi = 50,000 + 30,000 = 80,000; line = 0.0996 x 80,000 = 7,968.
+    # Head's offer: self-only 8,500 > 7,968 and family 9,000 > 7,968, so it
+    # is affordable for no one.
+    # Spouse's offer: self-only 1,000 <= 7,968 and family 7,000 <= 7,968.
+    # Head: the own offer is unaffordable, but the spouse's family offer is
+    # affordable, so the head is barred as a related individual.
+    # Spouse: the own self-only offer is affordable.
+    # Child: the head's family offer is unaffordable and the spouse's is
+    # affordable, so the child is barred.
+    aca_magi: 80_000
+    offered_aca_disqualifying_esi: [true, true, true]
+    is_aca_eshi_eligible: [true, true, true]

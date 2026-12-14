@@ -20,6 +20,8 @@ class ca_cchip_eligible(Variable):
         # CHIP state plan: Population 1/CCHIP, age 0 up to 19, above 261 up to
         # and including 317 percent of the FPL, three counties.
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/SPA-24-0012-Approval.pdf#page=23",
+        # Santa Clara County Medi-Cal Handbook, CCHIP: the child must "Not have
+        # employer-sponsored coverage available".
         "https://stgenssa.sccgov.org/debs/program_handbooks/medi-cal/assets/35StCtyAdminHealthIns/CCHIP.htm",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-12-002.pdf#page=1",
     )
@@ -62,12 +64,29 @@ class ca_cchip_eligible(Variable):
         has_disqualifying_coverage = person(
             "has_chip_disqualifying_health_coverage", period
         )
-        # The county handbook also excludes children with employer coverage
-        # available, with no affordability test. offered_aca_disqualifying_esi
-        # is now calculated from the offer inputs and the federal affordability
-        # test (or supplied), so this proxy excludes a child only when the
-        # parent's offer passes the federal affordability line.
-        offered_esi = person("offered_aca_disqualifying_esi", period)
+        # The county handbook requires that the child "Not have
+        # employer-sponsored coverage available", with no cost or minimum-value
+        # test. Coverage is available when the child's own employer offers it,
+        # or when a head or spouse in the child's tax unit is offered family
+        # coverage that the child may join. A supplied (not the calculated)
+        # offered_aca_disqualifying_esi also counts, since the calculated value
+        # applies the federal affordability test.
+        own_offer = person("offered_esi", period)
+        offers_family_coverage = (
+            own_offer
+            & person("esi_family_coverage_offered", period)
+            & person("is_tax_unit_head_or_spouse", period)
+        )
+        family_offer = person.tax_unit.any(offers_family_coverage) & person(
+            "esi_family_coverage_eligible", period
+        )
+        employer_coverage_available = own_offer | family_offer
+        if has_input_for_period(
+            person.simulation, "offered_aca_disqualifying_esi", period
+        ):
+            employer_coverage_available = employer_coverage_available | person(
+                "offered_aca_disqualifying_esi", period
+            )
         return (
             in_cchip_county
             & age_eligible
@@ -76,5 +95,5 @@ class ca_cchip_eligible(Variable):
             & ~mcap_eligible
             & income_eligible
             & ~has_disqualifying_coverage
-            & ~offered_esi
+            & ~employer_coverage_available
         )

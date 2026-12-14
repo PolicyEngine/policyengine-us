@@ -22065,6 +22065,70 @@ candidates:
     advance-payment eligibility, so the state premium programs that require advance-payment eligibility follow it
     too. 45 CFR 155.305(f)(1)(ii) refers to "a member of the tax filer''s family within the meaning of 26 CFR
     1.36B-1(d)". Reading 3 of the PR 10041 description; not yet put to the project lead. The code is not yet on main.'
+- id: us:36b-related-individual-affordability-family-cost
+  program: premium-tax-credit
+  years:
+    from: 2023
+    type: calendar
+  question: Is an eligible employer-sponsored plan affordable for an employee's related individual, which bars the
+    related individual from the premium tax credit, when the employee's required contribution for family coverage
+    does not exceed the required contribution percentage of household income, as the regulation reads from 2023, or
+    when the employee's required contribution for self-only coverage does, as the statute's cross-reference to
+    section 5000A(e)(1)(B) reads?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 36B(c)(2)(C)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/36B#c_2_C_i
+  - kind: statute
+    citation: 26 U.S.C. 5000A(e)(1)(B)(i) and (C)
+    url: https://www.law.cornell.edu/uscode/text/26/5000A#e_1_B
+  - kind: regulation
+    citation: 26 CFR 1.36B-2(c)(3)(v)(A)(2) and (e)(5)
+    url: https://www.ecfr.gov/current/title-26/section-1.36B-2#p-1.36B-2(c)(3)(v)(A)(2)
+  - kind: rulemaking
+    citation: T.D. 9968, Affordability of Employer Coverage for Family Members of Employees, 87 FR 61979 (October 13,
+      2022), at 61982
+    url: https://www.govinfo.gov/content/pkg/FR-2022-10-13/pdf/2022-22184.pdf#page=4
+  readings:
+    statute: 'Section 36B(c)(2)(C)(i)(II) treats an employer plan as unaffordable when "the employee''s required
+      contribution (within the meaning of section 5000A(e)(1)(B)) with respect to the plan exceeds 9.5 percent of the
+      applicable taxpayer''s household income", and the clause "shall also apply to an individual who is eligible to
+      enroll in the plan by reason of a relationship the individual bears to the employee." Section 5000A(e)(1)(B)(i)
+      defines the required contribution as the portion of the annual premium "which would be paid by the individual
+      (without regard to whether paid through salary reduction or otherwise) for self-only coverage", so a related
+      individual is tested against the employee''s self-only cost. T.D. 9968 records commenters who "argued that
+      section 36B unambiguously establishes a single affordability test for both employees and related individuals
+      that is based on the cost of self-only coverage to the employee."'
+    regulation: '26 CFR 1.36B-2(c)(3)(v)(A)(2), for taxable years beginning after December 31, 2022 ((e)(5)): "an
+      eligible employer-sponsored plan is affordable for a related individual if the employee''s required contribution
+      for family coverage under the plan does not exceed the required contribution percentage", that contribution
+      being "the portion of the annual premium the employee must pay for coverage of the employee and all other
+      individuals included in the employee''s family, as defined in § 1.36B-1(d), who are offered coverage under the
+      eligible employer-sponsored plan." T.D. 9968 reads section 5000A(e)(1)(C), which applies "[f]or purposes of
+      [section 5000A(e)(1)](B)(i)", into the cross-reference and answers the commenters that "the proposed rule''s
+      approach represents the better reading of the statute and the better means of implementing it."'
+  example: In 2023 an employee with wages of $50,000, a spouse and a child is offered self-only coverage at $2,000 a
+    year and family coverage at $8,000; the line is 9.12% x $50,000 = $4,560. Under the regulation the family cost
+    exceeds the line, so the spouse and child are not barred from the premium tax credit. Under the self-only reading
+    $2,000 is within the line, so both are barred. The employee is barred under either reading.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/aca/esi_family_contribution_applies_to_related_individuals.yaml
+    - policyengine_us/variables/gov/aca/eligibility/offered_aca_disqualifying_esi.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12329
+  state: ruled
+  note: 'PE-US follows the regulation. From 2023 esi_family_contribution_applies_to_related_individuals is true, and
+    offered_aca_disqualifying_esi tests a related individual against the employee''s family contribution; before
+    2023 it tests the self-only contribution, as the 2022 edition of 1.36B-2(c)(3)(v)(A)(2) did. Cases 14 and 15 of
+    policyengine_us/tests/policy/baseline/gov/aca/eligibility/offered_aca_disqualifying_esi.yaml run the example''s
+    household in 2022 and 2023 and pin the two readings: "Case 14, in 2022 an affordable self-only contribution bars
+    the spouse and child even when family coverage costs more than the line." and "Case 15, from 2023 the same offer
+    bars only the employee because family coverage costs more than the line." The state is ruled under the
+    "Regulations are law" principle in CONTRIBUTING.md: 26 CFR 1.36B-2(c)(3)(v)(A)(2) is a Treasury regulation, which
+    binds until a court sets it aside, so the statute-first rule does not override it, and Treasury adopted it as its
+    reading of the statute ("the better reading of the statute", T.D. 9968). The code is not yet on main.'
 - id: us:filing-chart-a-blindness-and-equality
   program: income-tax
   years:
