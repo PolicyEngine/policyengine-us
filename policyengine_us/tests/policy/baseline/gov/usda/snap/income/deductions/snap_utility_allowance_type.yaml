@@ -362,3 +362,19 @@
     snap_state_using_standard_utility_allowance: [true, true]
     snap_utility_allowance_type: [SUA, NONE]
     snap_utility_allowance: [857, 0]
+
+# ACIN I-40-26, PDF page 4: from October 2026 California's telephone allowance
+# is $21, for a household that qualifies for neither the SUA nor the LUA but
+# pays for a telephone or an equivalent form of communication. Expense inputs
+# are YEAR-defined, so they are keyed by year.
+- name: California household whose only utility bill is telephone gets the $21 telephone allowance
+  period: 2026-11
+  input:
+    phone_expense:
+      2026: 600
+    snap_utility_region_str: CA
+    snap_state_using_standard_utility_allowance: false
+    has_heating_cooling_expense: false
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance: 21
