@@ -29,8 +29,10 @@ class household_child_care_subsidies(Variable):
             options=[ADD],
         )
         if np.any(attributed_months):
-            # The ordinary allocation misses covered 18-year-olds. Replace
-            # just the flagged months' share, since both bills are annual.
+            # The ordinary allocation drops the bill when every covered child
+            # is past its age limit, as when an authorization continues past a
+            # birthday. Replace just the flagged months' share, since both
+            # bills are annual.
             colorado = spm_unit.household("state_code", period) == StateCode.CO
             total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
             share = attributed_months / MONTHS_IN_YEAR
