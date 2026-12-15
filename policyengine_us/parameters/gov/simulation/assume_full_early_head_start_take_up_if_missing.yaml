@@ -1,0 +1,6 @@
+description: Whether to assume all eligible people take up Early Head Start when a dataset run lacks take-up information.
+values:
+  0000-01-01: false
+metadata:
+  unit: bool
+  label: Assume full Early Head Start take-up when missing

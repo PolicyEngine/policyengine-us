@@ -39,6 +39,21 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
+def has_input_or_carry_over(simulation, variable, period):
+    """Whether an input-only variable has a visible input for this period
+    or one Core can carry forward. Core excludes calculated values, including
+    defaults and past carry-overs, from the holder's input periods.
+    """
+    period = to_period(period)
+    holder = simulation.get_holder(variable)
+    inputs = holder.get_input_periods(simulation.branch_name)
+    return period in inputs or (
+        simulation.tax_benefit_system.auto_carry_over_input_variables
+        and holder.variable.calculate_output is None
+        and any(source.start <= period.start for source in inputs)
+    )
+
+
 # The classes of the variables that a CountryTaxBenefitSystem loads from the
 # model's variables directory. Core loads each variable file as a module of
 # its own for each system, so each system adds its own classes here. A reload
