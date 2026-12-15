@@ -1,14 +1,19 @@
-description: These states apply the higher Supplemental Nutrition Assistance Program categorical eligibility income limit when all adult assistance unit members are elderly or disabled.
-values:
-  2015-10-01:
-    - GA
+description: The state classifies a household as elderly or disabled for the non-cash Temporary Assistance for Needy Families benefit when all of its adult members are elderly or disabled, if this is true.
+# States not listed do not use this test. A state listed here is read before
+# requires_all_for_hheod.
+GA:
+  # SNAP Policy Manual 3210: 200% of the FPL "if all adult AU members are
+  # elderly or disabled".
+  2015-10-01: true
 
 metadata:
-  unit: list
+  unit: bool
   period: year
-  label: States applying the SNAP higher categorical eligibility limit to all-adult elderly or disabled units
+  label: TANF non-cash elderly/disabled household classification by adult members
   reference:
     - title: Georgia SNAP Policy Manual, section 3210, TCOS Categorical Eligibility
       href: https://pamms.dhs.ga.gov/dfcs/snap/3210/
     - title: Georgia DFCS Food Stamp Phase I Participant Guide, TANF Community Outreach Services
       href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=49
+  breakdown:
+  - state_code

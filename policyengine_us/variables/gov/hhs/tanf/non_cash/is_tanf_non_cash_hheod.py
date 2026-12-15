@@ -12,6 +12,7 @@ class is_tanf_non_cash_hheod(Variable):
         state = spm_unit.household("state_code_str", period)
         bbce = parameters(period).gov.hhs.tanf.non_cash
         requires_all = bbce.requires_all_for_hheod[state].astype(bool)
+        all_adults = bbce.all_adults_for_hheod[state].astype(bool)
         has_member = spm_unit("has_snap_elderly_disabled_member", period)
         person = spm_unit.members
         adult_member = person("is_adult", period.this_year) & ~person(
@@ -21,7 +22,7 @@ class is_tanf_non_cash_hheod(Variable):
             "is_usda_disabled", period.this_year
         )
         return select(
-            [is_in(state, bbce.all_adults_for_hheod), requires_all],
+            [all_adults, requires_all],
             [
                 has_member & ~spm_unit.any(adult_member & ~elderly_or_disabled),
                 spm_unit("has_all_usda_elderly_disabled", period),
