@@ -20861,6 +20861,49 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12092
   state: ruled
   note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-wi:additional-child-dependent-care-credit-federal-rate
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does Wisconsin's additional child and dependent care credit apply the federal credit rate of section 21 as
+    Wisconsin adopts the Internal Revenue Code (as amended to December 31, 2022), or the rate on the 2026 federal return
+    after P.L. 119-21?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(9g)(a)2, (b)2 and (c)5 (ch. 71 PDF pp. 52-53); Wis. Stat. § 71.01(6)(n)1
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=52
+  - kind: form
+    citation: 2026 Schedule WI-2441, lines 10 to 12 and the line 11 decimal table (PDF p. 2)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441f.pdf#page=2
+  - kind: instructions
+    citation: 2026 Schedule WI-2441 instructions, General Instructions (PDF p. 1)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441-Inst.pdf#page=1
+  readings:
+    statute: 'Paragraph (a)2 defines the "Federal child and dependent care tax credit" as "the tax credit under section
+      21 of the Internal Revenue Code", and s. 71.01(6)(n)1 makes that Code "the federal Internal Revenue Code as
+      amended to December 31, 2022". On this reading the credit uses the section 21 rate under that Code: 35 percent,
+      falling one point per $2,000 of AGI over $15,000 to 20 percent.'
+    other: 'Paragraph (b)2 allows "100 percent of the federal child and dependent care tax credit that the claimant may
+      claim on his or her federal income tax return ... using the expense limitation under par. (c) 5.", which points
+      to the credit on the federal return for the year. Schedule WI-2441 line 11 enters "the decimal amount from the
+      table below that applies to the amount on line 10" (federal AGI): .50 up to $15,000, .35 from $43,000 to
+      $75,000, and .20 over $103,000, the section 21 rate after P.L. 119-21. The instructions call the credit
+      "largely based on the federal child and dependent care credit reported on federal Form 2441".'
+  example: '2026 joint filers with federal AGI of $60,000, two qualifying children, $20,000 of expenses and each
+    spouse earning more than $20,000: $20,000 x 20% = $4,000 at the 2022 Code rate versus $20,000 x .35 = $7,000 on
+    Schedule WI-2441.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/childcare_expense/wi_childcare_expense_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/childcare_expense/fraction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
+    conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
+    the current federal cdcc_rate, as Schedule WI-2441 does.
 - id: us-wi:age-65-exemption-claimable-filer
   program: income-tax
   years:
@@ -20874,6 +20917,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, lines 10a and 10b, PDF pp. 15-16
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=15
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, lines 10a and 10b, PDF pp. 15-16
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 3 allows $250 "if the taxpayer has reached the age of 65" and $250 for a spouse who has. Age
       is its only condition.'
@@ -20889,14 +20935,13 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10044
   state: open
   note: 'PE-US allows $250 for each filer aged 65 or older, as main did before this PR (wi_additional_exemption.py).
-    Only the 2025 instructions were read. The official statute site was unavailable, so the statute text came from a
+    The 2025 and 2026 instructions were read. The official statute site was unavailable, so the statute text came from a
     LawServer copy. The $700 exemption is a separate item (us-wi:personal-exemption-claimable-filer).'
 
 - id: us-wi:claim-of-right-itemized-deduction-credit
   program: income-tax
   years:
     from: 2025
-    to: 2025
     type: tax
   question: Does a claim-of-right deduction count toward Wisconsin's itemized deduction credit despite having no
     line on the form?
@@ -20907,6 +20952,9 @@ candidates:
   - kind: form
     citation: 2025 Form 1, Schedule 1 (PDF p. 4)
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1.pdf#page=4
+  - kind: form
+    citation: 2026 Form 1, Schedule 1 (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=4
   readings:
     statute: The repayment could count because it is not miscellaneous under section 67(b)(9), and the separate
       repayment exclusion applies when Wisconsin's own credit is used.
@@ -20938,6 +20986,9 @@ candidates:
   - kind: instructions
     citation: 2025 Form 1040 instructions, Standard Deduction Worksheet for Dependents footnote
     url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, Standard Deduction Worksheet for Dependents footnote, PDF p. 15
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 3m uses "earned income, as defined in section 911 (d) (2)". That counts at most 30 percent of
       net profits from a business in which capital is material, and subtracts no self-employment tax.'
@@ -20974,6 +21025,9 @@ candidates:
   - kind: instructions
     citation: 2025 Schedule H instructions, Step 1a (PDF p. 4)
     url: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=4
+  - kind: instructions
+    citation: 2026 Schedule H and H-EZ instructions, Step 1a (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=4
   readings:
     statute: Read together, (dm), (em) and (gm) are alternatives, since (dm) makes (em) and (gm) exceptions to its age
       bar. A claimant qualifies by being 62 or older, by being disabled or by having earned income.
@@ -21128,6 +21182,45 @@ candidates:
   state: ruled
   note: 'Ruled 2026-10-21 by the user: calculator bounds. Code not yet on main: wi_wheap_heating_cost,
     gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
+- id: us-wi:married-couple-credit-self-employment-adjustments
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does qualified earned income for Wisconsin's married couple credit take out the deduction for one-half of
+    self-employment tax and the self-employed health insurance deduction, which Schedule 2 line 4 does not list?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(6)(am)1m; IRC 62(a)(1), 164(f)(2) and 162(l)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/6/am/1m
+  - kind: form
+    citation: 2026 Form 1, Schedule 2, line 4 (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=4
+  - kind: instructions
+    citation: 2026 Form 1 instructions, line 19 (PDF p. 21)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=21
+  readings:
+    statute: 'Subdivision 1m: qualified earned income is earned income over "the sum of the deductions described in
+      paragraphs (1), (2) (B), (C), and (E), (6), (7), and (12) of section 62 (a) of the Internal Revenue Code to the
+      extent such deductions are properly allocable to or chargeable against earned income". IRC 164(f)(2) treats the
+      deduction for one-half of self-employment tax as attributable to a trade or business, so it is a 62(a)(1)
+      deduction; the IRC 162(l) self-employed health insurance deduction is a trade or business deduction limited to
+      the earned income from the business.'
+    other: 'Schedule 2 line 4: "Add the amounts from federal Schedule 1 (Form 1040), lines 12, 16, 20, 24e, 24f, and
+      24g, and any Wisconsin disability income exclusion." It leaves out line 15 (one-half of self-employment tax)
+      and line 17 (self-employed health insurance).'
+  example: 'A 2026 joint return with $50,000 of wages and a spouse with $12,000 of self-employment income: the statute
+    gives 3% x (12,000 - 847.77) = $334.57, and Schedule 2 gives 3% x 12,000 = $360.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/married_couple/income_subtractions.yaml
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/married_couple/wi_married_couple_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: income_subtractions.yaml lists self_employment_tax_ald_person and self_employed_health_insurance_ald_person;
+    wi_married_couple_credit.yaml pins the example and a case with self-employed health insurance.
 - id: us-wi:medicaid-parent-student-option-full-time
   program: medicaid
   years:
@@ -21177,6 +21270,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, line 10a, PDF p. 15
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=15
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, line 10a, PDF p. 15
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 1 allows $700 "if the taxpayer is required to file a return under s. 71.03 (2) (a) 1. or 2.",
       with no condition on whether anyone can claim the taxpayer.'
@@ -21192,6 +21288,50 @@ candidates:
   state: open
   note: 'PE-US prices the $700 at the federal exemptions_count, which gives a filer who can be claimed none
     (wi_base_exemption.py). PR 10044 records this but does not change it. The statute text came from a LawServer copy.'
+- id: us-wi:retirement-subtraction-homestead-credit-bar
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does a claimant who takes Wisconsin's retirement income subtraction for those 67 or older lose the
+    homestead credit, now that 2025 Wisconsin Act 174 limits the bar to credits listed under s. 71.07?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.05(6)(b)54m.d, as amended by 2025 Wisconsin Act 174, section 7 (Act PDF p. 2); Wis. Stat.
+      § 71.54
+    url: https://docs.legis.wisconsin.gov/2025/related/acts/174.pdf#page=2
+  - kind: instructions
+    citation: 2026 Schedule SB instructions, line 16 caution (PDF p. 7)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=7
+  - kind: instructions
+    citation: 2026 Schedule H and H-EZ instructions, Step 2h (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=4
+  readings:
+    statute: 'Subdivision 54m.d, as amended: "An individual who claims the subtraction under this subdivision for a
+      taxable year may not claim any credit, including any eligible carryover of such credit, listed under s. 71.07 for
+      the same taxable year." The homestead credit is under s. 71.54, so the bar no longer reaches it.'
+    other: 'The line 16 caution bars a claimant from "any tax credit on Schedule CR and on lines 13 through 21 and 31
+      through 36 of Form 1"; the homestead credit is Form 1 line 34. Schedule H Step 2h asks "Did you or will you claim
+      the retirement income subtraction on line 16 of Schedule SB or line 50 of Schedule M for 2026?", and a "Yes" to
+      any Step 2 question means "you do not qualify for homestead credit".'
+  example: A 2026 claimant aged 67 or older who takes the subtraction and otherwise qualifies for the homestead credit
+    keeps the credit under the statute and loses it under the Schedule SB and Schedule H instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/retirement_income_exclusion_refundable.yaml
+    - policyengine_us/variables/gov/states/wi/tax/income/subtractions/wi_retirement_income_exclusion_elected.py
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/wi_refundable_credits.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: 'From 2026 retirement_income_exclusion_refundable.yaml lists wi_homestead_credit, so a filer who elects the
+    subtraction keeps the homestead credit. For tax year 2025, Act 174 took effect April 4, 2026 with no initial
+    applicability section, while subdivision 54m.a covers taxable years beginning after December 31, 2024; the model
+    keeps the bar for 2025, as the 2025 Schedule SB instructions (PDF p. 7) and Schedule H instructions (PDF p. 4)
+    do. The reading it rejects applies the narrower bar to every return filed after April 4, 2026, so a 2025
+    claimant who takes the subtraction would keep the homestead credit. Ruled 2026-12-14 by the project lead: keep the 2025 bar, so the narrower bar of Act 174 applies from tax year
+    2026.'
 - id: us-wi:shares-home-value-and-vehicle-asset-tests
   program: child-care-assistance
   years:
@@ -21220,6 +21360,44 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:stillborn-child-credit-per-stillbirth
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can a joint return claim Wisconsin's stillborn child credit of $2,000 for each stillbirth when a couple
+    has more than one stillbirth in the year, or is the credit $2,000 for the year?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(8n)(b) and (c)4-6, created by 2025 Wisconsin Act 241
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=50
+  - kind: instructions
+    citation: 2026 Form 1 instructions, line 15 (PDF p. 17)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=17
+  readings:
+    statute: 'Subdivision (c)4: "If a married couple files a joint return, the maximum amount that may be claimed by
+      the couple under this subsection is $2,000 for each stillbirth." Read as the amount a joint return may claim,
+      it gives $2,000 for each stillbirth.'
+    other: 'Paragraph (b): "a claimant may claim as a credit against the tax imposed under s. 71.02, up to the amount
+      of the tax, $2,000 for the taxable year in which the stillbirth occurs." Subdivisions (c)4-6 set maximums for
+      each stillbirth ($1,000 for each spouse filing separately and each unmarried parent), which limit that amount
+      but do not raise it. Line 15: "Enter the amount specified below, but not more than $2,000, on line 15."'
+  example: A joint return with two stillbirths in 2026 claims $4,000 under the first reading (before the limit to
+    tax) and $2,000 under paragraph (b) and the line 15 instructions. An unmarried parent with three stillbirths
+    claims $2,000 under both, since (c)6 only limits the (b) amount.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/stillborn_child/wi_stillborn_child_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/stillborn_child/amount.yaml
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/stillborn_child/max.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: For a joint return with more than one stillbirth the text supports both readings, so the administering
+    agency's reading decides (CONTRIBUTING.md, Source conflicts). PE-US multiplies the number of stillbirths
+    (tax_unit_stillborn_children) by the amount for the filing status and limits the result to $2,000 a return;
+    wi_stillborn_child_credit_potential.yaml pins both examples.
 - id: us-wi:veterans-property-tax-credit-principal-dwelling-acreage
   program: wi_veterans_property_tax_credit
   years:
@@ -21234,6 +21412,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, line 34, pp. 28–29
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=28
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, line 35 and Worksheet 1, PDF pp. 28-29
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=28
   readings:
     statute: The principal dwelling includes surrounding land reasonably necessary for use as the claimant's primary
       dwelling, with no fixed acreage cap.

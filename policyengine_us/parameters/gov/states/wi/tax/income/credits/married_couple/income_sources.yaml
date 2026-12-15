@@ -6,7 +6,7 @@ metadata:
   reference:
     - title: 2021 Wisconsin Form 1, Schedule 2
       href: https://www.revenue.wi.gov/TaxForms2021/2021-Form1f.pdf#page=4
-    - title: 2021 Wisconsin Form 1, Schedule 2
+    - title: 2022 Wisconsin Form 1, Schedule 2
       href: https://www.revenue.wi.gov/TaxForms2022/2022-Form1f.pdf#page=4
     - title: 2023 Wisconsin Form 1, Schedule 1
       href: https://www.revenue.wi.gov/TaxForms2023/2023-Form1.pdf#page=4
@@ -18,6 +18,8 @@ metadata:
       href: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/6/am/1
     - title: 2025 Wisconsin Form 1 instructions, line 18 (earned income includes net earnings from self-employment)
       href: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=21
+    - title: 2026 Wisconsin Form 1 instructions, line 19 (earned income includes disability income treated as wages)
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=21
 
 values:
   2021-01-01:
@@ -28,3 +30,8 @@ values:
     # income is a distribution of earnings, not earned income.
     - partnership_self_employment_net_earnings
     - farm_operations_income
+    # Disability income treated as wages: taxable benefits from an
+    # employer's disability retirement plan before the plan's minimum
+    # retirement age. The disability income exclusion in
+    # income_subtractions.yaml then takes out the part Wisconsin excludes.
+    - earned_disability_benefits
