@@ -49,10 +49,11 @@ class ok_stc_exemptions(Variable):
         # Department of Corrections.
         inmate = add(person, period, ["is_incarcerated"]) > 0
         # Section 5011(D) excludes only the blind and age exemptions, inmates
-        # and part-year nonresidents. A filer or spouse who died during the
-        # year keeps the exemption the Income Tax Act allows on the final
-        # return, so it counts here too. OAC 710:50-15-96(g)(5) drops it; the
-        # choice awaits a ruling as a register candidate.
+        # and part-year nonresidents. A spouse who died during the year keeps
+        # the exemption the Income Tax Act allows on the survivor's joint
+        # return, so it counts here too. OAC 710:50-15-96(g)(5) drops it; a
+        # register candidate records the choice. A return whose filers all
+        # died has no claimant under 5011(C) (ok_stc).
         excluded = counted & inmate
         return max_(
             tax_unit("exemptions_count", period) - tax_unit.sum(excluded),

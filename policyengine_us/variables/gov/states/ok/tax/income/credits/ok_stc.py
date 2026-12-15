@@ -13,7 +13,7 @@ class ok_stc(Variable):
         # 2026 Form 538-S
         # PDF pages 1-3
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=1",
-        # 68 O.S. 5011, as codified.
+        # 68 O.S. 5011, as codified: (C) who may claim, (D) the amount.
         "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282",
         # OAC 710:50-15-96
         # PDF pages 81-83
@@ -69,7 +69,11 @@ class ok_stc(Variable):
     - No dependents, not elderly, not disabled (Pathway 2 fails)
     - Credit: $0
 
-    Note: TANF recipients are NOT eligible for this credit.
+    Note: TANF recipients are NOT eligible for this credit, and neither is
+    a return whose filers all died during the year: 68 O.S. 5011(C) lets
+    only a full-year resident claim. Gross household income for this credit
+    leaves out 401(k) and 403(b) deferrals and deductible traditional IRA
+    contributions (ok_stc_gross_income).
     """
 
     def formula(tax_unit, period, parameters):
@@ -93,8 +97,15 @@ class ok_stc(Variable):
                 & person("ok_tanf_is_assistance_unit_member", month)
             )
         tanf_ineligible = tax_unit.any(received_tanf)
-        # Get gross household income for eligibility tests
-        income = tax_unit("ok_gross_income", period)
+        # 68 O.S. 5011(C): only "an individual who is a resident of and is
+        # domiciled in this state during the entire calendar year" may
+        # claim, so a return whose filers all died during the year has no
+        # claimant. A surviving spouse claims on the joint return.
+        filer = person("is_tax_unit_head_or_spouse", period)
+        has_claimant = tax_unit.any(filer & ~person("is_deceased", period))
+        # Gross household income for the sales tax credit, which leaves out
+        # deferred income until it is distributed.
+        income = tax_unit("ok_stc_gross_income", period)
         # Pathway 1: Low income (gross income <= $20,000)
         income_eligible1 = income <= p.income_limit1
         # Pathway 2: Moderate income with qualifying circumstances
@@ -120,15 +131,18 @@ class ok_stc(Variable):
         )
         # Pathway 2 requires qualifying circumstance AND income <= $50,000
         income_eligible2 = unit_eligible & (income <= p.income_limit2)
-        # Overall eligibility: not on TANF AND (Pathway 1 OR Pathway 2)
-        eligible = ~tanf_ineligible & (income_eligible1 | income_eligible2)
+        # Overall eligibility: a claimant, not on TANF, and Pathway 1 or 2
+        eligible = (
+            has_claimant & ~tanf_ineligible & (income_eligible1 | income_eligible2)
+        )
         # 68 O.S. 5011(D): $40 times "the number of allowable personal
         # exemptions", those the Oklahoma Income Tax Act allows other than the
         # 65-or-older and blind exemptions. Those are the federal personal
         # exemptions (68 O.S. 2358(E)(1)(a) and IRC 151(d)(2)): one per filer
         # who cannot be claimed as a dependent, plus the dependents when no
         # filer can be claimed.
-        # 68 O.S. 5011(D)(2) and OAC 710:50-15-96(g)(5) also leave out an
-        # inmate's exemption and that of a head or spouse who died in the year.
+        # 68 O.S. 5011(D)(2) also leaves out an inmate's exemption. A spouse
+        # who died during the year keeps the exemption on the survivor's
+        # joint return (ok_stc_exemptions).
         qualified_exemptions = tax_unit("ok_stc_exemptions", period)
         return eligible * qualified_exemptions * p.amount

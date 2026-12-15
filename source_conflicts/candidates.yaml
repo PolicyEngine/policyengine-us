@@ -15603,6 +15603,46 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12336
   state: open
+- id: us-ok:retirement-exclusion-lump-sum-distributions
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a lump-sum distribution taxed on federal Form 4972, which Oklahoma adds back to income, count toward
+    the $10,000 retirement benefits exclusion?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2358(E)(13)(c)(6) ("retirement benefits" include "lump-sum distributions from a retirement plan
+      which satisfies the requirements of Section 402(e) of the Internal Revenue Code")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - kind: regulation
+    citation: OAC 710:50-15-49(d) ("other retirement benefits received and included in federal adjusted gross income.
+      This deduction cannot exceed the amount included in the taxpayer's federal adjusted gross income")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=53
+  - kind: instructions
+    citation: 2026 Form 511 packet, Schedule 511-B line B3 ("The lump-sum distribution, added back on this line, may
+      qualify for an exclusion of retirement benefits found on Schedule 511-A"), PDF p. 19
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=19
+  readings:
+    statute: Paragraph 13(c)(6) names IRC 402(e) lump-sum distributions among the retirement benefits exempt from
+      taxable income, and 68 O.S. 2353(10) puts the Form 4972 amount in Oklahoma taxable income, so it counts toward
+      the $10,000 exclusion.
+    other: The rule limits the exclusion to amounts included in federal adjusted gross income, which a lump sum taxed
+      on Form 4972 is not, so it does not qualify and is taxed in full.
+  example: In 2026, a single filer aged 66 has a $15,000 lump-sum distribution taxed on Form 4972 and no other income.
+    Oklahoma adds back $15,000; the statute and the packet exclude $10,000 of it, and the rule excludes none.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/subtractions/ok_pension_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: open
+  note: The Tax Commission's own packet says the amount added back may qualify, so it doesn't apply the rule's federal
+    AGI limit to these lump sums. A rule whose text leaves out what its statute names goes to the project lead under
+    CONTRIBUTING; until then the model follows the statute and the packet. Form 4972 is reported for the whole return,
+    so the model counts it toward the head's limit. We pin the single filer ($10,000) and a joint return where the
+    lump sum shares the head's limit ($13,000) in ok_pension_subtraction.yaml.
 - id: us-ok:eitc-prior-year-lookback-agi
   program: income-tax
   years:
@@ -15645,34 +15685,49 @@ candidates:
     traditional 401(k) or 403(b) plan in the year, and wages the filer contributes to a traditional IRA and deducts?
   sources:
   - kind: statute
-    citation: 68 O.S. 5012 ("income of every type ... whether such income was taxable or nontaxable ... excluding
-      gifts")
+    citation: 68 O.S. 5012 ("income of every type ... received by all persons occupying the same household, whether
+      such income was taxable or nontaxable ... and any other type of income received; and excluding gifts")
     url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93283
+  - kind: statute
+    citation: 75 O.S. 308.2(C) ("Rules shall be valid and binding on persons they affect, and shall have the force of
+      law unless amended or revised or unless a court of competent jurisdiction determines otherwise")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93515
   - kind: regulation
     citation: OAC 710:50-15-96(c) ("does not include gifts, or income that is considered deferred")
     url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81
   - kind: instructions
-    citation: 2026 Form 538-S, gross household income ("Do not include income deferred for federal income tax purposes",
-      naming "Tax deductible contributions to ... a traditional IRA"), PDF p. 3
+    citation: '2026 Form 538-S, gross household income ("Do not include income deferred for federal income tax
+      purposes, for example: Tax deductible contributions to a 401K or to a traditional IRA. This income will be
+      included when distributed"), PDF p. 3'
     url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
   readings:
-    statute: All income received counts, taxable or not, and only gifts are excluded, so 401(k) and 403(b) deferrals
-      and the wages a filer puts into a deductible traditional IRA count in the year earned.
-    other: Deferred wages and deductible traditional IRA contributions are left out until they are distributed.
-  example: In 2026, a single filer aged 40 has $21,000 of wages, $2,000 of it deferred to a 401(k). The statute gives
-    $21,000 of income and no credit; the rule gives $19,000 and a $40 credit. A filer with $21,000 of wages who puts
-    $2,000 into a deductible traditional IRA likewise gets $0 under the statute and $40 under the form.
+    statute: Section 5012 counts income "received", and OAC 710:50-15-96(c), which has the force of law under 75 O.S.
+      308.2(C), settles when deferred income is received. 401(k) and 403(b) deferrals and deductible traditional IRA
+      contributions are left out of the year they are earned and count when distributed.
+    other: Section 5012 counts income "whether such income was taxable or nontaxable" and excludes only gifts, so
+      deferrals and deductible traditional IRA contributions count in the year they are earned.
+  example: In 2026, a single filer aged 40 has $21,000 of wages, $2,000 of it deferred to a 401(k). The rule gives
+    $19,000 of income and a $40 credit; counting the deferral gives $21,000 and no credit. A filer with $21,000 of wages
+    who puts $2,000 into a deductible traditional IRA likewise gets $40 under the rule and $0 if the contribution
+    counts.
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/ok/tax/income/credits/gross_income_sources.yaml
+    - policyengine_us/parameters/gov/states/ok/tax/income/credits/sales_tax/deferred_income_sources.yaml
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc_gross_income.py
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12336
-  state: open
-  note: OAC 710:50-15-96(c) is a rule, so under CONTRIBUTING this goes to the project lead; until then the model follows
-    68 O.S. 5012, whose only exclusion is gifts. The property tax credit's definition (68 O.S. 2904(3)) and Form 538-H
-    have no deferral exclusion, and the model counts deferrals and IRA contributions for both credits. We pin the 401(k)
-    case, the IRA case ($0 each) and the property tax credit cases in ok_gross_income.yaml.
+  state: ruled
+  note: Ruled in December 2026 in review of PR 12336. A rule binds unless it flatly contradicts its statute (CONTRIBUTING,
+    "Regulations are law"), and 75 O.S. 308.2(C) gives Oklahoma rules the force of law. Section 5012 counts income
+    "received", and the rule settles when deferred income is received, so it doesn't contradict the statute; counting
+    the contribution and the later distribution would count the same money twice. The model leaves deferrals out of
+    the sales tax credit's income (ok_stc_gross_income) and counts them through retirement_distributions when they are
+    paid. The property tax credit's definition (68 O.S. 2904(3)) and Form 538-H have no deferral exclusion, and no rule
+    excludes deferrals there, so ok_gross_income counts them for that credit. We pin the 401(k) and IRA cases ($40
+    each) in ok_gross_income.yaml, the 403(b) boundary and the household case in ok_stc_gross_income.yaml, and the
+    property tax credit cases in ok_gross_income.yaml.
 - id: us-ok:adoption-credit-cap-head-of-household
   program: income-tax
   years:
@@ -15739,24 +15794,30 @@ candidates:
   years:
     from: 2005
     type: tax
-  question: Does the sales tax relief credit count the personal exemption of a filer or spouse who died during the
-    year?
+  question: On a surviving spouse's joint return, does the sales tax relief credit count the personal exemption of the
+    spouse who died during the year?
   sources:
   - kind: statute
     citation: 68 O.S. 5011(D) ("allowable personal exemption" means an exemption under the Oklahoma Income Tax Act,
       except the blind and age 65 exemptions, inmates and persons who resided outside the state during the year)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282
+  - kind: statute
+    citation: 68 O.S. 5011(C) ("an individual who is a resident of and is domiciled in this state during the entire
+      calendar year for which the filing is made may file a claim for sales tax relief")
     url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282
   - kind: regulation
     citation: OAC 710:50-15-96(g)(5) ("If a taxpayer or spouse died during the tax year, the sales tax credit cannot be
       claimed for the deceased"), citing 68 O.S. 5011
     url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=83
   - kind: instructions
-    citation: 2026 Form 538-S, page 3, Exceptions
+    citation: 2026 Form 538-S, page 3, Exceptions ("If a taxpayer or spouse died during the tax year, they will not
+      qualify for the sales tax credit")
     url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
   readings:
-    statute: Section 5011(D) lists three exclusions and no others, and the Income Tax Act allows a deceased spouse's
-      exemption on the joint return for the year of death, so that exemption counts.
-    other: The rule and the form drop the exemption of a filer or spouse who died during the year.
+    statute: The surviving spouse, a full-year resident, claims under section 5011(C). Section 5011(D) lists three
+      exclusions and no others, and the Income Tax Act allows the deceased spouse's exemption on the joint return for
+      the year of death, so that exemption counts.
+    other: The rule and the form drop the exemption of the spouse who died during the year.
   example: In 2026, a married couple aged 70 files jointly with $15,000 of wages; the spouse died during the year. The
     statute gives 2 exemptions and $80; the rule and the form give 1 exemption and $40.
   pe_us:
@@ -15766,11 +15827,14 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12336
   state: open
-  note: The rule cites only section 5011, which has no such exclusion, and the Sales Tax Relief Act lets the Tax
-    Commission prescribe forms and require information (68 O.S. 5014) but gives it no power to narrow "allowable
-    personal exemption". A rule that adds an exclusion the statute's closed list lacks goes to the project lead under
-    CONTRIBUTING; until then the model follows the statute. We pin the joint return with a deceased spouse ($80) in
-    ok_stc.yaml; the rule's reading ($40) is in the example.
+  note: The rule cites only section 5011, whose list of exclusions in (D) is closed, and the Sales Tax Relief Act lets
+    the Tax Commission prescribe forms and require information (68 O.S. 5014) but gives it no power to narrow
+    "allowable personal exemption". A rule that adds an exclusion the statute's closed list lacks flatly contradicts
+    it, which CONTRIBUTING sends to the project lead; until then the model follows the statute, as review of PR 12336
+    also concluded. The entry covers only the spouse who died. A filer who died during the year with no surviving
+    spouse has no claimant under 5011(C), and the rule and the form agree, so the model gives $0 there (ok_stc). We pin
+    the joint return with a deceased spouse ($80) and the single filer who died ($0) in ok_stc.yaml; the rule's
+    reading ($40) is in the example.
 - id: us-ok:liheap-child-earnings
   program: liheap
   years:

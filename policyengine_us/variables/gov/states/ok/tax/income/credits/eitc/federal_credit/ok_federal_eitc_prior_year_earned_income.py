@@ -13,11 +13,12 @@ class ok_federal_eitc_prior_year_earned_income(Variable):
         # Pub. L. 116-260, div. EE, sec. 211(b): earned income has the meaning
         # given in IRC 32(c), and on a joint return it is the sum of both
         # spouses' earned income for the preceding year. Printed as a note to
-        # 26 U.S.C. 32 in the 2020 edition of the United States Code.
+        # 26 U.S.C. 32 in the 2020 edition of the United States Code, whose
+        # IRC 32(c)(2)(A) counts wages includible in gross income plus net
+        # earnings from self-employment, less the IRC 164(f) deduction.
         "https://www.govinfo.gov/content/pkg/USCODE-2020-title26/html/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
-        # IRC 32(c)(2)(A), in the same 2020 edition above: wages includible
-        # in gross income plus net earnings from self-employment, less the
-        # IRC 164(f) deduction.
+        # IRC 164(f), 2023 edition: the deduction for one-half of the
+        # self-employment taxes.
         "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec164.htm",
     )
     defined_for = StateCode.OK

@@ -628,7 +628,7 @@
     ok_gross_income: 20_000
     ok_stc: 40
 
-- name: OK gross income counts 401(k) deferrals for both credits
+- name: OK gross income counts 401(k) deferrals, which the sales tax credit leaves out
   period: 2026
   input:
     age: 40
@@ -637,14 +637,16 @@
     pre_tax_health_insurance_premiums: 500
     state_code: OK
   output:
-    # 68 O.S. 5012 counts income "whether such income was taxable or
+    # 68 O.S. 2904(3) counts income "whether such income was taxable or
     # nontaxable": 19,000 Box 1 wages + 1,500 deferred + 500 premium = 21,000.
-    # 21,000 > 20,000, so no sales tax credit. OAC 710:50-15-96(c) and Form
-    # 538-S leave the deferral out: 19,500 and a 40 credit.
     ok_gross_income: 21_000
-    ok_stc: 0
+    # 68 O.S. 5012 counts income "received", and OAC 710:50-15-96(c) leaves
+    # out deferred income until it is distributed: 21,000 - 1,500 = 19,500.
+    # 19,500 <= 20,000: 1 * 40 = 40. Counting the deferral gave 0.
+    ok_stc_gross_income: 19_500
+    ok_stc: 40
 
-- name: OK gross income counts a deductible traditional IRA contribution
+- name: OK gross income counts wages paid into a deductible traditional IRA, which the sales tax credit leaves out
   period: 2026
   input:
     age: 40
@@ -652,11 +654,14 @@
     traditional_ira_contributions: 2_000
     state_code: OK
   output:
-    # The contribution comes out of wages received in the year, and 68 O.S.
-    # 5012 counts them all: 21,000 > 20,000, so no credit. Form 538-S leaves
-    # deductible IRA contributions out: 19,000 and a 40 credit.
+    # The contribution comes out of wages received in the year.
     ok_gross_income: 21_000
-    ok_stc: 0
+    # Form 538-S leaves out "Tax deductible contributions to a 401K or to a
+    # traditional IRA" until distributed: 21,000 - 2,000 = 19,000 <= 20,000,
+    # so 1 * 40 = 40. Counting the contribution gave 0.
+    traditional_ira_deduction: 2_000
+    ok_stc_gross_income: 19_000
+    ok_stc: 40
 
 - name: Worked example, 401(k) deferral pushes a senior over the property tax credit limit
   period: 2026

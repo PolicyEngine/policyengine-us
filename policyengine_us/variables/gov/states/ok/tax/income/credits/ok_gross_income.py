@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class ok_gross_income(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Oklahoma gross household income for the sales tax and property tax credits"
+    label = "Oklahoma gross household income"
     unit = USD
     definition_period = YEAR
     documentation = (
@@ -13,7 +13,9 @@ class ok_gross_income(Variable):
         "taxable or not, received by all persons occupying the same household. "
         "Each tax unit's own gross income is computed from the sources list, "
         "and every tax unit in a household gets the sum over all the tax units "
-        "in that household, so co-residents who file their own returns count."
+        "in that household, so co-residents who file their own returns count. "
+        "The property tax credit uses this amount; the sales tax credit leaves "
+        "out deferred income (ok_stc_gross_income)."
     )
     reference = (
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf",

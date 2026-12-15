@@ -937,3 +937,25 @@
     # exemption, which would give 1 * 40 = 40.
     ok_stc_exemptions: 2
     ok_stc: 80
+
+- name: OK STC - 2026 - a single filer who died during the year has no claimant
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        employment_income: 15_000
+        is_deceased: true
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_stc_exemptions: 1
+    # 68 O.S. 5011(C) lets only "an individual who is a resident of and is
+    # domiciled in this state during the entire calendar year" claim, and
+    # Form 538-S agrees. The model gave 1 * 40 = 40 before.
+    ok_stc: 0
