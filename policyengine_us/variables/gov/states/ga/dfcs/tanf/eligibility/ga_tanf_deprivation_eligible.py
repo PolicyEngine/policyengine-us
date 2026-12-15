@@ -1,8 +1,57 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    has_parent_ids,
-    is_parent_of_any,
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    truncate_monthly_amount,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
+    has_parent_ids,
+    unlinked_parent,
+)
+
+
+def _child_meets_deprivation_test(person, year, qualifies):
+    """Section 1315 tests each child's own parents, including non-AU parents."""
+    unit = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    both_home = (
+        (first >= 0) & (second >= 0) & (unit[first] == unit) & (unit[second] == unit)
+    )
+    linked_passes = ~both_home | qualifies[first] | qualifies[second]
+
+    # For a child without IDs, use reported parents on the child's return.
+    # With no parent information, the head and spouse stand in.
+    reported = person.spm_unit.any(person("is_parent", year))
+    proxy = unlinked_parent(person, year) | (
+        ~reported & person("is_tax_unit_head_or_spouse", year)
+    )
+    count = np.zeros(person.count, dtype=int)
+    any_qualifies = np.zeros(person.count, dtype=bool)
+    for row in group_member_indices(person.tax_unit):
+        parent = (row >= 0) & (unit[row] == unit) & proxy[row]
+        count = count + parent
+        any_qualifies = any_qualifies | (parent & qualifies[row])
+    return where(
+        has_parent_ids(person, year), linked_passes, (count < 2) | any_qualifies
+    )
+
+
+def _recent_earnings(person, period, months):
+    # Section 1319 includes the application month. Use current monthly
+    # earnings for earlier months without reported TANF earnings.
+    variable = "ga_tanf_gross_earned_income"
+    current = person(variable, period)
+    total = current
+    for offset in range(1, months):
+        month = period.offset(-offset)
+        if has_input_for_period(person.simulation, variable, month) or (
+            has_input_for_period(person.simulation, "tanf_gross_earned_income", month)
+        ):
+            total = total + person(variable, month)
+        else:
+            total = total + current
+    # Restore cent precision after summing the monthly float32 amounts.
+    return truncate_monthly_amount(total)
 
 
 class ga_tanf_deprivation_eligible(Variable):
@@ -12,87 +61,64 @@ class ga_tanf_deprivation_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://rules.sos.ga.gov/gac/290-2-28",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1205/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1315/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1318/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1319/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1630/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1710/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1740/",
         "https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=27",
     )
     defined_for = StateCode.GA
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ga.dfcs.tanf.deprivation
-        p_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         person = spm_unit.members
-        # Section 1315: deprivation is based on the parents of the dependent
-        # children. A dependent child is a tax unit dependent under 18, or
-        # under 19 and in secondary school. A child who receives SSI or
-        # fails the citizenship requirement still counts.
-        in_school = person("is_in_secondary_school", period.this_year)
-        age_limit = where(in_school, p_age.student, p_age.non_student)
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
-        dependent_child = is_dependent & (person("age", period.this_year) < age_limit)
-        # A child with parent_1_id or parent_2_id belongs to the people in
-        # the home those ids name. A child without ids belongs to a person
-        # on the child's tax return who reports a child of their own. A
-        # parent's spouse is not added, because a stepparent is not the
-        # child's parent.
-        named_parent = is_parent_of_any(person, period.this_year, dependent_child)
-        # The tax unit head and spouse stand in for the parents only when
-        # the household gives no parent information: no one in the SPM unit
-        # reports a child of their own or is named by a parent id. They stand
-        # in for a child without ids and for an unborn child (Chart 1315.1
-        # bases deprivation on the mother's husband). A child whose ids name
-        # people outside the home has no parent in the home.
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        has_ids = has_parent_ids(person, period.this_year)
-        is_pregnant = person("is_pregnant", period.this_year)
-        needs_stand_in = (dependent_child & ~has_ids) | is_pregnant
-        parent_reported = person.spm_unit.any(person("is_parent", period.this_year))
-        stand_in = (
-            head_or_spouse & person.tax_unit.any(needs_stand_in) & ~parent_reported
-        )
-        parent = named_parent | stand_in
-        # With one parent in the home, the child is deprived by the death or
-        # absence of the other. Parents are counted for the whole SPM unit,
-        # not for each child, so a family where only some children have both
-        # parents in the home is tested as a two-parent family. Without
-        # parent ids or a reported child, the model cannot tell a parent from
-        # another adult the default roles pair with the head.
-        two_parents = spm_unit.sum(parent) > 1
-        # Section 1318: disability benefits are prima facie evidence of
-        # incapacity; a reported disability stands in for the worker's
-        # observation and the medical evidence.
+        year = period.this_year
+        # Sections 1205 and 1630 treat a pregnancy-only case separately.
+        # Test the parents of dependent children already born, including
+        # children who receive SSI. Pregnancy does not exempt a sibling.
+        child = person("ga_tanf_is_child", period)
+        dependent_child = child & person("ga_tanf_child_age_eligible", period)
+
+        # Section 1318. Age-based SSI alone does not show incapacity.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        disability_ssi = receives_ssi & (
+            ~person("is_ssi_aged", year) | person("is_ssi_disabled", year)
+        )
+        va_disability = (person("veterans_benefits", period) > 0) & (
+            person("is_fully_disabled_service_connected_veteran", year)
+            | person(
+                "is_va_100_percent_permanent_service_connected_disabled_veteran", year
+            )
+        )
         incapacitated = (
-            person("is_disabled", period.this_year)
-            | receives_ssi
-            | (add(person, period, p.incapacity.benefits) > 0)
+            person("is_disabled", year)
+            | disability_ssi
+            | va_disability
+            | np.logical_or.reduce(
+                [person(name, period) > 0 for name in p.incapacity.benefits]
+            )
         )
-        # Section 1319: recent connection to the work force. The look-backs
-        # of 4 weeks, 6 months and 12 months are read from the current
-        # period.
-        works_enough = (
-            person("weekly_hours_worked", period.this_year)
-            >= p.recent_connection.weekly_hours
+
+        # Section 1319. Current weekly hours and annual benefit receipts
+        # approximate the work and benefit histories absent from the model.
+        recent = p.recent_connection
+        works_enough = person("weekly_hours_worked", year) >= recent.weekly_hours
+        earnings = _recent_earnings(person, period, recent.earnings.months)
+        earned_enough = earnings >= recent.earnings.amount
+        receives_benefits = np.logical_or.reduce(
+            [person(name, period) > 0 for name in recent.benefits]
         )
-        monthly_earnings = person("ga_tanf_gross_earned_income", period)
-        earned_enough = (
-            monthly_earnings * p.recent_connection.earnings.months
-            >= p.recent_connection.earnings.amount
+        # Chart 1319.1. Use immigration status as a proxy for work authorization.
+        status = person("immigration_status", year)
+        authorized = status != status.possible_values.UNDOCUMENTED
+        connected = authorized & (works_enough | earned_enough | receives_benefits)
+
+        # Sections 1710 and 1740 require reassessment at renewal and when
+        # an absent parent returns, even for an enrolled family.
+        deprived = _child_meets_deprivation_test(
+            person, year, incapacitated | connected
         )
-        receives_benefits = add(person, period, p.recent_connection.benefits) > 0
-        # Chart 1319.1: an undocumented parent cannot supply the recent
-        # connection.
-        immigration_status = person("immigration_status", period.this_year)
-        undocumented = (
-            immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
-        connected = (works_enough | earned_enough | receives_benefits) & ~undocumented
-        # Section 1319 measures recent connection at application, so a
-        # family already enrolled has established it.
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-        return (
-            ~two_parents
-            | spm_unit.any(parent & (incapacitated | connected))
-            | is_enrolled
-        )
+        return ~spm_unit.any(dependent_child & ~deprived)
