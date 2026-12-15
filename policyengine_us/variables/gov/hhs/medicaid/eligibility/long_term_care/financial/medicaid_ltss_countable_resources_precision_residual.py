@@ -15,7 +15,7 @@ class medicaid_ltss_countable_resources_precision_residual(Variable):
         "medicaid_ltss_individual_countable_resources_precision_residual unless "
         "populated directly when medicaid_ltss_countable_resources is overridden."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/"
 
     def formula_2026_01_01(person, period, parameters):
         own_res = person(

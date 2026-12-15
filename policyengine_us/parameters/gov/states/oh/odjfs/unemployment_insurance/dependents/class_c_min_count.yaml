@@ -1,0 +1,14 @@
+description: Ohio assigns claimants with at least this many dependents to dependency class C under the Unemployment Insurance program.
+
+values:
+  2017-03-28: 3
+
+metadata:
+  unit: person
+  period: year
+  label: Ohio UI minimum dependents for class C
+  reference:
+    - title: Ohio Revised Code 4141.30(E)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
+    - title: ODJFS Dependency Status
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Dependency_Status_Final.pdf#page=1

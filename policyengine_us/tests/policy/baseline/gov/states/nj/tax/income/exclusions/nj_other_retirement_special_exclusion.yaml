@@ -1,13 +1,15 @@
-- name: Joint filing, both spouses not eligible for social security so they get the special exclusion.
+- name: Joint filing, both spouses 65 and not eligible for social security so they get the special exclusion.
   absolute_error_margin: 0
   period: 2022
   input:
     people:
       person1:
         is_tax_unit_head: true
+        age: 65
         never_eligible_for_social_security_benefits: true
       person2:
         is_tax_unit_spouse: true
+        age: 65
         never_eligible_for_social_security_benefits: true
     spm_units:
       spm_unit:
@@ -30,6 +32,7 @@
     people:
       person1:
         is_tax_unit_head: true
+        age: 70
         never_eligible_for_social_security_benefits: true
     spm_units:
       spm_unit:
@@ -52,9 +55,11 @@
     people:
       person1:
         is_tax_unit_head: true
+        age: 65
         never_eligible_for_social_security_benefits: true
       person2:
         is_tax_unit_spouse: true
+        age: 65
         never_eligible_for_social_security_benefits: false
     spm_units:
       spm_unit:
@@ -63,6 +68,134 @@
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_other_retirement_special_exclusion: 0
+
+- name: Single filer aged 45 who will never receive Social Security does not get the special exclusion
+  # GIT-1 & 2 (January 2026), PDF page 26: the filer must be 62 or older on
+  # the last day of the tax year; 2026 NJ-1040 Worksheet D (PDF page 23) is
+  # headed "Age Requirement: 62 or older". $50,000 of wages; New Jersey
+  # taxable income = 50,000 - 1,000 regular exemption = 49,000; tax = 1.4% x
+  # 20,000 + 1.75% x 15,000 + 3.5% x 5,000 + 5.525% x 9,000 = 280 + 262.50 +
+  # 175 + 497.25 = 1,214.75. A $3,000 special exclusion would cut the tax by
+  # 5.525% x 3,000 = 165.75.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 45
+        never_eligible_for_social_security_benefits: true
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_special_exclusion: 0
+    nj_taxable_income: 49_000
+    nj_main_income_tax: 1_214.75
+
+- name: Single filer at age 62 who will never receive Social Security gets the special exclusion
+  # Boundary: 62 or older on the last day of the tax year qualifies.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 62
+        never_eligible_for_social_security_benefits: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_special_exclusion: 3_000
+
+- name: Single filer at age 61 who will never receive Social Security does not get the special exclusion
+  # Boundary: one year under the age requirement.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 61
+        never_eligible_for_social_security_benefits: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NJ
+  output:
+    nj_other_retirement_special_exclusion: 0
+
+- name: Joint filers aged 63 and 58, neither covered by Social Security, get the special exclusion
+  # GIT-1 & 2, PDF page 26: "You (and/or your spouse, if filing jointly) were
+  # 62 or older", so one spouse aged 62 or older is enough.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 63
+        never_eligible_for_social_security_benefits: true
+      person2:
+        is_tax_unit_spouse: true
+        age: 58
+        never_eligible_for_social_security_benefits: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_other_retirement_special_exclusion: 6_000
+
+- name: Joint filers both under 62, neither covered by Social Security, do not get the special exclusion
+  # Neither spouse meets the age requirement.
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 61
+        never_eligible_for_social_security_benefits: true
+      person2:
+        is_tax_unit_spouse: true
+        age: 58
+        never_eligible_for_social_security_benefits: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
     households:
       household:
         members: [person1, person2]
