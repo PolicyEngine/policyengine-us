@@ -14,7 +14,8 @@ recompute each rate by the rule, apart from the model's formulas:
 1. The model's full-time daily rate equals the table's cell for the child's
    county (Denver's for a county outside Colorado's list), provider type, age
    band and quality tier, on the date in force. One test checks every cell on
-   every date a table or county plan changed a rate.
+   every date a table or county plan changed a rate. The rate doesn't depend
+   on which of the children report a monthly age.
 2. Each care unit pays the full-time rate times the unit, rounded half up to
    the cent, as the county rate plans print it: a part-time day pays 55% of a
    full-time day, and two full-time units pay twice a full-time day.
@@ -294,6 +295,10 @@ def simulate(period, units, variables, months=None):
                 },
                 "after_school_expenses": {year: child["after_school"] * MONTHS_IN_YEAR},
             }
+            if child.get("reports_monthly_age"):
+                people[name]["monthly_age"] = {
+                    month: child["age_months"] / MONTHS_IN_YEAR for month in months
+                }
         households[f"household_{u}"] = {
             "members": members,
             "state_code": {year: "CO"},
@@ -488,6 +493,48 @@ def test_each_care_unit_pays_its_share_of_the_full_time_rate(month, unit):
             float(daily_rate(expected, Decimal("1.55"))), abs=TOLERANCE / 10
         )
         assert two_full == pytest.approx(float(2 * expected), abs=TOLERANCE / 10)
+
+
+@settings(max_examples=15, deadline=None)
+# Core gives the 8-year-old a monthly age of zero, an infant's, when only the
+# 3-year-old reports one.
+@example(
+    month="2026-01",
+    unit=dict(
+        county="DENVER_COUNTY_CO",
+        fee=0,
+        children=[child(age_months=36), child(age_months=96)],
+    ),
+    reports=[True, False, False],
+)
+@given(
+    month=months,
+    unit=units,
+    reports=st.lists(st.booleans(), min_size=3, max_size=3),
+)
+def test_the_rate_does_not_depend_on_who_reports_a_monthly_age(month, unit, reports):
+    kids = [
+        {**kid, "reports_monthly_age": reported}
+        for kid, reported in zip(unit["children"], reports)
+    ]
+    rates = simulate(
+        month, [{**unit, "children": kids}], ["co_ccap_full_time_daily_rate"]
+    )
+    expected = [
+        float(
+            full_time_rate(
+                unit["county"],
+                kid["provider"],
+                kid["age_months"],
+                kid["rating"],
+                instant_of(month),
+            )
+        )
+        for kid in kids
+    ]
+    assert rates["co_ccap_full_time_daily_rate"] == pytest.approx(
+        expected, abs=TOLERANCE / 10
+    )
 
 
 @settings(max_examples=20, deadline=None)

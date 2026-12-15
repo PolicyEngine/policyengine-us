@@ -23,7 +23,7 @@ class co_ccap_home_age_band(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.co.ccap.rates.age_band
-        age_in_months = person("monthly_age", period) * MONTHS_IN_YEAR
+        age_in_months = person("co_ccap_child_age", period) * MONTHS_IN_YEAR
         return select(
             [
                 age_in_months < p.home_months_24_to_years_6_minimum,

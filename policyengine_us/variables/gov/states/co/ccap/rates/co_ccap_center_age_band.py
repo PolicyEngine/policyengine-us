@@ -24,7 +24,7 @@ class co_ccap_center_age_band(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.co.ccap.rates.age_band
-        age_in_months = person("monthly_age", period) * MONTHS_IN_YEAR
+        age_in_months = person("co_ccap_child_age", period) * MONTHS_IN_YEAR
         return select(
             [
                 age_in_months < p.center_months_18_to_36_minimum,
