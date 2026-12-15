@@ -1,0 +1,1 @@
+Washington's Working Families Tax Credit no longer pays filers without a qualifying child when they or their spouse can be claimed as another taxpayer's dependent, and it now covers filers without a child until they turn 65.

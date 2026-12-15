@@ -10,7 +10,11 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
     entity = TaxUnit
     label = "Eligible for Washington Working Families Tax Credit via age expansion"
     definition_period = YEAR
-    reference = "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=60"
+    reference = (
+        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=60",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
+    )
     defined_for = StateCode.WA
 
     def formula(tax_unit, period, parameters):
@@ -39,12 +43,13 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         has_tin = person("has_tin", period)
         filers_have_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
-        # ESSB 6346 Sec. 901(2)(a)(ii)(D) is the childless-by-age expansion
-        # path: it covers filers who would qualify for the EITC except for
-        # age. Because it does not depend on qualifying children, no child
-        # count (and therefore no IRC 152(c)(3)(B) disabled-dependent test) is
-        # needed here; the disabled-dependent handling lives in the main
-        # wa_working_families_tax_credit child_count.
+        # ESSB 6346 Sec. 901(2)(a)(ii)(D) relaxes the age test. Without a
+        # qualifying child with a TIN, neither filer can be another taxpayer's
+        # dependent under IRC 32(c)(1)(A)(ii)(III) and IRS Publication 596.
+        has_child = tax_unit.any(person("is_eitc_qualifying_child", period) & has_tin)
+        dependent_elsewhere = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
         # RCW 82.08.0206(2)(d) pins WFTC to the federal EITC rules as in
         # effect on June 9, 2022; this snapshot date is a statutory literal.
         # The investment-income limit is an inflation-indexed dollar amount
@@ -76,6 +81,7 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         return (
             expansion_in_effect
             & filer_meets_min_age
+            & (has_child | ~dependent_elsewhere)
             & income_eligible
             & investment_income_eligible
             & filers_have_tin

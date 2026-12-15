@@ -85,7 +85,7 @@ def eitc_filing_status_eligible(
 def calculate_eitc_demographic_eligibility(
     tax_unit, period, eitc_parameters, child_count=None
 ):
-    """Apply the EITC child-count and age tests using a specific law version."""
+    """Apply the EITC child, age and dependency tests for a given law version."""
 
     if child_count is None:
         child_count = tax_unit("eitc_child_count", period)
@@ -99,13 +99,18 @@ def calculate_eitc_demographic_eligibility(
         eitc_parameters.eligibility.age.min,
     )
     max_age = eitc_parameters.eligibility.age.max
-    # IRC 32(c)(1)(A)(ii)(II) applies the childless age test to the filer or,
-    # on a joint return, either spouse, never to a dependent, matching the
-    # federal eitc_demographic_eligible.
+    # Under IRC 32(c)(1)(A)(ii)(II), either spouse can meet the age test.
+    # The maximum is the last eligible age in completed years.
     is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
-    return has_child | tax_unit.any(
-        is_filer_or_spouse & (age >= min_age) & (age <= max_age)
+    meets_age_test = tax_unit.any(
+        is_filer_or_spouse & (age >= min_age) & (np.floor(age) <= max_age)
     )
+    # IRC 32(c)(1)(A)(ii)(III) and IRS Publication 596 require that, without
+    # a qualifying child, neither filer can be another taxpayer's dependent.
+    dependent_elsewhere = tax_unit(
+        "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+    )
+    return has_child | (meets_age_test & ~dependent_elsewhere)
 
 
 def calculate_eitc_phase_out_start(

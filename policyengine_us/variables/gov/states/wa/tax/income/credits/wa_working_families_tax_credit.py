@@ -15,6 +15,8 @@ class wa_working_families_tax_credit(Variable):
     definition_period = YEAR
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
+        "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
         "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=61",
         # The (3)(c) $50 minimum-credit floor and the (3)(f) rate-setting rule
         # are on the next page.
@@ -70,8 +72,17 @@ class wa_working_families_tax_credit(Variable):
         min_age_student = frozen_eitc.eligibility.age.min_student
         max_age = frozen_eitc.eligibility.age.max
         age_floor = where(student, min_age_student, min_age)
-        demographic_eligible = (child_count > 0) | tax_unit.any(
-            is_head_or_spouse & (age >= age_floor) & (age <= max_age)
+        # Under IRC 32(c)(1)(A)(ii)(II)-(III) and IRS Publication 596, a
+        # childless couple needs one spouse in the age range in completed
+        # years, and neither spouse can be another taxpayer's dependent.
+        meets_age_test = tax_unit.any(
+            is_head_or_spouse & (age >= age_floor) & (np.floor(age) <= max_age)
+        )
+        dependent_elsewhere = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        demographic_eligible = (child_count > 0) | (
+            meets_age_test & ~dependent_elsewhere
         )
         federal_demographic_eligible = calculate_eitc_demographic_eligibility(
             tax_unit, period, frozen_eitc, federal_child_count

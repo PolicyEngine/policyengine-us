@@ -1786,3 +1786,400 @@
     filing_status: SEPARATE
     eitc: 0
     wa_working_families_tax_credit: 660
+
+- name: Childless SSN filer who can be claimed as a dependent gets no credit
+  # IRC 32(c)(1)(A)(ii)(III) bars a childless filer who can be claimed
+  # as another taxpayer's dependent.
+  period: 2025
+  input:
+    state_code: WA
+    age: 30
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    claimable_as_dependent_on_another_return: true
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Childless SSN filer qualifies when the claimant meets the filing exception
+  period: 2025
+  input:
+    state_code: WA
+    age: 30
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    claimable_as_dependent_on_another_return: true
+    dependent_claimant_filing_exception: true
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 335
+
+- name: Childless ITIN filer who can be claimed as a dependent gets no credit
+  period: 2025
+  input:
+    state_code: WA
+    age: 30
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    claimable_as_dependent_on_another_return: true
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Childless ITIN filer who cannot be claimed as a dependent gets the full credit
+  period: 2025
+  input:
+    state_code: WA
+    age: 30
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    claimable_as_dependent_on_another_return: false
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 335
+
+- name: Childless separate filer who can be claimed as a dependent gets no credit
+  period: 2025
+  input:
+    state_code: WA
+    age: 30
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    claimable_as_dependent_on_another_return: true
+    filing_status: SEPARATE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Childless joint filers get no credit when only the spouse can be claimed
+  # IRS Publication 596 requires both spouses to pass the dependency test.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 4_000
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: false
+      spouse:
+        age: 30
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_spouse: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: SSN filer who can be claimed as a dependent qualifies with an SSN child
+  # IRC 32(c)(1)(A)(i) has no dependency test for a filer with a qualifying child.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 4_000
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 5
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: 660
+
+- name: SSN filer who cannot be claimed as a dependent qualifies with an SSN child
+  period: 2025
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 4_000
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 5
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: 660
+
+- name: ITIN filer who can be claimed as a dependent qualifies with an ITIN child
+  period: 2025
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 4_000
+        has_tin: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 5
+        has_tin: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: 660
+
+- name: ITIN filer who cannot be claimed as a dependent qualifies with an ITIN child
+  period: 2025
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 4_000
+        has_tin: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 5
+        has_tin: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: 660
+
+- name: Childless SSN filer aged 64.5 qualifies
+  # IRC 32(c)(1)(A)(ii)(II) allows a filer who has not yet turned 65.
+  period: 2025
+  input:
+    state_code: WA
+    age: 64.5
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 335
+
+- name: Childless ITIN filer aged 64.5 qualifies
+  period: 2025
+  input:
+    state_code: WA
+    age: 64.5
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 335
+
+- name: Childless SSN filer aged 65 is above the age limit
+  period: 2025
+  input:
+    state_code: WA
+    age: 65
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Age expansion excludes a childless 20-year-old who can be claimed elsewhere
+  period: 2029
+  input:
+    state_code: WA
+    age: 20
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    claimable_as_dependent_on_another_return: true
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 0
+    wa_working_families_tax_credit_age_expansion_eligible: false
+
+- name: Age expansion covers a childless 20-year-old who cannot be claimed elsewhere
+  period: 2029
+  input:
+    state_code: WA
+    age: 20
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    claimable_as_dependent_on_another_return: false
+    filing_status: SINGLE
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    # The phase-out starts at $3,816 x 12 - $2,500 = $43,292, well above
+    # $4,000 in wages. The indexed maximum is $335 x 190.659518 / 173.093417
+    # = $369.00, which rounds to $370 to the nearest $5.
+    wa_working_families_tax_credit: 370
+    wa_working_families_tax_credit_age_expansion_eligible: true
+
+- name: A 20-year-old who can be claimed elsewhere qualifies with an SSN child
+  period: 2029
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 4_000
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      child:
+        age: 1
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    # The one-child maximum is $660 x 190.659518 / 173.093417 = $726.98,
+    # rounded to the nearest $5.
+    wa_working_families_tax_credit: 725
+    wa_working_families_tax_credit_age_expansion_eligible: true
+
+- name: A 20-year-old who cannot be claimed elsewhere qualifies with an SSN child
+  period: 2029
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 4_000
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: false
+      child:
+        age: 1
+        has_tin: true
+        ssn_card_type: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    spm_units:
+      spm_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: WA
+  output:
+    wa_working_families_tax_credit: 725
+    wa_working_families_tax_credit_age_expansion_eligible: true
