@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
+    ssi_gross_unearned_sources,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.long_term_care.financial._entered_ssi_unearned_income import (
+    annualized_ltss_unearned_source,
+    sources_added_to_entered_ssi_unearned_income,
+)
 
 
 class medicaid_ltss_assistance_unit_size(Variable):
@@ -419,7 +426,7 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                 & _var_is_unmodified_baseline("medicaid_ltss_gross_unearned_income")
             )
             if np.any(_used_ann_u):
-                _u_sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+                _u_sources = ssi_gross_unearned_sources(parameters, year)
                 _raw_u_sum = np.zeros_like(_g_u, dtype=np.float64)
                 for _src in _u_sources:
                     _v = (
@@ -438,6 +445,22 @@ def _compute_ltss_assistance_unit_size(person, period, parameters):
                     _raw_u_sum = _raw_u_sum + np.maximum(_v, 0.0)
                 _ssi_u_ov = not _var_is_unmod_for_period("ssi_unearned_income", year)
                 _ssi_u_val = _recover_cents_local(person("ssi_unearned_income", year))
+                # An entered ssi_unearned_income leaves out the sources SSI
+                # excludes, so they are added to it as they are summed by source.
+                _ssi_u_added = sources_added_to_entered_ssi_unearned_income(
+                    person, year, parameters
+                )
+                if _ssi_u_added:
+                    _ssi_u_val = np.maximum(_ssi_u_val, 0.0)
+                    for _src in _ssi_u_added:
+                        added = annualized_ltss_unearned_source(
+                            person,
+                            period,
+                            _src,
+                            _exact_annual_64_local(_src),
+                            _recover_cents_local,
+                        )
+                        _ssi_u_val = _ssi_u_val + added
                 _ann_g_u = np.maximum(
                     (_ssi_u_val if _ssi_u_ov else _raw_u_sum) / float(MONTHS_IN_YEAR),
                     0.0,

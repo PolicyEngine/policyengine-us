@@ -24,3 +24,43 @@
     state_code: MA
   output:
     ma_eaedc_countable_earned_income: 0 
+
+# 106 CMR 704.275(B)(3): the dependent care deduction is not applied to income
+# from a renter, roomer, or boarder. It reduces only other earned income after
+# the $200 work expense deduction, the $30 disregard and, in months 1-4, the
+# one-third disregard.
+
+- name: Case 4, roomer income only, the dependent care deduction does not apply.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    roomer_income: 9_600
+    ma_eaedc_dependent_care_deduction_person: 600
+    state_code: MA
+  output:
+    # Net roomer income: $800 x 75% = $600 a month.
+    # $600 - $200 - $30 = $370.
+    # Months 1-4: $370 x (1 - 0.33) = $247.90; $247.90 x 4 = $991.60.
+    # Months 5-12: $370 x 8 = $2,960.
+    # No other earned income, so the $50 a month deduction does not apply.
+    # $991.60 + $2,960 = $3,951.60.
+    ma_eaedc_countable_earned_income: 3_951.6
+
+- name: Case 5, wages and roomer income, the dependent care deduction is limited to the wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    employment_income_before_lsr: 6_000
+    roomer_income: 9_600
+    ma_eaedc_dependent_care_deduction_person: 2_400
+    state_code: MA
+  output:
+    # Gross earned income: $500 + $600 = $1,100 a month.
+    # $1,100 - $200 - $30 = $870.
+    # Months 1-4: $870 x 0.67 = $582.90. Wages after the same steps:
+    # ($500 - $200 - $30) x 0.67 = $180.90, so $180.90 of the $200 deduction
+    # applies: $582.90 - $180.90 = $402; $402 x 4 = $1,608.
+    # Months 5-12: wages after the same steps are $270, so all $200 applies:
+    # $870 - $200 = $670; $670 x 8 = $5,360.
+    # $1,608 + $5,360 = $6,968.
+    ma_eaedc_countable_earned_income: 6_968

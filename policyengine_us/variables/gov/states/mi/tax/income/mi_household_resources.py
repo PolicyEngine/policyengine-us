@@ -123,10 +123,11 @@ class mi_household_resources(Variable):
         )
 
         # Line 30: "Enter total adjustments from your U.S. Form 1040,
-        # Schedule 1." These are the Schedule 1 Part II adjustments, counted
-        # while the federal above-the-line list deducts them, so a reform that
-        # drops one federally drops it here too. The rest of the federal list
-        # is not on line 30:
+        # Schedule 1." For adjustments modeled federally, a reform that
+        # drops one from the federal deduction list drops it here too.
+        # The MI-1040CR instructions also include the qualifying Schedule 1
+        # line 14 moving expense deduction, supplied as a Michigan input.
+        # The rest of the federal list is not on line 30:
         # - loss_ald holds business, rental and capital losses, which are
         #   income items netted and floored on lines 16, 17 and 19 above;
         # - us_bonds_for_higher_ed, qualified_adoption_assistance_expense,
@@ -149,6 +150,7 @@ class mi_household_resources(Variable):
             deduction
             for deduction in p.household_resources_adjustments
             if deduction in ald.deductions
+            or deduction == "mi_qualifying_moving_expense_adjustment"
         ]
         adjustments = tax_unit_non_dep_add(tax_unit, period, deductions)
         # Line 31: "insurance premiums you paid for yourself and your

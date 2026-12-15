@@ -29,7 +29,7 @@ class self_employed_health_insurance_premiums(Variable):
     definition_period = YEAR
     defined_for = "is_self_employed"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/162#l",
+        "https://uscode.house.gov/us/usc/t26/s162/#l",
         "https://www.irs.gov/pub/irs-prior/f7206--2025.pdf#page=1",  # Line 1
         # Plans established under a partnership or an S corporation
         "https://www.irs.gov/pub/irs-prior/i7206--2025.pdf#page=1",

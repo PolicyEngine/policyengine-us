@@ -1,8 +1,8 @@
 # Unit tests for Oklahoma TANF income eligibility
-# OAC 340:10-3-27: Gross income limit = 185% of State Standard of Need
-# https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-27
+# OAC 340:10-3-27: Gross income must be below 185% of the State Standard of Need.
+# https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2025-perms/25-10%20circ.pdf#page=27
 
-- name: Family of 3 - income below 185% limit
+- name: Family of 3 - gross income passes but applicant net income fails
   period: 2024-01
   input:
     people:
@@ -23,9 +23,10 @@
   output:
     # Family size: 3
     # Need standard: $645
-    # Gross income limit: $645 * 1.85 = $1,193
-    # Monthly gross income: $1,000 < $1,193
-    ok_tanf_income_eligible: true
+    # Gross income limit: $645 * 1.85 = $1,193.25
+    # Monthly gross income: $1,000 < $1,193.25
+    # Countable income: ($1,000 - $120) * 0.50 = $440, above $292.
+    ok_tanf_income_eligible: false
 
 - name: Family of 3 - income above 185% limit
   period: 2024-01
@@ -48,17 +49,17 @@
   output:
     # Family size: 3
     # Need standard: $645
-    # Gross income limit: $645 * 1.85 = $1,193
-    # Monthly gross income: $1,300 > $1,193
+    # Gross income limit: $645 * 1.85 = $1,193.25
+    # Monthly gross income: $1,300 > $1,193.25
     ok_tanf_income_eligible: false
 
-- name: Family of 2 - at exact limit
+- name: Family of 2 - applicant net income fails just below the gross limit
   period: 2024-01
   input:
     people:
       adult:
         age: 30
-        employment_income_before_lsr: 11_076  # $923/month (exact limit)
+        employment_income_before_lsr: 11_076  # $923/month
       child:
         age: 5
     spm_units:
@@ -71,9 +72,10 @@
   output:
     # Family size: 2
     # Need standard: $499
-    # Gross income limit: $499 * 1.85 = $923
-    # Monthly gross income: $923 = $923
-    ok_tanf_income_eligible: true
+    # Gross income limit: $499 * 1.85 = $923.15
+    # Monthly gross income: $923 < $923.15
+    # Countable income: ($923 - $120) * 0.50 = $401.50, above $225.
+    ok_tanf_income_eligible: false
 
 - name: Family of 1 - no income
   period: 2024-01
@@ -92,6 +94,358 @@
   output:
     # Family size: 1
     # Need standard: $398
-    # Gross income limit: $398 * 1.85 = $736
-    # Monthly gross income: $0 < $736
+    # Gross income limit: $398 * 1.85 = $736.30
+    # Monthly gross income: $0 < $736.30
     ok_tanf_income_eligible: true
+
+- name: Applicant at the payment standard is ineligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 60}
+        taxable_pension_income: {2026: 2_700}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # $2,700 / 12 = $225, equal to the standard for two people.
+    # The applicant fails the test and the grant is $225 - $225 = $0.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Enrolled family at the payment standard remains eligible
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 60}
+        taxable_pension_income: {2026: 2_700}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: OK}
+  output:
+    # $2,700 / 12 = $225. The enrolled family passes the gross test.
+    # The grant is $225 - $225 = $0.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: true
+    ok_tanf_eligible: true
+    ok_tanf: 0
+
+- name: Applicant at the payment standard in the month of the amendment
+  period: 2025-09
+  input:
+    people:
+      parent:
+        age: {2025: 60}
+        taxable_pension_income: {2025: 2_700}
+      child:
+        age: {2025: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: OK}
+  output:
+    # $2,700 / 12 = $225 and the grant is $225 - $225 = $0.
+    # The applicant fails because the denial rule already applied in September.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Applicant at the payment standard after the rule was renumbered
+  period: 2025-10
+  input:
+    people:
+      parent:
+        age: {2025: 60}
+        taxable_pension_income: {2025: 2_700}
+      child:
+        age: {2025: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2025: OK}
+  output:
+    # $2,700 / 12 = $225, equal to the standard for two people.
+    # The applicant fails the test and the grant is $225 - $225 = $0.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Gross test before the earned income disregard cap begins
+  period: 2015-01
+  input:
+    state_code: {2015: OK}
+    spm_unit_size: {2015: 2}
+    tanf_gross_earned_income: 0
+    tanf_gross_unearned_income: 0
+  output:
+    # $0 gross income is below $499 x 1.85 for a family of two.
+    ok_tanf_income_eligible: true
+
+- name: Applicant at the payment standard in December 2023
+  period: 2023-12
+  input:
+    people:
+      parent: {age: {2023: 60}, taxable_pension_income: {2023: 2_700}}
+      child: {age: {2023: 8}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2023: OK}}
+  output:
+    # $2,700 / 12 = $225, which meets the Schedule IX-A standard of $225.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: Applicant at the payment standard before the December 2023 State Plan
+  period: 2023-11
+  input:
+    # Use calendar-year inputs for annual variables in a non-January case.
+    people:
+      parent: {age: {2023: 60}, taxable_pension_income: {2023: 2_700}}
+      child: {age: {2023: 8}}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: {2023: OK}}
+  output:
+    # $2,700 / 12 = $225, below $499 x 1.85 = $923.15 but equal to the
+    # IX-A payment standard of $225. Former OAC 340:10-3-26(7) denies the
+    # application at equality, and the grant is $0.
+    ok_tanf_countable_income: 225
+    ok_tanf_payment_standard: 225
+    ok_tanf_income_eligible: false
+    ok_tanf_eligible: false
+    ok_tanf: 0
+
+- name: October 2015 is the first full modeled month of the applicant test
+  period: 2015-10
+  input:
+    people:
+      parent: {age: {2015: 60}, taxable_pension_income: {2015: 2_700}}
+      child: {age: {2015: 8}}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: {"2015-09": false, "2015-10": false}
+    households:
+      home: {members: [parent, child], state_code: {2015: OK}}
+  output:
+    # $2,700 / 12 = $225 in both months, equal to the two-person IX-A
+    # payment standard. $225 < $499 × 1.85 = $923.15 in both months.
+    # The modeled applicant net-income test first applies in October.
+    ok_tanf_countable_income: {"2015-09": 225, "2015-10": 225}
+    ok_tanf_payment_standard: {"2015-09": 225, "2015-10": 225}
+    ok_tanf_income_eligible: {"2015-09": true, "2015-10": false}
+
+- name: Child-only applicant at the Schedule IX-B payment standard
+  period: 2026-01
+  input:
+    people:
+      child1: {age: 10, survivor_benefits: 2_460}
+      child2: {age: 8}
+      caregiver: {age: 67}
+    spm_units:
+      family: {members: [child1, child2], is_tanf_enrolled: false}
+      nonapplicant: {members: [caregiver]}
+    households:
+      home: {members: [child1, child2, caregiver], state_code: OK}
+  output:
+    spm_units:
+      family:
+        # $2,460 / 12 = $205, the two-child standard, so the net test fails.
+        ok_tanf_countable_income: 205
+        ok_tanf_payment_standard: 205
+        ok_tanf_income_eligible: false
+        ok_tanf_eligible: false
+        ok_tanf: 0
+
+- name: Exclude a parent receiving SSP and the parent's income
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, taxable_pension_income: 3_600, ok_ssp: 40}
+      child1: {age: 10}
+      child2: {age: 8}
+    spm_units:
+      family: {members: [parent, child1, child2], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child1, child2], state_code: OK}
+  output:
+    # Exclude the parent's $3,600 / 12 = $300. The two children have $0
+    # income and receive the full Schedule IX-B grant of $205 - $0 = $205.
+    ok_tanf_countable_income: 0
+    ok_tanf_payment_standard: 205
+    ok_tanf_income_eligible: true
+    ok_tanf_eligible: true
+    ok_tanf: 205
+
+- name: Excluded SSP parent's wages stay out of the gross and earned income tests
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 67, tanf_gross_earned_income: 2_100, ok_ssp: 20}
+      child1: {age: 10}
+      child2: {age: 8}
+    spm_units:
+      family: {members: [parent, child1, child2], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child1, child2], state_code: OK}
+  output:
+    # Exclude all $2,100 of the parent's wages. The children have $0
+    # gross and countable earned income, so they pass both tests.
+    ok_tanf_eid_eligible: true
+    ok_tanf_countable_earned_income: 0
+    ok_tanf_income_eligible: true
+    ok_tanf: 205
+
+- name: Applicant passes the gross test at the published two-person limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 60, tanf_gross_earned_income: 923}
+      child: {age: 8}
+    spm_units: &gross_test_spm_units
+      family: {members: [parent, child], is_tanf_enrolled: false, ok_tanf_countable_income: 200}
+    households: &gross_test_households
+      home: {members: [parent, child], state_code: OK}
+  output:
+    # $923 < $499 × 1.85 = $923.15, and $200 < $225.
+    ok_tanf_income_eligible: true
+
+- name: Applicant above the gross limit fails even when the net test passes
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 60, tanf_gross_earned_income: 924}
+      child: {age: 8}
+    spm_units: *gross_test_spm_units
+    households: *gross_test_households
+  output:
+    # $924 > $499 × 1.85 = $923.15, even though $200 < $225.
+    ok_tanf_income_eligible: false
+
+- name: Applicant gross cents below the exact Schedule IX-A cutoff
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 60, tanf_gross_earned_income: 923.10}
+      child: {age: 8}
+    spm_units: *gross_test_spm_units
+    households: *gross_test_households
+  output:
+    # $923.10 < $499 × 1.85 = $923.15, and $200 < $225.
+    ok_tanf_income_eligible: true
+
+- name: Applicant at 185 percent of the three-person Schedule IX-A need
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 60, tanf_gross_earned_income: 1_193.25}
+      child1: {age: 10}
+      child2: {age: 8}
+    spm_units:
+      family: {members: [parent, child1, child2], is_tanf_enrolled: false, ok_tanf_countable_income: 200}
+    households:
+      home: {members: [parent, child1, child2], state_code: OK}
+  output:
+    # $1,193.25 = $645 × 1.85, so the gross test fails even though $200 < $292.
+    ok_tanf_income_eligible: false
+
+- name: Two children fail the Schedule IX-B gross test and pass the net test
+  period: 2026-01
+  input:
+    people:
+      child1: {age: 10, tanf_gross_unearned_income: 800}
+      child2: {age: 8}
+    spm_units:
+      family: {members: [child1, child2], is_tanf_enrolled: false, ok_tanf_countable_income: 100}
+    households:
+      home: {members: [child1, child2], state_code: OK}
+  output:
+    # $800 > $380 × 1.85 = $703, even though $100 < $205.
+    ok_tanf_income_eligible: false
+
+- name: July 2023 Schedule IX-B need standard changes the gross limit
+  period: 2023-07
+  input:
+    people:
+      child1:
+        age: {2023: 10}
+        tanf_gross_unearned_income: {"2023-06": 800, "2023-07": 800}
+      child2: {age: {2023: 8}}
+    spm_units:
+      family:
+        members: [child1, child2]
+        is_tanf_enrolled: {"2023-06": false, "2023-07": false}
+        ok_tanf_countable_income: {"2023-06": 100, "2023-07": 100}
+    households:
+      home: {members: [child1, child2], state_code: {2023: OK}}
+  output:
+    # June: $800 < $499 × 1.85 = $923.15 and $100 < $225.
+    # July: $800 > $380 × 1.85 = $703, even though $100 < $205.
+    ok_tanf_income_eligible: {"2023-06": true, "2023-07": false}
+
+- name: Four children above the printed gross figure pass below 185 percent of need
+  period: 2026-01
+  input:
+    people:
+      child1: {age: 10, tanf_gross_unearned_income: 1_275}
+      child2: {age: 8}
+      child3: {age: 6}
+      child4: {age: 4}
+    spm_units: &four_children_gross_units
+      family: {members: [child1, child2, child3, child4], is_tanf_enrolled: false, ok_tanf_countable_income: 100}
+    households: &four_children_gross_households
+      home: {members: [child1, child2, child3, child4], state_code: OK}
+  output:
+    # $1,270 (printed) < $1,275 < $691 × 1.85 = $1,278.35, and $100 < $373.
+    ok_tanf_income_eligible: true
+
+- name: Four children at 185 percent of the Schedule IX-B need fail the gross test
+  period: 2026-01
+  input:
+    people:
+      child1: {age: 10, tanf_gross_unearned_income: 1_278.35}
+      child2: {age: 8}
+      child3: {age: 6}
+      child4: {age: 4}
+    spm_units: *four_children_gross_units
+    households: *four_children_gross_households
+  output:
+    # $1,278.35 = $691 × 1.85, so the gross test fails even though $100 < $373.
+    ok_tanf_income_eligible: false
