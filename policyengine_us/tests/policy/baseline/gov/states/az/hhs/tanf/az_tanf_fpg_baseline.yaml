@@ -108,43 +108,39 @@
     # 5 persons: $6,810 + 4*$2,380 = $16,330
     az_tanf_fpg_baseline: 16_330
 
-- name: Case 6, an Arizona unit computed alongside a Virgin Islands household.
+- name: Case 6, Arizona alongside Guam, Puerto Rico and the Virgin Islands.
   period: 2024
   input:
     people:
-      person1:
-        age: 30
-      person2:
-        age: 30
+      person1: {age: 30}
+      person2: {age: 30}
+      person3: {age: 30}
+      person4: {age: 30}
     tax_units:
-      tax_unit1:
-        members: [person1]
-      tax_unit2:
-        members: [person2]
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+      tax_unit4: {members: [person4]}
     families:
-      family1:
-        members: [person1]
-      family2:
-        members: [person2]
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+      family3: {members: [person3]}
+      family4: {members: [person4]}
     marital_units:
-      marital_unit1:
-        members: [person1]
-      marital_unit2:
-        members: [person2]
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
     spm_units:
-      spm_unit1:
-        members: [person1]
-      spm_unit2:
-        members: [person2]
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+      spm_unit3: {members: [person3]}
+      spm_unit4: {members: [person4]}
     households:
-      household1:
-        members: [person1]
-        state_code: AZ
-      household2:
-        members: [person2]
-        state_code: VI
+      household1: {members: [person1], state_code: AZ}
+      household2: {members: [person2], state_code: GU}
+      household3: {members: [person3], state_code: PR}
+      household4: {members: [person4], state_code: VI}
   output:
-    # The Virgin Islands group has no 1992 guideline. The Arizona unit keeps
-    # the contiguous states amount for 1 person, $6,810; the variable is not
-    # defined for the other unit.
-    az_tanf_fpg_baseline: [6_810, 0]
+    # The 1992 lookup runs for all four units. Only Arizona gets a baseline.
+    az_tanf_fpg_baseline: [6_810, 0, 0, 0]
