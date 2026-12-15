@@ -303,3 +303,36 @@
     # (pooling against the 1,725 summed caps would instead pay the full
     # 1,200). 1,095 - 160 = 935.
     ut_ccap: 935
+
+- name: Approved special-needs care uses the licensed-center infant cap.
+  # Countable income is $72,000 / 12 - $100 - $100 = $5,800.
+  # October Table 4, p. 2: $5,800 <= $5,896 and group 16 copay is $366.
+  # State Plan p. 61 and Table 3 p. 1: min($12,000 / 12, $1,230)
+  # minus $366 = $634.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 72_000}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child:
+        age: {2026: 3}
+        ut_ccap_special_needs_approved: {2026-10: true, 2026-11: true}
+        ut_ccap_provider_type: {2026-10: LICENSED_CENTER, 2026-11: LICENSED_CENTER}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+        ut_ccap_enrolled: {2026-11: true}
+        ut_ccap_at_redetermination: {2026-11: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_countable_income: 5_800
+    ut_ccap_income_eligible: {2026-10: true, 2026-11: true}
+    ut_ccap_copay: 366
+    ut_ccap: {2026-10: 634, 2026-11: 634}

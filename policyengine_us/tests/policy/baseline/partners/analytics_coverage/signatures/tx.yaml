@@ -184,7 +184,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_733.37
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -266,7 +266,7 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -437,7 +437,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_733.37
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -519,7 +519,7 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -698,7 +698,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_733.37
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -772,7 +772,7 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -938,7 +938,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_733.37
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -1024,7 +1024,7 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1190,7 +1190,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_733.37
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -1276,7 +1276,7 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1447,7 +1447,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_733.37
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -1529,7 +1529,7 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1703,7 +1703,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 13734.22
+        aca_ptc: 13_733.37
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -1785,7 +1785,7 @@
         tx_fpp_benefit: 266.84
         tx_harris_rides_eligible: false
         was_in_foster_care: false
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
