@@ -37,11 +37,24 @@ class is_ssi_recipient_for_medicaid(Variable):
         receives_ssi = (person("ssi", period) > 0) | (
             add(person, period, ["receives_ssi"]) > 0
         )
+        # Section 1619 status is read month by month, so status in any month
+        # counts. A yearly read of a monthly yes/no input returns December
+        # alone.
+        section_1619a_only = person("is_ssi_disabled_only_under_section_1619a", period)
+        section_1619b = np.zeros(person.count, dtype=bool)
+        continued = np.zeros(person.count, dtype=bool)
+        for month in period.get_subperiods(MONTH):
+            in_section_1619b = person(
+                "medicaid_ltss_has_section_1619b_ssi_status", month
+            )
+            section_1619b = section_1619b | in_section_1619b
+            paid = (person("ssi", month) > 0) | person("receives_ssi", month)
+            in_section_1619 = in_section_1619b | (paid & section_1619a_only)
+            continued = continued | (
+                in_section_1619 & person("medicaid_eligible_before_section_1619", month)
+            )
         # 42 U.S.C. 1382h(b)(1) and 42 CFR 435.120(c): a person in section
         # 1619(b) status is considered to be receiving SSI for Medicaid.
-        section_1619b = (
-            add(person, period, ["medicaid_ltss_has_section_1619b_ssi_status"]) > 0
-        )
         ssi_state_covered = (
             (receives_ssi | section_1619b) & is_covered & covered_classification
         )
@@ -50,16 +63,6 @@ class is_ssi_recipient_for_medicaid(Variable):
         # 1619(b) status who was eligible for Medicaid in the month before
         # first qualifying under section 1619, even if they fail the state's
         # own criteria.
-        section_1619a_only = person("is_ssi_disabled_only_under_section_1619a", period)
-        continued = np.zeros(person.count, dtype=bool)
-        for month in period.get_subperiods(MONTH):
-            paid = (person("ssi", month) > 0) | person("receives_ssi", month)
-            in_section_1619 = person(
-                "medicaid_ltss_has_section_1619b_ssi_status", month
-            ) | (paid & section_1619a_only)
-            continued = continued | (
-                in_section_1619 & person("medicaid_eligible_before_section_1619", month)
-            )
         section_209b_continued = (
             classified == classifications.SECTION_209B
         ) & continued
