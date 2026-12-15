@@ -27,7 +27,7 @@ from test_child_care_subsidy_needs_care import STATES
 
 hypothesis = pytest.importorskip("hypothesis")
 st = pytest.importorskip("hypothesis.strategies")
-given, settings = hypothesis.given, hypothesis.settings
+example, given, settings = hypothesis.example, hypothesis.given, hypothesis.settings
 
 YEAR = 2026
 TOLERANCE = 0.01
@@ -153,6 +153,30 @@ def per_unit(simulation, variable, units):
     return result
 
 
+def pinned(*members):
+    """A family whose members have these ages and needs."""
+    return {
+        "members": [
+            {"age": age, "needs": set(needs), "own_tax_unit": False}
+            for age, needs in members
+        ],
+        "bill": 9_600,
+        "subsidy": 2_000,
+    }
+
+
+COURT = ("is_under_court_supervision",)
+
+
+# Random draws rarely reach these, and each one exercises a separate rule.
+@example(
+    [
+        pinned((18, COURT)),
+        pinned((18, COURT), (18, ["is_disabled"])),
+        pinned((18, ["is_incapable_of_self_care"]), (8, [])),
+        pinned((18, ["has_developmental_delay"]), (18, [])),
+    ]
+)
 @settings(max_examples=20, deadline=None, derandomize=True)
 @given(st.lists(family, min_size=1, max_size=5))
 def test_the_bill_goes_to_the_members_it_pays_for(units):
