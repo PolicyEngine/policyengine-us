@@ -81,3 +81,36 @@
     ga_tanf_deemed_income: 0
     ga_tanf_ineligible_member_allocation: 0
     ga_tanf: 0
+
+- name: Case 5, the unborn child stays in the ineligible mother's needs after leaving the assistance unit.
+  period: 2025
+  input:
+    people:
+      person1: {age: 48, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 21
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 7_200
+      person3: {age: 3, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    ga_tanf_unborn_children_in_unit:
+      2025-01: 1
+      2025-02: 0
+    # Section 1626 still allows $356 for the mother and unborn child.
+    ga_tanf_responsibility_budget_balance:
+      2025-01: -6  # $600 - $250 - $356
+      2025-02: -6
+    ga_tanf_deemed_income:
+      2025-01: 0
+      2025-02: 0
