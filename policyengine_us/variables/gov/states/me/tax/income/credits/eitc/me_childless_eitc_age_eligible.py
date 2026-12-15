@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import has_eitc_qualifying_child
 
 
 class me_childless_eitc_age_eligible(Variable):
@@ -13,7 +14,6 @@ class me_childless_eitc_age_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
-        # American Rescue Plan Act § 9621.
         "https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150",
     )
     defined_for = StateCode.ME
@@ -28,8 +28,7 @@ class me_childless_eitc_age_eligible(Variable):
         p = parameters(period).gov.states.me.tax.income.credits.eitc
 
         person = tax_unit.members
-        # From 2021, § 5219-S(7) counts an ITIN child for a federal filer.
-        no_qualifying_children = tax_unit("me_eitc_child_count", period) == 0
+        no_qualifying_children = ~has_eitc_qualifying_child(tax_unit, period)
 
         age = person("age", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)

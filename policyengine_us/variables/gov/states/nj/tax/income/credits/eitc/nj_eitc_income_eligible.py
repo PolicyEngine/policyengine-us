@@ -40,7 +40,8 @@ class nj_eitc_income_eligible(Variable):
 
         # The childless table phases out using the greater of earnings and
         # AGI. Its last $50 band is shortened at the IRS income limit.
-        # Evaluate the band midpoint to test for at least $1 after rounding.
+        # Evaluate the band midpoint to test for at least $1 after rounding
+        # (IRS Publication 596, EIC Table).
         income = max_(
             tax_unit("adjusted_gross_income", period),
             tax_unit("eitc_earned_income", period),

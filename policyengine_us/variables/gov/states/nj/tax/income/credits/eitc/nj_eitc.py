@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import eitc_filing_requirement_met
 
 
 class nj_eitc(Variable):
@@ -28,8 +29,8 @@ class nj_eitc(Variable):
         )
 
         # Section 1a(1) bases the match on the amount that would be allowed.
-        # A paid amount can be supplied as an input. If none is paid, compute
-        # the allowable amount on the same schedule before federal take-up.
+        # For a claimant with a supplied federal credit of zero, compute
+        # the allowable amount on the federal schedule.
         phased_in = tax_unit("eitc_phased_in", period)
         maximum = tax_unit("eitc_maximum", period)
         reduction = tax_unit("eitc_reduction", period)
@@ -49,4 +50,10 @@ class nj_eitc(Variable):
             [regular_amount, p_fed.max.calc(0)],
             default=0,
         )
-        return federal_amount * p.match
+        # A household that does not take up the federal EITC does not
+        # claim New Jersey's either. Both routes also require the same
+        # filing condition as the federal EITC.
+        claims = tax_unit("takes_up_eitc", period) & eitc_filing_requirement_met(
+            tax_unit, period
+        )
+        return federal_amount * p.match * claims

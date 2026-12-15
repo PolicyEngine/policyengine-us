@@ -19,6 +19,17 @@ def eitc_filing_requirement_met(tax_unit, period):
     return is_required | files_voluntarily | would_file_for_credits
 
 
+def has_eitc_qualifying_child(tax_unit, period):
+    """Check IRC 32(c)(3)(A) before the identification test in 32(c)(3)(D).
+
+    A positive count supplied directly also establishes a qualifying child.
+    A zero count can mean that every qualifying child lacks identification.
+    """
+    return (tax_unit("eitc_child_count", period) > 0) | tax_unit.any(
+        tax_unit.members("is_eitc_qualifying_child", period)
+    )
+
+
 def eitc_section_911_eligible(tax_unit, period):
     """26 U.S.C. 32(c)(1)(C): no EITC for anyone claiming section 911 benefits.
 
@@ -131,12 +142,12 @@ def pro_forma_federal_eitc(federal, period, branch_name, eligible):
     federal credit for filers the federal age floor excludes. Evaluating the
     final eitc formula, with eitc_eligible set to the pro forma's own
     eligibility, carries through any reform of that formula, such as the
-    individual EITC's AGI limit or a reform that neutralizes eitc. Maryland
-    includes the federal marital test in `eligible`. Maine's age expansion
-    omits it. Both pro formas set takes_up_eitc and would_file_taxes_voluntarily
-    to true. The tax units returned by federal_eitc_tax_unit already reflect
-    any 32(m) waiver, including Maine's filing condition. The branch keeps
-    their AGI and behavioral responses.
+    individual EITC's AGI limit or a reform that neutralizes eitc. Both
+    states include the federal marital test and section 911 bar in
+    `eligible`, and both pro formas set takes_up_eitc and
+    would_file_taxes_voluntarily to true. The tax units returned by
+    federal_eitc_tax_unit already reflect any 32(m) waiver, including Maine's
+    filing condition. The branch keeps their AGI and behavioral responses.
     """
 
     branch = get_branch_for_period(federal.simulation, branch_name, period)

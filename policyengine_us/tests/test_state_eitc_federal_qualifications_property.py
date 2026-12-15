@@ -1,6 +1,7 @@
 """Hypothesis checks for state EITCs that recompute or replace the federal credit.
 
-The invariants and helpers are in test_state_eitc_federal_qualifications.py.
+The shared check in test_state_eitc_federal_qualifications.py applies the
+filing and take-up conditions to both New Jersey routes in each draw.
 Hypothesis is a dev extra, so this module skips without it.
 """
 

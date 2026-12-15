@@ -949,7 +949,7 @@
 # income tax credit due to age requirements" who meets "all qualifications,
 # except for the minimum or maximum age". 2025 childless figures: maximum
 # $649, phase-in 7.65%, phase-out from $10,620 at 7.65% (Rev. Proc. 2024-40).
-- name: New Jersey matches the allowable federal EITC when a filer omits it from the federal return
+- name: New Jersey matches the allowable EITC for a claimant who files with a supplied federal EITC of zero
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -961,7 +961,8 @@
       tax_unit:
         members: [person1]
         would_file_taxes_voluntarily: true
-        takes_up_eitc: false
+        takes_up_eitc: true
+        eitc: 0
     households:
       household:
         members: [person1]
@@ -1290,3 +1291,311 @@
     eitc: 765
     nj_childless_eitc_age_eligible: false
     nj_eitc: 306
+
+- name: NJ regular match requires federal take-up
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 40
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: false
+  output:
+    eitc: 0
+    nj_eitc: 0
+
+- name: NJ regular match for a claimant filing voluntarily
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 40
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 382.5
+    nj_eitc: 153
+
+- name: NJ match with a qualifying child requires federal take-up
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 5_000
+      child:
+        age: 5
+    tax_units:
+      unit:
+        members: [head, child]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: false
+    households:
+      household:
+        members: [head, child]
+        state_code: NJ
+  output:
+    eitc: 0
+    nj_eitc: 0
+
+- name: NJ match with a qualifying child for a claimant filing voluntarily
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 5_000
+      child:
+        age: 5
+    tax_units:
+      unit:
+        members: [head, child]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household:
+        members: [head, child]
+        state_code: NJ
+  output:
+    eitc: 1_700
+    nj_eitc: 680
+
+- name: NJ age expansion requires federal take-up
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 20
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: false
+  output:
+    eitc: 0
+    nj_eitc: 0
+
+- name: NJ age expansion for a claimant filing voluntarily
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 20
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 0
+    nj_eitc: 259.6
+
+- name: NJ regular match requires federal filing even with take-up
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 40
+    employment_income: 5_000
+    takes_up_eitc: true
+    tax_unit_is_required_to_file: false
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    eitc: 0
+    nj_eitc: 0
+
+- name: NJ age expansion requires federal filing even with take-up
+  # takes_up_eitc and the federal filing condition gate both routes of N.J.S.A. 54A:4-7a.
+  period: 2025
+  input:
+    state_code: NJ
+    age: 20
+    employment_income: 5_000
+    takes_up_eitc: true
+    tax_unit_is_required_to_file: false
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    eitc: 0
+    nj_eitc: 0
+
+- name: NJ at age 20 with partially excluded unemployment compensation
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  # The $10,200 unemployment exclusion leaves $13,000 of AGI.
+  period: 2020
+  input:
+    state_code: NJ
+    age: 20
+    employment_income: 1_000
+    unemployment_compensation: 22_200
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    nj_eitc: 0
+
+- name: NJ at age 21 with partially excluded unemployment compensation
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  # The $10,200 unemployment exclusion leaves $13,000 of AGI.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 21
+    employment_income: 1_000
+    unemployment_compensation: 22_200
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    nj_eitc: 215.2
+
+- name: NJ at age 20 falls outside both routes
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  input:
+    state_code: NJ
+    age: 20
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: NJ at age 21 meets the minimum-age exception
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 21
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 215.2
+
+- name: NJ at age 24 meets the minimum-age exception
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 24
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 215.2
+
+- name: NJ at age 25 uses the regular match
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 25
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 382.5
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 153
+
+- name: NJ at age 64 uses the regular match
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 64
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 382.5
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 153
+
+- name: NJ at age 65 falls outside both routes
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  input:
+    state_code: NJ
+    age: 65
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: NJ at age 66 falls outside both routes
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  input:
+    state_code: NJ
+    age: 66
+    employment_income: 5_000
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: false
+    nj_eitc: 0
+
+- name: NJ joint filers aged 22 and 66 meet the minimum-age exception
+  # P.L. 2020, c.98 §1a(4) waives only the minimum age (NJ-1040 line 58).
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 22
+        employment_income: 5_000
+      spouse:
+        age: 66
+    tax_units:
+      unit:
+        members: [head, spouse]
+        would_file_taxes_voluntarily: true
+        takes_up_eitc: true
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NJ
+  output:
+    eitc: 0
+    nj_childless_eitc_age_eligible: true
+    nj_eitc: 215.2
+
+- name: Form 2555 line 43 alone bars the federal and NJ credits for a parent
+  # IRC 32(c)(1)(C) bars anyone claiming section 911 benefits.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 5_000
+      child:
+        age: 5
+    tax_units:
+      unit:
+        members: [head, child]
+        foreign_earned_income_exclusion_gross: 1_000
+    households:
+      household:
+        members: [head, child]
+        state_code: NJ
+  output:
+    eitc: 0
+    nj_eitc: 0

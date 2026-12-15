@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import (
     eitc_section_911_eligible,
     federal_eitc_tax_unit,
+    has_eitc_qualifying_child,
     pro_forma_federal_eitc,
 )
 
@@ -34,15 +35,17 @@ class federal_eitc_without_age_minimum(Variable):
 
     def formula(tax_unit, period, parameters):
         # Md. Code Tax-Gen. § 10-704(c)(3)(i) waives the minimum age and
-        # § 32(m). Count children using the identification rules that apply
-        # to this return, including Maryland's waiver from 2020.
+        # § 32(m) for "an individual without a qualifying child". The waiver
+        # of § 32(m) starts in 2020.
         federal = federal_eitc_tax_unit(tax_unit, period)
         person = federal.members
-        has_child = federal("eitc_child_count", period) > 0
-        # Read the age parameter by path so state reforms can branch on it.
-        max_age = parameters.gov.irs.credits.eitc.eligibility.age.max(period)
+        has_child = has_eitc_qualifying_child(federal, period)
+        # Read by path so state reforms can branch on age limits.
+        eligibility = parameters.gov.irs.credits.eitc.eligibility
+        max_age = eligibility.age.max(period)
         is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
-        # A filer aged 64.5 has not attained age 65.
+        # The federal parameter is the oldest eligible age in completed years,
+        # so a filer aged 64.5 has not attained age 65.
         below_max_age = np.floor(person("age", period)) <= max_age
         # IRC § 32(c)(1)(A)(ii)(III) bars a childless filer if the filer or
         # either spouse can be claimed, subject to the filing exception.
@@ -53,14 +56,12 @@ class federal_eitc_without_age_minimum(Variable):
             federal.any(below_max_age & is_filer_or_spouse) & ~dependent_filer
         )
         demographic_eligible = has_child | childless_eligible
-        p = parameters(period).gov.irs.credits.eitc.eligibility
-        if p.qualifying_child_without_identification_bar:
-            # Former IRC 32(c)(1)(F) denied the credit if none of a filer's
-            # qualifying children met the remaining identification requirement.
-            has_qualifying_child = federal.any(
-                person("is_eitc_qualifying_child", period)
-            )
-            demographic_eligible &= has_child | ~has_qualifying_child
+        # Former IRC 32(c)(1)(F) barred a parent if no qualifying child
+        # could be counted. From 2021, identification affects only the
+        # amount under 32(c)(3)(D), and the parent faces no age test.
+        if eligibility.qualifying_child_without_identification_bar(period):
+            no_child_counted = federal("eitc_child_count", period) == 0
+            demographic_eligible &= ~(has_child & no_child_counted)
         # Instruction 18 requires an otherwise eligible filer. Both the
         # section 911 bar (§ 32(c)(1)(C)) and marital test (§ 32(d)) remain.
         eligible = (

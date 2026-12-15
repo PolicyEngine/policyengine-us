@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import has_eitc_qualifying_child
 
 
 class md_qualifies_for_unmarried_childless_eitc(Variable):
@@ -11,9 +12,7 @@ class md_qualifies_for_unmarried_childless_eitc(Variable):
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
-        # From 2020 a child with an ITIN or any Social Security number counts
-        # as a qualifying child (§ 10-704(c)(1)(i) and (c)(3)(i)2).
-        childless = tax_unit("md_eitc_child_count", period) == 0
+        childless = ~has_eitc_qualifying_child(tax_unit, period)
         # Law says "individual".
         # Tax form instructions clarify that this means single/head/surviving spouse.
         filing_status = tax_unit("filing_status", period)

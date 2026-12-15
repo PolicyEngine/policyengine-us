@@ -15,12 +15,12 @@ class me_pro_forma_childless_eitc(Variable):
         "Federal earned income credit computed for the 18-24 childless "
         "cohort Maine restores under 36 M.R.S. § 5219-S(5)-(6), ignoring the "
         "federal minimum-age floor. The other federal § 32 requirements "
-        "(earnings, phase-out, investment income, taxpayer identification, "
-        "the bar on section 911 claimants) still apply, as does any reform of "
-        "the federal credit. From 2021 an ITIN or an SSN issued by the federal "
+        "(marital status, earnings, phase-out, investment income, taxpayer "
+        "identification, the bar on section 911 claimants) still apply, as does "
+        "any reform of the federal credit. From 2021 an ITIN or an SSN issued by the federal "
         "return due date meets the identification requirement for a federal "
         "filer (§ 5219-S(7)). The pro forma uses AGI as filed and applies "
-        "no take-up, filing or separate-filer test of its own."
+        "no take-up or filing test of its own."
     )
     definition_period = YEAR
     reference = (
@@ -56,11 +56,14 @@ class me_pro_forma_childless_eitc(Variable):
         # § 5219-S(6) gives "eligible individual" "the same meaning as under
         # Section 32(c)(1) of the Code", and § 32(c)(1)(C) excludes an
         # individual who claims the benefits of section 911. The Maine
-        # worksheet keeps the federal Form 2555 stop.
+        # worksheet keeps the federal Form 2555 stop. IRC 32(d)(2)(B)
+        # requires a qualifying child for the separated spouse exception,
+        # which a childless filer cannot satisfy.
         eligible = (
             federal("eitc_investment_income_eligible", period)
             & federal("filer_meets_eitc_identification_requirements", period)
             & ~dependent_filer
             & eitc_section_911_eligible(federal, period)
+            & federal("eitc_marital_eligible", period)
         )
         return pro_forma_federal_eitc(federal, period, "me_pro_forma_eitc", eligible)

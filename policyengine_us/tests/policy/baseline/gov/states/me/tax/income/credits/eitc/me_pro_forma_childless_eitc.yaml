@@ -255,3 +255,35 @@
     # phased-in $382.50.
     me_pro_forma_childless_eitc: 237.43
     me_eitc: 118.715
+
+- name: Maine denies the childless credit to a separated specified student filing separately
+  # 36 M.R.S. 5219-S(5)-(6) retains IRC 32(d), whose exception requires a child.
+  period: 2021
+  input:
+    state_code: ME
+    age: 23
+    employment_income: 5_000
+    is_part_time_college_student: true
+    is_eitc_specified_student: true
+    is_separated: true
+    is_separated_under_decree: false
+    filing_status: SEPARATE
+  output:
+    eitc_marital_eligible: false
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0
+
+- name: Maine denies the childless credit to a separated 22-year-old filing separately
+  # 36 M.R.S. 5219-S(5)-(6) retains IRC 32(d), whose exception requires a child.
+  period: 2025
+  input:
+    state_code: ME
+    age: 22
+    employment_income: 5_000
+    is_separated: true
+    is_separated_under_decree: false
+    filing_status: SEPARATE
+  output:
+    eitc_marital_eligible: false
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.section_911 import elects_section_911_exclusion
+from policyengine_us.tools.state_eitc_helpers import has_eitc_qualifying_child
 
 
 class nj_childless_eitc_age_eligible(Variable):
@@ -8,12 +9,13 @@ class nj_childless_eitc_age_eligible(Variable):
     label = "New Jersey Eligible for EITC"
     documentation = (
         "Eligible for the New Jersey EITC as a filer without a qualifying child "
-        "who is at least 18, fails the federal age requirements, and meets the "
+        "who meets the state age limits, fails the federal age test, and meets the "
         "federal identification, investment income, adjusted gross income and "
         "section 911 requirements. nj_eitc also checks the earned income minimum."
     )
     definition_period = YEAR
     reference = (
+        "https://pub.njleg.state.nj.us/Bills/2020/PL20/98_.HTM",
         # P.L. 2021, c.130, section 1a(4): the filer "shall meet all
         # qualifications, except for the minimum or maximum age, for the
         # federal earned income tax credit".
@@ -36,9 +38,7 @@ class nj_childless_eitc_age_eligible(Variable):
         person = tax_unit.members
         # A qualifying child without an SSN is left out of the federal
         # amount, but can establish federal eligibility from 2021.
-        has_qualifying_child = tax_unit.any(person("is_eitc_qualifying_child", period))
-        child_count = tax_unit("eitc_child_count", period)
-        no_qualifying_children = (child_count == 0) & ~has_qualifying_child
+        no_qualifying_children = ~has_eitc_qualifying_child(tax_unit, period)
 
         p = parameters(period).gov.states.nj.tax.income.credits.eitc
 
@@ -47,7 +47,13 @@ class nj_childless_eitc_age_eligible(Variable):
         # a dependent (IRC 32(c)(1)(A)(ii)(II)).
         age = person("age", period)
         is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
-        age_eligible = (age >= p.eligibility.age.min) & is_filer_or_spouse
+        # P.L. 2020, c.98 waived only the federal minimum (ages 21-24).
+        # P.L. 2021, c.130 also waives the maximum from 2021.
+        age_eligible = (
+            is_filer_or_spouse
+            & (age >= p.eligibility.age.min)
+            & (np.floor(age) <= p.eligibility.age.max)
+        )
 
         # IRC 32(c)(1)(E) and 32(m): the filer and any spouse need a social
         # security number valid for the EITC. New Jersey waives only the age

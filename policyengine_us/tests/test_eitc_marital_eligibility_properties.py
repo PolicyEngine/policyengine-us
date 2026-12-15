@@ -269,8 +269,12 @@ def nj_units(rows, marital_eligible, period):
         "eitc_phased_in": phased_in,
         "eitc_reduction": reduction,
         "takes_up_eitc": takes_up.astype(bool),
+        "tax_unit_is_required_to_file": no_one,
+        "would_file_taxes_voluntarily": np.ones(len(rows), dtype=bool),
+        "would_file_if_eligible_for_refundable_credit": no_one,
         "eitc": allowable * eligible * takes_up,
         "foreign_earned_income_exclusion": zeros,
+        "foreign_earned_income_exclusion_gross": zeros,
         "section_911_excluded_income": zeros,
         **{variable: zeros for variable in SECTION_911_LEAF_INPUTS},
         # Each unit's only member files the return, and no other taxpayer can
@@ -328,6 +332,9 @@ def test_nj_eitc_marital_invariants(rows, marital):
     relaxed_rows = [("JOINT", *row[1:]) for row in rows]
     for year in (2021, 2025):
         actual = nj_eitc_for(rows, marital, year)
+        # Both New Jersey routes require take-up even when everyone files.
+        takes_up = np.asarray([row[-1] for row in rows])
+        assert np.all(actual[~takes_up] == 0)
         # P.L.2021, c.130 waives only the federal ages, so a unit that fails
         # 32(d) gets nothing through the match or the age fallback.
         assert np.all(actual[~marital] == 0)
