@@ -1,3 +1,10 @@
+## [2.230.2] - 2026-12-15
+
+### Fixed
+
+- California's October 2026 SNAP utility allowances: SUA $686, LUA $176 and telephone $21 (ACIN I-40-26).
+
+
 ## [2.230.1] - 2026-12-15
 
 ### Fixed
