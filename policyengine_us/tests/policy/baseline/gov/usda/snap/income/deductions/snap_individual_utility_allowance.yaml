@@ -647,6 +647,9 @@
   period: 2026-01
   input:
     state_code: [GA, GA, GA, GA, GA, GA, GA]
+    # Each adult works full time, so each stays a counted member and the
+    # actual bill counts at an expense share of 1.
+    weekly_hours_worked_before_lsr: [40, 40, 40, 40, 40, 40, 40]
     pre_subsidy_electricity_expense:
       2025: [600, 0, 0, 0, 0, 0, 0]
       2026: [600, 0, 0, 0, 0, 0, 0]
@@ -717,7 +720,20 @@
     snap:
       2026-01: 89
 
-- name: Georgia prorates the actual water bill paid by an excluded adult and retains the full limited standard.
+# The undocumented adult is excluded, so the SNAP unit is 2 of the 3 members
+# and that adult's income counted share is 2 / 3. No input names who pays a
+# bill, so actual shelter costs count at the per capita expense share:
+# 1 - (1 - 2 / 3) / 3 = 8 / 9.
+# January and February, individual allowance (the actual cost):
+#   Water 1,440 / 12 = 120 a month; 120 x 8 / 9 = 106.6667.
+#   Earnings 24,000 / 12 = 2,000, less the 20% earned income deduction (400)
+#   and the standard deduction for two (209): 1,391. Half of it is 695.50.
+#   Shelter: rent 10,800 / 12 = 900, 900 x 8 / 9 = 800; 800 + 106.6667 = 906.6667.
+#   Excess shelter: 906.6667 - 695.50 = 211.1667, under the 744 cap.
+#   Net income: 1,391 - 211.1667 = 1,179.83, rounded to 1,180.
+#   30% of 1,180 = 354. Maximum allotment for two: 546 - 354 = 192.
+# March, limited allowance (set as an input): the 358 standard is not prorated.
+- name: Georgia prorates the actual water bill per capita for an excluded adult and retains the full limited standard.
   period: 2026
   input:
     people:
@@ -728,10 +744,6 @@
       noncitizen:
         age: 36
         immigration_status: UNDOCUMENTED
-        ga_snap_actual_utility_payer_share:
-          2026-01: 1
-          2026-02: 0
-          2026-03: 1
       child: {age: 4}
     tax_units:
       unit: {members: [citizen, noncitizen, child]}
@@ -747,17 +759,19 @@
       home: {members: [citizen, noncitizen, child], state_code: GA}
   output:
     snap_utility_allowance:
-      2026-01: 80
-      2026-02: 120
+      2026-01: 106.6667
+      2026-02: 106.6667
       2026-03: 358
     snap:
-      2026-01: 183
-      2026-02: 195
+      2026-01: 192
+      2026-02: 192
 
 - name: Georgia keeps the certification's bill average until an interim shelter review.
   period: 2026-03
   input:
     state_code: {2025: GA, 2026: GA}
+    # A full-time worker stays a counted member: expense share 1.
+    weekly_hours_worked_before_lsr: {2026: 40}
     water_expense: {2025: 1200, 2026: 2400}
     ga_snap_verified_utility_bill:
       2026-01: 220
@@ -775,6 +789,8 @@
   period: 2026-03
   input:
     state_code: {2025: [GA, GA, GA], 2026: [GA, GA, GA]}
+    # Full-time workers stay counted members: expense share 1.
+    weekly_hours_worked_before_lsr: {2026: [40, 40, 40]}
     water_expense: {2025: [1200, 1200, 1200]}
     snap_last_certification_date: [2026-01-13, 2026-03-02, 2026-03-10]
     ga_snap_verified_utility_bill:
@@ -783,6 +799,10 @@
       2026-02: [false, true, false]
   output:
     ga_snap_actual_utility_expense: [100, 91.66667, 100]
+    # A bill belongs to its own month: the February entries are not carried
+    # to March, which has no verified bill and no verified zero bill.
+    ga_snap_verified_utility_bill: [0, 0, 0]
+    ga_snap_has_verified_zero_utility_bill: [false, false, false]
 
 - name: Case 32, an omitted Georgia certification uses March even when another unit reports January.
   period: 2026-03
@@ -840,11 +860,13 @@
   period: 2026-01
   input:
     state_code: {2026: GA}
+    weekly_hours_worked_before_lsr: {2026: 40}
     water_expense: {2026: 1_200}
   output:
     # No input reaches 2025, so the 2026 bill stands in for the prior year.
     # Each of the 12 unreported months before January: 1,200 / 12 = 100.
-    # Average: 12 x 100 / 12 = 100. The payer share defaults to 0: no proration.
+    # Average: 12 x 100 / 12 = 100. The full-time worker is a counted member,
+    # so the expense share is 1: no proration.
     ga_snap_actual_utility_expense: 100
     # Water without a sewer bill is one utility: the individual allowance.
     snap_utility_allowance_type: IUA

@@ -11,4 +11,4 @@ class ga_snap_utility_interim_review_date(Variable):
         "expenses after the current SNAP certification."
     )
     defined_for = StateCode.GA
-    reference = "https://pamms.dhs.ga.gov/dfcs/snap/3617/#_shelter_expense"
+    reference = "https://pamms.dhs.ga.gov/dfcs/snap/3617/#shelter-expense"

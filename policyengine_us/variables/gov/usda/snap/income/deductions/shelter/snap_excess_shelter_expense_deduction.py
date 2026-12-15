@@ -21,7 +21,9 @@ class snap_excess_shelter_expense_deduction(Variable):
         expense_share = spm_unit("snap_expense_counted_share", period)
         # Standard utility allowances are not expenses paid by or billed
         # to an ineligible member, so only actual housing costs are
-        # prorated (7 CFR 273.11(c)(2)(iii)).
+        # prorated (7 CFR 273.11(c)(2)(iii)). Georgia's actual
+        # single-utility cost is prorated inside
+        # ga_snap_actual_utility_expense.
         utility_allowance = spm_unit("snap_utility_allowance", period)
         housing_cost = (
             expense_share * add(spm_unit, period, ["housing_cost"]) + utility_allowance

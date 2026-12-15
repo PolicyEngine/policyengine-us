@@ -11,4 +11,9 @@ class ga_snap_has_verified_zero_utility_bill(Variable):
         "bill. Positive verified charges are entered directly as amounts."
     )
     defined_for = StateCode.GA
-    reference = "https://pamms.dhs.ga.gov/dfcs/snap/3617/#_actual_utilities"
+    reference = "https://pamms.dhs.ga.gov/dfcs/snap/3617/#actual-utilities"
+
+    def formula(spm_unit, period, parameters):
+        # A bill belongs to its own month, so a month without an entry has no
+        # verified zero bill. A formula stops Core carrying the input forward.
+        return False
