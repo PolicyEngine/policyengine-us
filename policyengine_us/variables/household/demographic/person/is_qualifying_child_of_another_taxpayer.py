@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class is_qualifying_child_of_another_taxpayer(Variable):
@@ -9,16 +12,23 @@ class is_qualifying_child_of_another_taxpayer(Variable):
     documentation = (
         "Whether the person is a qualifying child of a taxpayer in another "
         "tax unit, which IRC 32(c)(1)(B) bars from the EITC even with a "
-        "qualifying child of their own. The model knows the other taxpayer "
-        "only through the claim inputs, so the person must be claimable "
-        "there and live with that taxpayer for more than half the year. "
-        "They must also meet the IRC 152(c)(3) age test and not file a joint "
-        "return. A person whose potential claimant meets the filing exception "
-        "isn't a qualifying child of that claimant. The relationship test and "
-        "the rule that the child be younger than the claimant aren't recorded."
+        "qualifying child of their own. The EITC's qualifying-child test "
+        "skips the support test (IRC 32(c)(3)(A)), so a person who pays for "
+        "their own support can still be one. The model finds the other "
+        "taxpayer in two ways: a dependency claim, where the person lives "
+        "with the claimant for more than half the year, or a parent who "
+        "lives in the same household in another tax unit (parent_1_id and "
+        "parent_2_id). The second way doesn't cover a married person, who "
+        "is a qualifying child only of a taxpayer who can claim them (IRC "
+        "32(c)(3)(B)). Either way the person must meet the IRC 152(c)(3) age "
+        "test and not file a joint return, and a person whose potential "
+        "claimant meets the filing exception isn't that claimant's "
+        "qualifying child. Other relatives who aren't claiming the person, "
+        "such as siblings and grandparents, aren't recorded."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t26/s32/#c-1-B",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-3",
         "https://uscode.house.gov/us/usc/t26/s152/#c",
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=16",
     )
@@ -35,9 +45,23 @@ class is_qualifying_child_of_another_taxpayer(Variable):
         # qualifying child. The exception for a joint return filed only to
         # claim a refund doesn't cover a return that claims the EITC.
         joint = person.tax_unit("tax_unit_is_joint", period)
-        return (
-            person("is_dependent_elsewhere_without_filing_exception", period)
-            & person("lives_with_claiming_taxpayer", period)
-            & meets_age_test
-            & ~joint
+        claimed_route = person(
+            "is_dependent_elsewhere_without_filing_exception", period
+        ) & person("lives_with_claiming_taxpayer", period)
+        # A parent in the same household but another tax unit is another
+        # taxpayer, whether or not they could claim the person.
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        parent_elsewhere = np.zeros(person.count, dtype=bool)
+        for parent in co_resident_parent_indices(person, period):
+            found = parent >= 0
+            parent_elsewhere |= found & (
+                tax_unit[np.where(found, parent, 0)] != tax_unit
+            )
+        filing_status = person.tax_unit("filing_status", period)
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        parent_route = (
+            parent_elsewhere
+            & ~separate
+            & ~person("dependent_claimant_filing_exception", period)
         )
+        return (claimed_route | parent_route) & meets_age_test & ~joint
