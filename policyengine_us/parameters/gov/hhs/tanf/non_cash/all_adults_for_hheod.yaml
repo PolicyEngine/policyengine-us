@@ -1,19 +1,19 @@
-description: The state classifies a household as elderly or disabled for the non-cash Temporary Assistance for Needy Families benefit when all of its adult members are elderly or disabled, if this is true.
-# States not listed do not use this test. A state listed here is read before
-# requires_all_for_hheod.
-GA:
-  # SNAP Policy Manual 3210: 200% of the FPL "if all adult AU members are
-  # elderly or disabled".
-  2015-10-01: true
+description: These states classify a household as elderly or disabled for the non-cash Temporary Assistance for Needy Families benefit when all of its adult members are elderly or disabled.
+# A state listed here is read before requires_all_for_hheod. To add a state
+# from the same date, add it to the list. For a state that starts later, add a
+# dated list that names every state using the test from that date.
+values:
+  2015-10-01:
+    # SNAP Policy Manual 3210: 200% of the FPL "if all adult AU members are
+    # elderly or disabled".
+    - GA
 
 metadata:
-  unit: bool
+  unit: list
   period: year
-  label: TANF non-cash elderly/disabled household classification by adult members
+  label: States classifying TANF non-cash elderly or disabled households by adult members
   reference:
     - title: Georgia SNAP Policy Manual, section 3210, TCOS Categorical Eligibility
       href: https://pamms.dhs.ga.gov/dfcs/snap/3210/
     - title: Georgia DFCS Food Stamp Phase I Participant Guide, TANF Community Outreach Services
       href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=49
-  breakdown:
-  - state_code
