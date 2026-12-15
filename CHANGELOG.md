@@ -1,3 +1,10 @@
+## [2.229.0] - 2026-12-15
+
+### Added
+
+- Add period-2027 tests for South Dakota LIEAP income limits and benefits.
+
+
 ## [2.228.1] - 2026-12-14
 
 ### Fixed
