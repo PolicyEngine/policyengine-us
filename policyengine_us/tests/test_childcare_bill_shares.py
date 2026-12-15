@@ -45,16 +45,25 @@ SCHEDULE = {
     "childcare_attending_days_per_month": 21,
 }
 
-member = st.fixed_dictionaries(
-    {
-        "age": st.one_of(st.integers(0, 25), st.sampled_from([17, 18, 19])),
-        "needs": st.sets(st.sampled_from(NEEDS), max_size=2),
-        "own_tax_unit": st.booleans(),
-    }
-)
+
+def people(ages, min_needs=0):
+    person = st.fixed_dictionaries(
+        {
+            "age": ages,
+            "needs": st.sets(st.sampled_from(NEEDS), min_size=min_needs, max_size=2),
+            "own_tax_unit": st.booleans(),
+        }
+    )
+    return st.lists(person, max_size=4)
+
+
 family = st.fixed_dictionaries(
     {
-        "members": st.lists(member, max_size=4),
+        # Random ages almost always include someone under 18, so half the
+        # families draw only people on either side of the age limit.
+        "members": st.one_of(
+            people(st.integers(0, 25)), people(st.sampled_from([18, 19]), min_needs=1)
+        ),
         "bill": st.integers(0, 30_000),
         "subsidy": st.integers(0, 30_000),
     }
