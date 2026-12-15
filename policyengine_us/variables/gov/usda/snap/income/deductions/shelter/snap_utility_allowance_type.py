@@ -20,7 +20,6 @@ class snap_utility_allowance_type(Variable):
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)(3)",
         "https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I",
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
-        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)",
     )
 
     def formula(spm_unit, period, parameters):
@@ -47,17 +46,11 @@ class snap_utility_allowance_type(Variable):
         lua_qualifying_bills = distinct_utility_bills - (
             has_phone & ~lua_includes_phone
         )
-        # A household that qualifies for neither the SUA nor the LUA gets an
-        # individual allowance only for a utility the state sets a standard
-        # for. A bill for a utility whose standard is zero (in California,
-        # every utility but telephone) leaves no allowance to take.
-        individual_standards = spm_unit("snap_individual_utility_standards", period)
-        individual_allowance_applies = individual_standards > 0
         return select(
             [
                 has_heating_cooling | deemed_sua,
                 lua_is_defined & (lua_qualifying_bills >= 2),
-                individual_allowance_applies,
+                distinct_utility_bills > 0,
             ],
             [
                 SNAPUtilityAllowanceType.SUA,
