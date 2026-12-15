@@ -603,28 +603,6 @@ jobs:
           path: |
             simulation-spm.xml
             simulation-spm-resources.txt
-  Cadence:
-    # PyPI limits the project's storage, so uploads are at least six hours
-    # apart. A re-run always publishes. See .github/release_cadence.py.
-    name: Check PyPI release spacing
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    if: |
-      (github.repository == 'PolicyEngine/policyengine-us')
-      && (github.event.head_commit.message == 'Update PolicyEngine US')
-    # Wait for the tests, so this reads PyPI just before the upload.
-    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM]
-    outputs:
-      publish: ${{ steps.spacing.outputs.publish }}
-    steps:
-      - uses: actions/checkout@v6
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.14"
-      - name: Compare with PyPI's newest version
-        id: spacing
-        run: python .github/release_cadence.py
   Publish:
     runs-on: ubuntu-24.04
     # Oct 6-8: 25 runs, max 1.3 min.
@@ -632,11 +610,12 @@ jobs:
     if: |
       (github.repository == 'PolicyEngine/policyengine-us')
       && (github.event.head_commit.message == 'Update PolicyEngine US')
-      && (needs.Cadence.outputs.publish == 'true')
-    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM, Cadence]
+    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM]
     # PyPI trusted publishing: PyPI accepts uploads only from this workflow in
     # the pypi environment, which is limited to main. No stored PyPI token.
     environment: pypi
+    # One at a time, so each job reads PyPI after the last upload finished.
+    concurrency: pypi-publish
     permissions:
       contents: read
       id-token: write
@@ -650,19 +629,29 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.14.7"
+      # PyPI limits the project's storage. See .github/release_cadence.py.
+      - name: Check PyPI release spacing
+        id: spacing
+        run: python .github/release_cadence.py
       - name: Install uv
+        if: steps.spacing.outputs.publish == 'true'
         uses: astral-sh/setup-uv@v8.1.0
         with:
           version: "0.13.4"
       - name: Check committed registry lock before publication
+        if: steps.spacing.outputs.publish == 'true'
         run: python .github/release_lock.py --committed
       - name: Install package
+        if: steps.spacing.outputs.publish == 'true'
         run: uv sync --locked --extra dev
       - name: Build package
+        if: steps.spacing.outputs.publish == 'true'
         run: uv run --no-sync make
       - name: Record and verify release build
+        if: steps.spacing.outputs.publish == 'true'
         run: uv run --no-sync python .github/release_build.py
       - name: Publish a Python distribution to PyPI
+        if: steps.spacing.outputs.publish == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           skip-existing: true

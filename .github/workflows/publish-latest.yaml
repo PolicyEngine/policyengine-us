@@ -1,7 +1,7 @@
-# Upload main's newest tested version to PyPI if push.yaml skipped it.
-# push.yaml spaces uploads out (.github/release_cadence.py), so the last merge
-# before a quiet period can wait. This re-runs that release's Publish job.
-# To publish without waiting, choose "Run workflow".
+# Upload main's newest tested version to PyPI if push.yaml skipped it or the
+# upload failed. push.yaml spaces uploads out (.github/release_cadence.py), so
+# the last merge before a quiet period can wait. This re-runs that release's
+# Publish job. To publish without waiting, choose "Run workflow" on main.
 name: Publish latest version
 on:
   schedule:
@@ -10,7 +10,7 @@ on:
 jobs:
   Publish-Latest:
     name: Publish the newest tested version
-    if: github.repository == 'PolicyEngine/policyengine-us'
+    if: github.repository == 'PolicyEngine/policyengine-us' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
