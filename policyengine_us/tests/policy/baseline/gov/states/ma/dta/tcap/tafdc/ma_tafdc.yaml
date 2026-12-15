@@ -1,6 +1,7 @@
 - name: Countable income over payment standard, clothing allowance is added.
   period: 2021
   input:
+    state_code: MA
     ma_tafdc_payment_standard: 2_100
     ma_tafdc_clothing_allowance: 400
     ma_tafdc_exceeds_eaedc: true
@@ -12,6 +13,7 @@
 - name: Countable income under payment standard
   period: 2021
   input:
+    state_code: MA
     ma_tafdc_payment_standard: 2_100
     ma_tafdc_clothing_allowance: 400
     ma_tafdc_exceeds_eaedc: true
@@ -23,6 +25,7 @@
 - name: Not eligible for TAFDC
   period: 2021
   input:
+    state_code: MA
     ma_tafdc_payment_standard: 2_100
     ma_tafdc_clothing_allowance: 400
     ma_tafdc_exceeds_eaedc: false

@@ -21,9 +21,9 @@ class oasdi_payroll_tax_revenue(Variable):
     )
     unit = USD
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/3101#a",
-        "https://www.law.cornell.edu/uscode/text/26/3111#a",
-        "https://www.law.cornell.edu/uscode/text/26/1401#a",
+        "https://uscode.house.gov/us/usc/t26/s3101/#a",
+        "https://uscode.house.gov/us/usc/t26/s3111/#a",
+        "https://uscode.house.gov/us/usc/t26/s1401/#a",
     )
     adds = [
         "employee_social_security_tax",

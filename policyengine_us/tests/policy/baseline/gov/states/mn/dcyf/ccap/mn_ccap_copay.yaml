@@ -275,3 +275,154 @@
     # Size-10 table (DHS-6413N p.10): 75,000 lands in the 73,944-76,659 band ->
     # $86 biweekly. Monthly = 86 * 26 / 12 = 186.33.
     mn_ccap_copay: 186.33
+
+# Historical schedules (DHS-6413L, effective Oct 2 2023; DHS-6413M,
+# effective Oct 14 2024; DHS-6413N, effective Oct 13 2025).
+# The monthly model reads the schedule in force at the start of the month.
+- name: Two-person family, historical copay schedule transitions.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income:
+          2024: 30_000
+          2025: 30_000
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2024: MN
+          2025: MN
+  output:
+    # L: $29,331-$30,467 -> $34 biweekly.
+    # M: $29,671-$30,906 -> $35 biweekly.
+    # N: $29,738-$31,030 -> $31 biweekly.
+    mn_ccap_copay:
+      2024-01: 73.67
+      2024-10: 73.67
+      2024-11: 75.83
+      2025-01: 75.83
+      2025-10: 75.83
+      2025-11: 67.17
+
+- name: Three-person family, historical copay schedule transitions.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income:
+          2024: 30_000
+          2025: 30_000
+      person2:
+        age: 28
+      person3:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2024: MN
+          2025: MN
+  output:
+    # L: $29,267-$30,659 -> $31 biweekly.
+    # M: $25,820-$32,072 -> $32 biweekly.
+    # N: $26,650-$33,541 -> $34 biweekly.
+    mn_ccap_copay:
+      2024-01: 67.17
+      2024-10: 67.17
+      2024-11: 69.33
+      2025-01: 69.33
+      2025-10: 69.33
+      2025-11: 73.67
+
+- name: Thirteen-person family, historical copay schedule transitions.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income:
+          2024: 100_000
+          2025: 100_000
+      person2:
+        age: 38
+      person3:
+        age: 12
+      person4:
+        age: 11
+      person5:
+        age: 10
+      person6:
+        age: 9
+      person7:
+        age: 8
+      person8:
+        age: 7
+      person9:
+        age: 6
+      person10:
+        age: 5
+      person11:
+        age: 4
+      person12:
+        age: 3
+      person13:
+        age: 2
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12, person13]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11, person12, person13]
+        state_code:
+          2024: MN
+          2025: MN
+  output:
+    # L: $99,002-$101,539 -> $267 biweekly.
+    # M: $97,370-$100,150 -> $194 biweekly.
+    # N: $98,922-$101,830 -> $186 biweekly.
+    mn_ccap_copay:
+      2024-01: 578.50
+      2024-10: 578.50
+      2024-11: 420.33
+      2025-01: 420.33
+      2025-10: 420.33
+      2025-11: 403
+
+- name: Two-person family at the 2024 schedule's first nonzero copay threshold.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income:
+          2025: 15_330
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2025: MN
+  output:
+    # M: $15,330 is the first $2 band; N: below $15,863 -> $0.
+    mn_ccap_copay:
+      2025-10: 4.33
+      2025-11: 0

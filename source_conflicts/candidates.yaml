@@ -2865,6 +2865,40 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:chet-surviving-spouse-cap
+  program: income-tax
+  years:
+    from: 2022
+    type: tax
+  question: Does a qualifying surviving spouse receive the individual or joint-return CHET contribution subtraction cap?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701a
+    url: https://www.cga.ct.gov/2025/pub/chap_229.htm#sec_12-701a
+  - kind: instructions
+    citation: 2022 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/DRS/Forms/2022/Income/2022-CT-1040-Instructions_1222.pdf#page=9
+  - kind: instructions
+    citation: 2025 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=9
+  - kind: guidance
+    citation: IRS Publication 17 (2025), Qualifying Surviving Spouse
+    url: https://www.irs.gov/publications/p17
+  readings:
+    statute: Section 12-701a limits the subtraction to $5,000 per individual taxpayer and $10,000 for taxpayers
+      who file jointly. A qualifying surviving spouse files an individual return, even though they use joint tax rates.
+    other: The CT-1040 instructions, Schedule 1 Line 48, allow the $10,000 cap for qualifying surviving spouses as
+      well as joint filers.
+  example: A qualifying surviving spouse contributing $7,000 to CHET in 2025 can subtract $5,000 under the statute
+    or $7,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/tuition/cap.yaml
+    prs: []
+  state: unreviewed
+  note: The CHET correction retains the existing $5,000 cap under the standing statute-first rule; no case-specific
+    ruling is claimed. The 2022 and 2025 instructions establish the disagreement. Earlier instructions were not checked.
 - id: us-ct:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -3084,51 +3118,6 @@ candidates:
     no DC source settles years before 2023 and that setting it to false applies the DC-law reading. The October
     2026 ruling chose the childless schedule; verify ARPA's effect before identifying a statutory departure and
     establish any pre-2021 conflict separately.
-- id: us-dc:eitc-with-children-2025-rate
-  program: income-tax
-  years:
-    from: 2025
-    to: 2025
-    type: tax
-  question: Does the TY2025 DC EITC for filers with qualifying children match 100% of the federal credit under the
-    emergency and temporary acts in force through the filing season, or 85% under the permanent (B-2) as codified
-    after the temporary law expired?
-  sources:
-  - kind: statute
-    citation: D.C. Code §47-1806.04(f)(1)(B-2), permanent text, 85% for taxable years beginning after December 31,
-      2024
-    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04#(f)(1)
-  - kind: statute
-    citation: D.C. Act 26-214 §2(i) (emergency, December 3, 2025 to March 3, 2026)
-    url: https://code.dccouncil.gov/us/dc/council/acts/26-214
-  - kind: statute
-    citation: D.C. Law 26-89 §2(i) (temporary, February 12 to September 25, 2026)
-    url: https://code.dccouncil.gov/us/dc/council/laws/26-89
-  - kind: guidance
-    citation: D.C. Attorney General opinion on decoupling, retroactivity and validity, February 24, 2026
-    url: https://oag.dc.gov/sites/default/files/2026-02/AG-Opinion-Decoupling-Retroactivity-and-Validity-.pdf
-  - kind: guidance
-    citation: OTR EITC FAQs, percent of federal EIC by tax year
-    url: https://otr.cfo.dc.gov/page/eitc-faqs
-  - kind: instructions
-    citation: 2025 D-40 booklet, line 27d, PDF p.43
-    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=43
-  readings:
-    statute: The emergency act applied as of January 1, 2025, and held at the close of 2025, and the temporary law
-      held through the filing season, so TY2025 is 100%.
-    other: The permanent text, once the temporary law expired, gives 85% for every year after 2024.
-  example: Head of household, $10,000 wages, one child, TY2025, federal EITC $3,400. `dc_eitc` is $3,400 at 100%
-    and $2,890 at 85%.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/parameters/gov/states/dc/tax/income/credits/eitc/with_children/match.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10638
-  state: ruled
-  note: PE-US applies 100% for 2025, 85% for 2026 to 2028 and 100% from 2029. The Attorney General concluded that
-    H.J.Res. 142 did not repeal the temporary act, and OTR's FAQ and the 2025 D-40 booklet both use 100% for 2025.
-    A later FY2027 Budget Support Act could change 2026 onward.
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -4544,6 +4533,55 @@ candidates:
     describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
     that yields more than $26, so no claim that fails the 150 percent test could pass. The ga_ui_weekly_benefit_amount.yaml
     test "Highest-quarter alternate calculation" pins the inclusive reading at exactly $14,600.
+- id: us-ga:tanf-gross-income-ceiling-equality
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Georgia TANF family whose gross countable income equals the gross income ceiling pass the gross
+    income test?
+  sources:
+  - kind: statute
+    citation: "O.C.G.A. §§ 49-4-182(b) and 49-4-183(a) #page 181-182"
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t49-t50-ch1-12-%28v38%29-2023-pdf.pdf#page=181
+  - kind: regulation
+    citation: Ga. Comp. R. & Regs. 290-2-28-.02(1)(j), .03(1), (3) and .13(4)
+    url: https://rules.sos.ga.gov/gac/290-2-28
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2023, as amended #page 36-37,66"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2023-amendment/download#page=36
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2026 #page 29-30,56"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=29
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1605 (effective May 2023), Gross Income Ceiling and Step 6
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1605/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1645 (effective May 2023), Step 1 for child support
+      received directly from an absent parent and Step 1 for child support received from DCSS
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1645/
+  readings:
+    statute: Georgia law and Rule 290-2-28-.03 require compliance with the state plan. Both the plan and the
+      specific eligibility test in Rule 290-2-28-.13(4) require gross income below the ceiling. Equality fails.
+      Manual Section 1645 Step 1 agrees for child support received directly from an absent parent. It denies
+      assistance when income is greater than or equal to the ceiling.
+    other: Rule 290-2-28-.02(1)(j) defines the ceiling as the maximum income for potential eligibility. Manual
+      Section 1605 allows income equal to the ceiling and Step 6 denies only when income exceeds it. Section
+      1645 Step 1 for child support received from DCSS also denies only when income is greater than the
+      ceiling.
+  example: In January 2025 two parents earning $392 each with one child have monthly gross income of $784,
+    exactly the ceiling for three. Net income is $284 after two $250 deductions. The state plan denies the
+    family assistance. Under the manual they would receive $140 ($424 less $284).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12332
+  state: unreviewed
+  note: The model follows the specific eligibility test and the state plan. The definition addresses potential
+    eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
+    ceiling fails" isolates the gross income test for a family that passes the net test.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -6341,6 +6379,123 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10196
   state: ruled
   note: Ruled in November 2026 as built, in line with the Massachusetts ruling on a similar reference.
+- id: us-in:disability-retirement-agi-excess-per-spouse
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: On a joint return where both spouses qualify for Indiana's disability retirement deduction, is the federal
+    AGI excess over $15,000 subtracted from each spouse's deduction, or once from the combined deduction as Schedule
+    IT-2440 computes it?
+  sources:
+  - kind: statute
+    citation: IC 6-3-2-9(a)-(b), STEPS THREE and FOUR
+    url: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-9
+  - kind: form
+    citation: 2026 Schedule IT-2440, lines 2-6 and line 4 instructions
+    url: https://forms.in.gov/Download.aspx?id=17334#page=1
+  - kind: guidance
+    citation: Income Tax Information Bulletin 70 (November 2022), Computation of Disability Deduction
+    url: https://www.in.gov/dor/files/reference/ib70.pdf#page=2
+  readings:
+    statute: Each individual who qualifies is entitled to a deduction equal to STEP ONE less STEP TWO and STEP THREE,
+      where STEP THREE is the excess of the individual's federal adjusted gross income over $15,000 ($7,500 married
+      filing separately). On a joint return that federal AGI is the joint AGI, so each qualifying spouse's deduction is
+      reduced by the full excess. Bulletin 70 restates the steps per individual.
+    other: Schedule IT-2440 adds both spouses' payments (line 2), subtracts each spouse's excess over $100 a week
+      (lines 3A, 3B) and the federal AGI excess once (line 4), and floors only the total (line 6).
+  example: A joint return with $6,000 and $4,000 of full-year disability pay and $16,000 federal AGI deducts (5,200 -
+    1,000) + (4,000 - 1,000) = $7,200 under the statute, and 10,000 - (800 + 0 + 1,000) = $8,200 on Schedule IT-2440.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/deductions/in_disability_retirement_deduction.py
+  state: unreviewed
+  note: The code reduces each qualifying spouse's deduction by the joint federal AGI excess, as it did before this
+    entry. The two readings differ only when both spouses qualify and federal AGI exceeds $15,000.
+- id: us-in:unified-elderly-credit-separate-filers-living-together
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Can a married person who files separately and lived with the spouse during the year claim Indiana's unified
+    tax credit for the elderly, on the couple's combined income, or must the couple file a joint return?
+  sources:
+  - kind: statute
+    citation: IC 6-3-3-9(b)(1)-(3), (e), (g) and (h)
+    url: https://iga.in.gov/laws/2026/ic/titles/6#6-3-3-9
+  - kind: instructions
+    citation: 2026 IT-40 booklet, Schedule 5 line 5, page 30; 2026 Form SC-40 header and instructions
+    url: https://forms.in.gov/Download.aspx?id=17336#page=30
+  readings:
+    statute: A claimant is a six-month resident who is 65 or whose spouse is 65, with no filing-status test. Household
+      federal AGI adds the spouse's AGI when they reside together, one claimant per household may claim, and the
+      $140/$90/$80 schedule applies when both spouses are 65 and live together.
+    other: The booklet requires a joint return if the spouses lived together at any time during the year and allows a
+      separate filer to use Table B only if the spouses did not live together during the year. Form SC-40 says
+      "Married Claimants Must File Jointly."
+  example: Spouses aged 66 and 67 who live together and file separately with federal AGI of $600 each would claim one
+    $90 credit on $1,200 of household AGI under the statute, and nothing under the booklet unless they file jointly.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/credits/elderly_tax_credit/in_unified_elderly_tax_credit.py
+    - policyengine_us/tests/policy/baseline/gov/states/in/tax/income/in_unified_elderly_tax_credit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12252
+  state: unreviewed
+  note: The cohabitating_spouses input records whether separate filers lived together, and the Indiana unemployment
+    deduction uses it, but the credit does not. The statute's reading needs the spouse's AGI from another tax unit and
+    one claimant per household, which the model cannot combine across tax units, and denying the credit as the booklet
+    does would go against the statute. The model applies Table B to each separate filer aged 65 or over on the filer's
+    own federal AGI, so in the example each spouse gets $100. That matches both sources when the spouses lived apart all
+    year. The YAML test pins the example.
+- id: us-in:lake-county-credit-income-before-agi-deductions
+  program: income-tax
+  years:
+    from: 2017
+    type: tax
+  question: Is Indiana income for the Lake County residential income tax credit adjusted gross income under IC 6-3-1-3.5,
+    before the IC 6-3-2 deductions from adjusted gross income, or the booklet's Modified Indiana AGI, which is Form
+    IT-40 line 7 (after every Schedule 2 deduction) plus any homeowner's deduction?
+  sources:
+  - kind: statute
+    citation: IC 6-3.1-20-1, 6-3.1-20-4(a)(1) and 6-3.1-20-5; IC 6-3.1-1-1; IC 6-3-1-3.5; IC 6-3-2-10(a)
+    url: https://iga.in.gov/laws/2026/ic/titles/6#6-3.1-20-1
+  - kind: instructions
+    citation: 2015 IT-40 booklet, Schedule 5 line 6, Indiana AGI Worksheet, page 38 (2016 booklet, page 36, the same)
+    url: https://forms.in.gov/Download.aspx?id=12512#page=38
+  - kind: instructions
+    citation: 2017 IT-40 booklet, page 3 and Schedule 5 line 6, Step 2, page 37; 2026 IT-40 booklet, Schedule 5 line 7,
+      Step 2, page 31
+    url: https://forms.in.gov/Download.aspx?id=17336#page=31
+  readings:
+    statute: IC 6-3.1-20-1 defines Indiana income as "the adjusted gross income of an individual taxpayer, and the
+      individual's spouse, if the individual files a joint adjusted gross income tax return", and IC 6-3.1-1-1 applies
+      the IC 6-3-1 definitions, so adjusted gross income is the IC 6-3-1-3.5 amount. The IC 6-3-2 deductions (civil
+      service annuity, disability retirement, military, unemployment, private school, renter's, net operating loss and
+      later ones) are deductions "from the individual's adjusted gross income" (IC 6-3-2-10(a)), so Indiana income is
+      figured before them. The 2015 and 2016 Indiana AGI Worksheets add them back to IT-40 line 7. Section 1 was last
+      amended by P.L.166-2014, effective for 2015.
+    other: From 2017 the booklet's Step 2 is IT-40 line 7 plus any homeowner's deduction ("Modified Indiana AGI"), which
+      leaves every Schedule 2 deduction subtracted. The 2017 booklet says "The Indiana AGI Calculation Worksheet has
+      been eliminated" under the heading "Calculation Simplified".
+  example: A single Lake County homeowner in 2026 with $14,000 of wages, $6,000 of unemployment compensation and $1,200
+    of property tax has a $2,000 unemployment deduction and a $1,000 exemption. Indiana income is 20,000 - 1,000 =
+    $19,000 under the statute, so there is no credit and the $1,200 homeowner's deduction stays. The booklet's Modified
+    Indiana AGI is $17,000, which gives a $300 credit in place of the deduction.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/tax/income/credits/lake_county_residential/in_lake_county_residential_income_tax_credit_income.py
+    - policyengine_us/parameters/gov/states/in/tax/income/credits/lake_county_residential/deductions_from_agi.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/in/tax/income/credits/lake_county_residential/in_lake_county_residential_income_tax_credit_integration.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12252
+  state: unreviewed
+  note: For 2015 and 2016 the statute and the worksheet agree. The model adds back each IC 6-3-2 deduction it computes
+    separately; deductions entered in in_other_subtractions stay subtracted because the model cannot tell which statute
+    each falls under. Following the booklet from 2017 would only need a 2017-01-01 empty list in deductions_from_agi.yaml.
 - id: us-in:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -8099,40 +8254,51 @@ candidates:
     to: 2026
     type: program
     note: program year as the program defines it
-  question: Should subsidized-household LIHEAP benefits decrease with income under the regulation or increase under
-    the workbooks' reversed income points?
+  question: For the same household size and fuel, should heating and cooling benefits for households in assisted
+    housing decrease with income under the regulation or increase under the workbooks' formulas?
   sources:
   - kind: regulation
-    citation: 921 KAR 4:116 Sections 4(1)(c) and 4(3)(c)2
+    citation: 921 KAR 4:116 Sections 1(15), 4(1)(b), 4(1)(c), 4(1)(e) and 4(3)(c)2.a
     url: https://apps.legislature.ky.gov/law/kar/titles/921/004/116/
   - kind: plan
-    citation: Kentucky FY2026 LIHEAP State Plan, item 3.4
-    url: https://liheapch.acf.gov/docs/2026/state-plans/KY_Plan_2026.pdf#page=10
+    citation: Kentucky FY2025 LIHEAP State Plan, item 3.4, PDF page 10
+    url: https://liheapch.acf.gov/docs/2025/state-plans/KY_Plan_2025.pdf#page=10
+  - kind: plan
+    citation: Kentucky FY2026 LIHEAP State Plan, items 2.4-2.6 and 3.4-3.6, PDF pages 9-11
+    url: https://liheapch.acf.gov/docs/2026/state-plans/KY_Plan_2026.pdf#page=9
   - kind: calculator
-    citation: Kentucky FY2026 benefit workbook, rev benefit income range worksheet, cells E52-E55 (heating) and
-      K52-K55 (cooling); FY2025 subsidy benefits worksheet, cells E45-E48
+    citation: Kentucky FY2025 benefit workbook, points F2-H5 and subsidy benefits E3-E6, L3 and E45-E48
+    url: https://liheapch.acf.gov/docs/2025/benefits-matricies/KY_BenefitMatrix_2025.xlsx
+  - kind: calculator
+    citation: Kentucky FY2026 benefit workbook, Points Description F2-H5 and rev benefit income range E5-E8,
+      L5, E52-E55 (heating), F52 (gas) and K52-K55 (cooling)
     url: https://liheapch.acf.gov/docs/2026/benefits-matricies/KY_BenefitMatrix_Heat-Cool_2026.xlsx
   readings:
-    statute: The lowest-income household receives the highest benefit (Section 4(1)(c)), and for cooling plan item
-      3.4 says "The highest benefits are awarded to the lowest income household size". Section 4(3)(c)2's cooling
-      ceilings rise with income for subsidized housing ($100 up to 100% of poverty, $200 from 101% to 150%) and fall
-      for nonsubsidized housing ($400, then $300).
-    other: Subsidized income points rise as 1, 2, 3 and 4 with income, for heating and for cooling (cooling of $41,
-      $45, $51 and $56 for one person).
-  example: A one-person subsidized household in the lowest income band gets $41 of cooling under the workbook
-    (points 1 plus 1 plus 6 = 8, ceil(134 x 0.3)); under the regulation's ordering, with 4 income points, it would
-    get ceil(184 x 0.3) = $56.
+    statute: Section 1(15) covers heating and cooling. Section 4(1)(c) gives households with the lowest income and
+      highest fuel cost the highest benefits. Section 4(1)(e) lowers assisted households' benefits but sets neither
+      the share nor which band's award it applies to. Apply the points sheets' 4, 3, 2 and 1 points as income rises.
+    other: Both workbooks reverse the rows in the assisted housing formulas. The lowest band gets 30% of the
+      highest band's award and vice versa, so assistance rises with income.
+  example: For one public housing tenant in the lowest band, the FY2026 cooling formula uses 30% of $134, rounded
+    up to $41. The matching band gives 1 + 4 + 6 = 11 points, $184 after rounding and $56 after the housing reduction.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/ky/dcbs/liheap/payment/income_points/subsidized.yaml
     - policyengine_us/variables/gov/states/ky/dcbs/liheap/ky_liheap.py
     - policyengine_us/variables/gov/states/ky/dcbs/liheap/cooling/ky_liheap_cooling.py
     prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/9725
     - https://github.com/PolicyEngine/policyengine-us/pull/10752
-  state: unreviewed
-  note: PE-US follows the workbooks for heating and cooling; verify actual agency payments and reconcile the
-    FY2025-FY2026 ordering with the regulation.
+  state: ruled
+  note: >-
+    The regulation governs over the reversed workbook references because it sets the income priority for both
+    seasons. The plans support that priority. The $100 and $200 cooling limits in Section 4(3)(c)2.a are ceilings
+    and do not require higher payments at higher incomes. PE-US uses the workbooks for the point values and
+    rounding. It rounds the same band's award up to whole dollars, then rounds 30% of that amount up. Applying the
+    30% rate to the household's own band is the model's reading; no source shows agency payments under it.
+    FY2027 carries forward the FY2026 points as an estimate pending issue #11659, and years before FY2025 reuse
+    them as estimates.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -9863,8 +10029,8 @@ candidates:
     citation: 2025 Schedule M1MA, lines 6 and 7
     url: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ma-25.pdf#page=1
   - kind: form
-    citation: 2026 Schedule M1MA final draft, lines 6 and 7
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1ma-26.pdf#page=1
+    citation: 2026 Schedule M1MA, lines 6 and 7
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1
   readings:
     statute: A married couple filing jointly may claim the positive difference between joint tax and the two hypothetical
       single taxes. The commissioner publishes a table showing the credit computed under the statute.
@@ -9910,6 +10076,181 @@ candidates:
   note: Ruled 2026-11-02 for the department's page. The statute leaves the date open, the page answers it directly, and
     the M1M line only tells filers what to enter. PE-US data hold no grade, so the formula imputes it from age and keeps
     an override.
+- id: us-mn:cdcc-family-day-care-deemed-expenses
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does a licensed family day care operator who cares for their own child aged 16 months or younger have $3,000
+    of deemed dependent care expenses, or the amount the licensee would charge for a child of the same age, up to the
+    maximum eligible expenses?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.067, subd. 2c(a), as rewritten by Laws 2026, ch. 128, art. 1, sec. 26
+    url: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.2c
+  - kind: instructions
+    citation: 2026 Schedule M1CD instructions, "What if I am a licensed day care operator?", page 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=4
+  readings:
+    statute: For a child under six cared for at a licensed family day care home operated by the child's parent, the
+      deemed expenses equal the amount the licensee would charge for the care of a child of the same age for the same
+      number of hours, up to the maximum eligible expenses under subdivisions 1a and 1b. Section 26 deleted the former
+      subdivision 1(b) rule that deemed the maximum for one qualifying individual for a child 16 months old or younger.
+    other: The instructions base the credit on $3,000 of qualified expenses for a child 16 months or younger, and on the
+      licensee's usual charge, up to $3,000, for an older child under six.
+  example: An operator whose usual charge for a 12-month-old's hours of care is $2,000 would have $2,000 of deemed
+    expenses under the statute and $3,000 under the instructions.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/cdcc/mn_cdcc.py
+    prs: []
+  state: unreviewed
+  note: The model has no input for a parent who operates a licensed family day care home or for the licensee's usual
+    charge, so it counts only actual expenses under both readings.
+- id: us-mn:dependent-standard-deduction-aged-blind-amount
+  program: income-tax
+  years:
+    from: 2021
+    to: 2026
+    type: tax
+  question: Does a filer whom another taxpayer can claim as a dependent add the aged and blind amounts above the
+    subdivision 1, clause (3) amount, when Minn. Stat. 290.0123, subd. 3 limits that filer's whole standard deduction?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0123, subds. 1, 2 and 3
+    url: https://www.revisor.mn.gov/statutes/cite/290.0123#stat.290.0123.3
+  - kind: statute
+    citation: Minn. Stat. 290.0123, subd. 3 (2021 edition)
+    url: https://www.revisor.mn.gov/statutes/2021/cite/290.0123#stat.290.0123.3
+  - kind: instructions
+    citation: 2021 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 12
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf#page=12
+  - kind: instructions
+    citation: 2022 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 12
+    url: https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf#page=12
+  - kind: instructions
+    citation: 2023 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2025-06/m1-inst-23.pdf#page=13
+  - kind: instructions
+    citation: 2024 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf#page=13
+  - kind: instructions
+    citation: 2025 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf#page=13
+  - kind: instructions
+    citation: 2026 Form M1 instructions, Worksheet for Line 4 - Dependent Standard Deduction, steps 2-6, PDF p. 13
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=13
+  readings:
+    statute: Subdivision 3 limits "the standard deduction for that individual", which subdivision 1 defines as the base
+      amount plus the subdivision 2 aged and blind amounts, to the greater of the minimum amount or the lesser of earned
+      income plus the additional amount and the subdivision 1, clause (3) amount. The limited deduction never exceeds
+      the clause (3) amount, $15,300 in 2026.
+    other: Steps 4 and 5 of the worksheet add the aged and blind amounts to the clause (3) amount before step 6 takes the
+      lesser of that sum and step 1, so an aged or blind dependent filer can deduct up to $2,000 per box ($1,600 if
+      married) above $15,300 in 2026.
+  example: In 2026, a blind single filer whom a parent can claim, with $20,000 of earned income, deducts $15,300 under
+    the statute. The worksheet allows the lesser of $20,350 and $15,300 + $2,000, or $17,300.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_standard_deduction.py
+    prs: []
+  state: open
+  note: The difference arises only when earned income plus the additional amount exceeds the clause (3) amount and the
+    filer or spouse is aged or blind. A qualifying relative's gross income limit rules out most aged cases, which
+    leaves blind qualifying children.
+- id: us-mn:marriage-credit-earned-income-state-subtractions
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the marriage credit count a spouse's Social Security benefits and pensions that Minnesota subtracts
+    from taxable income?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subd. 1(b) and (d)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675#stat.290.0675.1
+  - kind: statute
+    citation: Minn. Stat. 290.0132, subds. 11, 12, 21, 26 and 34
+    url: https://www.revisor.mn.gov/statutes/cite/290.0132
+  - kind: form
+    citation: 2026 Schedule M1MA, lines 1 through 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1
+  - kind: instructions
+    citation: 2026 Schedule M1MA instructions, lines 1, 3 and 4
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=2
+  readings:
+    statute: Each spouse counts earned income, pension income and Social Security benefits only "to the extent included
+      in Minnesota taxable income", so amounts removed by the military pay, military retirement, Social Security and
+      public pension subtractions do not count.
+    other: Schedule M1MA line 1 leaves out subtracted military wages, but line 3 takes the taxable pensions on Form 1040
+      lines 4b and 5b (less railroad retirement benefits) and line 4 takes the taxable Social Security on Form 1040
+      line 6b, before the Minnesota subtractions.
+  example: In 2026, a couple with $100,000 of wages and $48,000 of the other spouse's Social Security disability
+    benefits, $40,800 of them taxable, has AGI of $140,800 and an $8,160 Social Security subtraction. Under the statute
+    the spouse counts $32,640 and the credit is $28.28. Counting the $40,800 on Schedule M1MA line 4 in the same
+    calculation gives $146.60.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/marriage/mn_marriage_credit_earned_income.py
+    prs: []
+  state: open
+  note: The subd. 1(b) wording predates Laws 2023, ch. 1, sec. 17, which only changed the earned income cross-reference,
+    so it covers every modelled year. PE-US splits the joint Social Security and public pension subtractions between
+    the spouses in proportion to each spouse's taxable amount, as Schedule M1MA line 4 splits joint taxable benefits by
+    Form SSA-1099 box 5; neither source says how to split the subtractions. Military retirement pay is not among the
+    credit's income sources because PE-US subtracts all of it under subd. 21. Open PR 10722 adds a 2025 test that counts
+    $35,000 of a spouse's taxable title II benefits; under this reading Minnesota subtracts all of them at that income.
+- id: us-mn:wfc-separated-spouse-exception-2021-2022
+  program: income-tax
+  years:
+    from: 2021
+    to: 2022
+    type: tax
+  question: Can a married filer filing separately who meets the federal separated-spouse exception claim the 2021 or
+    2022 working family credit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0671, subd. 1(a) (2021 and 2022 editions)
+    url: https://www.revisor.mn.gov/statutes/2022/cite/290.0671#stat.290.0671.1
+  - kind: statute
+    citation: Laws 2023, ch. 1, sec. 5 (Minn. Stat. 290.01, subd. 31, and its effective date)
+    url: https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/1/#laws.0.5.0
+  - kind: statute
+    citation: American Rescue Plan Act of 2021, sec. 9623(a) and (c), PDF pages 150-151
+    url: https://www.congress.gov/117/bills/hr1319/BILLS-117hr1319enr.pdf#page=150
+  - kind: instructions
+    citation: 2021 Schedule M1WFC instructions, "Am I eligible?", PDF page 2
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1wfc_21.pdf#page=2
+  - kind: instructions
+    citation: 2022 Schedule M1WFC instructions, "Am I eligible?", PDF page 2
+    url: https://www.revenue.state.mn.us/sites/default/files/2025-06/m1wfc-22-0.pdf#page=2
+  readings:
+    statute: 'Subdivision 1(a) says that "to receive a credit, a taxpayer must be eligible for a credit under section 32
+      of the Internal Revenue Code". Laws 2023, ch. 1, sec. 5 moved the Internal Revenue Code date in 290.01, subd. 31
+      to December 15, 2022, and "the changes incorporated by federal changes are effective retroactively at the same
+      time the changes were effective for federal purposes." ARPA sec. 9623 added the IRC 32(d)(2) separated-spouse
+      rule, and sec. 9623(c) says "the amendments made by this section shall apply to taxable years beginning after
+      December 31, 2020." A separate filer who lived with a qualifying child for more than half the year and apart from
+      the spouse for the last six months is therefore eligible from 2021.'
+    other: 'Both schedules (Rev. 1/23) list, under "You are not eligible if any of these apply", the line "Your filing
+      status is Married Filing Separately", with no exception.'
+  example: In 2022, a separate filer aged 30 with $20,000 of wages and a 5-year-old qualifying child, who lived apart from
+    the spouse all year, is eligible under the statute and ineligible under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/mn/tax/income/credits/cwfc/wfc/eligible/separated_spouse_exception.yaml
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/mn_wfc_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12316
+  state: unreviewed
+  note: Laws 2023, ch. 1 was signed on January 12, 2023, the month both schedules were revised. The exception also
+    governs a separated filer who files as head of household under IRC 7703(b), because IRC 32(d)(2)(A) determines
+    marital status under IRC 7703(a) alone; without a qualifying child that filer is now ineligible for 2021 and 2022
+    too, while the instructions allow head of household filers.
 - id: us-mn:liheap-plan-income-checklist
   program: liheap
   years:
@@ -10099,7 +10440,7 @@ candidates:
   program: income-tax
   years:
     from: 2019
-    to: 2025
+    to: 2026
     type: tax
   question: Does Minnesota exclude wagering losses from its itemized deduction limitation when Schedule M1SA protects only medical expenses, investment interest, and casualty losses?
   sources:
@@ -10137,8 +10478,8 @@ candidates:
     citation: 2025 Schedule M1SA, line 24, PDF p. 7, and Worksheets A and B for Line 26, PDF p. 8
     url: https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf#page=8
   - kind: instructions
-    citation: 2026 Schedule M1SA final draft dated November 4, 2026, line 26 and Worksheets A and B for Line 28, PDF p. 9
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-11/m1sa-26.pdf#page=9
+    citation: 2026 Schedule M1SA, line 26 and Worksheets A and B for Line 28, PDF p. 9
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=9
   readings:
     statute: Taxpayers exclude all subdivision 8 losses, including wagering losses under IRC 165(d), from the deductions subject to the limitation.
     other: Taxpayers enter gambling losses on line 24, but exclude only lines 4, 13, and 19 when computing the limitation, so they reduce gambling deductions with other unprotected deductions.
@@ -10155,9 +10496,8 @@ candidates:
     The Legislature enacted both the limitation exclusion and the wagering deduction for tax years beginning after December 31, 2018.
     In 2021, the Legislature rewrote subdivision 8 while retaining wagering losses; that amendment took effect July 2, 2021.
     In 2023, the Legislature moved the exclusion from paragraph (c)(3) to (d)(3), effective for tax years beginning after December 31, 2022.
-    We confirmed every final M1SA from 2019 through 2025; no year in that range remained unreachable.
-    The Department has published a 2026 final draft, which moves gambling losses to line 26 and protects only lines 4, 13, and 22 in the line 28 worksheets.
-    We exclude 2026 from the years above because the Department still labels that form a draft.
+    We confirmed every final M1SA from 2019 through 2026; no year in that range remained unreachable.
+    The final 2026 M1SA moves gambling losses to line 26 and protects only lines 4, 13, and 22 in the line 28 worksheets.
     The baseline excludes wagering_losses_deduction at mn_itemized_deductions.py lines 68 and 71; the Walz reform does so at mn_walz_hf1938.py lines 136 and 139.
 - id: us-mn:amt-charitable-contribution-floor
   program: income-tax
@@ -10167,7 +10507,7 @@ candidates:
   question: >-
     Does a Minnesota itemizer subtract the federal section 170 charitable
     deduction when computing alternative minimum taxable income, or the
-    Minnesota charitable amount that draft Schedule M1MT takes from M1SA?
+    Minnesota charitable amount that Schedule M1MT takes from M1SA?
   sources:
   - kind: statute
     citation: Minn. Stat. 290.091, subd. 2(a)(2)(i)
@@ -10179,11 +10519,11 @@ candidates:
     citation: Public Law 119-21, section 70425(a)(1) and (c)
     url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
   - kind: form
-    citation: 2026 Schedule M1MT, line 11, final draft October 1, 2026
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1mt-26.pdf#page=1
+    citation: 2026 Schedule M1MT, line 11
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1
   - kind: form
-    citation: 2026 Schedule M1SA, lines 18-21, final draft November 4, 2026
-    url: https://www.revenue.state.mn.us/sites/default/files/2026-11/m1sa-26.pdf#page=1
+    citation: 2026 Schedule M1SA, lines 18-21
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1
   readings:
     statute: >-
       Preserve the federal section 170 charitable deduction in Minnesota
@@ -10192,12 +10532,12 @@ candidates:
       amount for that federal deduction.
     other: >-
       Subtract Minnesota's charitable amount from M1SA line 21, including
-      Minnesota's 1% floor from 2026, as draft M1MT line 11 directs.
+      Minnesota's 1% floor from 2026, as M1MT line 11 directs.
   example: >-
     An itemizer with $100,000 of adjusted gross income and $4,000 of current-year
     gifts deducts $3,500 federally and $3,000 in Minnesota. With no other
     adjustments, the filer computes $96,500 of alternative minimum taxable
-    income under the statute and $97,000 under draft M1MT.
+    income under the statute and $97,000 under M1MT.
   pe_us:
     follows: statute
     code:
@@ -10209,10 +10549,104 @@ candidates:
     Follow the statute under CONTRIBUTING.md's statute-first principle. Preserve
     the federal charitable_deduction in Minnesota AMT. Capture the relevant
     statutory and draft-form text under source_conflicts/sources/us-mn before
-    registering the ruling after merge. The draft M1SA adds prior-year
+    registering the ruling after merge. The M1SA adds prior-year
     carryovers after its floor; the example uses only current-year gifts.
-    The conflict ends if the department takes the federal section 170 amount
-    on line 11 of its final 2026 Schedule M1MT.
+    The final 2026 Schedule M1MT (December 3, 2026) still takes line 11
+    from M1SA line 21, so the conflict continues.
+- id: us-mn:amt-medical-expense-floor
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does a Minnesota itemizer subtract the federal section 213 medical expense
+    deduction (7.5% floor) when computing alternative minimum taxable income,
+    or the Minnesota amount (10% floor) that Schedule M1MT takes from M1SA?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(1) and (2)(ii)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.0122, subd. 6
+    url: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.6
+  - kind: form
+    citation: 2026 Schedule M1MT, line 9, final December 3, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=1
+  - kind: form
+    citation: 2026 Schedule M1SA, lines 1-4, final December 7, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1
+  readings:
+    statute: >-
+      Start from federal alternative minimum taxable income and add back the
+      itemized deductions allowed in it except the medical expense deduction,
+      so the federal section 213 deduction stays subtracted. The 10% floor of
+      290.0122, subdivision 6, sets the Minnesota itemized deduction, which
+      290.091 does not use.
+    other: >-
+      Subtract the Minnesota medical deduction from M1SA line 4, with its 10%
+      floor, as M1MT line 9 directs.
+  example: >-
+    An itemizer with $100,000 of adjusted gross income and $14,000 of medical
+    expenses deducts $6,500 federally and $4,000 in Minnesota. With no other
+    adjustments, the filer computes $93,500 of alternative minimum taxable
+    income under the statute and $96,000 under M1MT.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+  state: unreviewed
+  note: >-
+    Follows the statute under CONTRIBUTING.md's statute-first principle, as
+    us-mn:amt-charitable-contribution-floor does for the charitable deduction.
+    Subdivision 6 has set the 10% floor since tax year 2019 (Laws 2019, 1st
+    Spec. Sess., ch. 6, art. 1, sec. 16); only the 2026 M1MT was checked, so
+    the years start at 2026.
+- id: us-mn:amt-early-childhood-educator-addition
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: >-
+    Does Minnesota alternative minimum taxable income include the Schedule
+    M1NC line 1 add-back of the federal educator expense deduction claimed for
+    early childhood educator expenses, which 2026 M1MT line 4 does not list?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(1)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.01, subd. 31 (Internal Revenue Code as amended through May 1, 2026)
+    url: https://www.revisor.mn.gov/statutes/cite/290.01#stat.290.01.31
+  - kind: form
+    citation: 2026 Schedule M1NC, line 1 and instructions, final December 7, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1nc-26_1.pdf#page=3
+  - kind: instructions
+    citation: 2026 Schedule M1MT, lines 1 and 4 and line 4 instructions, final December 3, 2026
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1mt-26.pdf#page=2
+  readings:
+    statute: >-
+      Start from federal alternative minimum taxable income under the Internal
+      Revenue Code as amended through May 1, 2026, which has no early
+      childhood educator deduction, so the add-back raises alternative minimum
+      taxable income.
+    other: >-
+      Start from federal adjusted gross income on Form M1 line 1, which
+      reflects the deduction, and add only M1M lines 7, 8 and 9 and the listed
+      M1MB lines on line 4, leaving the M1M line 11 add-back out.
+  example: >-
+    An early childhood educator with $100,000 of adjusted gross income after a
+    $350 federal educator expense deduction, and no other adjustments, computes
+    $100,350 of alternative minimum taxable income under the statute and
+    $100,000 under M1MT.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+  state: unreviewed
+  note: >-
+    Follows the statute under CONTRIBUTING.md's statute-first principle. The
+    2020 M1MT line 4 included the M1NC line 6 add-back of that year, so the
+    department has carried M1NC adjustments into the AMT before.
 - id: us-mo:claim-of-right-federal-tax-deduction
   program: income-tax
   years:
@@ -13525,6 +13959,37 @@ candidates:
   state: ruled
   note: A filer separated under a decree of divorce or separate maintenance is not married (IRC 7703(a)(2)) and can
     claim the credit on a separate return.
+- id: us-nj:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a taxpayer claim and receive the federal EITC to qualify for the regular New Jersey match?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:4-7a.(1), as amended by P.L.2021, c.130
+    url: https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM
+  - kind: instructions
+    citation: 2025 Form NJ-1040 instructions, PDF page 44, line 58
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44
+  readings:
+    statute: Eligibility under IRC section 32 controls. New Jersey matches the federal amount that would be allowed,
+      even if the taxpayer omitted the federal credit.
+    other: The NJ-1040 directs filers to enter a match on the federal credit they claimed and were allowed.
+  example: A single 40-year-old with $5,000 in wages in 2025 who takes up the EITC and files a federal return,
+    but whose federal EITC is entered as $0, gets $153 under the statute on the model schedule and $0 under
+    the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/eitc/nj_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10525
+  state: ruled
+  note: The statute conditions the match on eligibility and the federal credit that would be allowed.
+    The 2021 instructions use the same claim wording on line 57. In the model, takes_up_eitc and the federal
+    filing condition gate both routes, so a household that doesn't take up the federal credit doesn't claim
+    New Jersey's either. The statute reading sets the amount for one that does.
 - id: us-nj:liheap-cooling-amount
   program: liheap
   years:
@@ -16938,6 +17403,46 @@ candidates:
   note: 'PE-US requires a filer who is both aged 65 or older or disabled and not claimed (ri_property_tax_credit_eligible.py).
     Household members may choose the claimant between themselves, so either spouse may claim. Only the 2025 form was
     read; earlier editions are not checked.'
+- id: us-ri:property-tax-relief-september-cpi
+  program: property-tax-relief
+  years:
+    from: 2025
+    to: 2026
+    type: tax
+  question: Which income bands, eligibility ceiling and maximum credit apply when the Division's published amounts
+    diverge from annual September CPI-U indexing under R.I. Gen. Laws § 44-33-9?
+  sources:
+  - kind: statute
+    citation: R.I. Gen. Laws § 44-33-9(1)–(2)
+    url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-33/44-33-9.htm
+  - kind: guidance
+    citation: RI Division of Taxation ADV 2026-24, Property Tax Relief Credit
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=5
+  - kind: guidance
+    citation: BLS historical CPI-U, September 12-month percentage changes for all items, U.S. city average, NSA
+    url: https://www.bls.gov/regions/mid-atlantic/data/consumerpriceindexhistorical_us_table.htm
+  readings:
+    statute: Apply the published September-over-September percentage increase to the preceding year's rounded
+      band endpoints, eligibility ceiling and maximum credit. Round each result up to $5 and prevent decreases.
+      The income ceilings are $40,220 in 2025 and $41,430 in 2026, with credit caps of $695 and $720.
+    other: Apply the Division's published income bands and ceilings of $40,730 in 2025 and $41,425 in 2026,
+      with credit caps of $700 and $715.
+  example: An otherwise eligible 2025 single homeowner with $40,500 of household income and $4,000 in property tax
+    is over the statutory ceiling and receives $0. Under the Division's table, $4,000 minus 6% of $40,500 is
+    $1,570, so the homeowner qualifies for the published $700 maximum.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/uprating_extensions.py
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/max_amount.yaml
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/one_person.yaml
+    - policyengine_us/parameters/gov/states/ri/tax/income/credits/property_tax/rate/multiple_people.yaml
+    prs: []
+  state: ruled
+  note: Annual rounding reproduces the 2023 and 2024 Division tables. The 2025 published amounts can be reproduced
+    by repeating the prior year's 3.7% increase instead of September 2024's 2.4%. The 2026 amounts can be reproduced
+    by compounding from 2022 and rounding only the final result. The Division's advisory gives the amounts without
+    specifying either calculation. Source extracts are in source_conflicts/sources/us-ri/.
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
@@ -18660,6 +19165,36 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-ut:ccap-size-ten-special-needs-income-limit
+  program: child-care-assistance
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Does approved special-needs care for a household of ten in October 2026 use the $12,486 monthly income ceiling or the $12,846 endpoint in Table 4?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R986-700-717(6), PDF page 7
+    url: https://jobs.utah.gov/occ/provider/r986700.pdf#page=7
+  - kind: manual
+    citation: Utah DWS Table 4, effective October 1, 2026, PDF pages 1 and 7
+    url: https://jobs.utah.gov/occ/provider/table1026.pdf#page=7
+  - kind: guidance
+    citation: Utah DWS Child Care Subsidy Fact Sheet, PDF page 1
+    url: https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1
+  readings:
+    statute: R986-700-717(6) caps monthly countable income at 85% of state median income. That rounds to $12,486 for ten people, the ongoing ceiling in the fact sheet.
+    other: Table 4 sets group 16 as the threshold for families approved for special-needs care and prints an inclusive endpoint of $12,846 for ten people.
+  example: A household of ten with approved special-needs care and $12,487 in monthly countable income exceeds the 85% ceiling by $1. It would pass the literal Table 4 endpoint by $359.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/ccap/eligibility/ut_ccap_income_eligible.py
+    - policyengine_us/parameters/gov/states/ut/dwf/ccap/copay/income_limits.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11554
+  state: unreviewed
+  note: The model keeps the published Table 4 endpoint as a table value. The copayment lookup starts group 16 above the group 15 upper bound of $11,935. The income screen applies the 85% ceiling separately.
 - id: us-ut:ctc-modified-agi-other-state-bond-interest
   program: income-tax
   years:
@@ -20326,6 +20861,49 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12092
   state: ruled
   note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-wi:additional-child-dependent-care-credit-federal-rate
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does Wisconsin's additional child and dependent care credit apply the federal credit rate of section 21 as
+    Wisconsin adopts the Internal Revenue Code (as amended to December 31, 2022), or the rate on the 2026 federal return
+    after P.L. 119-21?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(9g)(a)2, (b)2 and (c)5 (ch. 71 PDF pp. 52-53); Wis. Stat. § 71.01(6)(n)1
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=52
+  - kind: form
+    citation: 2026 Schedule WI-2441, lines 10 to 12 and the line 11 decimal table (PDF p. 2)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441f.pdf#page=2
+  - kind: instructions
+    citation: 2026 Schedule WI-2441 instructions, General Instructions (PDF p. 1)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441-Inst.pdf#page=1
+  readings:
+    statute: 'Paragraph (a)2 defines the "Federal child and dependent care tax credit" as "the tax credit under section
+      21 of the Internal Revenue Code", and s. 71.01(6)(n)1 makes that Code "the federal Internal Revenue Code as
+      amended to December 31, 2022". On this reading the credit uses the section 21 rate under that Code: 35 percent,
+      falling one point per $2,000 of AGI over $15,000 to 20 percent.'
+    other: 'Paragraph (b)2 allows "100 percent of the federal child and dependent care tax credit that the claimant may
+      claim on his or her federal income tax return ... using the expense limitation under par. (c) 5.", which points
+      to the credit on the federal return for the year. Schedule WI-2441 line 11 enters "the decimal amount from the
+      table below that applies to the amount on line 10" (federal AGI): .50 up to $15,000, .35 from $43,000 to
+      $75,000, and .20 over $103,000, the section 21 rate after P.L. 119-21. The instructions call the credit
+      "largely based on the federal child and dependent care credit reported on federal Form 2441".'
+  example: '2026 joint filers with federal AGI of $60,000, two qualifying children, $20,000 of expenses and each
+    spouse earning more than $20,000: $20,000 x 20% = $4,000 at the 2022 Code rate versus $20,000 x .35 = $7,000 on
+    Schedule WI-2441.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/childcare_expense/wi_childcare_expense_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/childcare_expense/fraction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
+    conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
+    the current federal cdcc_rate, as Schedule WI-2441 does.
 - id: us-wi:age-65-exemption-claimable-filer
   program: income-tax
   years:
@@ -20339,6 +20917,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, lines 10a and 10b, PDF pp. 15-16
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=15
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, lines 10a and 10b, PDF pp. 15-16
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 3 allows $250 "if the taxpayer has reached the age of 65" and $250 for a spouse who has. Age
       is its only condition.'
@@ -20354,14 +20935,13 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10044
   state: open
   note: 'PE-US allows $250 for each filer aged 65 or older, as main did before this PR (wi_additional_exemption.py).
-    Only the 2025 instructions were read. The official statute site was unavailable, so the statute text came from a
+    The 2025 and 2026 instructions were read. The official statute site was unavailable, so the statute text came from a
     LawServer copy. The $700 exemption is a separate item (us-wi:personal-exemption-claimable-filer).'
 
 - id: us-wi:claim-of-right-itemized-deduction-credit
   program: income-tax
   years:
     from: 2025
-    to: 2025
     type: tax
   question: Does a claim-of-right deduction count toward Wisconsin's itemized deduction credit despite having no
     line on the form?
@@ -20372,6 +20952,9 @@ candidates:
   - kind: form
     citation: 2025 Form 1, Schedule 1 (PDF p. 4)
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1.pdf#page=4
+  - kind: form
+    citation: 2026 Form 1, Schedule 1 (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=4
   readings:
     statute: The repayment could count because it is not miscellaneous under section 67(b)(9), and the separate
       repayment exclusion applies when Wisconsin's own credit is used.
@@ -20403,6 +20986,9 @@ candidates:
   - kind: instructions
     citation: 2025 Form 1040 instructions, Standard Deduction Worksheet for Dependents footnote
     url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, Standard Deduction Worksheet for Dependents footnote, PDF p. 15
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 3m uses "earned income, as defined in section 911 (d) (2)". That counts at most 30 percent of
       net profits from a business in which capital is material, and subtracts no self-employment tax.'
@@ -20439,6 +21025,9 @@ candidates:
   - kind: instructions
     citation: 2025 Schedule H instructions, Step 1a (PDF p. 4)
     url: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=4
+  - kind: instructions
+    citation: 2026 Schedule H and H-EZ instructions, Step 1a (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=4
   readings:
     statute: Read together, (dm), (em) and (gm) are alternatives, since (dm) makes (em) and (gm) exceptions to its age
       bar. A claimant qualifies by being 62 or older, by being disabled or by having earned income.
@@ -20593,6 +21182,45 @@ candidates:
   state: ruled
   note: 'Ruled 2026-10-21 by the user: calculator bounds. Code not yet on main: wi_wheap_heating_cost,
     gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
+- id: us-wi:married-couple-credit-self-employment-adjustments
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does qualified earned income for Wisconsin's married couple credit take out the deduction for one-half of
+    self-employment tax and the self-employed health insurance deduction, which Schedule 2 line 4 does not list?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(6)(am)1m; IRC 62(a)(1), 164(f)(2) and 162(l)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/6/am/1m
+  - kind: form
+    citation: 2026 Form 1, Schedule 2, line 4 (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=4
+  - kind: instructions
+    citation: 2026 Form 1 instructions, line 19 (PDF p. 21)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=21
+  readings:
+    statute: 'Subdivision 1m: qualified earned income is earned income over "the sum of the deductions described in
+      paragraphs (1), (2) (B), (C), and (E), (6), (7), and (12) of section 62 (a) of the Internal Revenue Code to the
+      extent such deductions are properly allocable to or chargeable against earned income". IRC 164(f)(2) treats the
+      deduction for one-half of self-employment tax as attributable to a trade or business, so it is a 62(a)(1)
+      deduction; the IRC 162(l) self-employed health insurance deduction is a trade or business deduction limited to
+      the earned income from the business.'
+    other: 'Schedule 2 line 4: "Add the amounts from federal Schedule 1 (Form 1040), lines 12, 16, 20, 24e, 24f, and
+      24g, and any Wisconsin disability income exclusion." It leaves out line 15 (one-half of self-employment tax)
+      and line 17 (self-employed health insurance).'
+  example: 'A 2026 joint return with $50,000 of wages and a spouse with $12,000 of self-employment income: the statute
+    gives 3% x (12,000 - 847.77) = $334.57, and Schedule 2 gives 3% x 12,000 = $360.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/married_couple/income_subtractions.yaml
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/married_couple/wi_married_couple_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: income_subtractions.yaml lists self_employment_tax_ald_person and self_employed_health_insurance_ald_person;
+    wi_married_couple_credit.yaml pins the example and a case with self-employed health insurance.
 - id: us-wi:medicaid-parent-student-option-full-time
   program: medicaid
   years:
@@ -20620,13 +21248,14 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_medicaid_dependent_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
   state: unreviewed
-  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires is_full_time_student,
-    a proxy the comments say is broader than the federal option because it also captures full-time college students
-    (student_option.yaml, is_parent_for_medicaid_nfc.py). Verify whether its wording reflects practice.'
+  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires
+    is_full_time_student, so an 18-year-old who attends secondary school part time does not count. A full-time
+    student counts when is_in_secondary_school is set or when the student is not a full-time college student
+    (student_option.yaml, is_medicaid_dependent_child.py). Verify whether the handbook wording reflects practice.'
 - id: us-wi:personal-exemption-claimable-filer
   program: income-tax
   years:
@@ -20641,6 +21270,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, line 10a, PDF p. 15
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=15
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, line 10a, PDF p. 15
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 1 allows $700 "if the taxpayer is required to file a return under s. 71.03 (2) (a) 1. or 2.",
       with no condition on whether anyone can claim the taxpayer.'
@@ -20656,6 +21288,50 @@ candidates:
   state: open
   note: 'PE-US prices the $700 at the federal exemptions_count, which gives a filer who can be claimed none
     (wi_base_exemption.py). PR 10044 records this but does not change it. The statute text came from a LawServer copy.'
+- id: us-wi:retirement-subtraction-homestead-credit-bar
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does a claimant who takes Wisconsin's retirement income subtraction for those 67 or older lose the
+    homestead credit, now that 2025 Wisconsin Act 174 limits the bar to credits listed under s. 71.07?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.05(6)(b)54m.d, as amended by 2025 Wisconsin Act 174, section 7 (Act PDF p. 2); Wis. Stat.
+      § 71.54
+    url: https://docs.legis.wisconsin.gov/2025/related/acts/174.pdf#page=2
+  - kind: instructions
+    citation: 2026 Schedule SB instructions, line 16 caution (PDF p. 7)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=7
+  - kind: instructions
+    citation: 2026 Schedule H and H-EZ instructions, Step 2h (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=4
+  readings:
+    statute: 'Subdivision 54m.d, as amended: "An individual who claims the subtraction under this subdivision for a
+      taxable year may not claim any credit, including any eligible carryover of such credit, listed under s. 71.07 for
+      the same taxable year." The homestead credit is under s. 71.54, so the bar no longer reaches it.'
+    other: 'The line 16 caution bars a claimant from "any tax credit on Schedule CR and on lines 13 through 21 and 31
+      through 36 of Form 1"; the homestead credit is Form 1 line 34. Schedule H Step 2h asks "Did you or will you claim
+      the retirement income subtraction on line 16 of Schedule SB or line 50 of Schedule M for 2026?", and a "Yes" to
+      any Step 2 question means "you do not qualify for homestead credit".'
+  example: A 2026 claimant aged 67 or older who takes the subtraction and otherwise qualifies for the homestead credit
+    keeps the credit under the statute and loses it under the Schedule SB and Schedule H instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/retirement_income_exclusion_refundable.yaml
+    - policyengine_us/variables/gov/states/wi/tax/income/subtractions/wi_retirement_income_exclusion_elected.py
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/wi_refundable_credits.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: 'From 2026 retirement_income_exclusion_refundable.yaml lists wi_homestead_credit, so a filer who elects the
+    subtraction keeps the homestead credit. For tax year 2025, Act 174 took effect April 4, 2026 with no initial
+    applicability section, while subdivision 54m.a covers taxable years beginning after December 31, 2024; the model
+    keeps the bar for 2025, as the 2025 Schedule SB instructions (PDF p. 7) and Schedule H instructions (PDF p. 4)
+    do. The reading it rejects applies the narrower bar to every return filed after April 4, 2026, so a 2025
+    claimant who takes the subtraction would keep the homestead credit. Ruled 2026-12-14 by the project lead: keep the 2025 bar, so the narrower bar of Act 174 applies from tax year
+    2026.'
 - id: us-wi:shares-home-value-and-vehicle-asset-tests
   program: child-care-assistance
   years:
@@ -20684,6 +21360,44 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:stillborn-child-credit-per-stillbirth
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can a joint return claim Wisconsin's stillborn child credit of $2,000 for each stillbirth when a couple
+    has more than one stillbirth in the year, or is the credit $2,000 for the year?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(8n)(b) and (c)4-6, created by 2025 Wisconsin Act 241
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=50
+  - kind: instructions
+    citation: 2026 Form 1 instructions, line 15 (PDF p. 17)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=17
+  readings:
+    statute: 'Subdivision (c)4: "If a married couple files a joint return, the maximum amount that may be claimed by
+      the couple under this subsection is $2,000 for each stillbirth." Read as the amount a joint return may claim,
+      it gives $2,000 for each stillbirth.'
+    other: 'Paragraph (b): "a claimant may claim as a credit against the tax imposed under s. 71.02, up to the amount
+      of the tax, $2,000 for the taxable year in which the stillbirth occurs." Subdivisions (c)4-6 set maximums for
+      each stillbirth ($1,000 for each spouse filing separately and each unmarried parent), which limit that amount
+      but do not raise it. Line 15: "Enter the amount specified below, but not more than $2,000, on line 15."'
+  example: A joint return with two stillbirths in 2026 claims $4,000 under the first reading (before the limit to
+    tax) and $2,000 under paragraph (b) and the line 15 instructions. An unmarried parent with three stillbirths
+    claims $2,000 under both, since (c)6 only limits the (b) amount.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/stillborn_child/wi_stillborn_child_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/stillborn_child/amount.yaml
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/stillborn_child/max.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: For a joint return with more than one stillbirth the text supports both readings, so the administering
+    agency's reading decides (CONTRIBUTING.md, Source conflicts). PE-US multiplies the number of stillbirths
+    (tax_unit_stillborn_children) by the amount for the filing status and limits the result to $2,000 a return;
+    wi_stillborn_child_credit_potential.yaml pins both examples.
 - id: us-wi:veterans-property-tax-credit-principal-dwelling-acreage
   program: wi_veterans_property_tax_credit
   years:
@@ -20698,6 +21412,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, line 34, pp. 28–29
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=28
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, line 35 and Worksheet 1, PDF pp. 28-29
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=28
   readings:
     statute: The principal dwelling includes surrounding land reasonably necessary for use as the claimant's primary
       dwelling, with no fixed acreage cap.
@@ -21705,7 +22422,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
   note: PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
-    (tools/section_911.py), which tests only the Form 2555 line 42 and line 36 exclusions when leaf inputs are supplied,
+    (tools/section_911.py), which tests only the Form 2555 line 36, 42 and 43 exclusions when leaf inputs are supplied,
     so a filer who claims only the section 911(c)(4) housing deduction (line 50) keeps the refundable credit and completes
     Credit Limit Worksheet B (ctc_credit_limit_worksheet_b_applies.py). The legacy aggregates still count as an exclusion.
     The EITC keeps the broader section 32(c)(1)(C) test in elects_section_911_exclusion. Register the entry and add
@@ -22240,6 +22957,35 @@ candidates:
     treats the 2016 ratio as a conversion over matching months. The separate vintage cutoff in 1(f)(6)(A) is tied to
     the preceding year's initial August release; the projection uses the vintages in the model inputs. The procedures
     state dollar amounts without identifying their windows. Published limits are encoded through 2027.
+- id: us:hud-hotma-medical-expense-threshold-effective-date
+  program: housing-assistance
+  years:
+    from: 2024
+    to: 2026
+    type: calendar
+  question: Which medical expense threshold applies to the national baseline for new admissions during the HOTMA compliance transition?
+  sources:
+  - kind: statute
+    citation: 42 USC § 1437a(b)(5)(D)
+    url: https://uscode.house.gov/us/usc/t42/s1437a/
+  - kind: regulation
+    citation: HOTMA final rule, 88 FR 9600 and 9659 (24 CFR § 5.611(a)(3))
+    url: https://www.govinfo.gov/content/pkg/FR-2023-02-14/pdf/2023-01617.pdf#page=1
+  - kind: guidance
+    citation: HUD Notice PIH 2026-15, Appendices A and B
+    url: https://www.hud.gov/sites/dfiles/hudclips/documents/PIH-2026-15.pdf#page=5
+  readings:
+    statute: Apply the 10% threshold in 42 USC § 1437a(b)(5)(D) beginning January 1, 2024, the effective date of the final rule implementing it.
+    other: Under HUD's enforcement schedule, PHAs that had yet to implement the deduction could still use the legacy 3% threshold. The July 1, 2025 deadline covered selected provisions. For most PHAs, HUD begins enforcing full compliance on January 1, 2027.
+  example: In 2025, a new applicant age 65 with $10,000 of HUD annual income and $1,500 in unreimbursed medical expenses has $8,975 of adjusted income under HOTMA ($500 medical and $525 elderly deductions). Using both legacy deductions would give $8,400 ($1,200 medical and $400 elderly deductions). The old model combined the legacy medical threshold with the HOTMA elderly deduction and gave $8,275.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hud/adjusted_income/deductions/moop/threshold.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11961
+  state: ruled
+  note: The standard rule assumes a new admission without a hardship exemption. Agency-specific implementation dates and the hardship provisions under 24 CFR § 5.611(c) are outside this calculation.
 - id: us:idr-10-year-cap-before-spousal-proration
   program: student-loans
   years:
@@ -29430,3 +30176,645 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12188
   state: unreviewed
   note: PolicyEngine models New York UI from 2026, applying the statute's earnings rule in every 2026 week. The NYSDOL release of November 13, 2026 dates the system launch; no NYSDOL notice was found that names the date the hours-based rules stopped. The archived page versions are Wayback captures 20260122063712 and 20261019025635.
+- id: us-nj:table-b-fourth-bracket-base-tax
+  program: income-tax
+  years:
+    from: 1996
+    type: tax
+  question: For joint, head of household and surviving spouse filers with taxable income over $70,000 but not over
+    $80,000, is the base tax $1,295.50, as N.J.S.A. 54A:2-1(a) sets, or $1,295, as the NJ-1040 Tax Table computes?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:2-1(a)(7), as amended by P.L.2020, c.94
+    url: https://pub.njleg.state.nj.us/Bills/2020/PL20/94_.HTM
+  - kind: instructions
+    citation: 2026 NJ-1040 instructions, Tax Table (PDF page 62)
+    url: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=62
+  - kind: instructions
+    citation: 2026 NJ-1040 instructions, Tax Rate Schedules, Table B (PDF page 65)
+    url: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=65
+  readings:
+    statute: Over $70,000 but not over $80,000, "$1,295.50 plus 3.500%" of the excess over $70,000; over $80,000 but
+      not over $150,000, "$1,645.00 plus 5.525%" of the excess over $80,000. Subsections (a)(4) to (a)(6) set the same
+      base from 1996. Table B in the rate schedules subtracts $1,154.50 in that row, which reproduces the statute.
+    other: The Tax Table, which filers with taxable income under $100,000 must use, applies $1,295 plus 3.5% of the
+      excess over $70,000. The joint column shows $1,299 for $70,100 to $70,150, where the statute gives $1,300.
+  example: A 2026 joint return with $75,000 of taxable income owes $1,470.50 under the statute and $1,470.00 under
+    the bracket arithmetic the Tax Table uses.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/tax/income/main/base_tax_adjustment.yaml
+    - policyengine_us/variables/gov/states/nj/tax/income/_nj_income_tax_from_schedules.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+    - https://github.com/PolicyEngine/policyengine-us/pull/11934
+  state: ruled
+  note: Follows the statute under the statute-first rule (2026-10-19). The $0.50 applies only to income over $70,000
+    but not over $80,000; above $80,000 the statutory bases already match the bracket arithmetic.
+- id: us-nj:veteran-exemption-spouse
+  program: income-tax
+  years:
+    from: 2017
+    type: tax
+  question: Does a veteran spouse on a joint return add a second veteran exemption, although N.J.S.A. 54A:3-1(b)(7)
+    names only the taxpayer?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:3-1(b), as amended by P.L.2016, c.57 and P.L.2019, c.146
+    url: https://pub.njleg.gov/bills/2018/PL19/146_.HTM
+  - kind: instructions
+    citation: 2026 NJ-1040 instructions, line 9 (PDF page 8)
+    url: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=8
+  readings:
+    statute: Items 4 and 6 give the "taxpayer's spouse" separate exemptions for age and for blindness or disability.
+      Item 7 gives $6,000 to the "taxpayer who is a veteran" and has no spouse item.
+    other: The NJ-1040 instructions let each spouse on a joint return claim a veteran exemption.
+  example: A 2026 joint return on which both spouses are honorably discharged veterans gets $6,000 of veteran
+    exemptions under the statute and $12,000 under the instructions, a difference of $331.50 in tax at the 5.525%
+    bracket.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/exemptions/nj_veteran_exemption.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+  state: ruled
+  note: Follows the statute under the statute-first rule (2026-10-19), reading "taxpayer" in subsection (b) to exclude
+    the spouse, as items 2, 4 and 6 do.
+- id: us-nj:anchor-homeowner-property-tax-year
+  program: property-tax-credit
+  years:
+    from: 2024
+    to: 2025
+    type: tax
+  question: Are ANCHOR homeowner benefits for tax years 2024 and 2025 capped at the prior year's property taxes, as
+    the appropriations acts provide, or at the same year's, as the Division of Taxation describes?
+  sources:
+  - kind: statute
+    citation: P.L.2025, c.74, FY2026 Appropriations Act (PDF page 281)
+    url: https://pub.njleg.state.nj.us/Bills/2024/AL25/74_.PDF#page=281
+  - kind: statute
+    citation: P.L.2026, c.27, FY2027 Appropriations Act (PDF page 260)
+    url: https://pub.njleg.state.nj.us/Bills/2026/AL26/27_.PDF#page=260
+  - kind: guidance
+    citation: Division of Taxation, How ANCHOR benefits are calculated
+    url: https://www.nj.gov/treasury/taxation/anchor/calculated.shtml
+  readings:
+    statute: The FY2026 act bases tax year 2024 benefits on "the 2023 property tax amounts", and the FY2027 act bases
+      tax year 2025 benefits on the 2024 amounts, for the October 1 principal residence.
+    other: The Division's page says the benefit cannot exceed the property taxes for the same year.
+  example: A 2025 homeowner with income of $120,000, $1,200 of 2024 property taxes and $1,800 of 2025 property taxes
+    gets $1,200 under the acts and $1,500 under the same-year reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/tax/income/credits/anchor/homeowner/prior_year_property_tax_cap.yaml
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/anchor/nj_anchor.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+  state: ruled
+  note: Follows the acts under the statute-first rule (2026-10-19). When no prior-year property taxes are entered, the
+    model falls back to the same year's taxes, a modeling choice for single-year households. From tax year 2026,
+    N.J.S.A. 54:4-8.58a(4) and the Division's page agree on the same year.
+- id: us-nj:stay-nj-income-limit-boundary
+  program: property-tax-credit
+  years:
+    from: 2024
+    type: tax
+  question: Is a Stay NJ claimant with income of exactly $500,000 eligible, given that P.L.2024, c.88 requires income
+    "less than $500,000" and the Division of Taxation says income may not exceed $500,000?
+  sources:
+  - kind: statute
+    citation: P.L.2024, c.88, section 1 (N.J.S.A. 54:4-8.75b), "Eligible claimant"
+    url: https://pub.njleg.state.nj.us/Bills/2024/PL24/88_.PDF#page=1
+  - kind: guidance
+    citation: Division of Taxation, Stay NJ eligibility
+    url: https://www.nj.gov/treasury/taxation/staynj/index.shtml
+  readings:
+    statute: An eligible claimant has income for the prior tax year "that is less than $500,000".
+    other: The Division's page says income must not exceed $500,000.
+  example: In tax year 2026 a homeowner aged 70 with income of exactly $500,000 and $10,000 of property taxes gets no
+    Stay NJ benefit under the statute and $5,000, half of the property taxes, under the Division's wording.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/nj/tax/income/credits/staynj/income_limit.yaml
+    - policyengine_us/parameters/gov/states/nj/tax/income/credits/staynj/income_limit_inclusive.yaml
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/staynj/nj_staynj_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12187
+  state: ruled
+  note: Follows the statute under the statute-first rule (2026-10-19). Tax year 2025 uses the P.L.2026, c.27 limit
+    instead.
+- id: us-ga:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a Georgia Medicaid household includes a pregnant woman, do the other members count her as herself plus
+    one, as the approved state plan page S10 marks, or as herself plus every child she expects, as the Georgia Medicaid
+    Policy Manual reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: Georgia approved state plan page S10, MAGI-Based Income Methodologies (GA-13-0022-MM3), approved 12/06/2013,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0022-MM3.pdf#page=7
+  - kind: manual
+    citation: Georgia Medicaid Policy Manual section 2610, MAGI Budget Groups (effective July 2026)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2610/
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Georgia's S10 marks "The pregnant woman is counted
+      as herself, plus one."
+    other: Manual section 2610 says "The BG also includes any unborn child of an individual included in the BG who is pregnant"
+      and "The BG size, for all other Modified Adjusted Gross Income (MAGI) Medical Assistance Class of Assistance (COA),
+      is increased accordingly if the pregnant woman is carrying more than one fetus per client statement."
+  example: A Georgia husband whose wife expects twins has a household of 3 under S10 (himself, and his wife counted as 2
+    people) and of 4 under the manual. When she expects one child both texts give 3.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: Georgia''s value is 1 from 2014, and Case 15 of medicaid_household_pregnancies.yaml pins
+    it. Both texts settle the case of one expected child. The manual counts every fetus, so the two differ when more than
+    one child is expected. No Georgia regulation on the point was found, and Georgia''s compiled state plan holds no later
+    S10 page. Section 2610 was read as in force in April 2025 and July 2026.'
+- id: us-ks:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a Kansas Medicaid household includes a pregnant woman, do the other members count her as one person, as
+    the corrected state plan page S10 marks, or as herself plus the children she expects, as K.A.R. 129-6-34(a)(8) and the
+    first S10 page read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: 'Kansas approved state plan page S10 (KS-15-0003), approved 08/07/2015, effective 04/01/2015, and its CMS
+      approval letter #page 2,4'
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+  - kind: plan
+    citation: Kansas approved MAGI-Based Methodologies (KS-19-0023), approved 07/10/2020, effective 10/01/2020
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-19-0023.pdf#page=11
+  - kind: plan
+    citation: Kansas first state plan page S10 (KS-14-0004-MM3), approved 05/02/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-14-0004-MM3.pdf#page=5
+  - kind: regulation
+    citation: K.A.R. 129-6-34(a)(8), household size (effective February 28, 2014)
+    url: https://www.law.cornell.edu/regulations/kansas/K-A-R-129-6-34
+  - kind: manual
+    citation: Kansas Family Medical Assistance Manual 3150 and its MAGI Individual Budget Unit (IBU) Examples of March 1,
+      2014
+    url: https://khap.kdhe.ks.gov/kfmam/policyDocs/MAGI_Individual_Budget_Unit_(IBU)_Examples_030114.pdf#page=1
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Kansas's S10 as replaced by KS-15-0003 from April
+      1, 2015 marks "The pregnant woman is counted just as herself", and KS-19-0023 marks the same from October 1, 2020.
+      The CMS approval letter for KS-15-0003 calls it "a technical amendment to correct an error in marking the original
+      submission" and adds "Kansas has indicated this is how the MAGI policy was implemented originally, so this will not
+      require a change in state procedures." The manual's examples of March 2014 add the expected child only to the pregnant
+      woman's own unit.
+    other: K.A.R. 129-6-34(a)(8), effective February 28, 2014, with no later amendment in its history note, says "For each
+      pregnant woman in the household, the household size shall include the woman and the number of children she is expected
+      to deliver." The first S10 page (KS-14-0004-MM3), in force from January 1, 2014 through March 31, 2015, marked "The
+      pregnant woman is counted as herself, plus the number of children she is expected to deliver."
+  example: A Kansas husband whose wife expects one child has a household of 2 under the corrected S10 page and the manual,
+    and of 3 under K.A.R. 129-6-34(a)(8).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows the corrected S10 page: Kansas''s value is 0 from 2014, and Case 8 of medicaid_household_pregnancies.yaml
+    pins it. For January 2014 through March 2015 the value follows the CMS letter''s account of how Kansas applied the rule,
+    not the mark on the page then in force. The regulation has not been amended to match and was read on Cornell''s copy,
+    captured in source_conflicts/sources/us-ks/kar-129-6-34.txt.'
+- id: us-nc:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a North Carolina Medicaid household includes a pregnant woman, do the other members count her as one person,
+    as the approved state plan page S10 and manual section MA-3240 read, or as herself plus one, as a sentence in manual
+    section MA-3306 reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: North Carolina approved state plan page S10, MAGI-Based Income Methodologies (NC-13-0015-MM3), approved 12/19/2013,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NC/NC-13-0015-MM3.pdf#page=8
+  - kind: manual
+    citation: North Carolina Family and Children's Medicaid Manual MA-3240, Pregnant Woman Coverage (revised 01/05/2026)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-3240-MPW-2.pdf#page=5
+  - kind: guidance
+    citation: North Carolina DMA Administrative Letter 01-14 (02/03/2014)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/ma_al01-14.pdf#page=2
+  - kind: manual
+    citation: North Carolina Family and Children's Medicaid Manual MA-3306, Modified Adjusted Gross Income, section III.A.3
+      (revised 01/18/2023)
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-3306-MAGI-1.pdf#page=3
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. North Carolina's S10 marks "The pregnant woman is
+      counted just as herself." MA-3240 says "When the pregnant woman is included in the household and family size of another
+      individual, they are counted as one. Do not include the unborn(s)." Administrative Letter 01-14 says the same.
+    other: MA-3306 III.A.3 says "When determining the family size of a household containing at least one pregnant woman,
+      each pregnant woman is counted as herself plus one. If there is more than one fetus, request verification is required."
+      It does not separate her own household from another member's.
+  example: A North Carolina husband whose wife expects one child has a household of 2 under S10 and MA-3240, and of 3 under
+    the MA-3306 sentence read for every member.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: North Carolina''s value is 0 from 2014, and Case 18 of medicaid_household_pregnancies.yaml
+    pins it. The plan page and the manual section written for pregnant women support the same choice. The example in MA-3306
+    itself gives the parents of a pregnant daughter a household of 3 and the daughter 4.'
+- id: us-nh:medicaid-pregnant-member-family-size
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: When a New Hampshire Medicaid household includes a pregnant woman, do the other members count the children she
+    expects, as the approved state plan page S10 and Medical Assistance Manual 259.03 read, or does only the pregnant woman
+    count them, as a flow chart note in the ACA Director's Memo of October 1, 2013 reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: New Hampshire approved state plan page S10, MAGI-Based Income Methodologies (NH-13-019-MM3), approved 01/10/2014,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NH/NH-13-019-MM3.pdf#page=7
+  - kind: manual
+    citation: New Hampshire Medical Assistance Manual 259.03, Tax Filer Rules and Non-Filer Rules for MAGI
+    url: https://www.dhhs.nh.gov/mam_htm/html/259_03_tax_filer_rules_and_non-filer_rules_for_magi_mam.htm
+  - kind: guidance
+    citation: New Hampshire Medical Assistance Manual, ACA Director's Memo of October 1, 2013, Appendix B flow chart
+    url: https://www.dhhs.nh.gov/mam_htm/html/introduction_aca_directors_memo_mam.htm
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. New Hampshire's S10 marks "The pregnant woman is
+      counted as herself, plus the number of children she is expected to deliver." Manual 259.03 says "Pregnant women include
+      their fetuses in their household composition as well as in all households that also include the pregnant woman."
+    other: 'A note in the Appendix B flow chart of the ACA Director''s Memo of October 1, 2013 says "NOTE: In New Hampshire,
+      unborn children are included in the household size for the pregnant woman only."'
+  example: A New Hampshire husband whose wife expects twins has a household of 4 under S10 and manual 259.03, and of 2 under
+    the flow chart note.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'PolicyEngine follows S10: New Hampshire''s value is unlimited from 2014, and the New Hampshire household in Case
+    12 of medicaid_household_pregnancies.yaml pins it. The plan page and the manual section on household composition support
+    the same choice. Appendix A of the same memo and its worked scenarios count the fetus for the other members.'
+- id: us-tx:medicaid-pregnant-member-family-size-2014-2016
+  program: medicaid
+  years:
+    from: 2014
+    to: 2016
+    type: calendar
+  question: From January 2014 until November 20, 2016, did every member of a Texas Medicaid household count the children
+    a pregnant member expected, as the approved state plan page S10 marks, or only the pregnant woman and a child in her
+    household, as 1 Tex. Admin. Code 366.1107(h) then read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.603(b), family size
+    url: https://www.law.cornell.edu/cfr/text/42/435.603#b
+  - kind: plan
+    citation: Texas approved state plan page S10 (TX-14-0003-MM3), approved 09/24/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/TX/TX-14-0003-MM3.pdf#page=5
+  - kind: rulemaking
+    citation: Texas Register, February 14, 2014 (39 TexReg 828), proposed amendment to 1 Tex. Admin. Code 366.1107(h), showing
+      the text adopted for January 1, 2014 (38 TexReg 9467) as deletions; adopted without changes with effect from June
+      1, 2014 (39 TexReg 3981)
+    url: https://web.archive.org/web/20140516185232/http://www.sos.state.tx.us/texreg/archive/february142014/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: Texas Register, August 5, 2016 (41 TexReg 5652), proposed amendment to 1 Tex. Admin. Code 366.1107(h), showing
+      the text then in force as deletions
+    url: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: Texas Register, November 11, 2016 (41 TexReg 9008), adoption of the amendment to 1 Tex. Admin. Code 366.1107,
+      effective November 20, 2016
+    url: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+  - kind: manual
+    citation: Texas Works Handbook A-241.1.5, Inclusion of the Unborn, Revision 15-4 (effective October 1, 2015)
+    url: https://web.archive.org/web/20160624205849/http://www.dads.state.tx.us:80/handbooks/TexasWorks/A/200.htm
+  readings:
+    statute: No statute is supplied; 42 CFR 435.603(b) counts a pregnant woman in the family size of the other individuals
+      in her household "at State option, as either 1 or 2 person(s) or as herself plus the number of children she is expected
+      to deliver", and each state marks its choice on state plan page S10. Texas's S10, effective January 1, 2014, marks
+      "The pregnant woman is counted as herself, plus the number of children she is expected to deliver." The adoption notice
+      of November 11, 2016 amends section 366.1107 "to align state rules with federally required changes and the Medicaid
+      State Plan".
+    other: 'As adopted for January 1, 2014, 1 Tex. Admin. Code 366.1107(h) read "An unborn child is included in the household
+      composition of: (1) a pregnant woman; and (2) a child living in the household with a pregnant woman." From June 1,
+      2014 until November 20, 2016 paragraph (2) read "a child included in the household composition of a pregnant woman."
+      Section 366.1103(2) defines a child as "An adoptive, step, or natural child who is under age 19." Texas Works Handbook
+      A-241.1.5, Revision 15-4, includes the unborn child for "a pregnant woman, and any child under age 19 whose MAGI household
+      composition includes a pregnant woman certified on Medicaid". None includes the unborn child for another adult.'
+  example: In 2016 a Texas husband, his wife who expects one child and their 8-year-old each have a household of 4 under
+    S10. Under the rule as it then read the wife and the child have 4 and the husband has 3.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/tx/hhs/medicaid/household/other_adults_count_expected_children.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/income/medicaid_household_pregnancies.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: PolicyEngine follows the rule Texas then applied. For 2014 through 2016 a pregnant woman and each child under 19
+    whose household includes her count the children she expects, and other adults do not. The model applies "child"
+    by age alone, so a spouse under 19 also counts them; section 366.1103(2) does not say whether a spouse can be a
+    child. Cases 16 and 17 of medicaid_household_pregnancies.yaml pin 2016 and 2017. The plan page and the rule agree for the pregnant woman and for a child and differ only for another
+    adult. The annual formula reads the rule in force on January 1, so the amended rule applies from 2017. For January through
+    May 2014 the rule reached any child living with the pregnant woman; the model applies the later wording to all of 2014.
+    From November 20, 2016 the rule matches S10. The earlier text says "An unborn child"; the model counts every child
+    she expects for a child in her household, as S10 does and as the 2016 notices describe the rule ("the number of unborn
+    children a pregnant individual is expected to deliver"). Excerpts of the three Texas Register notices are in
+    source_conflicts/sources/us-tx/.
+- id: us-ms:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Mississippi household includes a pregnant woman, does the Children's Health Insurance Program count
+    her in the other members' households as herself, as the approved CHIP state plan page CS15 marks and the Division
+    of Medicaid's eligibility manual reads, or as herself plus
+    the children she expects, as 23 Miss. Code R. 105-1.1(B) reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Mississippi approved CHIP state plan page CS15, MAGI-Based Income Methodologies (MS-13-0009), approved
+      03/14/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/MS/MS-13-0009.pdf#page=8
+  - kind: regulation
+    citation: 23 Miss. Code R. 105-1.1(B), Budgeting Rules for FCC Programs
+    url: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-105-1-1
+  - kind: regulation
+    citation: 23 Miss. Code R. 104-11.1(A), Income Rules
+    url: https://www.law.cornell.edu/regulations/mississippi/23-Miss-Code-R-SS-104-11-1
+  - kind: guidance
+    citation: Mississippi Division of Medicaid hospital presumptive eligibility training, Handout 1, filed with state
+      plan amendment MS-13-0024-MM7
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MS/MS-13-0024-MM7.pdf#page=14
+  - kind: manual
+    citation: Mississippi Division of Medicaid Eligibility Policy and Procedures Manual, Chapter 400 (revised July
+      2025), section 400.19, CHIP (COE-099), page 78
+    url: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=78
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, which counts a pregnant woman
+      in the family size of the other individuals in her household "at State option, as either 1 or 2 person(s) or as
+      herself plus the number of children she is expected to deliver", and a state with a separate CHIP marks its choice
+      on CHIP state plan page CS15. Mississippi's CS15 marks "The pregnant woman is counted just as herself." The training
+      handout says "A pregnant HH member (applying) is counted as herself + the number of babies expected for all HH members
+      in her budget group for Medicaid (not CHIP) purposes." The eligibility manual, section 400.19, says "The needs
+      of an unborn are not counted in the CHIP household size for any child qualifying for CHIP. This is a Medicaid
+      provision only."
+    other: 23 Miss. Code R. 105-1.1(B) says "Household or family size is the number of persons counted as members of an
+      individual's household. If one of the household members is pregnant, the pregnant woman is counted as herself plus
+      the number of children she is expected to deliver." The rule's scope includes CHIP, so the conflict is between the
+      CHIP plan page and CHIP's own regulation. The rule is titled "Budgeting Rules for FCC Programs", and 23 Miss. Code
+      R. 104-11.1(A) says "MAGI methodology and rules are required in determining eligibility for Medicaid or CHIP or an
+      1115 demonstration that involve FCC covered populations of children, pregnant women and parents and needy caretaker
+      relatives." Paragraph (F) of 105-1.1 sets a CHIP rule, under which children who lose Medicaid eligibility "during
+      the conversion to MAGI" through the loss of income disregards "will be granted a twelve (12) month protected period
+      of CHIP eligibility." Mississippi's Medicaid state plan page S10 (MS-13-0021-MM3) marks the same option for Medicaid.
+  example: In 2025 a single pregnant Mississippi mother who expects one child earns $52,000 and has a 10-year-old son. His
+    CHIP household is 2 under CS15 (246% of the poverty guideline, above the 214% limit) and 3 under the regulation (195%,
+    eligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
+  state: open
+  note: 'PolicyEngine follows CS15: Mississippi''s CHIP value is 0 from 2014, and Case 4 of chip_household_size.yaml pins
+    it. The regulation was read on Cornell''s copy, which carries no effective date. The training handout is a scan read
+    through character recognition. Mississippi has no CHIP eligibility amendment after 2014 on the medicaid.gov list.
+    The manual page is captured in source_conflicts/sources/us-ms/dom-eligibility-manual-chapter-400-2025-07-page-78.txt.'
+- id: us-tx:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Texas household includes a pregnant woman, does the Children's Health Insurance Program count her
+    in the other members' households as herself, as the approved CHIP state plan page CS15 and 1 Tex. Admin. Code 370.807(h)
+    read, or as herself plus the children she expects, as the Texas Works Handbook reads?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Texas approved CHIP state plan page CS15, MAGI-Based Income Methodologies (TX-14-0032-MC1), approved 09/25/2015,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/TX/TX-14-0032-MC1.pdf#page=4
+  - kind: regulation
+    citation: 1 Tex. Admin. Code 370.807(h), Determination of Household Composition (amended effective November 20,
+      2016)
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+  - kind: manual
+    citation: Texas Works Handbook A-241.1.5, MAGI household composition (Revision 16-4)
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/a-240-medical-programs
+  - kind: manual
+    citation: Texas Works Handbook D-321 and D-322, CHIP budget group (Revision 16-4)
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, and a state with a separate
+      CHIP marks its choice on CHIP state plan page CS15. Texas's CS15 marks "The pregnant woman is counted just as herself."
+      1 Tex. Admin. Code 370.807(h) says "The number of unborn children a pregnant individual is expected to deliver is
+      included in the household composition of that pregnant individual or an applicant under § 370.401 of this chapter
+      (relating to Perinates)". For a child's CHIP household it names no member other than the pregnant individual;
+      its perinate clause is the subject of us-tx:chip-perinatal-pregnant-member-family-size.
+    other: Handbook D-321 tells CHIP workers to "follow the policy described in A-240, Medical Programs". A-241.1.5 includes
+      the unborn children in the household of "any individual whose MAGI household composition includes a pregnant woman".
+      D-322 takes them out of a non-pregnant child's CHIP household only "when a pregnant child is included in the household".
+      Texas's Medicaid state plan page S10 (TX-14-0003-MM3) counts her expected children for every member.
+  example: In 2025 a single pregnant Texas mother who expects one child earns $50,000 and has a 10-year-old son. His CHIP
+    household is 2 under CS15 and the rule (236% of the poverty guideline, above the 206% limit) and 3 under the handbook
+    (188%, eligible).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
+  state: open
+  note: 'PolicyEngine follows CS15 and the rule: Texas''s CHIP value is 0 from 2014, and Case 1 of chip_household_size.yaml
+    pins it. A later amendment (TX-23-0029, approved 01/17/2024) still names TX-14-0032 as the CS15 in force. Before November
+    20, 2016 the rule counted an unborn child only for a perinate applicant, which gives the same CHIP household for a child.
+    Both wordings of section 370.807(h) are in the Texas Register excerpts in source_conflicts/sources/us-tx/, with
+    the handbook section. This entry covers the CHIP tests other than the perinatal one, where the model counts the
+    other pregnant members'' expected children (us-tx:chip-perinatal-pregnant-member-family-size).'
+- id: us-tx:chip-perinatal-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2017
+    type: calendar
+  question: 'When a Texas CHIP perinatal applicant''s household includes another pregnant woman, does the applicant''s
+    household count that woman as just herself, as the approved CHIP state plan page CS15 marks, or as herself plus
+    the children she expects, as 1 Tex. Admin. Code 370.807(h) and Texas Works Handbook D-321 read?'
+  sources:
+  - kind: regulation
+    citation: '42 CFR 457.315(a), Application of modified adjusted gross income and household definition'
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: 'Texas approved CHIP state plan page CS15, MAGI-Based Income Methodologies (TX-14-0032-MC1), approved
+      09/25/2015, effective 01/01/2014'
+    url: https://www.medicaid.gov/CHIP/Downloads/TX/TX-14-0032-MC1.pdf#page=4
+  - kind: regulation
+    citation: '1 Tex. Admin. Code 370.807(h), Determination of Household Composition (amended effective November 20,
+      2016)'
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-370-807
+  - kind: manual
+    citation: 'Texas Works Handbook D-321, Who Is Included (Revision 16-4, effective October 1, 2016)'
+    url: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-320-budget-group
+  - kind: rulemaking
+    citation: 'Texas Register, August 5, 2016 (41 TexReg 5633), proposed amendment to 1 Tex. Admin. Code 370.807(h),
+      showing the text then in force as deletions'
+    url: https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html
+  - kind: rulemaking
+    citation: 'Texas Register, November 11, 2016, adoption of the amendment to 1 Tex. Admin. Code 370.807, effective
+      November 20, 2016'
+    url: https://web.archive.org/web/20170906001826/https://www.sos.state.tx.us/texreg/archive/November112016/Adopted%20Rules/1.ADMINISTRATION.html
+  - kind: manual
+    citation: 'Texas Works Handbook D-321, Who Is Included, Revision 15-4 (effective October 1, 2015), as captured on
+      September 4, 2016'
+    url: https://web.archive.org/web/20160904154212/http://www.dads.state.tx.us/handbooks/TexasWorks/D/300.htm
+  readings:
+    statute: 'No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, which counts a pregnant
+      woman in the family size of the other individuals in her household "at State option, as either 1 or 2 person(s)
+      or as herself plus the number of children she is expected to deliver", and a state with a separate CHIP marks
+      its choice on CHIP state plan page CS15. Texas''s CS15 marks "The pregnant woman is counted just as herself."'
+    other: 'Since November 20, 2016, 1 Tex. Admin. Code 370.807(h) reads "The number of unborn children a pregnant
+      individual is expected to deliver is included in the household composition of that pregnant individual or an
+      applicant under § 370.401 of this chapter (relating to Perinates)." Texas Works Handbook D-321, Revision 16-4,
+      says under "CHIP Perinatal": "If the CHIP perinatal MAGI household composition includes other pregnant women,
+      the expected number of unborn children of the other pregnant women are also included in the CHIP perinatal MAGI
+      household composition, regardless of whether the other pregnant women are certified on a medical program." The
+      adoption notice of November 11, 2016 says the amendment "aligns state rules with federally-required changes and
+      the CHIP State Plan".'
+  example: 'In 2025 an undocumented pregnant Texas mother who expects one child earns $60,320 and lives with her
+    pregnant 17-year-old daughter, who also expects one child. The mother''s perinatal household is 3 under CS15 (226%
+    of the poverty guideline, above the 207% limit) and 4 under the rule and the handbook (188%, eligible).'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/tx/hhs/chip/perinatal/household/counts_other_members_expected_children.yaml
+    - policyengine_us/variables/gov/hhs/chip/is_chip_fcep_eligible_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+  state: ruled
+  note: 'The project lead ruled on 2026-12-11 to follow the rule and the handbook for the CHIP perinatal test. Cases
+    23 and 24 of is_chip_eligible_fcep.yaml pin 2025 and 2016. The model reads the Texas Medicaid household for this
+    test, since 1 Tex. Admin. Code 366.1107(h) counts the same children from the same date. Until November 20, 2016
+    the rule read "For an applicant under §370.401 of this chapter (relating to Perinates), an unborn child is
+    included in the household composition", and Handbook D-321, Revision 15-4, read "The needs of the unborn child are
+    included in the individual’s MAGI household composition for CHIP perinatal." Neither names another pregnant
+    member, so the model keeps the CS15 count through 2016. The annual formula reads the rule in force on January 1,
+    so the amended rule applies from 2017; the handbook revision took effect on October 1, 2016. The other Texas CHIP
+    tests keep the CS15 count (us-tx:chip-pregnant-member-family-size). Captures of the handbook section and of the
+    Texas Register notices are in source_conflicts/sources/us-tx/.'
+- id: us-ks:chip-pregnant-member-family-size
+  program: chip
+  years:
+    from: 2014
+    type: calendar
+  question: When a Kansas household includes a pregnant woman, does the Children's Health Insurance Program count her
+    in the other members' households as herself plus the children she expects, as the first CHIP state plan page CS15
+    marked, or as herself, as Kansas's corrected Medicaid page reads and the unposted replacement CS15 may read?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 457.315(a), Application of modified adjusted gross income and household definition
+    url: https://www.law.cornell.edu/cfr/text/42/457.315
+  - kind: plan
+    citation: Kansas first CHIP state plan page CS15, MAGI-Based Income Methodologies (KS-14-0009), approved 06/25/2014,
+      effective 01/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/KS/KS-14-0009-MC1.pdf#page=6
+  - kind: plan
+    citation: Kansas CHIP state plan amendment KS-25-0014, superseding pages table naming KS-15-0005 as the CS15 in force
+      from 07/01/2014
+    url: https://www.medicaid.gov/CHIP/Downloads/KS-25-0014.pdf#page=12
+  - kind: plan
+    citation: 'Kansas approved Medicaid state plan page S10 (KS-15-0003), approved 08/07/2015, effective 04/01/2015, and
+      its CMS approval letter #page 2,4'
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/KS/KS-15-0003.pdf#page=2
+  readings:
+    statute: No statute is supplied; 42 CFR 457.315(a) applies 42 CFR 435.603(b) to CHIP, and a state with a separate
+      CHIP marks its choice on CHIP state plan page CS15. Kansas's CS15 in force from July 1, 2014 is KS-15-0005, which
+      medicaid.gov does not post and which has not been read. Kansas replaced its Medicaid page S10 in 2015 to mark "The
+      pregnant woman is counted just as herself", and the CMS approval letter calls that "a technical amendment to correct
+      an error in marking the original submission".
+    other: The first CS15 (KS-14-0009), in force from January 1 through June 30, 2014, marked "The pregnant woman is counted
+      as herself, plus the number of children she is expected to deliver."
+  example: A Kansas child whose pregnant mother expects one child has a CHIP household one person larger under the first
+    CS15 than under the Medicaid reading.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/chip/household/pregnant_member_expected_children_cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11892
+    - https://github.com/PolicyEngine/policyengine-us/pull/12077
+  state: open
+  note: 'PolicyEngine uses the Medicaid value, 0 from 2014, until KS-15-0005 can be read. That KS-15-0005 made the same
+    correction as the Medicaid amendment is an inference from its year and its retroactive date, not a reading. No Kansas
+    CHIP rule or manual text on the point was found; K.A.R. 129-6-34(a)(8) covers Medicaid.'
+- id: us-ca:sf-caap-eight-person-paes-grant
+  program: ca_sf_caap
+  years:
+    from: 2026
+    type: calendar
+  question: Does the monthly San Francisco PAES maximum for eight people rise to $2,688 or fall to $2,504 on October 1, 2026?
+  sources:
+  - kind: statute
+    citation: San Francisco Administrative Code section 20.7-21(f), reproduced in the October 2026 CAAP Eligibility Manual, PDF page 56
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=56
+  - kind: guidance
+    citation: California Department of Social Services All County Letter 26-66, PDF page 2
+    url: https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=2
+  - kind: manual
+    citation: July 2026 CAAP Eligibility Manual, section 20.7-21(b), Maximum PAES Grant Amount, PDF page 43
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf#page=43
+  - kind: manual
+    citation: October 2026 CAAP Eligibility Manual, section 99.1-1, Maximum PAES/SSIP/CALM Grant Amount, PDF page 553
+    url: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=553
+  readings:
+    statute: Section 20.7-21(f) increases PAES maximums by the same percentage and on the same schedule as CalWORKs.
+      The October 1, 2026 increase of 1.8% raises the previous $2,640 to $2,687.52, or $2,688 rounded to the nearest dollar.
+    other: The October chart lists $2,504 for eight people, down from $2,640. It lists $2,466 for seven and $2,912 for nine.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/local/ca/sf/caap/amount/paes/by_family_size.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12308
+  state: open
