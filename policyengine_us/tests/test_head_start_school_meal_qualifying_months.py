@@ -24,10 +24,13 @@ Further cases use Core features that YAML cannot reach: a branch that
 supplies an input after a value was calculated, reforms that neutralize,
 update or replace the variables whose inputs keep the full year, a reform
 that makes variables main leaves uncalculated read SNAP, a reform whose
-changes take effect only from a later year, and one that changes only
-attributes and adds a parameter to the school meal program list.
+changes take effect only from a later year, one that changes only
+attributes and adds a parameter to the school meal program list, and one
+that gives reported SNAP receipt a formula.
 """
 
+import importlib.util
+import inspect
 import sys
 import types
 from functools import lru_cache
@@ -794,6 +797,21 @@ def test_a_class_without_a_source_file_counts_as_changed(monkeypatch):
     assert changed(interactive(baseline_variable=None))
 
 
+def test_an_update_from_a_copy_of_the_model_file_counts_as_changed(monkeypatch):
+    # A reform module that loads the model's file under its own name declares
+    # the formula with the model's code, but that formula reads the reform
+    # module's globals, which the reform can replace.
+    spec = importlib.util.spec_from_file_location(
+        "reform_school_meal_tier", inspect.getfile(declared_school_meal_tier)
+    )
+    copy = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, copy)
+    spec.loader.exec_module(copy)
+    tier = system.get_variable("school_meal_tier")
+    assert copy.school_meal_tier.formula.__code__ == tier.get_formula(YEAR).__code__
+    assert changed(copy.school_meal_tier(baseline_variable=tier))
+
+
 def test_an_update_counts_as_changed_only_where_it_changes_the_calculation():
     tier = system.get_variable("school_meal_tier")
 
@@ -831,6 +849,22 @@ def test_an_update_counts_as_changed_only_where_it_changes_the_calculation():
         {"exhaustive_parameter_dependencies": ["gov.usda.school_meals.amount"]},
     ]:
         assert changed(updated_tier(**attributes)), attributes
+    # Without a formula, only the end date shows the change: Core stores no
+    # input for a period that starts after it.
+    receipt = system.get_variable("receives_snap")
+    ending_input = type("receives_snap", (Variable,), {"end": "2025-06-30"})(
+        baseline_variable=receipt
+    )
+    assert not changed(ending_input, 2025)
+    assert changed(ending_input, 2026)
+    # A quantity type changes how Core reads a month input for a year, as a
+    # sum instead of the last month, even with the model's set_input.
+    flow = type(
+        "receives_snap",
+        (Variable,),
+        {"quantity_type": FLOW, "set_input": receipt.set_input},
+    )(baseline_variable=receipt)
+    assert changed(flow)
 
 
 REPORTED_FROM_OCTOBER = {month: index >= 9 for index, month in enumerate(MONTHS)}
@@ -959,6 +993,59 @@ def puerto_rico_and_georgia_with_supplied_values():
         unit["school_meal_tier"] = {YEAR: "FREE"}
         unit["school_meal_net_subsidy"] = {YEAR: 1_000}
     return situation
+
+
+class report_snap_receipt_from_july(Reform):
+    """Gives reported SNAP receipt a formula: true from July."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            def formula(spm_unit, period, parameters):
+                return np.full(spm_unit.count, period.start.month >= 7)
+
+        self.update_variable(receives_snap)
+
+
+def receipt_family(**unit_inputs):
+    """A parent earning $80,000, a four-year-old and a schoolchild in Georgia."""
+    members = ["parent", "child", "pupil"]
+    unit = {"members": members, "tanf": {YEAR: 0}, **unit_inputs}
+    return {
+        "people": {
+            "parent": {"age": {YEAR: 30}, "employment_income": {YEAR: 80_000}},
+            "child": {"age": {YEAR: 4}},
+            "pupil": {"age": {YEAR: 10}, "is_in_k12_school": {YEAR: True}},
+        },
+        "spm_units": {"spm_unit": unit},
+        "households": {"household": {"members": members, "state_code": {YEAR: "GA"}}},
+    }
+
+
+def test_a_reported_receipt_formula_counts_from_its_first_true_month():
+    # The annual flags read reported receipt in December. The months read it
+    # in every month, so where a reform gives it a formula, the model
+    # calculates that formula for each month and counts from the first month
+    # it returns true.
+    simulation = reformed_simulation(report_snap_receipt_from_july, receipt_family())
+    assert simulation.calculate("head_start_qualifying_months", YEAR)[1] == 6
+    assert (
+        simulation.calculate("school_meal_categorical_eligibility_months", YEAR)[0] == 6
+    )
+    assert simulation.calculate("head_start", YEAR)[1] == pytest.approx(
+        12_826.99 * 6 / 12, abs=0.01
+    )
+    whole_year = {
+        receipt: Simulation(
+            situation=receipt_family(
+                receives_snap={f"{YEAR}-{month:02d}": receipt for month in range(1, 13)}
+            )
+        ).calculate("school_meal_net_subsidy", YEAR)[0]
+        for receipt in (False, True)
+    }
+    assert whole_year[True] > whole_year[False]
+    assert simulation.calculate("school_meal_net_subsidy", YEAR)[0] == pytest.approx(
+        (whole_year[False] + whole_year[True]) / 2, abs=0.01
+    )
 
 
 def test_head_start_calculates_no_early_head_start_eligibility():
