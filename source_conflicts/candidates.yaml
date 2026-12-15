@@ -9683,10 +9683,52 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10527
   state: ruled
   note: 'Subsection 7 names 32(c)(3)(D), the qualifying child''s number, so from 2021 PE-US counts a child with an ITIN
-    or an SSN issued by the federal return due date (me_eitc_child_count.py) and takes that federal credit as the basis
+    or an SSN, either one issued by the federal return due date (me_eitc_child_count.py) and takes that federal credit as the basis
     (me_federal_eitc_without_ssn_requirement.py). Both readings apply only to a filer who files a federal return
     (me_eitc_ssn_limitation_waived.py); the worksheet asks whether "you (or your spouse, if married)" filed one.
     Recheck if Maine Revenue Services revises the worksheet.'
+- id: us-me:eitc-number-issued-by-due-date
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the return due date in 36 M.R.S. 5219-S(7) limit only a Social Security number, or an ITIN as well?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7) ("a federal individual taxpayer identification number issued to an individual by the
+      Internal Revenue Service or a social security number issued to an individual by the Social Security Administration
+      on or before the due date for filing the return for the taxable year")
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, special instructions for
+      line 1 ("using either a SSN or an ITIN issued by the IRS on or before the due date of the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  - kind: instructions
+    citation: 2025 Form 1040ME instructions, Schedule A line 4, refundable earned income tax credit ("using an ITIN
+      assigned by the IRS on or before the due date for filing the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=10
+  readings:
+    statute: The words allow either reading. Under the last-antecedent rule the date modifies only the Social Security
+      number, so an ITIN counts whenever the IRS issued it. Read as closing two parallel phrases ("issued to an
+      individual by"), it modifies both numbers.
+    other: Maine Revenue Services applies the date to both. The worksheet asks for an SSN or an ITIN issued by the due
+      date, and the instructions ask for an ITIN assigned by it.
+  example: In 2025 a filer aged 35 with no children and $10,000 of wages, whose ITIN was issued after the due date, gets
+    $324.50 (50% of $649) if the date limits only a Social Security number. If it limits both, as PE-US has it, the
+    filer gets $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_eitc_tin_issued_by_due_date.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The statute's words and the canons leave a tie, and the agency breaks true ties. The input
+    me_eitc_tin_issued_by_due_date is true if the person had either number in time, and defaults to true. Both agency
+    pages describe the filer's and spouse's numbers. PE-US applies the date to a child's number too, because subsection
+    7 sets one rule for 32(c)(1)(E) and 32(c)(3)(D). Cases in me_eitc_itin.yaml pin a late ITIN for a filer and for a
+    child. Captures of both pages are in source_conflicts/sources/us-me/. Worksheets for 2021 to 2023 are unchecked.
 - id: us-me:fairness-credit-loss-add-backs
   program: income-tax
   years:

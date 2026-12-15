@@ -70,15 +70,17 @@ def keep_return_as_filed(branch, tax_unit, period):
 
 
 def identification_with_state_eitc_waiver(person, period, valid_ssn):
-    """Apply the state's identification rule to a person covered by the waiver."""
+    """Apply the state's identification rule to a person covered by the waiver.
+
+    36 M.R.S. 5219-S(7) accepts an ITIN "or a social security number ... on or
+    before the due date for filing the return for the taxable year". The text
+    leaves open whether the date limits the ITIN too. Maine Revenue Services
+    applies it to both numbers, so this does as well.
+    """
     has_tin = valid_ssn | person("has_tin", period)
-    ssn_card_type = person("ssn_card_type", period)
-    has_ssn = ssn_card_type != ssn_card_type.possible_values.NONE
     in_maine = person.household("state_code", period) == StateCode.ME
-    late_maine_ssn = (
-        in_maine & has_ssn & ~person("me_eitc_ssn_issued_by_due_date", period)
-    )
-    return has_tin & ~late_maine_ssn
+    issued_late = in_maine & ~person("me_eitc_tin_issued_by_due_date", period)
+    return has_tin & ~issued_late
 
 
 def federal_eitc_tax_unit(tax_unit, period):
@@ -88,7 +90,7 @@ def federal_eitc_tax_unit(tax_unit, period):
     (filer and spouse) and 32(c)(3)(D) (qualifying children) require to a
     Social Security number valid for employment. A state that waives 32(m)
     accepts an ITIN or an SSN regardless of work authorization. Maine also
-    requires the SSN to have been issued by the federal return due date.
+    requires the number to have been issued by the federal return due date.
     state_eitc_ssn_limitation_waived says which tax units' states waive it:
     every Maryland return from 2020, and from 2021 a Maine return whose filer
     files a federal return.

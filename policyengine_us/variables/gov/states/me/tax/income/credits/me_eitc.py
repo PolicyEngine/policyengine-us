@@ -16,8 +16,9 @@ class me_eitc(Variable):
         # 36 M.R.S. § 5219-S(5)-(6): childless filers aged 18-24 who fail the
         # federal age test qualify on age grounds. The pro forma is zero
         # outside that cohort. Take the larger amount so the two credits
-        # never stack. From 2021, § 5219-S(7) accepts an ITIN or a timely SSN
-        # for the filer, spouse and children when the filer files federally.
+        # never stack. From 2021, § 5219-S(7) accepts an ITIN or SSN issued by
+        # the return due date for the filer, spouse and children when the
+        # filer files federally.
         federal_eitc = max_(
             tax_unit("me_federal_eitc_without_ssn_requirement", period),
             tax_unit("me_pro_forma_childless_eitc", period),

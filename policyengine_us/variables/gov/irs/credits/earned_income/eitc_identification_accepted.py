@@ -12,8 +12,8 @@ class eitc_identification_accepted(Variable):
         "Whether the person meets the EITC identification requirements. The "
         "federal credit requires a Social Security number valid for "
         "employment. A state waiver can accept an ITIN or an SSN regardless "
-        "of work authorization. Maine requires an SSN issued by the return "
-        "due date."
+        "of work authorization. Maine also requires the number to have been "
+        "issued by the return due date."
     )
     definition_period = YEAR
     reference = (

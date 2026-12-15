@@ -112,6 +112,17 @@ PERSON_INPUTS = {
     "ITIN": {"ssn_card_type": "NONE", "has_tin": True},
     "NONWORK": {"ssn_card_type": "OTHER_NON_CITIZEN", "has_tin": True},
     "NOTIN": {"ssn_card_type": "NONE", "has_tin": False},
+    # Numbers issued after the due date of the federal return.
+    "LATE_ITIN": {
+        "ssn_card_type": "NONE",
+        "has_tin": True,
+        "me_eitc_tin_issued_by_due_date": False,
+    },
+    "LATE_NONWORK": {
+        "ssn_card_type": "OTHER_NON_CITIZEN",
+        "has_tin": True,
+        "me_eitc_tin_issued_by_due_date": False,
+    },
 }
 
 
@@ -617,6 +628,62 @@ def test_a_later_period_reads_its_own_inputs():
         )
     # One child, $10,000: the phase-in at 34%.
     np.testing.assert_allclose(simulation.calculate(basis, 2025), 3_400, atol=0.01)
+
+
+def with_ids(h, ids):
+    """The same household with each identification type replaced as `ids` says."""
+    return {
+        **h,
+        "head_id": ids.get(h["head_id"], h["head_id"]),
+        "spouse_id": ids.get(h["spouse_id"], h["spouse_id"]),
+        "child_ids": [ids.get(c, c) for c in h["child_ids"]],
+    }
+
+
+@pytest.mark.parametrize("year", [2021, 2025])
+def test_only_maine_rejects_numbers_issued_late(year):
+    """36 M.R.S. 5219-S(7): Maine takes a number issued by the return due date.
+
+    In Maine a member whose ITIN or Social Security number came late counts
+    as one with no number. In the other states, and for the federal credit,
+    the date changes nothing.
+    """
+    late = [
+        {
+            "state": state,
+            "head_id": head_id,
+            "spouse_id": spouse_id,
+            "child_ids": child_ids,
+            "head_age": head_age,
+            "spouse_age": 30,
+            "wages": 10_000,
+            "exclusion": 0,
+            "takes_up": True,
+        }
+        for state in STATES
+        for head_id in ("SSN", "ITIN", "LATE_ITIN", "LATE_NONWORK")
+        for spouse_id in (None, "SSN", "LATE_ITIN")
+        for child_ids in ([], ["LATE_ITIN"], ["SSN", "LATE_NONWORK"])
+        for head_age in (20, 35)
+    ]
+    timely = [
+        with_ids(h, {"LATE_ITIN": "ITIN", "LATE_NONWORK": "NONWORK"}) for h in late
+    ]
+    none = [with_ids(h, {"LATE_ITIN": "NOTIN", "LATE_NONWORK": "NOTIN"}) for h in late]
+    simulation = Simulation(situation=build_situation(late + timely + none, year))
+    n = len(late)
+    maine = np.array([h["state"] == "ME" for h in late])
+    for v in MD_CREDITS + ME_CREDITS:
+        values = np.array(simulation.calculate(v, year))
+        came_late, in_time, no_number = values[:n], values[n : 2 * n], values[2 * n :]
+        np.testing.assert_allclose(
+            came_late, np.where(maine, no_number, in_time), atol=0.01, err_msg=v
+        )
+        if v in ME_CREDITS:
+            # The date decides some Maine credits, so the check isn't vacuous.
+            assert (came_late[maine] < in_time[maine] - 0.01).any(), v
+    federal = np.array(simulation.calculate("eitc", year))
+    np.testing.assert_allclose(federal[:n], federal[n : 2 * n], atol=0.01)
 
 
 @pytest.fixture(scope="module")

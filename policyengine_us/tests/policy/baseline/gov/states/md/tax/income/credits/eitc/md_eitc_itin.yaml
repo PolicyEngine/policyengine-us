@@ -627,3 +627,17 @@
     eitc: 0
     federal_eitc_without_age_minimum: 649
     md_eitc: 649
+
+- name: Maine's issuance deadline doesn't reach a Maryland ITIN filer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 30
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    me_eitc_tin_issued_by_due_date: false
+    state_code: MD
+  output:
+    md_federal_eitc_without_ssn_requirement: 649
+    md_eitc: 649

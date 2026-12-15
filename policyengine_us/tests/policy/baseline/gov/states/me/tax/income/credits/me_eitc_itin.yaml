@@ -2,8 +2,8 @@
 # federal income tax return, notwithstanding Section 32(m) of the Code", the
 # taxpayer identification number required by IRC 32(c)(1)(E) and (c)(3)(D)
 # "means a federal individual taxpayer identification number ... or a social
-# security number" issued by the return due date. An ITIN holder is
-# ssn_card_type NONE with
+# security number". Maine Revenue Services requires either number to have been
+# issued by the return due date. An ITIN holder is ssn_card_type NONE with
 # has_tin true; a person with no taxpayer identification number has has_tin
 # false. Maine pays 25% of the federal credit with a qualifying child and 50%
 # without (5219-S(1-A)). 2025 federal amounts are from Rev. Proc. 2024-40:
@@ -731,7 +731,7 @@
     employment_income: 10_000
     ssn_card_type: OTHER_NON_CITIZEN
     has_tin: true
-    me_eitc_ssn_issued_by_due_date: false
+    me_eitc_tin_issued_by_due_date: false
     state_code: ME
     would_file_taxes_voluntarily: true
   output:
@@ -747,7 +747,7 @@
     employment_income: 10_000
     ssn_card_type: NON_CITIZEN_VALID_EAD
     has_tin: true
-    me_eitc_ssn_issued_by_due_date: false
+    me_eitc_tin_issued_by_due_date: false
     state_code: ME
     would_file_taxes_voluntarily: true
   output:
@@ -755,7 +755,7 @@
     me_federal_eitc_without_ssn_requirement: 0
     me_eitc: 0
 
-- name: Maine ITIN filer keeps the credit without a timely SSN
+- name: Maine rejects an ITIN issued after the return due date
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -763,10 +763,56 @@
     employment_income: 10_000
     ssn_card_type: NONE
     has_tin: true
-    me_eitc_ssn_issued_by_due_date: false
+    me_eitc_tin_issued_by_due_date: false
     state_code: ME
     would_file_taxes_voluntarily: true
   output:
-    # The SSN deadline does not apply to the ITIN. $649 x 50% = $324.50.
+    # The 2024 worksheet takes "either a SSN or an ITIN issued by the IRS on or
+    # before the due date of the return". A timely ITIN gives $324.50.
+    me_federal_eitc_without_ssn_requirement: 0
+    me_eitc: 0
+
+- name: Maine rejects a late ITIN in the pro forma credit for filers aged 18 to 24
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    me_eitc_tin_issued_by_due_date: false
+    state_code: ME
+    would_file_taxes_voluntarily: true
+  output:
+    me_childless_eitc_age_eligible: true
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0
+
+- name: A child whose ITIN came after the return due date adds nothing to the Maine credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: true
+        me_eitc_tin_issued_by_due_date: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    eitc: 0
+    # The zero-child $649, not the one-child $3,400.
     me_federal_eitc_without_ssn_requirement: 649
+    # $649 x 50%.
     me_eitc: 324.50
