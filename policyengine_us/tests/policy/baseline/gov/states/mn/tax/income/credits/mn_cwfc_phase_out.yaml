@@ -156,7 +156,7 @@
     # 12% x (34,000 - 31,950) = 12% x 2,050.
     mn_cwfc_phase_out: 246
 
-- name: Minnesota 2027 childless phaseout uses the published threshold
+- name: Case 7, the credit phases out above $33,740 for a childless single filer in 2027.
   period: 2027
   absolute_error_margin: 0.01
   input:
