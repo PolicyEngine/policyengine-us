@@ -128,13 +128,17 @@ class wa_working_families_tax_credit(Variable):
             | (child_count > federal_child_count)
         )
         # WAC 458-20-285(1)(c)(ii) and Answer 1A waive the federal
-        # separated-spouse rule starting in tax year 2023.
+        # separated-spouse rule from tax year 2023 for separate returns only.
+        # A separated head of household still has to meet it.
+        state_filing_status_eligible = filing_status_eligible | (
+            separate & p.waives_separated_spouse_rule
+        )
         state_only_eitc_eligible = needs_state_only_path & (
             income_eligible
             & demographic_eligible
             & filer_has_tin
             & investment_income_eligible
-            & (p.waives_separated_spouse_rule | filing_status_eligible)
+            & state_filing_status_eligible
             & is_filer
             & takes_up_eitc
         )

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import (
     eitc_filing_requirement_met,
+    eitc_filing_status_eligible,
     eitc_section_911_eligible,
 )
 
@@ -26,12 +27,10 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         # formula uses current-period age_head / age_spouse as an approximation.
         # The off-by-one-year edge case (filer turning min_age during the tax
         # year) is not modeled.
-        #
-        # WAC 458-20-285(1)(c)(ii) waives the federal separated-spouse
-        # rule from 2023, covering every year of the age expansion.
-        p = parameters(
+        wftc = parameters(
             period
-        ).gov.states.wa.tax.income.credits.working_families_tax_credit.age_expansion
+        ).gov.states.wa.tax.income.credits.working_families_tax_credit
+        p = wftc.age_expansion
 
         expansion_in_effect = p.in_effect
         person = tax_unit.members
@@ -75,6 +74,15 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
                 "wa_working_families_tax_credit_maximum_qualifying_income", period
             )
         )
+        # WAC 458-20-285(1)(c)(ii) waives the federal separated-spouse rule for
+        # separate returns only. A separated head of household still has to
+        # meet it.
+        filing_status = tax_unit("filing_status", period)
+        separate = filing_status == filing_status.possible_values.SEPARATE
+        frozen_eitc = parameters.gov.irs.credits.eitc("2022-06-09")
+        filing_status_eligible = eitc_filing_status_eligible(
+            tax_unit, period, parameters, frozen_eitc.eligibility.separate_filer
+        ) | (separate & wftc.waives_separated_spouse_rule)
         is_filer = eitc_filing_requirement_met(tax_unit, period)
         takes_up_eitc = tax_unit("takes_up_eitc", period)
 
@@ -85,6 +93,7 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
             & income_eligible
             & investment_income_eligible
             & filers_have_tin
+            & filing_status_eligible
             & eitc_section_911_eligible(tax_unit, period)
             & is_filer
             & takes_up_eitc
