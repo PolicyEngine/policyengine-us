@@ -1,3 +1,13 @@
+## [2.2.4] - 2026-12-15
+
+### Fixed
+
+- Corrected the 2024 Arkansas low-income table threshold and added a check for duplicate scale thresholds (#9599, 38d67750f8), and dated the deduplicated IRS SOI AGI amounts to tax year 2020 (#9604, 0865b61260).
+- Added Colorado's 2026 CollegeInvest limits, indexed filing-status thresholds for CollegeInvest and the federal exemption and capital-gains proposal, corrected the 2032 head-of-household exemption threshold (#10825, 870bd46ce0), and rounded up partial phase-out steps for restored exemptions (#10854, 249996814a).
+- Applied SNAP's $4,750 asset limit from October 2026 for households with an eligible elderly or disabled member (#9623, d27d6c3cc3).
+- Updated Arizona's standard deductions for 2026 (#9928, 4419d14a9c) and 2027 (#10683, 3cc31c8078), and projected later increases from the 2025 statutory amounts (#10783, 74676f6078) using a 2.2 adaptation of the September–August CBO tax-year projection splice (#9621, 524d588864).
+
+
 ## [2.2.3] - 2026-12-10
 
 ### Changed
