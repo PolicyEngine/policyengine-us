@@ -1,3 +1,10 @@
+## [2.229.5] - 2026-12-15
+
+### Fixed
+
+- The partner test notice workflow only reads the state that its own earlier runs saved.
+
+
 ## [2.229.4] - 2026-12-15
 
 ### Fixed
