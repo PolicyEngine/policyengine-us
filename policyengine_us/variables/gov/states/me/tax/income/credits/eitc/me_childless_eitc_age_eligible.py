@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import has_eitc_qualifying_child
 
 
 class me_childless_eitc_age_eligible(Variable):
@@ -13,9 +14,7 @@ class me_childless_eitc_age_eligible(Variable):
     definition_period = YEAR
     reference = (
         "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
-        # 2021: the federal minimum age is 19, or 24 for a specified student,
-        # and there is no maximum.
-        "https://www.law.cornell.edu/uscode/text/26/32#n",
+        "https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=150",
     )
     defined_for = StateCode.ME
 
@@ -29,7 +28,7 @@ class me_childless_eitc_age_eligible(Variable):
         p = parameters(period).gov.states.me.tax.income.credits.eitc
 
         person = tax_unit.members
-        no_qualifying_children = tax_unit("eitc_child_count", period) == 0
+        no_qualifying_children = ~has_eitc_qualifying_child(tax_unit, period)
 
         age = person("age", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
@@ -41,23 +40,8 @@ class me_childless_eitc_age_eligible(Variable):
             & is_head_or_spouse
         )
 
-        # The federal age test of IRC Sec. 32(c)(1)(A)(ii)(II), read as in
-        # eitc_demographic_eligible. In 2021 the minimum age was 19, or 24 for
-        # a student, with no maximum (Sec. 32(n)(1)-(2)), so a student aged 19
-        # to 23 fails it even though a non-student of the same age passes.
-        federal_age = parameters.gov.irs.credits.eitc.eligibility.age
-        student = person("is_eitc_specified_student", period)
-        federal_min_age = where(
-            student, federal_age.min_student(period), federal_age.min(period)
-        )
-        meets_federal_age = (
-            (age >= federal_min_age)
-            & (np.floor(age) <= federal_age.max(period))
-            & is_head_or_spouse
-        )
-
         return (
             no_qualifying_children
             & tax_unit.any(in_maine_age_range)
-            & ~tax_unit.any(meets_federal_age)
+            & ~tax_unit("eitc_childless_age_eligible", period)
         )

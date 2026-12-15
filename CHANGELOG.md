@@ -1,3 +1,33 @@
+## [2.229.4] - 2026-12-15
+
+### Fixed
+
+- Count Head Start, Early Head Start and household school meal values from the first month a family qualifies through assistance the model measures by month, such as SNAP, rather than for the whole year once it qualifies in any month. Supplied eligibility, tiers, daily subsidies and paid daily subsidies keep the full-year values, as do reforms that change any of these variables in the year, abolitions included. Reported assistance receipt that a reform gives a formula in the year, adds, subtracts or a defined_for covers the year, as does SNAP where a reform makes it a stock. Supplied qualifying months take precedence over a supplied categorical eligibility, and a supplied free school meal value keeps reduced-price meals at the full-year split.
+
+
+## [2.229.3] - 2026-12-15
+
+### Fixed
+
+- Keep prior-year earnings more than ten years past their input when Core stores calculated wages.
+- Apply DC's senior and disabled property tax relief income limits on October 1 for property tax years 2025 through 2027.
+- Fixed the additional tax bracket reform so income above a finite eighth threshold is still taxed at the final rate.
+
+
+## [2.229.2] - 2026-12-15
+
+### Fixed
+
+- Apply the federal Form 2555 bar and marital test to Maryland's and Maine's childless earned income tax credits, and treat a positive Form 2555 gross exclusion as a section 911 election that also bars the refundable child tax credit. Use the federal 2021 age rules and income table for New Jersey's age expansion, and limit it to ages 21 through 24 in 2020. Base New Jersey's credit on the allowable federal amount for filers who take up the federal credit. Count a qualifying child who lacks identification in Maryland's and Maine's childless tests, and apply the federal demographic test to Colorado's ITIN credit. Apply the general minimum age when New York and Alabama recompute 2021 credits under 2020 federal law.
+
+
+## [2.229.1] - 2026-12-15
+
+### Fixed
+
+- Fix an Arizona TANF error raised when a simulation also holds a household in Guam, Puerto Rico or the Virgin Islands.
+
+
 ## [2.229.0] - 2026-12-15
 
 ### Added

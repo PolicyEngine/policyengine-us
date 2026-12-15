@@ -17,3 +17,12 @@
         is_full_time_college_student: true
   output:
     is_eitc_specified_student: [false, false, false, true, true, true]
+
+- name: Case 2, the temporary EITC specified student rule ends after 2021.
+  period: 2022
+  input:
+    age: 20
+    is_full_time_college_student: true
+  output:
+    is_full_time_student: true
+    is_eitc_specified_student: false

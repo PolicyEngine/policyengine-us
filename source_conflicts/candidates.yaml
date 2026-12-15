@@ -13959,6 +13959,37 @@ candidates:
   state: ruled
   note: A filer separated under a decree of divorce or separate maintenance is not married (IRC 7703(a)(2)) and can
     claim the credit on a separate return.
+- id: us-nj:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a taxpayer claim and receive the federal EITC to qualify for the regular New Jersey match?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:4-7a.(1), as amended by P.L.2021, c.130
+    url: https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM
+  - kind: instructions
+    citation: 2025 Form NJ-1040 instructions, PDF page 44, line 58
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44
+  readings:
+    statute: Eligibility under IRC section 32 controls. New Jersey matches the federal amount that would be allowed,
+      even if the taxpayer omitted the federal credit.
+    other: The NJ-1040 directs filers to enter a match on the federal credit they claimed and were allowed.
+  example: A single 40-year-old with $5,000 in wages in 2025 who takes up the EITC and files a federal return,
+    but whose federal EITC is entered as $0, gets $153 under the statute on the model schedule and $0 under
+    the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/eitc/nj_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10525
+  state: ruled
+  note: The statute conditions the match on eligibility and the federal credit that would be allowed.
+    The 2021 instructions use the same claim wording on line 57. In the model, takes_up_eitc and the federal
+    filing condition gate both routes, so a household that doesn't take up the federal credit doesn't claim
+    New Jersey's either. The statute reading sets the amount for one that does.
 - id: us-nj:liheap-cooling-amount
   program: liheap
   years:
@@ -22210,7 +22241,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
   note: PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
-    (tools/section_911.py), which tests only the Form 2555 line 42 and line 36 exclusions when leaf inputs are supplied,
+    (tools/section_911.py), which tests only the Form 2555 line 36, 42 and 43 exclusions when leaf inputs are supplied,
     so a filer who claims only the section 911(c)(4) housing deduction (line 50) keeps the refundable credit and completes
     Credit Limit Worksheet B (ctc_credit_limit_worksheet_b_applies.py). The legacy aggregates still count as an exclusion.
     The EITC keeps the broader section 32(c)(1)(C) test in elects_section_911_exclusion. Register the entry and add
