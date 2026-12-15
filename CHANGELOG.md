@@ -1,3 +1,23 @@
+## [2.231.0] - 2026-12-15
+
+### Added
+
+- Test whether an employer coverage offer is affordable for the premium tax credit, using the required contribution percentage from 2014 to 2027 (26 CFR 1.36B-2(c)(3)(v)).
+- Treat a taxpayer whose income for the year ends below the poverty line as an applicable taxpayer for the premium tax credit when advance payments were made on an Exchange estimate of 100 to 400 percent of the poverty line (26 CFR 1.36B-2(b)(6)), and treat each person whose coverage got those payments as not eligible for, and not enrolled in, Medicaid, CHIP or a Basic Health Program, as the Exchange determined at enrollment (26 CFR 1.36B-2(c)(2)(v)).
+- Add a pre_tax_contributions_last_year input, so the Oklahoma earned income credit's prior-year election compares both years' earned income on the IRC 32(c)(2) basis.
+
+### Changed
+
+- offered_aca_disqualifying_esi is now calculated from the employer offer inputs, so a value supplied for one year no longer carries forward to later years, and a value supplied for anyone replaces the calculation for everyone in that year. California's County Children's Health Initiative Program no longer excludes an uninsured child offered employer coverage, since 42 CFR 457.310(b)(2)(ii) excludes only a covered child and California's CHIP state plan adopts no access test; enrolled coverage still excludes the child. The county handbook's condition is recorded as source conflict candidate us-ca:cchip-employer-coverage-available.
+- Test California's October 2026 SNAP limited and telephone utility allowance increases and update the telephone allowance notes in partner tests.
+- Oklahoma's ok_adjustments is now the sum of its parts; pass other Oklahoma adjustments through the new ok_other_adjustments input, since setting ok_adjustments directly overrides the Social Security, retirement, military, civil service and 529 exclusions.
+
+### Fixed
+
+- Update Oklahoma's income tax references for 2026, and fix Oklahoma's 529 and retirement exclusions so they follow Oklahoma adjusted gross income, the civil service annuity exclusion, the military pay exclusion, the lump-sum distribution add-back and its share of the retirement exclusion, the spouse exemption on separate and head of household returns, the earned income credit's prior-year earnings election and income ratio, the child credit's income ratio, and the property tax and sales tax credits' household income, deferred income, homestead tax, TANF, claimant and exemption rules.
+- Update Virginia income tax for 2026: add the utility interconnect deduction (new for 2026) and the business interest deduction and recovery; let filers choose between the age deduction and the disability subtraction, and between the low-income credit or EITC and the items Va. Code § 58.1-339.8 D bars; fix the federal and state employees subtraction limit and the National Guard subtraction; and refresh references to the 2026 sources and enacted law.
+
+
 ## [2.230.2] - 2026-12-15
 
 ### Fixed

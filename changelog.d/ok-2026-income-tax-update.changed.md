@@ -1,1 +1,0 @@
-Oklahoma's ok_adjustments is now the sum of its parts; pass other Oklahoma adjustments through the new ok_other_adjustments input, since setting ok_adjustments directly overrides the Social Security, retirement, military, civil service and 529 exclusions.
