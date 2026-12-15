@@ -27,8 +27,9 @@ that makes variables main leaves uncalculated read SNAP, a reform whose
 changes take effect only from a later year, one that changes only
 attributes and adds a parameter to the school meal program list, one that
 adds a list-valued parameter to it, reforms that give reported SNAP receipt
-a formula, adds or a defined_for, one that gives it a formula from the next
-year, one that makes SNAP a stock, and a reload of the tools module.
+a formula, adds, subtracts or a defined_for, one that gives it a formula
+from the next year, one that makes SNAP a stock, and a reload of the tools
+module.
 """
 
 import importlib.util
@@ -1161,6 +1162,41 @@ class add_snap_to_snap_receipt(Reform):
         self.update_variable(receives_snap)
 
 
+class subtract_snap_from_snap_receipt(Reform):
+    """Gives reported SNAP receipt a ``subtracts`` of SNAP, which Core sums
+    for each month it reads receipt."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            subtracts = ["snap"]
+
+        self.update_variable(receives_snap)
+
+
+class report_no_snap_receipt_from_july(Reform):
+    """Gives reported SNAP receipt a formula that starts in July 2025."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            def formula_2025_07_01(spm_unit, period, parameters):
+                return np.zeros(spm_unit.count, dtype=bool)
+
+        self.update_variable(receives_snap)
+
+
+class report_no_snap_receipt_until_june(Reform):
+    """Gives reported SNAP receipt a formula that ends in June 2025."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            end = "2025-06-30"
+
+            def formula(spm_unit, period, parameters):
+                return np.zeros(spm_unit.count, dtype=bool)
+
+        self.update_variable(receives_snap)
+
+
 class report_snap_receipt_from_the_next_year(Reform):
     """Gives reported SNAP receipt a formula from 2026, which raises if Core
     runs it."""
@@ -1211,23 +1247,34 @@ def puerto_rico_and_georgia_since_2024(snap, receipt=None):
 
 
 @pytest.mark.parametrize(
-    "reform, receipt, months",
+    "reform, receipt, months, stored",
     [
         # December's receipt reads November's SNAP, which each family
         # supplies; January's would read December 2024's. The Georgia family
         # qualifies from its October SNAP.
-        (report_snap_receipt_from_last_months_snap, None, 3),
+        (report_snap_receipt_from_last_months_snap, None, 3, [f"{YEAR}-12"]),
         # Core calculates SNAP eligibility for each month of receipt it reads.
         # The Georgia family reports receipt in December, which covers the
         # year.
-        (define_snap_receipt_for_snap_eligibility, {f"{YEAR}-12": True}, 12),
+        (
+            define_snap_receipt_for_snap_eligibility,
+            {f"{YEAR}-12": True},
+            12,
+            [f"{YEAR}-12"],
+        ),
         # Core sums each month of SNAP it reads receipt for. The Georgia
         # family qualifies from its October SNAP.
-        (add_snap_to_snap_receipt, None, 3),
+        (add_snap_to_snap_receipt, None, 3, [f"{YEAR}-12"]),
+        (subtract_snap_from_snap_receipt, None, 3, [f"{YEAR}-12"]),
+        # A formula in effect for only part of the year counts too, whether
+        # it starts or ends during the year. Core gives December the default
+        # and stores nothing for it once receipt has ended.
+        (report_no_snap_receipt_from_july, None, 3, [f"{YEAR}-12"]),
+        (report_no_snap_receipt_until_june, None, 3, []),
     ],
 )
 def test_reported_receipt_a_reform_changes_is_read_in_december_only(
-    reform, receipt, months
+    reform, receipt, months, stored
 ):
     simulation = simulation_with(
         reform, puerto_rico_and_georgia_since_2024(SNAP_FROM_OCTOBER, receipt)
@@ -1237,7 +1284,7 @@ def test_reported_receipt_a_reform_changes_is_read_in_december_only(
     assert head_start[4] == pytest.approx(12_826.99 * months / 12, abs=0.01)
     for variable in ["school_meal_net_subsidy", "reduced_price_school_meals"]:
         simulation.calculate(variable, YEAR)
-    assert known_periods(simulation, "receives_snap") == [f"{YEAR}-12"]
+    assert known_periods(simulation, "receives_snap") == stored
 
 
 def test_a_receipt_formula_from_the_next_year_leaves_the_months():

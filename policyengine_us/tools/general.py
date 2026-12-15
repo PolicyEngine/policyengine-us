@@ -142,7 +142,8 @@ def reads_each_month(variable, period):
     last month, so reading each month requests nothing more only where the
     stock calculates nothing in any month of the year: it has no formula in
     effect in any of them, no ``adds`` or ``subtracts`` and no
-    ``defined_for``, so each month holds an input or the default.
+    ``defined_for``, so each month holds an input, an earlier input that Core
+    carries forward, or the default.
     """
     if variable.definition_period != MONTH:
         return False
