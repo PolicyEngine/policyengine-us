@@ -1,3 +1,14 @@
+## [2.229.7] - 2026-12-15
+
+### Changed
+
+- Updated the synthetic unemployment compensation tests to match how the US input-table adapter sets dataset context and loads native IDs.
+
+### Fixed
+
+- Correct North Dakota's 529 contribution deduction cap for qualifying surviving spouses from $10,000 to $5,000 starting in 2021.
+
+
 ## [2.229.6] - 2026-12-15
 
 ### Changed
