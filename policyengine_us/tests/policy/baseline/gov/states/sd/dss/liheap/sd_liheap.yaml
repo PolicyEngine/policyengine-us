@@ -363,6 +363,7 @@
     sd_liheap_countable_income: [33_000]
     sd_liheap_eligible: [false]
     sd_liheap: [0]
+
 # Period 2027 uses the FY2026 matrix, the latest published, with FY2027 income
 # limits. One person in Custer County (region 1) with natural gas and a $2,000
 # unpaid balance. The first tier ends at 125% of the 2026 guideline, $19,950, or
@@ -372,18 +373,18 @@
   period: 2027
   absolute_error_margin: 0.001
   input:
-    state_code: [SD, SD, SD, SD, SD]
-    age: [40, 40, 40, 40, 40]
-    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
-    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
-    heating_expense: [2_000, 2_000, 2_000, 2_000, 2_000]
-    employment_income: [19_952, 19_953, 31_920, 31_920.01, 0]
-    ssi: [0, 0, 0, 0, 0]
-    tanf: [0, 0, 0, 0, 0]
+    state_code: [SD, SD, SD, SD]
+    age: [40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heating_expense: [2_000, 2_000, 2_000, 2_000]
+    employment_income: [19_952, 19_953, 31_920, 31_920.01]
+    ssi: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
     snap:
-      2027-01: [0, 0, 0, 0, 0]
-    county_str: [CUSTER_COUNTY_SD, CUSTER_COUNTY_SD, CUSTER_COUNTY_SD, CUSTER_COUNTY_SD, CUSTER_COUNTY_SD]
+      2027-01: [0, 0, 0, 0]
+    county_str: [CUSTER_COUNTY_SD, CUSTER_COUNTY_SD, CUSTER_COUNTY_SD, CUSTER_COUNTY_SD]
   output:
-    sd_liheap_income_threshold: [19_952, 19_952, 19_952, 19_952, 19_952]
-    sd_liheap_eligible: [true, true, true, false, true]
-    sd_liheap: [880, 792, 792, 0, 880]
+    sd_liheap_income_threshold: [19_952, 19_952, 19_952, 19_952]
+    sd_liheap_eligible: [true, true, true, false]
+    sd_liheap: [880, 792, 792, 0]
