@@ -117,3 +117,116 @@
   output:
     # MIN(424 - 200, 280) = MIN(224, 280) = 224
     ga_tanf: 224
+
+- name: Net countable income of $200.50 rounds up to $201.
+  period: 2025-01
+  input:
+    state_code: GA
+    ga_tanf_eligible: true
+    ga_tanf_standard_of_need: 356
+    ga_tanf_countable_income: 200.5
+    ga_tanf_family_maximum: 235
+  output:
+    # MIN(356 - 201, 235) = 155
+    ga_tanf: 155
+
+- name: Net countable income of $200.49 rounds down to $200.
+  period: 2025-01
+  input:
+    state_code: GA
+    ga_tanf_eligible: true
+    ga_tanf_standard_of_need: 356
+    ga_tanf_countable_income: 200.49
+    ga_tanf_family_maximum: 235
+  output:
+    # MIN(356 - 200, 235) = 156
+    ga_tanf: 156
+
+- name: An enrolled family with child support equal to the Gap keeps the family maximum.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 1_728  # $144/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: SON = $424, family maximum = $280
+    # Gap: 424 - 280 - 0 net income = 144
+    # Budgeted child support: max(144 - 144, 0) = 0
+    # MIN(424 - 0, 280) = MIN(424, 280) = 280
+    ga_tanf: 280
+
+- name: An enrolled family whose budgeted child support reaches the standard of need is ineligible.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+        child_support_received: 6_816  # $568/month
+      person2:
+        age: 10
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        spm_unit_cash_assets: 500
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Family size 3: GIC = $784, SON = $424, family maximum = $280
+    # Gap: 424 - 280 - 0 net income = 144
+    # Budgeted child support: 568 - 144 = 424
+    # Gross: 424 < 784 passes
+    # Net: 424 is not below the standard of need (424), so the family is
+    # ineligible and the grant is 0
+    ga_tanf_eligible: false
+    ga_tanf: 0
+
+- name: Case 15, an enrolled family's income rounds up for both the Gap and the grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income_before_lsr: 3_602.88
+        military_retirement_pay: 603.12
+        child_support_received: 1_200
+      person2:
+        age: 5
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        is_tanf_enrolled:
+          2026-06: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # $300.24 - $250 + $50.26 = $100.50 rounds to $101.
+    # Section 1645 sets the Gap at $424 - $280 - $101 = $43.
+    ga_tanf_countable_child_support:
+      2026-06: 57  # $100 - $43
+    # Section 1605 rounds $100.50 + $57 to $158.
+    ga_tanf:
+      2026-06: 266  # $424 - $158

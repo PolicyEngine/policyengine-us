@@ -4533,6 +4533,55 @@ candidates:
     describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
     that yields more than $26, so no claim that fails the 150 percent test could pass. The ga_ui_weekly_benefit_amount.yaml
     test "Highest-quarter alternate calculation" pins the inclusive reading at exactly $14,600.
+- id: us-ga:tanf-gross-income-ceiling-equality
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Georgia TANF family whose gross countable income equals the gross income ceiling pass the gross
+    income test?
+  sources:
+  - kind: statute
+    citation: "O.C.G.A. §§ 49-4-182(b) and 49-4-183(a) #page 181-182"
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t49-t50-ch1-12-%28v38%29-2023-pdf.pdf#page=181
+  - kind: regulation
+    citation: Ga. Comp. R. & Regs. 290-2-28-.02(1)(j), .03(1), (3) and .13(4)
+    url: https://rules.sos.ga.gov/gac/290-2-28
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2023, as amended #page 36-37,66"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2023-amendment/download#page=36
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2026 #page 29-30,56"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=29
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1605 (effective May 2023), Gross Income Ceiling and Step 6
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1605/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1645 (effective May 2023), Step 1 for child support
+      received directly from an absent parent and Step 1 for child support received from DCSS
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1645/
+  readings:
+    statute: Georgia law and Rule 290-2-28-.03 require compliance with the state plan. Both the plan and the
+      specific eligibility test in Rule 290-2-28-.13(4) require gross income below the ceiling. Equality fails.
+      Manual Section 1645 Step 1 agrees for child support received directly from an absent parent. It denies
+      assistance when income is greater than or equal to the ceiling.
+    other: Rule 290-2-28-.02(1)(j) defines the ceiling as the maximum income for potential eligibility. Manual
+      Section 1605 allows income equal to the ceiling and Step 6 denies only when income exceeds it. Section
+      1645 Step 1 for child support received from DCSS also denies only when income is greater than the
+      ceiling.
+  example: In January 2025 two parents earning $392 each with one child have monthly gross income of $784,
+    exactly the ceiling for three. Net income is $284 after two $250 deductions. The state plan denies the
+    family assistance. Under the manual they would receive $140 ($424 less $284).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12332
+  state: unreviewed
+  note: The model follows the specific eligibility test and the state plan. The definition addresses potential
+    eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
+    ceiling fails" isolates the gross income test for a family that passes the net test.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -13910,6 +13959,37 @@ candidates:
   state: ruled
   note: A filer separated under a decree of divorce or separate maintenance is not married (IRC 7703(a)(2)) and can
     claim the credit on a separate return.
+- id: us-nj:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Must a taxpayer claim and receive the federal EITC to qualify for the regular New Jersey match?
+  sources:
+  - kind: statute
+    citation: N.J.S.A. 54A:4-7a.(1), as amended by P.L.2021, c.130
+    url: https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM
+  - kind: instructions
+    citation: 2025 Form NJ-1040 instructions, PDF page 44, line 58
+    url: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=44
+  readings:
+    statute: Eligibility under IRC section 32 controls. New Jersey matches the federal amount that would be allowed,
+      even if the taxpayer omitted the federal credit.
+    other: The NJ-1040 directs filers to enter a match on the federal credit they claimed and were allowed.
+  example: A single 40-year-old with $5,000 in wages in 2025 who takes up the EITC and files a federal return,
+    but whose federal EITC is entered as $0, gets $153 under the statute on the model schedule and $0 under
+    the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nj/tax/income/credits/eitc/nj_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10525
+  state: ruled
+  note: The statute conditions the match on eligibility and the federal credit that would be allowed.
+    The 2021 instructions use the same claim wording on line 57. In the model, takes_up_eitc and the federal
+    filing condition gate both routes, so a household that doesn't take up the federal credit doesn't claim
+    New Jersey's either. The statute reading sets the amount for one that does.
 - id: us-nj:liheap-cooling-amount
   program: liheap
   years:
@@ -21075,13 +21155,14 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_medicaid_dependent_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
   state: unreviewed
-  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires is_full_time_student,
-    a proxy the comments say is broader than the federal option because it also captures full-time college students
-    (student_option.yaml, is_parent_for_medicaid_nfc.py). Verify whether its wording reflects practice.'
+  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires
+    is_full_time_student, so an 18-year-old who attends secondary school part time does not count. A full-time
+    student counts when is_in_secondary_school is set or when the student is not a full-time college student
+    (student_option.yaml, is_medicaid_dependent_child.py). Verify whether the handbook wording reflects practice.'
 - id: us-wi:personal-exemption-claimable-filer
   program: income-tax
   years:
@@ -22160,7 +22241,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
   note: PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
-    (tools/section_911.py), which tests only the Form 2555 line 42 and line 36 exclusions when leaf inputs are supplied,
+    (tools/section_911.py), which tests only the Form 2555 line 36, 42 and 43 exclusions when leaf inputs are supplied,
     so a filer who claims only the section 911(c)(4) housing deduction (line 50) keeps the refundable credit and completes
     Credit Limit Worksheet B (ctc_credit_limit_worksheet_b_applies.py). The legacy aggregates still count as an exclusion.
     The EITC keeps the broader section 32(c)(1)(C) test in elects_section_911_exclusion. Register the entry and add
