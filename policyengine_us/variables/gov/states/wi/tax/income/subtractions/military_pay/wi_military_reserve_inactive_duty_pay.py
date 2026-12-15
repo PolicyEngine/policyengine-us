@@ -14,6 +14,7 @@ class wi_military_reserve_inactive_duty_pay(Variable):
         "active-duty pay."
     )
     definition_period = YEAR
+    defined_for = StateCode.WI
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/57m",
         "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=8",

@@ -8,7 +8,10 @@ class wi_military_pay_subtraction_person(Variable):
     unit = USD
     documentation = (
         "Schedule SB line 18. Military pay is part of wages "
-        "(employment_income); military_service_income records it."
+        "(employment_income); military_service_income records it. The "
+        "subtraction covers only the pay in federal adjusted gross income, "
+        "after pre-tax payroll contributions, which are taken from military "
+        "and civilian wages in proportion to each."
     )
     definition_period = YEAR
     defined_for = StateCode.WI
@@ -25,13 +28,28 @@ class wi_military_pay_subtraction_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wi.tax.income.subtractions.military_pay
-        military_pay = max_(0, person("military_service_income", period))
+        wages = max_(0, person("employment_income", period))
+        military_pay = min_(max_(0, person("military_service_income", period)), wages)
         inactive_duty = min_(
             max_(0, person("wi_military_reserve_inactive_duty_pay", period)),
             military_pay,
         )
         active_duty = military_pay - inactive_duty
         subtractable = active_duty + p.inactive_duty_in_effect * inactive_duty
+        # 71.05(6)(b) subtracts amounts only "to the extent included in
+        # federal adjusted gross income". Pre-tax payroll contributions, such
+        # as traditional Thrift Savings Plan deferrals, keep part of the pay
+        # out of federal wages (irs_employment_income). The model does not
+        # record which pay a contribution came from, so it takes the
+        # contributions from military and civilian wages in proportion to
+        # each.
+        share_in_agi = np.divide(
+            person("irs_employment_income", period),
+            wages,
+            out=np.zeros_like(wages, dtype=float),
+            where=wages > 0,
+        )
+        subtractable = subtractable * min_(share_in_agi, 1)
         # Subtractions reach only pay in the filer's federal adjusted gross
         # income, which leaves out a dependent's income (irs_gross_income);
         # a dependent's pay belongs on the dependent's own return.

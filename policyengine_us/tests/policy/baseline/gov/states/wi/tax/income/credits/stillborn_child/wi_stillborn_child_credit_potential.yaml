@@ -1,8 +1,9 @@
-# Wis. Stat. 71.07(8n)(b) and (c)4-6: a joint return claims 2,000 for each
-# stillbirth, and a married person filing separately or an unmarried parent
-# 1,000 for each stillbirth. The 2026 Form 1 instructions (PDF page 17, line
-# 15) also cap line 15 at 2,000; the statute has no such cap, and the model
-# follows the statute (register candidate
+# Wis. Stat. 71.07(8n)(b) allows 2,000 for the taxable year in which the
+# stillbirth occurs. (c)4-6 limit it to 2,000 for each stillbirth on a joint
+# return and 1,000 for each stillbirth for a married person filing separately
+# or an unmarried parent. The 2026 Form 1 instructions (PDF page 17, line 15)
+# also cap line 15 at 2,000. For a joint return with more than one
+# stillbirth, the model takes that reading (register candidate
 # us-wi:stillborn-child-credit-per-stillbirth).
 
 - name: Joint return with one stillbirth
@@ -22,8 +23,8 @@
     filing_status: JOINT
     tax_unit_stillborn_children: 2
   output:
-    # 2 x 2,000 = 4,000.
-    wi_stillborn_child_credit_potential: 4_000
+    # min(2 x 2,000, 2,000) = 2,000.
+    wi_stillborn_child_credit_potential: 2_000
 
 - name: Unmarried parent with one stillbirth
   period: 2026
@@ -42,8 +43,8 @@
     filing_status: SINGLE
     tax_unit_stillborn_children: 3
   output:
-    # 3 x 1,000 = 3,000.
-    wi_stillborn_child_credit_potential: 3_000
+    # min(3 x 1,000, 2,000) = 2,000.
+    wi_stillborn_child_credit_potential: 2_000
 
 - name: Unmarried head of household with one stillbirth
   period: 2026
@@ -64,6 +65,16 @@
   output:
     # 1 x 1,000 = 1,000 for each spouse's return.
     wi_stillborn_child_credit_potential: 1_000
+
+- name: Married spouse filing separately with two stillbirths
+  period: 2026
+  input:
+    state_code: WI
+    filing_status: SEPARATE
+    tax_unit_stillborn_children: 2
+  output:
+    # min(2 x 1,000, 2,000) = 2,000.
+    wi_stillborn_child_credit_potential: 2_000
 
 - name: No stillbirths
   period: 2026

@@ -34,11 +34,7 @@ class wi_income_subtractions(Variable):
         # all other subtractions (2025 Schedule H instructions, page 12,
         # Example 1). Total subtractions, and so Wisconsin tax, stay what
         # they are with the full retirement income subtraction taken first.
-        income = add(
-            tax_unit,
-            period,
-            ["adjusted_gross_income", "wi_schedule_i_adjustment", "wi_additions"],
-        )
+        income = add(tax_unit, period, ["wi_federal_agi", "wi_additions"])
         retirement_reduction = max_(
             0,
             medical_care_insurance - max_(0, income - other_subtractions),

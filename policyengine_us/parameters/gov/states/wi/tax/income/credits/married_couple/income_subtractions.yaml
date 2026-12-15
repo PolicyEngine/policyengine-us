@@ -13,6 +13,15 @@ metadata:
 
 values:
   2021-01-01:
+    # IRC 62(a)(1): IRC 164(f)(2) treats the deduction for one-half of
+    # self-employment tax as attributable to a trade or business, federal
+    # Schedule 1 line 15. Schedule 2 line 4 does not list it (register
+    # candidate us-wi:married-couple-credit-self-employment-adjustments).
+    - self_employment_tax_ald_person
+    # IRC 62(a)(1): the IRC 162(l) self-employed health insurance deduction,
+    # federal Schedule 1 line 17, limited to the earned income from the
+    # business. Schedule 2 line 4 does not list it either (same candidate).
+    - self_employed_health_insurance_ald_person
     # IRC 62(a)(7), federal Schedule 1 line 20.
     - traditional_ira_deduction
     # IRC 62(a)(6), federal Schedule 1 line 16.

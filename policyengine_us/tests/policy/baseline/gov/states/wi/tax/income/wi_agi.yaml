@@ -2,35 +2,40 @@
 # adjustment (line 2), then Schedule AD additions and Schedule SB
 # subtractions give Wisconsin income on line 7.
 
-- name: 2026 single filer with $7,500 of employer dependent care benefits
+- name: 2026 head of household with a child and $7,500 of employer dependent care benefits
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
-      person1:
+      parent:
         age: 35
         # $60,000 of wages less the $7,500 federal exclusion (W-2 box 1).
         employment_income: 52_500
+      child:
+        age: 4
+        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
-        members: [person1]
+        members: [parent, child]
         dependent_care_assistance_exclusion: 7_500
         cdcc_treated_as_unmarried: false
     households:
       household:
-        members: [person1]
+        members: [parent, child]
         state_code: WI
   output:
+    filing_status: HEAD_OF_HOUSEHOLD
     adjusted_gross_income: 52_500
     # Schedule I: 7,500 - 5,000 = 2,500
     wi_schedule_i_adjustment: 2_500
     # 52,500 + 2,500 = 55,000
     wi_agi: 55_000
-    # The single standard deduction falls by 12% of income above its
-    # phase-out start: 10,044 at 52,500, and 10,044 - 0.12 * 2,500 = 9,744.
-    wi_standard_deduction: 9_744
-    wi_exemption: 700
-    # 55,000 - 9,744 - 700 = 44,556
-    wi_taxable_income: 44_556
-    # 15,110 * 3.5% + (44,556 - 15,110) * 4.4% = 528.85 + 1,295.624
-    wi_income_tax: 1_824.47
+    # 2026 standard deduction table (Form 1 instructions, PDF page 35), head
+    # of household, row 55,000 to 55,500. Without the Schedule I adjustment
+    # the row 52,500 to 53,000 gives 10,683.
+    wi_standard_deduction: 10_120
+    wi_exemption: 1_400
+    # 55,000 - 10,120 - 1,400 = 43,480
+    wi_taxable_income: 43_480
+    # 15,110 * 3.5% + (43,480 - 15,110) * 4.4% = 528.85 + 1,248.28
+    wi_income_tax: 1_777.13

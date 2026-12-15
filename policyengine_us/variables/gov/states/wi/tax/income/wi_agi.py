@@ -17,5 +17,5 @@ class wi_agi(Variable):
         "https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=1",
     )
     defined_for = StateCode.WI
-    adds = ["adjusted_gross_income", "wi_schedule_i_adjustment", "wi_additions"]
+    adds = ["wi_federal_agi", "wi_additions"]
     subtracts = ["wi_income_subtractions"]

@@ -110,3 +110,53 @@
     wi_military_pay_subtraction_person: [40_000, 7_000, 0]
     # 40,000 + 7,000 = 47,000
     wi_military_pay_subtraction: 47_000
+
+- name: 2026 joint return, a traditional Thrift Savings Plan contribution keeps part of the pay out of federal income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        military_service_income: 40_000
+        # The model records Thrift Savings Plan deferrals as 401(k)
+        # contributions; both are left out of federal wages.
+        traditional_401k_contributions: 4_000
+      person2:
+        age: 30
+        employment_income: 45_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WI
+  output:
+    # 40,000 - 4,000 = 36,000 of the pay is in federal adjusted gross income.
+    wi_military_pay_subtraction_person: [36_000, 0]
+    wi_military_pay_subtraction: 36_000
+
+- name: 2026 member with military and civilian wages, the contribution comes from both in proportion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 40_000
+        military_service_income: 30_000
+        traditional_401k_contributions: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    # Federal wages are 40,000 - 4,000 = 36,000, or 90% of wages, so
+    # 30,000 x 0.9 = 27,000 of the military pay is in federal income.
+    wi_military_pay_subtraction: 27_000

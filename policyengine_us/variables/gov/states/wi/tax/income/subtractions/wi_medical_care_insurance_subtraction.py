@@ -70,11 +70,7 @@ class wi_medical_care_insurance_subtraction(Variable):
             0, tax_unit_non_dep_add(tax_unit, period, p.sources) - retirement
         )
         income_before_subtraction = (
-            add(
-                tax_unit,
-                period,
-                ["adjusted_gross_income", "wi_schedule_i_adjustment", "wi_additions"],
-            )
+            add(tax_unit, period, ["wi_federal_agi", "wi_additions"])
             - other_subtractions
         )
         return min_(uncapped, max_(0, income_before_subtraction))

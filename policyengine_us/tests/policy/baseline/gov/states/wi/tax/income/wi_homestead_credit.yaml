@@ -265,3 +265,37 @@
     wi_homestead_property_tax: 1_200
     # (14,720 - 8,060) * 8.785% = 585.081; (1,200 - 585.081) * 80% = 491.94
     wi_homestead_credit: 491.94
+
+- name: Case 15, 2021 renter whose child and dependent care expense subtraction lowers household income
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+        rent: 9_600
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 5_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        # Leaves out a simulated Wisconsin Works payment.
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # 18,000 - 3,000 subtraction - 500 for the dependent = 14,500
+    wi_homestead_income: 14_500
+    # Rent with heat: 9,600 * 20% = 1,920, limited to 1,460 in the credit.
+    # (14,500 - 8,060) * 8.785% = 565.754; (1,460 - 565.754) * 80% = 715.40
+    # Without the subtraction, household income of 17,500 gives 504.56.
+    wi_homestead_credit: 715.40
+

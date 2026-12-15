@@ -1,10 +1,11 @@
-description: Wisconsin provides this stillborn child credit amount for each stillbirth, by filing status.
+description: Wisconsin limits the stillborn child credit to this amount for each stillbirth, by filing status.
 # A joint return claims up to 2,000 for the couple for each stillbirth; each
 # spouse filing separately, and each unmarried parent, claims up to 1,000.
+# The annual limit in max.yaml also applies.
 # 2025 Wisconsin Act 241 first applies to taxable years beginning in 2026.
 metadata:
   propagate_metadata_to_children: true
-  label: Wisconsin stillborn child credit amount per stillbirth
+  label: Wisconsin stillborn child credit maximum per stillbirth
   period: year
   unit: currency-USD
   breakdown:
