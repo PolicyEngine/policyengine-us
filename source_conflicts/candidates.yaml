@@ -3118,51 +3118,6 @@ candidates:
     no DC source settles years before 2023 and that setting it to false applies the DC-law reading. The October
     2026 ruling chose the childless schedule; verify ARPA's effect before identifying a statutory departure and
     establish any pre-2021 conflict separately.
-- id: us-dc:eitc-with-children-2025-rate
-  program: income-tax
-  years:
-    from: 2025
-    to: 2025
-    type: tax
-  question: Does the TY2025 DC EITC for filers with qualifying children match 100% of the federal credit under the
-    emergency and temporary acts in force through the filing season, or 85% under the permanent (B-2) as codified
-    after the temporary law expired?
-  sources:
-  - kind: statute
-    citation: D.C. Code §47-1806.04(f)(1)(B-2), permanent text, 85% for taxable years beginning after December 31,
-      2024
-    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.04#(f)(1)
-  - kind: statute
-    citation: D.C. Act 26-214 §2(i) (emergency, December 3, 2025 to March 3, 2026)
-    url: https://code.dccouncil.gov/us/dc/council/acts/26-214
-  - kind: statute
-    citation: D.C. Law 26-89 §2(i) (temporary, February 12 to September 25, 2026)
-    url: https://code.dccouncil.gov/us/dc/council/laws/26-89
-  - kind: guidance
-    citation: D.C. Attorney General opinion on decoupling, retroactivity and validity, February 24, 2026
-    url: https://oag.dc.gov/sites/default/files/2026-02/AG-Opinion-Decoupling-Retroactivity-and-Validity-.pdf
-  - kind: guidance
-    citation: OTR EITC FAQs, percent of federal EIC by tax year
-    url: https://otr.cfo.dc.gov/page/eitc-faqs
-  - kind: instructions
-    citation: 2025 D-40 booklet, line 27d, PDF p.43
-    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=43
-  readings:
-    statute: The emergency act applied as of January 1, 2025, and held at the close of 2025, and the temporary law
-      held through the filing season, so TY2025 is 100%.
-    other: The permanent text, once the temporary law expired, gives 85% for every year after 2024.
-  example: Head of household, $10,000 wages, one child, TY2025, federal EITC $3,400. `dc_eitc` is $3,400 at 100%
-    and $2,890 at 85%.
-  pe_us:
-    follows: statute
-    code:
-    - policyengine_us/parameters/gov/states/dc/tax/income/credits/eitc/with_children/match.yaml
-    prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/10638
-  state: ruled
-  note: PE-US applies 100% for 2025, 85% for 2026 to 2028 and 100% from 2029. The Attorney General concluded that
-    H.J.Res. 142 did not repeal the temporary act, and OTR's FAQ and the 2025 D-40 booklet both use 100% for 2025.
-    A later FY2027 Budget Support Act could change 2026 onward.
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -4578,6 +4533,55 @@ candidates:
     describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
     that yields more than $26, so no claim that fails the 150 percent test could pass. The ga_ui_weekly_benefit_amount.yaml
     test "Highest-quarter alternate calculation" pins the inclusive reading at exactly $14,600.
+- id: us-ga:tanf-gross-income-ceiling-equality
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does a Georgia TANF family whose gross countable income equals the gross income ceiling pass the gross
+    income test?
+  sources:
+  - kind: statute
+    citation: "O.C.G.A. §§ 49-4-182(b) and 49-4-183(a) #page 181-182"
+    url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t49-t50-ch1-12-%28v38%29-2023-pdf.pdf#page=181
+  - kind: regulation
+    citation: Ga. Comp. R. & Regs. 290-2-28-.02(1)(j), .03(1), (3) and .13(4)
+    url: https://rules.sos.ga.gov/gac/290-2-28
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2023, as amended #page 36-37,66"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2023-amendment/download#page=36
+  - kind: plan
+    citation: "Georgia TANF State Plan, federal fiscal year 2026 #page 29-30,56"
+    url: https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=29
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1605 (effective May 2023), Gross Income Ceiling and Step 6
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1605/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1645 (effective May 2023), Step 1 for child support
+      received directly from an absent parent and Step 1 for child support received from DCSS
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1645/
+  readings:
+    statute: Georgia law and Rule 290-2-28-.03 require compliance with the state plan. Both the plan and the
+      specific eligibility test in Rule 290-2-28-.13(4) require gross income below the ceiling. Equality fails.
+      Manual Section 1645 Step 1 agrees for child support received directly from an absent parent. It denies
+      assistance when income is greater than or equal to the ceiling.
+    other: Rule 290-2-28-.02(1)(j) defines the ceiling as the maximum income for potential eligibility. Manual
+      Section 1605 allows income equal to the ceiling and Step 6 denies only when income exceeds it. Section
+      1645 Step 1 for child support received from DCSS also denies only when income is greater than the
+      ceiling.
+  example: In January 2025 two parents earning $392 each with one child have monthly gross income of $784,
+    exactly the ceiling for three. Net income is $284 after two $250 deductions. The state plan denies the
+    family assistance. Under the manual they would receive $140 ($424 less $284).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/eligibility/ga_tanf_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12332
+  state: unreviewed
+  note: The model follows the specific eligibility test and the state plan. The definition addresses potential
+    eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
+    ceiling fails" isolates the gross income test for a family that passes the net test.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -21226,13 +21230,14 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/dependent_child/student_option.yaml
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_parent_for_medicaid_nfc.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/parent/is_medicaid_dependent_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9213
   state: unreviewed
-  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires is_full_time_student,
-    a proxy the comments say is broader than the federal option because it also captures full-time college students
-    (student_option.yaml, is_parent_for_medicaid_nfc.py). Verify whether its wording reflects practice.'
+  note: 'PE-US follows the statute and state plan: Wisconsin elects the option, and the formula requires
+    is_full_time_student, so an 18-year-old who attends secondary school part time does not count. A full-time
+    student counts when is_in_secondary_school is set or when the student is not a full-time college student
+    (student_option.yaml, is_medicaid_dependent_child.py). Verify whether the handbook wording reflects practice.'
 - id: us-wi:personal-exemption-claimable-filer
   program: income-tax
   years:
