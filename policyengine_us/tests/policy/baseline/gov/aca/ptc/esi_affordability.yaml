@@ -123,7 +123,8 @@
     # Applicable percentage (gov.aca.required_contribution_percentage,
     # 1.33 to 1.50 bracket, 0.0314 to 0.0419):
     # 0.0314 + (1.36 - 1.33) / (1.50 - 1.33) x (0.0419 - 0.0314)
-    # = 0.0332529.
-    # Contribution: 43,800 x 0.0332529 = 1,456.4788.
-    # aca_ptc = 7,974.6048 - 1,456.4788 = 6,518.126.
-    aca_ptc: 6_518.13
+    # = 0.0332529, rounded to the nearest one-hundredth of one percent
+    # (26 CFR 1.36B-3(g)(1)) = 0.0333.
+    # Contribution: 43,800 x 0.0333 = 1,458.54.
+    # aca_ptc = 7,974.6048 - 1,458.54 = 6,516.0648.
+    aca_ptc: 6_516.06

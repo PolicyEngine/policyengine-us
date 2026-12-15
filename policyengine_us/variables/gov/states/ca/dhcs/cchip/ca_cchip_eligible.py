@@ -20,8 +20,11 @@ class ca_cchip_eligible(Variable):
         # CHIP state plan: Population 1/CCHIP, age 0 up to 19, above 261 up to
         # and including 317 percent of the FPL, three counties.
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/SPA-24-0012-Approval.pdf#page=23",
-        # Santa Clara County Medi-Cal Handbook, CCHIP: the child must "Not have
-        # employer-sponsored coverage available".
+        # CHIP state plan section 4.1.7, access to or coverage under other
+        # health coverage: the box is unchecked (printed page 81).
+        "https://www.medicaid.gov/CHIP/Downloads/CA-24-0012.pdf#page=84",
+        # Santa Clara County Medi-Cal Handbook, CCHIP: three counties, ages
+        # 0 to 19, and family income between 266 and 322 percent of the FPL.
         "https://stgenssa.sccgov.org/debs/program_handbooks/medi-cal/assets/35StCtyAdminHealthIns/CCHIP.htm",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-12-002.pdf#page=1",
     )
@@ -60,32 +63,17 @@ class ca_cchip_eligible(Variable):
         income_eligible = medicaid_income_eligible(
             person, period, parameters, p.income_limit, chip=True
         )
+        # 42 CFR 457.310(b)(2)(ii) excludes a child who is "covered under a
+        # group health plan or under health insurance coverage". 42 CFR
+        # 457.320(a)(7) lets a state plan add a standard on "access to, or
+        # coverage under, other health coverage", and California's plan adds
+        # none (section 4.1.7 is unchecked). WIC § 15853(a)(1) has no employer
+        # coverage condition either. So an employer offer the child has not
+        # taken does not exclude the child; enrolled coverage does.
+        # Candidate: us-ca:cchip-employer-coverage-available
         has_disqualifying_coverage = person(
             "has_chip_disqualifying_health_coverage", period
         )
-        # The county handbook requires that the child "Not have
-        # employer-sponsored coverage available", with no cost or minimum-value
-        # test. Coverage is available when the child's own employer offers it,
-        # or when a head or spouse in the child's tax unit is offered family
-        # coverage that the child may join. A supplied (not the calculated)
-        # offered_aca_disqualifying_esi also counts, since the calculated value
-        # applies the federal affordability test.
-        own_offer = person("offered_esi", period)
-        offers_family_coverage = (
-            own_offer
-            & person("esi_family_coverage_offered", period)
-            & person("is_tax_unit_head_or_spouse", period)
-        )
-        family_offer = person.tax_unit.any(offers_family_coverage) & person(
-            "esi_family_coverage_eligible", period
-        )
-        employer_coverage_available = own_offer | family_offer
-        if has_input_for_period(
-            person.simulation, "offered_aca_disqualifying_esi", period
-        ):
-            employer_coverage_available = employer_coverage_available | person(
-                "offered_aca_disqualifying_esi", period
-            )
         return (
             in_cchip_county
             & age_eligible
@@ -94,5 +82,4 @@ class ca_cchip_eligible(Variable):
             & ~mcap_eligible
             & income_eligible
             & ~has_disqualifying_coverage
-            & ~employer_coverage_available
         )

@@ -1498,6 +1498,69 @@ candidates:
     from 2015, and the list''s comment rests FERA coverage on PG&E''s June 5, 2026 reply brief, not on the decision
     (income_sources.yaml, ca_cpuc_countable_income.py). #9464, which would have counted housing subsidies, closed
     unmerged. Verify FERA coverage and earlier conflicting form editions.'
+- id: us-ca:cchip-employer-coverage-available
+  program: chip
+  years:
+    from: 2025
+    type: calendar
+  question: Does an uninsured child whose parent is offered employer-sponsored family coverage, or whose own employer
+    offers coverage, qualify for California's County Children's Health Initiative Program, as 42 CFR 457.310(b)(2)(ii),
+    California's CHIP state plan and WIC 15853(a)(1) read, or is the child excluded because the child may join that
+    coverage, as the Santa Clara County handbook's condition that the child "Not have employer-sponsored coverage
+    available" reads?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 15853(a)(1)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=15853.
+  - kind: regulation
+    citation: 42 CFR 457.310(b)(2)(ii), No other coverage standard
+    url: https://www.ecfr.gov/current/title-42/section-457.310#p-457.310(b)(2)(ii)
+  - kind: regulation
+    citation: 42 CFR 457.320(a)(7), Other eligibility standards
+    url: https://www.ecfr.gov/current/title-42/section-457.320#p-457.320(a)(7)
+  - kind: plan
+    citation: California CHIP state plan, SPA CA-24-0012 (effective January 1, 2025), section 4.1.7, PDF page 84,
+      printed page 81
+    url: https://www.medicaid.gov/CHIP/Downloads/CA-24-0012.pdf#page=84
+  - kind: manual
+    citation: Santa Clara County Medi-Cal Handbook, County Children's Health Initiative (CCHIP)
+    url: https://stgenssa.sccgov.org/debs/program_handbooks/medi-cal/assets/35StCtyAdminHealthIns/CCHIP.htm
+  readings:
+    statute: 'WIC 15853(a)(1) covers a child who meets the Title XXI citizenship and immigration status requirements,
+      whose family income is at or below 317 percent of the federal poverty level, "and which child meets both of the
+      following requirements: (A) Does not qualify for the optional targeted low-income children group or the Access
+      program. (B) Does not qualify for Medi-Cal with no share of cost". It has no employer coverage condition.'
+    regulation: '42 CFR 457.310(b)(2): "A targeted low-income child must not be— ... (ii) Covered under a group health
+      plan or under health insurance coverage, as defined in section 2791 of the Public Health Service Act". 42 CFR
+      457.320(a) lets "the State plan" adopt eligibility standards related to "(7) Access to, or coverage under, other
+      health coverage". California''s plan adopts none: in SPA CA-24-0012 the box for "4.1.7 Access to or coverage
+      under other health coverage:" is unchecked and has no CA response, while the boxes for 4.1.3, 4.1.5, 4.1.6,
+      4.1.8 and 4.1.9 are checked.'
+    manual: 'The handbook says "To be eligible for CCHIP, individuals must:" "Be uninsured and ineligible for MC" and
+      "Not have employer-sponsored coverage available", which excludes an uninsured child the family could enroll in
+      an employer plan.'
+  example: In 2026 a married couple in San Francisco with one child aged 8 has wages of $80,000, 2.928 times the
+    three-person poverty guideline of $27,320 and inside the CCHIP band. One parent is offered family coverage at
+    $9,000 a year, more than the $7,968 federal affordability line (9.96% x $80,000), and the child is not enrolled.
+    Under the regulation, the state plan and the statute the child is eligible for CCHIP; under the handbook the child
+    is not.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/dhcs/cchip/ca_cchip_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/9434
+    - https://github.com/PolicyEngine/policyengine-us/pull/12329
+  state: ruled
+  note: 'PE-US follows the regulation, the state plan and the statute, which agree: ca_cchip_eligible excludes a child
+    for coverage the child has (has_chip_disqualifying_health_coverage), not for an employer offer, and it no longer
+    reads offered_aca_disqualifying_esi. Before #12329 it excluded a child with an affordable offer
+    (offered_aca_disqualifying_esi, added in #9434), a narrower form of the handbook''s condition. The state is ruled
+    under the "Statute first" principle in CONTRIBUTING.md, since the handbook is a county manual. Cases 14, 23 and 24
+    of policyengine_us/tests/policy/baseline/gov/states/ca/dhcs/cchip/ca_cchip_eligible.yaml and Case 9 of
+    policyengine_us/tests/policy/baseline/gov/states/ca/dhcs/cchip/integration.yaml pin the reading; Case 23 is the
+    example''s household. Only SPA CA-24-0012, effective January 1, 2025, was checked; the model applies the same
+    rule from 2014. The code is not yet on main.'
 - id: us-ca:itemized-limit-casualty-exclusion
   program: income-tax
   years:
