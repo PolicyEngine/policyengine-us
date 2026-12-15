@@ -1,0 +1,1 @@
+California's October 2026 SNAP utility allowances (SUA $686, LUA $176, telephone $21, ACIN I-40-26), and no individual utility allowance where the state sets no standard for the utilities a household pays, so a California household with only a water bill gets none.

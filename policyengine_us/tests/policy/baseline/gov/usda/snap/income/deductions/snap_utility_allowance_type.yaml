@@ -22,6 +22,8 @@
   period: 2024
   input:
     count_distinct_utility_expenses: 1
+    # An individual allowance needs a utility the state sets a standard for.
+    phone_expense: 600
     snap_utility_region_str: CO
     snap_state_using_standard_utility_allowance: false
     has_heating_cooling_expense: false
@@ -117,6 +119,8 @@
   period: 2021
   input:
     count_distinct_utility_expenses: 2
+    # Telephone is the only Arkansas utility with an individual standard.
+    phone_expense: 600
     snap_utility_region_str: AR
     snap_state_using_standard_utility_allowance: false
     has_heating_cooling_expense: false
@@ -127,6 +131,8 @@
   period: 2022
   input:
     count_distinct_utility_expenses: 2
+    # Telephone is the only Arizona utility with an individual standard.
+    phone_expense: 600
     snap_utility_region_str: AZ
     snap_state_using_standard_utility_allowance: false
     has_heating_cooling_expense: false
@@ -198,6 +204,8 @@
   period: 2022-01
   input:
     count_distinct_utility_expenses: 2
+    # Telephone is the only Arkansas utility with an individual standard.
+    phone_expense: 600
     snap_utility_region_str: AR
     snap_state_using_standard_utility_allowance: false
     has_heating_cooling_expense: false
@@ -362,3 +370,44 @@
     snap_state_using_standard_utility_allowance: [true, true]
     snap_utility_allowance_type: [SUA, NONE]
     snap_utility_allowance: [857, 0]
+
+# ACIN I-40-26, PDF pages 3-4: California's SUA covers heating or cooling
+# costs, its LUA at least two other utilities, and its telephone allowance a
+# household that qualifies for neither but pays for a telephone or an
+# equivalent form of communication. California sets no other individual
+# standard, so a bill for water alone carries no allowance. Expense inputs
+# are YEAR-defined, so they are keyed by year.
+- name: California household whose only utility bill is water gets no utility allowance
+  period: 2026-11
+  input:
+    water_expense:
+      2026: 600
+    snap_utility_region_str: CA
+    snap_state_using_standard_utility_allowance: false
+    has_heating_cooling_expense: false
+  output:
+    snap_utility_allowance_type: NONE
+    snap_individual_utility_allowance: 0
+
+- name: California household whose only utility bill is telephone gets the telephone allowance
+  period: 2026-11
+  input:
+    phone_expense:
+      2026: 600
+    snap_utility_region_str: CA
+    snap_state_using_standard_utility_allowance: false
+    has_heating_cooling_expense: false
+  output:
+    snap_utility_allowance_type: IUA
+    snap_individual_utility_allowance: 21
+
+- name: Colorado household whose only utility bill is water still gets its individual standard
+  period: 2026-01
+  input:
+    water_expense:
+      2026: 600
+    snap_utility_region_str: CO
+    snap_state_using_standard_utility_allowance: false
+    has_heating_cooling_expense: false
+  output:
+    snap_utility_allowance_type: IUA

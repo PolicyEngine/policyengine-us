@@ -393,3 +393,11 @@
       - 0
       - 0
       - 0
+
+- name: California LUA for October 2026 under the FFY 2027 COLA
+  period: 2026-10
+  input:
+    snap_utility_allowance_type: LUA
+    snap_utility_region_str: CA
+  output:
+    snap_limited_utility_allowance: 176  # ACIN I-40-26, PDF page 3
