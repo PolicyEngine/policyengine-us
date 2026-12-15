@@ -368,3 +368,38 @@
     ga_tanf_is_assistance_unit_member:
       2025-01: [true, true, false]
       2025-02: [false, true, false]
+
+- name: Case 14, a 19-year-old who files separately has no effect on his mother's and sister's grant.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 40, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: HEAD
+        is_full_time_student: false
+        employment_income_before_lsr: 14_400
+      person3: {age: 10, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # Section 1305 excludes the older sibling. His parent link identifies
+    # his role even though he files his own return.
+    ga_tanf_is_child: [false, true, true]
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_gross_earned_income: [0, 1_200, 0]
+    ga_tanf_deemed_income: 0
+    ga_tanf_countable_income: 0
+    ga_tanf: 235

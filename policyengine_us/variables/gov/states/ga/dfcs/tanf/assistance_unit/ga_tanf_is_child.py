@@ -20,6 +20,8 @@ class ga_tanf_is_child(Variable):
         parent_in_unit = ((first >= 0) & (unit[first] == unit)) | (
             (second >= 0) & (unit[second] == unit)
         )
+        # An older sibling filing separately needs a parent link or a
+        # dependency claim. A count of children cannot identify that sibling.
         tax_dependent = person("is_tax_unit_dependent", period.this_year) | person(
             "claimed_as_dependent_on_another_return", period.this_year
         )
