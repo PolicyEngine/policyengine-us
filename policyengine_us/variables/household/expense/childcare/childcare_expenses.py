@@ -42,7 +42,7 @@ class childcare_expenses(Variable):
 
     def formula_2024(spm_unit, period, parameters):
         if holds_dataset_inputs(spm_unit.simulation):
-            has_child = add(spm_unit, period, ["is_child"]) > 0
+            has_child = add(spm_unit, period, ["shares_childcare_bill"]) > 0
             paid = max_(reported_childcare_expenses(spm_unit, period), 0)
             return where(has_child, paid, 0)
         return childcare_expenses.formula(spm_unit, period, parameters)
