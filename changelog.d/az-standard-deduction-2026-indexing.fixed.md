@@ -1,0 +1,1 @@
+Updated Arizona's standard deductions for 2026 (#9928, 4419d14a9c) and 2027 (#10683, 3cc31c8078), and projected later increases from the 2025 statutory amounts (#10783, 74676f6078) using a 2.2 adaptation of the September–August CBO tax-year projection splice (#9621, 524d588864).

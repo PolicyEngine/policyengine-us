@@ -1,0 +1,1 @@
+Added Colorado's 2026 CollegeInvest limits, indexed filing-status thresholds for CollegeInvest and the federal exemption and capital-gains proposal, corrected the 2032 head-of-household exemption threshold (#10825, 870bd46ce0), and rounded up partial phase-out steps for restored exemptions (#10854, 249996814a).

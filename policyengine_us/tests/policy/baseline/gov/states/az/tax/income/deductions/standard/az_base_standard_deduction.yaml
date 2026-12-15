@@ -83,3 +83,112 @@
   output:
     # Per 2025 Form 140 Instructions: HOH standard deduction is $23,625
     az_base_standard_deduction: 23_625
+
+# 2026 tax year tests
+# A.R.S. 43-1041(A), as amended by Laws 2026, ch. 140 (HB 4168), sec. 16 and
+# made retroactive to tax year 2025 by sec. 35(A), sets $15,750 / $23,625 /
+# $31,500 "subject to subsection H". 43-1041(H) indexes those amounts "in the
+# same manner in which the federal basic standard deduction is adjusted for
+# inflation pursuant to section 63". 26 U.S.C. 63(c)(7)(B)(ii) indexes the same
+# $15,750 and $23,625 bases from 2024, and Rev. Proc. 2025-32 sec. 4.14(1) gives
+# the 2026 results: $16,100 single and separate, $24,150 head of household and
+# $32,200 joint. PolicyBench reference audit 2026-10-05, scenario_018.
+
+- name: Single filer 2026 indexed under A.R.S. 43-1041(H)
+  period: 2026
+  input:
+    state_code: AZ
+    az_filing_status: SINGLE
+  output:
+    az_base_standard_deduction: 16_100
+
+- name: Joint filer 2026 indexed under A.R.S. 43-1041(H)
+  period: 2026
+  input:
+    state_code: AZ
+    az_filing_status: JOINT
+  output:
+    az_base_standard_deduction: 32_200
+
+- name: Separate filer 2026 indexed under A.R.S. 43-1041(H)
+  period: 2026
+  input:
+    state_code: AZ
+    az_filing_status: SEPARATE
+  output:
+    az_base_standard_deduction: 16_100
+
+- name: Head of household filer 2026 indexed under A.R.S. 43-1041(H)
+  period: 2026
+  input:
+    state_code: AZ
+    az_filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    az_base_standard_deduction: 24_150
+
+- name: Arizona uses the published 2027 deduction for all filing statuses
+  period: 2027
+  input:
+    state_code: [AZ, AZ, AZ, AZ, AZ]
+    filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # Rev. Proc. 2026-35 section 3.15(1): joint is 2 * $16,600.
+    # Arizona treats qualifying surviving spouses as heads of household.
+    az_base_standard_deduction: [16_600, 16_600, 33_200, 24_925, 24_925]
+
+- name: Arizona projects the increase from the 2025 statutory amounts
+  period: 2028
+  input:
+    state_code: [AZ, AZ, AZ, AZ, AZ]
+    filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # September 2025–August 2026 averages 182.42425 with June carried
+    # forward through August. The 2028 index is 182.42425 * 185.881 / 181.654.
+    # Relative to 173.0934167, the $1,235.28 and $1,852.91 increases floor
+    # to $1,200 and $1,850. Joint is 2 * ($15,750 + $1,200) = $33,900.
+    az_base_standard_deduction: [16_950, 16_950, 33_900, 25_475, 25_475]
+
+- name: Arizona's projected deduction also reduces individual withholding
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    filing_status: SINGLE
+    adjusted_gross_income_person: 30_000
+  output:
+    # $15,750 + $1,200 = $16,950. Withholding is ($30,000 - $16,950) * 2.5%.
+    az_withheld_income_tax: 326.25
+    az_base_standard_deduction: 16_950
+
+- name: Arizona withholding follows CBO tax-year inflation growth
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    filing_status: SINGLE
+    adjusted_gross_income_person: 30_000
+  output:
+    # 182.42425 * 189.775 / 181.654 = 190.579685. Relative to the base,
+    # the $1,591.10 increase floors to $1,550. ($30,000 - $17,300) * 2.5%.
+    az_withheld_income_tax: 317.50
+    az_base_standard_deduction: 17_300
+
+- name: Arizona uses the final published CBO tax-year projection
+  period: 2036
+  input:
+    state_code: [AZ, AZ]
+    filing_status: [HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # 182.42425 * 217.680 / 181.654 = 218.603008. The $6,211.47 increase
+    # floors to $6,200. $23,625 + $6,200 = $29,825.
+    az_base_standard_deduction: [29_825, 29_825]
+
+- name: Arizona extends tax-year inflation past the CBO horizon
+  period: 2037
+  input:
+    state_code: [AZ, AZ]
+    filing_status: [HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+  output:
+    # 218.603008 * 217.680 / 213.471 = 222.913195. The $6,799.75 increase
+    # floors to $6,750. $23,625 + $6,750 = $30,375.
+    az_base_standard_deduction: [30_375, 30_375]
