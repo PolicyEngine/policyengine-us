@@ -1,3 +1,10 @@
+## [2.229.1] - 2026-12-15
+
+### Fixed
+
+- Fix an Arizona TANF error raised when a simulation also holds a household in Guam, Puerto Rico or the Virgin Islands.
+
+
 ## [2.229.0] - 2026-12-15
 
 ### Added
