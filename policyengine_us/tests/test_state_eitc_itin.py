@@ -673,7 +673,10 @@ def test_only_maine_rejects_numbers_issued_late(year):
         for head_id in ("SSN", "ITIN", "LATE_ITIN", "LATE_NONWORK")
         for spouse_id in (None, "SSN", "LATE_ITIN")
         for child_ids in ([], ["LATE_ITIN"], ["SSN", "LATE_NONWORK"])
-        for head_age in (20, 35)
+        # The federal minimum age for a nonstudent was 19 in 2021, so Maine's
+        # 18-to-24 rule adds an 18-year-old in both years but a 20-year-old only
+        # in 2025.
+        for head_age in (18, 35)
     ]
     timely = [
         with_ids(h, {"LATE_ITIN": "ITIN", "LATE_NONWORK": "NONWORK"}) for h in late
