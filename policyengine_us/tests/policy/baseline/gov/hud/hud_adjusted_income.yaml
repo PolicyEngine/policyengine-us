@@ -338,3 +338,29 @@
   output:
     # $10,000 - $500 dependent - $550 elderly/disabled.
     hud_adjusted_income: 8_950
+
+- name: A child care bill for an 18-year-old is not deductible (24 CFR 5.603, children under 13).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 12_000
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+        hud_annual_income: 12_000
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    childcare_expenses: 1_200
+    hud_adjusted_income: 12_000

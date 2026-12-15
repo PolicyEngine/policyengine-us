@@ -97,3 +97,77 @@
     snap_dependent_care_deduction:
       2024-01: 0
       2024-10: 0
+
+# 7 CFR 273.9(d)(4) covers the care of "a child under age 18 or an incapacitated
+# person of any age".
+- name: A disabled 18-year-old's child care bill is deductible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 12_000
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+        snap_expense_counted_share: 1
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    # 1_200 / 12
+    snap_dependent_care_deduction: 100
+
+- name: The bill of an 18-year-old who is only under court supervision is not deductible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 12_000
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+        snap_expense_counted_share: 1
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    childcare_expenses: 100
+    snap_dependent_care_deduction: 0
+
+- name: A child care expense supplied for a family with no one in care is deductible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [parent]
+        childcare_expenses: 1_200
+        snap_expense_counted_share: 1
+    households:
+      household:
+        members: [parent]
+        state_code: TX
+  output:
+    snap_dependent_care_deduction: 100

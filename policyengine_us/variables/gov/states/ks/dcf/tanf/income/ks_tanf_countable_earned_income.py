@@ -40,10 +40,7 @@ class ks_tanf_countable_earned_income(Variable):
         # assistance unit; we don't enforce that at the moment. care_expenses
         # is attributed to the person receiving care and is summed unit-wide
         # here, mirroring the unit-level childcare_expenses input.
-        covered_share = spm_unit(
-            "dependent_care_share_of_childcare_bill", period.this_year
-        )
-        childcare_expenses = spm_unit("childcare_expenses", period) * covered_share
+        childcare_expenses = spm_unit("childcare_expenses", period)
         incapacitated_care_expenses = add(spm_unit, period, ["care_expenses"])
         return max_(
             countable_earned - childcare_expenses - incapacitated_care_expenses,

@@ -252,3 +252,31 @@
     # Incapacitated adult care = 1,200 / 12 = $100/month (no cap)
     # Countable = 1,000 - 300 - 100 = $600
     al_tanf_countable_earned_income: 600
+
+- name: Edge Case 3, the care of an 18-year-old who is still in school is deducted.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 12_000
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_secondary_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+    households:
+      household:
+        members: [parent, teen]
+        state_code: AL
+  output:
+    # r. 660-2-2-.15: "A child must be under the age of 18 unless s/he is
+    # participating in a State approved educational or training program."
+    # 1_000 - 300 - 1_200 / 12 = 600
+    al_tanf_countable_earned_income: 600
