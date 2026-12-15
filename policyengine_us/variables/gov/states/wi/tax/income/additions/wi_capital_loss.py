@@ -21,12 +21,7 @@ class wi_capital_loss(Variable):
         # return Schedule WD, Line 28, as a positive amount as on form
         p = parameters(period).gov.states.wi.tax.income.additions.capital_loss.limit
         filing_status = tax_unit("filing_status", period)
-        marital_status = tax_unit(
-            "wi_school_property_tax_credit_marital_status", period
-        )
-        married_head_of_household = (
-            filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
-        ) & (marital_status == marital_status.possible_values.MARRIED)
+        married_head_of_household = tax_unit("wi_married_head_of_household", period)
         # Wis. Stat. 71.05(10)(c)2 and Schedule WD line 28(b) apply the
         # separate-return limit to married filers, including heads of household.
         limit = where(married_head_of_household, p.SEPARATE, p[filing_status])

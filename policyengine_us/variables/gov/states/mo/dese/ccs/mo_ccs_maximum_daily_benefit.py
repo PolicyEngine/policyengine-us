@@ -11,45 +11,66 @@ class mo_ccs_maximum_daily_benefit(Variable):
     label = "Missouri Child Care Subsidy maximum daily benefit per child"
     definition_period = MONTH
     defined_for = "mo_ccs_eligible_child"
-    reference = "https://dese.mo.gov/sites/g/files/zuston521/files/media/file/2025/12/2025%20Rates%20Held%20Harmless%202.0.xlsx"
+    reference = (
+        "https://dese.mo.gov/sites/g/files/zuston521/files/media/file/2024/11/2024%20Child%20Care%20Subsidy%20Rates%20revised.xlsx",
+        "https://dese.mo.gov/sites/g/files/zuston521/files/media/file/2025/12/2025%20Rates%20Held%20Harmless%202.0.xlsx",
+        "https://oa.mo.gov/sites/default/files/FY_2026_DESE_Gov_Rec_Programs_Book.pdf#page=353",
+        "https://oa.mo.gov/sites/default/files/FY_2026_DESE_Gov_Rec_Programs_Book.pdf#page=354",
+    )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.mo.dese.ccs
-        region = person.household("mo_ccs_region", period.this_year)
+        p = parameters(period).gov.states.mo.dese.ccs.rates
         age_group = person("mo_ccs_age_group", period)
         time_category = person("mo_ccs_time_category", period)
         provider_type = person("mo_ccs_provider_type", period)
 
-        rates = p.rates
-        # We model only Missouri's daytime rate schedule (the rates workbook's
-        # "Daytime Rates 2025" sheet). The separate evening/weekend (EW) rate
-        # schedule for nontraditional-hours care is not modeled at the moment.
-        # A child with special needs (5 CSR 25-200.050(11)) is reimbursed at the
-        # special-needs rate (special_needs column); all other children use the
-        # base column. Per the CCDF State Plan FFY 2025-2027 (secs. 2.3.2(d),
-        # 4.3.3), special-needs children receive the market rate plus a 25% rate
-        # differential. The non-traditional-hours (+15%), accreditation (+20%),
-        # and high-subsidy-enrollment (+30%) differentials are not modeled.
-        is_special_needs = person("mo_ccs_special_needs", period)
-
-        def provider_rate(provider):
-            base = provider.base[region][age_group][time_category]
-            special_needs = provider.special_needs[region][age_group][time_category]
-            return where(is_special_needs, special_needs, base)
-
-        return select(
-            [
+        # Both schedules are the daytime rates. Evening and weekend rates
+        # (+15%) and the differentials for accreditation (+20%) and for high
+        # subsidy enrollment (+30%) are not modeled.
+        if p.msa.in_effect:
+            # Before October 2025: 19 regions. Half- and part-time rates are
+            # fixed shares of the full-time rate.
+            msa = person.household("mo_ccs_msa", period.this_year)
+            time_share = p.msa.time_share[time_category]
+            base = p.msa.base[provider_type][msa][age_group] * time_share
+            protective_services_rate = (
+                p.msa.protective_services[provider_type][msa][age_group] * time_share
+            )
+        else:
+            region = person.household("mo_ccs_region", period.this_year)
+            provider_types = [
                 provider_type == MOCCSProviderType.REGISTERED_CENTER,
                 provider_type == MOCCSProviderType.SIX_OR_FEWER,
                 provider_type == MOCCSProviderType.LICENSED_CENTER,
                 provider_type == MOCCSProviderType.LICENSED_FAMILY_HOME,
                 provider_type == MOCCSProviderType.GROUP_HOME,
-            ],
-            [
-                provider_rate(rates.registered_center),
-                provider_rate(rates.six_or_fewer),
-                provider_rate(rates.licensed_center),
-                provider_rate(rates.licensed_family_home),
-                provider_rate(rates.group_home),
-            ],
-        )
+            ]
+            schedules = [
+                p.registered_center,
+                p.six_or_fewer,
+                p.licensed_center,
+                p.licensed_family_home,
+                p.group_home,
+            ]
+            base = select(
+                provider_types,
+                [s.base[region][age_group][time_category] for s in schedules],
+            )
+            protective_services_rate = select(
+                provider_types,
+                [
+                    s.protective_services[region][age_group][time_category]
+                    for s in schedules
+                ],
+            )
+
+        # The workbooks' "PS" columns are for children in protective services.
+        # They already include the 25% special-needs enhancement, which these
+        # children get under 5 CSR 25-200.050(11)(D). Other children with
+        # special needs get the same enhancement on the ordinary base rate. In
+        # four cells the published PS rate is below that amount; protective
+        # services still get the published rate.
+        is_protective = person("mo_ccs_protective_services", period)
+        is_special_needs = person("mo_ccs_special_needs", period)
+        base_rate = base * (1 + p.special_needs_enhancement * is_special_needs)
+        return where(is_protective, protective_services_rate, base_rate)

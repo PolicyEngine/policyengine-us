@@ -14,7 +14,7 @@ class lifetime_learning_credit_phase_out(Variable):
         "(IRC 25A(i))."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/25A#d_1"
+    reference = "https://uscode.house.gov/us/usc/t26/s25A/#d-1"
 
     def formula(tax_unit, period, parameters):
         llc = parameters(period).gov.irs.credits.education.lifetime_learning_credit

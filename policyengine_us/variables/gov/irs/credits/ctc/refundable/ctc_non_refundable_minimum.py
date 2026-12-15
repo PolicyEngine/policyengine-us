@@ -17,7 +17,7 @@ class ctc_non_refundable_minimum(Variable):
         # 1-9 on page 5, lines 10-15 on page 6).
         "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf#page=5",
         "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf#page=6",
-        "https://www.law.cornell.edu/uscode/text/26/24#d_1",
+        "https://uscode.house.gov/us/usc/t26/s24/#d-1",
     )
 
     def formula(tax_unit, period, parameters):

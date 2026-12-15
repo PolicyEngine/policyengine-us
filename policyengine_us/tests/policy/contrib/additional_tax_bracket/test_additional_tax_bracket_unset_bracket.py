@@ -44,6 +44,8 @@ Properties of the reform, run in simulations:
   below 25 percent, is finite in 2025 and 2026;
 - with its first seven brackets set to current law and the added bracket
   unset, it reproduces the baseline;
+- changing threshold 8 alone leaves all three reform formulas unchanged
+  across filing statuses, even when the final rate is below 25 percent;
 - for any thresholds of brackets 7 and 8, finite or infinite, the reform's
   ``income_tax_main_rates``, ``tax_on_taxable_income_at_main_rates``,
   ``regular_tax_before_credits`` and ``taxable_income_taxed_below_25_percent``
@@ -55,10 +57,8 @@ Properties of the reform, run in simulations:
   ``income_tax_main_rates`` plus ``capital_gains_tax``, which section 1(h)(1)
   limits to ``tax_on_taxable_income_at_main_rates``, so it rises with both.
 
-No simulation here sets a foreign earned income exclusion, so the reform's
-subtraction of the tax on the excluded amount is covered only through the
-properties of ``tax_at_main_rates``, which hold for the excluded amount as for
-any other, and not end to end.
+The companion YAML covers both subtractions of tax on excluded foreign
+earned income when the exclusion itself exceeds a finite threshold 8.
 """
 
 import gc
@@ -594,6 +594,22 @@ THRESHOLD_SHAPES = {
 }
 SHAPES_7 = {status: shape[0] for status, shape in THRESHOLD_SHAPES.items()}
 SHAPES_8 = {status: shape[1] for status, shape in THRESHOLD_SHAPES.items()}
+
+
+def test_reform_ignores_eighth_threshold_across_filing_statuses():
+    # The grid includes incomes above both finite tops, an unset bracket
+    # and a seventh threshold below the running lower bound. A 20% final
+    # rate makes any lost income visible in the below-25% amount, too.
+    def results(top):
+        reform = added_bracket(SHAPES_7, dict.fromkeys(STATUSES, top), 0.396, 0.20)
+        return calculate(REPLACED_VARIABLES, YEAR, reforms=(reform,))
+
+    finite = results(1_000_000)
+    unbounded = results(INF)
+    for variable in REPLACED_VARIABLES:
+        np.testing.assert_array_equal(
+            finite[variable], unbounded[variable], err_msg=variable
+        )
 
 
 # Each example runs two simulations, each on its own clone of the default

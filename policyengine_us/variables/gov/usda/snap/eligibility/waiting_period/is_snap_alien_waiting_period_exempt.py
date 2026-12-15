@@ -50,12 +50,12 @@ class is_snap_alien_waiting_period_exempt(Variable):
     )
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/8/1612#a_2",
-        "https://www.law.cornell.edu/uscode/text/8/1612#a_2_F_ii",
-        "https://www.law.cornell.edu/uscode/text/7/2012#j",
-        "https://www.law.cornell.edu/cfr/text/7/273.4#a_6_ii",
-        "https://www.law.cornell.edu/cfr/text/7/273.4#a_6_iv",
-        "https://www.law.cornell.edu/cfr/text/7/271.2",
+        "https://uscode.house.gov/us/usc/t8/s1612/#a-2",
+        "https://uscode.house.gov/us/usc/t8/s1612/#a-2-F-ii",
+        "https://uscode.house.gov/us/usc/t7/s2012/#j",
+        "https://www.ecfr.gov/current/title-7/section-273.4#p-273.4(a)(6)(ii)",
+        "https://www.ecfr.gov/current/title-7/section-273.4#p-273.4(a)(6)(iv)",
+        "https://www.ecfr.gov/current/title-7/section-271.2",
         "https://www.govinfo.gov/content/pkg/FR-2010-01-29/pdf/2010-815.pdf#page=4",
         "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-alien-eligibility-qas1.pdf#page=3",
         "https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-obbb-alien-eligibility-qas1.pdf#page=4",

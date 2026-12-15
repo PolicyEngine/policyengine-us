@@ -1,4 +1,4 @@
-description: Indiana reduces adjusted gross income by this amount when computing the maximum unemployment compensation deduction.
+description: Indiana reduces adjusted gross income by this amount when computing the maximum unemployment compensation deduction; married filing separately applies to spouses who lived apart all year, and spouses who lived together at any time use zero.
 metadata:
   propagate_metadata_to_children: true
   period: year
@@ -8,13 +8,15 @@ metadata:
     - filing_status
   reference:
     - title: IC 6-3-2-10 Unemployment compensation; deduction (a)(3)
-      href: http://iga.in.gov/legislative/laws/2021/ic/titles/006#6-3-2-10
-    - title: 2023 IT-40 Income Tax Form Instruction Booklet, pg. 19
-      href: https://forms.in.gov/Download.aspx?id=15792
-    - title: 2024 IT-40 Income Tax Form Instruction Booklet, pg. 19
-      href: https://forms.in.gov/Download.aspx?id=16379
-    - title: 2025 IT-40 Income Tax Form Instruction Booklet, pg. 19
-      href: https://forms.in.gov/Download.aspx?id=16915
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-10
+    - title: 2023 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=15792#page=19
+    - title: 2024 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=16379#page=19
+    - title: 2025 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=16915#page=19
+    - title: 2026 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=17336#page=19
 
 SINGLE:
   2021-01-01: 12_000
@@ -25,4 +27,6 @@ JOINT:
 SURVIVING_SPOUSE:
   2021-01-01: 12_000
 SEPARATE:
-  2021-01-01: 12_000 # 0 if living together during any part of the year
+  # Spouses who lived together at any time during the year use 0 instead
+  # (IC 6-3-2-10(a)(3)(B)); see in_unemployment_compensation_deduction.
+  2021-01-01: 12_000
