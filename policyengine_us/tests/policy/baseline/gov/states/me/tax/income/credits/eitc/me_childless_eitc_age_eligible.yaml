@@ -116,7 +116,7 @@
     people:
       head:
         age: 22
-        is_full_time_student: true
+        is_full_time_college_student: true
       spouse:
         age: 22
         is_full_time_student: false
@@ -137,10 +137,10 @@
     people:
       head:
         age: 22
-        is_full_time_student: true
+        is_full_time_college_student: true
       spouse:
         age: 20
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -162,7 +162,7 @@
         age: 70
       spouse:
         age: 22
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -180,7 +180,7 @@
     people:
       head:
         age: 25
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head]
@@ -331,3 +331,17 @@
     # 32(n)(1)(C)), so the 2021 federal minimum age is 19 and the federal
     # credit already covers this filer.
     me_childless_eitc_age_eligible: false
+
+- name: A 19-year-old Maine filer attends college half-time for five months after high school in 2021.
+  period: 2021
+  input:
+    age: 19
+    state_code: ME
+    employment_income: 5_000
+    is_in_secondary_school: true
+    is_part_time_college_student: true
+  output:
+    # Maine covers this filer through its expansion. 20% x 15.3% x $5,000 = $153.
+    me_childless_eitc_age_eligible: true
+    eitc: 0
+    me_eitc: 153

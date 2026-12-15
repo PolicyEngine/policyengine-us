@@ -37,13 +37,7 @@ class co_eitc(Variable):
         qualifying_child_with_tin = person("is_eitc_qualifying_child", period) & has_tin
         child_count_with_tin = tax_unit.sum(qualifying_child_with_tin)
         federal_eitc_parameters = parameters(period).gov.irs.credits.eitc
-        # IRC 32(n)(1)(C): the higher 2021 minimum age applies to a "specified
-        # student", an eligible student under section 25A(b)(3). That test
-        # (20 USC 1091(a)(1)) requires enrollment at an institution of higher
-        # education and excludes anyone enrolled in a secondary school.
-        student = person("is_full_time_student", period) & ~person(
-            "is_in_secondary_school", period
-        )
+        student = person("is_eitc_specified_student", period)
         federal_childless_age_floor = where(
             student,
             federal_eitc_parameters.eligibility.age.min_student,

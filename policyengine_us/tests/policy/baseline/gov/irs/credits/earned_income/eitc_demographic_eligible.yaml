@@ -120,11 +120,11 @@
   output:
     eitc_demographic_eligible: true
 
-- name: Student in 2021 not eligible at age 19.
+- name: Full-time college student in 2021 not eligible at age 19.
   period: 2021
   input:
     age: 19
-    is_full_time_student: true
+    is_full_time_college_student: true
   output:
     eitc_demographic_eligible: false
 
@@ -359,3 +359,61 @@
     # an eligible student under section 25A(b)(3). 20 USC 1091(a)(1)
     # excludes anyone enrolled in a secondary school.
     eitc_demographic_eligible: true
+
+- name: A 19-year-old who finishes high school and attends college from August through December fails the 2021 age test.
+  period: 2021
+  input:
+    age: 19
+    employment_income: 8_000
+    is_in_secondary_school: true
+    is_full_time_college_student: true
+  output:
+    # Five months of college after graduation meet the specified-student test.
+    eitc_demographic_eligible: false
+    eitc: 0
+
+- name: A 23-year-old attending college half-time for five months falls below the 2021 minimum age of 24.
+  period: 2021
+  input:
+    age: 23
+    is_part_time_college_student: true
+  output:
+    eitc_demographic_eligible: false
+
+- name: A 19-year-old in K-12 meets the 2021 minimum age without higher education.
+  period: 2021
+  input:
+    age: 19
+    is_in_k12_school: true
+  output:
+    eitc_demographic_eligible: true
+
+- name: College courses taken only during high school do not meet the 2021 specified-student test.
+  period: 2021
+  input:
+    age: 19
+    employment_income: 8_000
+    is_in_secondary_school: true
+    is_part_time_college_student: true
+    # No qualifying months outside secondary school (20 USC 1091(a)(1)).
+    is_eitc_specified_student: false
+  output:
+    # 15.3% of $8,000 before the phase-out.
+    eitc_demographic_eligible: true
+    eitc: 1_224
+
+- name: A 24-year-old college student meets the 2021 minimum age.
+  period: 2021
+  input:
+    age: 24
+    is_full_time_college_student: true
+  output:
+    eitc_demographic_eligible: true
+
+- name: The minimum age for a 24-year-old college student returns to 25 in 2022.
+  period: 2022
+  input:
+    age: 24
+    is_full_time_college_student: true
+  output:
+    eitc_demographic_eligible: false

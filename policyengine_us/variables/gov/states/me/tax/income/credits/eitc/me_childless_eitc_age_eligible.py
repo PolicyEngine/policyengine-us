@@ -46,13 +46,7 @@ class me_childless_eitc_age_eligible(Variable):
         # a student, with no maximum (Sec. 32(n)(1)-(2)), so a student aged 19
         # to 23 fails it even though a non-student of the same age passes.
         federal_age = parameters.gov.irs.credits.eitc.eligibility.age
-        # IRC 32(n)(1)(C): the higher 2021 minimum age applies to a "specified
-        # student", an eligible student under section 25A(b)(3). That test
-        # (20 USC 1091(a)(1)) requires enrollment at an institution of higher
-        # education and excludes anyone enrolled in a secondary school.
-        student = person("is_full_time_student", period) & ~person(
-            "is_in_secondary_school", period
-        )
+        student = person("is_eitc_specified_student", period)
         federal_min_age = where(
             student, federal_age.min_student(period), federal_age.min(period)
         )

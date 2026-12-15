@@ -225,7 +225,7 @@
       head:
         age: 18
         employment_income: 5_000
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head]
@@ -269,7 +269,7 @@
       head:
         age: 19
         employment_income: 5_000
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head]
@@ -313,7 +313,7 @@
       head:
         age: 22
         employment_income: 5_000
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head]
@@ -357,7 +357,7 @@
       head:
         age: 23
         employment_income: 5_000
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head]
@@ -401,7 +401,7 @@
       head:
         age: 24
         employment_income: 5_000
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head]
@@ -571,7 +571,7 @@
       head:
         age: 23.5
         employment_income: 5_000
-        is_full_time_student: true
+        is_full_time_college_student: true
     tax_units:
       tax_unit:
         members: [head]

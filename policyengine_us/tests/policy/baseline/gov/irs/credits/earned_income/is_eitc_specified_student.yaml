@@ -1,0 +1,19 @@
+- name: Case 1, only college enrollment implies specified student status for the 2021 EITC.
+  period: 2021
+  input:
+    people:
+      person1:
+        is_in_secondary_school: true
+      person2:
+        is_in_k12_school: true
+      person3:
+        is_full_time_student: true
+      person4:
+        is_full_time_college_student: true
+      person5:
+        is_part_time_college_student: true
+      person6:
+        is_in_secondary_school: true
+        is_full_time_college_student: true
+  output:
+    is_eitc_specified_student: [false, false, false, true, true, true]

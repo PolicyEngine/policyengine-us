@@ -37,13 +37,7 @@ class eitc_demographic_eligible(Variable):
         min_age_student = parameters.gov.irs.credits.eitc.eligibility.age.min_student(
             period
         )
-        # IRC 32(n)(1)(C): the higher 2021 minimum age applies to a "specified
-        # student", an eligible student under section 25A(b)(3). That test
-        # (20 USC 1091(a)(1)) requires enrollment at an institution of higher
-        # education and excludes anyone enrolled in a secondary school.
-        student = person("is_full_time_student", period) & ~person(
-            "is_in_secondary_school", period
-        )
+        student = person("is_eitc_specified_student", period)
         min_age = where(student, min_age_student, min_age_non_student)
         max_age = parameters.gov.irs.credits.eitc.eligibility.age.max(period)
         # IRC 32(c)(1)(A)(ii)(II): "attained age 25 but not attained age 65
