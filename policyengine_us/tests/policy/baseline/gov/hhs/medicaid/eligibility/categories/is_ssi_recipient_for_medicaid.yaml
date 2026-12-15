@@ -138,7 +138,7 @@
     is_disabled: true
     employment_income: 30_000
     medicaid_ltss_has_section_1619b_ssi_status: true
-    medicaid_eligible_before_section_1619: true
+    was_medicaid_eligible_before_section_1619: true
   output:
     is_209b_ssi_recipient_for_medicaid: false
     is_ssi_recipient_for_medicaid: true
@@ -151,7 +151,7 @@
     is_disabled: true
     employment_income: 30_000
     medicaid_ltss_has_section_1619b_ssi_status: true
-    medicaid_eligible_before_section_1619: false
+    was_medicaid_eligible_before_section_1619: false
   output:
     is_ssi_recipient_for_medicaid: false
 
@@ -162,7 +162,7 @@
     age: 40
     is_disabled: true
     employment_income: 30_000
-    medicaid_eligible_before_section_1619: true
+    was_medicaid_eligible_before_section_1619: true
   output:
     is_ssi_recipient_for_medicaid: false
 
@@ -182,7 +182,7 @@
     employment_income: 21_600
     ssi_section_1619a_continuing_recipient: true
     is_209b_ssi_recipient_income_eligible_for_medicaid: false
-    medicaid_eligible_before_section_1619: true
+    was_medicaid_eligible_before_section_1619: true
   output:
     is_ssi_disabled_only_under_section_1619a: true
     ssi: 1_638

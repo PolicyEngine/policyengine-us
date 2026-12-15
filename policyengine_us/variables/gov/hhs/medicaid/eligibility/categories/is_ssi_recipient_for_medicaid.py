@@ -51,7 +51,8 @@ class is_ssi_recipient_for_medicaid(Variable):
             paid = (person("ssi", month) > 0) | person("receives_ssi", month)
             in_section_1619 = in_section_1619b | (paid & section_1619a_only)
             continued = continued | (
-                in_section_1619 & person("medicaid_eligible_before_section_1619", month)
+                in_section_1619
+                & person("was_medicaid_eligible_before_section_1619", month)
             )
         # 42 U.S.C. 1382h(b)(1) and 42 CFR 435.120(c): a person in section
         # 1619(b) status is considered to be receiving SSI for Medicaid.
