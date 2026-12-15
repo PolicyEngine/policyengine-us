@@ -10,7 +10,7 @@ class ga_ssp_eligible_person(Variable):
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2578/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2136/",
-        "https://www.law.cornell.edu/cfr/text/20/416.414",
+        "https://www.ecfr.gov/current/title-20/section-416.414",
     )
 
     def formula(person, period, parameters):
