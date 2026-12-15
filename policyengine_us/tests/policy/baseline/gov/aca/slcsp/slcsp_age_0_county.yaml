@@ -130,6 +130,176 @@
     household:
       slcsp_age_0: {2026-01: [465, 350.34718]}
 
+- name: Each household keeps the county field it supplied in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: {}
+      second: {}
+      third: {}
+      fourth: {}
+    households:
+      harris_name:
+        members: [first]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+      callahan_fips:
+        members: [second]
+        state_code: TX
+        county_fips: "48059"
+      # Harris is in rating area 10. The model puts a household whose county
+      # is UNKNOWN in area 1, which must not block this one's match.
+      harris_fips:
+        members: [third]
+        state_code: TX
+        county_fips: "48201"
+      neither:
+        members: [fourth]
+        state_code: TX
+  output:
+    county: [HARRIS_COUNTY_TX, UNKNOWN, UNKNOWN, UNKNOWN]
+    # Callahan: $962.55 / 1.6706. The last household gets area 1's price.
+    slcsp_age_0: {2026-01: [354.22004, 576.17024, 354.22004, 535]}
+
+- name: Each household keeps the county field it supplied in 2027
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: {}
+      second: {}
+      third: {}
+      fourth: {}
+    households:
+      harris_name:
+        members: [first]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+      callahan_fips:
+        members: [second]
+        state_code: TX
+        county_fips: "48059"
+      harris_fips:
+        members: [third]
+        state_code: TX
+        county_fips: "48201"
+      neither:
+        members: [fourth]
+        state_code: TX
+  output:
+    # Callahan: $1,035.77 / 1.6706.
+    slcsp_age_0: {2027-01: [400.33521, 619.99881, 400.33521, 557]}
+
+- name: A supplied area still has to match a FIPS code beside a county name
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: {}
+      second: {}
+      third: {}
+    households:
+      harris_name:
+        members: [first]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+        slcsp_rating_area: 10
+      harris_fips_area_10:
+        members: [second]
+        state_code: TX
+        county_fips: "48201"
+        slcsp_rating_area: 10
+      harris_fips_area_3:
+        members: [third]
+        state_code: TX
+        county_fips: "48201"
+        slcsp_rating_area: 3
+  output:
+    slcsp_age_0: {2026-01: [354.22004, 354.22004, 374]}
+
+- name: Last year's FIPS does not block this year's county name
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2026: TX, 2027: TX}
+    county_fips: {2026: "48059"}
+    county: {2027: HARRIS_COUNTY_TX}
+  output:
+    slcsp_age_0: {2026-01: 576.17024, 2027-01: 400.33521}
+
+- name: Last year's FIPS does not block this year's county name, later year first
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2026: TX, 2027: TX}
+    county_fips: {2026: "48059"}
+    county: {2027: HARRIS_COUNTY_TX}
+  output:
+    slcsp_age_0: {2027-01: 400.33521, 2026-01: 576.17024}
+
+- name: Last year's county name does not block this year's FIPS
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2026: TX, 2027: TX}
+    county: {2026: HARRIS_COUNTY_TX}
+    county_fips: {2027: "48059"}
+  output:
+    slcsp_age_0: {2026-01: 354.22004, 2027-01: 619.99881}
+
+- name: Last year's county name does not block this year's FIPS, later year first
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: {2026: TX, 2027: TX}
+    county: {2026: HARRIS_COUNTY_TX}
+    county_fips: {2027: "48059"}
+  output:
+    slcsp_age_0: {2027-01: 619.99881, 2026-01: 354.22004}
+
+- name: A conflicting state FIPS keeps Harris on its area price
+  period: 2026
+  input:
+    state_code: TX
+    state_fips: 40
+    county: HARRIS_COUNTY_TX
+  output:
+    slcsp_age_0: {2026-01: 408}
+
+- name: A conflicting state name keeps Harris on its area price
+  period: 2027
+  input:
+    state_code: TX
+    state_fips: 48
+    state_name: OK
+    county: HARRIS_COUNTY_TX
+  output:
+    slcsp_age_0: {2027-01: 461}
+
+- name: Matching state fields keep the county price, as does a neighbor's default
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: {}
+      second: {}
+    households:
+      all_state_fields:
+        members: [first]
+        state_code: TX
+        state_fips: 48
+        state_name: TX
+        county: HARRIS_COUNTY_TX
+      # Core gives this household state FIPS 6 and state name CA.
+      state_code_only:
+        members: [second]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    state_fips: [48, 6]
+    slcsp_age_0: {2026-01: [354.22004, 354.22004]}
+
 - name: An invalid FIPS cannot qualify the default first county
   period: 2026
   input:
