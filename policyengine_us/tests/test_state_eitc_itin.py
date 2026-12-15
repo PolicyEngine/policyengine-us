@@ -47,9 +47,9 @@ FILING_INPUTS = {
 TAX_UNIT_OUTPUTS = [
     "eitc",
     "eitc_child_count",
-    "md_eitc_child_count",
     "md_federal_eitc_without_ssn_requirement",
     "federal_eitc_without_age_minimum",
+    "md_qualifies_for_unmarried_childless_eitc",
     "md_eitc",
     "md_local_eitc",
     "me_eitc_child_count",
@@ -214,10 +214,10 @@ def pro_forma_eligible(h, year, files):
 
     The filer's and spouse's identification (any TIN once the state's waiver
     applies to the household) and the section 911 bar. In Maryland, also the
-    federal maximum age, which a qualifying child (one with an accepted TIN)
-    lifts, and the bar through 2020 if none of the qualifying children
-    have accepted identification. Maine's pro forma covers only its
-    18-24 cohort, so the cohort test stands in for it. The households have
+    federal maximum age, which a qualifying child lifts whatever the child's
+    identification (32(c)(1)(A)(i)), and the bar through 2020 if none of the
+    qualifying children have accepted identification. Maine's pro forma
+    covers only its 18-24 cohort, so the cohort test stands in for it. The households have
     no investment income or dependent filer, so the other conditions hold.
     """
     accepted = accepted_ids(h, year, files)
@@ -225,9 +225,9 @@ def pro_forma_eligible(h, year, files):
     if h["state"] == "MD":
         max_age = system.parameters(year).gov.irs.credits.eitc.eligibility.age.max
         ages = [h["head_age"]] + ([] if h["spouse_id"] is None else [h["spouse_age"]])
-        has_child = any(c in accepted for c in h["child_ids"])
-        eligible = eligible and (has_child or np.floor(min(ages)) <= max_age)
-        if year <= 2020 and h["child_ids"] and not has_child:
+        eligible = eligible and (bool(h["child_ids"]) or np.floor(min(ages)) <= max_age)
+        child_counted = any(c in accepted for c in h["child_ids"])
+        if year <= 2020 and h["child_ids"] and not child_counted:
             return False
     return eligible
 
@@ -322,7 +322,6 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     all_valid_ssn = np.array(
         [set(filer_ids(h) + h["child_ids"]) <= {"SSN"} for h in households]
     )
-    takes_up = np.array([h["takes_up"] for h in households])
 
     # Section 32(c)(1)(C): a section 911 claimant gets nothing on any path,
     # whatever the identification of the filer, spouse and children.
@@ -330,7 +329,7 @@ def assert_invariants(households, year, r, t, reference, reform=None):
         assert (r[v][excludes] == 0).all(), v
 
     # The credits exist only in their own state.
-    for v in MD_CREDITS + ["md_eitc_child_count"]:
+    for v in MD_CREDITS:
         assert (r[v][~md] == 0).all(), v
     for v in ME_CREDITS + ["me_eitc_child_count"]:
         assert (r[v][~me] == 0).all(), v
@@ -340,17 +339,26 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     for v in MD_CREDITS + ME_CREDITS:
         assert (r[v][filer_without_tin] == 0).all(), v
 
-    # Child counts: the waiver counts qualifying children with any TIN.
-    for s, count in [("MD", "md_eitc_child_count"), ("ME", "me_eitc_child_count")]:
-        mask = state == s
-        expected = np.array(
-            [
-                sum(c in accepted_ids(h, year, f) for c in h["child_ids"])
-                for h, f in zip(households, files)
-            ]
-        )
-        np.testing.assert_array_equal(r[count][mask], expected[mask], err_msg=count)
-        assert (r[count][mask] >= r["eitc_child_count"][mask]).all(), count
+    # Maine's child count: the waiver counts qualifying children with any TIN.
+    expected = np.array(
+        [
+            sum(c in accepted_ids(h, year, f) for c in h["child_ids"])
+            for h, f in zip(households, files)
+        ]
+    )
+    np.testing.assert_array_equal(r["me_eitc_child_count"][me], expected[me])
+    np.testing.assert_array_equal(
+        r["me_eitc_child_count"][me], reference["eitc_child_count"][me]
+    )
+    assert (r["me_eitc_child_count"][me] >= r["eitc_child_count"][me]).all()
+
+    # Who is childless doesn't depend on identification: a child with no
+    # number the credit accepts still makes the filer a parent
+    # (32(c)(1)(A)(i), 32(c)(3)(A)), so Maryland's 100% childless credit and
+    # Maine's 18-24 expansion leave them out. Every child here qualifies.
+    parent = np.array([bool(h["child_ids"]) for h in households])
+    assert not r["md_qualifies_for_unmarried_childless_eitc"][parent].any()
+    assert not r["me_childless_eitc_age_eligible"][parent].any()
 
     # The 32(m)-free credit is the federal credit when no one needs the
     # waiver (a differential check of the branch against the federal
@@ -381,26 +389,21 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     # also holds where another SSN rule changes the household's taxes (the
     # education-credit test below; the recovery rebate credit cases in
     # state_eitc_itin_return_as_filed.yaml).
-    for s, basis, count, pro_forma in [
+    for s, basis, pro_forma in [
         (
             "MD",
             "md_federal_eitc_without_ssn_requirement",
-            "md_eitc_child_count",
             "federal_eitc_without_age_minimum",
         ),
         (
             "ME",
             "me_federal_eitc_without_ssn_requirement",
-            "me_eitc_child_count",
             "me_pro_forma_childless_eitc",
         ),
     ]:
         mask = state == s
         np.testing.assert_allclose(
             r[basis][mask], reference["eitc"][mask], atol=tol, err_msg=basis
-        )
-        np.testing.assert_array_equal(
-            r[count][mask], reference["eitc_child_count"][mask], err_msg=count
         )
         np.testing.assert_allclose(
             r[pro_forma][mask],
@@ -414,8 +417,7 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     # filing condition: the "pro_forma" reference, evaluated with those
     # conditions written out from each household's description. Maine's is
     # defined for its childless cohort only (me_childless_eitc_age_eligible,
-    # whose own tests cover the ages; the child count it reads is checked
-    # above).
+    # whose own tests cover the ages).
     me_cohort = r["me_childless_eitc_age_eligible"]
     np.testing.assert_allclose(
         r["federal_eitc_without_age_minimum"][md],
@@ -434,28 +436,16 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     # like a valid SSN: every variable matches the twin's, in Maryland for
     # nonfilers too. The generated households have no income or expenses
     # that another SSN rule reaches. Where it doesn't (before it starts, or
-    # a Maine household without a federal return), the final credit never
-    # exceeds the twin's (an intermediate pro forma can, since a child
-    # without a valid SSN moves the filer to the childless path). That bound
-    # holds for households that take up the EITC and file; for others it can
-    # fail on main too, because the childless pro formas
-    # (federal_eitc_without_age_minimum, me_pro_forma_childless_eitc) apply no
-    # take-up or filing condition while the with-child paths follow the
-    # federal credit's. Like the bound above, it relies on an added child
-    # never lowering the federal amount, so it is checked under current law
-    # only.
-    for s, credits, final in [
-        ("MD", MD_CREDITS, ["md_eitc", "md_local_eitc"]),
-        ("ME", ME_CREDITS, ["me_eitc"]),
-    ]:
-        mask = state == s
+    # a Maine household without a federal return), no amount exceeds the
+    # twin's. Like the bound above, it relies on an added child never
+    # lowering the federal amount, so it is checked under current law only.
+    for mask, credits in [(md, MD_CREDITS), (me, ME_CREDITS)]:
         for v in credits:
             np.testing.assert_allclose(
                 r[v][mask & applies], t[v][mask & applies], atol=tol, err_msg=v
             )
-        if reform is None:
-            bound = mask & ~applies & takes_up & files
-            for v in final:
+            if reform is None:
+                bound = mask & ~applies
                 assert (r[v][bound] <= t[v][bound] + tol).all(), v
 
     for v in MD_CREDITS + ME_CREDITS:

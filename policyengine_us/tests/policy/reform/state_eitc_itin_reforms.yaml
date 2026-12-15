@@ -79,7 +79,6 @@
         members: [parent, child]
         state_code: MD
   output:
-    md_eitc_child_count: 1
     md_federal_eitc_without_ssn_requirement: 3_995
     # No Maryland tax at this income: the refund is 45% x $3,995.
     md_eitc: 1_797.75
@@ -135,7 +134,6 @@
         members: [parent, child]
         state_code: MD
   output:
-    md_eitc_child_count: 1
     md_federal_eitc_without_ssn_requirement: 0
     md_eitc: 0
 
@@ -170,7 +168,6 @@
     # two-child amount the SSN twin gets federally, not the larger one-child
     # federal credit.
     eitc: 2_932.33
-    md_eitc_child_count: 2
     md_federal_eitc_without_ssn_requirement: 2_594.51
     md_eitc: 1_167.53
 
@@ -197,7 +194,6 @@
         members: [parent, child]
         state_code: MD
   output:
-    md_eitc_child_count: 1
     # H.R. 8305, section 2: $5,000 x (34% + 42.24%) = $3,812.
     md_federal_eitc_without_ssn_requirement: 3_812
     # No Maryland income tax at these wages. $3,812 x 45% = $1,715.40.

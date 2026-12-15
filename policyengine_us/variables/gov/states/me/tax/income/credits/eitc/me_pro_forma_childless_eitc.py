@@ -17,10 +17,10 @@ class me_pro_forma_childless_eitc(Variable):
         "federal minimum-age floor. The other federal § 32 requirements "
         "(marital status, earnings, phase-out, investment income, taxpayer "
         "identification, the bar on section 911 claimants) still apply, as does "
-        "any reform of the federal credit. From 2021 an ITIN or an SSN issued by the federal "
-        "return due date meets the identification requirement for a federal "
-        "filer (§ 5219-S(7)). The pro forma uses AGI as filed and applies "
-        "no take-up or filing test of its own."
+        "any reform of the federal credit. From 2021 an ITIN or an SSN issued "
+        "by the federal return due date meets the identification requirement "
+        "for a federal filer (§ 5219-S(7)). The pro forma uses AGI as filed and "
+        "applies no take-up or filing test of its own."
     )
     definition_period = YEAR
     reference = (

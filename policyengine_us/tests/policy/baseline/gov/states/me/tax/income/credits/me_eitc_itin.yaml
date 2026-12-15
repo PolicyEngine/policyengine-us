@@ -591,7 +591,7 @@
     me_pro_forma_childless_eitc: 160.93
     me_eitc: 80.465
 
-- name: Citizen parent aged 20 who files no federal return doesn't count a child with an ITIN
+- name: Citizen parent aged 20 who files no federal return gets no Maine EITC for a child with an ITIN
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -615,12 +615,15 @@
         state_code: ME
   output:
     me_eitc_ssn_limitation_waived: false
-    # Without subsection 7 the child doesn't qualify (32(m)), so the parent
-    # falls in Maine's childless 18-24 cohort, as on main.
+    # Without subsection 7 the child's ITIN doesn't count toward the amount
+    # (32(m), 32(c)(3)(D)). The parent still has a qualifying child, so the
+    # childless 18-24 cohort of 5219-S(6) doesn't cover them, and the federal
+    # path pays nothing without a return.
     me_eitc_child_count: 0
     me_federal_eitc_without_ssn_requirement: 0
-    me_pro_forma_childless_eitc: 382.50
-    me_eitc: 191.25
+    me_childless_eitc_age_eligible: false
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0
 
 - name: The same parent, who would file to claim a refundable credit, counts the child with an ITIN
   period: 2025

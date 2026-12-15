@@ -9114,15 +9114,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_eitc_child_count.py
+    - policyengine_us/tools/state_eitc_helpers.py
     - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
     - policyengine_us/variables/gov/states/md/tax/income/local/credits/md_local_eitc.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10527
   state: ruled
-  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (md_eitc_child_count.py) and takes that
-    federal credit as the basis for the state credit, the refund and the county credit
-    (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
+  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (federal_eitc_tax_unit in
+    state_eitc_helpers.py) and takes that federal credit as the basis for the state credit, the refund and the county
+    credit (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
     ITIN" for any dependent claim. Recheck if the Comptroller revises Instruction 18.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap

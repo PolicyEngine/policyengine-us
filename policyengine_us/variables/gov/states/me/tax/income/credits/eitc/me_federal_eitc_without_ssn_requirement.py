@@ -22,8 +22,9 @@ class me_federal_eitc_without_ssn_requirement(Variable):
 
     def formula(tax_unit, period, parameters):
         # § 5219-S(7): "for an individual who files a federal income tax
-        # return, notwithstanding Section 32(m) of the Code, for purposes of calculating the credit allowed pursuant to this section,
-        # the taxpayer identification number required by Section 32(c)(1)(E)
+        # return, notwithstanding Section 32(m) of the Code, for purposes of
+        # calculating the credit allowed pursuant to this section, the
+        # taxpayer identification number required by Section 32(c)(1)(E)
         # and 32(c)(3)(D) of the Code means a federal individual taxpayer
         # identification number issued to an individual by the Internal
         # Revenue Service or a social security number" issued by the due

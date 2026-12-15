@@ -69,7 +69,7 @@ TAX_UNIT_OUTPUTS = [
     "eitc",
     "eitc_eligible",
     "eitc_demographic_eligible",
-    "me_eitc_child_count",
+    "eitc_child_count",
     "me_federal_eitc_without_ssn_requirement",
     "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
     "me_childless_eitc_age_eligible",
@@ -220,7 +220,7 @@ def calculate(households, year, students=True, federal_age_test=True):
 def assert_invariants(households, year, r, twin, non_student):
     # Model outputs are float32, so comparisons allow a cent.
     tol = 0.01
-    childless = r["me_eitc_child_count"] == 0
+    childless = r["eitc_child_count"] == 0
     in_range = np.array([in_maine_range(h) for h in households])
     federal_age = np.array([meets_federal_age(h, year) for h in households])
     cohort = r["me_childless_eitc_age_eligible"]
