@@ -1,3 +1,14 @@
+## [2.231.1] - 2026-12-15
+
+### Changed
+
+- Lock policyengine-core 3.49.12, the version CI's test jobs already resolve, so local `uv sync` environments and the CI jobs that install the committed lock use it too.
+
+### Fixed
+
+- Use Minnesota’s published 2027 income tax amounts and renter credit table.
+
+
 ## [2.231.0] - 2026-12-15
 
 ### Added
