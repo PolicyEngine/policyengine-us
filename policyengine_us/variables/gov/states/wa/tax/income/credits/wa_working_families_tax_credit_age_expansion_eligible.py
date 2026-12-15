@@ -27,10 +27,8 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         # The off-by-one-year edge case (filer turning min_age during the tax
         # year) is not modeled.
         #
-        # No separate-filer (MFS) guard is applied here because the WFTC is a
-        # state-only credit that, by design, does not honor the federal MFS
-        # bar; the main wa_working_families_tax_credit variable's state-only
-        # path treats `separate` filers as eligible.
+        # WAC 458-20-285(1)(c)(ii) waives the federal separated-spouse
+        # rule from 2023, covering every year of the age expansion.
         p = parameters(
             period
         ).gov.states.wa.tax.income.credits.working_families_tax_credit.age_expansion
@@ -46,7 +44,9 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         # ESSB 6346 Sec. 901(2)(a)(ii)(D) relaxes the age test. Without a
         # qualifying child with a TIN, neither filer can be another taxpayer's
         # dependent under IRC 32(c)(1)(A)(ii)(III) and IRS Publication 596.
-        has_child = tax_unit.any(person("is_eitc_qualifying_child", period) & has_tin)
+        has_child = (tax_unit("eitc_child_count", period) > 0) | tax_unit.any(
+            person("is_eitc_qualifying_child", period) & has_tin
+        )
         dependent_elsewhere = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )

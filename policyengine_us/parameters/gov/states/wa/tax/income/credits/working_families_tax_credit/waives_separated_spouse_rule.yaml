@@ -1,0 +1,14 @@
+description: Washington uses this indicator to determine whether the Working Families Tax Credit waives the federal separated-spouse rule.
+
+values:
+  2000-01-01: false
+  2023-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Washington WFTC waiver of the federal separated-spouse rule
+  reference:
+    - title: WAC 458-20-285(1)(c)(ii) and Answer 1A - Married filing separately for tax years 2023 and beyond
+      href: https://apps.leg.wa.gov/wac/default.aspx?cite=458-20-285
+    - title: RCW 82.08.0206(2)(a)(ii)(B) - Waiver of 26 U.S.C. 32(d)(2)(B), retroactive to January 1, 2023 under 2024 c 3 s 2
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206
