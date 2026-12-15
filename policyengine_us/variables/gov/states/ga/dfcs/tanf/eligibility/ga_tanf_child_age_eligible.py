@@ -9,7 +9,6 @@ class ga_tanf_child_age_eligible(Variable):
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/tanf/1305/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1347/",
-        # PDF pages 26,56
         "https://dfcs.georgia.gov/document/document/georgias-tanf-state-plan-renewal-fy2026pdf/download#page=26",
     )
     defined_for = StateCode.GA
