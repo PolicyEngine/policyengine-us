@@ -329,3 +329,76 @@
     ga_tanf_ineligible_member_allocation: 470  # $235 per responsible parent
     ga_tanf_countable_income: 130  # 2 x ($550 - $250 - $235)
     ga_tanf: 280
+
+- name: Case 14, reported child counts identify a mother claimed as a dependent.
+  period: 2026-01
+  input: &three_generations
+    people: &three_generation_members
+      # The SSI grandparent's only child is the mother.
+      person1:
+        age: 54
+        person_id: 1
+        own_children_in_household: 1
+        tax_unit_role_input: HEAD
+        receives_ssi: true
+        is_disabled: true
+        employment_income_before_lsr: 10_200
+      person2: &dependent_mother
+        age: 22
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 2
+        tax_unit_role_input: DEPENDENT
+        is_female: true
+        is_full_time_college_student: true
+        is_full_time_student: true
+        employment_income_before_lsr: 8_400  # $700 per month
+      person3: {age: 3, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+      # Only one of the mother's two children has named her.
+      person4: &unlinked_child
+        age: 5
+        person_id: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: &three_generations_ids [person1, person2, person3, person4]
+    households:
+      household: {members: *three_generations_ids, state_code: GA}
+    families:
+      family: {members: *three_generations_ids, is_married: false}
+    tax_units:
+      tax_unit: {members: *three_generations_ids}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+  output:
+    # Section 1635 reduces gross income to $700 - $235 = $465, below $659.
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 215  # $700 - $250 - $235
+    ga_tanf: 141  # $356 - $215
+
+- name: Case 15, two adults with unmatched children leave the tax head as the fallback.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person2: {<<: *dependent_mother, parent_1_id: 0}
+  output:
+    # The tax head receives SSI and cannot fund the allocation.
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0
+
+- name: Case 16, a child naming an absent parent keeps that explicit link.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person4: {<<: *unlinked_child, parent_1_id: 99}
+  output:
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0
