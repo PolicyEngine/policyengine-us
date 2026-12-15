@@ -786,7 +786,7 @@
   input:
     age: 22
     employment_income: 5_000
-    is_full_time_student: true
+    is_full_time_college_student: true
     ssn_card_type: NONE
     has_tin: true
     state_code: ME
