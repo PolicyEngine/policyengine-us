@@ -18,7 +18,8 @@ class is_qualifying_child_of_another_taxpayer(Variable):
         "taxpayer in two ways: a dependency claim, where the person lives "
         "with the claimant for more than half the year, or a parent who "
         "lives in the same household in another tax unit (parent_1_id and "
-        "parent_2_id). The second way doesn't cover a married person, who "
+        "parent_2_id) and whose tax unit must file or files to claim a "
+        "refundable credit. The second way doesn't cover a married person, who "
         "is a qualifying child only of a taxpayer who can claim them (IRC "
         "32(c)(3)(B)). Either way the person must meet the IRC 152(c)(3) age "
         "test and not file a joint return, and a person whose potential "
@@ -49,14 +50,23 @@ class is_qualifying_child_of_another_taxpayer(Variable):
             "is_dependent_elsewhere_without_filing_exception", period
         ) & person("lives_with_claiming_taxpayer", period)
         # A parent in the same household but another tax unit is another
-        # taxpayer, whether or not they could claim the person.
+        # taxpayer, whether or not they could claim the person. Under IRS
+        # Publication 596, a person isn't the qualifying child of a taxpayer
+        # who isn't required to file and either doesn't file or files only
+        # to get a refund of withheld or estimated tax. So the parent counts
+        # when their tax unit must file or files to claim a refundable
+        # credit. The model can't tell another voluntary return from one
+        # filed only for a refund, so it doesn't count those.
+        parent_files = person.tax_unit("tax_unit_is_required_to_file", period) | (
+            person.tax_unit("eligible_for_refundable_credits", period)
+            & person.tax_unit("would_file_if_eligible_for_refundable_credit", period)
+        )
         tax_unit = person.tax_unit.reference_entity.members_entity_id
         parent_elsewhere = np.zeros(person.count, dtype=bool)
         for parent in co_resident_parent_indices(person, period):
             found = parent >= 0
-            parent_elsewhere |= found & (
-                tax_unit[np.where(found, parent, 0)] != tax_unit
-            )
+            row = np.where(found, parent, 0)
+            parent_elsewhere |= found & (tax_unit[row] != tax_unit) & parent_files[row]
         filing_status = person.tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         parent_route = (
