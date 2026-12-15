@@ -22,10 +22,12 @@ class school_meal_categorical_eligibility_months(Variable):
         "meets_school_meal_categorical_eligibility or one a reform changes, "
         "cover the whole year. The formula reads SNAP in every month of the "
         "year, as the categorical eligibility does, and reported receipt in "
-        "every month while it is an input without a defined_for, which "
-        "calculates nothing. Where a reform gives reported receipt a formula "
-        "or a defined_for, the formula reads it for the year, from December as "
-        "the categorical eligibility does, and counts it as covering the year. "
+        "every month while it calculates nothing in the year: no formula in "
+        "effect, adds or defined_for. Where a reform gives reported receipt a "
+        "formula in the year, adds or a defined_for, the formula reads it for "
+        "the year, from December as the categorical eligibility does, and "
+        "counts it as covering the year. A formula that starts after the year "
+        "leaves its months as they are. "
         "Each "
         "child's own categorical eligibility applies to that child for the "
         "whole year, through the child meal tiers. Supplied months take "
@@ -52,8 +54,8 @@ class school_meal_categorical_eligibility_months(Variable):
             return months
         # Test each program on its own, so that one program's negative
         # amount cannot hide another's positive one. Programs the model
-        # measures by year cover the year, and so does reported receipt with
-        # a formula or a defined_for: Core reads it for the year from
+        # measures by year cover the year, and so does reported receipt that
+        # calculates in the year: Core reads it for the year from
         # December, and reading every month would calculate months main never
         # reads.
         system = spm_unit.simulation.tax_benefit_system
@@ -68,7 +70,7 @@ class school_meal_categorical_eligibility_months(Variable):
                 months = where(np.asarray(value) > 0, MONTHS_IN_YEAR, months)
                 continue
             variable = system.variables[program]
-            if reads_each_month(variable):
+            if reads_each_month(variable, period):
                 monthly_programs.append(program)
             else:
                 qualifies = add(spm_unit, period, [program]) > 0

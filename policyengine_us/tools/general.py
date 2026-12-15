@@ -132,7 +132,7 @@ def _same_formula(first, second):
     )
 
 
-def reads_each_month(variable):
+def reads_each_month(variable, period):
     """Whether reading a variable in each month of a year requests nothing
     beyond Core's read of it for the year.
 
@@ -140,14 +140,22 @@ def reads_each_month(variable):
     defined by month for a year as the sum of its months, so reading each
     month requests the months Core reads. It reads a stock for a year as its
     last month, so reading each month requests nothing more only where the
-    stock is an input without ``defined_for``: each month then holds an
-    input or the default, and reading it calculates nothing.
+    stock calculates nothing in any month of the year: it has no formula in
+    effect in any of them, no ``adds`` or ``subtracts`` and no
+    ``defined_for``, so each month holds an input or the default.
     """
     if variable.definition_period != MONTH:
         return False
     if variable.quantity_type != STOCK:
         return True
-    return variable.is_input_variable() and variable.defined_for is None
+    if not (
+        variable.defined_for is None
+        and variable.adds is None
+        and variable.subtracts is None
+    ):
+        return False
+    months = to_period(period).get_subperiods(MONTH)
+    return all(variable.get_formula(month) is None for month in months)
 
 
 def _ended(variable, period):

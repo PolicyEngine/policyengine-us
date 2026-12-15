@@ -27,7 +27,8 @@ that makes variables main leaves uncalculated read SNAP, a reform whose
 changes take effect only from a later year, one that changes only
 attributes and adds a parameter to the school meal program list, one that
 adds a list-valued parameter to it, reforms that give reported SNAP receipt
-a formula or a defined_for, and one that makes SNAP a stock.
+a formula, adds or a defined_for, one that gives it a formula from the next
+year, one that makes SNAP a stock, and a reload of the tools module.
 """
 
 import importlib.util
@@ -45,6 +46,7 @@ from policyengine_core.reforms import Reform
 from policyengine_us import CountryTaxBenefitSystem, Simulation
 from policyengine_us.model_api import FLOW, STOCK, Enum, Person, SPMUnit, Variable
 from policyengine_us.system import system
+import policyengine_us.tools.general as general
 from policyengine_us.tools.general import _model_class, reform_changed_variable
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
@@ -845,6 +847,16 @@ def test_a_copy_of_a_model_formula_counts_as_changed():
     assert changed(update(baseline_variable=tier))
 
 
+def test_reloading_the_tools_keeps_the_model_classes():
+    # A reload runs the module's code again in its own namespace. Running it
+    # in a copy of that namespace leaves the module itself as it is.
+    namespace = dict(vars(general))
+    with open(general.__file__) as file:
+        exec(compile(file.read(), general.__file__, "exec"), namespace)
+    assert namespace["MODEL_VARIABLE_CLASSES"] is general.MODEL_VARIABLE_CLASSES
+    assert not namespace["reform_changed_variable"](system, "head_start", YEAR)
+
+
 def test_a_class_without_a_module_name_counts_as_changed():
     nameless = paid_school_meal_tier()
     nameless.__module__ = None
@@ -1138,6 +1150,29 @@ class define_snap_receipt_for_snap_eligibility(Reform):
         self.update_variable(receives_snap)
 
 
+class add_snap_to_snap_receipt(Reform):
+    """Gives reported SNAP receipt an ``adds`` of SNAP, which Core sums for
+    each month it reads receipt."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            adds = ["snap"]
+
+        self.update_variable(receives_snap)
+
+
+class report_snap_receipt_from_the_next_year(Reform):
+    """Gives reported SNAP receipt a formula from 2026, which raises if Core
+    runs it."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            def formula_2026(spm_unit, period, parameters):
+                raise AssertionError(f"receipt calculated for {period}")
+
+        self.update_variable(receives_snap)
+
+
 class make_snap_a_stock(Reform):
     """Makes SNAP a stock, which Core reads for a year as its last month."""
 
@@ -1186,6 +1221,9 @@ def puerto_rico_and_georgia_since_2024(snap, receipt=None):
         # The Georgia family reports receipt in December, which covers the
         # year.
         (define_snap_receipt_for_snap_eligibility, {f"{YEAR}-12": True}, 12),
+        # Core sums each month of SNAP it reads receipt for. The Georgia
+        # family qualifies from its October SNAP.
+        (add_snap_to_snap_receipt, None, 3),
     ],
 )
 def test_reported_receipt_a_reform_changes_is_read_in_december_only(
@@ -1200,6 +1238,26 @@ def test_reported_receipt_a_reform_changes_is_read_in_december_only(
     for variable in ["school_meal_net_subsidy", "reduced_price_school_meals"]:
         simulation.calculate(variable, YEAR)
     assert known_periods(simulation, "receives_snap") == [f"{YEAR}-12"]
+
+
+def test_a_receipt_formula_from_the_next_year_leaves_the_months():
+    # Before the formula starts, receipt stays an input that calculates
+    # nothing, so the months read it in every month, as without the reform.
+    reformed = simulation_with(
+        report_snap_receipt_from_the_next_year,
+        receipt_family(receives_snap=REPORTED_FROM_OCTOBER),
+    )
+    baseline = Simulation(situation=receipt_family(receives_snap=REPORTED_FROM_OCTOBER))
+    assert reformed.calculate("head_start_qualifying_months", YEAR)[1] == 3
+    for variable in [
+        "head_start_qualifying_months",
+        "head_start",
+        "school_meal_categorical_eligibility_months",
+        "school_meal_net_subsidy",
+    ]:
+        np.testing.assert_allclose(
+            reformed.calculate(variable, YEAR), baseline.calculate(variable, YEAR)
+        )
 
 
 def test_snap_a_reform_makes_a_stock_is_read_for_the_year():
