@@ -402,3 +402,149 @@
   output:
     ga_tanf_ineligible_member_allocation: 0
     ga_tanf: 0
+
+- name: Case 17, two children without parent IDs leave the SSI tax head as the fallback.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person3: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT}
+  output:
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 450
+
+- name: Case 18, a parent flag alone cannot identify the excluded child's parent.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person2: {<<: *dependent_mother, is_parent: true, own_children_in_household: 0}
+      person3: {age: 12, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+  output:
+    # No child names person2 and she reports no count, so the SSI tax head remains responsible.
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 450
+
+- name: Case 19, a reported child count cannot match a child on another return.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person2: {<<: *dependent_mother, tax_unit_role_input: HEAD}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3]}
+  output:
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf_countable_income: 450
+
+- name: Case 20, a reported child count cannot displace the tax head in another SPM unit.
+  period: 2026-01
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_members
+      person1: {age: 54, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 6_000}
+    spm_units:
+      unit1: {members: [person1, person4]}
+      unit2: {members: [person2, person3]}
+  output:
+    # The head can allocate $235 from $500 - $250. The mother's $450 stays in unit2.
+    ga_tanf_ineligible_member_allocation: [235, 0]
+    ga_tanf_countable_income: [15, 450]
+
+- name: Case 21, an SSI co-parent cannot turn two separate allocations into a shared one.
+  period: 2026-01
+  input: &two_excluded_children
+    people: &two_excluded_people
+      <<: *blended_family
+      person1: {<<: *mother, employment_income_before_lsr: 8_400}
+      person4: {<<: *excluded_child, parent_2_id: 6}
+      person5: {<<: *excluded_child, person_id: 5, parent_1_id: 2, parent_2_id: 98}
+      person6: {age: 37, person_id: 6, tax_unit_role_input: HEAD, receives_ssi: true}
+    spm_units:
+      spm_unit: {members: &six_members [person1, person2, person3, person4, person5, person6]}
+    households:
+      household: {members: *six_members, state_code: GA}
+    families:
+      family: {members: *six_members, is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3, person5]}
+      tax_unit3: {members: [person6]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+  output:
+    # Each working parent allocates $235 to a different child.
+    ga_tanf_ineligible_member_allocation: 470
+    ga_tanf_countable_income: 430
+
+- name: Case 22, a linked parent cannot fund an excluded child in another SPM unit.
+  period: 2026-01
+  input:
+    <<: *two_excluded_children
+    people:
+      <<: *two_excluded_people
+      person2: {<<: *father, employment_income_before_lsr: 3_600}
+    spm_units:
+      unit1: {members: [person1, person2, person3, person5]}
+      unit2: {members: [person4, person6]}
+  output:
+    # Person2 has $300 - $250 for person5. Person1's $450 stays in unit1.
+    ga_tanf_ineligible_member_allocation: [50, 0]
+    ga_tanf_countable_income: [450, 0]
+
+- name: Case 23, a spouse in another SPM unit cannot change the limits for two excluded children.
+  period: 2026-01
+  input:
+    <<: *two_excluded_children
+    people:
+      <<: *two_excluded_people
+      person6: {age: 37, person_id: 6, tax_unit_role_input: HEAD, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: *five_people}
+      unit2: {members: [person6]}
+    marital_units:
+      marital_unit1: {members: [person1, person6]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+  output:
+    # Each working parent covers a different child. Counting person6 as a
+    # third obligation would incorrectly cap the two allocations at $356.
+    ga_tanf_ineligible_member_allocation: [470, 0]
+    ga_tanf_countable_income: [430, 0]
+
+- name: Case 24, grandparents outside the unit do not increase the allocation for a shared child.
+  period: 2026-01
+  input:
+    <<: *two_excluded_children
+    people:
+      <<: *two_excluded_people
+      person4: {<<: *excluded_child, parent_2_id: 2}
+      person5: {age: 61, person_id: 5, immigration_status: UNDOCUMENTED}
+      person6: {age: 66, person_id: 6, receives_ssi: true}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person3]}
+      tax_unit3: {members: [person5, person6]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5, person6]}
+  output:
+    # Neither grandparent can fund a spousal allocation. Both parents
+    # support the same child, so they share a single $235 limit.
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 665

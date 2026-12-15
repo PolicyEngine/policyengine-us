@@ -22,3 +22,26 @@
     # costs in the same proportions. The second unit has no earned income.
     ga_tanf_member_income_before_allocation: [360, 120, 100, 150, 0]
     ga_tanf_countable_income: [580, 150]
+
+- name: Case 2, only the working parent deducts care when a nonstudent child also earns wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income_before_lsr: 4_800}
+      person2:
+        age: 17
+        is_full_time_student: false
+        is_in_secondary_school: false
+        employment_income_before_lsr: 4_200
+      person3: {age: 4}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], childcare_expenses: 1_440}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # Section 1615 gives each worker a $250 deduction. The parent pays
+    # $120 for the four-year-old's care out of the remaining $150.
+    ga_tanf_earned_income_after_disregard: [150, 100, 0]
+    ga_tanf_childcare_deduction: 120
+    ga_tanf_member_income_before_allocation: [30, 100, 0]

@@ -149,3 +149,21 @@
     ga_tanf_is_child: [false, true, false]
     ga_tanf_eligible: [false, false, true]
     ga_tanf: [0, 0, 235]  # Two-person maximum for the applicant and unborn child.
+
+- name: Case 8, a parent and child both receiving SSI leave no eligible members.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 35, receives_ssi: true}
+      person2: {age: 10, receives_ssi: true}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # Isolate the membership requirement from the zero income ceiling.
+        ga_tanf_income_eligible: true
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    ga_tanf_assistance_unit_size: 0
+    ga_tanf_resources_eligible: true
+    ga_tanf_eligible: false
