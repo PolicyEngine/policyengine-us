@@ -41,8 +41,11 @@ def has_input_for_period(simulation, variable, period):
 
 # The classes of the variables that a CountryTaxBenefitSystem loads from the
 # model's variables directory. Core loads each variable file as a module of
-# its own for each system, so each system adds its own classes here.
-MODEL_VARIABLE_CLASSES = weakref.WeakSet()
+# its own for each system, so each system adds its own classes here. A reload
+# of this module keeps the classes recorded before it.
+MODEL_VARIABLE_CLASSES = globals().setdefault(
+    "MODEL_VARIABLE_CLASSES", weakref.WeakSet()
+)
 
 # The model's package, whose variables modules declare the same classes.
 MODEL_VARIABLES_PACKAGE = "policyengine_us.variables."
@@ -87,20 +90,25 @@ def _model_class(cls):
     package's own module declares."""
     if cls in MODEL_VARIABLE_CLASSES:
         return True
-    module = sys.modules.get(cls.__module__)
+    module_name = getattr(cls, "__module__", None)
     return (
-        cls.__module__.startswith(MODEL_VARIABLES_PACKAGE)
-        and getattr(module, cls.__name__, None) is cls
+        isinstance(module_name, str)
+        and module_name.startswith(MODEL_VARIABLES_PACKAGE)
+        and getattr(sys.modules.get(module_name), cls.__name__, None) is cls
     )
 
 
 def _model_formula_owner(formula):
-    """The model declaration that a formula belongs to, or None."""
+    """The model declaration that declares a formula, or None."""
     owner_name = getattr(formula, "__qualname__", "").partition(".")[0]
     owner = getattr(
         sys.modules.get(getattr(formula, "__module__", None)), owner_name, None
     )
-    return owner if isinstance(owner, type) and _model_class(owner) else None
+    if not (isinstance(owner, type) and _model_class(owner)):
+        return None
+    # A copy of the declaration's function keeps its code and names but can
+    # read other globals.
+    return owner if vars(owner).get(formula.__name__) is formula else None
 
 
 def _same_formula(first, second):
@@ -122,6 +130,24 @@ def _same_formula(first, second):
         and first.__closure__ is None
         and second.__closure__ is None
     )
+
+
+def reads_each_month(variable):
+    """Whether reading a variable in each month of a year requests nothing
+    beyond Core's read of it for the year.
+
+    A variable defined by year has no months to read. Core reads a flow
+    defined by month for a year as the sum of its months, so reading each
+    month requests the months Core reads. It reads a stock for a year as its
+    last month, so reading each month requests nothing more only where the
+    stock is an input without ``defined_for``: each month then holds an
+    input or the default, and reading it calculates nothing.
+    """
+    if variable.definition_period != MONTH:
+        return False
+    if variable.quantity_type != STOCK:
+        return True
+    return variable.is_input_variable() and variable.defined_for is None
 
 
 def _ended(variable, period):
@@ -166,11 +192,18 @@ def reform_changed_variable(system, variable, period):
     CountryTaxBenefitSystem loaded from the model's variables directory, or
     the class the package's own module declares. A class that
     ``replace_variable`` loads from anywhere else counts as changed in every
-    period, whatever module it declares. A class that ``update_variable``
-    loads counts as changed in a period whose formula differs from the
-    model's, whose end date falls before the period where the model's does
-    not, or the reverse, or in any period when an attribute other than its
-    descriptive ones differs.
+    period, whatever module it declares. The variable then counts as changed
+    in a period whose formula differs from the declaration's, whose end date
+    falls before the period where the declaration's does not, or the
+    reverse, or in any period when an attribute other than its descriptive
+    ones differs. The check compares with a variable built afresh from the
+    declaration, so an update, or a change made to a loaded variable or a
+    copy of one, counts.
+
+    The check covers changes a reform makes through Core: replacing,
+    updating or neutralizing a variable, or changing parameters. It cannot
+    see a change to the declaration itself, such as a class attribute or a
+    global of the model's module that code patches after import.
     """
     variable = system.get_variable(variable)
     if variable.is_neutralized:
@@ -185,15 +218,20 @@ def reform_changed_variable(system, variable, period):
         model = model.baseline_variable
     if not _model_class(type(model)):
         return True
-    if model is variable:
-        return False
-    if not _same_formula(variable.get_formula(period), model.get_formula(period)):
+    declared = type(model)()
+    # The system points some inputs' uprating at per-capita series after
+    # loading them, on a copy it registers in place of the loaded variable,
+    # so uprating compares with the loaded variable.
+    for name in ("uprating", "_uprating"):
+        if name in vars(model):
+            vars(declared)[name] = vars(model)[name]
+    if not _same_formula(variable.get_formula(period), declared.get_formula(period)):
         return True
-    if _ended(variable, period) != _ended(model, period):
+    if _ended(variable, period) != _ended(declared, period):
         return True
-    names = (set(vars(variable)) | set(vars(model))) - DESCRIPTIVE_ATTRIBUTES
+    names = (set(vars(variable)) | set(vars(declared))) - DESCRIPTIVE_ATTRIBUTES
     return not all(
-        _same_attribute(getattr(variable, name, None), getattr(model, name, None))
+        _same_attribute(getattr(variable, name, None), getattr(declared, name, None))
         for name in names
     )
 

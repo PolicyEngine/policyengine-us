@@ -46,11 +46,13 @@ class head_start_qualifying_months(Variable):
         "(which the model computes by year), and a supplied "
         "is_head_start_categorically_eligible or one a reform changes, cover "
         "the whole year. The programs come from the lists that "
-        "is_head_start_categorically_eligible reads. The formula reads each "
-        "monthly program in every month of the year, reported receipt "
-        "included, while the categorical eligibility reads reported receipt "
-        "in December only; where a reform gives reported receipt a formula, "
-        "the model calculates it for each month. Head Start and Early "
+        "is_head_start_categorically_eligible reads. The formula reads SNAP "
+        "and SSI in every month of the year, as the categorical eligibility "
+        "does, and reported receipt in every month while it is an input "
+        "without a defined_for, which calculates nothing. Where a reform gives "
+        "reported receipt a formula or a defined_for, the formula reads it for "
+        "the year, from December as the categorical eligibility does, and "
+        "counts it as covering the year. Head Start and Early "
         "Head Start take the whole year without reading these months when a "
         "caller supplies, or a reform changes, their own final eligibility. "
         "Supplied months take precedence over categorical eligibility, "
@@ -93,13 +95,15 @@ class head_start_qualifying_months(Variable):
             | person.household("is_homeless", period)
             | person("was_in_foster_care", period)
         )
-        # Programs the model measures by year cover the year. Test each
-        # program on its own, so that one program's negative amount cannot
-        # hide another's positive one.
+        # Programs the model measures by year cover the year, and so does
+        # reported receipt with a formula or a defined_for: Core reads it for
+        # the year from December, and reading every month would calculate
+        # months main never reads. Test each program on its own, so that one
+        # program's negative amount cannot hide another's positive one.
         monthly_programs = []
         for program in HEAD_START_ASSISTANCE_AMOUNTS + HEAD_START_REPORTED_ASSISTANCE:
             variable = person.entity.get_variable(program, check_existence=True)
-            if variable.definition_period == MONTH:
+            if reads_each_month(variable):
                 monthly_programs.append(program)
             else:
                 whole_year = whole_year | (add(person.spm_unit, period, [program]) > 0)

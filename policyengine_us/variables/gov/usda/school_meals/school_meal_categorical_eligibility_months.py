@@ -20,11 +20,13 @@ class school_meal_categorical_eligibility_months(Variable):
         "computes by year, homelessness, a parameter in the list of "
         "qualifying programs whose value exceeds zero, and a supplied "
         "meets_school_meal_categorical_eligibility or one a reform changes, "
-        "cover the whole year. The formula reads each monthly program in every "
-        "month of the year, reported receipt included, while the categorical "
-        "eligibility reads reported receipt in December only; where a reform "
-        "gives reported receipt a formula, the model calculates it for each "
-        "month. Each "
+        "cover the whole year. The formula reads SNAP in every month of the "
+        "year, as the categorical eligibility does, and reported receipt in "
+        "every month while it is an input without a defined_for, which "
+        "calculates nothing. Where a reform gives reported receipt a formula "
+        "or a defined_for, the formula reads it for the year, from December as "
+        "the categorical eligibility does, and counts it as covering the year. "
+        "Each "
         "child's own categorical eligibility applies to that child for the "
         "whole year, through the child meal tiers. Supplied months take "
         "precedence over categorical eligibility, supplied or not. Where the "
@@ -50,19 +52,23 @@ class school_meal_categorical_eligibility_months(Variable):
             return months
         # Test each program on its own, so that one program's negative
         # amount cannot hide another's positive one. Programs the model
-        # measures by year cover the year.
+        # measures by year cover the year, and so does reported receipt with
+        # a formula or a defined_for: Core reads it for the year from
+        # December, and reading every month would calculate months main never
+        # reads.
         system = spm_unit.simulation.tax_benefit_system
         monthly_programs = []
         programs = parameters(period).gov.usda.school_meals.categorical_eligibility
         for program in programs:
             if program not in system.variables:
                 # Core reads a list entry that names no variable as a
-                # parameter at the start of the period and adds its value.
+                # parameter at the start of the period and adds its value,
+                # which can be an array.
                 value = get_parameter(system.parameters, program)(period.start)
-                months = where(value > 0, MONTHS_IN_YEAR, months)
+                months = where(np.asarray(value) > 0, MONTHS_IN_YEAR, months)
                 continue
             variable = system.variables[program]
-            if variable.definition_period == MONTH:
+            if reads_each_month(variable):
                 monthly_programs.append(program)
             else:
                 qualifies = add(spm_unit, period, [program]) > 0

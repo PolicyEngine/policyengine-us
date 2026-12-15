@@ -528,6 +528,7 @@
   output:
     state_has_universal_free_school_meals: true
     school_meal_categorical_eligibility_months: 3
+    school_meal_daily_subsidy: 6.80
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20
 
@@ -641,6 +642,7 @@
   output:
     # SNAP from October makes every tier free. The supplied tier keeps the
     # year's $1,078.20 of free meals instead of three months of them.
+    school_meal_daily_subsidy: 6.80
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20
 
@@ -678,6 +680,7 @@
   output:
     # SNAP from October makes every tier free. The supplied tier keeps the
     # year's $1,078.20 of free meals instead of three months of them.
+    school_meal_daily_subsidy: 6.80
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20
 
@@ -715,6 +718,7 @@
   output:
     # SNAP from October makes every tier free. The supplied tier keeps the
     # year's $1,078.20 of free meals instead of three months of them.
+    school_meal_daily_subsidy: 6.80
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20
 
@@ -752,6 +756,7 @@
   output:
     # SNAP from October makes every tier free. The supplied tier keeps the
     # year's $1,078.20 of free meals instead of three months of them.
+    school_meal_daily_subsidy: 6.80
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20
 
@@ -789,5 +794,6 @@
   output:
     # SNAP from October makes every tier free. The supplied tier keeps the
     # year's $1,078.20 of free meals instead of three months of them.
+    school_meal_daily_subsidy: 6.80
     school_meal_net_subsidy: 1_078.20
     free_school_meals: 1_078.20

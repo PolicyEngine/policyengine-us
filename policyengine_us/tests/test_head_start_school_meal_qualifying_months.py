@@ -25,8 +25,9 @@ supplies an input after a value was calculated, reforms that neutralize,
 update or replace the variables whose inputs keep the full year, a reform
 that makes variables main leaves uncalculated read SNAP, a reform whose
 changes take effect only from a later year, one that changes only
-attributes and adds a parameter to the school meal program list, and one
-that gives reported SNAP receipt a formula.
+attributes and adds a parameter to the school meal program list, one that
+adds a list-valued parameter to it, reforms that give reported SNAP receipt
+a formula or a defined_for, and one that makes SNAP a stock.
 """
 
 import importlib.util
@@ -37,13 +38,14 @@ from functools import lru_cache
 
 import numpy as np
 import pytest
+from policyengine_core.holders import set_input_divide_by_period
 from policyengine_core.periods import instant
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
-from policyengine_us.model_api import FLOW, Enum, Person, SPMUnit, Variable
+from policyengine_us.model_api import FLOW, STOCK, Enum, Person, SPMUnit, Variable
 from policyengine_us.system import system
-from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.tools.general import _model_class, reform_changed_variable
 from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
     SchoolMealTier,
     school_meal_tier as declared_school_meal_tier,
@@ -516,6 +518,9 @@ def paid_school_meal_tier():
     return school_meal_tier
 
 
+PAID_TIER_FORMULA = paid_school_meal_tier().formula
+
+
 def always_eligible(name, entity):
     """A variable class named name whose formula makes everyone eligible."""
 
@@ -768,6 +773,16 @@ def changed(variable, period=YEAR):
     return reform_changed_variable(OneVariableSystem(variable), variable.name, period)
 
 
+def test_no_variable_the_model_loads_counts_as_changed():
+    # The system points some inputs' uprating at per-capita series after
+    # loading them, so the check takes uprating from the loaded variable.
+    assert [
+        name
+        for name, variable in system.variables.items()
+        if _model_class(type(variable)) and reform_changed_variable(system, name, YEAR)
+    ] == []
+
+
 def test_only_the_models_own_declaration_counts_as_unchanged():
     tier = system.get_variable("school_meal_tier")
     model_class = type(tier)
@@ -812,6 +827,40 @@ def test_an_update_from_a_copy_of_the_model_file_counts_as_changed(monkeypatch):
     assert changed(copy.school_meal_tier(baseline_variable=tier))
 
 
+def test_a_copy_of_a_model_formula_counts_as_changed():
+    # A copy of the loaded formula keeps its code, names and module but reads
+    # the globals it was given, here a tier helper that gives the paid tier.
+    tier = system.get_variable("school_meal_tier")
+    formula = tier.get_formula(YEAR)
+    copy = types.FunctionType(
+        formula.__code__,
+        {**formula.__globals__, "compute_school_meal_tier": PAID_TIER_FORMULA},
+        formula.__name__,
+        formula.__defaults__,
+        formula.__closure__,
+    )
+    copy.__qualname__ = formula.__qualname__
+    assert copy.__module__ == formula.__module__
+    update = type("school_meal_tier", (Variable,), {"formula": copy})
+    assert changed(update(baseline_variable=tier))
+
+
+def test_a_class_without_a_module_name_counts_as_changed():
+    nameless = paid_school_meal_tier()
+    nameless.__module__ = None
+    assert changed(nameless(baseline_variable=None))
+
+
+def test_a_change_to_a_loaded_variable_counts_as_changed():
+    # The check compares with the declaration, so a copy of the loaded
+    # variable that a caller changes counts, though it keeps the model's
+    # class and has no baseline variable.
+    daily = system.get_variable("school_meal_daily_subsidy").clone()
+    assert not changed(daily)
+    daily.requires_computation_after = "household_net_income"
+    assert changed(daily)
+
+
 def test_an_update_counts_as_changed_only_where_it_changes_the_calculation():
     tier = system.get_variable("school_meal_tier")
 
@@ -847,12 +896,13 @@ def test_an_update_counts_as_changed_only_where_it_changes_the_calculation():
         {"requires_computation_after": "employment_income"},
         {"quantity_type": FLOW},
         {"exhaustive_parameter_dependencies": ["gov.usda.school_meals.amount"]},
+        {"set_input": set_input_divide_by_period},
     ]:
         assert changed(updated_tier(**attributes)), attributes
     # Without a formula, only the end date shows the change: Core stores no
-    # input for a period that starts after it.
+    # input for a period that starts after it, from the next day.
     receipt = system.get_variable("receives_snap")
-    ending_input = type("receives_snap", (Variable,), {"end": "2025-06-30"})(
+    ending_input = type("receives_snap", (Variable,), {"end": "2025-12-31"})(
         baseline_variable=receipt
     )
     assert not changed(ending_input, 2025)
@@ -865,6 +915,15 @@ def test_an_update_counts_as_changed_only_where_it_changes_the_calculation():
         {"quantity_type": FLOW, "set_input": receipt.set_input},
     )(baseline_variable=receipt)
     assert changed(flow)
+    # Core drops a defined_for that an update does not declare again, so an
+    # update of free meals that declares only a label counts as changed.
+    free = system.get_variable("free_school_meals")
+    for attributes, expected in [
+        ({"label": "Free meals"}, True),
+        ({"label": "Free meals", "defined_for": free.defined_for}, False),
+    ]:
+        update = type("free_school_meals", (Variable,), attributes)
+        assert changed(update(baseline_variable=free)) == expected, attributes
 
 
 REPORTED_FROM_OCTOBER = {month: index >= 9 for index, month in enumerate(MONTHS)}
@@ -903,6 +962,14 @@ def puerto_rico_and_georgia():
 
 def reformed_simulation(reform, situation):
     return Simulation(situation=situation, tax_benefit_system=reformed_system(reform))
+
+
+def simulation_with(reform, situation):
+    """A simulation on a reformed system that only one test uses, built
+    without the cache, so that it goes when the test ends."""
+    return Simulation(
+        situation=situation, tax_benefit_system=CountryTaxBenefitSystem(reform=reform)
+    )
 
 
 def test_a_reform_that_changes_a_tier_keeps_the_year_and_reads_no_snap():
@@ -1021,30 +1088,177 @@ def receipt_family(**unit_inputs):
     }
 
 
-def test_a_reported_receipt_formula_counts_from_its_first_true_month():
-    # The annual flags read reported receipt in December. The months read it
-    # in every month, so where a reform gives it a formula, the model
-    # calculates that formula for each month and counts from the first month
-    # it returns true.
-    simulation = reformed_simulation(report_snap_receipt_from_july, receipt_family())
-    assert simulation.calculate("head_start_qualifying_months", YEAR)[1] == 6
+def known_periods(simulation, variable):
+    return [
+        str(period) for period in simulation.get_holder(variable).get_known_periods()
+    ]
+
+
+def test_a_reported_receipt_formula_covers_the_year_from_december():
+    # The annual flags read reported receipt in December. Where a reform
+    # gives it a formula, the months read it the same way: they calculate it
+    # for December only and count it as covering the year.
+    simulation = simulation_with(report_snap_receipt_from_july, receipt_family())
+    assert simulation.calculate("head_start_qualifying_months", YEAR)[1] == 12
     assert (
-        simulation.calculate("school_meal_categorical_eligibility_months", YEAR)[0] == 6
+        simulation.calculate("school_meal_categorical_eligibility_months", YEAR)[0]
+        == 12
     )
     assert simulation.calculate("head_start", YEAR)[1] == pytest.approx(
-        12_826.99 * 6 / 12, abs=0.01
+        12_826.99, abs=0.01
     )
-    whole_year = {
-        receipt: Simulation(
-            situation=receipt_family(
-                receives_snap={f"{YEAR}-{month:02d}": receipt for month in range(1, 13)}
-            )
-        ).calculate("school_meal_net_subsidy", YEAR)[0]
-        for receipt in (False, True)
-    }
-    assert whole_year[True] > whole_year[False]
+    whole_year = Simulation(
+        situation=receipt_family(receives_snap={month: True for month in MONTHS})
+    ).calculate("school_meal_net_subsidy", YEAR)[0]
     assert simulation.calculate("school_meal_net_subsidy", YEAR)[0] == pytest.approx(
-        (whole_year[False] + whole_year[True]) / 2, abs=0.01
+        whole_year, abs=0.01
+    )
+    assert known_periods(simulation, "receives_snap") == [f"{YEAR}-12"]
+
+
+class report_snap_receipt_from_last_months_snap(Reform):
+    """Gives reported SNAP receipt a formula: SNAP in the month before."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            def formula(spm_unit, period, parameters):
+                return spm_unit("snap", period.offset(-1)) > 0
+
+        self.update_variable(receives_snap)
+
+
+class define_snap_receipt_for_snap_eligibility(Reform):
+    """Gives reported SNAP receipt a defined_for, which Core calculates for
+    each month it reads receipt."""
+
+    def apply(self):
+        class receives_snap(Variable):
+            defined_for = "is_snap_eligible"
+
+        self.update_variable(receives_snap)
+
+
+class make_snap_a_stock(Reform):
+    """Makes SNAP a stock, which Core reads for a year as its last month."""
+
+    def apply(self):
+        class snap(Variable):
+            quantity_type = STOCK
+            defined_for = "takes_up_snap_if_eligible"
+
+        self.update_variable(snap)
+
+
+SNAP_FROM_OCTOBER = {month: 100 * (month == f"{YEAR}-10") for month in MONTHS}
+
+
+def puerto_rico_and_georgia_since_2024(snap, receipt=None):
+    """The Puerto Rico and Georgia families, declaring their states for 2024
+    as well, so that SNAP for a 2024 month raises in Puerto Rico. The
+    Georgia family takes the SNAP and the reported receipt given by month,
+    and the Puerto Rico family zero and false for the same months."""
+    situation = puerto_rico_and_georgia()
+    for state in ["PR", "GA"]:
+        unit = situation["spm_units"][f"{state}_unit"]
+        unit["snap"] = {
+            month: amount * (state == "GA") for month, amount in snap.items()
+        }
+        unit.pop("receives_snap", None)
+        if receipt is not None:
+            unit["receives_snap"] = {
+                month: value and state == "GA" for month, value in receipt.items()
+            }
+        situation["households"][f"{state}_home"]["state_code"] = {
+            YEAR - 1: state,
+            YEAR: state,
+        }
+    return situation
+
+
+@pytest.mark.parametrize(
+    "reform, receipt, months",
+    [
+        # December's receipt reads November's SNAP, which each family
+        # supplies; January's would read December 2024's. The Georgia family
+        # qualifies from its October SNAP.
+        (report_snap_receipt_from_last_months_snap, None, 3),
+        # Core calculates SNAP eligibility for each month of receipt it reads.
+        # The Georgia family reports receipt in December, which covers the
+        # year.
+        (define_snap_receipt_for_snap_eligibility, {f"{YEAR}-12": True}, 12),
+    ],
+)
+def test_reported_receipt_a_reform_changes_is_read_in_december_only(
+    reform, receipt, months
+):
+    simulation = simulation_with(
+        reform, puerto_rico_and_georgia_since_2024(SNAP_FROM_OCTOBER, receipt)
+    )
+    head_start = simulation.calculate("head_start", YEAR)
+    assert head_start[1] == 0
+    assert head_start[4] == pytest.approx(12_826.99 * months / 12, abs=0.01)
+    for variable in ["school_meal_net_subsidy", "reduced_price_school_meals"]:
+        simulation.calculate(variable, YEAR)
+    assert known_periods(simulation, "receives_snap") == [f"{YEAR}-12"]
+
+
+def test_snap_a_reform_makes_a_stock_is_read_for_the_year():
+    # Core reads a stock for a year as its last month, so main reads only
+    # December's SNAP, which each family supplies. The Georgia family's SNAP
+    # in December covers the year.
+    simulation = simulation_with(
+        make_snap_a_stock, puerto_rico_and_georgia_since_2024({f"{YEAR}-12": 100})
+    )
+    head_start = simulation.calculate("head_start", YEAR)
+    assert head_start[1] == 0
+    assert head_start[4] == pytest.approx(12_826.99, abs=0.01)
+    np.testing.assert_allclose(
+        simulation.calculate("school_meal_daily_subsidy", YEAR), [0.81, 6.80]
+    )
+    assert known_periods(simulation, "snap") == [f"{YEAR}-12"]
+
+
+LIST_VALUED_PARAMETER = (
+    "gov.states.ak.dol.unemployment_insurance.duration.ratio_thresholds"
+)
+
+
+class add_a_list_valued_parameter_route(Reform):
+    """Adds a parameter whose value is a list of five numbers to the school
+    meal program list. Core adds the list to the programs' sum element by
+    element, so the reform applies to a simulation of five households."""
+
+    def apply(self):
+        def add_route(parameters):
+            p = parameters.gov.usda.school_meals
+            programs = p.categorical_eligibility("2025-01-01")
+            p.categorical_eligibility.update(
+                start=instant("2025-01-01"),
+                stop=instant("2100-12-31"),
+                value=[*programs, LIST_VALUED_PARAMETER],
+            )
+            return parameters
+
+        self.modify_parameters(add_route)
+
+
+def test_a_list_valued_parameter_in_the_program_list_covers_the_year():
+    # Each of the parameter's five values exceeds zero, so each household's
+    # categorical eligibility covers the year, not the months from its
+    # October SNAP.
+    situation = {"people": {}, "spm_units": {}, "households": {}}
+    for index in range(5):
+        single = school_child(3)
+        child = f"child_{index}"
+        situation["people"][child] = single["people"]["child"]
+        for group, name in [("spm_units", "spm_unit"), ("households", "household")]:
+            entity = single[group][name]
+            entity["members"] = [child]
+            situation[group][f"{name}_{index}"] = entity
+    simulation = simulation_with(add_a_list_valued_parameter_route, situation)
+    np.testing.assert_array_equal(
+        simulation.calculate("school_meal_categorical_eligibility_months", YEAR),
+        [12] * 5,
     )
 
 
