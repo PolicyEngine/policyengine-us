@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.benefit_standards._standard_for_size import (
     ga_tanf_standard_for_size,
 )
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
+    round_net_income,
+    truncate_monthly_amount,
+)
 
 
 class ga_tanf_countable_child_support(Variable):
@@ -14,6 +18,10 @@ class ga_tanf_countable_child_support(Variable):
         "https://pamms.dhs.ga.gov/dfcs/tanf/1645/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1530/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1205/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1335/",
+        "https://law.georgia.gov/opinions/2008-2-0",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1605/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1610/",
     )
     defined_for = StateCode.GA
 
@@ -21,13 +29,14 @@ class ga_tanf_countable_child_support(Variable):
         p = parameters(period).gov.states.ga.dfcs.tanf.financial_standards
         person = spm_unit.members
         member = person("ga_tanf_is_assistance_unit_member", period)
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
-        # Sections 1205 and 1645: child support is paid for the children in
-        # the unit, so it counts when a member or an adult outside the unit
-        # receives it. The income of a child outside the unit is not
-        # considered.
-        received = person("child_support_received", period)
-        child_support = spm_unit.sum(received * (member | ~is_dependent))
+        is_child = person("ga_tanf_is_child", period)
+        # Current support belongs to the child. For payments reported on
+        # an adult, assume the support is for a child in the unit if one
+        # exists. Section 1335 excludes the income of a child receiving SSI.
+        has_child_in_unit = person.spm_unit.any(member & is_child)
+        counts = where(is_child, member, has_child_in_unit)
+        received = truncate_monthly_amount(person("child_support_received", period))
+        child_support = spm_unit.sum(received * counts)
         # Section 1645: the Gap is the standard of need minus the family
         # maximum, minus net countable income. An unborn child is left out
         # of the unit size for both standards. Section 1605 rounds net
@@ -41,7 +50,7 @@ class ga_tanf_countable_child_support(Variable):
         family_maximum = ga_tanf_standard_for_size(
             p.family_maximum, p.max_table_size, gap_size
         )
-        net_income = np.floor(spm_unit("ga_tanf_countable_income", period) + 0.5)
+        net_income = round_net_income(spm_unit("ga_tanf_countable_income", period))
         gap = max_(standard_of_need - family_maximum - net_income, 0)
         # Section 1645 and Chart 1530.1: an applicant's child support counts
         # in full. For an enrolled family, child support up to the Gap is a

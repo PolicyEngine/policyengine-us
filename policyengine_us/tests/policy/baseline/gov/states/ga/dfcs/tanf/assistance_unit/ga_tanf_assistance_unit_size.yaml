@@ -1,6 +1,6 @@
 # Georgia DFCS TANF Policy Manual, Section 1205 (Assistance Units), and
 # Manual Transmittals 72 (House Bill 129, effective July 1, 2023) and 79
-# (spouse of a pregnant woman, effective February 2025)
+# (pregnancy exclusions, effective February 2025)
 
 - name: Case 1, parent and two children.
   period: 2025-01
@@ -63,6 +63,7 @@
         state_code: GA
   output:
     ga_tanf_assistance_unit_size: 3
+    ga_tanf_eligible: true  # The two children already establish eligibility.
 
 - name: Case 4, expected twins count as two.
   period: 2025-01
@@ -85,7 +86,7 @@
     ga_tanf_assistance_unit_size: 4
 
 - name: Case 5, the unborn child of a pregnant head of household outside the unit counts.
-  period: 2025-01
+  period: 2025
   input:
     people:
       person1:
@@ -105,10 +106,12 @@
     # Section 1205 leaves out the unborn child of an ineligible pregnant
     # person only when she is not the head of household.
     # Child (1) + unborn child (1) = 2
-    ga_tanf_assistance_unit_size: 2
+    ga_tanf_assistance_unit_size:
+      2025-01: 2
+      2025-02: 2
 
-- name: Case 6, the unborn child of a pregnant dependent outside the unit does not count.
-  period: 2025-01
+- name: Case 6, the unit loses the unborn child of an ineligible dependent in February 2025.
+  period: 2025
   input:
     people:
       person1:
@@ -127,10 +130,13 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # The pregnant 17-year-old fails the citizenship rule and is not the
-    # head of household, so neither she nor her unborn child is in the unit.
-    # Parent (1) + child (1) = 2
-    ga_tanf_assistance_unit_size: 2
+    # The parent and the 10-year-old remain in the unit in both months.
+    ga_tanf_assistance_unit_size:
+      2025-01: 3
+      2025-02: 2
+    ga_tanf:
+      2025-01: 280
+      2025-02: 235
 
 - name: Case 7, from February 2025 the spouse of a pregnant woman with no dependent children is not counted.
   period: 2026-01

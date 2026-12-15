@@ -82,7 +82,7 @@
   output:
     ga_tanf_is_assistance_unit_member: [true, false, true]
 
-- name: Case 5, an 18-year-old dependent in secondary school is in the unit.
+- name: Case 5, an 18-year-old dependent in secondary school full time is in the unit.
   period: 2025-01
   input:
     people:
@@ -91,6 +91,7 @@
       person2:
         age: 18
         is_in_secondary_school: true
+        is_full_time_student: true
       person3:
         age: 10
     spm_units:
@@ -171,3 +172,150 @@
     # Section 1205 leaves the spouse out only when he has no dependent
     # children in the unit. The 5-year-old is a dependent child in the unit.
     ga_tanf_is_assistance_unit_member: [true, true, true]
+
+- name: Case 9, a mother claimed as a dependent qualifies while a nonstudent sibling filing separately is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # The grandparent receives SSI and claims the mother and her toddler.
+      person1: {age: 53, person_id: 1, tax_unit_role_input: HEAD, receives_ssi: true}
+      person2:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_female: true
+        is_full_time_college_student: true
+        is_full_time_student: true
+      person3: {age: 2, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+      # The older sibling in the second home files a separate return.
+      person4: {age: 42, person_id: 4, tax_unit_role_input: HEAD}
+      person5:
+        age: 18.5
+        person_id: 5
+        parent_1_id: 4
+        tax_unit_role_input: HEAD
+        is_full_time_student: false
+        is_in_secondary_school: false
+        employment_income_before_lsr: 10_200
+      person6: {age: 10, person_id: 6, parent_1_id: 4, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person6]}
+      tax_unit3: {members: [person5]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3]}
+      spm_unit2: {members: [person4, person5, person6]}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5, person6], state_code: GA}
+  output:
+    # Sections 1205 and 1305 include the toddler's parent and exclude
+    # the older sibling's $850 monthly wages from the second unit's budget.
+    ga_tanf_is_child: [false, false, true, false, true, true]
+    ga_tanf_is_assistance_unit_member: [false, true, true, true, false, true]
+    ga_tanf_assistance_unit_size: [2, 2]
+    ga_tanf_gross_earned_income: [0, 0, 0, 0, 850, 0]
+    ga_tanf_deemed_income: [0, 0]
+    ga_tanf_ineligible_member_allocation: [0, 0]
+    ga_tanf_countable_income: [0, 0]
+    ga_tanf: [235, 235]
+
+- name: Case 10, reporting twins by count alone excludes the spouse with no dependent children.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 28
+        current_pregnancies: 2
+      person2:
+        age: 30
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false]
+    ga_tanf_unborn_children_in_unit: 2
+    ga_tanf_assistance_unit_size: 3
+    ga_tanf: 280  # Family maximum for the mother and twins.
+
+- name: Case 11, full-time college and part-time secondary attendance at age 18 with and without a younger sibling.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Each parent requests inclusion of the 18-year-old. Attendance is satisfactory.
+      person1: {age: 42, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 18.5
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        is_full_time_student: true
+        is_in_secondary_school: false
+      person3: {age: 10, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      person4: {age: 42, person_id: 4, tax_unit_role_input: HEAD}
+      person5:
+        age: 18.5
+        person_id: 5
+        parent_1_id: 4
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: false
+        is_in_secondary_school: true
+      person6: {age: 10, person_id: 6, parent_1_id: 4, tax_unit_role_input: DEPENDENT}
+      # Without a younger sibling, the student's status also determines eligibility.
+      person7: {age: 42, person_id: 7, tax_unit_role_input: HEAD}
+      person8:
+        age: 18.5
+        person_id: 8
+        parent_1_id: 7
+        tax_unit_role_input: DEPENDENT
+        is_full_time_college_student: true
+        is_full_time_student: true
+        is_in_secondary_school: false
+      person9: {age: 42, person_id: 9, tax_unit_role_input: HEAD}
+      person10:
+        age: 18.5
+        person_id: 10
+        parent_1_id: 9
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: false
+        is_in_secondary_school: true
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6]}
+      tax_unit3: {members: [person7, person8]}
+      tax_unit4: {members: [person9, person10]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+      family3: {members: [person7, person8]}
+      family4: {members: [person9, person10]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3]}
+      spm_unit2: {members: [person4, person5, person6]}
+      spm_unit3: {members: [person7, person8]}
+      spm_unit4: {members: [person9, person10]}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5, person6], state_code: GA}
+      household3: {members: [person7, person8], state_code: GA}
+      household4: {members: [person9, person10], state_code: GA}
+  output:
+    # Sections 1305 and 1347 require full-time attendance and include college.
+    ga_tanf_is_assistance_unit_member: [true, true, true, true, false, true, true, true, true, false]
+    ga_tanf_ineligible_member_allocation: [0, 0, 0, 0]
+    ga_tanf_eligible: [true, true, true, false]
+    ga_tanf: [280, 235, 235, 0]

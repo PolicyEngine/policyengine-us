@@ -1,5 +1,5 @@
 # Georgia DFCS TANF Policy Manual, Section 1205 (Assistance Units), and
-# Manual Transmittal 72 (House Bill 129, effective July 1, 2023)
+# Manual Transmittals 72 (July 2023) and 79 (February 2025)
 
 - name: Case 1, the unborn child of a pregnant member is in the unit.
   period: 2025-01
@@ -22,7 +22,7 @@
     ga_tanf_unborn_children_in_unit: 1
 
 - name: Case 2, the unborn child of a pregnant head of household outside the unit is in the unit.
-  period: 2025-01
+  period: 2025
   input:
     people:
       person1:
@@ -40,14 +40,18 @@
         state_code: GA
   output:
     # The parent fails the citizenship rule and is outside the unit.
-    ga_tanf_is_assistance_unit_member: [false, true]
+    ga_tanf_is_assistance_unit_member:
+      2025-01: [false, true]
+      2025-02: [false, true]
     # Section 1205 leaves out the unborn child of an ineligible pregnant
     # person only when she is not the head of household. The parent is the
     # tax unit head, so her unborn child counts.
-    ga_tanf_unborn_children_in_unit: 1
+    ga_tanf_unborn_children_in_unit:
+      2025-01: 1
+      2025-02: 1
 
-- name: Case 3, the unborn child of a pregnant dependent outside the unit is not in the unit.
-  period: 2025-01
+- name: Case 3, the unborn child of an ineligible dependent counts through January 2025.
+  period: 2025
   input:
     people:
       person1:
@@ -66,12 +70,14 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # The pregnant 17-year-old fails the citizenship rule and is outside
-    # the unit.
-    ga_tanf_is_assistance_unit_member: [true, false, true]
-    # She is a tax dependent, not the tax unit head or spouse, so her
-    # unborn child is left out.
-    ga_tanf_unborn_children_in_unit: 0
+    ga_tanf_is_assistance_unit_member:
+      2025-01: [true, false, true]
+      2025-02: [true, false, true]
+    # MT 79 excludes the unborn child from February because the pregnant
+    # dependent is ineligible and her mother heads the household.
+    ga_tanf_unborn_children_in_unit:
+      2025-01: 1
+      2025-02: 0
 
 - name: Case 4, an unborn child does not count before July 2023.
   period: 2023-01

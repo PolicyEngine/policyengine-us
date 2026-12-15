@@ -1,0 +1,24 @@
+- name: Case 1, deduct care once from adult earnings without reducing a child's unearned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 36, employment_income_before_lsr: 8_400}
+      person2: {age: 34, employment_income_before_lsr: 4_800}
+      person3: {age: 8, social_security_survivors: 1_200}
+      person4: {age: 35, workers_compensation: 1_800}
+      person5: {age: 6}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], childcare_expenses: 1_440}
+      spm_unit2: {members: [person4, person5]}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5], state_code: GA}
+  output:
+    # The $450 and $150 remaining after work expenses split $120 of care
+    # costs in the same proportions. The second unit has no earned income.
+    ga_tanf_member_income_before_allocation: [360, 120, 100, 150, 0]
+    ga_tanf_countable_income: [580, 150]

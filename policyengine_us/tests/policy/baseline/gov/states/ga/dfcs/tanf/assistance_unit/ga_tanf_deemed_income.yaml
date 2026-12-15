@@ -132,3 +132,31 @@
     # so the standard of need covers the husband alone.
     # 700 - 250 = 450, less the standard of need for one (235) = 215
     ga_tanf_deemed_income: 215
+
+- name: Case 7, convert child support and alimony separately before deeming a parent's income.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 10_808
+        child_support_expense: 1_201
+        alimony_expense: 601
+      person2:
+        age: 5
+      person3:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # Sections 1605, 1610 and 1626 drop fractional cents from each conversion.
+    # $900.66 - $250 - $235 - $100.08 - $50.08 = $265.50.
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_deemed_income: 265.50
+    ga_tanf: 90  # $356 - $266

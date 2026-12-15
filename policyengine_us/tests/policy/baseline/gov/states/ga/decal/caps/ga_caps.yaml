@@ -1,9 +1,10 @@
 # GA CAPS benefit
 # Subsidy = max(sum over children of min(child's charge, max rate) - fee, 0)
-#   * (1 + weighted_quality_bonus_rate)
 # A child's charge is the child's reported bill. Where only the SPM unit's total
 # is reported, the total splits among the children of CAPS age in proportion to
 # each child's maximum rate, or evenly where no child has a rate.
+# The Quality Rated add-on goes to the provider and is not part of the
+# benefit: see payment/ga_caps_quality_rated_add_on.yaml
 #
 # 2025 FPG (Contiguous US):
 #   first_person = 15,650, additional = 5,500
@@ -62,7 +63,7 @@
     # quality bonus = 0 (base_subsidy is 0)
     ga_caps: 0
 
-- name: Case 2, quality bonus 1-star gives zero bonus.
+- name: Case 2, 1-star rating does not change the benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -110,7 +111,7 @@
     # total = 9,012 / 12 + 0 = $751.00
     ga_caps: 751.00
 
-- name: Case 3, quality bonus 2-star gives 5 percent.
+- name: Case 3, 2-star rating does not change the benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -148,11 +149,11 @@
     # pre_subsidy_monthly = 10,000 / 12 = $833.33
     # base_payment = min(833.33, 957.67) = $833.33
     # net_base = max(833.33 - 82.33, 0) = $751.00
-    # effective_bonus = (221 * 0.05) / 221 = 0.05
-    # subsidy = 751.00 * 1.05 = $788.55
-    ga_caps: 788.55
+    # The 5% add-on ($37.55) goes to the provider, so the benefit falls
+    # from $788.55 to $751.00
+    ga_caps: 751.00
 
-- name: Case 4, quality bonus 3-star gives 10 percent.
+- name: Case 4, 3-star rating does not change the benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -186,9 +187,9 @@
     ga_caps_eligible: true
     ga_caps_family_fee: 82.33
     # net_base = $751.00 (same as Cases 2-3)
-    # effective_bonus = (221 * 0.10) / 221 = 0.10
-    # subsidy = 751.00 * 1.10 = $826.10
-    ga_caps: 826.10
+    # The 10% add-on ($75.10) goes to the provider, so the benefit falls
+    # from $826.10 to $751.00
+    ga_caps: 751.00
 
 - name: Case 5, expenses capped at max rate.
   period: 2026-01
@@ -234,7 +235,7 @@
     # subsidy = $949.00
     ga_caps: 949.00
 
-- name: Case 6, minor parent with zero fee and quality bonus.
+- name: Case 6, minor parent with zero fee at a 3-star provider.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -272,9 +273,9 @@
     # pre_subsidy_monthly = 10,000 / 12 = $833.33
     # base_payment = min(833.33, 1,126.67) = $833.33
     # net_base = max(833.33 - 0, 0) = $833.33
-    # effective_bonus = (260 * 0.10) / 260 = 0.10
-    # subsidy = 833.33 * 1.10 = $916.67
-    ga_caps: 916.67
+    # The 10% add-on ($83.33) goes to the provider, so the benefit falls
+    # from $916.67 to $833.33
+    ga_caps: 833.33
 
 - name: Case 7, two children different age groups and care types.
   period: 2026-01
@@ -459,7 +460,7 @@
     # quality bonus = 0 (base_subsidy is 0, so no bonus applied)
     ga_caps: 0
 
-- name: Case 11, part-time care with daily rate conversion.
+- name: Case 11, part-time request for three days takes the full-time rate.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -492,18 +493,18 @@
         county_str: FULTON_COUNTY_GA
   output:
     ga_caps_eligible: true
-    # Zone 1, Center, Toddler, Part-time = $65/day
-    # Weekly = 65 * 3 = $195/week
-    ga_caps_maximum_weekly_benefit: [0, 195]
+    # Three days a week is more than the two a part-time scholarship covers,
+    # so the full-time rate applies: Zone 1, Center, Toddler = $248/week
+    ga_caps_maximum_weekly_benefit: [0, 248]
     # FPG family of 2: $21,150
     # FPL ratio = 10,000 / 21,150 = 0.4728 -> 3% rate
     # weekly fee = floor(10,000 * 0.03 / 52) = floor(5.77) = $5
     # monthly fee = 5 * 52 / 12 = $21.67
     ga_caps_family_fee: 21.67
-    # base_max annual = 195 * 52 = $10,140
+    # base_max annual = 248 * 52 = $12,896
     # annual fee = 5 * 52 = $260
     # uncapped = max(8,000 - 260, 0) = $7,740
-    # base_subsidy = min(7,740, 10,140) = $7,740
+    # base_subsidy = min(7,740, 12,896) = $7,740
     # monthly = 7,740 / 12 = $645.00
     ga_caps: 645.00
 
@@ -1199,3 +1200,43 @@
     # min(1,950.00, 1,906.6667) - 82.3333 = $1,824.33, the amount Case 22 pays
     # when only the same $1,950.00 total is reported.
     ga_caps: 1_781
+
+- name: Case 24, part-time request for three days pays charges up to the full-time maximum.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 10_000
+        immigration_status: CITIZEN
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: PART_TIME
+        ga_caps_quality_rating: NONE
+        childcare_days_per_week: 3
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # $10,000 is over the January 2026 very low income limit for two,
+        # 30% of $21,150 = $6,345, so the group is set as in Case 11.
+        ga_caps_priority_group_eligible: true
+        # $240/week * 52 weeks = $1,040/month, above three daily rates
+        # (3 * $65 * 52 / 12 = $845) and below the full-time maximum.
+        spm_unit_pre_subsidy_childcare_expenses: 12_480
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output:
+    # Full-time rate, as in Case 11: Zone 1, Center, Toddler = $248/week.
+    ga_caps_maximum_weekly_benefit: [0, 248]
+    # min(12,480 / 12, 248 * 52 / 12) - 21.67 fee = 1,040 - 21.67 = $1,018.33
+    ga_caps: 1_018.33
