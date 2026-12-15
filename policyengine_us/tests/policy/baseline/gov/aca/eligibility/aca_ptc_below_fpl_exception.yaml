@@ -37,11 +37,11 @@
       person1:
         age: 40
         immigration_status: CITIZEN
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
         aca_magi_fraction: 0.89
-        aca_advance_ptc_paid_on_eligible_estimate: true
         filing_status: SINGLE
     households:
       household:
@@ -59,11 +59,11 @@
       person1:
         age: 40
         immigration_status: CITIZEN
+        aca_advance_ptc_paid_on_eligible_estimate: false
     tax_units:
       tax_unit:
         members: [person1]
         aca_magi_fraction: 0.89
-        aca_advance_ptc_paid_on_eligible_estimate: false
         filing_status: SINGLE
     households:
       household:

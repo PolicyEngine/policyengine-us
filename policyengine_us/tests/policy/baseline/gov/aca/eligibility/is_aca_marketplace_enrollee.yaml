@@ -64,10 +64,13 @@
     is_aca_marketplace_enrollee: [true, true, true, true, true, true]
     pays_aca_premium: [true, true, true, true, true, false]
 
-# 26 CFR 1.36B-2(c)(2)(v): advance payments on an eligible estimate carry the
-# Exchange's finding at enrollment that the tax family is not eligible for
-# Medicaid, CHIP or a Basic Health Program (gov.aca.exchange_determination_coverage).
-- name: Case 2, the Exchange's determination lifts the Medicaid, CHIP and Basic Health Program bars.
+# 26 CFR 1.36B-2(c)(2)(v): advance payments on an eligible estimate for a
+# person's coverage carry the Exchange's finding at enrollment that the person
+# is not eligible for Medicaid, CHIP or a Basic Health Program
+# (gov.aca.exchange_determination_coverage). The finding is each person's own:
+# an Exchange authorizes advance payments when "one or more applicants" in the
+# family qualify (45 CFR 155.305(f)(1)(ii)).
+- name: Case 2, the Exchange's determination lifts the parents' Medicaid and Basic Health Program bars, not the CHIP child's.
   period: 2026
   input:
     people:
@@ -75,33 +78,41 @@
         age: 40
         is_tax_unit_head: true
         is_medicaid_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
       person2:
         age: 40
         is_tax_unit_spouse: true
         is_medicaid_eligible: false
         is_basic_health_program_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
       person3:
         age: 10
         is_tax_unit_dependent: true
         is_medicaid_eligible: false
         is_chip_eligible: true
+        # The Exchange found the child eligible for CHIP, so the child's
+        # coverage got no advance payments (2025 Form 8962 instructions,
+        # page 6, the example of Tom and Nicole).
+        aca_advance_ptc_paid_on_eligible_estimate: false
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
         filing_status: JOINT
         # Above the three-person poverty line so the coverage gap does not bind.
         aca_magi: 50_000
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1, person2, person3]
         state_code: NY
   output:
-    # Medicaid eligibility also makes person1 a modeled Medicaid enrollee,
-    # which the interview coverage list counts; it does not bar either.
-    medicaid_enrolled: [true, false, false]
-    has_qualifying_non_marketplace_health_coverage_at_interview: [true, false, true]
-    is_aca_marketplace_enrollee: [true, true, true]
+    # The parents are enrolled in the Marketplace plan, not in Medicaid or
+    # the Basic Health Program. The child takes up CHIP.
+    medicaid_enrolled: [false, false, false]
+    basic_health_program_enrolled: [false, false, false]
+    chip_enrolled: [false, false, true]
+    # The interview coverage list counts the child's CHIP eligibility.
+    has_qualifying_non_marketplace_health_coverage_at_interview: [false, false, true]
+    is_aca_marketplace_enrollee: [true, true, false]
 
 - name: Case 3, without advance payments the same family stays barred.
   period: 2026
@@ -131,6 +142,9 @@
         members: [person1, person2, person3]
         state_code: NY
   output:
+    medicaid_enrolled: [true, false, false]
+    basic_health_program_enrolled: [false, true, false]
+    chip_enrolled: [false, false, true]
     is_aca_marketplace_enrollee: [false, false, false]
 
 - name: Case 4, the determination leaves other coverage, the work requirement bar and reported Medicaid in place.
@@ -141,26 +155,29 @@
         age: 40
         is_tax_unit_head: true
         is_aca_eshi_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
       person2:
         age: 66
         is_tax_unit_spouse: true
         is_medicare_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
       person3:
         age: 20
         is_tax_unit_dependent: true
         # 42 U.S.C. 1396a(xx)(7)(B) deems this person eligible for Medicaid
         # for 26 U.S.C. 36B(c)(2)(B).
         is_medicaid_ineligible_due_to_work_requirement: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
       person4:
         age: 19
         is_tax_unit_dependent: true
         has_medicaid_health_coverage_at_interview: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1, person2, person3, person4]
         filing_status: JOINT
         aca_magi: 60_000
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1, person2, person3, person4]
@@ -168,7 +185,7 @@
   output:
     is_aca_marketplace_enrollee: [false, false, false, false]
 
-- name: Case 5, the determination does not reach a spouse outside the tax family.
+- name: Case 5, a spouse outside the tax family is lifted by their own input but stays outside the coverage family.
   period: 2026
   input:
     people:
@@ -176,6 +193,7 @@
         age: 40
         is_tax_unit_head: true
         is_medicaid_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
       person2:
         age: 22
         is_tax_unit_spouse: true
@@ -183,16 +201,47 @@
         # Another taxpayer can claim this spouse, so the spouse is not in the
         # tax family (26 CFR 1.36B-1(d)(2)).
         claimable_as_dependent_on_another_return: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1, person2]
         filing_status: JOINT
         aca_magi: 50_000
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1, person2]
         state_code: CA
   output:
     is_aca_tax_family_member: [true, false]
-    is_aca_marketplace_enrollee: [true, false]
+    is_aca_marketplace_enrollee: [true, true]
+    # Only tax-family members count toward this return's credit.
+    is_aca_coverage_family_member: [true, false]
+
+- name: Case 6, a supplied interview coverage flag still bars a person with advance payments.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+        is_medicaid_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+        # Coverage reported at interview, supplied directly.
+        has_qualifying_non_marketplace_health_coverage_at_interview: true
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        is_medicaid_eligible: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+        has_qualifying_non_marketplace_health_coverage_at_interview: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        aca_magi: 50_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    is_aca_marketplace_enrollee: [false, true]

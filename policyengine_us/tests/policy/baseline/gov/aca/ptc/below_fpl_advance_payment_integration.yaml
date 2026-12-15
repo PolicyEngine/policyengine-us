@@ -2,10 +2,12 @@
 # year ends below 100 percent of the poverty line is treated as an applicable
 # taxpayer when an Exchange estimated income at 100 to 400 percent at
 # enrollment and advance credit payments were made (policyengine-us #12327).
-# Actual household income computes the credit. Advance payments also carry the
-# Exchange's finding that the tax family is not eligible for Medicaid, CHIP or
-# a Basic Health Program (45 CFR 155.305(f)(1)(ii)(B)), which holds for the
-# coverage period at any income (26 CFR 1.36B-2(c)(2)(v); Cases 6 to 8).
+# Actual household income computes the credit. Advance payments for a
+# person's coverage also carry the Exchange's finding that the person is not
+# eligible for Medicaid, CHIP or a Basic Health Program (45 CFR
+# 155.305(f)(1)(ii)(B)), which holds for the coverage period at any income
+# (26 CFR 1.36B-2(c)(2)(v); Cases 6 to 8, 10 and 11). The input is set for
+# each person whose coverage got advance payments.
 #
 # 2026 coverage uses the 2025 poverty guideline (26 U.S.C. 36B(d)(3)(B)):
 # $15,650 for one person in the 48 contiguous states and DC (gov.hhs.fpg).
@@ -29,10 +31,10 @@
       person1:
         age: 40
         employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1]
@@ -93,11 +95,11 @@
       person1:
         age: 40
         employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
         filing_status: SEPARATE
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1]
@@ -124,11 +126,11 @@
         age: 22
         employment_income: 14_000
         claimable_as_dependent_on_another_return: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
         filing_status: SINGLE
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1]
@@ -153,10 +155,10 @@
       person1:
         age: 40
         employment_income: 70_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1]
@@ -193,10 +195,10 @@
       person1:
         age: 40
         employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1]
@@ -206,8 +208,11 @@
     aca_ptc_income_eligible: false
     aca_ptc_below_fpl_advance_payment_exception: true
     aca_ptc_below_fpl_exception: true
-    # Medicaid itself is unchanged: $14,000 / $15,960 = 0.877, under 1.38.
+    # Medicaid eligibility is unchanged: $14,000 / $15,960 = 0.877, under 1.38.
     is_medicaid_eligible: [true]
+    # The person is enrolled in the Marketplace plan, not in Medicaid.
+    medicaid_enrolled: [false]
+    medicaid: [0]
     # 26 CFR 1.36B-2(c)(2)(v): the Exchange found the person not eligible
     # for Medicaid at enrollment, so Medicaid does not bar the credit.
     is_aca_marketplace_enrollee: [true]
@@ -241,6 +246,7 @@
     aca_magi_fraction: 0.89
     aca_ptc_below_fpl_exception: false
     is_medicaid_eligible: [true]
+    medicaid_enrolled: [true]
     # No Exchange determination: Medicaid eligibility bars the credit
     # (gov.aca.ineligible_coverage).
     is_aca_marketplace_enrollee: [false]
@@ -255,10 +261,10 @@
       person1:
         age: 40
         employment_income: 20_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1]
@@ -295,10 +301,10 @@
       person1:
         age: 40
         employment_income: 14_000
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
-        aca_advance_ptc_paid_on_eligible_estimate: true
     households:
       household:
         members: [person1]
@@ -319,3 +325,117 @@
     aca_required_contribution_percentage: 0
     # (b)(7): $6,174.5376 - 0% x $14,000 = $6,174.5376
     aca_ptc: 6_174.54
+
+# Cases 10 and 11: the Exchange's finding is each person's own. An Exchange
+# authorizes advance payments when "one or more applicants" in the family
+# qualify (45 CFR 155.305(f)(1)(ii)), and 26 CFR 1.36B-2(c)(2)(v) treats "an
+# individual" it found not eligible as not eligible. In the example on page 6
+# of the 2025 Form 8962 instructions, Tom and Nicole's tax family enrolled in
+# a qualified health plan with advance payments only for the parents'
+# coverage, after the Marketplace found their children eligible for CHIP.
+# CHIP is minimum essential coverage, so there is no credit for the children's
+# coverage, only for the parents'.
+#
+# The 2025 guideline adds $5,500 for each person after the first (gov.hhs.fpg):
+#   four people: $15,650 + 3 x $5,500 = $32,150
+#   two people: $15,650 + $5,500 = $21,150
+# The default age curve is 1.0 below age 15 and 1.5974 at age 35
+# (gov.aca.age_curves.default), so a child's annual benchmark in Harris
+# County is $408 x 1.0 x 12 = $4,896.
+
+- name: Case 10, Texas parents with advance payments get the credit for their own coverage, not their CHIP-eligible children's.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      # The Exchange found the children eligible for CHIP, so their coverage
+      # got no advance payments and the input stays false.
+      person3:
+        age: 10
+        is_tax_unit_dependent: true
+      person4:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_magi: 60_000
+    aca_fpg: 32_150
+    # $60,000 / $32,150 = 1.8662 -> 1.86
+    aca_magi_fraction: 1.86
+    is_medicaid_eligible: [false, false, false, false]
+    is_chip_eligible: [false, false, true, true]
+    # CHIP eligibility still bars the children.
+    is_aca_marketplace_enrollee: [true, true, false, false]
+    is_aca_coverage_family_member: [true, true, false, false]
+    chip_enrolled: [false, false, true, true]
+    # Benchmark for the parents only: 2 x $408 x 1.6706 x 12 = $16,358.5152
+    aca_ptc_slcsp: 16_358.52
+    # 1.86 falls in the 150 to 200 percent bracket, 4.19 to 6.60 percent
+    # (Rev. Proc. 2025-25 sec. 3.01):
+    #   4.19% + (1.86 - 1.50) / 0.50 x (6.60% - 4.19%) = 5.9252%,
+    # rounded to the nearest 0.01 percent (26 CFR 1.36B-3(g)(1)): 5.93%.
+    aca_required_contribution_percentage: 0.0593
+    # $16,358.5152 - 5.93% x $60,000 = $16,358.5152 - $3,558 = $12,800.5152
+    # Lifting the children's CHIP bar too would add 2 x $4,896 = $9,792.
+    aca_ptc: 12_800.52
+
+- name: Case 11, a Texas parent below the poverty line with advance payments gets the credit, and the Medicaid-eligible child stays barred.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 18_000
+        is_tax_unit_head: true
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      # The Exchange found the child eligible for Medicaid, so the child's
+      # coverage got no advance payments and the input stays false.
+      person2:
+        age: 4
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    aca_magi: 18_000
+    aca_fpg: 21_150
+    # $18,000 / $21,150 = 0.8511 -> 0.85
+    aca_magi_fraction: 0.85
+    aca_ptc_income_eligible: false
+    # (b)(6): advance payments for the parent's coverage.
+    aca_ptc_below_fpl_advance_payment_exception: true
+    # Texas covers the child under Medicaid, not the parent.
+    is_medicaid_eligible: [false, true]
+    medicaid_enrolled: [false, true]
+    is_aca_marketplace_enrollee: [true, false]
+    # Benchmark for the parent only: $408 x 1.5974 x 12 = $7,820.8704
+    aca_ptc_slcsp: 7_820.87
+    # 0.85 falls in the 0 to 133 percent bracket: 2.10 percent flat.
+    aca_required_contribution_percentage: 0.021
+    # (b)(7): $7,820.8704 - 2.10% x $18,000 = $7,820.8704 - $378 = $7,442.8704
+    # Lifting the child's Medicaid bar too would add $4,896. Without advance
+    # payments the parent is in the coverage gap and the credit is 0.
+    aca_ptc: 7_442.87

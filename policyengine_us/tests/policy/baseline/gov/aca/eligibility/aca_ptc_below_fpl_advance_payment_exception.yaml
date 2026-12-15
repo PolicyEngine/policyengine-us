@@ -3,8 +3,9 @@
 # taxpayer if, among other conditions, (B) an Exchange estimated at enrollment
 # that household income would be 100 to 400 percent of the poverty line and
 # (C) advance credit payments were authorized and paid for one or more months.
-# aca_advance_ptc_paid_on_eligible_estimate records (B) and (C); the exception
-# holds when that input is true and aca_magi_fraction is below 1.
+# aca_advance_ptc_paid_on_eligible_estimate records (B) and (C) for each
+# person whose coverage got advance payments; the exception holds when that
+# input is true for anyone in the tax unit and aca_magi_fraction is below 1.
 
 - name: Case 1, advance payments on an eligible estimate and income below the poverty line.
   period: 2026
@@ -55,5 +56,28 @@
   input:
     aca_advance_ptc_paid_on_eligible_estimate: true
     aca_magi_fraction: 0.75
+  output:
+    aca_ptc_below_fpl_advance_payment_exception: true
+
+- name: Case 7, advance payments for a family member's coverage meet the rule.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_tax_unit_head: true
+      person2:
+        age: 10
+        is_tax_unit_dependent: true
+        # (b)(6)(i)(A): the taxpayer or a family member enrolls.
+        aca_advance_ptc_paid_on_eligible_estimate: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi_fraction: 0.89
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
   output:
     aca_ptc_below_fpl_advance_payment_exception: true

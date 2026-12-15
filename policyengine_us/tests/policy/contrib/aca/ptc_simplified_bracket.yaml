@@ -403,11 +403,11 @@
         is_aca_eshi_eligible: false
         is_medicare_eligible: false
         is_chip_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
         aca_magi_fraction: 0.89
-        aca_advance_ptc_paid_on_eligible_estimate: true
         filing_status: SINGLE
     households:
       household:
@@ -436,11 +436,11 @@
         is_aca_eshi_eligible: false
         is_medicare_eligible: false
         is_chip_eligible: false
+        aca_advance_ptc_paid_on_eligible_estimate: true
     tax_units:
       tax_unit:
         members: [person1]
         aca_magi_fraction: 1.2
-        aca_advance_ptc_paid_on_eligible_estimate: true
         filing_status: SINGLE
     households:
       household:

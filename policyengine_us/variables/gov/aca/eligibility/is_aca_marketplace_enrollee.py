@@ -34,18 +34,19 @@ class is_aca_marketplace_enrollee(Variable):
         "pays_aca_premium of true also marks an enrollee. This flag applies "
         "regardless of Marketplace take-up. The tax unit's modeled enrollment "
         "(enrolls_in_aca_marketplace) applies take-up and gates the calculated "
-        "selected-plan premium used by used_aca_ptc. When "
-        "aca_advance_ptc_paid_on_eligible_estimate is true, the tax unit's "
-        "tax-family members are treated as not eligible for the coverage in "
-        "gov.aca.exchange_determination_coverage (Medicaid, including the "
-        "Medicaid enrollment the model infers from Medicaid eligibility, CHIP "
-        "and a Basic Health Program), at any household income: an Exchange "
-        "authorizes advance payments only after finding them not eligible for "
-        "other minimum essential coverage (45 CFR 155.305(f)(1)(ii)(B)), and "
-        "26 CFR 1.36B-2(c)(2)(v) keeps that finding for the coverage period. "
-        "Reported Medicaid or CHIP coverage still bars the credit. The model "
-        "is annual and the input is a tax-unit flag, so the finding holds for "
-        "the whole year and for every tax-family member."
+        "selected-plan premium used by used_aca_ptc. A person whose "
+        "aca_advance_ptc_paid_on_eligible_estimate is true is treated as not "
+        "eligible for the coverage in gov.aca.exchange_determination_coverage "
+        "(Medicaid, CHIP and a Basic Health Program), at any household "
+        "income: an Exchange authorizes advance payments only after finding "
+        "the person not eligible for other minimum essential coverage (45 CFR "
+        "155.305(f)(1)(ii)(B)), and 26 CFR 1.36B-2(c)(2)(v) keeps that "
+        "finding for the coverage period. The finding is the person's own, so "
+        "a family member whose coverage got no advance payments keeps these "
+        "bars. Reported Medicaid or CHIP coverage, including a supplied "
+        "has_qualifying_non_marketplace_health_coverage_at_interview, still "
+        "bars the credit. The model is annual, so the finding holds for the "
+        "whole year."
     )
 
     def formula(person, period, parameters):
@@ -71,23 +72,29 @@ class is_aca_marketplace_enrollee(Variable):
         # authorizes advance payments only for an applicant who "is not
         # eligible for minimum essential coverage" (45 CFR
         # 155.305(f)(1)(ii)(B)), so advance payments on an eligible estimate
-        # carry that finding for the tax family, at any household income
-        # (Example 5 of 1.36B-2(c)(2)(vi): 130 percent of the poverty line).
-        # The rule's exception for intentional or reckless incorrect
-        # information (from 2017, 1.36B-2(e)(2)) is applied by leaving the
-        # input false.
-        exchange_determined = person.tax_unit(
+        # for a person's coverage carry that finding for the person, at any
+        # household income (Example 5 of 1.36B-2(c)(2)(vi): 130 percent of
+        # the poverty line). The finding is the individual's own: an Exchange
+        # authorizes advance payments when "one or more applicants" in the
+        # family qualify (45 CFR 155.305(f)(1)(ii)), so the input is read for
+        # each person. The rule's exception for intentional or reckless
+        # incorrect information (from 2017, 1.36B-2(e)(2)) is applied by
+        # leaving the input false.
+        exchange_determined = person(
             "aca_advance_ptc_paid_on_eligible_estimate", period
-        ) & person("is_aca_tax_family_member", period)
-        # The interview coverage flag sums its own list, which counts
-        # modeled Medicaid enrollment and CHIP eligibility, so its sources are
-        # summed here directly, without the determined ones. Reported
-        # coverage still bars the credit.
+        )
+        # The interview coverage flag sums its own list, which counts CHIP
+        # eligibility, so unless the flag is supplied its sources are summed
+        # here directly, without the determined ones. A supplied flag is
+        # reported coverage and still bars the credit, as does reported
+        # Medicaid or CHIP coverage in the flag's list.
         sources = list(p.ineligible_coverage)
         interview_flag = "has_qualifying_non_marketplace_health_coverage_at_interview"
-        if interview_flag in sources:
+        if interview_flag in sources and not has_input_for_period(
+            person.simulation, interview_flag, period
+        ):
             sources.remove(interview_flag)
-            sources += list(p.qualifying_non_marketplace_health_coverage)
+            sources = sources + list(p.qualifying_non_marketplace_health_coverage)
         undetermined_coverage = [
             source
             for source in sources

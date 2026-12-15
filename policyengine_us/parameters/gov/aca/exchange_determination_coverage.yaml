@@ -5,12 +5,11 @@ values:
   # wording as a clarification (T.D. 10019). The Medicaid work requirement
   # bar is not listed: 42 U.S.C. 1396a(xx)(7)(B) deems the person eligible
   # for Medicaid for 26 U.S.C. 36B(c)(2)(B).
-  # medicaid_enrolled is Medicaid enrollment the model infers from Medicaid
-  # eligibility (its defined_for); gov.aca.qualifying_non_marketplace_health_coverage
-  # counts it. Reported Medicaid and CHIP coverage is not listed.
+  # Enrollment is not listed: medicaid_enrolled, chip_enrolled and
+  # basic_health_program_enrolled are false for a person whose coverage got
+  # advance payments, and reported Medicaid and CHIP coverage still bars.
   2014-01-01:
     - is_medicaid_eligible
-    - medicaid_enrolled
     - is_chip_eligible
     - is_basic_health_program_eligible
 metadata:
