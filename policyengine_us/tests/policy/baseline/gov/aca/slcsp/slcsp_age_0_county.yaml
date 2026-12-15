@@ -1,0 +1,418 @@
+# Age-40 benchmarks are monthly EHB prices. The default age-40 factor
+# is 1.6706. Keep the division unrounded until after repricing each person.
+- name: Harris TX in 2026 uses the EHB ranking at age 40
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    age: 40
+    pays_aca_premium: true
+    is_aca_tax_family_member: true
+  output:
+    # CMS plan 87226TX0140004 costs $614.43 × 0.9631 = $591.76.
+    slcsp_age_0: {2026-01: 354.22004}
+    slcsp_age_curve_amount_person: {2026-01: 591.76}
+    aca_ptc_slcsp: {2026-01: 591.76}
+
+- name: Harris TX in 2027 uses the new price for FIPS 48201
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    county_fips: "48201"
+    age: 40
+    pays_aca_premium: true
+    is_aca_tax_family_member: true
+  output:
+    # CMS plan 87226TX0100011 has a 100% EHB share.
+    slcsp_age_0: {2027-01: 400.33521}
+    slcsp_age_curve_amount_person: {2027-01: 668.80}
+    aca_ptc_slcsp: {2027-01: 668.80}
+
+- name: Lebanon PA in 2026 uses Pennie's age-40 EHB amount on page 4
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: PA
+    county: LEBANON_COUNTY_PA
+    age: 40
+    pays_aca_premium: true
+    is_aca_tax_family_member: true
+  output:
+    slcsp_age_0: {2026-01: 504.05244}
+    slcsp_age_curve_amount_person: {2026-01: 842.07}
+    aca_ptc_slcsp: {2026-01: 842.07}
+
+- name: Lebanon PA in 2027 uses Pennie's age-40 EHB amount on page 2
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    state_code: PA
+    county: LEBANON_COUNTY_PA
+    county_fips: "42075"
+    age: 40
+    pays_aca_premium: true
+    is_aca_tax_family_member: true
+  output:
+    slcsp_age_0: {2027-01: 583.70047}
+    slcsp_age_curve_amount_person: {2027-01: 975.13}
+    aca_ptc_slcsp: {2027-01: 975.13}
+
+- name: All eight San Benito ZIPs have the same Covered California price
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: CA
+    county_fips: "06069"
+    age: 40
+    pays_aca_premium: true
+    is_aca_tax_family_member: true
+  output:
+    slcsp_age_0: {2026-01: 656.95558}
+    slcsp_age_curve_amount_person: {2026-01: 1097.51}
+    aca_ptc_slcsp: {2026-01: 1097.51}
+
+- name: Explicit Adair OK qualifies even though it is the state's first county
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: OK
+    county: ADAIR_COUNTY_OK
+    age: 40
+    pays_aca_premium: true
+  output:
+    slcsp_rating_area: 5
+    slcsp_age_0: {2026-01: 350.34718}
+    slcsp_age_curve_amount_person: {2026-01: 585.29}
+
+- name: Default Adair OK keeps area 5 even after the county has been calculated
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: OK
+    age: 40
+    pays_aca_premium: true
+  output:
+    county: ADAIR_COUNTY_OK
+    slcsp_rating_area: 5
+    slcsp_age_0: {2026-01: 465, 2026-02: 465}
+    slcsp_age_curve_amount_person: {2026-01: 776.829, 2026-02: 776.829}
+
+- name: Only the Adair household with supplied FIPS gets the county price each month
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first:
+        age: 40
+        pays_aca_premium: true
+      second:
+        age: 40
+        pays_aca_premium: true
+    households:
+      default:
+        members: [first]
+        state_code: OK
+      supplied:
+        members: [second]
+        state_code: OK
+        county_fips: "40001"
+  output:
+    county: [ADAIR_COUNTY_OK, ADAIR_COUNTY_OK]
+    slcsp_age_0:
+      2026-01: [465, 350.34718]
+      2026-02: [465, 350.34718]
+    slcsp_age_curve_amount_person:
+      2026-01: [776.829, 585.29]
+      2026-02: [776.829, 585.29]
+    # Request January again after both months have populated the cache.
+    household:
+      slcsp_age_0: {2026-01: [465, 350.34718]}
+
+- name: An invalid FIPS cannot qualify the default first county
+  period: 2026
+  input:
+    state_code: OK
+    county_fips: "99999"
+  output:
+    slcsp_age_0: {2026-01: 465}
+
+- name: The unknown county sentinel retains Texas area 1
+  period: 2026
+  input:
+    state_code: TX
+    county: UNKNOWN
+  output:
+    slcsp_age_0: {2026-01: 535}
+
+- name: Conflicting Harris county and Galveston FIPS keep their shared area 10
+  period: 2026
+  input:
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    county_fips: "48167"
+  output:
+    slcsp_age_0: {2026-01: 408}
+
+- name: A county outside the state cannot replace a supplied rating area
+  period: 2026
+  input:
+    state_code: TX
+    county: ADAIR_COUNTY_OK
+    slcsp_rating_area: 10
+  output:
+    slcsp_age_0: {2026-01: 408}
+
+- name: A supplied area inconsistent with Harris takes precedence
+  period: 2026
+  input:
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    slcsp_rating_area: 3
+  output:
+    slcsp_age_0: {2026-01: 374}
+
+- name: An explicit unknown area stays zero even with a covered county
+  period: 2026
+  input:
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    slcsp_rating_area: 0
+  output:
+    slcsp_age_0: {2026-01: 0}
+
+- name: Custer NE keeps corrected area 3
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: NE
+    county: CUSTER_COUNTY_NE
+    age: 40
+    pays_aca_premium: true
+  output:
+    slcsp_rating_area: 3
+    slcsp_age_0: {2026-01: 453}
+    slcsp_age_curve_amount_person: {2026-01: 756.7818}
+
+- name: Hays TX has ZIP-specific prices and keeps area 3
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    county: HAYS_COUNTY_TX
+    age: 40
+    pays_aca_premium: true
+  output:
+    slcsp_age_0: {2026-01: 374}
+    slcsp_age_curve_amount_person: {2026-01: 624.8044}
+
+- name: Los Angeles keeps areas 15 and 16 for prefixes 911, 900 and 902
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: {age: 40, pays_aca_premium: true}
+      second: {age: 40, pays_aca_premium: true}
+      third: {age: 40, pays_aca_premium: true}
+    households:
+      pasadena:
+        members: [first]
+        state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
+        three_digit_zip_code: "911"
+      los_angeles:
+        members: [second]
+        state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
+        three_digit_zip_code: "900"
+      beverly_hills:
+        members: [third]
+        state_code: CA
+        county: LOS_ANGELES_COUNTY_CA
+        three_digit_zip_code: "902"
+  output:
+    slcsp_rating_area: [15, 16, 16]
+    slcsp_age_0: {2026-01: [277, 275, 275]}
+    slcsp_age_curve_amount_person: {2026-01: [462.7562, 459.4150, 459.4150]}
+
+- name: State-specific age curves normalize the Beaver UT price
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: UT
+    county: BEAVER_COUNTY_UT
+    age: 40
+    pays_aca_premium: true
+  output:
+    # $961.98 / 1.8651
+    slcsp_age_0: {2026-01: 515.77931}
+    slcsp_age_curve_amount_person: {2026-01: 961.98}
+
+- name: Fairfield CT uses the legacy county in 2026
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: CT
+    county: FAIRFIELD_COUNTY_CT
+    age: 40
+    pays_aca_premium: true
+  output:
+    slcsp_age_curve_amount_person: {2026-01: 932.63}
+
+- name: Appling GA uses the Georgia Access EHB amount in 2027
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    state_code: GA
+    county: APPLING_COUNTY_GA
+    age: 40
+    pays_aca_premium: true
+  output:
+    # $759.60 × 0.9805
+    slcsp_age_curve_amount_person: {2027-01: 744.79}
+
+- name: Counties with a 2026 price only revert to the 2027 area table
+  period: 2027
+  input:
+    people:
+      first: {}
+      second: {}
+      third: {}
+    households:
+      fairfield:
+        members: [first]
+        state_code: CT
+        county: FAIRFIELD_COUNTY_CT
+      san_benito:
+        members: [second]
+        state_code: CA
+        county: SAN_BENITO_COUNTY_CA
+      baker:
+        members: [third]
+        state_code: OR
+        county: BAKER_COUNTY_OR
+  output:
+    slcsp_age_0: {2027-01: [645, 602, 407]}
+
+- name: In 2028 Harris and the San Benito fallback each grow once
+  period: 2028
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      first: {age: 40, pays_aca_premium: true}
+      second: {age: 40, pays_aca_premium: true}
+    households:
+      harris:
+        members: [first]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+      san_benito:
+        members: [second]
+        state_code: CA
+        county: SAN_BENITO_COUNTY_CA
+  output:
+    # The index grows from 703 by the 2024-25 ratio of 497 / 477.
+    # Multiply both 2027 bases ($668.80 / 1.6706 and $602) once.
+    slcsp_age_0: {2028-01: [417.12075, 627.24109]}
+
+- name: A supplied zero base or zero person quote overrides Harris
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    age: 40
+    pays_aca_premium: true
+    is_aca_tax_family_member: true
+    slcsp_age_0: {2026-01: 0}
+    slcsp_age_curve_amount_person: {2026-02: 0}
+    slcsp: {2026-03: 0}
+  output:
+    slcsp_age_0: {2026-01: 0, 2026-02: 354.22004}
+    aca_ptc_slcsp: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 591.76}
+
+- name: Harris adult with four covered children pays for the oldest three
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        pays_aca_premium: true
+      oldest:
+        age: 14
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        pays_aca_premium: true
+      second:
+        age: 12
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        pays_aca_premium: true
+      third:
+        age: 10
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        pays_aca_premium: true
+      youngest:
+        age: 8
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        pays_aca_premium: false
+    tax_units:
+      family:
+        members: [adult, oldest, second, third, youngest]
+    households:
+      household:
+        members: [adult, oldest, second, third, youngest]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # $591.76 + 3 × ($591.76 / 1.6706)
+    slcsp_age_curve_amount_person: {2026-01: [591.76, 354.22, 354.22, 354.22, 0]}
+    aca_ptc_slcsp: {2026-01: 1654.42}
+
+- name: The Harris adult benchmark stays fixed as enrollment premiums cap the credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: true
+        is_aca_tax_family_member: true
+        pays_aca_premium: true
+      second:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: true
+        is_aca_tax_family_member: true
+        pays_aca_premium: true
+    tax_units:
+      higher_premium:
+        members: [first]
+        files_return_for_aca_ptc: true
+        aca_magi: 30_000
+        aca_required_contribution_percentage: 0.04
+        aca_ptc_coverage_family_premium: 7_200
+      lower_premium:
+        members: [second]
+        files_return_for_aca_ptc: true
+        aca_magi: 30_000
+        aca_required_contribution_percentage: 0.04
+        aca_ptc_coverage_family_premium: 5_400
+    households:
+      household:
+        members: [first, second]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # The annual credit variables divide by 12 for monthly output.
+    # Contribution = $30,000 × 4% / 12 = $100. Caps are $600 and $450.
+    aca_ptc_slcsp: {2026-01: [591.76, 591.76]}
+    aca_ptc: {2026-01: [491.76, 491.76]}
+    used_aca_ptc: {2026-01: [491.76, 450]}

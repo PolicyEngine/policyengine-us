@@ -1,5 +1,6 @@
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 FOLDER = Path(__file__).parent
 
@@ -15,3 +16,18 @@ aca_rating_area_corrections = pd.read_csv(
     FOLDER / "aca_rating_area_corrections.csv",
     usecols=["county", "rating_area", "start_year"],
 )
+
+# County-wide adult EHB benchmarks. The unique index lets a household
+# lookup repeat counties without expanding or sorting the population.
+aca_county_slcsp = pd.read_csv(
+    FOLDER / "aca_county_slcsp.csv",
+    dtype={
+        "state": str,
+        "county_fips": str,
+        "county": str,
+        "rating_area": str,
+        "plan_id": str,
+        "plan_count": "Int64",
+        "age40_ehb_cents": "int64",
+    },
+).set_index(["year", "state", "county", "rating_area"], verify_integrity=True)
