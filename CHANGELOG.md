@@ -1,3 +1,79 @@
+## [2.228.1] - 2026-12-14
+
+### Fixed
+
+- The Georgia TANF model excludes investment interest and dependent students' wages and counts military retirement and workers' compensation as unearned income. Applicants' child support counts only in income tests. For enrolled families, support above the Gap counts in both income tests and the grant. The model combines each person's self-employment income before dropping fractional cents from monthly income and expenses. It rounds net income to the nearest dollar. Gross income must fall below the published ceiling, which increases by $44 for each member beyond 11.
+- Added the Veterans and Survivors Pension Benefit to Lifeline's qualifying programs (47 CFR 54.409(a)(2)), through a new reported-receipt input, receives_veterans_pension.
+
+
+## [2.228.0] - 2026-12-14
+
+### Added
+
+- Add a basic income phase-out threshold as a percentage of the tax unit's federal poverty guideline.
+
+
+## [2.227.4] - 2026-12-14
+
+### Fixed
+
+- Correct SNAP standard medical deduction amounts for eligible households in eleven states.
+
+
+## [2.227.3] - 2026-12-14
+
+### Fixed
+
+- Excluded 18-year-old college students from the Medicaid parent and caretaker relative category's student option, which 42 CFR 435.4 limits to full-time students in secondary school or equivalent vocational or technical training.
+
+
+## [2.227.2] - 2026-12-14
+
+### Fixed
+
+- Charged HUD's minimum rent by the month ($25 a month, $300 a year) instead of $25 a year, as 24 CFR 5.630(a) requires, and moved the amount into a parameter. The $25 amount is the one fixed for Section 8 programs other than vouchers and moderate rehabilitation, assumed for the other programs.
+- Rounded the premium tax credit applicable percentage to the nearest hundredth of a percent, as 26 CFR 1.36B-3(g)(1) requires and Form 8962's Table 2 shows.
+
+
+## [2.227.1] - 2026-12-14
+
+### Fixed
+
+- Choose New York's itemized-or-standard deduction election by comparing New York State plus New York City income tax, so filers who pay college tuition keep the standard deduction and tuition credit when that costs less, and require federal itemizing for the New York itemized deduction only before 2018.
+
+
+## [2.227.0] - 2026-12-14
+
+### Added
+
+- Add a contributed reform for CBO budget option 39, alternative 2, which limits head of household filing status to unmarried filers with a qualifying child under 17.
+
+### Fixed
+
+- Cite D.C. Law 26-189 for the DC EITC match rates for 2025 through 2028 and for the DC basic standard deduction, and drop the 2025 DC EITC rate source-conflict candidate that the law resolved.
+
+
+## [2.226.7] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now pays the full-time rate, not the part-time daily rate, when a child needs care more than two days a week.
+
+
+## [2.226.6] - 2026-12-14
+
+### Fixed
+
+- Georgia CAPS no longer counts the Quality Rated add-on in the family benefit; the add-on, which is paid to the provider, is now in `ga_caps_quality_rated_add_on`, worked out from each child's payment at the rate of that child's provider, starting in October 2024.
+
+
+## [2.226.5] - 2026-12-14
+
+### Fixed
+
+- Georgia's Childcare and Parent Services program now applies the maximum reimbursement rate to each child's child care bill, instead of comparing the family's total bill with the sum of the children's maximums.
+
+
 ## [2.226.4] - 2026-12-14
 
 ### Fixed
