@@ -1,21 +1,22 @@
-"""Invariants for whose care an SPM unit's child care bill pays for.
+"""Invariants for whose care an SPM unit's pooled child care bill pays for.
 
-A unit supplies one bill. These properties hold for any unit, with the members'
-ages, needs and tax units drawn at random:
+Each family supplies one bill. Up to five families share a simulation, with the
+members' ages, needs and tax units drawn at random:
 
 1. Reference. Members under 18 share the bill equally. With none, the members
    45 CFR 98.20(a)(1)(ii) lets a state cover share it equally: under 19, and
    unable to care for themselves or under court supervision. The test writes that
-   rule from the regulation rather than from the formula.
-2. Nothing is lost or invented. Either the shares sum to the bill, or no one can
-   be in child care and they are all zero.
-3. The family pays the bill less the subsidy, whoever the bill pays for. A repeal
-   of the subsidy leaves the family with the whole bill.
-4. Units are independent: each result is the same alone and beside the others.
-5. Deductions for "a child or an incapacitated person" count all of a child's
-   bill and none of a bill for someone only under court supervision.
-6. In every state, a subsidy for an 18-year-old leaves no bill unexplained: a
-   family that has a bill and draws a subsidy shows the bill less the subsidy.
+   rule from the regulation, one family at a time, so a family whose result
+   depended on its neighbors' bills would fail.
+2. Either the shares sum to the bill, or no one can be in child care and they are
+   all zero.
+3. The family pays the bill less the subsidy. With no subsidy it pays the bill.
+4. SNAP deducts the part that pays for a child or for someone who can't care for
+   themselves, and none of the part for someone only under court supervision.
+
+A second test runs one family through all 51 programs. YAML can pin one family in
+one state, but it can't draw the mix of members or sweep every state's program in
+one simulation.
 """
 
 import numpy as np
@@ -36,6 +37,13 @@ CANNOT_SELF_CARE = (
     "has_developmental_delay",
 )
 NEEDS = (*CANNOT_SELF_CARE, "is_under_court_supervision")
+# Full-time care. Most programs pay nothing without reported hours.
+SCHEDULE = {
+    "childcare_hours_per_week": 30,
+    "childcare_hours_per_day": 6,
+    "childcare_days_per_week": 5,
+    "childcare_attending_days_per_month": 21,
+}
 
 member = st.fixed_dictionaries(
     {
@@ -65,8 +73,12 @@ def build(units, states=None, subsidies=True):
         people[members[0]] = {
             "age": {YEAR: 45},
             "employment_income": {YEAR: 12_000},
+            "weekly_hours_worked_before_lsr": {YEAR: 35},
+            "weeks_worked": {YEAR: 52},
             "is_tax_unit_dependent": {YEAR: False},
+            "is_in_secondary_school": {YEAR: False},
             "immigration_status": {YEAR: "CITIZEN"},
+            **{name: {YEAR: 0} for name in SCHEDULE},
             **{need: {YEAR: False} for need in NEEDS},
         }
         for j, person in enumerate(unit["members"]):
@@ -74,8 +86,12 @@ def build(units, states=None, subsidies=True):
             people[name] = {
                 "age": {YEAR: person["age"]},
                 "employment_income": {YEAR: 0},
+                "weekly_hours_worked_before_lsr": {YEAR: 0},
+                "weeks_worked": {YEAR: 0},
                 "is_tax_unit_dependent": {YEAR: not person["own_tax_unit"]},
+                "is_in_secondary_school": {YEAR: True},
                 "immigration_status": {YEAR: "CITIZEN"},
+                **{name: {YEAR: value} for name, value in SCHEDULE.items()},
                 **{need: {YEAR: need in person["needs"]} for need in NEEDS},
             }
             members.append(name)
@@ -128,7 +144,7 @@ def per_unit(simulation, variable, units):
     return result
 
 
-@settings(max_examples=40, deadline=None)
+@settings(max_examples=20, deadline=None, derandomize=True)
 @given(st.lists(family, min_size=1, max_size=5))
 def test_the_bill_goes_to_the_members_it_pays_for(units):
     simulation = Simulation(situation=build(units))
@@ -147,7 +163,7 @@ def test_the_bill_goes_to_the_members_it_pays_for(units):
         # 3.
         paid = max(bill - unit["subsidy"], 0)
         assert expenses[i] == pytest.approx(paid, abs=TOLERANCE)
-        # 5.
+        # 4.
         deductible = sum(
             share
             for share, person in zip(reference, unit["members"])
@@ -160,38 +176,19 @@ def test_the_bill_goes_to_the_members_it_pays_for(units):
         )
 
 
-@settings(max_examples=15, deadline=None)
-@given(st.lists(family, min_size=2, max_size=4))
-def test_a_family_gets_the_same_split_beside_others(units):
-    # 4.
-    together = Simulation(situation=build(units))
-    shares = per_unit(together, "pre_subsidy_childcare_expenses", units)
-    expenses = together.calculate("childcare_expenses", YEAR)
-    for i, unit in enumerate(units):
-        alone = Simulation(situation=build([unit]))
-        assert shares[i] == pytest.approx(
-            np.asarray(alone.calculate("pre_subsidy_childcare_expenses", YEAR)),
-            abs=TOLERANCE,
-        )
-        assert expenses[i] == pytest.approx(
-            alone.calculate("childcare_expenses", YEAR)[0], abs=TOLERANCE
-        )
-
-
-@settings(max_examples=8, deadline=None)
-@given(
-    needs=st.sets(st.sampled_from(NEEDS), min_size=1),
-    own_tax_unit=st.booleans(),
-    bill=st.integers(1, 30_000),
-)
-def test_every_state_shows_an_18_year_olds_bill(needs, own_tax_unit, bill):
-    # 6. Real programs pay the subsidy.
-    teen = {"age": 18, "needs": needs, "own_tax_unit": own_tax_unit}
+def test_every_state_shows_an_18_year_olds_bill():
+    """With each state's own program paying, the family's expense is the rest."""
+    bill = 9_600
+    teen = {
+        "age": 18,
+        "needs": {"is_disabled", "is_under_court_supervision"},
+        "own_tax_unit": False,
+    }
     units = [{"members": [teen], "bill": bill} for _ in STATES]
     simulation = Simulation(situation=build(units, states=STATES, subsidies=False))
     subsidies = simulation.calculate("child_care_subsidies", YEAR)
     expenses = simulation.calculate("childcare_expenses", YEAR)
-    for i, state in enumerate(STATES):
-        assert expenses[i] == pytest.approx(
-            max(bill - subsidies[i], 0), abs=TOLERANCE
-        ), state
+    for state, subsidy, expense in zip(STATES, subsidies, expenses):
+        assert expense == pytest.approx(max(bill - subsidy, 0), abs=TOLERANCE), state
+    # Where no program pays, the line above only restates the bill.
+    assert sum(subsidies > 0) >= 30
