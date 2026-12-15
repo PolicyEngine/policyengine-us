@@ -1,1 +1,1 @@
-Limit Colorado Child Care Assistance Program payments to covered children’s charges less the family fee. Count bills attributed to eligible children when calculating the fee and respect reported custody during authorized care between reviews.
+Limit Colorado Child Care Assistance Program payments to covered children’s charges less the family fee. Use each child’s age at application and review, and respect reported custody during authorized care between reviews. Count bills attributed to all eligible children when calculating fees and household benefits.

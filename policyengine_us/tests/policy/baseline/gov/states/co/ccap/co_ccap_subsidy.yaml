@@ -447,3 +447,78 @@
       2026-10: 1_000
       # November represents a closed case.
       2026-11: 0
+
+- name: Two families report entry separately while one continues authorized care
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 30}
+      young_a:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true}
+      older_a:
+        age: 13
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+        co_ccap_child_has_authorized_care: {2026-09: true}
+      parent_b: {age: 30}
+      young_b:
+        age: 3
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      continuing:
+        members: [parent_a, young_a, older_a]
+        co_ccap_is_in_entry_process: {2026-09: false}
+        co_ccap_parent_fee: {2026-09: 0}
+      applying:
+        members: [parent_b, young_b]
+        co_ccap_is_in_entry_process: {2026-09: true}
+        co_ccap_entry_income_eligible: {2026-09: true}
+        co_ccap_parent_fee: {2026-09: 0}
+    households:
+      home_a: {members: [parent_a, young_a, older_a], state_code: CO}
+      home_b: {members: [parent_b, young_b], state_code: CO}
+  output:
+    # Both authorizations continue in A. B applies for one child.
+    co_ccap_subsidy:
+      2026-09: [2_000, 1_000]
+
+- name: Application and redetermination use the child's age in the decision month
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        monthly_age: {2026-01: 30}
+      young:
+        age: 3
+        monthly_age: {2026-01: 3, 2026-12: 3}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      older:
+        age: 13
+        monthly_age: {2026-01: 12, 2026-09: 12, 2026-10: 13}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      family:
+        members: [parent, young, older]
+        co_ccap_is_in_entry_process: {2026-01: true, 2026-09: false, 2026-10: false, 2026-12: false}
+        co_ccap_is_in_re_determination_process: {2026-09: true, 2026-10: true, 2026-12: true}
+        co_ccap_eligible: {2026-01: true, 2026-09: true, 2026-10: true, 2026-12: true}
+        co_ccap_parent_fee: {2026-01: 200, 2026-09: 200, 2026-10: 200, 2026-12: 200}
+    households:
+      home: {members: [parent, young, older], state_code: CO}
+  output:
+    co_ccap_subsidy:
+      # Both children qualify at application and at a review before age 13.
+      2026-01: 1_800
+      2026-09: 1_800
+      # Only the younger child's $1,000 counts after the birthday.
+      2026-10: 800
+      # Only the younger child reports a December age. The older child's
+      # annual age of 13 still excludes that child's bill.
+      2026-12: 800

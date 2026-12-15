@@ -5,6 +5,12 @@ class co_ccap_is_in_entry_process(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Whether applicants are in the entry process of the Colorado Child Care Assistance Program"
+    documentation = (
+        "For each month in a situation with several families, set this flag "
+        "for every family or omit it for all families. When all omit it, "
+        "a family enters unless it has an active care authorization. If any "
+        "family supplies it, Core defaults missing entries to true."
+    )
     definition_period = MONTH
     # defined_for = StateCode.CO
     default_value = True

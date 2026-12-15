@@ -8,10 +8,14 @@ class co_ccap_aggregate_childcare_for_eligible_children(Variable):
         "The aggregate child care bill covers only children eligible for Colorado CCAP"
     )
     documentation = (
-        "Use this for a month when the SPM-unit pre-subsidy bill covers only "
-        "eligible children and amounts by child are unavailable. The model "
-        "uses the aggregate bill for that month and divides it evenly among "
-        "those children."
+        "Set this flag only when the monthly SPM-unit bill covers care for "
+        "every eligible child and no one else. The model divides the bill "
+        "evenly among them. If an eligible child is not in care, report "
+        "charges by child instead. Section 3.124(P)(3) bases the additional "
+        "fee on the children for whom the family requests care."
+    )
+    reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=84",
     )
     definition_period = MONTH
     defined_for = StateCode.CO
