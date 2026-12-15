@@ -402,6 +402,38 @@
     md_federal_eitc_without_ssn_requirement: 0
     md_eitc: 0
 
+- name: A parent of an ITIN child who does not take up the EITC gets no Maryland credit against tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 25_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        takes_up_eitc: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The child makes the filer a parent, so the with-child credits read the
+    # federal credit, which follows take-up. The childless pro forma has no
+    # take-up test: 4,328 - 15.98% x (25,000 - 23,350) = 4,064.33.
+    md_qualifies_for_unmarried_childless_eitc: false
+    federal_eitc_without_age_minimum: 4_064.33
+    md_federal_eitc_without_ssn_requirement: 0
+    md_married_or_has_child_non_refundable_eitc: 0
+    md_married_or_has_child_refundable_eitc: 0
+    md_eitc: 0
+
 - name: Local EITC for a childless ITIN filer in Baltimore City
   period: 2025
   absolute_error_margin: 0.01

@@ -47,9 +47,9 @@ The checks:
    age rules, gets nothing, while the twin pays them. So no check can pass on
    empty masks or on a credit of zero everywhere.
 
-The pro forma applies the section 911 bar and omits the take-up and
-separate-return tests. To isolate age eligibility, every household here
-takes up the EITC, files single or joint, and has no foreign earned income.
+The pro forma applies the federal marital test and section 911 bar, and no
+take-up test. To isolate age eligibility, every household here takes up the
+EITC, files single or joint, and has no foreign earned income.
 Checks 1 and 2 depend on that: without take-up, the federal
 path pays nothing and the pro forma still pays, so a 2021 student aged 22
 would get more than a non-student of the same age. The Hypothesis version is in
