@@ -22236,7 +22236,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10297
   state: unreviewed
   note: PE-US follows the statute. refundable_ctc_barred_by_section_911_exclusion reads excludes_amount_under_section_911
-    (tools/section_911.py), which tests only the Form 2555 line 42 and line 36 exclusions when leaf inputs are supplied,
+    (tools/section_911.py), which tests only the Form 2555 line 36, 42 and 43 exclusions when leaf inputs are supplied,
     so a filer who claims only the section 911(c)(4) housing deduction (line 50) keeps the refundable credit and completes
     Credit Limit Worksheet B (ctc_credit_limit_worksheet_b_applies.py). The legacy aggregates still count as an exclusion.
     The EITC keeps the broader section 32(c)(1)(C) test in elects_section_911_exclusion. Register the entry and add
