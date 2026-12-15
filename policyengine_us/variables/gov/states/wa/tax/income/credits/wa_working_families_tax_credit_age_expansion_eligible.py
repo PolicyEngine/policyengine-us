@@ -15,6 +15,7 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=60",
         "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-B",
     )
     defined_for = StateCode.WA
 
@@ -48,6 +49,11 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         )
         dependent_elsewhere = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        # IRC 32(c)(1)(B): another taxpayer's qualifying child can't claim
+        # the credit, even with a qualifying child of their own.
+        qualifying_child_elsewhere = tax_unit(
+            "head_or_spouse_is_qualifying_child_of_another_taxpayer", period
         )
         # RCW 82.08.0206(2)(d) pins WFTC to the federal EITC rules as in
         # effect on June 9, 2022; this snapshot date is a statutory literal.
@@ -90,6 +96,7 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
             expansion_in_effect
             & filer_meets_min_age
             & (has_child | ~dependent_elsewhere)
+            & ~qualifying_child_elsewhere
             & income_eligible
             & investment_income_eligible
             & filers_have_tin

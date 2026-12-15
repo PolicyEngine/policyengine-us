@@ -17,6 +17,7 @@ class wa_working_families_tax_credit(Variable):
         "https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206",
         "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
         "https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=18",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-B",
         "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Senate%20Passed%20Legislature/6346-S.PL.pdf#page=61",
         # The (3)(c) $50 minimum-credit floor and the (3)(f) rate-setting rule
         # are on the next page.
@@ -148,9 +149,17 @@ class wa_working_families_tax_credit(Variable):
             "wa_working_families_tax_credit_age_expansion_eligible", period
         )
 
+        # IRC 32(c)(1)(B): another taxpayer's qualifying child can't claim
+        # the credit, even with a qualifying child of their own. This applies
+        # on every route.
+        qualifying_child_elsewhere = tax_unit(
+            "head_or_spouse_is_qualifying_child_of_another_taxpayer", period
+        )
         eligible = (
-            eitc_eligible | state_only_eitc_eligible | age_expansion_eligible
-        ) & eitc_section_911_eligible(tax_unit, period)
+            (eitc_eligible | state_only_eitc_eligible | age_expansion_eligible)
+            & eitc_section_911_eligible(tax_unit, period)
+            & ~qualifying_child_elsewhere
+        )
 
         max_amount = p.amount.calc(wftc_child_count)
         # WFTC phases out at a certain amount below maximum qualifying income.

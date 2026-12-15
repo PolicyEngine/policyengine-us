@@ -2647,3 +2647,116 @@
     takes_up_eitc: true
   output:
     wa_working_families_tax_credit: 660
+
+- name: Parent's qualifying child gets no credit with their own child
+  # IRC 32(c)(1)(B) and IRS Publication 596's example of a 22-year-old
+  # student who lives with their child in a parent's home: the student is the
+  # parent's qualifying child, so the student can't claim the credit. An ITIN
+  # doesn't change that.
+  period: 2025
+  input:
+    state_code: WA
+    age: 22
+    is_full_time_student: true
+    employment_income: 5_700
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SINGLE
+    claimed_as_dependent_on_another_return: true
+    lives_with_claiming_taxpayer: true
+    dependent_claimant_filing_exception: false
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    head_or_spouse_is_qualifying_child_of_another_taxpayer: true
+    wa_working_families_tax_credit: 0
+
+- name: Parent's qualifying child with a Social Security number also gets no credit
+  # The bar applies on the federal route too.
+  period: 2025
+  input:
+    state_code: WA
+    age: 22
+    is_full_time_student: true
+    employment_income: 5_700
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SINGLE
+    claimed_as_dependent_on_another_return: true
+    lives_with_claiming_taxpayer: true
+    dependent_claimant_filing_exception: false
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit: 0
+
+- name: Student whose parent meets the filing exception keeps the credit
+  # A person whose parent doesn't have to file, and files only to get back
+  # withheld tax, isn't the parent's qualifying child (IRS Publication 596).
+  period: 2025
+  input:
+    state_code: WA
+    age: 22
+    is_full_time_student: true
+    employment_income: 5_700
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SINGLE
+    claimed_as_dependent_on_another_return: true
+    lives_with_claiming_taxpayer: true
+    dependent_claimant_filing_exception: true
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    head_or_spouse_is_qualifying_child_of_another_taxpayer: false
+    wa_working_families_tax_credit: 660
+
+- name: Another taxpayer's qualifying relative keeps the credit with their own child
+  # At 30 and not disabled, the filer fails the qualifying-child age test of
+  # IRC 152(c)(3), so only the childless dependency rule could bar them, and
+  # it doesn't apply to a filer with a qualifying child.
+  period: 2025
+  input:
+    state_code: WA
+    age: 30
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SINGLE
+    claimed_as_dependent_on_another_return: true
+    lives_with_claiming_taxpayer: true
+    dependent_claimant_filing_exception: false
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    head_or_spouse_is_qualifying_child_of_another_taxpayer: false
+    wa_working_families_tax_credit: 660
+
+- name: Parent's qualifying child doesn't qualify through the wider age range either
+  period: 2028
+  input:
+    state_code: WA
+    age: 22
+    is_full_time_student: true
+    employment_income: 5_700
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SINGLE
+    claimed_as_dependent_on_another_return: true
+    lives_with_claiming_taxpayer: true
+    dependent_claimant_filing_exception: false
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
+  output:
+    wa_working_families_tax_credit_age_expansion_eligible: false
+    wa_working_families_tax_credit: 0
