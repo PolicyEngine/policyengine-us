@@ -15,6 +15,17 @@ def eitc_filing_requirement_met(tax_unit, period):
     return is_required | files_voluntarily | would_file_for_credits
 
 
+def has_eitc_qualifying_child(tax_unit, period):
+    """Check IRC 32(c)(3)(A) before the identification test in 32(c)(3)(D).
+
+    A positive count supplied directly also establishes a qualifying child.
+    A zero count can mean that every qualifying child lacks identification.
+    """
+    return (tax_unit("eitc_child_count", period) > 0) | tax_unit.any(
+        tax_unit.members("is_eitc_qualifying_child", period)
+    )
+
+
 def eitc_section_911_eligible(tax_unit, period):
     """26 U.S.C. 32(c)(1)(C): no EITC for anyone claiming section 911 benefits.
 
