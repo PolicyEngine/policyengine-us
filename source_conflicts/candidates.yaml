@@ -4621,6 +4621,39 @@ candidates:
     changes. MT 79 extended Section 1630 to the spouse of a pregnant woman with no dependent children in
     February 2025. The general exclusion would otherwise leave the rule with no effect for the couple in
     ga_tanf_deemed_income.yaml Case 6.
+- id: us-ga:tanf-unborn-child-of-ssi-recipient
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: Does SSI receipt alone exclude the unborn child of a pregnant person who is not the head
+    of the Georgia TANF household?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1205, Ineligible Individuals and Individuals Receiving
+      Public Assistance Other than TANF
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1205/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1392, waiver eligibility
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1392/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1740, AU Member Becomes SSI-Eligible, Step 3
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1740/
+  readings:
+    include: Sections 1205 and 1392 distinguish SSI recipients from ineligible individuals. The February
+      2025 exclusion of an unborn child applies when the pregnant person has a separate reason for ineligibility.
+    exclude: Section 1740 calls a member who starts receiving SSI ineligible. Extending that term to Section
+      1205 would also remove the unborn child when the recipient does not head the household.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/assistance_unit/ga_tanf_unborn_children_in_unit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12333
+  state: unreviewed
+  note: The model follows the membership categories in Section 1205. Section 1740 addresses removal of
+    the SSI recipient and does not address the unborn child. Case 5 in ga_tanf_unborn_children_in_unit.yaml
+    compares SSI alone with SSI and a separate citizenship exclusion.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:

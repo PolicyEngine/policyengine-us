@@ -98,3 +98,44 @@
   output:
     # House Bill 129 took effect for TANF on July 1, 2023.
     ga_tanf_unborn_children_in_unit: 0
+
+- name: Case 5, SSI alone leaves a pregnant dependent's unborn child in the unit from February 2025.
+  period: 2025
+  input:
+    people:
+      person1: {age: 40, tax_unit_role_input: HEAD}
+      person2:
+        age: 17
+        is_pregnant: true
+        tax_unit_role_input: DEPENDENT
+        receives_ssi: {2025-01: true, 2025-02: true}
+      person3: {age: 10, tax_unit_role_input: DEPENDENT}
+      person4: {age: 40, tax_unit_role_input: HEAD}
+      person5:
+        age: 17
+        is_pregnant: true
+        tax_unit_role_input: DEPENDENT
+        receives_ssi: {2025-01: true, 2025-02: true}
+        immigration_status: UNDOCUMENTED
+      person6: {age: 10, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: &first_family {members: [person1, person2, person3]}
+      tax_unit2: &second_family {members: [person4, person5, person6]}
+    spm_units:
+      spm_unit1: *first_family
+      spm_unit2: *second_family
+    households:
+      household1: {<<: *first_family, state_code: GA}
+      household2: {<<: *second_family, state_code: GA}
+  output:
+    # Both pregnant dependents receive SSI. Only the second also fails Section 1310.
+    ga_tanf_is_assistance_unit_member:
+      2025-02: [true, false, true, true, false, true]
+    ga_tanf_unborn_children_in_unit:
+      2025-01: [1, 1]
+      2025-02: [1, 0]
+    ga_tanf_assistance_unit_size:
+      2025-02: [3, 2]
+    ga_tanf:
+      2025-01: [280, 280]
+      2025-02: [280, 235]
