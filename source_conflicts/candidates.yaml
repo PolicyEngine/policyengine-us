@@ -19942,9 +19942,9 @@ candidates:
   - kind: statute
     citation: Va. Code 58.1-322.03(2)(a); IRC 151(d)(2)
     url: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/
-  - kind: guidance
-    citation: Virginia Tax web page
-    url: null
+  - kind: instructions
+    citation: 2026 Form 760 instructions, PDF pages 15-16 (Dependent on another's return; Exemptions)
+    url: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf#page=15
   readings:
     statute: The federal exemption link denies the filer's own exemption when they can be claimed.
     other: Each filer receives one personal exemption.
@@ -19961,7 +19961,9 @@ candidates:
   note: 'PE-US follows the statutory federal link: a filer who can be claimed gets no personal exemption, and dependents
     get none when either filer is claimable and does not meet the claimant filing exception (va_personal_exemption_person.py,
     head_or_spouse_is_dependent_elsewhere_without_filing_exception.py, is_dependent_elsewhere_without_filing_exception.py).
-    Ruled in October 2026 to follow the statutory federal link; obtain the dated agency guidance and missing URL.'
+    Ruled in October 2026 to follow the statutory federal link. The 2026 instructions say only that a claimable
+    filer''s "standard deduction may be limited" (PDF page 15) and multiply the exemptions in the "You," "Spouse" and
+    "Dependents" boxes by $930 (PDF page 16).'
 - id: us-va:dependent-credit-bar-claimable-versus-claimed
   program: income-tax
   years:
@@ -20039,6 +20041,37 @@ candidates:
   note: 'Ruled 2026-11-13 by the project lead; the ruling record is https://github.com/PolicyEngine/policyengine-us/pull/10760#issuecomment-6863979262. Follow manual J.3.a and plan 3.3,
     the current filing (22VAC40-680-63 dates from 2003): PE-US excludes a subsidized household only when its cooling is
     in the rent, and va_eap_cooling_eligible.yaml Case 14 pins the reading.'
+- id: us-va:lic-poverty-boundary-equal
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does family Virginia adjusted gross income exactly equal to the poverty guideline qualify for the Credit
+    for Low-Income Individuals?
+  sources:
+  - kind: statute
+    citation: Va. Code 58.1-339.8(B)(1)
+    url: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-339.8/
+  - kind: instructions
+    citation: 2026 Form 760 instructions, Line 11 (PDF page 32)
+    url: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf#page=32
+  - kind: guidance
+    citation: Virginia Tax, Credit for Low-Income Individuals web page (2026 table)
+    url: https://www.tax.virginia.gov/low-income-individuals-credit
+  readings:
+    statute: The credit is allowed when family VAGI "does not exceed 100 percent of the poverty guideline amount";
+      the 2026 instructions agree (Line 11, "equal to or less than the federal poverty amount for your family size").
+    other: The web page says family VAGI "must be less than" the 2026 guideline amount ($15,960 for one exemption).
+  example: With one exemption and family VAGI of $15,960, the statute and the instructions give a $300 credit (before
+    the limit to tax liability); the web page gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/tax/income/credits/low_income_credit/va_low_income_tax_credit_agi_eligible.py
+    prs: []
+  state: unreviewed
+  note: PE-US follows the statute and the 2026 instructions; va_low_income_tax_credit_agi_eligible.py tests family_agi
+    <= fpg, so a family exactly at the guideline qualifies.
 - id: us-va:snap-child-support-exclusion
   program: snap
   years:
