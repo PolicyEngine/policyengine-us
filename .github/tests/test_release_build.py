@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import tarfile
 import tempfile
 import tomllib
 import unittest
@@ -174,6 +175,13 @@ class ReceiptTests(unittest.TestCase):
         (self.root / "dist").mkdir()
         self.wheel = self.root / "dist" / "policyengine_us-1.0.0-py3-none-any.whl"
         self.write_wheel()
+        self.sdist = self.root / "dist" / "policyengine_us-1.0.0.tar.gz"
+        self.write_sdist()
+
+    def write_sdist(self, extra=()):
+        with tarfile.open(self.sdist, "w:gz") as sdist:
+            for name in ("policyengine_us/parameter.yaml", *extra):
+                sdist.addfile(tarfile.TarInfo(f"policyengine_us-1.0.0/{name}"))
 
     def write_wheel(
         self,
@@ -251,6 +259,25 @@ class ReceiptTests(unittest.TestCase):
                     hatchling_version="1.32.0",
                     expected_files=self.expected_files,
                 )
+
+    def test_source_archive_leaves_out_tests_docs_and_source_conflicts(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+        self.assertEqual(
+            project["tool"]["hatch"]["build"]["targets"]["sdist"]["exclude"],
+            [f"/{folder}" for folder in release_build.SDIST_LEAVES_OUT],
+        )
+        for folder in release_build.SDIST_LEAVES_OUT:
+            with self.subTest(folder=folder):
+                self.write_sdist(extra=(f"{folder}/file.md",))
+                with self.assertRaisesRegex(ValueError, f"leave out {folder}$"):
+                    release_build.write_build_receipt(self.root)
+        self.write_sdist(extra=("docs.md", "policyengine_us/tests.py"))
+        release_build.check_sdist(self.sdist)
+
+    def test_missing_source_archive_is_rejected(self):
+        self.sdist.unlink()
+        with self.assertRaisesRegex(ValueError, "one freshly built source archive"):
+            release_build.write_build_receipt(self.root)
 
     def test_test_suite_in_wheel_is_rejected(self):
         self.write_wheel(extra=("policyengine_us/tests/policy/case.yaml",))

@@ -61,6 +61,15 @@ dev = [
 packages = ["policyengine_us"]
 exclude = ["policyengine_us/tests"]
 
+# Keep in step with SDIST_LEAVES_OUT in .github/release_build.py.
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/docs",
+    "/docs-quarto",
+    "/policyengine_us/tests",
+    "/source_conflicts",
+]
+
 
 [tool.towncrier]
 package = "policyengine_us"
