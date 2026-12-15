@@ -603,6 +603,28 @@ jobs:
           path: |
             simulation-spm.xml
             simulation-spm-resources.txt
+  Cadence:
+    # PyPI limits the project's storage, so uploads are at least six hours
+    # apart. A re-run always publishes. See .github/release_cadence.py.
+    name: Check PyPI release spacing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: |
+      (github.repository == 'PolicyEngine/policyengine-us')
+      && (github.event.head_commit.message == 'Update PolicyEngine US')
+    # Wait for the tests, so this reads PyPI just before the upload.
+    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM]
+    outputs:
+      publish: ${{ steps.spacing.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Compare with PyPI's newest version
+        id: spacing
+        run: python .github/release_cadence.py
   Publish:
     runs-on: ubuntu-24.04
     # Oct 6-8: 25 runs, max 1.3 min.
@@ -610,7 +632,8 @@ jobs:
     if: |
       (github.repository == 'PolicyEngine/policyengine-us')
       && (github.event.head_commit.message == 'Update PolicyEngine US')
-    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM]
+      && (needs.Cadence.outputs.publish == 'true')
+    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM, Cadence]
     # PyPI trusted publishing: PyPI accepts uploads only from this workflow in
     # the pypi environment, which is limited to main. No stored PyPI token.
     environment: pypi

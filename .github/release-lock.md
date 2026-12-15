@@ -113,3 +113,21 @@ resolution must still fail the full PR and publication gates, and passing guard
 tests clears no other release prerequisite. Do not use local wheel links or edit
 lock fields to manufacture a passing lock; the automatic root-version refresh is
 not a general dependency update command.
+
+## Publishing to PyPI
+
+PyPI limits the project's total storage, and each upload adds about 28 MB. A
+release run on main still bumps the version, updates the changelog and runs every
+test. It uploads its version only when PyPI's newest version is at least six
+hours old (`.github/release_cadence.py`). The next upload includes the changes
+that skipped versions made, so a version in `CHANGELOG.md` might not be on PyPI.
+Pin a version that PyPI lists.
+
+- **To publish now:** open Actions, choose "Publish latest version" and run it on
+  main. It publishes the newest version whose tests have passed.
+- **After a quiet period:** the same workflow runs every two hours and publishes
+  that version once it's due.
+- **After a failed upload:** re-run the failed job. Any re-run of a release
+  publishes, whatever the spacing.
+
+Maintenance branches keep their own workflow and aren't spaced out.
