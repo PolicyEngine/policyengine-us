@@ -21,14 +21,8 @@ class shares_childcare_bill(Variable):
         age_limit = parameters(period).gov.hhs.ccdf.older_child_age_limit
         is_child = person("is_child", period)
         unit_has_child = person.spm_unit.any(is_child)
-        # States test the federal condition with different inputs: Georgia and
-        # most others read is_disabled, and New Mexico and West Virginia read
-        # has_developmental_delay.
-        needs_care = (
-            person("is_disabled", period)
-            | person("is_incapable_of_self_care", period)
-            | person("has_developmental_delay", period)
+        older_child = (person("age", period) < age_limit) & (
+            person("is_child_or_incapacitated", period)
             | person("is_under_court_supervision", period)
         )
-        older_child = needs_care & (person("age", period) < age_limit)
         return where(unit_has_child, is_child, older_child)

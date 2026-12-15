@@ -25,9 +25,16 @@ class hud_adjusted_income(Variable):
         # childcare cannot exceed the employment income included in annual
         # income.
         earned_income = spm_unit("hud_countable_earned_income", period)
-        childcare_ded = min_(
-            spm_unit("childcare_expenses", period), max_(earned_income, 0)
+        # 24 CFR 5.603 limits child care expenses to children under 13, so a
+        # bill for an 18-year-old does not count.
+        person = spm_unit.members
+        pays_for_adult = spm_unit.any(
+            person("shares_childcare_bill", period) & ~person("is_child", period)
         )
+        childcare_expenses = where(
+            pays_for_adult, 0, spm_unit("childcare_expenses", period)
+        )
+        childcare_ded = min_(childcare_expenses, max_(earned_income, 0))
         # Medical and disability assistance expenses per 24 CFR 5.611(a)(3):
         # the sum of unreimbursed medical expenses (elderly or disabled
         # families only) and attendant care expenses for disabled members

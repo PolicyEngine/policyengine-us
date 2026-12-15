@@ -73,6 +73,11 @@ class snap_dependent_care_deduction(Variable):
                 other_subsidies = (annual - tn_annual) / MONTHS_IN_YEAR
                 paid = max_(gross - other_subsidies - tn_annual * tn_month_share, 0)
                 childcare = where(in_tennessee, paid, childcare)
-        expenses = childcare + spm_unit("care_expenses", period)
+        # An 18-year-old under court supervision who can care for themselves
+        # is neither.
+        covered_share = spm_unit(
+            "dependent_care_share_of_childcare_bill", period.this_year
+        )
+        expenses = childcare * covered_share + spm_unit("care_expenses", period)
         share = spm_unit("snap_expense_counted_share", period)
         return expenses * share

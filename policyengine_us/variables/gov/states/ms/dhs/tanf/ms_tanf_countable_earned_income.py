@@ -27,7 +27,10 @@ class ms_tanf_countable_earned_income(Variable):
         # individual who pays it. PolicyEngine does not record which earner
         # pays, so the unit's care costs come off the unit's earnings after
         # the per-earner $90.
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        covered_share = spm_unit(
+            "dependent_care_share_of_childcare_bill", period.this_year
+        )
+        childcare_expenses = spm_unit("childcare_expenses", period) * covered_share
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         dependent_care = childcare_expenses + adult_care_expenses
         return max_(earned_after_work_expense - dependent_care, 0)

@@ -18,7 +18,9 @@ class wv_works_countable_earned_income(Variable):
         after_disregard = gross_earned * (1 - p.earned_income_disregard.rate)
         # Step 3: Subtract Dependent Care Deduction (no maximum, per Section
         # 4.5.2.A.2, which covers dependent child or incapacitated adult care)
-        dependent_care = spm_unit("childcare_expenses", period) + add(
-            spm_unit, period, ["care_expenses"]
+        covered_share = spm_unit(
+            "dependent_care_share_of_childcare_bill", period.this_year
         )
+        childcare_expenses = spm_unit("childcare_expenses", period) * covered_share
+        dependent_care = childcare_expenses + add(spm_unit, period, ["care_expenses"])
         return max_(after_disregard - dependent_care, 0)

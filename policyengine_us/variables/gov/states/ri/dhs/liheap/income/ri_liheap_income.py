@@ -67,7 +67,9 @@ class ri_liheap_income(Variable):
         tanf = spm_unit("tanf", period)
         income = household_income + countable_interest + tanf
         deductions = add(spm_unit, period, p.deduction_sources)
-        childcare = spm_unit("childcare_expenses", period)
+        childcare = spm_unit("childcare_expenses", period) * spm_unit(
+            "dependent_care_share_of_childcare_bill", period
+        )
         subsidies = spm_unit("child_care_subsidies", period)
         childcare_deduction = where(subsidies == 0, childcare, 0)
         # Adult daycare/nursing-home attribution cannot be isolated reliably

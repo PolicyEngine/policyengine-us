@@ -28,7 +28,10 @@ class al_tanf_countable_earned_income(Variable):
         # Per r. 660-2-2-.30(2)(c), the cost (on an as-paid basis) of child
         # care or care for an incapacitated adult living in the same home
         # and receiving FA is deducted from earned income, with no cap.
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        covered_share = spm_unit(
+            "dependent_care_share_of_childcare_bill", period.this_year
+        )
+        childcare_expenses = spm_unit("childcare_expenses", period) * covered_share
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         return max_(
             gross_earned - work_expense - childcare_expenses - adult_care_expenses,

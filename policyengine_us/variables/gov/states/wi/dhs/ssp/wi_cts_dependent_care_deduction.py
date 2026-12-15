@@ -21,4 +21,9 @@ class wi_cts_dependent_care_deduction(Variable):
             p.care_young_limit,
             p.care_other_limit,
         )
-        return min_(max_(person("pre_subsidy_childcare_expenses", period), 0), limit)
+        # The Handbook covers "each incapacitated adult and each child".
+        uncovered = person("shares_childcare_bill", period.this_year) & ~person(
+            "is_child_or_incapacitated", period.this_year
+        )
+        charge = max_(person("pre_subsidy_childcare_expenses", period), 0)
+        return where(uncovered, 0, min_(charge, limit))

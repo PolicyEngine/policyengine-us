@@ -1,0 +1,197 @@
+"""Invariants for whose care an SPM unit's child care bill pays for.
+
+A unit supplies one bill. These properties hold for any unit, with the members'
+ages, needs and tax units drawn at random:
+
+1. Reference. Members under 18 share the bill equally. With none, the members
+   45 CFR 98.20(a)(1)(ii) lets a state cover share it equally: under 19, and
+   unable to care for themselves or under court supervision. The test writes that
+   rule from the regulation rather than from the formula.
+2. Nothing is lost or invented. Either the shares sum to the bill, or no one can
+   be in child care and they are all zero.
+3. The family pays the bill less the subsidy, whoever the bill pays for. A repeal
+   of the subsidy leaves the family with the whole bill.
+4. Units are independent: each result is the same alone and beside the others.
+5. Deductions for "a child or an incapacitated person" count all of a child's
+   bill and none of a bill for someone only under court supervision.
+6. In every state, a subsidy for an 18-year-old leaves no bill unexplained: a
+   family that has a bill and draws a subsidy shows the bill less the subsidy.
+"""
+
+import numpy as np
+import pytest
+
+from policyengine_us import Simulation
+from test_child_care_subsidy_needs_care import STATES
+
+hypothesis = pytest.importorskip("hypothesis")
+st = pytest.importorskip("hypothesis.strategies")
+given, settings = hypothesis.given, hypothesis.settings
+
+YEAR = 2026
+TOLERANCE = 0.01
+CANNOT_SELF_CARE = (
+    "is_disabled",
+    "is_incapable_of_self_care",
+    "has_developmental_delay",
+)
+NEEDS = (*CANNOT_SELF_CARE, "is_under_court_supervision")
+
+member = st.fixed_dictionaries(
+    {
+        "age": st.one_of(st.integers(0, 25), st.sampled_from([17, 18, 19])),
+        "needs": st.sets(st.sampled_from(NEEDS), max_size=2),
+        "own_tax_unit": st.booleans(),
+    }
+)
+family = st.fixed_dictionaries(
+    {
+        "members": st.lists(member, max_size=4),
+        "bill": st.integers(0, 30_000),
+        "subsidy": st.integers(0, 30_000),
+    }
+)
+
+
+def build(units, states=None, subsidies=True):
+    """One SPM unit per entry. Every input is set for every person and unit,
+    because Core fills an input that only some of them supply with zeros."""
+    people, tax_units, spm_units, families, marital_units, households = (
+        {} for _ in range(6)
+    )
+    for i, unit in enumerate(units):
+        members = [f"parent_{i}"]
+        tax_unit = [members[0]]
+        people[members[0]] = {
+            "age": {YEAR: 45},
+            "employment_income": {YEAR: 12_000},
+            "is_tax_unit_dependent": {YEAR: False},
+            "immigration_status": {YEAR: "CITIZEN"},
+            **{need: {YEAR: False} for need in NEEDS},
+        }
+        for j, person in enumerate(unit["members"]):
+            name = f"member_{i}_{j}"
+            people[name] = {
+                "age": {YEAR: person["age"]},
+                "employment_income": {YEAR: 0},
+                "is_tax_unit_dependent": {YEAR: not person["own_tax_unit"]},
+                "immigration_status": {YEAR: "CITIZEN"},
+                **{need: {YEAR: need in person["needs"]} for need in NEEDS},
+            }
+            members.append(name)
+            if person["own_tax_unit"]:
+                tax_units[f"own_{i}_{j}"] = {"members": [name]}
+            else:
+                tax_unit.append(name)
+        tax_units[f"tax_unit_{i}"] = {"members": tax_unit}
+        families[f"family_{i}"] = {"members": members}
+        for name in members:
+            marital_units[f"marital_{name}"] = {"members": [name]}
+        spm_units[f"spm_unit_{i}"] = {
+            "members": members,
+            "spm_unit_pre_subsidy_childcare_expenses": {YEAR: unit["bill"]},
+            "meets_ccdf_activity_test": {YEAR: True},
+        }
+        if subsidies:
+            spm_units[f"spm_unit_{i}"]["child_care_subsidies"] = {YEAR: unit["subsidy"]}
+        households[f"household_{i}"] = {
+            "members": members,
+            "state_code": {YEAR: states[i] if states else "TX"},
+        }
+    return {
+        "people": people,
+        "tax_units": tax_units,
+        "families": families,
+        "marital_units": marital_units,
+        "spm_units": spm_units,
+        "households": households,
+    }
+
+
+def reference_shares(unit):
+    """The bill each member other than the parent takes, from the regulation."""
+    members = unit["members"]
+    sharers = [person["age"] < 18 for person in members]
+    if not any(sharers):
+        sharers = [person["age"] < 19 and bool(person["needs"]) for person in members]
+    count = sum(sharers)
+    return [unit["bill"] / count if shares else 0 for shares in sharers]
+
+
+def per_unit(simulation, variable, units):
+    values = np.asarray(simulation.calculate(variable, YEAR), dtype=float)
+    start, result = 0, []
+    for unit in units:
+        size = 1 + len(unit["members"])
+        result.append(values[start : start + size])
+        start += size
+    return result
+
+
+@settings(max_examples=40, deadline=None)
+@given(st.lists(family, min_size=1, max_size=5))
+def test_the_bill_goes_to_the_members_it_pays_for(units):
+    simulation = Simulation(situation=build(units))
+    shares = per_unit(simulation, "pre_subsidy_childcare_expenses", units)
+    expenses = simulation.calculate("childcare_expenses", YEAR)
+    covered = simulation.calculate("dependent_care_share_of_childcare_bill", YEAR)
+    deduction = simulation.calculate("snap_dependent_care_deduction", f"{YEAR}-01")
+    counted = simulation.calculate("snap_expense_counted_share", f"{YEAR}-01")
+    for i, unit in enumerate(units):
+        reference = reference_shares(unit)
+        # 1. The parent, 45, takes nothing.
+        assert shares[i] == pytest.approx([0, *reference], abs=TOLERANCE)
+        # 2.
+        bill = sum(reference)
+        assert bill == pytest.approx(unit["bill"] if any(reference) else 0)
+        # 3.
+        paid = max(bill - unit["subsidy"], 0)
+        assert expenses[i] == pytest.approx(paid, abs=TOLERANCE)
+        # 5.
+        deductible = sum(
+            share
+            for share, person in zip(reference, unit["members"])
+            if person["age"] < 18 or person["needs"] & set(CANNOT_SELF_CARE)
+        )
+        if bill:
+            assert covered[i] == pytest.approx(deductible / bill, abs=1e-6)
+        assert deduction[i] == pytest.approx(
+            paid * (deductible / bill if bill else 1) * counted[i] / 12, abs=TOLERANCE
+        )
+
+
+@settings(max_examples=15, deadline=None)
+@given(st.lists(family, min_size=2, max_size=4))
+def test_a_family_gets_the_same_split_beside_others(units):
+    # 4.
+    together = Simulation(situation=build(units))
+    shares = per_unit(together, "pre_subsidy_childcare_expenses", units)
+    expenses = together.calculate("childcare_expenses", YEAR)
+    for i, unit in enumerate(units):
+        alone = Simulation(situation=build([unit]))
+        assert shares[i] == pytest.approx(
+            np.asarray(alone.calculate("pre_subsidy_childcare_expenses", YEAR)),
+            abs=TOLERANCE,
+        )
+        assert expenses[i] == pytest.approx(
+            alone.calculate("childcare_expenses", YEAR)[0], abs=TOLERANCE
+        )
+
+
+@settings(max_examples=8, deadline=None)
+@given(
+    needs=st.sets(st.sampled_from(NEEDS), min_size=1),
+    own_tax_unit=st.booleans(),
+    bill=st.integers(1, 30_000),
+)
+def test_every_state_shows_an_18_year_olds_bill(needs, own_tax_unit, bill):
+    # 6. Real programs pay the subsidy.
+    teen = {"age": 18, "needs": needs, "own_tax_unit": own_tax_unit}
+    units = [{"members": [teen], "bill": bill} for _ in STATES]
+    simulation = Simulation(situation=build(units, states=STATES, subsidies=False))
+    subsidies = simulation.calculate("child_care_subsidies", YEAR)
+    expenses = simulation.calculate("childcare_expenses", YEAR)
+    for i, state in enumerate(STATES):
+        assert expenses[i] == pytest.approx(
+            max(bill - subsidies[i], 0), abs=TOLERANCE
+        ), state
