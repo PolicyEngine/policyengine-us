@@ -70,7 +70,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # first qualifying under section 1619.
         protected_state = (is_covered & covered_classification) | (
             (classified == classifications.SECTION_209B)
-            & person("medicaid_eligible_before_section_1619", period)
+            & person("was_medicaid_eligible_before_section_1619", period)
         )
         protected = (section_1619a | section_1619b) & protected_state
         covered = (receives_ssi & ssi_medicaid_state) | protected

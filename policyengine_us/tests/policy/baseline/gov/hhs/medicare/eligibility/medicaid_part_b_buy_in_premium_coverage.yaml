@@ -182,7 +182,7 @@
     medicaid_ltss_has_section_1619b_ssi_status:
       2026-07: true
       2026-08: true
-    medicaid_eligible_before_section_1619: {2026-07: true, 2026-08: false}
+    was_medicaid_eligible_before_section_1619: {2026-07: true, 2026-08: false}
   output:
     medicaid_part_b_buy_in_premium_coverage: {2026-07: 202.90, 2026-08: 0}
 
@@ -219,6 +219,6 @@
     receives_ssi: true
     is_ssi_disabled_only_under_section_1619a: true
     is_209b_ssi_recipient_for_medicaid: false
-    medicaid_eligible_before_section_1619: {2026-07: true, 2026-08: false}
+    was_medicaid_eligible_before_section_1619: {2026-07: true, 2026-08: false}
   output:
     medicaid_part_b_buy_in_premium_coverage: {2026-07: 202.90, 2026-08: 0}
