@@ -26,7 +26,6 @@
         members: [parent, child]
         state_code: ME
   output:
-    me_eitc_child_count: 1
     # The reform's one-child maximum, $3,995, not the baseline $4,328.
     me_federal_eitc_without_ssn_requirement: 3_995
     me_eitc: 998.75

@@ -1,1 +1,1 @@
-Applied Maryland’s and Maine’s EITC identification waivers, preserved their remaining eligibility rules, and carried federal EITC reforms through to the state calculations.
+Applied Maryland’s and Maine’s EITC identification waivers, preserved their remaining eligibility rules, carried federal EITC reforms through to the state calculations, and paid Maine’s with-child rate to a parent whose only child has no taxpayer identification number.

@@ -32,7 +32,6 @@
         state_code: ME
   output:
     eitc: 0
-    me_eitc_child_count: 1
     # 34% x $10,000.
     me_federal_eitc_without_ssn_requirement: 3_400
     me_eitc: 850
@@ -58,7 +57,6 @@
         state_code: ME
   output:
     eitc: 3_400
-    me_eitc_child_count: 1
     me_eitc: 850
 
 - name: Citizen parent whose only child has an ITIN gets the with-child rate on the one-child amount
@@ -85,7 +83,6 @@
     # Federally the parent claims the childless credit (7.65% x $8,490).
     eitc: 649
     eitc_child_count: 0
-    me_eitc_child_count: 1
     me_federal_eitc_without_ssn_requirement: 3_400
     # 25% x $3,400 rather than 50% x $649.
     me_eitc: 850
@@ -119,6 +116,89 @@
     me_pro_forma_childless_eitc: 0
     me_federal_eitc_without_ssn_requirement: 3_400
     me_eitc: 850
+
+- name: A child with no taxpayer identification number adds nothing but sets the with-child rate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # The parent's federal credit is the zero-child $649. 5219-S(1-A) pays
+    # 50% only to a filer "who does not have a qualifying child": 25% x $649.
+    eitc: 649
+    me_federal_eitc_without_ssn_requirement: 649
+    me_eitc: 162.25
+
+- name: A parent aged 22 whose child has no number gets the with-child rate outside the childless group
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 22
+        employment_income: 10_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # The child lifts the federal age test (32(c)(1)(A)(i)) and keeps the
+    # parent out of the 18-24 group of 5219-S(6).
+    eitc: 649
+    me_childless_eitc_age_eligible: false
+    me_pro_forma_childless_eitc: 0
+    # $649 x 25%.
+    me_eitc: 162.25
+
+- name: In 2022, the first year of 5219-S(1-A), a parent whose child has no number gets 25%
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 8_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 5
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # The 2022 zero-child maximum.
+    eitc: 560
+    me_federal_eitc_without_ssn_requirement: 560
+    # $560 x 25%.
+    me_eitc: 140
 
 - name: Childless ITIN filer aged 30 gets 50% of the childless federal amount
   period: 2025
@@ -228,7 +308,6 @@
         state_code: ME
   output:
     eitc: 0
-    me_eitc_child_count: 1
     me_eitc: 850
 
 - name: In 2020, before subsection 7, an ITIN family gets no Maine EITC
@@ -253,7 +332,6 @@
         members: [parent, child]
         state_code: ME
   output:
-    me_eitc_child_count: 0
     me_federal_eitc_without_ssn_requirement: 0
     me_eitc: 0
 
@@ -348,7 +426,6 @@
         state_code: ME
   output:
     # 32(c)(1)(C) bars the credit; subsection 7 changes only the number.
-    me_eitc_child_count: 1
     me_federal_eitc_without_ssn_requirement: 0
     me_eitc: 0
 
@@ -619,7 +696,6 @@
     # (32(m), 32(c)(3)(D)). The parent still has a qualifying child, so the
     # childless 18-24 cohort of 5219-S(6) doesn't cover them, and the federal
     # path pays nothing without a return.
-    me_eitc_child_count: 0
     me_federal_eitc_without_ssn_requirement: 0
     me_childless_eitc_age_eligible: false
     me_pro_forma_childless_eitc: 0
@@ -651,7 +727,6 @@
     # the refundable federal EITC of 7.65% x $5,000 = $382.50.
     tax_unit_is_filer: true
     me_eitc_ssn_limitation_waived: true
-    me_eitc_child_count: 1
     # 34% x $5,000; 25% of it.
     me_federal_eitc_without_ssn_requirement: 1_700
     me_pro_forma_childless_eitc: 0
@@ -814,5 +889,5 @@
     eitc: 0
     # The zero-child $649, not the one-child $3,400.
     me_federal_eitc_without_ssn_requirement: 649
-    # $649 x 50%.
-    me_eitc: 324.50
+    # $649 x 25%: the filer still has a qualifying child.
+    me_eitc: 162.25

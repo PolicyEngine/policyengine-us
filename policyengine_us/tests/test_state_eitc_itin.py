@@ -52,7 +52,6 @@ TAX_UNIT_OUTPUTS = [
     "md_qualifies_for_unmarried_childless_eitc",
     "md_eitc",
     "md_local_eitc",
-    "me_eitc_child_count",
     "me_federal_eitc_without_ssn_requirement",
     "me_pro_forma_childless_eitc",
     "me_eitc",
@@ -220,6 +219,16 @@ def accepted_ids(h, year, files):
     return {"SSN"}
 
 
+def maine_rates(year):
+    """36 M.R.S. 5219-S(1) and (1-A): the rates with and without a child."""
+    if year >= 2022:
+        return 0.25, 0.50
+    if year == 2021:
+        return 0.20, 0.20
+    # 2020. Core extends these rates to earlier years.
+    return 0.12, 0.25
+
+
 def pro_forma_eligible(h, year, files):
     """The pro formas' eligibility, from the household's description.
 
@@ -342,26 +351,13 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     # The credits exist only in their own state.
     for v in MD_CREDITS:
         assert (r[v][~md] == 0).all(), v
-    for v in ME_CREDITS + ["me_eitc_child_count"]:
+    for v in ME_CREDITS:
         assert (r[v][~me] == 0).all(), v
 
     # Every path still requires a taxpayer identification number for the
     # filer and spouse (32(c)(1)(E)); only its kind is waived.
     for v in MD_CREDITS + ME_CREDITS:
         assert (r[v][filer_without_tin] == 0).all(), v
-
-    # Maine's child count: the waiver counts qualifying children with any TIN.
-    expected = np.array(
-        [
-            sum(c in accepted_ids(h, year, f) for c in h["child_ids"])
-            for h, f in zip(households, files)
-        ]
-    )
-    np.testing.assert_array_equal(r["me_eitc_child_count"][me], expected[me])
-    np.testing.assert_array_equal(
-        r["me_eitc_child_count"][me], reference["eitc_child_count"][me]
-    )
-    assert (r["me_eitc_child_count"][me] >= r["eitc_child_count"][me]).all()
 
     # Who is childless doesn't depend on identification: a child with no
     # number the credit accepts still makes the filer a parent
@@ -370,6 +366,19 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     parent = np.array([bool(h["child_ids"]) for h in households])
     assert not r["md_qualifies_for_unmarried_childless_eitc"][parent].any()
     assert not r["me_childless_eitc_age_eligible"][parent].any()
+    # Maine's rate follows the same test (5219-S(1) and (1-A)).
+    with_child, without_child = maine_rates(year)
+    np.testing.assert_allclose(
+        r["me_eitc"][me],
+        (
+            np.where(parent, with_child, without_child)
+            * np.maximum(
+                r["me_federal_eitc_without_ssn_requirement"],
+                r["me_pro_forma_childless_eitc"],
+            )
+        )[me],
+        atol=tol,
+    )
 
     # The 32(m)-free credit is the federal credit when no one needs the
     # waiver (a differential check of the branch against the federal
