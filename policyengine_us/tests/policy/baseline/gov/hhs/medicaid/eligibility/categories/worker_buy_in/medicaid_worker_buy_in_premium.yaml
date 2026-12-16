@@ -784,7 +784,7 @@
 
 - name: North Carolina includes both statutory thresholds and caps a full premium at exactly 450 percent.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     state_code: NC
     age: 40
@@ -798,11 +798,99 @@
       2026-08: 5985
       2026-09: 5985.01
   output:
-    # Federal limit at exactly 450 percent is 7.5 percent of $5,985.
+    # A level $448.88 monthly quote would exceed the annual cap by six cents.
     medicaid_worker_buy_in_premium:
       2026-04: 0
       2026-05: 196
       2026-06: 196
       2026-07: 352
-      2026-08: 448.875
+      2026-08: 448.87
       2026-09: 875
+
+- name: North Carolina compares the unrounded March poverty line and limits the first monthly charge.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 65_000
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_countable_income:
+      2026-01: 2_608.33
+      2026-02: 2_608.34
+      2026-03: 2_609
+      2026-04: 2_609
+  output:
+    # Twice $15,650 is $31,300 a year. $2,608.33 falls four cents short.
+    # The largest level monthly payments under the 7.5% limit are below $196.
+    medicaid_worker_buy_in_premium:
+      2026-01: 0
+      2026-02: 195.62
+      2026-03: 195.67
+      2026-04: 0
+
+- name: North Carolina tests the indexed federal full premium threshold against each worker's annual AGI.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 38
+        employment_income: 145_237
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_countable_income: {2026-10: 5_985}
+      person2:
+        age: 36
+        employment_income: 145_238
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_countable_income: {2026-10: 5_985}
+    households:
+      first: {members: [person1], state_code: NC}
+      second: {members: [person2], state_code: NC}
+    tax_units:
+      first: {members: [person1]}
+      second: {members: [person2]}
+    families:
+      first: {members: [person1]}
+      second: {members: [person2]}
+    marital_units:
+      first: {members: [person1]}
+      second: {members: [person2]}
+  output:
+    # 42 USC 1396o(g)(2) and 415(i)(2)(A)(ii) index $75,000 to $145,237.40.
+    medicaid_adjusted_gross_income_person: [145_237, 145_238]
+    medicaid_worker_buy_in_premium: {2026-10: [448.87, 875]}
+
+- name: North Carolina uses the couple table and excludes the spouse's AGI from the mandatory full rate.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 42
+        is_tax_unit_head: true
+        employment_income: 80_000
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_countable_income:
+          2026-03: 3_525
+          2026-04: 3_607
+          2026-05: 8_115
+          2026-06: 8_115.01
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 76_000
+    households:
+      home: {members: [person1, person2], state_code: NC}
+    tax_units:
+      unit: {members: [person1, person2]}
+    families:
+      family: {members: [person1, person2]}
+    marital_units:
+      couple: {members: [person1, person2]}
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-03: [264.37, 0]
+      2026-04: [265, 0]
+      2026-05: [608.62, 0]
+      2026-06: [875, 0]

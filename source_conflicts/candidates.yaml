@@ -31659,27 +31659,40 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does the household income disregard extend to families?
+  question: Which indexed household deduction applies to family medical expenses?
   sources:
   - kind: plan
-    citation: 'Montana SPA 22-0002, household disregard #page 15,19,25,31'
-    url: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=15
-  - kind: manual
-    citation: Montana Family Medicaid Manual, CMA 002
-    url: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.pdf#page=1
+    citation: 'Montana SPA 22-0002, approval and household disregard #page 3,15,19,25,31'
+    url: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=3
   - kind: regulation
     citation: ARM 37.82.1107(3), cost share and medical expense incurment
     url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.82.1107
   - kind: manual
+    citation: Montana CMA 602-1, shared family and disability deduction effective July 2016
+    url: https://dphhs.mt.gov/assets/hcsd/mamanual/CMA602-1July012026.pdf#page=3
+  - kind: manual
+    citation: Montana ABD 901-1, 2024 deduction example
+    url: https://dphhs.mt.gov/assets/hcsd/mamanual/ABD901.17.2024.pdf#page=2
+  - kind: manual
+    citation: Montana CMA 002, January 2025
+    url: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.1.25.pdf#page=1
+  - kind: manual
+    citation: Montana CMA 002, January 2026
+    url: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.pdf#page=1
+  - kind: manual
     citation: 'Montana CMA 602-1, gross limits and deductions #page 2-3'
     url: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA602.1.pdf#page=2
+  - kind: guidance
+    citation: Social Security cost-of-living adjustments
+    url: https://www.ssa.gov/OACT/COLA/colaseries.html
   readings:
-    statute: ARM 37.82.1107(3)(b) applies the indexed living allowance to the family medical expense obligation.
-      The plan specifies the same allowance for pregnant applicants, children and the aged, blind and disabled
-      groups.
-    other: CMA 002 and 602-1 print the current $391 amount under the aged, blind and disabled heading only.
-  example: With $1,016 countable income and a $525 standard, medical expenses of $100 meet the obligation.
-    A cash-only payment requires $491.
+    statute: ARM 37.82.1107(3)(b) covers families. The approved plan gives pregnant applicants, children
+      and the aged, blind and disabled groups the same $269 household deduction in 2022, indexed beginning
+      in 2023. Applying the four SSA percentages to $269 alone yields about $318 in 2026.
+    other: CMA 602-1 explicitly grouped families with the aged, blind and disabled in 2016. Recent manuals
+      show $371 in 2024, $380 in 2025 and $391 in 2026 under the aged, blind and disabled heading.
+  example: For three people with $1,050 of monthly countable income, $1,050 minus $658 minus $391 leaves
+    $1 in required medical bills. The cash-only payment under paragraph (3)(a) is $392.
   pe_us:
     follows: gap-fill
     code:
@@ -31689,9 +31702,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
   state: ruled
-  note: Use the common plan allowance once for medical expenses. Paragraph (3)(a) defines a separate cash amount.
-    The indexed family amount uses the published 2026 figure for the same allowance. The agency does not label
-    this amount separately for families.
+  note: Use the current agency amount once for family medical expenses. The 2.5% and 2.8% COLAs reproduce
+    the last two increases to the nearest dollar. The earlier divergence from simple compounding and a
+    separate 2026 family figure could not be verified. Keep the cash calculation separate.
 - id: us-ri:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31814,14 +31827,17 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: How are exact HCWD premium boundaries administered?
+  question: How do the HCWD premium boundaries and the two federal income tests interact?
   sources:
   - kind: statute
-    citation: North Carolina G.S. 108A-66.1
+    citation: North Carolina G.S. 108A-66.1(d)
     url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-66.1.html
   - kind: manual
-    citation: North Carolina Medicaid Manual MA-2180, HCWD premium schedule
-    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=9
+    citation: 'North Carolina MA-2180, monthly net income and premium schedule #page 6,9-10'
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=6
+  - kind: manual
+    citation: North Carolina MA-2180, prior premium schedule through March 2026
+    url: https://policies.ncdhhs.gov/wp-content/uploads/ma-2180-3.pdf#page=9
   - kind: regulation
     citation: 42 CFR 447.55(b)(3)
     url: https://www.law.cornell.edu/cfr/text/42/447.55#b_3
@@ -31829,15 +31845,22 @@ candidates:
     citation: 'North Carolina State Plan Attachment 2.6-A, pages 12d, 12h, 12n-12o #page 277,281,287-288'
     url: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=277
   - kind: statute
-    citation: 42 USC 1396o(g)(1)
+    citation: 42 USC 1396o(g)(1)-(2), annual premium limits and full premium requirement
     url: https://www.law.cornell.edu/uscode/text/42/1396o#g
+  - kind: statute
+    citation: 42 USC 415(i)(2)(A)(ii), annual adjustment and dime rounding
+    url: https://www.law.cornell.edu/uscode/text/42/415#i_2_A_ii
+  - kind: guidance
+    citation: 'CMS Ticket to Work guidance, premiums and state subsidies #page 11-12'
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/smd082900.pdf#page=11
   readings:
-    statute: G.S. 108A-66.1(d) includes 200 and 450 percent. The full premium is subject to 42 CFR 447.55(b)(3)(i)
-      through 450 percent of annual income relative to poverty.
-    other: MA-2180 and plan page 12o extend the lower tier through each endpoint. Plan pages 12d and 12h expressly
-      include 450 percent in the full-premium rule.
-  example: In October, $2,660 starts the single premium at $196. At $5,985 the projected monthly federal cap
-    is $448.875. Above that boundary the full quote is $875.
+    statute: G.S. 108A-66.1(d) includes 200% and 450%. Plan page 12n caps premiums below 450% and
+      federal law includes 450% in the 7.5% annual limit. Section 1916(g)(2) separately requires the
+      full premium for individual annual AGI above the indexed amount, subject to state-only subsidies.
+    other: MA-2180 and plan page 12o extend the lower band through each endpoint. Plan pages 12d and
+      12h include 450% in the full premium rule. Page 12n prints the original $75,000 base.
+  example: In October, $2,660 starts the single premium at $196. At $5,985 the annual cap is $5,386.50,
+    allowing equal monthly payments of $448.87. With individual AGI over $145,237.40 the full $875 applies.
   pe_us:
     follows: statute
     code:
@@ -31846,9 +31869,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12601
   state: ruled
-  note: Use the first positive agency rate at the statutory entry point and the full charge capped under federal
-    law at the upper point. Use current monthly countable income projected for the year. A verified agency
-    quote can reflect nonuniform annual income.
+  note: Retain the monthly agency bands between the statutory endpoints. Project current countable
+    income over a year and round the level monthly cap down to cents. Apply the separate indexed AGI
+    test to the worker alone. Supply a verified premium for irregular budgets or state subsidies.
 - id: us-pa:medicaid-worker-financial-rules
   program: medicaid
   years:

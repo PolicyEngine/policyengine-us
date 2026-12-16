@@ -2,6 +2,10 @@
 
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR
+from policyengine_us.tools.social_security.cola import (
+    apply_colas,
+    read_parameter_events,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
     schedules,
     poverty,
@@ -78,6 +82,42 @@ def masshealth(person, period, p, ratio):
     return np.where(
         ratio > p.premium_floor_fpl, charge * np.where(reduced, supplement, 1), 0
     )
+
+
+def north_carolina(person, year, parameters, p, income, line, pair, charge):
+    """Quote a level HCWD premium assuming the current net budget continues."""
+    # G.S. 108A-66.1(d) includes both endpoints. Do not round the poverty
+    # guideline before comparing it with the applicant's monthly income.
+    first = np.where(pair, p.premium_amounts_couple[1], p.premium_amounts[1])
+    full = np.where(pair, p.premium_amounts_couple[-1], p.premium_amounts[-1])
+    ceiling = line * p.full_premium_fpl
+    charge = np.where(
+        income >= line * p.premium_floor_fpl, np.maximum(charge, first), 0
+    )
+    charge = np.where(income >= ceiling, full, charge)
+
+    # Attachment 2.6-A, 12n caps the sliding scale below 450%. Section
+    # 1916(g)(1)(B) includes equality. Round the level quote down to cents
+    # so twelve payments cannot exceed the annual limit.
+    cents_per_dollar = 100
+    cap = (
+        np.floor(
+            np.round(income.astype(float) * p.premium_cap_rate * cents_per_dollar, 6)
+        )
+        / cents_per_dollar
+    )
+    charge = np.where(income <= ceiling, np.minimum(charge, cap), charge)
+
+    # Section 1916(g)(2) separately mandates the full charge based on the
+    # worker's own IRC 62 AGI. Section 215(i)(2)(A)(ii) indexes the cutoff.
+    cutoff = apply_colas(
+        p.full_premium_agi_base,
+        p.full_premium_agi_base_year,
+        str(year.first_month),
+        read_parameter_events(parameters, year.start.year),
+    )
+    agi = person("medicaid_adjusted_gross_income_person", year)
+    return np.where(agi > float(cutoff), full, charge)
 
 
 def quote(person, period, parameters, participants=None):
@@ -179,24 +219,9 @@ def quote(person, period, parameters, participants=None):
                     pair = spouse_value(active, spouse) > 0
                 charge = np.where(pair, two, charge)
             if code == "NC":
-                # G.S. 108A-66.1(d) sets inclusive endpoints. Keep the agency's
-                # intermediate bands. Project the current monthly budget for
-                # the annual federal limit at 42 CFR 447.55(b)(3)(i).
-                first = np.where(
-                    pair, p.premium_amounts_couple[1], p.premium_amounts[1]
+                charge = north_carolina(
+                    person, year, parameters, p, income, line, pair, charge
                 )
-                full = np.where(
-                    pair, p.premium_amounts_couple[-1], p.premium_amounts[-1]
-                )
-                floor = np.round(line * p.premium_floor_fpl, 2)
-                ceiling = np.round(line * p.full_premium_fpl, 2)
-                charge = np.where(income >= floor, np.maximum(charge, first), 0)
-                full_due = np.where(
-                    income <= ceiling,
-                    np.minimum(full, income * p.premium_cap_rate),
-                    full,
-                )
-                charge = np.where(income >= ceiling, full_due, charge)
             if code == "IN":
                 credit = insurance + np.where(pair, spouse_value(insurance, spouse), 0)
                 charge = np.maximum(charge - credit, 0)
