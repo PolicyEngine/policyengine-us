@@ -1,0 +1,1 @@
+Included qualifying 18-year-old full-time secondary students in Oregon TANF's child support disregard, restored the disregard for support reported by caretakers, and prevented negative support entries from reducing countable income.

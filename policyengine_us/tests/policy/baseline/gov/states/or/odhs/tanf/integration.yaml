@@ -316,12 +316,12 @@
     or_tanf_income_eligible: true
 
 - name: Child support integration - reduces countable income
-  # Scenario: Single parent receives child support payments through the state program
+  # The parent receives $50/month for each of the two children.
   # 3-person household payment standard: $506/month
   # Countable income limit = $616/month
   # Gross earned income: $600/month = $7,200/year
   # Child support received: $100/month = $1,200/year
-  # 2 minor children × $50/child = $100 child support disregard
+  # Disregard = min($100 recorded on the parent, 2 × $50, $200) = $100.
   # Countable income = $600 + $100 - $100 = $600
   # Earned income disregard: 50% × $600 = $300
   # Adjusted income = $600 - $300 = $300
