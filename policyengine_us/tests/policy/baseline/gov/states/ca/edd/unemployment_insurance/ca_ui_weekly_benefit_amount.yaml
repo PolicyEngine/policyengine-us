@@ -1,0 +1,133 @@
+# CUIC § 1280(c): statutory table followed by ceil(50% of high-quarter
+# wages / 13), capped at $450.
+# $899.99 is below the first table bracket, so no weekly benefit.
+- name: Below minimum high-quarter wages
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 899.99
+  output:
+    ca_ui_weekly_benefit_amount: 0
+
+# $900 enters the first bracket ($900–$948.99) with a benefit of $40.
+- name: Minimum weekly benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 900
+    ca_ui_base_period_wages: 1_125
+  output:
+    ca_ui_weekly_benefit_amount: 40
+
+# $948.99 is the inclusive upper boundary of the $40 bracket.
+- name: Top of the minimum weekly benefit bracket
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 948.99
+    ca_ui_base_period_wages: 1_200
+  output:
+    ca_ui_weekly_benefit_amount: 40
+
+# $949 is the lower boundary of the second bracket ($949–$974.99).
+- name: First weekly benefit increase
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 949
+    ca_ui_base_period_wages: 1_200
+  output:
+    ca_ui_weekly_benefit_amount: 41
+
+# $1,300 lies in the $1,287–$1,312.99 bracket, which pays $53.
+- name: Statutory table at the single-quarter eligibility minimum
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_300
+    ca_ui_base_period_wages: 1_300
+  output:
+    ca_ui_weekly_benefit_amount: 53
+
+# $1,832.99 is the last cent in the statutory table ($70).
+- name: Last wage in statutory table
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_832.99
+    ca_ui_base_period_wages: 1_832.99
+  output:
+    ca_ui_weekly_benefit_amount: 70
+
+# $1,833 × 0.5 / 13 ≈ $70.50, rounded up to $71.
+- name: First wage subject to replacement-rate formula
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 1_833
+    ca_ui_base_period_wages: 1_833
+  output:
+    ca_ui_weekly_benefit_amount: 71
+
+# $2,600 × 0.5 / 13 = $100 exactly. Do not round up to $101.
+- name: Whole-dollar weekly benefit unchanged
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 2_600
+    ca_ui_base_period_wages: 2_600
+  output:
+    ca_ui_weekly_benefit_amount: 100
+
+# $2,600.01 × 0.5 / 13 ≈ $100.00038, rounded up to $101.
+- name: Fractional weekly benefit rounded to next whole dollar
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 2_600.01
+    ca_ui_base_period_wages: 2_600.01
+  output:
+    ca_ui_weekly_benefit_amount: 101
+
+# EDD A Guide to Benefits and Employment Services (DE 1275A, PDF page 10).
+# https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1275a.pdf#page=10
+# $7,489.73 × 0.5 / 13 ≈ $288.07, rounded up to $289.
+# Base period: $2,122.34 + $6,212.75 + $1,974.55 + $7,489.73 = $17,799.37.
+- name: EDD example of highest-quarter earnings
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 7_489.73
+    ca_ui_base_period_wages: 17_799.37
+  output:
+    ca_ui_weekly_benefit_amount: 289
+
+# $11,674 × 0.5 / 13 = $449, one dollar below the maximum.
+- name: Just below the maximum weekly benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 11_674
+    ca_ui_base_period_wages: 11_674
+  output:
+    ca_ui_weekly_benefit_amount: 449
+
+# $11,674.01 × 0.5 / 13 ≈ $449.00038, rounded up to $450.
+- name: First wage with maximum weekly benefit
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 11_674.01
+    ca_ui_base_period_wages: 11_674.01
+  output:
+    ca_ui_weekly_benefit_amount: 450
+
+# $26,000 × 0.5 / 13 = $1,000, capped at $450.
+- name: Maximum weekly benefit cap
+  period: 2026
+  input:
+    state_code: CA
+    ca_ui_high_quarter_wages: 26_000
+    ca_ui_base_period_wages: 26_000
+  output:
+    ca_ui_weekly_benefit_amount: 450
