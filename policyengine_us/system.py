@@ -48,6 +48,7 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from .tools.default_uprating import add_default_uprating
+from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
 from .tools.tob import TobCalculationMixin
 from .tools.social_security_inputs import (
@@ -3136,6 +3137,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         spm: dict | None = None,
     ):
         super().__init__(entities, reform=reform)
+        # Core has loaded only the model's own variables so far; the checks
+        # for a reformed variable compare against these classes.
+        record_model_variable_classes(self)
         self.spm_forecast_provider = create_spm_provider(spm)
         self.add_variables(*build_policyengine_variables())
         self.load_parameters(COUNTRY_DIR / "parameters")
