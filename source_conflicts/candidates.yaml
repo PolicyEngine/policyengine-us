@@ -31434,6 +31434,9 @@ candidates:
   - kind: manual
     citation: 'New York DOH Medicaid Reference Guide, Income, dependent care #page 113,118'
     url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=113
+  - kind: regulation
+    citation: 45 CFR 233.20(a)(11)(i)(D), part-time and partial-month care expenses
+    url: https://www.law.cornell.edu/cfr/text/45/233.20#a_11_i_D
   readings:
     statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the
       month, without a proration or alternate maximum.
@@ -31447,10 +31450,10 @@ candidates:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12596
-  state: open
-  note: Keep the operational caps provisionally. No independent part-month maximum or calculation was found.
-    Neither a percentage proration nor a one-cent reduction can be inferred from the regulation. Confirmation
-    is still needed for an expense exactly at the cap.
+  state: ruled
+  note: The federal AFDC rule allows the full caps unless the state establishes smaller limits. The New York
+    text gives no smaller amounts or proration. Use the DOH budget instructions for both schedules, including
+    exact costs at the maximum. The different wording in 18 NYCRR remains recorded.
 - id: us-ar:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31584,11 +31587,11 @@ candidates:
     citation: Louisiana approved plan LA-23-0002
     url: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=8
   - kind: manual
-    citation: Louisiana Medicaid Eligibility Manual, Z-300
+    citation: 'Louisiana Medicaid Eligibility Manual Z-300, urban and rural schedules #page 1-2'
     url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf#page=1
-  - kind: rulemaking
-    citation: Louisiana Register, historical urban MNIES and payment standards
-    url: https://www.doa.la.gov/media/5v3d1qlq/august.pdf#page=6
+  - kind: manual
+    citation: LDH H-1010.2, March 2024 instruction to use Z-300
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1000.pdf#page=1
   - kind: manual
     citation: LDH Medicaid eligibility manual H-1020
     url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1020m.pdf#page=1
@@ -31603,10 +31606,10 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_spenddown.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
-  state: open
-  note: Use Z-300 for operational estimates. Lafayette illustrates the difference. No controlling text was
-    found that reconciles the plan definition with the shorter parish list. Keep this question open for parishes
-    outside the list.
+  state: ruled
+  note: Use East Baton Rouge, Jefferson, Orleans and St. Bernard. In March 2024, after LA-23-0002, H-1010.2
+    explicitly directed workers to Z-300. Its second page assigns all remaining parishes to the rural table.
+    Keep the plan terminology discrepancy visible.
 - id: us-ma:medicaid-family-financial-rules
   program: medicaid
   years:
