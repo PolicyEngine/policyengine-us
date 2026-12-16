@@ -31665,6 +31665,57 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/GA.yaml
     prs: []
   state: open
+- id: us-id:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Is the worker premium above 250 percent subject to a fixed minimum?
+  sources:
+  - kind: statute
+    citation: Idaho Code 56-209n
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH2/SECT56-209n/
+  - kind: guidance
+    citation: Idaho Department of Health and Welfare, Medicaid Program Income Limits
+    url: https://healthandwelfare.idaho.gov/medicaid-program-income-limits
+  readings:
+    statute: Idaho Code 56-209n charges 7.5 percent of the excess.
+    other: Public estimates imply a $10 minimum and upper caps.
+  example: A $100 excess generates $7.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/ID.yaml
+    prs: []
+  state: open
+- id: us-nc:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: How are exact HCWD premium boundaries administered?
+  sources:
+  - kind: statute
+    citation: North Carolina G.S. 108A-66.1
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-66.1.html
+  - kind: manual
+    citation: North Carolina Medicaid Manual MA-2180, HCWD premium schedule
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=9
+  - kind: regulation
+    citation: 42 CFR 447.55(b)(3)
+    url: https://www.law.cornell.edu/cfr/text/42/447.55#b_3
+  readings:
+    statute: G.S. 108A-66.1 specifies inclusive 200 and 450 percent thresholds subject to the federal cap.
+    other: MA-2180 gives the operational dollars through each upper boundary. The model quotes the published bands
+      pending review.
+  example: For a single worker at exactly 450 percent in October the agency table gives $352. The full $875 would
+    exceed the federal cap.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/NC.yaml
+    prs: []
+  state: open
 - id: us-pa:medicaid-worker-financial-rules
   program: medicaid
   years:

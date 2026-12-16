@@ -39,6 +39,13 @@ resources:
     2026-01-01:
     - 32532
     - 32532
+annual_fee:
+  description: North Carolina sets the following annual fee for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities annual fee
+  values:
+    2026-01-01: 50
 improved_min_wage_multiplier:
   description: North Carolina sets the following improved min wage multiplier for working people with disabilities.
   metadata:
@@ -53,3 +60,71 @@ unearned_fpl:
     label: North Carolina Health Coverage for Workers with Disabilities unearned fpl
   values:
     2026-01-01: 1.5
+annual_fee_over_fpl:
+  description: North Carolina sets the following annual fee over fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: North Carolina Health Coverage for Workers with Disabilities annual fee over fpl
+  values:
+    2026-01-01: 1.5
+premium_floor_fpl:
+  description: North Carolina sets the following premium floor fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: North Carolina Health Coverage for Workers with Disabilities premium floor fpl
+  values:
+    2026-01-01: 2
+premium_thresholds:
+  description: North Carolina sets these premium thresholds in ascending order.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 2660
+    - 3325
+    - 3990
+    - 4655
+    - 5320
+    - 5985
+premium_amounts:
+  description: North Carolina sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 196
+    - 235
+    - 274
+    - 313
+    - 352
+    - 875
+premium_thresholds_couple:
+  description: North Carolina sets these premium thresholds in ascending order.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium thresholds couple
+  values:
+    2026-01-01:
+    - 3607
+    - 4509
+    - 5410
+    - 6311
+    - 7213
+    - 8115
+premium_amounts_couple:
+  description: North Carolina sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium amounts couple
+  values:
+    2026-01-01:
+    - 0
+    - 265
+    - 318
+    - 370
+    - 423
+    - 476
+    - 875

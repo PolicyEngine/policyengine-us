@@ -43,3 +43,28 @@ min_income_fpl:
     label: Nebraska Medicaid Insurance for Workers with Disabilities min income fpl
   values:
     2026-01-01: 1
+premium_thresholds:
+  description: Nebraska uses these thresholds in ascending premium bands.
+  metadata:
+    unit: /1
+    label: Nebraska Medicaid Insurance for Workers with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 2
+    - 2.1
+    - 2.2
+    - 2.3
+    - 2.4
+premium_rates:
+  description: Nebraska uses these rates in ascending premium bands.
+  metadata:
+    unit: /1
+    label: Nebraska Medicaid Insurance for Workers with Disabilities premium rates
+  values:
+    2026-01-01:
+    - 0
+    - 0.015
+    - 0.035
+    - 0.055
+    - 0.065
+    - 0.075

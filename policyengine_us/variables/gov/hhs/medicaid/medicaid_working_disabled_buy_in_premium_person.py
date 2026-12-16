@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_premium import (
+    quote as worker_quote,
+)
 
 
 class medicaid_working_disabled_buy_in_premium_person(Variable):
@@ -23,12 +26,28 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         quote = add(
             person,
             period,
-            ["ca_wdp_premium", "il_hbwd_premium", "ms_wd_premium", "tx_mbi_premium"],
+            [
+                "ca_wdp_premium",
+                "il_hbwd_premium",
+                "ms_wd_premium",
+                "tx_mbi_premium",
+                "medicaid_worker_buy_in_premium",
+                "medicaid_worker_buy_in_fee",
+            ],
         )
-        if not quote.any():
+        state = person.household("state_code_str", period.this_year)
+        joint = np.isin(state, ["IN", "ME", "UT", "MT", "MN"]) & person(
+            "medicaid_worker_buy_in_eligible", period
+        )
+        if not (quote.any() or joint.any()):
             return quote
         category = person("medicaid_category", period.this_year)
         enrolled = person("medicaid_enrolled", period.this_year)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
         purchased = person("takes_up_medicaid_buy_in", period)
-        return where(enrolled & buy_in & purchased, quote, 0)
+        active = enrolled & buy_in & purchased
+        if (joint & active).any():
+            # A spouse declining the offer cannot select the couple invoice.
+            current = worker_quote(person, period, parameters, participants=active)
+            quote = where(joint, current, quote)
+        return where(active, quote, 0)

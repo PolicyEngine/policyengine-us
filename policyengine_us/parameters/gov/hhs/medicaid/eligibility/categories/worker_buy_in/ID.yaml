@@ -49,3 +49,31 @@ min_earned_share:
     label: Idaho Medicaid for Workers with Disabilities min earned share
   values:
     2026-01-01: 0.15
+premium_floor_fpl:
+  description: Idaho sets the following premium floor fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities premium floor fpl
+  values:
+    2026-01-01: 1.33
+premium_high_fpl:
+  description: Idaho sets the following premium high fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities premium high fpl
+  values:
+    2026-01-01: 2.5
+premium_min:
+  description: Idaho sets the following premium min for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Idaho Medicaid for Workers with Disabilities premium min
+  values:
+    2026-01-01: 10
+premium_high_rate:
+  description: Idaho sets the following premium high rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities premium high rate
+  values:
+    2026-01-01: 0.075

@@ -1,0 +1,33 @@
+- name: West Virginia collects the enrollment fee once in lieu of the first premium.
+  period: 2026
+  input:
+    state_code: WV
+    age: 40
+    employment_income: 36_000
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_initial_month: {2026-01: true}
+  output:
+    medicaid_worker_buy_in_fee: {2026-01: 50, 2026-02: 0}
+    medicaid_worker_buy_in_premium: {2026-01: 0, 2026-02: 101.5}
+
+- name: North Dakota fees do not repeat in ongoing months.
+  period: 2026
+  input:
+    state_code: ND
+    age: 40
+    employment_income: 42_000
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_initial_month: {2026-08: true}
+  output:
+    medicaid_worker_buy_in_fee: {2026-08: 100, 2026-09: 0}
+
+- name: North Carolina annual fee applies on review above 150 percent.
+  period: 2026
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 54_000
+    meets_ssi_disability_criteria: true
+    nc_medicaid_worker_annual_review: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_fee: {2026-09: 0, 2026-10: 50}

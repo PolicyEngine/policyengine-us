@@ -1,0 +1,593 @@
+- name: Case 1, Arkansas applies service copayments without a monthly premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 2, Delaware no longer collects a premium for an eligible worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 54_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 3, Indiana charges the first premium at the lower endpoint.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 23_940
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # $1,995 monthly gross is the first amount in the $48 band.
+    medicaid_worker_buy_in_premium: {2026-10: 48}
+
+- name: Case 4, Indiana charges the higher premium only above the band top.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 27_948
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # $2,329 monthly gross begins the $69 band.
+    medicaid_worker_buy_in_premium: {2026-10: 69}
+
+- name: Case 5, Louisiana waives the monthly charge at exactly 150 percent of poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 48_900
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($4,075 - $85) / 2 equals $1,995.
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 6, Louisiana assesses the monthly premium above 150 percent of poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 54_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($4,500 - $85) / 2 equals $2,207.50. The quote is for an ongoing premium month.
+    medicaid_worker_buy_in_premium: {2026-10: 131}
+
+- name: Case 7, Massachusetts sets the first full CommonHealth premium above 150 percent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 25_200
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # Without other insurance, $2,100 monthly income falls between 150 and 160% of FPL.
+    medicaid_worker_buy_in_premium: {2026-10: 16.5}
+
+- name: Case 8, Maryland charges a fixed amount for countable income above poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($3,500 - $85) / 2 equals $1,707.50, above 100% and below 200% of FPL.
+    medicaid_worker_buy_in_premium: {2026-10: 25}
+
+- name: Case 9, Maryland uses four percent of monthly countable income above 300 percent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 97_020
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($8,085 - $85) / 2 equals $4,000. Four percent is $160.
+    medicaid_worker_buy_in_premium: {2026-10: 160}
+
+- name: Case 10, Maine charges the lower premium on countable income between 150 and 200 percent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 54_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($4,500 - $85) / 2 equals $2,207.50. No Medicare Part B payment or hardship applies.
+    medicaid_worker_buy_in_premium: {2026-10: 10}
+
+- name: Case 11, Michigan bases the premium on MAGI for a worker below the full cost threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 30_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # 2.5% of $2,500 in monthly MAGI equals $62.50.
+    medicaid_worker_buy_in_premium: {2026-10: 62.5}
+
+- name: Case 12, North Carolina charges the first premium after the two hundred percent threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 66_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($5,500 - $85) / 2 equals $2,707.50. MA-2180 excludes the separate $50 annual fee.
+    medicaid_worker_buy_in_premium: {2026-10: 196}
+
+- name: Case 13, New Jersey collects no premium at exactly 250 percent countable income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+    nj_medicaid_worker_disability_before_65: {2026-10: true}
+  output:
+    # The official 2026 chart uses $80,820 annual earnings with no unearned income.
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 14, New Jersey charges the first premium above the annual earnings boundary.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_844
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+    nj_medicaid_worker_disability_before_65: {2026-10: true}
+  output:
+    # ($6,737 - $85) / 2 equals $3,326. This exceeds 250% FPL by $1.
+    medicaid_worker_buy_in_premium: {2026-10: 203}
+
+- name: Case 15, Pennsylvania charges five percent under basic MAWD.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 37_020
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($3,085 - $85) / 2 equals $1,500, producing a $75 quote.
+    medicaid_worker_buy_in_premium: {2026-10: 75}
+
+- name: Case 16, Rhode Island begins cost sharing at exactly 150 percent of poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 48_900
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($4,075 - $85) / 2 equals $1,995. The first premium band includes its lower limit.
+    medicaid_worker_buy_in_premium: {2026-10: 61}
+
+- name: Case 17, West Virginia charges the minimum monthly premium at the first band top.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 6_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # $500 gross per month is the upper endpoint of the first band.
+    medicaid_worker_buy_in_premium: {2026-10: 15}
+
+- name: Case 18, West Virginia charges the next premium at the first dollar of the next band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 6_012
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # $501 gross per month is the first amount in the next band.
+    medicaid_worker_buy_in_premium: {2026-10: 17.5}
+
+- name: Case 19, West Virginia does not charge a premium for a rejected applicant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 3_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 20, Georgia charges no premium below age eighteen.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 17
+    meets_ssi_disability_criteria: true
+    employment_income: 48_900
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # The first paying band begins at 150% FPL but the age exemption still applies.
+    medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Case 21, Georgia charges the first adult premium at exactly 150 percent of poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 18
+    meets_ssi_disability_criteria: true
+    employment_income: 48_900
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($4,075 - $85) / 2 equals $1,995, exactly 150% FPL.
+    medicaid_worker_buy_in_premium: {2026-10: 35}
+
+- name: Case 22, Georgia charges fifty dollars at exactly 250 percent of poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($6,735 - $85) / 2 equals $3,325, exactly 250% FPL.
+    medicaid_worker_buy_in_premium: {2026-10: 50}
+
+- name: Case 23, Arizona keeps the lower premium at the $1,000 bracket ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 25_020
+  output:
+    # ($2,085 - $85) / 2 = $1,000.
+    medicaid_worker_buy_in_premium:
+      2026-10: 15
+
+- name: Case 24, Arizona charges the next premium above the net earnings boundary.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 25_044
+  output:
+    # ($2,087 - $85) / 2 = $1,001.
+    medicaid_worker_buy_in_premium:
+      2026-10: 20
+
+- name: Case 25, Colorado assesses the first paid premium band for a continuing worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    # Countable earnings are between 40% and 133% FPL.
+    medicaid_worker_buy_in_premium:
+      2026-10: 25
+
+- name: Case 26, Iowa uses the individual gross income schedule effective August 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    # $3,500 is above $3,325 and at or below $3,990.
+    medicaid_worker_buy_in_premium:
+      2026-10: 115
+
+- name: Case 27, Kansas applies the first paid bracket for a single worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 78_000
+    weekly_hours_worked: 40
+  output:
+    # With $6,500 gross, net earnings after the wage disregard and halving fall between $2,993 and $3,325.
+    medicaid_worker_buy_in_premium:
+      2026-10: 124
+
+- name: Case 28, Montana charges the second monthly cost share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    # $1,707.50 countable earnings are above 100% but below 150% FPL.
+    medicaid_worker_buy_in_premium:
+      2026-10: 67
+
+- name: Case 29, North Dakota assesses five percent of gross countable income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ND
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    # $3,500 × 5% = $175.
+    medicaid_worker_buy_in_premium:
+      2026-10: 175
+
+- name: Case 30, Nevada assesses five percent of net income below 200 percent of poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 25_020
+  output:
+    # ($2,085 - $85) / 2 = $1,000. Five percent is $50.
+    medicaid_worker_buy_in_premium:
+      2026-10: 50
+
+- name: Case 31, Oregon bases the participant fee on income before earned income adjustments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    # Total countable earnings of $3,500 exceed $3,325.
+    medicaid_worker_buy_in_premium:
+      2026-10: 150
+
+- name: Case 32, Utah calculates a five percent premium for a single worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: UT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 34_620
+  output:
+    # ($2,885 - $85) / 2 = $1,400, between 100% and 110% FPL.
+    medicaid_worker_buy_in_premium:
+      2026-10: 70
+
+- name: Case 33, Washington uses the earned income deduction before multiplying and flooring.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 48_780
+  output:
+    # ($4,065 - $65) × 2.5% = $100, below the 7.5% cap.
+    medicaid_worker_buy_in_premium:
+      2026-10: 100
+
+- name: Case 34, Wisconsin adds the base amount to three percent of income over poverty.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    # Floor of $25 + 3% × ($3,500 - $1,330) is $90.
+    medicaid_worker_buy_in_premium:
+      2026-10: 90
+
+- name: Case 35, Wisconsin waives the premium at age 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 18
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-10: 0
+
+- name: Case 36, Wyoming allows the premium deduction from unearned income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_unearned_income: 1_800
+  output:
+    # ($3,500 + $150 - $50) × 7.5% = $270.
+    medicaid_worker_buy_in_premium:
+      2026-10: 270
+
+- name: Case 37, Oklahoma has no general worker buy-in premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OK
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    medicaid_worker_buy_in_premium:
+      2026-10: 0
+
+- name: Minnesota interpolates the rate on twice the single poverty guideline.
+  period: 2026
+  input:
+    state_code: MN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 31_920
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 113}
+
+- name: Alaska uses the separate state poverty guideline and annual net income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AK
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 221.67}
+
+- name: Idaho uses the intermediate premium for a worker at twice poverty.
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 64_860
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 10}
+
+- name: Idaho applies the statutory 7.5 percent to earnings above the second threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 90_420
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 30}
+
+- name: Utah uses a one-person fee standard for a single worker with two dependents.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 41_820, meets_ssi_disability_criteria: true, is_tax_unit_head: true}
+      older: {age: 10, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    households:
+      home: {members: [parent, older, younger], state_code: UT}
+    families:
+      family: {members: [parent, older, younger]}
+    tax_units:
+      unit: {members: [parent, older, younger]}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [255, 0, 0]}
+
+- name: Rhode Island Sherlock includes unearned income in the charge after screening on net earnings.
+  period: 2026
+  input:
+    state_code: RI
+    age: 66
+    meets_ssi_disability_criteria: true
+    employment_income: 25_020
+    ssi_unearned_income: 14_400
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+    medicaid_worker_buy_in_premium: {2026-10: 61}

@@ -46,3 +46,24 @@ improved_min_wage_multiplier:
     label: Connecticut MED-Connect improved min wage multiplier
   values:
     2026-01-01: 40
+premium_rate:
+  description: Connecticut sets the following premium rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Connecticut MED-Connect premium rate
+  values:
+    2026-01-01: 0.1
+premium_cap_rate:
+  description: Connecticut sets the following premium cap rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Connecticut MED-Connect premium cap rate
+  values:
+    2026-01-01: 0.075
+premium_floor_fpl:
+  description: Connecticut sets the following premium floor fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Connecticut MED-Connect premium floor fpl
+  values:
+    2026-01-01: 2

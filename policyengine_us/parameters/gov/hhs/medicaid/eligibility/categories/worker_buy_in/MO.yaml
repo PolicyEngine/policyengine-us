@@ -68,3 +68,49 @@ disability_exclusion:
     label: Missouri Ticket to Work Health Assurance disability exclusion
   values:
     2026-01-01: 50
+premium_thresholds:
+  description: Missouri uses these thresholds in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Missouri Ticket to Work Health Assurance premium thresholds
+  values:
+    2026-01-01:
+    - 1330.01
+    - 1995
+    - 2660
+    - 3325
+premium_amounts:
+  description: Missouri uses these amounts in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Missouri Ticket to Work Health Assurance premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 53
+    - 80
+    - 133
+    - 200
+premium_thresholds_couple:
+  description: Missouri uses these thresholds in ascending premium bands for couples.
+  metadata:
+    unit: currency-USD
+    label: Missouri Ticket to Work Health Assurance premium thresholds couple
+  values:
+    2026-01-01:
+    - 1804.01
+    - 2705
+    - 3607
+    - 4509
+premium_amounts_couple:
+  description: Missouri uses these amounts in ascending premium bands for couples.
+  metadata:
+    unit: currency-USD
+    label: Missouri Ticket to Work Health Assurance premium amounts couple
+  values:
+    2026-01-01:
+    - 0
+    - 72
+    - 108
+    - 180
+    - 271

@@ -18,3 +18,30 @@ disability_before:
     label: New Jersey NJ WorkAbility disability before
   values:
     2026-01-01: 65
+premium_thresholds:
+  description: New Jersey sets these premium thresholds in ascending order.
+  metadata:
+    unit: /1
+    label: New Jersey NJ WorkAbility premium thresholds
+  values:
+    2026-01-01:
+    - 2.5
+    - 3.5
+    - 4.5
+    - 5.5
+    - 6.5
+    - 7.5
+premium_amounts:
+  description: New Jersey sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: New Jersey NJ WorkAbility premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 203
+    - 406
+    - 609
+    - 812
+    - 1015
+    - 1218

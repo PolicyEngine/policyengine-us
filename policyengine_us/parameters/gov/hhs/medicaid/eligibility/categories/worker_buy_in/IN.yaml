@@ -43,3 +43,57 @@ minimum_wage_multiplier:
     label: Indiana M.E.D. Works minimum wage multiplier
   values:
     2026-01-01: 40
+premium_thresholds:
+  description: Indiana sets these premium thresholds in ascending order.
+  metadata:
+    unit: currency-USD
+    label: Indiana M.E.D. Works premium thresholds
+  values:
+    2026-01-01:
+    - 1995
+    - 2329
+    - 2661
+    - 3326
+    - 3991
+    - 4656
+premium_amounts:
+  description: Indiana sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: Indiana M.E.D. Works premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 48
+    - 69
+    - 107
+    - 134
+    - 161
+    - 187
+premium_thresholds_couple:
+  description: Indiana sets these premium thresholds in ascending order.
+  metadata:
+    unit: currency-USD
+    label: Indiana M.E.D. Works premium thresholds couple
+  values:
+    2026-01-01:
+    - 2705
+    - 3157
+    - 3608
+    - 4510
+    - 5411
+    - 6313
+premium_amounts_couple:
+  description: Indiana sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: Indiana M.E.D. Works premium amounts couple
+  values:
+    2026-01-01:
+    - 0
+    - 65
+    - 93
+    - 145
+    - 182
+    - 218
+    - 254

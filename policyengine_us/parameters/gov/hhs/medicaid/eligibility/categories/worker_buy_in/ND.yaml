@@ -45,6 +45,13 @@ fpl_month:
     label: North Dakota Workers with Disabilities fpl month
   values:
     2026-01-01: 4
+enrollment_fee:
+  description: North Dakota sets the following enrollment fee for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: North Dakota Workers with Disabilities enrollment fee
+  values:
+    2026-01-01: 100
 asset_increment_other_worker:
   description: North Dakota sets the following asset increment other worker for working people with disabilities.
   metadata:
@@ -52,3 +59,10 @@ asset_increment_other_worker:
     label: North Dakota Workers with Disabilities asset increment other worker
   values:
     2026-01-01: 10000
+premium_rate:
+  description: North Dakota sets the following premium rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: North Dakota Workers with Disabilities premium rate
+  values:
+    2026-01-01: 0.05

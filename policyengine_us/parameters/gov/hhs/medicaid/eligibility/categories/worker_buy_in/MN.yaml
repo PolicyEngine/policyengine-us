@@ -67,3 +67,31 @@ dependent_age:
     label: Minnesota Medical Assistance for Employed Persons with Disabilities dependent age
   values:
     2026-01-01: 21
+premium_high_fpl:
+  description: Minnesota sets the following premium high fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities premium high fpl
+  values:
+    2026-01-01: 3
+premium_high_rate:
+  description: Minnesota sets the following premium high rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities premium high rate
+  values:
+    2026-01-01: 0.075
+premium_unearned_rate:
+  description: Minnesota sets the following premium unearned rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities premium unearned rate
+  values:
+    2026-01-01: 0.005
+premium_min:
+  description: Minnesota sets the following premium min for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities premium min
+  values:
+    2026-01-01: 35

@@ -36,3 +36,27 @@ income_fpl:
     label: Louisiana Medicaid Purchase Plan income fpl
   values:
     2026-01-01: 2
+premium_delay_months:
+  description: Louisiana sets the following premium delay months for working people with disabilities.
+  metadata:
+    unit: month
+    label: Louisiana Medicaid Purchase Plan premium delay months
+  values:
+    2026-01-01: 1
+premium_thresholds:
+  description: Louisiana sets these premium thresholds in ascending order.
+  metadata:
+    unit: /1
+    label: Louisiana Medicaid Purchase Plan premium thresholds
+  values:
+    2026-01-01:
+    - 1.5
+premium_amounts:
+  description: Louisiana sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: Louisiana Medicaid Purchase Plan premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 131
