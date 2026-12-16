@@ -6,6 +6,21 @@ from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny
 )
 
 
+def ny_pre_arpa_federal_eitc(tax_unit, period):
+    """The federal credit under pre-ARPA (2020) rules, which New York and New
+    York City use for tax year 2021 (IT-215 line 10)."""
+    simulation = tax_unit.simulation
+    branch = get_branch_for_period(simulation, "ny_pre_arpa_eitc", period)
+    branch.tax_benefit_system = get_pre_arpa_eitc_tbs(
+        simulation.tax_benefit_system
+    )
+    # Recalculate every EITC formula variable under the pinned rules,
+    # a supplied current-law eitc included; keep plain inputs such as
+    # takes_up_eitc.
+    drop_recomputed_values(branch, ["eitc"])
+    return branch.tax_unit("eitc", period)
+
+
 class ny_eitc(Variable):
     value_type = float
     entity = TaxUnit
@@ -29,16 +44,7 @@ class ny_eitc(Variable):
             # ARPA (March 11, 2021) expanded the federal EITC but NY
             # does not conform. Recompute the federal EITC with
             # pre-ARPA (2020) parameter values.
-            simulation = tax_unit.simulation
-            branch = get_branch_for_period(simulation, "ny_pre_arpa_eitc", period)
-            branch.tax_benefit_system = get_pre_arpa_eitc_tbs(
-                simulation.tax_benefit_system
-            )
-            # Recalculate every EITC formula variable under the pinned rules,
-            # a supplied current-law eitc included; keep plain inputs such as
-            # takes_up_eitc.
-            drop_recomputed_values(branch, ["eitc"])
-            federal_eitc = branch.tax_unit("eitc", period)
+            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period)
         else:
             # IT-215: the federal credit recomputed with recomputed federal
             # AGI (IT-201 line 19a) when it differs from federal AGI.

@@ -15,24 +15,33 @@ metadata:
       href: https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf#page=29
     - title: New York City Credits
       href: https://www.tax.ny.gov/pit/credits/new_york_city_credits.htm
+    - title: 2020 Instructions for Form IT-215, Worksheet C, line 2 (a flat 5% rate)
+      href: https://www.tax.ny.gov/pdf/2020/inc/it215i_2020.pdf#page=4
+    - title: 2021 Instructions for Form IT-215, Worksheet C, line 2 (a flat 5% rate)
+      href: https://www.tax.ny.gov/pdf/2021/inc/it215i_2021.pdf#page=4
 brackets:
   - threshold:
       2022-01-01: 0
     amount:
+      2020-01-01: 0.05
       2022-01-01: 0.30
   - threshold:
       2022-01-01: 7_500
     amount:
+      2020-01-01: 0.05
       2022-01-01: 0.25
   - threshold:
       2022-01-01: 17_500
     amount:
+      2020-01-01: 0.05
       2022-01-01: 0.20
   - threshold:
       2022-01-01: 22_500
     amount:
+      2020-01-01: 0.05
       2022-01-01: 0.15
   - threshold:
       2022-01-01: 42_500
     amount:
+      2020-01-01: 0.05
       2022-01-01: 0.10

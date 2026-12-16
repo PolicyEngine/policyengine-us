@@ -92,3 +92,56 @@
     # Recomputed federal AGI 41,800 is over the $41,756 one-child limit.
     ny_recomputed_federal_agi: 41_800
     nyc_eitc: 0
+
+- name: 2021 NYC credit is 5% of the pre-ARPA federal credit for a childless couple
+  # Rev. Proc. 2020-45 section 3.07: $543 - 7.65% x ($16,000 - $14,820) = $452.73.
+  # 2021 IT-215 Worksheet C: 5% x $452.73 = $22.64.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 16_000
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+        in_nyc: true
+  output:
+    nyc_eitc: 22.64
+
+- name: 2021 NYC credit is zero where only ARPA's federal credit is positive
+  # ARPA: $1,502 - 15.3% x ($27,370 - $17,560) = $1.07. The pre-ARPA credit
+  # ends at $21,920 ($14,820 + $543 / 7.65%), so New York City pays nothing.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 27_370
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+        in_nyc: true
+  output:
+    eitc: 1.07
+    nyc_eitc: 0
