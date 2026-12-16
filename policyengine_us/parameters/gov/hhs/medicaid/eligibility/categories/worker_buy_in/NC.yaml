@@ -14,7 +14,7 @@ metadata:
     href: https://policies.ncdhhs.gov/wp-content/uploads/CN_05-26.docx.pdf#page=2
   - title: North Carolina Health Coverage for Workers with Disabilities — www3.ncleg.gov
     href: https://www3.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-66.1.html
-  - title: North Carolina Health Coverage for Workers with Disabilities — medicaid.ncdhhs.gov
+  - title: "North Carolina State Plan Attachment 2.6-A, pages 12d, 12h and 12n-12o #page 277,281,287-288"
     href: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=277
   - title: North Carolina Health Coverage for Workers with Disabilities — www.law.cornell.edu
     href: https://www.law.cornell.edu/uscode/text/42/1396o#g
@@ -86,6 +86,20 @@ premium_floor_fpl:
     label: North Carolina Health Coverage for Workers with Disabilities premium floor fpl
   values:
     2026-01-01: 2
+full_premium_fpl:
+  description: North Carolina requires the full premium from this multiple of the poverty guideline, subject to federal limits.
+  metadata:
+    unit: /1
+    label: North Carolina HCWD full premium threshold
+  values:
+    2026-01-01: 4.5
+premium_cap_rate:
+  description: Federal law caps the full worker premium at this share of income through the applicable poverty boundary.
+  metadata:
+    unit: /1
+    label: North Carolina HCWD federal premium cap rate
+  values:
+    2026-01-01: 0.075
 premium_thresholds:
   description: North Carolina sets these premium thresholds in ascending order.
   metadata:

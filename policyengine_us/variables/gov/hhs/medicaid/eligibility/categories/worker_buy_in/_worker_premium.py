@@ -178,6 +178,25 @@ def quote(person, period, parameters, participants=None):
                 if code == "IN":
                     pair = spouse_value(active, spouse) > 0
                 charge = np.where(pair, two, charge)
+            if code == "NC":
+                # G.S. 108A-66.1(d) sets inclusive endpoints. Keep the agency's
+                # intermediate bands. Project the current monthly budget for
+                # the annual federal limit at 42 CFR 447.55(b)(3)(i).
+                first = np.where(
+                    pair, p.premium_amounts_couple[1], p.premium_amounts[1]
+                )
+                full = np.where(
+                    pair, p.premium_amounts_couple[-1], p.premium_amounts[-1]
+                )
+                floor = np.round(line * p.premium_floor_fpl, 2)
+                ceiling = np.round(line * p.full_premium_fpl, 2)
+                charge = np.where(income >= floor, np.maximum(charge, first), 0)
+                full_due = np.where(
+                    income <= ceiling,
+                    np.minimum(full, income * p.premium_cap_rate),
+                    full,
+                )
+                charge = np.where(income >= ceiling, full_due, charge)
             if code == "IN":
                 credit = insurance + np.where(pair, spouse_value(insurance, spouse), 0)
                 charge = np.maximum(charge - credit, 0)

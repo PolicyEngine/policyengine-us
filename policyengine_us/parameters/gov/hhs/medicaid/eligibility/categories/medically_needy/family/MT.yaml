@@ -4,14 +4,14 @@ metadata:
   reference:
   - title: Montana Family Medically Needy CMA 002 and 602-1
     href: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.pdf#page=1
-  - title: Montana Family Medically Needy CMA 002 and 602-1
+  - title: "Montana CMA 602-1, gross income test and medically needy deduction #page 2-3"
     href: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA602.1.pdf#page=2
   - title: Montana Family Medically Needy CMA 002 and 602-1
-    href: https://dphhs.mt.gov/assets/hcsd/mamanual/CMA602-1July012026.pdf
-  - title: Montana Family Medically Needy CMA 002 and 602-1
     href: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA702-1Jan012020.pdf
-  - title: Montana Family Medically Needy CMA 002 and 602-1
-    href: https://medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=12
+  - title: "Montana SPA 22-0002, household disregard for pregnancy and children #page 15,19,25,31"
+    href: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=15
+  - title: Montana ARM 37.82.1107(3), cash cost share and medical expense incurment
+    href: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.82.1107
 months:
   description: Montana uses this number of months for a standard family spenddown budget.
   metadata:
@@ -67,3 +67,19 @@ earned_rate:
     label: Montana family Medicaid spenddown earned rate
   values:
     2026-01-01: 0.25
+gross_income_limits:
+  description: Montana allows the family work disregard through these monthly gross household amounts by size.
+  metadata:
+    unit: currency-USD
+    label: Montana family Medicaid gross earnings disregard limits
+  values:
+    2026-01-01: [683, 923, 1_164, 1_404, 1_644, 1_884, 2_124, 2_365]
+# The plan specifies the same indexed household allowance for all groups.
+# CMA 602-1 publishes the updated amount under the ABD heading.
+living_allowance:
+  description: Montana reduces the medical expense obligation by this monthly household allowance.
+  metadata:
+    unit: currency-USD
+    label: Montana family Medicaid medical expense allowance
+  values:
+    2026-01-01: 391
