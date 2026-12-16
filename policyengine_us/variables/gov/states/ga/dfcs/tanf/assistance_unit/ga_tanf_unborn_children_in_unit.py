@@ -8,6 +8,8 @@ class ga_tanf_unborn_children_in_unit(Variable):
     definition_period = MONTH
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/tanf/1205/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1310/",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/1392/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1",
         # PDF pages 1-2
         "https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=1",
@@ -26,5 +28,12 @@ class ga_tanf_unborn_children_in_unit(Variable):
             # unit head and spouse as proxies for the head of household.
             member = person("ga_tanf_is_assistance_unit_member", period)
             head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-            unborn = unborn * (member | head_or_spouse)
+            # Sections 1205 and 1392 treat SSI receipt separately from
+            # ineligibility. A separate citizenship failure still applies.
+            receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+            meets_citizenship = person(
+                "ga_tanf_immigration_status_eligible_person", period
+            )
+            ssi_only = receives_ssi & meets_citizenship
+            unborn = unborn * (member | head_or_spouse | ssi_only)
         return spm_unit.sum(unborn) * p.unborn_child_counted

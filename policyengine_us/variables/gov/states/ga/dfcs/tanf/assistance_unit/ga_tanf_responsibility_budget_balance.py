@@ -21,11 +21,15 @@ class ga_tanf_responsibility_budget_balance(Variable):
         "https://pamms.dhs.ga.gov/dfcs/tanf/1610/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1626/",
         "https://pamms.dhs.ga.gov/dfcs/tanf/1630/",
+        # PDF pages 1,6
+        "https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1",
+        "https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=2",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3",
     )
     defined_for = StateCode.GA
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ga.dfcs.tanf.financial_standards
+        p = parameters(period).gov.states.ga.dfcs.tanf
         person = spm_unit.members
         member = person("ga_tanf_is_assistance_unit_member", period)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
@@ -42,11 +46,32 @@ class ga_tanf_responsibility_budget_balance(Variable):
         unearned = person("ga_tanf_gross_unearned_income", period)
         income = spm_unit.sum((earned + unearned) * ineligible_adult)
         # Steps 5-7: the standard of need for the parent or spouse and the
-        # tax dependents outside the unit.
+        # people outside the unit who "are or could be claimed as tax
+        # dependents".
         tax_dependent = person("is_tax_unit_dependent", period.this_year)
-        needs_size = spm_unit.sum(ineligible_adult | (~member & tax_dependent))
+        # A person in the child role could be claimed, even when filing a
+        # return, on meeting the federal age test in 26 U.S.C. 152(c)(3).
+        # The caller reports anyone else whom another taxpayer could claim.
+        # Section 1305's age rule limits who receives a Section 1635
+        # allocation, not this count.
+        irs = parameters(period).gov.irs.dependent.ineligible_age
+        age = person("age", period.this_year)
+        student = person("is_full_time_student", period.this_year)
+        age_limit = where(student, irs.student, irs.non_student)
+        disabled = person("is_permanently_and_totally_disabled", period.this_year)
+        claimable = person("claimable_as_dependent_on_another_return", period.this_year)
+        could_be_claimed = (is_child & ((age < age_limit) | disabled)) | claimable
+        needs_size = spm_unit.sum(
+            ineligible_adult | (~member & (tax_dependent | could_be_claimed))
+        )
+        # Step 5 explicitly includes unborn children in the adult's needs
+        # regardless of whether Section 1205 includes them in the unit.
+        if p.assistance_unit.unborn_child_counted:
+            unborn = spm_unit.sum(person("current_pregnancies", period.this_year))
+            needs_size = needs_size + unborn * spm_unit.any(ineligible_adult)
+        standards = p.financial_standards
         needs = ga_tanf_standard_for_size(
-            p.standard_of_need, p.max_table_size, needs_size
+            standards.standard_of_need, standards.max_table_size, needs_size
         )
         # Step 8: child support and alimony paid to people outside the home.
         support_paid = sum_monthly_sources(

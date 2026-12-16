@@ -319,3 +319,87 @@
     ga_tanf_ineligible_member_allocation: [0, 0, 0, 0]
     ga_tanf_eligible: [true, true, true, false]
     ga_tanf: [280, 235, 235, 0]
+
+- name: Case 12, a pregnant 18-year-old nonstudent dependent qualifies from July 2023.
+  period: 2023
+  input:
+    people:
+      person1: {age: 42, tax_unit_role_input: HEAD}
+      person2:
+        age: 18
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: false
+        is_pregnant: true
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # HB 129 allows the pregnant applicant to qualify after aging out.
+    ga_tanf_child_age_eligible:
+      2023-07: [false, false]
+    ga_tanf_is_assistance_unit_member:
+      2023-06: [true, false]
+      2023-07: [true, true]
+
+- name: Case 13, the spouse of a pregnant applicant leaves the unit when their only child receives SSI.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 28, is_pregnant: true}
+      person3:
+        age: 5
+        receives_ssi:
+          2025-01: true
+          2025-02: true
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # Section 1205 excludes the child in both months. From February the
+    # spouse has no dependent child in the assistance unit.
+    ga_tanf_is_assistance_unit_member:
+      2025-01: [true, true, false]
+      2025-02: [false, true, false]
+
+- name: Case 14, a 19-year-old who files separately has no effect on his mother's and sister's grant.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 40, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 19
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: HEAD
+        is_full_time_student: false
+        employment_income_before_lsr: 14_400
+      person3: {age: 10, person_id: 3, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # Section 1305 excludes the older sibling. His parent link identifies
+    # his role even though he files his own return.
+    ga_tanf_is_child: [false, true, true]
+    ga_tanf_is_assistance_unit_member: [true, false, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_gross_earned_income: [0, 1_200, 0]
+    ga_tanf_deemed_income: 0
+    ga_tanf_countable_income: 0
+    ga_tanf: 235

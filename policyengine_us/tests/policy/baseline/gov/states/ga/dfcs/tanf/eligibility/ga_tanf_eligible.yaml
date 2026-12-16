@@ -107,10 +107,13 @@
     ga_tanf_eligible:
       2023-06: false
       2023-07: true
-    # The spouse's $610 less $250 for work and $235 for his needs leaves $125.
+    # MT 72 adds the unborn child to the parent's needs in July.
+    ga_tanf_deemed_income:
+      2023-06: 125  # $610 - $250 - $235
+      2023-07: 4  # $610 - $250 - $356
     ga_tanf:
       2023-06: 0
-      2023-07: 231  # $356 - $125
+      2023-07: 235  # The family maximum caps the $352 deficit.
 
 - name: Case 7, full-time students living alone qualify only through pregnancy.
   period: 2026-01
@@ -146,3 +149,21 @@
     ga_tanf_is_child: [false, true, false]
     ga_tanf_eligible: [false, false, true]
     ga_tanf: [0, 0, 235]  # Two-person maximum for the applicant and unborn child.
+
+- name: Case 8, a parent and child both receiving SSI leave no eligible members.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 35, receives_ssi: true}
+      person2: {age: 10, receives_ssi: true}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # Isolate the membership requirement from the zero income ceiling.
+        ga_tanf_income_eligible: true
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    ga_tanf_assistance_unit_size: 0
+    ga_tanf_resources_eligible: true
+    ga_tanf_eligible: false

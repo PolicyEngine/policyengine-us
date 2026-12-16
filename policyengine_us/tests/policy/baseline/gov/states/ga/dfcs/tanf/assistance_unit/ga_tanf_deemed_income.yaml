@@ -127,11 +127,10 @@
         members: [person1, person2]
         state_code: GA
   output:
-    # Section 1205 leaves the husband out of the unit from February 2025,
-    # and Section 1630 budgets his income. The unborn child is in the unit,
-    # so the standard of need covers the husband alone.
-    # 700 - 250 = 450, less the standard of need for one (235) = 215
-    ga_tanf_deemed_income: 215
+    # Section 1630 counts the husband and unborn child in his needs.
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf_deemed_income: 94  # $700 - $250 - $356
+    ga_tanf: 235  # The two-person maximum caps the $262 deficit.
 
 - name: Case 7, convert child support and alimony separately before deeming a parent's income.
   period: 2026-01
@@ -160,3 +159,24 @@
     ga_tanf_assistance_unit_size: 2
     ga_tanf_deemed_income: 265.50
     ga_tanf: 90  # $356 - $266
+
+- name: Case 8, an ineligible father's needs include the unborn child of the pregnant mother.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        person_id: 1
+        immigration_status: TPS
+        employment_income_before_lsr: 10_800
+      person2: {age: 28, person_id: 2, is_pregnant: true}
+      person3: {age: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    # Section 1626 includes the unborn child in the father's needs.
+    ga_tanf_assistance_unit_size: 3
+    ga_tanf_deemed_income: 294  # $900 - $250 - $356
+    ga_tanf: 130  # $424 - $294

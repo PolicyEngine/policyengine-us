@@ -237,7 +237,7 @@
     people:
       person1:
         age: 30
-        employment_income_before_lsr: 8_400  # $700/month
+        employment_income_before_lsr: 9_600  # $800/month
       person2:
         age: 28
         is_pregnant: true
@@ -253,12 +253,9 @@
     # Section 1205: the husband has no dependent children in the unit and
     # is outside it, so the unit is the pregnant woman and her unborn child
     # Unit size 2: GIC = $659, SON = $356, family maximum = $235
-    # Section 1630: 700 - 250 = 450, less the standard of need for the
-    # husband alone (235) = 215 deemed to the unit
-    # Gross: 215 < 659 passes
-    # Net: 215 < 356 passes
-    # MIN(356 - 215, 235) = MIN(141, 235) = 141
-    ga_tanf: 141
+    # Section 1630 allows for the husband and the unborn child.
+    ga_tanf_deemed_income: 194  # $800 - $250 - $356
+    ga_tanf: 162  # $356 - $194
 
 - name: An applicant's child support received by a parent outside the unit makes the family ineligible.
   period: 2025-01
