@@ -1,0 +1,19 @@
+description: Mississippi disregards this amount of weekly earnings before reducing the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # Miss. Code Ann. § 71-5-505(1): "For weeks beginning on or after July 1, 1991"
+  # the benefit is the weekly benefit amount less wages "in excess of Forty
+  # Dollars ($40.00)".
+  1991-07-01: 40
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Mississippi UI partial benefit earnings disregard
+  reference:
+    - title: Miss. Code Ann. § 71-5-505(1), Mississippi Employment Security Law (MDES compilation)
+      href: https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=85
+    - title: MDES Properly Report Earnings
+      href: https://mdes.ms.gov/unemployment-claims/benefit-information/properly-report-earnings/
+    - title: MDES Unemployment FAQs
+      href: https://mdes.ms.gov/unemployment-faqs/

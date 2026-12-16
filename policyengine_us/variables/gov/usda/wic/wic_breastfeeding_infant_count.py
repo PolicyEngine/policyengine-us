@@ -10,4 +10,4 @@ class wic_breastfeeding_infant_count(Variable):
     )
     definition_period = MONTH
     default_value = 1
-    reference = "https://www.law.cornell.edu/cfr/text/7/246.10#e_7_i"
+    reference = "https://www.ecfr.gov/current/title-7/section-246.10#p-246.10(e)(7)(i)"

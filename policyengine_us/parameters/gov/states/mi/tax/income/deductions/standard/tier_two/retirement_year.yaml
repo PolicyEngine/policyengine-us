@@ -1,10 +1,10 @@
-description: Michigan limits the tier three pension benefit to filers who retired after this year. 
+description: PolicyEngine increases the Michigan tier two standard deduction for each head or spouse who receives retirement benefits from employment that the federal Social Security Act does not cover and has a retirement year no later than this year. Unlike in the tier three retired calculation, PolicyEngine sets no lower bound on the retirement year for this increase.
 values:
   2017-01-01: 2013
 metadata:
   unit: year
-  period: year  
-  label: Michigan retirement benefit tier three retirement age
+  period: year
+  label: Michigan tier two standard deduction increase retirement year
   reference:
     - title: Michigan Legal Code Section 206.30 - (9)(c)
       href: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30

@@ -22,17 +22,16 @@ class nd_ccap_age_group(Variable):
         p = parameters(period).gov.states.nd.dhs.ccap.age_group
         # The rate table is keyed on the HHS web age-group headers: Infant
         # (birth through 17 months), Toddler (18 through 35 months), Preschool
-        # (three years through school age), and Other/School age. These
-        # boundaries differ slightly from the manual's 400-28-100-30 bands at
-        # the infant/toddler and preschool edges; the rate table the rate
-        # column is looked up from governs.
+        # (36 through 71 months), and Other (6 up to 13). School enrollment
+        # plays no part. These boundaries differ slightly from the manual's
+        # 400-28-100-30 bands at the infant/toddler and preschool edges; the
+        # rate table the rate column is looked up from governs.
         age_months = person("age", period.this_year) * MONTHS_IN_YEAR
-        is_in_school = person("is_in_k12_school", period.this_year)
         return select(
             [
                 age_months < p.infant_max_months,
                 age_months < p.toddler_max_months,
-                (age_months >= p.preschool_min_months) & ~is_in_school,
+                age_months < p.preschool_max_months,
             ],
             [
                 NDCCAPAgeGroup.INFANT,
