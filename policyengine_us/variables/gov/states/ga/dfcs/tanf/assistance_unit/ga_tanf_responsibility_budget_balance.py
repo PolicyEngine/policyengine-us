@@ -47,7 +47,14 @@ class ga_tanf_responsibility_budget_balance(Variable):
         # Steps 5-7: the standard of need for the parent or spouse and the
         # tax dependents outside the unit.
         tax_dependent = person("is_tax_unit_dependent", period.this_year)
-        needs_size = spm_unit.sum(ineligible_adult | (~member & tax_dependent))
+        # Step 5 counts people who "are or could be claimed as tax
+        # dependents". A child who meets the age rule could be claimed
+        # even when filing a return, and Section 1635 allocates to that
+        # child whatever the filing choice.
+        could_be_claimed = is_child & person("ga_tanf_child_age_eligible", period)
+        needs_size = spm_unit.sum(
+            ineligible_adult | (~member & (tax_dependent | could_be_claimed))
+        )
         # Step 5 explicitly includes unborn children in the adult's needs
         # regardless of whether Section 1205 includes them in the unit.
         if p.assistance_unit.unborn_child_counted:

@@ -548,3 +548,57 @@
     # support the same child, so they share a single $235 limit.
     ga_tanf_ineligible_member_allocation: 235
     ga_tanf_countable_income: 665
+
+- name: Case 25, an excluded student who files his own return still gets an allocation.
+  period: 2026-01
+  input: &student_filer
+    people: &student_filer_people
+      person1:
+        age: 40
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 7_200  # $600 per month
+      person2: {age: 5, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      person3: &student_son
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        tax_unit_role_input: HEAD
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 3_600  # $300 per month
+    spm_units:
+      spm_unit: {members: &student_family [person1, person2, person3]}
+    households:
+      household: {members: *student_family, state_code: GA}
+    families:
+      family: {members: *student_family, is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+  output:
+    # Section 1635 does not turn on who claims the child. Section 1626
+    # Step 5 counts a child who could be claimed.
+    ga_tanf_responsibility_budget_balance: -235
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 115  # $600 - $250 - $235
+    ga_tanf: 235  # $356 - $115 = $241, limited to the $235 family maximum
+
+- name: Case 26, the same student claimed on his mother's return gets the same allocation.
+  period: 2026-01
+  input:
+    <<: *student_filer
+    people:
+      <<: *student_filer_people
+      person3: {<<: *student_son, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: *student_family}
+  output:
+    ga_tanf_responsibility_budget_balance: -235
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf_countable_income: 115
+    ga_tanf: 235
