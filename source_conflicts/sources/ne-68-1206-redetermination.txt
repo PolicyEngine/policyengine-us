@@ -1,0 +1,8 @@
+Source: Nebraska Revised Statute § 68-1206(2)(b)(i)
+URL: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1206
+Retrieved: 2026-12-01
+SHA-256 of retrieved HTML: 82c636453d6be620dba87471a0185029e7a5123e980aad2218905928478c21d7
+Kind: statute
+Extraction: Excerpt from subsection (2)(b)(i).
+
+continue to be eligible for transitional child care assistance if the family's income is below two hundred percent of the federal poverty level.
