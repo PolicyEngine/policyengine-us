@@ -32,7 +32,7 @@ class or_itemized_deductions(Variable):
         # amount identifies sales tax only when it matches sales tax alone.
         local_income_tax = tax_unit("local_income_tax", period)
         income_tax = tax_unit("state_withheld_income_tax", period) + local_income_tax
-        sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        sales_tax = tax_unit("state_and_local_sales_tax", period)
         federal_amount = tax_unit("state_and_local_sales_or_income_tax", period)
         deducts_sales_tax = sales_tax_elected(
             tax_unit,

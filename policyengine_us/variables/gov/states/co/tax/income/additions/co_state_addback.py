@@ -9,6 +9,7 @@ class co_state_addback(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://tax.colorado.gov/income-tax-topics-state-income-tax-addback",
         "https://tax.colorado.gov/sites/tax/files/documents/DR_104_Book_2021.pdf#page=5",
         "https://tax.colorado.gov/sites/tax/files/documents/DR_104_Book_2022.pdf#page=5",
         # C.R.S. 39-22-104(3)(d)(I): add back "the deduction claimed" for state
@@ -23,8 +24,11 @@ class co_state_addback(Variable):
         # line 5a holds sales tax (reported, or matching the sales tax and not
         # the income tax), and the supplied line 5a amount when there is one.
         state_inctax = line_5a_state_income_tax(tax_unit, period)
-        property_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        # follow worksheet on page 5 of 2021 Book cited above:
+        property_taxes = add(
+            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        )
+        # When SALT is capped, Colorado worksheet line a is Schedule A line 5e
+        # minus property taxes, floored at zero.
         irs_schA_line_5d = state_inctax + property_taxes
         irs_schA_line_5e = tax_unit("salt_deduction", period)
         ws_line_a = where(

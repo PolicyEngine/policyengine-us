@@ -16,7 +16,7 @@ class section_911_net_capital_gain(Variable):
     definition_period = YEAR
     reference = dict(
         title="26 U.S. Code § 911(f)(2)(A)(i)-(ii)",
-        href="https://www.law.cornell.edu/uscode/text/26/911#f_2_A",
+        href="https://uscode.house.gov/us/usc/t26/s911/#f-2-A",
     )
 
     def formula(tax_unit, period, parameters):

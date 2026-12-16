@@ -40,7 +40,7 @@ class vt_2017_itemized_deduction_addback(Variable):
         income_taxes = add(
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
-        sales_taxes = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        sales_taxes = tax_unit("state_and_local_sales_tax", period)
         line_5a = tax_unit("state_and_local_sales_or_income_tax", period)
         salt = tax_unit("salt_deduction", period)
         election = tax_unit("state_and_local_tax_election", period)

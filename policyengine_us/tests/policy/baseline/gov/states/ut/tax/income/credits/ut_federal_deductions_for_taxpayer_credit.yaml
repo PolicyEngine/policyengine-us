@@ -844,3 +844,54 @@
   output:
     # A supplied negative amount is not an income tax payment. 30,000 - 0 = 30,000.
     ut_federal_deductions_for_taxpayer_credit: 30_000
+
+- name: "Case 36: 2024 sales tax on a car purchase makes the filer a sales-tax elector"
+  # Sales taxes: $1,000 table + $9,000 on a car = $10,000 > $8,000 income tax,
+  # so the federal return deducts sales taxes: SALT = min($10,000, $10,000 cap).
+  # Reconstructed total: $6,000 charity + $10,000 SALT = $16,000.
+  # Sales-tax electors subtract nothing: Utah base = $16,000.
+  # Without the car the filer deducts income tax: $6,000 + $8,000 - $8,000.
+  period: 2024
+  input:
+    adjusted_gross_income: 100_000
+    state_code: UT
+    filing_status: JOINT
+    tax_unit_itemizes: true
+    charitable_deduction: 6_000
+    real_estate_taxes: 0
+    state_withheld_income_tax: 8_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    major_purchase_sales_tax: 9_000
+    itemized_taxable_income_deductions: 0
+  output:
+    state_and_local_sales_or_income_tax: 10_000
+    salt_deduction: 10_000
+    ut_federal_deductions_for_taxpayer_credit: 16_000
+
+- name: "Case 37: personal property tax stays in the 2026 credit base"
+  # Schedule A line 5d is $30,000 + $10,000 + $5,000 = $45,000, and the limit
+  # is $40,400. The deduction holds $40,400 - $15,000 = $25,400 of income tax,
+  # so the base is $46,400 - $25,400 = $21,000: $6,000 of charitable gifts and
+  # $15,000 of property tax.
+  period: 2026
+  input:
+    state_code: UT
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    adjusted_gross_income: 100_000
+    itemized_taxable_income_deductions: 46_400
+    charitable_deduction: 6_000
+    real_estate_taxes: 10_000
+    personal_property_taxes: 5_000
+    state_withheld_income_tax: 30_000
+    local_income_tax: 0
+    state_sales_tax: 0
+    local_sales_tax: 0
+    ut_personal_exemption: 0
+  output:
+    salt_deduction: 40_400
+    ut_federal_deductions_for_taxpayer_credit: 21_000
+    # 6% x $21,000
+    ut_taxpayer_credit_max: 1_260

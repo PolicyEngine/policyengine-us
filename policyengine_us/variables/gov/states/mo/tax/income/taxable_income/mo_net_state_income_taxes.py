@@ -30,8 +30,18 @@ class mo_net_state_income_taxes(Variable):
         # Schedule A line 5a, less the earnings taxes on it. Line 5a holds no
         # income taxes after a sales tax election.
         uncapped_itax = line_5a_state_income_tax(tax_unit, period)
-        uncapped_ptax = add(tax_unit, period, ["real_estate_taxes"])
-        uncapped_salt = uncapped_itax + uncapped_ptax
+        # Worksheet line 1 is federal Schedule A line 5d: income taxes
+        # (including local earnings taxes) or sales taxes, plus real estate and
+        # personal property taxes.
+        uncapped_salt = add(
+            tax_unit,
+            period,
+            [
+                "state_and_local_sales_or_income_tax",
+                "real_estate_taxes",
+                "personal_property_tax_deduction",
+            ],
+        )
 
         ratio = np.zeros_like(uncapped_salt)
         mask = uncapped_salt != 0

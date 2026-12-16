@@ -1,0 +1,22 @@
+description: South Carolina caps the tuition tax credit at this amount per student attending a two-year institution.
+values:
+  2015-01-01: 350
+  2018-01-01: 1_500
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: South Carolina tuition tax credit maximum amount for two-year institutions
+  reference:
+    - title: S.C. Code § 12-6-3385(A)(1) (2015 Code of Laws archive)
+      href: https://www.scstatehouse.gov/Archives/CodeofLaws2015/t12c006.php
+    - title: S.C. Code § 12-6-3385(A)(1) (2016 Code of Laws archive)
+      href: https://www.scstatehouse.gov/Archives/CodeofLaws2016/t12c006.php
+    - title: S.C. Code § 12-6-3385(A)(1)(a)
+      href: https://www.scstatehouse.gov/code/t12c006.php
+    - title: South Carolina Act No. 40 of 2017, Section 18
+      href: https://www.scstatehouse.gov/sess122_2017-2018/bills/3516.htm
+    - title: SC I-319 Tuition Tax Credit (2025), line 8
+      href: https://dor.sc.gov/sites/dor/files/forms/I319_2025.pdf#page=2
+    - title: SC I-319 Tuition Tax Credit (2018), line 8
+      href: https://dor.sc.gov/sites/dor/files/forms/I319_2018.pdf#page=2

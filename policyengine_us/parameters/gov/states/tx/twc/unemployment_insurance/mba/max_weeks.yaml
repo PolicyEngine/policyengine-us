@@ -1,0 +1,14 @@
+description: Texas limits total benefits to this many times the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  1993-09-01: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Texas UI maximum full-benefit weeks
+  reference:
+    - title: Tex. Labor Code § 207.005(1)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.005
+    - title: TWC Unemployment Benefits Handbook
+      href: https://www.twc.texas.gov/files/jobseekers/unemployment-benefits-handbook-twc.pdf#page=11

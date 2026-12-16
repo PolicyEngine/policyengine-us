@@ -1,0 +1,49 @@
+# Tex. Labor Code §§ 207.005–207.006.
+
+# WBA = $2,500 / 25 = $100. Min(26 × $100, 27% × $3,700) is exactly $999.
+- name: Texas UI does not increase a whole-dollar wage-share balance
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 2_500
+    tx_ui_base_period_wages: 3_700
+    tx_ui_quarters_with_wages: 2
+  output:
+    tx_ui_maximum_benefit_amount: 999
+
+# WBA = $2,500 / 25 = $100. Min(26 × $100, 27% × $3,701) = $999.27,
+# rounded up to $1,000.
+- name: Texas UI base-period wage share limits the claim balance
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 2_500
+    tx_ui_base_period_wages: 3_701
+    tx_ui_quarters_with_wages: 2
+  output:
+    tx_ui_maximum_benefit_amount: 1_000
+
+# WBA = min($16,000 / 25, $605) = $605. The smaller cap is
+# 27% × $50,029.63 = $13,508.0001, rounded up to $13,509.
+- name: Texas UI preserves fractional cents at the annual rounding boundary
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 16_000
+    tx_ui_base_period_wages: 50_029.63
+    tx_ui_quarters_with_wages: 4
+  output:
+    tx_ui_maximum_benefit_amount: 13_509
+
+# WBA = $5,775 / 25 = $231. MBA = min(26 × $231, 27% × $22,445) = $6,006.
+# Texas Workforce Commission, Illustration: Computation of Unemployment Benefit Amounts.
+# https://www.twc.texas.gov/sites/default/files/ui/docs/tuca-chapter-215-twc.pdf#page=7
+- name: Texas UI agency illustration limits the claim to 26 times the WBA
+  period: 2026
+  input:
+    state_code: TX
+    tx_ui_high_quarter_wages: 5_775
+    tx_ui_base_period_wages: 22_445
+    tx_ui_quarters_with_wages: 4
+  output:
+    tx_ui_maximum_benefit_amount: 6_006
