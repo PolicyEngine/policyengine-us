@@ -21,3 +21,6 @@ values:
     - ct_child_tax_rebate
   2022-01-01:
     - ct_eitc
+  2026-01-01:
+    - ct_eitc
+    - ct_family_child_care_home_credit
