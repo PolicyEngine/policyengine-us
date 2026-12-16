@@ -31434,6 +31434,9 @@ candidates:
   - kind: manual
     citation: 'New York DOH Medicaid Reference Guide, Income, dependent care #page 113,118'
     url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=113
+  - kind: regulation
+    citation: 45 CFR 233.20(a)(11)(i)(D), part-time and partial-month care expenses
+    url: https://www.law.cornell.edu/cfr/text/45/233.20#a_11_i_D
   readings:
     statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the
       month, without a proration or alternate maximum.
@@ -31447,7 +31450,7 @@ candidates:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12596
-  state: open
-  note: Keep the operational caps provisionally. No independent part-month maximum or calculation was found.
-    Neither a percentage proration nor a one-cent reduction can be inferred from the regulation. Confirmation
-    is still needed for an expense exactly at the cap.
+  state: ruled
+  note: The federal AFDC rule allows the full caps unless the state establishes smaller limits. The New York
+    text gives no smaller amounts or proration. Use the DOH budget instructions for both schedules, including
+    exact costs at the maximum. The different wording in 18 NYCRR remains recorded.
