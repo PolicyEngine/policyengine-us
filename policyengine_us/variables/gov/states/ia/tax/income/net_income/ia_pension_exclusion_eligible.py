@@ -10,7 +10,7 @@ class ia_pension_exclusion_eligible(Variable):
         "https://revenue.iowa.gov/media/2650/download?inline#page=27",
         "https://revenue.iowa.gov/media/2721/download?inline#page=26",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_return_income_required"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ia.tax.income.pension_exclusion
