@@ -1,0 +1,71 @@
+# Ark. Code § 11-10-503: disregard 40% WBA, subtract excess earnings,
+# then round the benefit down to a whole dollar.
+- name: Earnings exactly at disregard preserve full WBA
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # WBA $100; disregard = $40.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_gross_weekly_earnings: 40
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_payable: 100}
+
+- name: Earnings above disregard reduce benefits dollar for dollar
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # $100 - ($41 - $40) = $99.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_gross_weekly_earnings: 41
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_payable: 99}
+
+- name: Fractional partial benefit rounds down
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_504  # WBA $101; disregard $40.40; $101 - ($41 - $40.40) = $100.40 -> $100.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_gross_weekly_earnings: 41
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_payable: 100}
+
+- name: Earnings at 140 percent of WBA reduce payable to zero
+  period: 2026
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # WBA $100; $140 - $40 disregard = $100 reduction.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_gross_weekly_earnings: 140
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_payable: 0}
+
+- name: 2024 earnings above disregard reduce benefits dollar for dollar
+  period: 2024
+  input:
+    people:
+      person:
+        ar_ui_base_period_wages: 10_400  # WBA $100; disregard $40; $100 - ($41 - $40) = $99.
+        ar_ui_quarters_with_wages: 2
+        ar_ui_gross_weekly_earnings: 41
+    households:
+      household: {members: [person], state_code: AR}
+  output:
+    people:
+      person: {ar_ui_weekly_payable: 99}

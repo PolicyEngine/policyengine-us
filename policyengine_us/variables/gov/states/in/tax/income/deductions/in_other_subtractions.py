@@ -14,5 +14,9 @@ class in_other_subtractions(Variable):
         "PolicyEngine computes separately: 601, 602, 621, 630, 632, and 643, and for "
         "2026 only the tip, overtime, and car loan interest deductions."
     )
-    # PDF pages 19-24
-    reference = "https://forms.in.gov/Download.aspx?id=16915#page=19"
+    reference = (
+        # 2025 IT-40 booklet, Schedule 2, PDF pages 19-24
+        "https://forms.in.gov/Download.aspx?id=16915#page=19",
+        # 2026 IT-40 booklet, Schedule 2, PDF pages 19-24
+        "https://forms.in.gov/Download.aspx?id=17336#page=19",
+    )

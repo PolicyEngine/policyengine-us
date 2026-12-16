@@ -2,7 +2,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: ELECTRICITY
     heating_expense_person: 1_300
@@ -22,7 +22,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: ELECTRICITY
     heating_expense_person: 500
@@ -42,7 +42,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 60_000
+    ma_liheap_income: 60_000
     rent: 17_000
     ma_liheap_heating_type: OTHER
     heating_expense_person: 500
@@ -62,7 +62,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 60_000
+    ma_liheap_income: 60_000
     rent: 18_001
     ma_liheap_heating_type: OTHER
     heating_expense_person: 800
@@ -82,7 +82,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: HEATING_OIL_AND_PROPANE
     heating_expense_person: 3_000
@@ -101,7 +101,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 12_000
     ma_liheap_heating_type: OTHER
     heat_expense_included_in_rent: true
@@ -119,7 +119,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: HEATING_OIL_AND_PROPANE
     heating_expense_person: 500
@@ -142,7 +142,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: ELECTRICITY
     electricity_expense: 500
@@ -160,7 +160,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: HEATING_OIL_AND_PROPANE
     fuel_oil_expense: 500
@@ -178,7 +178,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: ELECTRICITY
     heating_cooling_expense: 1_200
@@ -198,7 +198,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: ELECTRICITY
     pre_subsidy_electricity_expense: 500
@@ -216,7 +216,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: FUEL_OIL
     fuel_oil_expense: 500
@@ -235,7 +235,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 60_000
+    ma_liheap_income: 60_000
     rent: 18_001
     ma_liheap_heating_type: OTHER
     heating_cooling_expense: 800
@@ -252,7 +252,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 60_000
+    ma_liheap_income: 60_000
     rent: 18_001
     heating_type: WOOD
     wood_expense: 800
@@ -275,7 +275,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: NONE
     gas_expense: 1_000
@@ -294,7 +294,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: KEROSENE
     fuel_oil_expense: 500
@@ -312,7 +312,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: KEROSENE
     fuel_oil_expense: 500
@@ -329,7 +329,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: PROPANE
     bottled_gas_expense: 3_000
@@ -346,7 +346,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: NATURAL_GAS
     gas_expense: 3_000
@@ -363,7 +363,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: SOLAR
     pre_subsidy_electricity_expense: 500
@@ -379,7 +379,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 60_000
+    ma_liheap_income: 60_000
     rent: 18_001
     heating_type: COAL
     coal_expense: 800
@@ -396,7 +396,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 60_000
+    ma_liheap_income: 60_000
     rent: 18_001
     heating_type: OTHER
     other_heating_fuel_expense: 800
@@ -412,7 +412,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 12_000
     heating_type: NONE
     heat_expense_included_in_rent: true
@@ -430,7 +430,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: ELECTRICITY
     heating_expense_person: 300
@@ -447,7 +447,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     ma_liheap_heating_type: ELECTRICITY
     heating_expense_person: 0
@@ -466,7 +466,6 @@
     people:
       person1:
         age: 40
-        irs_gross_income: 40_000
         rent: 0
         heating_expense_person: 500
       person2:
@@ -479,6 +478,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4]
+        ma_liheap_income: 40_000
         ma_liheap_heating_type: ELECTRICITY
         heat_expense_included_in_rent: false
         receives_housing_assistance: false
@@ -495,7 +495,7 @@
   period: 2023
   input:
     spm_unit_size: 4
-    irs_gross_income: 40_000
+    ma_liheap_income: 40_000
     rent: 0
     heating_type: NATURAL_GAS
     ma_liheap_heating_type: KEROSENE
@@ -520,7 +520,7 @@
   absolute_error_margin: 0.01
   input:
     spm_unit_size: 4
-    irs_gross_income: 31_200
+    ma_liheap_income: 31_200
     rent: 0
     heating_type: FUEL_OIL
     fuel_oil_expense: 2_600
@@ -545,7 +545,7 @@
   absolute_error_margin: 0.01
   input:
     spm_unit_size: 2
-    irs_gross_income: 31_200
+    ma_liheap_income: 31_200
     rent: 0
     heating_type: NATURAL_GAS
     gas_expense: 1_400
@@ -570,7 +570,7 @@
   absolute_error_margin: 0.01
   input:
     spm_unit_size: 3
-    irs_gross_income: 31_200
+    ma_liheap_income: 31_200
     rent: 13_200
     heating_type: NATURAL_GAS
     heat_expense_included_in_rent: true
@@ -595,7 +595,7 @@
   absolute_error_margin: 0.01
   input:
     spm_unit_size: 4
-    irs_gross_income: 33_000
+    ma_liheap_income: 33_000
     rent: 0
     heating_type: FUEL_OIL
     fuel_oil_expense: 2_600

@@ -30,7 +30,11 @@ class msp_benefit_value(Variable):
         is_slmb = category == MSPCategory.SLMB
         is_qi = category == MSPCategory.QI
 
-        return (
+        # A premium is paid only for a person enrolled in Medicare, as in
+        # msp_part_a_premium_coverage and msp_part_b_premium_coverage.
+        enrolled = person("medicare_enrolled", period.this_year)
+
+        return enrolled * (
             is_qmb * (part_a_premium + part_b_premium)
             + is_slmb * part_b_premium
             + is_qi * part_b_premium

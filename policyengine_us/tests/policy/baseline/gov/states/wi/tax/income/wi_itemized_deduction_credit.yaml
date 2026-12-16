@@ -6,7 +6,8 @@
     charitable_deduction: 3_000
     interest_deduction: 12_000
     salt_deduction: 8_000
-    medical_expense_deduction: 1_000
+    # No income, so no 7.5% floor: Schedule A line 4 is 1,000.
+    itemized_medical_expenses: 1_000
     casualty_loss_deduction: 2_000
     state_code: WI
   output:
@@ -20,7 +21,8 @@
     charitable_deduction: 3_000
     interest_deduction: 12_000
     salt_deduction: 8_000
-    medical_expense_deduction: 1_000
+    # No income, so no 7.5% floor: Schedule A line 4 is 1,000.
+    itemized_medical_expenses: 1_000
     casualty_loss_deduction: 2_000
     state_code: WI
   output:

@@ -1,6 +1,6 @@
 [project]
 name = "policyengine-us"
-version = "2.199.0"
+version = "2.233.5"
 description = "US federal and state tax-benefit microsimulation model."
 readme = "README.md"
 authors = [
@@ -60,6 +60,15 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["policyengine_us"]
 exclude = ["policyengine_us/tests"]
+
+# Keep in step with SDIST_LEAVES_OUT in .github/release_build.py.
+[tool.hatch.build.targets.sdist]
+exclude = [
+    "/docs",
+    "/docs-quarto",
+    "/policyengine_us/tests",
+    "/source_conflicts",
+]
 
 
 [tool.towncrier]

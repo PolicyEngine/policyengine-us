@@ -28,9 +28,11 @@
     pays_aca_premium: [false]
     is_aca_ptc_eligible: [false]
     aca_ptc: 0
-    basic_health_program: 4_001.53
-    household_health_benefits: 4_001.53
-    healthcare_benefit_value: 4_001.53
+    # At 191% of the poverty line the 2026 applicable percentage is
+    # 6.1662%, rounded to 6.17% (26 CFR 1.36B-3(g)(1)).
+    basic_health_program: 4_000.50
+    household_health_benefits: 4_000.50
+    healthcare_benefit_value: 4_000.50
 
 - name: Case 2, New York family-tier BHP reference premium does not require ACA premiums.
   period: 2026-01
