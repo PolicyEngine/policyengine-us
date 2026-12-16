@@ -1,0 +1,47 @@
+- name: Case 1, two disabled minor workers share deemed parental income and resources equally.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        is_parent: true
+        ssi_unearned_income: 24_168
+        bank_account_assets: 12_000
+      child1:
+        age: 16
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+        employment_income: 1_980
+        bank_account_assets: 28_038
+      child2:
+        age: 17
+        is_full_time_student: false
+        is_blind: true
+        employment_income: 1_980
+        bank_account_assets: 28_039
+    marital_units:
+      unit1:
+        members: [parent]
+      unit2:
+        members: [child1]
+      unit3:
+        members: [child2]
+    households:
+      home:
+        members: [parent, child1, child2]
+        state_code: NY
+  output:
+    # Each receives ($2,014 - $20 - $994) / 2 in income
+    # and ($12,000 - $2,000) / 2 in resources.
+    people:
+      child1:
+        ny_mbi_wpd_income_from_parents: 500
+        ny_mbi_wpd_countable_income: 530
+        ny_mbi_wpd_countable_resources: 33_038
+        ny_mbi_wpd_eligible: true
+      child2:
+        ny_mbi_wpd_income_from_parents: 500
+        ny_mbi_wpd_countable_income: 530
+        ny_mbi_wpd_countable_resources: 33_039
+        ny_mbi_wpd_eligible: false

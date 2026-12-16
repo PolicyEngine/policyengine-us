@@ -1,0 +1,13 @@
+description: New York requires at least this many hours per month for the Medical Improvement group under its Medicaid Buy-In Program for Working People with Disabilities.
+values:
+  2003-07-01: 40
+
+metadata:
+  unit: hour
+  period: month
+  label: New York MBI-WPD Medical Improvement group hours threshold
+  reference:
+    - title: New York Social Services Law § 366(1)(c)(5)-(6)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: New York DOH 10 OHIP/ADM-2, Medicaid Buy-In for Working People with Disabilities
+      href: https://www.health.ny.gov/health_care/medicaid/publications/docs/adm/10adm-2.pdf#page=4

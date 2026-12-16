@@ -1,0 +1,207 @@
+- name: Case 1, the 2026 toolkit wage example qualifies at both inclusive limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+    bank_account_assets: 33_038
+  output:
+    # ($6,735 - $20 - $65) / 2 = $3,325.
+    ny_mbi_wpd_countable_income:
+      2026-01: 3_325
+    ny_mbi_wpd_income_limit:
+      2026-01: 3_325
+    ny_mbi_wpd_eligible:
+      2026-01: true
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    is_medicaid_eligible: true
+    medicaid_working_disabled_buy_in_premium: 0
+
+- name: Case 2, the ordinary program retains both age boundaries and has no minimum hours.
+  period: 2026-01
+  input:
+    people:
+      young:
+        age: 15
+        meets_ssi_disability_criteria: true
+        employment_income: 120
+      first:
+        age: 16
+        meets_ssi_disability_criteria: true
+        employment_income: 120
+      last:
+        age: 64
+        is_blind: true
+        employment_income: 120
+      older:
+        age: 65
+        is_blind: true
+        employment_income: 120
+      no_disability:
+        age: 40
+        employment_income: 36_000
+    households:
+      household:
+        members: [young, first, last, older, no_disability]
+        state_code: NY
+  output:
+    ny_mbi_wpd_eligible: [false, true, true, false, false]
+
+- name: Case 3, only prior Basic participants with a qualifying improvement face hours and hourly pay tests.
+  period: 2026-01
+  input:
+    people:
+      at_both_floors:
+        age: 36
+        ny_mbi_wpd_medically_improved: true
+        monthly_hours_worked: 40
+        employment_income: 3_480
+      fewer_hours:
+        age: 36
+        ny_mbi_wpd_medically_improved: true
+        monthly_hours_worked: 39
+        employment_income: 3_480
+      lower_rate:
+        age: 36
+        ny_mbi_wpd_medically_improved: true
+        monthly_hours_worked: 40
+        employment_income: 3_468
+      higher_hours:
+        age: 36
+        ny_mbi_wpd_medically_improved: true
+        monthly_hours_worked: 80
+        employment_income: 3_480
+      still_disabled:
+        age: 36
+        meets_ssi_disability_criteria: true
+        monthly_hours_worked: 20
+        employment_income: 1_200
+    households:
+      household:
+        members: [at_both_floors, fewer_hours, lower_rate, higher_hours, still_disabled]
+        state_code: NY
+  output:
+    # The federal minimum wage is $7.25 per hour. A flat $290 test would miss the fourth worker.
+    ny_mbi_wpd_eligible: [true, false, false, false, true]
+
+- name: Case 4, Basic accepts documented self-employment without profit and Medical Improvement tests gross receipts.
+  period: 2026-01
+  input:
+    people:
+      basic:
+        age: 35
+        meets_ssi_disability_criteria: true
+        is_self_employed: true
+        self_employment_income: -1_200
+      improved:
+        age: 35
+        ny_mbi_wpd_medically_improved: true
+        is_self_employed: true
+        monthly_hours_worked: 100
+        ny_mbi_wpd_gross_pay: 725
+        self_employment_income: 1_200
+      no_work:
+        age: 35
+        social_security_disability: 14_400
+    households:
+      household:
+        members: [basic, improved, no_work]
+        state_code: NY
+  output:
+    ny_mbi_wpd_eligible: [true, true, false]
+
+- name: Case 5, a verified grace period waives only the work condition for the approved month.
+  period: 2026
+  input:
+    state_code: NY
+    age: 40
+    ny_mbi_wpd_medically_improved:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+    ny_mbi_wpd_in_grace_period:
+      2026-02: true
+      2026-03: true
+      2026-04: true
+    ny_mbi_wpd_countable_income:
+      2026-03: 3_326
+  output:
+    ny_mbi_wpd_eligible:
+      2026-01: false
+      2026-02: true
+      2026-03: false
+      2026-04: false
+
+- name: Case 6, a dollar over the asset standard fails even with modest earnings.
+  period: 2026-01
+  input:
+    state_code: NY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 12_000
+    bank_account_assets: 33_039
+  output:
+    ny_mbi_wpd_eligible: false
+
+- name: Case 7, the 2026 resource standard does not apply in December 2025.
+  period: 2025-12
+  input:
+    state_code: NY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 12_000
+    bank_account_assets: 32_397
+  output:
+    ny_mbi_wpd_eligible: false
+
+- name: Case 8, a worker outside New York does not qualify.
+  period: 2026-01
+  input:
+    state_code: NJ
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 60_000
+  output:
+    ny_mbi_wpd_eligible: false
+
+- name: Case 9, a worker must qualify under the applicable Medicaid immigration rules.
+  period: 2026-01
+  input:
+    state_code: NY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 60_000
+    immigration_status: UNDOCUMENTED
+  output:
+    ny_mbi_wpd_eligible: false
+
+# NY 04 OMM/ADM-5, page 8. An existing authorization ends at month end.
+- name: A current New York enrollee retains the month of the upper age birthday.
+  period: 2026
+  input:
+    state_code: NY
+    age: 65
+    monthly_age: {2026-05: 64, 2026-06: 65, 2026-07: 65}
+    ny_mbi_wpd_turns_age_limit_while_enrolled: {2026-06: true}
+    meets_ssi_disability_criteria: true
+    employment_income: 48_000
+  output:
+    ny_mbi_wpd_eligible: {2026-05: true, 2026-06: true, 2026-07: false}
+
+# NY 10 OHIP/ADM-2, section B.2. Gross receipts of $724.60 for 100
+# hours yield $7.246, rounded to $7.25. At $724.40 the rate is $7.24.
+- name: New York checks actual hours and rounds the self-employed hourly rate for each improved month.
+  period: 2026
+  input:
+    state_code: NY
+    age: 35
+    is_self_employed: true
+    employment_income: 0
+    monthly_hours_worked: 100
+    ny_mbi_wpd_hours_worked: {2026-06: 39}
+    ny_mbi_wpd_medically_improved: {2026-04: true, 2026-05: true, 2026-06: true}
+    ny_mbi_wpd_gross_pay: {2026-04: 724.60, 2026-05: 724.40, 2026-06: 725}
+  output:
+    ny_mbi_wpd_eligible: {2026-04: true, 2026-05: false, 2026-06: false}
