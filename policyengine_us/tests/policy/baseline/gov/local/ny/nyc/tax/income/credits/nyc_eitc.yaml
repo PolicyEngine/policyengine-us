@@ -93,6 +93,54 @@
     ny_recomputed_federal_agi: 41_800
     nyc_eitc: 0
 
+- name: 2015 NYC credit is 5% of the federal credit
+  # NY Tax Law 1310(f): 5% for taxable years beginning after 2003, until
+  # the 2022 schedule. The federal credit is the one-child maximum, $3,359.
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+        in_nyc: true
+  output:
+    eitc: 3_359
+    nyc_eitc: 167.95
+
+- name: 2020 NYC credit is 5% of the federal credit
+  # NY Tax Law 1310(f): 5% for taxable years beginning after 2003, until
+  # the 2022 schedule. 34% x $10,000 = $3,400 federal; 5% = $170 (2020 IT-215, Worksheet C).
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+        in_nyc: true
+  output:
+    eitc: 3_400
+    nyc_eitc: 170
+
 - name: 2021 NYC credit is 5% of the pre-ARPA federal credit for a childless couple
   # Rev. Proc. 2020-45 section 3.07: $543 - 7.65% x ($16,000 - $14,820) = $452.73.
   # 2021 IT-215 Worksheet C: 5% x $452.73 = $22.64.
