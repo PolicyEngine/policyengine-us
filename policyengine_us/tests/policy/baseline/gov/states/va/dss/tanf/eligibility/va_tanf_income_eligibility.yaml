@@ -1,7 +1,7 @@
 # VA TANF Income Eligibility Tests
 # Two-step test:
 #   Step 1: va_tanf_gross_income <= need_standard
-#   Step 2: countable_income <= grant_standard (also for UP eligible units,
+#   Step 2: countable_income < grant_standard (also for UP eligible units,
 #   unless the separate TANF-UP standards are in effect)
 
 - name: Case 1, no income is eligible.
@@ -15,7 +15,7 @@
     va_tanf_grant_standard: 6_000
   output:
     # Step 1: 0 <= 12,000? YES
-    # Step 2: 0 <= 6,000? YES
+    # Step 2: 0 < 6,000? YES
     va_tanf_income_eligibility: true
 
 - name: Case 2, gross income at need standard is eligible.
@@ -29,7 +29,7 @@
     va_tanf_grant_standard: 6_000
   output:
     # Step 1: 12,000 <= 12,000? YES
-    # Step 2: 5,000 <= 6,000? YES
+    # Step 2: 5,000 < 6,000? YES
     va_tanf_income_eligibility: true
 
 - name: Case 3, gross income exceeds need standard - not eligible.
@@ -56,7 +56,7 @@
     va_tanf_grant_standard: 6_000
   output:
     # Step 1: 10,000 <= 12,000? YES
-    # Step 2: 7,000 <= 6,000? NO (fails step 2)
+    # Step 2: 7,000 < 6,000? NO (fails step 2)
     va_tanf_income_eligibility: false
 
 - name: Case 5, in 2021 UP eligible units use the TANF grant standard.
@@ -71,7 +71,7 @@
     va_tanf_up_grant_standard: 5_000
   output:
     # Step 1: 8,000 <= 12,000? YES
-    # Step 2 (TANF standard): 5,500 <= 6,000? YES
+    # Step 2 (TANF standard): 5,500 < 6,000? YES
     # (5,500 is above the TANF-UP standard of 5,000)
     va_tanf_income_eligibility: true
 
@@ -87,7 +87,7 @@
     va_tanf_up_grant_standard: 7_000
   output:
     # Step 1: 8,000 <= 12,000? YES
-    # Step 2 (TANF standard): 6,500 <= 6,000? NO (fails step 2)
+    # Step 2 (TANF standard): 6,500 < 6,000? NO (fails step 2)
     va_tanf_income_eligibility: false
 
 - name: Case 7, only calculate for VA.
@@ -113,10 +113,10 @@
     va_tanf_grant_standard: 6_000
   output:
     # Step 1: 11,999 <= 12,000? YES
-    # Step 2: 5,000 <= 6,000? YES
+    # Step 2: 5,000 < 6,000? YES
     va_tanf_income_eligibility: true
 
-- name: Case 9, countable income exactly at grant standard is eligible.
+- name: Case 9, countable income exactly at grant standard is ineligible.
   period: 2023
   input:
     state_code: VA
@@ -127,8 +127,8 @@
     va_tanf_grant_standard: 6_000
   output:
     # Step 1: 10,000 <= 12,000? YES
-    # Step 2: 6,000 <= 6,000? YES (at boundary)
-    va_tanf_income_eligibility: true
+    # Step 2: 6,000 < 6,000? NO (at boundary)
+    va_tanf_income_eligibility: false
 
 - name: Case 10, countable income $1 above grant standard is not eligible.
   period: 2023
@@ -141,10 +141,10 @@
     va_tanf_grant_standard: 6_000
   output:
     # Step 1: 10,000 <= 12,000? YES
-    # Step 2: 6,001 <= 6,000? NO (just above boundary)
+    # Step 2: 6,001 < 6,000? NO (just above boundary)
     va_tanf_income_eligibility: false
 
-- name: Case 11, before July 2020 UP eligible units with countable at the TANF grant standard are eligible.
+- name: Case 11, before July 2020 UP eligible units with countable income at the TANF grant standard are ineligible.
   period: 2019
   input:
     state_code: VA
@@ -156,8 +156,8 @@
     va_tanf_up_grant_standard: 5_000
   output:
     # Step 1: 8,000 <= 12,000? YES
-    # Step 2 (TANF standard): 6,000 <= 6,000? YES (at boundary)
-    va_tanf_income_eligibility: true
+    # Step 2 (TANF standard): 6,000 < 6,000? NO (at boundary)
+    va_tanf_income_eligibility: false
 
 - name: Case 12, before July 2020 UP eligible units $1 above the TANF grant standard are not eligible.
   period: 2019
@@ -171,7 +171,7 @@
     va_tanf_up_grant_standard: 7_000
   output:
     # Step 1: 8,000 <= 12,000? YES
-    # Step 2 (TANF standard): 6,001 <= 6,000? NO (just above boundary)
+    # Step 2 (TANF standard): 6,001 < 6,000? NO (just above boundary)
     va_tanf_income_eligibility: false
 
 - name: Case 13, in 2023 UP eligible units use the TANF grant standard.
@@ -186,7 +186,7 @@
     va_tanf_up_grant_standard: 5_000
   output:
     # Step 1: 8,000 <= 12,000? YES
-    # Step 2 (TANF standard): 5,500 <= 6,000? YES
+    # Step 2 (TANF standard): 5,500 < 6,000? YES
     va_tanf_income_eligibility: true
 
 - name: Case 14, in 2023 UP eligible units above the TANF grant standard are not eligible.
@@ -201,5 +201,156 @@
     va_tanf_up_grant_standard: 7_000
   output:
     # Step 1: 8,000 <= 12,000? YES
-    # Step 2 (TANF standard): 6,001 <= 6,000? NO
+    # Step 2 (TANF standard): 6,001 < 6,000? NO
     va_tanf_income_eligibility: false
+
+- name: Arlington family is ineligible when pension income equals the grant standard.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        is_mother: true
+        pension_income: 5_868
+      child:
+        age: 5
+        is_child: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # Gross and countable pension income are $5,868 / 12 = $489.
+    # $489 is below the $974 gross limit and equals the $489 grant standard.
+    va_tanf_gross_income: 489
+    va_tanf_countable_income: 489
+    va_tanf_grant_standard: 489
+    va_tanf_income_eligibility: false
+    va_tanf_eligibility: false
+    # $489 - $489 = $0, and an ineligible unit receives no payment.
+    va_tanf: 0
+
+- name: Arlington wages and pension produce net income exactly at the grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        is_mother: true
+        employment_income_before_lsr: 6_181.80
+        pension_income: 2_928.96
+      child:
+        age: 5
+        is_child: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # $6,181.80 / 12 + $2,928.96 / 12 = $515.15 + $244.08 = $759.23.
+    va_tanf_gross_income: 759.23
+    # ($515.15 - $209) * 0.8 + $244.08 = $489, equal to the grant.
+    va_tanf_countable_income: 489
+    va_tanf_grant_standard: 489
+    va_tanf_income_eligibility: false
+    va_tanf_eligibility: false
+    va_tanf: 0
+
+- name: Arlington one cent below the grant stays eligible with no payment.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        is_mother: true
+        pension_income: 5_867.88
+      child:
+        age: 5
+        is_child: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # $489 - ($5,867.88 / 12) = $0.01, below the $10 payment minimum.
+    va_tanf_countable_income: 488.99
+    va_tanf_income_eligibility: true
+    va_tanf_eligibility: true
+    va_tanf: 0
+
+- name: Arlington a fraction of a cent below the grant stays eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        is_mother: true
+        employment_income_before_lsr: 6_181.44
+        pension_income: 2_929.20
+      child:
+        age: 5
+        is_child: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county_str: ARLINGTON_COUNTY_VA
+  output:
+    # ($6,181.44 / 12 - $209) * 0.8 + $2,929.20 / 12 = $488.996.
+    # The $0.004 deficit is positive and below the $10 payment minimum.
+    va_tanf_countable_income: 488.996
+    va_tanf_income_eligibility: true
+    va_tanf_eligibility: true
+    va_tanf: 0
+
+- name: Arlington equality at the grant fails in the first model year.
+  period: 2015-01
+  input:
+    state_code: VA
+    county_str: ARLINGTON_COUNTY_VA
+    spm_unit_size: 2
+    va_tanf_gross_income: 400
+    va_tanf_countable_income: 400
+    va_tanf_grant_standard: 400
+  output:
+    # With a $400 grant, the deficit is $400 - $400 = $0.
+    va_tanf_income_eligibility: false
+
+- name: Pittsylvania unit with no income passes both screens.
+  period: 2026-01
+  input:
+    state_code: VA
+    county_str: PITTSYLVANIA_COUNTY_VA
+    spm_unit_size: 2
+    va_tanf_gross_income: 0
+    va_tanf_countable_income: 0
+  output:
+    # $0 <= $767 and $0 < $385.
+    va_tanf_income_eligibility: true
+
+- name: Pittsylvania negative income overrides pass both screens.
+  period: 2026-01
+  input:
+    state_code: VA
+    county_str: PITTSYLVANIA_COUNTY_VA
+    spm_unit_size: 2
+    va_tanf_gross_income: -1
+    va_tanf_countable_income: -1
+  output:
+    # -$1 <= $767 and -$1 < $385.
+    va_tanf_income_eligibility: true

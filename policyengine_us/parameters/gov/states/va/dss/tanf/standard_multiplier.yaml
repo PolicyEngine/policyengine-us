@@ -26,8 +26,8 @@ metadata:
 # multiplier stops at 1.155.
 # The standards of assistance and the maximum payment are stored as printed in
 # Section 304, Appendix 2 from July 2020, so they use this multiplier only
-# before July 2020. The need standard and the TANF-UP standards use it in
-# every period.
+# before July 2020. The need standard uses it before July 2022. The TANF-UP
+# standards use it in every period.
 values:
   # Pre-2016 base (before any increases since 2016)
   1996-01-01: 0.7691
