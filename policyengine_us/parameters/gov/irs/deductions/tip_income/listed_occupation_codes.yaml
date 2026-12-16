@@ -1,0 +1,26 @@
+description: Treasury Tipped Occupation Codes for occupations that customarily and regularly received tips on or before December 31, 2024.
+values:
+  0000-01-01:
+    # Beverage and food service
+    [101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
+     # Entertainment and events
+     201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211,
+     # Hospitality and guest services
+     301, 302, 303, 304,
+     # Home services
+     401, 402, 403, 404, 405, 406, 407, 408, 409,
+     # Personal services
+     501, 502, 503, 504, 505, 506, 507, 508, 509, 510,
+     # Personal appearance and wellness
+     601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611,
+     # Recreation and instruction
+     701, 702, 703, 704, 705, 706,
+     # Transportation and delivery
+     801, 802, 803, 804, 805, 806, 807, 808, 809, 810]
+metadata:
+  unit: list
+  period: year
+  label: Treasury-listed tipped occupation codes
+  reference:
+    - title: 26 CFR 1.224-1(h), Table 1
+      href: https://www.irs.gov/irb/2026-18_IRB#TD-10044

@@ -1,0 +1,1 @@
+Add opt-in IRS transition relief for the federal tip deduction in listed occupations. Limit self-employed SSTB tips to net business income during relief. Count SSTB losses as well as profits when applying the statutory federal exclusion and Georgia's separate exclusion.
