@@ -1,0 +1,1 @@
+Corrected Massachusetts TAFDC caretaker relationships, infant benefits and payment standards for teen parents, large families and families with missing unit sizes. Updated EAEDC caretaker eligibility, assistance unit membership, dependent care deductions, spouse income and monthly grants using the published April 2025 standards.

@@ -13,3 +13,20 @@
     state_code: MA
   output:
     ma_tafdc_infant_benefit: 0
+
+- name: An unrelated newborn generates no TAFDC infant supplement
+  period: 2025
+  input:
+    people:
+      parent: {age: 40}
+      own_child: {age: 6}
+      newborn: {age: 0, is_tafdc_related_to_head_or_spouse: false}
+    spm_units:
+      family: {members: [parent, own_child, newborn]}
+    tax_units:
+      family: {members: [parent, own_child, newborn]}
+    households:
+      family: {members: [parent, own_child, newborn], state_code: MA}
+  output:
+    # Zero qualifying infants x $300 per eligible infant = $0.
+    ma_tafdc_infant_benefit: [0, 0, 0]

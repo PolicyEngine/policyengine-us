@@ -8,7 +8,9 @@ class ma_eaedc_if_claimed(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = "ma_eaedc_eligible"
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/department-106-CMR/title-106-CMR-701.000"
+    reference = (
+        "https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=61"
+    )
 
     def formula(spm_unit, period, parameters):
         return spm_unit("ma_eaedc_income_test_balance", period)

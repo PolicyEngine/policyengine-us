@@ -64,3 +64,90 @@
     # $870 - $200 = $670; $670 x 8 = $5,360.
     # $1,608 + $5,360 = $6,968.
     ma_eaedc_countable_earned_income: 6_968
+
+- name: Case 6, a nonmember's wages cannot make roomer income deductible.
+  period: 2025-05
+  input:
+    people:
+      applicant:
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+        ma_tcap_gross_earned_income: 600
+        ma_tcap_roomer_and_boarder_income: 600
+        ma_eaedc_dependent_care_deduction_person: 50
+      nonmember:
+        ma_eaedc_reported_assistance_unit_membership: EXCLUDED
+        ma_tcap_gross_earned_income: 600
+    spm_units:
+      u: {members: [applicant, nonmember]}
+    households:
+      h: {members: [applicant, nonmember], state_code: {2025: MA}}
+  output:
+    # $600 - $200 - $30 = $370, all from a roomer. None of the $50 applies.
+    ma_eaedc_countable_earned_income: 370
+
+- name: Case 7, a nonmember's dependent care cannot reduce a member's wages.
+  period: 2025-05
+  input:
+    people:
+      applicant:
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+        ma_tcap_gross_earned_income: 600
+      nonmember:
+        ma_eaedc_reported_assistance_unit_membership: EXCLUDED
+        ma_eaedc_dependent_care_deduction_person: 50
+    spm_units:
+      u: {members: [applicant, nonmember]}
+    households:
+      h: {members: [applicant, nonmember], state_code: {2025: MA}}
+  output:
+    # $600 - $200 - $30 = $370. The $50 belongs to the nonmember.
+    ma_eaedc_countable_earned_income: 370
+    ma_eaedc_dependent_care_deduction: 0
+
+- name: Case 8, a nonapplying spouse's wages count under the March rules.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      elder:
+        age: 65
+        is_ssi_eligible: false
+        ma_eaedc_reported_assistance_unit_membership: {2025-03: INCLUDED, 2025-04: INCLUDED}
+      spouse:
+        age: 55
+        ma_eaedc_reported_assistance_unit_membership: {2025-03: EXCLUDED, 2025-04: EXCLUDED}
+        ma_tcap_gross_earned_income: {2025-03: 1_000, 2025-04: 1_000}
+    marital_units:
+      couple: {members: &couple [elder, spouse]}
+    tax_units:
+      couple: {members: *couple, filing_status: JOINT}
+    spm_units:
+      couple: {members: *couple, ma_eaedc_living_arrangement: A}
+    households:
+      couple: {members: *couple, state_code: MA}
+  output:
+    # March: ($1,000 - $200 - $30) x 0.67 = $515.90. $522 - $515.90 = $6.10.
+    # April: $1,000 - $200 - $294.10 = $505.90 deemed, above $441.10.
+    ma_eaedc: {2025-03: 6.10, 2025-04: 0}
+    ma_eaedc_countable_earned_income: {2025-03: 515.90, 2025-04: 0}
+    ma_eaedc_net_income: {2025-03: 515.90, 2025-04: 505.90}
+
+- name: Case 9, a nonmember's dependent care counts through March only.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      applicant:
+        ma_eaedc_reported_assistance_unit_membership: {2025-03: INCLUDED, 2025-04: INCLUDED}
+        ma_tcap_gross_earned_income: {2025-03: 600, 2025-04: 600}
+      nonmember:
+        ma_eaedc_reported_assistance_unit_membership: {2025-03: EXCLUDED, 2025-04: EXCLUDED}
+        ma_eaedc_dependent_care_deduction_person: {2025-03: 50, 2025-04: 50}
+    spm_units:
+      u: {members: [applicant, nonmember]}
+    households:
+      h: {members: [applicant, nonmember], state_code: MA}
+  output:
+    # ($600 - $200 - $30) x 0.67 = $247.90. Only March deducts the $50.
+    ma_eaedc_countable_earned_income: {2025-03: 197.90, 2025-04: 247.90}
+    ma_eaedc_dependent_care_deduction: {2025-03: 50, 2025-04: 0}

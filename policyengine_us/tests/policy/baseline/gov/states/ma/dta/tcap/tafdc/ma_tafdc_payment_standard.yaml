@@ -43,3 +43,169 @@
     state_code: MA
   output:
     ma_tafdc_payment_standard: 713
+
+- name: TAFDC payment standard excludes an unrelated ward
+  period: 2025-05
+  input:
+    people:
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      own_child: {age: {2025: 6}}
+      ward: {age: {2025: 7}, is_tafdc_related_to_head_or_spouse: {2025: false}}
+    spm_units:
+      family: {members: [parent, own_child, ward]}
+    tax_units:
+      family: {members: [parent, own_child, ward]}
+    households:
+      family: {members: [parent, own_child, ward], state_code: {2025: MA}}
+  output:
+    # 3 household members - 1 unrelated ward = 2. The rent-allowance row is $753.
+    ma_tafdc_payment_standard: 753
+
+- name: TAFDC payment standard excludes a ward who is not a tax dependent
+  period: 2025-05
+  input:
+    people:
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      own_child: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      ward:
+        age: {2025: 7}
+        is_tax_unit_dependent: {2025: false}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+    spm_units:
+      family: {members: [parent, own_child, ward]}
+    tax_units:
+      family: {members: [parent, own_child, ward]}
+    households:
+      family: {members: [parent, own_child, ward], state_code: {2025: MA}}
+  output:
+    # Only the parent and related child count. With no income, they get $753.
+    ma_tafdc_payment_standard: 753
+    ma_tafdc_potential_main_benefit: 753
+    ma_tafdc: 753
+
+- name: Public housing, nine people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 9
+    is_in_public_housing: true
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_580, 2025-04: 1_738}
+
+- name: Private housing, nine people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 9
+    is_in_public_housing: false
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_620, 2025-04: 1_778}
+
+- name: Public housing, ten people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 10
+    is_in_public_housing: true
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_714, 2025-04: 1_885}
+
+- name: Private housing, ten people before and after the April increase
+  period: 2025
+  input:
+    spm_unit_size: 10
+    is_in_public_housing: false
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: {2025-03: 1_754, 2025-04: 1_925}
+
+- name: Public housing, eleven people
+  period: 2026-01
+  input:
+    spm_unit_size: 11
+    is_in_public_housing: true
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: 2_038 # $1,885 + $153.
+
+- name: Private housing, eleven people
+  period: 2026-01
+  input:
+    spm_unit_size: 11
+    is_in_public_housing: false
+    state_code: MA
+  output:
+    ma_tafdc_payment_standard: 2_078 # $1,925 + $153.
+
+- name: A size reported by another unit does not erase the family with a ward
+  period: 2025-05
+  input:
+    people:
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      own_child: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      ward:
+        age: {2025: 7}
+        is_tax_unit_dependent: {2025: false}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+      other: {age: {2025: 40}, rent: {2025: 12_000}}
+    spm_units:
+      family: {members: &family [parent, own_child, ward]}
+      reported: {members: [other], spm_unit_size: {2025: 3}}
+    tax_units:
+      family: {members: *family}
+      reported: {members: [other]}
+    households:
+      family: {members: *family, state_code: {2025: MA}}
+      reported: {members: [other], state_code: {2025: MA}}
+  output:
+    # The family has 3 people less 1 ward. The other unit reports 3.
+    ma_tafdc_payment_standard: [753, 901]
+
+- name: A 19-year-old co-parent who files separately counts toward the payment standard
+  period: 2025-05
+  input: &co_parents
+    people: &family_members
+      parent: {age: {2025: 24}, rent: {2025: 12_000}}
+      co_parent: &co_parent
+        age: {2025: 19}
+        is_in_secondary_school: {2025: false}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+      child: {age: {2025: 1}}
+    spm_units:
+      family: {members: &members [parent, co_parent, child]}
+    tax_units:
+      parent: {members: [parent, child]}
+      co_parent: {members: [co_parent]}
+    households:
+      family: {members: *members, state_code: {2025: MA}}
+  output:
+    # Both parents and their child count. The rent-allowance row for 3 is $901.
+    ma_tafdc_payment_standard: 901
+
+- name: Pregnancy does not reduce the payment standard for the same co-parents
+  period: 2025-05
+  input:
+    <<: *co_parents
+    people:
+      <<: *family_members
+      co_parent:
+        <<: *co_parent
+        is_pregnant: {2025: true}
+        current_pregnancy_month: 6
+  output:
+    # Pregnancy does not make the 19-year-old an unrelated child.
+    ma_tafdc_payment_standard: 901
+
+- name: A 17-year-old co-parent who files separately also counts
+  period: 2025-05
+  input:
+    <<: *co_parents
+    people:
+      <<: *family_members
+      co_parent:
+        <<: *co_parent
+        age: {2025: 17}
+        tax_unit_role_input: {2025: HEAD}
+  output:
+    # The younger parent heads a separate tax unit even though under 18.
+    ma_tafdc_payment_standard: 901
