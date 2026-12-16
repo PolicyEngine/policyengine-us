@@ -1,0 +1,35 @@
+description: Florida uses these standards for Working People with Disabilities.
+metadata:
+  label: Florida Working People with Disabilities
+  reference:
+  - title: Florida Working People with Disabilities — www.flsenate.gov
+    href: https://www.flsenate.gov/Laws/Statutes/2026/409.9041
+  - title: Florida Working People with Disabilities — www.myflfamilies.com
+    href: https://www.myflfamilies.com/documents/The%20Working%20People%20with%20Disabilities%20%28WPwD%29%20Program%20Flyer.pdf#page=1
+  - title: Florida Working People with Disabilities — myflfamilies.com
+    href: https://myflfamilies.com/documents/30451.pdf#page=1
+min_age:
+  description: Florida allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Florida Working People with Disabilities min age
+  values:
+    2026-01-01: 18
+resources:
+  description: Florida limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Florida Working People with Disabilities resources
+  values:
+    2026-01-01:
+    - 15000
+    - 27000
+income_fbr:
+  description: Florida uses these multiples of the individual SSI federal benefit rate for one and two people.
+  metadata:
+    unit: /1
+    label: Florida Working People with Disabilities income fbr
+  values:
+    2026-01-01:
+    - 5.5
+    - 11

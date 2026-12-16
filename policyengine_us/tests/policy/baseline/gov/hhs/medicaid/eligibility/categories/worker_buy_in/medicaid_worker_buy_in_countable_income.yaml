@@ -1,0 +1,33 @@
+- name: New Mexico and Nevada apply impairment expenses after the half earnings disregard.
+  period: 2026
+  input:
+    people:
+      new_mexico:
+        age: 40
+        employment_income: 25_020
+        medicaid_ltss_impairment_related_work_expenses: {2026-10: 200}
+      nevada:
+        age: 40
+        employment_income: 25_020
+        medicaid_ltss_impairment_related_work_expenses: {2026-10: 200}
+    households:
+      first: {members: [new_mexico], state_code: NM}
+      second: {members: [nevada], state_code: NV}
+    tax_units:
+      a: {members: [new_mexico]}
+      b: {members: [nevada]}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-10: [800, 800]}
+
+- name: Ohio applies the annual exclusion after the SSI calculation and stops when exhausted.
+  period: 2026
+  input:
+    state_code: OH
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 128_820
+  output:
+    # $5,325 before the exclusion. Ten months of $2,000 exhaust $20,000.
+    oh_medicaid_worker_earnings_exclusion: {2026-01: 2000, 2026-10: 2000, 2026-11: 0}
+    medicaid_worker_buy_in_countable_income: {2026-10: 3325, 2026-11: 5325}
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}

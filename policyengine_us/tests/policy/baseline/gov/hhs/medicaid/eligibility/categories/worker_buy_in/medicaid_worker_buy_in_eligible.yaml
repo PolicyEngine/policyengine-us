@@ -1,0 +1,1051 @@
+- name: Case 1, Alabama work and disability do not create a full Medicaid buy-in.
+  period: 2026
+  input:
+    state_code: AL
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 2, Arkansas allows high earnings and assets if unearned income meets the cap.
+  period: 2026
+  input:
+    state_code: AR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 96_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 55_000
+    ssi_unearned_income: 12_168
+  output:
+    # B-330 and the unearned income screen. $1,014 less $20 equals the $994 SSI limit.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 3, Arkansas fails the unearned screen one dollar above the limit.
+  period: 2026
+  input:
+    state_code: AR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 12_180
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 4, Connecticut applies the higher July 2026 income and asset ceilings.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 90_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 30_000
+    ssi_unearned_income: 0
+  output:
+    # The annual individual AGI limit rose to $95,000 and the single asset limit to $30,000.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 5, Connecticut disallows countable assets above the new ceiling.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 30_001
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 6, District of Columbia work and disability alone do not create a full Medicaid buy-in.
+  period: 2026
+  input:
+    state_code: DC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 7, Delaware accepts the exact gross unearned limit and has no resource test.
+  period: 2026
+  input:
+    state_code: DE
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 100_000
+    ssi_unearned_income: 16_992
+  output:
+    # $1,416 of monthly unearned income is disregarded under the 2026 standard.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 8, Delaware rejects one dollar of unearned income over the individual limit.
+  period: 2026
+  input:
+    state_code: DE
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 17_004
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 9, Florida requires actual participation in a qualifying waiver.
+  period: 2026
+  input:
+    state_code: FL
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 48_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+    fl_medicaid_worker_qualifying_waiver: {2026-10: false}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 10, Florida covers a verified developmental disability waiver participant.
+  period: 2026
+  input:
+    state_code: FL
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 48_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 15_000
+    ssi_unearned_income: 0
+    fl_medicaid_worker_qualifying_waiver: {2026-10: true}
+  output:
+    # The $2,000 individual limit plus $13,000 disregard allows $15,000.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 11, Georgia accepts a worker with qualifying monthly disability payments.
+  period: 2026
+  input:
+    state_code: GA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 24_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 7_800
+    social_security_disability: 7_800
+  output:
+    # The $650 payment is below the unearned limit and personal countable income is below 300% FPL.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 12, Georgia state plan has no monthly disability payment minimum.
+  period: 2026
+  input:
+    state_code: GA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # The approved Basic Insurance Group requires an SSI disability determination and paid work.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 13, Indiana accepts earnings of exactly forty times the federal minimum wage.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 3_480
+    weekly_hours_worked: 40
+    ssi_countable_resources: 2_000
+    ssi_unearned_income: 0
+  output:
+    # $290 per month equals 40 times $7.25. The single resource ceiling is $2,000.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 14, Indiana fails monthly earnings one dollar below the minimum.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 3_468
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 15, Kentucky covers a disabled worker with assets within its individual limit.
+  period: 2026
+  input:
+    state_code: KY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 15_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 5_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 16, Kentucky excludes a new applicant who has reached age 65.
+  period: 2026
+  input:
+    state_code: KY
+    age: 65
+    meets_ssi_disability_criteria: true
+    employment_income: 15_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 17, Louisiana accepts the published countable income and resource ceilings.
+  period: 2026
+  input:
+    state_code: LA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 64_860
+    weekly_hours_worked: 40
+    ssi_countable_resources: 25_000
+    ssi_unearned_income: 0
+  output:
+    # ($5,405 - $85) / 2 equals $2,660, or 200% FPL.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 18, Massachusetts covers a full-time worker above the usual income limits.
+  period: 2026
+  input:
+    state_code: MA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 120_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 75_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 19, Massachusetts waives the work and deductible tests below age 65.
+  period: 2026
+  input:
+    state_code: MA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 0
+    medicaid_household_income_monthly: {2026-10: 3_000}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 20, Maryland has no earnings ceiling and accepts the individual resource limit.
+  period: 2026
+  input:
+    state_code: MD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 150_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 10_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 21, Maryland rejects resources above the individual limit.
+  period: 2026
+  input:
+    state_code: MD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 10_001
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 22, Maine excludes a worker exactly at the strict 250 percent limit.
+  period: 2026
+  input:
+    state_code: ME
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($6,735 - $85) / 2 equals $3,325, or 250% FPL.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 23, Michigan tests countable earnings at initial application.
+  period: 2026
+  input:
+    state_code: MI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 84_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($7,000 - $85) / 2 exceeds the $3,325 initial limit.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 24, North Carolina permits high earnings with resources at the 2026 reserve limit.
+  period: 2026
+  input:
+    state_code: NC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 120_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 32_532
+    ssi_unearned_income: 0
+  output:
+    # MA-2252 uses the minimum community spouse resource allowance for either budget size.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 25, North Carolina rejects excess unearned income despite low earnings.
+  period: 2026
+  input:
+    state_code: NC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 6_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 26_400
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 26, New Hampshire permits an employed older adult in MOAD after 65.
+  period: 2026
+  input:
+    state_code: NH
+    age: 68
+    meets_ssi_disability_criteria: true
+    employment_income: 30_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 27, New Hampshire MEAD requires age eighteen.
+  period: 2026
+  input:
+    state_code: NH
+    age: 17
+    meets_ssi_disability_criteria: true
+    employment_income: 18_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 28, New Jersey allows high earnings and resources with a prior disability finding.
+  period: 2026
+  input:
+    state_code: NJ
+    age: 69
+    meets_ssi_disability_criteria: true
+    employment_income: 180_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 120_000
+    ssi_unearned_income: 0
+    nj_medicaid_worker_disability_before_65: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 29, New Jersey requires a disability finding before the 65th birthday.
+  period: 2026
+  input:
+    state_code: NJ
+    age: 69
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+    nj_medicaid_worker_disability_before_65: {2026-10: false}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 30, Ohio WorkAbility covers an eligible older worker.
+  period: 2026
+  input:
+    state_code: OH
+    age: 68
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 15_668
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 31, Ohio uses the 2026 resource ceiling for a working adult.
+  period: 2026
+  input:
+    state_code: OH
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 15_669
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 32, Pennsylvania accepts a worker with ten thousand dollars of countable assets.
+  period: 2026
+  input:
+    state_code: PA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 10_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 33, Rhode Island Ticket to Work has no resource cap before age 65.
+  period: 2026
+  input:
+    state_code: RI
+    age: 64
+    meets_ssi_disability_criteria: true
+    employment_income: 96_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 15_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 34, Rhode Island Sherlock uses a resource test after the 65th birthday.
+  period: 2026
+  input:
+    state_code: RI
+    age: 65
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 15_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 35, South Carolina tests individual unearned income independently of family income.
+  period: 2026
+  input:
+    state_code: SC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 6_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 18_000
+  output:
+    # Unearned income exceeds $1,330 even after the $20 disregard.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 36, South Carolina permits a working applicant who satisfies both income tests.
+  period: 2026
+  input:
+    state_code: SC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 9_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 37, Tennessee premium help for Medicare does not grant a full worker buy-in.
+  period: 2026
+  input:
+    state_code: TN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 38, Virginia requires a WIN account to participate.
+  period: 2026
+  input:
+    state_code: VA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+    va_medicaid_worker_win_account: {2026-10: false}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 39, Virginia accepts a new worker with a WIN account and resources at the limit.
+  period: 2026
+  input:
+    state_code: VA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 2_000
+    ssi_unearned_income: 0
+    va_medicaid_worker_win_account: {2026-10: true}
+  output:
+    # ($3,000 - $85) / 2 is below the initial 138% limit.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 40, Vermont accepts an applicant with only earnings at the entry resource ceiling.
+  period: 2026
+  input:
+    state_code: VT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 10_000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Case 41, Vermont rejects applicants above the entry resource ceiling.
+  period: 2026
+  input:
+    state_code: VT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 10_001
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 42, West Virginia rejects applicants above the unearned cap after the SSI disregard.
+  period: 2026
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 12_180
+  output:
+    # $1,015 less $20 exceeds the $994 SSI payment level.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 43, Georgia rejects a worker at exactly three hundred percent of poverty.
+  period: 2026
+  input:
+    state_code: GA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 96_780
+    weekly_hours_worked: 40
+    ssi_countable_resources: 0
+    ssi_unearned_income: 0
+  output:
+    # ($8,065 - $85) / 2 equals $3,990. Attachment 2.6-A requires less than 300% FPL.
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Case 44, Alaska allows the exact individual resource limit.
+  period: 2026
+  input:
+    state_code: AK
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 10_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 45, Alaska rejects one dollar above the individual resource limit.
+  period: 2026
+  input:
+    state_code: AK
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 10_001
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 46, Arizona includes the net earned income limit after the $20 and $65 deductions.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+  output:
+    # ($6,735 - $85) / 2 = $3,325. MA613 uses an inclusive comparison.
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 47, Arizona excludes a worker older than 64.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 66
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 48, Colorado permits an older working adult with savings and a disability.
+  period: 2026
+  input:
+    state_code: CO
+    age: 68
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 60_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 49, Hawaii applies the 2026 removal of both financial ceilings.
+  period: 2026
+  input:
+    state_code: HI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 150_000
+    ssi_countable_resources: 250_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 50, Hawaii retains the Ticket to Work Basic upper age limit.
+  period: 2026
+  input:
+    state_code: HI
+    age: 65
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 51, Idaho permits a worker with earnings and resources at the individual ceiling.
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 10_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 52, Idaho requires earnings to make up at least 15 percent of the person’s gross income.
+  period: 2026
+  input:
+    state_code: ID
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 2_400
+    ssi_unearned_income: 21_600
+  output:
+    # $200 of $2,000 monthly income comes from work.
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 53, Iowa allows an employed individual just below the resource limit.
+  period: 2026
+  input:
+    state_code: IA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 11_999
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 54, Iowa excludes a worker at the stated resource limit.
+  period: 2026
+  input:
+    state_code: IA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 12_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 55, Kansas allows a verified wage earner above the minimum hourly rate.
+  period: 2026
+  input:
+    state_code: KS
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    weekly_hours_worked: 40
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 56, Kansas requires over $65 in monthly earnings after work costs.
+  period: 2026
+  input:
+    state_code: KS
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 780
+    weekly_hours_worked: 1
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 57, Minnesota applies no upper income or resource limit.
+  period: 2026
+  input:
+    state_code: MN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 150_000
+    ssi_countable_resources: 50_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 58, Minnesota excludes exactly $65 average monthly wages absent continuation.
+  period: 2026
+  input:
+    state_code: MN
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 780
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 59, Missouri excludes resources clearly above the individual limit.
+  period: 2026
+  input:
+    state_code: MO
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 28_000
+    ssi_countable_resources: 15_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 60, Missouri covers an employed worker with modest wages and resources.
+  period: 2026
+  input:
+    state_code: MO
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 28_800
+    ssi_countable_resources: 2_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 61, Montana permits a working adult at its individual asset ceiling.
+  period: 2026
+  input:
+    state_code: MT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 15_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 62, North Dakota allows gainful work and resources below the enhanced limit.
+  period: 2026
+  input:
+    state_code: ND
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 12_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 63, Nebraska permits a working adult at the individual resource ceiling.
+  period: 2026
+  input:
+    state_code: NE
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 4_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 64, Nebraska excludes a worker whose assets exceed the single limit.
+  period: 2026
+  input:
+    state_code: NE
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 4_001
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 65, New Mexico applies the earnings standard to adjusted wages.
+  period: 2026
+  input:
+    state_code: NM
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 9_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 66, New Mexico excludes exactly 250 percent of poverty in adjusted earnings.
+  period: 2026
+  input:
+    state_code: NM
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+  output:
+    # ($6,735 - $20 - $65) / 2 = $3,325. Test 1 is strict.
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 67, Nevada applies its gross earnings cap before the SSI deductions.
+  period: 2026
+  input:
+    state_code: NV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 71_820
+  output:
+    # $5,985 equals 450% FPL even though net income is below 250% FPL.
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 68, Nevada admits a worker meeting all four financial tests.
+  period: 2026
+  input:
+    state_code: NV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 14_999
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 69, Oregon excludes unearned income and applies the net earnings limit inclusively.
+  period: 2026
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+    ssi_unearned_income: 12_000
+  output:
+    # ($6,735 - $85) / 2 = $3,325. Unearned income affects the fee only.
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 70, South Dakota permits a worker just below the resource limit.
+  period: 2026
+  input:
+    state_code: SD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 7_999
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 71, South Dakota excludes resources exactly at its strict ceiling.
+  period: 2026
+  input:
+    state_code: SD
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 8_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 72, Utah permits older disabled workers with income below 250 percent of poverty.
+  period: 2026
+  input:
+    state_code: UT
+    age: 68
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 73, Washington permits a high-earning older disabled worker without an asset test.
+  period: 2026
+  input:
+    state_code: WA
+    age: 68
+    meets_ssi_disability_criteria: true
+    employment_income: 144_000
+    ssi_countable_resources: 90_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 74, Wisconsin includes exactly $15,000 of individual assets.
+  period: 2026
+  input:
+    state_code: WI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_countable_resources: 15_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 75, Wisconsin requires age 18 even when the applicant works.
+  period: 2026
+  input:
+    state_code: WI
+    age: 17
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 76, Wyoming exempts wages and imposes no resource test.
+  period: 2026
+  input:
+    state_code: WY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 150_000
+    ssi_countable_resources: 60_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+
+- name: Case 77, Wyoming separately limits unearned income to three times the SSI rate.
+  period: 2026
+  input:
+    state_code: WY
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+    ssi_unearned_income: 42_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Case 78, Oklahoma has no active general working disabled Medicaid buy-in.
+  period: 2026
+  input:
+    state_code: OK
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 42_000
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: false
+
+- name: Pennsylvania includes the upper boundary for basic MAWD through the last month before 65.
+  period: 2026
+  input:
+    state_code: PA
+    age: 64.5
+    meets_ssi_disability_criteria: true
+    employment_income: 80_820
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Pennsylvania waives the resource ceiling after entering Workers with Job Success.
+  period: 2026
+  input:
+    state_code: PA
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 90_000
+    ssi_countable_resources: 15_000
+    pa_medicaid_worker_prior_months: {2026-09: 12}
+    pa_medicaid_worker_already_in_wjs: {2026-09: false, 2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: Massachusetts young adults must exceed 150 percent of poverty for CommonHealth.
+  period: 2026
+  input:
+    state_code: MA
+    age: 19
+    meets_ssi_disability_criteria: true
+    medicaid_household_income_monthly: {2026-09: 1_995, 2026-10: 1_996}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: An employed Massachusetts senior can use 240 preceding hours or 40 current hours.
+  period: 2026
+  input:
+    state_code: MA
+    age: 66
+    meets_ssi_disability_criteria: true
+    employment_income: 60_000
+    medicaid_worker_buy_in_hours: {2026-08: 39, 2026-09: 39, 2026-10: 40}
+    ma_medicaid_worker_prior_hours: {2026-08: 239, 2026-09: 240, 2026-10: 0}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-08: false, 2026-09: true, 2026-10: true}
+
+- name: A Massachusetts senior can renew without working after ten years of CommonHealth.
+  period: 2026
+  input:
+    state_code: MA
+    age: 66
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_household_income_monthly: {2026-09: 3_000, 2026-10: 3_000}
+    ma_commonhealth_consecutive_years: {2026-09: 9, 2026-10: 10}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}

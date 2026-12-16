@@ -1,0 +1,33 @@
+description: Utah uses these standards for Medicaid Work Incentive Program.
+metadata:
+  label: Utah Medicaid Work Incentive Program
+  reference:
+  - title: Utah Medicaid Work Incentive Program — oepmanuals.dhhs.utah.gov
+    href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/314_Medicaid_Work_Incentive_Program_%28MWI%29.htm
+  - title: Utah Medicaid Work Incentive Program — oepmanuals.dhhs.utah.gov
+    href: https://oepmanuals.dhhs.utah.gov/Tables/TABLE_VII-A_Medicaid_Work_Incentive_Income_And_Premium_Tests.htm
+  - title: Utah Medicaid Work Incentive Program — oepmanuals.dhhs.utah.gov
+    href: https://oepmanuals.dhhs.utah.gov/400/462-1_MWI_Income_and_Premium_Tests.htm
+resources:
+  description: Utah limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Utah Medicaid Work Incentive Program resources
+  values:
+    2026-01-01:
+    - 15000
+    - 15000
+income_fpl:
+  description: Utah uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Utah Medicaid Work Incentive Program income fpl
+  values:
+    2026-01-01: 2.5
+fpl_month:
+  description: Utah first uses the current poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: Utah Medicaid Work Incentive Program fpl month
+  values:
+    2026-01-01: 3

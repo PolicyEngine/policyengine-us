@@ -1,0 +1,51 @@
+description: West Virginia uses these standards for Medicaid Work Incentive Network.
+metadata:
+  label: West Virginia Medicaid Work Incentive Network
+  reference:
+  - title: West Virginia Medicaid Work Incentive Network — oig.wv.gov
+    href: https://oig.wv.gov/media/39451/download?inline=#page=4
+  - title: West Virginia Medicaid Work Incentive Network — bfa.wv.gov
+    href: https://bfa.wv.gov/media/2416/download?inline=#page=4
+  - title: West Virginia Medicaid Work Incentive Network — bms.wv.gov
+    href: https://bms.wv.gov/media/30541/download#page=2
+  - title: West Virginia Medicaid Work Incentive Network — oig.wv.gov
+    href: https://oig.wv.gov/media/39444/download?inline=#page=8
+  - title: West Virginia Medicaid Work Incentive Network — oig.wv.gov
+    href: https://oig.wv.gov/media/39627/download?inline=#page=3
+min_age:
+  description: West Virginia allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: West Virginia Medicaid Work Incentive Network min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: West Virginia allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: West Virginia Medicaid Work Incentive Network max age
+  values:
+    2026-01-01: 64
+resources:
+  description: West Virginia limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: West Virginia Medicaid Work Incentive Network resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+income_fpl:
+  description: West Virginia uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: West Virginia Medicaid Work Incentive Network income fpl
+  values:
+    2026-01-01: 2.5
+unearned_fbr:
+  description: West Virginia sets the following unearned fbr for working people with disabilities.
+  metadata:
+    unit: /1
+    label: West Virginia Medicaid Work Incentive Network unearned fbr
+  values:
+    2026-01-01: 1

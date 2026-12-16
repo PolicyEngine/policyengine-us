@@ -1,0 +1,22 @@
+description: Washington uses these standards for Apple Health for Workers with Disabilities.
+metadata:
+  label: Washington Apple Health for Workers with Disabilities
+  reference:
+  - title: Washington Apple Health for Workers with Disabilities — app.leg.wa.gov
+    href: https://app.leg.wa.gov/wac/default.aspx?cite=182-511&full=true
+  - title: Washington Apple Health for Workers with Disabilities — app.leg.wa.gov
+    href: https://app.leg.wa.gov/wac/default.aspx?cite=182-519-0050
+min_age:
+  description: Washington allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Washington Apple Health for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+improved_hours:
+  description: Washington sets the following improved hours for working people with disabilities.
+  metadata:
+    unit: hour
+    label: Washington Apple Health for Workers with Disabilities improved hours
+  values:
+    2026-01-01: 40

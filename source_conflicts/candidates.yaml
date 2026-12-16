@@ -31642,3 +31642,49 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/UT.yaml
     prs: []
   state: open
+- id: us-ga:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Is a cash disability benefit in a narrow range required?
+  sources:
+  - kind: plan
+    citation: Georgia Medicaid state plan, attachments 2.2-A and 2.6-A
+    url: https://medicaid.georgia.gov/document/document/posted-state-georgiamedicaid-state-plan-final0/download#page=292
+  - kind: manual
+    citation: Georgia Medicaid PAMMS 2149
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2149/
+  readings:
+    statute: The approved basic insurance group applies SSI eligibility except earnings and a personal-income test.
+    other: PAMMS 2149 describes monthly disability payments from $600 through $699.
+  example: A worker without a cash disability payment may pass the state plan screen.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/GA.yaml
+    prs: []
+  state: open
+- id: us-pa:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does basic worker coverage include exact equality at 250 percent?
+  sources:
+  - kind: guidance
+    citation: Pennsylvania DHS 2026–2027 Blue Book
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/budget-information/2026-2027-dhs-blue-book.pdf#page=129
+  - kind: guidance
+    citation: Pennsylvania DHS, Medical Assistance for Workers with Disabilities
+    url: https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-workers-disabilities
+  readings:
+    statute: The current DHS eligibility description places exact equality in the basic group.
+    other: The shorter summary says below 250 percent.
+  example: The basic group includes a worker with $3,325 monthly countable income.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/PA.yaml
+    prs: []
+  state: open

@@ -1,0 +1,52 @@
+description: South Dakota uses these standards for Medicaid for Workers with Disabilities.
+metadata:
+  label: South Dakota Medicaid for Workers with Disabilities
+  reference:
+  - title: South Dakota Medicaid for Workers with Disabilities — dss.sd.gov
+    href: https://dss.sd.gov/economicassistance/medical_programs.aspx
+  - title: South Dakota Medicaid for Workers with Disabilities — www.law.cornell.edu
+    href: https://www.law.cornell.edu/regulations/south-dakota/ARSD-67-46-01-02
+resources:
+  description: South Dakota limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: South Dakota Medicaid for Workers with Disabilities resources
+  values:
+    2026-01-01:
+    - 8000
+    - 8000
+income_fpl:
+  description: South Dakota uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: South Dakota Medicaid for Workers with Disabilities income fpl
+  values:
+    2026-01-01: 2.5
+strict_income:
+  description: South Dakota excludes equality at the income limit.
+  metadata:
+    unit: bool
+    label: South Dakota Medicaid for Workers with Disabilities strict income
+  values:
+    2026-01-01: true
+strict_assets:
+  description: South Dakota excludes equality at the assets limit.
+  metadata:
+    unit: bool
+    label: South Dakota Medicaid for Workers with Disabilities strict assets
+  values:
+    2026-01-01: true
+strict_unearned:
+  description: South Dakota excludes equality at the unearned limit.
+  metadata:
+    unit: bool
+    label: South Dakota Medicaid for Workers with Disabilities strict unearned
+  values:
+    2026-01-01: true
+unearned_ssi_rate:
+  description: South Dakota sets the following unearned ssi rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: South Dakota Medicaid for Workers with Disabilities unearned ssi rate
+  values:
+    2026-01-01: 1

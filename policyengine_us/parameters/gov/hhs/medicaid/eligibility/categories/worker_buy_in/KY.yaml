@@ -1,0 +1,52 @@
+description: Kentucky uses these standards for Medicaid Works.
+metadata:
+  label: Kentucky Medicaid Works
+  reference:
+  - title: Kentucky Medicaid Works — www.chfs.ky.gov
+    href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=297
+  - title: Kentucky Medicaid Works — www.chfs.ky.gov
+    href: https://www.chfs.ky.gov/agencies/dms/dhpo/Pages/medicaid-works.aspx
+min_age:
+  description: Kentucky allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Kentucky Medicaid Works min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Kentucky allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Kentucky Medicaid Works max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Kentucky limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Kentucky Medicaid Works resources
+  values:
+    2026-01-01:
+    - 5000
+    - 10000
+income_fpl:
+  description: Kentucky uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Kentucky Medicaid Works income fpl
+  values:
+    2026-01-01: 2.5
+spouse_annual:
+  description: Kentucky sets the following spouse annual for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Kentucky Medicaid Works spouse annual
+  values:
+    2026-01-01: 45000
+unearned_fbr:
+  description: Kentucky sets the following unearned fbr for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Kentucky Medicaid Works unearned fbr
+  values:
+    2026-01-01: 1

@@ -1,0 +1,51 @@
+description: Idaho uses these standards for Medicaid for Workers with Disabilities.
+metadata:
+  label: Idaho Medicaid for Workers with Disabilities
+  reference:
+  - title: Idaho Medicaid for Workers with Disabilities — www.law.cornell.edu
+    href: https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.05.799
+  - title: Idaho Medicaid for Workers with Disabilities — www.law.cornell.edu
+    href: https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.18.215
+  - title: Idaho Medicaid for Workers with Disabilities — healthandwelfare.idaho.gov
+    href: https://healthandwelfare.idaho.gov/services-programs/medicaid-health/medicaid-workers-disabilities
+  - title: Idaho Medicaid for Workers with Disabilities — legislature.idaho.gov
+    href: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH2/SECT56-209n/
+  - title: Idaho Medicaid for Workers with Disabilities — healthandwelfare.idaho.gov
+    href: https://healthandwelfare.idaho.gov/medicaid-program-income-limits
+min_age:
+  description: Idaho allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Idaho Medicaid for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Idaho allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Idaho Medicaid for Workers with Disabilities max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Idaho limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Idaho Medicaid for Workers with Disabilities resources
+  values:
+    2026-01-01:
+    - 10000
+    - 15000
+income_fpl:
+  description: Idaho uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities income fpl
+  values:
+    2026-01-01: 5
+min_earned_share:
+  description: Idaho sets the following min earned share for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Idaho Medicaid for Workers with Disabilities min earned share
+  values:
+    2026-01-01: 0.15

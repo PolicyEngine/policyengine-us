@@ -1,0 +1,44 @@
+description: Oregon uses these standards for Employed Persons with Disabilities.
+metadata:
+  label: Oregon Employed Persons with Disabilities
+  reference:
+  - title: Oregon Employed Persons with Disabilities — www.oregon.gov
+    href: https://www.oregon.gov/odhs/benefits/open/open-2024-01.pdf#page=495
+  - title: Oregon Employed Persons with Disabilities — secure.sos.state.or.us
+    href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=243201
+  - title: Oregon Employed Persons with Disabilities — secure.sos.state.or.us
+    href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=339756
+  - title: Oregon Employed Persons with Disabilities — www.oregon.gov
+    href: https://www.oregon.gov/odhs/transmittals/oeptransmittals/pt26005.pdf#page=4
+  - title: Oregon Employed Persons with Disabilities — secure.sos.state.or.us
+    href: https://secure.sos.state.or.us/oard/displayDivisionRules.action?selectedDivision=2286
+min_age:
+  description: Oregon allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Oregon Employed Persons with Disabilities min age
+  values:
+    2026-01-01: 18
+resources:
+  description: Oregon limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Oregon Employed Persons with Disabilities resources
+  values:
+    2026-01-01:
+    - 5000
+    - 5000
+income_fpl:
+  description: Oregon uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Oregon Employed Persons with Disabilities income fpl
+  values:
+    2026-01-01: 2.5
+fpl_month:
+  description: Oregon first uses the current poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: Oregon Employed Persons with Disabilities fpl month
+  values:
+    2026-01-01: 3

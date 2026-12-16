@@ -1,0 +1,98 @@
+description: New Mexico uses these standards for Working Disabled Individuals.
+metadata:
+  label: New Mexico Working Disabled Individuals
+  reference:
+  - title: New Mexico Working Disabled Individuals — www.srca.nm.gov
+    href: https://www.srca.nm.gov/wp-content/uploads/attachments/08.243.0500.pdf#page=2
+  - title: New Mexico Working Disabled Individuals — www.srca.nm.gov
+    href: https://www.srca.nm.gov/parts/title08/08.243.0400.pdf#page=2
+  - title: New Mexico Working Disabled Individuals — www.ssa.gov
+    href: https://www.ssa.gov/faqs/en/questions/KA-02459.html
+  - title: New Mexico Working Disabled Individuals — www.law.cornell.edu
+    href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.215.500.21
+min_age:
+  description: New Mexico allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: New Mexico Working Disabled Individuals min age
+  values:
+    2026-01-01: 18
+resources:
+  description: New Mexico limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: New Mexico Working Disabled Individuals resources
+  values:
+    2026-01-01:
+    - 10000
+    - 15000
+income_fpl:
+  description: New Mexico uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: New Mexico Working Disabled Individuals income fpl
+  values:
+    2026-01-01: 2.5
+strict_income:
+  description: New Mexico excludes equality at the income limit.
+  metadata:
+    unit: bool
+    label: New Mexico Working Disabled Individuals strict income
+  values:
+    2026-01-01: true
+strict_assets:
+  description: New Mexico excludes equality at the assets limit.
+  metadata:
+    unit: bool
+    label: New Mexico Working Disabled Individuals strict assets
+  values:
+    2026-01-01: true
+strict_unearned:
+  description: New Mexico excludes equality at the unearned limit.
+  metadata:
+    unit: bool
+    label: New Mexico Working Disabled Individuals strict unearned
+  values:
+    2026-01-01: true
+unearned_dollars:
+  description: New Mexico sets the following unearned dollars for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: New Mexico Working Disabled Individuals unearned dollars
+  values:
+    2026-01-01: 2008
+unearned_couple:
+  description: New Mexico sets the following unearned couple for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: New Mexico Working Disabled Individuals unearned couple
+  values:
+    2026-01-01: 2505
+min_earned_quarter:
+  description: New Mexico sets the following min earned quarter for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: New Mexico Working Disabled Individuals min earned quarter
+  values:
+    2026-01-01: 1890
+child_age:
+  description: New Mexico sets the following child age for working people with disabilities.
+  metadata:
+    unit: year
+    label: New Mexico Working Disabled Individuals child age
+  values:
+    2026-01-01: 18
+student_age:
+  description: New Mexico sets the following student age for working people with disabilities.
+  metadata:
+    unit: year
+    label: New Mexico Working Disabled Individuals student age
+  values:
+    2026-01-01: 21
+deeming_share:
+  description: New Mexico sets the following deeming share for working people with disabilities.
+  metadata:
+    unit: /1
+    label: New Mexico Working Disabled Individuals deeming share
+  values:
+    2026-01-01: 0.5

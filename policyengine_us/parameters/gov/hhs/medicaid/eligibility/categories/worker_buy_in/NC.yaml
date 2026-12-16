@@ -1,0 +1,55 @@
+description: North Carolina uses these standards for Health Coverage for Workers with Disabilities.
+metadata:
+  label: North Carolina Health Coverage for Workers with Disabilities
+  reference:
+  - title: 'North Carolina MA-2180, Health Coverage for Workers with Disabilities #page 1-2,6-9'
+    href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=1
+  - title: North Carolina Health Coverage for Workers with Disabilities — policies.ncdhhs.gov
+    href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income-1.pdf#page=1
+  - title: North Carolina Health Coverage for Workers with Disabilities — policies.ncdhhs.gov
+    href: https://policies.ncdhhs.gov/wp-content/uploads/CN_05-26.docx.pdf#page=2
+  - title: North Carolina Health Coverage for Workers with Disabilities — www3.ncleg.gov
+    href: https://www3.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-66.1.html
+  - title: North Carolina Health Coverage for Workers with Disabilities — medicaid.ncdhhs.gov
+    href: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=277
+  - title: North Carolina Health Coverage for Workers with Disabilities — www.law.cornell.edu
+    href: https://www.law.cornell.edu/uscode/text/42/1396o#g
+  - title: North Carolina Health Coverage for Workers with Disabilities — www.law.cornell.edu
+    href: https://www.law.cornell.edu/cfr/text/42/447.55#b_3
+min_age:
+  description: North Carolina allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: North Carolina Health Coverage for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: North Carolina allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: North Carolina Health Coverage for Workers with Disabilities max age
+  values:
+    2026-01-01: 64
+resources:
+  description: North Carolina limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities resources
+  values:
+    2026-01-01:
+    - 32532
+    - 32532
+improved_min_wage_multiplier:
+  description: North Carolina sets the following improved min wage multiplier for working people with disabilities.
+  metadata:
+    unit: hour
+    label: North Carolina Health Coverage for Workers with Disabilities improved min wage multiplier
+  values:
+    2026-01-01: 40
+unearned_fpl:
+  description: North Carolina sets the following unearned fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: North Carolina Health Coverage for Workers with Disabilities unearned fpl
+  values:
+    2026-01-01: 1.5

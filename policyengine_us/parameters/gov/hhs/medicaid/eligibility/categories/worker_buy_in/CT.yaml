@@ -1,0 +1,48 @@
+description: Connecticut uses these standards for MED-Connect.
+metadata:
+  label: Connecticut MED-Connect
+  reference:
+  - title: Connecticut MED-Connect — cga.ct.gov
+    href: https://cga.ct.gov/2025/pub/chap_319mm.htm
+  - title: Connecticut MED-Connect — www.cga.ct.gov
+    href: https://www.cga.ct.gov/ph/med/related/20190106_Council%20Meetings%20%26%20Presentations/20261119/DSS%20Presentation%20-%20Nov%202026.pdf#page=43
+  - title: Connecticut MED-Connect — portal.ct.gov
+    href: https://portal.ct.gov/-/media/aginganddisability/agingservices/choices/choices-2025/quick-guide---accessible-version---updated-111524.pdf?rev=b1eda12eab644f0a9e8f10f7c1b7e754#page=3
+  - title: Connecticut MED-Connect — portal.ct.gov
+    href: https://portal.ct.gov/dss/health-and-home-care/disability-services/med-connect-medicaid-for-employees-with-disabilities/med-connect-medicaid-for-employees-with-disabilities/eligibility/
+  - title: Connecticut MED-Connect — portal.ct.gov
+    href: https://portal.ct.gov/husky/how-to-qualify
+min_age:
+  description: Connecticut allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Connecticut MED-Connect min age
+  values:
+    2026-01-01: 18
+resources:
+  description: Connecticut limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Connecticut MED-Connect resources
+  values:
+    2026-01-01:
+    - 20000
+    - 30000
+    2026-07-01:
+    - 30000
+    - 45000
+income_annual:
+  description: Connecticut sets the following income annual for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Connecticut MED-Connect income annual
+  values:
+    2026-01-01: 85000
+    2026-07-01: 95000
+improved_min_wage_multiplier:
+  description: Connecticut sets the following improved min wage multiplier for working people with disabilities.
+  metadata:
+    unit: hour
+    label: Connecticut MED-Connect improved min wage multiplier
+  values:
+    2026-01-01: 40

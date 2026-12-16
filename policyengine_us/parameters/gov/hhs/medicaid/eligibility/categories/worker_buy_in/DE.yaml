@@ -1,0 +1,38 @@
+description: Delaware uses these standards for Medicaid for Workers with Disabilities.
+metadata:
+  label: Delaware Medicaid for Workers with Disabilities
+  reference:
+  - title: Delaware Medicaid for Workers with Disabilities — dhss.delaware.gov
+    href: https://dhss.delaware.gov/dmma/home/medicaid/medicaid-for-workers-with-disabilities-program/
+  - title: Delaware Medicaid for Workers with Disabilities — regulations.delaware.gov
+    href: https://regulations.delaware.gov/api/AdminCode/title16/17000/086180de-8207-4668-98f2-e9f0407e3518#page=11
+min_age:
+  description: Delaware allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Delaware Medicaid for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Delaware allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Delaware Medicaid for Workers with Disabilities max age
+  values:
+    2026-01-01: 64
+income_dollars:
+  description: Delaware uses these published monthly income ceilings for a single worker and a couple.
+  metadata:
+    unit: currency-USD
+    label: Delaware Medicaid for Workers with Disabilities income dollars
+  values:
+    2026-01-01:
+    - 3658
+    - 4960
+unearned_dollars:
+  description: Delaware sets the following unearned dollars for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Delaware Medicaid for Workers with Disabilities unearned dollars
+  values:
+    2026-01-01: 1416
