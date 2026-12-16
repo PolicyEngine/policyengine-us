@@ -24,9 +24,12 @@ def county_benchmark(household, year, source_year, state, area):
         only some households supply a variable, Core gives the others its
         default.
         """
+        # Read the value first. Core then recalculates this price when a branch
+        # supplies the variable later.
+        value = household(variable, year)
         if not has_input_for_period(simulation, variable, year):
             return np.zeros(len(state), dtype=bool)
-        return household(variable, year) != missing
+        return value != missing
 
     named = supplied("county", County.UNKNOWN) | supplied("county_str", "")
     coded = supplied("county_fips", "")

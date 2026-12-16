@@ -54,3 +54,78 @@ def test_neighbors_do_not_change_a_household():
         assert together[name][0] == alone[0], name
         assert together[name][1:] == pytest.approx(alone[1:]), name
     assert together["fips"][0] == "LEBANON_COUNTY_PA"
+
+
+def test_a_code_from_another_state_is_not_used():
+    """Both households fall back to their state's area price and county tax."""
+    units = {name: {"members": [name]} for name in ("moved", "stale", "neighbor")}
+    simulation = Simulation(
+        situation={
+            "people": {name: {"age": {YEAR: 40}} for name in units},
+            "tax_units": {
+                name: {**unit, "md_taxable_income": {YEAR: 50_000}}
+                for name, unit in units.items()
+            },
+            "spm_units": units,
+            "families": units,
+            "marital_units": units,
+            "households": {
+                "moved": {
+                    "members": ["moved"],
+                    "state_code": {YEAR - 1: "TX", YEAR: "MD"},
+                    "county_fips": {YEAR - 1: "48201"},
+                },
+                "stale": {
+                    "members": ["stale"],
+                    "state_code": {YEAR - 1: "DE", YEAR: "DE"},
+                    "county_fips": {YEAR: "48201"},
+                },
+                "neighbor": {
+                    "members": ["neighbor"],
+                    "state_code": {YEAR - 1: "MD", YEAR: "MD"},
+                    "county": {YEAR: "CARROLL_COUNTY_MD"},
+                },
+            },
+        }
+    )
+    assert simulation.calculate("county_str", YEAR).tolist() == [
+        "UNKNOWN",
+        "UNKNOWN",
+        "CARROLL_COUNTY_MD",
+    ]
+    # Maryland's and Delaware's area 1 prices.
+    price = simulation.calculate("slcsp_age_0", f"{YEAR}-01").tolist()
+    assert price[:2] == pytest.approx([248, 414])
+    # With no county, the model uses Allegany County's 3.2%. Carroll's is 3.03%.
+    tax = simulation.calculate("md_flat_rate_county_tax", YEAR).tolist()
+    assert tax == pytest.approx([1_600, 0, 1_515])
+
+
+@pytest.mark.parametrize(
+    "variable, value",
+    [
+        ("county", "HARRIS_COUNTY_TX"),
+        ("county_str", "HARRIS_COUNTY_TX"),
+        ("county_fips", "48201"),
+    ],
+)
+def test_a_county_added_on_a_branch_replaces_a_calculated_price(variable, value):
+    simulation = Simulation(
+        situation={
+            "people": {"person": {"age": {YEAR: 40}}},
+            "households": {
+                "household": {
+                    "members": ["person"],
+                    "state_code": {YEAR: "TX"},
+                    "slcsp_rating_area": {YEAR: 10},
+                }
+            },
+        }
+    )
+    january, february = f"{YEAR}-01", f"{YEAR}-02"
+    area_price = simulation.calculate("slcsp_age_0", january)[0]
+    branch = simulation.get_branch("with_county")
+    branch.set_input(variable, YEAR, [value])
+    assert branch.calculate("slcsp_age_0", january)[0] == pytest.approx(354.22004)
+    assert branch.calculate("slcsp_age_0", february)[0] == pytest.approx(354.22004)
+    assert simulation.calculate("slcsp_age_0", january)[0] == area_price == 408

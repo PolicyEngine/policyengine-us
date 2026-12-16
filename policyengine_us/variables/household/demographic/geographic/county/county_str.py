@@ -21,4 +21,9 @@ class county_str(Variable):
             return county
         fips = household("county_fips", period).astype(str)
         from_fips = county_str_by_fips().reindex(fips).fillna("UNKNOWN")
-        return where(unknown, from_fips.to_numpy(dtype=str), county)
+        from_fips = from_fips.to_numpy(dtype=str)
+        # Core carries a code to later years, so a household that has moved can
+        # still have one from its old state.
+        state = household("state_code", period).decode_to_str().astype(str)
+        in_state = np.char.endswith(from_fips, np.char.add("_", state))
+        return where(unknown & in_state, from_fips, county)
