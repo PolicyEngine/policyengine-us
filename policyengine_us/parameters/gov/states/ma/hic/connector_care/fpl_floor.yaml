@@ -1,5 +1,8 @@
 description: Massachusetts sets this share of the federal poverty line as the income eligibility floor under the ConnectorCare program.
 values:
+  # PY2025 includes Plan Type 1 (0-100% FPL). Federal APTC eligibility is
+  # still required under 956 CMR 12.04(3)(a)2.
+  2025-01-01: 0
   # For PY2026 the operational program covers households at or above 100% FPL
   # (Plan Type 2A floor), applied as a ">=" comparison. The 2026 ConnectorCare
   # Overview states only households between 100% and 400% FPL qualify and omits
@@ -14,9 +17,11 @@ metadata:
   period: year
   label: Massachusetts ConnectorCare income floor as a share of the federal poverty line
   reference:
+    - title: ConnectorCare Overview 2025, Table 2 income bands
+      href: https://betterhealthconnector.com/wp-content/uploads/ConnectorCare-Overview-2025.pdf#page=1
     - title: ConnectorCare Overview 2026
       href: https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=1
-    - title: 956 CMR 12.04(3)(b)2
-      href: https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=6
+    - title: 956 CMR 12.04(3)(a)2 and (b)1-2
+      href: https://www.mass.gov/doc/956-cmr-12-eligibility-enrollment-and-hearing-process-for-connector-programs/download#page=5
     - title: ConnectorCare Overview 2026, Table 2 income bands
       href: https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=1

@@ -2929,13 +2929,22 @@ class medicaid_ltss_financial_pathway(Variable):
                 set(ri_qit_u_h.get_input_periods(branch_name=ri_bn_w))
                 & set(ri_qit_u_h.get_known_periods(branch_name=ri_bn_w))
             )
+            ri_qit_u_explicit = ri_qit_u_direct
+            if ri_qit_u_direct:
+                marker_name = (
+                    "medicaid_ltss_qit_adjusted_unearned_income_sparse_explicit_marker"
+                )
+                if marker_name in ri_sim_w.tax_benefit_system.variables:
+                    marker = person.get_holder(marker_name)
+                    if period in marker.get_input_periods(branch_name=ri_bn_w):
+                        ri_qit_u_explicit = person(marker_name, period)
             ri_rep_u_res = np.where(
                 ri_gu_ov_on,
                 person(
                     "medicaid_ltss_gross_unearned_income_precision_residual", period
                 ),
                 np.where(
-                    ri_gu_ref or ri_qit_u_ref or ri_qit_u_direct,
+                    ri_gu_ref,
                     0.0,
                     person(
                         "medicaid_ltss_reported_gross_unearned_income_precision_residual",
@@ -2943,6 +2952,7 @@ class medicaid_ltss_financial_pathway(Variable):
                     ),
                 ),
             )
+            ri_rep_u_res = np.where(ri_qit_u_ref | ri_qit_u_explicit, 0.0, ri_rep_u_res)
             ri_rep_e_res = np.where(
                 ri_ge_ov_on,
                 person("medicaid_ltss_gross_earned_income_precision_residual", period),
