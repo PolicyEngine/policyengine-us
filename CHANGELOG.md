@@ -1,3 +1,91 @@
+## [2.232.1] - 2026-12-16
+
+### Changed
+
+- Expanded the static check for in-place writes to cached arrays to cover NumPy positional outputs, more aliasing paths and views, and Python files in tools.
+
+
+## [2.232.0] - 2026-12-16
+
+### Added
+
+- Added tests that a married person who files separately and can be claimed as a dependent must file a federal return with any gross income in 2018–2025, and even with none from 2026.
+
+### Fixed
+
+- Fixed North Dakota's marriage penalty credit for joint filers whose positive tax difference was excluded by the worksheet's income thresholds.
+
+
+## [2.231.3] - 2026-12-16
+
+### Changed
+
+- North Carolina's child care market rates and Pennsylvania's LIHEAP base tables are keyed by county last, so building the system no longer fills them for every US county.
+
+### Fixed
+
+- Aligned Social Security and tax reform tests with Core 3.49.8’s unbounded YAML overrides and restored coverage of tied parameter dates.
+
+
+## [2.231.2] - 2026-12-16
+
+### Fixed
+
+- Include miscellaneous_income in Alabama, Arkansas, and Mississippi gross income sources.
+
+
+## [2.231.1] - 2026-12-15
+
+### Changed
+
+- Lock policyengine-core 3.49.12, the version CI's test jobs already resolve, so local `uv sync` environments and the CI jobs that install the committed lock use it too.
+
+### Fixed
+
+- Use Minnesota’s published 2027 income tax amounts and renter credit table.
+
+
+## [2.231.0] - 2026-12-15
+
+### Added
+
+- Test whether an employer coverage offer is affordable for the premium tax credit, using the required contribution percentage from 2014 to 2027 (26 CFR 1.36B-2(c)(3)(v)).
+- Treat a taxpayer whose income for the year ends below the poverty line as an applicable taxpayer for the premium tax credit when advance payments were made on an Exchange estimate of 100 to 400 percent of the poverty line (26 CFR 1.36B-2(b)(6)), and treat each person whose coverage got those payments as not eligible for, and not enrolled in, Medicaid, CHIP or a Basic Health Program, as the Exchange determined at enrollment (26 CFR 1.36B-2(c)(2)(v)).
+- Add a pre_tax_contributions_last_year input, so the Oklahoma earned income credit's prior-year election compares both years' earned income on the IRC 32(c)(2) basis.
+
+### Changed
+
+- offered_aca_disqualifying_esi is now calculated from the employer offer inputs, so a value supplied for one year no longer carries forward to later years, and a value supplied for anyone replaces the calculation for everyone in that year. California's County Children's Health Initiative Program no longer excludes an uninsured child offered employer coverage, since 42 CFR 457.310(b)(2)(ii) excludes only a covered child and California's CHIP state plan adopts no access test; enrolled coverage still excludes the child. The county handbook's condition is recorded as source conflict candidate us-ca:cchip-employer-coverage-available.
+- Test California's October 2026 SNAP limited and telephone utility allowance increases and update the telephone allowance notes in partner tests.
+- Oklahoma's ok_adjustments is now the sum of its parts; pass other Oklahoma adjustments through the new ok_other_adjustments input, since setting ok_adjustments directly overrides the Social Security, retirement, military, civil service and 529 exclusions.
+
+### Fixed
+
+- Update Oklahoma's income tax references for 2026, and fix Oklahoma's 529 and retirement exclusions so they follow Oklahoma adjusted gross income, the civil service annuity exclusion, the military pay exclusion, the lump-sum distribution add-back and its share of the retirement exclusion, the spouse exemption on separate and head of household returns, the earned income credit's prior-year earnings election and income ratio, the child credit's income ratio, and the property tax and sales tax credits' household income, deferred income, homestead tax, TANF, claimant and exemption rules.
+- Update Virginia income tax for 2026: add the utility interconnect deduction (new for 2026) and the business interest deduction and recovery; let filers choose between the age deduction and the disability subtraction, and between the low-income credit or EITC and the items Va. Code § 58.1-339.8 D bars; fix the federal and state employees subtraction limit and the National Guard subtraction; and refresh references to the 2026 sources and enacted law.
+
+
+## [2.230.2] - 2026-12-15
+
+### Fixed
+
+- California's October 2026 SNAP utility allowances: SUA $686, LUA $176 and telephone $21 (ACIN I-40-26).
+
+
+## [2.230.1] - 2026-12-15
+
+### Fixed
+
+- Denied SNAP categorical eligibility to a household whose head is disqualified for failing the work requirements, as 7 CFR 273.2(j)(2)(vii)(C) requires.
+
+
+## [2.230.0] - 2026-12-15
+
+### Added
+
+- Update Wisconsin income tax for 2026: add the stillborn child credit ($2,000 a return for the year, limited to the amount for each stillbirth under s. 71.07(8n)) and the National Guard and reserve pay subtraction (new for 2026) and the active-duty pay subtraction, limited to pay in federal adjusted gross income; add the Schedule I adjustment (dependent care benefits above Wisconsin's $5,000 cap, disallowed excess business losses) to Wisconsin adjusted gross income, and use Form 1 line 3 for the unemployment compensation, retirement income and disability income tests; start homestead household income from Wisconsin adjusted gross income, with the Schedule AD additions and the 2021 child care expense subtraction, and apply the $10 minimum homestead credit; count disability income treated as wages as earned income for the married couple credit, and take IRA, self-employed retirement, one-half of self-employment tax, self-employed health insurance, military pay and disability exclusion amounts out of it; apply the separate-return college savings cap to married heads of household; compute the itemized deduction credit's medical floor on Form 1 line 3; record four source conflicts; and refresh references to the 2026 sources and enacted law.
+
+
 ## [2.229.7] - 2026-12-15
 
 ### Changed

@@ -1498,6 +1498,69 @@ candidates:
     from 2015, and the list''s comment rests FERA coverage on PG&E''s June 5, 2026 reply brief, not on the decision
     (income_sources.yaml, ca_cpuc_countable_income.py). #9464, which would have counted housing subsidies, closed
     unmerged. Verify FERA coverage and earlier conflicting form editions.'
+- id: us-ca:cchip-employer-coverage-available
+  program: chip
+  years:
+    from: 2025
+    type: calendar
+  question: Does an uninsured child whose parent is offered employer-sponsored family coverage, or whose own employer
+    offers coverage, qualify for California's County Children's Health Initiative Program, as 42 CFR 457.310(b)(2)(ii),
+    California's CHIP state plan and WIC 15853(a)(1) read, or is the child excluded because the child may join that
+    coverage, as the Santa Clara County handbook's condition that the child "Not have employer-sponsored coverage
+    available" reads?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 15853(a)(1)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=15853.
+  - kind: regulation
+    citation: 42 CFR 457.310(b)(2)(ii), No other coverage standard
+    url: https://www.ecfr.gov/current/title-42/section-457.310#p-457.310(b)(2)(ii)
+  - kind: regulation
+    citation: 42 CFR 457.320(a)(7), Other eligibility standards
+    url: https://www.ecfr.gov/current/title-42/section-457.320#p-457.320(a)(7)
+  - kind: plan
+    citation: California CHIP state plan, SPA CA-24-0012 (effective January 1, 2025), section 4.1.7, PDF page 84,
+      printed page 81
+    url: https://www.medicaid.gov/CHIP/Downloads/CA-24-0012.pdf#page=84
+  - kind: manual
+    citation: Santa Clara County Medi-Cal Handbook, County Children's Health Initiative (CCHIP)
+    url: https://stgenssa.sccgov.org/debs/program_handbooks/medi-cal/assets/35StCtyAdminHealthIns/CCHIP.htm
+  readings:
+    statute: 'WIC 15853(a)(1) covers a child who meets the Title XXI citizenship and immigration status requirements,
+      whose family income is at or below 317 percent of the federal poverty level, "and which child meets both of the
+      following requirements: (A) Does not qualify for the optional targeted low-income children group or the Access
+      program. (B) Does not qualify for Medi-Cal with no share of cost". It has no employer coverage condition.'
+    regulation: '42 CFR 457.310(b)(2): "A targeted low-income child must not be— ... (ii) Covered under a group health
+      plan or under health insurance coverage, as defined in section 2791 of the Public Health Service Act". 42 CFR
+      457.320(a) lets "the State plan" adopt eligibility standards related to "(7) Access to, or coverage under, other
+      health coverage". California''s plan adopts none: in SPA CA-24-0012 the box for "4.1.7 Access to or coverage
+      under other health coverage:" is unchecked and has no CA response, while the boxes for 4.1.3, 4.1.5, 4.1.6,
+      4.1.8 and 4.1.9 are checked.'
+    manual: 'The handbook says "To be eligible for CCHIP, individuals must:" "Be uninsured and ineligible for MC" and
+      "Not have employer-sponsored coverage available", which excludes an uninsured child the family could enroll in
+      an employer plan.'
+  example: In 2026 a married couple in San Francisco with one child aged 8 has wages of $80,000, 2.928 times the
+    three-person poverty guideline of $27,320 and inside the CCHIP band. One parent is offered family coverage at
+    $9,000 a year, more than the $7,968 federal affordability line (9.96% x $80,000), and the child is not enrolled.
+    Under the regulation, the state plan and the statute the child is eligible for CCHIP; under the handbook the child
+    is not.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/dhcs/cchip/ca_cchip_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/9434
+    - https://github.com/PolicyEngine/policyengine-us/pull/12329
+  state: ruled
+  note: 'PE-US follows the regulation, the state plan and the statute, which agree: ca_cchip_eligible excludes a child
+    for coverage the child has (has_chip_disqualifying_health_coverage), not for an employer offer, and it no longer
+    reads offered_aca_disqualifying_esi. Before #12329 it excluded a child with an affordable offer
+    (offered_aca_disqualifying_esi, added in #9434), a narrower form of the handbook''s condition. The state is ruled
+    under the "Statute first" principle in CONTRIBUTING.md, since the handbook is a county manual. Cases 14, 23 and 24
+    of policyengine_us/tests/policy/baseline/gov/states/ca/dhcs/cchip/ca_cchip_eligible.yaml and Case 9 of
+    policyengine_us/tests/policy/baseline/gov/states/ca/dhcs/cchip/integration.yaml pin the reading; Case 23 is the
+    example''s household. Only SPA CA-24-0012, effective January 1, 2025, was checked; the model applies the same
+    rule from 2014. The code is not yet on main.'
 - id: us-ca:itemized-limit-casualty-exclusion
   program: income-tax
   years:
@@ -13490,6 +13553,36 @@ candidates:
     and the exclusion clause without the social security exception. The statute counts the income of the applicant and
     the applicant's dependents, but the model gives each member of an SPM unit an equal share of its TANF, so a renter
     who shares an SPM unit with a TANF family that is not the renter's dependent counts part of that family's TANF.
+- id: us-nd:marriage-penalty-credit-worksheet-screens
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the marriage penalty credit equal the statute's difference in tax whenever that is positive, or only
+    when joint taxable income and the lesser-earning spouse's qualified income exceed the worksheet's two amounts?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-38-01.28(1) and (2)
+    url: https://ndlegis.gov/cencode/t57c38.pdf#page=19
+  - kind: worksheet
+    citation: 2025 individual income tax booklet, Marriage Penalty Credit Worksheet, lines 2 and 5, PDF p. 16
+    url: https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=16
+  readings:
+    statute: The credit is the tax on joint taxable income at joint rates minus the tax at single rates on the two
+      amounts the section defines, up to the adjusted maximum. The section sets no minimum income.
+    other: A couple does not qualify unless joint taxable income is more than $81,036 and the smaller qualified income
+      is more than $47,550 in 2025.
+  example: In 2025, spouses with wages of $56,000 and $56,535 have joint taxable income of $81,035. They receive $1.17
+    under the statute and $0 under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/income/credits/nd_mpc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12573
+  state: ruled
+  note: PE-US floors the difference in tax at zero and applies neither worksheet amount, following CONTRIBUTING.md's
+    statute-first rule. Only the 2025 worksheet was read for this item.
 - id: us-nd:stillborn-subtraction-dependency-condition
   program: income-tax
   years:
@@ -15954,7 +16047,7 @@ candidates:
   sources:
   - kind: statute
     citation: 68 O.S. 2357.43
-    url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf#page=930
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197
   - kind: statute
     citation: 26 U.S.C. 32(c)(1)(A)(ii)(III)
     url: https://www.govinfo.gov/content/pkg/USCODE-2020-title26/html/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm
@@ -15994,6 +16087,312 @@ candidates:
     every year. In its volunteer materials for 2020 returns, the IRS applied the exception to the question whether
     another taxpayer can claim the filer (Publication 4012, page C-3, note 5; Publication 4491, page 5-1). We pin
     a filer whose claimant meets the exception ($19.125) and a claimable filer whose claimant does not ($0) in ok_eitc.yaml.
+- id: us-ok:oklahoma-agi-before-retirement-and-social-security-exclusions
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Do the Social Security, retirement, military retirement and civil service exclusions reduce Oklahoma
+    adjusted gross income, which prorates the child credit and the earned income credit, or only Oklahoma taxable
+    income?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2358(E) ("The Oklahoma adjusted gross income of any individual taxpayer shall be further adjusted
+      as follows to arrive at Oklahoma taxable income"), with (E)(8), (9), (13), (17) and (18)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - kind: statute
+    citation: 68 O.S. 2357(B)(2) and 2357.43 (credits prorated "on the ratio that Oklahoma adjusted gross income bears
+      to the federal adjusted gross income")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197
+  - kind: instructions
+    citation: 2026 Form 511 packet, Schedule 511-A lines A2-A6 before Form 511 line 7, PDF pp. 15-16; Schedules 511-F
+      and 511-G prorate by "Oklahoma AGI (Form 511, line 7)", PDF p. 23
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=15
+  readings:
+    statute: The subsection E exclusions come after Oklahoma adjusted gross income, so they do not lower the ratio
+      that prorates the two credits.
+    other: Schedule 511-A takes the Social Security and retirement exclusions before line 7, so they lower Oklahoma
+      AGI and the credits.
+  example: In 2026, a head of household aged 66 with one child has $20,000 of wages and a $10,000 pension. Under the
+    statute the child credit is $85 and the Oklahoma earned income credit $93.95; under the form they are $56.67 and
+    $62.63.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ok/tax/income/adjustments/adjustments.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: ruled
+  note: Ruled under the statute-first principle (CONTRIBUTING, 2026-10-20). The 529 deduction is not part of the
+    question, since Schedule 511-C takes it after line 7 as the statute does. The form also puts some subsection A items after line 7 (Schedule 511-C lines for Indian employment, Safety Pays
+    and poll workers), so it does not follow the statute's split in either direction. Section 2358(F) also calls the
+    capital gain deduction a deduction from Oklahoma adjusted gross income; the model still takes it before.
+- id: us-ok:civil-service-annuity-section-86-reference
+  program: income-tax
+  years:
+    from: 2011
+    type: tax
+  question: Section 2358(E)(18) exempts civil service retirement paid in lieu of Social Security "to the extent such
+    benefits are included in the federal adjusted gross income pursuant to the provisions of Section 86". These
+    annuities are taxed under section 72, not section 86. Is all of the annuity exempt, or none of it?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2358(E)(18)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - kind: regulation
+    citation: OAC 710:50-15-49(h), repeating the section 86 wording
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=53
+  - kind: instructions
+    citation: 2026 Form 511 packet, Schedule 511-A line A3 ("exclude 100% ... to the extent such benefits are included
+      in the Federal AGI"), PDF p. 15
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=15
+  readings:
+    statute: Read so that paragraph (E)(18) has effect, the reference to section 86 measures the annuity included in
+      federal AGI, so all of it that is in federal AGI is exempt. The rule and the form exempt the same amount.
+    other: Read literally, only amounts included under section 86 are exempt, which no civil service annuity is, so
+      paragraph (E)(18) would exempt nothing.
+  example: In 2026, a single filer aged 66 has a $40,000 civil service annuity paid in lieu of Social Security. Under
+    the statute read to have effect, and under the form, all $40,000 is excluded; read literally, the statute excludes
+    none of it under (E)(18) and the general retirement exclusion of $10,000 applies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/subtractions/ok_civil_service_retirement_exclusion_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: open
+- id: us-ok:retirement-exclusion-lump-sum-distributions
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a lump-sum distribution taxed on federal Form 4972, which Oklahoma adds back to income, count toward
+    the $10,000 retirement benefits exclusion?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2358(E)(13)(c)(6) ("retirement benefits" include "lump-sum distributions from a retirement plan
+      which satisfies the requirements of Section 402(e) of the Internal Revenue Code")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - kind: regulation
+    citation: OAC 710:50-15-49(d) ("other retirement benefits received and included in federal adjusted gross income.
+      This deduction cannot exceed the amount included in the taxpayer's federal adjusted gross income")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=53
+  - kind: instructions
+    citation: 2026 Form 511 packet, Schedule 511-B line B3 ("The lump-sum distribution, added back on this line, may
+      qualify for an exclusion of retirement benefits found on Schedule 511-A"), PDF p. 19
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=19
+  readings:
+    statute: Paragraph 13(c)(6) names IRC 402(e) lump-sum distributions among the retirement benefits exempt from
+      taxable income, and 68 O.S. 2353(10) puts the Form 4972 amount in Oklahoma taxable income, so it counts toward
+      the $10,000 exclusion.
+    other: The rule limits the exclusion to amounts included in federal adjusted gross income, which a lump sum taxed
+      on Form 4972 is not, so it does not qualify and is taxed in full.
+  example: In 2026, a single filer aged 66 has a $15,000 lump-sum distribution taxed on Form 4972 and no other income.
+    Oklahoma adds back $15,000; the statute and the packet exclude $10,000 of it, and the rule excludes none.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/subtractions/ok_pension_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: open
+  note: The Tax Commission's own packet says the amount added back may qualify, so it doesn't apply the rule's federal
+    AGI limit to these lump sums. A rule whose text leaves out what its statute names goes to the project lead under
+    CONTRIBUTING; until then the model follows the statute and the packet. Form 4972 is reported for the whole return,
+    so the model counts it toward the head's limit. We pin the single filer ($10,000) and a joint return where the
+    lump sum shares the head's limit ($13,000) in ok_pension_subtraction.yaml.
+- id: us-ok:eitc-prior-year-lookback-agi
+  program: income-tax
+  years:
+    from: 2022
+    type: tax
+  question: Oklahoma's credit follows the 2020 federal rules, which let a filer use the prior year's earned income
+    (Pub. L. 116-260, div. EE, sec. 211). Does that election keep the current year's AGI, and is it allowed only when
+    earned income fell?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2357.43
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197
+  - kind: statute
+    citation: Pub. L. 116-260, div. EE, sec. 211(a) and (c)(2) ("shall be applied without regard to any substitution
+      under subsection (a)"), note to 26 U.S.C. 32 (2020 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2020-title26/html/USCODE-2020-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm
+  - kind: instructions
+    citation: 2026 Form 511-EIC, lines 15-20, separate 2025 and 2026 columns with each year's AGI (line 17), and line
+      20 "Enter the larger amount", PDF p. 2
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=2
+  readings:
+    statute: The election applies only when current earned income is lower, and the phase-out still uses current-year
+      AGI.
+    other: The form computes a full prior-year column with that year's AGI and takes the larger credit.
+  example: In 2026, a single filer with one child has $5,000 of wages and $20,000 of unemployment benefits, and earned
+    $12,000 in 2025. The statute gives $133.90 and the form $179.20.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/eitc/federal_credit/ok_federal_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: unreviewed
+- id: us-ok:gross-household-income-deferred-wages
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does gross household income for the sales tax relief credit include wages the filer defers into a
+    traditional 401(k) or 403(b) plan in the year, and wages the filer contributes to a traditional IRA and deducts?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 5012 ("income of every type ... received by all persons occupying the same household, whether
+      such income was taxable or nontaxable ... and any other type of income received; and excluding gifts")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93283
+  - kind: statute
+    citation: 75 O.S. 308.2(C) ("Rules shall be valid and binding on persons they affect, and shall have the force of
+      law unless amended or revised or unless a court of competent jurisdiction determines otherwise")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93515
+  - kind: regulation
+    citation: OAC 710:50-15-96(c) ("does not include gifts, or income that is considered deferred")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=81
+  - kind: instructions
+    citation: '2026 Form 538-S, gross household income ("Do not include income deferred for federal income tax
+      purposes, for example: Tax deductible contributions to a 401K or to a traditional IRA. This income will be
+      included when distributed"), PDF p. 3'
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
+  readings:
+    statute: Section 5012 counts income "received", and OAC 710:50-15-96(c), which has the force of law under 75 O.S.
+      308.2(C), settles when deferred income is received. 401(k) and 403(b) deferrals and deductible traditional IRA
+      contributions are left out of the year they are earned and count when distributed.
+    other: Section 5012 counts income "whether such income was taxable or nontaxable" and excludes only gifts, so
+      deferrals and deductible traditional IRA contributions count in the year they are earned.
+  example: In 2026, a single filer aged 40 has $21,000 of wages, $2,000 of it deferred to a 401(k). The rule gives
+    $19,000 of income and a $40 credit; counting the deferral gives $21,000 and no credit. A filer with $21,000 of wages
+    who puts $2,000 into a deductible traditional IRA likewise gets $40 under the rule and $0 if the contribution
+    counts.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ok/tax/income/credits/sales_tax/deferred_income_sources.yaml
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc_gross_income.py
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: ruled
+  note: Ruled in December 2026 in review of PR 12336. A rule binds unless it flatly contradicts its statute (CONTRIBUTING,
+    "Regulations are law"), and 75 O.S. 308.2(C) gives Oklahoma rules the force of law. Section 5012 counts income
+    "received", and the rule settles when deferred income is received, so it doesn't contradict the statute; counting
+    the contribution and the later distribution would count the same money twice. The model leaves deferrals out of
+    the sales tax credit's income (ok_stc_gross_income) and counts them through retirement_distributions when they are
+    paid. The property tax credit's definition (68 O.S. 2904(3)) and Form 538-H have no deferral exclusion, and no rule
+    excludes deferrals there, so ok_gross_income counts them for that credit. We pin the 401(k) and IRA cases ($40
+    each) in ok_gross_income.yaml, the 403(b) boundary and the household case in ok_stc_gross_income.yaml, and the
+    property tax credit cases in ok_gross_income.yaml.
+- id: us-ok:adoption-credit-cap-head-of-household
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Which adoption credit cap applies to head of household and qualifying widow(er) filers?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2357.601(C), as amended by Laws 2025 c. 488 ($3,000 single or married filing separately, $6,000
+      married filing jointly)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=492567
+  - kind: regulation
+    citation: OAC 710:50-15-118(a)(2) ("$3,000 per calendar year ($6,000 if married filing joint return)")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=101
+  - kind: instructions
+    citation: 2026 Form 511-CR line 6, $6,000 for "married filing joint, head of household, or qualifying widow(er)",
+      PDF p. 3
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/tax-credits/511-CR.pdf#page=3
+  readings:
+    statute: Only joint filers get the higher cap.
+    other: Head of household and qualifying widow(er) filers also get the higher cap.
+  example: In 2026, a head of household with $30,000 of qualified adoption expenses gets $3,000 under the statute and
+    $4,500 under the form.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/parameters/gov/states/ok/tax/income/credits/nonrefundable.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: unreviewed
+  note: The 2025 edition has the same split at $2,000 and $4,000. The model has no Oklahoma adoption credit.
+- id: us-ok:sales-tax-relief-visa-holders
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can a person living in Oklahoma under a visa claim sales tax relief?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 5011(C), which requires residence and domicile in Oklahoma for the whole year
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282
+  - kind: regulation
+    citation: OAC 710:50-15-96(g)(4) ("Alien individuals living in Oklahoma under a temporary or restricted status",
+      citing B and F visas)
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=83
+  - kind: instructions
+    citation: 2026 Form 538-S ("Individuals living in Oklahoma under a visa do not qualify"), PDF p. 3
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
+  readings:
+    statute: A visa holder who lived and was domiciled in Oklahoma all year qualifies; the rule bars only temporary or
+      restricted status.
+    other: Every visa holder is barred.
+  example: In 2026, a single H-1B holder domiciled in Oklahoma all year with $15,000 of income gets $40 under the
+    statute and the rule and $0 under the form.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: unreviewed
+- id: us-ok:sales-tax-relief-deceased-filer
+  program: income-tax
+  years:
+    from: 2005
+    type: tax
+  question: On a surviving spouse's joint return, does the sales tax relief credit count the personal exemption of the
+    spouse who died during the year?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 5011(D) ("allowable personal exemption" means an exemption under the Oklahoma Income Tax Act,
+      except the blind and age 65 exemptions, inmates and persons who resided outside the state during the year)
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282
+  - kind: statute
+    citation: 68 O.S. 5011(C) ("an individual who is a resident of and is domiciled in this state during the entire
+      calendar year for which the filing is made may file a claim for sales tax relief")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=93282
+  - kind: regulation
+    citation: OAC 710:50-15-96(g)(5) ("If a taxpayer or spouse died during the tax year, the sales tax credit cannot be
+      claimed for the deceased"), citing 68 O.S. 5011
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=83
+  - kind: instructions
+    citation: 2026 Form 538-S, page 3, Exceptions ("If a taxpayer or spouse died during the tax year, they will not
+      qualify for the sales tax credit")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/538-S.pdf#page=3
+  readings:
+    statute: The surviving spouse, a full-year resident, claims under section 5011(C). Section 5011(D) lists three
+      exclusions and no others, and the Income Tax Act allows the deceased spouse's exemption on the joint return for
+      the year of death, so that exemption counts.
+    other: The rule and the form drop the exemption of the spouse who died during the year.
+  example: In 2026, a married couple aged 70 files jointly with $15,000 of wages; the spouse died during the year. The
+    statute gives 2 exemptions and $80; the rule and the form give 1 exemption and $40.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ok/tax/income/credits/ok_stc_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12336
+  state: open
+  note: The rule cites only section 5011, whose list of exclusions in (D) is closed, and the Sales Tax Relief Act lets
+    the Tax Commission prescribe forms and require information (68 O.S. 5014) but gives it no power to narrow
+    "allowable personal exemption". A rule that adds an exclusion the statute's closed list lacks flatly contradicts
+    it, which CONTRIBUTING sends to the project lead; until then the model follows the statute, as review of PR 12336
+    also concluded. The entry covers only the spouse who died. A filer who died during the year with no surviving
+    spouse has no claimant under 5011(C), and the rule and the form agree, so the model gives $0 there (ok_stc). We pin
+    the joint return with a deceased spouse ($80) and the single filer who died ($0) in ok_stc.yaml; the rule's
+    reading ($40) is in the example.
 - id: us-ok:liheap-child-earnings
   program: liheap
   years:
@@ -19573,9 +19972,9 @@ candidates:
   - kind: statute
     citation: Va. Code 58.1-322.03(2)(a); IRC 151(d)(2)
     url: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/
-  - kind: guidance
-    citation: Virginia Tax web page
-    url: null
+  - kind: instructions
+    citation: 2026 Form 760 instructions, PDF pages 15-16 (Dependent on another's return; Exemptions)
+    url: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf#page=15
   readings:
     statute: The federal exemption link denies the filer's own exemption when they can be claimed.
     other: Each filer receives one personal exemption.
@@ -19592,7 +19991,9 @@ candidates:
   note: 'PE-US follows the statutory federal link: a filer who can be claimed gets no personal exemption, and dependents
     get none when either filer is claimable and does not meet the claimant filing exception (va_personal_exemption_person.py,
     head_or_spouse_is_dependent_elsewhere_without_filing_exception.py, is_dependent_elsewhere_without_filing_exception.py).
-    Ruled in October 2026 to follow the statutory federal link; obtain the dated agency guidance and missing URL.'
+    Ruled in October 2026 to follow the statutory federal link. The 2026 instructions say only that a claimable
+    filer''s "standard deduction may be limited" (PDF page 15) and multiply the exemptions in the "You," "Spouse" and
+    "Dependents" boxes by $930 (PDF page 16).'
 - id: us-va:dependent-credit-bar-claimable-versus-claimed
   program: income-tax
   years:
@@ -19670,6 +20071,37 @@ candidates:
   note: 'Ruled 2026-11-13 by the project lead; the ruling record is https://github.com/PolicyEngine/policyengine-us/pull/10760#issuecomment-6863979262. Follow manual J.3.a and plan 3.3,
     the current filing (22VAC40-680-63 dates from 2003): PE-US excludes a subsidized household only when its cooling is
     in the rent, and va_eap_cooling_eligible.yaml Case 14 pins the reading.'
+- id: us-va:lic-poverty-boundary-equal
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does family Virginia adjusted gross income exactly equal to the poverty guideline qualify for the Credit
+    for Low-Income Individuals?
+  sources:
+  - kind: statute
+    citation: Va. Code 58.1-339.8(B)(1)
+    url: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-339.8/
+  - kind: instructions
+    citation: 2026 Form 760 instructions, Line 11 (PDF page 32)
+    url: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2026-760-instructions.pdf#page=32
+  - kind: guidance
+    citation: Virginia Tax, Credit for Low-Income Individuals web page (2026 table)
+    url: https://www.tax.virginia.gov/low-income-individuals-credit
+  readings:
+    statute: The credit is allowed when family VAGI "does not exceed 100 percent of the poverty guideline amount";
+      the 2026 instructions agree (Line 11, "equal to or less than the federal poverty amount for your family size").
+    other: The web page says family VAGI "must be less than" the 2026 guideline amount ($15,960 for one exemption).
+  example: With one exemption and family VAGI of $15,960, the statute and the instructions give a $300 credit (before
+    the limit to tax liability); the web page gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/tax/income/credits/low_income_credit/va_low_income_tax_credit_agi_eligible.py
+    prs: []
+  state: unreviewed
+  note: PE-US follows the statute and the 2026 instructions; va_low_income_tax_credit_agi_eligible.py tests family_agi
+    <= fpg, so a family exactly at the guideline qualifies.
 - id: us-va:snap-child-support-exclusion
   program: snap
   years:
@@ -20861,6 +21293,49 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12092
   state: ruled
   note: The code applies the test only when wa_ui_base_period_includes_pre_claim_wages is true. ESD's Commissioner's Review Office reads the statute the same way in a precedential decision that requalification_wba_multiple.yaml cites.
+- id: us-wi:additional-child-dependent-care-credit-federal-rate
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does Wisconsin's additional child and dependent care credit apply the federal credit rate of section 21 as
+    Wisconsin adopts the Internal Revenue Code (as amended to December 31, 2022), or the rate on the 2026 federal return
+    after P.L. 119-21?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(9g)(a)2, (b)2 and (c)5 (ch. 71 PDF pp. 52-53); Wis. Stat. § 71.01(6)(n)1
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=52
+  - kind: form
+    citation: 2026 Schedule WI-2441, lines 10 to 12 and the line 11 decimal table (PDF p. 2)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441f.pdf#page=2
+  - kind: instructions
+    citation: 2026 Schedule WI-2441 instructions, General Instructions (PDF p. 1)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441-Inst.pdf#page=1
+  readings:
+    statute: 'Paragraph (a)2 defines the "Federal child and dependent care tax credit" as "the tax credit under section
+      21 of the Internal Revenue Code", and s. 71.01(6)(n)1 makes that Code "the federal Internal Revenue Code as
+      amended to December 31, 2022". On this reading the credit uses the section 21 rate under that Code: 35 percent,
+      falling one point per $2,000 of AGI over $15,000 to 20 percent.'
+    other: 'Paragraph (b)2 allows "100 percent of the federal child and dependent care tax credit that the claimant may
+      claim on his or her federal income tax return ... using the expense limitation under par. (c) 5.", which points
+      to the credit on the federal return for the year. Schedule WI-2441 line 11 enters "the decimal amount from the
+      table below that applies to the amount on line 10" (federal AGI): .50 up to $15,000, .35 from $43,000 to
+      $75,000, and .20 over $103,000, the section 21 rate after P.L. 119-21. The instructions call the credit
+      "largely based on the federal child and dependent care credit reported on federal Form 2441".'
+  example: '2026 joint filers with federal AGI of $60,000, two qualifying children, $20,000 of expenses and each
+    spouse earning more than $20,000: $20,000 x 20% = $4,000 at the 2022 Code rate versus $20,000 x .35 = $7,000 on
+    Schedule WI-2441.'
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/childcare_expense/wi_childcare_expense_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/childcare_expense/fraction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: The text supports both readings, so the administering agency's reading decides (CONTRIBUTING.md, Source
+    conflicts). PE-US takes 100 percent of the credit on the federal return, with the (c)5 expense limits, and applies
+    the current federal cdcc_rate, as Schedule WI-2441 does.
 - id: us-wi:age-65-exemption-claimable-filer
   program: income-tax
   years:
@@ -20874,6 +21349,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, lines 10a and 10b, PDF pp. 15-16
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=15
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, lines 10a and 10b, PDF pp. 15-16
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 3 allows $250 "if the taxpayer has reached the age of 65" and $250 for a spouse who has. Age
       is its only condition.'
@@ -20889,14 +21367,13 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10044
   state: open
   note: 'PE-US allows $250 for each filer aged 65 or older, as main did before this PR (wi_additional_exemption.py).
-    Only the 2025 instructions were read. The official statute site was unavailable, so the statute text came from a
+    The 2025 and 2026 instructions were read. The official statute site was unavailable, so the statute text came from a
     LawServer copy. The $700 exemption is a separate item (us-wi:personal-exemption-claimable-filer).'
 
 - id: us-wi:claim-of-right-itemized-deduction-credit
   program: income-tax
   years:
     from: 2025
-    to: 2025
     type: tax
   question: Does a claim-of-right deduction count toward Wisconsin's itemized deduction credit despite having no
     line on the form?
@@ -20907,6 +21384,9 @@ candidates:
   - kind: form
     citation: 2025 Form 1, Schedule 1 (PDF p. 4)
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1.pdf#page=4
+  - kind: form
+    citation: 2026 Form 1, Schedule 1 (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=4
   readings:
     statute: The repayment could count because it is not miscellaneous under section 67(b)(9), and the separate
       repayment exclusion applies when Wisconsin's own credit is used.
@@ -20938,6 +21418,9 @@ candidates:
   - kind: instructions
     citation: 2025 Form 1040 instructions, Standard Deduction Worksheet for Dependents footnote
     url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=23
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, Standard Deduction Worksheet for Dependents footnote, PDF p. 15
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 3m uses "earned income, as defined in section 911 (d) (2)". That counts at most 30 percent of
       net profits from a business in which capital is material, and subtracts no self-employment tax.'
@@ -20974,6 +21457,9 @@ candidates:
   - kind: instructions
     citation: 2025 Schedule H instructions, Step 1a (PDF p. 4)
     url: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=4
+  - kind: instructions
+    citation: 2026 Schedule H and H-EZ instructions, Step 1a (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=4
   readings:
     statute: Read together, (dm), (em) and (gm) are alternatives, since (dm) makes (em) and (gm) exceptions to its age
       bar. A claimant qualifies by being 62 or older, by being disabled or by having earned income.
@@ -21128,6 +21614,45 @@ candidates:
   state: ruled
   note: 'Ruled 2026-10-21 by the user: calculator bounds. Code not yet on main: wi_wheap_heating_cost,
     gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
+- id: us-wi:married-couple-credit-self-employment-adjustments
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does qualified earned income for Wisconsin's married couple credit take out the deduction for one-half of
+    self-employment tax and the self-employed health insurance deduction, which Schedule 2 line 4 does not list?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(6)(am)1m; IRC 62(a)(1), 164(f)(2) and 162(l)
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71/i/07/6/am/1m
+  - kind: form
+    citation: 2026 Form 1, Schedule 2, line 4 (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1.pdf#page=4
+  - kind: instructions
+    citation: 2026 Form 1 instructions, line 19 (PDF p. 21)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=21
+  readings:
+    statute: 'Subdivision 1m: qualified earned income is earned income over "the sum of the deductions described in
+      paragraphs (1), (2) (B), (C), and (E), (6), (7), and (12) of section 62 (a) of the Internal Revenue Code to the
+      extent such deductions are properly allocable to or chargeable against earned income". IRC 164(f)(2) treats the
+      deduction for one-half of self-employment tax as attributable to a trade or business, so it is a 62(a)(1)
+      deduction; the IRC 162(l) self-employed health insurance deduction is a trade or business deduction limited to
+      the earned income from the business.'
+    other: 'Schedule 2 line 4: "Add the amounts from federal Schedule 1 (Form 1040), lines 12, 16, 20, 24e, 24f, and
+      24g, and any Wisconsin disability income exclusion." It leaves out line 15 (one-half of self-employment tax)
+      and line 17 (self-employed health insurance).'
+  example: 'A 2026 joint return with $50,000 of wages and a spouse with $12,000 of self-employment income: the statute
+    gives 3% x (12,000 - 847.77) = $334.57, and Schedule 2 gives 3% x 12,000 = $360.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/married_couple/income_subtractions.yaml
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/married_couple/wi_married_couple_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: income_subtractions.yaml lists self_employment_tax_ald_person and self_employed_health_insurance_ald_person;
+    wi_married_couple_credit.yaml pins the example and a case with self-employed health insurance.
 - id: us-wi:medicaid-parent-student-option-full-time
   program: medicaid
   years:
@@ -21177,6 +21702,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, line 10a, PDF p. 15
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=15
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, line 10a, PDF p. 15
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=15
   readings:
     statute: 'Subdivision 1 allows $700 "if the taxpayer is required to file a return under s. 71.03 (2) (a) 1. or 2.",
       with no condition on whether anyone can claim the taxpayer.'
@@ -21192,6 +21720,50 @@ candidates:
   state: open
   note: 'PE-US prices the $700 at the federal exemptions_count, which gives a filer who can be claimed none
     (wi_base_exemption.py). PR 10044 records this but does not change it. The statute text came from a LawServer copy.'
+- id: us-wi:retirement-subtraction-homestead-credit-bar
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does a claimant who takes Wisconsin's retirement income subtraction for those 67 or older lose the
+    homestead credit, now that 2025 Wisconsin Act 174 limits the bar to credits listed under s. 71.07?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.05(6)(b)54m.d, as amended by 2025 Wisconsin Act 174, section 7 (Act PDF p. 2); Wis. Stat.
+      § 71.54
+    url: https://docs.legis.wisconsin.gov/2025/related/acts/174.pdf#page=2
+  - kind: instructions
+    citation: 2026 Schedule SB instructions, line 16 caution (PDF p. 7)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=7
+  - kind: instructions
+    citation: 2026 Schedule H and H-EZ instructions, Step 2h (PDF p. 4)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=4
+  readings:
+    statute: 'Subdivision 54m.d, as amended: "An individual who claims the subtraction under this subdivision for a
+      taxable year may not claim any credit, including any eligible carryover of such credit, listed under s. 71.07 for
+      the same taxable year." The homestead credit is under s. 71.54, so the bar no longer reaches it.'
+    other: 'The line 16 caution bars a claimant from "any tax credit on Schedule CR and on lines 13 through 21 and 31
+      through 36 of Form 1"; the homestead credit is Form 1 line 34. Schedule H Step 2h asks "Did you or will you claim
+      the retirement income subtraction on line 16 of Schedule SB or line 50 of Schedule M for 2026?", and a "Yes" to
+      any Step 2 question means "you do not qualify for homestead credit".'
+  example: A 2026 claimant aged 67 or older who takes the subtraction and otherwise qualifies for the homestead credit
+    keeps the credit under the statute and loses it under the Schedule SB and Schedule H instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/retirement_income_exclusion_refundable.yaml
+    - policyengine_us/variables/gov/states/wi/tax/income/subtractions/wi_retirement_income_exclusion_elected.py
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/wi_refundable_credits.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: 'From 2026 retirement_income_exclusion_refundable.yaml lists wi_homestead_credit, so a filer who elects the
+    subtraction keeps the homestead credit. For tax year 2025, Act 174 took effect April 4, 2026 with no initial
+    applicability section, while subdivision 54m.a covers taxable years beginning after December 31, 2024; the model
+    keeps the bar for 2025, as the 2025 Schedule SB instructions (PDF p. 7) and Schedule H instructions (PDF p. 4)
+    do. The reading it rejects applies the narrower bar to every return filed after April 4, 2026, so a 2025
+    claimant who takes the subtraction would keep the homestead credit. Ruled 2026-12-14 by the project lead: keep the 2025 bar, so the narrower bar of Act 174 applies from tax year
+    2026.'
 - id: us-wi:shares-home-value-and-vehicle-asset-tests
   program: child-care-assistance
   years:
@@ -21220,6 +21792,44 @@ candidates:
   note: 'PE-US follows the handbook: only liquid assets are tested against the limit, and the comment says the statutory
     home-value and vehicle-equity limits are not part of the operational test (wi_shares_asset_eligible.py). The
     statute-first rule requires implementing the omitted home-value and vehicle-equity limits.'
+- id: us-wi:stillborn-child-credit-per-stillbirth
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Can a joint return claim Wisconsin's stillborn child credit of $2,000 for each stillbirth when a couple
+    has more than one stillbirth in the year, or is the credit $2,000 for the year?
+  sources:
+  - kind: statute
+    citation: Wis. Stat. § 71.07(8n)(b) and (c)4-6, created by 2025 Wisconsin Act 241
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/71.pdf#page=50
+  - kind: instructions
+    citation: 2026 Form 1 instructions, line 15 (PDF p. 17)
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=17
+  readings:
+    statute: 'Subdivision (c)4: "If a married couple files a joint return, the maximum amount that may be claimed by
+      the couple under this subsection is $2,000 for each stillbirth." Read as the amount a joint return may claim,
+      it gives $2,000 for each stillbirth.'
+    other: 'Paragraph (b): "a claimant may claim as a credit against the tax imposed under s. 71.02, up to the amount
+      of the tax, $2,000 for the taxable year in which the stillbirth occurs." Subdivisions (c)4-6 set maximums for
+      each stillbirth ($1,000 for each spouse filing separately and each unmarried parent), which limit that amount
+      but do not raise it. Line 15: "Enter the amount specified below, but not more than $2,000, on line 15."'
+  example: A joint return with two stillbirths in 2026 claims $4,000 under the first reading (before the limit to
+    tax) and $2,000 under paragraph (b) and the line 15 instructions. An unmarried parent with three stillbirths
+    claims $2,000 under both, since (c)6 only limits the (b) amount.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/stillborn_child/wi_stillborn_child_credit_potential.py
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/stillborn_child/amount.yaml
+    - policyengine_us/parameters/gov/states/wi/tax/income/credits/stillborn_child/max.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12530
+  state: unreviewed
+  note: For a joint return with more than one stillbirth the text supports both readings, so the administering
+    agency's reading decides (CONTRIBUTING.md, Source conflicts). PE-US multiplies the number of stillbirths
+    (tax_unit_stillborn_children) by the amount for the filing status and limits the result to $2,000 a return;
+    wi_stillborn_child_credit_potential.yaml pins both examples.
 - id: us-wi:veterans-property-tax-credit-principal-dwelling-acreage
   program: wi_veterans_property_tax_credit
   years:
@@ -21234,6 +21844,9 @@ candidates:
   - kind: instructions
     citation: 2025 Wisconsin Form 1 instructions, line 34, pp. 28–29
     url: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=28
+  - kind: instructions
+    citation: 2026 Wisconsin Form 1 instructions, line 35 and Worksheet 1, PDF pp. 28-29
+    url: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=28
   readings:
     statute: The principal dwelling includes surrounding land reasonably necessary for use as the claimant's primary
       dwelling, with no fixed acreage cap.
@@ -22601,6 +23214,70 @@ candidates:
     advance-payment eligibility, so the state premium programs that require advance-payment eligibility follow it
     too. 45 CFR 155.305(f)(1)(ii) refers to "a member of the tax filer''s family within the meaning of 26 CFR
     1.36B-1(d)". Reading 3 of the PR 10041 description; not yet put to the project lead. The code is not yet on main.'
+- id: us:36b-related-individual-affordability-family-cost
+  program: premium-tax-credit
+  years:
+    from: 2023
+    type: calendar
+  question: Is an eligible employer-sponsored plan affordable for an employee's related individual, which bars the
+    related individual from the premium tax credit, when the employee's required contribution for family coverage
+    does not exceed the required contribution percentage of household income, as the regulation reads from 2023, or
+    when the employee's required contribution for self-only coverage does, as the statute's cross-reference to
+    section 5000A(e)(1)(B) reads?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 36B(c)(2)(C)(i)
+    url: https://www.law.cornell.edu/uscode/text/26/36B#c_2_C_i
+  - kind: statute
+    citation: 26 U.S.C. 5000A(e)(1)(B)(i) and (C)
+    url: https://www.law.cornell.edu/uscode/text/26/5000A#e_1_B
+  - kind: regulation
+    citation: 26 CFR 1.36B-2(c)(3)(v)(A)(2) and (e)(5)
+    url: https://www.ecfr.gov/current/title-26/section-1.36B-2#p-1.36B-2(c)(3)(v)(A)(2)
+  - kind: rulemaking
+    citation: T.D. 9968, Affordability of Employer Coverage for Family Members of Employees, 87 FR 61979 (October 13,
+      2022), at 61982
+    url: https://www.govinfo.gov/content/pkg/FR-2022-10-13/pdf/2022-22184.pdf#page=4
+  readings:
+    statute: 'Section 36B(c)(2)(C)(i)(II) treats an employer plan as unaffordable when "the employee''s required
+      contribution (within the meaning of section 5000A(e)(1)(B)) with respect to the plan exceeds 9.5 percent of the
+      applicable taxpayer''s household income", and the clause "shall also apply to an individual who is eligible to
+      enroll in the plan by reason of a relationship the individual bears to the employee." Section 5000A(e)(1)(B)(i)
+      defines the required contribution as the portion of the annual premium "which would be paid by the individual
+      (without regard to whether paid through salary reduction or otherwise) for self-only coverage", so a related
+      individual is tested against the employee''s self-only cost. T.D. 9968 records commenters who "argued that
+      section 36B unambiguously establishes a single affordability test for both employees and related individuals
+      that is based on the cost of self-only coverage to the employee."'
+    regulation: '26 CFR 1.36B-2(c)(3)(v)(A)(2), for taxable years beginning after December 31, 2022 ((e)(5)): "an
+      eligible employer-sponsored plan is affordable for a related individual if the employee''s required contribution
+      for family coverage under the plan does not exceed the required contribution percentage", that contribution
+      being "the portion of the annual premium the employee must pay for coverage of the employee and all other
+      individuals included in the employee''s family, as defined in § 1.36B-1(d), who are offered coverage under the
+      eligible employer-sponsored plan." T.D. 9968 reads section 5000A(e)(1)(C), which applies "[f]or purposes of
+      [section 5000A(e)(1)](B)(i)", into the cross-reference and answers the commenters that "the proposed rule''s
+      approach represents the better reading of the statute and the better means of implementing it."'
+  example: In 2023 an employee with wages of $50,000, a spouse and a child is offered self-only coverage at $2,000 a
+    year and family coverage at $8,000; the line is 9.12% x $50,000 = $4,560. Under the regulation the family cost
+    exceeds the line, so the spouse and child are not barred from the premium tax credit. Under the self-only reading
+    $2,000 is within the line, so both are barred. The employee is barred under either reading.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/aca/esi_family_contribution_applies_to_related_individuals.yaml
+    - policyengine_us/variables/gov/aca/eligibility/offered_aca_disqualifying_esi.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12329
+  state: ruled
+  note: 'PE-US follows the regulation. From 2023 esi_family_contribution_applies_to_related_individuals is true, and
+    offered_aca_disqualifying_esi tests a related individual against the employee''s family contribution; before
+    2023 it tests the self-only contribution, as the 2022 edition of 1.36B-2(c)(3)(v)(A)(2) did. Cases 14 and 15 of
+    policyengine_us/tests/policy/baseline/gov/aca/eligibility/offered_aca_disqualifying_esi.yaml run the example''s
+    household in 2022 and 2023 and pin the two readings: "Case 14, in 2022 an affordable self-only contribution bars
+    the spouse and child even when family coverage costs more than the line." and "Case 15, from 2023 the same offer
+    bars only the employee because family coverage costs more than the line." The state is ruled under the
+    "Regulations are law" principle in CONTRIBUTING.md: 26 CFR 1.36B-2(c)(3)(v)(A)(2) is a Treasury regulation, which
+    binds until a court sets it aside, so the statute-first rule does not override it, and Treasury adopted it as its
+    reading of the statute ("the better reading of the statute", T.D. 9968). The code is not yet on main.'
 - id: us:filing-chart-a-blindness-and-equality
   program: income-tax
   years:

@@ -1,0 +1,14 @@
+description: The Internal Revenue Service tests whether an employer plan is affordable for an employee's related individuals against the employee's required contribution for family coverage, rather than for self-only coverage, under the premium tax credit if this is true.
+values:
+  2014-01-01: false
+  2023-01-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: ACA family coverage contribution applies to related individuals
+  reference:
+    - title: 26 CFR 1.36B-2(e)(5) - Effective date of the family coverage affordability rule
+      href: https://www.ecfr.gov/current/title-26/section-1.36B-2#p-1.36B-2(e)(5)
+    - title: 26 CFR 1.36B-2(c)(3)(v)(A)(2) (2022 edition) - Affordability for related individual
+      href: https://www.govinfo.gov/content/pkg/CFR-2022-title26-vol1/pdf/CFR-2022-title26-vol1-sec1-36B-2.pdf#page=5
