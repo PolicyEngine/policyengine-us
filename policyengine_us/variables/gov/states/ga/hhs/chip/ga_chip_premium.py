@@ -23,7 +23,9 @@ class ga_chip_premium(Variable):
     defined_for = StateCode.GA
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2194/",
-        "https://www.law.cornell.edu/cfr/text/42/457.535",
+        # PDF pages 136, 142
+        "https://medicaid.georgia.gov/document/document/state-georgia-title-xxi-state-plan-080524-sa/download#page=136",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
         "https://dch.georgia.gov/announcement/2024-08-13/peachcare-kidsr-co-payments-and-premiums-resume-oct-1-2024",
     )
 
