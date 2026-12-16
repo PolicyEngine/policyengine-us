@@ -1,4 +1,4 @@
-"""Upload main's newest tested version to PyPI about every six hours.
+"""Upload main's newest tested version to PyPI about once a day.
 
 PyPI limits the project's total storage, and every version adds about 28 MB. So
 a release runs its tests, but its Publish job in push.yaml leaves the upload to
@@ -22,8 +22,8 @@ from urllib.request import urlopen
 
 
 PYPI = "https://pypi.org/pypi/policyengine-us/json"
-# The third two-hourly run after an upload starts just under six hours later.
-SPACING = timedelta(hours=5)
+# The twelfth two-hourly run after an upload starts just under a day later.
+SPACING = timedelta(hours=23)
 RELEASE_TITLE = "Update PolicyEngine US"
 # The step of the Publish job that uploads. It's skipped unless this script's
 # token re-ran the job, so a Publish job can pass without uploading.

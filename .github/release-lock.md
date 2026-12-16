@@ -118,7 +118,7 @@ not a general dependency update command.
 
 PyPI limits the project's total storage, and each version adds about 28 MB. So a
 release on main runs every test, but its `Publish` job doesn't upload. The
-"Publish latest version" workflow runs every two hours and, about every six hours,
+"Publish latest version" workflow runs every two hours and, about once a day,
 re-runs the newest tested release's `Publish` job, which then uploads
 (`.github/release_cadence.py`). Each upload includes the changes that skipped
 versions made. So a version in `CHANGELOG.md` might not be on PyPI, and a change
@@ -130,7 +130,7 @@ is on PyPI once any version from its own onward is. Pin a version that PyPI list
   again. Re-running a `Publish` job yourself doesn't upload.
 - **After a failed upload:** "Publish latest version" fails too. Run it again to
   retry now. Otherwise the next scheduled upload retries, or takes a newer version.
-  If only one of the two files arrived, the next check doesn't wait for the six
-  hours, unless a newer release is still finishing.
+  If only one of the two files arrived, the next check doesn't wait for the day,
+  unless a newer release is still finishing.
 
 Maintenance branches keep their own workflow and aren't spaced out.

@@ -1,4 +1,4 @@
-# Upload main's newest tested version to PyPI about every six hours
+# Upload main's newest tested version to PyPI about once a day
 # (.github/release_cadence.py). To upload it without waiting, choose
 # "Run workflow" on main.
 name: Publish latest version

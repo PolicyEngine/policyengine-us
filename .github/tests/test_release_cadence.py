@@ -107,7 +107,7 @@ class PublishLatestTests(unittest.TestCase):
         return requested
 
     def test_waits_until_an_upload_is_due(self):
-        for hours, due in ((0, []), (4.99, []), (5, [8]), (30, [8])):
+        for hours, due in ((0, []), (22.99, []), (23, [8]), (30, [8])):
             pypi = {"2.2.7": files(hours)}
             self.assertEqual(self.reruns([release("2.2.8")], pypi), due, hours)
 
@@ -116,7 +116,7 @@ class PublishLatestTests(unittest.TestCase):
         self.assertEqual(self.reruns([release("2.2.8")], pypi, True), [8])
 
     def test_first_file_sets_the_clock(self):
-        upload = files(5, ["bdist_wheel"]) + files(1, ["sdist"])
+        upload = files(23, ["bdist_wheel"]) + files(1, ["sdist"])
         self.assertEqual(self.reruns([release("2.2.8")], {"2.2.7": upload}), [8])
 
     def test_highest_version_sets_the_clock(self):
@@ -124,12 +124,12 @@ class PublishLatestTests(unittest.TestCase):
         # without files and a pre-release don't count.
         pypi = {
             "2.9.0": files(1),
-            "2.10.0": files(7),
+            "2.10.0": files(25),
             "2.2.4": files(1),
             "2.11.0": [],
             "2.12.0rc1": files(1),
         }
-        self.assertEqual(cadence.newest(pypi), ((2, 10, 0), files(7)))
+        self.assertEqual(cadence.newest(pypi), ((2, 10, 0), files(25)))
         self.assertEqual(self.reruns([release("2.13.5")], pypi), [5])
         self.assertEqual(self.reruns([release("2.9.5")], pypi, True), [])
 
@@ -143,7 +143,7 @@ class PublishLatestTests(unittest.TestCase):
             release("2.3.5"),
             release("2.3.4"),
         ]
-        self.assertEqual(self.reruns(releases, {"2.3.3": files(9)}), [5])
+        self.assertEqual(self.reruns(releases, {"2.3.3": files(30)}), [5])
 
     def test_leaves_a_version_that_pypi_has_or_has_passed(self):
         for version in ("2.2.8", "2.2.10"):
@@ -154,13 +154,13 @@ class PublishLatestTests(unittest.TestCase):
         # A job that skips its upload step passes.
         for conclusion in ("failure", "cancelled", "timed_out", "skipped"):
             with self.assertRaisesRegex(SystemExit, "2.2.8 was not .*/attempts/2"):
-                self.reruns([release("2.2.8")], {"2.2.7": files(9)}, upload=conclusion)
+                self.reruns([release("2.2.8")], {"2.2.7": files(30)}, upload=conclusion)
 
     def test_retries_an_upload_that_failed_or_was_cancelled(self):
         for conclusion in ("failure", "cancelled", "timed_out"):
             last = release("2.2.8", conclusion, upload=conclusion)
             releases = [last, release("2.2.7")]
-            self.assertEqual(self.reruns(releases, {"2.2.7": files(9)}), [8])
+            self.assertEqual(self.reruns(releases, {"2.2.7": files(30)}), [8])
             # A scheduled check waits until an upload is due. By hand, it doesn't.
             self.assertEqual(self.reruns(releases, {"2.2.7": files(1)}), [])
             self.assertEqual(self.reruns(releases, {"2.2.7": files(1)}, True), [8])
@@ -176,7 +176,7 @@ class PublishLatestTests(unittest.TestCase):
     def test_leaves_a_release_that_is_still_running(self):
         for publish in ("running", "success"):
             releases = [release("2.2.9", publish, "in_progress"), release("2.2.8")]
-            pypi = {"2.2.7": files(9)}
+            pypi = {"2.2.7": files(30)}
             self.assertEqual(self.reruns(releases, pypi), [], publish)
             # By hand, it says that nothing was published.
             with self.assertRaisesRegex(SystemExit, "Run this again"):
@@ -185,7 +185,7 @@ class PublishLatestTests(unittest.TestCase):
     def test_does_not_repeat_an_upload_that_pypi_does_not_list_yet(self):
         uploaded = release("2.2.8", upload="success")
         for by_hand in (False, True):
-            self.assertEqual(self.reruns([uploaded], {"2.2.7": files(9)}, by_hand), [])
+            self.assertEqual(self.reruns([uploaded], {"2.2.7": files(30)}, by_hand), [])
 
     def test_fails_when_no_release_has_passed(self):
         with self.assertRaisesRegex(SystemExit, "100 runs"):

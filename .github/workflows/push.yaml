@@ -619,7 +619,7 @@ jobs:
       id-token: write
     steps:
       # Every version adds about 28 MB to a project with limited storage. So this
-      # job uploads only when publish-latest.yaml re-runs it, about every six hours.
+      # job uploads only when publish-latest.yaml re-runs it, about once a day.
       - name: Leave the upload to publish-latest.yaml
         if: github.triggering_actor != 'github-actions[bot]'
         run: echo "::notice::Not uploaded now. The first PyPI version numbered the same as this one or higher will include its changes. To upload without waiting, run the Publish latest version workflow on main."
