@@ -31388,49 +31388,66 @@ candidates:
   years:
     from: 2023
     type: calendar
-  question: What current monthly child and spousal support amount is excluded from the ADC-related family budget for Medicaid spenddown?
+  question: What current monthly child and spousal support amount is excluded from the ADC-related family budget
+    for Medicaid spenddown?
   sources:
   - kind: regulation
     citation: 18 NYCRR 360-4.6(a)(3)(v)
     url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
   - kind: manual
-    citation: "New York OTDA 10-ADM-04, section H, Medicaid and automated budgeting #page 11-12"
+    citation: 'New York OTDA 10-ADM-04, section H, Medicaid and automated budgeting #page 11-12'
     url: https://otda.ny.gov/policy/directives/2010/ADM/10-ADM-04.pdf#page=11
   - kind: manual
-    citation: "New York DOH Medicaid Reference Guide, Income, ADC-related budgeting #page 105,109,118"
+    citation: 'New York DOH Medicaid Reference Guide, Income, ADC-related budgeting #page 105,109,118'
     url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=105
+  - kind: manual
+    citation: OTDA 08-ADM-08, Medicaid budgeting
+    url: https://otda.ny.gov/policy/directives/2008/ADM/08-ADM-08.pdf#page=5
   readings:
-    statute: The published regulation excludes the first $50 of monthly support. Social Services Law section 366 does not set the current dollar amount here.
-    other: The administering department directs districts to deduct $100 once from total current household support, including alimony.
-  example: Monthly child support of $250 and alimony of $100 leave $250 under the department's budgeting steps and $300 under the regulation.
+    statute: The published regulation excludes the first $50 of monthly support. Social Services Law section
+      366 does not set the current dollar amount here.
+    other: The administering department directs districts to deduct $100 once from total current household
+      support, including alimony.
+  example: Monthly child support of $250 and alimony of $100 leave $250 under the department's budgeting steps
+    and $300 under the regulation.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/support_disregard.yaml
-    prs: []
-  state: open
-  note: The October 2008 increase is confirmed by OTDA 10-ADM-04, which explicitly retains $100 for Medicaid and confirms automated district budgeting at that amount. The published regulatory text has not been harmonized.
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12596
+  state: ruled
+  note: Use the dated Medicaid budgeting instructions. OTDA raised this amount effective October 2008 and expressly
+    kept one household disregard when the cash assistance rule changed again. The later DOH budgeting steps
+    agree. The older regulatory amount remains a textual discrepancy.
 - id: us-ny:medicaid-family-part-time-care-maximum
   program: medicaid
   years:
     from: 2023
     type: calendar
-  question: Do New York's maximum monthly work-related care deductions apply inclusively to workers employed for only part of the month?
+  question: Do New York's maximum monthly work-related care deductions apply inclusively to workers employed
+    for only part of the month?
   sources:
   - kind: regulation
     citation: 18 NYCRR 360-4.6(a)(3)(iv)
     url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
   - kind: manual
-    citation: "New York DOH Medicaid Reference Guide, Income, dependent care #page 113,118"
+    citation: 'New York DOH Medicaid Reference Guide, Income, dependent care #page 113,118'
     url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=113
   readings:
-    statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the month, without a proration or alternate maximum.
-    other: The department directs districts to verify either full-time or part-time employment and use actual costs up to the same maximum.
-  example: An employed parent paying $200 for a one-year-old's care in a month of part-time employment receives the full $200 deduction under the manual.
+    statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the
+      month, without a proration or alternate maximum.
+    other: The department directs districts to verify either full-time or part-time employment and use actual
+      costs up to the same maximum.
+  example: An employed parent paying $200 for a one-year-old's care in a month of part-time employment receives
+    the full $200 deduction under the manual.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12596
   state: open
-  note: The local calculation uses the agency's inclusive limits pending clarification of the separate part-time wording.
+  note: Keep the operational caps provisionally. No independent part-month maximum or calculation was found.
+    Neither a percentage proration nor a one-cent reduction can be inferred from the regulation. Confirmation
+    is still needed for an expense exactly at the cap.
