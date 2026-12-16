@@ -1,0 +1,68 @@
+# Maximum benefit amount under RSMo § 288.060.4 (operative 2011 text).
+
+# WBA = 4% × ($1,500 + $750) / 2 = $45. The $1,170 quarterly credit cap
+# limits the high quarter, so MBA = min($900, ($1,170 + $750) / 3) = $640.
+- name: One-third of wage credits limits the maximum benefit amount
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 1_500
+    mo_ui_second_high_quarter_wages: 750
+    mo_ui_base_period_wages: 2_250
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_maximum_benefit_amount: 640
+
+# WBA = 4% × ($15,500 + $500) / 2 = $320. The $8,320 quarterly credit
+# cap limits the high quarter. MBA = min($6,400, ($8,320 + $500) / 3) = $2,940.
+- name: Quarterly wage credits are capped at 26 times the weekly benefit
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 15_500
+    mo_ui_second_high_quarter_wages: 500
+    mo_ui_base_period_wages: 16_000
+    mo_ui_quarters_with_wages: 2
+  output:
+    mo_ui_maximum_benefit_amount: 2_940
+
+# WBA = min($320, 4% × ($9,000 + $8,500) / 2) = $320. Both top quarters
+# are capped at $8,320; the third has $2,559. ($16,640 + $2,559) / 3
+# = $6,399.666..., less than 20 × $320 = $6,400.
+- name: Lower quarter wages count below the 20-week maximum
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 9_000
+    mo_ui_second_high_quarter_wages: 8_500
+    mo_ui_base_period_wages: 20_059
+    mo_ui_quarters_with_wages: 3
+  output:
+    mo_ui_maximum_benefit_amount: 6_399.666667
+
+# With $1 more in the third quarter, ($16,640 + $2,560) / 3 = $6,400,
+# exactly 20 × the $320 weekly benefit.
+- name: Wage credits reach the 20-week maximum
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 9_000
+    mo_ui_second_high_quarter_wages: 8_500
+    mo_ui_base_period_wages: 20_060
+    mo_ui_quarters_with_wages: 3
+  output:
+    mo_ui_maximum_benefit_amount: 6_400
+
+# With a third quarter of $9,000, all three quarters reach the $8,320 credit
+# cap. $24,960 / 3 = $8,320, so the lesser amount is 20 × $320 = $6,400.
+- name: The 20-week maximum limits claims with ample wage credits
+  period: 2026
+  input:
+    state_code: MO
+    mo_ui_high_quarter_wages: 12_000
+    mo_ui_second_high_quarter_wages: 11_000
+    mo_ui_base_period_wages: 32_000
+    mo_ui_quarters_with_wages: 3
+  output:
+    mo_ui_maximum_benefit_amount: 6_400

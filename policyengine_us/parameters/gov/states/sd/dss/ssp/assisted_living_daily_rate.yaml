@@ -1,5 +1,6 @@
 description: South Dakota limits the assisted living payment to this daily rate, including room and board, under the State Optional Supplemental Assisted Living program.
 values:
+  2025-01-01: 75.05
   2026-01-01: 77.16
 
 metadata:
@@ -15,6 +16,8 @@ metadata:
       type: nearest
       interval: 0.01
   reference:
+    - title: LTSS fee schedule effective July 2025, State Optional Supplemental Assisted Living (08054), note 2
+      href: https://www.dhs.sd.gov/content/dam/digital/united-states/south-dakota/sdo/pdf/long-term-services-and-supports/provider-portal/fee-schedules/LTSS-Fee-Schedule-and-In-Home-Services-Fee-Schedule-Effective-7-1-25.pdf#page=1
     - title: LTSS fee schedule effective January 2026, State Optional Supplemental Assisted Living (08054), note 2
       href: https://dhs.sd.gov/content/dam/digital/united-states/south-dakota/sdo/pdf/long-term-services-and-supports/provider-portal/fee-schedules/LTSS-Fee-Schedule-and-In-Home-Services-Fee-Schedule-Effective-1-1-26.pdf
     - title: LTSS fee schedule effective July 2026, State Optional Supplemental Assisted Living (08054), note 2

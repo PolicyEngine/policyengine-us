@@ -74,3 +74,23 @@
     immigration_status: TPS
   output:
     is_ccdf_immigration_eligible_child: false
+
+- name: CCDF recognizes children who qualify under 8 U.S.C. 1641(b)(8) and (c).
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      cofa_child:
+        age: 6
+        immigration_status: COFA_RESIDENT
+      child_with_t_status:
+        age: 8
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+      child_qualified_for_ccdf_under_section_1641c:
+        age: 10
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+  output:
+    # Under 45 CFR 98.20(c), the parent's status does not affect the children.
+    is_ccdf_immigration_eligible_child: [false, true, true, true]

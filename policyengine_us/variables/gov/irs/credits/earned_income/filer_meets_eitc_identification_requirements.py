@@ -8,7 +8,7 @@ class filer_meets_eitc_identification_requirements(Variable):
     label = "Filer meets EITC identification requirements"
     reference = (
         # IRC 32(c)(1)(E) specifies filer and spouse needs a taxpayer identification number.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_E",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-E",
     )
 
     def formula(tax_unit, period, parameters):

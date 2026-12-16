@@ -12,6 +12,6 @@ metadata:
   label: HUD area median income limit per person exceeding 4
   reference:
     - title: 24 CFR § 81.17 - Affordability - Income level definitions - family size and income known (owner-occupied units, actual tenants, and prospective tenants).
-      href: https://www.law.cornell.edu/cfr/text/24/81.17
+      href: https://www.ecfr.gov/current/title-24/section-81.17
   breakdown:
     - hud_income_level

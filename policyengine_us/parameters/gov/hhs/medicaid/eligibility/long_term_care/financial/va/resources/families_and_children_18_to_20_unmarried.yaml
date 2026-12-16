@@ -1,0 +1,12 @@
+description: Virginia Medicaid Families and Children institutional countable resource limit for unmarried individuals ages 18 through 20 (DMAS M0330.501; children under age 18 have no resource test).
+values:
+  2026-01-01: 1_000
+metadata:
+  unit: currency-USD
+  period: month
+  label: Virginia Medicaid LTSS Families and Children unmarried age 18-20 resource limit
+  reference:
+    - title: Virginia DMAS Medicaid Manual Chapter M03, Section M0330.501 (Families and Children Resource Limits, p. 175)
+      href: https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=175
+    - title: Virginia DMAS Medicaid Manual Chapter M14, Section M1460.200 (Institutional Covered Groups, p. 153)
+      href: https://www.dmas.virginia.gov/media/hvka3cem/chapter-m14-long-term-care.pdf#page=153
