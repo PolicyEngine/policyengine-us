@@ -17,6 +17,8 @@ cadence = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cadence)
 
 NOW = datetime(2026, 12, 15, 18, tzinfo=timezone.utc)
+# push.yaml's Publish job uploads only when this account re-runs it.
+UPLOADER = "github-actions[bot]"
 
 
 def files(hours_ago, kinds=("bdist_wheel", "sdist")):
@@ -24,26 +26,44 @@ def files(hours_ago, kinds=("bdist_wheel", "sdist")):
     return [{"upload_time_iso_8601": time, "packagetype": kind} for kind in kinds]
 
 
-def release(version, publish="success", status="completed", actor="policyengine[bot]"):
+def publish_job(attempt, conclusion, upload="skipped"):
+    """A Publish job, and how its upload step ended."""
+    return {
+        "id": 500 + attempt,
+        "name": "Publish",
+        "run_attempt": attempt,
+        "conclusion": conclusion,
+        "steps": [
+            {"name": "Checkout repo", "conclusion": "success"},
+            {"name": cadence.UPLOAD_STEP, "conclusion": upload},
+        ],
+    }
+
+
+def release(version, publish="success", status="completed", upload="skipped"):
     """A release run, with its Publish job's conclusion, or None for no such job."""
     run_id = 100 + cadence.parse(version)[-1]
     run = {
         "id": run_id,
+        "run_attempt": 1,
         "display_title": cadence.RELEASE_TITLE,
         "status": status,
         "head_sha": version,  # The stub reads the version back from the commit.
         "html_url": f"run {run_id}",
-        "triggering_actor": {"login": actor},
     }
-    return run, publish
+    if publish is None:
+        return run, None
+    return run, publish_job(1, None if publish == "running" else publish, upload)
 
 
 class PublishLatestTests(unittest.TestCase):
     def reruns(self, releases, pypi, immediately=False, upload="success"):
         """Return the patch numbers of the releases whose Publish job is re-run.
 
-        A re-run gets a new job. The stub lists the old job first, then no job, then
-        one without a conclusion, then one with the conclusion ``upload``.
+        A re-run adds an attempt. The stub lists no job for it at first, then one
+        without a conclusion, then one whose upload step ended as ``upload``. By
+        then someone has re-run the job again, and that third attempt passed without
+        uploading.
         """
         requested = []
         waits = []
@@ -53,7 +73,8 @@ class PublishLatestTests(unittest.TestCase):
             if path.endswith("/rerun"):
                 self.assertEqual(arguments[:2], ("--method", "POST"))
                 self.assertIn("/actions/jobs/", path)
-                requested.append(int(path.split("/")[-2]) - 500)
+                job_id = int(path.split("/")[-2])
+                requested.append(job_id - 600)
                 return ""
             if "/workflows/push.yaml/runs?branch=main" in path:
                 return json.dumps({"workflow_runs": [run for run, _ in releases]})
@@ -61,18 +82,15 @@ class PublishLatestTests(unittest.TestCase):
                 self.assertEqual(arguments[:2], ("--paginate", "--slurp"))
                 run_id = int(re.search(r"runs/(\d+)/jobs", path)[1])
                 publish = next(job for run, job in releases if run["id"] == run_id)
-                lint = {"id": -run_id, "name": "Lint", "conclusion": "success"}
-                pages = [{"jobs": [lint]}, {"jobs": []}]
-                if publish:
-                    job_id = 400 + run_id
-                    conclusion = None if publish == "running" else publish
-                    if run_id - 100 in requested and len(waits) > 1:
-                        job_id += 400
-                        conclusion = upload if len(waits) > 3 else None
-                    job = {"id": job_id, "name": "Publish", "conclusion": conclusion}
-                    if not (requested and len(waits) == 2):
-                        pages[1]["jobs"].append(job)
-                return json.dumps(pages)
+                lint = {"name": "Lint", "run_attempt": 1, "conclusion": "success"}
+                jobs = [publish | {"id": 500 + run_id}] if publish else []
+                if run_id - 100 in requested and len(waits) > 1:
+                    jobs.append(publish_job(2, None, None))
+                if run_id - 100 in requested and len(waits) > 2:
+                    jobs = [publish_job(3, "success"), *jobs[:1]]
+                    passed = "success" if upload == "skipped" else upload
+                    jobs.append(publish_job(2, passed, upload))
+                return json.dumps([{"jobs": [lint]}, {"jobs": jobs}])
             return f'[project]\nversion = "{path.rpartition("=")[2]}"\n'
 
         with (
@@ -85,7 +103,7 @@ class PublishLatestTests(unittest.TestCase):
             clock.now.return_value = NOW
             cadence.publish_latest("owner/repo", immediately)
         # It returns only once the upload has a conclusion.
-        self.assertEqual(len(waits), 4 if requested else 0)
+        self.assertEqual(len(waits), 3 if requested else 0)
         return requested
 
     def test_waits_until_an_upload_is_due(self):
@@ -132,14 +150,15 @@ class PublishLatestTests(unittest.TestCase):
             pypi = {version: files(30)}
             self.assertEqual(self.reruns([release("2.2.8")], pypi, True), [], version)
 
-    def test_fails_when_the_upload_does(self):
-        for conclusion in ("failure", "cancelled", "timed_out"):
-            with self.assertRaisesRegex(SystemExit, f"2.2.8 ended with: {conclusion}"):
+    def test_fails_when_nothing_is_uploaded(self):
+        # A job that skips its upload step passes.
+        for conclusion in ("failure", "cancelled", "timed_out", "skipped"):
+            with self.assertRaisesRegex(SystemExit, "2.2.8 was not .*/attempts/2"):
                 self.reruns([release("2.2.8")], {"2.2.7": files(9)}, upload=conclusion)
 
     def test_retries_an_upload_that_failed_or_was_cancelled(self):
         for conclusion in ("failure", "cancelled", "timed_out"):
-            last = release("2.2.8", conclusion, actor=cadence.UPLOADER)
+            last = release("2.2.8", conclusion, upload=conclusion)
             releases = [last, release("2.2.7")]
             self.assertEqual(self.reruns(releases, {"2.2.7": files(9)}), [8])
             # A scheduled check waits until an upload is due. By hand, it doesn't.
@@ -149,7 +168,7 @@ class PublishLatestTests(unittest.TestCase):
     def test_half_an_upload_does_not_wait(self):
         for kind in ("bdist_wheel", "sdist"):
             pypi = {"2.2.8": files(0, [kind])}
-            failed = release("2.2.8", "failure", actor=cadence.UPLOADER)
+            failed = release("2.2.8", "failure", upload="failure")
             self.assertEqual(self.reruns([failed], pypi), [8], kind)
             # A newer tested version replaces it straight away.
             self.assertEqual(self.reruns([release("2.2.9"), failed], pypi), [9], kind)
@@ -164,7 +183,7 @@ class PublishLatestTests(unittest.TestCase):
                 self.reruns(releases, pypi, True)
 
     def test_does_not_repeat_an_upload_that_pypi_does_not_list_yet(self):
-        uploaded = release("2.2.8", actor=cadence.UPLOADER)
+        uploaded = release("2.2.8", upload="success")
         for by_hand in (False, True):
             self.assertEqual(self.reruns([uploaded], {"2.2.7": files(9)}, by_hand), [])
 
@@ -184,10 +203,11 @@ class WorkflowTests(unittest.TestCase):
 
     def test_publish_uploads_only_when_publish_latest_reruns_it(self):
         steps = re.split(r"^      - ", self.publish, flags=re.MULTILINE)[1:]
-        condition = f"        if: github.triggering_actor %s '{cadence.UPLOADER}'\n"
+        condition = f"        if: github.triggering_actor %s '{UPLOADER}'\n"
         self.assertIn(condition % "!=", steps[0])
         for step in steps[1:]:
             self.assertIn(condition % "==", step)
+        self.assertTrue(steps[-1].startswith(f"name: {cadence.UPLOAD_STEP}\n"))
         self.assertIn("gh-action-pypi-publish", steps[-1])
         self.assertIn("skip-existing: true", steps[-1])
 

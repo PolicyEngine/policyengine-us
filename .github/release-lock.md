@@ -130,6 +130,7 @@ is on PyPI once any version from its own onward is. Pin a version that PyPI list
   again. Re-running a `Publish` job yourself doesn't upload.
 - **After a failed upload:** "Publish latest version" fails too. Run it again to
   retry now. Otherwise the next scheduled upload retries, or takes a newer version.
-  If only one of the two files arrived, that happens within about two hours.
+  If only one of the two files arrived, the next check doesn't wait for the six
+  hours, unless a newer release is still finishing.
 
 Maintenance branches keep their own workflow and aren't spaced out.

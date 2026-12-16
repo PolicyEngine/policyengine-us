@@ -25,8 +25,9 @@ PYPI = "https://pypi.org/pypi/policyengine-us/json"
 # The third two-hourly run after an upload starts just under six hours later.
 SPACING = timedelta(hours=5)
 RELEASE_TITLE = "Update PolicyEngine US"
-# Publish uploads only when this account, the workflow's own token, re-runs it.
-UPLOADER = "github-actions[bot]"
+# The step of the Publish job that uploads. It's skipped unless this script's
+# token re-ran the job, so a Publish job can pass without uploading.
+UPLOAD_STEP = "Publish a Python distribution to PyPI"
 
 
 def parse(version):
@@ -61,13 +62,20 @@ def gh(*arguments):
     ).stdout
 
 
-def publish_job(repository, run_id):
-    """Return the Publish job from the run's latest attempt, or None."""
-    path = f"repos/{repository}/actions/runs/{run_id}/jobs?per_page=100"
+def publish_job(repository, run_id, attempt):
+    """Return the Publish job from one attempt of a run, or None."""
+    path = f"repos/{repository}/actions/runs/{run_id}/jobs?filter=all&per_page=100"
     for page in json.loads(gh("--paginate", "--slurp", path)):
         for job in page["jobs"]:
-            if job["name"] == "Publish":
+            if job["name"] == "Publish" and job["run_attempt"] == attempt:
                 return job
+
+
+def uploaded(job):
+    return any(
+        step["name"] == UPLOAD_STEP and step["conclusion"] == "success"
+        for step in job["steps"]
+    )
 
 
 def newest_tested_release(repository):
@@ -82,7 +90,7 @@ def newest_tested_release(repository):
     for run in runs:
         if run["display_title"] != RELEASE_TITLE:
             continue
-        job = publish_job(repository, run["id"])
+        job = publish_job(repository, run["id"], run["run_attempt"])
         if job and job["conclusion"] != "skipped":
             return run, job
     sys.exit("None of main's last 100 runs is a tested release.")
@@ -105,7 +113,7 @@ def publish_latest(repository, immediately):
     if parse(version) < published or (parse(version) == published and complete):
         return f"PyPI already has {version} or a newer version."
     # PyPI's list can lag an upload by a few minutes.
-    if run["triggering_actor"]["login"] == UPLOADER and job["conclusion"] == "success":
+    if uploaded(job):
         return f"{version} was already uploaded: {run['html_url']}"
     # A version that lacks one of its files doesn't hold up the next upload.
     if complete and not immediately:
@@ -118,14 +126,15 @@ def publish_latest(repository, immediately):
         return message
     print(f"Publishing {version}: {run['html_url']}", flush=True)
     gh("--method", "POST", f"repos/{repository}/actions/jobs/{job['id']}/rerun")
-    # The re-run gets a new job. Wait for it, so that a failed upload fails here
-    # too and the next check can't start another upload alongside this one.
-    upload = job
-    while upload["id"] == job["id"] or upload["conclusion"] is None:
+    # Wait for the attempt that this starts, so that a failed upload fails here too
+    # and the next check can't start another upload alongside this one.
+    attempt = run["run_attempt"] + 1
+    upload = None
+    while upload is None or upload["conclusion"] is None:
         time.sleep(30)
-        upload = publish_job(repository, run["id"]) or job
-    if upload["conclusion"] != "success":
-        sys.exit(f"Publishing {version} ended with: {upload['conclusion']}")
+        upload = publish_job(repository, run["id"], attempt)
+    if not uploaded(upload):
+        sys.exit(f"{version} was not uploaded: {run['html_url']}/attempts/{attempt}")
     return f"Published {version}."
 
 
