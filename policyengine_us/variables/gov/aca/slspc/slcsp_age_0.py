@@ -9,6 +9,9 @@ from policyengine_us.variables.gov.aca.slspc.slcsp_age_curve_multiplier import (
 from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
     County,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    household_county_str,
+)
 
 
 def county_benchmark(household, year, source_year, state, area):
@@ -38,7 +41,7 @@ def county_benchmark(household, year, source_year, state, area):
 
     # Look up the state and county that the model uses for the household
     # everywhere else.
-    county = household("county_str", year)
+    county = household_county_str(household, year)
     row = aca_county_slcsp_index.get_indexer(
         pd.MultiIndex.from_arrays([np.full(len(state), source_year), state, county])
     )

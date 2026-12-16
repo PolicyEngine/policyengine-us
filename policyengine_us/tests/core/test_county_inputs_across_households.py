@@ -56,6 +56,42 @@ def test_neighbors_do_not_change_a_household():
     assert together["fips"][0] == "LEBANON_COUNTY_PA"
 
 
+def _area_and_price(households, year):
+    """Rating area and January age-zero benchmark of each household."""
+    units = {name: {"members": [name]} for name in households}
+    simulation = Simulation(
+        situation={
+            "people": {name: {"age": {year: 40}} for name in households},
+            "tax_units": units,
+            "spm_units": units,
+            "families": units,
+            "marital_units": units,
+            "households": {
+                name: {
+                    "members": [name],
+                    **{key: {year: value} for key, value in household.items()},
+                }
+                for name, household in households.items()
+            },
+        }
+    )
+    area = simulation.calculate("slcsp_rating_area", year).tolist()
+    price = simulation.calculate("slcsp_age_0", f"{year}-01").tolist()
+    return dict(zip(households, zip(area, price)))
+
+
+@pytest.mark.parametrize("year, harris", [(2026, 354.22004), (2027, 400.33521)])
+def test_a_neighbor_that_names_its_county_by_string(year, harris):
+    """Core gives the other households a blank county_str."""
+    string = {"state_code": "TX", "county_str": "DALLAS_COUNTY_TX"}
+    together = _area_and_price({**HOUSEHOLDS, "string": string}, year)
+    for name, household in HOUSEHOLDS.items():
+        alone = _area_and_price({name: household}, year)[name]
+        assert together[name] == pytest.approx(alone), name
+    assert together["name"] == pytest.approx((10, harris))
+    assert together["string"][0] == 8
+
+
 def test_a_code_from_another_state_is_not_used():
     """Both households fall back to their state's area price and county tax."""
     units = {name: {"members": [name]} for name in ("moved", "stale", "neighbor")}
@@ -101,31 +137,41 @@ def test_a_code_from_another_state_is_not_used():
     assert tax == pytest.approx([1_600, 0, 1_515])
 
 
+@pytest.mark.parametrize("neighbor", [False, True])
 @pytest.mark.parametrize(
-    "variable, value",
+    "variable, value, dallas",
     [
-        ("county", "HARRIS_COUNTY_TX"),
-        ("county_str", "HARRIS_COUNTY_TX"),
-        ("county_fips", "48201"),
+        ("county", "HARRIS_COUNTY_TX", "DALLAS_COUNTY_TX"),
+        ("county_str", "HARRIS_COUNTY_TX", "DALLAS_COUNTY_TX"),
+        ("county_fips", "48201", "48113"),
     ],
 )
-def test_a_county_added_on_a_branch_replaces_a_calculated_price(variable, value):
-    simulation = Simulation(
-        situation={
-            "people": {"person": {"age": {YEAR: 40}}},
-            "households": {
-                "household": {
-                    "members": ["person"],
-                    "state_code": {YEAR: "TX"},
-                    "slcsp_rating_area": {YEAR: 10},
-                }
-            },
+def test_a_county_added_on_a_branch_replaces_a_calculated_price(
+    variable, value, dallas, neighbor
+):
+    people = {"person": {"age": {YEAR: 40}}}
+    households = {
+        "household": {
+            "members": ["person"],
+            "state_code": {YEAR: "TX"},
+            "slcsp_rating_area": {YEAR: 10},
         }
-    )
+    }
+    values = [value]
+    if neighbor:
+        # Core then gives the first household a blank county_str.
+        people["neighbor"] = {"age": {YEAR: 40}}
+        households["neighbor"] = {
+            "members": ["neighbor"],
+            "state_code": {YEAR: "TX"},
+            "county_str": {YEAR: "DALLAS_COUNTY_TX"},
+        }
+        values.append(dallas)
+    simulation = Simulation(situation={"people": people, "households": households})
     january, february = f"{YEAR}-01", f"{YEAR}-02"
     area_price = simulation.calculate("slcsp_age_0", january)[0]
     branch = simulation.get_branch("with_county")
-    branch.set_input(variable, YEAR, [value])
+    branch.set_input(variable, YEAR, values)
     assert branch.calculate("slcsp_age_0", january)[0] == pytest.approx(354.22004)
     assert branch.calculate("slcsp_age_0", february)[0] == pytest.approx(354.22004)
     assert simulation.calculate("slcsp_age_0", january)[0] == area_price == 408
