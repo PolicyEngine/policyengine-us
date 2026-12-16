@@ -14,14 +14,17 @@ class is_tanf_non_cash_hheod(Variable):
         requires_all = bbce.requires_all_for_hheod[state].astype(bool)
         has_member = spm_unit("has_snap_elderly_disabled_member", period)
         person = spm_unit.members
-        adult_member = person("is_adult", period.this_year) & ~person(
-            "is_snap_excluded_member", period
+        # Georgia SNAP Policy Manual 3105: an adult is "age 18 and over" or
+        # "head of the AU if under 18".
+        adult = person("is_adult", period.this_year) | person(
+            "is_household_head", period
         )
+        adult_member = adult & ~person("is_snap_excluded_member", period)
         elderly_or_disabled = person("is_usda_elderly", period.this_year) | person(
             "is_usda_disabled", period.this_year
         )
         return select(
-            [is_in(state, bbce.all_adults_for_hheod), requires_all],
+            [is_in(state, bbce.all_adults_hheod_states), requires_all],
             [
                 has_member & ~spm_unit.any(adult_member & ~elderly_or_disabled),
                 spm_unit("has_all_usda_elderly_disabled", period),

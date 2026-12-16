@@ -1,6 +1,6 @@
 description: Requires all members in household to be elderly or disabled for the household to be classified as elderly or disabled for non-cash TANF benefit; otherwise any.
 # States without BBCE elderly/disabled rules skipped.
-# Georgia tests adult members only; see all_adults_for_hheod.
+# Georgia tests adult members only; see all_adults_hheod_states.
 AL:
   2015-10-01: true
 AR:
