@@ -1,0 +1,10 @@
+description: Illinois requires at least this monthly shortfall to pay AABD cash to community residents.
+values:
+  2015-01-01: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois AABD community minimum payment
+  reference:
+    - title: "PM 11-02-02: Minimum Payment"
+      href: https://www.dhs.state.il.us/page.aspx?item=15965
