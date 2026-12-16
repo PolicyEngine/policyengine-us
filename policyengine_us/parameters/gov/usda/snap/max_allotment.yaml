@@ -1066,6 +1066,12 @@ metadata:
     # Links to all the above.
     - title: USDA Cost of Living Adjustments
       href: https://www.fns.usda.gov/snap/allotment/COLA
+    - title: 7 CFR 273.10(e)(4)(ii) (each maximum rounded down to a whole dollar)
+      href: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-10.pdf#page=11
   period: month
-  uprating: gov.usda.snap.uprating
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: downwards
+      interval: 1
   propagate_metadata_to_children: true
