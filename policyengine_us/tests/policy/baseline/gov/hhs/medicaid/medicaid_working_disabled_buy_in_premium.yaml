@@ -1,3 +1,18 @@
+- name: Illinois stops charging a standing quote when a worker turns 65 in July.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    monthly_age: {2026-01: 64, 2026-02: 64, 2026-03: 64, 2026-04: 64, 2026-05: 64, 2026-06: 64}
+    employment_income: 54_000
+    meets_ssi_disability_criteria: true
+    is_disabled: true
+    weekly_hours_worked: 40
+    il_hbwd_premium: 1_128
+  output:
+    medicaid_coverage_months_if_enrolled: 6
+    medicaid_working_disabled_buy_in_premium: 564
+
 - name: Case 1, tax unit sums monthly Buy-In premiums annually.
   period: 2026
   input:

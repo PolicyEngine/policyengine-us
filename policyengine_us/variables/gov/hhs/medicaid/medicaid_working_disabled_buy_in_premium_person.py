@@ -30,4 +30,5 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         enrolled = person("medicaid_enrolled", period.this_year)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
         purchased = person("takes_up_medicaid_buy_in", period)
-        return where(enrolled & buy_in & purchased, quote, 0)
+        eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
+        return where(enrolled & buy_in & purchased & eligible, quote, 0)
