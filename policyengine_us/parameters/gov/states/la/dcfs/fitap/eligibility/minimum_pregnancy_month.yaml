@@ -1,0 +1,15 @@
+description: Louisiana requires this pregnancy month for eligibility through pregnancy under the Family Independence Temporary Assistance Program.
+
+values:
+  1997-07-01: 6
+
+metadata:
+  unit: month
+  period: month
+  label: Louisiana FITAP minimum pregnancy month
+  reference:
+    - title: Louisiana Revised Statutes 46:231.2(A)(1)(b) and (B)(2)
+      href: https://www.legis.la.gov/legis/Law.aspx?d=100599
+    # Printed page 17.
+    - title: Louisiana Administrative Code Title 67, Part III, §1221(C)
+      href: https://www.doa.la.gov/media/oq1j3hys/67.docx
