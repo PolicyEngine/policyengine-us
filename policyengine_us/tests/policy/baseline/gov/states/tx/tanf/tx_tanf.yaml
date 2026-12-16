@@ -87,3 +87,261 @@
         state_code: TX
   output:
     tx_regular_tanf: 0
+
+- name: An undocumented parent prevents One-Time TANF at the October grant increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        immigration_status_str: UNDOCUMENTED
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+        survivor_benefits: 576
+    spm_units:
+      family:
+        members: [parent, child]
+        tx_ottanf_crisis_criteria: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Child-only grant: $576 / 12 = $48 countable income per month.
+    # Regular TANF: 9 x ($130 - $48) + 3 x ($132 - $48) = $990.
+    tx_regular_tanf: {2026-09: 82, 2026-10: 84, 2026: 990}
+    # One-Time TANF requires all adult household members to qualify.
+    # Regular TANF is countable for CEAP. The child's survivor income is excluded.
+    tx_ottanf_eligible: {2026-09: false, 2026-10: false}
+    tx_tanf: {2026: 990, 2026-09: 82, 2026-10: 84}
+    tanf: 990
+    tx_ceap_countable_income: 990
+
+- name: Regular TANF is higher over the year of the October grant increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    tx_tanf_assistance_unit_size: 1
+    tx_tanf_caretaker_type: NON_CARETAKER
+    tx_tanf_countable_income: 564
+    tx_tanf_eligible: true
+    tx_ottanf_crisis_criteria: true
+  output:
+    # Regular TANF: 9 x ($130 - $47) + 3 x ($132 - $47) = $1,002.
+    # That exceeds the $1,000 One-Time TANF option.
+    tx_tanf: {2026: 1_002, 2026-09: 83, 2026-10: 85}
+
+- name: One qualifying month makes the full One-Time TANF grant available
+  period: 2026
+  input:
+    state_code: TX
+    tx_regular_tanf: {2026-11: 80, 2026-12: 90}
+    tx_ottanf_eligible: {2026-11: true}
+  output:
+    # One-Time TANF pays $1,000 in November and beats $80 + $90 = $170.
+    tx_tanf: {2026: 1_000, 2026-11: 1_000, 2026-12: 0}
+
+- name: Citizen parent and child first qualify for TANF in December
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        immigration_status_str: CITIZEN
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+    spm_units:
+      family:
+        members: [parent, child]
+        tx_ottanf_crisis_criteria: {2026-12: true}
+        tx_tanf_countable_resources:
+          2026-01: 1_100
+          2026-02: 1_100
+          2026-03: 1_100
+          2026-04: 1_100
+          2026-05: 1_100
+          2026-06: 1_100
+          2026-07: 1_100
+          2026-08: 1_100
+          2026-09: 1_100
+          2026-10: 1_100
+          2026-11: 1_100
+          2026-12: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # $1,100 exceeds the $1,000 resource limit through November.
+    # December's $1,000 One-Time TANF grant beats $336 - $0 = $336.
+    tx_ottanf_eligible: {2026-11: false, 2026-12: true}
+    tx_regular_tanf: {2026: 336, 2026-12: 336}
+    tx_tanf: {2026: 1_000, 2026-11: 0, 2026-12: 1_000}
+    tanf: 1_000
+
+- name: A December One-Time TANF grant blocks regular TANF through November
+  period: 2026
+  input:
+    state_code: {2026: TX, 2027: TX}
+    tx_regular_tanf: {2026-12: 60, 2027-01: 100, 2027-11: 110, 2027-12: 120}
+    tx_ottanf_eligible: {2026-12: true}
+  output:
+    # $1,000 > $60. The restriction covers December 2026 through November 2027.
+    # December 2027 is month 13, so its $120 regular grant is payable.
+    tx_tanf: {2026-12: 1_000, 2027-01: 0, 2027-11: 0, 2027-12: 120}
+
+- name: The next One-Time TANF grant waits until the prior restriction expires
+  period: 2026
+  input:
+    state_code: {2026: TX, 2027: TX, 2028: TX}
+    tx_regular_tanf: {2026-12: 60, 2027-01: 100, 2027-12: 120, 2028-01: 100}
+    tx_ottanf_eligible: {2026-12: true, 2027-01: true, 2027-12: true}
+  output:
+    # The first $1,000 beats $60. The second $1,000 beats the $120
+    # available after the restriction and starts a new 12-month period.
+    tx_tanf: {2026-12: 1_000, 2027-01: 0, 2027-12: 1_000, 2028-01: 0}
+
+- name: An unclaimed One-Time TANF offer leaves next year's regular TANF available
+  period: 2026
+  input:
+    state_code: {2026: TX, 2027: TX}
+    takes_up_tanf_if_eligible: {2026: false, 2027: true}
+    tx_regular_tanf: {2026-12: 60, 2027-01: 100}
+    tx_ottanf_eligible: {2026-12: true}
+  output:
+    # The 2026 household declines the $1,000 offer, so January's $100 is payable.
+    tanf: {2026: 0, 2027: 100}
+    tx_tanf: {2027-01: 100}
+
+- name: No One-Time TANF grant from before the first modeled year restricts regular TANF
+  period: 2015
+  input:
+    state_code: {2014: TX, 2015: TX}
+    tx_regular_tanf: {2015-01: 100}
+    tx_ottanf_eligible: {2014-12: true}
+  output:
+    # The model starts in 2015, so it computes no 2014 grant and pays January's $100.
+    tx_tanf: {2015-01: 100}
+
+- name: The One-Time TANF choice looks back no further than the first modeled year
+  period: 2015
+  input:
+    state_code: {2014: TX, 2015: TX}
+    tx_regular_tanf: {2015-01: 100}
+    tx_ottanf_eligible: {2014-12: true, 2015-01: true}
+  output:
+    # No 2014 grant is computed, so January 2015's $1,000 offer beats $100.
+    tx_tanf: {2015-01: 1_000}
+
+- name: A November award preserves payments from a regular TANF case that closed
+  period: 2026
+  input:
+    state_code: TX
+    takes_up_tanf_if_eligible: true
+    tx_regular_tanf:
+      2026-01: 60
+      2026-02: 60
+      2026-03: 60
+      2026-04: 60
+      2026-05: 60
+      2026-06: 60
+      2026-07: 60
+      2026-08: 60
+      2026-09: 60
+      2026-10: 0
+      2026-11: 80
+      2026-12: 90
+    tx_ottanf_eligible: {2026-11: true}
+    tx_ceap_countable_income_person: 0
+  output:
+    # $1,000 beats $80 + $90 for the new case. Earlier payments total 9 x $60.
+    tx_tanf: {2026-01: 60, 2026-09: 60, 2026-10: 0, 2026-11: 1_000, 2026-12: 0}
+    tanf: 1_540
+    # CEAP counts the earlier $1,540 - $1,000 = $540.
+    tx_ceap_countable_income: 540
+
+- name: An active regular TANF case cannot switch to One-Time TANF
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        immigration_status_str: CITIZEN
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+        takes_up_tanf_if_eligible: true
+        tx_ottanf_crisis_criteria: {2026-11: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # An active case receives 9 x $331 + 3 x $336 = $3,987 in regular TANF.
+    tx_ottanf_eligible: {2026-11: false}
+    tx_ottanf: {2026-11: 0}
+    tx_ottanf_grant_month: 0
+    tx_tanf: {2026-11: 336, 2026-12: 336}
+    tanf: 3_987
+
+- name: The election compares regular payments from the grant month onward
+  period: 2026
+  input:
+    state_code: TX
+    tx_regular_tanf: {2026-01: 450, 2026-02: 450, 2026-03: 0, 2026-11: 80, 2026-12: 90}
+    tx_ottanf_eligible: {2026-11: true}
+  output:
+    # The $900 already paid is common to both options. $1,000 beats $170.
+    tx_tanf: {2026: 1_900, 2026-11: 1_000, 2026-12: 0}
+
+- name: TANF abolition prevents an unpaid award from restricting the next year
+  period: 2026
+  input:
+    state_code: {2026: TX, 2027: TX}
+    gov.hhs.tanf.abolish_tanf: true
+    takes_up_tanf_if_eligible: {2026: true, 2027: true}
+    tx_regular_tanf: {2026-12: 60, 2027-01: 100}
+    tx_ottanf_eligible: {2026-12: true}
+  output:
+    # $1,000 beats $60, but federal TANF pays $0. The January state grant is $100.
+    tx_ottanf_grant_month: {2026: 12}
+    tanf: {2026: 0}
+    tx_tanf: {2027-01: 100}
+
+- name: An unpaid December offer leaves the January One-Time TANF option available
+  period: 2026
+  input:
+    state_code: {2026: TX, 2027: TX}
+    gov.hhs.tanf.abolish_tanf: true
+    takes_up_tanf_if_eligible: {2026: true, 2027: true}
+    tx_regular_tanf: {2026-12: 60, 2027-01: 100}
+    tx_ottanf_eligible: {2026-12: true, 2027-01: true}
+  output:
+    # Federal TANF pays $0 in December. January's $1,000 option beats $100.
+    tanf: {2026: 0}
+    tx_ottanf_grant_month: {2027: 1}
+    tx_tanf: {2027-01: 1_000}
+
+- name: A grant in the first modeled year restricts payments the next year
+  period: 2015
+  input:
+    state_code: {2015: TX, 2016: TX}
+    tx_regular_tanf: {2015-12: 60, 2016-01: 100, 2016-12: 100}
+    tx_ottanf_eligible: {2015-12: true}
+  output:
+    # $1,000 beats $60 in December 2015. The $100 resumes at month 13.
+    tx_tanf: {2015-12: 1_000, 2016-01: 0, 2016-12: 100}

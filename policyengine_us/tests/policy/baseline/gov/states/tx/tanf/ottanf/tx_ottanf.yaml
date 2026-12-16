@@ -1,12 +1,12 @@
-- name: Case 1, eligible for OTTANF receives $83.33/month.
+- name: Case 1, the full OTTANF grant is available in an eligible month.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
     tx_ottanf_eligible: true
     state_code: TX
   output:
-    tx_ottanf: 83.33
-    # Eligible → receives $1,000 / 12 = $83.33/month equivalent
+    # C-112 leaves the $1,000 award unprorated.
+    tx_ottanf: 1_000
 
 - name: Case 2, not eligible for OTTANF receives nothing.
   period: 2025-01
@@ -43,5 +43,47 @@
   output:
     tx_ottanf_eligible: true
     # Meets TANF eligibility + $10 grant + crisis criteria
-    tx_ottanf: 83.33
-    # One-time payment of $1,000 / 12 = $83.33/month equivalent
+    # C-112 leaves the $1,000 award unprorated.
+    tx_ottanf: 1_000
+
+- name: A paid December award makes the next January grant unavailable
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2026: 35, 2027: 36}
+        is_tax_unit_head: true
+        immigration_status_str: CITIZEN
+      child:
+        age: {2026: 8, 2027: 9}
+        is_tax_unit_dependent: true
+        immigration_status_str: CITIZEN
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: {2026: true, 2027: true}
+        tx_ottanf_crisis_criteria: {2026-12: true, 2027-01: true}
+        tx_tanf_countable_resources: {2026: 13_200, 2026-12: 0, 2027: 13_200, 2027-01: 0}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: TX, 2027: TX}
+  output:
+    # $1,000 beats $336 in December. January is month 2 of the 12-month restriction.
+    tx_regular_tanf: {2026-12: 336, 2027-01: 336}
+    tx_ottanf: {2026-12: 1_000, 2027-01: 0}
+    tx_tanf: {2026-12: 1_000, 2027-01: 0}
+
+- name: Abolishing the One-Time TANF offer leaves regular payments available
+  period: 2026
+  input:
+    state_code: TX
+    gov.abolitions.tx_ottanf: true
+    tx_ottanf_eligible: {2026-11: true}
+    tx_regular_tanf: {2026-11: 80, 2026-12: 90}
+    takes_up_tanf_if_eligible: true
+  output:
+    # A $0 November offer leaves $80 + $90 = $170 in regular TANF.
+    tx_ottanf: {2026-11: 0}
+    tx_ottanf_grant_month: 0
+    tanf: 170

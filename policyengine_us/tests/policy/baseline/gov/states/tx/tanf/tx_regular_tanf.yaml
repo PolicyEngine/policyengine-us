@@ -67,8 +67,8 @@
   output:
     tx_regular_tanf: 320
     # Low income → eligible for regular TANF
-    tx_ottanf: 83.33
-    # Also eligible for OTTANF
+    tx_ottanf: 1_000
+    # Also eligible for the unprorated $1,000 One-Time TANF grant.
     tx_tanf: 320
-    # Regular TANF ($320) > OTTANF ($83.33) → Choose TANF
+    # Regular TANF for all 12 months exceeds the single $1,000 grant.
 
