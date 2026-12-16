@@ -1,0 +1,89 @@
+- name: Single filer above the $5,000 cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions: 6_000
+  output:
+    # min(6,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+    ct_subtractions: 5_000
+
+- name: Single filer at the $5,000 cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions: 5_000
+  output:
+    # min(5,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: Joint filers above the $10,000 cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: JOINT
+    able_contributions: 12_000
+  output:
+    # min(12,000, 10,000) = 10,000
+    ct_able_contribution_subtraction: 10_000
+
+- name: Joint filers under the cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: JOINT
+    able_contributions: 7_500
+  output:
+    # min(7,500, 10,000) = 7,500
+    ct_able_contribution_subtraction: 7_500
+
+- name: Qualifying surviving spouse gets the individual cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SURVIVING_SPOUSE
+    able_contributions: 7_000
+  output:
+    # Individual return: min(7,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: Married filing separately gets the individual cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SEPARATE
+    able_contributions: 6_000
+  output:
+    # min(6,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: Head of household under the cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: HEAD_OF_HOUSEHOLD
+    able_contributions: 3_000
+  output:
+    # min(3,000, 5,000) = 3,000
+    ct_able_contribution_subtraction: 3_000
+
+- name: First year of the subtraction, 2024
+  period: 2024
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions: 6_000
+  output:
+    # min(6,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: No subtraction before 2024
+  period: 2023
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions: 3_000
+  output:
+    ct_able_contribution_subtraction: 0

@@ -2928,6 +2928,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:able-surviving-spouse-cap
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does a qualifying surviving spouse receive the individual or joint-return cap on the ABLE account contribution subtraction?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts ABLE contributions "not to exceed five thousand dollars for each individual
+      taxpayer or ten thousand dollars for taxpayers filing a joint return". A qualifying surviving spouse files an
+      individual return, even though they use joint tax rates.'
+    other: 'The 2026 CT-1040 instructions, Schedule 1 Line 48d, allow "$10,000 for individuals whose filing status on
+      their Connecticut income tax return is filing jointly or qualifying surviving spouse."'
+  example: A qualifying surviving spouse contributing $7,000 to an ABLE account in 2026 can subtract $5,000 under the
+    statute or $7,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/able/cap.yaml
+    prs: []
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule, as us-ct:chet-surviving-spouse-cap does for the
+    parallel CHET cap; no case-specific ruling is claimed. Only the 2026 instructions were checked.
 - id: us-ct:chet-surviving-spouse-cap
   program: income-tax
   years:
@@ -3059,6 +3088,40 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:social-security-surviving-spouse-threshold
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Is a qualifying surviving spouse's Social Security benefit adjustment reduced from $75,000 of federal adjusted gross income, as for an unmarried individual, or from $100,000, as for joint and head of household filers?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(x)(III) and (IV)
+    url: https://www.cga.ct.gov/2026/sup/chap_229.htm#sec_12-701
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 41, PDF page 8, and Social Security Benefit Adjustment
+      Worksheet, PDF page 24
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=8
+  readings:
+    statute: 'Subclauses (III) and (IV) set $75,000 for "a person who files a return under the federal income tax as an
+      unmarried individual" or as a married individual filing separately, and $100,000 for married individuals filing
+      jointly or a head of household. A qualifying surviving spouse is unmarried and is not named with the $100,000
+      filers.'
+    other: 'The 2026 CT-1040 instructions exempt benefits in full for "married filing jointly, qualifying surviving
+      spouse, or head of household" filers with Line 1 under $100,000, and the worksheet on page 24 applies the same
+      $100,000 test to a qualifying surviving spouse.'
+  example: A qualifying surviving spouse in 2026 with federal AGI of $80,000, $12,000 of federally taxable benefits,
+    $20,000 of gross benefits and a $5,000 combined-income excess subtracts $10,750 under the statute or $12,000 under
+    the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/social_security/reduction_threshold.yaml
+    prs: []
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule; no case-specific ruling is claimed. Only the 2026
+    instructions were checked. The same reading gives a qualifying surviving spouse the clause (xxi) pension and annuity
+    schedule, where the instructions name no schedule for that filing status.
 - id: us-ct:ui-minimum-weekly-benefit-2024
   program: unemployment-insurance
   years:
