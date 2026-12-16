@@ -1,3 +1,10 @@
+## [2.233.2] - 2026-12-16
+
+### Fixed
+
+- Round projected SNAP maximum allotments down to whole dollars, as USDA does each October.
+
+
 ## [2.233.1] - 2026-12-16
 
 ### Fixed
