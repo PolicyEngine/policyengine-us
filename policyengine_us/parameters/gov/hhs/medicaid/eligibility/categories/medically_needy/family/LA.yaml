@@ -2,11 +2,13 @@ description: Louisiana uses these financial rules for family medically needy Med
 metadata:
   label: Louisiana family Medicaid spenddown
   reference:
-  - title: Louisiana Medicaid Eligibility Manual H-1020 and Z-300
+  - title: Louisiana Medicaid Eligibility Manual H-1010.2, March 2024
+    href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1000.pdf#page=1
+  - title: "Louisiana Medicaid Eligibility Manual Z-300, urban and rural standards #page 1-2"
     href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf#page=1
   - title: Louisiana Medicaid Eligibility Manual H-1020 and Z-300
     href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1020m.pdf#page=1
-  - title: Louisiana Medicaid Eligibility Manual H-1020 and Z-300
+  - title: Louisiana SPA 23-0002, urban and rural designations
     href: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=8
 months:
   description: Louisiana uses this number of months for a standard family spenddown budget.
