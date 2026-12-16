@@ -2,6 +2,9 @@ description: These states classify a household as elderly or disabled for the no
 # A state listed here is read before requires_all_for_hheod. To add a state
 # from the same date, add it to the list. For a state that starts later, add a
 # dated list that names every state using the test from that date.
+# Listed states get Georgia SNAP Policy Manual 3105's definition of an adult
+# (aged 18 or over, or the head of the unit if under 18). Check a state's own
+# definition before adding it.
 values:
   2015-10-01:
     # SNAP Policy Manual 3210: 200% of the FPL "if all adult AU members are

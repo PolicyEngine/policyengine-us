@@ -14,12 +14,17 @@ class is_tanf_non_cash_hheod(Variable):
         requires_all = bbce.requires_all_for_hheod[state].astype(bool)
         has_member = spm_unit("has_snap_elderly_disabled_member", period)
         person = spm_unit.members
+        included = ~person("is_snap_excluded_member", period)
+        aged_18_or_over = person("is_adult", period.this_year) & included
         # Georgia SNAP Policy Manual 3105: an adult is "age 18 and over" or
-        # "head of the AU if under 18".
-        adult = person("is_adult", period.this_year) | person(
-            "is_household_head", period
+        # "head of the AU if under 18". A minor heads the unit only when it has
+        # no member aged 18 or over, so the head flag counts only then.
+        minor_head = (
+            person("is_household_head", period)
+            & included
+            & ~spm_unit.project(spm_unit.any(aged_18_or_over))
         )
-        adult_member = adult & ~person("is_snap_excluded_member", period)
+        adult_member = aged_18_or_over | minor_head
         elderly_or_disabled = person("is_usda_elderly", period.this_year) | person(
             "is_usda_disabled", period.this_year
         )

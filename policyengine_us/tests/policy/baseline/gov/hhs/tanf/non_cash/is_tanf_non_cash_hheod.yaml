@@ -139,3 +139,25 @@
     # the 200% limit of $3,525 applies.
     is_tanf_non_cash_hheod: [false, true]
     is_tanf_non_cash_eligible: [false, true]
+
+- name: In Georgia a household head under 18 is not an adult when the unit has a member aged 18 or over.
+  period: 2026-01
+  input:
+    people:
+      # A nondisabled 17-year-old listed as household head with a disabled
+      # 19-year-old.
+      person1: {age: 17, is_household_head: true, is_usda_disabled: false, is_snap_excluded_member: false}
+      person2: {age: 19, is_household_head: false, is_usda_disabled: true, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_gross_test_income: 2_700
+        snap_assets: 6_000
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # The unit's one member aged 18 or over is its head, so the 17-year-old
+    # is not an adult. The only adult is disabled, so the 200% limit of
+    # $3,525 applies to the $2,700 of income.
+    is_tanf_non_cash_hheod: true
+    is_tanf_non_cash_eligible: true
