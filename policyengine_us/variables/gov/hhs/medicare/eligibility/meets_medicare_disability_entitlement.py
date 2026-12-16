@@ -8,14 +8,19 @@ class meets_medicare_disability_entitlement(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/426#b",
+        "https://www.law.cornell.edu/uscode/text/42/426#h",
         "https://www.law.cornell.edu/cfr/text/42/406.12",
     )
 
     def formula(person, period, parameters):
         # 42 U.S.C. 426(b): entitled to Social Security disability benefits for
         # 24 calendar months. The subsection has no quarters of coverage test.
-        # Immigration status is tested in is_medicare_eligible.
+        # 426(h) drops the 24 months for a person with ALS, who still needs the
+        # benefits. Immigration status is tested in is_medicare_eligible.
         p = parameters(period).gov.hhs.medicare.eligibility
         gets_ssdi = person("social_security_disability", period) > 0
         months = person("months_receiving_social_security_disability", period)
-        return gets_ssdi & (months >= p.min_months_receiving_social_security_disability)
+        return gets_ssdi & (
+            (months >= p.min_months_receiving_social_security_disability)
+            | person("has_als", period)
+        )

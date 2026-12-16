@@ -14,7 +14,7 @@ class ct_ui_maximum_benefit_amount(Variable):
     label = "Connecticut UI maximum benefit amount"
     unit = USD
     definition_period = YEAR
-    defined_for = StateCode.CT
+    defined_for = "ct_ui_monetarily_eligible"
     reference = (
         "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-231b",
         "https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut",

@@ -23,7 +23,7 @@ the cap test lifts the maximum benefit amount.
    the fixture's values. A base period can span two calendar years, so its
    aggregate taxable wages can exceed one year's taxable wage base. The test
    checks for zero payment, not ineligibility: the
-   Missouri and Utah models can stay eligible but pay nothing.
+   Missouri model can stay eligible but pay nothing.
    KNOWN_HIGH_QUARTER_DEFECTS lists the cases that still pay, with the reason.
    Those cases raise KnownPositivePayment and are strict expected failures, so
    fixing one fails the test until its entry is removed, and any other failure
@@ -41,17 +41,13 @@ the cap test lifts the maximum benefit amount.
    its weekly benefit rate less earnings above the partial benefit credit,
    and never less than zero; the credit is the greater of half that rate and
    $100, rounded up to a whole dollar (Labor Law §§ 525 and 590(5)(c)). The
-   model still applies hours tiers, so New York raises
-   KnownNewYorkEarningsDefect, a strict expected failure until the model is
-   rebuilt. The invariant needs no dependents: the Maine and Massachusetts
+   invariant needs no dependents: the Maine and Massachusetts
    models pay a dependency allowance for each week paid until the regular
    balance runs out, so with dependents a reduced weekly payment can stretch
    the balance over more weeks and raise the annual total.
 5. Hours worked. Where a program has a weekly-hours input, the weekly payable
    amount is never negative or non-finite, never rises with hours, is
-   positive at zero hours and zero at 168 hours. New York is left out:
-   NYSDOL no longer bases partial benefits on hours worked, so the test does
-   not treat its model's hours tiers as correct.
+   positive at zero hours and zero at 168 hours.
 6. Dollar cap. With zero weekly earnings, no dependents and 52 weeks claimed,
    the claimant is eligible, the maximum benefit amount is positive, the annual
    benefit with that amount lifted exceeds it, and the annual benefit equals it
@@ -61,7 +57,7 @@ the cap test lifts the maximum benefit amount.
    DURATION_DEFINED_CAPS names programs whose maximum is the duration times the
    weekly benefit amount, so only the upper bound is checked. A 52-week claim
    with the fixture's own wages and earnings, and no dependents, must also stay
-   within the maximum. New York has no maximum benefit amount variable.
+   within the maximum.
    PARTIAL_CAP_CLAIMS lists partial claims whose reduced weekly
    payments continue past the duration that sets the maximum; each must reach
    the maximum, and exceed it with the maximum lifted.
@@ -72,8 +68,7 @@ Programs. A program lives in a directory named unemployment_insurance or
 unemployment_compensation under gov/states/<st>/<agency>/. Each variable
 <prefix> there that starts with <st>_ and has a <prefix>_monetarily_eligible
 (or else <prefix>_eligible) variable beside it is a program. Its inputs are
-the variables <prefix><suffix> for the suffixes below, so older programs
-(pa_uc, nj_unemployment_insurance) are covered too; weeks claimed fall back to
+the variables <prefix><suffix> for the suffixes below; weeks claimed fall back to
 the shared weeks_unemployed. A test runs only for the programs that have its
 input. Every id in KNOWN_PROGRAMS must be found. PROGRAMS_WITHOUT lists the
 programs that lack each common input, and PROGRAMS_WITH the programs that
@@ -428,7 +423,7 @@ KNOWN_PROGRAMS = set(
     """
     ak_ui al_ui ar_ui az_ui ca_ui co_ui dc_ui fl_ui ga_ui ia_ui id_ui il_ui
     in_ui ks_ui ky_ui la_ui ma_ui md_ui me_ui mi_ui mn_ui mo_ui nc_ui nd_ui
-    ne_ui nh_ui nj_unemployment_insurance nm_ui ny_ui oh_ui ok_ui or_ui pa_uc
+    ne_ui nh_ui nj_ui nm_ui ny_ui oh_ui ok_ui or_ui pa_ui
     ri_ui sc_ui sd_ui tn_ui tx_ui ut_ui va_ui vt_ui wa_ui wi_ui wy_ui
     """.split()
 )
@@ -439,152 +434,55 @@ PROGRAMS_WITHOUT_FIXTURE = {}
 # them. If a list no longer matches, a program's input may use a name the
 # suffixes above do not know: add the suffix, or update the list.
 PROGRAMS_WITHOUT = {
-    "high_quarter": {"ar_ui", "nc_ui", "nj_unemployment_insurance", "oh_ui", "wv_ui"},
+    "high_quarter": {"ar_ui", "nc_ui", "nj_ui", "oh_ui", "wv_ui"},
     "base_period": set(),
     "weekly_earnings": set(),
     "weekly_benefit": set(),
-    "weekly_payable": {"nj_unemployment_insurance"},
-    "maximum": {"ny_ui"},
+    "weekly_payable": set(),
+    "maximum": set(),
 }
 # Programs that have each input few programs have, or a dependency allowance,
 # which a test reads only where it is found.
 PROGRAMS_WITH = {
-    "weekly_hours": {"ny_ui", "ut_ui"},
+    "weekly_hours": set(),
     "base_period_hours": {"or_ui", "wa_ui"},
-    "dependents": {"nj_unemployment_insurance"},
+    "dependents": {"nj_ui"},
     "allowances": set(
         """
         ak_ui ct_ui ia_ui il_ui ma_ui md_ui me_ui mi_ui
-        nj_unemployment_insurance nm_ui oh_ui pa_uc ri_ui
+        nj_ui nm_ui oh_ui pa_ui ri_ui
         """.split()
     ),
 }
 # Benefit variables that gate monetary eligibility other than through
 # defined_for, with the reason. Read the formula before adding one; the
 # behavioural gate test still requires a zero benefit for them.
-ALTERNATIVE_GATES = {
-    "ut_ui": (
-        "ut_ui_weekly_benefit_amount multiplies by ut_ui_monetarily_eligible, "
-        "and ut_ui is the lesser of the weekly payable amount times weeks and "
-        "the weekly benefit amount times duration, so both are zero."
-    ),
-}
+ALTERNATIVE_GATES = {}
 FIXTURE_WAGES = "fixture_wages"
 HIGH_WAGES = "high_wages"
 BOTH = (FIXTURE_WAGES, HIGH_WAGES)
 # Programs that still pay on contradictory wage inputs, with the cases that
 # pay and the reason. Those cases must fail; once a model is fixed, remove its
 # entry.
-KNOWN_HIGH_QUARTER_DEFECTS = {
-    "ak_ui": (
-        BOTH,
-        "Eligibility reads base-period wages, quarter counts and adjusted "
-        "wages, and the WBA reads adjusted wages. Zero high-quarter wages "
-        "leave the wages unadjusted, so they pass.",
-    ),
-    "co_ui": (
-        BOTH,
-        "The WBA clips zero two-quarter wages up to the minimum, and "
-        "eligibility reads only base-period wages and that WBA.",
-    ),
-    "ct_ui": (
-        BOTH,
-        "The WBA clips zero two-quarter wages up to the $44 minimum, and "
-        "eligibility reads only base-period wages and that WBA.",
-    ),
-    "de_ui": (
-        BOTH,
-        "The WBA clips zero two-quarter wages up to the $20 minimum, and "
-        "eligibility reads only base-period wages and that WBA.",
-    ),
-    "fl_ui": (
-        BOTH,
-        "Eligibility reads base-period wages, quarter counts and a ratio that "
-        "zero high-quarter wages pass, and the WBA rises to the minimum.",
-    ),
-    "hi_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the $5 minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "il_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and the wages outside the high "
-        "quarter, and the WBA clips a zero prior weekly wage up to the minimum.",
-    ),
-    "ks_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "la_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA comes from base-period wages.",
-    ),
-    "mn_ui": (
-        BOTH,
-        "The first-account fixture qualifies on base-period wages (a "
-        "subsequent account qualifies on subsequent covered wages), and the "
-        "WBA is the larger of the base-period and high-quarter amounts.",
-    ),
-    "ok_ui": (
-        BOTH,
-        "Eligibility reads taxable base-period wages and a total-wage ratio "
-        "that zero high-quarter wages pass, and the weekly benefit rate rises "
-        "to the minimum.",
-    ),
-    "or_ui": (
-        BOTH,
-        "With base-period hours at zero, the wage route qualifies: it reads "
-        "base-period wages and a ratio that zero high-quarter wages pass, and "
-        "the WBA comes from base-period wages. The hours route, which needs "
-        "no high-quarter wages, is not tested.",
-    ),
-    "ri_ui": (
-        (HIGH_WAGES,),
-        "The alternate test reads only base-period wages, so high ones "
-        "qualify, and the WBA clips zero quarter wages up to the minimum.",
-    ),
-    "tx_ui": (
-        BOTH,
-        "The WBA clips zero high-quarter wages up to the minimum, and "
-        "eligibility reads base-period wages, that WBA and quarter counts.",
-    ),
-    "wy_ui": (
-        BOTH,
-        "Eligibility reads base-period wages and a ratio that zero "
-        "high-quarter wages pass, and the WBA rises to the minimum.",
-    ),
-}
+KNOWN_HIGH_QUARTER_DEFECTS = {}
 # Programs with an hours route that needs no high-quarter wages, with the
 # reason. The contradictory-input test zeroes their base-period hours, so the
 # wage route is the one tested; other programs keep the fixture's hours.
-HOURS_ROUTES = {
-    "or_ui": (
-        "or_ui_monetarily_eligible accepts the wage route or the hours route, "
-        "and the hours route reads only base-period hours."
-    ),
-}
+HOURS_ROUTES = {}
 # Inputs that put a program's weekly earnings on its partial-benefit path.
 # Without them the program pays nothing on any earnings, so the earnings grid
 # checks nothing.
-PARTIAL_BENEFIT_INPUTS = {
-    "nj_unemployment_insurance": {
-        "nj_unemployment_insurance_working_less_than_full_time": True,
-    },
-}
+PARTIAL_BENEFIT_INPUTS = {}
 # Claims that replace a fixture's wages in the dollar-cap test, because the
 # fixture's claim reaches its duration limit before its dollar cap. In each,
 # the wage-based ceiling binds below the duration-limited amount.
 CAP_CLAIMS = {
-    # 2024: the WBA is ceil((2,613 + 2,613) / 52 - 0.5) = $100, so 14 weeks
+    # 2026: the WBA is ceil((2,613 + 2,613) / 52 - 0.5) = $100, so 14 weeks
     # pay $1,400, above the maximum of 25% x $5,400 = $1,350.
     "al_ui": {
         "al_ui_high_quarter_wages": 2_613,
         "al_ui_second_high_quarter_wages": 2_613,
         "al_ui_base_period_wages": 5_400,
-        "al_ui_quarters_with_wages": 3,
     },
     # 2026: the WBA is 4.25% x $10,000 = $425, so 16 weeks pay $6,800, above
     # the maximum of floor($15,001 / 3) = $5,000.
@@ -597,7 +495,7 @@ CAP_CLAIMS = {
 # Partial claims that must still reach the dollar cap, because reduced weekly
 # payments continue past the duration that sets the maximum benefit amount.
 PARTIAL_CAP_CLAIMS = {
-    # 2024 (the fixture's year): CAP_CLAIMS' wages give a $100 WBA and a
+    # 2026 (the fixture's year): CAP_CLAIMS' wages give a $100 WBA and a
     # $1,350 maximum. $60 of weekly earnings less the one-third disregard
     # ($33.33) leaves $26.67, so each week pays round($100 - $26.67) = $73.
     # 20 weeks less the waiting week pay 19 x $73 = $1,387, so the claim
@@ -605,7 +503,7 @@ PARTIAL_CAP_CLAIMS = {
     # §§ 25-4-73(a) and 25-4-74(a)).
     "al_ui": {
         **CAP_CLAIMS["al_ui"],
-        "al_ui_weekly_earnings": 60,
+        "al_ui_gross_weekly_earnings": 60,
         "weeks_unemployed": 20,
     },
 }
@@ -614,6 +512,12 @@ PARTIAL_CAP_CLAIMS = {
 DURATION_DEFINED_CAPS = {
     "mi_ui": "mi_ui_maximum_benefit_amount is mi_ui_max_weeks times the WBA.",
     "nc_ui": "nc_ui_maximum_benefit_amount is the WBA times nc_ui_max_weeks.",
+    "pa_ui": (
+        "pa_ui_maximum_benefit_amount is the WBA times pa_ui_max_weeks, the "
+        "account its weekly charges draw down; pa_ui pays each week less the "
+        "solvency reduction, so it stops short of the maximum "
+        "(43 P.S. § 804(e)(4)(ii))."
+    ),
 }
 HIGH_BASE_PERIOD_WAGES = 100_000
 # Fixed weekly earnings, with fractional cents, beside the WBA-relative grid.
@@ -651,10 +555,6 @@ class KnownPositivePayment(Exception):
     """A KNOWN_HIGH_QUARTER_DEFECTS case paid, as listed."""
 
 
-class KnownNewYorkEarningsDefect(Exception):
-    """New York did not apply the statutory partial-benefit earnings rule."""
-
-
 def programs_with(role):
     return [
         pytest.param(program, id=program["id"])
@@ -690,20 +590,7 @@ def earnings_cases():
     for program in PROGRAMS:
         if not (program["benefit"] and program["weekly_earnings"]):
             continue
-        marks = []
-        if program["id"] == "ny_ui":
-            marks.append(
-                pytest.mark.xfail(
-                    raises=KnownNewYorkEarningsDefect,
-                    strict=True,
-                    reason=(
-                        "The model applies hours tiers while NYSDOL now applies "
-                        "Labor Law 590(5)(c) and 525; rebuilding the New York "
-                        "model will remove this marker."
-                    ),
-                )
-            )
-        params.append(pytest.param(program, id=program["id"], marks=marks))
+        params.append(pytest.param(program, id=program["id"]))
     return params
 
 
@@ -1055,10 +942,9 @@ def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_
             for point, actual, statutory in zip(points, series, expected)
             if actual != pytest.approx(statutory, abs=TOLERANCE)
         ]
-        if mismatches:
-            raise KnownNewYorkEarningsDefect(
-                f"ny_ui_weekly_payable differs from statute: {mismatches[:5]}"
-            )
+        assert not mismatches, (
+            f"ny_ui_weekly_payable differs from statute: {mismatches[:5]}"
+        )
     reduced = [
         p for p, value in zip(points, series) if TOLERANCE < value < full - TOLERANCE
     ]
@@ -1070,7 +956,7 @@ def test_weekly_earnings_never_raise_or_negate_the_benefit(program, tax_benefit_
 
 @pytest.mark.parametrize(
     "program",
-    [p for p in programs_with("weekly_hours") if p.values[0]["id"] != "ny_ui"],
+    programs_with("weekly_hours"),
 )
 def test_weekly_hours_never_raise_the_payment(program, tax_benefit_system):
     require_fixture(program)
