@@ -25,6 +25,12 @@ class aca_magi(Variable):
         "Tax unit AGI already leaves dependents' income out."
     )
 
+    def __init__(self, baseline_variable=None):
+        super().__init__(baseline_variable)
+        # Whole percentages of the poverty line can fall between adjacent
+        # float32 values. Keep supplied ACA MAGI precise enough to compare cents.
+        self.dtype = np.float64
+
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         files_return = person("is_aca_filer", period)
