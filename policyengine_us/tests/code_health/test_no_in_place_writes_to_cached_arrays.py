@@ -232,6 +232,7 @@ class _Scanner:
     def __init__(self, findings, function):
         self.findings = findings
         self.function = function
+        self.exits = {}
 
     def report(self, array, node, how):
         self.findings.add((node.lineno, self.function, ast.unparse(array), how))
@@ -245,6 +246,9 @@ class _Scanner:
         if isinstance(node, ast.NamedExpr):
             value = self.expr(node.value, state)
             state[node.target.id] = value
+            if ast.Raise in self.exits:
+                # The rest of the statement can raise after this binding.
+                _record(self.exits, ast.Raise, state)
             return value
         if isinstance(node, ast.IfExp):
             self.expr(node.test, state)
@@ -253,35 +257,44 @@ class _Scanner:
             state.update(_join(state, other))
             return value
         if isinstance(node, (ast.BoolOp, ast.Compare)):
-            first, *rest = getattr(node, "values", None) or [
-                node.left,
-                *node.comparators,
-            ]
-            self.expr(first, state)
-            for item in rest:
-                # The earlier values can settle the result before this one runs.
+            if isinstance(node, ast.BoolOp):
+                values, always = node.values, 1
+            else:
+                values, always = [node.left, *node.comparators], 2
+            result = EMPTY
+            for i, item in enumerate(values):
                 skipped = state.copy()
-                self.expr(item, state)
-                state.update(_join(state, skipped))
-            return EMPTY
+                result |= self.expr(item, state)
+                if i >= always:
+                    # Earlier values can settle the result before this one runs.
+                    state.update(_join(state, skipped))
+            # "and" and "or" return one of their values; a comparison is new.
+            return result if isinstance(node, ast.BoolOp) else EMPTY
         if isinstance(node, ast.Lambda):
             self.expr(node.body, _function_state(node, state))
             return EMPTY
         if isinstance(
             node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
         ):
-            local = state.copy()
-            for generator in node.generators:
-                self.expr(generator.iter, local)
-                self.target(generator.target, local)
-                for condition in generator.ifs:
-                    self.expr(condition, local)
-            if isinstance(node, ast.DictComp):
-                self.expr(node.key, local)
-                self.expr(node.value, local)
-            else:
-                self.expr(node.elt, local)
-            return EMPTY
+            walrus = [n.target.id for n in ast.walk(node) if type(n) is ast.NamedExpr]
+            while True:
+                local = state.copy()
+                for generator in node.generators:
+                    self.expr(generator.iter, local)
+                    self.target(generator.target, local)
+                    for condition in generator.ifs:
+                        self.expr(condition, local)
+                if isinstance(node, ast.DictComp):
+                    self.expr(node.key, local)
+                    self.expr(node.value, local)
+                else:
+                    self.expr(node.elt, local)
+                # := binds in the function around the comprehension, where a
+                # later item can read it.
+                bound = _join(state, {n: local.get(n, EMPTY) for n in walrus})
+                if bound == state:
+                    return EMPTY
+                state.update(bound)
         if isinstance(node, ast.Subscript):
             base = self.expr(node.value, state)
             self.expr(node.slice, state)
@@ -491,6 +504,7 @@ class _Scanner:
         for statement in statements:
             if state is None:
                 break
+            self.exits = exits
             if ast.Raise in exits:
                 _record(exits, ast.Raise, state)
             if isinstance(statement, (ast.Import, ast.ImportFrom)):
@@ -853,6 +867,27 @@ def formula(person, period):
     {expression}
     x.fill(0)
 """) == [("x", ".fill()")]
+
+
+def test_scan_follows_values_out_of_expressions():
+    assert _found("""
+def formula(person, period):
+    x = person("x", period)
+    a = flag and x
+    a.fill(0)
+    b = None or x
+    b.fill(0)
+    c = d = np.zeros(2)
+    [(c := d, d := x) for _ in items]
+    c.fill(0)
+    e = np.zeros(2)
+    try:
+        check(e := x)
+    except ValueError:
+        e.fill(0)
+    0 < (x := x.copy()).sum()
+    x.fill(0)
+""") == [("a", ".fill()"), ("b", ".fill()"), ("c", ".fill()"), ("e", ".fill()")]
 
 
 def test_scan_recognizes_imported_names():
