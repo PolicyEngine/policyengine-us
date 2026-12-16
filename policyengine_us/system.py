@@ -339,7 +339,12 @@ def _install_ltci_multidim_hook():
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
                 # Flat input skips preprocess_situation, which does this for the rest.
-                _move_inputs_to_pre_response_variables(sim)
+                # Other countries' systems share this builder and lack these names.
+                if (
+                    PRE_RESPONSE_INPUTS.keys()
+                    <= sim.tax_benefit_system.variables.keys()
+                ):
+                    _move_inputs_to_pre_response_variables(sim)
                 sim._ltss_init_done = True
                 # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
                 # as explicit so later Holder.set_input / delete_arrays on July

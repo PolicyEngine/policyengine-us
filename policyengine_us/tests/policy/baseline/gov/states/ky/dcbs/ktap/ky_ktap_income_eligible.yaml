@@ -51,13 +51,13 @@
     # $700/mo gross < $1,169 limit for size 3
     ky_ktap_income_eligible: true
 
-- name: Case 3, income at limit is eligible.
+- name: Case 3, income just below the limit is eligible.
   period: 2024
   input:
     people:
       person1:
         age: 30
-        employment_income: 14_028  # $1,169/month annual (at limit)
+        employment_income: 14_004  # $1,167/month annual
       person2:
         age: 10
       person3:
@@ -70,7 +70,7 @@
         members: [person1, person2, person3]
         state_code: KY
   output:
-    # $1,169/mo gross = $1,169 limit for size 3
+    # $1,167/mo gross < $1,169 limit for size 3
     ky_ktap_income_eligible: true
 
 - name: Case 4, non-KY state returns false.

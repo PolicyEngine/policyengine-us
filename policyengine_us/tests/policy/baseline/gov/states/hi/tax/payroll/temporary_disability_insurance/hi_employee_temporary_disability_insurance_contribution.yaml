@@ -415,8 +415,7 @@
     hi_employee_temporary_disability_insurance_contribution: 50
 
 # The cases below enter the previous year's pay as employment_income_before_lsr,
-# which the previous-year route reads. Simulation moves employment_income inputs
-# there, but the YAML runner builds its simulation without that move.
+# which the previous-year route reads. employment_income inputs move there too.
 - name: Hawaii counts a short final year when the previous year passes.
   period: 2026
   absolute_error_margin: 0.01
@@ -722,7 +721,7 @@
     hi_temporary_disability_insurance_qualified: false
     hi_employee_temporary_disability_insurance_contribution: 0
 
-- name: Hawaii's previous-year route leaves out pay entered only as employment_income.
+- name: Hawaii's previous-year route counts pay entered as employment_income.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -742,12 +741,10 @@
         members: [person1]
         state_code: HI
   output:
-    # The previous year's wages come from employment_income_before_lsr. This
-    # test runner, like set_input after a simulation is built, keeps the 2025
-    # input on employment_income, so 2025 holds no wages to pass on, and
-    # 2026's 1 week fails the 14-week minimum.
-    hi_temporary_disability_insurance_qualified: false
-    hi_employee_temporary_disability_insurance_contribution: 0
+    # 2026's 1 week fails the 14-week minimum, but 2025's wages, weeks and
+    # hours pass. 0.5% * 1,000 = 5.00.
+    hi_temporary_disability_insurance_qualified: true
+    hi_employee_temporary_disability_insurance_contribution: 5.00
 
 - name: Hawaii carries earlier-year hours into a simulation year that enters none.
   period: 2026

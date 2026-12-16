@@ -1,6 +1,8 @@
 # Multi-year Social Security integration tests
 # These demonstrate period-spanning capabilities for Social Security benefits.
 # `social_security_retirement` remains the survey/input variable for microsimulation.
+# An amount carries forward, with wage growth, to later years that have no entry.
+# The zeros below leave the years between entries without earnings.
 
 - name: Worker at FRA with substantial career history
   period: 2024
@@ -9,15 +11,25 @@
     # Demonstrate complete multi-year earnings history format
     employment_income:
       1978-01-01: 12_000   # Age 21, entry level
+      1979-01-01: 0
       1982-01-01: 18_000   # Age 25, early career
+      1983-01-01: 0
       1987-01-01: 25_000   # Age 30, established
+      1988-01-01: 0
       1992-01-01: 35_000   # Age 35, mid-career
+      1993-01-01: 0
       1997-01-01: 45_000   # Age 40, advancing
+      1998-01-01: 0
       2002-01-01: 55_000   # Age 45, senior level
+      2003-01-01: 0
       2007-01-01: 65_000   # Age 50, peak earning years
+      2008-01-01: 0
       2012-01-01: 70_000   # Age 55, pre-retirement
+      2013-01-01: 0
       2017-01-01: 75_000   # Age 60, final high years
+      2018-01-01: 0
       2022-01-01: 80_000   # Age 65, working past 62
+      2023-01-01: 0
       2024-01-01: 30_000   # Age 67, part-time at FRA (no earnings test)
   output:
     # Multi-year calculation with actual historical data
@@ -33,15 +45,25 @@
     # Demonstrate multi-year earnings history format
     employment_income:
       1982-01-01: 15_000   # Age 20 - entry level
+      1983-01-01: 0
       1985-01-01: 20_000   # Age 23 - early career
+      1986-01-01: 0
       1990-01-01: 35_000   # Age 28 - established
+      1991-01-01: 0
       1995-01-01: 50_000   # Age 33 - mid-career
+      1996-01-01: 0
       2000-01-01: 65_000   # Age 38 - peak earning years
+      2001-01-01: 0
       2005-01-01: 70_000   # Age 43 - senior level
+      2006-01-01: 0
       2010-01-01: 75_000   # Age 48 - experienced
+      2011-01-01: 0
       2015-01-01: 80_000   # Age 53 - pre-retirement
+      2016-01-01: 0
       2020-01-01: 85_000   # Age 58 - final years
+      2021-01-01: 0
       2023-01-01: 88_000   # Age 61 - last working year
+      2024-01-01: 0
       # Retired in 2024
   output:
     # Multi-year calculation with actual historical data

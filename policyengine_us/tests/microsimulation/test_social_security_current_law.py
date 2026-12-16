@@ -76,15 +76,11 @@ CHANGED_SINCE_REFERENCE = {
     "ssi_unearned_income@2026",
     "ssi_unearned_income@2027",
 }
-# The YAML route bypasses the constructors' wage migration, so the retiree's
-# only countable income there is Social Security once the interest is
-# excluded. With no assets entered, the retiree then meets a Medicare Savings
-# Program's income and resource tests and the state pays the 2026 Part B
-# premium. Every other route still pins that premium. Remove this entry with
-# the ssi_unearned_income entries above.
-CHANGED_SINCE_REFERENCE_ON_ROUTE = {
-    "yaml_core_downstream": {"medicare_part_b_premium@2026"},
-}
+# The reviewed main dropped earnings entered through the YAML route before they
+# reached formulas that read pay before a labor supply response. The YAML route
+# must now equal what the reviewed main's Simulation gives for the same inputs.
+# Remove this entry once REVIEWED_MAIN_SHA includes that fix.
+REFERENCE_ROUTE = {"yaml_core_downstream": "constructor_downstream"}
 # Rev. Proc. 2026-35 replaced the 2027 federal forecasts that the reviewed
 # main used (brackets, standard deduction and other indexed amounts). On these
 # routes 2027 income tax falls by exactly these amounts and household net
@@ -1118,14 +1114,15 @@ def differential(tmp_path_factory):
 )
 def test_legacy_public_ingress_matches_unmodified_main(differential, route):
     current, main, _ = differential
-    changed = CHANGED_SINCE_REFERENCE | CHANGED_SINCE_REFERENCE_ON_ROUTE.get(
-        route, set()
-    )
-    for request in main[route]:
-        if request in changed:
+    reference = {
+        request: main[REFERENCE_ROUTE.get(route, route)][request]
+        for request in main[route]
+    }
+    for request in reference:
+        if request in CHANGED_SINCE_REFERENCE:
             continue
         if request in current[route] and not np.array_equal(
-            current[route][request], main[route][request]
+            current[route][request], reference[request]
         ):
             print(
                 "Social Security differential mismatch: "
@@ -1134,13 +1131,13 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
                         "route": route,
                         "request": request,
                         "current": current[route][request],
-                        "main": main[route][request],
+                        "main": reference[request],
                     }
                 )
             )
-    assert current[route].keys() == main[route].keys()
-    for request in main[route]:
-        if request in changed:
+    assert current[route].keys() == reference.keys()
+    for request in reference:
+        if request in CHANGED_SINCE_REFERENCE:
             continue
         if route in INCOME_TAX_CHANGE_2027 and request in (
             "income_tax@2027",
@@ -1150,7 +1147,7 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
             if request == "household_net_income@2027":
                 change = -change
             np.testing.assert_allclose(
-                np.asarray(current[route][request]) - np.asarray(main[route][request]),
+                np.asarray(current[route][request]) - np.asarray(reference[request]),
                 [change],
                 rtol=0,
                 atol=0.01,
@@ -1160,7 +1157,7 @@ def test_legacy_public_ingress_matches_unmodified_main(differential, route):
             continue
         np.testing.assert_array_equal(
             current[route][request],
-            main[route][request],
+            reference[request],
             err_msg=f"Legacy public ingress differs on {route}: {request}",
         )
 
