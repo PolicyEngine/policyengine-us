@@ -117,3 +117,106 @@
         state_code: GA
   output:
     ga_chip_premium: 0
+
+# Georgia DFCS Medicaid Manual 2194, Premium Schedule by FPL:
+# https://pamms.dhs.ga.gov/dfcs/medicaid/2194/
+- name: Georgia PeachCare exactly 191 percent FPL charges 29 dollars for one child.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 10
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.91
+    households:
+      household:
+        members: [child]
+        state_code: GA
+  output:
+    ga_chip_premium:
+      2026-07: 29
+
+- name: Georgia PeachCare exactly 211 percent FPL charges 32 dollars for one child.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 10
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 2.11
+    households:
+      household:
+        members: [child]
+        state_code: GA
+  output:
+    ga_chip_premium:
+      2026-07: 32
+
+- name: Georgia PeachCare exactly 232 percent FPL charges 72 dollars for two children.
+  period: 2026
+  input:
+    people:
+      child1:
+        age: 10
+        is_chip_eligible_child: true
+      child2:
+        age: 10
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2]
+        tax_unit_medicaid_income_level: 2.32
+    households:
+      household:
+        members: [child1, child2]
+        state_code: GA
+  output:
+    ga_chip_premium:
+      2026-07: 72
+
+- name: Georgia PeachCare just below 232 percent FPL remains at the 64 dollar tier for two children.
+  period: 2026
+  input:
+    people:
+      child1:
+        age: 10
+        is_chip_eligible_child: true
+      child2:
+        age: 10
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child1, child2]
+        tax_unit_medicaid_income_level: 2.3199997
+    households:
+      household:
+        members: [child1, child2]
+        state_code: GA
+  output:
+    ga_chip_premium:
+      2026-07: 64
+
+- name: Georgia PeachCare just below 159 percent FPL remains at the 11 dollar tier for one child.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 10
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.5899999
+    households:
+      household:
+        members: [child]
+        state_code: GA
+  output:
+    ga_chip_premium:
+      2026-07: 11
