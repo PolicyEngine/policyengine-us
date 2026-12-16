@@ -1,3 +1,10 @@
+## [2.233.3] - 2026-12-16
+
+### Fixed
+
+- Added DC child care subsidy rates for Quality and High-Quality providers and the Quality Improvement Network's minimum rates.
+
+
 ## [2.233.2] - 2026-12-16
 
 ### Fixed
