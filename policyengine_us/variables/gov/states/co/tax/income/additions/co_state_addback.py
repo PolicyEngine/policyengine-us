@@ -20,7 +20,8 @@ class co_state_addback(Variable):
         property_taxes = add(
             tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
         )
-        # The worksheet uses the remaining SALT deduction after property taxes.
+        # When SALT is capped, Colorado worksheet line a is Schedule A line 5e
+        # minus property taxes, floored at zero.
         irs_schA_line_5d = state_inctax + property_taxes
         irs_schA_line_5e = tax_unit("salt_deduction", period)
         ws_line_a = where(
