@@ -14982,6 +14982,7 @@ candidates:
     - policyengine_us/variables/gov/states/nm/tax/income/deductions/nm_salt_add_back.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11144
+    - https://github.com/PolicyEngine/policyengine-us/pull/12581
   state: ruled
   note: The excerpts are in source_conflicts/sources/us-nm/pit-1-instructions-2019-p22.txt and
     source_conflicts/sources/us-nm/pit-1-instructions-2025-p24.txt.
