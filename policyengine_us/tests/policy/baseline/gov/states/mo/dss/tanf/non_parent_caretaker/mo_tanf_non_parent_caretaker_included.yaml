@@ -79,3 +79,19 @@
   output:
     # Including the caretaker would not produce a payable grant.
     mo_tanf_non_parent_caretaker_included: false
+
+- name: An undocumented non-parent caretaker cannot be included
+  period: 2026-01
+  input:
+    people:
+      grandparent:
+        age: 55
+        mo_tanf_is_non_parent_caretaker: true
+        immigration_status: UNDOCUMENTED
+      grandchild: {age: 6, immigration_status: CITIZEN}
+    households:
+      home: {members: [grandparent, grandchild], state_code: MO}
+  # Zero payable caretakers. One payable child: $136 - $0 = $136.
+  output:
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf: 136
