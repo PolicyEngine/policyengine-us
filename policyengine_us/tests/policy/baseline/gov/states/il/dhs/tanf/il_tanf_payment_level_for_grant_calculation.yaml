@@ -21,7 +21,7 @@
         state_code: IL
   output:
     il_tanf_assistance_unit_fpg: 1_919.17
-    il_tanf_payment_level_for_grant_calculation: 575.75 
+    il_tanf_payment_level_for_grant_calculation: 576
 
 - name: Case 2, one parent and one child eligible for payment. 
   period: 2023-01
@@ -46,7 +46,7 @@
         state_code: IL
   output:
     il_tanf_assistance_unit_fpg: 1_525.83
-    il_tanf_payment_level_for_grant_calculation: 457.75
+    il_tanf_payment_level_for_grant_calculation: 458
 
 - name: Case 3, only child eligible for payment. 
   period: 2023-01
@@ -71,7 +71,7 @@
         state_code: IL
   output:
     il_tanf_assistance_unit_fpg: 1_132.5
-    il_tanf_payment_level_for_grant_calculation: 254.81
+    il_tanf_payment_level_for_grant_calculation: 255
 
 - name: Case 4, only parent eligible for payment. 
   period: 2023-01
@@ -277,5 +277,5 @@
   output:
     # Post-COIN Act: 30% FPG for size 3
     # FPG 2018 for size 3 = $20,780/yr => $1,731.67/mo
-    # 30% * $1,731.67 = $519.50
-    il_tanf_payment_level_for_grant_calculation: 519.5
+    # 30% * $1,731.67 = $519.50, rounded to $520 (MR #18.17).
+    il_tanf_payment_level_for_grant_calculation: 520

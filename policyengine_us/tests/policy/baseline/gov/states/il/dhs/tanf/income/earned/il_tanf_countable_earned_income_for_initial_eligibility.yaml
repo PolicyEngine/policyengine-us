@@ -35,27 +35,33 @@
         employment_income: 9_600 # $800 per month
         is_tax_unit_head_or_spouse: true
       person2:
-        age: 3
+        age: 13
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
       person3: 
-        age: 1
+        age: 14
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
+      adult:
+        age: 35
+        is_tax_unit_head_or_spouse: false
+        is_incapable_of_self_care: true
+        care_expenses: 300 # $25 per month
+        ssi: 0
     spm_units:
       spm_unit:
-        members: [person1, person2, person3]
-        spm_unit_size: 3
-        childcare_expenses: 4_800 # $400 per month
+        members: [person1, person2, person3, adult]
     tax_units:
       tax_unit:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
         state_code: IL
   output:
     il_tanf_childcare_deduction: 375
     il_tanf_payment_level_for_initial_eligibility: 575.75
-    il_tanf_initial_employment_deduction_person: [383.83, 0, 0]
+    il_tanf_initial_employment_deduction_person: [383.83, 0, 0, 0]
     il_tanf_countable_earned_income_for_initial_eligibility: 41.17 

@@ -8,23 +8,23 @@
   output:
     il_tanf_childcare_deduction: 0
 
-- name: Case 2, some childcare expense.
+- name: Case 2, qualifying prepaid childcare.
   period: 2023
   input:
     state_code: IL
     is_tax_unit_dependent: true
     monthly_age: 1
-    childcare_expenses: 250 * 12
+    il_tanf_qualifying_childcare_expenses: 250 * 12
   output:
     il_tanf_childcare_deduction: 200 * 12
 
-- name: Case 3, some childcare expense, child age at 2.
+- name: Case 3, qualifying prepaid childcare, child age at 2.
   period: 2023-01
   input:
     state_code: IL
     is_tax_unit_dependent: true
     monthly_age: 2
-    childcare_expenses: 250 * 12
+    il_tanf_qualifying_childcare_expenses: 250
   output:
     il_tanf_childcare_deduction: 175
 

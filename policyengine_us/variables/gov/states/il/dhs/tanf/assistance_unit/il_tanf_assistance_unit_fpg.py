@@ -1,24 +1,25 @@
 from policyengine_us.model_api import *
 
 
+def il_tanf_monthly_fpg(spm_unit, period, parameters, unit_size):
+    state_group = spm_unit.household("state_group_str", period)
+    year = period.start.year
+    month = period.start.month
+    fpg_year = year if month >= 10 else year - 1
+    p = parameters(f"{fpg_year}-10-01").gov.hhs.fpg
+    return (
+        p.first_person[state_group] + p.additional_person[state_group] * (unit_size - 1)
+    ) / MONTHS_IN_YEAR
+
+
 class il_tanf_assistance_unit_fpg(Variable):
     value_type = float
     entity = SPMUnit
     label = "Illinois TANF assistance unit's federal poverty guideline"
+    unit = USD
     definition_period = MONTH
     defined_for = StateCode.IL
 
     def formula(spm_unit, period, parameters):
-        n = spm_unit("il_tanf_assistance_unit_size", period)
-        state_group = spm_unit.household("state_group_str", period)
-        p_fpg = parameters(period).gov.hhs.fpg
-        year = period.start.year
-        month = period.start.month
-        if month >= 10:
-            instant_str = f"{year}-10-01"
-        else:
-            instant_str = f"{year - 1}-10-01"
-        p_fpg = parameters(instant_str).gov.hhs.fpg
-        p1 = p_fpg.first_person[state_group]
-        pn = p_fpg.additional_person[state_group]
-        return (p1 + pn * (n - 1)) / MONTHS_IN_YEAR
+        unit_size = spm_unit("il_tanf_assistance_unit_size", period)
+        return il_tanf_monthly_fpg(spm_unit, period, parameters, unit_size)

@@ -443,9 +443,9 @@
   output:
     # FPG era (2018-10-01+), 30% FPG rate
     # AU FPG (Oct-lagged = 2018): (12_140 + 4_320*2) / 12 = 1_731.67
-    # Payment = 0.30 * 1_731.67 = 519.50
-    il_tanf_payment_level_for_grant_calculation: 519.50
-    il_tanf: 519.50
+    # $519.50 rounds to the published $520 (MR #18.17).
+    il_tanf_payment_level_for_grant_calculation: 520
+    il_tanf: 520
 
 # ===================================================================
 # 8. EID RATE TRANSITION (2/3 vs 3/4)
@@ -683,28 +683,34 @@
         immigration_status: CITIZEN
         ssi: 0
       person2:
-        age: 3
+        age: 13
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         ssi: 0
       person3:
-        age: 1
+        age: 14
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         ssi: 0
+      adult:
+        age: 35
+        is_tax_unit_head_or_spouse: false
+        is_incapable_of_self_care: true
+        care_expenses: 300 # $25 per month
+        ssi: 0
     spm_units:
       spm_unit:
-        members: [person1, person2, person3]
-        spm_unit_size: 3
-        childcare_expenses: 4_800  # $400/month
+        members: [person1, person2, person3, adult]
     tax_units:
       tax_unit:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
         state_code: IL
         county: COOK_COUNTY_IL
   output:
@@ -715,15 +721,14 @@
     il_tanf_payment_level_for_initial_eligibility: 432
     il_tanf_payment_level_for_grant_calculation: 432
 
-    # Childcare: min($400, $175 + $200) = $375
-    # person2 age 3 -> $175, person3 age 1 -> $200
+    # Two teens at min($200, $175) each plus $25 of adult care = $375.
     il_tanf_childcare_deduction: 375
 
     # IED FPG (size 3, 2016 FPG at 2016-03-01):
     # ($11,880 + 2*$4,160)/12 = $1,683.33
     # IED = max(0.5*$1,683.33 - $432, 0) = $409.67
     # Capped at gross: min($800, $409.67) = $409.67
-    il_tanf_initial_employment_deduction_person: [409.67, 0, 0]
+    il_tanf_initial_employment_deduction_person: [409.67, 0, 0, 0]
 
     # Initial eligibility:
     # Countable earned = max($800 - $375 - $409.67, 0) = $15.33
@@ -731,14 +736,12 @@
     il_tanf_countable_income_for_initial_eligibility: 15.33
     il_tanf_eligible: true
 
-    # Grant calculation:
-    # EID = 0.75 * ($800 - $375) = $318.75
-    # Countable earned = $425 - $318.75 = $106.25
-    il_tanf_countable_earned_income_for_grant_calculation: 106.25
-    il_tanf_countable_income_for_grant_calculation: 106.25
+    # Countable earnings = max($800 - 0.75 * $800 - $375, 0) = $0.
+    il_tanf_countable_earned_income_for_grant_calculation: 0
+    il_tanf_countable_income_for_grant_calculation: 0
 
-    # Benefit = max($432 - $106.25, 0) = $325.75, rounded down to $325.
-    il_tanf: 325
+    # Benefit = $432 - $0 = $432.
+    il_tanf: 432
 
 # ===================================================================
 # 16. FULL PIPELINE WITH EARNINGS (pre-2018, Group III child-only)
@@ -756,7 +759,8 @@
         immigration_status: UNDOCUMENTED
         ssi: 0
       person2:
-        age: 5
+        age: 13
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
@@ -765,7 +769,6 @@
       spm_unit:
         members: [person1, person2]
         spm_unit_size: 2
-        childcare_expenses: 2_400  # $200/month
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -786,7 +789,7 @@
     # Grant uses child-only: $108
     il_tanf_payment_level_for_grant_calculation: 108
 
-    # Childcare: min($200, $175) = $175 (person2 age 5 -> $175)
+    # Qualifying teen care: min($200, $175) = $175.
     il_tanf_childcare_deduction: 175
 
     # IED FPG (size 1, 2016 FPG at 2016-03-01):
@@ -800,14 +803,11 @@
     il_tanf_countable_earned_income_for_initial_eligibility: 0
     il_tanf_eligible: true
 
-    # Grant calculation:
-    # EID = 0.75 * ($400 - $175) = $168.75
-    # Countable earned = $225 - $168.75 = $56.25
-    il_tanf_countable_earned_income_for_grant_calculation: 56.25
-    il_tanf_countable_income_for_grant_calculation: 56.25
-
-    # Benefit = max($108 - $56.25, 0) = $51.75, rounded down to $51.
-    il_tanf: 51
+    # Before income diversion, countable earnings = $400 - $0 - $175 = $225.
+    il_tanf_countable_earned_income_for_grant_calculation: 225
+    # Divert the parent's share, $294 / 2 = $147.
+    il_tanf_countable_income_for_grant_calculation: 78 # $225 - $147
+    il_tanf: 30 # $108 - $78
 
 # ===================================================================
 # 17. HIGH INCOME INELIGIBLE (pre-2018)

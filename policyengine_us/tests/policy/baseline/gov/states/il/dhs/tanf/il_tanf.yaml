@@ -73,40 +73,48 @@
         immigration_status: CITIZEN 
         ssi: 0
       person2:
-        age: 3
+        age: 13
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         ssi: 0
       person3: 
-        age: 1
+        age: 14
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         ssi: 0
+      adult:
+        age: 35
+        is_tax_unit_head_or_spouse: false
+        is_incapable_of_self_care: true
+        care_expenses: 300 # $25 per month
+        ssi: 0
     spm_units:
       spm_unit:
-        members: [person1, person2, person3]
-        spm_unit_size: 3
-        childcare_expenses: 4_800 # $400 per month
+        members: [person1, person2, person3, adult]
     tax_units:
       tax_unit:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
         state_code: IL
   output:
+    # Two teens at min($200, $175) each plus $25 of adult care = $375.
     il_tanf_childcare_deduction: 375
     il_tanf_payment_level_for_initial_eligibility: 575.75
-    il_tanf_initial_employment_deduction_person: [383.83, 0, 0]
+    il_tanf_initial_employment_deduction_person: [383.83, 0, 0, 0]
     il_tanf_countable_income_for_initial_eligibility: 41.17 
     il_tanf_eligible: true
     il_tanf_assistance_unit_fpg: 1_919.17
-    il_tanf_payment_level_for_grant_calculation: 575.75
-    il_tanf_countable_income_for_grant_calculation: 106.25
-    # Benefit = 575.75 - 106.25 = 469.50, rounded down to the nearest dollar.
-    il_tanf: 469
+    il_tanf_payment_level_for_grant_calculation: 576
+    # Countable earnings = max($800 - 0.75 * $800 - $375, 0) = $0.
+    il_tanf_countable_income_for_grant_calculation: 0
+    # IDHS MR #22.24: $576 for three members with an adult, less $0.
+    il_tanf: 576
 
 - name: Integration test 2, only children eligible for payment.
   period: 2023-01
@@ -120,40 +128,50 @@
         immigration_status: UNDOCUMENTED 
         ssi: 0
       person2:
-        age: 3
+        age: 13
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         ssi: 0
       person3: 
-        age: 1
+        age: 14
+        il_tanf_qualifying_childcare_expenses: 200
         employment_income: 0
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         ssi: 0
+      adult:
+        age: 35
+        is_tax_unit_head_or_spouse: false
+        is_incapable_of_self_care: true
+        care_expenses: 300 # $25 per month
+        ssi: 0
     spm_units:
       spm_unit:
-        members: [person1, person2, person3]
-        spm_unit_size: 3
-        childcare_expenses: 4_800 
+        members: [person1, person2, person3, adult]
     tax_units:
       tax_unit:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
         state_code: IL
   output:
+    # Two teens at min($200, $175) each plus $25 of adult care = $375.
     il_tanf_childcare_deduction: 375
     il_tanf_payment_level_for_initial_eligibility: 457.75
-    il_tanf_initial_employment_deduction_person: [305.17, 0, 0]
+    il_tanf_initial_employment_deduction_person: [305.17, 0, 0, 0]
     il_tanf_countable_income_for_initial_eligibility: 119.83
     il_tanf_eligible: true
     il_tanf_assistance_unit_fpg: 1_525.83
-    il_tanf_payment_level_for_grant_calculation: 343.31
-    il_tanf_countable_income_for_grant_calculation: 106.25
-    # Benefit = 343.31 - 106.25 = 237.06, rounded down to the nearest dollar.
-    il_tanf: 237
+    il_tanf_payment_level_for_grant_calculation: 344
+    # Before income diversion, countable earnings = $800 - $0 - $375 = $425.
+    il_tanf_countable_earned_income_for_grant_calculation: 425
+    # Divert $576 / 3 = $192 and count $425 - $192 = $233.
+    il_tanf_countable_income_for_grant_calculation: 233
+    # IDHS MR #22.24: the two-child payment level is $344. $344 - $233 = $111.
+    il_tanf: 111
 
 - name: Integration test 3, only parent eligible for payment.
   period: 2023-01
@@ -178,17 +196,21 @@
         is_tax_unit_dependent: true
         immigration_status: CITIZEN
         ssi: 50
+      adult:
+        age: 35
+        is_tax_unit_head_or_spouse: false
+        is_incapable_of_self_care: true
+        care_expenses: 400
+        ssi: 0
     spm_units:
       spm_unit:
-        members: [person1, person2, person3]
-        spm_unit_size: 3
-        childcare_expenses: 400
+        members: [person1, person2, person3, adult]
     tax_units:
       tax_unit:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
     households:
       household:
-        members: [person1, person2, person3]
+        members: [person1, person2, person3, adult]
         state_code: IL
   output:
     il_tanf_childcare_deduction: 33
@@ -196,11 +218,12 @@
     il_tanf_assistance_unit_fpg: 1_132.5
     il_tanf_initial_employment_deduction_fpg: 1_132.5
     il_tanf_payment_level_for_initial_eligibility: 339.75
-    il_tanf_initial_employment_deduction_person: [226.5, 0, 0]
+    il_tanf_initial_employment_deduction_person: [226.5, 0, 0, 0]
     il_tanf_countable_income_for_initial_eligibility: 540.5
     il_tanf_eligible: false
     il_tanf_payment_level_for_grant_calculation: 84.94
-    il_tanf_countable_income_for_grant_calculation: 191.75
+    # $800 - 0.75 * $800 - $400 / 12 = $166.67.
+    il_tanf_countable_income_for_grant_calculation: 166.67
     il_tanf: 0
 
 - name: taxsim_record_277465_2021.yaml

@@ -1,0 +1,176 @@
+- name: An incapacitated adult's care costs are deducted after the earned income disregard
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &adult_care_household
+    people: &adult_care_people
+      parent: &eligible_worker
+        age: {"2026": 30}
+        employment_income: {"2026": 9_600} # $800/month
+        is_tax_unit_head_or_spouse: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        ssi: 0
+      child: &eligible_child
+        age: {"2026": 5}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        ssi: 0
+      adult: &care_recipient
+        age: {"2026": 35}
+        is_tax_unit_head_or_spouse: {"2026": false}
+        is_incapable_of_self_care: {"2026": true}
+        care_expenses: {"2026": 1_200} # $100/month
+        immigration_status: {"2026": CITIZEN}
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, child, adult]
+    tax_units:
+      unit:
+        members: [parent, child, adult]
+    households:
+      unit:
+        members: [parent, child, adult]
+        state_code: {"2026": IL}
+  output:
+    il_tanf_assistance_unit_size: 2
+    # PM 08-01-02-d: min($100, $175) = $100 of allowable care costs.
+    il_tanf_childcare_deduction: 100
+    # PM 08-01-02-d: ($800 - 0.75 * $800) - $100 = $100.
+    il_tanf_countable_earned_income_for_grant_calculation: 100
+    # WAG 25-03-05, effective October 2026: $631 - $100 = $531.
+    il_tanf: 531
+
+- name: An ineligible parent's wages receive no earned income disregard
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {"2026": 30}
+        employment_income: {"2026": 7_200} # $600/month
+        is_tax_unit_head_or_spouse: {"2026": true}
+        immigration_status: {"2026": UNDOCUMENTED}
+        ssi: 0
+      child:
+        age: {"2026": 5}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        ssi: 0
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      unit:
+        members: [parent, child]
+        state_code: {"2026": IL}
+  output:
+    il_tanf_assistance_unit_size: 1
+    # PM 10-04-01: $600 - $0 disregard - $0 care = $600 before diversion.
+    il_tanf_countable_earned_income_for_grant_calculation: 600
+    # Divert $631 / 2 = $315.50. Count $600 - $315.50 = $284.50.
+    il_tanf_countable_income_for_grant_calculation: 284.5
+    # $350 - $284.50 = $65.50, rounded down to $65.
+    il_tanf_payment_level_for_grant_calculation: 350
+    il_tanf: 65
+
+- name: Apply the earned income disregard only to the eligible parent's wages
+  period: 2026-10
+  input:
+    people:
+      eligible_parent:
+        age: {"2026": 30}
+        employment_income: {"2026": 4_800} # $400/month
+        is_tax_unit_head_or_spouse: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        ssi: 0
+      ineligible_parent:
+        age: {"2026": 35}
+        employment_income: {"2026": 7_200} # $600/month
+        is_tax_unit_head_or_spouse: {"2026": true}
+        immigration_status: {"2026": UNDOCUMENTED}
+        ssi: 0
+      child:
+        age: {"2026": 13}
+        is_tax_unit_dependent: {"2026": true}
+        immigration_status: {"2026": CITIZEN}
+        ssi: 0
+    spm_units:
+      unit:
+        members: [eligible_parent, ineligible_parent, child]
+        il_tanf_childcare_deduction: 100
+    tax_units:
+      unit:
+        members: [eligible_parent, ineligible_parent, child]
+    households:
+      unit:
+        members: [eligible_parent, ineligible_parent, child]
+        state_code: {"2026": IL}
+  output:
+    # PM 08-01-02-d and PM 10-04-01: $400 + $600 - 0.75 * $400 - $100 = $600.
+    il_tanf_countable_earned_income_for_grant_calculation: 600
+
+- name: Cap adult care costs at the individual recipient's limit
+  period: 2026-10
+  input:
+    <<: *adult_care_household
+    people:
+      <<: *adult_care_people
+      adult:
+        <<: *care_recipient
+        care_expenses: {"2026": 3_000} # $250/month
+  output:
+    # min($250, $175) + $0 for the child = $175.
+    il_tanf_childcare_deduction: 175
+    # $800 - $600 - $175 = $25. $631 - $25 = $606.
+    il_tanf_countable_earned_income_for_grant_calculation: 25
+    il_tanf: 606
+
+- name: Ordinary child care receives no regular-roll disregard
+  period: 2026-10
+  input:
+    people:
+      parent: *eligible_worker
+      child: *eligible_child
+    spm_units:
+      unit:
+        members: [parent, child]
+        childcare_expenses: {"2026": 1_200} # $100/month
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      unit:
+        members: [parent, child]
+        state_code: {"2026": IL}
+  output:
+    # Ordinary care has no exception. $800 - $600 - $0 = $200.
+    il_tanf_childcare_deduction: 0
+    il_tanf_countable_earned_income_for_grant_calculation: 200
+    il_tanf: 431 # $631 - $200
+
+- name: Drop cents from each worker's earned income deduction
+  period: 2026-10
+  input:
+    people:
+      parent: &worker_401
+        <<: *eligible_worker
+        employment_income: {"2026": 4_812} # $401/month
+      spouse: *worker_401
+      child: *eligible_child
+    spm_units:
+      unit:
+        members: [parent, spouse, child]
+    tax_units:
+      unit:
+        members: [parent, spouse, child]
+    households:
+      unit:
+        members: [parent, spouse, child]
+        state_code: {"2026": IL}
+  output:
+    # Each worker deducts floor($401 x 0.75) = $300.
+    il_tanf_countable_earned_income_for_grant_calculation: 202 # 2 x ($401 - $300)
+    il_tanf_payment_level_for_grant_calculation: 797 # MR #26.25, three members
+    il_tanf: 595 # $797 - $202
