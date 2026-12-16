@@ -1,0 +1,22 @@
+description: Texas applies these resource limits for children under medically needy Medicaid.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  reference:
+    - title: 1 Tex. Admin. Code § 366.843(d), Resources
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-366-843
+    - title: Texas Works Handbook A-1220, Children on TP 32 and TP 56
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1220-limits
+standard:
+  description: Texas limits a child's countable resources to this amount under medically needy Medicaid without a qualifying elderly or disabled relative.
+  values:
+    2014-06-01: 2_000
+  metadata:
+    label: Texas medically needy Medicaid standard resource limit
+with_elderly_or_disabled_relative:
+  description: Texas limits a child's countable resources to this amount under medically needy Medicaid with a qualifying elderly or disabled relative.
+  values:
+    2014-06-01: 3_000
+  metadata:
+    label: Texas medically needy Medicaid resource limit with elderly or disabled relative
