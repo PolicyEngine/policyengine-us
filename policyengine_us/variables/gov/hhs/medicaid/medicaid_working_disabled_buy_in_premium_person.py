@@ -4,17 +4,30 @@ from policyengine_us.model_api import *
 class medicaid_working_disabled_buy_in_premium_person(Variable):
     value_type = float
     entity = Person
-    label = "Medicaid working disabled Buy-In monthly premium per person"
+    label = "Monthly working disabled Buy-In premium paid per person"
     unit = USD
     definition_period = MONTH
+    documentation = (
+        "State premium variables give the quote. Only the selected Buy-In "
+        "route generates a household charge. Report premiums by coverage "
+        "month, including any retroactive months purchased."
+    )
     reference = (
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
-        "https://hfs.illinois.gov/medicalprograms/hbwd/premiums.html",
-        "https://medicaid.ms.gov/medicaid-coverage/who-qualifies-for-coverage/working-disabled/",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
+        "https://medicaid.ms.gov/wp-content/uploads/2025/12/Title-23-Part-105-FCC-Budgeting-Chapters-Effective-12.01.25.pdf#page=12",
     )
 
-    adds = [
-        "ca_wdp_premium",
-        "il_hbwd_premium",
-        "ms_wd_premium",
-    ]
+    def formula(person, period, parameters):
+        quote = add(
+            person,
+            period,
+            ["ca_wdp_premium", "il_hbwd_premium", "ms_wd_premium"],
+        )
+        if not quote.any():
+            return quote
+        category = person("medicaid_category", period.this_year)
+        enrolled = person("medicaid_enrolled", period.this_year)
+        buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
+        purchased = person("takes_up_medicaid_buy_in", period)
+        return where(enrolled & buy_in & purchased, quote, 0)

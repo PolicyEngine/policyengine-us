@@ -24,4 +24,10 @@ class medicaid_enrolled(Variable):
         marketplace_with_advance_payments = person(
             "aca_advance_ptc_paid_on_eligible_estimate", period
         )
-        return takes_up & ~retained_chip & ~marketplace_with_advance_payments
+        months = person("medicaid_coverage_months_if_enrolled", period)
+        return (
+            takes_up
+            & ~retained_chip
+            & ~marketplace_with_advance_payments
+            & (months > 0)
+        )

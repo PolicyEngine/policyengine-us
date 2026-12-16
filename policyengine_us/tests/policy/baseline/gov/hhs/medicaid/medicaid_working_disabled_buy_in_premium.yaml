@@ -11,3 +11,88 @@
         members: [person1, person2]
   output:
     medicaid_working_disabled_buy_in_premium: 420
+
+# 89 Ill. Admin. Code 120.510(b), (k) and (m). Eligibility for an
+# ordinary category or declining coverage precludes a paid Buy-In premium.
+- name: Illinois worker with ordinary Medicaid pays no Buy-In premium.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    weekly_hours_worked: 40
+    hours_worked_last_week: 40
+    employment_income_before_lsr: 18_000
+  output:
+    medicaid_enrolled: true
+    medicaid_working_disabled_buy_in_premium: 0
+
+- name: Declining Illinois Buy-In leaves the quote but no household charge.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    weekly_hours_worked: 40
+    hours_worked_last_week: 40
+    employment_income_before_lsr: 54_000
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: false
+    il_hbwd_premium:
+      2026-01: 94
+    medicaid_working_disabled_buy_in_premium: 0
+    medicaid_premium: 0
+
+# Mississippi Title 23 Part 105, Rule 3.5(G)-(H).
+- name: Declining Mississippi Buy-In leaves the quote but no household charge.
+  period: 2026
+  input:
+    state_code: MS
+    age: 40
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    weekly_hours_worked: 40
+    hours_worked_last_week: 40
+    employment_income_before_lsr: 54_000
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_enrolled: false
+    ms_wd_premium:
+      2026-01: 109
+    medicaid_working_disabled_buy_in_premium: 0
+    medicaid_premium: 0
+
+- name: Illinois worker first eligible in July purchases only August to December.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    employment_income_before_lsr: 54_000
+    il_hbwd_eligible:
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    il_hbwd_premium:
+      2026-07: 94
+      2026-08: 94
+      2026-09: 94
+      2026-10: 94
+      2026-11: 94
+      2026-12: 94
+    takes_up_medicaid_buy_in:
+      2026-07: false
+      2026-08: true
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    is_working_disabled_buy_in_for_medicaid: true
+    medicaid_enrolled: true
+    medicaid_working_disabled_buy_in_premium: 470
+    medicaid: 5_000

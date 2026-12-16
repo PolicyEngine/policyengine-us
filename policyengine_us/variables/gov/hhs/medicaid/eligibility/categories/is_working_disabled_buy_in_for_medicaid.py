@@ -6,10 +6,8 @@ class is_working_disabled_buy_in_for_medicaid(Variable):
     entity = Person
     label = "Working disabled Medicaid Buy-In"
     documentation = (
-        "Whether this person qualifies for Medicaid through a working disabled "
-        "Buy-In pathway. Currently modeled pathways are California's 250% "
-        "Working Disabled Program, Illinois Health Benefits for Workers "
-        "with Disabilities, and Mississippi's Working Disabled program."
+        "Qualifies for a state Buy-In in at least one month of the year, "
+        "before any decision to purchase coverage."
     )
     definition_period = YEAR
     reference = (
@@ -19,7 +17,9 @@ class is_working_disabled_buy_in_for_medicaid(Variable):
     )
 
     def formula(person, period, parameters):
-        ca_wdp_eligible = person("ca_wdp_eligible", period)
-        il_hbwd_eligible = person("il_hbwd_eligible", period.first_month)
-        ms_wd_eligible = person("ms_wd_eligible", period.first_month)
-        return ca_wdp_eligible | il_hbwd_eligible | ms_wd_eligible
+        return np.logical_or.reduce(
+            [
+                person("is_working_disabled_buy_in_for_medicaid_monthly", month)
+                for month in period.get_subperiods(MONTH)
+            ]
+        )
