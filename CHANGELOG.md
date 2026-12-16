@@ -1,3 +1,10 @@
+## [2.232.2] - 2026-12-16
+
+### Fixed
+
+- DC and New Jersey no longer give their SNAP minimum benefit to households with no federal SNAP benefit.
+
+
 ## [2.232.1] - 2026-12-16
 
 ### Changed
