@@ -1,0 +1,1 @@
+Added CMS's published 2027 Medicare Part A deductible and premiums, Part B premium, and Part B and Part D income-related monthly adjustment amounts and income brackets, which replace the projected values.
