@@ -1,3 +1,10 @@
+## [2.233.1] - 2026-12-16
+
+### Fixed
+
+- Corrected the DC Child Care Subsidy Program's copayment for a first child in part-time care at 351–360% of the poverty guideline to $7.30 a day.
+
+
 ## [2.233.0] - 2026-12-16
 
 ### Added
