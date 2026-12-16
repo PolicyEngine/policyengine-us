@@ -1,4 +1,32 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_age import (
+    age_in_tafi_month,
+)
+from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_caretaker_status import (
+    has_tafi_caretaker,
+)
+
+
+def _meets_other_requirements(spm_unit, period):
+    # Immigration eligibility uses the federal baseline (archived IDAPA 16.03.08.131).
+    immigration_eligible = (
+        add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+    )
+    resources_eligible = spm_unit("id_tafi_resources_eligible", period)
+    income_eligible = spm_unit("id_tafi_grant_standard", period) > 0
+    return immigration_eligible & resources_eligible & income_eligible
+
+
+def _dependent_child(spm_unit, period, age_limit):
+    age = age_in_tafi_month(spm_unit.members, period)
+    caretaker = has_tafi_caretaker(spm_unit.members, period, age, age_limit)
+    return (age >= 0) & (age < age_limit) & caretaker
+
+
+def _pregnant_and_medically_unable_to_work(spm_unit, period):
+    pregnant = spm_unit.members("is_pregnant", period.this_year)
+    medically_unable = spm_unit.members("id_tafi_medically_unable_to_work", period)
+    return pregnant & medically_unable
 
 
 class id_tafi_eligible(Variable):
@@ -7,31 +35,48 @@ class id_tafi_eligible(Variable):
     label = "Idaho TAFI eligible"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.08.100",
-        "https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.08.254",
+        # 2021 archive §§ 010, 125, 127, PDF pages 6 and 10
+        "https://adminrules.idaho.gov/rules/2021%20Archive/16/160308.pdf#page=6",
+        # 2025 archive §§ 010, 125, 127, 131, PDF pages 6 and 10–11
+        "https://adminrules.idaho.gov/rules/2025%20Archive/16/160308.pdf#page=6",
+        # Current §§ 100–101
+        "https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=3",
     )
     defined_for = StateCode.ID
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.id.tafi
-        # Demographic eligibility - use federal baseline (IDAPA 16.03.08.125)
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        return demographic_eligible & _meets_other_requirements(spm_unit, period)
 
-        # Immigration eligibility - use federal baseline (IDAPA 16.03.08.131)
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+    def formula_2021_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.id.tafi.eligibility
+        child = _dependent_child(spm_unit, period, p.dependent_child_age_limit)
+        person = spm_unit.members
+        married = (person.marital_unit.nb_persons() == 2) | person(
+            "id_tafi_child_has_married", period
+        )
+        receives_ssi = spm_unit.members("ssi", period) > 0
+        qualifying_child = child & ~married & ~receives_ssi
+
+        months_until_due = spm_unit.members("id_tafi_months_until_due", period)
+        has_other_children = spm_unit.members("is_parent", period.this_year)
+        qualifying_pregnancy = (
+            _pregnant_and_medically_unable_to_work(spm_unit, period)
+            & (months_until_due >= 0)
+            & (months_until_due <= p.pregnancy_months_before_due)
+            & ~has_other_children
+        )
+        return spm_unit.any(qualifying_child | qualifying_pregnancy) & (
+            _meets_other_requirements(spm_unit, period)
         )
 
-        # Resources eligibility (IDAPA 16.03.08.200)
-        resources_eligible = spm_unit("id_tafi_resources_eligible", period)
-
-        # Income eligibility - grant calculation must result in positive amount
-        grant_standard = spm_unit("id_tafi_grant_standard", period)
-        income_eligible = grant_standard > 0
-
-        return (
-            demographic_eligible
-            & immigration_eligible
-            & resources_eligible
-            & income_eligible
+    def formula_2026_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.id.tafi.eligibility
+        child = _dependent_child(spm_unit, period, p.dependent_child_age_limit)
+        pregnancy_month = spm_unit.members("current_pregnancy_month", period)
+        qualifying_pregnancy = _pregnant_and_medically_unable_to_work(
+            spm_unit, period
+        ) & (pregnancy_month >= p.third_trimester_start_month)
+        return spm_unit.any(child | qualifying_pregnancy) & _meets_other_requirements(
+            spm_unit, period
         )
