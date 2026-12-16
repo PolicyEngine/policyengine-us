@@ -50,3 +50,28 @@
     medicare_quarters_of_coverage: 20
   output:
     is_premium_free_part_a: true
+
+# 42 U.S.C. 426(h) drops the 24 months for a person with ALS.
+- name: Case 6, ALS with three months of disability benefits and no quarters of coverage is premium-free.
+  period: 2026
+  input:
+    age: 50
+    social_security_disability: 18_000
+    months_receiving_social_security_disability: 3
+    has_als: true
+    medicare_quarters_of_coverage: 0
+  output:
+    is_medicare_eligible: true
+    is_premium_free_part_a: true
+
+# 42 CFR 406.5(a)(3) lists end-stage renal disease under hospital insurance
+# without premiums.
+- name: Case 7, end-stage renal disease entitlement with no quarters of coverage is premium-free.
+  period: 2026
+  input:
+    age: 45
+    meets_medicare_esrd_entitlement: true
+    medicare_quarters_of_coverage: 0
+  output:
+    is_medicare_eligible: true
+    is_premium_free_part_a: true

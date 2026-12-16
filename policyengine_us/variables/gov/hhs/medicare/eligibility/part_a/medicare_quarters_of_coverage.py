@@ -8,7 +8,8 @@ class medicare_quarters_of_coverage(Variable):
     documentation = (
         "Number of quarters of Social Security-covered employment. "
         "40 quarters required for premium-free Part A, except on the "
-        "disability route (42 U.S.C. 426(b)). Defaults to 40 "
+        "disability (42 U.S.C. 426(b)) and end-stage renal disease (42 U.S.C. "
+        "426-1) routes. Defaults to 40 "
         "because survey microdata does not observe work-history quarters "
         "and about 99% of beneficiaries qualify for premium-free Part A; "
         "without this default, microsimulation would charge every enrollee "

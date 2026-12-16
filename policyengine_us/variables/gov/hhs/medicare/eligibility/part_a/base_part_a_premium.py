@@ -9,8 +9,9 @@ class base_part_a_premium(Variable):
     documentation = (
         "Annual Medicare Part A premium. Most people (99%) qualify for "
         "premium-free Part A, with 40+ quarters of Medicare-covered employment "
-        "or on the disability route. Others with 30-39 quarters pay a reduced "
-        "premium, and those with fewer than 30 quarters pay the full premium."
+        "or on the disability or end-stage renal disease route. Others with "
+        "30-39 quarters pay a reduced premium, and those with fewer than 30 "
+        "quarters pay the full premium."
     )
     definition_period = YEAR
     reference = "https://www.cms.gov/newsroom/fact-sheets/2025-medicare-parts-b-premiums-and-deductibles"
