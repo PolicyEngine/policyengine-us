@@ -1,7 +1,6 @@
-# Upload main's newest tested version to PyPI if push.yaml skipped it or the
-# upload failed. push.yaml spaces uploads out (.github/release_cadence.py), so
-# the last merge before a quiet period can wait. This re-runs that release's
-# Publish job. To publish without waiting, choose "Run workflow" on main.
+# Upload main's newest tested version to PyPI about every six hours
+# (.github/release_cadence.py). To upload it without waiting, choose
+# "Run workflow" on main.
 name: Publish latest version
 on:
   schedule:
@@ -22,8 +21,8 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - name: Re-run the newest release that PyPI doesn't have
+      - name: Re-run the newest tested release's Publish job if it's due
         env:
           GH_TOKEN: ${{ github.token }}
           WHEN: ${{ github.event_name == 'workflow_dispatch' && '--now' || '--if-due' }}
-        run: python .github/release_cadence.py catch-up "$WHEN"
+        run: python .github/release_cadence.py "$WHEN"

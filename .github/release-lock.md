@@ -116,19 +116,18 @@ not a general dependency update command.
 
 ## Publishing to PyPI
 
-PyPI limits the project's total storage, and each version adds about 28 MB. A
-release run on main runs every test, then uploads its version only when PyPI's
-newest version is at least six hours old (`.github/release_cadence.py`). The next
-upload includes the changes that skipped versions made, so a version in
-`CHANGELOG.md` might not be on PyPI. Pin a version that PyPI lists.
+PyPI limits the project's total storage, and each version adds about 28 MB. So a
+release on main runs every test, but its `Publish` job doesn't upload. The
+"Publish latest version" workflow runs every two hours and, about every six hours,
+re-runs the newest tested release's `Publish` job, which then uploads
+(`.github/release_cadence.py`). Each upload includes the changes that skipped
+versions made, so a version in `CHANGELOG.md` might not be on PyPI. Pin a version
+that PyPI lists.
 
 - **To publish now:** open Actions, choose "Publish latest version" and run it on
-  main. It publishes the newest version whose tests have passed.
-- **After a quiet period:** the same workflow runs every two hours and publishes
-  that version once it's due.
-- **After a failed upload:** re-run the failed job, or leave it for the next
-  two-hourly run. If only one of the two files arrived, either adds the other.
-
-A release uploads without waiting when its job can't read PyPI's version list.
+  main. It publishes the newest version whose tests have passed. Re-running a
+  `Publish` job yourself doesn't upload.
+- **After a failed upload:** the next two-hourly run tries again. If only one of
+  the two files arrived, it doesn't wait for the six hours.
 
 Maintenance branches keep their own workflow and aren't spaced out.

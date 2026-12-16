@@ -1,13 +1,14 @@
-"""Space out PyPI uploads without changing what a release tests.
+"""Upload main's newest tested version to PyPI about every six hours.
 
-PyPI limits the project's total storage, and every version adds about 28 MB.
-After the tests pass, push.yaml's Publish job uploads its version only when
-PyPI's newest version is at least MINIMUM_HOURS old. The next upload includes
-every change that the skipped versions made.
+PyPI limits the project's total storage, and every version adds about 28 MB. So
+a release runs its tests, but its Publish job in push.yaml leaves the upload to
+this script. publish-latest.yaml runs it every two hours. When an upload is due,
+it re-runs the newest tested release's Publish job, and that run uploads. PyPI
+accepts uploads only from push.yaml, so this script can't upload by itself.
+Each upload includes every change that the skipped versions made.
 
-    python .github/release_cadence.py            # decide in the Publish job
-    python .github/release_cadence.py catch-up   # re-run a skipped Publish job
-    python .github/release_cadence.py catch-up --now
+    python .github/release_cadence.py         # upload if it's due
+    python .github/release_cadence.py --now   # upload without waiting
 """
 
 from datetime import datetime, timedelta, timezone
@@ -20,18 +21,15 @@ from urllib.request import urlopen
 
 
 PYPI = "https://pypi.org/pypi/policyengine-us/json"
-MINIMUM_HOURS = 6
+# The third two-hourly run after an upload starts just under six hours later.
+SPACING = timedelta(hours=5)
 RELEASE_TITLE = "Update PolicyEngine US"
-# Who re-runs a Publish job when publish-latest.yaml asks for it.
-CATCH_UP_ACTOR = "github-actions[bot]"
+# Publish uploads only when this account, the workflow's own token, re-runs it.
+UPLOADER = "github-actions[bot]"
 
 
 def parse(version):
     return tuple(int(part) for part in version.split("."))
-
-
-def version_in(pyproject):
-    return parse(tomllib.loads(pyproject)["project"]["version"])
 
 
 def read_releases():
@@ -52,31 +50,8 @@ def newest(releases):
     return max(uploaded.items(), default=((), []))
 
 
-def is_due(files, now):
-    times = [datetime.fromisoformat(file["upload_time_iso_8601"]) for file in files]
-    return not times or now - min(times) >= timedelta(hours=MINIMUM_HOURS)
-
-
-def decide(version, catching_up, read=read_releases, now=None):
-    """Say whether the Publish job uploads ``version``, and why."""
-    try:
-        published, files = newest(read())
-        due = is_due(files, now or datetime.now(timezone.utc))
-    except Exception as error:
-        return True, f"PyPI's version list is unreadable ({error!r}), so publish."
-    if version < published:
-        return False, "PyPI already has a newer version, which includes this one."
-    if version == published:
-        return True, "PyPI has this version. Upload any file that is missing."
-    if catching_up:
-        return True, '"Publish latest version" asked for this upload.'
-    if due:
-        return True, f"PyPI's newest version is at least {MINIMUM_HOURS} hours old."
-    return False, (
-        f"PyPI's newest version is under {MINIMUM_HOURS} hours old. A later upload "
-        "will include this one's changes. To publish now, run the "
-        '"Publish latest version" workflow.'
-    )
+def age(files, now):
+    return now - min(datetime.fromisoformat(f["upload_time_iso_8601"]) for f in files)
 
 
 def gh(*arguments):
@@ -88,64 +63,54 @@ def gh(*arguments):
 def newest_tested_release(repository):
     """Return main's newest release run that reached Publish, and that job.
 
-    Publish starts only after every test it needs passes, so a release that is
-    still testing has no Publish job, and one that failed a test skipped it.
+    Publish starts only after every test it needs passes. A release that is still
+    testing has no Publish job yet, and one that failed a test skipped it.
     """
-    runs = json.loads(
-        gh(
-            f"repos/{repository}/actions/workflows/push.yaml/runs"
-            "?branch=main&per_page=100"
-        )
-    )["workflow_runs"]
+    path = f"repos/{repository}/actions/workflows/push.yaml/runs"
+    runs = json.loads(gh(f"{path}?branch=main&per_page=100"))["workflow_runs"]
     for run in runs:
         if run["display_title"] != RELEASE_TITLE:
             continue
-        jobs = json.loads(
-            gh(f"repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100")
-        )["jobs"]
-        for job in jobs:
-            if job["name"] == "Publish" and (
-                job["conclusion"] not in ("skipped", "cancelled")
-            ):
-                return run, job
+        path = f"repos/{repository}/actions/runs/{run['id']}/jobs?per_page=100"
+        for page in json.loads(gh("--paginate", "--slurp", path)):
+            for job in page["jobs"]:
+                if job["name"] == "Publish" and (
+                    job["conclusion"] not in ("skipped", "cancelled")
+                ):
+                    return run, job
     sys.exit("None of main's last 100 runs is a tested release.")
 
 
-def catch_up(repository, immediately):
-    run, job = newest_tested_release(repository)
-    if run["status"] != "completed":
-        return f"The newest tested release is still running: {run['html_url']}"
-    version = version_in(
-        gh(
-            "-H",
-            "Accept: application/vnd.github.raw+json",
-            f"repos/{repository}/contents/pyproject.toml?ref={run['head_sha']}",
-        )
+def version_at(repository, commit):
+    pyproject = gh(
+        "-H",
+        "Accept: application/vnd.github.raw+json",
+        f"repos/{repository}/contents/pyproject.toml?ref={commit}",
     )
-    name = ".".join(map(str, version))
+    return tomllib.loads(pyproject)["project"]["version"]
+
+
+def publish_latest(repository, immediately):
+    run, job = newest_tested_release(repository)
+    version = version_at(repository, run["head_sha"])
     published, files = newest(read_releases())
     complete = {"bdist_wheel", "sdist"} <= {file["packagetype"] for file in files}
-    if version < published or (version == published and complete):
-        return f"PyPI already has {name} or a newer version."
-    now = datetime.now(timezone.utc)
-    if version > published and not immediately and not is_due(files, now):
-        return f"{name} is ready but not due yet."
+    if parse(version) < published or (parse(version) == published and complete):
+        return f"PyPI already has {version} or a newer version."
+    # A version that lacks one of its files doesn't hold up the next upload.
+    if complete and not immediately:
+        if age(files, datetime.now(timezone.utc)) < SPACING:
+            return f"{version} is tested but not due yet."
+    if run["status"] != "completed":
+        message = f"{version} is still running: {run['html_url']}"
+        if immediately:
+            sys.exit(f"{message}\nRun this again when it finishes.")
+        return message
+    if run["triggering_actor"]["login"] == UPLOADER and job["conclusion"] == "success":
+        sys.exit(f"{version} was published but isn't on PyPI: {run['html_url']}")
     gh("--method", "POST", f"repos/{repository}/actions/jobs/{job['id']}/rerun")
-    return f"Publishing {name}: {run['html_url']}"
-
-
-def main(arguments):
-    if arguments[:1] == ["catch-up"]:
-        print(catch_up(os.environ["GITHUB_REPOSITORY"], "--now" in arguments))
-        return
-    with open("pyproject.toml") as file:
-        version = version_in(file.read())
-    catching_up = os.environ["GITHUB_TRIGGERING_ACTOR"] == CATCH_UP_ACTOR
-    publish, reason = decide(version, catching_up)
-    print(f"::notice::{reason}")
-    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-        print(f"publish={str(publish).lower()}", file=output)
+    return f"Publishing {version}: {run['html_url']}"
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    print(publish_latest(os.environ["GITHUB_REPOSITORY"], "--now" in sys.argv[1:]))
