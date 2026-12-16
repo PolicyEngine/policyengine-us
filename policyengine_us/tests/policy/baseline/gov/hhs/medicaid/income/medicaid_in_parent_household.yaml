@@ -1,0 +1,52 @@
+- name: Case 1, Florida respects a named absent parent and never counts a student as their own parent.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 101
+        age: 20
+        own_children_in_household: 2
+        is_tax_unit_dependent: false
+      person2:
+        person_id: 102
+        age: 2
+        parent_1_id: 101
+      person3:
+        person_id: 103
+        age: 20
+        parent_1_id: 999
+        is_tax_unit_dependent: false
+    families:
+      family:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: FL
+  output:
+    medicaid_in_parent_household: [false, true, false]
+
+- name: A married Florida student living with a spouse and their baby has no parent at home.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_tax_unit_head: true
+        is_full_time_student: true
+        own_children_in_household: 1
+        employment_income: 12_000
+      spouse: {age: 22, is_tax_unit_spouse: true, own_children_in_household: 1}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    households:
+      home: {members: [student, spouse, baby], state_code: FL}
+    marital_units:
+      pair: {members: [student, spouse]}
+      child: {members: [baby]}
+    tax_units:
+      unit: {members: [student, spouse, baby], filing_status: JOINT, tax_unit_is_filer: false}
+    families:
+      fam: {members: [student, spouse, baby]}
+  output:
+    medicaid_in_parent_household: [false, false, true]
+    medicaid_household_income_member: [12_000, 0, 0]
