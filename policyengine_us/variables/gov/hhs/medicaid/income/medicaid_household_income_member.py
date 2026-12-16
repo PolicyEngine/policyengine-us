@@ -16,8 +16,13 @@ class medicaid_household_income_member(Variable):
     reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)"
 
     def formula(person, period, parameters):
-        excluded = person("medicaid_non_filer_child_age_eligible", period) & ~person(
-            "medicaid_person_is_required_to_file", period
+        # Florida ESS 2230.0403 keeps the earnings of a student outside
+        # a parent’s household even when no tax return is required.
+        in_florida = person.household("state_code", period) == StateCode.FL
+        excluded = (
+            person("medicaid_non_filer_child_age_eligible", period)
+            & ~person("medicaid_person_is_required_to_file", period)
+            & (~in_florida | person("medicaid_in_parent_household", period))
         )
 
         return where(excluded, 0, person("medicaid_magi_person", period))

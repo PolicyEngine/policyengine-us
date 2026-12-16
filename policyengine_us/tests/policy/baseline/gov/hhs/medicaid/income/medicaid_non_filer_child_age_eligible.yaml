@@ -1,0 +1,45 @@
+# Under 42 CFR 435.603(f)(3)(iv), Florida elected the higher full-time
+# student limit and North Dakota retained age 19.
+# https://ahca.myflorida.com/content/download/7827/file/S10_MAGI-Based_Income_Methodology_Approved.pdf#page=2
+# https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/ND-13-0019-MM.pdf#page=6
+- name: Case 1, Florida extends the non-filer child age test only to full-time students under 21.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 18
+        is_full_time_student: false
+      person2:
+        age: 19
+        is_full_time_student: false
+      person3:
+        age: 19
+        is_full_time_student: true
+      person4:
+        age: 20
+        is_full_time_student: true
+      person5:
+        age: 21
+        is_full_time_student: true
+      person6:
+        age: 20
+        is_full_time_student: true
+    households:
+      household1:
+        members: [person1, person2, person3, person4, person5]
+        state_code: FL
+      household2:
+        members: [person6]
+        state_code: ND
+  output:
+    medicaid_non_filer_child_age_eligible: [true, false, true, true, false, false]
+
+- name: Case 2, the national student option still enables the higher age limit outside Florida.
+  period: 2026
+  input:
+    gov.hhs.medicaid.household.uses_full_time_student_under_21_rule: true
+    state_code: ND
+    age: 20
+    is_full_time_student: true
+  output:
+    medicaid_non_filer_child_age_eligible: true

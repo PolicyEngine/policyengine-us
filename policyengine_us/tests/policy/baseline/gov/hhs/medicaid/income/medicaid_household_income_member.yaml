@@ -1,0 +1,88 @@
+# Florida DCF ESS Manual 2230.0403. The student's income falls below the
+# filing threshold. A student living with a parent excludes those wages.
+# An independent student keeps the same wages in their own budget.
+# PDF pages 34-35
+# https://ffic.myflfamilies.com/manual/2200.pdf#page=34
+- name: Case 1, Florida counts a non-filing parent's income for a full-time student living at home.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 101
+        age: 48
+        employment_income: 14_000
+      person2:
+        person_id: 102
+        parent_1_id: 101
+        age: 20
+        is_full_time_student: true
+        employment_income: 4_000
+      person3:
+        person_id: 103
+        age: 20
+        is_full_time_student: true
+        employment_income: 4_000
+    families:
+      family1:
+        members: [person1, person2]
+      family2:
+        members: [person3]
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        tax_unit_is_filer: false
+      tax_unit2:
+        members: [person2]
+        tax_unit_is_filer: false
+      tax_unit3:
+        members: [person3]
+        tax_unit_is_filer: false
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+      marital_unit3:
+        members: [person3]
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: FL
+      household2:
+        members: [person3]
+        state_code: FL
+  output:
+    medicaid_uses_non_filer_rules: [true, true, true]
+    medicaid_household_size: [2, 2, 1]
+    medicaid_household_income_member: [14_000, 0, 4_000]
+    medicaid_household_income: [14_000, 14_000, 4_000]
+
+- name: Case 2, a Florida family with no parent links excludes only the student's below-threshold wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 48
+        own_children_in_household: 2
+        medicaid_magi_person: 14_000
+        medicaid_person_is_required_to_file: false
+      person2:
+        age: 20
+        is_full_time_student: true
+        medicaid_magi_person: 4_000
+        medicaid_person_is_required_to_file: false
+      person3:
+        age: 20
+        is_full_time_student: true
+        medicaid_magi_person: 25_000
+        medicaid_person_is_required_to_file: true
+    families:
+      family:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: FL
+  output:
+    medicaid_household_income_member: [14_000, 0, 25_000]

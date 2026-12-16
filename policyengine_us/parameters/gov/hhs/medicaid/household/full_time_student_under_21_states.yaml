@@ -1,0 +1,18 @@
+description: PolicyEngine models these state elections to count full-time students under age 21 as children under Medicaid household rules.
+# The nationwide switch remains available for reforms. Other states keep
+# the age-19 default pending verification of their state plan elections.
+values:
+  0000-01-01: []
+  2014-01-01:
+    - FL
+metadata:
+  unit: list
+  period: year
+  label: Medicaid MAGI states using the higher full-time student age limit
+  reference:
+    - title: 42 CFR 435.603(f)(3)(iv)(B)
+      href: https://www.law.cornell.edu/cfr/text/42/435.603#f_3_iv_B
+    - title: Florida Medicaid state plan FL-13-0017-MM3, S10-2
+      href: https://ahca.myflorida.com/content/download/7827/file/S10_MAGI-Based_Income_Methodology_Approved.pdf#page=2
+    - title: Florida Administrative Code Rule 65A-1.705(2)(b)-(c)
+      href: https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-705

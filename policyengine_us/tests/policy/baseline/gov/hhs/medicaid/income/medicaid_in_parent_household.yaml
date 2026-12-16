@@ -1,0 +1,27 @@
+- name: Case 1, Florida respects a named absent parent and never counts a student as their own parent.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 101
+        age: 20
+        own_children_in_household: 2
+        is_tax_unit_dependent: false
+      person2:
+        person_id: 102
+        age: 2
+        parent_1_id: 101
+      person3:
+        person_id: 103
+        age: 20
+        parent_1_id: 999
+        is_tax_unit_dependent: false
+    families:
+      family:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: FL
+  output:
+    medicaid_in_parent_household: [false, true, false]
