@@ -362,3 +362,12 @@
   output:
     medicaid_family_medically_needy_income_limit:
       2026-07: 5410
+
+- name: North Dakota rounds up the two-person monthly standard on either side of April.
+  period: 2026
+  input:
+    state_code: ND
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-03: 2, 2026-04: 2}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-03: 1_587, 2026-04: 1_623}

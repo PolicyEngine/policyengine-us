@@ -2,6 +2,8 @@ description: Washington uses these financial rules for family medically needy Me
 metadata:
   label: Washington family Medicaid spenddown
   reference:
+  - title: 'WAC 388-450-0170, household earned income'
+    href: https://app.leg.wa.gov/WAC/default.aspx?cite=388-450-0170
   - title: Washington WAC 182-519 and 182-509, Apple Health spenddown
     href: https://www.law.cornell.edu/regulations/washington/WAC-182-519-0050
   - title: Washington WAC 182-519 and 182-509, Apple Health spenddown

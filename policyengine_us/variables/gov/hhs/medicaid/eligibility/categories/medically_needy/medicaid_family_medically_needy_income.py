@@ -27,7 +27,19 @@ class medicaid_family_medically_needy_income(Variable):
         year = period.this_year
         state = person.household("state_code_str", year)
         magi = np.isin(state, ["DC", "IL", "KY", "LA", "ME", "VT", "WI"])
-        earned = max_(person("ssi_earned_income", period), 0)
+        # Active Schedule F and K-1 earnings are separate from self-employment income.
+        earned = max_(
+            add(
+                person,
+                period,
+                [
+                    "ssi_earned_income",
+                    "farm_operations_income",
+                    "partnership_self_employment_net_earnings",
+                ],
+            ),
+            0,
+        )
         other = max_(person("ssi_gross_unearned_income", period), 0)
         support = max_(person("child_support_received", period), 0)
         size = person("medicaid_family_medically_needy_budget_size", period)
@@ -48,9 +60,47 @@ class medicaid_family_medically_needy_income(Variable):
             period
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
         child = age < groups.child.age_limit[state]
-        exclude_child = child & np.isin(state, ["KS", "NE"])
+        family = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.medically_needy.family
+        student = (
+            person("is_full_time_student", year)
+            | person("is_part_time_college_student", year)
+            | person("is_in_secondary_school", year)
+        )
+        # As in the Medicaid child test, secondary enrollment at 18
+        # proxies expected graduation before 19.
+        mn = family.MN
+        school_age = (age < mn.student_age) | (
+            (age < mn.student_age + 1) & person("is_in_secondary_school", year)
+        )
+        exempt_student = (
+            ((state == "VA") & (age < family.VA.student_age))
+            | (
+                (state == "TN")
+                & child
+                & ~person("tn_medicaid_family_student_works_full_time", period)
+            )
+            | (
+                (state == "MN")
+                & school_age
+                & (person("weekly_hours_worked", year) < mn.student_hours)
+            )
+        )
+        exclude_child = (
+            ((state == "KS") & (age < family.KS.earned_exempt_age))
+            | ((state == "NE") & child)
+            | (student & exempt_student)
+        )
         wages = where(exclude_child, 0, max_(earned - work, 0) * (1 - rate))
         values = family_total(person, period, parameters, wages + other)
+        if (state == "WA").any():
+            # WAC 182-509-0001 applies the work allowance once per household.
+            gross = family_total(person, period, parameters, earned)
+            unearned = family_total(person, period, parameters, other)
+            values = where(
+                state == "WA", max_(gross - work, 0) * (1 - rate) + unearned, values
+            )
         if (state == "MN").any():
             p = parameters(
                 period
@@ -63,7 +113,10 @@ class medicaid_family_medically_needy_income(Variable):
                     p.pregnancy_exclusion, np.asarray(n), p.work_increment
                 )
                 net = family_total(
-                    person, period, parameters, max_(earned - deduction, 0) + other
+                    person,
+                    period,
+                    parameters,
+                    where(exclude_child, 0, max_(earned - deduction, 0)) + other,
                 )
                 values = where(special & (size == n), net, values)
         received = family_total(person, period, parameters, support)

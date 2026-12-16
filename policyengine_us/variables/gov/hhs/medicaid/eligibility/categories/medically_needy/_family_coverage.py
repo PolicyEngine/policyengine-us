@@ -39,6 +39,31 @@ def spenddown_budgets(person, period, parameters):
             for m in months
         ]
     )
+    bills = np.stack(
+        [
+            np.maximum(person("medicaid_family_medically_needy_expenses", month), 0)
+            for month in months
+        ]
+    ).astype(float)
+    if (state == "AR").any():
+        # O-165 and O-740 exclude months before categorical eligibility
+        # begins from a retroactive quarter, including the August 2026 change.
+        for i, month in enumerate(months):
+            groups = parameters(
+                month
+            ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
+            covered = (
+                (person("monthly_age", month) < groups.child.age_limit.AR)
+                | person("is_medically_needy_caretaker_for_medicaid", period)
+                | person("is_pregnant", period)
+            )
+            omit = (
+                (state == "AR")
+                & ~covered
+                & person("medicaid_family_medically_needy_retroactive", month)
+            )
+            net[i] = np.where(omit, 0, net[i])
+            bills[i] = np.where(omit, 0, bills[i])
     due = np.zeros(person.count)
     paid = np.zeros(person.count)
     pay_in = np.isin(state, ["KS", "MT", "UT", "WA"]) | ((state == "MN") & ~elect)
@@ -50,9 +75,15 @@ def spenddown_budgets(person, period, parameters):
                 for j in range(int(length.max()))
             )
             due = np.where(start, np.maximum(np.round(projected, 2), 0), due)
-        bills = np.maximum(person("medicaid_family_medically_needy_expenses", month), 0)
+        # Iowa eligibility begins on the first day of the met certification
+        # period even when the last bill is incurred in its second month.
+        iowa = state == "IA"
+        current = np.where(iowa, 0, bills[i])
+        if (start & iowa).any():
+            term = int(length[iowa][0])
+            current = np.where(start & iowa, bills[i : i + term].sum(axis=0), current)
         cash = np.maximum(person("medicaid_family_medically_needy_pay_in", month), 0)
-        paid = np.where(start, 0, paid) + bills + np.where(pay_in, cash, 0)
+        paid = np.where(start, 0, paid) + current + np.where(pay_in, cash, 0)
         yield active & (i + 1 >= first), due, np.round(paid, 2)
 
 

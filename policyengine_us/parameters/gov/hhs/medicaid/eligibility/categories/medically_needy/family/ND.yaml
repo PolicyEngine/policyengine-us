@@ -2,7 +2,7 @@ description: North Dakota uses these financial rules for family medically needy 
 metadata:
   label: North Dakota family Medicaid spenddown
   reference:
-  - title: North Dakota Medicaid manuals 510-05 and state plan ND-23-0034
+  - title: 'North Dakota Medicaid Release 26.3 #page 2-4'
     href: https://www.nd.gov/dhs/policymanuals/51003/Content/ML/2026/Medicaid%20Release%2026.3%20Effective%204.1.2026.pdf#page=2
   - title: North Dakota Medicaid manuals 510-05 and state plan ND-23-0034
     href: https://www.medicaid.gov/medicaid/spa/downloads/ND-23-0034.pdf#page=9
@@ -55,3 +55,11 @@ support_exclusion:
     label: North Dakota family Medicaid spenddown support exclusion
   values:
     2026-01-01: 50
+
+table_size:
+  description: North Dakota applies its separate additional-person increment above this size.
+  metadata:
+    unit: person
+    label: ND table size
+  values:
+    2026-01-01: 10
