@@ -2928,6 +2928,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:able-account-program-scope
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the ABLE subtraction cover contributions to any ABLE account or only to accounts in Connecticut's ABLE program?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts "Contributions to an ABLE account established pursuant to sections 3-39k to
+      3-39q, inclusive", which set up Connecticut''s own ABLE program.'
+    other: 'The 2026 CT-1040 instructions allow the lesser of "the amount of contributions to all ABLE accounts during the
+      taxable year" or the cap, and name no program.'
+  example: A single filer who contributes $3,000 to another state's ABLE program in 2026 subtracts $0 under the statute
+    or $3,000 under the instructions.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/subtractions/ct_able_contribution_subtraction.py
+    prs: []
+  state: unreviewed
+  note: The able_contributions input does not record which program holds the account, so the model subtracts every
+    contribution it holds and assumes the account is in Connecticut's program. Only the 2026 instructions were checked.
 - id: us-ct:able-surviving-spouse-cap
   program: income-tax
   years:
@@ -2997,6 +3025,35 @@ candidates:
     The 2026 instructions (Schedule 1 Line 48) keep the $10,000 cap for a qualifying surviving spouse, while Conn. Gen.
     Stat. 12-701a is unchanged in the 2026 Supplement (https://www.cga.ct.gov/2026/sup/chap_229.htm does not include
     section 12-701a).
+- id: us-ct:family-child-care-home-credit-per-home
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does an owner of more than one licensed family child care home receive $500 for each home or $500 in all?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-704j(a), added by Public Act 25-168, § 372
+    url: https://www.cga.ct.gov/2026/sup/chap_229.htm#sec_12-704j
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Line 20e, PDF page 4
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=4
+  readings:
+    statute: 'Section 12-704j(a) allows a credit "for a taxpayer who owns a family child care home ... in the amount of
+      five hundred dollars per family child care home".'
+    other: 'The 2026 CT-1040 instructions say "Enter $500 if you are an owner of a licensed family child care home", with
+      no amount for an owner of several homes.'
+  example: An owner of two licensed family child care homes in 2026 gets $1,000 under the statute or $500 under the
+    instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/credits/family_child_care_home/ct_family_child_care_home_credit.py
+    - policyengine_us/parameters/gov/states/ct/tax/income/credits/family_child_care_home/amount.yaml
+    prs: []
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule; the instructions may simply not address owners of
+    several homes. Only the 2026 instructions were checked.
 - id: us-ct:liheap-income-floor-vs-smi-limit
   program: liheap
   years:

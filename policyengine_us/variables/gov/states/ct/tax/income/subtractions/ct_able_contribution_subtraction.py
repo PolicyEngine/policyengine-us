@@ -7,6 +7,12 @@ class ct_able_contribution_subtraction(Variable):
     label = "Connecticut ABLE account contribution subtraction"
     unit = USD
     definition_period = YEAR
+    documentation = (
+        "Clause (xxxiv) covers contributions to accounts in Connecticut's ABLE "
+        "program (Conn. Gen. Stat. 3-39k to 3-39q). The able_contributions "
+        "input does not record the program, so the model assumes every "
+        "contribution went to a Connecticut account."
+    )
     reference = (
         # Sec. 12-701(a)(20)(B)(xxxiv)
         "https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701",
