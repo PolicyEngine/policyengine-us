@@ -1,4 +1,4 @@
-description: California levies this additional mental health services tax.
+description: California levies this additional tax on high taxable income. It is called the Behavioral Health Services Tax from 2025 and the Mental Health Services Tax in earlier years.
 brackets:
   - threshold:
       0000-01-01: 0
@@ -10,17 +10,21 @@ brackets:
       2005-01-01: 0.01
 
 metadata:
-  threshold_unit: currency_USD
+  threshold_unit: currency-USD
   rate_unit: /1
   threshold_period: year
   type: marginal_rate
-  label: California mental health services tax
-  reference: 
+  label: California Behavioral Health Services Tax
+  reference:
     - title: 2021 Form 540 California Resident Income Tax Return
       href: https://www.ftb.ca.gov/forms/2021/2021-540.pdf
     - title: 2022 Form 540 California Resident Income Tax Return
       href: https://www.ftb.ca.gov/forms/2022/2022-540.pdf
     - title: 2025 Form 540 California Resident Income Tax Return
-      href: https://www.ftb.ca.gov/forms/2025/2025-540.pdf
+      href: https://www.ftb.ca.gov/forms/2025/2025-540.pdf#page=3
+    - title: 2025 California Form 540 booklet, What's New, page 5
+      href: https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf#page=5
+    - title: 2026 California Form 540-ES instructions, section D
+      href: https://www.ftb.ca.gov/forms/2026/2026-540-es-instructions.pdf#page=2
     - title: California Revenue and Taxation Code | Division 2 | Part 10 | Chapter 2 | §17043
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17043.
