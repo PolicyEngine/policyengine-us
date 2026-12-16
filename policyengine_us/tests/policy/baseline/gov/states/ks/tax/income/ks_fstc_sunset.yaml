@@ -74,7 +74,7 @@
     # 1 person * $125 = $125
     ks_fstc_potential: 125
 
-- name: FSTC 2024 - family with children still gets credit (final year)
+- name: FSTC 2024 - family with children qualifies for $375 before the tax limit (final year)
   period: 2024
   input:
     people:
@@ -102,7 +102,7 @@
     # 3 persons * $125 = $375
     ks_fstc_potential: 375
 
-- name: FSTC comparison 2024 vs 2025 - same eligible household
+- name: FSTC 2024 - filer and child give two exemptions, $250 before the tax limit
   period: 2024
   input:
     people:
