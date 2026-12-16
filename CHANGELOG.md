@@ -1,3 +1,10 @@
+## [2.233.7] - 2026-12-16
+
+### Fixed
+
+- Tested a person against the Medicare Savings Program couple resource limit only when they are married, not whenever their SPM unit holds a married couple.
+
+
 ## [2.233.6] - 2026-12-16
 
 ### Fixed
