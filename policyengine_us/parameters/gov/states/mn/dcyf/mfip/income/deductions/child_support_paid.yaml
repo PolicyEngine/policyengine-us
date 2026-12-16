@@ -1,0 +1,14 @@
+description: Minnesota MFIP deducts court-ordered child support paid for children outside the household from the payer's income.
+values:
+  0000-01-01: false
+  1998-01-01: true
+metadata:
+  label: Minnesota MFIP deducts child support paid
+  unit: bool
+  reference:
+    - title: 1997 Minnesota Laws, chapter 85, article 1, sections 13 and 75
+      href: https://www.revisor.mn.gov/laws/1997/0/85/
+    - title: Minnesota Statutes, section 142G.16, subdivisions 1(b)(3) and 2(b)
+      href: https://www.revisor.mn.gov/statutes/cite/142G.16
+    - title: Minnesota Combined Manual 0018.33, Child and Spousal Support Deductions
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_001833
