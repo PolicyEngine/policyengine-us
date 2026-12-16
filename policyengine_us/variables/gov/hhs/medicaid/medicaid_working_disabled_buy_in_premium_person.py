@@ -45,8 +45,11 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         enrolled = person("medicaid_enrolled", period.this_year)
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
         purchased = person("takes_up_medicaid_buy_in", period)
-        active = enrolled & buy_in & purchased
-        if (joint & active).any():
+        eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
+        active = enrolled & buy_in & purchased & eligible
+        if (joint & active).any() and not has_input_for_period(
+            person.simulation, "medicaid_worker_buy_in_premium", period
+        ):
             # A spouse declining the offer cannot select the couple invoice.
             current = worker_quote(person, period, parameters, participants=active)
             quote = where(joint, current, quote)

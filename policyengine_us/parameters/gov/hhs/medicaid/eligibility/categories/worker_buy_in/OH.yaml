@@ -47,3 +47,11 @@ senior_age:
     label: Ohio MBIWD and Ohio WorkAbility senior age
   values:
     2026-01-01: 65
+
+improved_hours:
+  description: Ohio uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: OH improved hours
+  values:
+    2026-01-01: 40

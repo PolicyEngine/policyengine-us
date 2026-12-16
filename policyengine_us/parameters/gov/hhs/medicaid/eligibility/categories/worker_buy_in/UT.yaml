@@ -31,6 +31,14 @@ fpl_month:
     label: Utah Medicaid Work Incentive Program fpl month
   values:
     2026-01-01: 3
+
+minor_age:
+  description: Utah uses this upper age boundary for minor workers.
+  metadata:
+    unit: year
+    label: UT minor age
+  values:
+    2026-01-01: 18
 premium_thresholds:
   description: Utah uses these thresholds in ascending premium bands.
   metadata:

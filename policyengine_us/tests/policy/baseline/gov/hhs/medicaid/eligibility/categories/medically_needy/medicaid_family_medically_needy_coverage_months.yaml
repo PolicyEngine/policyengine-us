@@ -47,7 +47,8 @@
       2026-03: 200
     ssi_countable_resources: 11000
   output:
-    medicaid_family_medically_needy_coverage_months: 3
+    # February completes the first period and March completes the second.
+    medicaid_family_medically_needy_coverage_months: 4
 - name: Arkansas fiscal quarter resets the credit, with the August child age expansion.
   period: 2026
   absolute_error_margin: 0.01
@@ -447,3 +448,15 @@
     medicaid_family_medically_needy_coverage_months:
     - 0
     - 1
+
+- name: Arkansas shortens the retroactive quarter when an 18-year-old first qualifies in August.
+  period: 2026
+  input:
+    state_code: AR
+    age: 18
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_retroactive: {2026-07: true, 2026-08: true, 2026-09: true}
+    medicaid_family_medically_needy_income: 61_300
+    medicaid_family_medically_needy_expenses: {2026-08: 10_001}
+  output:
+    medicaid_family_medically_needy_coverage_months: 2

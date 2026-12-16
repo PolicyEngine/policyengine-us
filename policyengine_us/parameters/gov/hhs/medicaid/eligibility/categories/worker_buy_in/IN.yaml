@@ -2,9 +2,11 @@ description: Indiana uses these standards for M.E.D. Works.
 metadata:
   label: Indiana M.E.D. Works
   reference:
+  - title: 'Indiana FSSA prior M.E.D. Works financial standards'
+    href: https://secure.in.gov/fssa/ompp/files/3010.20.15SPECIAL-INCOME-LEVEL-USED-FOR-INSTITUTIONAL-RESIDENTS-PACEmembersWAIVER-SERVICES-MED1.pdf#page=2
   - title: Indiana M.E.D. Works — www.in.gov
     href: https://www.in.gov/fssa/ompp/files/MEDWorksFactsSheet.pdf#page=1
-  - title: Indiana M.E.D. Works — www.in.gov
+  - title: 'Indiana Medicaid manual 3010.20.20 #page 11-12'
     href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=11
 min_age:
   description: Indiana allows a worker to join beginning at this age.
@@ -43,13 +45,22 @@ minimum_wage_multiplier:
     label: Indiana M.E.D. Works minimum wage multiplier
   values:
     2026-01-01: 40
+
+fpl_month:
+  description: Indiana begins using the new poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: IN fpl month
+  values:
+    2026-01-01: 3
 premium_thresholds:
   description: Indiana sets these premium thresholds in ascending order.
   metadata:
     unit: currency-USD
     label: Indiana M.E.D. Works premium thresholds
   values:
-    2026-01-01:
+    2026-01-01: [1957, 2284, 2610, 3262, 3914, 4566]
+    2026-03-01:
     - 1995
     - 2329
     - 2661
@@ -76,7 +87,8 @@ premium_thresholds_couple:
     unit: currency-USD
     label: Indiana M.E.D. Works premium thresholds couple
   values:
-    2026-01-01:
+    2026-01-01: [2644, 3086, 3526, 4408, 5289, 6170]
+    2026-03-01:
     - 2705
     - 3157
     - 3608

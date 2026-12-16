@@ -1,0 +1,232 @@
+- name: Kansas counts earnings at age 18 even though child coverage continues.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 18
+    employment_income: 48000
+    is_full_time_student: false
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 4000}
+
+- name: New Jersey deducts 90 per worker and up to 50 in child support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 33
+    employment_income: 102000
+    child_support_received: 1200
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 8460}
+
+- name: Tennessee disregards the first 50 dollars of current child support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    age: 33
+    employment_income: 60000
+    child_support_received: 600
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 4910}
+
+- name: Virginia includes active farm profit before its work deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 43
+    farm_operations_income: 60000
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 4910}
+
+- name: Virginia excludes a student’s wages even for full-time work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 40
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: VA}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4910, 4910]}
+
+- name: Minnesota excludes part-time student earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 84000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 20
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: MN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [6910, 6910]}
+
+- name: Minnesota counts school-year earnings at 37.5 hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 84000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 37.5
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: MN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [6910, 7820]}
+
+- name: Tennessee excludes a student’s part-time wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 20
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: TN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4910, 4910]}
+
+- name: Tennessee counts verified full-time work by a student.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 20
+        employment_income: 12000
+        tn_medicaid_family_student_works_full_time: {2026-10: true}
+    households:
+      home: {members: [parent, child], state_code: TN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4910, 5820]}
+
+- name: Tennessee excludes the parent from a married 20-year-old’s budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        person_id: 101
+        employment_income: 36000
+      child:
+        age: 20
+        is_tax_unit_dependent: false
+        person_id: 102
+        parent_1_id: 101
+        medicaid_family_medically_needy_budget_start_month: 10
+        medicaid_family_medically_needy_expenses: {2026-10: 4652}
+        is_tax_unit_spouse: true
+      spouse:
+        age: 24
+        employment_income: 60000
+        is_tax_unit_head: true
+        person_id: 103
+    households:
+      hh: {members: [parent, child, spouse], state_code: TN}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child, spouse]}
+    tax_units:
+      parent: {members: [parent]}
+      couple: {members: [spouse, child], filing_status: JOINT}
+    families:
+      fam: {members: [parent, child, spouse]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [2910, 4910, 4910]}
+
+- name: Washington applies one household deduction to both parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      b:
+        age: 42
+        person_id: 2
+        employment_income: 60000
+        is_tax_unit_spouse: true
+      child: {age: 10, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    households:
+      home: {members: [a, b, child], state_code: WA}
+    families:
+      family: {members: [a, b, child]}
+    marital_units:
+      pair: {members: [a, b]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [a, b, child], filing_status: JOINT}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4750, 4750, 4750]}

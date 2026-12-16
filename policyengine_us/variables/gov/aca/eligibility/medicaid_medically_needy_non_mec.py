@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_medically_needy_coverage_months import (
+    abd_budget,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_coverage import (
     family_coverage,
 )
@@ -10,7 +13,7 @@ class medicaid_medically_needy_non_mec(Variable):
     definition_period = YEAR
     label = "Medically needy Medicaid excluded from ACA minimum essential coverage"
     documentation = (
-        "Medically needy family coverage requiring spenddown does not "
+        "Medically needy coverage requiring spenddown does not "
         "establish minimum essential coverage (MEC). In comprehensive "
         "states one directly eligible month is treated as MEC for the "
         "annual calculation. Alternative coverage is tested separately."
@@ -33,6 +36,8 @@ class medicaid_medically_needy_non_mec(Variable):
             return limited
         # A spenddown month fails the federal MEC test even in states
         # with a comprehensive benefit package. Use the initial budget
-        # for pregnancy continuations and leave existing ABD-only cases alone.
+        # for pregnancy continuations. Either direct route can establish MEC.
         months, direct = family_coverage(person, period, parameters)
-        return limited | (selected & (months > 0) & ~direct)
+        abd, direct_abd = abd_budget(person, period, parameters)
+        spenddown_only = ((months > 0) | abd) & ~(direct | direct_abd)
+        return limited | (selected & spenddown_only)

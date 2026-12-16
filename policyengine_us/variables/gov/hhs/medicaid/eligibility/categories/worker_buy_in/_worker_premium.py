@@ -9,7 +9,53 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_bu
     spouse_info,
     spouse_value,
     net_income,
+    parent_amount,
+    student_disregard,
 )
+
+
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_parent_indices,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+    has_parent_ids,
+)
+
+
+def minnesota_family(person, period, p, spouse, active):
+    """EPM 2.3.5.1.2. Count each relative once even when two links identify them."""
+    year = period.this_year
+    age = person("monthly_age", period)
+    young = age < p.dependent_age
+    first, second = medicaid_parent_indices(person, year)
+    ids = np.arange(person.count)
+    linked = has_parent_ids(person, year)
+    expected = person("current_pregnancies", year)
+    partner = (spouse >= 0) & (spouse_value(active, spouse) == 0)
+    size = 1 + partner + expected + spouse_value(expected, spouse)
+    for member in group_member_indices(person.family):
+        other = (member >= 0) & (member != ids) & (member != spouse)
+        parent = (member == first) | (member == second)
+        child = (first[member] == ids) | (second[member] == ids)
+        stepchild = (spouse >= 0) & (
+            (first[member] == spouse) | (second[member] == spouse)
+        )
+        sibling = (
+            (first >= 0) & ((first[member] == first) | (second[member] == first))
+        ) | ((second >= 0) & ((first[member] == second) | (second[member] == second)))
+        # Without parent links use the nuclear family as the relationship proxy.
+        relative = np.where(
+            young,
+            parent | sibling | ~linked,
+            young[member] & (child | stepchild | ~linked[member]),
+        )
+        size = (
+            size
+            + (other & relative)
+            + np.where(young & other & parent, expected[member], 0)
+        )
+    return size
 
 
 def band(value, levels, charges, strict=True):
@@ -132,7 +178,17 @@ def quote(person, period, parameters, participants=None):
                 if code == "IN":
                     pair = spouse_value(active, spouse) > 0
                 charge = np.where(pair, two, charge)
-            if code in ("LA", "CO", "WV"):
+            if code == "IN":
+                credit = insurance + np.where(pair, spouse_value(insurance, spouse), 0)
+                charge = np.maximum(charge - credit, 0)
+            if code == "LA":
+                delayed = np.zeros(person.count, dtype=bool)
+                for offset in range(p.premium_delay_months):
+                    delayed = delayed | person(
+                        "medicaid_worker_buy_in_initial_month", period.offset(-offset)
+                    )
+                charge = np.where(delayed, 0, charge)
+            if code in ("CO", "WV"):
                 charge = np.where(initial, 0, charge)
         elif code == "MA":
             family = person("medicaid_household_income_monthly", period)
@@ -141,14 +197,21 @@ def quote(person, period, parameters, participants=None):
                 person, period, p, family / poverty(n, code, p, period, parameters)
             )
         elif code == "CT":
-            family = person.family.sum(gross)
-            floor = (
-                poverty(person.family.nb_persons(), code, p, period, parameters)
-                * p.premium_floor_fpl
+            # The eligibility AGI test is individual. The premium includes
+            # only worker and spouse income but credits all family insurance.
+            work_cost = np.maximum(
+                person("medicaid_ltss_impairment_related_work_expenses", period), 0
             )
-            charge = np.minimum(
-                p.premium_cap_rate * income,
-                p.premium_rate * np.maximum(family - floor, 0) - insurance,
+            own = np.maximum(gross - work_cost, 0)
+            family = own + spouse_value(own, spouse)
+            guideline = poverty(person.family.nb_persons(), code, p, period, parameters)
+            excess = np.maximum(family - guideline * p.premium_floor_fpl, 0)
+            amount = p.premium_rate * excess - person.family.sum(insurance)
+            capped = (family >= guideline * p.premium_cap_min_fpl) & (
+                family <= guideline * p.premium_cap_max_fpl
+            )
+            charge = np.where(
+                capped, np.minimum(amount, p.premium_cap_rate * family), amount
             )
         elif code == "MI":
             magi = person("medicaid_magi_person", period)
@@ -168,19 +231,31 @@ def quote(person, period, parameters, participants=None):
         elif code == "NV":
             charge = income * band(ratio, p.premium_thresholds, p.premium_rates, False)
         elif code == "UT":
-            worker = net_income(person, period, parameters, earned, other)
+            excluded = student_disregard(person, period, parameters, earned, state)
+            worker = net_income(person, period, parameters, earned - excluded, other)
             partner = spouse_value(active, spouse) > 0
             partner_income = spouse_value(worker, spouse)
             include = partner | (married & (partner_income > 0))
             net = worker + np.where(include, partner_income, 0)
-            tier = net / poverty(1 + include.astype(int), code, p, period, parameters)
+            minor = person("monthly_age", period) < p.minor_age
+            deemed = np.maximum(
+                person(
+                    "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+                ),
+                0,
+            )
+            net = net + np.where(minor, deemed, 0)
+            guideline = poverty(1 + include.astype(int), code, p, period, parameters)
+            tier_rate = np.zeros(person.count)
+            for threshold, rate in zip(p.premium_thresholds, p.premium_rates[1:]):
+                tier_rate = np.where(
+                    net > np.ceil(np.round(guideline * threshold, 6)), rate, tier_rate
+                )
             deductions = insurance + np.where(
                 partner, spouse_value(insurance, spouse), 0
             )
             amount = worker + np.where(partner, partner_income, 0)
-            charge = np.maximum(amount - deductions, 0) * band(
-                tier, p.premium_thresholds, p.premium_rates
-            )
+            charge = np.maximum(amount - deductions, 0) * tier_rate
         elif code == "WA":
             ssi = parameters(period).gov.ssa.ssi.amount.individual
             excess = np.maximum(other - ssi, 0) * p.premium_excess_mnil_rate
@@ -194,7 +269,11 @@ def quote(person, period, parameters, participants=None):
         elif code == "WI":
             threshold = poverty(1, code, p, period, parameters) * p.premium_excess_fpl
             adult = person("monthly_age", period) >= p.premium_min_age
-            amount = np.maximum(gross - threshold - insurance, 0)
+            work_cost = np.maximum(
+                person("medicaid_ltss_impairment_related_work_expenses", period), 0
+            )
+            medical = np.maximum(person("wi_medicaid_worker_medical_costs", period), 0)
+            amount = np.maximum(gross - threshold - insurance - work_cost - medical, 0)
             charge = np.where(
                 adult & (gross > threshold),
                 np.floor(p.premium_min + amount * p.premium_rate),
@@ -215,14 +294,11 @@ def quote(person, period, parameters, participants=None):
             )
         elif code == "MN":
             # DHS's estimator truncates intermediate rates to five decimals.
-            dependent = person("is_tax_unit_dependent", year) & (
-                person("monthly_age", period) < p.dependent_age
-            )
-            children = person.tax_unit.sum(dependent) - dependent.astype(int)
-            included = married & ~(spouse_value(active, spouse) > 0)
-            budget = 1 + children + included
+            budget = minnesota_family(person, period, p, spouse, active)
             guideline = poverty(budget, code, p, period, parameters)
-            dollars = np.floor(gross)
+            minor = person("monthly_age", period) < p.parent_income_age
+            parents = np.where(minor, parent_amount(person, year, gross), 0)
+            dollars = np.floor(gross + parents)
             position = np.maximum(dollars / guideline - p.sliding_floor, 0)
             slope = (p.premium_high_rate - p.sliding_base) / (
                 p.premium_high_fpl - p.sliding_floor

@@ -116,3 +116,34 @@
     medicaid_category: MEDICALLY_NEEDY
   output:
     medicaid_medically_needy_non_mec: true
+
+- name: Only the New York disability budget that needs bills lacks minimum essential coverage.
+  period: 2026
+  input:
+    people:
+      spenddown:
+        age: 48
+        is_ssi_disabled: true
+        medicaid_category: MEDICALLY_NEEDY
+        medicaid_medically_needy_ssi_countable_income_monthly: 54_000
+        medicaid_medically_needy_medical_expenses: 36_000
+        medicaid_medically_needy_income_limit: 22_032
+      direct:
+        age: 48
+        is_ssi_disabled: true
+        medicaid_category: MEDICALLY_NEEDY
+        medicaid_medically_needy_ssi_countable_income_monthly: 22_032
+        medicaid_medically_needy_medical_expenses: 1_000
+        medicaid_medically_needy_income_limit: 22_032
+    marital_units:
+      a: {members: [spenddown]}
+      b: {members: [direct]}
+    tax_units:
+      a: {members: [spenddown]}
+      b: {members: [direct]}
+    households:
+      a: {members: [spenddown], state_code: NY}
+      b: {members: [direct], state_code: NY}
+  output:
+    medicaid_medically_needy_coverage_months: [12, 12]
+    medicaid_medically_needy_non_mec: [true, false]

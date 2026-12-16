@@ -95,3 +95,11 @@ premium_min:
     label: Minnesota Medical Assistance for Employed Persons with Disabilities premium min
   values:
     2026-01-01: 35
+
+parent_income_age:
+  description: Minnesota includes biological and adoptive parent income for workers below this age.
+  metadata:
+    unit: year
+    label: MN parent income age
+  values:
+    2026-01-01: 18

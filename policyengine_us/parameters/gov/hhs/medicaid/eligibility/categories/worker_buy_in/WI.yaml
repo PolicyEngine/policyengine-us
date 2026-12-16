@@ -2,6 +2,8 @@ description: Wisconsin uses these standards for Medicaid Purchase Plan.
 metadata:
   label: Wisconsin Medicaid Purchase Plan
   reference:
+  - title: 'Wisconsin Medicaid Eligibility Handbook 15.7, deductions'
+    href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.7.htm
   - title: Wisconsin Medicaid Purchase Plan — www.dhs.wisconsin.gov
     href: https://www.dhs.wisconsin.gov/medicaid/medicaid-purchase-plan.htm
   - title: Wisconsin Medicaid Purchase Plan — www.emhandbooks.wisconsin.gov
@@ -33,13 +35,6 @@ income_fpl:
     label: Wisconsin Medicaid Purchase Plan income fpl
   values:
     2026-01-01: 2.5
-premium_min_age:
-  description: Wisconsin sets the following premium min age for working people with disabilities.
-  metadata:
-    unit: year
-    label: Wisconsin Medicaid Purchase Plan premium min age
-  values:
-    2026-01-01: 19
 medical_threshold:
   description: Wisconsin sets the following medical threshold for working people with disabilities.
   metadata:
@@ -47,6 +42,13 @@ medical_threshold:
     label: Wisconsin Medicaid Purchase Plan medical threshold
   values:
     2026-01-01: 500
+premium_min_age:
+  description: Wisconsin sets the following premium min age for working people with disabilities.
+  metadata:
+    unit: year
+    label: Wisconsin Medicaid Purchase Plan premium min age
+  values:
+    2026-01-01: 19
 premium_rate:
   description: Wisconsin sets the following premium rate for working people with disabilities.
   metadata:

@@ -9,7 +9,7 @@ class medicaid_worker_buy_in_resources(Variable):
     unit = USD
     documentation = (
         "Supply the individual share after authorized resource and work account "
-        "exclusions. The default covers liquid holdings. The eligibility "
+        "exclusions. In Virginia apply ongoing_annual_win_disregard to qualifying savings first. The default covers liquid holdings. The eligibility "
         "formula adds a spouse where the state requires this."
     )
     reference = "https://www.medicaid.gov/medicaid/long-term-services-supports/medicaid-employment-initiatives/ticket-work"

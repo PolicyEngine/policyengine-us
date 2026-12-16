@@ -8,7 +8,7 @@ class mn_medicaid_worker_average_earnings(Variable):
     definition_period = MONTH
     unit = USD
     documentation = (
-        "Enter the agency average when income varies across the review period. "
+        "Supply the projected average for the agency period set by earnings_average_months. "
         "Annual earnings default to an even monthly pattern."
     )
     reference = "https://www.revisor.mn.gov/statutes/2026/cite/256B.057"

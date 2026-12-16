@@ -2,7 +2,7 @@ description: Kansas uses these financial rules for family medically needy Medica
 metadata:
   label: Kansas family Medicaid spenddown
   reference:
-  - title: Kansas KanCare medically needy eligibility and protected income levels
+  - title: 'Kansas SPA 25-0019 #page 2,38-39'
     href: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=2
   - title: Kansas KanCare medically needy eligibility and protected income levels
     href: https://www.kancare.ks.gov/home/showpublisheddocument/6230/639013892688300000
@@ -33,3 +33,11 @@ resources:
     - 2000
     - 3000
     - 0
+
+earned_exempt_age:
+  description: Kansas excludes the earnings of children below this age.
+  metadata:
+    unit: year
+    label: KS earned exempt age
+  values:
+    2026-01-01: 18
