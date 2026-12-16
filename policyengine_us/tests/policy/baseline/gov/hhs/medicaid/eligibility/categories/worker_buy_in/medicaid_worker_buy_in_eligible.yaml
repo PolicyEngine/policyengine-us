@@ -993,15 +993,51 @@
     medicaid_worker_buy_in_eligible:
       2026-10: false
 
-- name: Pennsylvania includes the upper boundary for basic MAWD through the last month before 65.
+- name: Pennsylvania excludes exact equality from both MAWD groups and preserves a Rhode Island work extension.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 64.5
+        meets_ssi_disability_criteria: true
+        employment_income: 80_820
+        pa_medicaid_worker_prior_months: {2026-10: 12}
+      worker:
+        age: 42
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_work_extension: {2026-10: true}
+    households:
+      pennsylvania: {members: [applicant], state_code: PA}
+      rhode_island: {members: [worker], state_code: RI}
+  output:
+    # ($6,735 - $85) / 2 = $3,325, exactly 250 percent of poverty.
+    medicaid_worker_buy_in_eligible: {2026-10: [false, true]}
+
+- name: Pennsylvania switches groups only inside the statutory limits and requires minimum wages for Workers with Job Success.
   period: 2026
   input:
     state_code: PA
-    age: 64.5
+    age: 40
     meets_ssi_disability_criteria: true
-    employment_income: 80_820
+    employment_income: 120000
+    pa_medicaid_worker_prior_months: {2026-02: 12, 2026-03: 12, 2026-04: 12, 2026-05: 12, 2026-06: 12}
+    medicaid_worker_buy_in_countable_income:
+      2026-01: 3324
+      2026-02: 3326
+      2026-03: 7979
+      2026-04: 7980
+      2026-05: 7981
+      2026-06: 3500
+    medicaid_worker_buy_in_earnings: {2026-06: 200}
+    medicaid_worker_buy_in_hours: {2026-06: 40}
   output:
-    medicaid_worker_buy_in_eligible: {2026-10: true}
+    medicaid_worker_buy_in_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: false
+      2026-05: false
+      2026-06: false
 
 - name: Pennsylvania waives the resource ceiling after entering Workers with Job Success.
   period: 2026

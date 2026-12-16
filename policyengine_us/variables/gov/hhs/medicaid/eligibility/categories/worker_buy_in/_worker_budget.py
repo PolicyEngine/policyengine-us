@@ -383,15 +383,18 @@ def eligible(person, period, parameters):
                 test = income - np.minimum(gap, earned) <= limit
             if code == "PA":
                 history = person("pa_medicaid_worker_prior_months", period)
-                extension = (
+                # Act 77 section 1502 uses strict bounds for both groups.
+                # Keep this test separate from states' approved work interruptions.
+                wjs = (
                     (
                         (history >= p.wjs_months)
                         | person("pa_medicaid_worker_already_in_wjs", period)
                     )
                     & (income > limit)
-                    & (income <= poverty_line * p.wjs_max_fpl)
+                    & (income < poverty_line * p.wjs_max_fpl)
+                    & (earned >= hours * wage)
                 )
-                test = test | extension
+                test = test | wjs
             if code == "MI":
                 test = np.where(
                     ongoing,

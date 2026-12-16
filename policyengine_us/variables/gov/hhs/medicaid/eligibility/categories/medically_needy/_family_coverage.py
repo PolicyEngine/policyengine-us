@@ -45,6 +45,21 @@ def spenddown_budgets(person, period, parameters):
             for month in months
         ]
     ).astype(float)
+    if (state == "KY").any():
+        # MS 2700 permits any one, two or three requested retroactive months.
+        selected = np.stack(
+            [
+                person("medicaid_family_medically_needy_retroactive", month)
+                for month in months
+            ]
+        )
+        omit = (state == "KY") & ~selected
+        net = np.where(omit, 0, net)
+        bills = np.where(omit, 0, bills)
+        # Anchor the quarter at the first selected month, even across March/April.
+        first = np.where(
+            state == "KY", np.maximum(first, np.argmax(selected, axis=0) + 1), first
+        )
     if (state == "AR").any():
         # O-165 and O-740 exclude months before categorical eligibility
         # begins from a retroactive quarter, including the August 2026 change.
@@ -71,7 +86,11 @@ def spenddown_budgets(person, period, parameters):
         start = (i + 1 >= first) & ((i + 1 - first) % length == 0)
         if start.any():
             projected = sum(
-                np.where(length > j, net[min(i + j, MONTHS_IN_YEAR - 1)], 0)
+                np.where(
+                    (length > j) & ((state != "KY") | (i + j < MONTHS_IN_YEAR)),
+                    net[min(i + j, MONTHS_IN_YEAR - 1)],
+                    0,
+                )
                 for j in range(int(length.max()))
             )
             due = np.where(start, np.maximum(np.round(projected, 2), 0), due)
@@ -83,6 +102,15 @@ def spenddown_budgets(person, period, parameters):
             term = int(length[iowa][0])
             current = np.where(start & iowa, bills[i : i + term].sum(axis=0), current)
         cash = np.maximum(person("medicaid_family_medically_needy_pay_in", month), 0)
+        if (state == "MT").any():
+            # ARM 37.82.1107(3). Only the medical expense option gets the
+            # living allowance. A cash payment and the allowance cannot stack.
+            allowance = parameters(
+                month
+            ).gov.hhs.medicaid.eligibility.categories.medically_needy.family.MT.living_allowance
+            credit = np.where(state == "MT", allowance, 0)
+            due = np.maximum(due - credit, 0)
+            cash = np.maximum(cash - credit, 0)
         paid = np.where(start, 0, paid) + current + np.where(pay_in, cash, 0)
         yield active & (i + 1 >= first), due, np.round(paid, 2)
 

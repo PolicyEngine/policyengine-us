@@ -769,3 +769,40 @@
       unit: {members: [worker, spouse], filing_status: JOINT}
   output:
     medicaid_worker_buy_in_premium: {2026-10: [0, 0]}
+
+- name: Idaho applies the statutory excess percentage even when the charge is below ten dollars.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 83220
+    medicaid_worker_buy_in_countable_income: {2026-09: 3325, 2026-10: 3425}
+  output:
+    medicaid_worker_buy_in_premium: {2026-09: 10, 2026-10: 7.5}
+
+- name: North Carolina includes both statutory thresholds and caps a full premium at exactly 450 percent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 100000
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_countable_income:
+      2026-04: 2659.99
+      2026-05: 2660
+      2026-06: 2660.01
+      2026-07: 5984.99
+      2026-08: 5985
+      2026-09: 5985.01
+  output:
+    # Federal limit at exactly 450 percent is 7.5 percent of $5,985.
+    medicaid_worker_buy_in_premium:
+      2026-04: 0
+      2026-05: 196
+      2026-06: 196
+      2026-07: 352
+      2026-08: 448.875
+      2026-09: 875

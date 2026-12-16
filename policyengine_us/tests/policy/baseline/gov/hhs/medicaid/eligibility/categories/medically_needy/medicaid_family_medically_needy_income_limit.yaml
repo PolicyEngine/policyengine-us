@@ -371,3 +371,56 @@
     medicaid_family_medically_needy_budget_size: {2026-03: 2, 2026-04: 2}
   output:
     medicaid_family_medically_needy_income_limit: {2026-03: 1_587, 2026-04: 1_623}
+
+- name: Arkansas changes the increment for a family of five in August.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-07: 5, 2026-08: 5}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-07: 383.33, 2026-08: 391.66}
+
+- name: Kentucky uses the first three plan entries and then the published four-person amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    age: 9
+    medicaid_family_medically_needy_budget_size: {2026-01: 3, 2026-02: 4}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-01: 338, 2026-02: 521}
+
+- name: Utah uses the four-person maintenance standard in R414-304-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: UT
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-09: 4}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-09: 683}
+
+- name: Rhode Island applies the pregnancy rate to the two-person filing unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 30
+    is_pregnant: true
+    medicaid_family_medically_needy_budget_size: {2026-06: 2}
+  output:
+    # $21,640 times 258 percent divided by twelve.
+    medicaid_family_medically_needy_income_limit: {2026-06: 4652.6}
+
+- name: Louisiana applies the rural two-person standard in Lafayette Parish.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    county: LAFAYETTE_PARISH_LA
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-10: 2}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-10: 167}
