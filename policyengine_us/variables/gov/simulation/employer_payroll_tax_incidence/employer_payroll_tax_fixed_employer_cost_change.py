@@ -385,10 +385,11 @@ def fica_pre_tax_totals(person, period):
     total, a change to the list, abolishing or neutralizing the total, a
     defined_for or a formula for it, and a formula for a listed contribution
     each apply to the side they belong to. Equal lists don't make equal
-    totals, so the current-law side's total is the current-law value
-    supplied to the simulation (``supplied_current_law_value``) when one was
-    supplied, and otherwise the current-law simulation's, matched to this
-    simulation's people (``for_each_person``).
+    totals, so the current-law side's total is the current-law value the
+    simulation was given with ``current_law_values=``
+    (``supplied_current_law_value``), when it was given one, and otherwise
+    the current-law simulation's, matched to this simulation's people
+    (``for_each_person``).
     A branch shares its ancestor's baseline until subsampling gives it an arm
     for the same people. Subsampling preserves each arm's own contribution
     inputs. A formula for the total that reads employment_income is not
@@ -401,7 +402,8 @@ def fica_pre_tax_totals(person, period):
         "fica_pre_tax_contributions", period
     )
     if supplied_total is not None:
-        # Core checked the supplied values against this simulation's IDs.
+        # Core checked the values given with current_law_values against this
+        # simulation's IDs when they were given.
         return supplied_total, reform_total
     baseline_person = simulation.current_law_simulation().populations["person"]
     baseline_total = baseline_person("fica_pre_tax_contributions", period)
@@ -501,8 +503,9 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "calculates and, under the tax-exempt reform, exempt tips and "
         "overtime. The reform side's total is this simulation's, so a "
         "supplied total applies; the current-law side's is the current-law "
-        "value supplied to the simulation when one was supplied, and "
-        "otherwise the current-law simulation's, matched by person ID, so a "
+        "value the simulation was given with current_law_values, when it was "
+        "given one, and otherwise the current-law simulation's, matched by "
+        "person ID, so a "
         "reform to the total or to "
         "a listed contribution applies to the reform side alone, even when "
         "it keeps the list. A branch shares its ancestor's baseline until "
