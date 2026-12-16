@@ -2,6 +2,8 @@ description: Pennsylvania uses these standards for Medical Assistance for Worker
 metadata:
   label: Pennsylvania Medical Assistance for Workers with Disabilities
   reference:
+  - title: Pennsylvania Act 77 section 1502, as amended by Act 69 of 2021
+    href: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?ActNum=0069.&SessInd=0&SessYr=2021&txtType=PDF#page=2
   - title: Pennsylvania Medical Assistance for Workers with Disabilities — www.pa.gov
     href: https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-workers-disabilities
   - title: Pennsylvania Medical Assistance for Workers with Disabilities — www.pa.gov
@@ -38,6 +40,13 @@ income_fpl:
     label: Pennsylvania Medical Assistance for Workers with Disabilities income fpl
   values:
     2026-01-01: 2.5
+strict_income:
+  description: Pennsylvania requires monthly income below the basic worker limit.
+  metadata:
+    unit: bool
+    label: Pennsylvania strict MAWD income ceiling
+  values:
+    2026-01-01: true
 wjs_full_annual_agi_min:
   description: Pennsylvania sets the following wjs full annual agi min for working people with disabilities.
   metadata:

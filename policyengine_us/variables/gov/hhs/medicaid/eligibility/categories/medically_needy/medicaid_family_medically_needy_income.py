@@ -26,7 +26,7 @@ class medicaid_family_medically_needy_income(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         state = person.household("state_code_str", year)
-        magi = np.isin(state, ["DC", "IL", "KY", "LA", "ME", "VT", "WI"])
+        magi = np.isin(state, ["DC", "IL", "KS", "KY", "LA", "ME", "VT", "WI"])
         # Active Schedule F and K-1 earnings are separate from self-employment income.
         earned = max_(
             add(
@@ -87,13 +87,14 @@ class medicaid_family_medically_needy_income(Variable):
                 & (person("weekly_hours_worked", year) < mn.student_hours)
             )
         )
-        exclude_child = (
-            ((state == "KS") & (age < family.KS.earned_exempt_age))
-            | ((state == "NE") & child)
-            | (student & exempt_student)
-        )
+        exclude_child = ((state == "NE") & child) | (student & exempt_student)
         wages = where(exclude_child, 0, max_(earned - work, 0) * (1 - rate))
         values = family_total(person, period, parameters, wages + other)
+        if (state == "MT").any():
+            # CMA 602-1 tests the gross unit before allowing per-worker deductions.
+            gross = family_total(person, period, parameters, earned + other)
+            ceiling = listed(family.MT.gross_income_limits, size)
+            values = where((state == "MT") & (gross > ceiling), gross, values)
         if (state == "WA").any():
             # WAC 182-509-0001 applies the work allowance once per household.
             gross = family_total(person, period, parameters, earned)

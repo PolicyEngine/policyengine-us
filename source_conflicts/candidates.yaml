@@ -31388,52 +31388,69 @@ candidates:
   years:
     from: 2023
     type: calendar
-  question: What current monthly child and spousal support amount is excluded from the ADC-related family budget for Medicaid spenddown?
+  question: What current monthly child and spousal support amount is excluded from the ADC-related family budget
+    for Medicaid spenddown?
   sources:
   - kind: regulation
     citation: 18 NYCRR 360-4.6(a)(3)(v)
     url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
   - kind: manual
-    citation: "New York OTDA 10-ADM-04, section H, Medicaid and automated budgeting #page 11-12"
+    citation: 'New York OTDA 10-ADM-04, section H, Medicaid and automated budgeting #page 11-12'
     url: https://otda.ny.gov/policy/directives/2010/ADM/10-ADM-04.pdf#page=11
   - kind: manual
-    citation: "New York DOH Medicaid Reference Guide, Income, ADC-related budgeting #page 105,109,118"
+    citation: 'New York DOH Medicaid Reference Guide, Income, ADC-related budgeting #page 105,109,118'
     url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=105
+  - kind: manual
+    citation: OTDA 08-ADM-08, Medicaid budgeting
+    url: https://otda.ny.gov/policy/directives/2008/ADM/08-ADM-08.pdf#page=5
   readings:
-    statute: The published regulation excludes the first $50 of monthly support. Social Services Law section 366 does not set the current dollar amount here.
-    other: The administering department directs districts to deduct $100 once from total current household support, including alimony.
-  example: Monthly child support of $250 and alimony of $100 leave $250 under the department's budgeting steps and $300 under the regulation.
+    statute: The published regulation excludes the first $50 of monthly support. Social Services Law section
+      366 does not set the current dollar amount here.
+    other: The administering department directs districts to deduct $100 once from total current household
+      support, including alimony.
+  example: Monthly child support of $250 and alimony of $100 leave $250 under the department's budgeting steps
+    and $300 under the regulation.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/support_disregard.yaml
-    prs: []
-  state: open
-  note: The October 2008 increase is confirmed by OTDA 10-ADM-04, which explicitly retains $100 for Medicaid and confirms automated district budgeting at that amount. The published regulatory text has not been harmonized.
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12596
+  state: ruled
+  note: Use the dated Medicaid budgeting instructions. OTDA raised this amount effective October 2008 and expressly
+    kept one household disregard when the cash assistance rule changed again. The later DOH budgeting steps
+    agree. The older regulatory amount remains a textual discrepancy.
 - id: us-ny:medicaid-family-part-time-care-maximum
   program: medicaid
   years:
     from: 2023
     type: calendar
-  question: Do New York's maximum monthly work-related care deductions apply inclusively to workers employed for only part of the month?
+  question: Do New York's maximum monthly work-related care deductions apply inclusively to workers employed
+    for only part of the month?
   sources:
   - kind: regulation
     citation: 18 NYCRR 360-4.6(a)(3)(iv)
     url: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
   - kind: manual
-    citation: "New York DOH Medicaid Reference Guide, Income, dependent care #page 113,118"
+    citation: 'New York DOH Medicaid Reference Guide, Income, dependent care #page 113,118'
     url: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=113
   readings:
-    statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the month, without a proration or alternate maximum.
-    other: The department directs districts to verify either full-time or part-time employment and use actual costs up to the same maximum.
-  example: An employed parent paying $200 for a one-year-old's care in a month of part-time employment receives the full $200 deduction under the manual.
+    statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the
+      month, without a proration or alternate maximum.
+    other: The department directs districts to verify either full-time or part-time employment and use actual
+      costs up to the same maximum.
+  example: An employed parent paying $200 for a one-year-old's care in a month of part-time employment receives
+    the full $200 deduction under the manual.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12596
   state: open
-  note: The local calculation uses the agency's inclusive limits pending clarification of the separate part-time wording.
+  note: Keep the operational caps provisionally. No independent part-month maximum or calculation was found.
+    Neither a percentage proration nor a one-cent reduction can be inferred from the regulation. Confirmation
+    is still needed for an expense exactly at the cap.
 - id: us-ar:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31446,17 +31463,20 @@ candidates:
     url: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=7
   - kind: manual
     citation: Arkansas Medical Services Policy Manual, O-420
-    url: https://humanservices.arkansas.gov/wp-content/uploads/Medical-Services-Policy-Manual.pdf
+    url: https://humanservices.arkansas.gov/wp-content/uploads/Medical-Services-Policy-Manual.pdf#page=430
   readings:
-    statute: The approved plan adds $58.33 per person above four.
-    other: The manual has a separate size-five row.
-  example: For five, the plan implies $391.66 and the manual lists $383.33.
+    statute: Effective August 1, 2026, the approved table ends at four and adds $58.33 per person thereafter.
+    other: Manual O-710 lists ten household sizes before applying the increment.
+  example: A five-person monthly standard changes from $383.33 in July to $391.66 in August.
   pe_us:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/AR.yaml
-    prs: []
-  state: open
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: Use the printed manual through July and the new plan from its effective month. Apply the increment
+    only beyond the last row of the applicable table.
 - id: us-dc:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31470,16 +31490,23 @@ candidates:
   - kind: guidance
     citation: DC DHCF, Medically Needy Spend Down
     url: https://dhcf.dc.gov/service/medically-needy-spend-down
+  - kind: guidance
+    citation: District of Columbia DHCF, Spend Down Fact Sheet
+    url: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/service_content/attachments/Spend_Down_Fact_Sheet.pdf#page=2
   readings:
-    statute: 29 DCMR 9516.6 uses a one-month community budget.
-    other: The agency fact sheet describes six months.
-  example: A monthly excess of $100 needs $100 in a community budget.
+    statute: 29 DCMR 9516.6 provides a one-month community budget.
+    other: The general fact sheet describes six months without distinguishing community coverage from long-term
+      care.
+  example: With $100 monthly excess, bills of $150 in November and $50 in December cover November alone.
   pe_us:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/DC.yaml
-    prs: []
-  state: open
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: The current District program page expressly separates community Medicaid from long-term care. Apply
+    one month to community families.
 - id: us-ks:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31488,21 +31515,33 @@ candidates:
   question: How does the family budget treat income and resources?
   sources:
   - kind: plan
-    citation: Kansas approved plan KS-25-0019
-    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=2
+    citation: 'Kansas approved plan KS-25-0019, family methodologies #page 27,32,39'
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=27
   - kind: manual
-    citation: Kansas Family Medical Assistance Manual
-    url: https://khap.kdhe.ks.gov/kfmam/main.asp
+    citation: Kansas Family Medical Assistance Manual 2350.02
+    url: https://khap.kdhe.ks.gov/kfmam/main.asp?tier1=02000&tier2=02350
+  - kind: manual
+    citation: Kansas Family Medical Assistance Manual 5000 and 5120
+    url: https://khap.kdhe.ks.gov/kfmam/main.asp?tier1=05000
+  - kind: guidance
+    citation: 'KanCare FS-8, resource rule and pregnancy example #page 1-2'
+    url: https://www.kancare.ks.gov/home/showpublisheddocument/6230/639013892688300000#page=1
   readings:
-    statute: The approved election selects AFDC methodology with a protected income level and a resource standard.
-    other: The family manual describes MAGI and no asset test.
-  example: The family screen tests $2,000 for a one-person unit.
+    statute: The state plan records AFDC methodologies, resource levels and less restrictive income provisions.
+    other: KFMAM 2350.02 directs children and pregnant applicants to section 5000 income and expressly provides
+      no resource requirement.
+  example: KanCare FS-8 example 2 uses $3,000 monthly income and $1,989 for three people. The six-month liability
+    is $6,066.
   pe_us:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/KS.yaml
-    prs: []
-  state: open
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_family_medically_needy_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: Use current Kansas family administration. Sections 5000 and 5120 apply household MAGI with filing rules
+    for dependents. FS-8 confirms no family asset test. Keep the separate aged and disabled budget unchanged.
 - id: us-ky:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31516,16 +31555,24 @@ candidates:
   - kind: regulation
     citation: 907 KAR 20:020
     url: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+  - kind: manual
+    citation: 'Kentucky Operations Manual IVB, MS 2700 and parent scale #page 91-93,106'
+    url: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=91
   readings:
-    statute: Use the approved plan table under KY-25-0001 for retroactive budgets.
-    other: 907 KAR 20:020 publishes different amounts above three people.
-  example: Size four uses $521 under the approved schedule and $419 in the regulation.
+    statute: KY-25-0001 provides an explicit medically needy schedule, including $521 for four.
+    other: 907 KAR 20:020 lists $419 for four but expressly excludes MAGI standards from its scope.
+  example: A retroactive family of four with $621 monthly income needs $100 for one elected month.
   pe_us:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/KY.yaml
-    prs: []
-  state: open
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: Use the plan table as printed, including the first three sizes. Manual MS 2700 applies a MAGI spenddown
+    only to the requested one to three retroactive months. The separate parent eligibility table is not a replacement
+    for this schedule.
 - id: us-la:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31539,6 +31586,12 @@ candidates:
   - kind: manual
     citation: Louisiana Medicaid Eligibility Manual, Z-300
     url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf#page=1
+  - kind: rulemaking
+    citation: Louisiana Register, historical urban MNIES and payment standards
+    url: https://www.doa.la.gov/media/5v3d1qlq/august.pdf#page=6
+  - kind: manual
+    citation: LDH Medicaid eligibility manual H-1020
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1020m.pdf#page=1
   readings:
     statute: The plan describes metropolitan statistical areas.
     other: The eligibility manual identifies four parishes, which supply the operational default.
@@ -31547,8 +31600,13 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/LA.yaml
-    prs: []
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_spenddown.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
   state: open
+  note: Use Z-300 for operational estimates. Lafayette illustrates the difference. No controlling text was
+    found that reconciles the plan definition with the shorter parish list. Keep this question open for parishes
+    outside the list.
 - id: us-ma:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31562,16 +31620,37 @@ candidates:
   - kind: guidance
     citation: MassHealth Eligibility Operations Memo 23-28
     url: https://www.mass.gov/doc/eligibility-operations-memo-23-28-updated-changes-to-streamline-masshealth-commonhealth-eligibility-for-adults-0/download#page=1
+  - kind: regulation
+    citation: 130 CMR 501.002(B)-(C), scope
+    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-501-002
+  - kind: regulation
+    citation: 130 CMR 506.009(A), one-time deductible
+    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-009
+  - kind: regulation
+    citation: 130 CMR 515.002(B)-(C), scope
+    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-515-002
+  - kind: regulation
+    citation: 130 CMR 520.028(B), deductible
+    url: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-028
+  - kind: plan
+    citation: 'MassHealth section 1115 demonstration, Tables 2 and 3 and CommonHealth #page 42-48,626'
+    url: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ma-masshealth-wftc-overlay-09252026.pdf#page=42
   readings:
     statute: The approved state plan lists pregnancy, children and parents.
-    other: The current CommonHealth rules waive the one-time deductible for disabled adults under 65.
+    other: The general community deductible in chapter 520 has a different scope. Chapter 506 limits the one-time
+      deductible to disability-based CommonHealth.
   example: A child without a disability does not gain a new standalone family route from bills alone.
   pe_us:
     follows: not-modelled
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
-    prs: []
-  state: open
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: The community screen stays inactive for this pathway. Sections 501.002 and 515.002 separate ordinary
+    families from the aged and institutional rules. Tables 2 and 3 of the current demonstration separate ordinary
+    family groups from deductible pathways for disability and institutional care. Do not infer a general community
+    spenddown from the older plan list.
 - id: us-mt:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31580,22 +31659,36 @@ candidates:
   question: Does the household income disregard extend to families?
   sources:
   - kind: plan
-    citation: Montana approved plan MT-22-0002
-    url: https://medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=12
+    citation: 'Montana SPA 22-0002, household disregard #page 15,19,25,31'
+    url: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=15
   - kind: manual
     citation: Montana Family Medicaid Manual, CMA 002
     url: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.pdf#page=1
+  - kind: regulation
+    citation: ARM 37.82.1107(3), cost share and medical expense incurment
+    url: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.82.1107
+  - kind: manual
+    citation: 'Montana CMA 602-1, gross limits and deductions #page 2-3'
+    url: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA602.1.pdf#page=2
   readings:
-    statute: The plan describes an additional household disregard for a family.
-    other: CMA 002 applies the adjustment to aged, blind and disabled budgets. The family screen uses the printed
-      family table.
-  example: The unadjusted two-person family threshold is $525.
+    statute: ARM 37.82.1107(3)(b) applies the indexed living allowance to the family medical expense obligation.
+      The plan specifies the same allowance for pregnant applicants, children and the aged, blind and disabled
+      groups.
+    other: CMA 002 and 602-1 print the current $391 amount under the aged, blind and disabled heading only.
+  example: With $1,016 countable income and a $525 standard, medical expenses of $100 meet the obligation.
+    A cash-only payment requires $491.
   pe_us:
-    follows: conflicting-source
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/MT.yaml
-    prs: []
-  state: open
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_family_medically_needy_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: Use the common plan allowance once for medical expenses. Paragraph (3)(a) defines a separate cash amount.
+    The indexed family amount uses the published 2026 figure for the same allowance. The agency does not label
+    this amount separately for families.
 - id: us-ri:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31612,13 +31705,19 @@ candidates:
   readings:
     statute: The plan lists a single medically needy table.
     other: The community regulation specifies separate family poverty ratios for children, pregnancy and parents.
-  example: Children use 266 percent of FPL.
+  example: A two-person filing unit uses 266 percent of poverty for a child and 258 percent for a pregnant
+    applicant.
   pe_us:
-    follows: conflicting-source
+    follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/RI.yaml
-    prs: []
-  state: open
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_spenddown.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: The regulation expressly distinguishes the MACC group standards from the income table used for elders
+    and adults with disabilities. Use 138 percent for parents and caretakers. The five percentage points are
+    already included.
 - id: us-ut:medicaid-family-financial-rules
   program: medicaid
   years:
@@ -31633,15 +31732,18 @@ candidates:
     citation: Utah Medicaid Eligibility Manual, Table VII
     url: https://oepmanuals.dhhs.utah.gov/Tables/TABLE_VII_-_Income_Limits_for_Medical_%26_Medicare_Cost-Sharing_Programs.htm
   readings:
-    statute: R414-304-13 gives $683.
-    other: The manual table gives $682.
-  example: The local budget uses $683 for four people.
+    statute: R414-304-13(5)-(6) expressly applies the basic maintenance standard to spenddown and lists $683
+      for four.
+    other: The Table VII summary lists $682 for four.
+  example: With income of $800 the monthly excess is $117.
   pe_us:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/UT.yaml
-    prs: []
-  state: open
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12599
+  state: ruled
+  note: Use the promulgated rule for this exact table cell. A manual discrepancy does not change the rule.
 - id: us-ga:medicaid-worker-financial-rules
   program: medicaid
   years:
@@ -31650,21 +31752,29 @@ candidates:
   question: Is a cash disability benefit in a narrow range required?
   sources:
   - kind: plan
-    citation: Georgia Medicaid state plan, attachments 2.2-A and 2.6-A
+    citation: 'Georgia State Plan, basic insurance group and Supplement 8a #page 292,443-444,495'
     url: https://medicaid.georgia.gov/document/document/posted-state-georgiamedicaid-state-plan-final0/download#page=292
   - kind: manual
     citation: Georgia Medicaid PAMMS 2149
     url: https://pamms.dhs.ga.gov/dfcs/medicaid/2149/
+  - kind: statute
+    citation: 42 USC 1396a(a)(10)(A)(ii)(XV)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_ii_XV
   readings:
-    statute: The approved basic insurance group applies SSI eligibility except earnings and a personal-income test.
-    other: PAMMS 2149 describes monthly disability payments from $600 through $699.
+    statute: The federal basic coverage option and Georgia plan test SSI eligibility except earnings. The state
+      applies an individual income limit below 300 percent of poverty for household size.
+    other: PAMMS 2149 lists disability income from $600 through $699 per month.
   example: A worker without a cash disability payment may pass the state plan screen.
   pe_us:
     follows: gap-fill
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/GA.yaml
-    prs: []
-  state: open
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+  state: ruled
+  note: The controlling plan specifies the personal income, resource and SSI tests without a separate cash-payment
+    band. Keep the SSI disability requirement and do not add a minimum monthly award.
 - id: us-pa:medicaid-worker-financial-rules
   program: medicaid
   years:
@@ -31678,13 +31788,22 @@ candidates:
   - kind: guidance
     citation: Pennsylvania DHS, Medical Assistance for Workers with Disabilities
     url: https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-workers-disabilities
+  - kind: statute
+    citation: 'Pennsylvania Act 69 of 2021, section 1 amending Act 77 section 1502 #page 1-2'
+    url: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?ActNum=0069.&SessInd=0&SessYr=2021&txtType=PDF#page=1
   readings:
-    statute: The current DHS eligibility description places exact equality in the basic group.
-    other: The shorter summary says below 250 percent.
-  example: The basic group includes a worker with $3,325 monthly countable income.
+    statute: Act 77 section 1502, as amended, requires income below 250 percent for basic and medically improved
+      workers. Workers with Job Success requires income above 250 and below 600 percent.
+    other: The DHS budget summary includes equality at 250 percent. Other DHS outreach describes income below
+      250 percent.
+  example: A single worker at $3,325 in October 2026 is outside both groups, even with twelve prior months.
   pe_us:
-    follows: gap-fill
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/PA.yaml
-    prs: []
-  state: open
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+  state: ruled
+  note: Use the statutory definitions, including the minimum wage requirement for Workers with Job Success.
+    The separate basic resource test includes equality.
