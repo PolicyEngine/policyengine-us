@@ -1,4 +1,27 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
+
+
+def _ky_ssp_one_care_recipient(person, period, spouse):
+    # §9(1)(c)2 uses the couple standard. §4(1)(c)3 limits caretaker
+    # payments to the spouse who receives the services.
+    category = person("ky_ssp_category", period)
+    claim_type = person("ky_ssp_claim_type", period)
+    care_receivers = person("ky_ssp_care_receivers", period)
+    spouse_qualifies_without_care = (
+        person("is_ssi_eligible", period)
+        & person("is_adult", period)
+        & (category == category.possible_values.NONE)
+    )
+    return (
+        (category == category.possible_values.CARETAKER)
+        & (claim_type == claim_type.possible_values.COUPLE_ONE_ELIGIBLE)
+        & (care_receivers == care_receivers.possible_values.ONE)
+        & (spouse >= 0)
+        & spouse_qualifies_without_care[np.maximum(spouse, 0)]
+    )
 
 
 class ky_ssp_payment_standard(Variable):
@@ -21,4 +44,9 @@ class ky_ssp_payment_standard(Variable):
         claim_type = person("ky_ssp_claim_type", period)
         care_receivers = person("ky_ssp_care_receivers", period)
         p = parameters(period).gov.states.ky.dcbs.ssp.payment_standard
-        return p[category][claim_type][care_receivers]
+        standard = p[category][claim_type][care_receivers]
+        spouse = _ssi_spouse_index(person, period.this_year)
+        one_care = _ky_ssp_one_care_recipient(person, period, spouse)
+        # The parameter stores half of the one-care couple standard.
+        couple_standard = 2 * p.CARETAKER.COUPLE_BOTH_ELIGIBLE.ONE
+        return where(one_care, couple_standard, standard)

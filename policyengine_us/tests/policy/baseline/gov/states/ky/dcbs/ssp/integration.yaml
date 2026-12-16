@@ -1,14 +1,14 @@
 # Integration tests for Kentucky State Supplementary Payment.
 # Uses real income sources (social_security, employment_income) rather than
-# injected SSI intermediates, so the federal SSI → state SSP chain is
-# exercised end-to-end. Tests use MONTH period with monthly expected values.
+# injected SSI intermediates where possible. Tests supply actual SSI when
+# a budget assumes no payment. Expected values are monthly.
 #
 # Key reference values (MS 1200, effective 1/1/2026, monthly):
 #   PCH standard:                          $1,610
 #   CIS standard:                          $1,514
 #   FCH standard:                          $1,166
 #   Caretaker individual:                  $1,056
-#   Caretaker couple, one receives care:   $1,552 (per-person $776)
+#   Caretaker couple, one receives care:   $1,552
 #   Caretaker couple, both receive care:   $1,606 (per-person $803)
 #   Federal SSI FBR (individual, 2026):      $994
 #   PCH PNA / FCH PNA:                        $60 / $40
@@ -46,10 +46,10 @@
     ky_ssp_payment_standard: [1_610]
     # §8(8): KY uses gross $800 (no $20 deduction).
     ky_ssp_countable_income: [800]
-    # §8(2): ky_ssp = max(0, $1,610 − $800) = $810/mo.
-    ky_ssp: [810]
+    # Deduct both amounts: $1,610 − $800 − $214 = $596/mo.
+    ky_ssp: [596]
 
-- name: Case 2, aged PCH individual with no income receives full PCH supplement.
+- name: Case 2, aged PCH individual with SSI and no other income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -75,8 +75,11 @@
     ssi: [994]
     ky_ssp_eligible: [true]
     ky_ssp_payment_standard: [1_610]
-    # §8(2): full PCH standard because countable income = 0.
-    ky_ssp: [1_610]
+    ky_ssp_countable_income: [0]
+    # SSA, State Assistance Programs for SSI Recipients, Kentucky, p. 49.
+    # https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ky.pdf#page=1
+    # $1,610 − $0 countable income − $994 federal SSI = $616/mo.
+    ky_ssp: [616]
 
 - name: Case 3, Group 2 pathway — SSI-eligible but income above federal FBR.
   period: 2026-01
@@ -178,8 +181,8 @@
     ky_ssp_countable_income: [217.50]
     ky_ssp_eligible: [true]
     ky_ssp_payment_standard: [1_514]
-    # ky_ssp = $1,514 − $217.50 = $1,296.50/mo.
-    ky_ssp: [1_296.50]
+    # $1,514 − $217.50 − $786.50 = $510/mo.
+    ky_ssp: [510]
 
 - name: Case 6, eligible individual with ineligible spouse (Caretaker).
   period: 2026-01
@@ -214,7 +217,9 @@
     # person2: not eligible, no supplement.
     ky_ssp_payment_standard: [1_056, 0]
     ky_ssp_eligible: [true, false]
-    ky_ssp: [1_056, 0]
+    ssi: [994, 0]
+    # Eligible spouse: $1,056 − $0 − $994 = $62/mo.
+    ky_ssp: [62, 0]
 
 - name: Case 7, Caretaker couple — both SSI-eligible, both receive care.
   period: 2026-01
@@ -248,8 +253,9 @@
     # Per-person standard $803/mo (half of $1,606 couple total).
     ky_ssp_payment_standard: [803, 803]
     ky_ssp_eligible: [true, true]
-    # Each: $803 − $0 = $803. Couple total = $1,606/mo.
-    ky_ssp: [803, 803]
+    ssi: [745.50, 745.50]
+    # Each: $803 − $0 − $745.50 = $57.50. Couple total = $115/mo.
+    ky_ssp: [57.50, 57.50]
 
 - name: Case 8, Caretaker couple — both SSI-eligible, only one receives care.
   period: 2026-01
@@ -263,8 +269,7 @@
         ky_ssp_care_receivers: ONE
       person2:
         age: 67
-        ky_ssp_category: CARETAKER
-        ky_ssp_care_receivers: ONE
+        ky_ssp_category: NONE
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -279,14 +284,12 @@
         members: [person1, person2]
         state_code: KY
   output:
-    ky_ssp_claim_type: [COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE]
-    # Per-person $776/mo (half of $1,552 couple total).
-    # Note: OMVOLV example #6 pays the full $1,552 to the care receiver only.
-    # This model distributes equally across both eligible spouses; household
-    # total matches the regulation ($1,552/mo).
-    ky_ssp_payment_standard: [776, 776]
-    ky_ssp_eligible: [true, true]
-    ky_ssp: [776, 776]
+    ky_ssp_claim_type: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL]
+    ky_ssp_payment_standard: [1_552, 0]
+    ky_ssp_eligible: [true, false]
+    ssi: [745.50, 745.50]
+    # $1,552 - $745.50 - $745.50 = $61 for the spouse receiving care.
+    ky_ssp: [61, 0]
 
 - name: Case 9, minor fails §4(1)(c) age ≥ 18 requirement.
   period: 2026-01
@@ -368,7 +371,7 @@
     # Federal SSI still flows normally.
     ssi: [994]
 
-- name: Case 12, FCH individual with zero income receives full FCH supplement.
+- name: Case 12, FCH individual with SSI and no other income.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -393,10 +396,13 @@
   output:
     ky_ssp_eligible: [true]
     ky_ssp_payment_standard: [1_166]
-    ky_ssp: [1_166]
+    ssi: [994]
+    # $1,166 − $0 − $994 = $172/mo.
+    ky_ssp: [172]
     # FCH PNA = $40/mo.
     ky_ssp_personal_needs_allowance: [40]
 
+# The RSDI-only budgets below assume no federal SSI receipt.
 - name: Case 13, OMVOLV MS 1200 §C example — Bob, PCH with $900 RSDI.
   # Reproduces the Personal Needs Allowance illustration on OMVOLV page 5:
   # "Bob resides in a PCH. He receives RSDI of $900 a month. The PCH standard
@@ -405,8 +411,8 @@
   # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
   #
   # Demonstrates §8(8): the $20 SSI general exclusion is NOT applied. Federal
-  # SSI countable income = $900 − $20 = $880, but KY SSP uses gross $900, so
-  # SSP = $1,610 − $900 = $710 (not $730 with the federal exclusion).
+  # SSI countable income = $900 − $20 = $880. The state budget uses gross
+  # RSDI of $900. With no actual SSI, the supplement is $1,610 − $900 = $710.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -414,6 +420,8 @@
       person1:
         age: 70
         social_security: 10_800  # $900/mo RSDI.
+        # Assume Bob applied for SSI and received no payment this month.
+        ssi: 0
         ky_ssp_category: PCH
     marital_units:
       marital_unit:
@@ -431,8 +439,9 @@
   output:
     # Federal SSI still applies the $20 exclusion: $900 − $20 = $880.
     ssi_countable_income: [880]
-    # Federal SSI = $994 − $880 = $114/mo.
-    ssi: [114]
+    # Federal SSI entitlement is $994 − $880 = $114/mo.
+    ssi_if_takes_up: [114]
+    ssi: [0]
     is_ssi_eligible: [true]
     ky_ssp_eligible: [true]
     ky_ssp_payment_standard: [1_610]
@@ -440,6 +449,24 @@
     ky_ssp: [710]
     # PCH PNA = $60/mo.
     ky_ssp_personal_needs_allowance: [60]
+
+- name: Bob receives both $900 in RSDI and $114 in federal SSI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    social_security: 10_800
+    ky_ssp_category: PCH
+    state_code: KY
+  output:
+    # Federal SSI: $994 - ($900 - $20) = $114.
+    ssi: 114
+    ky_ssp_countable_income: 900
+    ky_ssp_eligible: true
+    # Kentucky SSP: $1,610 - $900 - $114 = $596.
+    ky_ssp: 596
+    # SNAP unearned income: $900 + $114 + $596 = $1,610.
+    snap_unearned_income_person: 1_610
 
 - name: Case 14, OMVOLV MS 1200 §B.2 example — Sue, CIS with $1,000 RSDI.
   # "Sue receives $1,000 per month in Retirement, Survivors, Disability
@@ -453,6 +480,7 @@
       person1:
         age: 70
         social_security: 12_000  # $1,000/mo RSDI.
+        takes_up_ssi_if_eligible: false
         ky_ssp_category: CIS
     marital_units:
       marital_unit:
@@ -487,6 +515,7 @@
         age: 50
         is_ssi_disabled: true
         social_security: 10_260  # $855/mo RSDI.
+        takes_up_ssi_if_eligible: false
         ky_ssp_category: CARETAKER
       person2:
         # Joan: not ABD → not SSI-eligible.
@@ -517,8 +546,7 @@
   # However, only Mark requires care and receives Caretaker Services. His
   # State Supplementation payment is $352 ($1,552 - $1,200 combined income)."
   # https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
-  # The model splits the $1,552 standard equally ($776 per spouse) and the
-  # household total matches the regulation: 2 × $176 = $352.
+  # Assume neither spouse receives federal SSI this month.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -527,14 +555,15 @@
         age: 50
         is_ssi_disabled: true
         social_security: 7_200  # $600/mo RSDI.
+        ssi: 0
         ky_ssp_category: CARETAKER
         ky_ssp_care_receivers: ONE
       person2:
         age: 50
         is_ssi_disabled: true
         social_security: 7_200  # $600/mo RSDI.
-        ky_ssp_category: CARETAKER
-        ky_ssp_care_receivers: ONE
+        ssi: 0
+        ky_ssp_category: NONE
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -549,13 +578,13 @@
         members: [person1, person2]
         state_code: KY
   output:
-    ky_ssp_claim_type: [COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE]
-    ky_ssp_payment_standard: [776, 776]
+    ky_ssp_claim_type: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL]
+    ky_ssp_payment_standard: [1_552, 0]
     # SSI couple computation attributes combined ($1,200) /2 = $600 to each.
     ky_ssp_countable_income: [600, 600]
-    ky_ssp_eligible: [true, true]
-    # Each: $776 − $600 = $176. Household total = $352, matching OMVOLV.
-    ky_ssp: [176, 176]
+    ky_ssp_eligible: [true, false]
+    # $1,552 − $600 − $600 = $352 for Mark.
+    ky_ssp: [352, 0]
 
 - name: Case 17, OMVOLV MS 1200 §B.7 example — Charlie and Becky, Caretaker couple, both need care.
   # "Charlie and Becky are both disabled and receive RSDI. They both require
@@ -571,12 +600,14 @@
         age: 50
         is_ssi_disabled: true
         social_security: 7_656  # $638/mo RSDI.
+        takes_up_ssi_if_eligible: false
         ky_ssp_category: CARETAKER
         ky_ssp_care_receivers: BOTH
       person2:
         age: 50
         is_ssi_disabled: true
         social_security: 7_656  # $638/mo RSDI; combined = $1,276.
+        takes_up_ssi_if_eligible: false
         ky_ssp_category: CARETAKER
         ky_ssp_care_receivers: BOTH
     marital_units:
