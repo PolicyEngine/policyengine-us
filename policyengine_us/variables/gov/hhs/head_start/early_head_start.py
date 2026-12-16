@@ -1,21 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_or_carry_over
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.hhs.head_start.head_start_qualifying_months import (
     head_start_share_of_year,
 )
-
-
-def has_take_up_information(simulation, flag, period):
-    """Whether an input or a reform's formula sets the take-up flag for this
-    period. The model's own flag has no formula."""
-    variable = simulation.tax_benefit_system.get_variable(flag)
-    if variable.is_neutralized:
-        return False
-    return (
-        variable.adds is not None
-        or variable.get_formula(period) is not None
-        or has_input_or_carry_over(simulation, flag, period)
-    )
 
 
 class early_head_start(Variable):
@@ -28,10 +16,11 @@ class early_head_start(Variable):
     documentation = (
         "State spending per funded slot for an eligible participant, prorated "
         "by qualifying months. Household runs assume take-up if omitted. "
-        "On dataset runs without take-up information, the model returns zero "
-        "unless gov.simulation.assume_full_early_head_start_take_up_if_missing "
-        "is on. This zero means the model does not estimate Early Head Start "
-        "for the dataset. It does not imply zero spending."
+        "A dataset run that supplies no "
+        "takes_up_early_head_start_if_eligible returns zero, unless "
+        "gov.simulation.assume_full_early_head_start_take_up_if_missing is on. "
+        "This zero means the model does not estimate Early Head Start for the "
+        "dataset. It does not imply zero spending."
     )
     reference = "https://headstart.gov/program-data/article/head-start-program-facts-fiscal-year-2022"
 
@@ -44,7 +33,7 @@ class early_head_start(Variable):
         if (
             holds_dataset_inputs(simulation)
             and not gov.simulation.assume_full_early_head_start_take_up_if_missing
-            and not has_take_up_information(simulation, flag, period)
+            and not has_input_or_carry_over(simulation, flag, period)
         ):
             return 0
         if not takes_up.any():

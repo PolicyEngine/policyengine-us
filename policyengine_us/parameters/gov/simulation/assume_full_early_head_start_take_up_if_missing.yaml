@@ -1,4 +1,4 @@
-description: Whether to assume all eligible people take up Early Head Start when a dataset run lacks take-up information.
+description: Whether a dataset run with no Early Head Start take-up input uses the take-up flag's own value, which assumes every eligible person enrolls unless a reform changes it.
 values:
   0000-01-01: false
 metadata:

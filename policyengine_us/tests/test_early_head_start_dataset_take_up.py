@@ -5,6 +5,7 @@ inputs across years, and branches that can calculate before an input changes.
 import numpy as np
 import pandas as pd
 import pytest
+from policyengine_core.periods import instant
 from policyengine_core.reforms import Reform
 from policyengine_core.tools.simulation_dumper import (
     dump_simulation,
@@ -214,44 +215,43 @@ class takes_up_early_head_start_if_eligible(Variable):
     definition_period = ANNUAL
     default_value = True
 
-    def formula_2025(person, period, parameters):
+    def formula(person, period, parameters):
         return person("age", period) < 3
 
 
 class TakeUpForToddlers(Reform):
+    """Give the flag a formula, as a reform that models enrollment would."""
+
     def apply(self):
         self.update_variable(takes_up_early_head_start_if_eligible)
 
 
-class ReplacedTakeUpForToddlers(Reform):
+class TakeUpForToddlersOnDatasets(TakeUpForToddlers):
+    """Also turn on the switch that a dataset run needs to use it."""
+
     def apply(self):
-        self.replace_variable(takes_up_early_head_start_if_eligible)
+        # The model calls this with a tax system as self, so super() can't work.
+        TakeUpForToddlers.apply(self)
+        self.modify_parameters(turn_switch_on)
 
 
-class NeutralizedTakeUp(Reform):
-    def apply(self):
-        self.update_variable(takes_up_early_head_start_if_eligible)
-        self.neutralize_variable(FLAG)
-
-
-def test_neutralized_formula_is_not_take_up():
-    check_amount(dataset_run(reform=NeutralizedTakeUp), [0, 0, 0])
-
-
-@pytest.mark.parametrize("reform", [TakeUpForToddlers, ReplacedTakeUpForToddlers])
-def test_reform_formula_applies_only_when_active(reform):
-    simulation = dataset_run(year=YEAR - 1, reform=reform)
-    check_amount(simulation, [0, 0, 0], YEAR - 1)
-    check_amount(simulation, [0, SLOT, 0])
+def turn_switch_on(parameters):
+    switch = parameters.gov.simulation.assume_full_early_head_start_take_up_if_missing
+    switch.update(start=instant("2025-01-01"), stop=instant("2025-12-31"), value=True)
+    return parameters
 
 
 @pytest.mark.parametrize(
     "order",
     [("reform",), ("baseline",), ("reform", "baseline"), ("baseline", "reform")],
 )
-def test_reform_and_baseline_order(order):
-    simulation = dataset_run(reform=TakeUpForToddlers)
+def test_reform_formula_applies_with_the_switch(order):
+    simulation = dataset_run(reform=TakeUpForToddlersOnDatasets)
     runs = {"reform": simulation, "baseline": simulation.baseline}
     for name in order:
         assert runs[name].is_over_dataset
         check_amount(runs[name], [0, SLOT, 0] if name == "reform" else [0, 0, 0])
+
+
+def test_reform_formula_alone_does_not_replace_missing_data():
+    check_amount(dataset_run(reform=TakeUpForToddlers), [0, 0, 0])
