@@ -15,8 +15,6 @@ class ct_c4k_eligible(Variable):
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_eligible = spm_unit("ct_c4k_meets_activity_test", period)
 
-        regular_eligible = (
-            has_eligible_child & income_eligible & asset_eligible & activity_eligible
-        )
+        regular_eligible = income_eligible & asset_eligible & activity_eligible
         tfa_eligible = spm_unit("ct_tfa_eligible", period)
-        return regular_eligible | tfa_eligible
+        return has_eligible_child & (regular_eligible | tfa_eligible)

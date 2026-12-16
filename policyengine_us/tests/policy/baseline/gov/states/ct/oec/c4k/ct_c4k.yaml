@@ -180,3 +180,134 @@
     # Capped: min(866.67, 4,166.67) = 866.67
     # Subsidy: max(866.67 - 0, 0) = 866.67
     ct_c4k: 866.67
+
+- name: A second parent moving in does not reduce certified care
+  period: 2026-10
+  input:
+    people:
+      applicant:
+        age: {"2026": 30}
+        employment_income: {"2026": 12_000}
+        is_enrolled_in_ccdf: {"2026": true}
+      other_parent:
+        age: {"2026": 30}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        is_ccdf_immigration_eligible_child: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_has_available_second_parent: {2026-10: true, 2026-11: true}
+        ct_c4k_preserve_certified_care: {2026-10: true}
+    spm_units:
+      family:
+        members: [applicant, other_parent, child]
+        ct_tfa_eligible: {2026-10: false, 2026-11: false}
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 1_200}
+    households:
+      home:
+        members: [applicant, other_parent, child]
+        state_code: {"2026": CT}
+        county_str: {"2026": NEW_LONDON_COUNTY_CT}
+  output:
+    # OEC C4K-POL-16-02, p. 2, item 9: October keeps the certified 40 hours.
+    # The $1,200 / 12 = $100 charge is below the full-time rate. The fee is $0.
+    # At November redetermination, the other parent covers all 40 hours.
+    ct_c4k_eligible: {2026-10: true, 2026-11: false}
+    ct_c4k: {2026-10: 100, 2026-11: 0}
+    ct_c4k_care_level:
+      2026-10: [QUARTER_TIME, QUARTER_TIME, FULL_TIME]
+      2026-11: [QUARTER_TIME, QUARTER_TIME, QUARTER_TIME]
+
+- name: An ineligible sibling's provider charges do not fund the eligible sibling
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 30
+        employment_income: 24_000
+      other_parent:
+        age: 30
+      blocked:
+        age: 4
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        childcare_hours_per_week: 40
+        ct_c4k_has_available_second_parent: true
+        pre_subsidy_childcare_expenses: 13_200
+      eligible:
+        age: 5
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 1_200
+    spm_units:
+      family:
+        members: [applicant, other_parent, blocked, eligible]
+        ct_tfa_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      home:
+        members: [applicant, other_parent, blocked, eligible]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    # OEC §17b-749-13(a): only the eligible child's $1,200 / 12 = $100
+    # charge counts. It is below the monthly rate cap and the family fee is $0.
+    ct_c4k_eligible_child: [false, false, false, true]
+    ct_c4k_eligible: true
+    ct_c4k_payment_rate: [0, 0, 0, 253]
+    ct_c4k: 100
+
+- name: Itemized charges have separate caps and family-only charges are prorated
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 30, employment_income: 12_000}
+      child_1:
+        age: 4
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 1_200
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        childcare_hours_per_week: 10
+        pre_subsidy_childcare_expenses: 12_000
+      second_applicant: {age: 30, employment_income: 12_000}
+      second_parent: {age: 30}
+      child_3:
+        age: 4
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        childcare_hours_per_week: 40
+      child_4:
+        age: 5
+        is_tax_unit_dependent: true
+        is_ccdf_immigration_eligible_child: true
+        childcare_hours_per_week: 40
+        ct_c4k_has_available_second_parent: true
+    spm_units:
+      family:
+        members: [applicant, child_1, child_2]
+        spm_unit_pre_subsidy_childcare_expenses: 13_200
+      second_family:
+        members: [second_applicant, second_parent, child_3, child_4]
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households:
+      home:
+        members: [applicant, child_1, child_2]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+      second_home:
+        members: [second_applicant, second_parent, child_3, child_4]
+        state_code: CT
+        county_str: NEW_LONDON_COUNTY_CT
+  output:
+    # OEC §17b-749-13(a): cap the $253 and $87 weekly rates separately.
+    # Using the model's 52 / 12 conversion: min(1,096.33, 100) +
+    # min(377, 1,000) - $0 fee = $477.
+    # The second family reports only a total, so the one eligible child
+    # accounts for $2,400 / 12 / 2 = $100, with a $0 fee.
+    ct_c4k: [477, 100]

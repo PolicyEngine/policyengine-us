@@ -22,4 +22,19 @@ class ct_c4k_eligible_child(Variable):
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
-        return age_eligible & is_dependent & immigration_eligible
+        full_availability = person("ct_c4k_has_available_second_parent", period)
+        available_hours = person(
+            "ct_c4k_second_parent_available_hours_per_week", period
+        )
+        requested_hours = person("childcare_hours_per_week", period.this_year)
+        covers_all_hours = full_availability | (
+            (available_hours > 0) & (available_hours >= requested_hours)
+        )
+        preserve_care = person("ct_c4k_preserve_certified_care", period)
+        second_parent_blocks_care = covers_all_hours & ~preserve_care
+        return (
+            age_eligible
+            & is_dependent
+            & immigration_eligible
+            & ~second_parent_blocks_care
+        )
