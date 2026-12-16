@@ -1,0 +1,13 @@
+description: Arkansas disregards this many vehicles, starting with the highest market value, when determining Transitional Employment Assistance resource eligibility.
+
+values:
+  1997-07-01: 1
+
+metadata:
+  unit: int
+  label: Arkansas TEA number of vehicles disregarded
+  reference:
+    - title: 20 CAR § 502-433(a), Motor vehicles
+      href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52659&subChapterID=230&subPartID=7992&titleID=20
+    - title: Arkansas TEA Policy Manual § 2277.3 (PDF page 71)
+      href: https://humanservices.arkansas.gov/wp-content/uploads/TEA_MANUAL-12.1.24.pdf#page=71
