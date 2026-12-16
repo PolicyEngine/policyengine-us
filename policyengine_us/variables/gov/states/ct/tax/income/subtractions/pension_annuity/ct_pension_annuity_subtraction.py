@@ -9,6 +9,10 @@ class ct_pension_annuity_subtraction(Variable):
     reference = (
         "https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701",  # Sec. 12-701 (20)(B)(xxi)&(xxii)
         "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf#page=28",
+        # Sec. 18, clauses (xxi) and (xxii), PDF pages 27-28
+        "https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=27",
+        # PDF pages 24-25
+        "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=24",
     )
     definition_period = YEAR
     defined_for = StateCode.CT
@@ -22,10 +26,11 @@ class ct_pension_annuity_subtraction(Variable):
 
         p = parameters(period).gov.states.ct.tax.income.subtractions.pensions_or_annuity
 
-        # Get the rate based on AGI and filing status
-        is_joint = (filing_status == status.JOINT) | (
-            filing_status == status.SURVIVING_SPOUSE
-        )
+        # Clause (xxii) applies only to married individuals filing jointly.
+        # Clause (xxi) covers unmarried individuals, which includes a
+        # qualifying surviving spouse, as well as separate and head of
+        # household filers.
+        is_joint = filing_status == status.JOINT
 
         rate = where(is_joint, p.joint.calc(agi), p.non_joint.calc(agi))
 

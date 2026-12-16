@@ -26,7 +26,9 @@ HEAD_OF_HOUSEHOLD:
   2015-01-01: 100_000
 JOINT:
   2015-01-01: 100_000
+# Sec. 12-701(a)(20)(B)(x)(III) and (IV) set $75,000 for an unmarried individual,
+# which includes a qualifying surviving spouse.
 SURVIVING_SPOUSE:
-  2015-01-01: 100_000
+  2015-01-01: 75_000
 SEPARATE:
   2015-01-01: 75_000

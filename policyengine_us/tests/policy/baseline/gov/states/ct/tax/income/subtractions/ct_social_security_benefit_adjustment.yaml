@@ -87,3 +87,32 @@
     ct_social_security_benefit_adjustment: 38_802
     ct_agi: 43_544
     ct_income_tax: 332
+
+- name: Qualifying surviving spouse under the $75,000 threshold in 2026
+  period: 2026
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 74_999
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SURVIVING_SPOUSE
+  output:
+    # AGI below $75,000: subtract all federally taxable benefits.
+    ct_social_security_benefit_adjustment: 12_000
+
+- name: Qualifying surviving spouse at $80,000 AGI in 2026 uses the $75,000 threshold
+  period: 2026
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 80_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SURVIVING_SPOUSE
+  output:
+    # Sec. 12-701(a)(20)(B)(x)(IV), unmarried individual with AGI of $75,000 or more.
+    # Part C: min(20,000, 5,000) = 5,000
+    # Part D: 5,000 * 0.25 = 1,250
+    # Part F: max(12,000 - 1,250, 0) = 10,750
+    ct_social_security_benefit_adjustment: 10_750

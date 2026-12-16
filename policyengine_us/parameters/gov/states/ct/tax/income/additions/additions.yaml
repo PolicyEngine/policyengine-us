@@ -3,7 +3,7 @@ values:
   2021-01-01:
     # Interest on state and local government obligations other than Connecticut # line 31
     # Mutual fund exempt-interest dividends from non-Connecticut state or municipal government obligations # line 32
-    # Taxable amount of lump-sum distributions # line 33
+    - form_4972_lumpsum_distributions # line 33, taxable amount of lump-sum distributions
     # Beneficiary's share of Connecticut fiduciary adjustment # line 34
     # Loss on sale of Connecticut state and local government bonds # line 35
     # Section 168(k) federal bonus depreciation deduction # line 36

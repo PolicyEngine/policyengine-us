@@ -9,6 +9,7 @@ values:
     - salt_refund_income #ln 38
     - ct_tuition_subtraction #ln 48
     - ct_funeral_honor_guard_subtraction # Starting in tax year 2026
+    - ct_able_contribution_subtraction #ln 48d
     - ct_other_subtractions
 
 metadata:
