@@ -1,3 +1,10 @@
+## [2.234.2] - 2026-12-16
+
+### Fixed
+
+- Applied the SSI student earned income exclusion once to an eligible couple's combined earnings, for both spouses' halves, instead of to the student spouse's half only.
+
+
 ## [2.234.1] - 2026-12-16
 
 ### Fixed
