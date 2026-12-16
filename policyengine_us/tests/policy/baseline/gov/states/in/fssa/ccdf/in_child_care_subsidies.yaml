@@ -24,9 +24,10 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # Monthly benefit 1,527.23 * 12 = 18,326.74/year.
-    in_child_care_subsidies: 18_326.74
-    child_care_subsidies: 18_326.74
+    # Mixed-region infant cap is 387/week. Annual copay is
+    # (22,720/12) * 0.0116 * 52. Annual benefit is 387 * 52 minus that copay.
+    in_child_care_subsidies: 18_981.94
+    child_care_subsidies: 18_981.94
 
 - name: Case 2, non-Indiana household receives no Indiana subsidy.
   period: 2026

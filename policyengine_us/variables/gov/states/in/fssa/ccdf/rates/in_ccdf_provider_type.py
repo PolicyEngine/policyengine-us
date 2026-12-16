@@ -8,6 +8,7 @@ class INCCDFProviderType(Enum):
     EXEMPT_CENTER = "Legally license exempt center"
     ACCREDITED_EXEMPT_CENTER = "Accredited legally license exempt center"
     EXEMPT_HOME = "Legally license exempt home"
+    PUBLIC_PRIVATE_SCHOOL = "Public or private school"
 
 
 class in_ccdf_provider_type(Variable):
@@ -21,4 +22,5 @@ class in_ccdf_provider_type(Variable):
     reference = (
         "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=37",
         "https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=11",
+        "https://www.in.gov/fssa/carefinder/files/6399-Indiana-3-Region-Classification_v3.pdf#page=1",
     )
