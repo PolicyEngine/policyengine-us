@@ -463,3 +463,51 @@
     is_qualifying_relative_dependent: [false, true]
     head_of_household_eligible: true
     filing_status: HEAD_OF_HOUSEHOLD
+
+- name: Taxable dependent care benefits bring a student's 2020 income to the unemployment exclusion cutoff.
+  period: 2020
+  input:
+    people:
+      filer:
+        age: 50
+        is_tax_unit_head: true
+      student:
+        age: 22
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        taxable_interest_income: 149_000
+        taxable_dependent_care_benefits: 1_000
+        unemployment_compensation: 5_000
+    tax_units:
+      unit:
+        members: [filer, student]
+  output:
+    # Form 2441 line 26 enters Form 1040 line 1. The exclusion worksheet
+    # counts $149,000 + $1,000 = $150,000 before unemployment. IRC 85(c)
+    # excludes $0 at the cutoff, so gross income is $155,000.
+    dependent_taxable_ss_magi: [0, 155_000]
+    dependent_taxable_uc_agi: [0, 150_000]
+    dependent_unemployment_compensation_exclusion: [0, 0]
+    dependent_gross_income: [0, 155_000]
+
+- name: A dependent's own taxable care benefits do not require the claimant's filing status.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 55
+        is_tax_unit_head: true
+        employment_income: 50_000
+      son:
+        age: 30
+        is_tax_unit_dependent: true
+        employment_income: 5_050
+        dependent_care_employer_benefits: 1_000
+    tax_units:
+      unit:
+        members: [filer, son]
+  output:
+    # With no qualifying expenses, IRC 129 restores $1,000 to $4,050 of
+    # wages. At the $5,050 limit IRC 152(d)(1)(B) leaves the filer single.
+    dependent_gross_income: [0, 5_050]
+    filing_status: SINGLE

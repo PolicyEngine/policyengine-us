@@ -17,7 +17,9 @@
       head: 
         is_tax_unit_head: true
         is_surviving_spouse: true
-      child: {}
+      child:
+        age: 10
+        is_tax_unit_dependent: true
     tax_units:
       tax_unit:
         members: [head, child]
@@ -25,3 +27,70 @@
         tax_unit_married: false
   output:
     surviving_spouse_eligible: true
+
+- name: A widow supporting an unrelated adult cannot use surviving-spouse or head-of-household status.
+  period: 2020
+  input:
+    people:
+      widow:
+        age: 50
+        is_tax_unit_head: true
+        # Spouse died in 2019.
+        is_surviving_spouse: true
+        employment_income: 50_000
+      adult:
+        age: 30
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        unemployment_compensation: 5_000
+    tax_units:
+      unit:
+        members: [widow, adult]
+    households:
+      home:
+        members: [widow, adult]
+  output:
+    # IRC 85(c) leaves $0 gross income. The adult qualifies under
+    # 152(d)(2)(H) only. IRC 2(a)(1)(B) and (b)(3)(B) leave single status
+    # and a $12,400 standard deduction.
+    dependent_gross_income: [0, 0]
+    is_qualifying_relative_dependent: [false, true]
+    tax_unit_child_dependents: 0
+    surviving_spouse_eligible: false
+    filing_status: SINGLE
+    standard_deduction: 12_400
+
+- name: A widow needs a son or daughter, stepchild or adopted child for surviving-spouse status.
+  period: 2020
+  input:
+    people:
+      first: {age: 50, person_id: 1, is_surviving_spouse: true, is_tax_unit_head: true}
+      son: {age: 30, person_id: 2, parent_2_id: 1, is_tax_unit_dependent: true}
+      second: {age: 40, person_id: 3, parent_1_id: 7, is_surviving_spouse: true, is_tax_unit_head: true}
+      sibling: {age: 17, person_id: 4, parent_1_id: 7, is_tax_unit_dependent: true}
+    tax_units:
+      first_unit: {members: [first, son]}
+      second_unit: {members: [second, sibling]}
+  output:
+    # IRC 2(a)(1)(B) includes a dependent adult son. A sibling qualifies
+    # only for ordinary HoH under 2(b)(1)(A)(i).
+    surviving_spouse_eligible: [true, false]
+    filing_status: [SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD]
+
+- name: A foster placement alone does not confer surviving-spouse status.
+  period: 2020
+  input:
+    people:
+      widow: {age: 45, is_tax_unit_head: true, is_surviving_spouse: true}
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_irs_child_of_filer: true
+    tax_units:
+      unit: {members: [widow, foster_child]}
+  output:
+    # IRC 2(a)(1)(B) and Publication 501 page 9 exclude foster-only
+    # placements. The resident qualifying child still permits HoH.
+    surviving_spouse_eligible: false
+    filing_status: HEAD_OF_HOUSEHOLD

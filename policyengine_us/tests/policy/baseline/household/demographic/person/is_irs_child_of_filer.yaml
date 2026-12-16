@@ -52,3 +52,25 @@
         members: [filer, foster_child]
   output:
     head_of_household_eligible: true
+
+- name: Parent IDs on either filer identify a parent who lives in a separate home.
+  period: 2024
+  input:
+    people:
+      first: {age: 45, person_id: 1, parent_1_id: 2, is_tax_unit_head: true}
+      mother: {age: 70, person_id: 2, is_tax_unit_dependent: true}
+      second: {age: 45, person_id: 3, parent_2_id: 4, is_tax_unit_head: true}
+      father: {age: 72, person_id: 4, is_tax_unit_dependent: true}
+    tax_units:
+      first_unit: {members: [first, mother]}
+      second_unit: {members: [second, father]}
+    households:
+      first_home: {members: [first]}
+      mothers_home: {members: [mother]}
+      second_home: {members: [second]}
+      fathers_home: {members: [father]}
+  output:
+    # Both reverse links establish parents under IRC 2(b)(1)(B), allowing
+    # HoH even though neither is the filer's child under 152(f)(1).
+    is_irs_child_of_filer: [false, false, false, false]
+    head_of_household_eligible: [true, true]

@@ -16,12 +16,23 @@ DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
     # Gross income includes gains but not losses (computed below). Modified
     # AGI nets them, subject to the IRC 1211(b) limit.
     "capital_gains": [],
-    # Dependent care benefits above the IRC 129 exclusion depend on the
-    # exclusion's filing-status cap, and filing status depends on this
-    # variable. Excluded benefits are already out of irs_employment_income;
-    # the taxable excess is left out here to break that cycle.
-    "taxable_dependent_care_benefits": [],
 }
+
+
+def dependent_income_components(person, period, source):
+    if source == "taxable_dependent_care_benefits":
+        # Use a reported Form 2441 line 26, including an explicit zero.
+        # Computing the claiming unit's exclusion would require its filing
+        # status, which depends on this income test. Its care expenses
+        # also do not establish an exclusion on the dependent's return.
+        simulation = person.simulation
+        holder = simulation.get_holder(source)
+        if period in holder.get_input_periods(simulation.branch_name):
+            return [source]
+        # Wages already exclude box 10. Without a reported taxable amount
+        # assume no qualifying expenses on the dependent's own return.
+        return ["dependent_care_employer_benefits"]
+    return DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
 
 
 class dependent_gross_income(Variable):
@@ -42,6 +53,9 @@ class dependent_gross_income(Variable):
         "https://www.law.cornell.edu/uscode/text/26/61",
         "https://www.law.cornell.edu/uscode/text/26/85#c",
         "https://www.law.cornell.edu/uscode/text/26/86",
+        "https://www.law.cornell.edu/uscode/text/26/129#a_2_B",
+        "https://www.irs.gov/pub/irs-prior/f2441--2020.pdf#page=2",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2020.pdf#page=88",
         "https://www.law.cornell.edu/uscode/text/26/152#d_1_B",
         # Treas. Reg. 1.61-6(a): gain realized on the sale or exchange of
         # property is included in gross income.
@@ -56,8 +70,7 @@ class dependent_gross_income(Variable):
         sources = parameters(period).gov.irs.gross_income.sources
         gross_income = 0
         for source in sources:
-            components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
-            for component in components:
+            for component in dependent_income_components(person, period, source):
                 # Add positive values only.
                 gross_income += max_(0, add(person, period, [component]))
 

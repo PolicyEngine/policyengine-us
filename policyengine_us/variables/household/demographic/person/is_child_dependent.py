@@ -7,8 +7,8 @@ class is_child_dependent(Variable):
     label = "Is a child dependent based on the IRS definition"
     documentation = """
     Includes qualifying children and older children who qualify as
-    dependents under IRC 152(d). A parent or grandparent can be a
-    qualifying relative without being a child dependent.
+    dependents under IRC 152(d). Parents, grandparents and unrelated
+    household members can be qualifying relatives without being children.
     """
     reference = [
         "https://uscode.house.gov/us/usc/t26/s152/#c-3-A",
@@ -22,4 +22,5 @@ class is_child_dependent(Variable):
         qualifying_child = person("is_irs_qualifying_child", period)
         qualifying_relative = person("is_qualifying_relative_dependent", period)
         ancestor = person("is_parent_or_grandparent_of_filer_or_spouse", period)
-        return qualifying_child | (qualifying_relative & ~ancestor)
+        related = person("is_related_to_head_or_spouse", period)
+        return qualifying_child | (qualifying_relative & related & ~ancestor)
