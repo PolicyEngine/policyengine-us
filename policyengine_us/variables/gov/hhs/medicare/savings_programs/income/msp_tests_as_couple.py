@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_guidelines,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouse_income,
@@ -45,7 +48,9 @@ class msp_tests_as_couple(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         spouse = _ssi_spouse_index(person, year)
-        spouse_earned, spouse_unearned = msp_spouse_income(person, period, spouse)
+        spouse_earned, spouse_unearned = msp_spouse_income(
+            person, period, parameters, spouse
+        )
         p = parameters(period).gov.ssa.ssi.amount
         rate_difference = (p.couple - p.individual) * MONTHS_IN_YEAR
         spouse_income_is_deemed = spouse_earned + spouse_unearned > rate_difference
@@ -60,10 +65,7 @@ class msp_tests_as_couple(Variable):
         own_countable, deemed_countable, _ = msp_countable_amounts(
             person, period, parameters, spouse
         )
-        fpg = parameters(period).gov.hhs.fpg
-        state_group = person.household("state_group_str", period)
-        individual_fpg = fpg.first_person[state_group]
-        couple_fpg = individual_fpg + fpg.additional_person[state_group]
+        individual_fpg, couple_fpg = msp_guidelines(person, period, parameters)
         deemed_test_is_stricter = (
             deemed_countable * individual_fpg > own_countable * couple_fpg
         )

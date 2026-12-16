@@ -31,10 +31,18 @@ class msp_asset_eligible(Variable):
         )
         # States may set a higher limit than the federal one, never a lower one.
         state_limit = p.asset.state_limit
-        asset_limit = where(
-            married,
-            max_(p.asset.couple, state_limit.couple[state_code]),
-            max_(p.asset.individual, state_limit.individual[state_code]),
+        ma = parameters(period).gov.states.ma.hhs.msp
+        federal_limit = where(married, p.asset.couple, p.asset.individual)
+        federal_limit = federal_limit * where(
+            state_code == "MA", ma.asset_limit_multiplier, 1
+        )
+        asset_limit = max_(
+            federal_limit,
+            where(
+                married,
+                state_limit.couple[state_code],
+                state_limit.individual[state_code],
+            ),
         )
         meets_asset_test = countable_resources <= asset_limit
         return where(asset_test_applies, meets_asset_test, True)

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_guidelines,
+)
 
 
 class msp_fpg(Variable):
@@ -19,6 +22,9 @@ class msp_fpg(Variable):
     poverty line for a family of the size involved. The family is two people
     when msp_tests_as_couple is true, and one otherwise.
 
+    Massachusetts changes its limits on March 1 from 2020, so January and
+    February use the prior year's guideline there.
+
     Note: Published Medicare.gov limits are $20/month higher than raw FPL
     because they include the $20 general income exclusion in the threshold.
     Our implementation applies the $20 exclusion to income instead, which
@@ -32,10 +38,5 @@ class msp_fpg(Variable):
         # because we apply the $20 exclusion to income (msp_countable_income)
         # rather than adding it to the threshold.
         tests_as_couple = person("msp_tests_as_couple", period)
-        state_group = person.household("state_group_str", period)
-        p = parameters(period).gov.hhs.fpg
-        p1 = p.first_person[state_group]
-        pn = p.additional_person[state_group]
-        individual_fpg = p1
-        couple_fpg = p1 + pn
+        individual_fpg, couple_fpg = msp_guidelines(person, period, parameters)
         return where(tests_as_couple, couple_fpg, individual_fpg) / MONTHS_IN_YEAR

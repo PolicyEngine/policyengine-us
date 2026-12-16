@@ -16,6 +16,7 @@ class msp_countable_income(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396d#p",
+        "https://www.mass.gov/doc/130-cmr-520000-masshealth-financial-eligibility-0/download#page=24",
         "https://www.law.cornell.edu/cfr/text/20/416.412",
         "https://www.law.cornell.edu/cfr/text/20/416.414",
         "https://www.law.cornell.edu/cfr/text/20/416.1160",
@@ -55,6 +56,11 @@ class msp_countable_income(Variable):
     The eligibility variables (is_qmb_eligible, is_slmb_eligible, is_qi_eligible)
     compare the result with msp_fpg, which is the couple FPL whenever
     msp_tests_as_couple is true.
+
+    In a month that still uses the prior year's poverty guideline (Massachusetts
+    in January and February), unearned income leaves out each spouse's Social
+    Security increase effective the previous December (42 U.S.C. 1396d(p)(2)(D);
+    130 CMR 520.015(F)).
 
     Under 42 U.S.C. 1396a(r)(2) a state may exclude more than the $20 SSI
     general income exclusion; Illinois and Mississippi use their larger

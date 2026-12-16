@@ -1,7 +1,25 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_transition_cola_exclusion,
+    msp_uses_prior_guideline,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+
+
+def msp_unearned_income(
+    person: Population, period: Period, parameters: ParameterNode
+) -> ArrayLike:
+    # A person's annual SSI unearned income, without the Social Security
+    # increase left out while the prior year's poverty guideline applies.
+    cola = msp_transition_cola_exclusion(
+        person,
+        period,
+        parameters,
+        msp_uses_prior_guideline(person, period, parameters),
+    )
+    return person("ssi_unearned_income", period.this_year) - cola * MONTHS_IN_YEAR
 
 
 def msp_spouse_value(values: ArrayLike, spouse: ArrayLike) -> ArrayLike:
@@ -23,7 +41,9 @@ def msp_spouses_combine_income(
     return is_medicare_eligible & msp_spouse_value(is_medicare_eligible, spouse)
 
 
-def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> tuple:
+def msp_spouse_income(
+    person: Population, period: Period, parameters: ParameterNode, spouse: ArrayLike
+) -> tuple:
     # An ineligible spouse's annual earned and unearned income after allocations
     # for ineligible children, which come off unearned income first (20 CFR
     # 416.1163(a) and (b)). Any spouse who is not eligible for SSI is an
@@ -45,7 +65,7 @@ def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> 
     spouse_unearned = where(
         spouse_eligible_for_ssi,
         0,
-        msp_spouse_value(person("ssi_unearned_income", year), spouse),
+        msp_spouse_value(msp_unearned_income(person, period, parameters), spouse),
     )
     allocations = (
         person("ssi_spousal_deeming_child_allocations", period) * MONTHS_IN_YEAR
@@ -64,7 +84,7 @@ def msp_countable_amounts(
     # first two (20 CFR 416.1163(e)(2)).
     year = period.this_year
     earned_income = person("ssi_earned_income", year)
-    unearned_income = person("ssi_unearned_income", year)
+    unearned_income = msp_unearned_income(person, period, parameters)
     is_medicare_eligible = person("is_medicare_eligible", year)
     both_medicare_eligible = is_medicare_eligible & msp_spouse_value(
         is_medicare_eligible, spouse
@@ -121,7 +141,7 @@ def msp_countable_amounts(
     )
 
     spouse_earned_income, spouse_unearned_income = msp_spouse_income(
-        person, period, spouse
+        person, period, parameters, spouse
     )
     personal_countable_income = _apply_ssi_exclusions(
         personal_earned_income,
