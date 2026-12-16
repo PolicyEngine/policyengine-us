@@ -437,3 +437,38 @@
     # July 2027; resources may not exceed it.
     msp_asset_eligible:
       2027-07: [true, true]
+
+# 20 CFR 416.1202 and 416.1205: only a person's own spouse makes them a couple.
+- name: An unmarried person in a married couple's SPM unit is tested against the individual limit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 92
+        bank_account_assets: 12_000
+      child:
+        age: 60
+      child_spouse:
+        age: 58
+    tax_units:
+      parent_unit:
+        members: [parent]
+      couple_unit:
+        members: [child, child_spouse]
+    marital_units:
+      parent_marital_unit:
+        members: [parent]
+      couple:
+        members: [child, child_spouse]
+    spm_units:
+      spm_unit:
+        members: [parent, child, child_spouse]
+        spm_unit_is_married: true
+    households:
+      household:
+        members: [parent, child, child_spouse]
+        state_code: TX
+  output:
+    # $12,000 is above the $9,950 individual limit; the $14,910 couple limit
+    # applies only to a married person.
+    msp_asset_eligible: [false, true, true]
