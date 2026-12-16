@@ -23,6 +23,7 @@ class mn_ccap_age_group(Variable):
         # Minn. Rules 9503.0005 — infant/toddler/preschool/school age
         # definitions, which differ between family child care and centers.
         "https://www.revisor.mn.gov/rules/9503.0005/",
+        "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf#page=327",
     )
 
     def formula(person, period, parameters):
@@ -37,8 +38,17 @@ class mn_ccap_age_group(Variable):
         is_family_boundary = (provider_type == MNCCAPProviderType.FAMILY_CHILD_CARE) | (
             provider_type == MNCCAPProviderType.LEGAL_NON_LICENSED
         )
+        center_age_group = p.center_months.calc(age_in_months)
+        preschool = MNCCAPAgeGroup.PRESCHOOL.index
+        school_age = MNCCAPAgeGroup.SCHOOL_AGE.index
+        started_kindergarten = person("mn_ccap_has_started_kindergarten", period)
+        center_payment_group = where(
+            center_age_group >= preschool,
+            where(started_kindergarten, school_age, preschool),
+            center_age_group,
+        )
         return where(
             is_family_boundary,
             p.family_months.calc(age_in_months),
-            p.center_months.calc(age_in_months),
+            center_payment_group,
         )

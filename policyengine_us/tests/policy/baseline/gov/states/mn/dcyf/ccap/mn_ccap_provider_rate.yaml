@@ -241,3 +241,46 @@
         county: MILWAUKEE_COUNTY_WI
   output:
     mn_ccap_provider_rate: 0
+
+- name: A Becker center child gets the preschool rate before starting kindergarten.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 5.25}
+        is_in_k12_school: {2026: false}
+        mn_ccap_has_started_kindergarten: {2026-09: true}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 10}
+        childcare_attending_days_per_month: {2026: 13}
+        mn_ccap_provider_type: {2026-01: CHILD_CARE_CENTER, 2026-09: CHILD_CARE_CENTER}
+        mn_ccap_quality_rating: {2026-01: ACCREDITED_OR_3STAR, 2026-09: ACCREDITED_OR_3STAR}
+        mn_ccap_qualifying_hours_per_week: {2026-01: 30, 2026-09: 30}
+        mn_ccap_weekly_schedule: {2026-01: true, 2026-09: true}
+    households:
+      home: {members: [child], state_code: {2026: MN}, county: {2026: BECKER_COUNTY_MN}}
+  output:
+    # DHS-6441F p. 6. January preschool weekly: $240 * 52 / 12 * 1.15 = $1,196.
+    # September school-age daily: min($50 * 13, $200 * 52 / 12) * 1.15 = $747.50.
+    mn_ccap_rate_unit: {2026-01: WEEKLY, 2026-09: FULL_DAY}
+    mn_ccap_age_group: {2026-01: PRESCHOOL, 2026-09: SCHOOL_AGE}
+    mn_ccap_max_rate: {2026-01: 1_196, 2026-09: 747.50}
+
+- name: The Becker hourly cap uses only the hours with that provider.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {2026: 0}
+        childcare_hours_per_week: {2026: 30}
+        childcare_hours_per_day: {2026: 5}
+        mn_ccap_provider_hours_per_week: 15
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    households:
+      home: {members: [child], state_code: {2026: MN}, county: {2026: BECKER_COUNTY_MN}}
+  output:
+    # DHS-6441F p. 6: $4.25 * 5 = $21.25 < $45 per day, and
+    # $4.25 * 15 = $63.75 < $205 per week. $63.75 * 52 / 12 = $276.25.
+    mn_ccap_provider_rate: 276.25

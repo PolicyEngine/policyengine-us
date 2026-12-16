@@ -1,0 +1,1 @@
+Preserve Minnesota Child Care Assistance Program activity eligibility through qualifying work reductions and temporary extensions. Apply weekly rates to qualifying schedules and continuing authorizations, use kindergarten status for center rates, and limit each child's payment to their reported charge.
