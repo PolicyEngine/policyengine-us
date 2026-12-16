@@ -158,15 +158,18 @@ def _basic_slice(index):
 
 
 def _import_names(statement, state):
-    module = getattr(statement, "module", None)
+    module = getattr(statement, "module", None) or ""
     for alias in statement.names:
         name = alias.asname or alias.name.split(".")[0]
         if module == "numpy":
             state[name] = frozenset({alias.name})
-        elif module in ("policyengine_us.model_api", "policyengine_core.model_api"):
+        elif module.split(".")[0] in ("policyengine_us", "policyengine_core"):
+            # add, min_ and max_ mean the same from any PolicyEngine module.
             state[name] = MODEL_NAMES.get(alias.name, EMPTY)
-        elif isinstance(statement, ast.Import) and alias.name == "numpy":
-            state[name] = NUMPY
+        elif isinstance(statement, ast.Import) and (
+            alias.name == "numpy" or (name == "numpy" and not alias.asname)
+        ):
+            state[name] = NUMPY  # "import numpy.linalg" binds numpy too.
         elif name != "*":
             state.pop(name, None)
 
@@ -249,6 +252,18 @@ class _Scanner:
             value = self.expr(node.body, state) | self.expr(node.orelse, other)
             state.update(_join(state, other))
             return value
+        if isinstance(node, (ast.BoolOp, ast.Compare)):
+            first, *rest = getattr(node, "values", None) or [
+                node.left,
+                *node.comparators,
+            ]
+            self.expr(first, state)
+            for item in rest:
+                # The earlier values can settle the result before this one runs.
+                skipped = state.copy()
+                self.expr(item, state)
+                state.update(_join(state, skipped))
+            return EMPTY
         if isinstance(node, ast.Lambda):
             self.expr(node.body, _function_state(node, state))
             return EMPTY
@@ -334,6 +349,14 @@ class _Scanner:
                     self.report(node.args[i], node, "positional out")
 
         copy = next((kw.value for kw in node.keywords if kw.arg == "copy"), None)
+        if (
+            args
+            and args[0] & ARRAY
+            and "nan_to_num" in names
+            and isinstance(copy, ast.Constant)
+            and copy.value is False
+        ):
+            self.report(node.args[0], node, "nan_to_num()")
         if not (isinstance(copy, ast.Constant) and copy.value is True):
             if receiver & ARRAY and func.attr in VIEW_METHODS:
                 return ARRAY
@@ -813,6 +836,45 @@ def formula(person, period):
         ("x", "subscript assignment"),
         ("alias", ".fill()"),
     ]
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "flag and (x := x.copy())",
+        "flag or (x := x.copy())",
+        "0 < flag < (x := x.copy())",
+    ],
+)
+def test_scan_keeps_a_name_that_may_not_be_rebound(expression):
+    assert _found(f"""
+def formula(person, period):
+    x = person("x", period)
+    {expression}
+    x.fill(0)
+""") == [("x", ".fill()")]
+
+
+def test_scan_recognizes_imported_names():
+    assert _found("""
+import numpy.linalg
+from policyengine_core.commons.formulas import add as total, min_ as least
+def formula(person, period):
+    x = total(person, period, ["x"])
+    x.fill(0)
+    least(x, 0, x)
+    numpy.place(x, mask, 0)
+""") == [("x", ".fill()"), ("x", "positional out"), ("x", "place()")]
+
+
+def test_scan_checks_nan_to_num():
+    assert _found("""
+def formula(person, period):
+    x = person("x", period)
+    np.nan_to_num(x).fill(0)
+    np.nan_to_num(x, copy=True)
+    np.nan_to_num(x, copy=False)
+""") == [("x", "nan_to_num()")]
 
 
 def test_scan_tells_populations_from_projections():
