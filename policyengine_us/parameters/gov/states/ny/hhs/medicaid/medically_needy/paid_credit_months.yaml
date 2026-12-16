@@ -1,0 +1,11 @@
+description: New York allows unused paid bill credits to satisfy at most this many consecutive months of liability under the Medicaid Excess Income Program.
+values:
+  2023-01-01: 6
+
+metadata:
+  unit: month
+  period: month
+  label: New York Medicaid excess income paid credit duration
+  reference:
+    - title: New York DOH Medicaid Reference Guide, Income, paid medical bills
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=200

@@ -1,0 +1,20 @@
+- name: Case 1, a parent caring only for a twenty-year-old can apply under New York rules.
+  period: 2026
+  input:
+    people:
+      person1: {age: 48, person_id: 101, is_tax_unit_head: true}
+      person2: {age: 20, person_id: 102, parent_1_id: 101}
+    households:
+      household: {members: [person1, person2], state_code: NY}
+  output:
+    ny_medicaid_excess_income_category: {2026-01: [true, true]}
+
+- name: Case 2, only qualifying ongoing inpatient psychiatric care extends the child category past twenty.
+  period: 2026
+  input:
+    age: 21
+    state_code: NY
+    monthly_age: {2026-03: 22}
+    ny_medicaid_excess_income_psychiatric_continuation: {2026-02: true, 2026-03: true}
+  output:
+    ny_medicaid_excess_income_category: {2026-01: false, 2026-02: true, 2026-03: false}

@@ -1,0 +1,83 @@
+"""Apply NY Medicaid nonpayable expenses before eligible bills or deposits.
+
+New York Medicaid Reference Guide, Income, PDF pages 200-202 and
+96 ADM-15, PDF pages 7-8,13,16-17. A paid amount expires after six months.
+An unpaid amount can survive successive periods while coverage continues.
+"""
+
+from policyengine_us.model_api import *
+
+
+def inside_election(person, period, max_months):
+    """An installment or bill inside a declared period cannot start another."""
+    continuing = np.zeros(person.count, dtype=bool)
+    for offset in range(1, max_months):
+        start = period.offset(-offset, "month")
+        term = person("ny_medicaid_excess_income_budget_months", start)
+        continuing = continuing | (term > offset)
+    return continuing
+
+
+def monthly_account(person, period, parameters):
+    """Replay current and preceding calendar years for multi-period bills."""
+    p = parameters(period).gov.states.ny.hhs.medicaid.medically_needy
+    months = (
+        period.this_year.offset(-1, "year").get_subperiods(MONTH)
+        + period.this_year.get_subperiods(MONTH)[: period.start.month]
+    )
+    paid = []
+    unpaid = np.zeros(person.count)
+    reconciled = np.zeros(person.count)
+    advance = np.zeros(person.count)
+    term = np.zeros(person.count, dtype=int)
+    active = False
+    for month in months:
+        new_paid = max_(person("ny_medicaid_excess_income_paid_credit", month), 0)
+        new_unpaid = max_(person("ny_medicaid_excess_income_unpaid_credit", month), 0)
+        reconciled = reconciled + max_(
+            person("ny_medicaid_excess_income_reconciliation_credit", month), 0
+        )
+        deposit = max_(person("ny_medicaid_excess_income_pay_in", month), 0)
+        election = person("ny_medicaid_excess_income_budget_months", month)
+        # Earlier months without bill credits or an election cannot affect this
+        # month's outpatient budget. Avoid computing family income for them.
+        if (
+            not active
+            and month != period
+            and not (
+                (new_paid + new_unpaid + deposit + reconciled > 0) | (election > 0)
+            ).any()
+        ):
+            continue
+        active = True
+        amount = person("ny_medicaid_family_medically_needy_spend_down", month)
+        # Oldest qualifying payments expire first. A month without coverage
+        # ends the use of the unpaid and paid balances.
+        paid.append(new_paid)
+        paid = paid[-int(p.paid_credit_months) :]
+        for i, remaining in enumerate(paid):
+            applied = min_(remaining, amount)
+            paid[i] = remaining - applied
+            amount = amount - applied
+        unpaid = unpaid + new_unpaid
+        applied = min_(unpaid, amount)
+        unpaid = unpaid - applied
+        due = amount - applied
+        # Unlike a bill credit, an unused claims reconciliation credit
+        # survives an interruption. Charge it only when it secures coverage.
+        available = min_(reconciled, due)
+        due = due - available
+        advance = where((term > 0) & (election <= 0), advance, 0) + deposit
+        term = where(election > 0, min_(election, p.full_coverage_months), term)
+        bills = max_(person("medicaid_family_medically_needy_expenses", month), 0)
+        # Only necessary expenses Medicaid cannot pay reduce a required
+        # deposit. Ordinary bills can satisfy the separate expense test.
+        satisfied = (bills >= due) | (advance >= due)
+        if month == period:
+            return due, satisfied, due + available, reconciled
+        continuous = satisfied & person("ny_medicaid_excess_income_category", month)
+        reconciled = reconciled - where(continuous, available, 0)
+        paid = [where(continuous, balance, 0) for balance in paid]
+        unpaid = where(continuous, unpaid, 0)
+        advance = max_(advance - due, 0)
+        term = max_(term - 1, 0)

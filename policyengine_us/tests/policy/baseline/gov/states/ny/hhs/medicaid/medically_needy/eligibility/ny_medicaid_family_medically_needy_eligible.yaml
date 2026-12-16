@@ -1,0 +1,46 @@
+- name: Case 1, outpatient coverage starts at the monthly excess and does not require a resource test.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    bank_account_assets: 1_000_000
+    medicaid_family_medically_needy_expenses: {2026-01: 1_073, 2026-02: 1_074, 2026-03: 3_000}
+  output:
+    ny_medicaid_family_medically_needy_eligible:
+      2026-01: false
+      2026-02: true
+      2026-03: true
+      2026-04: false
+    ny_medicaid_family_medically_needy_full_coverage:
+      2026-02: false
+      2026-03: false
+
+- name: Case 2, direct qualification requires no bills while a positive excess requires payment or bills.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    ny_medicaid_family_medically_needy_income: {2026-01: 1_836, 2026-02: 1_837}
+  output:
+    ny_medicaid_family_medically_needy_eligible: {2026-01: true, 2026-02: false}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-01: true, 2026-02: false}
+
+- name: Case 3, a twenty-one-year-old without another qualifying category cannot use the family budget.
+  period: 2026
+  input:
+    state_code: NY
+    age: 21
+    employment_income: 36_000
+    medicaid_family_medically_needy_expenses: {2026-01: 6_444}
+  output:
+    ny_medicaid_family_medically_needy_eligible: {2026-01: false}
+
+- name: Case 4, another state cannot use New York spenddown.
+  period: 2026
+  input:
+    state_code: NJ
+    age: 20
+    medicaid_family_medically_needy_expenses: {2026-01: 6_444}
+  output:
+    ny_medicaid_family_medically_needy_eligible: {2026-01: false}
