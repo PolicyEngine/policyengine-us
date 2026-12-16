@@ -1,3 +1,31 @@
+## [2.233.0] - 2026-12-16
+
+### Added
+
+- Added tests of how Idaho and New Mexico adjust the federal state and local tax deduction, and recorded why New Mexico adds back deducted sales tax.
+
+
+## [2.232.6] - 2026-12-16
+
+### Fixed
+
+- Exclude care by noncertified relatives from Arizona Child Care Assistance payments for children in foster care and for every child in a family referred by protective services.
+
+
+## [2.232.5] - 2026-12-16
+
+### Fixed
+
+- Count deductible personal property tax in the federal SALT deduction, and in how Colorado, Idaho, Maine, Missouri, Montana, New Mexico, South Carolina and Utah split that deduction between property and income tax. Apply South Carolina's $10,000 SALT limit ($5,000 for separate filers) to 2025 resident returns. Use the federal limit after its income phase-down in Idaho and New Mexico, and count local earnings tax in Missouri's worksheet.
+
+
+## [2.232.4] - 2026-12-16
+
+### Fixed
+
+- Include cash alimony in Texas Commodity Supplemental Food Program countable income.
+
+
 ## [2.232.3] - 2026-12-16
 
 ### Fixed
