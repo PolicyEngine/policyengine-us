@@ -72,3 +72,211 @@
     salt_deduction: 10_000
     # The federal deduction holds $10,000 - $5,000 = $5,000 of income tax.
     id_salt_deduction: 5_000
+
+- name: Taxes above $40,000 with the limit phased down to $10,000
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 4_000
+    filing_status: SINGLE
+    state_code: ID
+  output:
+    # Line 5d = 50,000 + 4,000 = 54,000 > 40,000.
+    # Cap = max(40,000 - 0.30 * (1,000,000 - 500,000), 10,000) = 10,000.
+    # Line 14 = 10,000 - 4,000 = 6,000.
+    id_salt_deduction: 6_000
+
+- name: Taxes above a partly phased-down limit, 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    adjusted_gross_income: 550_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 4_000
+    filing_status: SINGLE
+    state_code: ID
+  output:
+    # Line 5d = 50,000 + 4,000 = 54,000 > 40,000.
+    # Cap = max(40,000 - 0.30 * (550,000 - 500,000), 10,000) = 25,000.
+    # Line 14 = 25,000 - 4,000 = 21,000.
+    id_salt_deduction: 21_000
+
+- name: Taxes above a partly phased-down limit, separate filer, 2026
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    adjusted_gross_income: 300_000
+    state_and_local_sales_or_income_tax: 25_000
+    real_estate_taxes: 1_000
+    filing_status: SEPARATE
+    state_code: ID
+  output:
+    # Line 5d = 25,000 + 1,000 = 26,000 > 20,200.
+    # Reduction = 0.30 * (300,000 - 252,500) / 2 = 7,125.
+    # Cap = max(20,200 - 7,125, 5,000) = 13,075.
+    # Line 14 = 13,075 - 1,000 = 12,075.
+    id_salt_deduction: 12_075
+
+- name: High income does not reduce the limit before 2025
+  period: 2024
+  absolute_error_margin: 0.1
+  input:
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 4_000
+    filing_status: SINGLE
+    state_code: ID
+  output:
+    # Line 5d = 50,000 + 4,000 = 54,000 > 10,000.
+    # Line 14 = 10,000 - 4,000 = 6,000.
+    id_salt_deduction: 6_000
+
+- name: Idaho itemized deductions with $1 million of wages and $100,000 of gifts, 2025
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # Cap = max(40,000 - 0.30 * (1,000,000 - 500,000), 10,000) = 10,000.
+    # Line 14 = 10,000 - 0 = 10,000.
+    id_salt_deduction: 10_000
+    # Federal total = 100,000 + 10,000 = 110,000.
+    # Idaho itemized deductions = 110,000 - 10,000 = 100,000.
+    id_itemized_deductions: 100_000  # integration check
+
+- name: Idaho itemized deductions with $1 million of wages and $100,000 of gifts, 2026
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 1_000_000
+        charitable_cash_donations: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: ID
+  output:
+    # Cap = max(40,400 - 0.30 * (1,000,000 - 505,000), 10,000) = 10,000.
+    # Line 14 = 10,000 - 0 = 10,000.
+    id_salt_deduction: 10_000
+    # Gifts = 100,000 - 0.005 * 1,000,000 = 95,000.
+    # Federal total before section 68 = 95,000 + 10,000 = 105,000.
+    # 1,000,000 - 640,600 = 359,400 > 105,000.
+    # Idaho itemized deductions = 105,000 * 35/37 - 10,000 = 89,324.32.
+    id_itemized_deductions: 89_324.32  # integration check
+
+- name: Taxes below a supplied limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    filing_status: SINGLE
+    adjusted_gross_income: 200_000
+    state_and_local_sales_or_income_tax: 12_000
+    real_estate_taxes: 0
+    salt_cap: 20_000
+  output:
+    # Line 5e = min(12,000, 20,000) = 12,000.
+    id_salt_deduction: 12_000
+
+- name: Property tax alone fills the phased-down limit
+  period: 2025
+  input:
+    state_code: ID
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 30_000
+    real_estate_taxes: 12_000
+  output:
+    # Subtraction = max(10,000 - 12,000, 0) = 0.
+    id_salt_deduction: 0
+
+- name: Partly phased-down 2029 limit, head of household
+  period: 2029
+  absolute_error_margin: 0.15
+  input:
+    state_code: ID
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 530_302
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 1_000
+  output:
+    # With whole-dollar parameters, cap = 41,624 - 0.30 * (530,302 - 520,302).
+    # Subtraction = 38,624 - 1,000 = 37,624.
+    id_salt_deduction: 37_624
+
+- name: The limit returns to $10,000 in 2030, surviving spouse
+  period: 2030
+  input:
+    state_code: ID
+    filing_status: SURVIVING_SPOUSE
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 1_000
+  output:
+    # Subtraction = 10,000 - 1,000 = 9,000.
+    id_salt_deduction: 9_000
+
+- name: Puerto Rico income counts toward the phase-down
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    adjusted_gross_income: 450_000
+    puerto_rico_income: 100_000
+    state_and_local_sales_or_income_tax: 50_000
+    real_estate_taxes: 4_000
+  output:
+    # Cap = 40,000 - 0.30 * (450,000 + 100,000 - 500,000) = 25,000.
+    salt_cap: 25_000
+    # Subtraction = 25,000 - 4,000 = 21,000.
+    id_salt_deduction: 21_000
+
+- name: Personal property tax with a partly phased-down limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    filing_status: SINGLE
+    adjusted_gross_income: 550_000
+    state_and_local_sales_or_income_tax: 30_000
+    real_estate_taxes: 4_000
+    personal_property_taxes: 20_000
+  output:
+    # Line 5d = 30,000 + 4,000 + 20,000 = 54,000.
+    # Line 5e = min(54,000, 40,000 - 0.30 * (550,000 - 500,000)) = 25,000.
+    salt_deduction: 25_000
+    # Lines 5b and 5c = 4,000 + 20,000 = 24,000.
+    # Idaho subtraction = max(25,000 - 24,000, 0) = 1,000.
+    id_salt_deduction: 1_000
+
+- name: Taxes below $40,400 but above a fully phased-down limit, 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ID
+    filing_status: SINGLE
+    adjusted_gross_income: 1_000_000
+    state_and_local_sales_or_income_tax: 30_000
+    real_estate_taxes: 4_000
+  output:
+    # The phased cap reaches 10,000. Line 5e = min(34,000, 10,000) = 10,000.
+    # Idaho subtraction = 10,000 - 4,000 = 6,000.
+    id_salt_deduction: 6_000
