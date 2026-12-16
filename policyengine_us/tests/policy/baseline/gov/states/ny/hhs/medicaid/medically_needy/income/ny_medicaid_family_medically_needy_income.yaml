@@ -1,0 +1,180 @@
+- name: Case 1, an independent twenty-year-old receives one work deduction across two jobs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 24_000
+    self_employment_income: 12_000
+  output:
+    ny_medicaid_excess_income_size: {2026-01: 1}
+    ny_medicaid_excess_income_earnings: {2026-01: 3_000}
+    ny_medicaid_excess_income_countable_earnings: {2026-01: 2_910}
+    ny_medicaid_family_medically_needy_income: {2026-01: 2_910}
+    ny_medicaid_excess_income_income_limit: {2026-01: 1_836}
+    ny_medicaid_family_medically_needy_spend_down: {2026-01: 1_074}
+
+- name: Case 2, two working parents on separate returns are both responsible for the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        person_id: 101
+        employment_income: 48_000
+        is_tax_unit_head: true
+      person2:
+        age: 38
+        person_id: 102
+        employment_income: 36_000
+        is_tax_unit_head: true
+      person3:
+        age: 12
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        is_tax_unit_dependent: true
+    households:
+      household: {members: [person1, person2, person3], state_code: NY}
+    tax_units:
+      first: {members: [person1, person3]}
+      second: {members: [person2]}
+  output:
+    ny_medicaid_excess_income_size:
+      2026-03: [2, 2, 3]
+    ny_medicaid_family_medically_needy_income:
+      2026-03: [3_910, 2_910, 6_820]
+    ny_medicaid_family_medically_needy_spend_down:
+      2026-03: [1_421, 421, 3_678]
+
+- name: Case 3, the applicant can omit an earning sibling when that lowers the liability.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 43
+        person_id: 101
+        is_tax_unit_head: true
+        employment_income: 48_000
+      person2:
+        age: 11
+        person_id: 102
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+      person3:
+        age: 20
+        person_id: 103
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        employment_income: 36_000
+    households:
+      household: {members: [person1, person2, person3], state_code: NY}
+  output:
+    # The parent's alternative removes both optional children.
+    ny_medicaid_excess_income_size:
+      2026-02: [1, 2, 3]
+    ny_medicaid_family_medically_needy_income:
+      2026-02: [3_910, 3_910, 6_820]
+
+- name: Case 4, a pregnant minor excludes parental wages and twins add only one person.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 39
+        person_id: 101
+        employment_income: 120_000
+        is_tax_unit_head: true
+      person2:
+        age: 16
+        person_id: 102
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        is_pregnant: true
+        current_pregnancies: 2
+    households:
+      household: {members: [person1, person2], state_code: NY}
+  output:
+    ny_medicaid_excess_income_size: {2026-02: [3, 2]}
+    ny_medicaid_family_medically_needy_income: {2026-02: [9_910, 0]}
+    ny_medicaid_family_medically_needy_spend_down: {2026-02: [6_768, 0]}
+
+- name: Case 5, the household gets one deduction from combined child and spousal support and deducts premiums.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    alimony_income: 1_200
+    child_support_received: 3_000
+    medicaid_eligibility_health_insurance_premiums: 1_200
+    self_employment_income: -12_000
+  output:
+    # $350 current support less $100 support exclusion and $100 premiums.
+    ny_medicaid_family_medically_needy_income: {2026-01: 150}
+
+- name: Case 6, the under-two and older dependent caps apply separately against earned income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        person_id: 101
+        employment_income: 60_000
+        is_tax_unit_head: true
+      person2:
+        age: 1
+        person_id: 102
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        ny_medicaid_excess_income_care_expense: {2026-03: 250}
+      person3:
+        age: 2
+        person_id: 103
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        ny_medicaid_excess_income_care_expense: {2026-03: 250}
+    households:
+      household: {members: [person1, person2, person3], state_code: NY}
+  output:
+    # $5,000 gross less $90 work and $375 care.
+    ny_medicaid_family_medically_needy_income: {2026-03: [4_535, 4_535, 4_535]}
+
+- name: Case 7, a qualifying single Partnership policyholder gets half the community spouse allowance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 48_000
+    ny_medicaid_excess_income_partnership_policyholder: {2026-05: true}
+  output:
+    # $4,000 less $90 less half of $4,066.50.
+    ny_medicaid_family_medically_needy_income: {2026-05: 1_876.75}
+
+- name: A New York part-time worker can deduct the full monthly cost at the infant care cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 101
+        employment_income: 24000
+        weekly_hours_worked: 20
+        is_tax_unit_head: true
+      infant:
+        age: 1
+        person_id: 102
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        ny_medicaid_excess_income_care_expense: {2026-03: 200}
+    households:
+      household: {members: [parent, infant], state_code: NY}
+  output:
+    # $2,000 less the $90 work allowance and $200 of care.
+    ny_medicaid_family_medically_needy_income: {2026-03: [1710, 1710]}

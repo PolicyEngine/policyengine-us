@@ -1,0 +1,13 @@
+description: New York disregards up to this amount of earnings per worker under the Medicaid Excess Income Program.
+values:
+  2023-01-01: 90
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New York Medicaid excess income monthly work expense disregard
+  reference:
+    - title: 18 NYCRR § 360-4.6(a)(3)(i)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
+    - title: New York DOH Medicaid Reference Guide, Income, ADC-related budgeting methodology
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=110

@@ -1,0 +1,13 @@
+description: New York applies the additional fractional earnings disregard for this many consecutive months under the Medicaid Excess Income Program.
+values:
+  2023-01-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: New York Medicaid excess income additional fractional disregard duration
+  reference:
+    - title: 18 NYCRR § 360-4.6(a)(3)(iii)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
+    - title: "New York DOH Medicaid Reference Guide, Income, ADC-related budgeting methodology #page 111-112"
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=111

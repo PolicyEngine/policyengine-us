@@ -1,0 +1,11 @@
+description: New York disregards this share of the minimum monthly maintenance needs allowance for qualifying single Partnership policyholders under the Medicaid Excess Income Program.
+values:
+  2023-01-01: 0.5
+
+metadata:
+  unit: /1
+  period: month
+  label: New York Medicaid excess income single Partnership disregard share
+  reference:
+    - title: "New York approved state plan NY-23-0001, non-MAGI income methodologies #page 58,62,70,75"
+      href: https://healthweb-back.health.ny.gov/regulations/state_plans/status/coverage/approved/docs/app_2023-10-23_spa_23-01.pdf#page=58
