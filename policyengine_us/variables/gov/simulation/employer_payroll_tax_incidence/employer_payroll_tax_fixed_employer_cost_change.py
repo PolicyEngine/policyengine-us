@@ -377,7 +377,7 @@ def for_each_person(person, baseline_person, values):
     return np.asarray(values)[once[index]]
 
 
-def fica_pre_tax_totals(person, period, baseline):
+def fica_pre_tax_totals(person, period):
     """Each side's fica_pre_tax_contributions, as (baseline, reform).
 
     Each simulation calculates its own total, the one its
@@ -385,8 +385,10 @@ def fica_pre_tax_totals(person, period, baseline):
     total, a change to the list, abolishing or neutralizing the total, a
     defined_for or a formula for it, and a formula for a listed contribution
     each apply to the side they belong to. Equal lists don't make equal
-    totals, so the baseline's total always comes from the baseline
-    simulation, matched to this simulation's people (``for_each_person``).
+    totals, so the current-law side's total is the current-law value
+    supplied to the simulation (``supplied_current_law_value``) when one was
+    supplied, and otherwise the current-law simulation's, matched to this
+    simulation's people (``for_each_person``).
     A branch shares its ancestor's baseline until subsampling gives it an arm
     for the same people. Subsampling preserves each arm's own contribution
     inputs. A formula for the total that reads employment_income is not
@@ -394,7 +396,14 @@ def fica_pre_tax_totals(person, period, baseline):
     CycleError.
     """
     reform_total = person("fica_pre_tax_contributions", period)
-    baseline_person = baseline.populations["person"]
+    simulation = person.simulation
+    supplied_total = simulation.supplied_current_law_value(
+        "fica_pre_tax_contributions", period
+    )
+    if supplied_total is not None:
+        # Core checked the supplied values against this simulation's IDs.
+        return supplied_total, reform_total
+    baseline_person = simulation.current_law_simulation().populations["person"]
     baseline_total = baseline_person("fica_pre_tax_contributions", period)
     return for_each_person(person, baseline_person, baseline_total), reform_total
 
@@ -491,8 +500,10 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         "leave out the fica_pre_tax_contributions its own simulation "
         "calculates and, under the tax-exempt reform, exempt tips and "
         "overtime. The reform side's total is this simulation's, so a "
-        "supplied total applies; the baseline side's is the baseline "
-        "simulation's, matched by person ID, so a reform to the total or to "
+        "supplied total applies; the current-law side's is the current-law "
+        "value supplied to the simulation when one was supplied, and "
+        "otherwise the current-law simulation's, matched by person ID, so a "
+        "reform to the total or to "
         "a listed contribution applies to the reform side alone, even when "
         "it keeps the list. A branch shares its ancestor's baseline until "
         "subsampling gives it an arm for the same people. Subsampling "
@@ -535,27 +546,28 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         share = parameters(
             period
         ).gov.simulation.employer_payroll_tax_incidence.employee_share
-        baseline = person.simulation.baseline
-        if share == 0 or baseline is None:
+        simulation = person.simulation
+        if share == 0 or not simulation.compares_with_current_law:
             return 0
+        current_law_system = simulation.current_law_system
         baseline_schedule, reform_schedule = employer_cost_schedules(
-            baseline.tax_benefit_system,
-            person.simulation.tax_benefit_system,
+            current_law_system,
+            simulation.tax_benefit_system,
             period,
             person.household("state_code", period),
         )
-        baseline_fica, reform_fica = fica_pre_tax_totals(person, period, baseline)
+        baseline_fica, reform_fica = fica_pre_tax_totals(person, period)
         baseline_exclusions = payroll_wage_exclusions(
             person,
             period,
-            baseline.tax_benefit_system,
+            current_law_system,
             baseline_schedule.wage_rule,
             baseline_fica,
         )
         reform_exclusions = payroll_wage_exclusions(
             person,
             period,
-            person.simulation.tax_benefit_system,
+            simulation.tax_benefit_system,
             reform_schedule.wage_rule,
             reform_fica,
         )
