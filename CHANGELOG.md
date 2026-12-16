@@ -1,3 +1,10 @@
+## [2.232.1] - 2026-12-16
+
+### Changed
+
+- Expanded the static check for in-place writes to cached arrays to cover NumPy positional outputs, more aliasing paths and views, and Python files in tools.
+
+
 ## [2.232.0] - 2026-12-16
 
 ### Added
