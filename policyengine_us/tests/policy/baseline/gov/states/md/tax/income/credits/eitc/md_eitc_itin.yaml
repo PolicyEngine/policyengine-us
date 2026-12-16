@@ -641,3 +641,153 @@
   output:
     md_federal_eitc_without_ssn_requirement: 649
     md_eitc: 649
+
+- name: A young SSN filer supplying zero federal EITC gets the Maryland childless credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 20
+    ssn_card_type: CITIZEN
+    employment_income: 10_000
+    takes_up_eitc: true
+    eitc: 0
+  output:
+    # 10-704(c)(3) waives the age floor. 100% x min(7.65% x $10,000, $649).
+    federal_eitc_without_age_minimum: 649
+    md_eitc: 649
+    eitc: 0
+
+- name: A citizen parent supplying the federal zero-child amount counts an ITIN child in Maryland
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 4
+        ssn_card_type: NONE
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        eitc: 649
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # 10-704(c)(2) refunds 45% x (34% x $10,000) at zero state tax.
+    md_federal_eitc_without_ssn_requirement: 3_400
+    md_eitc: 1_530
+    eitc: 649
+    eitc_child_count: 0
+
+- name: ITIN parent without a federal return claims the Maryland credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        tax_unit_is_filer: false
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    tax_unit_is_required_to_file: false
+    eitc: 0
+    # 10-704(c)(2) and Instruction 18. 45% x (34% x $10,000) at zero state tax.
+    md_federal_eitc_without_ssn_requirement: 3_400
+    md_refundable_eitc: 1_530
+    md_eitc: 1_530
+
+- name: SSN parent without a federal return claims the Maryland credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: CITIZEN
+        has_tin: true
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        tax_unit_is_filer: false
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    tax_unit_is_required_to_file: false
+    eitc: 0
+    # 10-704(c)(2) and Instruction 18. 45% x (34% x $10,000) at zero state tax.
+    md_federal_eitc_without_ssn_requirement: 3_400
+    md_refundable_eitc: 1_530
+    md_eitc: 1_530
+
+- name: ITIN parent without a federal return declines the Maryland credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: false
+        tax_unit_is_filer: false
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    tax_unit_is_required_to_file: false
+    eitc: 0
+    # 10-704(c)(2) and Instruction 18. No take-up, so 45% x $0.
+    md_federal_eitc_without_ssn_requirement: 0
+    md_refundable_eitc: 0
+    md_eitc: 0

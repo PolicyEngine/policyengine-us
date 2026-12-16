@@ -117,8 +117,10 @@ REST_REMAINING_HEAVY_TESTS := $(TESTS)/test_niit_section_911_magi.py \
 # Local macOS/Python 3.14, four numeric threads, each file in its own
 # process: test_state_eitc_itin.py peaks at 7.6 GiB RSS (1.6 of it from the
 # labor-supply test) in 347 s, test_state_eitc_itin_property.py at 4.9 GiB in
-# 190 s.
+# 190 s. test_state_eitc_itin_inputs.py shares their households and runs current
+# law only, at 1.1 GiB in 22 s (Python 3.13).
 REST_STATE_EITC_ITIN_TESTS := $(TESTS)/test_state_eitc_itin.py \
+	$(TESTS)/test_state_eitc_itin_inputs.py \
 	$(TESTS)/test_state_eitc_itin_property.py
 # Isolate per-batch Medicaid LTSS invariant suites in their own processes so
 # their reformed systems do not stack onto core-1's heap or runtime budget.

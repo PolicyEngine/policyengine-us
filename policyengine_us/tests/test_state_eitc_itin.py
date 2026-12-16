@@ -295,9 +295,18 @@ def calculate(households, year, reform=None, federal_first=True):
         for i, h in enumerate(households)
     ]
     waived = [waiver_applies(h, year, f) for h, f in zip(households, files)]
+    # 10-704(c)-(d) uses the allowable credit. Give Maryland claimants
+    # a filing override in the independent reference without changing
+    # take-up or the original simulation's federal filing decision.
+    voluntary = [
+        h["state"] == "MD" or h.get("files") == "voluntarily" for h in households
+    ]
     relaxed = Simulation(
         situation=build_situation(
-            households, year, waived, {"adjusted_gross_income": agi}
+            households,
+            year,
+            waived,
+            {"adjusted_gross_income": agi, "would_file_taxes_voluntarily": voluntary},
         ),
         reform=EITC_REFORMS.get(reform),
     )
@@ -396,13 +405,15 @@ def assert_invariants(households, year, r, t, reference, reform=None):
         mask = state == s
         if reform is None:
             assert (r[basis][mask] >= r["eitc"][mask] - tol).all(), basis
-        same = mask & (all_valid_ssn | ~applies)
+        # Maryland also changes the filing condition for nonfilers.
+        # The independent allowable-credit reference below covers them.
+        same = mask & (all_valid_ssn | ~applies) & (~md | files)
         np.testing.assert_allclose(r[basis][same], r["eitc"][same], atol=tol)
 
     # The 32(m)-free variables are those of the reference, a fresh
     # simulation where the EITC's identification test accepts any TIN by
-    # input wherever the waiver applies to the household and AGI is that of
-    # the return as filed: the waivers' definition, and a differential check
+    # input wherever the waiver applies, with filing enabled in Maryland
+    # and AGI as filed. This provides an independent check
     # of the branch. Where the waiver doesn't apply (before it starts, or a
     # Maine household that files no federal return), the reference's
     # identification test is the federal one. Unlike the twin, the reference
@@ -542,6 +553,10 @@ def test_grid_invariants():
     assert (me_cut & (t["me_eitc"] > 0)).any()
     md_paid = (state == "MD") & itin_filer & nonfiler & (r["eitc"] == 0)
     assert (md_paid & (r["md_eitc"] > 0)).any()
+    # A Maryland nonfiler with a qualifying child can claim the ordinary
+    # basis as well as a childless nonfiler claiming the pro forma.
+    md_parent = md_paid & np.array([bool(h["child_ids"]) for h in GRID])
+    assert (md_parent & (r["md_federal_eitc_without_ssn_requirement"] > 0)).any()
     # A voluntary filer with an ITIN, filing for no credit, meets it.
     voluntary = np.array([h["files"] == "voluntarily" for h in GRID])
     assert ((state == "ME") & itin_filer & voluntary & (r["me_eitc"] > 0)).any()

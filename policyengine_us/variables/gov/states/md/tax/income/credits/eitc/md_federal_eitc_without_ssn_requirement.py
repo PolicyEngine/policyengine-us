@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.state_eitc_helpers import federal_eitc_tax_unit
+from policyengine_us.tools.state_eitc_helpers import state_federal_eitc
 
 
 class md_federal_eitc_without_ssn_requirement(Variable):
@@ -7,7 +7,7 @@ class md_federal_eitc_without_ssn_requirement(Variable):
     entity = TaxUnit
     label = "Federal EITC without the SSN requirement for Maryland"
     unit = USD
-    documentation = "The federal earned income credit allowable, or that would have been allowable but for the IRC 32(m) Social Security number limitation. All other federal rules apply, including the minimum age, take-up, the bar on section 911 claimants and any reform of the federal credit."
+    documentation = "The federal earned income credit allowable, or that would have been allowable but for the IRC 32(m) Social Security number limitation. A Maryland claimant need not file a federal return. The minimum age, take-up, section 911 bar and federal credit reforms still apply."
     definition_period = YEAR
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false",
@@ -27,5 +27,4 @@ class md_federal_eitc_without_ssn_requirement(Variable):
         # credit and are filing your Maryland return using an ITIN, you may
         # claim the state earned income credit by calculating the federal
         # earned income credit disregarding the SSN requirement."
-        federal = federal_eitc_tax_unit(tax_unit, period)
-        return federal("eitc", period)
+        return state_federal_eitc(tax_unit, period)

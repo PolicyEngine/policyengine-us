@@ -891,3 +891,219 @@
     me_federal_eitc_without_ssn_requirement: 649
     # $649 x 25%: the filer still has a qualifying child.
     me_eitc: 162.25
+
+- name: A young SSN filer supplying zero federal EITC gets the Maine age expansion
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    ssn_card_type: CITIZEN
+    employment_income: 10_000
+    takes_up_eitc: true
+    eitc: 0
+  output:
+    # 5219-S(1-A), (5) and (6). 50% x min(7.65% x $10,000, $649).
+    me_pro_forma_childless_eitc: 649
+    me_eitc: 324.50
+    eitc: 0
+
+- name: ITIN parent supplying zero federal EITC counts an SSN child in Maine
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: NONE
+        has_tin: true
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        eitc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # 5219-S(1-A) and (7). 25% x (34% x $10,000).
+    me_federal_eitc_without_ssn_requirement: 3_400
+    me_eitc: 850
+    eitc: 0
+
+- name: Maine ITIN holder aged 20 with a known federal nonfiling status
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    would_file_taxes_voluntarily: false
+  output:
+    # 5219-S(1-A), (5)-(7). No return, so no ITIN waiver and 50% x $0.
+    me_eitc_ssn_limitation_waived: false
+    me_eitc: 0
+    eitc: 0
+
+- name: Maine SSN holder aged 20 with a known federal nonfiling status
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    would_file_taxes_voluntarily: false
+  output:
+    # 5219-S(1-A), (5)-(7). Age expansion pays 50% x $649.
+    me_eitc_ssn_limitation_waived: false
+    me_eitc: 324.50
+    eitc: 0
+
+- name: Maine ITIN holder aged 20 with a known federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: true
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    # 5219-S(1-A), (5)-(7). Age expansion pays 50% x $649.
+    me_eitc_ssn_limitation_waived: true
+    me_eitc: 324.50
+    eitc: 0
+
+- name: Maine SSN holder aged 20 with a known federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: true
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    # 5219-S(1-A), (5)-(7). Age expansion pays 50% x $649.
+    me_eitc_ssn_limitation_waived: true
+    me_eitc: 324.50
+    eitc: 0
+
+- name: Maine ITIN holder aged 30 with a known federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 30
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: true
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    # 5219-S(1-A), (5)-(7). The regular credit pays 50% x $649.
+    me_eitc_ssn_limitation_waived: true
+    me_eitc: 324.50
+    eitc: 0
+
+- name: Maine SSN holder aged 30 with a known federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 30
+    employment_income: 10_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: true
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    # 5219-S(1-A), (5)-(7). The regular credit pays 50% x $649.
+    me_eitc_ssn_limitation_waived: true
+    me_eitc: 324.50
+    eitc: 0
+
+- name: A young Maine nonfiler with a late work SSN fails the federal identification test
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: NON_CITIZEN_VALID_EAD
+    has_tin: true
+    me_eitc_tin_issued_by_due_date: false
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    # Form 1040 Step 1, question 2. Late SSN, so 50% x $0 even without the age floor.
+    me_eitc_ssn_limitation_waived: false
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0
+
+- name: Before Maine's waiver a late work SSN leaves no counted child
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 10_000
+        ssn_card_type: CITIZEN
+      first:
+        age: 4
+        ssn_card_type: NONE
+        has_tin: true
+      second:
+        age: 7
+        ssn_card_type: NON_CITIZEN_VALID_EAD
+        has_tin: true
+        me_eitc_tin_issued_by_due_date: false
+      third:
+        age: 10
+        ssn_card_type: NONE
+        has_tin: false
+    tax_units:
+      tax_unit:
+        members: [parent, first, second, third]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+    households:
+      household:
+        members: [parent, first, second, third]
+        state_code: ME
+  output:
+    # Former IRC 32(c)(1)(F) bars the entire basis. 5219-S(1) pays 12% x $0.
+    me_federal_eitc_without_ssn_requirement: 0
+    me_eitc: 0
+    # The federal simulation has no Maine timing test. 34% x $10,000.
+    eitc_child_count: 1
+    eitc: 3_400

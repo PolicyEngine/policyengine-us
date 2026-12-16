@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.state_eitc_helpers import federal_eitc_tax_unit
+from policyengine_us.tools.state_eitc_helpers import state_federal_eitc
 
 
 class me_federal_eitc_without_ssn_requirement(Variable):
@@ -7,7 +7,7 @@ class me_federal_eitc_without_ssn_requirement(Variable):
     entity = TaxUnit
     label = "Federal EITC without the SSN requirement for Maine"
     unit = USD
-    documentation = "The federal earned income credit, computed from 2021 with an ITIN or an SSN, either one issued by the federal return due date, accepted for the filer, spouse and qualifying children in place of the IRC 32(m) Social Security number, on a return whose filer files a federal income tax return (me_eitc_ssn_limitation_waived). All other federal rules apply, including the minimum age, take-up, the bar on section 911 claimants and any reform of the federal credit."
+    documentation = "The federal earned income credit, computed from 2021 with an ITIN or an SSN, either one issued by the federal return due date, accepted for the filer, spouse and qualifying children in place of the IRC 32(m) Social Security number, on a return whose filer files a federal income tax return (me_eitc_ssn_limitation_waived). The federal return deadline also applies without the waiver. The minimum age, take-up, section 911 bar and federal credit reforms still apply."
     definition_period = YEAR
     reference = (
         "https://legislature.maine.gov/statutes/36/title36sec5219-S.html",
@@ -30,5 +30,4 @@ class me_federal_eitc_without_ssn_requirement(Variable):
         # Revenue Service or a social security number". Either number must
         # have been issued by the due date for filing the federal return
         # (me_eitc_tin_issued_by_due_date).
-        federal = federal_eitc_tax_unit(tax_unit, period)
-        return federal("eitc", period)
+        return state_federal_eitc(tax_unit, period)

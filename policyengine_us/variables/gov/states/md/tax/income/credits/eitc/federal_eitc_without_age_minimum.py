@@ -3,6 +3,7 @@ from policyengine_us.tools.state_eitc_helpers import (
     eitc_section_911_eligible,
     federal_eitc_tax_unit,
     has_eitc_qualifying_child,
+    meets_eitc_maximum_age,
     pro_forma_federal_eitc,
 )
 
@@ -37,23 +38,17 @@ class federal_eitc_without_age_minimum(Variable):
         # Md. Code Tax-Gen. § 10-704(c)(3)(i) waives the minimum age and
         # § 32(m) for "an individual without a qualifying child". The waiver
         # of § 32(m) starts in 2020.
-        federal = federal_eitc_tax_unit(tax_unit, period)
-        person = federal.members
+        federal, changed = federal_eitc_tax_unit(tax_unit, period)
         has_child = has_eitc_qualifying_child(federal, period)
         # Read by path so state reforms can branch on age limits.
         eligibility = parameters.gov.irs.credits.eitc.eligibility
-        max_age = eligibility.age.max(period)
-        is_filer_or_spouse = ~person("is_tax_unit_dependent", period)
-        # The federal parameter is the oldest eligible age in completed years,
-        # so a filer aged 64.5 has not attained age 65.
-        below_max_age = np.floor(person("age", period)) <= max_age
         # IRC § 32(c)(1)(A)(ii)(III) bars a childless filer if the filer or
         # either spouse can be claimed, subject to the filing exception.
         dependent_filer = federal(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         childless_eligible = (
-            federal.any(below_max_age & is_filer_or_spouse) & ~dependent_filer
+            meets_eitc_maximum_age(federal, period, parameters) & ~dependent_filer
         )
         demographic_eligible = has_child | childless_eligible
         # Former IRC 32(c)(1)(F) barred a parent if no qualifying child
@@ -71,4 +66,6 @@ class federal_eitc_without_age_minimum(Variable):
             & eitc_section_911_eligible(federal, period)
             & demographic_eligible
         )
-        return pro_forma_federal_eitc(federal, period, "md_pro_forma_eitc", eligible)
+        return pro_forma_federal_eitc(
+            tax_unit, federal, period, "md_pro_forma_eitc", eligible, changed
+        )
