@@ -1,0 +1,16 @@
+description: West Virginia WORKS excludes earnings of qualifying minors below this age.
+values:
+  1999-06-11: 18
+metadata:
+  unit: year
+  period: year
+  label: West Virginia WORKS minor earnings exemption age limit
+  reference:
+    - title: West Virginia Code § 9-9-3, WV WORKS Act definitions
+      href: https://code.wvlegislature.gov/9-9-3/
+    - title: West Virginia Code § 2-3-1, legal capacity at age eighteen
+      href: https://code.wvlegislature.gov/2-3-1/
+    - title: West Virginia Senate Bill 455 (1999), enacted § 9-9-3, p. 3
+      href: https://code.wvlegislature.gov/signed_bills/1999/1999-RS-SB455-ENR_signed.pdf#page=4
+    - title: West Virginia Income Maintenance Manual, Chapter 4, § 4.5.2.A, p. 119
+      href: https://bfa.wv.gov/media/40020/download?inline#page=583

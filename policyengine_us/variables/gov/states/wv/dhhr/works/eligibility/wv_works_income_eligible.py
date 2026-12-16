@@ -11,10 +11,12 @@ class wv_works_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.wv.dhhr.works
-        gross_income = add(
-            spm_unit,
-            period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
+        person = spm_unit.members
+        exempt = person("wv_works_earned_income_exempt", period)
+        earnings = person("tanf_gross_earned_income", period)
+        gross_earned = spm_unit.sum(where(exempt, 0, earnings))
+        gross_income = gross_earned + add(
+            spm_unit, period, ["tanf_gross_unearned_income"]
         )
         size = spm_unit("spm_unit_size", period.this_year)
         capped_size = min_(size, p.max_household_size)
