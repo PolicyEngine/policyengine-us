@@ -25,9 +25,10 @@ class ga_tanf_eligible(Variable):
         # be outside the assistance unit, for example when receiving SSI.
         is_child = person("ga_tanf_is_child", period)
         has_caretaker = spm_unit.any(~is_child)
-        meets_age = person("ga_tanf_child_age_eligible", period)
+        # Sections 1305, 1310 and 1315: age, citizenship and deprivation.
+        deprived_child = person("ga_tanf_is_deprived_child", period)
         meets_citizenship = person("ga_tanf_immigration_status_eligible_person", period)
-        has_eligible_child = spm_unit.any(is_child & meets_age & meets_citizenship)
+        has_eligible_child = spm_unit.any(deprived_child & meets_citizenship)
         # HB 129 allows pregnancy alone to establish a case from July 2023.
         # The unborn child count applies that date and the Section 1205
         # rules for an ineligible pregnant head of household.

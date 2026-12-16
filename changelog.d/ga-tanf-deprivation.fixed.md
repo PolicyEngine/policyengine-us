@@ -1,1 +1,1 @@
-Georgia TANF now checks each dependent child's parents for incapacity or a recent connection to the workforce when both parents live in the home. The check also applies at renewal. Pregnancy alone does not trigger it.
+Georgia TANF now checks each dependent child's parents for incapacity or a recent connection to the workforce when both parents live in the home. A child who fails is left out when another child passes. The check also applies at renewal. Pregnancy alone does not trigger it.
