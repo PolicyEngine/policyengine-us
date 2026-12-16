@@ -7,10 +7,17 @@ class pell_grant_contribution_from_assets(Variable):
     unit = USD
     label = "Pell Grant head contribution from assets"
     definition_period = YEAR
+    # PDF pages 7, 9
+    reference = "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=7"
 
     def formula(person, period, parameters):
         assets = person.tax_unit("pell_grant_head_assets", period)
         simplified = person("pell_grant_simplified_formula_applies", period)
         formula = person("pell_grant_formula", period)
-        p = parameters(period).gov.ed.pell_grant.head
-        return assets * p.asset_assessment_rate[formula] * ~simplified
+        p = parameters(period).gov.ed.pell_grant
+        contribution = assets * p.head.asset_assessment_rate[formula] * ~simplified
+        if p.uses_sai:
+            return contribution
+        # EFC line 24 enters a nonnegative whole-dollar contribution
+        # before adding it to available income.
+        return max_(0, np.floor(contribution + 0.5))

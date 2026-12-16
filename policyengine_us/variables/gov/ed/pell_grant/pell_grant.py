@@ -7,6 +7,10 @@ class pell_grant(Variable):
     label = "Pell Grant"
     definition_period = YEAR
     unit = USD
+    reference = (
+        "https://www.govinfo.gov/content/pkg/USCODE-2018-title20/html/USCODE-2018-title20-chap28-subchapIV-partA-subpart1-sec1070a.htm",
+        "https://www.govinfo.gov/content/pkg/CFR-2022-title34-vol4/pdf/CFR-2022-title34-vol4-sec690-62.pdf#page=1",
+    )
 
     def formula(person, period, parameters):
         coa = person("cost_of_attending_college", period)
@@ -43,10 +47,16 @@ class pell_grant(Variable):
                 )
         else:
             months_in_school = person("pell_grant_months_in_school", period)
-            efc = person("pell_grant_efc", period)
-            unbounded = coa - efc
-            amount = where(unbounded < p.amount.min, 0, unbounded)
+            # Direct inputs and reforms can supply a fractional EFC.
+            efc = np.floor(person("pell_grant_efc", period) + 0.5)
+            # 20 U.S.C. 1070a(b)(2)-(4) (2018). Approximate the payment
+            # schedules using their minimum and EFC ceiling, without binning
+            # costs and EFCs at the midpoints of the table rows and columns.
+            remaining_cost = coa - efc
+            eligible = (efc <= p.efc.max_eligible) & (remaining_cost >= p.amount.min)
+            scheduled = max_(p.amount.max - efc, p.amount.min)
+            amount = where(eligible, min_(scheduled, remaining_cost), 0)
             uncapped = amount * (months_in_school / p.months_in_school_year)
 
         max_amount = min_(coa, p.amount.max)
-        return min_(max_amount, uncapped)
+        return max_(0, min_(max_amount, uncapped))

@@ -8,6 +8,8 @@ class pell_grant_dependent_contribution(Variable):
     label = "Pell Grant dependent contribution"
     definition_period = YEAR
     reference = (
+        # PDF pages 7, 10
+        "https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=7",
         "https://www.law.cornell.edu/uscode/text/20/1087oo#g_1",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=14",
     )
@@ -17,12 +19,15 @@ class pell_grant_dependent_contribution(Variable):
         simplified = person("pell_grant_simplified_formula_applies", period)
         income = person("pell_grant_dependent_available_income", period)
         allowances = person("pell_grant_dependent_allowances", period)
-        p = parameters(period).gov.ed.pell_grant.dependent
-        # The floor applies to the contribution from income only
-        # (20 U.S.C. 1087oo(g)(1), Formula A line 30).
+        p = parameters(period).gov.ed.pell_grant
+        # Only income has a floor (EFC line 44, SAI line 30).
         income_contribution = max_(
-            (income - allowances) * p.income_assessment_rate,
-            p.min_income_contribution,
+            (income - allowances) * p.dependent.income_assessment_rate,
+            p.dependent.min_income_contribution,
         )
-        adjusted_assets = assets * p.asset_assessment_rate * ~simplified
-        return income_contribution + adjusted_assets
+        asset_contribution = assets * p.dependent.asset_assessment_rate * ~simplified
+        if not p.uses_sai:
+            # EFC line 51 adds the whole-dollar results of lines 44 and 50.
+            income_contribution = np.floor(income_contribution + 0.5)
+            asset_contribution = np.floor(asset_contribution + 0.5)
+        return income_contribution + asset_contribution

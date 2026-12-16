@@ -1,0 +1,1 @@
+Correct regular Pell Grant minimum and maximum awards for 2015–2022 and apply each year's EFC eligibility limit for 2015–2023. Use the same rounded family contribution to determine eligibility and subtract it from the maximum award, subject to remaining attendance costs.
