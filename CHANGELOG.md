@@ -1,3 +1,10 @@
+## [2.233.5] - 2026-12-16
+
+### Fixed
+
+- Apply Georgia's higher SNAP categorical eligibility income limit when all adult assistance unit members are elderly or disabled.
+
+
 ## [2.233.4] - 2026-12-16
 
 ### Fixed
