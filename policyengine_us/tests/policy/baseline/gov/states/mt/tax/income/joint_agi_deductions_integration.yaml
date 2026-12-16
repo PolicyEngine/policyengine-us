@@ -30,14 +30,14 @@
         mt_refundable_credits: 0
         # Controlled alternative tax isolates the filing selection boundary.
         # This is not a derived separate-return household tax expectation.
-        mt_income_tax_indiv: 2812
+        mt_income_tax_before_refundable_credits_indiv: 2812
       spouse:
         age: 40
         adjusted_gross_income_person: -10_000
         mt_withheld_income_tax: 0
         mt_non_refundable_credits: 0
         mt_refundable_credits: 0
-        mt_income_tax_indiv: 0
+        mt_income_tax_before_refundable_credits_indiv: 0
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -81,14 +81,14 @@
         mt_refundable_credits: 0
         # Controlled alternative tax isolates the filing selection boundary.
         # This is not a derived separate-return household tax expectation.
-        mt_income_tax_indiv: 2813
+        mt_income_tax_before_refundable_credits_indiv: 2813
       spouse:
         age: 40
         adjusted_gross_income_person: -10_000
         mt_withheld_income_tax: 0
         mt_non_refundable_credits: 0
         mt_refundable_credits: 0
-        mt_income_tax_indiv: 0
+        mt_income_tax_before_refundable_credits_indiv: 0
     tax_units:
       tax_unit:
         members: [head, spouse]
@@ -132,14 +132,14 @@
         mt_refundable_credits: 0
         # Controlled alternative tax isolates the filing selection boundary.
         # This is not a derived separate-return household tax expectation.
-        mt_income_tax_indiv: 2814
+        mt_income_tax_before_refundable_credits_indiv: 2814
       spouse:
         age: 40
         adjusted_gross_income_person: -10_000
         mt_withheld_income_tax: 0
         mt_non_refundable_credits: 0
         mt_refundable_credits: 0
-        mt_income_tax_indiv: 0
+        mt_income_tax_before_refundable_credits_indiv: 0
     tax_units:
       tax_unit:
         members: [head, spouse]
