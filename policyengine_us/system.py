@@ -1473,7 +1473,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         norm_axes.append(ax_group)
                 situation["axes"] = norm_axes
 
-            _enter_inputs_before_response(people, situation.get("axes"), default_period)
+            _enter_inputs_before_response(
+                people, situation.get("axes"), default_period, self
+            )
 
             def _tag_omitted_sparse_zero_default_inputs(
                 var_name, omitted_sentinel=-0.0
@@ -4051,7 +4053,7 @@ def _constructor_input_sources(columns):
     return sources
 
 
-def _enter_inputs_before_response(people, axes, default_period):
+def _enter_inputs_before_response(people, axes, default_period, system):
     """Store each person's wages, hours and gains on the variables rules read.
 
     ``employment_income`` adds any labor supply response to
@@ -4064,26 +4066,32 @@ def _enter_inputs_before_response(people, axes, default_period):
     move. For the same person and period the public name takes precedence,
     including zero. Core applies axes to the combined inputs.
     """
-    from policyengine_core.periods import period
+    from policyengine_core.periods import ETERNITY, period
 
-    def dated_values(raw):
+    def dated_values(name, raw):
         if not isinstance(raw, dict):
             raw = {default_period: raw}
-        return {
-            str(period(input_period)): amount
-            for input_period, amount in raw.items()
-            if amount is not None
-        }
+        values = {}
+        for input_period, amount in raw.items():
+            if amount is None:
+                continue
+            dated = period(input_period)
+            if dated.unit == ETERNITY:
+                raise ValueError(f"{name} needs a dated period.")
+            system.get_variable(name).check_set_value(amount)
+            values[str(dated)] = amount
+        return values
 
     for public_name, pre_response_name in PRE_RESPONSE_INPUTS.items():
         for person in people.values():
             if not isinstance(person, dict) or public_name not in person:
                 continue
             try:
-                amounts = dated_values(person.get(pre_response_name))
-                amounts.update(dated_values(person[public_name]))
+                amounts = dated_values(pre_response_name, person.get(pre_response_name))
+                amounts.update(dated_values(public_name, person[public_name]))
             except ValueError:
-                # Core reports invalid periods against the original input fields.
+                # Core refuses these too. Leaving them lets its error name the
+                # input that was entered.
                 continue
             person[pre_response_name] = amounts
             person.pop(public_name)

@@ -1,8 +1,13 @@
-"""Wages entered through two different fields in one simulation."""
+"""Wages and other inputs entered through two different fields."""
 
 import numpy as np
+import pytest
+from policyengine_core.errors import SituationParsingError
 
 from policyengine_us import Simulation
+from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+    PRE_RESPONSE_INPUTS,
+)
 
 
 def test_varying_one_households_wages_keeps_the_other_households_wages():
@@ -60,3 +65,30 @@ def test_varying_one_households_wages_keeps_the_other_households_wages():
     # The first household keeps its $1,184 a month, so it gets $583 - $492 = $91.
     # The second gets $478 with no wages and $478 - $150 = $328 with $500 a month.
     np.testing.assert_allclose(benefits, [[91, 478], [91, 328]], atol=0.01)
+
+
+@pytest.mark.parametrize("public, pre_response", PRE_RESPONSE_INPUTS.items())
+def test_each_person_keeps_the_amount_entered(public, pre_response):
+    simulation = Simulation(
+        situation={
+            "people": {
+                "parent": {"age": {"2026": 40}, public: {"2026": 30}},
+                "partner": {"age": {"2026": 40}, pre_response: {"2026": 20}},
+            }
+        }
+    )
+
+    for name in (public, pre_response):
+        assert simulation.calculate(name, 2026).tolist() == [30, 20]
+
+
+@pytest.mark.parametrize("public, pre_response", PRE_RESPONSE_INPUTS.items())
+@pytest.mark.parametrize("entry", [{"2026": "many"}, {"ETERNITY": 30}])
+def test_an_error_names_the_input_that_was_entered(public, pre_response, entry):
+    with pytest.raises(SituationParsingError) as error:
+        Simulation(
+            situation={"people": {"parent": {"age": {"2026": 40}, public: entry}}}
+        )
+
+    assert public in str(error.value)
+    assert pre_response not in str(error.value)

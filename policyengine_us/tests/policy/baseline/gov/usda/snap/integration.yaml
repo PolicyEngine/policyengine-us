@@ -25,22 +25,30 @@
     snap_excess_shelter_expense_deduction: 0 # No shelter costs reported.
     snap_max_allotment: 835 # (parameter for family of 4 in contiguous US).
 
-- name: Single person in CA at 200% of FPL meets BBCE gross income test but fails BBCE net income test.
-  period: 2022
+- name: Single person in CA at 200% of FPL is eligible and gets the maximum with the emergency allotment.
+  period: 2022-01
   input:
-    # Use 2021 FPL since 2022 technically takes effect on 2022-01-12.
-    employment_income: 12_880 * 2
+    # SNAP uses the 2021 guideline, $12,880, until October 2022.
+    employment_income:
+      2022: 12_880 * 2
     state_code_str: CA
   output:
-    snap: 0
+    # California's broad-based eligibility has no net income test.
+    meets_snap_net_income_test: false
+    is_snap_eligible: true
+    snap_normal_allotment: 20 # The minimum for one or two people.
+    snap_emergency_allotment: 230 # $250 - $20
+    snap: 250
 
-- name: Single person in CA at 200% of FPL + $1 is ineligible.
-  period: 2022
+- name: Single person in CA above 200% of FPL is ineligible.
+  period: 2022-01
   input:
-    employment_income: 12_880 * 2
-    gi_cash_assistance: 1
+    # The monthly limit is $2,148 (200% of $1,074).
+    employment_income:
+      2022: 2_149 * 12
     state_code_str: CA
   output:
+    is_snap_eligible: false
     snap: 0
 
 # Source: https://www.cbpp.org/research/food-assistance/a-quick-guide-to-snap-eligibility-and-benefits
