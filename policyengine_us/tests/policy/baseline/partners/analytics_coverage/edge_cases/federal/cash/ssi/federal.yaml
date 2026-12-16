@@ -291,12 +291,12 @@
         is_medicaid_eligible: false
         chip: 0
         # Without Medicaid, Medicare or an ESI offer, the PTC applies at
-        # 158% FPL: SLCSP $19,482.51 - 4.58% x $24,876 MAGI ($1,138.23).
+        # 158% FPL: SLCSP $19,482.51 - 4.58% x $24,876 MAGI ($1,139.32).
         is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 18_344.29
-        premium_tax_credit: 18_344.29
+        aca_ptc: 18_343.19
+        premium_tax_credit: 18_343.19
 - name: ssi_unearned_income_reduction (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -707,9 +707,9 @@
       tax_unit:
         # Parents (TX non-expansion, not Medicaid-eligible at $48,000 MAGI
         # = 180% FPG) get marketplace PTC: benchmark SLCSP $15,715.77 less
-        # required contribution $2,705.28 (5.64% of MAGI) = $13,010.49.
-        aca_ptc: 13_010.49
-        premium_tax_credit: 13_010.49
+        # required contribution $2,707.20 (5.64% of MAGI) = $13,008.57.
+        aca_ptc: 13_008.57
+        premium_tax_credit: 13_008.57
 - name: ssi_non_aged_non_disabled_ineligible (federal)
   period: 2026
   absolute_error_margin: 0.1
