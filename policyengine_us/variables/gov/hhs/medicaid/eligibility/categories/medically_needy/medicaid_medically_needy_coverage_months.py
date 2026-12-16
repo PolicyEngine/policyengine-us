@@ -11,7 +11,7 @@ class medicaid_medically_needy_coverage_months(Variable):
     label = "Months meeting a medically needy Medicaid budget"
     documentation = (
         "Aged, blind or disabled (ABD) applicants use the existing annual "
-        "SSI budget proxy. Florida and Texas family groups have monthly "
+        "SSI budget proxy. Family pathways use distinct "
         "budgets. Concurrent pathways cover the same month only once."
     )
     definition_period = YEAR
@@ -25,7 +25,6 @@ class medicaid_medically_needy_coverage_months(Variable):
 
     def formula(person, period, parameters):
         in_category = person("is_in_medicaid_medically_needy_category", period)
-        is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
         # SSI countable income, with the interest and dividends SSI excludes
         # where the state counts them.
         personal_income = person(
@@ -88,12 +87,15 @@ class medicaid_medically_needy_coverage_months(Variable):
             mn.limit.assets.individual[state],
         )
         under_limits = (income <= income_limit) & (assets <= asset_limit)
-        # Texas has no ABD spenddown. Disability alone cannot move a
-        # Texas child from the family budget to the SSI budget. Retain
-        # the legacy annual proxy in states without a family calculation.
-        ssi_budget = (
-            is_aged_blind_or_disabled & in_category & under_limits & (state != "TX")
+        # A child or pregnancy category cannot open the separate SSI
+        # budget where the state has no medically needy disability group.
+        senior = person("is_ssi_aged", period) & mn.categories.senior[state].astype(
+            bool
         )
+        disability = (
+            person("is_ssi_disabled", period) | person("is_blind", period)
+        ) & mn.categories.disabled[state].astype(bool)
+        ssi_budget = (senior | disability) & in_category & under_limits
         family_months = person(
             "medicaid_family_medically_needy_coverage_months", period
         )

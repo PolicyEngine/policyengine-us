@@ -1672,12 +1672,8 @@
     medicaid_medically_needy_ssi_countable_income_monthly: 12_000
     is_medically_needy_for_medicaid: true
 
-# 42 CFR 435.301(b)(1)(iii) and TennCare policy 015.050 continue medically
-# needy coverage after a pregnancy ends for a woman who had it while pregnant.
-# Tennessee has no medically needy group for disabled people, so the pregnancy
-# group alone puts her in a medically needy category. Her countable income is
-# 24,000 + 40,000 - 240 = 63,760 a year, less than her 70,000 of medical
-# expenses.
+# TennCare policy 015.050 requires actual prior medically needy coverage.
+# The state has no ABD spenddown. Report the protected month explicitly.
 - name: Case 58, a disabled Tennessee woman 30 days after her pregnancy ended keeps medically needy coverage.
   period: 2026
   input:
@@ -1688,6 +1684,7 @@
     other_medical_expenses: 70_000
     bank_account_assets: 500
     count_days_postpartum: 30
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
     state_code: TN
   output:
     is_in_medicaid_medically_needy_category: true
@@ -1887,3 +1884,14 @@
     is_medically_needy_for_medicaid: true
     medicaid_medically_needy_coverage_months: 5
     medicaid_enrolled: true
+
+- name: Disability alone does not shift a Tennessee child to the SSI spenddown budget.
+  period: 2026
+  input:
+    state_code: TN
+    age: 10
+    meets_ssi_disability_criteria: true
+    social_security_disability: 24_000
+    other_medical_expenses: 25_000
+  output:
+    medicaid_medically_needy_coverage_months: 0

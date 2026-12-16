@@ -1,0 +1,54 @@
+description: New Jersey uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: New Jersey family Medicaid spenddown
+  reference:
+  - title: New Jersey NJAC 10:70-4 and DMAHS Medically Needy fact sheet
+    href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-70-4-1
+  - title: New Jersey NJAC 10:70-4 and DMAHS Medically Needy fact sheet
+    href: https://nj.gov/humanservices/dmahs/clients/medicaid/medically_needy_fact_sheet.pdf#page=1
+  - title: New Jersey NJAC 10:70-4 and DMAHS Medically Needy fact sheet
+    href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/state-plan/Attachment2_Eligibility.pdf#page=135
+  - title: New Jersey NJAC 10:70-4 and DMAHS Medically Needy fact sheet
+    href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-70-4-5
+months:
+  description: New Jersey uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: New Jersey family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+standard:
+  description: New Jersey sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: New Jersey family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 367
+    - 434
+    - 567
+    - 659
+    - 742
+    - 825
+    - 909
+    - 975
+    - 1042
+    - 1109
+increment:
+  description: New Jersey adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: New Jersey family Medicaid spenddown increment
+  values:
+    2026-01-01: 67
+resources:
+  description: New Jersey sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: New Jersey family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 4000
+    - 6000
+    - 100

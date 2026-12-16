@@ -1,0 +1,125 @@
+"""Count months once, keeping a payment in its assigned budget."""
+
+import numpy as np
+from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
+    schedules,
+)
+
+
+def spenddown_budgets(person, period, parameters):
+    """Return required amounts and bill credits for each month of a budget.
+
+    Income is projected over the budget. Costs accrue by month of use.
+    If an application starts late in the calendar year, use the last
+    projected monthly excess for future months in the same budget.
+    """
+    months = period.get_subperiods(MONTH)
+    state = person.household("state_code_str", period)
+    length = np.ones(person.count, dtype=int)
+    active = np.zeros(person.count, dtype=bool)
+    elect = person("medicaid_family_medically_needy_elect_six_months", period)
+    for code, mask, p in schedules(person, months[0], parameters):
+        n = (
+            np.where(elect, p.elected_months, p.months)
+            if "elected_months" in p
+            else p.months
+        )
+        length = np.where(mask, n, length)
+        active = active | mask
+    if not active.any():
+        return
+    first = np.maximum(
+        person("medicaid_family_medically_needy_budget_start_month", period), 1
+    )
+    net = np.stack(
+        [
+            person("medicaid_family_medically_needy_income", m).astype(float)
+            - person("medicaid_family_medically_needy_income_limit", m).astype(float)
+            for m in months
+        ]
+    )
+    due = np.zeros(person.count)
+    paid = np.zeros(person.count)
+    pay_in = np.isin(state, ["KS", "MT", "UT", "WA"]) | ((state == "MN") & ~elect)
+    for i, month in enumerate(months):
+        start = (i + 1 >= first) & ((i + 1 - first) % length == 0)
+        if start.any():
+            projected = sum(
+                np.where(length > j, net[min(i + j, MONTHS_IN_YEAR - 1)], 0)
+                for j in range(int(length.max()))
+            )
+            due = np.where(start, np.maximum(np.round(projected, 2), 0), due)
+        bills = np.maximum(person("medicaid_family_medically_needy_expenses", month), 0)
+        cash = np.maximum(person("medicaid_family_medically_needy_pay_in", month), 0)
+        paid = np.where(start, 0, paid) + bills + np.where(pay_in, cash, 0)
+        yield active & (i + 1 >= first), due, np.round(paid, 2)
+
+
+def family_coverage(person, period, parameters):
+    """Count each qualifying month and identify direct eligibility for ACA."""
+    state = person.household("state_code_str", period)
+    pregnancy = person("is_pregnant", period)
+    parent = person("is_medically_needy_caretaker_for_medicaid", period)
+    any_direct = np.zeros(person.count, dtype=bool)
+    protected = np.zeros(person.count, dtype=bool)
+    count = np.zeros(person.count, dtype=int)
+    fl = state == "FL"
+    tx = state == "TX"
+    if tx.any():
+        tx = tx & ~person("tx_medicaid_medically_needy_chip_eligible", period)
+    budgets = spenddown_budgets(person, period, parameters)
+    for month in period.get_subperiods(MONTH):
+        groups = parameters(
+            month
+        ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
+        pregnant = groups.pregnant[state].astype(bool) & pregnancy
+        child = groups.child.child[state].astype(bool) & (
+            person("monthly_age", month) < groups.child.age_limit[state]
+        )
+        category = child | parent | pregnant
+        qualifies = np.zeros(person.count, dtype=bool)
+        direct = np.zeros(person.count, dtype=bool)
+        budget = next(budgets, None)
+        if budget is not None:
+            active, due, paid = budget
+            qualifies = (
+                category
+                & active
+                & (paid >= due)
+                & person("medicaid_family_medically_needy_financially_eligible", month)
+            )
+            direct = qualifies & (due == 0)
+        if fl.any():
+            qualifies = qualifies | (
+                fl
+                & category
+                & person("fl_medicaid_family_medically_needy_eligible", month)
+            )
+        if tx.any():
+            texas = (
+                tx
+                & category
+                & person("tx_medicaid_family_medically_needy_eligible", month)
+            )
+            qualifies = qualifies | texas
+            direct = direct | (
+                texas
+                & (person("tx_medicaid_family_medically_needy_spend_down", month) == 0)
+            )
+        if (state == "NY").any():
+            ny = (state == "NY") & person(
+                "ny_medicaid_family_medically_needy_eligible", month
+            )
+            qualifies = qualifies | ny
+            direct = direct | (
+                ny
+                & (person("ny_medicaid_family_medically_needy_spend_down", month) == 0)
+            )
+        earlier = groups.pregnant[state].astype(bool) & person(
+            "medicaid_family_medically_needy_pregnancy_continuation", month
+        )
+        any_direct = any_direct | (direct & ~protected & ~earlier)
+        protected = protected | (pregnant & qualifies)
+        count = count + (qualifies | protected | earlier)
+    return count, any_direct

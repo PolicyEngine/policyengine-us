@@ -1,0 +1,150 @@
+description: Michigan uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Michigan family Medicaid spenddown
+  reference:
+  - title: Michigan Group 2 Medicaid, RFT 240 and Bridges Eligibility Manual
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/240.pdf
+  - title: Michigan Group 2 Medicaid, RFT 240 and Bridges Eligibility Manual
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/544.pdf#page=1
+  - title: Michigan Group 2 Medicaid, RFT 240 and Bridges Eligibility Manual
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/400.pdf#page=8
+  - title: Michigan Group 2 Medicaid, RFT 240 and Bridges Eligibility Manual
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/126.pdf#page=2
+  - title: Michigan Group 2 Medicaid, RFT 240 and Bridges Eligibility Manual
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/536.pdf#page=1
+  - title: Michigan Group 2 Medicaid, RFT 240 and Bridges Eligibility Manual
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/545.pdf#page=1
+months:
+  description: Michigan uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Michigan family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: Michigan sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 341
+    - 458
+    - 493
+    - 528
+    - 624
+    - 757
+    - 833
+    - 909
+    - 985
+    - 1061
+increment:
+  description: Michigan adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown increment
+  values:
+    2026-01-01: 76
+resources:
+  description: Michigan sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 9950
+    - 14910
+    - 0
+earned_exclusion:
+  description: Michigan excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 90
+area_2:
+  description: Michigan uses these protected income levels in shelter area 2.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown area 2
+  values:
+    2026-01-01:
+    - 341
+    - 466
+    - 502
+    - 538
+    - 634
+    - 767
+    - 843
+    - 919
+    - 995
+    - 1071
+area_3:
+  description: Michigan uses these protected income levels in shelter area 3.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown area 3
+  values:
+    2026-01-01:
+    - 350
+    - 475
+    - 512
+    - 548
+    - 644
+    - 777
+    - 853
+    - 929
+    - 1005
+    - 1081
+area_4:
+  description: Michigan uses these protected income levels in shelter area 4.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown area 4
+  values:
+    2026-01-01:
+    - 375
+    - 500
+    - 532
+    - 563
+    - 659
+    - 792
+    - 868
+    - 944
+    - 1020
+    - 1096
+area_5:
+  description: Michigan uses these protected income levels in shelter area 5.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown area 5
+  values:
+    2026-01-01:
+    - 391
+    - 516
+    - 547
+    - 578
+    - 674
+    - 807
+    - 883
+    - 959
+    - 1035
+    - 1111
+area_6:
+  description: Michigan uses these protected income levels in shelter area 6.
+  metadata:
+    unit: currency-USD
+    label: Michigan family Medicaid spenddown area 6
+  values:
+    2026-01-01:
+    - 408
+    - 541
+    - 567
+    - 593
+    - 689
+    - 822
+    - 898
+    - 974
+    - 1050
+    - 1126

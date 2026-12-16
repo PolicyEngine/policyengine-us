@@ -1,0 +1,64 @@
+description: West Virginia uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: West Virginia family Medicaid spenddown
+  reference:
+  - title: West Virginia Income Maintenance Manual Chapter 4 Appendix A and Chapter 23
+    href: https://bfa.wv.gov/media/40020/download?inline#page=218
+  - title: West Virginia Income Maintenance Manual Chapter 4 Appendix A and Chapter 23
+    href: https://bfa.wv.gov/income-maintenance-manual
+months:
+  description: West Virginia uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: West Virginia family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+standard:
+  description: West Virginia sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: West Virginia family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 200
+    - 275
+    - 290
+    - 312
+    - 360
+    - 413
+    - 461
+    - 477
+    - 527
+    - 577
+increment:
+  description: West Virginia adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: West Virginia family Medicaid spenddown increment
+  values:
+    2026-01-01: 50
+resources:
+  description: West Virginia sets these countable resource limits for one person and two people, followed by the
+    amount per additional person.
+  metadata:
+    unit: currency-USD
+    label: West Virginia family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+    - 50
+earned_exclusion:
+  description: West Virginia excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: West Virginia family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 90
+support_exclusion:
+  description: West Virginia disregards up to this amount of monthly child support.
+  metadata:
+    unit: currency-USD
+    label: West Virginia family Medicaid spenddown support exclusion
+  values:
+    2026-01-01: 50

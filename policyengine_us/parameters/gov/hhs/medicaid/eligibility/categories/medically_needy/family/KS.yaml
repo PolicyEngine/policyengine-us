@@ -1,0 +1,35 @@
+description: Kansas uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Kansas family Medicaid spenddown
+  reference:
+  - title: Kansas KanCare medically needy eligibility and protected income levels
+    href: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=2
+  - title: Kansas KanCare medically needy eligibility and protected income levels
+    href: https://www.kancare.ks.gov/home/showpublisheddocument/6230/639013892688300000
+  - title: Kansas KanCare medically needy eligibility and protected income levels
+    href: https://khap.kdhe.ks.gov/kfmam/main.asp
+months:
+  description: Kansas uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Kansas family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+increment:
+  description: Kansas adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Kansas family Medicaid spenddown increment
+  values:
+    2026-01-01: 498
+resources:
+  description: Kansas sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Kansas family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+    - 0

@@ -1,0 +1,66 @@
+description: Tennessee uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Tennessee family Medicaid spenddown
+  reference:
+  - title: Tennessee TennCare state plan and eligibility policies
+    href: https://www.medicaid.gov/medicaid/spa/downloads/TN-21-0010.pdf#page=28
+  - title: Tennessee TennCare state plan and eligibility policies
+    href: https://www.tn.gov/content/dam/tn/tenncare/documents/ChildMedicallyNeedy.pdf#page=1
+  - title: Tennessee TennCare state plan and eligibility policies
+    href: https://www.tn.gov/content/dam/tn/tenncare/documents/QualifiedPregnantWomanMedicallyNeedy.pdf#page=1
+  - title: Tennessee TennCare state plan and eligibility policies
+    href: https://www.tn.gov/content/dam/tn/tenncare/documents/MedicallyNeedyHouseholdComposition.pdf#page=1
+  - title: Tennessee TennCare state plan and eligibility policies
+    href: https://www.tn.gov/content/dam/tn/tenncare/documents/MedicallyNeedySpendDown.pdf#page=1
+months:
+  description: Tennessee uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Tennessee family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: Tennessee sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Tennessee family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 241
+    - 258
+    - 317
+    - 325
+    - 392
+    - 408
+    - 467
+    - 517
+    - 567
+    - 625
+    - 683
+    - 733
+    - 792
+    - 842
+    - 900
+    - 950
+    - 1000
+    - 1058
+    - 1108
+    - 1167
+resources:
+  description: Tennessee sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Tennessee family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+    - 100
+earned_exclusion:
+  description: Tennessee excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Tennessee family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 90

@@ -1,0 +1,55 @@
+description: Hawaii uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Hawaii family Medicaid spenddown
+  reference:
+  - title: Hawaii Med-QUEST spenddown and income standards
+    href: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1730.1-MEDICALLY-NEEDY-SPENDDOWN-06.06.13-Final-kmney.pdf#page=3
+  - title: Hawaii Med-QUEST spenddown and income standards
+    href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1724.1-INCOME-FOR-MAGI-EXCEPTED-Final-10-31-16-1.pdf#page=36
+  - title: Hawaii Med-QUEST spenddown and income standards
+    href: https://humanservices.hawaii.gov/wp-content/uploads/2025/05/HAR-17-1716-Pregnant-Women-Group.pdf#page=5
+  - title: Hawaii Med-QUEST spenddown and income standards
+    href: https://medquest.hawaii.gov/content/dam/formsanddocuments/resources/magi-and-magi-excepted-income-standard-charts/2026%20PPDO%20MAGI%20and%20MAGI-Excepted%20Income%20Standards%20CHART.pdf#page=2
+months:
+  description: Hawaii uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Hawaii family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: Hawaii sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Hawaii family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 469
+    - 632
+    - 795
+    - 958
+increment:
+  description: Hawaii adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Hawaii family Medicaid spenddown increment
+  values:
+    2026-01-01: 163
+resources:
+  description: Hawaii sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Hawaii family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+    - 250
+gross_limit:
+  description: Hawaii applies this income ceiling relative to the poverty guideline before family spenddown.
+  metadata:
+    unit: /1
+    label: Hawaii family Medicaid spenddown gross limit
+  values:
+    2026-01-01: 3

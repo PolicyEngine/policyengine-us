@@ -1,0 +1,39 @@
+description: District of Columbia uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: District of Columbia family Medicaid spenddown
+  reference:
+  - title: District of Columbia 29 DCMR 9515 and 9516, state plan and DHCF guidance
+    href: https://dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N127430
+  - title: District of Columbia 29 DCMR 9515 and 9516, state plan and DHCF guidance
+    href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8a.pdf#page=2
+  - title: District of Columbia 29 DCMR 9515 and 9516, state plan and DHCF guidance
+    href: https://dhcf.dc.gov/service/medically-needy-spend-down
+months:
+  description: District of Columbia uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: District of Columbia family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+poverty_rate:
+  description: District of Columbia uses this share of the poverty guideline for the family standard or the child
+    standard where group limits differ.
+  metadata:
+    unit: /1
+    label: District of Columbia family Medicaid spenddown poverty rate
+  values:
+    2026-01-01: 0.5
+guideline_month:
+  description: District of Columbia uses updated poverty guidelines beginning in this calendar month.
+  metadata:
+    unit: month
+    label: District of Columbia family Medicaid spenddown guideline month
+  values:
+    2026-01-01: 1
+individual_rate:
+  description: District of Columbia uses this share of the two-person standard for an individual.
+  metadata:
+    unit: /1
+    label: District of Columbia family Medicaid spenddown individual rate
+  values:
+    2026-01-01: 0.95

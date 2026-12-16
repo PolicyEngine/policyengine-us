@@ -1,0 +1,117 @@
+description: Virginia uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Virginia family Medicaid spenddown
+  reference:
+  - title: Virginia DMAS eligibility manual M07 and M00 families and children
+    href: https://www.dmas.virginia.gov/media/xwseehc2/m07-7-1-25.pdf#page=8
+  - title: Virginia DMAS eligibility manual M07 and M00 families and children
+    href: https://www.dmas.virginia.gov/media/ff1bdyne/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=3
+  - title: Virginia DMAS eligibility manual M07 and M00 families and children
+    href: https://www.dmas.virginia.gov/media/w0wf2wm5/m06-10-1-24.pdf#page=9
+  - title: Virginia DMAS eligibility manual M07 and M00 families and children
+    href: https://www.dmas.virginia.gov/media/eqyfiboa/m13-10-1-24.pdf#page=23
+months:
+  description: Virginia uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Virginia family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+standard:
+  description: Virginia sets these six-month standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Virginia family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 2460.34
+    - 3132.06
+    - 3690.53
+    - 4163.71
+    - 4636.86
+    - 5110.01
+    - 5583.16
+    - 6150.95
+    2026-07-01:
+    - 2531.64
+    - 3214.38
+    - 3787.59
+    - 4273.21
+    - 4758.81
+    - 5244.4
+    - 5729.99
+    - 6312.71
+increment:
+  description: Virginia adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Virginia family Medicaid spenddown increment
+  values:
+    2026-01-01: 635.84
+    2026-07-01: 652.56
+resources:
+  description: Virginia sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Virginia family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+    - 100
+earned_exclusion:
+  description: Virginia excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Virginia family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 90
+area_2:
+  description: Virginia uses these six-month standards in locality group 2.
+  metadata:
+    unit: currency-USD
+    label: Virginia family Medicaid spenddown area 2
+  values:
+    2026-01-01:
+    - 2838.87
+    - 3495.33
+    - 4069.08
+    - 4542.24
+    - 5015.39
+    - 5488.55
+    - 5961.7
+    - 6529.48
+    2026-07-01:
+    - 2913.53
+    - 3587.26
+    - 4176.1
+    - 4661.7
+    - 5147.29
+    - 5632.89
+    - 6118.49
+    - 6701.2
+area_3:
+  description: Virginia uses these six-month standards in locality group 3.
+  metadata:
+    unit: currency-USD
+    label: Virginia family Medicaid spenddown area 3
+  values:
+    2026-01-01:
+    - 3690.53
+    - 4449.18
+    - 5015.39
+    - 5488.55
+    - 5961.7
+    - 6434.85
+    - 6908
+    - 7381.18
+    2026-07-01:
+    - 3787.59
+    - 4566.19
+    - 5147.29
+    - 5632.89
+    - 6118.49
+    - 6604.08
+    - 7089.68
+    - 7575.3

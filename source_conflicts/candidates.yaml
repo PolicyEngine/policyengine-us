@@ -31434,3 +31434,211 @@ candidates:
     prs: []
   state: open
   note: The local calculation uses the agency's inclusive limits pending clarification of the separate part-time wording.
+- id: us-ar:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: What is the large-family income standard?
+  sources:
+  - kind: plan
+    citation: Arkansas approved plan AR-26-0009
+    url: https://www.medicaid.gov/medicaid/spa/downloads/AR-26-0009.pdf#page=7
+  - kind: manual
+    citation: Arkansas Medical Services Policy Manual, O-420
+    url: https://humanservices.arkansas.gov/wp-content/uploads/Medical-Services-Policy-Manual.pdf
+  readings:
+    statute: The approved plan adds $58.33 per person above four.
+    other: The manual has a separate size-five row.
+  example: For five, the plan implies $391.66 and the manual lists $383.33.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/AR.yaml
+    prs: []
+  state: open
+- id: us-dc:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: How long is a community spenddown period?
+  sources:
+  - kind: regulation
+    citation: 29 DCMR 9516.6
+    url: https://dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N127430
+  - kind: guidance
+    citation: DC DHCF, Medically Needy Spend Down
+    url: https://dhcf.dc.gov/service/medically-needy-spend-down
+  readings:
+    statute: 29 DCMR 9516.6 uses a one-month community budget.
+    other: The agency fact sheet describes six months.
+  example: A monthly excess of $100 needs $100 in a community budget.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/DC.yaml
+    prs: []
+  state: open
+- id: us-ks:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: How does the family budget treat income and resources?
+  sources:
+  - kind: plan
+    citation: Kansas approved plan KS-25-0019
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=2
+  - kind: manual
+    citation: Kansas Family Medical Assistance Manual
+    url: https://khap.kdhe.ks.gov/kfmam/main.asp
+  readings:
+    statute: The approved election selects AFDC methodology with a protected income level and a resource standard.
+    other: The family manual describes MAGI and no asset test.
+  example: The family screen tests $2,000 for a one-person unit.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/KS.yaml
+    prs: []
+  state: open
+- id: us-ky:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Which schedule applies above size three?
+  sources:
+  - kind: plan
+    citation: Kentucky approved plan KY-25-0001
+    url: https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=9
+  - kind: regulation
+    citation: 907 KAR 20:020
+    url: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+  readings:
+    statute: Use the approved plan table under KY-25-0001 for retroactive budgets.
+    other: 907 KAR 20:020 publishes different amounts above three people.
+  example: Size four uses $521 under the approved schedule and $419 in the regulation.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/KY.yaml
+    prs: []
+  state: open
+- id: us-la:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Which parishes get the urban income standard?
+  sources:
+  - kind: plan
+    citation: Louisiana approved plan LA-23-0002
+    url: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=8
+  - kind: manual
+    citation: Louisiana Medicaid Eligibility Manual, Z-300
+    url: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf#page=1
+  readings:
+    statute: The plan describes metropolitan statistical areas.
+    other: The eligibility manual identifies four parishes, which supply the operational default.
+  example: A two-person budget uses $192 in Orleans Parish and $167 outside the listed parishes.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/LA.yaml
+    prs: []
+  state: open
+- id: us-ma:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does a community family without a disability have an operational spenddown?
+  sources:
+  - kind: plan
+    citation: Massachusetts approved plan MA-19-0026
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/MA/MA-19-0026.pdf#page=34
+  - kind: guidance
+    citation: MassHealth Eligibility Operations Memo 23-28
+    url: https://www.mass.gov/doc/eligibility-operations-memo-23-28-updated-changes-to-streamline-masshealth-commonhealth-eligibility-for-adults-0/download#page=1
+  readings:
+    statute: The approved state plan lists pregnancy, children and parents.
+    other: The current CommonHealth rules waive the one-time deductible for disabled adults under 65.
+  example: A child without a disability does not gain a new standalone family route from bills alone.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
+    prs: []
+  state: open
+- id: us-mt:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does the household income disregard extend to families?
+  sources:
+  - kind: plan
+    citation: Montana approved plan MT-22-0002
+    url: https://medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=12
+  - kind: manual
+    citation: Montana Family Medicaid Manual, CMA 002
+    url: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.pdf#page=1
+  readings:
+    statute: The plan describes an additional household disregard for a family.
+    other: CMA 002 applies the adjustment to aged, blind and disabled budgets. The family screen uses the printed
+      family table.
+  example: The unadjusted two-person family threshold is $525.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/MT.yaml
+    prs: []
+  state: open
+- id: us-ri:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Which Rhode Island family income standard applies?
+  sources:
+  - kind: plan
+    citation: Rhode Island approved plan RI-26-0001
+    url: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0001.pdf#page=7
+  - kind: regulation
+    citation: 210-RICR-40-05-2
+    url: https://rules.sos.ri.gov/Regulations/part/210-40-05-2
+  readings:
+    statute: The plan lists a single medically needy table.
+    other: The community regulation specifies separate family poverty ratios for children, pregnancy and parents.
+  example: Children use 266 percent of FPL.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/RI.yaml
+    prs: []
+  state: open
+- id: us-ut:medicaid-family-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: What is the family maintenance standard for four?
+  sources:
+  - kind: regulation
+    citation: Utah Administrative Code R414-304-13
+    url: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-13
+  - kind: manual
+    citation: Utah Medicaid Eligibility Manual, Table VII
+    url: https://oepmanuals.dhhs.utah.gov/Tables/TABLE_VII_-_Income_Limits_for_Medical_%26_Medicare_Cost-Sharing_Programs.htm
+  readings:
+    statute: R414-304-13 gives $683.
+    other: The manual table gives $682.
+  example: The local budget uses $683 for four people.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/UT.yaml
+    prs: []
+  state: open

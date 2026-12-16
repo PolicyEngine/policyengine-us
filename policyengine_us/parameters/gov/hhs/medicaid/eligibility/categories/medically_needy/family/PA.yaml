@@ -1,0 +1,41 @@
+description: Pennsylvania uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Pennsylvania family Medicaid spenddown
+  reference:
+  - title: Pennsylvania DHS medically needy only limits and 55 Pa. Code Chapter 181
+    href: https://www.pa.gov/agencies/dhs/resources/aging-physical-disabilities/medicaid-older-people-and-people-with-disabilities.html
+  - title: Pennsylvania DHS medically needy only limits and 55 Pa. Code Chapter 181
+    href: https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-general-eligibility.html
+  - title: Pennsylvania DHS medically needy only limits and 55 Pa. Code Chapter 181
+    href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/chap181toc.html
+  - title: Pennsylvania DHS medically needy only limits and 55 Pa. Code Chapter 181
+    href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=56
+months:
+  description: Pennsylvania uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Pennsylvania family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+standard:
+  description: Pennsylvania sets these six-month standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Pennsylvania family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 2550
+    - 2650
+    - 2800
+    - 3400
+    - 4050
+    - 4550
+    - 5100
+    - 5600
+increment:
+  description: Pennsylvania adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Pennsylvania family Medicaid spenddown increment
+  values:
+    2026-01-01: 550

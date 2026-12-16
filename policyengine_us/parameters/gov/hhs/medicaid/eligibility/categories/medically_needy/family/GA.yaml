@@ -1,0 +1,68 @@
+description: Georgia uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Georgia family Medicaid spenddown
+  reference:
+  - title: Georgia Family Medicaid Appendix A2 and PAMMS 2196 and 2671
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+  - title: Georgia Family Medicaid Appendix A2 and PAMMS 2196 and 2671
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/2196/
+  - title: Georgia Family Medicaid Appendix A2 and PAMMS 2196 and 2671
+    href: https://pamms.dhs.ga.gov/dfcs/medicaid/2671/
+months:
+  description: Georgia uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Georgia family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: Georgia sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Georgia family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 208
+    - 317
+    - 375
+    - 442
+    - 508
+    - 550
+    - 600
+    - 633
+    - 667
+    - 708
+    - 758
+    - 808
+increment:
+  description: Georgia adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Georgia family Medicaid spenddown increment
+  values:
+    2026-01-01: 50
+resources:
+  description: Georgia sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Georgia family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 4000
+    - 100
+earned_exclusion:
+  description: Georgia excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Georgia family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 90
+support_exclusion:
+  description: Georgia disregards up to this amount of monthly child support.
+  metadata:
+    unit: currency-USD
+    label: Georgia family Medicaid spenddown support exclusion
+  values:
+    2026-01-01: 50

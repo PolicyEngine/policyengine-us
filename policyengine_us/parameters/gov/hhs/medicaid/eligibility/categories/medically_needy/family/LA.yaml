@@ -1,0 +1,91 @@
+description: Louisiana uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Louisiana family Medicaid spenddown
+  reference:
+  - title: Louisiana Medicaid Eligibility Manual H-1020 and Z-300
+    href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/Z-300.pdf#page=1
+  - title: Louisiana Medicaid Eligibility Manual H-1020 and Z-300
+    href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-1020m.pdf#page=1
+  - title: Louisiana Medicaid Eligibility Manual H-1020 and Z-300
+    href: https://www.medicaid.gov/medicaid/spa/downloads/LA-23-0002.pdf#page=8
+months:
+  description: Louisiana uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Louisiana family Medicaid spenddown months
+  values:
+    2026-01-01: 3
+standard:
+  description: Louisiana sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Louisiana family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 92
+    - 167
+    - 233
+    - 292
+    - 350
+    - 400
+    - 450
+    - 500
+    - 550
+    - 600
+    - 650
+    - 700
+    - 758
+    - 808
+    - 867
+    - 925
+    - 975
+    - 1033
+    - 1117
+    - 1200
+    - 1267
+    - 1325
+    - 1375
+    - 1425
+    - 1475
+    - 1525
+    - 1575
+    - 1625
+    - 1675
+    - 1725
+urban:
+  description: Louisiana uses these monthly urban maintenance amounts by size.
+  metadata:
+    unit: currency-USD
+    label: Louisiana family Medicaid spenddown urban
+  values:
+    2026-01-01:
+    - 100
+    - 192
+    - 258
+    - 317
+    - 375
+    - 425
+    - 475
+    - 525
+    - 575
+    - 617
+    - 675
+    - 725
+    - 775
+    - 833
+    - 883
+    - 950
+    - 992
+    - 1058
+    - 1150
+    - 1242
+    - 1308
+    - 1367
+    - 1425
+    - 1475
+    - 1525
+    - 1575
+    - 1625
+    - 1675
+    - 1725
+    - 1775

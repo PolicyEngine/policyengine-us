@@ -1,0 +1,77 @@
+description: Washington uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Washington family Medicaid spenddown
+  reference:
+  - title: Washington WAC 182-519 and 182-509, Apple Health spenddown
+    href: https://www.law.cornell.edu/regulations/washington/WAC-182-519-0050
+  - title: Washington WAC 182-519 and 182-509, Apple Health spenddown
+    href: https://www.law.cornell.edu/regulations/washington/WAC-182-519-0100
+  - title: Washington WAC 182-519 and 182-509, Apple Health spenddown
+    href: https://www.law.cornell.edu/regulations/washington/WAC-182-519-0110
+  - title: Washington WAC 182-519 and 182-509, Apple Health spenddown
+    href: https://www.law.cornell.edu/regulations/washington/WAC-182-509-0001
+  - title: Washington WAC 182-519 and 182-509, Apple Health spenddown
+    href: https://www.hca.wa.gov/free-or-low-cost-health-care/i-help-others-apply-and-access-apple-health/apple-health-medically-needy-and-spenddown-overview
+months:
+  description: Washington uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Washington family Medicaid spenddown months
+  values:
+    2026-01-01: 3
+standard:
+  description: Washington sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Washington family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 1125
+    - 1242
+    - 1358
+    - 1483
+resources:
+  description: Washington sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Washington family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+    - 50
+earned_exclusion:
+  description: Washington excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Washington family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 500
+earned_rate:
+  description: Washington disregards this share of remaining earnings.
+  metadata:
+    unit: /1
+    label: Washington family Medicaid spenddown earned rate
+  values:
+    2026-01-01: 0.5
+elected_months:
+  description: Washington allows an applicant to elect this many budget months.
+  metadata:
+    unit: month
+    label: Washington family Medicaid spenddown elected months
+  values:
+    2026-01-01: 6
+exempt_age:
+  description: Washington exempts children younger than this age from the resource test.
+  metadata:
+    unit: year
+    label: Washington family Medicaid spenddown exempt age
+  values:
+    2026-01-01: 19
