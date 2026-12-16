@@ -1,10 +1,17 @@
+# Tiers follow 42 U.S.C. 18071(c)(2) and 45 CFR 155.305(g)(2): household income
+# "not more than" (the regulation: "less than or equal to") 150, 200 and 250
+# percent of the FPL. The Texas boundary cases use the 2025 one-person
+# guideline ($15,650). Other cases supply a synthetic guideline or test the
+# coverage-year residence.
+
 - name: Case 1, silver enrollee at 125 percent FPL receives 94 percent AV CSR.
   absolute_error_margin: 0.001
   period: 2026
   input:
     pays_aca_premium: true
     is_aca_ptc_eligible: true
-    aca_magi_fraction: 1.25
+    aca_magi: 12_500
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     person_receives_aca: true
@@ -20,7 +27,8 @@
   input:
     pays_aca_premium: true
     is_aca_ptc_eligible: true
-    aca_magi_fraction: 1.75
+    aca_magi: 17_500
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     marketplace_csr_eligible: true
@@ -34,7 +42,8 @@
   input:
     pays_aca_premium: true
     is_aca_ptc_eligible: true
-    aca_magi_fraction: 2.25
+    aca_magi: 22_500
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     marketplace_csr_eligible: true
@@ -48,7 +57,8 @@
   input:
     pays_aca_premium: true
     is_aca_ptc_eligible: true
-    aca_magi_fraction: 2.75
+    aca_magi: 27_500
+    aca_fpg: 10_000
     selected_marketplace_plan_category: SILVER
   output:
     marketplace_csr_eligible: false
@@ -72,7 +82,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 0.75
+        aca_magi: 7_500
+        aca_fpg: 10_000
         filing_status: SINGLE
         selected_marketplace_plan_category: SILVER
     households:
@@ -106,7 +117,8 @@
     tax_units:
       tax_unit:
         members: [person1]
-        aca_magi_fraction: 0.75
+        aca_magi: 7_500
+        aca_fpg: 10_000
         filing_status: SINGLE
         selected_marketplace_plan_category: SILVER
     households:
@@ -126,3 +138,178 @@
     selected_marketplace_plan_actuarial_value: 0
     marketplace_csr_actuarial_value: 0
     marketplace_effective_actuarial_value: 0
+
+- name: Case 7, silver enrollee at 150% of the 2025 guideline ($23,475) gets AV 94.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 23_475
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 1.50
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_94
+
+- name: Case 8, silver enrollee at 150.003% of the 2025 guideline ($23,475.47) gets AV 87.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 23_475.47
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 1.50
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_87
+
+- name: Case 9, silver enrollee at 150.994% of the 2025 guideline ($23,630.56) gets AV 87.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 23_630.56
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 1.50
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_87
+
+- name: Case 10, silver enrollee at 200% of the 2025 guideline ($31,300) gets AV 87.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 31_300
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 2.00
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_87
+
+- name: Case 11, silver enrollee at 200.003% of the 2025 guideline ($31,300.47) gets AV 73.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 31_300.47
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 2.00
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_73
+
+- name: Case 12, silver enrollee at 250% of the 2025 guideline ($39,125) gets AV 73.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 39_125
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 2.50
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_73
+
+- name: Case 13, silver enrollee at 250.003% of the 2025 guideline ($39,125.47) gets no CSR.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 39_125.47
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 2.50
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+
+- name: Case 14, silver enrollee at 250.994% of the 2025 guideline ($39,280.56) gets no CSR.
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 39_280.56
+    state_code: TX
+    selected_marketplace_plan_category: SILVER
+  output:
+    aca_magi_fraction: 2.50
+    marketplace_csr_eligible: false
+    marketplace_csr_category: NONE
+
+- name: 2026 Alaska silver enrollee at 150% uses the coverage-year residence.
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 29_325
+    state_code: {2025: TX, 2026: AK}
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $19,550 (2025 Alaska guideline) × 1.50 = $29,325, in the 94% tier.
+    aca_fpg: 19_550
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_94
+
+- name: 2026 silver enrollee just above 150% of a fractional guideline gets AV 87.
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 60_000.02
+    aca_fpg: 40_000.01
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $60,000.02 > $40,000.01 × 1.50 = $60,000.015.
+    marketplace_csr_category: AV_87
+
+- name: A CHIP-enrolled dependent counts toward the joint Marketplace tax family
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 39_975}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+      child: {age: 12, is_tax_unit_dependent: true, is_chip_eligible: true}
+    tax_units:
+      family:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        selected_marketplace_plan_category: SILVER
+    households:
+      home: {members: [head, spouse, child], state_code: TX}
+  output:
+    # The child counts in the three-person guideline of $26,650.
+    # $26,650 × 1.50 = $39,975, the inclusive 94% cutoff.
+    aca_tax_family_size: 3
+    aca_fpg: 26_650
+    aca_magi: 39_975
+    is_aca_marketplace_enrollee: [true, true, false]
+    marketplace_csr_category: AV_94
+
+- name: CSR uses dollar inputs with a supplied PTC worksheet fraction
+  period: 2026
+  input:
+    pays_aca_premium: true
+    is_aca_ptc_eligible: true
+    aca_magi: 18_780
+    aca_fpg: 15_650
+    aca_magi_fraction: 2.75
+    selected_marketplace_plan_category: SILVER
+  output:
+    # $18,780 / $15,650 = 1.20. The 94% tier includes 120% of FPL.
+    marketplace_csr_eligible: true
+    marketplace_csr_category: AV_94
