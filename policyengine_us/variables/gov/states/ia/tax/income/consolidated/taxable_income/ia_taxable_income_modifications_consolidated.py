@@ -11,7 +11,7 @@ class ia_taxable_income_modifications_consolidated(Variable):
         "https://revenue.iowa.gov/media/2746/download?inline",
         "https://www.legis.iowa.gov/docs/code/422.7.pdf",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     adds = ["ia_additions_consolidated"]
     subtracts = ["ia_subtractions_consolidated"]

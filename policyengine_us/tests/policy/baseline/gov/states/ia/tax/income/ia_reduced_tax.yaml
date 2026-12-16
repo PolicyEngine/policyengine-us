@@ -19,3 +19,24 @@
     state_code: IA
   output:
     ia_reduced_tax: 800
+
+- name: Separate senior filers retain the individual exemption amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $27,010 <= $32,000. The filer can owe at most $24,010 - $24,000 = $10.
+    # The spouse qualifies for the exemption, with $3,000 <= $24,000.
+    ia_is_tax_exempt: [false, true]
+    ia_reduced_tax: [10, 0]
+    ia_income_tax_before_refundable_credits: [10, 0]
