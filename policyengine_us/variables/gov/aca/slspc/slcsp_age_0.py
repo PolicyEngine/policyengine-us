@@ -43,7 +43,7 @@ def county_benchmark(household, year, source_year, state, area):
     # The model uses the state's first county for a FIPS code it doesn't
     # recognize, so a code without a name has to match the row's code.
     fips = household("county_fips", year).astype(str)
-    coded &= quote["county_fips"].to_numpy() == fips
+    coded = coded & (quote["county_fips"].to_numpy() == fips)
     # A household can set its own rating area, which then sets its price.
     same_area = quote["rating_area"].to_numpy() == area.astype(str)
     hit = (row >= 0) & (named | coded) & same_area
