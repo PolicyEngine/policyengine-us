@@ -1,0 +1,14 @@
+description: Iowa limits regular Unemployment Insurance benefits to this share of base-period wages.
+
+metadata:
+  unit: /1
+  period: year
+  label: Iowa UI base-period wages share
+  reference:
+    - title: Iowa Code §96.3(5)(a)
+      href: https://www.legis.iowa.gov/docs/code/2026/96.3.pdf
+    - title: Iowa Workforce Development Claimant Handbook - Monetary Eligibility
+      href: https://workforce.iowa.gov/unemployment/resources/unemployment-insurance-claimant-handbook/monetary-eligibility
+
+values:
+  1983-07-01: 0.3333333333

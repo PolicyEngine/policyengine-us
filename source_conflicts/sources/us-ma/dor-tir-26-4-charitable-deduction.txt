@@ -1,0 +1,4 @@
+Source: https://www.mass.gov/technical-information-release/tir-26-4-massachusetts-conformity-to-certain-provisions-in-public-law-no-119-21
+Extracted from the official HTML table. Whitespace normalized. The last two columns give personal income tax and corporate excise conformity.
+
+Sec. 70425. 0.5 percent floor on deduction of contributions made by individuals. No N/A
