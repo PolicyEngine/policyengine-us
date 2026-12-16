@@ -9,10 +9,12 @@ class medicaid_coverage_months_if_enrolled(Variable):
     documentation = (
         "The annual model assumes a full year for categories without a "
         "monthly test. For Buy-In, count only eligible months purchased. "
+        "A month with part-month spenddown coverage counts as one month. "
         "The annual category priority and Medicaid take-up decision still "
         "apply to the year as a whole."
     )
     reference = (
+        "https://www.law.cornell.edu/cfr/text/42/435.831",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
         "https://medicaid.ms.gov/wp-content/uploads/2025/12/Title-23-Part-105-FCC-Budgeting-Chapters-Effective-12.01.25.pdf#page=12",
     )
@@ -28,4 +30,8 @@ class medicaid_coverage_months_if_enrolled(Variable):
                 for month in period.get_subperiods(MONTH)
             )
             months = where(buy_in, purchased, months)
+        medically_needy = category == category.possible_values.MEDICALLY_NEEDY
+        if medically_needy.any():
+            spenddown = person("medicaid_medically_needy_coverage_months", period)
+            months = where(medically_needy, spenddown, months)
         return months

@@ -383,7 +383,7 @@ programs:
     variable: medicaid
     parameter_prefix: gov.hhs.medicaid
     verified_start_year: 2021
-    notes: 8 pathways
+    notes: Family medically needy budgets in Florida. Other medically needy groups use the annual SSI-based proxy.
 
   - id: medicaid_ltss_financial_screen
     name: Medicaid LTSS financial screen

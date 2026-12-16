@@ -1797,3 +1797,56 @@
     # CT-24-0026, p. 7: $1,090 x 12 = $13,080, equal to annual
     # countable income after medical expenses (2 x ($15,000 - $8,460)).
     is_medically_needy_for_medicaid: [true, true]
+
+# Florida Appendix A-7. The parent and child each have a two-person
+# filing unit. A single verified family bill can meet both shares in May.
+- name: Florida family qualifies in the month the share is met without an SSI disability.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+        medicaid_family_medically_needy_expenses: {2026-04: 5_612, 2026-05: 5_613}
+        medicaid_cost_if_enrolled: 12_000
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        medicaid_family_medically_needy_expenses: {2026-04: 5_612, 2026-05: 5_613}
+        medicaid_cost_if_enrolled: 6_000
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    medicaid_category: [MEDICALLY_NEEDY, MEDICALLY_NEEDY]
+    medicaid_medically_needy_coverage_months: [1, 1]
+    is_medicaid_eligible: [true, true]
+    medicaid_enrolled: [true, true]
+    medicaid: [1_000, 500]
+
+- name: Florida pregnancy requires one spenddown for the remaining months of pregnancy.
+  period: 2026
+  input:
+    state_code: FL
+    age: 32
+    is_pregnant: true
+    current_pregnancies: 1
+    employment_income_before_lsr: 72_000
+    medicaid_family_medically_needy_expenses: {2026-10: 5_613}
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_coverage_months: 3
+    medicaid_enrolled: true
+
+- name: Florida childless adult with sufficient expenses has no medically needy group.
+  period: 2026
+  input:
+    state_code: FL
+    age: 30
+    employment_income_before_lsr: 72_000
+    medicaid_family_medically_needy_expenses: {2026-10: 7_000}
+  output:
+    is_medically_needy_for_medicaid: false
+    medicaid_medically_needy_coverage_months: 0
