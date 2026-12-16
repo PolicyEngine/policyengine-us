@@ -1,3 +1,18 @@
+## [2.233.5] - 2026-12-16
+
+### Fixed
+
+- Apply Georgia's higher SNAP categorical eligibility income limit when all adult assistance unit members are elderly or disabled.
+
+
+## [2.233.4] - 2026-12-16
+
+### Fixed
+
+- Restore Georgia's SNAP standard medical expense deduction from its October 2015 launch and its April 2020 rate change.
+- Limit the Georgia SNAP student exemption for caring for a child under six to one parent per assistance unit. In Georgia and Missouri, a student parent excluded for immigration status no longer takes that single claim from an eligible parent.
+
+
 ## [2.233.3] - 2026-12-16
 
 ### Fixed
