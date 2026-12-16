@@ -121,13 +121,15 @@ release on main runs every test, but its `Publish` job doesn't upload. The
 "Publish latest version" workflow runs every two hours and, about every six hours,
 re-runs the newest tested release's `Publish` job, which then uploads
 (`.github/release_cadence.py`). Each upload includes the changes that skipped
-versions made, so a version in `CHANGELOG.md` might not be on PyPI. Pin a version
-that PyPI lists.
+versions made. So a version in `CHANGELOG.md` might not be on PyPI, and a change
+is on PyPI once any version from its own onward is. Pin a version that PyPI lists.
 
 - **To publish now:** open Actions, choose "Publish latest version" and run it on
-  main. It publishes the newest version whose tests have passed. Re-running a
-  `Publish` job yourself doesn't upload.
-- **After a failed upload:** the next two-hourly run tries again. If only one of
-  the two files arrived, it doesn't wait for the six hours.
+  main. It uploads the newest version whose tests have passed, and passes once the
+  upload does. If that release is still finishing, it fails and asks you to run it
+  again. Re-running a `Publish` job yourself doesn't upload.
+- **After a failed upload:** "Publish latest version" fails too. Run it again to
+  retry now. Otherwise the next scheduled upload retries, or takes a newer version.
+  If only one of the two files arrived, that happens within about two hours.
 
 Maintenance branches keep their own workflow and aren't spaced out.

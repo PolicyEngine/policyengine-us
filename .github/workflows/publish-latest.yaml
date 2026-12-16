@@ -6,12 +6,15 @@ on:
   schedule:
     - cron: "23 */2 * * *"
   workflow_dispatch:
+# One check at a time. Each waits for the upload it starts.
+concurrency: publish-latest
 jobs:
   Publish-Latest:
     name: Publish the newest tested version
     if: github.repository == 'PolicyEngine/policyengine-us' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # An upload takes about two minutes, plus any wait for a runner.
+    timeout-minutes: 45
     permissions:
       actions: write
       contents: read
@@ -21,7 +24,7 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - name: Re-run the newest tested release's Publish job if it's due
+      - name: Re-run the newest tested release's Publish job if it's due, and wait
         env:
           GH_TOKEN: ${{ github.token }}
           WHEN: ${{ github.event_name == 'workflow_dispatch' && '--now' || '--if-due' }}
