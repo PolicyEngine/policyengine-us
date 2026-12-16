@@ -5866,7 +5866,7 @@ candidates:
     the same checklist. The ruling covers VA benefits, general assistance, minors'' earnings and id_aabd; Part B netting
     under plan 1.9 and miscellaneous_income, pfml_benefits, life_insurance_benefits, gi_cash_assistance and capital_gains,
     which stay uncounted, are unchanged and outside it.'
-- id: us-id:salt-income-tax-share-after-phase-down
+- id: us-id:salt-phase-down-subtraction
   program: income-tax
   years:
     from: 2025

@@ -197,6 +197,7 @@
     state_code: ME
     filing_status: SINGLE
     tax_unit_itemizes: true
+    adjusted_gross_income: 100_000
     charitable_deduction: 10_000
     medical_expense_deduction: 0
     state_and_local_sales_or_income_tax: 7_000

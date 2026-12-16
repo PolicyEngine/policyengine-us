@@ -61,6 +61,7 @@
   input:
     state_code: MO
     filing_status: SINGLE
+    adjusted_gross_income: 100_000
     state_withheld_income_tax: 6_000
     local_income_tax: 0
     real_estate_taxes: 3_000

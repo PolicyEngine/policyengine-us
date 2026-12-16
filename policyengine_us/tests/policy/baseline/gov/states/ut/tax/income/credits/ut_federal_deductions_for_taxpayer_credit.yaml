@@ -826,7 +826,7 @@
     salt_deduction: 10_000
     ut_federal_deductions_for_taxpayer_credit: 16_000
 
-- name: "Case 16: personal property tax stays in the 2026 credit base"
+- name: "Case 37: personal property tax stays in the 2026 credit base"
   # Schedule A line 5d is $30,000 + $10,000 + $5,000 = $45,000, and the limit
   # is $40,400. The deduction holds $40,400 - $15,000 = $25,400 of income tax,
   # so the base is $46,400 - $25,400 = $21,000: $6,000 of charitable gifts and
@@ -836,6 +836,7 @@
     state_code: UT
     filing_status: SINGLE
     tax_unit_itemizes: true
+    adjusted_gross_income: 100_000
     itemized_taxable_income_deductions: 46_400
     charitable_deduction: 6_000
     real_estate_taxes: 10_000
