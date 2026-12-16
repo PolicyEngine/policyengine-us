@@ -7,9 +7,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -27,7 +27,7 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [person1]
@@ -45,9 +45,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -65,9 +65,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -85,7 +85,7 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
     spm_units:
       spm_unit:
         members: [person1]
@@ -103,7 +103,7 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: true  # Pregnant in 9th month
+        is_pregnant: true
     spm_units:
       spm_unit:
         members: [person1]
@@ -121,9 +121,9 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -146,10 +146,10 @@
   input:
     people:
       person1:
-        is_person_demographic_tanf_eligible: false
+        age: 30
         is_citizen_or_legal_immigrant: false
       person2:
-        is_person_demographic_tanf_eligible: true
+        age: 5
         is_citizen_or_legal_immigrant: false
     spm_units:
       spm_unit:

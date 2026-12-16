@@ -105,3 +105,13 @@
     # Family size 10, limit ~$7,530/month
     # $7,500 < $7,530 → eligible
     de_tanf_gross_income_eligible: true
+
+- name: Gross income equals exactly 185 percent of the standard of need
+  period: 2026-01
+  input:
+    state_code: DE
+    de_tanf_standard_of_need: 1_000
+    de_tanf_gross_income: 1_850
+  output:
+    # $1,850 = $1,000 * 185%. Eligibility requires less than $1,850.
+    de_tanf_gross_income_eligible: false

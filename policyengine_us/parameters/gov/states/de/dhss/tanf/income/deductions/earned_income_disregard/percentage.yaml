@@ -1,7 +1,7 @@
 description: Delaware disregards this share of remaining earned income under the Temporary Assistance for Needy Families program.
 
 values:
-  2002-10-01: 0.33
+  2002-10-01: 0.3333333333333333 # One third
 
 metadata:
   unit: /1
@@ -10,5 +10,5 @@ metadata:
   reference:
     - title: Delaware TANF State Plan 2017 - Exhibit 1 and Exhibit 2
       href: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/detanfstateplan2017.pdf#page=7
-    - title: 16 Del. Admin. Code SS 4000-4008 - Determining Financial Eligibility and Grant Amounts in TANF
-      href: https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008
+    - title: Delaware Social Services Manual § 4004.2 - Earned Income Disregards in TANF
+      href: https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=5

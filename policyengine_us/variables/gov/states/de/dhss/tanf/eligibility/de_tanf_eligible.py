@@ -7,14 +7,17 @@ class de_tanf_eligible(Variable):
     label = "Eligible for Delaware TANF"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008",
+        "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=13",
+        "https://delcode.delaware.gov/title31/c005/index.html#505",
         "https://dhss.delaware.gov/dss/tanf/",
     )
     defined_for = StateCode.DE
 
     def formula(spm_unit, period, parameters):
-        # Use federal demographic eligibility (minor child or pregnant)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        person = spm_unit.members
+        demographic_eligible = spm_unit.any(
+            person("de_tanf_is_dependent_child", period) | person("is_pregnant", period)
+        )
         # Delaware follows federal immigration rules
         immigration_eligible = (
             add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
