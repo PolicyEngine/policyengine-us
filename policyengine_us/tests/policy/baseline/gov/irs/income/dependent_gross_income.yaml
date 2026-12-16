@@ -435,3 +435,31 @@
     # Only the part due to the employer's payments is gross income
     # (IRC 105(a)): 6,000 - 1,500 = 4,500.
     dependent_gross_income: [0, 4_500]
+
+- name: A disabled parent's excluded 2020 unemployment compensation does not bar head of household.
+  period: 2020
+  input:
+    people:
+      filer:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 50_000
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        unemployment_compensation: 5_000
+    tax_units:
+      unit:
+        members: [filer, parent]
+    households:
+      home:
+        members: [filer, parent]
+  output:
+    # IRC 85(c) excludes the full $5,000. Zero is below the 2020 $4,300 limit.
+    dependent_gross_income: [0, 0]
+    is_qualifying_relative_dependent: [false, true]
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD

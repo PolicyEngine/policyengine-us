@@ -9,6 +9,7 @@ class head_of_household_eligible(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/2#b",
         "https://www.law.cornell.edu/uscode/text/26/7703#b",
+        "https://www.law.cornell.edu/uscode/text/26/152#f_1",
     )
 
     def formula(tax_unit, period, parameters):
@@ -40,8 +41,12 @@ class head_of_household_eligible(Variable):
         # IRC 7703(b)(1) needs a child in the home for more than half the year,
         # and 7703(b)(3) needs the spouse out of the household for the last
         # six months.
-        resident_child = is_qualifying_child & person(
-            "eitc_child_lived_with_taxpayer_more_than_half_year", period
+        # Section 7703(b)(1) uses the narrower 152(f)(1) relationship.
+        # A sibling can qualify under 152(c) without being the filer's child.
+        resident_child = (
+            is_qualifying_child
+            & person("is_irs_child_of_filer", period)
+            & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
         )
         treated_unmarried_qualifies = tax_unit.sum(resident_child) > 0
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)

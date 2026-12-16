@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.ny_exemptions import (
+    ny_dependent_exemption_count,
+)
 
 
 def create_ny_dependent_exemption() -> Reform:
@@ -14,23 +17,8 @@ def create_ny_dependent_exemption() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.contrib.states.ny.dependent_exemption
-            person = tax_unit.members
-            is_child_dependent = person("is_child_dependent", period)
-            # Age gate: when in effect, restrict the exemption to child
-            # dependents under the chosen age; otherwise every child dependent
-            # qualifies, matching the baseline tax_unit_child_dependents count.
-            if p.age_limit.in_effect:
-                age = person("age", period)
-                eligible = is_child_dependent & (age < p.age_limit.threshold)
-            else:
-                eligible = is_child_dependent
-            # As in the baseline, a return on which a filer (or, if joint,
-            # either spouse) can be claimed as a dependent has no dependents
-            # (Tax Law 616(a), IRC 152(b)(1)).
-            dependent_filer = tax_unit(
-                "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-            )
-            count = where(dependent_filer, 0, tax_unit.sum(eligible))
+            age_limit = p.age_limit.threshold if p.age_limit.in_effect else None
+            count = ny_dependent_exemption_count(tax_unit, period, age_limit)
             return count * p.amount
 
     class reform(Reform):

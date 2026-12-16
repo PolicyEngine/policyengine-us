@@ -6,9 +6,8 @@ from policyengine_us.model_api import *
 # turn depends on this variable through the qualifying relative test, so
 # neither is read here.
 DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
-    # Unemployment compensation is counted in full, reported or, when none is
-    # reported, modeled state unemployment insurance. IRC 86(b)(2)(A) also
-    # disregards the IRC 85(c) exclusion when figuring modified AGI.
+    # Start with all compensation for IRC 86(b)(2)(A) modified AGI.
+    # Only the gross income test subtracts the IRC 85(c) exclusion below.
     "taxable_unemployment_compensation": ["total_unemployment_compensation"],
     # Only the IRC 86 taxable part of Social Security is gross income. It is
     # computed in dependent_taxable_social_security, on the dependent's own
@@ -36,10 +35,12 @@ class dependent_gross_income(Variable):
     dependents (not head or spouse) instead of non-dependents. Capital gains
     are counted without netting losses, and Social Security counts only to
     the extent it is taxable under IRC 86 on the dependent's own return.
+    In 2020, IRC 85(c) excludes qualifying unemployment compensation.
     """
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/61",
+        "https://www.law.cornell.edu/uscode/text/26/85#c",
         "https://www.law.cornell.edu/uscode/text/26/86",
         "https://www.law.cornell.edu/uscode/text/26/152#d_1_B",
         # Treas. Reg. 1.61-6(a): gain realized on the sale or exchange of
@@ -73,6 +74,11 @@ class dependent_gross_income(Variable):
 
         if "taxable_social_security" in sources:
             gross_income += person("dependent_taxable_social_security", period)
+
+        if "taxable_unemployment_compensation" in sources:
+            gross_income -= person(
+                "dependent_unemployment_compensation_exclusion", period
+            )
 
         # Only dependents' own income is tested.
         is_dependent = ~person("is_tax_unit_head_or_spouse", period)

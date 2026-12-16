@@ -396,3 +396,102 @@
   output:
     # IRC 7703(b)(1) requires a child even if the parent is a qualifying relative.
     head_of_household_eligible: [false, true]
+
+- name: A separated filer supporting a disabled sibling files separately in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        person_id: 1
+        parent_1_id: 3
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      sibling:
+        person_id: 2
+        parent_1_id: 3
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    tax_units:
+      unit:
+        members: [filer, sibling]
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      home:
+        members: [filer, sibling]
+  output:
+    # A sibling meets IRC 152(c)(2), but not 7703(b)(1). The separate
+    # return still allows the 27% care credit under 21(e)(4) and full ODC.
+    is_irs_qualifying_child: [false, true]
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    cdcc: 810
+    ctc_value: 500
+
+- name: A separated filer supporting a disabled sibling files separately in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        person_id: 1
+        parent_1_id: 3
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      sibling:
+        person_id: 2
+        parent_1_id: 3
+        age: 25
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_000
+    tax_units:
+      unit:
+        members: [filer, sibling]
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      home:
+        members: [filer, sibling]
+  output:
+    # A sibling meets IRC 152(c)(2), but not 7703(b)(1). The separate
+    # return still allows the 27% care credit under 21(e)(4) and full ODC.
+    is_irs_qualifying_child: [false, true]
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    cdcc: 810
+    ctc_value: 500
+
+- name: An explicitly unrelated disabled dependent cannot qualify a separated filer.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+        employment_income: 30_000
+      dependent:
+        age: 25
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+    tax_units:
+      unit:
+        members: [filer, dependent]
+        eitc_spouses_lived_apart_last_six_months: true
+  output:
+    head_of_household_eligible: false
+    filing_status: SEPARATE

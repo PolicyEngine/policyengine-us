@@ -1,0 +1,54 @@
+- name: Either parent ID can establish the separated filer's own child relationship.
+  period: 2024
+  input:
+    people:
+      filer:
+        person_id: 1
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 10
+        is_tax_unit_dependent: true
+      stepchild:
+        person_id: 3
+        parent_1_id: 5
+        parent_2_id: 1
+        age: 25
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+      grandchild:
+        person_id: 4
+        parent_1_id: 3
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [filer, child, stepchild, grandchild]
+    households:
+      home:
+        members: [filer, child, stepchild, grandchild]
+  output:
+    is_irs_child_of_filer: [false, true, true, false]
+    head_of_household_eligible: true
+
+- name: A separated filer can identify an eligible foster placement under IRC 152(f)(1)(C).
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        is_separated: true
+      foster_child:
+        age: 8
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_irs_child_of_filer: true
+    tax_units:
+      unit:
+        members: [filer, foster_child]
+  output:
+    head_of_household_eligible: true

@@ -1,7 +1,7 @@
 # Montana gross income (MCA 15-30-2101(10)) for the dependent income test in
 # MCA 15-30-2114(5)(a): federal gross income excluding unemployment
 # compensation, with only the IRC 86 taxable part of Social Security, and with
-# gains but not losses (Pub. 501 (2022), p.2). Each case is 2022: the taxpayer
+# gains but not losses (Pub. 501 (2022), p.2). Cases 1–8 cover 2022: the taxpayer
 # (tax unit head) has $50,000 of wages, and the dependent is an adult who is
 # not a qualifying child. is_tax_unit_spouse: false is required on each
 # dependent; otherwise the adult is inferred as the spouse, whose income is
@@ -220,3 +220,32 @@
     # Gross income = 0 unemployment compensation (excluded) + 0 capital gains
     # (losses are not gross income) + 1,500 taxable Social Security = 1,500.
     mt_dependent_gross_income: [0, 1_500]
+
+- name: Case 9, in 2020 Montana removes only federally taxable unemployment compensation.
+  period: 2020
+  input:
+    people:
+      filer:
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 50_000
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_parent_of_filer_or_spouse: true
+        unemployment_compensation: 12_000
+        social_security_retirement: 28_000
+    tax_units:
+      unit:
+        members: [filer, parent]
+    households:
+      home:
+        members: [filer, parent]
+        state_code: MT
+  output:
+    # IRC 86(b)(2) counts all $12,000. Half of ($12,000 + $14,000 - $25,000)
+    # is taxable Social Security. Federal income adds $1,800 of unemployment.
+    dependent_taxable_social_security: [0, 500]
+    dependent_gross_income: [0, 2_300]
+    mt_dependent_gross_income: [0, 500]
