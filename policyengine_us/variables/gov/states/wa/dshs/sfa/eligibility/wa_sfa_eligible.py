@@ -39,7 +39,7 @@ class wa_sfa_eligible(Variable):
         demographic_eligible = federal_demographic_eligible | has_19_20_student
 
         show_all = spm_unit("wa_show_all_cash_assistance_programs", period)
-        income_eligible = spm_unit("wa_tanf_income_eligible", period)
+        income_eligible = spm_unit("wa_sfa_income_eligible", period)
         resources_eligible = spm_unit("wa_tanf_resources_eligible", period.this_year)
         return (
             demographic_eligible

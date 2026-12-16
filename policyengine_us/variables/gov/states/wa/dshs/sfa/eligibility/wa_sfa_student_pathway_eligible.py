@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dshs.wa_cash_assistance_school_status import (
+    WACashAssistanceSchoolStatus,
+)
 
 
 class wa_sfa_student_pathway_eligible(Variable):
@@ -13,15 +16,21 @@ class wa_sfa_student_pathway_eligible(Variable):
         # WAC 388-404-0005(3): student definition for the SFA pathway.
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-404-0005",
     )
-    # WAC 388-404-0005(3)(a) extends SFA to 19-20 year olds with disabilities
-    # receiving special education per RCW 28A.155.020. We do not separately
-    # model that pathway at the moment; students still in K-12 special
-    # education at ages 19-20 are typically captured by is_in_secondary_school.
 
     def formula(person, period, parameters):
-        age = person("age", period.this_year)
+        age = person("wa_cash_assistance_age", period)
         p = parameters(period).gov.states.wa.dshs.sfa.student_pathway
-        in_age_range = p.age_eligible.calc(age)
+        status = person("wa_cash_assistance_school_status", period)
+        status_values = WACashAssistanceSchoolStatus
+
+        # Annual secondary or vocational enrollment proxies for the pathway
+        # when monthly school information is unavailable.
         in_secondary = person("is_in_secondary_school", period.this_year)
         in_vocational = person("technical_institution_student", period.this_year)
-        return in_age_range & (in_secondary | in_vocational)
+        qualifying_student = where(
+            status == status_values.UNSPECIFIED,
+            in_secondary | in_vocational,
+            (status == status_values.QUALIFYING_SECONDARY)
+            | (status == status_values.SFA_SPECIAL_EDUCATION),
+        )
+        return p.age_eligible.calc(age) & qualifying_student
