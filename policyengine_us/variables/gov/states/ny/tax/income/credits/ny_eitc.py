@@ -11,9 +11,7 @@ def ny_pre_arpa_federal_eitc(tax_unit, period):
     York City use for tax year 2021 (IT-215 line 10)."""
     simulation = tax_unit.simulation
     branch = get_branch_for_period(simulation, "ny_pre_arpa_eitc", period)
-    branch.tax_benefit_system = get_pre_arpa_eitc_tbs(
-        simulation.tax_benefit_system
-    )
+    branch.tax_benefit_system = get_pre_arpa_eitc_tbs(simulation.tax_benefit_system)
     # Recalculate every EITC formula variable under the pinned rules,
     # a supplied current-law eitc included; keep plain inputs such as
     # takes_up_eitc.
