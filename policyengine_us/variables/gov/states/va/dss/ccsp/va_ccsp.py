@@ -10,15 +10,27 @@ class va_ccsp(Variable):
     defined_for = "va_ccsp_eligible"
     reference = (
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/",
-        "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=86",
+        "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section20/",
+        "https://register.dls.virginia.gov/details.aspx?id=7091",
+        # PDF pages 63-64, 87-88
+        "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=63",
     )
 
     def formula(spm_unit, period, parameters):
-        expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-        copay = spm_unit("va_ccsp_copay", period)
-        person = spm_unit.members
-        daily_mrr = person("va_ccsp_daily_mrr", period)
-        attending_days = person("childcare_attending_days_per_month", period.this_year)
-        monthly_mrr = spm_unit.sum(daily_mrr * attending_days)
-        capped_expenses = min_(expenses, monthly_mrr)
-        return max_(capped_expenses - copay, 0)
+        return _payment(spm_unit, period, True)
+
+    # The October 17 rule applies to the October model month.
+    def formula_2018_10_01(spm_unit, period, parameters):
+        eligible_child = spm_unit.members("va_ccsp_child_eligible", period)
+        return _payment(spm_unit, period, eligible_child)
+
+
+def _payment(spm_unit, period, eligible_child):
+    expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+    copay = spm_unit("va_ccsp_copay", period)
+    person = spm_unit.members
+    daily_mrr = person("va_ccsp_daily_mrr", period)
+    reimbursable_days = max_(person("va_ccsp_reimbursable_days", period), 0)
+    monthly_mrr = spm_unit.sum(daily_mrr * reimbursable_days * eligible_child)
+    capped_expenses = min_(expenses, monthly_mrr)
+    return max_(capped_expenses - copay, 0)

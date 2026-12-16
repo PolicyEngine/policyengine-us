@@ -1,0 +1,14 @@
+description: Virginia charges this monthly household copayment below 100% of the federal poverty guideline, subject to the income cap.
+values:
+  2023-01-01: 0
+  2025-07-01: 5
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Virginia CCSP household copayment below the poverty guideline
+  reference:
+    - title: 2025 Appropriation Act (HB1600, Chapter 725), Item 125.10 B.4
+      href: https://budget.lis.virginia.gov/item/2025/1/HB1600/Chapter/1/125.10/
+    - title: 2026 Appropriation Act (HB30, Chapter 1), Item 126 B.4
+      href: https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/1-126/
