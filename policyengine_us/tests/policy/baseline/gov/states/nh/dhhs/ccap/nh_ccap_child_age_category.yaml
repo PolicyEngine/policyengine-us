@@ -151,3 +151,42 @@
   output:
     # age=17 → 204 months → SCHOOL_AGE
     nh_ccap_child_age_category: SCHOOL_AGE
+
+- name: Case G, a child about 19 months old is in the toddler category.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        monthly_age: 30
+        employment_income:
+          2026: 12_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 1
+        monthly_age: 1.5833
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 6_240
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # 1.5833 years * 12 is about 19 months, within the 18-35 month range.
+    # The bill is below both rates and there is no cost share. $6,240 / 12 = $520.
+    nh_ccap_child_age_category: [SCHOOL_AGE, TODDLER]
+    nh_ccap: 520

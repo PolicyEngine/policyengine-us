@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_enrollment_status import (
+    NHCCAPEnrollmentStatus,
+)
 
 
 class nh_ccap(Variable):
@@ -8,9 +11,10 @@ class nh_ccap(Variable):
     label = "New Hampshire Child Care Scholarship Program benefit amount"
     definition_period = MONTH
     defined_for = "nh_ccap_eligible"
-    reference = "https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.17"
+    reference = "https://www.gc.nh.gov/rules/state_agencies/he-c6900.html"
 
     def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.nh.dhhs.ccap
         person = spm_unit.members
         weeks_per_month = WEEKS_IN_YEAR / MONTHS_IN_YEAR
 
@@ -24,13 +28,28 @@ class nh_ccap(Variable):
         # He-C 6910.17(e): payment = min(charge, WSR) - cost share
         capped_rate = min_(weekly_expense, weekly_rate)
 
-        # He-C 6910.18(f): cost share divided equally among eligible children
+        # He-C 6910.07(r) bars both the base payment and the supplement.
+        exempt_center_bar = p.payment.requires_payable_rate & person(
+            "nh_ccap_underage_for_exempt_center", period
+        )
+
+        # He-C 6910.18(f): divide the share among eligible children with a
+        # provider link. A bill approximates a link when the status is unknown.
         is_eligible_child = person("nh_ccap_eligible_child", period)
-        n_eligible_children = add(spm_unit, period, ["nh_ccap_eligible_child"])
+        enrollment = person("nh_ccap_enrollment_status", period)
+        is_enrolled = (enrollment == NHCCAPEnrollmentStatus.LINKED) | (
+            (enrollment == NHCCAPEnrollmentStatus.UNKNOWN) & (annual_expense > 0)
+        )
+        can_share_cost = is_eligible_child & where(
+            p.cost_share.split_among_enrolled_children,
+            is_enrolled & ~exempt_center_bar,
+            True,
+        )
+        n_sharing_cost = spm_unit.sum(can_share_cost)
         family_cost_share = spm_unit("nh_ccap_cost_share", period)
-        per_child_cost_share = np.zeros_like(family_cost_share)
-        mask = n_eligible_children > 0
-        per_child_cost_share[mask] = family_cost_share[mask] / n_eligible_children[mask]
+        per_child_cost_share = where(
+            n_sharing_cost > 0, family_cost_share / max_(n_sharing_cost, 1), 0
+        )
         per_child_cost_share_broadcast = spm_unit.project(per_child_cost_share)
 
         # He-C 6910.17(g): disability supplement adds to the standard rates, outside
@@ -39,7 +58,13 @@ class nh_ccap(Variable):
         per_child_weekly_payment = base_payment + disability_supplement * (
             annual_expense > 0
         )
+        has_payable_provider = ~exempt_center_bar & (
+            where(p.payment.requires_payable_rate, weekly_rate > 0, True)
+        )
         per_child_monthly_payment = (
-            per_child_weekly_payment * weeks_per_month * is_eligible_child
+            per_child_weekly_payment
+            * weeks_per_month
+            * can_share_cost
+            * has_payable_provider
         )
         return spm_unit.sum(per_child_monthly_payment)

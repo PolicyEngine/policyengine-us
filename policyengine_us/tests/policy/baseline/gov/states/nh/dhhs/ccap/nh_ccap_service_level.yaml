@@ -220,3 +220,44 @@
   output:
     # He-C 6910.07(p): min(40, 10) = 10 → part-time
     nh_ccap_service_level: [PART_TIME, PART_TIME, PART_TIME]
+
+- name: Case E, school-age child of a full-time worker receives half-time service in October.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income:
+          2026: 12_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child:
+        age:
+          2026: 8
+        is_disabled:
+          2026: true
+        is_tax_unit_dependent:
+          2026: true
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 5_200
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # He-C 6910.16(e) assigns half-time service at age eight.
+    # The $100 weekly charge is below the half-time rate. There is no cost share.
+    # ($5,200 / 52 + $75 disability supplement) * (52 / 12) = $758.33.
+    nh_ccap_service_level: [FULL_TIME, HALF_TIME]
+    nh_ccap_disability_supplement: [0, 75]
+    nh_ccap: 758.33
