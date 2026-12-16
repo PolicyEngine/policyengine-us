@@ -95,3 +95,24 @@
     medicaid_medically_needy_non_mec: true
     has_qualifying_non_marketplace_health_coverage_at_interview: true
     is_aca_ptc_eligible: false
+
+- name: New York outpatient coverage after meeting the monthly excess does not establish MEC.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    medicaid_family_medically_needy_expenses: {2026-01: 1_074}
+  output:
+    medicaid_category: MEDICALLY_NEEDY
+    medicaid_medically_needy_non_mec: true
+    is_aca_medicaid_mec_eligible: false
+
+- name: Iowa limited benefits cannot establish MEC even in a direct budget.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_category: MEDICALLY_NEEDY
+  output:
+    medicaid_medically_needy_non_mec: true

@@ -32,15 +32,44 @@ Texas uses separate earnings budgets for [eligibility](https://www.law.cornell.e
 
 [New York](https://www.health.ny.gov/health_care/medicaid/program/buy_in/) uses separate work and financial tests, including rules for medically improved workers. New York currently collects no premium. The [proposed demonstration amendment](https://www.medicaid.gov/medicaid/section-1115-demo/demonstration-and-waiver-list/82656) remains pending.
 
+The [federal employment authorities](https://www.medicaid.gov/medicaid/long-term-services-supports/medicaid-employment-initiatives/ticket-work) allow states to set different financial tests. The shared monthly screen covers 42 state programs in addition to the five program-specific calculations for California, Illinois, Mississippi, New York and Texas. Alabama, the District of Columbia, Oklahoma and Tennessee have no general full-coverage worker buy-in identified in the 2026 comparison. Help paying Medicare premiums is separate.
+
+- Enter actual compensation in `medicaid_worker_buy_in_earnings` and hours in `medicaid_worker_buy_in_hours` when the annual average is unsuitable. Paid work and reported disability stand for verified work and medical findings. A disability finding can hold despite earnings above substantial gainful activity.
+- The shared rules use SSI exclusions where applicable. Supply `medicaid_worker_buy_in_countable_income` and `medicaid_worker_buy_in_resources` for unusual allocations, trusts, approved accounts and state-specific exclusions. Gross and unearned income caps still apply separately. Couple calculations rely on established co-resident spouses. Household calculations approximate dependent membership using the modeled family.
+- The Buy-In category includes the adult [MassHealth CommonHealth program](https://www.mass.gov/info-details/masshealth-commonhealth). The [adult waiver](https://www.mass.gov/doc/eligibility-operations-memo-23-28-updated-changes-to-streamline-masshealth-commonhealth-eligibility-for-adults-0/download#page=1) covers qualifying disabled people ages 19 through 64 without an hours test. [Seniors](https://www.mass.gov/doc/eligibility-operations-memo-23-19-updated-changes-to-masshealth-commonhealth-eligibility-for-seniors-0/download#page=1) can meet the work test or supply their consecutive enrollment history in `ma_commonhealth_consecutive_years`. The general family spenddown question below is separate. The child premium schedule and individual determinations of premium assistance are outside this adult calculation.
+- Florida requires reported developmental disability and qualifying waiver enrollment. Virginia requires a WIN account. New Jersey requires a prior disability determination for people entering at 65 or older. Pennsylvania Workers with Job Success requires enrollment history. These facts cannot be inferred from wages.
+- `medicaid_worker_buy_in_premium` gives the regular quote and `medicaid_worker_buy_in_fee` gives an initial or annual charge for the shared programs. Monthly billing follows actual take-up. Report enrollment or renewal months and verified exemptions separately. Supply the individual state determination directly for special health insurance credits, hardship or tribal exemptions, cost caps, unusual family budgets or payment grace periods.
+- The schedules are 2026 estimates. A schedule researched for part of the year may be backfilled before its effective date. The state source notes identify unresolved administrative criteria. No prior-year or future-year verification is implied.
+
 ### Family medically needy coverage
+
+The [federal budget rule](https://www.law.cornell.edu/cfr/text/42/435.831) permits different family income methods and budgets up to six months. The model uses a separate family pathway in 33 jurisdictions. The annual SSI budget remains a separate test for covered aged, blind or disabled applicants.
+
+| Initial community budget | Jurisdictions |
+|---|---|
+| One month | CA, DC, FL, GA, HI, IL, MI, MT, ND, NE, TN, TX, UT |
+| Two months | IA |
+| Three months | AR, KY, LA |
+| Six months | CT, KS, MD, ME, NC, NJ, PA, RI, VA, VT, WI, WV |
+| One or six months | MN, NH |
+| Three or six months | WA |
+| Outpatient month and six-month full coverage | NY |
+
+Supply the initial month with `medicaid_family_medically_needy_budget_start_month` for the shared state budgets. Unspecified budgets begin in January. The default uses the shorter budget where there is a choice. Use `medicaid_family_medically_needy_elect_six_months` for the other election. Bills accumulate only inside the assigned budget. A verified cash payment can supplement bills in Kansas, Minnesota for one-month budgets, Montana, Utah and Washington. A Kentucky family needs a retroactive period. For Wisconsin report an employer-coverage denial when it is the only reason a child fails ordinary BadgerCare Plus.
+
+Report the state unit size, monthly countable income and resources in `medicaid_family_medically_needy_budget_size`, `medicaid_family_medically_needy_income` and `medicaid_family_medically_needy_resources` when default units or exclusions differ. The calculations approximate historical cash-assistance units with current household links and apply routine earnings allowances. For dependent care, temporary work incentives and special support disregards use verified additional deductions. For Virginia and Michigan supply the existing Medicaid locality or shelter area. Vermont and Louisiana use the reported county. Family standards beyond a printed table use its last row unless an increment is specified.
+
+[New York](https://www.health.ny.gov/health_care/medicaid/excess_income.htm) distinguishes one month of outpatient coverage from the six-month test for inpatient care. Use `ny_medicaid_excess_income_budget_months` at the start of an elected period. Enter eligible paid and unpaid credits, district deposits and later settlements once each. Determine billing and entitlement separately using `ny_medicaid_excess_income_amount_due`, `ny_medicaid_family_medically_needy_full_coverage` and `ny_medicaid_excess_income_refund_or_credit`. The ledger uses the current and preceding calendar years. Costs still use the selected category's average monthly value, including outpatient-only months.
+
+Massachusetts lists family groups in its plan. The community rules and waiver reviewed describe disability-based CommonHealth eligibility. The model leaves a general family deductible unresolved.
 
 [Florida](https://www.myflfamilies.com/documents/Family-Related%20Medicaid%20Program%20Fact%20Sheet%20%28October%202025%29.pdf#page=5) covers qualifying pregnant applicants, children and caretakers. Its monthly budget uses the applicant's Medicaid household MAGI and the family income standard without another five-point disregard. [Texas](https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1350-calculating-household-income) screens ordinary Medicaid and CHIP first, covers children and pregnant applicants, and applies its own family budget, disregard and child resource test. Current income defaults to annual amounts spread evenly across months. Supply `medicaid_household_income_monthly` for Florida or `tx_medicaid_family_medically_needy_income` for Texas when current amounts differ.
 
 Enter `medicaid_family_medically_needy_expenses` separately for each applicant and budget month. Include only usable bills after third-party payments and previous use. A shared bill may count toward more than one applicant's budget if the state permits. Unspecified months get zero. For example, a two-person Florida family with $6,000 monthly countable income must meet a $5,613 share in that month. The model does not infer verified bills or service dates from annual medical spending.
 
-A qualifying month counts once, even if coverage starts partway through it. Pregnancy spenddown carries through the remaining months of the year under the annual pregnancy assumption. The calculation does not establish carryover from a prior year, determine the exact start day, or infer later changes in pregnancy status. The pre-existing SSI-based spenddown calculation remains an annual proxy.
+A qualifying month counts once, including partial coverage. The model carries coverage established in pregnancy to year end. Use `medicaid_family_medically_needy_pregnancy_continuation` for verified months protected across years. Outside the New York ledger there is no automatic cross-year spillover. Annual category priority cannot represent all switches among pathways.
 
-[CMS minimum essential coverage designations](https://www.medicaid.gov/medicaid/eligibility-policy/minimum-essential-coverage) distinguish coverage with and without a required spenddown. The model keeps Florida medically needy coverage and Texas coverage requiring a spenddown from automatically blocking Marketplace credits. The annual test still counts a qualifying Texas month with no required spenddown as minimum essential coverage.
+[CMS minimum essential coverage designations](https://www.medicaid.gov/medicaid/eligibility-policy/minimum-essential-coverage) distinguish directly eligible applicants from those who need spenddown. A family spenddown alone does not block Marketplace credits. The annual comparison uses any direct month of comprehensive benefits. Review other coverage separately.
 
 ## Value per enrollee
 

@@ -383,7 +383,7 @@ programs:
     variable: medicaid
     parameter_prefix: gov.hhs.medicaid
     verified_start_year: 2021
-    notes: Family medically needy budgets in Florida and Texas. Other medically needy groups use the annual SSI-based proxy.
+    notes: Monthly family spenddown screens in 33 jurisdictions and worker buy-in screens in 47 states. The separate ABD spenddown uses annual SSI-based estimates. See the Medicaid documentation for state coverage and required inputs.
 
   - id: medicaid_ltss_financial_screen
     name: Medicaid LTSS financial screen
