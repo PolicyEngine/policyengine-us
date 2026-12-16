@@ -13,8 +13,10 @@ class dc_power_eligible(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        has_eligible_head_or_spouse = (
-            add(spm_unit, period, ["dc_power_head_or_spouse_eligible"]) > 0
+        person = spm_unit.members
+        has_eligible_head_or_spouse = spm_unit.any(
+            person("dc_power_head_or_spouse_eligible", period)
+            & ~person("dc_tanf_receives_ssi", period)
         )
         meets_basic_eligibility_requirements = spm_unit(
             "dc_tanf_basic_eligibility_requirements", period
