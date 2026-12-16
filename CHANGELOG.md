@@ -1,3 +1,10 @@
+## [2.232.6] - 2026-12-16
+
+### Fixed
+
+- Exclude care by noncertified relatives from Arizona Child Care Assistance payments for children in foster care and for every child in a family referred by protective services.
+
+
 ## [2.232.5] - 2026-12-16
 
 ### Fixed
