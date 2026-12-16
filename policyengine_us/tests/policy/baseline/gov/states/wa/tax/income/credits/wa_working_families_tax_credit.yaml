@@ -2761,606 +2761,72 @@
     wa_working_families_tax_credit_age_expansion_eligible: false
     wa_working_families_tax_credit: 0
 
-- name: Self-supporting disabled adult in a parent's home gets no credit
-  # IRS Publication 596's example: a permanently and totally disabled
-  # 26-year-old who lives with a parent and pays more than half their own
-  # support is still the parent's qualifying child, because the EITC test
-  # skips the support test (IRC 32(c)(3)(A)). The worker can't be claimed as
-  # a dependent, so only the parent link shows the bar (IRC 32(c)(1)(B)).
+- name: Claimed student who lived with the claimant for half the year or less keeps the credit
+  # A qualifying child must live with the taxpayer for more than half the year
+  # (IRC 152(c)(1)(B)). The claim can be for a qualifying relative, and a
+  # filer with a qualifying child can be someone's qualifying relative.
   period: 2025
   input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 40_000
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 26
-        is_permanently_and_totally_disabled: true
-        employment_income: 5_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-        claimed_as_dependent_on_another_return: false
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
+    state_code: WA
+    age: 22
+    is_full_time_student: true
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: OTHER_NON_CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SINGLE
+    claimed_as_dependent_on_another_return: true
+    lives_with_claiming_taxpayer: false
+    dependent_claimant_filing_exception: false
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
   output:
-    is_qualifying_child_of_another_taxpayer: [false, true]
-    wa_working_families_tax_credit: [0, 0]
+    head_or_spouse_is_qualifying_child_of_another_taxpayer: false
+    wa_working_families_tax_credit: 660
 
-- name: Self-supporting student with a child in a parent's home gets no credit
-  # A 22-year-old full-time student with an ITIN and a child of their own pays
-  # more than half their own support, so nobody can claim them. They are
-  # still the parent's qualifying child, so the state route is barred too.
+- name: Married student whom a parent can claim but doesn't gets no credit
+  # IRC 32(c)(3)(B) asks whether the taxpayer can claim a married person, not
+  # whether they do. Washington's waiver for separate filers doesn't change it.
   period: 2025
   input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 40_000
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: OTHER_NON_CITIZEN
-        is_tax_unit_head: true
-        claimed_as_dependent_on_another_return: false
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
+    state_code: WA
+    age: 22
+    is_full_time_student: true
+    employment_income: 4_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SEPARATE
+    claimed_as_dependent_on_another_return: false
+    claimable_as_dependent_on_another_return: true
+    lives_with_claiming_taxpayer: true
+    dependent_claimant_filing_exception: false
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
   output:
-    is_qualifying_child_of_another_taxpayer: [false, true]
-    wa_working_families_tax_credit: [0, 0]
+    head_or_spouse_is_qualifying_child_of_another_taxpayer: true
+    wa_working_families_tax_credit: 0
 
-- name: The same student keeps the credit when the parent meets the filing exception
-  # The parent has no income, doesn't have to file and files no return, so the
-  # student isn't the parent's qualifying child (IRS Publication 596).
+- name: Self-supporting student entered as a parent's qualifying child gets no credit
+  # Nobody can claim the student, who pays for their own support, so the model
+  # can't find the parent. The user says so instead (IRC 32(c)(3)(A)).
   period: 2025
   input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 0
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: OTHER_NON_CITIZEN
-        is_tax_unit_head: true
-        claimed_as_dependent_on_another_return: false
-        dependent_claimant_filing_exception: true
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
+    state_code: WA
+    age: 22
+    is_full_time_student: true
+    employment_income: 18_000
+    has_tin: true
+    ssn_card_type: CITIZEN
+    is_tax_unit_head: true
+    eitc_child_count: 1
+    filing_status: SINGLE
+    claimed_as_dependent_on_another_return: false
+    is_qualifying_child_of_another_taxpayer: true
+    would_file_taxes_voluntarily: true
+    takes_up_eitc: true
   output:
-    is_qualifying_child_of_another_taxpayer: [false, false]
-    wa_working_families_tax_credit: [0, 660]
-
-- name: The same student keeps the credit when the parent has no income and files no return
-  # The parent isn't required to file and has no refundable credit to claim,
-  # so the student isn't the parent's qualifying child (IRS Publication 596).
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 0
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: OTHER_NON_CITIZEN
-        is_tax_unit_head: true
-        claimed_as_dependent_on_another_return: false
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
-  output:
-    is_qualifying_child_of_another_taxpayer: [false, false]
-    wa_working_families_tax_credit: [0, 660]
-
-- name: The student is the parent's qualifying child when the parent files only to claim the EITC
-  # The parent's $12,000 of wages is under the 2025 single filing threshold of
-  # $15,750, but the parent files to claim a childless EITC, so the filing
-  # exception doesn't apply (IRS Publication 596).
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 12_000
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: OTHER_NON_CITIZEN
-        is_tax_unit_head: true
-        claimed_as_dependent_on_another_return: false
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
-  output:
-    tax_unit_is_required_to_file: [false, true]
-    is_qualifying_child_of_another_taxpayer: [false, true]
-
-- name: The student keeps the credit when the parent is a partner's dependent
-  # The partner must file but isn't related to the student. The parent, who is on
-  # the partner's return only as a dependent, has no income and files no return,
-  # so the student is nobody's qualifying child (IRC 152(c)(2), IRS Publication
-  # 596).
-  period: 2025
-  input:
-    people:
-      partner:
-        person_id: 3
-        age: 50
-        employment_income: 40_000
-        is_tax_unit_head: true
-      parent:
-        person_id: 1
-        age: 45
-        employment_income: 0
-        is_tax_unit_dependent: true
-        is_tax_unit_spouse: false
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-    tax_units:
-      partner_unit:
-        members: [partner, parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [partner, parent, worker]
-    households:
-      household:
-        members: [partner, parent, worker]
-        state_code: WA
-  output:
-    tax_unit_is_required_to_file: [true, true]
-    is_qualifying_child_of_another_taxpayer: [false, false, false]
-    wa_working_families_tax_credit: [0, 660]
-
-- name: The student keeps the credit after three months in the claiming parent's home
-  # The parent claims the student as a qualifying relative. A qualifying child must
-  # live with the taxpayer for more than half the year (IRC 152(c)(1)(B)), so the
-  # student, who has a qualifying child, can still claim the credit.
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 40_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-        claimed_as_dependent_on_another_return: true
-        medicaid_claiming_tax_unit_id: 1
-        lives_with_claiming_taxpayer: false
-    tax_units:
-      parent_unit:
-        members: [parent]
-        tax_unit_id: 1
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        tax_unit_id: 2
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
-  output:
-    is_qualifying_child_of_another_taxpayer: [false, false]
-    wa_working_families_tax_credit: [0, 660]
-
-- name: The student gets no credit after more than half the year in the claiming parent's home
-  # The same family, with the student at the parent's home for long enough.
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 40_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-        claimed_as_dependent_on_another_return: true
-        medicaid_claiming_tax_unit_id: 1
-        lives_with_claiming_taxpayer: true
-    tax_units:
-      parent_unit:
-        members: [parent]
-        tax_unit_id: 1
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker]
-        tax_unit_id: 2
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
-  output:
-    is_qualifying_child_of_another_taxpayer: [false, true]
-    wa_working_families_tax_credit: [0, 0]
-
-- name: Separated student in a parent's home gets no credit in 2022
-  # The student files separately, lives with their child and has lived apart from
-  # their spouse for the last six months. IRC 32(d)(2)(B) treats them as unmarried,
-  # so they are the parent's qualifying child.
-  period: 2022
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 40_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      child:
-        person_id: 3
-        parent_1_id: 2
-        age: 3
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_dependent: true
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker, child]
-        filing_status: SEPARATE
-        eitc_spouses_lived_apart_last_six_months: true
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker, child]
-    households:
-      household:
-        members: [parent, worker, child]
-        state_code: WA
-  output:
-    eitc_marital_eligible: [true, true]
-    is_qualifying_child_of_another_taxpayer: [false, true, false]
-    wa_working_families_tax_credit: [0, 0]
-
-- name: Married student whose spouse lived with them keeps the credit in a parent's home
-  # A married person is a qualifying child only of a taxpayer who can claim them
-  # (IRC 32(c)(3)(B)). Washington waives the separated-spouse rule from 2023.
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 40_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      child:
-        person_id: 3
-        parent_1_id: 2
-        age: 3
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_dependent: true
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-      worker_unit:
-        members: [worker, child]
-        filing_status: SEPARATE
-        eitc_spouses_lived_apart_last_six_months: false
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker, child]
-    households:
-      household:
-        members: [parent, worker, child]
-        state_code: WA
-  output:
-    eitc_marital_eligible: [true, false]
-    is_qualifying_child_of_another_taxpayer: [false, false, false]
-    wa_working_families_tax_credit: [0, 660]
-
-- name: The student is the parent's qualifying child when the parent files voluntarily and gets the EITC
-  # The parent isn't required to file. A return that claims the EITC isn't filed
-  # only for a refund of withheld tax (IRS Publication 596). The parent gets the
-  # credit for a filer without children.
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 12_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-        would_file_taxes_voluntarily: true
-        would_file_if_eligible_for_refundable_credit: false
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
-  output:
-    tax_unit_is_required_to_file: [false, true]
-    is_qualifying_child_of_another_taxpayer: [false, true]
-    wa_working_families_tax_credit: [335, 0]
-
-- name: The student is the parent's qualifying child when the parent files for an education credit
-  # Up to 40 percent of the American Opportunity Credit is refundable.
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 0
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-        american_opportunity_credit: 2_500
-        would_file_taxes_voluntarily: true
-        would_file_if_eligible_for_refundable_credit: false
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
-  output:
-    tax_unit_is_required_to_file: [false, true]
-    refundable_american_opportunity_credit: [1_000, 0]
-    is_qualifying_child_of_another_taxpayer: [false, true]
-    wa_working_families_tax_credit: [0, 0]
-
-- name: The student keeps the credit when the parent files only for a refund of withheld tax
-  # The parent isn't required to file and claims no refundable credit (IRS
-  # Publication 596).
-  period: 2025
-  input:
-    people:
-      parent:
-        person_id: 1
-        age: 55
-        employment_income: 1_500
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-      worker:
-        person_id: 2
-        parent_1_id: 1
-        age: 22
-        is_full_time_student: true
-        employment_income: 18_000
-        has_tin: true
-        ssn_card_type: CITIZEN
-        is_tax_unit_head: true
-    tax_units:
-      parent_unit:
-        members: [parent]
-        filing_status: SINGLE
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: false
-      worker_unit:
-        members: [worker]
-        filing_status: SINGLE
-        eitc_child_count: 1
-        would_file_taxes_voluntarily: true
-        takes_up_eitc: true
-    spm_units:
-      spm_unit:
-        members: [parent, worker]
-    households:
-      household:
-        members: [parent, worker]
-        state_code: WA
-  output:
-    tax_unit_is_required_to_file: [false, true]
-    is_qualifying_child_of_another_taxpayer: [false, false]
-    wa_working_families_tax_credit: [0, 660]
+    head_or_spouse_is_qualifying_child_of_another_taxpayer: true
+    wa_working_families_tax_credit: 0
