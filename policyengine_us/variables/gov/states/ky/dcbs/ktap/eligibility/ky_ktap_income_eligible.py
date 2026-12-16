@@ -6,16 +6,20 @@ class ky_ktap_income_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Kentucky K-TAP due to income"
     definition_period = MONTH
-    reference = "https://apps.legislature.ky.gov/law/kar/titles/921/002/016/"
+    reference = (
+        # PDF pages 6, 8, 12-14
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=6",
+        # PDF pages 6, 8, 12-14
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/10142/document.engrossed.pdf#page=6",
+    )
     defined_for = StateCode.KY
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ky.dcbs.ktap.eligibility
-        gross_income = add(
-            spm_unit,
-            period,
-            ["tanf_gross_earned_income", "tanf_gross_unearned_income"],
-        )
-        standard_of_need = spm_unit("ky_ktap_standard_of_need", period)
-        gross_income_limit = standard_of_need * p.gross_income_limit_rate
-        return gross_income <= gross_income_limit
+        p = parameters(period).gov.states.ky.dcbs.ktap
+        gross_earned = add(spm_unit, period, ["ky_ktap_gross_earned_income"])
+        gross_unearned = spm_unit("ky_ktap_gross_unearned_income", period)
+        gross_income = gross_earned + np.floor(gross_unearned + 0.5)
+        unit_size = spm_unit("ky_ktap_benefit_group_size", period)
+        capped_size = np.clip(unit_size, 1, p.benefit.max_unit_size)
+        gross_income_limit = p.eligibility.gross_income_limit[capped_size]
+        return (unit_size > 0) & (gross_income <= gross_income_limit)
