@@ -27,13 +27,19 @@ def household_county_str(household, period):
     """county_str, filled in for households that Core leaves blank.
 
     When some households supply county_str, Core gives the others a blank
-    and skips the formula. Give those households their own county name.
+    and skips the formula. Give those households their own county name if
+    it is in their state. A county from another state, such as one from a
+    FIPS code kept from before a move, leaves the blank, which takes the
+    state's default rating area.
     """
     county = household("county_str", period)
     blank = county == ""
     if not blank.any():
         return county
-    return where(blank, county_name(household, period), county)
+    name = np.asarray(county_name(household, period)).astype(str)
+    state = household("state_code", period).decode_to_str().astype(str)
+    in_state = np.char.endswith(name, np.char.add("_", state))
+    return where(blank & in_state, name, county)
 
 
 class county_str(Variable):

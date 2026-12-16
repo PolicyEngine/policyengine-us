@@ -137,6 +137,40 @@ def test_a_code_from_another_state_is_not_used():
     assert tax == pytest.approx([1_600, 0, 1_515])
 
 
+def test_a_string_neighbor_does_not_fill_a_county_from_another_state():
+    """Core carries the mover's Texas code into its Maryland year.
+
+    When a neighbor names its county by string, Core leaves the mover's
+    county_str blank, and that code must not fill it.
+    """
+    units = {name: {"members": [name]} for name in ("moved", "neighbor")}
+    simulation = Simulation(
+        situation={
+            "people": {name: {"age": {YEAR: 40}} for name in units},
+            "tax_units": units,
+            "spm_units": units,
+            "families": units,
+            "marital_units": units,
+            "households": {
+                "moved": {
+                    "members": ["moved"],
+                    "state_code": {YEAR - 1: "TX", YEAR: "MD"},
+                    "county_fips": {YEAR - 1: "48201"},
+                },
+                "neighbor": {
+                    "members": ["neighbor"],
+                    "state_code": {YEAR - 1: "MD", YEAR: "MD"},
+                    "county_str": {YEAR: "CARROLL_COUNTY_MD"},
+                },
+            },
+        }
+    )
+    # Maryland's area 1 price, as with a neighbor that gives its county by code.
+    assert simulation.calculate("slcsp_rating_area", YEAR).tolist()[0] == 1
+    price = simulation.calculate("slcsp_age_0", f"{YEAR}-01").tolist()
+    assert price[0] == pytest.approx(248)
+
+
 @pytest.mark.parametrize("neighbor", [False, True])
 @pytest.mark.parametrize(
     "variable, value, dallas",
