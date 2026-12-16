@@ -68,8 +68,10 @@ request, absent and levers rows), and at the start of ``projection_basis``
   calculates for ``calculate_divide`` and ``calculate_add``. Core divides a
   calendar year's amount by twelve for a month and can refuse to cache
   a month starting mid-month. Where Core refuses the request itself, as it
-  does dividing a month from its fifteenth day, its own error stands, not
-  ``Stage1InputError``. Adding the year from July 2029 through June
+  does dividing the retirement amount, a flow, into a month from its
+  fifteenth day, its own error stands, not ``Stage1InputError``. Core
+  divides a stock, such as ``social_security_retirement_data_year_pia``,
+  into that month without refusing. Adding the year from July 2029 through June
   2030 pays calendar 2029. Adding zero or minus one year gives zero
   without calculating any year.
 - Loaders: a dataset loaded through ``Microsimulation(dataset=...)`` (a
@@ -152,13 +154,14 @@ national Social Security total to zero from t ages a dataset's stored public
 amounts to zero there.
 
 The hook on ``_calculate`` reads the switch on the first day of the
-requested period, except for a month, which Core answers from its calendar
-year. For a month the hook reads the switch on January 1 of that year.
-So a change dated after January 1 applies to calendar years and their
-months from the next January 1, because annual formulas read the switch on
-the first day of their year, and to a period that starts on or after it,
-such as twelve months from July, from that period's start, where the
-request row refuses it. The PIA-ratio factor reads the switch too. When it is on, the factor requests
+requested period, except for a request in months (one month or several),
+for which it reads the switch on January 1 of the year the request starts
+in, as Core answers a month from its calendar year. So a change dated
+after January 1 applies to calendar years and to requests in months from
+the next January 1, because annual formulas read the switch on the first
+day of their year, and to a period in years that starts on or after it,
+such as the year from July (``year:2029-07``), from that period's start,
+where the request row refuses it. The PIA-ratio factor reads the switch too. When it is on, the factor requests
 ``social_security_retirement_projected_from_data_year``, which the hook checks.
 With the switch on, the hook refuses a watched request made while a builder
 loads a simulation's inputs, as a custom input handler can make one: the
@@ -169,9 +172,10 @@ The hook checks the formulas Core runs. A formula called directly, through
 ``Variable.get_formula``, skips it, but no projected amount comes out
 unchecked: with the switch on, each watched formula runs the projection,
 which starts with the full check, or reads a watched variable through the
-simulation, which the hook checks. A request Core answers from its cache
-runs no formula and so no check; its result was checked when it was
-calculated.
+simulation, which the hook checks. A request Core answers from its fast
+cache runs no check. One it answers from a variable's stored values, as
+it does a request with ``map_to``, runs the checks first. Either way the
+result was checked when it was calculated.
 
 t is each year the run calculates the retirement amount for, not only the
 year requested.
@@ -199,13 +203,17 @@ Limits, stated here and handled nowhere:
   calculation made without any are checked only on a calculation, made after
   them, of a period not already calculated on that branch; once that check
   has run, its own lookups are recorded like the switch-on checks';
-- a parameter changed, through ``Parameter.update`` on the system a
-  simulation shares, after that simulation has read it, by a calculation or
-  by the caller through the simulation's own tree: core keeps each date's
-  values once read (a traced simulation in a root of its own), while the
-  hook's test of whether the switch is on at any date reads the dated
-  values as they now stand, so the formula can read the switch as on where
-  the hook found it off at every date and checked nothing;
+- a parameter changed in place, through ``Parameter.update`` on another
+  system's root and outside a reform, after a traced simulation on a
+  shared tree has read it. A traced simulation reads parameters through
+  its own copy of the root, and the update doesn't clear that copy's
+  cache. The traced system, and any simulation later built on it, then
+  keeps the values from before the update, for every parameter, the
+  switch included, while the hook's test of whether the switch is on at
+  any date reads the dated values as they now stand. So the formula can
+  read the switch as on where the hook found it off at every date and
+  checked nothing. Apply such a change as a reform, or build a new
+  system;
 - row order: on a multi-year dataset core sets each year's arrays by row
   position, so such a dataset keeps one row order in every year;
 - a household situation whose inputs are keyed to one year and scored in a

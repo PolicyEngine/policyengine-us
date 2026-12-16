@@ -2,11 +2,12 @@
 
 On the default tree the calculation hook checks only whether the switch
 is ever on. On other trees it reads the switch for watched variables on
-the same day as their formulas: January 1 for a calendar year or a month
-of it, and the first day of any other period. So a change dated after
-January 1 applies to calendar years and months from the next January 1,
-and to a period that starts on or after the change, such as twelve months
-from July, from that period's start.
+the same day as their formulas: January 1 of the year a request in months
+(one month or several) starts in, and the first day of any other period.
+So a change dated after January 1 applies to calendar years and to
+requests in months from the next January 1, and to a period in years
+that starts on or after the change, such as the year from July
+(``year:2029-07``), from that period's start.
 
 With the switch off, the retirement base checks stored data-year inputs
 only when the branch holds at least one.

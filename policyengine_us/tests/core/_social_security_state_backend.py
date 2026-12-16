@@ -115,13 +115,13 @@ def execute(source, names, namespace, class_name=None):
     return {name: namespace[name] for name in names}
 
 
-@lru_cache(maxsize=None)
 def own_parameters(system):
     """spm's ``parameters_without_detaching`` for a system without its
     copy-on-write barrier."""
     return getattr(system, "parameters", None)
 
 
+@lru_cache(maxsize=None)
 def compiled_definitions(source):
     """Every assignment, class and function of a module, without its imports."""
     tree = source_tree(source)
