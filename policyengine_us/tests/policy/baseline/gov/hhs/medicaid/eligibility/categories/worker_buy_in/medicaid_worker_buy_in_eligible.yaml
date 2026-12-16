@@ -1049,3 +1049,545 @@
     ma_commonhealth_consecutive_years: {2026-09: 9, 2026-10: 10}
   output:
     medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: Virginia removes the upper age limit in October.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 66
+    employment_income: 24000
+    meets_ssi_disability_criteria: true
+    va_medicaid_worker_win_account: {2026-09: true, 2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: Missouri raises the asset limit in July.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    age: 40
+    employment_income: 36000
+    meets_ssi_disability_criteria: true
+    ssi_countable_resources: 6150
+  output:
+    medicaid_worker_buy_in_eligible: {2026-06: false, 2026-07: true}
+
+- name: Michigan raises the asset ceiling after entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 30000
+    meets_ssi_disability_criteria: true
+    ssi_countable_resources: 20000
+    medicaid_worker_buy_in_continuing: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: Indiana starts using the new 350 percent limit in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 111420
+    meets_ssi_disability_criteria: true
+  output:
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: North Carolina raises the individual unearned income ceiling in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 12000
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_unearned_income: 24000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-03: false, 2026-04: true}
+
+- name: North Carolina requires earnings above the SSI disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 780
+    meets_ssi_disability_criteria: true
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Maryland excludes Medicaid facility residents from EID.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    age: 40
+    employment_income: 24000
+    meets_ssi_disability_criteria: true
+    is_in_medicaid_facility: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Kansas subtracts blind work costs before testing for 65 dollars.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 40
+    employment_income: 1200
+    meets_ssi_disability_criteria: true
+    is_blind: true
+    medicaid_ltss_blind_work_expenses: {2026-10: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Kansas does not impose an hourly wage floor on basic self-employment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    self_employment_income: 2400
+    is_self_employed: true
+    medicaid_worker_buy_in_hours: {2026-10: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Kansas protects the birthday month of an enrolled worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 65
+    employment_income: 6000
+    meets_ssi_disability_criteria: true
+    ks_medicaid_worker_turns_65_while_enrolled: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: Wisconsin deducts the full work expense after halving the balance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 85980
+    meets_ssi_disability_criteria: true
+    medicaid_ltss_impairment_related_work_expenses: {2026-10: 300}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Missouri uses the minimum deduction for a small dental premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    age: 40
+    employment_income: 97440
+    meets_ssi_disability_criteria: true
+    mo_medicaid_worker_dental_optical_premiums: {2026-10: 25}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Colorado treats verified farm profits as earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    farm_operations_income: 48000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Colorado treats active partnership net earnings as work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    partnership_self_employment_net_earnings: 48000
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true}
+
+- name: Virginia excludes the spouse’s resources after entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24000
+        ssi_countable_resources: 1000
+        medicaid_worker_buy_in_continuing: {2026-10: true}
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true}
+      spouse: {age: 40, is_tax_unit_spouse: true, ssi_countable_resources: 10000}
+    households:
+      home: {members: [worker, spouse], state_code: VA}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: [false, false], 2026-10: [true, false]}
+
+- name: Virginia applies the individual renewal limit to a married participant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24000
+        ssi_countable_resources: 2500
+        medicaid_worker_buy_in_continuing: {2026-10: true}
+        va_medicaid_worker_win_account: {2026-10: true}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+    households:
+      home: {members: [worker, spouse], state_code: VA}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: South Carolina uses the single unearned ceiling for a married worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 12000
+        medicaid_worker_buy_in_unearned_income: 18000
+      spouse: {age: 40, is_tax_unit_spouse: true}
+    households:
+      home: {members: [worker, spouse], state_code: SC}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: Utah rounds the two-person limit up to 4509.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 109236
+      spouse: {age: 40, is_tax_unit_spouse: true}
+    households:
+      home: {members: [worker, spouse], state_code: UT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [true, false]}
+
+- name: Utah includes the parents in a minor worker’s income test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, person_id: 1, employment_income: 108000}
+      b: {age: 40, person_id: 2, employment_income: 108000}
+      child:
+        age: 17
+        employment_income: 6000
+        parent_1_id: 1
+        parent_2_id: 2
+        meets_ssi_disability_criteria: true
+    households:
+      home: {members: [a, b, child], state_code: UT}
+    families:
+      family: {members: [a, b, child]}
+    marital_units:
+      pair: {members: [a, b]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [a, b, child], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false, false]}
+
+- name: AZ uses earnings equivalent to 40 hours for medically improved workers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_earnings: {2026-09: 289, 2026-10: 290}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: CT uses earnings equivalent to 40 hours for medically improved workers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_earnings: {2026-09: 289, 2026-10: 290}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: NC uses earnings equivalent to 40 hours for medically improved workers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_earnings: {2026-09: 289, 2026-10: 290}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: OH requires hours and wages following verified medical improvement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 40
+    employment_income: 36000
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_hours: {2026-09: 39, 2026-10: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: WA requires hours and wages following verified medical improvement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    employment_income: 36000
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_hours: {2026-09: 39, 2026-10: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: KS requires hours and wages following verified medical improvement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 40
+    employment_income: 36000
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_hours: {2026-09: 39, 2026-10: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: MO requires hours and wages following verified medical improvement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    age: 40
+    employment_income: 36000
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_hours: {2026-09: 39, 2026-10: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: NE requires hours and wages following verified medical improvement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    age: 40
+    employment_income: 43200
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_hours: {2026-09: 40, 2026-10: 41}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: PA requires hours and wages following verified medical improvement.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 40
+    employment_income: 36000
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_medically_improved: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_hours: {2026-09: 39, 2026-10: 40}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-09: false, 2026-10: true}
+
+- name: AZ counts work before the first paycheck.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_working: {2026-10: true, 2026-11: false}
+    medicaid_worker_buy_in_earnings: {2026-10: 0, 2026-11: 500}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: MT counts work before the first paycheck.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_working: {2026-10: true, 2026-11: false}
+    medicaid_worker_buy_in_earnings: {2026-10: 0, 2026-11: 500}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: UT counts work before the first paycheck.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: UT
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_working: {2026-10: true, 2026-11: false}
+    medicaid_worker_buy_in_earnings: {2026-10: 0, 2026-11: 500}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: MN covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: MD covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: KS covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: NV covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NV
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: RI covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: NC covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: OH covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: WA covers an approved work interruption only in the reported month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    employment_income: 0
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}

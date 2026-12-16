@@ -86,3 +86,19 @@ infant_limit:
     label: Minnesota family Medicaid spenddown infant limit
   values:
     2026-01-01: 2
+
+student_age:
+  description: Minnesota exempts student wages below this age, extending through the following year for students expected to graduate before age nineteen.
+  metadata:
+    unit: year
+    label: MN student age
+  values:
+    2026-01-01: 18
+
+student_hours:
+  description: Minnesota disregards student earnings when weekly hours are below this amount.
+  metadata:
+    unit: hour
+    label: MN student hours
+  values:
+    2026-01-01: 37.5

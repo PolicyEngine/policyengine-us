@@ -2,6 +2,8 @@ description: Kansas uses these standards for Working Healthy.
 metadata:
   label: Kansas Working Healthy
   reference:
+  - title: 'Kansas Working Healthy Medically Improved, 2665'
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2665-Working-Healthy-Medically-Improved.htm
   - title: Kansas Working Healthy — khap.kdhe.ks.gov
     href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
   - title: Kansas Working Healthy — www.kancare.ks.gov
@@ -52,3 +54,11 @@ min_earned:
     label: Kansas Working Healthy min earned
   values:
     2026-01-01: 65
+
+improved_hours:
+  description: Kansas uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: KS improved hours
+  values:
+    2026-01-01: 40

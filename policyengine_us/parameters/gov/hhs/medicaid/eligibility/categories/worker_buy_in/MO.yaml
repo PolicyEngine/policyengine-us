@@ -2,6 +2,8 @@ description: Missouri uses these standards for Ticket to Work Health Assurance.
 metadata:
   label: Missouri Ticket to Work Health Assurance
   reference:
+  - title: 'Employed individual with a medically improved disability, 42 USC 1396d(v)'
+    href: https://www.law.cornell.edu/uscode/text/42/1396d#v
   - title: Missouri Ticket to Work Health Assurance — dmh.mo.gov
     href: https://dmh.mo.gov/medicaid-eligibility/twha
   - title: Missouri Ticket to Work Health Assurance — dssmanuals.mo.gov
@@ -33,6 +35,7 @@ resources:
     2026-01-01:
     - 6068.8
     - 12137.55
+    2026-07-01: [6220.50, 12441]
 income_fpl:
   description: Missouri uses this multiple of the federal poverty guideline as the income limit.
   metadata:
@@ -68,3 +71,19 @@ disability_exclusion:
     label: Missouri Ticket to Work Health Assurance disability exclusion
   values:
     2026-01-01: 50
+
+dental_optical_standard:
+  description: Missouri allows at least this monthly dental and optical insurance deduction.
+  metadata:
+    unit: currency-USD
+    label: MO dental optical standard
+  values:
+    2026-01-01: 75
+
+improved_hours:
+  description: Missouri uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: MO improved hours
+  values:
+    2026-01-01: 40

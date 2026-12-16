@@ -2,7 +2,9 @@ description: North Carolina uses these standards for Health Coverage for Workers
 metadata:
   label: North Carolina Health Coverage for Workers with Disabilities
   reference:
-  - title: 'North Carolina MA-2180, Health Coverage for Workers with Disabilities #page 1-2,6-9'
+  - title: 'North Carolina MA-2252 in effect through March 2026'
+    href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-1-1.pdf#page=1
+  - title: 'North Carolina MA-2180, Health Coverage for Workers with Disabilities #page 1-2,4-9,14'
     href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=1
   - title: North Carolina Health Coverage for Workers with Disabilities — policies.ncdhhs.gov
     href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income-1.pdf#page=1
@@ -53,3 +55,11 @@ unearned_fpl:
     label: North Carolina Health Coverage for Workers with Disabilities unearned fpl
   values:
     2026-01-01: 1.5
+
+fpl_month:
+  description: North Carolina updates non-MAGI poverty limits in this month.
+  metadata:
+    unit: month
+    label: NC fpl month
+  values:
+    2026-01-01: 4

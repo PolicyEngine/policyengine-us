@@ -2,7 +2,9 @@ description: Iowa uses these financial rules for family medically needy Medicaid
 metadata:
   label: Iowa family Medicaid spenddown
   reference:
-  - title: 'Iowa 441 IAC 75.8, family-related medically needy #page 20,22-24'
+  - title: 'Iowa manual 8-J, effective date of assistance'
+    href: https://hhs.iowa.gov/media/4016/download#page=200
+  - title: 'Iowa 441 IAC 75.8, family-related medically needy #page 20,22-25'
     href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
 months:
   description: Iowa uses this number of months for a standard family spenddown budget.

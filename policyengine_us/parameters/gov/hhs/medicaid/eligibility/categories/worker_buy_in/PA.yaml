@@ -87,3 +87,11 @@ wjs_rate:
     label: Pennsylvania Medical Assistance for Workers with Disabilities wjs rate
   values:
     2026-01-01: 0.075
+
+improved_hours:
+  description: Pennsylvania uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: PA improved hours
+  values:
+    2026-01-01: 40

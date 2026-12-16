@@ -2,7 +2,7 @@ description: Virginia uses these financial rules for family medically needy Medi
 metadata:
   label: Virginia family Medicaid spenddown
   reference:
-  - title: Virginia DMAS eligibility manual M07 and M00 families and children
+  - title: 'Virginia DMAS M07, family income #page 8,16,33,40-41'
     href: https://www.dmas.virginia.gov/media/xwseehc2/m07-7-1-25.pdf#page=8
   - title: Virginia DMAS eligibility manual M07 and M00 families and children
     href: https://www.dmas.virginia.gov/media/ff1bdyne/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=3
@@ -115,3 +115,11 @@ area_3:
     - 6604.08
     - 7089.68
     - 7575.3
+
+student_age:
+  description: Virginia excludes earnings of students below this age.
+  metadata:
+    unit: year
+    label: VA student age
+  values:
+    2026-01-01: 19

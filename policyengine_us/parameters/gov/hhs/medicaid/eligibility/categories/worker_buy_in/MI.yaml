@@ -2,7 +2,7 @@ description: Michigan uses these standards for Freedom to Work.
 metadata:
   label: Michigan Freedom to Work
   reference:
-  - title: Michigan Freedom to Work — mdhhs-pres-prod.michigan.gov
+  - title: 'Michigan BEM 174 and 400 #page 191,648-649'
     href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Mobile/BEM/BEM%20Mobile.pdf#page=191
   - title: Michigan Freedom to Work — www.michigan.gov
     href: https://www.michigan.gov/mdhhs/assistance-programs/medicaid/portalhome/beneficiaries/programs/freedom-to-work
@@ -43,3 +43,11 @@ ongoing_unearned_fpl:
     label: Michigan Freedom to Work ongoing unearned fpl
   values:
     2026-01-01: 2.5
+
+continuing_resources:
+  description: Michigan allows this amount of savings after entry into Freedom to Work.
+  metadata:
+    unit: currency-USD
+    label: MI continuing resources
+  values:
+    2026-01-01: 75000

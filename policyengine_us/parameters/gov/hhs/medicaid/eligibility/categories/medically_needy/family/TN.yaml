@@ -64,3 +64,11 @@ earned_exclusion:
     label: Tennessee family Medicaid spenddown earned exclusion
   values:
     2026-01-01: 90
+
+support_exclusion:
+  description: Tennessee excludes up to this much monthly child support per family.
+  metadata:
+    unit: currency-USD
+    label: TN support exclusion
+  values:
+    2026-01-01: 50

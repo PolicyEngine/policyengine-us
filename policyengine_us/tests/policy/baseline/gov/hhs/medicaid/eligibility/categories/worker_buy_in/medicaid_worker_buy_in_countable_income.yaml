@@ -31,3 +31,69 @@
     oh_medicaid_worker_earnings_exclusion: {2026-01: 2000, 2026-10: 2000, 2026-11: 0}
     medicaid_worker_buy_in_countable_income: {2026-10: 3325, 2026-11: 5325}
     medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: Arizona applies the student exclusion before regular disregards.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 20
+    employment_income: 24000
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-01: 0, 2026-12: 957.5}
+
+- name: Delaware applies the student exclusion to a minor worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 17
+    employment_income: 24000
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-01: 0}
+
+- name: Wisconsin combines medical costs and deducts both spouses’ work expenses.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 36000
+        medicaid_ltss_impairment_related_work_expenses: {2026-10: 100}
+        wi_medicaid_worker_medical_costs: {2026-10: 350}
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 12000
+        medicaid_ltss_impairment_related_work_expenses: {2026-10: 50}
+        wi_medicaid_worker_medical_costs: {2026-10: 200}
+    households:
+      home: {members: [worker, spouse], state_code: WI}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-10: [1247.5, 1247.5]}
+
+- name: Missouri deducts actual costs above the dental standard plus separate health premiums.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    age: 40
+    employment_income: 33600
+    meets_ssi_disability_criteria: true
+    mo_medicaid_worker_dental_optical_premiums: {2026-10: 95}
+    medicaid_worker_buy_in_health_premiums: {2026-10: 75}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-10: 1210}

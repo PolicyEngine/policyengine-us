@@ -43,3 +43,11 @@ min_income_fpl:
     label: Nebraska Medicaid Insurance for Workers with Disabilities min income fpl
   values:
     2026-01-01: 1
+
+improved_hours:
+  description: Nebraska uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: NE improved hours
+  values:
+    2026-01-01: 40
