@@ -1,0 +1,21 @@
+description: The IRS phases out direct Roth IRA contributions over this modified adjusted gross income range by filing status. Separate filers who lived apart from their spouse all year use the single range.
+SINGLE:
+  2026-01-01: 15_000
+JOINT:
+  2026-01-01: 10_000
+SEPARATE:
+  2026-01-01: 10_000
+HEAD_OF_HOUSEHOLD:
+  2026-01-01: 15_000
+SURVIVING_SPOUSE:
+  2026-01-01: 10_000
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  label: Roth IRA contribution phaseout width
+  breakdown:
+    - filing_status
+  reference:
+    - title: IRS Publication 590-A (2025), Worksheet 2-2
+      href: https://www.irs.gov/pub/irs-pdf/p590a.pdf#page=43

@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 
 
-def taxable_ss_magi_before_floor(tax_unit, period, parameters):
+def taxable_ss_magi_before_floor(
+    tax_unit, period, parameters, include_ira_deduction=True
+):
     irs = parameters(period).gov.irs
     gross_income_sources = irs.gross_income.sources
     ss_magi = irs.social_security.taxability.income
@@ -34,6 +36,7 @@ def taxable_ss_magi_before_floor(tax_unit, period, parameters):
         deduction
         for deduction in above_the_line_deductions
         if deduction not in revoked_deductions
+        and (include_ira_deduction or deduction != "traditional_ira_deduction")
     ]
     # A tax unit dependent's deductions are on their own return.
     total_deductions = tax_unit_non_dep_add(
