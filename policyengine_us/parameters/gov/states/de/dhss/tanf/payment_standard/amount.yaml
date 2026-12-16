@@ -10,25 +10,36 @@ metadata:
     - Household size
   label: Delaware TANF payment standard amount
   reference:
+    - title: Delaware TANF State Plan 2026–2029, Payment Standard, p. 10
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+    - title: Delaware TANF State Plan 2023–2026, Payment Standard, p. 9
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=9
     - title: Delaware TANF State Plan 2017 - Payment Standard Table
       href: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/detanfstateplan2017.pdf#page=8
     - title: 16 Del. Admin. Code SS 4000-4008 - Determining Financial Eligibility and Grant Amounts in TANF
       href: https://www.law.cornell.edu/regulations/delaware/16-Del-Admin-Code-SS-4000-4008
 
-# These values have not change since 2002.
 1:
   2002-10-01: 201
+  2026-10-01: 241
 2:
   2002-10-01: 270
+  2026-10-01: 324
 3:
   2002-10-01: 338
+  2026-10-01: 405
 4:
   2002-10-01: 407
+  2026-10-01: 488
 5:
   2002-10-01: 475
+  2026-10-01: 570
 6:
   2002-10-01: 544
+  2026-10-01: 652
 7:
   2002-10-01: 612
+  2026-10-01: 734
 8:
   2002-10-01: 681
+  2026-10-01: 817

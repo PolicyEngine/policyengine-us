@@ -1,0 +1,10 @@
+Source: https://dhss.delaware.gov/dss/division-of-social-services/temporary-assistance-for-needy-families-tanf/
+Retrieved (UTC): 2026-12-01
+Source SHA-256: 3e1f92f7e4f6815741590745cd28a72822059161d9218f78c187adab5b1c7cce
+Text capture: Effective dates and selected columns from the ten-person row of the HTML table.
+
+Income Limits and Payment Amounts
+Effective October 1, 2026 – September 30, 2027
+
+Number of People in the Budget Group | Applicant Maximum Net Monthly Income | Payment Amount
+10 | $982 | $982

@@ -1,0 +1,8 @@
+Source: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+Retrieved (UTC): 2026-12-01
+Source SHA-256: 6e2a952f3aae111b4b77b879844727d3802c301db1e0115fbffde300101508c0
+Text capture: Payment table heading and final entries from PDF page 12, extracted with pdftotext.
+
+Family Size    Payment Standard
+8              $817
+For each additional person add: $83

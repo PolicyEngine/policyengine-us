@@ -105,3 +105,52 @@
     # Family size 10, limit ~$7,530/month
     # $7,500 < $7,530 → eligible
     de_tanf_gross_income_eligible: true
+
+- name: October 2026 gross income one dollar below the four-person limit
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 45_792}
+      child1:
+        age: {2026: 12}
+      child2:
+        age: {2026: 8}
+      child3:
+        age: {2026: 4}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2026: DE}
+  output:
+    # $45,792 / 12 = $3,816, below the published $3,817 limit.
+    de_tanf_gross_income_eligible: true
+
+- name: October 2026 gross income between the calculated and published four-person limits
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 45_801}
+      child1:
+        age: {2026: 12}
+      child2:
+        age: {2026: 8}
+      child3:
+        age: {2026: 4}
+    spm_units:
+      family:
+        members: [parent, child1, child2, child3]
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2026: DE}
+  output:
+    # $45,801 / 12 = $3,816.75, above $2,063 x 185% = $3,816.55
+    # and below the published $3,817 limit.
+    de_tanf_gross_income_eligible: true

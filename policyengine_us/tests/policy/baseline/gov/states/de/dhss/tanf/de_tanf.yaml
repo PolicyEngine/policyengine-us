@@ -192,8 +192,7 @@
     # Remainder: $0 * 0.50 = $0
     de_tanf: 0
 
-- name: Case 8, minimum non-zero benefit scenario.
-  absolute_error_margin: 0.1
+- name: Case 8, calculated grant below the minimum.
   period: 2025-01
   input:
     people:
@@ -216,5 +215,5 @@
     # Standard of Need: $1,665.625
     # Countable income: $1,663.625
     # Deficit: $1,665.625 - $1,663.625 = $2
-    # Remainder: $2 * 0.50 = $1
-    de_tanf: 1
+    # Remainder: $2 * 0.50 = $1, below the $10 minimum.
+    de_tanf: 0
