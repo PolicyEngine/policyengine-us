@@ -1,0 +1,6 @@
+Source: https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=888
+Retrieved: 2026-12-01
+Source sha256: 969aa9cd59b1978b992658b911d0c7b0023f7e72a3f0f0f7b17cbb9a9445e9b5
+Extraction: PDF page 888, Table II, percentage reduction for TANF and refugee programs.
+
+60% of unmet need (deficit) up through but not exceeding legal maximums

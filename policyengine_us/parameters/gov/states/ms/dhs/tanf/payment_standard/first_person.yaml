@@ -2,18 +2,16 @@ description: Mississippi provides this amount for the first person under the Tem
 
 values:
   2017-01-01: 110
-  2021-05-01: 200
+  2021-04-01: 200
 
 metadata:
   unit: currency-USD
   period: month
   label: Mississippi TANF payment standard first person
   reference:
-    - title: MDHS TANF Eligibility Flyer (2018) - Maximum TANF Grant Table
-      href: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf
-    - title: SB 2759 (2021) - TANF Benefit Increase (first person from $110 to $200)
+    - title: MDHS TANF Policy Manual, Volume III (July 2019), Chapter 15, Table II
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=888
+    - title: Mississippi Senate Bill 2759 (2021), Sections 1 and 2
       href: https://billstatus.ls.state.ms.us/documents/2021/html/SB/2700-2799/SB2759SG.htm
-    - title: Miss. Code. tit. 18, pt. 19 - TANF State Plan (Payment Standards)
-      href: https://www.law.cornell.edu/regulations/mississippi/Miss-Code-tit-18-pt-19
-    - title: MDHS Historic TANF Increase Announcement (confirms no change since 1999)
+    - title: MDHS Historic TANF Increase Announcement
       href: https://www.mdhs.ms.gov/post/historic-tanf-increase-delivered-to-mississippi-tanf-recipients-beginning-today/

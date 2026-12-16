@@ -1,16 +1,14 @@
-description: Mississippi caps need standard calculations at this household size under the Temporary Assistance for Needy Families program.
+description: Mississippi uses the need standard for this assistance unit size as the base for calculating the standard for larger units.
 
 values:
-  2017-01-01: 10
+  2017-01-01: 8
 
 metadata:
   unit: person
-  period: year
-  label: Mississippi TANF need standard maximum table size
+  period: month
+  label: Mississippi TANF need standard table size
   reference:
-    - title: MDHS TANF Eligibility Flyer (2018) - Income Requirements Table (shows sizes 1-10)
-      href: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf
-    - title: Mississippi Department of Human Services - Applying for TANF (Income Limits Table shows sizes 1-10)
-      href: https://www.mdhs.ms.gov/help/tanf/applying-for-tanf/
-    - title: MDHS Historic TANF Increase Announcement (confirms no change since 1999)
-      href: https://www.mdhs.ms.gov/post/historic-tanf-increase-delivered-to-mississippi-tanf-recipients-beginning-today/
+    - title: MDHS TANF Policy Manual, Volume III (July 2019), Chapter 15, Table I
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=887
+    - title: Miss. Admin. Code tit. 18, pt. 13, TANF Policy Manual, Chapter 15, Table I
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=969
