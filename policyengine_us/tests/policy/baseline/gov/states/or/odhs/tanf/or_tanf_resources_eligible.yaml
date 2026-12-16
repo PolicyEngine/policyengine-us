@@ -35,3 +35,235 @@
     spm_unit_cash_assets: 10_001
   output:
     or_tanf_resources_eligible: false
+
+- name: Vehicle equity above the resource limit after exclusion
+  # $0 cash + ($20,001 equity - $10,000 exclusion) = $10,001.
+  # Resources exceed $10,000, so the family is ineligible and receives $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_citizen_or_legal_immigrant: true
+      child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 20_001
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+        household_vehicles_owned: 1
+  output:
+    or_tanf_resources_eligible: false
+    or_tanf_eligible: false
+    or_tanf: 0
+
+- name: Cash plus countable equity from two vehicles exceeds the limit
+  # $6,000 + $4,501 = $10,501 combined equity.
+  # $9,500 cash + ($10,501 equity - $10,000 exclusion) = $10,001 > $10,000.
+  period: 2026-01
+  input:
+    state_code: OR
+    spm_unit_cash_assets: 9_500
+    household_vehicles_owned: 2
+    or_tanf_financial_group_vehicle_equity: 10_501
+  output:
+    or_tanf_resources_eligible: false
+
+- name: Aggregate vehicle exclusion applies in October 2017
+  # $0 cash + ($20,001 equity - $10,000 exclusion) = $10,001.
+  # This is above both resource limits in the October 2017 rule.
+  period: 2017-10
+  input:
+    state_code: {"2017": OR}
+    spm_unit_cash_assets: {"2017": 0}
+    or_tanf_financial_group_vehicle_equity: 20_001
+  output:
+    state_code: {"2017": OR}
+    or_tanf_resources_eligible: false
+
+- name: The same excess equity counts in December 2025 and January 2026
+  # $0 cash + ($20,001 equity - $10,000 exclusion) = $10,001 in both months.
+  period: 2025-12
+  input:
+    state_code: {"2025": OR, "2026": OR}
+    spm_unit_cash_assets: {"2025": 0, "2026": 0}
+    or_tanf_financial_group_vehicle_equity: {"2025-12": 20_001, "2026-01": 20_001}
+  output:
+    state_code: {"2025": OR, "2026": OR}
+    or_tanf_resources_eligible: {"2025-12": false, "2026-01": false}
+
+- name: Two unrelated families do not share a vehicle resource
+  # Family A has $0 resources and receives $432 minus $0 income.
+  # Family B has $20,001 - $10,000 = $10,001 in resources and receives $0.
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 30, is_citizen_or_legal_immigrant: true}
+      child_a: {age: 5}
+      parent_b: {age: 31, is_citizen_or_legal_immigrant: true}
+      child_b: {age: 6}
+    spm_units:
+      family_a:
+        members: [parent_a, child_a]
+        spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 0
+      family_b:
+        members: [parent_b, child_b]
+        spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 20_001
+    households:
+      home:
+        members: [parent_a, child_a, parent_b, child_b]
+        state_code: OR
+        household_vehicles_equity: 20_001
+  output:
+    or_tanf_resources_eligible: [true, false]
+    or_tanf: [432, 0]
+
+- name: Vehicle owned solely by an SSI cash recipient is outside the financial group
+  # The parent's $20,001 is outside the financial group. The group has $0 resources.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, ssi: 1}
+      child: {age: 5}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+        or_tanf_financial_group_vehicle_equity: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+        household_vehicles_equity: 20_001
+  output:
+    or_tanf_resources_eligible: true
+
+- name: An overdrawn account contributes no assets
+  # $0 available cash + ($20,001 equity - $10,000 exclusion) = $10,001.
+  period: 2026-01
+  input:
+    state_code: OR
+    bank_account_assets: -1
+    or_tanf_financial_group_vehicle_equity: 20_001
+  output:
+    or_tanf_resources_eligible: false
+
+- name: Vehicle equity changes in the month the car becomes countable
+  # Before July, resources are $0. In July, $20,001 - $10,000 = $10,001.
+  period: 2026-07
+  input:
+    state_code: {"2026": OR}
+    spm_unit_cash_assets: {"2026": 0}
+    or_tanf_financial_group_vehicle_equity: {"2026-01": 0, "2026-07": 20_001}
+  output:
+    state_code: {"2026": OR}
+    or_tanf_resources_eligible: {"2026-01": true, "2026-07": false}
+
+- name: Cash and countable vehicle equity equal the resource limit
+  # $9,500 cash + ($10,500 equity - $10,000 exclusion) = $10,000.
+  period: 2026-01
+  input:
+    state_code: OR
+    spm_unit_cash_assets: 9_500
+    or_tanf_financial_group_vehicle_equity: 10_500
+  output:
+    or_tanf_resources_eligible: true
+
+- name: A sole financial group uses household vehicle equity
+  # $0 cash + ($20,001 equity - $10,000 exclusion) = $10,001 > $10,000.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_citizen_or_legal_immigrant: true}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], spm_unit_cash_assets: 0}
+    households:
+      home:
+        members: [parent, child]
+        state_code: OR
+        household_vehicles_owned: 1
+        household_vehicles_equity: 20_001
+  output:
+    or_tanf_resources_eligible: false
+    or_tanf_eligible: false
+    or_tanf: 0
+
+- name: Household equity cannot identify ownership for shared or SSI households
+  # Without ownership shares, each group uses $0 equity and $0 cash.
+  period: 2026-01
+  input:
+    people:
+      parent_a: {age: 30}
+      child_a: {age: 5}
+      parent_b: {age: 31}
+      child_b: {age: 6}
+      parent_c: {age: 32, ssi: 1}
+      child_c: {age: 7}
+    spm_units:
+      family_a: {members: [parent_a, child_a]}
+      family_b: {members: [parent_b, child_b]}
+      family_c: {members: [parent_c, child_c]}
+    households:
+      shared:
+        members: [parent_a, child_a, parent_b, child_b]
+        state_code: OR
+        household_vehicles_equity: 20_001
+      ssi_household:
+        members: [parent_c, child_c]
+        state_code: OR
+        household_vehicles_equity: 20_001
+  output:
+    or_tanf_resources_eligible: [true, true, true]
+
+- name: Explicit zero financial group equity overrides household equity
+  # Unavailable household equity counts as $0. $0 equity + $0 cash = $0.
+  period: 2026-01
+  input:
+    state_code: OR
+    household_vehicles_equity: 20_001
+    or_tanf_financial_group_vehicle_equity: 0
+  output:
+    or_tanf_resources_eligible: true
+
+- name: Applicants above the historical limit qualify under the January 2023 limit
+  # $0 cash + ($12,501 equity - $10,000 exclusion) = $2,501.
+  # $2,501 exceeds $2,500 through December 2022 and is below $10,000 afterward.
+  period: 2017-10
+  input:
+    state_code: {"2017": OR, "2022": OR, "2023": OR}
+    spm_unit_cash_assets: {"2017": 0, "2022": 0, "2023": 0}
+    or_tanf_financial_group_vehicle_equity:
+      "2017-10": 12_501
+      "2022-12": 12_501
+      "2023-01": 12_501
+  output:
+    or_tanf_resources_eligible: {"2017-10": false, "2022-12": false, "2023-01": true}
+
+- name: An October 2017 applicant at the lower resource limit qualifies
+  # $0 cash + ($12,500 equity - $10,000 exclusion) = $2,500, which is allowed.
+  period: 2017-10
+  input:
+    state_code: {"2017": OR}
+    spm_unit_cash_assets: {"2017": 0}
+    or_tanf_financial_group_vehicle_equity: 12_500
+  output:
+    or_tanf_resources_eligible: true
+
+- name: A qualifying ongoing need group uses the higher historical limit
+  # $0 cash + ($20,000 equity - $10,000 exclusion) = $10,000, which is allowed.
+  period: 2017-10
+  input:
+    state_code: {"2017": OR}
+    spm_unit_cash_assets: {"2017": 0}
+    or_tanf_financial_group_vehicle_equity: 20_000
+    or_tanf_qualifies_for_higher_resource_limit: true
+  output:
+    or_tanf_resources_eligible: true
