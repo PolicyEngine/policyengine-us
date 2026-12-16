@@ -1,1 +1,0 @@
-Limit the Georgia SNAP student exemption for caring for a child under six to one parent per assistance unit. In Georgia and Missouri, a student parent excluded for immigration status no longer takes that single claim from an eligible parent.
