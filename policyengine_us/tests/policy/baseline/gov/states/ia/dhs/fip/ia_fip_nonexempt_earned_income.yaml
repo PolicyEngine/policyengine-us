@@ -1,0 +1,106 @@
+- name: A full-time student's wages are exempt before recodification
+  # $4,800 / 12 = $400 a month. The student exemption reduces this to $0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 16
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4800
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip_gross_income: {2025-06: 0}
+
+- name: A part-time secondary student's wages count
+  # $4,800 / 12 = $400 gross, and $400 x 0.80 x 0.42 = $134.40 countable.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 16
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4800
+        is_full_time_student: false
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip_gross_income: {2026-01: 400}
+    ia_fip_countable_earned_income: {2026-01: 134.4}
+
+- name: A business loss does not offset another parent's wages
+  # $600 + max(-$300, $0) = $600 gross. $600 x 0.80 x 0.42 = $201.60.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        employment_income_before_lsr: 7200
+      other_parent:
+        age: 29
+        person_id: 2
+        self_employment_income_before_lsr: -3600
+      child:
+        age: 5
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      family: {members: [parent, other_parent, child]}
+    households:
+      home: {members: [parent, other_parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: {2026-01: 600}
+    ia_fip_countable_earned_income: {2026-01: 201.6}
+
+- name: Student parent keeps the exemption in the month of a mid-month 20th birthday
+  # January 15 is after January 1, so $0 counts in January and $4,800 / 12 = $400 in February.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 20
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4800
+        ia_fip_birth_date: '2006-01-15'
+        is_full_time_student: true
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income:
+      2026-01: 0
+      2026-02: 400
+
+- name: Student parent loses the exemption on a first-of-month 20th birthday
+  # The twentieth birthday is January 1, so $4,800 / 12 = $400 counts in January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 20
+        is_in_secondary_school: true
+        employment_income_before_lsr: 4800
+        ia_fip_birth_date: '2006-01-01'
+        is_full_time_student: true
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_gross_income: {2026-01: 400}

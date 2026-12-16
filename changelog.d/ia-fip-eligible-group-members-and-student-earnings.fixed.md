@@ -1,0 +1,1 @@
+Correct Iowa Family Investment Program child eligibility, student earnings exemptions, and eligible group membership before and after the July 2025 recodification. Exclude income Iowa disregards, apply the excluded-parent diversions, and honor immigration waiting-period exceptions and monthly age and entry boundaries when dates are available.
