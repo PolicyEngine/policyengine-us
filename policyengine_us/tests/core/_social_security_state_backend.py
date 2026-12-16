@@ -48,7 +48,7 @@ from contextlib import ExitStack, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass
 from enum import Enum
-from functools import lru_cache, wraps
+from functools import cache, lru_cache, wraps
 from pathlib import Path
 from unittest.mock import patch
 from weakref import WeakKeyDictionary, ref
@@ -116,6 +116,12 @@ def execute(source, names, namespace, class_name=None):
 
 
 @lru_cache(maxsize=None)
+def own_parameters(system):
+    """spm's ``parameters_without_detaching`` for a system without its
+    copy-on-write barrier."""
+    return getattr(system, "parameters", None)
+
+
 def compiled_definitions(source):
     """Every assignment, class and function of a module, without its imports."""
     tree = source_tree(source)
@@ -820,12 +826,16 @@ class Backend:
         # run that module's unmodified source too, so the country stays
         # unimported. This tree has no switch, which reads as off. The
         # gate's own imports are supplied here, since only its definitions
-        # run.
+        # run. Its reader of a system's tree comes from policyengine_us.spm,
+        # which imports the country; for a system without spm's
+        # copy-on-write barrier, as here, that reader gives ``parameters``.
         gate = {
             "ParameterNotFoundError": ParameterNotFoundError,
             "to_period": as_period,
+            "cache": cache,
         }
         exec(compiled_definitions(ROOT / "tools/social_security/stage1_gate.py"), gate)
+        gate["_tree_reader"] = lambda: own_parameters
         hook_module = module(
             "_social_security_state_hooks",
             json=json,
@@ -845,6 +855,7 @@ class Backend:
             WATCHED=gate["WATCHED"],
             projection_on=gate["projection_on"],
             switch_ever_on=gate["switch_ever_on"],
+            read_tree=gate["read_tree"],
         )
         self.stack.enter_context(
             patch.dict(sys.modules, {hook_module.__name__: hook_module})
