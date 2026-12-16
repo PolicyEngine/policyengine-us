@@ -1,1 +1,1 @@
-Applied Capital Quality reimbursement rates and Quality Improvement Network minimums to DC child care subsidies and prevented negative care days from reducing family awards.
+Added DC child care subsidy rates for Quality and High-Quality providers and the Quality Improvement Network's minimum rates.

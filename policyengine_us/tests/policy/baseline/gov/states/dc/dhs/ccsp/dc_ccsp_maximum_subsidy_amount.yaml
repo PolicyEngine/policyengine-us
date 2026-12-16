@@ -103,7 +103,7 @@
     # In-home toddler care: 10 × $21.20 = $212.00 at any designation.
     dc_ccsp_maximum_subsidy_amount: [0, 405.90, 1_254.70, 212]
 
-- name: The published FY24 Capital Quality schedule starts in October 2023.
+- name: A High-Quality center gets its own rate when the schedule starts in October 2023.
   period: 2023-10
   absolute_error_margin: 0.01
   input:
@@ -112,20 +112,15 @@
         age: {2023: 30}
       toddler:
         age: {2023: 1}
-        dc_ccsp_provider_capital_quality_designation:
-          2023-09: HIGH_QUALITY
-          2023-10: HIGH_QUALITY
+        dc_ccsp_provider_capital_quality_designation: HIGH_QUALITY
         childcare_attending_days_per_month: {2023: 10}
     households:
       household:
         members: [parent, toddler]
         state_code: {2023: DC}
   output:
-    dc_ccsp_maximum_subsidy_amount:
-      # The model's September fallback is 10 × $98.65 = $986.50.
-      2023-09: [0, 986.50]
-      # October uses the published High-Quality rate, 10 × $107.24 = $1,072.40.
-      2023-10: [0, 1_072.40]
+    # 10 × $107.24 = $1,072.40.
+    dc_ccsp_maximum_subsidy_amount: [0, 1_072.40]
 
 - name: QIN minimums apply to published infant and toddler rates at participating facilities.
   period: 2025-01
@@ -170,3 +165,35 @@
     # Nonparticipating center: 10 × $98.65 = $986.50.
     # Preschool: 10 × $63.00 = $630.00. Unpublished schedule: $0.
     dc_ccsp_maximum_subsidy_amount: [0, 1_006.60, 860.00, 1_072.40, 986.50, 630.00, 0]
+
+- name: The QIN minimum covers part-time care and leaves Quality centers and in-home care unchanged.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30}
+      part_time_center:
+        <<: &qin_toddler
+          age: 1
+          childcare_attending_days_per_month: 1
+          dc_ccsp_provider_participates_in_qin: true
+        dc_ccsp_schedule_type: PART_TIME_TRADITIONAL
+      part_time_home:
+        <<: *qin_toddler
+        dc_ccsp_childcare_provider_category: CHILD_HOME_AND_EXPANDED_HOME
+        dc_ccsp_schedule_type: PART_TIME_TRADITIONAL
+      quality_center:
+        <<: *qin_toddler
+        dc_ccsp_provider_capital_quality_designation: QUALITY
+      in_home:
+        <<: *qin_toddler
+        dc_ccsp_childcare_provider_category: IN_HOME_CHILD_CARE
+    households:
+      household:
+        members: [parent, part_time_center, part_time_home, quality_center, in_home]
+        state_code: DC
+  output:
+    # Part-time center: max($59.19, $100.66). Part-time home: max($50.57, $86.00).
+    # Quality center: the published $100.66 equals the minimum.
+    # In-home care has no minimum: $21.20.
+    dc_ccsp_maximum_subsidy_amount: [0, 100.66, 86, 100.66, 21.20]
