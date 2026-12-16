@@ -32,7 +32,9 @@ class vt_ccfap(Variable):
         # with no care hours also counts.
         p = parameters(period).gov.states.vt.dcf.ccfap.rates
         person = spm_unit.members
-        eligible_child = person("vt_ccfap_eligible_child", period)
+        eligible_child = person("vt_ccfap_eligible_child", period) & person(
+            "vt_ccfap_asset_eligible_child", period
+        )
         annual_bill = person("pre_subsidy_childcare_expenses", period.this_year)
         in_care = (person("childcare_hours_per_week", period.this_year) > 0) | (
             annual_bill > 0
