@@ -41,3 +41,43 @@
     state_code: AL
   output:
     al_tanf_payment_standard: 968
+
+- name: Exclude members who fail the immigration requirement from the payment standard.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {"2026": 30}}
+      child: {age: {"2026": 5}}
+      sibling: {age: {"2026": 3}, immigration_status: {"2026": UNDOCUMENTED}}
+      barred_parent:
+        age: {"2026": 30}
+        immigration_status: {"2026": LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {"2026": 4}
+      citizen_child: {age: {"2026": 5}}
+      undocumented_parent: {age: {"2026": 30}, immigration_status: {"2026": UNDOCUMENTED}}
+      undocumented_child: {age: {"2026": 5}, immigration_status: {"2026": UNDOCUMENTED}}
+    spm_units:
+      with_undocumented_sibling: {members: [parent, child, sibling]}
+      with_barred_parent: {members: [barred_parent, citizen_child]}
+      all_excluded: {members: [undocumented_parent, undocumented_child]}
+    households:
+      sibling_home: {members: [parent, child, sibling], state_code: {"2026": AL}}
+      barred_home: {members: [barred_parent, citizen_child], state_code: {"2026": AL}}
+      excluded_home: {members: [undocumented_parent, undocumented_child], state_code: {"2026": AL}}
+  output:
+    spm_units:
+      with_undocumented_sibling:
+        # 3 - 1 = 2 eligible members. Grant = $304 - $0 = $304.
+        al_tanf_payment_standard: 304
+        al_tanf_eligible: true
+        al_tanf: 304
+      with_barred_parent:
+        # 2 - 1 = 1 eligible member. Grant = $264 - $0 = $264.
+        al_tanf_payment_standard: 264
+        al_tanf_eligible: true
+        al_tanf: 264
+      all_excluded:
+        # 2 - 2 = 0 eligible members. Neither a standard nor a grant applies.
+        al_tanf_payment_standard: 0
+        al_tanf_eligible: false
+        al_tanf: 0
