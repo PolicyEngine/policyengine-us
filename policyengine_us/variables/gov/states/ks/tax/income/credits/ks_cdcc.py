@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.tax.income.credits.ks_non_refundable_credits import (
-    applied_ks_credit,
+    ks_credit_order,
+)
+from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
+    applied_state_non_refundable_credit,
 )
 
 
@@ -19,4 +22,14 @@ class ks_cdcc(Variable):
     defined_for = StateCode.KS
 
     def formula(tax_unit, period, parameters):
-        return applied_ks_credit(tax_unit, period, parameters, "ks_cdcc")
+        order = ks_credit_order(period, parameters)
+        if "ks_cdcc" not in order:
+            return 0
+        return applied_state_non_refundable_credit(
+            tax_unit,
+            period,
+            order,
+            "ks_income_tax_before_credits",
+            "ks_cdcc",
+            "ks_cdcc_potential",
+        )

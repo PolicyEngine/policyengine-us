@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
-    applied_state_non_refundable_credit,
-)
 
 
 def ks_credit_order(period, parameters):
@@ -11,21 +8,6 @@ def ks_credit_order(period, parameters):
         p.nonrefundable_before_eitc
         + ["ks_nonrefundable_eitc"]
         + p.nonrefundable_after_eitc
-    )
-
-
-def applied_ks_credit(tax_unit, period, parameters, credit):
-    """Return the part of a credit that reduces Kansas tax at its turn."""
-    order = ks_credit_order(period, parameters)
-    if credit not in order:
-        return 0
-    return applied_state_non_refundable_credit(
-        tax_unit,
-        period,
-        order,
-        "ks_income_tax_before_credits",
-        credit,
-        f"{credit}_potential",
     )
 
 
