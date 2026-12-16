@@ -31791,6 +31791,87 @@ candidates:
   state: ruled
   note: The controlling plan specifies the personal income, resource and SSI tests without a separate cash-payment
     band. Keep the SSI disability requirement and do not add a minimum monthly award.
+- id: us-id:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Is the worker premium above 250 percent subject to a fixed minimum?
+  sources:
+  - kind: statute
+    citation: Idaho Code 56-209n
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title56/T56CH2/SECT56-209n/
+  - kind: guidance
+    citation: Idaho Department of Health and Welfare, Medicaid Program Income Limits
+    url: https://healthandwelfare.idaho.gov/medicaid-program-income-limits
+  - kind: regulation
+    citation: IDAPA 16.03.18.215, effective July 2024
+    url: https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.18.215
+  readings:
+    statute: Idaho Code 56-209n(5) sets the premium above 250 percent at 7.5 percent of the excess. Subsection
+      (4) delegates the lower band only.
+    other: The public income chart suggests a $10 minimum and maximum dollar amounts.
+  example: A worker $100 above the boundary owes $7.50. At the boundary the middle band still charges $10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/ID.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_premium.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12601
+  state: ruled
+  note: Current IDAPA 16.03.18.215 refers to a percentage. The earlier regulatory minimum is absent. Apply
+    the statutory formula above the threshold.
+- id: us-nc:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: How do the HCWD premium boundaries and the two federal income tests interact?
+  sources:
+  - kind: statute
+    citation: North Carolina G.S. 108A-66.1(d)
+    url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-66.1.html
+  - kind: manual
+    citation: 'North Carolina MA-2180, monthly net income and premium schedule #page 6,9-10'
+    url: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=6
+  - kind: manual
+    citation: North Carolina MA-2180, prior premium schedule through March 2026
+    url: https://policies.ncdhhs.gov/wp-content/uploads/ma-2180-3.pdf#page=9
+  - kind: regulation
+    citation: 42 CFR 447.55(b)(3)
+    url: https://www.law.cornell.edu/cfr/text/42/447.55#b_3
+  - kind: plan
+    citation: 'North Carolina State Plan Attachment 2.6-A, pages 12d, 12h, 12n-12o #page 277,281,287-288'
+    url: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=277
+  - kind: statute
+    citation: 42 USC 1396o(g)(1)-(2), annual premium limits and full premium requirement
+    url: https://www.law.cornell.edu/uscode/text/42/1396o#g
+  - kind: statute
+    citation: 42 USC 415(i)(2)(A)(ii), annual adjustment and dime rounding
+    url: https://www.law.cornell.edu/uscode/text/42/415#i_2_A_ii
+  - kind: guidance
+    citation: 'CMS Ticket to Work guidance, premiums and state subsidies #page 11-12'
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/smd082900.pdf#page=11
+  readings:
+    statute: G.S. 108A-66.1(d) includes 200% and 450%. Plan page 12n caps premiums below 450% and
+      federal law includes 450% in the 7.5% annual limit. Section 1916(g)(2) separately requires the
+      full premium for individual annual AGI above the indexed amount, subject to state-only subsidies.
+    other: MA-2180 and plan page 12o extend the lower band through each endpoint. Plan pages 12d and
+      12h include 450% in the full premium rule. Page 12n prints the original $75,000 base.
+  example: In October, $2,660 starts the single premium at $196. At $5,985 the annual cap is $5,386.50,
+    allowing equal monthly payments of $448.87. With individual AGI over $145,237.40 the full $875 applies.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/NC.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_premium.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12601
+  state: ruled
+  note: Retain the monthly agency bands between the statutory endpoints. Project current countable
+    income over a year and round the level monthly cap down to cents. Apply the separate indexed AGI
+    test to the worker alone. Supply a verified premium for irregular budgets or state subsidies.
 - id: us-pa:medicaid-worker-financial-rules
   program: medicaid
   years:

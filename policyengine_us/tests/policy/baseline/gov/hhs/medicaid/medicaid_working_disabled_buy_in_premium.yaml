@@ -142,3 +142,47 @@
     medicaid_enrolled: [true, false]
     medicaid_working_disabled_buy_in_premium: [480, 0]
     medicaid_premium: [480, 0]
+
+- name: Indiana bills for actual participants when one eligible spouse declines.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_400
+        meets_ssi_disability_criteria: true
+        medicaid_category: WORKING_DISABLED_BUY_IN
+        medicaid_enrolled: true
+        takes_up_medicaid_buy_in: {2026-09: true, 2026-10: true}
+      spouse:
+        age: 38
+        is_tax_unit_spouse: true
+        employment_income: 26_400
+        meets_ssi_disability_criteria: true
+        medicaid_category: WORKING_DISABLED_BUY_IN
+        medicaid_enrolled: true
+        takes_up_medicaid_buy_in: {2026-09: false, 2026-10: true}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      family: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: IN}
+  output:
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-09: [161, 0]
+      2026-10: [72.5, 72.5]
+
+- name: Indiana preserves the agency’s individual quote for an enrolled worker.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 36_000
+    meets_ssi_disability_criteria: true
+    medicaid_enrolled: true
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_worker_buy_in_premium: {2026-10: 25}
+  output:
+    medicaid_working_disabled_buy_in_premium_person: {2026-10: 25}

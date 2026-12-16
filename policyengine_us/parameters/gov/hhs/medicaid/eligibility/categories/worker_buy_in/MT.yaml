@@ -47,3 +47,24 @@ age_without_disability:
     label: Montana Medicaid for Workers with Disabilities age without disability
   values:
     2026-01-01: 65
+premium_thresholds:
+  description: Montana uses these thresholds in ascending premium bands.
+  metadata:
+    unit: /1
+    label: Montana Medicaid for Workers with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 1
+    - 1.5
+    - 2
+premium_amounts:
+  description: Montana uses these amounts in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Montana Medicaid for Workers with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 35
+    - 67
+    - 100
+    - 135

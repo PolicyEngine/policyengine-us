@@ -2,22 +2,28 @@ description: North Carolina uses these standards for Health Coverage for Workers
 metadata:
   label: North Carolina Health Coverage for Workers with Disabilities
   reference:
+  - title: 'North Carolina MA-2180, premium chart through March 2026'
+    href: https://policies.ncdhhs.gov/wp-content/uploads/ma-2180-3.pdf#page=9
   - title: 'North Carolina MA-2252 in effect through March 2026'
     href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-1-1.pdf#page=1
-  - title: 'North Carolina MA-2180, Health Coverage for Workers with Disabilities #page 1-2,4-9,14'
+  - title: 'North Carolina MA-2180, Health Coverage for Workers with Disabilities #page 1-2,4-10,14'
     href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=1
-  - title: North Carolina Health Coverage for Workers with Disabilities — policies.ncdhhs.gov
+  - title: North Carolina MA-2252, non-MAGI limits effective April 2026
     href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2252-Non-MAGI-Income-1.pdf#page=1
-  - title: North Carolina Health Coverage for Workers with Disabilities — policies.ncdhhs.gov
+  - title: North Carolina Change Notice 05-26, HCWD premium chart effective date
     href: https://policies.ncdhhs.gov/wp-content/uploads/CN_05-26.docx.pdf#page=2
-  - title: North Carolina Health Coverage for Workers with Disabilities — www3.ncleg.gov
-    href: https://www3.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-66.1.html
-  - title: North Carolina Health Coverage for Workers with Disabilities — medicaid.ncdhhs.gov
+  - title: North Carolina G.S. 108A-66.1(d), enrollment fee and premium thresholds
+    href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_108A/GS_108A-66.1.html
+  - title: "North Carolina State Plan Attachment 2.6-A, pages 12d, 12h and 12n-12o #page 277,281,287-288"
     href: https://medicaid.ncdhhs.gov/documents/medicaid/get-started/state-plan-under-title-xix-social-security-act-medical-assistance-program/open#page=277
-  - title: North Carolina Health Coverage for Workers with Disabilities — www.law.cornell.edu
+  - title: 42 USC 1396o(g), annual premium limits and full premium requirement
     href: https://www.law.cornell.edu/uscode/text/42/1396o#g
-  - title: North Carolina Health Coverage for Workers with Disabilities — www.law.cornell.edu
+  - title: 42 CFR 447.55(b)(3), premiums for workers with disabilities
     href: https://www.law.cornell.edu/cfr/text/42/447.55#b_3
+  - title: 42 USC 415(i)(2)(A)(ii), annual cost-of-living adjustment
+    href: https://www.law.cornell.edu/uscode/text/42/415#i_2_A_ii
+  - title: "CMS Ticket to Work guidance, premiums and state subsidies #page 11-12"
+    href: https://www.medicaid.gov/federal-policy-guidance/downloads/smd082900.pdf#page=11
 min_age:
   description: North Carolina allows a worker to join beginning at this age.
   metadata:
@@ -63,3 +69,109 @@ fpl_month:
     label: NC fpl month
   values:
     2026-01-01: 4
+annual_fee:
+  description: North Carolina sets the following annual fee for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities annual fee
+  values:
+    2026-01-01: 50
+annual_fee_over_fpl:
+  description: North Carolina sets the following annual fee over fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: North Carolina Health Coverage for Workers with Disabilities annual fee over fpl
+  values:
+    2026-01-01: 1.5
+premium_floor_fpl:
+  description: North Carolina sets the following premium floor fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: North Carolina Health Coverage for Workers with Disabilities premium floor fpl
+  values:
+    2026-01-01: 2
+full_premium_fpl:
+  description: North Carolina requires the full premium from this multiple of the poverty guideline, subject to federal limits.
+  metadata:
+    unit: /1
+    label: North Carolina HCWD full premium threshold
+  values:
+    2026-01-01: 4.5
+premium_cap_rate:
+  description: North Carolina limits worker premiums to this share of net income through the federal poverty boundary.
+  metadata:
+    unit: /1
+    label: North Carolina HCWD federal premium cap rate
+  values:
+    2026-01-01: 0.075
+full_premium_agi_base:
+  description: Federal law requires full premiums above this individual adjusted gross income amount before indexing.
+  metadata:
+    unit: currency-USD
+    period: year
+    label: HCWD full premium base AGI
+  values:
+    2000-01-01: 75_000
+full_premium_agi_base_year:
+  description: Federal law indexes the full premium threshold by annual Social Security increases after this year.
+  metadata:
+    unit: year
+    label: HCWD full premium AGI base year
+  values:
+    2000-01-01: 2_000
+premium_thresholds:
+  description: North Carolina sets these premium thresholds in ascending order.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium thresholds
+  values:
+    2026-01-01: [2609, 3261, 3913, 4565, 5217, 5869]
+    2026-04-01:
+    - 2660
+    - 3325
+    - 3990
+    - 4655
+    - 5320
+    - 5985
+premium_amounts:
+  description: North Carolina sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 196
+    - 235
+    - 274
+    - 313
+    - 352
+    - 875
+premium_thresholds_couple:
+  description: North Carolina sets these premium thresholds in ascending order.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium thresholds couple
+  values:
+    2026-01-01: [3525, 4407, 5288, 6169, 7050, 7932]
+    2026-04-01:
+    - 3607
+    - 4509
+    - 5410
+    - 6311
+    - 7213
+    - 8115
+premium_amounts_couple:
+  description: North Carolina sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: North Carolina Health Coverage for Workers with Disabilities premium amounts couple
+  values:
+    2026-01-01:
+    - 0
+    - 265
+    - 318
+    - 370
+    - 423
+    - 476
+    - 875

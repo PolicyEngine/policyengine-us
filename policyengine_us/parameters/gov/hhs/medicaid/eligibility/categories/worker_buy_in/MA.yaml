@@ -77,3 +77,85 @@ hours_previous_six:
     label: Massachusetts MassHealth CommonHealth for disabled adults hours previous six
   values:
     2026-01-01: 240
+premium_floor_fpl:
+  description: Massachusetts sets the following premium floor fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Massachusetts MassHealth CommonHealth for disabled adults premium floor fpl
+  values:
+    2026-01-01: 1.5
+premium_step_width:
+  description: Massachusetts sets the following premium step width for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Massachusetts MassHealth CommonHealth for disabled adults premium step width
+  values:
+    2026-01-01: 0.1
+premium_steps:
+  description: Massachusetts sets the following premium steps for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Massachusetts MassHealth CommonHealth for disabled adults premium steps
+  values:
+    2026-01-01:
+    - 1.5
+    - 2
+    - 3
+    - 4
+    - 6
+    - 8
+    - 10
+premium_base:
+  description: Massachusetts sets the following premium base for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Massachusetts MassHealth CommonHealth for disabled adults premium base
+  values:
+    2026-01-01:
+    - 16.5
+    - 44
+    - 132
+    - 220
+    - 440
+    - 704
+    - 1012
+premium_increment:
+  description: Massachusetts sets the following premium increment for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Massachusetts MassHealth CommonHealth for disabled adults premium increment
+  values:
+    2026-01-01:
+    - 5.5
+    - 8.8
+    - 8.8
+    - 11
+    - 13.2
+    - 15.4
+    - 17.6
+supplemental_steps:
+  description: Massachusetts sets the following supplemental steps for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Massachusetts MassHealth CommonHealth for disabled adults supplemental steps
+  values:
+    2026-01-01:
+    - 1.5
+    - 2
+    - 4
+    - 6
+    - 8
+    - 10
+supplemental_rates:
+  description: Massachusetts sets the following supplemental rates for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Massachusetts MassHealth CommonHealth for disabled adults supplemental rates
+  values:
+    2026-01-01:
+    - 0.6
+    - 0.65
+    - 0.7
+    - 0.75
+    - 0.8
+    - 0.85

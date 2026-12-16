@@ -42,6 +42,13 @@ income_fpl:
     label: West Virginia Medicaid Work Incentive Network income fpl
   values:
     2026-01-01: 2.5
+enrollment_fee:
+  description: West Virginia sets the following enrollment fee for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: West Virginia Medicaid Work Incentive Network enrollment fee
+  values:
+    2026-01-01: 50
 unearned_fbr:
   description: West Virginia sets the following unearned fbr for working people with disabilities.
   metadata:
@@ -49,3 +56,54 @@ unearned_fbr:
     label: West Virginia Medicaid Work Incentive Network unearned fbr
   values:
     2026-01-01: 1
+premium_thresholds:
+  description: West Virginia sets these premium thresholds in ascending order.
+  metadata:
+    unit: currency-USD
+    label: West Virginia Medicaid Work Incentive Network premium thresholds
+  values:
+    2026-01-01:
+    - 0
+    - 501
+    - 701
+    - 901
+    - 1101
+    - 1301
+    - 1501
+    - 1701
+    - 1901
+    - 2101
+    - 2301
+    - 2501
+    - 2701
+    - 2901
+    - 3101
+    - 3301
+    - 3501
+    - 3701
+premium_amounts:
+  description: West Virginia sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: West Virginia Medicaid Work Incentive Network premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 15
+    - 17.5
+    - 24.5
+    - 31.5
+    - 38.5
+    - 45.5
+    - 52.5
+    - 59.5
+    - 66.5
+    - 73.5
+    - 80.5
+    - 87.5
+    - 94.5
+    - 101.5
+    - 108.5
+    - 115.5
+    - 122.5
+    - 129.5

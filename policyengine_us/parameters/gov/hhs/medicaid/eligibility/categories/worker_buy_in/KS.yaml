@@ -62,3 +62,45 @@ improved_hours:
     label: KS improved hours
   values:
     2026-01-01: 40
+premium_thresholds:
+  description: Kansas uses these thresholds in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium thresholds
+  values:
+    2026-01-01:
+    - 2993
+    - 3325
+    - 3658
+premium_amounts:
+  description: Kansas uses these amounts in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 124
+    - 138
+    - 152
+premium_thresholds_couple:
+  description: Kansas uses these thresholds in ascending premium bands for couples.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium thresholds couple
+  values:
+    2026-01-01:
+    - 4058
+    - 4509
+    - 4960
+premium_amounts_couple:
+  description: Kansas uses these amounts in ascending premium bands for couples.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium amounts couple
+  values:
+    2026-01-01:
+    - 0
+    - 168
+    - 186
+    - 205

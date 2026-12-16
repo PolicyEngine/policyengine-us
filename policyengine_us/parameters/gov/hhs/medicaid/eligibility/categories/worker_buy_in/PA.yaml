@@ -104,3 +104,10 @@ improved_hours:
     label: PA improved hours
   values:
     2026-01-01: 40
+premium_rate:
+  description: Pennsylvania sets the following premium rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Pennsylvania Medical Assistance for Workers with Disabilities premium rate
+  values:
+    2026-01-01: 0.05

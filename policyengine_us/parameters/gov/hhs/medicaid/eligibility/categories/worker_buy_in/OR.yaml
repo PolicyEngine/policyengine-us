@@ -42,3 +42,24 @@ fpl_month:
     label: Oregon Employed Persons with Disabilities fpl month
   values:
     2026-01-01: 3
+premium_thresholds:
+  description: Oregon uses these thresholds in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Oregon Employed Persons with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 998
+    - 1330
+    - 3325
+premium_amounts:
+  description: Oregon uses these amounts in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Oregon Employed Persons with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 50
+    - 100
+    - 150
