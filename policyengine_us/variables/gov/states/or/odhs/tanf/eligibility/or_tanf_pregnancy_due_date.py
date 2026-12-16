@@ -1,0 +1,20 @@
+from policyengine_us.model_api import *
+
+
+class or_tanf_pregnancy_due_date(Variable):
+    value_type = date
+    default_value = date.max
+    entity = Person
+    label = "Expected due date for Oregon TANF"
+    documentation = (
+        "Enter the expected due date in each month the person is pregnant. "
+        "Leave the date blank in months after the pregnancy ends."
+    )
+    definition_period = MONTH
+    reference = (
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-135-0070"
+    )
+
+    def formula(person, period, parameters):
+        # Each month's due date also records that the pregnancy is ongoing.
+        return date.max
