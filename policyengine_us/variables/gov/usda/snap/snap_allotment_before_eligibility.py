@@ -16,8 +16,9 @@ class snap_allotment_before_eligibility(Variable):
         "https://www.law.cornell.edu/cfr/text/7/273.10#e_2_ii",
         "https://www.govinfo.gov/content/pkg/CFR-2017-title7-vol4/pdf/CFR-2017-title7-vol4-sec273-10.pdf#page=8",
         "https://www.govinfo.gov/content/pkg/FR-2017-01-06/pdf/2016-30663.pdf#page=30",
-        # 7 CFR 273.10(e)(2)(iii): a household of three or more entitled to no
-        # benefits is denied, or certified with its participation suspended.
+        # 7 CFR 273.10(e)(2)(iii): outside the initial month, a household of three
+        # or more entitled to no benefits is denied, or certified with its
+        # participation suspended.
         "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-10.pdf#page=8",
         # D.C. Code 4-261.04(a): the District raises a participating
         # household's federal benefit to $30.
@@ -36,10 +37,12 @@ class snap_allotment_before_eligibility(Variable):
 
         # DC and New Jersey raise a federal benefit below their minimum to that
         # minimum. New Jersey's law covers a federal benefit of at least $1, and
-        # a household of three or more with no federal benefit is denied or
-        # suspended, so neither tops up a $0 benefit.
+        # a household of three or more with no federal benefit is generally
+        # denied or suspended, so neither tops up a $0 benefit. Benefits are
+        # paid in whole dollars, so less than $1, which a projected maximum
+        # allotment with cents can leave, is no benefit either.
         state_code = spm_unit.household("state_code_str", period)
-        gets_federal_benefit = allotment > 0
+        gets_federal_benefit = allotment >= 1
         p_dc = parameters(period).gov.states.dc.dhs.snap.min_allotment
         dc_top_up = p_dc.in_effect & (state_code == "DC") & gets_federal_benefit
         allotment = where(dc_top_up, max_(allotment, p_dc.amount), allotment)
