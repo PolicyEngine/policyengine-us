@@ -100,12 +100,9 @@ def north_carolina(person, year, parameters, p, income, line, pair, charge):
     # 1916(g)(1)(B) includes equality. Round the level quote down to cents
     # so twelve payments cannot exceed the annual limit.
     cents_per_dollar = 100
-    cap = (
-        np.floor(
-            np.round(income.astype(float) * p.premium_cap_rate * cents_per_dollar, 6)
-        )
-        / cents_per_dollar
-    )
+    # Recover whole cents from the model's float32 dollar amounts first.
+    income_cents = np.rint(income.astype(float) * cents_per_dollar)
+    cap = np.floor(income_cents * p.premium_cap_rate) / cents_per_dollar
     charge = np.where(income <= ceiling, np.minimum(charge, cap), charge)
 
     # Section 1916(g)(2) separately mandates the full charge based on the

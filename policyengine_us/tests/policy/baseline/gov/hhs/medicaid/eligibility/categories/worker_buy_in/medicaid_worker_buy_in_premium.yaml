@@ -818,15 +818,15 @@
     medicaid_worker_buy_in_countable_income:
       2026-01: 2_608.33
       2026-02: 2_608.34
-      2026-03: 2_609
+      2026-03: 2_608.40
       2026-04: 2_609
   output:
     # Twice $15,650 is $31,300 a year. $2,608.33 falls four cents short.
-    # The largest level monthly payments under the 7.5% limit are below $196.
+    # The 7.5% limit at $2,608.40 is exactly $195.63 even with float32 inputs.
     medicaid_worker_buy_in_premium:
       2026-01: 0
       2026-02: 195.62
-      2026-03: 195.67
+      2026-03: 195.63
       2026-04: 0
 
 - name: North Carolina tests the indexed federal full premium threshold against each worker's annual AGI.
