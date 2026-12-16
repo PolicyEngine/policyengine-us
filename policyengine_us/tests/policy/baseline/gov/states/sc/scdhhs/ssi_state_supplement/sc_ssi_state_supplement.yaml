@@ -1,6 +1,7 @@
 - name: Case 1, SSI-only recipient.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: true
     ssi_countable_income: 0
     ssi: 11_928
@@ -13,6 +14,7 @@
 - name: Case 2, SSI plus Social Security income.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: true
     ssi_countable_income: 2_400
     ssi: 11_928
@@ -25,6 +27,7 @@
 - name: Case 3, income above NIL.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: true
     ssi_countable_income: 12_000
     ssi: 11_928
@@ -37,6 +40,7 @@
 - name: Case 4, not eligible.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: false
     ssi_countable_income: 0
     ssi: 11_928
@@ -47,6 +51,7 @@
 - name: Case 5, non-SSI recipient with countable income below NIL.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: true
     ssi_countable_income: 15_000
     ssi: 0
@@ -59,6 +64,7 @@
 - name: Case 6, income exactly at NIL.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: true
     ssi_countable_income: 9_720
     ssi: 11_928
@@ -73,6 +79,7 @@
 - name: Edge case - zero income, maximum OSS.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: true
     ssi_countable_income: 0
     ssi: 0
@@ -85,6 +92,7 @@
 - name: Edge case - very small countable income with no SSI.
   period: 2026
   input:
+    state_code: SC
     sc_ssi_state_supplement_eligible: true
     ssi_countable_income: 1
     ssi: 0

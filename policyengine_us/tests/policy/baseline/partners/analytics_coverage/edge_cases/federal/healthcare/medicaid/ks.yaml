@@ -2,9 +2,10 @@
 # federal.yaml TX baseline for KS-policy reasons):
 # - KS parent/caretaker limit is 0.38 FPL (vs 0.19 in TX), so a single
 #   parent at ~0.37 FPL is eligible in KS but would be ineligible in TX.
-# - KS still requires child deprivation for parent Medicaid
+# - KS does not require child deprivation for parent Medicaid: its state
+#   plan page S25 (KS 14-0021-MM1) eliminates the requirement
 #   (parent/requires_deprivation.yaml), so an income-eligible two-parent
-#   household is categorically ineligible.
+#   household qualifies in the parent group, as a single parent does.
 # KS Medicaid 2026 anchors (MACPAC FY 2023 Exhibit 22 uprated via bridged CMS NHE 1.18889012):
 # ADULT_PARENT_OR_PREGNANT = $8,154.75; CHILD = $4,857.83.
 - name: medicaid_ks_single_parent_below_38pct_fpl_limit (ks)
@@ -69,9 +70,8 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # 8,000 / 21,640 (2p FPG) = 0.370 FPL <= KS parent limit 0.38 and
-        # a single parent meets the KS deprivation requirement -> PARENT
-        # (TX baseline limit 0.19 would reject this income).
+        # 8,000 / 21,640 (2p FPG) = 0.370 FPL <= KS parent limit 0.38 ->
+        # PARENT (TX baseline limit 0.19 would reject this income).
         # 2026 KS ADULT_PARENT_OR_PREGNANT anchor = 8,154.75.
         medicaid: 8_154.75
         is_medicaid_eligible: true
@@ -94,7 +94,7 @@
       tax_unit:
         aca_ptc: 0.0
         premium_tax_credit: 0.0
-- name: medicaid_ks_two_parent_household_fails_deprivation_rule (ks)
+- name: medicaid_ks_two_parent_household_below_38pct_fpl_limit (ks)
   period: 2026
   absolute_error_margin: 0.1
   input:
@@ -171,13 +171,15 @@
         msp: 0.0
         msp_eligible: false
         # Categorical boundary pin: 10,000 / 27,320 (3p FPG) = 0.366 FPL
-        # passes the KS parent income limit 0.38, but KS requires child
-        # deprivation and a two-parent (joint-filing) household fails it,
-        # so both parents are ineligible despite qualifying income. KS has
-        # no adult expansion (-inf) to fall back on.
-        medicaid: 0.0
-        is_medicaid_eligible: false
-        medicaid_category: 9  # NONE
+        # passes the KS parent income limit 0.38, and KS's state plan page
+        # S25 (KS 14-0021-MM1) eliminates the child deprivation
+        # requirement, so a two-parent (joint-filing) household qualifies
+        # as a single parent does: both parents are PARENT. KS has no
+        # adult expansion (-inf), so the parent group is their only route.
+        # 2026 KS ADULT_PARENT_OR_PREGNANT anchor = 8,154.75.
+        medicaid: 8_154.75
+        is_medicaid_eligible: true
+        medicaid_category: 5  # PARENT
         chip: 0.0
         is_aca_ptc_eligible: false
       spouse:
@@ -186,9 +188,10 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        medicaid: 0.0
-        is_medicaid_eligible: false
-        medicaid_category: 9  # NONE
+        # The spouse qualifies on the same household income.
+        medicaid: 8_154.75
+        is_medicaid_eligible: true
+        medicaid_category: 5  # PARENT
         chip: 0.0
         is_aca_ptc_eligible: false
       child1:
@@ -197,7 +200,7 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # The child is unaffected by the parents' deprivation failure:
+        # The child's result does not depend on the parents' eligibility:
         # 2026 KS CHILD anchor = 4,857.83 (isolated per person in household mode).
         medicaid: 4_857.83
         is_medicaid_eligible: true
