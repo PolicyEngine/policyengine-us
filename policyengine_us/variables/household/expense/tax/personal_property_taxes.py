@@ -12,6 +12,3 @@ class personal_property_taxes(Variable):
         "value alone and imposed annually."
     )
     reference = "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=6"
-
-    def formula(tax_unit, period, parameters):
-        return tax_unit("sc_federal_itemized_personal_property_taxes", period)

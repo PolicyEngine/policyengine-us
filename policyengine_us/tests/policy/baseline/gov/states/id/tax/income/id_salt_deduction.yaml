@@ -56,3 +56,19 @@
     salt_deduction: 10_000
     # $10,000 - $7,000 - $3,000 leaves $0 of income tax.
     id_salt_deduction: 0
+
+- name: The income phase-down sets the limit that line 5d is compared with
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    filing_status: SINGLE
+    employment_income: 700_000
+    state_and_local_sales_or_income_tax: 25_000
+    real_estate_taxes: 5_000
+  output:
+    # max($10,000, $40,000 - 30% x ($700,000 - $500,000)) = $10,000.
+    salt_cap: 10_000
+    salt_deduction: 10_000
+    # The federal deduction holds $10,000 - $5,000 = $5,000 of income tax.
+    id_salt_deduction: 5_000

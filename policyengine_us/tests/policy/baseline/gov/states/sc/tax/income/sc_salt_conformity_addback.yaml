@@ -6,7 +6,7 @@
     tax_unit_itemizes: true
     itemized_taxable_income_deductions: 42_000
     real_estate_taxes: 22_000
-    sc_federal_itemized_personal_property_taxes: 2_000
+    personal_property_taxes: 2_000
     state_and_local_sales_or_income_tax: 12_000
     salt_deduction: 36_000
   output:
@@ -68,7 +68,7 @@
     tax_unit_itemizes: true
     itemized_taxable_income_deductions: 35_000
     real_estate_taxes: 5_000
-    sc_federal_itemized_personal_property_taxes: 2_000
+    personal_property_taxes: 2_000
     state_and_local_sales_or_income_tax: 6_000
     salt_cap: 10_000
     salt_deduction: 10_000
@@ -137,7 +137,7 @@
     employment_income: 100_000
     filing_status: SINGLE
     real_estate_taxes: 5_000
-    sc_federal_itemized_personal_property_taxes: 4_000
+    personal_property_taxes: 4_000
     state_and_local_sales_or_income_tax: 0
     deductible_mortgage_interest: 20_000
   output:
@@ -194,16 +194,15 @@
 - name: Computed SALT floors a signed Schedule A line 5c input
   period: 2025
   input:
-    <<: &computed_signed_line_5c_input
-      state_code: SC
-      age: 40
-      filing_status: SINGLE
-      employment_income: 80_000
-      deductible_mortgage_interest: 25_000
-      real_estate_taxes: 0
-      state_and_local_sales_or_income_tax: 0
+    state_code: SC
+    age: 40
+    filing_status: SINGLE
+    employment_income: 80_000
+    deductible_mortgage_interest: 25_000
+    real_estate_taxes: 0
+    state_and_local_sales_or_income_tax: 0
     personal_property_taxes: -100
-  output: &computed_signed_line_5c_output
+  output:
     # A negative line 5c contributes $0. Mortgage interest supplies all $25,000.
     salt_deduction: 0
     itemized_taxable_income_deductions: 25_000
@@ -212,10 +211,3 @@
     sc_state_tax_addback: 0
     sc_salt_conformity_addback: 0
     sc_taxable_income: 55_000
-
-- name: Computed SALT floors a signed legacy SC line 5c input
-  period: 2025
-  input:
-    <<: *computed_signed_line_5c_input
-    sc_federal_itemized_personal_property_taxes: -100
-  output: *computed_signed_line_5c_output
