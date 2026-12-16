@@ -10,8 +10,9 @@ description: PolicyEngine projects each covered reported Social Security retirem
 # data-year amount and no positive public amount for the year, which nothing
 # would pay; and birth_year or any calendar-year or date input the Social
 # Security levers read, stored anywhere in the simulation. A change dated
-# after January 1 applies from the next January 1, because annual formulas
-# read the switch on the first day of their year. Keep this false by default.
+# after January 1 applies to calendar years and their months from the next
+# January 1, because annual formulas read the switch on the first day of
+# their year. Keep this false by default.
 # In years without reweighting to population totals by age and sex,
 # projected records would grow by statute
 # while the population and the other components keep per-capita growth.

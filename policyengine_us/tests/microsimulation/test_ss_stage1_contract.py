@@ -241,6 +241,41 @@ def test_a_refused_household_shape_raises(case, switched_system):
         calculate(switched_system, people, request, after)
 
 
+def test_a_watched_calculation_while_inputs_load_is_refused(
+    switched_system, monkeypatch
+):
+    """Core runs an input handler while the builder loads, and the handler may
+    calculate. With the switch on, a watched variable it asks for is refused:
+    the loader has not yet routed public amounts, and core would keep the
+    result for every later request."""
+    from policyengine_us import Simulation
+
+    def handler(holder, period, array):
+        holder.simulation.calculate(f"{PREFIX}_base", 2029)
+
+    variable = switched_system.get_variable("employment_income")
+    monkeypatch.setattr(variable, "set_input", handler)
+    loading = situation(record(employment_income={"2029-07": 1.0}))
+    with pytest.raises(Stage1InputError, match="while a simulation's inputs load"):
+        Simulation(situation=loading, tax_benefit_system=switched_system)
+
+
+def test_a_situation_copied_from_a_dataset_meets_the_dataset_rows(switched_system):
+    """A snapshot or extracted situation of a dataset simulation carries its
+    mark, and is held to the rows the simulation it copies is held to: here
+    the marker, for a record projected from an earlier data year."""
+    from policyengine_us import Simulation
+
+    copied = {**situation(record()), "_dataset_inputs": True}
+    simulation = Simulation(situation=copied, tax_benefit_system=switched_system)
+    try:
+        with pytest.raises(Stage1InputError, match="reweighted for every household"):
+            simulation.calculate(PREFIX, 2029)
+    finally:
+        del simulation
+        gc.collect()
+
+
 def test_the_absent_list_holds_each_lever_input_and_factor():
     """Named here, not read from the list: each component's first COLA
     month, entitlement month and withheld COLA, and the four lever factors
@@ -1032,6 +1067,18 @@ def test_default_tree_passes_the_call_untouched(monkeypatch):
         assert all(a is b for a, b in zip(actual_args, args))
         assert actual_kwargs.keys() == kwargs.keys()
         assert all(actual_kwargs[k] is v for k, v in kwargs.items())
+
+    # While a reform is applied, reading the switch takes no private copy of
+    # the borrowed tree, which only a write may do.
+    from policyengine_us.spm import tree_is_shared
+
+    policy = simulation.tax_benefit_system
+    tree = policy.__dict__["shared_parameters"]
+    assert tree_is_shared(tree)
+    with policy.detaching_parameters():
+        assert CoreSimulation._calculate(simulation, PREFIX, 2029) is received
+    assert policy.__dict__["shared_parameters"] is tree
+    assert len(received) == 1
 
 
 def drawn_periods():

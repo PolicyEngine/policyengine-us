@@ -10,8 +10,7 @@ records nothing would pay may run, and each run returns the arrays of the
 same run without them or raises ``Stage1InputError``.
 
 The two-tree differential (the same cases at the merge base and at the
-head) runs from that module as a script; its result is in the pull
-request.
+head) runs from that module as a script.
 """
 
 import gc

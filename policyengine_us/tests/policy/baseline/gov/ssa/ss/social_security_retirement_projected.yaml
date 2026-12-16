@@ -278,3 +278,24 @@
     social_security_retirement_projected_from_data_year: true
     social_security_retirement_projected: 24_613.62
     social_security_retirement: 24_613.62
+
+- name: A month's data-year PIA equivalent is the year's monthly amount
+  period: 2029
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.project_reported_social_security_retirement: true
+    people:
+      from_2024:
+        # The from_2024 record of the data-years case above.
+        age: 70
+        social_security_retirement_data_year: 2024
+        social_security_retirement_data_year_reported: 20_000
+  output:
+    social_security_retirement_data_year_pia:
+      2029: 1_296.12
+      2029-01: 1_296.12
+      2029-07: 1_296.12
+    # The annual amount is a flow: a month is a twelfth of 24,613.62.
+    social_security_retirement_projected:
+      2029: 24_613.62
+      2029-07: 2_051.14

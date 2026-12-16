@@ -17,5 +17,7 @@ class projected_year_reweighted(Variable):
         "equal to 1 for every household."
     )
     definition_period = YEAR
+    # An indicator: a month's value is the year's.
+    quantity_type = STOCK
     default_value = 0
     set_input = None

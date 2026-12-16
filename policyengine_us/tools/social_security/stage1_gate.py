@@ -2,13 +2,17 @@
 
 On the default tree the calculation hook checks only whether the switch
 is ever on. On other trees it reads the switch for watched variables on
-the same day as their formulas. A change dated after January 1 applies
-from the next January 1, because annual formulas read the switch on the
-first day of their year.
+the same day as their formulas: January 1 for a calendar year or a month
+of it, and the first day of any other period. So a change dated after
+January 1 applies to calendar years and months from the next January 1,
+and to a period that starts on or after the change, such as twelve months
+from July, from that period's start.
 
 With the switch off, the retirement base checks stored data-year inputs
 only when the branch holds at least one.
 """
+
+from functools import cache
 
 from policyengine_core.errors import ParameterNotFoundError
 from policyengine_core.periods import period as to_period
@@ -52,10 +56,26 @@ def projection_on(parameters, period):
         return False
 
 
+@cache
+def _tree_reader():
+    # Imported on first use: policyengine_us.spm imports the module that
+    # imports this one.
+    from policyengine_us.spm import parameters_without_detaching
+
+    return parameters_without_detaching
+
+
+def read_tree(simulation):
+    """The parameter tree ``simulation`` reads, without taking a private copy
+    of a tree it borrows, as reading ``parameters`` does while a reform is
+    being applied. For reads only."""
+    return _tree_reader()(simulation.tax_benefit_system)
+
+
 def switch_ever_on(simulation):
     """Whether any dated value is on. A tree without the switch has it off."""
     try:
-        switch = simulation.tax_benefit_system.parameters.gov.simulation
+        switch = read_tree(simulation).gov.simulation
         switch = switch.project_reported_social_security_retirement
     except (AttributeError, ParameterNotFoundError):
         return False

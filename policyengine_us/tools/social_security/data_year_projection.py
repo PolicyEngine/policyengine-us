@@ -67,7 +67,9 @@ request, absent and levers rows), and at the start of ``projection_basis``
   extended through 2100) end in 2100. The hook checks each year Core
   calculates for ``calculate_divide`` and ``calculate_add``. Core divides a
   calendar year's amount by twelve for a month and can refuse to cache
-  a month starting mid-month. Adding the year from July 2029 through June
+  a month starting mid-month. Where Core refuses the request itself, as it
+  does dividing a month from its fifteenth day, its own error stands, not
+  ``Stage1InputError``. Adding the year from July 2029 through June
   2030 pays calendar 2029. Adding zero or minus one year gives zero
   without calculating any year.
 - Loaders: a dataset loaded through ``Microsimulation(dataset=...)`` (a
@@ -77,7 +79,11 @@ request, absent and levers rows), and at the start of ``projection_basis``
   after loading, before the first calculation, counts on the root and on
   branches that keep later inputs. Branches that keep only construction
   inputs, as the marginal-tax-rate branches do, drop it, so a run that
-  calculates them carries the marker in its dataset.
+  calculates them carries the marker in its dataset. "On a dataset" below
+  means a simulation whose inputs came from one (``holds_dataset_inputs``):
+  one that runs over a dataset, or one built from a snapshot, an extracted
+  situation or a dump of such a simulation, which is held to the same rows
+  as the simulation it copies.
 - Keys: every input Stage 1 reads (the three data-year inputs, the marker,
   the four reported amounts and ``age``) is stored for calendar years only.
 - Arrays: every array Stage 1 reads is an exact ``numpy.ndarray`` of
@@ -93,9 +99,9 @@ request, absent and levers rows), and at the start of ``projection_basis``
 - Ages: on a dataset, a record whose data year d is earlier than t, where
   the dataset stores ``age`` for d, has an ``age`` in d equal to its
   data-year age where it supplies one, and to its age in t otherwise.
-- Marker: ``projected_year_reweighted`` is 0 or 1 where stored for t. A
-  dataset run that projects any record from d < t stores it for t, 1 for
-  every household.
+- Marker: ``projected_year_reweighted`` is 0 or 1 where stored for t. On
+  a dataset, a run that projects any record from d < t stores it for t, 1
+  for every household.
 - Absent: no input stored, for any period, of a Stage 1 output; of a public
   Social Security amount left visible after routing (any of the four, or
   the total), which would pay as a final override; of any benefit base or
@@ -148,10 +154,24 @@ amounts to zero there.
 The hook on ``_calculate`` reads the switch on the first day of the
 requested period, except for a month, which Core answers from its calendar
 year. For a month the hook reads the switch on January 1 of that year.
-A change dated after January 1 applies from the next January 1, because
-annual formulas read the switch on the first day of their year. The
-PIA-ratio factor reads the switch too. When it is on, the factor requests
+So a change dated after January 1 applies to calendar years and their
+months from the next January 1, because annual formulas read the switch on
+the first day of their year, and to a period that starts on or after it,
+such as twelve months from July, from that period's start, where the
+request row refuses it. The PIA-ratio factor reads the switch too. When it is on, the factor requests
 ``social_security_retirement_projected_from_data_year``, which the hook checks.
+With the switch on, the hook refuses a watched request made while a builder
+loads a simulation's inputs, as a custom input handler can make one: the
+loader has not yet routed public amounts to their sources, and core would
+keep the result.
+
+The hook checks the formulas Core runs. A formula called directly, through
+``Variable.get_formula``, skips it, but no projected amount comes out
+unchecked: with the switch on, each watched formula runs the projection,
+which starts with the full check, or reads a watched variable through the
+simulation, which the hook checks. A request Core answers from its cache
+runs no formula and so no check; its result was checked when it was
+calculated.
 
 t is each year the run calculates the retirement amount for, not only the
 year requested.
@@ -179,6 +199,13 @@ Limits, stated here and handled nowhere:
   calculation made without any are checked only on a calculation, made after
   them, of a period not already calculated on that branch; once that check
   has run, its own lookups are recorded like the switch-on checks';
+- a parameter changed, through ``Parameter.update`` on the system a
+  simulation shares, after that simulation has read it, by a calculation or
+  by the caller through the simulation's own tree: core keeps each date's
+  values once read (a traced simulation in a root of its own), while the
+  hook's test of whether the switch is on at any date reads the dated
+  values as they now stand, so the formula can read the switch as on where
+  the hook found it off at every date and checked nothing;
 - row order: on a multi-year dataset core sets each year's arrays by row
   position, so such a dataset keeps one row order in every year;
 - a household situation whose inputs are keyed to one year and scored in a
@@ -336,6 +363,7 @@ from policyengine_us.tools.social_security.parameters import (
 )
 from policyengine_us.tools.social_security.pia import compute_pia, has_active_reform
 from policyengine_us.tools.social_security.stage1_gate import DATA_YEAR_INPUTS
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.tools.social_security_benefit_levers import (
     SocialSecurityBenefitSource,
     means_test_ever_enabled,
@@ -561,7 +589,7 @@ def _check_keys(simulation, names, *, switch_on=True):
 def _check_data_year_inputs(simulation, period):
     """The data-year row; returns the three inputs for t."""
     t = period.start.year
-    over_dataset = getattr(simulation, "is_over_dataset", False)
+    over_dataset = holds_dataset_inputs(simulation)
     age_years = _input_years(simulation, "age") if over_dataset else set()
     inputs = {}
     for name in DATA_YEAR_INPUTS:
@@ -597,7 +625,7 @@ def _check_data_year_inputs(simulation, period):
 def _check_ages(simulation, period, year, supplied_age):
     """The ages row: on a dataset, ``age`` in a held earlier data year equals
     the data-year age, or the age in t where none is supplied."""
-    if not getattr(simulation, "is_over_dataset", False):
+    if not holds_dataset_inputs(simulation):
         return
     t = period.start.year
     expected = np.where(
@@ -717,7 +745,7 @@ def _check_marker(simulation, period, projecting):
             f"it holds other values for {t}",
         )
     if (
-        getattr(simulation, "is_over_dataset", False)
+        holds_dataset_inputs(simulation)
         and np.any(projecting)
         and not (stored and np.all(marker == 1))
     ):

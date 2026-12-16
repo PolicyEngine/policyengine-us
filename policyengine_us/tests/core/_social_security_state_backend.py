@@ -686,7 +686,6 @@ class Backend:
             "_get_recorded_input_array",
             "_calculate",
             "calculate_add",
-            # The input hooks wrap both option methods.
             "calculate_divide",
             "_cache_option_result",
             "_calculation_start",
