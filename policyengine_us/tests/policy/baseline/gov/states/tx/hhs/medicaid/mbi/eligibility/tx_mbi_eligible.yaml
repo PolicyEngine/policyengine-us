@@ -1,0 +1,136 @@
+- name: Case 1, earnings above substantial gainful activity pass the individual Texas buy-in test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 30_000
+    bank_account_assets: 1_500
+    tx_mbi_mandatory_payroll_deductions:
+      2026-03: 300
+  output:
+    # $2,500 gross per month. Eligibility uses ($2,500 - $85) / 2.
+    # Premium uses $2,200 of take-home pay under M-7100.
+    tx_mbi_countable_earned_income:
+      2026-03: 1_207.5
+    tx_mbi_eligible:
+      2026-03: true
+    tx_mbi_premium:
+      2026-03: 20
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    is_medicaid_eligible: true
+
+- name: Case 2, the March guideline change raises the strict income limit from $3,261 to $3,325.
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    meets_ssi_disability_criteria: true
+    tx_mbi_gross_earned_income:
+      2026-01: 6_606
+      2026-02: 6_607
+      2026-03: 6_607
+      2026-04: 6_734
+      2026-05: 6_735
+  output:
+    # Countable amounts in order are $3,260.50, $3,261, $3,261, $3,324.50 and $3,325.
+    tx_mbi_eligible:
+      2026-01: true
+      2026-02: false
+      2026-03: true
+      2026-04: true
+      2026-05: false
+
+- name: Case 3, the individual resource test excludes $3,000 in addition to the SSI limit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 65
+        meets_ssi_disability_criteria: true
+        self_employment_income: 30_000
+        bank_account_assets: 5_000
+      person2:
+        age: 48
+        meets_ssi_disability_criteria: true
+        employment_income: 30_000
+        bank_account_assets: 5_001
+      person3:
+        age: 16
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        bank_account_assets: 5_300
+        tx_mbi_exempt_resources: 300
+    marital_units:
+      marital_unit1:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # No age cutoff, no parental or spousal deeming.
+    tx_mbi_eligible: [true, false, true]
+
+- name: Case 4, applicants need paid work and disability regardless of age and must pass the immigration test.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 65
+        employment_income: 36_000
+      person2:
+        age: 40
+        meets_ssi_disability_criteria: true
+        social_security_disability: 18_000
+      person3:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36_000
+        immigration_status: UNDOCUMENTED
+      person4:
+        age: 40
+        social_security_disability: 12_000
+        employment_income: 36_000
+      person5:
+        age: 40
+        is_blind: true
+        self_employment_income: -1_200
+      person6:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_facility: true
+        employment_income: 36_000
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: TX
+  output:
+    tx_mbi_eligible: [false, false, false, true, false, false]
+
+- name: Case 5, eligibility can coexist with a higher-priority SSI category.
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 1_200
+    receives_ssi: true
+  output:
+    tx_mbi_eligible:
+      2026-03: true
+    medicaid_category: SSI_RECIPIENT
+
+- name: Case 6, the Texas test does not extend to a worker in Oklahoma.
+  period: 2026-01
+  input:
+    state_code: OK
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 30_000
+  output:
+    tx_mbi_eligible: false
+    tx_mbi_premium: 0

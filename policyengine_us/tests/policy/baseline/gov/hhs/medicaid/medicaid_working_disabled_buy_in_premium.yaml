@@ -111,3 +111,34 @@
     medicaid_enrolled: true
     medicaid_working_disabled_buy_in_premium: 470
     medicaid: 5_000
+
+# 1 TAC 360.111 and 360.117. Two independent workers have the same
+# premium quote on $4,500 gross less $800 monthly withholding.
+- name: Texas charges only the worker who buys coverage.
+  period: 2026
+  input:
+    people:
+      enrolled:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 54_000
+        tx_mbi_mandatory_payroll_deductions: 9_600
+      declined:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 54_000
+        tx_mbi_mandatory_payroll_deductions: 9_600
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      unit1: {members: [enrolled]}
+      unit2: {members: [declined]}
+    households:
+      home1: {members: [enrolled], state_code: TX}
+      home2: {members: [declined], state_code: TX}
+  output:
+    medicaid_category: [WORKING_DISABLED_BUY_IN, WORKING_DISABLED_BUY_IN]
+    tx_mbi_premium:
+      2026-03: [40, 40]
+    medicaid_enrolled: [true, false]
+    medicaid_working_disabled_buy_in_premium: [480, 0]
+    medicaid_premium: [480, 0]

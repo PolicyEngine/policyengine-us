@@ -1,0 +1,15 @@
+description: Texas excludes this additional amount from individual resources before comparing them with the Supplemental Security Income limit under the Medicaid Buy-In program.
+values:
+  2006-09-01: 3_000
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Texas MBI additional resource exclusion
+  reference:
+    - title: Texas Medicaid State Plan, Supplement 8b to Attachment 2.6-A, TN 06-01
+      href: https://www.hhs.texas.gov/sites/default/files/documents/medicaid-chip-state-plan-attachments.pdf#page=186
+    - title: 1 Tex. Admin. Code § 360.113(a)
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-113
+    - title: Texas MEPD Handbook M-4140, $3,000 MBI Resource Exclusion
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/m-4100-special-mbi-resource-exclusions

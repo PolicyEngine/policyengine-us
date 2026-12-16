@@ -1,0 +1,33 @@
+description: Texas charges this monthly premium based on net earnings relative to the one-person poverty guideline under the Medicaid Buy-In program.
+metadata:
+  type: single_amount
+  threshold_unit: /1
+  amount_unit: currency-USD
+  period: month
+  label: Texas MBI earned income premium
+  reference:
+    - title: 1 Tex. Admin. Code § 360.117(b) and (d)
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-117
+    - title: Texas MEPD Handbook M-7100, Step 2, Calculate Earned Income Premium
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/m-7100-post-eligibility-premium-budgets
+brackets:
+  - threshold:
+      2009-09-01: -.inf
+    amount:
+      2009-09-01: 0
+  - threshold:
+      2009-09-01: 1.5
+    amount:
+      2009-09-01: 20
+  - threshold:
+      2009-09-01: 1.85
+    amount:
+      2009-09-01: 25
+  - threshold:
+      2009-09-01: 2
+    amount:
+      2009-09-01: 30
+  - threshold:
+      2009-09-01: 2.5
+    amount:
+      2009-09-01: 40

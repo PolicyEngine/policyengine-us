@@ -1,0 +1,13 @@
+description: Texas caps the combined monthly premium per person at this amount under the Medicaid Buy-In program.
+values:
+  2009-09-01: 500
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Texas MBI combined monthly premium cap
+  reference:
+    - title: 1 Tex. Admin. Code § 360.117(e)
+      href: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-117
+    - title: Texas MEPD Handbook M-7100, Step 3, Calculate Total Monthly Premium
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/m-7100-post-eligibility-premium-budgets

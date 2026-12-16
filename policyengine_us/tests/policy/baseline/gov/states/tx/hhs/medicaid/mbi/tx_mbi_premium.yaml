@@ -1,0 +1,91 @@
+- name: Case 1, March 2026 M-7100 net earnings bands include their upper dollar amounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 54_000
+    # Uniform $4,500 gross. Change the deductions to cover each exact
+    # upper limit and one cent above, including the rounded $2,461 cutoff.
+    tx_mbi_mandatory_payroll_deductions:
+      2026-03: 4_500
+      2026-04: 2_505
+      2026-05: 2_504.99
+      2026-06: 2_039
+      2026-07: 2_038.99
+      2026-08: 1_840
+      2026-09: 1_839.99
+      2026-10: 1_175
+      2026-11: 1_174.99
+      2026-12: 800
+  output:
+    tx_mbi_countable_earned_income:
+      2026-12: 2_207.5
+    tx_mbi_premium:
+      2026-03: 0
+      2026-04: 0
+      2026-05: 20
+      2026-06: 20
+      2026-07: 25
+      2026-08: 25
+      2026-09: 30
+      2026-10: 30
+      2026-11: 40
+      2026-12: 40
+
+- name: Case 2, M-7100 examples add countable unearned income above the individual federal benefit rate.
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        tx_mbi_eligible: true
+        tx_mbi_gross_earned_income: 1_500
+        tx_mbi_mandatory_payroll_deductions: 250
+        ssi_unearned_income: {2026: 12_540}
+      person2:
+        tx_mbi_eligible: true
+        tx_mbi_gross_earned_income: 2_500
+        tx_mbi_mandatory_payroll_deductions: 485
+        ssi_unearned_income: {2026: 12_540}
+      person3:
+        tx_mbi_eligible: true
+        tx_mbi_gross_earned_income: 2_500
+        tx_mbi_mandatory_payroll_deductions: 471
+        ssi_unearned_income: {2026: 18_852}
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2026: TX}
+  output:
+    # Gross unearned $1,045 and $1,571, less $20, give the example
+    # countable amounts $1,025 and $1,551. The last premium hits the cap.
+    tx_mbi_premium: [31, 51, 500]
+
+- name: Case 3, the required premium is zero during a verified disaster exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 30_000
+    tx_mbi_disaster_premium_exempt:
+      2026-05: true
+  output:
+    tx_mbi_premium:
+      2026-04: 20
+      2026-05: 0
+      2026-06: 20
+
+- name: Case 4, a worker failing the income test owes no premium.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 90_000
+  output:
+    tx_mbi_premium: 0
