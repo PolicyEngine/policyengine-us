@@ -67,3 +67,54 @@
     tx_tanf_income_eligible: false
     # Continuing: fails recognizable test (false) → Not eligible
     # Even though budgetary is true, it's not checked for continuing recipients
+
+- name: Prior-month TANF receipt applies the recipient chart.
+  period: 2026-11
+  input:
+    people: &interest_household
+      p1: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, interest_income: {2026: 2_772}}
+      p2: {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}}
+      c1: {age: {2026: 10}}
+      c2: {age: {2026: 8}}
+    spm_units:
+      unit:
+        members: &four_people [p1, p2, c1, c2]
+        receives_tanf: {2026-10: true, 2026-11: false}
+    households: &tx_household
+      household: {members: *four_people, state_code: {2026: TX}}
+  output:
+    # October receipt means Part B only. $231 - $2,772 / 12 = $0 of unmet need.
+    is_tanf_enrolled: false
+    tx_tanf_income_eligible: false
+    tx_regular_tanf: 0
+
+- name: Receipt four months ago skips the budgetary test and uses the Part B disregard.
+  period: 2026-11
+  input:
+    people: &wage_household
+      <<: *interest_household
+      p1: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 20_520}}
+    spm_units:
+      unit:
+        members: *four_people
+        receives_tanf: {2026-07: true, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false}
+    households: *tx_household
+  output:
+    # Budgetary income is $20,520 / 12 - $120 = $1,590, above the $925 standard.
+    # July receipt requires only Part B. $1,590 - min(90% * $1,590, $1,400) = $190, below $231.
+    tx_tanf_budgetary_needs_test: false
+    tx_tanf_countable_income: 190
+    tx_tanf_income_eligible: true
+
+- name: Receipt five months ago falls outside the recipient lookback.
+  period: 2026-11
+  input:
+    people: *wage_household
+    spm_units:
+      unit:
+        members: *four_people
+        receives_tanf: {2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false}
+    households: *tx_household
+  output:
+    # June is five months before November. Budgetary income of $1,590 exceeds $925.
+    tx_tanf_income_eligible: false

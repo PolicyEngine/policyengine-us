@@ -1,0 +1,141 @@
+description: Texas uses this recognizable needs chart to determine eligibility for the Temporary Assistance for Needy Families program.
+
+amount:
+  description: Texas sets these monthly recognizable needs amounts by certified group size and caretaker type.
+  metadata:
+    propagate_metadata_to_children: true
+    unit: currency-USD
+    period: month
+    breakdown:
+      - tx_tanf_caretaker_type
+      - range(0, 16)
+    breakdown_labels:
+      - Caretaker type
+      - Certified group size
+    label: Texas TANF recognizable needs chart amounts
+    reference:
+      - title: Texas Works Handbook C-111, TANF budgetary allowances effective October 1, 2026
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-110-tanf
+  NON_CARETAKER:
+    0:
+      2026-10-01: 0
+    1:
+      2026-10-01: 64
+    2:
+      2026-10-01: 92
+    3:
+      2026-10-01: 130
+    4:
+      2026-10-01: 154
+    5:
+      2026-10-01: 198
+    6:
+      2026-10-01: 214
+    7:
+      2026-10-01: 267
+    8:
+      2026-10-01: 293
+    9:
+      2026-10-01: 337
+    10:
+      2026-10-01: 363
+    11:
+      2026-10-01: 406
+    12:
+      2026-10-01: 432
+    13:
+      2026-10-01: 475
+    14:
+      2026-10-01: 501
+    15:
+      2026-10-01: 544
+  CARETAKER_WITHOUT_SECOND_PARENT:
+    0:
+      2026-10-01: 0
+    1:
+      2026-10-01: 78
+    2:
+      2026-10-01: 163
+    3:
+      2026-10-01: 188
+    4:
+      2026-10-01: 226
+    5:
+      2026-10-01: 251
+    6:
+      2026-10-01: 288
+    7:
+      2026-10-01: 313
+    8:
+      2026-10-01: 356
+    9:
+      2026-10-01: 382
+    10:
+      2026-10-01: 425
+    11:
+      2026-10-01: 451
+    12:
+      2026-10-01: 494
+    13:
+      2026-10-01: 520
+    14:
+      2026-10-01: 563
+    15:
+      2026-10-01: 589
+  CARETAKER_WITH_SECOND_PARENT:
+    0:
+      2026-10-01: 0
+    1:
+      2026-10-01: 0
+    2:
+      2026-10-01: 125
+    3:
+      2026-10-01: 206
+    4:
+      2026-10-01: 231
+    5:
+      2026-10-01: 268
+    6:
+      2026-10-01: 294
+    7:
+      2026-10-01: 330
+    8:
+      2026-10-01: 356
+    9:
+      2026-10-01: 399
+    10:
+      2026-10-01: 425
+    11:
+      2026-10-01: 468
+    12:
+      2026-10-01: 494
+    13:
+      2026-10-01: 537
+    14:
+      2026-10-01: 563
+    15:
+      2026-10-01: 606
+
+max_listed_size:
+  description: Texas lists recognizable needs chart amounts by certified group size through this size.
+  values:
+    2026-10-01: 15
+  metadata:
+    unit: person
+    period: month
+    label: Texas TANF largest listed recognizable needs chart group size
+    reference:
+      - title: Texas Works Handbook C-111, TANF budgetary allowances effective October 1, 2026
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-110-tanf
+
+minimum_unmet_need:
+  description: Texas requires at least this amount of unmet need to pass the recognizable needs test.
+  values:
+    2026-10-01: 0.01
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Texas TANF minimum unmet recognizable need
+    reference:
+      - title: Texas Works Handbook A-1341, Income Limits and Eligibility Tests
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
