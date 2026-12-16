@@ -29,7 +29,7 @@ values:
     - interest_income
     - farm_operations_income
     - farm_rent_income
-    - capital_gains
+    - il_tanf_investment_sale_profit
     - debt_relief
     - illicit_income
     - miscellaneous_income
