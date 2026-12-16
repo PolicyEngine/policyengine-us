@@ -12,8 +12,16 @@ class wy_power_countable_income(Variable):
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=5",
     )
     defined_for = StateCode.WY
-    # Per Section 1101: Countable income = Countable earned + Gross unearned
-    adds = [
-        "wy_power_countable_earned_income",
-        "wy_power_gross_unearned_income",
-    ]
+
+    def formula(spm_unit, period, parameters):
+        income = add(
+            spm_unit,
+            period,
+            ["wy_power_countable_earned_income", "wy_power_gross_unearned_income"],
+        )
+        # Float32 income can land just above or below an exact whole dollar.
+        whole_dollars = np.rint(income)
+        at_whole_dollar = np.isclose(
+            income, whole_dollars, atol=0, rtol=np.finfo(np.float32).eps
+        )
+        return where(at_whole_dollar, whole_dollars, income)
