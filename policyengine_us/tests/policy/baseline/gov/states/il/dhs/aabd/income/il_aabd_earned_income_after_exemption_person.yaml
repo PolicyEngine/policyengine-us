@@ -69,5 +69,50 @@
     is_ssi_disabled: false
     state_code: IL
   output:
-    il_aabd_earned_income_after_exemption_person: 7
-    # 125 - 1 - 25 - 85 = 14  0.5*14 = 7 
+    # (125 - 25 - 85) x 0.5 - 1 = 6.5.
+    il_aabd_earned_income_after_exemption_person: 6.5
+
+- name: Cash applies the earned disregard before employment expenses.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: { "2025": IL }
+    age: { "2025": 70 }
+    immigration_status: { "2025": CITIZEN }
+    ssi: 46.28
+    employment_income: { "2025": 720 }
+  output:
+    # SSI uses the entire $25 flat disregard and leaves $21.28 countable.
+    # Monthly wages are $60. PM 11-01-13 applies $20 + 0.5 x $40 first.
+    # Then subtract $3.72 in Social Security tax: 60 - 40 - 3.72 = 16.28.
+    il_aabd_earned_income_after_exemption_person: 16.28
+    employee_social_security_tax: 3.72 # 60 x 6.2%
+    il_aabd_countable_income: 37.56 # 16.28 + 21.28
+
+- name: Cash shares the flat disregard per client across filing statuses.
+  period: 2025-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: { il_aabd_gross_unearned_income: -10, il_aabd_gross_earned_income: -1 }
+      b: { il_aabd_gross_unearned_income: 0, il_aabd_gross_earned_income: 100 }
+      c: { il_aabd_gross_unearned_income: 24.99, il_aabd_gross_earned_income: 100, is_blind: { "2025": true } }
+      d: { il_aabd_gross_unearned_income: 25, il_aabd_gross_earned_income: 80 }
+      e: { il_aabd_gross_unearned_income: 25.01, il_aabd_gross_earned_income: 20 }
+      f: { il_aabd_gross_unearned_income: 60, il_aabd_gross_earned_income: 85, is_blind: { "2025": true } }
+    tax_units:
+      single: { members: [a], filing_status: { "2025": SINGLE } }
+      separate: { members: [b], filing_status: { "2025": SEPARATE } }
+      surviving: { members: [c], filing_status: { "2025": SURVIVING_SPOUSE } }
+      head: { members: [d], filing_status: { "2025": HEAD_OF_HOUSEHOLD } }
+      joint: { members: [e, f], filing_status: { "2025": JOINT } }
+    households:
+      household: { members: [a, b, c, d, e, f], state_code: { "2025": IL } }
+  output:
+    # The wage remainder is max(25 - max(unearned, 0), 0) for each client.
+    il_aabd_flat_exemption_excess_over_unearned_income: [25, 25, 0.01, 0, 0, 0]
+    il_aabd_countable_unearned_income: [0, 0, 0, 0, 0.01, 35]
+    # b: (100 - 25 - 20) / 2 = 27.5.
+    # c: (100 - 0.01 - 85) / 2 = 7.495. d: (80 - 20) / 2 = 30.
+    # a has negative earnings. e and f are at their full-disregard thresholds.
+    il_aabd_earned_income_after_exemption_person: [0, 27.5, 7.495, 30, 0, 0]
