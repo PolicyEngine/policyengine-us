@@ -4,7 +4,7 @@ values:
     # Federal gross income: trade or business, capital and farm losses are
     # added back in full, and the Schedule E items only for their net loss.
     - me_fairness_credit_federal_income
-    - tax_exempt_social_security
+    - filer_tax_exempt_social_security
     - tax_exempt_interest_income
     # "Payments received under the federal Social Security Act" include
     # supplemental security income (Schedule PTFC/STFC lines 1a and 2b): the

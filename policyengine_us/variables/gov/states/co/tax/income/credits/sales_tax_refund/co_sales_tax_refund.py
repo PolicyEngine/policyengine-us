@@ -27,13 +27,17 @@ class co_sales_tax_refund(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.co.tax.income.credits.sales_tax_refund
+        eligible_count = add(tax_unit, period, ["co_sales_tax_refund_person_eligible"])
         if p.amount.flat_amount_enabled:
             amount = p.amount.amount
         else:
-            agi = tax_unit("co_modified_agi", period)
+            # C.R.S. 39-22-2003(3)(c)-(d) uses the sole qualified person's
+            # income on a mixed joint return and aggregate income for two.
+            mixed_joint = tax_unit("tax_unit_is_joint", period) & (eligible_count == 1)
+            agi = where(
+                mixed_joint,
+                tax_unit("co_sales_tax_refund_qualifying_agi", period),
+                tax_unit("co_modified_agi", period),
+            )
             amount = p.amount.scale.calc(agi)
-        # The refund is claimed per qualifying individual (head and/or spouse),
-        # so multiply the per-person amount by the number of eligible filers
-        # rather than doubling for every joint return.
-        eligible_count = add(tax_unit, period, ["co_sales_tax_refund_person_eligible"])
         return eligible_count * amount * p.in_effect
