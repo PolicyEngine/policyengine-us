@@ -93,3 +93,51 @@
     # Confirms 2025 coverage (parameter values may differ; the test pins
     # the calculation, not a specific payment-standard amount).
     wa_sfa: 750
+
+- name: TPS parent and citizen child share one TANF and SFA grant.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {"2026": 30}, immigration_status: {"2026": TPS}}
+      child: {age: {"2026": 5}, immigration_status: {"2026": CITIZEN}, is_tax_unit_dependent: {"2026": true}}
+    spm_units:
+      family: {members: [parent, child], wa_tanf_countable_income: 0}
+    households:
+      home: {members: [parent, child], state_code: {"2026": WA}}
+  output:
+    wa_sfa_immigration_status_eligible: [true, false]
+    wa_tanf_immigration_status_eligible: [false, true]
+    wa_sfa_eligible: true
+    wa_tanf_eligible: true
+    # The combined grant is $570 - $0. The child's one-person TANF
+    # amount is $450, leaving $570 - $450 = $120 in SFA.
+    wa_tanf: 450
+    wa_sfa: 120
+
+- name: An undocumented parent does not increase the SFA payment standard.
+  period: 2026-10
+  input: &two_eligible_recipients
+    people:
+      parent: {age: {"2026": 30}, immigration_status: {"2026": TPS}}
+      child: {age: {"2026": 5}, immigration_status: {"2026": TPS}, is_tax_unit_dependent: {"2026": true}}
+      other_parent: {age: {"2026": 30}, immigration_status: {"2026": UNDOCUMENTED}}
+    spm_units:
+      family: {members: [parent, child, other_parent], wa_tanf_countable_income: 0}
+    households:
+      home: {members: [parent, child, other_parent], state_code: {"2026": WA}}
+  output:
+    wa_sfa_immigration_status_eligible: [true, true, false]
+    wa_sfa_eligible: true
+    # Two recipients get $570 - $0 = $570.
+    wa_sfa: 570
+
+- name: The SFA income test uses the standard for eligible recipients.
+  period: 2026-10
+  input:
+    <<: *two_eligible_recipients
+    spm_units:
+      family: {members: [parent, child, other_parent], wa_tanf_countable_income: 570}
+  output:
+    # $570 in countable income equals the two-recipient standard.
+    wa_sfa_eligible: false
+    wa_sfa: 0

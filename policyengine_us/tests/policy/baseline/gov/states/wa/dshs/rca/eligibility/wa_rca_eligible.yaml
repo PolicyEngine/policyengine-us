@@ -140,3 +140,18 @@
     # Override bypasses the RCA immigration gate and TANF/SFA mutex so all
     # 3 cash-assistance programs can be displayed alongside each other.
     wa_rca_eligible: true
+
+- name: A recent refugee in full-time higher education cannot receive RCA.
+  period: 2026-10
+  input:
+    state_code: {"2026": WA}
+    age: {"2026": 19}
+    immigration_status: {"2026": REFUGEE}
+    years_since_us_entry: {"2026": 0.1}
+    technical_institution_student: {"2026": true}
+    is_full_time_college_student: {"2026": true}
+  output:
+    wa_sfa_eligible: false
+    wa_rca_eligible: false
+    # The higher-education exclusion reduces the one-person award to $0.
+    wa_rca: 0

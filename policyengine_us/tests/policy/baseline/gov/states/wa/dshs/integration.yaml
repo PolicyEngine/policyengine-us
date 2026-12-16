@@ -260,7 +260,7 @@
     wa_sfa: 0
     wa_rca: 0
 
-- name: Case 10, mixed-status citizen head + LPR-in-bar spouse + child receives TANF only.
+- name: Case 10, citizen head and child with an LPR-in-bar spouse share a TANF and SFA grant.
   period: 2024-01
   absolute_error_margin: 0.1
   input:
@@ -283,14 +283,13 @@
         members: [person1, person2, person3]
         state_code: WA
   output:
-    # Citizen head makes household TANF-immigration-eligible; SFA-eligibility
-    # excluded at SPM-unit level to prevent mixed-status double-pay.
     wa_tanf_eligible: true
-    wa_sfa_eligible: false
+    wa_sfa_eligible: true
     wa_rca_eligible: false
-    # Family size 3 payment standard Jan 2024: $706
-    wa_tanf: 706
-    wa_sfa: 0
+    # Three recipients receive $706. Two qualify for $570 in TANF.
+    # The LPR spouse's SFA portion is $706 - $570 = $136.
+    wa_tanf: 570
+    wa_sfa: 136
     wa_rca: 0
 
 - name: Case 11, override with refugee household still fires all 3.
@@ -387,7 +386,7 @@
     # Family size 1 payment standard Jan 2024: $450
     wa_rca: 450
 
-- name: Case 13b, mixed-status citizen child + LPR-in-bar parent receives TANF only.
+- name: Case 13b, citizen child and LPR-in-bar parent share a TANF and SFA grant.
   period: 2024-01
   absolute_error_margin: 0.1
   input:
@@ -408,15 +407,13 @@
         members: [person1, person2]
         state_code: WA
   output:
-    # The citizen child is TANF-immigration-eligible, which lifts the whole
-    # SPM unit into TANF; the SFA mutex then blocks SFA. This is the
-    # correct PRWORA "citizen child saves the unit" outcome.
     wa_tanf_eligible: true
-    wa_sfa_eligible: false
+    wa_sfa_eligible: true
     wa_rca_eligible: false
-    # Family size 2 payment standard Jan 2024: $570
-    wa_tanf: 570
-    wa_sfa: 0
+    # Two recipients receive $570. The citizen child qualifies for $450 in
+    # TANF. The LPR parent's SFA portion is $570 - $450 = $120.
+    wa_tanf: 450
+    wa_sfa: 120
     wa_rca: 0
 
 - name: Case 13, single mom + 19-year-old high school senior receives SFA only via 19-20 student pathway.
