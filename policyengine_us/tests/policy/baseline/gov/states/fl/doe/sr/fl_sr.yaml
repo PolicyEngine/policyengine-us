@@ -1,23 +1,94 @@
-# Florida School Readiness benefit:
-#   fl_sr = max(min(monthly childcare expense, monthly cap) - copay, 0)
-# The monthly expense is spm_unit_pre_subsidy_childcare_expenses (YEAR)
-# auto-divided to a monthly value; the copay is fl_sr_copay. The monthly cap is
-# the statewide provider reimbursement rate (6M-4.500; SPB 2502 FY2025-26):
-# each eligible child's fl_sr_max_daily_rate x childcare_attending_days_per_month,
-# summed across the unit. A zero cap (e.g. an unset/non-FL county_str with no
-# published rate) yields a benefit of 0 (min(expense, 0) = 0; no published rate to pay against).
-# fl_sr is defined_for is_fl_sr_eligible, so each case is a fully eligible Florida
-# family; these cases exercise the formula's own arithmetic (the cap, the copay,
-# and the zero floor), not the eligibility gate (integration.yaml covers that).
+# Florida School Readiness pays each eligible child's daily reimbursement
+# rate for each attendance day. It sums those payments, subtracts the family
+# copay, and floors the result at zero.
 #
 # Family of 3, FFY2026: monthly SMI = 7_214.41 (55% marker = 3_967.93);
 # monthly FPG = 2_276.67 (150% FPG waiver line = 3_415.00). Cases 1-3 use income
 # above 150% FPG so the copay is not waived; Case 5 shows the waiver flowing
 # through to a higher benefit.
-# All cases are Miami-Dade; the child is age 4 (PRESCHOOL_4), Licensed/Exempt,
-# so the daily rate is 28.00 full time.
+# The eligible children are age 4 (PRESCHOOL_4) in licensed or license-exempt
+# care in Miami-Dade, so the full-time daily rate is $28.
 
-- name: Case 1, expense below the rate cap yields expense minus copay.
+- name: Only eligible attendance contributes to reimbursement.
+  period: 2026-01
+  input:
+    people:
+      parent: &working_parent
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      preschooler: &preschool_care
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 1_200
+      older_sibling: &older_sibling_care
+        age: 13
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 10_800
+      control_parent: *working_parent
+      control_preschooler: *preschool_care
+      control_older_sibling:
+        <<: *older_sibling_care
+        pre_subsidy_childcare_expenses: 0
+    tax_units:
+      family:
+        members: &family_members [parent, preschooler, older_sibling]
+      control:
+        members: &control_members [control_parent, control_preschooler, control_older_sibling]
+    spm_units:
+      family:
+        members: *family_members
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+      control:
+        members: *control_members
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+    households:
+      family: &miami_dade
+        members: *family_members
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+      control:
+        <<: *miami_dade
+        members: *control_members
+  output:
+    is_fl_sr_child_eligible: [false, true, false, false, true, false]
+    fl_sr_copay: [0, 0]
+    # Each family's eligible child has $100 in monthly charges.
+    # The payment in each family is $28 * 20 - $0 = $560.
+    fl_sr: [560, 560]
+
+- name: Two eligible children receive their scheduled reimbursements.
+  period: 2026-01
+  input: &two_eligible
+    people:
+      parent: *working_parent
+      first_child:
+        <<: *preschool_care
+        pre_subsidy_childcare_expenses: 10_800
+      second_child: *preschool_care
+    tax_units:
+      tax_unit:
+        members: [parent, first_child, second_child]
+    spm_units:
+      spm_unit:
+        members: [parent, first_child, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, first_child, second_child]
+        state_code: FL
+        county_str: MIAMI_DADE_COUNTY_FL
+  output:
+    is_fl_sr_child_eligible: [false, true, true]
+    fl_sr_copay: 0
+    # The monthly charges are $900 and $100. Each payment is $28 * 20 = $560.
+    # The family copay is $0, so the total is $560 + $560 = $1,120.
+    fl_sr: 1_120
+
+- name: Case 1, low charges leave the scheduled reimbursement minus copay.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -33,7 +104,7 @@
         age: 4
         immigration_status: CITIZEN
         childcare_hours_per_day: 8  # full time -> 28.00 daily rate
-        childcare_attending_days_per_month: 45  # cap = 28 * 45 = 1_260 > 1_000
+        childcare_attending_days_per_month: 20
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -41,20 +112,19 @@
       spm_unit:
         members: [person1, person2, person3]
         fl_sr_enrolled: false
-        spm_unit_pre_subsidy_childcare_expenses: 12_000  # 1_000 / month
+        spm_unit_pre_subsidy_childcare_expenses: 1_200  # $100 per month
     households:
       household:
         members: [person1, person2, person3]
         state_code: FL
         county_str: MIAMI_DADE_COUNTY_FL
   output:
-    # cap = 28.00 * 45 = 1_260 > 1_000 expense, so the cap does NOT bind
     # copay = 3_600 * 0.04 = 144 (ratio 0.499 <= 0.55, full time; not waived)
     fl_sr_copay: 144
-    # benefit = max(min(1_000, 1_260) - 144, 0) = max(1_000 - 144, 0) = 856
-    fl_sr: 856
+    # Payment = $28 * 20 - $144 = $416.
+    fl_sr: 416
 
-- name: Case 2, the rate cap binds when daily rate times days is below the expense.
+- name: Case 2, high charges leave the scheduled reimbursement minus copay.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -70,7 +140,7 @@
         age: 4
         immigration_status: CITIZEN
         childcare_hours_per_day: 8  # full time -> 28.00 daily rate
-        childcare_attending_days_per_month: 20  # cap = 28 * 20 = 560 < 1_000
+        childcare_attending_days_per_month: 20
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -85,16 +155,15 @@
         state_code: FL
         county_str: MIAMI_DADE_COUNTY_FL
   output:
-    # cap = 28.00 * 20 = 560 < 1_000 expense, so the cap BINDS
     fl_sr_copay: 144  # 3_600 * 0.04
-    # benefit = max(min(1_000, 560) - 144, 0) = max(560 - 144, 0) = 416
+    # Payment = $28 * 20 - $144 = $416.
     fl_sr: 416
 
-- name: Case 3, copay above the capped expense floors the benefit at zero.
+- name: Case 3, a copay above the charge can leave a positive reimbursement.
   period: 2026-01
   absolute_error_margin: 0.01
-  input:
-    people:
+  input: &higher_copay
+    people: &higher_copay_people
       person1:
         age: 30
         employment_income: 60_000  # 5_000 / month
@@ -102,11 +171,11 @@
       person2:
         age: 28
         weekly_hours_worked_before_lsr: 40
-      person3:
+      person3: &higher_copay_child
         age: 4
         immigration_status: CITIZEN
         childcare_hours_per_day: 8  # full time
-        childcare_attending_days_per_month: 20  # cap = 28 * 20 = 560
+        childcare_attending_days_per_month: 20
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -123,10 +192,10 @@
   output:
     # copay = 5_000 * 0.06 = 300 (ratio 0.6931 > 0.55, full time)
     fl_sr_copay: 300
-    # capped expense = min(100, 560) = 100; benefit = max(100 - 300, 0) = 0
-    fl_sr: 0
+    # Payment = $28 * 20 - $300 = $260.
+    fl_sr: 260
 
-- name: Case 4, zero childcare expense yields a zero benefit.
+- name: Case 4, zero reported expense leaves the scheduled reimbursement intact.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -157,9 +226,8 @@
         state_code: FL
         county_str: MIAMI_DADE_COUNTY_FL
   output:
-    # capped expense = min(0, 560) = 0; benefit = max(0 - 0, 0) = 0 (the copay
-    # is waived at 3_000/mo <= 150% FPG, but the zero expense yields 0 regardless)
-    fl_sr: 0
+    # The copay is waived at $3,000 per month. Payment = $28 * 20 - $0 = $560.
+    fl_sr: 560
 
 - name: Case 5, copay waived for a low-income family flows through to a higher benefit.
   period: 2026-01
@@ -177,7 +245,7 @@
         age: 4
         immigration_status: CITIZEN
         childcare_hours_per_day: 8  # full time -> 28.00 daily rate
-        childcare_attending_days_per_month: 45  # cap = 28 * 45 = 1_260 > 1_000
+        childcare_attending_days_per_month: 20
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -194,5 +262,117 @@
   output:
     # copay waived (3_000/mo <= 150% FPG; State Plan s. 3.3.1)
     fl_sr_copay: 0
-    # benefit = max(min(1_000, 1_260) - 0, 0) = 1_000 (vs 856 in Case 1 with copay)
-    fl_sr: 1_000
+    # Payment = $28 * 20 - $0 = $560 ($144 more than with a copay).
+    fl_sr: 560
+
+- name: The family copay can reduce the payment to zero.
+  period: 2026-01
+  input:
+    <<: *higher_copay
+    people:
+      <<: *higher_copay_people
+      person3: {<<: *higher_copay_child, childcare_attending_days_per_month: 10}
+  output:
+    fl_sr_copay: 300
+    # Payment = max($28 * 10 - $300, $0) = $0.
+    fl_sr: 0
+
+- name: The charge equals the scheduled reimbursement.
+  period: 2026-01
+  input: &single_child
+    people:
+      parent: *working_parent
+      child: &charged_child {<<: *preschool_care, pre_subsidy_childcare_expenses: 6_720}
+    tax_units:
+      family: {members: &single_members [parent, child]}
+    spm_units:
+      family: {members: *single_members, spm_unit_pre_subsidy_childcare_expenses: 6_720}
+    households:
+      family: {<<: *miami_dade, members: *single_members}
+  output:
+    # The charge is $6,720 / 12 = $560 and payment is $28 * 20 - $0 = $560.
+    fl_sr: 560
+
+- name: A child with no attendance generates no payment.
+  period: 2026-01
+  input:
+    <<: *single_child
+    people:
+      parent: *working_parent
+      child: {<<: *charged_child, childcare_attending_days_per_month: 0}
+  output:
+    # Payment = $28 * 0 - $0 = $0.
+    fl_sr: 0
+
+- name: A child's credit leaves the attending sibling's payment intact.
+  period: 2026-01
+  input:
+    <<: *two_eligible
+    people:
+      parent: *working_parent
+      first_child: *charged_child
+      second_child:
+        <<: *preschool_care
+        childcare_attending_days_per_month: 0
+        pre_subsidy_childcare_expenses: -1_200
+    spm_units:
+      spm_unit:
+        members: [parent, first_child, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_520
+  output:
+    # The $100 monthly credit leaves payment at $28 * 20 + $28 * 0 = $560.
+    fl_sr: 560
+
+- name: A partial itemization leaves the eligible child's payment intact.
+  period: 2026-01
+  input: &sibling_bill
+    people:
+      parent: *working_parent
+      preschooler: &unitemized_care
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      older_sibling: *older_sibling_care
+    tax_units:
+      family: {members: *family_members}
+    spm_units:
+      family: {members: *family_members, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      family: *miami_dade
+  output:
+    # The $1,000 unit bill itemizes $900 for the ineligible sibling.
+    # Payment for the eligible child is $28 * 20 - $0 = $560.
+    fl_sr: 560
+    fl_child_care_subsidies: 560
+    child_care_subsidies: 560
+
+- name: A unit-only bill leaves the attending child's payment intact.
+  period: 2026-01
+  input:
+    <<: *sibling_bill
+    people:
+      parent: *working_parent
+      preschooler: *unitemized_care
+      older_sibling: {age: 13, immigration_status: CITIZEN}
+  output:
+    # One eligible child attends 20 days. Payment = $28 * 20 - $0 = $560.
+    fl_sr: 560
+
+- name: Two full-time authorizations share one family copay.
+  period: 2026-01
+  input:
+    <<: *two_eligible
+    people:
+      parent: {<<: *working_parent, employment_income: 43_200}
+      first_child: {<<: *preschool_care, pre_subsidy_childcare_expenses: 7_200}
+      second_child: {<<: *preschool_care, pre_subsidy_childcare_expenses: 7_200}
+    spm_units:
+      spm_unit:
+        members: [parent, first_child, second_child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+  output:
+    # Family copay = $3,600 * 4% = $144.
+    fl_sr_copay: 144
+    # Payment = 2 * ($28 * 20) - $144 = $976.
+    fl_sr: 976
