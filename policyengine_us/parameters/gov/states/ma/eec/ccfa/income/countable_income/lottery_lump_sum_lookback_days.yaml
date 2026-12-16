@@ -1,0 +1,12 @@
+description: Massachusetts counts lottery lump sums received within this many days before a Child Care Financial Assistance authorization or reauthorization.
+values:
+  0001-01-01: 0
+  2021-09-30: 28
+metadata:
+  unit: day
+  label: Massachusetts CCFA lottery lump-sum lookback
+  reference:
+    - title: EEC Financial Assistance Procedures Manual, September 30, 2021, section 4.1.1(B), printed pages 38–39
+      href: https://www.mass.gov/doc/eec-2021-procedures-manual-9-2021/download#page=42
+    - title: EEC Financial Assistance Procedures Manual, February 1, 2022, section 4.1.1(B), printed pages 38–39
+      href: https://www.mass.gov/doc/eecs-financial-assistance-procedures-manual-february-1-2022/download#page=42
