@@ -10,7 +10,10 @@ class meets_snap_parent_exception(Variable):
         "https://www.law.cornell.edu/uscode/text/7/2015#e_5",
         "https://www.law.cornell.edu/uscode/text/7/2015#e_8",
         "https://www.law.cornell.edu/cfr/text/7/273.5",
+        "https://www.law.cornell.edu/cfr/text/7/273.11#c_3",
         "https://dssmanuals.mo.gov/food-stamps/1135-000-00/1135-025-00/",
+        "https://pamms.dhs.ga.gov/dfcs/snap/3245/",
+        "https://pamms.dhs.ga.gov/dfcs/snap/3635/",
     )
 
     def formula(person, period, parameters):

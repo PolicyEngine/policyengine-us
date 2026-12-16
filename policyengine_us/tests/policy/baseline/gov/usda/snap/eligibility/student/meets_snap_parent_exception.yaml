@@ -909,3 +909,46 @@
     snap_income_counted_share: [0.6667, 1, 1]
     snap_earned_income: 314.1667
     snap: 533
+
+# Case 51's household in Missouri. Both parents are full-time students and
+# the citizen works 10 hours a week, under the 20-hour work exception, so
+# only the under-six exception applies. The undocumented parent is an
+# excluded member outside the household, so Missouri's one-adult cap does
+# not reach them and the citizen keeps the claim.
+# Wages: federal minimum wage of $7.25 an hour: 10 x 52 x 7.25 = 3,770.
+# Earned income = 3,770 / 12 = 314.17; earned deduction 20% = 62.83;
+# standard deduction (one to three people) 204; no shelter costs.
+# Net = 314.17 - 62.83 - 204 = 47.33, rounded to 47;
+# contribution = 0.3 x 47 = 14.10, rounded up to 15.
+# SNAP = 536 two-person maximum - 15 = 521.
+- name: Case 54, An immigration-ineligible student parent sits outside the Missouri cap while the citizen student keeps the sole claim.
+  period: 2025
+  input:
+    people:
+      person1: {age: 32, is_full_time_college_student: true, immigration_status: UNDOCUMENTED}
+      person2:
+        age: 30
+        is_full_time_college_student: true
+        employment_income_before_lsr: 3_770
+        weekly_hours_worked_before_lsr: 10
+      person3: {age: 4}
+    marital_units:
+      couple: {members: [person1, person2]}
+      child: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: MO}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false]
+    is_snap_excluded_member:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 521

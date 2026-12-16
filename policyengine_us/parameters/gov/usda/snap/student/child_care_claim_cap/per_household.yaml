@@ -52,7 +52,9 @@ GA:
   # cover letters MT-60 to MT-68 (2020 to 2022) name no change to the note,
   # and the July 2022 edition carries it. When the note first appeared is not
   # established, so the start is the earliest dated source, not a finding
-  # that Georgia allowed two claims before it.
+  # that Georgia allowed two claims before it. "One parent in the AU" is read
+  # as one claim per assistance unit however many children under six live
+  # there; when two parents need it, the first listed takes it.
   2010-09-01: true
 HI:
   2005-01-01: false
