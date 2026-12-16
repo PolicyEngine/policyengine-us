@@ -286,7 +286,10 @@ def test_qmb_cost_sharing_is_the_qmb_rate_of_monthly_spending(year, month):
     rate = system.parameters(
         period
     ).gov.hhs.medicare.savings_programs.qmb.cost_sharing_rate
-    simulation = _person_simulation(year, {"msp_category": {period: "QMB"}})
+    simulation = _person_simulation(
+        year,
+        {"msp_category": {period: "QMB"}, "medicare_enrolled": {year: True}},
+    )
     assert simulation.calculate("qmb_cost_sharing", period)[0] == pytest.approx(
         _value(year) / 12 * rate, rel=1e-6
     )

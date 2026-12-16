@@ -31,6 +31,169 @@
   output:
     az_ccap_daily_rate: 58.80
 
+# Quality premium by period, on the same $42 preschool center base. Before
+# October 2021 the flag stands for a nationally accredited provider.
+
+- name: Center preschool quality rate in March 2018, 10 percent premium for an accredited provider.
+  period: 2018-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2018: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: AZ
+  output:
+    # 42 * 1.1
+    az_ccap_daily_rate: 46.20
+
+- name: Center preschool quality rate in April 2018, 20 percent premium.
+  period: 2018-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2018: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: AZ
+  output:
+    # 42 * 1.2
+    az_ccap_daily_rate: 50.40
+
+- name: Center preschool quality rate in September 2021, 20 percent premium.
+  period: 2021-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2021: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: AZ
+  output:
+    # 42 * 1.2
+    az_ccap_daily_rate: 50.40
+
+- name: Center preschool quality rate in October 2021, 35 percent premium.
+  period: 2021-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2021: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: AZ
+  output:
+    # 42 * 1.35
+    az_ccap_daily_rate: 56.70
+
+- name: Center preschool quality rate in October 2022, before the increase to 50 percent.
+  period: 2022-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2022: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: AZ
+  output:
+    # 42 * 1.35
+    az_ccap_daily_rate: 56.70
+
+- name: Center preschool quality rate in November 2022, 50 percent premium.
+  period: 2022-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2022: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2022: AZ
+  output:
+    # 42 * 1.5
+    az_ccap_daily_rate: 63.00
+
+- name: Center preschool quality rate in October 2025, before the cut to 40 percent.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2025: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: AZ
+  output:
+    # 42 * 1.5
+    az_ccap_daily_rate: 63.00
+
+- name: Center preschool quality rate in November 2025, 40 percent premium.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2025: 4
+        az_ccap_eligible_child: true
+        az_ccap_provider_type: CENTER
+        az_ccap_quality_enhanced_provider: true
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2025: AZ
+  output:
+    # 42 * 1.4
+    az_ccap_daily_rate: 58.80
+
 - name: Case 3, special needs rate for a quality provider.
   period: 2026-01
   absolute_error_margin: 0.01
@@ -348,3 +511,150 @@
   output:
     az_ccap_special_needs_child: true
     az_ccap_daily_rate: 89.81
+
+- name: Case 21, a foster infant cannot receive payment for care by a noncertified relative.
+  # The provider is barred under R6-5-4911(H)(2). $0 * 20 days = $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+    households:
+      household:
+        members: [adult, infant]
+        state_code: AZ
+  output:
+    az_ccap_eligible_child: [false, true]
+    az_ccap_eligible: true
+    az_ccap_daily_rate: [0, 0]
+    az_ccap: 0
+
+- name: Case 22, a foster infant with a noncertified relative and another infant at a center.
+  # The copay is waived. ($0 + $64.15) * 20 days = $1,283.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      foster_infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+    spm_units:
+      spm_unit:
+        members: [adult, foster_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [adult, foster_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 64.15]
+    az_ccap: 1_283
+
+- name: Case 23, a protective services referral bars noncertified relative care for both siblings.
+  # R6-5-4911(H)(2) applies to the family. ($0 + $0) * 20 days = $0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      protected_infant:
+        age: 0
+        receives_or_needs_protective_services: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, protected_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+    households:
+      household:
+        members: [adult, protected_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 0]
+    az_ccap: 0
+
+- name: Case 24, a referral bars a noncertified relative for the sibling of an infant at a center.
+  # R6-5-4911(H)(2) bars only the relative. The referred infant keeps the center rate.
+  # With no copay, ($64.15 + $0) * 20 days = $1,283.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 35
+      protected_infant:
+        age: 0
+        receives_or_needs_protective_services: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: CENTER
+      other_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [adult, protected_infant, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [adult, protected_infant, other_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 64.15, 0]
+    az_ccap_max_reimbursement: [0, 1_283, 0]
+    az_ccap: 1_283
+
+- name: Case 25, a working foster parent can use a noncertified relative for their own infant.
+  # A foster parent applies separately for their own children under R6-5-4914(D)(13),
+  # so R6-5-4911(H)(2) bars the relative only for the foster infant.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      foster_parent:
+        age: 35
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 40
+      foster_infant:
+        age: 0
+        is_in_foster_care: true
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+      own_infant:
+        age: 0
+        childcare_attending_days_per_month: 20
+        az_ccap_provider_type: RELATIVE
+    spm_units:
+      spm_unit:
+        members: [foster_parent, foster_infant, own_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households:
+      household:
+        members: [foster_parent, foster_infant, own_infant]
+        state_code: AZ
+  output:
+    az_ccap_daily_rate: [0, 0, 15]

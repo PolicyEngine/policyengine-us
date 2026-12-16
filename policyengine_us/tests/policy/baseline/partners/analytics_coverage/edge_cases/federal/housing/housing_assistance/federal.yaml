@@ -6,7 +6,8 @@
 # (section8_income_limits.csv, used for 2025 and 2026): size 1 = 24,650 EL /
 # 41,100 VL / 65,700 low; size 3 = 31,700 EL; size 4 low = 93,850.
 # HAP = min(payment_standard - TTP, gross_rent - TTP), floored at 0, where
-# TTP = max(10% annual income, 30% adjusted income, minimum rent 25).
+# TTP = max(10% annual income, 30% adjusted income, minimum rent 25 a month
+# = 300 a year).
 - name: housing_assistance_zero_income_near_max_subsidy (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -50,10 +51,10 @@
     spm_units:
       spm_unit:
         # Income 0 <= 24,650 extremely-low limit -> eligible renter.
-        # TTP = max(0, 0, 25 minimum rent) = 25.
-        # Payment standard = 1bd SAFMR 2,470 x 12 = 29,640 -> max subsidy 29,615.
-        # Gross rent 18,000 - TTP 25 = 17,975 (rent side binds).
-        housing_assistance: 17_975.0
+        # TTP = max(0, 0, 300 minimum rent) = 300.
+        # Payment standard = 1bd SAFMR 2,470 x 12 = 29,640 -> max subsidy 29,340.
+        # Gross rent 18,000 - TTP 300 = 17,700 (rent side binds).
+        housing_assistance: 17_700.0
 - name: housing_assistance_mid_phase_out_single_parent_two_children (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -118,7 +119,7 @@
         # Income 30,000 <= 31,700 size-3 extremely-low limit -> eligible.
         # Adjusted income = 30,000 - 2 x 500 dependent deduction (HOTMA
         # CY2026 amount) = 29,000.
-        # TTP = max(10% x 30,000 = 3,000; 30% x 29,000 = 8,700; 25) = 8,700.
+        # TTP = max(10% x 30,000 = 3,000; 30% x 29,000 = 8,700; 300) = 8,700.
         # Payment standard = 2bd SAFMR 2,900 x 12 = 34,800 -> max subsidy 26,100.
         # Gross rent 21,600 - TTP 8,700 = 12,900 (rent side binds).
         housing_assistance: 12_900.0
@@ -233,7 +234,7 @@
     spm_units:
       spm_unit:
         # Income 20,000 <= 25,450 extremely-low limit (FY2026) -> eligible.
-        # TTP = max(10% x 20,000 = 2,000; 30% x 20,000 = 6,000; 25) = 6,000.
+        # TTP = max(10% x 20,000 = 2,000; 30% x 20,000 = 6,000; 300) = 6,000.
         # Payment standard = 0bd SAFMR 2,380 x 12 = 28,560 -> max subsidy
         # 28,560 - 6,000 = 22,560. Gross rent 36,000 - TTP = 30,000, so the
         # payment-standard cap binds: HAP = 22,560.
@@ -282,7 +283,7 @@
       spm_unit:
         # Income 67,850 = size-1 low-income limit exactly (FY2026) -> LOW ->
         # eligible.
-        # TTP = max(10% x 67,850 = 6,785; 30% x 67,850 = 20,355; 25) = 20,355.
+        # TTP = max(10% x 67,850 = 6,785; 30% x 67,850 = 20,355; 300) = 20,355.
         # Payment standard = 1bd SAFMR 29,640 -> max subsidy 9,285.
         # Gross rent 24,000 - TTP 20,355 = 3,645 (rent side binds).
         housing_assistance: 3_645.0
@@ -408,7 +409,7 @@
         # limit (93,850), so the income route fails and only the
         # receives_housing_assistance flag confers eligibility.
         # Adjusted income = 100,000 - 2 x 500 (HOTMA CY2026) = 99,000
-        # -> 30% = 29,700. TTP = max(10,000; 29,700; 25) = 29,700.
+        # -> 30% = 29,700. TTP = max(10,000; 29,700; 300) = 29,700.
         # Payment standard = 3bd SAFMR 3,650 x 12 = 43,800 -> max subsidy
         # 14,100. Gross rent 48,000 - TTP = 18,300 -> payment standard binds.
         housing_assistance: 14_100.0
@@ -503,10 +504,10 @@
       spm_unit:
         # Robustness: HUD annual income = -5,000 (negative self-employment).
         # 10% income share = -500; adjusted income floors at 0 -> 30% = 0;
-        # the 25 minimum rent binds: TTP = 25. Benefit stays capped by rent:
-        # gross rent 12,000 - 25 = 11,975 (< max subsidy 28,560 - 25), so the
+        # the 300 minimum rent binds: TTP = 300. Benefit stays capped by rent:
+        # gross rent 12,000 - 300 = 11,700 (< max subsidy 28,560 - 300), so the
         # benefit does not inflate as income goes negative.
-        housing_assistance: 11_975.0
+        housing_assistance: 11_700.0
 - name: housing_assistance_elderly_medical_expense_deduction (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -555,7 +556,7 @@
         # Post-HOTMA (2026): medical deduction = 4,000 - 10% x 18,000
         # (1,800) = 2,200; elderly deduction 550 (CY2026).
         # Adjusted income = 18,000 - 550 - 2,200 = 15,250.
-        # TTP = max(10% x 18,000 = 1,800; 30% x 15,250 = 4,575; 25) = 4,575.
+        # TTP = max(10% x 18,000 = 1,800; 30% x 15,250 = 4,575; 300) = 4,575.
         # Payment standard 1bd 29,640 -> max subsidy 25,065.
         # Gross rent 15,600 - TTP 4,575 = 11,025 (rent side binds).
         housing_assistance: 11_025.0
@@ -605,7 +606,7 @@
         # Guards the utility-allowance surface: the current model only encodes
         # an LA County utility allowance schedule, so a Dallas tenant paying
         # utilities gets hud_utility_allowance = 0 and gross rent = 21,600.
-        # TTP = max(2,000; 6,000; 25) = 6,000. Payment standard 2bd 34,800 ->
+        # TTP = max(2,000; 6,000; 300) = 6,000. Payment standard 2bd 34,800 ->
         # max subsidy 28,800. Gross rent - TTP = 15,600 (rent side binds).
         # County-keyed TX utility allowance schedules (issue #8784) would
         # raise this value; that change must surface as a reviewed diff here.

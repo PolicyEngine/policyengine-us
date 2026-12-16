@@ -9,9 +9,9 @@
 # the unearned income test of a claimable spouse aged 65 or blind: section
 # 6012(f)(2)(D) names the section 63(c)(5)(A) amount alone, Chart B adds the
 # additional standard deduction, and the model follows the statute (cases
-# below). Where they differ otherwise for 2018 to 2025 (a dependent filing
-# separately), the cases stay clear of the difference. From 2026 the model
-# follows section 6012(a)(1), and the 2026 section below pins the exact
+# below). They also differ for a dependent who is married and files separately,
+# and the model follows the statute there too (cases below). From 2026 the
+# model follows section 6012(a)(1), and the 2026 section below pins the exact
 # dollar.
 # 2025 amounts (Chart B, page 10 of
 # https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf):
@@ -618,6 +618,42 @@
       household:
         members: [head, spouse]
         state_code: TX
+  output:
+    tax_unit_is_required_to_file: true
+
+# A married filer who files separately and can be claimed as a dependent.
+# Section 6012(f) excuses only unmarried individuals and joint filers, so for
+# 2018 to 2025 any gross income requires a return. From 2026, section
+# 6012(a)(1)(A) requires one even with no gross income, because the exemption
+# amount is zero. Chart B excuses this filer unless one of its income tests
+# for dependents is met, or gross income is at least $5 and the other spouse
+# files separately and itemizes. The model follows the statute.
+
+- name: 2025, a claimable married filer filing separately must file with $4 of wages
+  period: 2025
+  input:
+    filing_status: SEPARATE
+    age: 19
+    claimed_as_dependent_on_another_return: true
+    employment_income: 4
+  output:
+    tax_unit_is_required_to_file: true
+
+- name: 2025, a claimable married filer filing separately with no gross income need not file
+  period: 2025
+  input:
+    filing_status: SEPARATE
+    age: 19
+    claimed_as_dependent_on_another_return: true
+  output:
+    tax_unit_is_required_to_file: false
+
+- name: 2026, a claimable married filer filing separately must file with no gross income
+  period: 2026
+  input:
+    filing_status: SEPARATE
+    age: 19
+    claimed_as_dependent_on_another_return: true
   output:
     tax_unit_is_required_to_file: true
 
