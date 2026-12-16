@@ -1,0 +1,61 @@
+- name: Case 1, 96 ADM-15 Attachment IV distinguishes noncovered expenses and unused deposits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_medicaid_excess_income_pay_in: {2026-01: 65, 2026-11: 65, 2026-12: 65}
+    ny_medicaid_excess_income_subsequent_expenses: {2026-11: 45, 2026-12: 85}
+    ny_medicaid_excess_income_claims_paid: {2026-01: 50, 2026-11: 50, 2026-12: 90}
+  output:
+    ny_medicaid_excess_income_refund_or_credit: {2026-01: 15, 2026-11: 45, 2026-12: 85}
+
+- name: Case 2, two months paid up front cover only those months and the district settles once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    ny_medicaid_excess_income_budget_months: {2026-01: 2}
+    ny_medicaid_excess_income_pay_in: {2026-01: 130}
+    ny_medicaid_excess_income_claims_paid: {2026-01: 40, 2026-02: 70}
+  output:
+    ny_medicaid_excess_income_refund_or_credit: {2026-01: 20}
+    ny_medicaid_family_medically_needy_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-01: false, 2026-02: false}
+
+- name: Case 3, six installments meet the elected six-month liability and five installments do not.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    ny_medicaid_excess_income_budget_months: {2026-01: 6, 2026-07: 6}
+    ny_medicaid_excess_income_pay_in: {2026-01: 65, 2026-02: 65, 2026-03: 65, 2026-04: 65, 2026-05: 65, 2026-06: 65, 2026-07: 65, 2026-08: 65, 2026-09: 65, 2026-10: 65, 2026-11: 65}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: true, 2026-07: false}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: true, 2026-07: false}
+    ny_medicaid_family_medically_needy_eligible: {2026-07: true, 2026-12: false}
+
+- name: Case 4, bills payable by Medicaid cannot reduce the deposit required for pay-in.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    medicaid_family_medically_needy_expenses: {2026-04: 35}
+    ny_medicaid_excess_income_paid_credit: {2026-05: 35}
+    ny_medicaid_excess_income_pay_in: {2026-04: 30, 2026-05: 30}
+  output:
+    ny_medicaid_excess_income_monthly_test: {2026-04: false, 2026-05: true}
+
+- name: Case 5, an installment is reconciled only at the declared period start.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    ny_medicaid_excess_income_budget_months: {2026-01: 2}
+    ny_medicaid_excess_income_pay_in: {2026-01: 65, 2026-02: 65}
+    ny_medicaid_excess_income_claims_paid: {2026-01: 60, 2026-02: 50}
+  output:
+    ny_medicaid_excess_income_refund_or_credit: {2026-01: 20, 2026-02: 0}
