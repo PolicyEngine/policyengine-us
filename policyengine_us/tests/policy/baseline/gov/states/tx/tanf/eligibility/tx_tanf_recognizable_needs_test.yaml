@@ -52,3 +52,55 @@
     tx_tanf_recognizable_needs_test: true
     # Recognizable needs = 824 * 0.25 = 206
     # Income (200) < recognizable needs (206) → Pass
+
+- name: Part A arithmetic reaches the recognizable-needs calculation
+  period: 2025-01
+  input:
+    state_code: TX
+    is_tanf_enrolled: false
+    tx_tanf_gross_earned_income: 600
+    tx_tanf_dependent_care_deduction: 0
+    tx_tanf_countable_unearned_income: 0
+    tx_tanf_budgetary_needs: 1282
+  output:
+    # ($600 - $120) x 2/3 = $320, below the synthetic $1,282 x 25% = $320.50.
+    tx_tanf_recognizable_needs_test: true
+
+- name: An exact Part A match to recognizable needs leaves no unmet need
+  period: 2025-01
+  input:
+    state_code: TX
+    is_tanf_enrolled: false
+    tx_tanf_gross_earned_income: 420
+    tx_tanf_dependent_care_deduction: 0
+    tx_tanf_countable_unearned_income: 0
+    tx_tanf_budgetary_needs: 800
+  output:
+    # ($420 - $120) x 2/3 = $200, equal to the synthetic $800 x 25% = $200.
+    tx_tanf_part_a_earned_income_after_disregard_person: 200
+    tx_tanf_recognizable_needs_test: false
+
+- name: Applicant recognizable needs applies the October 2015 revision
+  period: 2015
+  input:
+    state_code: TX
+    is_tanf_enrolled:
+      2015-09: false
+      2015-10: false
+    tx_tanf_gross_earned_income:
+      2015-09: 600
+      2015-10: 600
+    tx_tanf_dependent_care_deduction:
+      2015-09: 0
+      2015-10: 0
+    tx_tanf_countable_unearned_income:
+      2015-09: 0
+      2015-10: 0
+    tx_tanf_budgetary_needs:
+      2015-09: 1282
+      2015-10: 1282
+  output:
+    # Synthetic limit = $1,282 x 25% = $320.50 in each month.
+    tx_tanf_recognizable_needs_test:
+      2015-09: false  # ($600 - $120) x (1 - 0.33) = $321.60.
+      2015-10: true  # ($600 - $120) x 2/3 = $320.
