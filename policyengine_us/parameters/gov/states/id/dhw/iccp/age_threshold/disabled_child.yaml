@@ -6,7 +6,7 @@ description: Idaho limits eligibility to children incapable of self-care or unde
 # is_under_court_supervision. The birthday-month cutoff is approximated with
 # annual age.
 values:
-  2022-03-17: 19
+  2021-07-01: 19
 
 metadata:
   unit: year
@@ -15,3 +15,5 @@ metadata:
   reference:
     - title: IDAPA 16.06.12.105.03.a-b, Child's Age Requirement
       href: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/16/160612.pdf#page=12
+    - title: IDAPA 16.06.12.105.03.a-b, 2021 temporary rule
+      href: https://adminrules.idaho.gov/rules/2021%20Archive/16/160612.pdf#page=12
