@@ -1,0 +1,1 @@
+Count each Iowa Family Investment Program unit member's available real estate equity after exemptions for the month. Apply the recipient resource limit when a current member qualified as an Iowa FIP recipient the prior month.
