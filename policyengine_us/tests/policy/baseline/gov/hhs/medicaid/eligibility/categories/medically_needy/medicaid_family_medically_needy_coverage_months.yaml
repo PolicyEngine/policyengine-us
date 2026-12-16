@@ -1,0 +1,555 @@
+- name: Georgia single child meets only the month of the share of cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 1000
+      2026-02: 1000
+      2026-03: 1000
+      2026-04: 1000
+      2026-05: 1000
+      2026-06: 1000
+      2026-07: 1000
+      2026-08: 1000
+      2026-09: 1000
+      2026-10: 1000
+      2026-11: 1000
+      2026-12: 1000
+    medicaid_family_medically_needy_expenses:
+      2026-01: 791
+      2026-02: 792
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+- name: Iowa two-month budget accumulates bills and resets in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 583
+      2026-02: 583
+      2026-03: 583
+      2026-04: 583
+      2026-05: 583
+      2026-06: 583
+      2026-07: 583
+      2026-08: 583
+      2026-09: 583
+      2026-10: 583
+      2026-11: 583
+      2026-12: 583
+    medicaid_family_medically_needy_expenses:
+      2026-01: 199
+      2026-02: 1
+      2026-03: 200
+    ssi_countable_resources: 11000
+  output:
+    # February completes the first period and March completes the second.
+    medicaid_family_medically_needy_coverage_months: 4
+- name: Arkansas fiscal quarter resets the credit, with the August child age expansion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    age: 18
+    medicaid_family_medically_needy_income:
+      2026-01: 208.33
+      2026-02: 208.33
+      2026-03: 208.33
+      2026-04: 208.33
+      2026-05: 208.33
+      2026-06: 208.33
+      2026-07: 208.33
+      2026-08: 208.33
+      2026-09: 208.33
+      2026-10: 208.33
+      2026-11: 208.33
+      2026-12: 208.33
+    medicaid_family_medically_needy_expenses:
+      2026-01: 300
+      2026-07: 300
+      2026-10: 300
+  output:
+    medicaid_family_medically_needy_coverage_months: 5
+- name: West Virginia six-month budget accepts the last dollar once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 300
+      2026-02: 300
+      2026-03: 300
+      2026-04: 300
+      2026-05: 300
+      2026-06: 300
+      2026-07: 300
+      2026-08: 300
+      2026-09: 300
+      2026-10: 300
+      2026-11: 300
+      2026-12: 300
+    medicaid_family_medically_needy_expenses:
+      2026-01: 599
+      2026-03: 1
+      2026-07: 599
+  output:
+    medicaid_family_medically_needy_coverage_months: 4
+- name: West Virginia excess resources block the family pathway.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 300
+      2026-02: 300
+      2026-03: 300
+      2026-04: 300
+      2026-05: 300
+      2026-06: 300
+      2026-07: 300
+      2026-08: 300
+      2026-09: 300
+      2026-10: 300
+      2026-11: 300
+      2026-12: 300
+    medicaid_family_medically_needy_expenses:
+      2026-01: 600
+    ssi_countable_resources: 2001
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+- name: Washington three-month elected standard permits verified pay-in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 1094
+      2026-02: 1094
+      2026-03: 1094
+      2026-04: 1094
+      2026-05: 1094
+      2026-06: 1094
+      2026-07: 1094
+      2026-08: 1094
+      2026-09: 1094
+      2026-10: 1094
+      2026-11: 1094
+      2026-12: 1094
+    medicaid_family_medically_needy_expenses:
+      2026-01: 200
+    medicaid_family_medically_needy_pay_in:
+      2026-01: 100
+  output:
+    medicaid_family_medically_needy_coverage_months: 3
+- name: Washington six-month budget requires the full six-month amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 1094
+      2026-02: 1094
+      2026-03: 1094
+      2026-04: 1094
+      2026-05: 1094
+      2026-06: 1094
+      2026-07: 1094
+      2026-08: 1094
+      2026-09: 1094
+      2026-10: 1094
+      2026-11: 1094
+      2026-12: 1094
+    medicaid_family_medically_needy_expenses:
+      2026-01: 300
+    medicaid_family_medically_needy_elect_six_months: true
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+- name: Kentucky current-month applicant may not use a retroactive spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 335
+      2026-02: 335
+      2026-03: 335
+      2026-04: 335
+      2026-05: 335
+      2026-06: 335
+      2026-07: 335
+      2026-08: 335
+      2026-09: 335
+      2026-10: 335
+      2026-11: 335
+      2026-12: 335
+    medicaid_family_medically_needy_expenses:
+      2026-01: 300
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+- name: Kentucky retroactive quarter meets its exact obligation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 335
+      2026-02: 335
+      2026-03: 335
+      2026-04: 335
+      2026-05: 335
+      2026-06: 335
+      2026-07: 335
+      2026-08: 335
+      2026-09: 335
+      2026-10: 335
+      2026-11: 335
+      2026-12: 335
+    medicaid_family_medically_needy_expenses:
+      2026-01: 300
+    medicaid_family_medically_needy_retroactive:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+  output:
+    medicaid_family_medically_needy_coverage_months: 3
+- name: Michigan pregnancy disregards assets and protects subsequent months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 28
+    medicaid_family_medically_needy_income:
+      2026-01: 558
+      2026-02: 558
+      2026-03: 558
+      2026-04: 558
+      2026-05: 558
+      2026-06: 558
+      2026-07: 558
+      2026-08: 558
+      2026-09: 558
+      2026-10: 558
+      2026-11: 558
+      2026-12: 558
+    medicaid_family_medically_needy_expenses:
+      2026-09: 100
+    is_pregnant: true
+    ssi_countable_resources: 16000
+  output:
+    medicaid_family_medically_needy_coverage_months: 4
+- name: Reported continuation covers only the verified month after a prior year pregnancy.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 35
+    medicaid_family_medically_needy_income:
+      2026-01: 5000
+      2026-02: 5000
+      2026-03: 5000
+      2026-04: 5000
+      2026-05: 5000
+      2026-06: 5000
+      2026-07: 5000
+      2026-08: 5000
+      2026-09: 5000
+      2026-10: 5000
+      2026-11: 5000
+      2026-12: 5000
+    medicaid_family_medically_needy_expenses: {}
+    medicaid_family_medically_needy_pregnancy_continuation:
+      2026-02: true
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+- name: A child in a state without a family program does not receive spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 9
+    medicaid_family_medically_needy_income:
+      2026-01: 5000
+      2026-02: 5000
+      2026-03: 5000
+      2026-04: 5000
+      2026-05: 5000
+      2026-06: 5000
+      2026-07: 5000
+      2026-08: 5000
+      2026-09: 5000
+      2026-10: 5000
+      2026-11: 5000
+      2026-12: 5000
+    medicaid_family_medically_needy_expenses:
+      2026-01: 100000
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+- name: New York independent 20 year old qualifies for a single outpatient month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36000
+    medicaid_family_medically_needy_expenses:
+      2026-01: 1074
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY
+- name: Pennsylvania child uses the exact six-month income table.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 10
+    ssi_gross_unearned_income: 6000
+    medicaid_family_medically_needy_expenses:
+      2026-02: 450
+  output:
+    medicaid_family_medically_needy_coverage_months: 5
+- name: Montana permits the work exclusion only when the gross unit passes the size test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MT
+    age: 17
+    employment_income: 12000
+    medicaid_family_medically_needy_budget_size: {2026-07: 2, 2026-08: 3}
+  output:
+    # Gross pay exceeds $923 for two but stays under $1,164 for three.
+    medicaid_family_medically_needy_income: {2026-07: 1000, 2026-08: 600}
+- name: Minnesota infant applies the household-size work allowance to the parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 32
+        employment_income: 24000
+        is_parent: true
+        is_tax_unit_head: true
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+    families:
+      family:
+        members:
+        - parent
+        - infant
+    tax_units:
+      tax:
+        members:
+        - parent
+        - infant
+    households:
+      home:
+        members:
+        - parent
+        - infant
+        state_code: MN
+  output:
+    medicaid_family_medically_needy_income:
+      2026-01:
+      - 1910
+      - 1860
+- name: Wisconsin below 306 percent without the employer coverage exception.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 3000
+      2026-02: 3000
+      2026-03: 3000
+      2026-04: 3000
+      2026-05: 3000
+      2026-06: 3000
+      2026-07: 3000
+      2026-08: 3000
+      2026-09: 3000
+      2026-10: 3000
+      2026-11: 3000
+      2026-12: 3000
+    medicaid_family_medically_needy_expenses:
+      2026-01: 20000
+  output:
+    medicaid_family_medically_needy_coverage_months: 0
+- name: Wisconsin child denied only for employer insurance uses lower entry threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 10
+    medicaid_family_medically_needy_income:
+      2026-01: 3000
+      2026-02: 3000
+      2026-03: 3000
+      2026-04: 3000
+      2026-05: 3000
+      2026-06: 3000
+      2026-07: 3000
+      2026-08: 3000
+      2026-09: 3000
+      2026-10: 3000
+      2026-11: 3000
+      2026-12: 3000
+    medicaid_family_medically_needy_expenses:
+      2026-01: 20000
+    wi_medicaid_child_denied_due_to_employer_coverage:
+      2026-01: true
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+- name: Georgia applies the parent work allowance before testing the dependent child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 30
+        employment_income: 24000
+        is_tax_unit_head: true
+      son:
+        age: 5
+        is_tax_unit_dependent: true
+        medicaid_family_medically_needy_expenses:
+          2026-03: 1593
+    tax_units:
+      unit:
+        members:
+        - mother
+        - son
+    families:
+      family:
+        members:
+        - mother
+        - son
+    households:
+      home:
+        members:
+        - mother
+        - son
+        state_code: GA
+  output:
+    medicaid_family_medically_needy_income:
+      2026-03:
+      - 1910
+      - 1910
+    medicaid_family_medically_needy_coverage_months:
+    - 0
+    - 1
+
+- name: Arkansas shortens the retroactive quarter when an 18-year-old first qualifies in August.
+  period: 2026
+  input:
+    state_code: AR
+    age: 18
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_retroactive: {2026-07: true, 2026-08: true, 2026-09: true}
+    medicaid_family_medically_needy_income: 61_300
+    medicaid_family_medically_needy_expenses: {2026-08: 10_001}
+  output:
+    medicaid_family_medically_needy_coverage_months: 2
+
+- name: DC community spenddown starts a new budget every month.
+  period: 2026
+  input:
+    state_code: DC
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 11
+    medicaid_family_medically_needy_income_limit: {2026-11: 900, 2026-12: 900}
+    medicaid_family_medically_needy_income: {2026-11: 1000, 2026-12: 1000}
+    medicaid_family_medically_needy_expenses: {2026-11: 150, 2026-12: 50}
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: Kansas FS-8 pregnancy example uses monthly family MAGI and has no asset test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_pregnant: true
+    employment_income: 12000
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_budget_size:
+      2026-07: 3
+      2026-08: 3
+      2026-09: 3
+      2026-10: 3
+      2026-11: 3
+      2026-12: 3
+    medicaid_household_income_monthly:
+      2026-07: 3000
+      2026-08: 3000
+      2026-09: 3000
+      2026-10: 3000
+      2026-11: 3000
+      2026-12: 3000
+    medicaid_family_medically_needy_resources: {2026-07: 10000, 2026-08: 10000}
+    medicaid_family_medically_needy_expenses: {2026-07: 6065, 2026-08: 1}
+  output:
+    medicaid_family_medically_needy_income: {2026-07: 3000}
+    medicaid_family_medically_needy_income_limit: {2026-07: 1989}
+    medicaid_family_medically_needy_financially_eligible: {2026-07: true}
+    # Six months of $1,011. August is the first month the bills reach $6,066.
+    medicaid_family_medically_needy_coverage_months: 5
+
+- name: Kentucky excludes liabilities and bills outside the elected retroactive months.
+  period: 2026
+  input:
+    state_code: KY
+    age: 10
+    medicaid_family_medically_needy_retroactive: {2026-03: true, 2026-04: true}
+    medicaid_family_medically_needy_income: {2026-02: 999, 2026-03: 335, 2026-04: 335, 2026-05: 999}
+    medicaid_family_medically_needy_expenses: {2026-02: 1000, 2026-03: 199, 2026-04: 1}
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: Kentucky uses a single requested month without projecting December twice.
+  period: 2026
+  input:
+    state_code: KY
+    age: 10
+    medicaid_family_medically_needy_retroactive: {2026-12: true}
+    medicaid_family_medically_needy_income: {2026-12: 335}
+    medicaid_family_medically_needy_expenses: {2026-12: 100}
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: Montana applies one living allowance to medical bills and keeps the cash option separate.
+  period: 2026
+  input:
+    state_code: MT
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 9
+    medicaid_family_medically_needy_income: {2026-09: 1016, 2026-10: 1016, 2026-11: 1016, 2026-12: 1016}
+    medicaid_family_medically_needy_expenses: {2026-09: 99, 2026-10: 100}
+    medicaid_family_medically_needy_pay_in: {2026-11: 100, 2026-12: 491}
+  output:
+    # $1,016 less $525. Medical bills need $100 and a cash-only payment needs $491.
+    medicaid_family_medically_needy_coverage_months: 2
+
+- name: Montana applies the household allowance once for a pregnant applicant in a three-person budget.
+  period: 2026
+  input:
+    state_code: MT
+    age: 30
+    is_pregnant: true
+    medicaid_family_medically_needy_budget_start_month: 11
+    medicaid_family_medically_needy_budget_size: {2026-11: 3, 2026-12: 3}
+    medicaid_family_medically_needy_income: {2026-11: 1_050, 2026-12: 1_049}
+  output:
+    # $658 for three plus one $391 allowance. The first month still requires $1.
+    medicaid_family_medically_needy_coverage_months: 1

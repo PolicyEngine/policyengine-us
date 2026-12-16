@@ -1,0 +1,26 @@
+description: Kansas uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Kansas family Medicaid spenddown
+  reference:
+  - title: 'Kansas SPA 25-0019 #page 2,27,32,39'
+    href: https://www.medicaid.gov/medicaid/spa/downloads/KS-25-0019.pdf#page=2
+  - title: "Kansas KanCare FS-8, medically needy resource rules and pregnancy example #page 1-2"
+    href: https://www.kancare.ks.gov/home/showpublisheddocument/6230/639013892688300000#page=1
+  - title: Kansas Family Medical Assistance Manual 2350.02, income and resource methodologies
+    href: https://khap.kdhe.ks.gov/kfmam/main.asp?tier1=02000&tier2=02350
+  - title: Kansas Family Medical Assistance Manual 5000, family income
+    href: https://khap.kdhe.ks.gov/kfmam/main.asp?tier1=05000
+months:
+  description: Kansas uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Kansas family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+increment:
+  description: Kansas adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Kansas family Medicaid spenddown increment
+  values:
+    2026-01-01: 498

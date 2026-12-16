@@ -1,0 +1,94 @@
+description: Montana uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Montana family Medicaid spenddown
+  reference:
+  - title: Montana CMA 002, medically needy income standards and 2026 deduction
+    href: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.pdf#page=1
+  - title: "Montana CMA 602-1, gross income test and medically needy deduction #page 2-3"
+    href: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA602.1.pdf#page=2
+  - title: Montana CMA 702-1, medical expense option
+    href: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA702-1Jan012020.pdf#page=1
+  - title: "Montana SPA 22-0002, common COLA adjustment across groups #page 3,15,19,25,31"
+    href: https://www.medicaid.gov/medicaid/spa/downloads/MT-22-0002.pdf#page=3
+  - title: Montana ARM 37.82.1107(3), cash cost share and medical expense incurment
+    href: https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.82.1107
+  - title: Montana CMA 602-1, shared family and disability deduction effective July 2016
+    href: https://dphhs.mt.gov/assets/hcsd/mamanual/CMA602-1July012026.pdf#page=3
+  - title: Montana ABD 901-1, 2024 deduction example
+    href: https://dphhs.mt.gov/assets/hcsd/mamanual/ABD901.17.2024.pdf#page=2
+  - title: Montana CMA 002, 2025 deduction
+    href: https://dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.1.25.pdf#page=1
+  - title: Social Security cost-of-living adjustments
+    href: https://www.ssa.gov/OACT/COLA/colaseries.html
+months:
+  description: Montana uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Montana family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: Montana sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Montana family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 525
+    - 525
+    - 658
+    - 792
+    - 925
+    - 1058
+    - 1192
+    - 1317
+    - 1383
+    - 1450
+    - 1508
+    - 1558
+    - 1608
+    - 1658
+    - 1700
+    - 1742
+resources:
+  description: Montana sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Montana family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 3000
+    - 3000
+    - 0
+earned_exclusion:
+  description: Montana excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Montana family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 200
+earned_rate:
+  description: Montana disregards this share of remaining earnings.
+  metadata:
+    unit: /1
+    label: Montana family Medicaid spenddown earned rate
+  values:
+    2026-01-01: 0.25
+gross_income_limits:
+  description: Montana allows the family work disregard through these monthly gross household amounts by size.
+  metadata:
+    unit: currency-USD
+    label: Montana family Medicaid gross earnings disregard limits
+  values:
+    2026-01-01: [683, 923, 1_164, 1_404, 1_644, 1_884, 2_124, 2_365]
+# ARM 37.82.1107(3)(b) and the plan specify one indexed amount for families
+# and ABD. Use the agency's published series ($371, $380, $391), whose
+# latest two increases match SSA COLAs rounded to whole dollars.
+living_allowance:
+  description: Montana reduces the medical expense obligation by this monthly household allowance.
+  metadata:
+    unit: currency-USD
+    label: Montana family Medicaid medical expense allowance
+  values:
+    2026-01-01: 391

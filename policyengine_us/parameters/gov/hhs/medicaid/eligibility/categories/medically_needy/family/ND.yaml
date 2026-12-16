@@ -1,0 +1,65 @@
+description: North Dakota uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: North Dakota family Medicaid spenddown
+  reference:
+  - title: 'North Dakota Medicaid Release 26.3 #page 2-4'
+    href: https://www.nd.gov/dhs/policymanuals/51003/Content/ML/2026/Medicaid%20Release%2026.3%20Effective%204.1.2026.pdf#page=2
+  - title: North Dakota Medicaid manuals 510-05 and state plan ND-23-0034
+    href: https://www.medicaid.gov/medicaid/spa/downloads/ND-23-0034.pdf#page=9
+  - title: North Dakota Medicaid manuals 510-05 and state plan ND-23-0034
+    href: https://www.nd.gov/dhs/policymanuals/51003/Content/ML/2023/ML%203776%20-ACA%20Med%20Needy.pdf#page=1
+months:
+  description: North Dakota uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: North Dakota family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+resources:
+  description: North Dakota sets these countable resource limits for one person and two people, followed by the
+    amount per additional person.
+  metadata:
+    unit: currency-USD
+    label: North Dakota family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 3000
+    - 6000
+    - 25
+earned_exclusion:
+  description: North Dakota excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: North Dakota family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 120
+poverty_rate:
+  description: North Dakota uses this share of the poverty guideline for the family standard or the child standard
+    where group limits differ.
+  metadata:
+    unit: /1
+    label: North Dakota family Medicaid spenddown poverty rate
+  values:
+    2026-01-01: 0.9
+guideline_month:
+  description: North Dakota uses updated poverty guidelines beginning in this calendar month.
+  metadata:
+    unit: month
+    label: North Dakota family Medicaid spenddown guideline month
+  values:
+    2026-01-01: 4
+support_exclusion:
+  description: North Dakota disregards up to this amount of monthly child support.
+  metadata:
+    unit: currency-USD
+    label: North Dakota family Medicaid spenddown support exclusion
+  values:
+    2026-01-01: 50
+
+table_size:
+  description: North Dakota applies its separate additional-person increment above this size.
+  metadata:
+    unit: person
+    label: ND table size
+  values:
+    2026-01-01: 10

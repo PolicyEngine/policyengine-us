@@ -1,0 +1,51 @@
+description: Illinois uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Illinois family Medicaid spenddown
+  reference:
+  - title: Illinois 89 Illinois Administrative Code Part 120, family spenddown
+    href: https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200B00300R.html
+  - title: Illinois 89 Illinois Administrative Code Part 120, family spenddown
+    href: https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200B00100R.html
+  - title: Illinois 89 Illinois Administrative Code Part 120, family spenddown
+    href: https://www.ilga.gov/ftp/JCAR/AdminCode/089/089001200B00200R.html
+  - title: Illinois 89 Illinois Administrative Code Part 120, family spenddown
+    href: https://www.medicaid.gov/medicaid/spa/downloads/IL-22-0020.pdf#page=2
+months:
+  description: Illinois uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Illinois family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: Illinois sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Illinois family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 283
+    - 375
+    - 508
+    - 558
+    - 650
+    - 733
+    - 767
+    - 808
+    - 850
+    - 900
+    - 942
+    - 992
+    - 1042
+    - 1100
+    - 1158
+    - 1217
+    - 1283
+    - 1350
+increment:
+  description: Illinois adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Illinois family Medicaid spenddown increment
+  values:
+    2026-01-01: 67

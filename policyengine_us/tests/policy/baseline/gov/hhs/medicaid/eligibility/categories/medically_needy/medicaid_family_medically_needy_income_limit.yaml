@@ -1,0 +1,426 @@
+- name: Two-person state family standards in the same population, including the nonparticipating controls.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ar_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ca_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ct_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      dc_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ga_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      hi_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ia_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      il_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ks_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ky_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      la_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      md_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      me_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      mi_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      mn_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      mt_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      nc_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      nd_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ne_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      nh_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      nj_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      pa_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ri_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      tn_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ut_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      va_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      vt_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      wa_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      wi_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      wv_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      al_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      co_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+      ma_applicant:
+        age: 10
+        medicaid_family_medically_needy_budget_size:
+          2026-07: 2
+    households:
+      hh_ar:
+        members:
+        - ar_applicant
+        state_code: AR
+      hh_ca:
+        members:
+        - ca_applicant
+        state_code: CA
+      hh_ct:
+        members:
+        - ct_applicant
+        state_code: CT
+      hh_dc:
+        members:
+        - dc_applicant
+        state_code: DC
+      hh_ga:
+        members:
+        - ga_applicant
+        state_code: GA
+      hh_hi:
+        members:
+        - hi_applicant
+        state_code: HI
+      hh_ia:
+        members:
+        - ia_applicant
+        state_code: IA
+      hh_il:
+        members:
+        - il_applicant
+        state_code: IL
+      hh_ks:
+        members:
+        - ks_applicant
+        state_code: KS
+      hh_ky:
+        members:
+        - ky_applicant
+        state_code: KY
+      hh_la:
+        members:
+        - la_applicant
+        state_code: LA
+      hh_md:
+        members:
+        - md_applicant
+        state_code: MD
+      hh_me:
+        members:
+        - me_applicant
+        state_code: ME
+      hh_mi:
+        members:
+        - mi_applicant
+        state_code: MI
+      hh_mn:
+        members:
+        - mn_applicant
+        state_code: MN
+      hh_mt:
+        members:
+        - mt_applicant
+        state_code: MT
+      hh_nc:
+        members:
+        - nc_applicant
+        state_code: NC
+      hh_nd:
+        members:
+        - nd_applicant
+        state_code: ND
+      hh_ne:
+        members:
+        - ne_applicant
+        state_code: NE
+      hh_nh:
+        members:
+        - nh_applicant
+        state_code: NH
+      hh_nj:
+        members:
+        - nj_applicant
+        state_code: NJ
+      hh_pa:
+        members:
+        - pa_applicant
+        state_code: PA
+      hh_ri:
+        members:
+        - ri_applicant
+        state_code: RI
+      hh_tn:
+        members:
+        - tn_applicant
+        state_code: TN
+      hh_ut:
+        members:
+        - ut_applicant
+        state_code: UT
+      hh_va:
+        members:
+        - va_applicant
+        state_code: VA
+      hh_vt:
+        members:
+        - vt_applicant
+        state_code: VT
+      hh_wa:
+        members:
+        - wa_applicant
+        state_code: WA
+      hh_wi:
+        members:
+        - wi_applicant
+        state_code: WI
+      hh_wv:
+        members:
+        - wv_applicant
+        state_code: WV
+      hh_al:
+        members:
+        - al_applicant
+        state_code: AL
+      hh_co:
+        members:
+        - co_applicant
+        state_code: CO
+      hh_ma:
+        members:
+        - ma_applicant
+        state_code: MA
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07:
+      - 216.66
+      - 750
+      - 1153
+      - 901.67
+      - 317
+      - 632
+      - 483
+      - 375
+      - 1491
+      - 291
+      - 167
+      - 392
+      - 341
+      - 458
+      - 2398.43
+      - 525
+      - 317
+      - 1623
+      - 392
+      - 1124
+      - 434
+      - 441.67
+      - 4796.87
+      - 258
+      - 468
+      - 535.73
+      - 1375
+      - 994
+      - 2705
+      - 275
+      - 0
+      - 0
+      - 0
+- name: Chittenden County uses the higher Vermont family standard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    county: CHITTENDEN_COUNTY_VT
+    medicaid_family_medically_needy_budget_size:
+      2026-07: 2
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 1483
+- name: Virginia group three changes on July first and retains cents in the six-month table.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    va_medicaid_ltss_locality_group:
+      2026-06: GROUP_III
+      2026-07: GROUP_III
+    medicaid_family_medically_needy_budget_size:
+      2026-06: 2
+      2026-07: 2
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-06: 741.53
+      2026-07: 761.03
+- name: Michigan Area VI single-person income level.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    mi_medicaid_ltss_shelter_area:
+      2026-01: AREA_VI
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-01: 408
+- name: Orleans Parish uses the urban schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    county: ORLEANS_PARISH_LA
+    medicaid_family_medically_needy_budget_size:
+      2026-01: 3
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-01: 258
+- name: Wisconsin pregnancy uses three times the poverty guideline for two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    is_pregnant: true
+    medicaid_family_medically_needy_budget_size:
+      2026-07: 2
+  output:
+    medicaid_family_medically_needy_income_limit:
+      2026-07: 5410
+
+- name: North Dakota rounds up the two-person monthly standard on either side of April.
+  period: 2026
+  input:
+    state_code: ND
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-03: 2, 2026-04: 2}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-03: 1_587, 2026-04: 1_623}
+
+- name: Arkansas changes the increment for a family of five in August.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AR
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-07: 5, 2026-08: 5}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-07: 383.33, 2026-08: 391.66}
+
+- name: Kentucky uses the first three plan entries and then the published four-person amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    age: 9
+    medicaid_family_medically_needy_budget_size: {2026-01: 3, 2026-02: 4}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-01: 338, 2026-02: 521}
+
+- name: Utah uses the four-person maintenance standard in R414-304-13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: UT
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-09: 4}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-09: 683}
+
+- name: Rhode Island applies the pregnancy rate to the two-person filing unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 30
+    is_pregnant: true
+    medicaid_family_medically_needy_budget_size: {2026-06: 2}
+  output:
+    # $21,640 times 258 percent divided by twelve.
+    medicaid_family_medically_needy_income_limit: {2026-06: 4652.6}
+
+- name: Louisiana applies the rural two-person standard in Lafayette Parish.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    county: LAFAYETTE_PARISH_LA
+    age: 10
+    medicaid_family_medically_needy_budget_size: {2026-10: 2}
+  output:
+    medicaid_family_medically_needy_income_limit: {2026-10: 167}

@@ -1,0 +1,66 @@
+description: New Hampshire uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: New Hampshire family Medicaid spenddown
+  reference:
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://dhhs.nh.gov/mamar_htm/html/601_table_g_medically_needy_medical_assistance_net_income_limits_and_percentages_of_poverty_guidelines_mam_a.htm
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://dhhs.nh.gov/mam_htm/html/601_table_a_income_limits_mam.htm
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://dhhs.nh.gov/mam_htm/html/625_in_and_out_medical_assistance_mam.htm
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://medicaid.gov/medicaid/spa/downloads/NH-24-0006.pdf#page=26
+months:
+  description: New Hampshire uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: New Hampshire family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: New Hampshire sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: New Hampshire family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 939
+    - 1093
+    - 1246
+    - 1387
+    - 1528
+    - 1705
+    - 1845
+    - 2057
+    - 2175
+    2026-07-01:
+    - 966
+    - 1124
+    - 1281
+    - 1426
+    - 1571
+    - 1753
+    - 1897
+    - 2115
+    - 2236
+    - 2417
+    - 2623
+    - 2792
+resources:
+  description: New Hampshire sets these countable resource limits for one person and two people, followed by the
+    amount per additional person.
+  metadata:
+    unit: currency-USD
+    label: New Hampshire family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2500
+    - 4000
+    - 100
+elected_months:
+  description: New Hampshire allows an applicant to elect this many budget months.
+  metadata:
+    unit: month
+    label: New Hampshire family Medicaid spenddown elected months
+  values:
+    2026-01-01: 6

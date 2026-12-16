@@ -1,0 +1,67 @@
+description: Vermont uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Vermont family Medicaid spenddown
+  reference:
+  - title: Vermont GCR 26-049, unchanged protected income level
+    href: https://humanservices.vermont.gov/sites/ahsnew/files/documents/26-049-F-GCR-MAGI-GMC-FPL-Update.pdf#page=1
+  - title: Vermont state plan VT-22-0002, uniform medically needy standard by area and size
+    href: https://www.medicaid.gov/media/file/vt-22-0002.pdf#page=10
+  - title: Vermont approved plan VT-24-0010, disregard based on the September CPI-U
+    href: https://www.medicaid.gov/medicaid/spa/downloads/VT-24-0010.pdf#page=52
+  - title: Vermont MCA protected income levels and spenddown rules
+    href: https://info.healthconnect.vermont.gov/sites/vhc/files/documents/2026-MCA-PIL-FPL-Disregard-Chart.pdf
+  - title: Vermont MCA protected income levels and spenddown rules
+    href: https://www.law.cornell.edu/regulations/vermont/13-001-Code-Vt-R-13-170-001-X
+months:
+  description: Vermont uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Vermont family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+# GCR 26-049 says the January protected level did not change in April.
+# Use of the April family table for January to March is inferred.
+standard:
+  description: Vermont sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Vermont family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 1375
+    - 1375
+    - 1650
+    - 1866
+    - 2108
+    - 2258
+    - 2525
+    - 2750
+    - 2966
+    - 3175
+    - 3391
+    - 3600
+    - 3816
+    - 4025
+    - 4241
+chittenden:
+  description: Vermont uses these protected income levels in Chittenden County.
+  metadata:
+    unit: currency-USD
+    label: Vermont family Medicaid spenddown chittenden
+  values:
+    2026-01-01:
+    - 1483
+    - 1483
+    - 1758
+    - 1975
+    - 2216
+    - 2366
+    - 2633
+    - 2858
+    - 3075
+    - 3283
+    - 3500
+    - 3716
+    - 3925
+    - 4141
+    - 4350

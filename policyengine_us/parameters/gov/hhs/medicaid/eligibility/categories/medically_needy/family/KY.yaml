@@ -1,0 +1,52 @@
+description: Kentucky uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Kentucky family Medicaid spenddown
+  reference:
+  - title: Kentucky KY-25-0001, 907 KAR 20:020 and Operations Manual
+    href: https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=9
+  - title: Kentucky KY-25-0001, 907 KAR 20:020 and Operations Manual
+    href: https://apps.legislature.ky.gov/law/kar/titles/907/020/020/
+  - title: "Kentucky Operations Manual IVB, MS 2700 and parent scale #page 91-93,106"
+    href: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=91
+months:
+  description: Kentucky uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Kentucky family Medicaid spenddown months
+  values:
+    2026-01-01: 3
+standard:
+  description: Kentucky sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Kentucky family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 235
+    - 291
+    - 338
+    - 521
+    - 611
+    - 692
+    - 775
+    - 858
+    - 941
+    - 1025
+increment:
+  description: Kentucky adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Kentucky family Medicaid spenddown increment
+  values:
+    2026-01-01: 60
+resources:
+  description: Kentucky sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Kentucky family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 4000
+    - 50
