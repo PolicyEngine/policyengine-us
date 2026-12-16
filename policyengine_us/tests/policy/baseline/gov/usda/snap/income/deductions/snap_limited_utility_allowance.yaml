@@ -394,10 +394,13 @@
       - 0
       - 0
 
-- name: California LUA for October 2026 under the FFY 2027 COLA
-  period: 2026-10
+- name: California's limited utility allowance increases on October 1, 2026
+  period: 2026
   input:
     snap_utility_allowance_type: LUA
     snap_utility_region_str: CA
   output:
-    snap_limited_utility_allowance: 176  # ACIN I-40-26, PDF page 3
+    # CDSS ACIN I-40-26, PDF page 3
+    snap_limited_utility_allowance:
+      2026-09: 170
+      2026-10: 176
