@@ -9,7 +9,7 @@ values:
   # basic_health_program_enrolled are false for a person whose coverage got
   # advance payments, and reported Medicaid and CHIP coverage still bars.
   2014-01-01:
-    - is_medicaid_eligible
+    - is_aca_medicaid_mec_eligible
     - is_chip_eligible
     - is_basic_health_program_eligible
 metadata:

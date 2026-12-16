@@ -40,6 +40,8 @@ Enter `medicaid_family_medically_needy_expenses` separately for each applicant a
 
 A qualifying month counts once, even if coverage starts partway through it. Pregnancy spenddown carries through the remaining months of the year under the annual pregnancy assumption. The calculation does not establish carryover from a prior year, determine the exact start day, or infer later changes in pregnancy status. The pre-existing SSI-based spenddown calculation remains an annual proxy.
 
+[CMS minimum essential coverage designations](https://www.medicaid.gov/medicaid/eligibility-policy/minimum-essential-coverage) distinguish coverage with and without a required spenddown. The model keeps Florida medically needy coverage and Texas coverage requiring a spenddown from automatically blocking Marketplace credits. The annual test still counts a qualifying Texas month with no required spenddown as minimum essential coverage.
+
 ## Value per enrollee
 
 Three variables carry the value:

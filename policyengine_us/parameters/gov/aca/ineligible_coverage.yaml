@@ -1,7 +1,7 @@
 description: Coverage and program eligibility sources that prevent ACA Marketplace premium payment.
 values:
   2014-01-01:
-    - is_medicaid_eligible
+    - is_aca_medicaid_mec_eligible
     - is_medicaid_ineligible_due_to_work_requirement
     - is_chip_eligible
     - is_basic_health_program_eligible
@@ -18,3 +18,7 @@ metadata:
       href: https://uscode.house.gov/us/usc/t26/s36B/#c-2
     - title: 26 CFR § 1.36B-2 - Eligibility for premium tax credit
       href: https://www.law.cornell.edu/cfr/text/26/1.36B-2
+    - title: 26 CFR § 1.5000A-2(b)(2)(v) - Medically needy Medicaid coverage
+      href: https://www.law.cornell.edu/cfr/text/26/1.5000A-2#b_2_v
+    - title: "CMS Medicaid Secretary-approved Minimum Essential Coverage #page 1,3,8"
+      href: https://www.medicaid.gov/medicaid/benefits/downloads/state-mec-designations.pdf#page=1
