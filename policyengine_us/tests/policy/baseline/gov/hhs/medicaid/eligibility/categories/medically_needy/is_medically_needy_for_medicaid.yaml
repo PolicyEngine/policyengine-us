@@ -1700,9 +1700,9 @@
 # the household above the children's Medicaid limit. 1 Tex. Admin. Code 366.807(2) and
 # 366.823(b) test household income under the MAGI methodology, so the mother's 70,000 of
 # wages count: with the teenager's 14,400 of benefits, household income is at most 84,400.
-# The teenager's 90,000 of medical expenses exceed that, so the spend-down is met however
-# the benefit is counted. The model budgets the teenager's own income instead,
-# 12 x (1,200 - 20) = 14,160, which the same expenses bring within 12 x 104 = 1,248.
+# The teenager has $90,000 of allowable unpaid bills in March, enough to
+# meet the family spenddown that month. An annual medical expense total
+# alone does not establish when a Texas applicant met the spenddown.
 - name: Case 59, a disabled 18-year-old in Texas spends down as a medically needy child.
   period: 2026
   input:
@@ -1716,7 +1716,7 @@
         is_tax_unit_dependent: true
         meets_ssi_disability_criteria: true
         social_security_survivors: 14_400
-        other_medical_expenses: 90_000
+        medicaid_family_medically_needy_expenses: {2026-03: 90_000}
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -1733,6 +1733,7 @@
     is_in_medicaid_medically_needy_category: [false, true]
     is_medically_needy_for_medicaid: [false, true]
     medicaid_category: [NONE, MEDICALLY_NEEDY]
+    medicaid_medically_needy_coverage_months: [0, 1]
 
 # The same household a year later: at 19 the child is past Texas's medically needy child
 # age, and no other Texas group covers a disabled 19-year-old with this income.
@@ -1850,3 +1851,39 @@
   output:
     is_medically_needy_for_medicaid: false
     medicaid_medically_needy_coverage_months: 0
+
+# Texas Works Handbook A-1359.1. At $36,000 for two, this teenager is
+# over the ordinary Medicaid limit but within the child CHIP limit.
+- name: Texas screens CHIP before granting family spenddown to a child.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income_before_lsr: 36_000
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        medicaid_family_medically_needy_expenses: {2026-03: 4_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    is_medically_needy_for_medicaid: [false, false]
+    is_chip_eligible_child: [false, true]
+
+- name: Texas pregnant applicant with qualifying bills has continuous coverage.
+  period: 2026
+  input:
+    state_code: TX
+    age: 31
+    is_pregnant: true
+    current_pregnancies: 1
+    employment_income_before_lsr: 72_000
+    medicaid_family_medically_needy_expenses: {2026-08: 6_000}
+  output:
+    is_medically_needy_for_medicaid: true
+    medicaid_medically_needy_coverage_months: 5
+    medicaid_enrolled: true

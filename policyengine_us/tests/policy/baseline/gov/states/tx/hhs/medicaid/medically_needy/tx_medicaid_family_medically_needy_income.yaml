@@ -1,0 +1,162 @@
+- name: Case 1, a working sibling counts in household size but only their own budget includes their wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        person_id: 101
+        age: 44
+        is_tax_unit_head: true
+        employment_income_before_lsr: 72_000
+      person2:
+        person_id: 102
+        age: 10
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+      person3:
+        person_id: 103
+        age: 17
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 24_000
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    medicaid_household_size: [3, 3, 3]
+    tx_medicaid_family_medically_needy_income:
+      2026-04: [6_000, 6_000, 8_000]
+
+- name: Case 2, a child claimed by one of two unmarried co-resident parents counts both parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        person_id: 101
+        age: 38
+        is_tax_unit_head: true
+        employment_income_before_lsr: 48_000
+      person2:
+        person_id: 102
+        age: 39
+        is_tax_unit_head: true
+        employment_income_before_lsr: 36_000
+      person3:
+        person_id: 103
+        age: 15
+        parent_1_id: 101
+        parent_2_id: 102
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 600
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    # $600 of annual earnings does not require the child to file.
+    tx_medicaid_family_medically_needy_income:
+      2026-03: [4_000, 3_000, 7_000]
+
+- name: Case 3, an adult pregnant applicant counts the spouse but excludes the earning dependent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 38
+        is_pregnant: true
+        is_tax_unit_head: true
+        employment_income_before_lsr: 48_000
+      person2:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income_before_lsr: 36_000
+      person3:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 24_000
+    tax_units:
+      tax_unit: {members: [person1, person2, person3], filing_status: JOINT}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    medicaid_household_size: [4, 4, 4]
+    tx_medicaid_family_medically_needy_income:
+      2026-04: [7_000, 7_000, 9_000]
+
+- name: Case 4, a pregnant student claimed by a parent stops counting the parent's wages at age 19.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        person_id: 101
+        age: 45
+        is_tax_unit_head: true
+        employment_income_before_lsr: 120_000
+      person2:
+        person_id: 102
+        age: 18
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        is_pregnant: true
+        employment_income_before_lsr: 24_000
+      person3:
+        person_id: 103
+        age: 19
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        is_pregnant: true
+        employment_income_before_lsr: 24_000
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: TX}
+  output:
+    # Both pregnant applicants count all five people for the standard.
+    # A-1359.1 restricts parental income to the applicant under age 19.
+    medicaid_household_size: [5, 5, 5]
+    tx_medicaid_family_medically_needy_income:
+      2026-04: [10_000, 12_000, 2_000]
+
+- name: Case 5, an independently filing pregnant adult living with her parent keeps her own wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        person_id: 101
+        age: 49
+        is_tax_unit_head: true
+        employment_income_before_lsr: 84_000
+      person2:
+        person_id: 102
+        age: 24
+        parent_1_id: 101
+        is_tax_unit_head: true
+        is_pregnant: true
+        employment_income_before_lsr: 12_000
+    tax_units:
+      tax_unit1: {members: [person1], tax_unit_is_filer: true}
+      tax_unit2: {members: [person2], tax_unit_is_filer: true}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+    households:
+      household: {members: [person1, person2], state_code: TX}
+  output:
+    medicaid_household_size: [1, 2]
+    tx_medicaid_family_medically_needy_income:
+      2026-04: [7_000, 1_000]

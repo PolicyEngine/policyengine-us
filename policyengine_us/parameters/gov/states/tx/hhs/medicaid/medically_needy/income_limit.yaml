@@ -1,0 +1,77 @@
+description: Texas sets these monthly standards for family medically needy Medicaid.
+metadata:
+  propagate_metadata_to_children: true
+amount:
+  description: Texas uses this monthly income standard by household size for medically needy Medicaid before the poverty guideline disregard and medical expenses.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Texas medically needy Medicaid monthly income standard
+    breakdown:
+      - range(1, 16)
+    breakdown_label:
+      - Household size
+    reference:
+      - title: Texas Works Handbook C-131.2, TP 32 and TP 56 column
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+      - title: Texas Register, October 18, 2013, 38 TexReg 7330, Figure 1 TAC § 366.823(a)
+        href: https://texashistory.unt.edu/ark:/67531/metapth379969/m2/1/high_res_d/1018is.pdf#page=170
+      - title: "Texas Register, December 27, 2013, 38 TexReg 9468 and 9475, adoption of § 366.823 without changes #page 60,67"
+        href: https://texashistory.unt.edu/ark:/67531/metapth379970/m2/1/high_res_d/1227is.pdf#page=60
+  1:
+    2014-01-01: 104
+  2:
+    2014-01-01: 216
+  3:
+    2014-01-01: 275
+  4:
+    2014-01-01: 308
+  5:
+    2014-01-01: 357
+  6:
+    2014-01-01: 392
+  7:
+    2014-01-01: 440
+  8:
+    2014-01-01: 475
+  9:
+    2014-01-01: 532
+  10:
+    # Both the adopted § 366.823(a) figure and current C-131.2 give 567.
+    2014-01-01: 567
+  11:
+    2014-01-01: 624
+  12:
+    2014-01-01: 659
+  13:
+    2014-01-01: 716
+  14:
+    2014-01-01: 751
+  15:
+    2014-01-01: 808
+additional_person:
+  description: Texas increases the monthly medically needy Medicaid standard by this amount per person beyond the printed table.
+  values:
+    2014-01-01: 57
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Texas medically needy Medicaid additional person standard
+    reference:
+      - title: Texas Register, October 18, 2013, 38 TexReg 7330, Figure 1 TAC § 366.823(a)
+        href: https://texashistory.unt.edu/ark:/67531/metapth379969/m2/1/high_res_d/1018is.pdf#page=170
+      - title: Texas Works Handbook C-131.2, TP 32 and TP 56 additional member
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
+guideline_update_month:
+  description: Texas applies the updated federal poverty guidelines for medically needy Medicaid starting in this calendar month.
+  values:
+    2024-03-01: 3
+  metadata:
+    unit: month
+    period: year
+    label: Texas medically needy Medicaid poverty guideline update month
+    reference:
+      - title: Texas Works Handbook C-1114, prior monthly poverty guidelines and income disregards
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-1110-medical-information
+      - title: Texas Works Handbook C-131.1 and C-131.4, current monthly poverty guidelines and income disregards
+        href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/c-130-medical-programs
