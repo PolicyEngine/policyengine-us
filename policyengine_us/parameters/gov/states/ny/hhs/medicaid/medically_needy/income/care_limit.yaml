@@ -1,0 +1,22 @@
+description: New York deducts work-related dependent care costs up to this monthly amount per dependent by age under the Medicaid Excess Income Program.
+metadata:
+  type: single_amount
+  threshold_unit: year
+  amount_unit: currency-USD
+  period: month
+  label: New York Medicaid excess income monthly care limit per dependent
+  reference:
+    - title: 18 NYCRR § 360-4.6(a)(3)(iv)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
+    - title: New York DOH Medicaid Reference Guide, Income, child or incapacitated adult care cost
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=113
+
+brackets:
+  - threshold:
+      2023-01-01: 0
+    amount:
+      2023-01-01: 200
+  - threshold:
+      2023-01-01: 2
+    amount:
+      2023-01-01: 175

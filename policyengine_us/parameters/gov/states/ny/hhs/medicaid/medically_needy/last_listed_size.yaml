@@ -1,0 +1,11 @@
+description: New York publishes a monthly income level by household size up to this many people before applying a separately rounded increment under the Medicaid Excess Income Program.
+values:
+  2026-01-01: 10
+
+metadata:
+  unit: person
+  period: month
+  label: New York Medicaid excess income largest tabulated household size
+  reference:
+    - title: New York DOH GIS 26 MA/05, Attachment I, federal poverty levels
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1
