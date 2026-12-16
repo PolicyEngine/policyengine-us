@@ -1,0 +1,40 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
+
+
+class co_tanf_is_older_dependent_student(Variable):
+    value_type = bool
+    entity = Person
+    label = "Colorado TANF dependent student at or above the usual child age limit"
+    definition_period = YEAR
+    defined_for = StateCode.CO
+    reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=4",
+        "https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=6",
+    )
+
+    def formula_2018(person, period, parameters):
+        p = parameters(period).gov.states.co.cdhs.tanf
+        age = person("age", period)
+        adult = person("is_adult", period)
+        secondary = person("is_in_secondary_school", period)
+        full_time = person("is_full_time_student", period)
+        older_student = (
+            adult & (age < p.dependent_student_age_limit) & secondary & full_time
+        )
+
+        first_parent, second_parent = co_resident_parent_indices(person, period)
+        resident_parent = (first_parent >= 0) | (second_parent >= 0)
+
+        # With no parent links, use another adult in the assistance unit as
+        # a caretaker proxy for students who are not themselves parents.
+        other_adult = person.spm_unit.any(adult & ~older_student)
+        infer_caretaker = ~has_parent_ids(person, period) & ~person("is_parent", period)
+        has_caretaker = resident_parent | (infer_caretaker & other_adult)
+        finishes_before_19 = person(
+            "co_tanf_expected_to_finish_school_before_19", period
+        )
+        return older_student & has_caretaker & finishes_before_19
