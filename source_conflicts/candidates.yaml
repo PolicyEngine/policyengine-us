@@ -5866,6 +5866,38 @@ candidates:
     the same checklist. The ruling covers VA benefits, general assistance, minors'' earnings and id_aabd; Part B netting
     under plan 1.9 and miscellaneous_income, pfml_benefits, life_insurance_benefits, gi_cash_assistance and capital_gains,
     which stay uncounted, are unchanged and outside it.'
+- id: us-id:salt-phase-down-subtraction
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: When the federal state and local tax limit phases down for high incomes, how much state income tax does an
+    Idaho itemizer remove from federal itemized deductions?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022(j)(2)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
+  - kind: instructions
+    citation: 2025 Idaho individual income tax instructions, Form 40 line 14, PDF page 10 (Form 43 line 34 repeats the
+      test)
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=10
+  readings:
+    statute: Idaho allows itemized deductions as defined in Code section 63 except state or local taxes measured by net
+      income and general sales taxes. Only tax that is inside the federal deduction comes out, so federal Schedule A
+      line 5d is compared with the filer's own limit after the income phase-down.
+    other: Enter line 5a when line 5d is $40,000 or less ($20,000 if married filing separately). Subtract lines 5b and
+      5c from line 5e only above that. The instructions don't mention the phase-down.
+  example: A single filer in 2025 with $700,000 of income has a federal limit of $10,000. With $25,000 of state income
+    tax and $5,000 of real estate tax, the statute removes $5,000 and the instructions remove $25,000, although the
+    federal deduction holds $10,000 of state and local tax in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_salt_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11144
+  state: ruled
+  note: The two readings give the same result when the filer's limit isn't phased down.
 - id: us-id:ui-base-period-wage-ratio
   program: unemployment-insurance
   years:
@@ -13553,6 +13585,36 @@ candidates:
     and the exclusion clause without the social security exception. The statute counts the income of the applicant and
     the applicant's dependents, but the model gives each member of an SPM unit an equal share of its TANF, so a renter
     who shares an SPM unit with a TANF family that is not the renter's dependent counts part of that family's TANF.
+- id: us-nd:marriage-penalty-credit-worksheet-screens
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the marriage penalty credit equal the statute's difference in tax whenever that is positive, or only
+    when joint taxable income and the lesser-earning spouse's qualified income exceed the worksheet's two amounts?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-38-01.28(1) and (2)
+    url: https://ndlegis.gov/cencode/t57c38.pdf#page=19
+  - kind: worksheet
+    citation: 2025 individual income tax booklet, Marriage Penalty Credit Worksheet, lines 2 and 5, PDF p. 16
+    url: https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=16
+  readings:
+    statute: The credit is the tax on joint taxable income at joint rates minus the tax at single rates on the two
+      amounts the section defines, up to the adjusted maximum. The section sets no minimum income.
+    other: A couple does not qualify unless joint taxable income is more than $81,036 and the smaller qualified income
+      is more than $47,550 in 2025.
+  example: In 2025, spouses with wages of $56,000 and $56,535 have joint taxable income of $81,035. They receive $1.17
+    under the statute and $0 under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/income/credits/nd_mpc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12573
+  state: ruled
+  note: PE-US floors the difference in tax at zero and applies neither worksheet amount, following CONTRIBUTING.md's
+    statute-first rule. Only the 2025 worksheet was read for this item.
 - id: us-nd:stillborn-subtraction-dependency-condition
   program: income-tax
   years:
