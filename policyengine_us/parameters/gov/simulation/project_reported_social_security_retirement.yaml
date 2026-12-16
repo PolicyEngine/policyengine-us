@@ -9,11 +9,11 @@ description: PolicyEngine projects each covered reported Social Security retirem
 # data-year amount or age without a data year; a record with a positive
 # data-year amount and no positive public amount for the year, which nothing
 # would pay; and birth_year or any calendar-year or date input the Social
-# Security levers read, stored anywhere in the simulation. Change it only on
-# January 1: a change on another day raises for every calculation in that
-# year that reads the switch, since core answers a month from its calendar
-# year. Keep this false by default: in years without reweighting to
-# population totals by age and sex, projected records would grow by statute
+# Security levers read, stored anywhere in the simulation. A change dated
+# after January 1 applies from the next January 1, because annual formulas
+# read the switch on the first day of their year. Keep this false by default.
+# In years without reweighting to population totals by age and sex,
+# projected records would grow by statute
 # while the population and the other components keep per-capita growth.
 # Without that reweighting, projected retired-worker benefits from 2024
 # would grow about 9 percent less than CBO's total Social Security benefits

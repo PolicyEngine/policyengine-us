@@ -47,7 +47,6 @@ import warnings
 from contextlib import ExitStack, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass
-from datetime import date, timedelta
 from enum import Enum
 from functools import lru_cache, wraps
 from pathlib import Path
@@ -824,20 +823,10 @@ class Backend:
         # gate's own imports are supplied here, since only its definitions
         # run.
         gate = {
-            "operator": operator,
-            "date": date,
-            "timedelta": timedelta,
             "ParameterNotFoundError": ParameterNotFoundError,
-            "DAY": periods.DAY,
-            "ETERNITY": periods.ETERNITY,
-            "MONTH": periods.MONTH,
-            "YEAR": periods.YEAR,
-            "Instant": periods.Instant,
-            "Period": Period,
             "to_period": as_period,
-            "_untraced": core_simulation._untraced,
         }
-        exec(compiled_hooks(ROOT / "tools/social_security/stage1_gate.py"), gate)
+        exec(compiled_definitions(ROOT / "tools/social_security/stage1_gate.py"), gate)
         hook_module = module(
             "_social_security_state_hooks",
             json=json,
@@ -852,11 +841,10 @@ class Backend:
             get_stored_input=namespace["get_stored_input"],
             to_period=as_period,
             NpEncoder=core_simulation.NpEncoder,
-            STAGE1_WATCHED=gate["WATCHED"],
-            STAGE1_SWITCH_READERS=gate["SWITCH_READERS"],
-            plain_period=gate["plain_period"],
-            projection_on_at_start=gate["projection_on_at_start"],
-            switch_change_after_january_1=gate["switch_change_after_january_1"],
+            MONTH=periods.MONTH,
+            _untraced=core_simulation._untraced,
+            WATCHED=gate["WATCHED"],
+            projection_on=gate["projection_on"],
             switch_ever_on=gate["switch_ever_on"],
         )
         self.stack.enter_context(

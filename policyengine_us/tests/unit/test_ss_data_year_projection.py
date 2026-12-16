@@ -95,152 +95,22 @@ def test_the_switch_is_not_read_where_no_date_can_hold_the_period():
     assert projection_on(lambda period: tree, "day:9999-12-31:2")
 
 
-def test_a_switch_change_counts_off_january_1_where_the_value_changes():
-    """In every calendar year a request covers, a date other than January 1
-    that changes the switch's value; a date that keeps it is no change, and
-    a tree without the switch has none."""
-    from types import SimpleNamespace
-
-    from policyengine_core.parameters import Parameter
-
-    from policyengine_us.tools.social_security.stage1_gate import (
-        switch_change_after_january_1 as change,
-    )
-
-    def simulation(*dates, node=True):
-        # A core parameter, read with core's own lookup.
-        switch = Parameter("switch", dict(dates))
-        held = SimpleNamespace(project_reported_social_security_retirement=switch)
-        tree = SimpleNamespace(
-            gov=SimpleNamespace(simulation=held if node else SimpleNamespace())
-        )
-        return SimpleNamespace(tax_benefit_system=SimpleNamespace(parameters=tree))
-
-    off = ("0000-01-01", False)
-    july = simulation(off, ("2029-07-01", True), ("2101-01-01", False))
-    for period in (
-        2029,
-        "2029-07",
-        "2029-01",
-        "year:2028:2",
-        "year:2029:2",
-        "month:2028-12:2",
-    ):
-        assert change(july, period) == "2029-07-01", period
-    for period in (2028, 2030, "2028-12", 10_000, 0):
-        assert change(july, period) is None, period
-    july_off = simulation(off, ("2024-01-01", True), ("2029-07-01", False))
-    assert change(july_off, 2029) == "2029-07-01"
-    january = simulation(off, ("2029-01-01", True), ("2101-01-01", False))
-    assert change(january, "year:2028:3") is None
-    kept = simulation(
-        off, ("2029-01-01", True), ("2029-07-01", True), ("2101-01-01", False)
-    )
-    assert change(kept, 2029) is None
-    assert change(simulation(off, ("2029-07-01", False)), 2029) is None
-    late = simulation(off, ("9999-07-01", True))
-    assert change(late, "day:9999-12-31:2") == "9999-07-01"
-    assert change(late, "year:9999:2") == "9999-07-01"
-    assert change(simulation(node=False), 2029) is None
-    bare = SimpleNamespace(
-        tax_benefit_system=SimpleNamespace(parameters=SimpleNamespace(gov=None))
-    )
-    assert change(bare, 2029) is None
-
-
-def test_a_switch_change_counts_only_in_years_a_period_reaches():
-    """A period of a unit core does not define, or of a size other than a
-    whole number from one, reaches no calendar year the scan can bound, so a
-    change in any year is none for it, whatever core's last day for it. A
-    period too long to end by 9999 is scanned through 9999 without core's
-    last-day arithmetic, which counts months one at a time. The scan
-    computes only a plain copy's dates: a whole float size counts as its
-    whole number, and a size's own arithmetic, or a period's own last day,
-    never runs."""
-    from types import SimpleNamespace
-
-    from policyengine_core.parameters import Parameter
-    from policyengine_core.periods import Instant, Period
-
-    from policyengine_us.tools.social_security.stage1_gate import (
-        switch_change_after_january_1 as change,
-    )
-
-    class LastDayRead(RuntimeError):
-        pass
-
-    class Unended(Period):
-        """A period whose last day the scan must not compute."""
-
-        @property
-        def stop(self):
-            raise LastDayRead(f"the scan computed the last day of {tuple(self)}")
-
-    class Tripwire:
-        def __gt__(self, other):
-            raise LastDayRead("the scan ran a size's own addition")
-
-    class Size(int):
-        """A whole number whose own addition the scan must not run."""
-
-        def __radd__(self, other):
-            return Tripwire()
-
-    switch = Parameter(
-        "switch",
-        {"0000-01-01": False, "2029-07-01": True, "5000-07-01": False},
-    )
-    held = SimpleNamespace(project_reported_social_security_retirement=switch)
-    simulation = SimpleNamespace(
-        tax_benefit_system=SimpleNamespace(
-            parameters=SimpleNamespace(gov=SimpleNamespace(simulation=held))
-        )
-    )
-    unbounded = {
-        "a week": ("week", (2028, 1, 1), 1),
-        "a quarter": ("quarter", (2028, 1, 1), 1),
-        "no months": ("month", (2029, 8, 1), 0),
-        "no days": ("day", (2029, 8, 1), 0),
-        "no years": ("year", (2029, 1, 1), 0),
-        "minus one month": ("month", (2028, 1, 1), -1),
-        "an infinite number of months": ("month", (2030, 1, 1), float("inf")),
-        "a month and a half": ("month", (2030, 1, 1), 1.5),
-        "a size that is not a number": ("year", (2030, 1, 1), "1"),
-        "a unit that is not a string": (1, (2030, 1, 1), 1),
-    }
-    for case, (unit, start, size) in unbounded.items():
-        assert change(simulation, Unended((unit, Instant(start), size))) is None, case
-    for unit in ("year", "month", "day"):
-        long = Unended((unit, Instant((2030, 1, 1)), 10**15))
-        assert change(simulation, long) == "5000-07-01", unit
-    assert change(simulation, "month:2029-08:1") == "2029-07-01"
-    two_days = Unended(("day", Instant((2028, 12, 31)), 2.0))
-    assert change(simulation, two_days) == "2029-07-01"
-    two_months = Period(("month", Instant((2029, 1, 1)), Size(2)))
-    assert change(simulation, two_months) == "2029-07-01"
-
-
-def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
-    """Outside the gate and the hook, only variables in ``SWITCH_READERS``
-    read the switch (through a gate function under any name it is imported
-    as, or by attribute, name or path), so the hook checks every formula
-    that reads it for a change off January 1. In the gate, only its four
-    functions read it; in the hook, only the two steps that the wrapped
-    ``calculate`` and the wrapper of ``calculate_divide`` and
-    ``calculate_add`` share, and its read of the switch at a period's start;
-    the projection names it in a module constant its messages use."""
+def test_every_variable_that_reads_the_switch_is_watched():
+    """Outside the gate and the hook, only the variables in ``WATCHED`` and the
+    retirement PIA-ratio factor read the switch (through a gate function under
+    any name it is imported as, or by attribute, name or path), so the hook
+    checks the contract before every other formula that reads it. The factor
+    asks for a watched variable when the switch is on. In the gate, only its
+    two switch functions read it; in the hook, only the wrapped
+    ``calculate``; the projection names it in a module constant its messages
+    use."""
     import ast
 
-    from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS
+    from policyengine_us.tools.social_security.stage1_gate import WATCHED
 
     package = PARAMETERS.parent
     name = "project_reported_social_security_retirement"
-    gate = (
-        "projection_on",
-        "projection_on_at_start",
-        "switch_change_after_january_1",
-        "switch_ever_on",
-    )
+    gate = ("projection_on", "switch_ever_on")
     named = (name, f"gov.simulation.{name}")
     variables, modules = set(), {}
 
@@ -288,14 +158,10 @@ def test_every_variable_that_reads_the_switch_is_checked_for_a_change():
             variables.add(path.stem)
         else:
             modules[relative.as_posix()] = functions
-    assert variables == SWITCH_READERS
+    assert variables == WATCHED | {"social_security_retirement_pia_ratio_factor"}
     assert modules == {
         "tools/social_security/stage1_gate.py": set(gate),
-        "tools/social_security_inputs.py": {
-            "_check_or_pass",
-            "_examined",
-            "_on_at_start",
-        },
+        "tools/social_security_inputs.py": {"calculate"},
         "tools/social_security/data_year_projection.py": {"<module>"},
     }
 

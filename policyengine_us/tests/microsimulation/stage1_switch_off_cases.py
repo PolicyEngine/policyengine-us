@@ -14,7 +14,7 @@ whose first day no date can hold, seven requests through
 ``calculate_divide`` and ``calculate_add``, which can turn the period asked
 for into calendar years (a calendar month, a month from its fifteenth day,
 two calendar years, a year from July, two months divided, and no years and
-minus one year added), and eight calls the hooks pass to core as asked (an
+minus one year added), and eight calls to Core (an
 add by a keyword core does not take, each option method given ``self`` by
 keyword, an add given its period twice, a period of a unit core does not
 define through each option method and ``calculate``, and ``calculate`` of a
@@ -78,7 +78,7 @@ def _week():
     return Period(("week", Instant((SCORING_YEAR, 1, 1)), 1))
 
 
-# Calls the hooks pass to core as asked, each ``call(simulation, name)``.
+# Core calls, each ``call(simulation, name)``.
 CALLS = {
     "calculate_add name=": lambda simulation, name: simulation.calculate_add(
         name=name, period=SCORING_YEAR

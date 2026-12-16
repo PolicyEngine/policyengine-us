@@ -1,4 +1,4 @@
-"""With the data-year projection's switch off, none of its code runs.
+"""With the switch off, only stored data-year inputs need a Stage 1 check.
 
 A tripwire over the switch-off cases in stage1_switch_off_cases.py: every
 code object in tools/social_security/data_year_projection.py, and the

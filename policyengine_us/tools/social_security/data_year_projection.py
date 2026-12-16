@@ -64,12 +64,12 @@ request, absent and levers rows), and at the start of ``projection_basis``
   In 2000 the projection values the December 1999 COLA at the 2.4 percent
   first paid, where the COLA lever reads the corrected 2.5 percent, and the
   indexing series the projection reads (third-quarter CPI-W and NAWI,
-  extended through 2100) end in 2100. ``calculate_divide`` and
-  ``calculate_add`` can turn the period asked for into calendar years
-  before ``calculate`` sees it, so for them the row reads the period as
-  asked: a divide of one calendar month from its first day or one calendar
-  year from January 1, or an add of one or more whole calendar months from
-  a month's first day or whole calendar years from January 1.
+  extended through 2100) end in 2100. The hook checks each year Core
+  calculates for ``calculate_divide`` and ``calculate_add``. Core divides a
+  calendar year's amount by twelve for a month and can refuse to cache
+  a month starting mid-month. Adding the year from July 2029 through June
+  2030 pays calendar 2029. Adding zero or minus one year gives zero
+  without calculating any year.
 - Loaders: a dataset loaded through ``Microsimulation(dataset=...)`` (a
   single-year file extended by the engine, a ``USMultiYearDataset``, or an
   annual family loaded as one), or a household situation. Both route each
@@ -145,27 +145,21 @@ public amount that is zero in t counts as none: a reform that sets the
 national Social Security total to zero from t ages a dataset's stored public
 amounts to zero there.
 
-The switch itself is a parameter, not an input, and the hook on
-``calculate`` checks it before the contract runs: as any variable whose
-formula reads it is calculated (``stage1_gate.SWITCH_READERS``), a switch
-that changes value on a day other than January 1, in a calendar year that
-calculation covers, raises ``Stage1InputError``, whichever way it changes and
-whatever its value at the request's start. Core answers a month from its
-calendar year, whose formulas read the switch on January 1. A date that
-sets the value already in effect is not a change. ``calculate_divide`` and
-``calculate_add`` are checked the same way, on the period as asked and so
-over every calendar year it touches, before core turns it into calendar
-years.
+The hook on ``_calculate`` reads the switch on the first day of the
+requested period, except for a month, which Core answers from its calendar
+year. For a month the hook reads the switch on January 1 of that year.
+A change dated after January 1 applies from the next January 1, because
+annual formulas read the switch on the first day of their year. The
+PIA-ratio factor reads the switch too. When it is on, the factor requests
+``social_security_retirement_projected_from_data_year``, which the hook checks.
 
 t is each year the run calculates the retirement amount for, not only the
 year requested.
 
-With the switch off, a run is main's run. A request whose first day no date
-can hold, such as the year 10000, reads the switch as off without reading
-it, as main reads no parameter there. A switch that changes value on a day
-other than January 1, in a year a run calculates, is not off for that year:
-the hook refuses the calculation. Only where a data-year input is
-stored does ``check_switch_off_inputs`` run: it checks those inputs' keys and
+With the switch off, Core handles the request unchanged. A request whose
+first day no date can hold, such as the year 10000, reads the switch as
+off. Only where a data-year input is stored does the retirement base run
+``check_switch_off_inputs``. It checks those inputs' keys and
 arrays and refuses a data-year amount or age without a data year, a record
 with a positive data-year amount and no positive public amount for t (one
 stored and aged to zero counts as none), which nothing would pay, and any
@@ -432,16 +426,6 @@ class Stage1InputError(ValueError):
     """An input shape the data-year projection's contract does not accept."""
 
 
-def refuse_switch_change(day):
-    """The hook's check of the switch: it changes value only on January 1."""
-    raise Stage1InputError(
-        f"Stage 1 accepts {SWITCH} changing value only on January 1, since "
-        "core answers a month from its calendar year, whose formulas read the "
-        f"switch on January 1; it changes value on {day}, in a year this run "
-        "calculates. Date the change January 1."
-    )
-
-
 def _refuse(accepted, differs, *, switch_on=True, policy=False):
     remedy = "turn the switch off" if switch_on else "remove the data-year inputs"
     shape = "Set the policy that way" if policy else "Store the inputs in that shape"
@@ -468,7 +452,7 @@ def _calendar_year(key):
     """Whether ``key`` is a calendar year (twelve months from January
     included, which core stores under the calendar year's key)."""
     key = to_period(key)
-    return key.unit == YEAR and key == to_period(key.start.year)
+    return key.unit == YEAR and key == key.this_year
 
 
 def _input_periods(simulation, name):
@@ -479,9 +463,10 @@ def _input_periods(simulation, name):
 
 
 def _input_years(simulation, name):
-    """The calendar years this branch reads an input of ``name`` for."""
+    """The calendar years this branch reads an input of ``name`` for, as
+    plain whole numbers."""
     return {
-        known.start.year
+        int(known.start.year)
         for known in _input_periods(simulation, name)
         if _calendar_year(known)
     }
@@ -529,34 +514,6 @@ def _check_request(period):
             "corrected 2.5 percent, and the indexing series it reads end in "
             f"{LAST_SCORING_YEAR}",
             f"the request is for {period.start.year}",
-        )
-
-
-def check_option_request(period, *, divide):
-    """The request row for ``calculate_divide`` (``divide``) and
-    ``calculate_add``, on the period as asked, before core can turn it into
-    calendar years. A divide is of one calendar month from its first day or
-    one calendar year from January 1; an add is of one or more whole
-    calendar months from a month's first day, or one or more whole calendar
-    years from January 1. Core then calculates each calendar year they fall
-    in, which the request row judges as usual, or raises its own error for a
-    shape it does not divide or sum, as on main. A size that is not a whole
-    number, such as a year and a half, is none of these."""
-    period = to_period(period)
-    start = period.start
-    months = period.unit == MONTH and start.day == 1
-    years = period.unit == YEAR and start.month == 1 and start.day == 1
-    sized = type(period.size) is int and (
-        period.size == 1 if divide else period.size >= 1
-    )
-    if not ((months or years) and sized):
-        _refuse(
-            "a calculate_divide request for one whole calendar month from its "
-            "first day or one whole calendar year from January 1, or a "
-            "calculate_add request for one or more whole calendar months from "
-            "a month's first day or whole calendar years from January 1",
-            f"the request is a {'calculate_divide' if divide else 'calculate_add'} "
-            f"for {period}",
         )
 
 
@@ -1026,7 +983,8 @@ def project_reported_retirement(person, period, parameters):
     modeled = basis["modeled"]
     if not np.any(modeled):
         return projected, data_year_pia
-    t = period.start.year
+    # The PIA functions take a plain int year only.
+    t = int(period.start.year)
     index = np.flatnonzero(modeled)
     d = basis["data_year"][index]
     e_then = basis["eligibility_then"][index]

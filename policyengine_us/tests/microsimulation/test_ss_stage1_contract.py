@@ -14,7 +14,8 @@ case made.
 import collections
 import gc
 import re
-from contextlib import contextmanager
+from enum import Enum
+from functools import cache
 
 import numpy as np
 import pandas as pd
@@ -29,7 +30,7 @@ from policyengine_us.tools.social_security.data_year_projection import (
     CALENDAR_INPUTS,
     Stage1InputError,
 )
-from policyengine_us.tools.social_security.stage1_gate import SWITCH_READERS, WATCHED
+from policyengine_us.tools.social_security.stage1_gate import WATCHED
 
 PREFIX = "social_security_retirement"
 DATA_YEAR = f"{PREFIX}_data_year"
@@ -42,34 +43,14 @@ GROUP_ENTITIES = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
 AGES = [62, 70, 85]
 
 
-def switch_on():
-    from policyengine_core.reforms import Reform
-
-    return Reform.from_dict(
-        {
-            "gov.simulation.project_reported_social_security_retirement": {
-                "2024-01-01.2100-12-31": True
-            }
-        },
-        country_id="us",
-    )
-
-
 @pytest.fixture(scope="module")
 def switched_system():
-    from policyengine_us.system import CountryTaxBenefitSystem, system
-
-    if system.can_derive_reform_systems():
-        return system.derive_reform_system(switch_on())
-    return CountryTaxBenefitSystem(reform=switch_on())
+    return shared_system("2024-01-01.2100-12-31")
 
 
 @pytest.fixture(scope="module", autouse=True)
-def frozen_systems(switched_system, wide_system, dated_systems):
-    """Freeze what the module keeps, its systems and the base system, and
-    run the collector only where a case collects and after each case. A
-    collection then walks only the objects a case made, not every parameter
-    of every system, which took most of each case's time."""
+def frozen_systems():
+    """Freeze the base system here and each shared system as it is built."""
     enabled = gc.isenabled()
     gc.collect()
     gc.freeze()
@@ -519,7 +500,7 @@ def test_policyengine_py_set_input_route_is_refused(switched_system):
 # for 2001 and in 2024 for 2100, its age held fixed.
 @pytest.fixture(scope="module")
 def wide_system():
-    return dated_switch("2000-01-01.2101-12-31")
+    return shared_system("2000-01-01.2101-12-31")
 
 
 @pytest.mark.parametrize("year", [2000, 2001, 2100, 2101])
@@ -537,15 +518,17 @@ def test_the_switch_accepts_scoring_years_from_2001_through_2100(wide_system, ye
         assert np.all(np.isfinite(paid)) and np.all(paid > 0)
 
 
-# The switch changes value only on January 1. Core answers a month from its
-# calendar year, whose formulas read the switch on January 1, so a switch
-# that changes on another day raises for every calculation in that year of a
-# variable whose formula reads it.
-MID_YEAR = {
-    "turns on July 1": "2029-07-01.2100-12-31",
-    "turns off July 1": "2024-01-01.2029-06-30",
-}
 JANUARY = "2029-01-01.2100-12-31"
+JULY = "2029-07-01.2100-12-31"
+# Reform interval, calendar years with the switch on, and its July 1
+# value for a rolling year beginning that day.
+SWITCH_DATES = {
+    "turns on January 1": (JANUARY, {2029, 2030}, True),
+    "turns on July 1": (JULY, {2030}, True),
+    "turns off July 1": ("2024-01-01.2029-06-30", {2029}, False),
+    "2029-07": (JULY, {2030}, True),
+    "on in 1990 only": ("1990-01-01.1990-12-31", set(), False),
+}
 # A covered record in both forms: its data-year amount and the public amount
 # for 2029 that the reported route pays.
 BOTH_FORMS_2029 = record(social_security_retirement_reported={2029: 26_390.27})
@@ -568,30 +551,40 @@ def dated_switch(*periods, off=()):
     return CountryTaxBenefitSystem(reform=reform)
 
 
+def shared_system(interval, *, compact=False):
+    """Build only the systems a selection uses, before freezing their trees."""
+    system = dated_switch(interval)
+    if compact:
+        switch = (
+            system.parameters.gov.simulation.project_reported_social_security_retirement
+        )
+        switch.update(start="2029-07", value=True)
+        assert switch.values_list[0].instant_str == "2029-07"
+    gc.collect()
+    gc.freeze()
+    return system
+
+
 @pytest.fixture(scope="module")
-def dated_systems():
-    systems = {change: dated_switch(period) for change, period in MID_YEAR.items()}
-    systems["turns on January 1"] = dated_switch(JANUARY)
-    systems["on in 1990 only"] = dated_switch("1990-01-01.1990-12-31")
-    return systems
+def dated_system():
+    @cache
+    def get(change):
+        return shared_system(SWITCH_DATES[change][0], compact=change == "2029-07")
+
+    return get
 
 
-# The trees a call with the switch off at its start meets: the switch off
-# on every date, where the hooks read nothing of the call, and on in 1990
-# only, off at the start of every request the tests make and changing value
-# only on January 1, where the hooks read the name and period and pass the
-# call on.
 TREES = ("off on every date", "on in 1990 only")
 
 
-def tree(dated_systems, name):
+def tree(dated_system, name):
     from policyengine_us.system import system as main
 
-    return main if name == "off on every date" else dated_systems[name]
+    return main if name == "off on every date" else dated_system(name)
 
 
 # Each way a run reaches the retirement amount for 2029: every one passes
-# through the hook on calculate.
+# through the hook on _calculate.
 ENTRY_POINTS = {
     "the year": lambda simulation: simulation.calculate(PREFIX, 2029),
     "July": lambda simulation: simulation.calculate(PREFIX, "2029-07"),
@@ -631,33 +624,13 @@ def test_each_entry_point_reaches_the_contract_with_the_switch_constant(
         run(switched_system, [record()], ENTRY_POINTS[entry], store(claim_age))
 
 
-@pytest.mark.parametrize("entry", ENTRY_POINTS)
-@pytest.mark.parametrize("change", MID_YEAR)
-def test_a_switch_that_changes_after_january_1_raises(dated_systems, change, entry):
-    with pytest.raises(Stage1InputError, match="only on January 1"):
-        run(dated_systems[change], [BOTH_FORMS_2029], ENTRY_POINTS[entry])
-
-
-def test_a_request_for_several_years_raises_where_the_switch_changes_in_one(
-    dated_systems,
-):
-    """The switch is off in 2028, the request's first year, and turns on on
-    July 1, 2029, a year the request also covers."""
-    with pytest.raises(Stage1InputError, match="only on January 1"):
-        run(
-            dated_systems["turns on July 1"],
-            [BOTH_FORMS_2029],
-            lambda simulation: simulation.calculate(PREFIX, "year:2028:2"),
-        )
-
-
 def test_a_calculation_that_reads_no_switch_runs_where_the_switch_changes(
-    dated_systems,
+    dated_system,
 ):
     """Only a variable whose formula reads the switch is checked: an input
     is answered as stored."""
     age = run(
-        dated_systems["turns on July 1"],
+        dated_system("turns on July 1"),
         [BOTH_FORMS_2029],
         lambda simulation: simulation.calculate("age", 2029),
     )
@@ -683,13 +656,11 @@ def test_a_calculation_that_reads_no_switch_runs_where_the_switch_changes(
     ],
 )
 def test_a_switch_that_changes_only_on_january_1_projects_a_divided_month(
-    dated_systems, periods, off
+    dated_system, periods, off
 ):
-    """Each case keeps the switch on for all of 2029 as core reads it; the
-    second kills a scan that counts a date without a change, the third one
-    that reads a date's entries in an order core does not."""
+    """Each case keeps the switch on for all of 2029 as Core reads it."""
     system = (
-        dated_systems["turns on January 1"]
+        dated_system("turns on January 1")
         if (periods, off) == ((JANUARY,), ())
         else dated_switch(*periods, off=off)
     )
@@ -706,23 +677,6 @@ def test_a_switch_that_changes_only_on_january_1_projects_a_divided_month(
     assert list(july) == pytest.approx([EXPECTED_2029 / 12], abs=0.01)
 
 
-def test_a_direct_request_of_a_switch_reader_raises_where_the_switch_changes(
-    dated_systems,
-):
-    """The retirement PIA-ratio factor reads the switch too, and with the
-    switch off on January 1 its formula calls no watched name."""
-    with pytest.raises(Stage1InputError, match="only on January 1"):
-        run(
-            dated_systems["turns on July 1"],
-            [BOTH_FORMS_2029],
-            lambda simulation: simulation.calculate(
-                "social_security_retirement_pia_ratio_factor", 2029
-            ),
-        )
-
-
-# Requests that calculate_divide and calculate_add can turn into the
-# calendar year 2029 before the hook on calculate sees them.
 UNALIGNED = {
     "a month from its fifteenth day, divided": (
         lambda simulation: simulation.calculate_divide(PREFIX, "month:2029-07-15:1")
@@ -745,32 +699,20 @@ PUBLIC_2029 = {"age": {2029: 70}, f"{PREFIX}_reported": {2029: 26_390.27}}
 
 
 @pytest.mark.parametrize("entry", UNALIGNED)
-def test_a_divide_or_add_of_another_period_raises(switched_system, entry):
-    """Core would answer each from the calendar year 2029, which the hook on
-    calculate accepts."""
-    with pytest.raises(Stage1InputError, match="whole calendar months"):
-        run(switched_system, [record()], UNALIGNED[entry])
-
-
-def test_an_add_from_july_raises_where_the_switch_changes_in_the_next_year():
-    """On from January 1, 2029 through June 30, 2030: the year from July 2029
-    touches that change, where the calendar year 2029, which core would sum
-    alone, does not."""
-    system = dated_switch("2029-01-01.2030-06-30")
-    with pytest.raises(Stage1InputError, match="only on January 1"):
-        run(system, [record()], UNALIGNED["a year from July, added"])
-    year = run(
-        system, [record()], lambda simulation: simulation.calculate(PREFIX, 2029)
-    )
-    assert list(year) == pytest.approx([EXPECTED_2029], abs=0.01)
+def test_options_use_the_calendar_year(switched_system, entry):
+    if "divided" in entry:
+        with pytest.raises(ValueError, match="anchored mid-month") as error:
+            run(switched_system, [record()], UNALIGNED[entry])
+        assert not isinstance(error.value, Stage1InputError)
+    else:
+        paid = run(switched_system, [record()], UNALIGNED[entry])
+        assert list(paid) == pytest.approx([EXPECTED_2029], abs=0.01)
 
 
 def test_a_calendar_month_divided_and_calendar_years_added_match_calculate(
     switched_system,
 ):
-    """Also by keyword with a Period. Twelve calendar months added pass the
-    request row too; core refuses a monthly sum of a yearly variable itself,
-    as with the switch off."""
+    """Core refuses a monthly sum of a yearly variable with either setting."""
     from policyengine_us.system import system as main
 
     def requests(simulation):
@@ -842,167 +784,22 @@ OTHER_SIZES = {
 
 
 @pytest.mark.parametrize("entry", OTHER_SIZES)
-def test_a_divide_or_add_of_another_size_raises(switched_system, entry):
-    """Core would refuse the divide with its own error, sum the adds of no
-    years or minus one year to zero, and refuse a year and a half with its
-    own error."""
-    with pytest.raises(Stage1InputError, match="whole calendar months"):
-        run(switched_system, [record()], OTHER_SIZES[entry])
+def test_options_use_core_arithmetic(switched_system, entry):
+    errors = {"two months divided": ValueError, "a year and a half added": TypeError}
+    if entry in errors:
+        with pytest.raises(errors[entry]) as error:
+            run(switched_system, [record()], OTHER_SIZES[entry])
+        assert not isinstance(error.value, Stage1InputError)
+    else:
+        assert run(switched_system, [record()], OTHER_SIZES[entry]) == 0
 
 
-def week():
-    """A period of a unit core does not define."""
-    from policyengine_core.periods import Instant, Period
-
-    return Period(("week", Instant((2029, 1, 1)), 1))
-
-
-class UnhashableName(str):
-    """A string name that cannot be hashed: core binds a call before it
-    looks the name up."""
-
-    __hash__ = None
-
-
-class OnceUncomparable(str):
-    """A string name whose first comparison fails: core compares it once as
-    it looks it up, and fails."""
-
-    __hash__ = str.__hash__
-
-    def __eq__(self, other):
-        if not getattr(self, "compared", False):
-            self.compared = True
-            raise TypeError("the name's first comparison")
-        return str.__eq__(self, other)
-
-
-class AdditionRead(RuntimeError):
-    pass
-
-
-class Tripwire:
-    def __gt__(self, other):
-        raise AdditionRead("a size's own addition ran")
-
-
-class TripSize(int):
-    """A whole number whose own addition, which core's last-day arithmetic
-    runs, gives a value that cannot be compared."""
-
-    def __radd__(self, other):
-        return Tripwire()
-
-
-def two_months_by_trip_size():
-    return Period(("month", Instant((2029, 1, 1)), TripSize(2)))
-
-
-# Calls the hooks pass to core, each as ``(method, call)``, where
-# ``call(function, simulation)`` makes the call through ``function``: a
-# keyword core does not take, the unbound method given ``self`` by keyword,
-# a period given twice, an argument too many, a period of a unit core does
-# not define, requests of other sizes, a name whose first comparison fails
-# and a size whose own addition fails.
-AS_CORE = {
-    "an add by a keyword core does not take": (
-        "calculate_add",
-        lambda function, simulation: function(simulation, name=PREFIX, period=2029),
-    ),
-    "a divide by a keyword core does not take": (
-        "calculate_divide",
-        lambda function, simulation: function(
-            simulation, name=PREFIX, period="2029-07"
-        ),
-    ),
-    "an add given self by keyword": (
-        "calculate_add",
-        lambda function, simulation: function(
-            self=simulation, variable_name=PREFIX, period=2029
-        ),
-    ),
-    "a divide given self by keyword": (
-        "calculate_divide",
-        lambda function, simulation: function(
-            self=simulation, variable_name=PREFIX, period="2029-07"
-        ),
-    ),
-    "an add given its period twice": (
-        "calculate_add",
-        lambda function, simulation: function(simulation, PREFIX, 2029, period=2030),
-    ),
-    "a divide given an argument too many": (
-        "calculate_divide",
-        lambda function, simulation: function(
-            simulation, PREFIX, "2029-07", False, None
-        ),
-    ),
-    "a week added": (
-        "calculate_add",
-        lambda function, simulation: function(simulation, PREFIX, week()),
-    ),
-    "a week divided": (
-        "calculate_divide",
-        lambda function, simulation: function(simulation, PREFIX, week()),
-    ),
-    "a week calculated": (
-        "_calculate",
-        lambda function, simulation: function(simulation, PREFIX, week()),
-    ),
-    "an add by an unhashable name and a keyword core does not take": (
-        "calculate_add",
-        lambda function, simulation: function(
-            simulation, UnhashableName(PREFIX), 2029, extra=1
-        ),
-    ),
-    "a divide by an unhashable name and a keyword core does not take": (
-        "calculate_divide",
-        lambda function, simulation: function(
-            simulation, UnhashableName(PREFIX), "2029-07", extra=1
-        ),
-    ),
-    "an add of no years by a name whose first comparison fails": (
-        "calculate_add",
-        lambda function, simulation: function(
-            simulation, OnceUncomparable(PREFIX), "year:2029:0"
-        ),
-    ),
-    "a divide of two months by a size whose own addition fails": (
-        "calculate_divide",
-        lambda function, simulation: function(
-            simulation, PREFIX, two_months_by_trip_size()
-        ),
-    ),
-    **{
-        f"{entry}, through the option method": (
-            f"calculate_{'divide' if 'divided' in entry else 'add'}",
-            lambda function, simulation, period=period: function(
-                simulation, PREFIX, period
-            ),
-        )
-        for entry, period in (
-            ("two months divided", "month:2029-07:2"),
-            ("no years added", "year:2029:0"),
-            ("minus one year added", "year:2029:-1"),
-        )
-    },
-}
-
-
-# The Stage 1 hooks' code, by qualified name: ``_calculate`` carries the
-# package's other patches above its hook, each of which keeps ``__wrapped__``.
-STAGE1_HOOKS = (
-    "_install_stage1_check.<locals>.calculate",
-    "_check_as_asked.<locals>.option",
-)
-
-
-def stage1_hook(method):
-    """The Stage 1 hook on ``CoreSimulation.method``."""
+def stage1_hook():
+    """Find the Stage 1 hook below the package's other patches."""
     from policyengine_core.simulations import Simulation as CoreSimulation
 
-    function = getattr(CoreSimulation, method)
-    while function.__code__.co_qualname not in STAGE1_HOOKS:
+    function = CoreSimulation._calculate
+    while function.__code__.co_qualname != "_install_stage1_check.<locals>.calculate":
         function = function.__wrapped__
     return function
 
@@ -1042,199 +839,199 @@ def answer(call, people=PUBLIC_2029, system=None):
         gc.collect()
 
 
-# A name whose comparisons change from one to the next is read by the hooks
-# before core reads it, wherever they read the call at all.
-READ_FIRST_BY_THE_HOOKS = ("an add of no years by a name whose first comparison fails",)
+# Each request runs on a fresh simulation. The two forms let the same
+# household take either route, even when the two years use different ones.
+BOTH_YEARS = {
+    **TWO_YEARS,
+    f"{PREFIX}_reported": {2029: 26_390.27, 2030: 27_000},
+}
+PIA_FACTOR = f"{PREFIX}_pia_ratio_factor"
+PROJECTED_FROM_DATA_YEAR = f"{PREFIX}_projected_from_data_year"
 
 
-@pytest.mark.parametrize(
-    "entry, tree_name",
-    [
-        (entry, tree_name)
-        for tree_name in TREES
-        for entry in AS_CORE
-        if tree_name == "off on every date" or entry not in READ_FIRST_BY_THE_HOOKS
-    ],
-)
-def test_with_the_switch_off_each_hooked_call_is_answered_as_before(
-    dated_systems, entry, tree_name
-):
-    """The hook against the method it wraps, which is core's (or, for
-    ``_calculate``, the compound-period rule's wrapper, as on main), on a
-    fresh simulation each, with the switch off on every date and with it on
-    in 1990 only. With it off on every date, the hook reads nothing of the
-    call, so even a name whose first comparison fails meets core first."""
-    method, call = AS_CORE[entry]
-    hooked = stage1_hook(method)
-    system = tree(dated_systems, tree_name)
-    before = answer(
-        lambda simulation: call(hooked.__wrapped__, simulation), system=system
-    )
-    assert answer(lambda simulation: call(hooked, simulation), system=system) == before
+class Name(str, Enum):
+    RETIREMENT = PREFIX
 
 
-# Periods off at their start that reach no calendar year in which the
-# switch changes, each with the dated system it meets: a week (a unit core
-# does not define) and minus one month before a switch that turns on July 1,
-# 2029, and from August 2029, after one that turns off July 1, no months, no
-# days, minus one month and a week.
-# Each is built, as ``calculate`` passes a period to ``_calculate``.
-OUT_OF_REACH = {
-    "a week in 2028": ("turns on July 1", Period(("week", Instant((2028, 1, 1)), 1))),
-    "minus one month from January 2028": (
-        "turns on July 1",
-        core_period("month:2028-01:-1"),
-    ),
-    "no months from August": ("turns off July 1", core_period("month:2029-08:0")),
-    "no days from August 1": ("turns off July 1", core_period("day:2029-08-01:0")),
-    "minus one month from August": (
-        "turns off July 1",
-        core_period("month:2029-08:-1"),
-    ),
-    "a week from August 1": (
-        "turns off July 1",
-        Period(("week", Instant((2029, 8, 1)), 1)),
+SWITCH_REQUESTS = {
+    "the year": ENTRY_POINTS["the year"],
+    "July": ENTRY_POINTS["July"],
+    "July divided from the year": ENTRY_POINTS["July divided from the year"],
+    "months added": lambda s: s.calculate_add(PREFIX, "month:2029-07:2"),
+    "two years added": ENTRY_POINTS["two years added"],
+    "rolling year": lambda s: s.calculate(PREFIX, "year:2029-07"),
+    "PIA factor": lambda s: s.calculate(PIA_FACTOR, 2029),
+    "NumPy name": lambda s: s.calculate(np.array([PREFIX])[0], 2029),
+    "enum name": lambda s: s.calculate(Name.RETIREMENT, 2029),
+    "NumPy year": lambda s: s.calculate(
+        PREFIX, Period(("year", Instant((np.int64(2029), 1, 1)), 1))
     ),
 }
 
 
-@pytest.mark.parametrize("entry", OUT_OF_REACH)
-@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
-def test_a_switch_change_in_a_year_a_period_does_not_reach_leaves_it_to_core(
-    dated_systems, method, entry
+@pytest.fixture(scope="module", params=SWITCH_DATES)
+def change(request):
+    return request.param
+
+
+@pytest.fixture(scope="module", params=SWITCH_REQUESTS)
+def entry_point(request):
+    return request.param
+
+
+@pytest.fixture(scope="module")
+def observed(change, entry_point, dated_system):
+    """Record completed checks and formula reads in order, once per case."""
+    from policyengine_us.tools.social_security import data_year_projection as projection
+    from policyengine_us.tools.social_security.stage1_gate import projection_on
+
+    system = dated_system(change)
+    events = []
+    original = projection.check_stage1_contract
+
+    def check(simulation, period, *, arrays):
+        result = original(simulation, period, arrays=arrays)
+        if not arrays:
+            events.append(("checked", simulation.tracer.stack[-1]["name"], period))
+        return result
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(projection, "check_stage1_contract", check)
+        for name in WATCHED | {PIA_FACTOR}:
+
+            def read(parameters, period, name=name):
+                on = projection_on(parameters, period)
+                events.append(("on" if on else "off", name, period))
+                return on
+
+            for formula in system.variables[name].formulas.values():
+                patch.setitem(formula.__globals__, "projection_on", read)
+        result = answer(SWITCH_REQUESTS[entry_point], BOTH_YEARS, system)
+    return result, events
+
+
+def test_contract_precedes_each_watched_read(change, entry_point, observed):
+    result, events = observed
+    _, years, july = SWITCH_DATES[change]
+    if entry_point == "months added":
+        # Core refuses to add months of a yearly variable before calculating.
+        assert result[0] is ValueError and not events, result
+        return
+    if entry_point == "rolling year":
+        # A rolling year reads its own first day, July 1.
+        if july:
+            assert result[0] is Stage1InputError and "calendar year" in result[1], (
+                result
+            )
+        else:
+            assert not any(kind != "off" for kind, _, _ in events)
+        return
+
+    assert result[0] == "array", result
+    checked = set()
+    reads = set()
+    for kind, name, period in events:
+        if kind == "checked":
+            assert name in WATCHED and period.start.year in years
+            checked.add((name, period))
+        else:
+            assert (kind == "on") == (period.start.year in years)
+            if kind == "on" and name in WATCHED:
+                assert (name, period) in checked, events
+            reads.add((name, period))
+
+    requested = PIA_FACTOR if entry_point == "PIA factor" else PREFIX
+    assert (requested, core_period(2029)) in reads
+    if entry_point == "two years added":
+        assert (PREFIX, core_period(2030)) in reads
+    if entry_point == "July":
+        assert ((PREFIX, core_period("2029-07")) in checked) == (2029 in years)
+    if entry_point == "PIA factor" and 2029 in years:
+        assert (PROJECTED_FROM_DATA_YEAR, core_period(2029)) in checked
+
+
+@pytest.fixture(scope="module")
+def reference(switched_system):
+    """Cache only answers from the constant trees, never simulations."""
+    from policyengine_us.system import system as main
+
+    @cache
+    def get(entry, on):
+        return answer(
+            SWITCH_REQUESTS[entry], BOTH_YEARS, switched_system if on else main
+        )
+
+    return get
+
+
+def test_each_request_matches_its_calendar_years(
+    change, entry_point, observed, dated_system, reference
 ):
-    """With the switch off at a period's start, the hook refuses a request
-    only for a change in a calendar year the period reaches. A period of a
-    unit core does not define, or of a size below one, reaches none, so
-    each hook answers it as the method it wraps does, where the switch turns
-    on or off July 1 in another year or the same one."""
-    change, period = OUT_OF_REACH[entry]
-    hooked = stage1_hook(method)
-    system = dated_systems[change]
-    before = answer(
-        lambda simulation: hooked.__wrapped__(simulation, PREFIX, period),
-        system=system,
-    )
-    assert (
-        answer(lambda simulation: hooked(simulation, PREFIX, period), system=system)
-        == before
-    )
-
-
-# Periods off at their start that reach 2029, in which the switch turns on
-# July 1, read by the hooks from plain copies: two days from December 31,
-# 2028, of a size given as a float, and two months from January 2029, of a
-# size whose own addition fails.
-REACHED_BY_A_PLAIN_COPY = {
-    "two days of a float size": lambda: Period(("day", Instant((2028, 12, 31)), 2.0)),
-    "two months of a size whose own addition fails": two_months_by_trip_size,
-}
-
-
-@pytest.mark.parametrize("entry", REACHED_BY_A_PLAIN_COPY)
-@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
-def test_a_period_read_from_plain_copies_raises_where_the_switch_changes(
-    dated_systems, method, entry
-):
-    """Each hook reads the period's unit, first day and size as plain values,
-    so a whole float size counts as its whole number and a size's own
-    arithmetic never runs: each request reaches 2029 and is refused before
-    the method it wraps runs."""
-    from policyengine_us import Simulation
-
-    hooked = stage1_hook(method)
-    simulation = Simulation(
-        situation=situation(PUBLIC_2029),
-        tax_benefit_system=dated_systems["turns on July 1"],
-    )
-    try:
-        with pytest.raises(Stage1InputError, match="2029-07-01"):
-            hooked(simulation, PREFIX, REACHED_BY_A_PLAIN_COPY[entry]())
-    finally:
-        del simulation
-        gc.collect()
-
-
-def blocked_name():
-    """A watched name whose comparison with another variable that reads the
-    switch fails: that variable is the first the hook's set of them gives,
-    so a hook that compared the name with each in turn would meet it
-    first."""
-    readers = list(SWITCH_READERS)
-    blocker = readers[0]
-    target = next(name for name in readers[1:] if name in WATCHED)
-
-    class Blocked(str):
-        __hash__ = str.__hash__
-
-        def __eq__(self, other):
-            if isinstance(other, str) and str.__eq__(other, blocker):
-                raise TypeError("compared with another variable")
-            return str.__eq__(self, other)
-
-    return Blocked(target)
-
-
-class AgeName(str):
-    """``age``, which also compares equal to the retirement amount's name."""
-
-    __hash__ = str.__hash__
-
-    def __eq__(self, other):
-        return str.__eq__(self, other) is True or other == PREFIX
-
-
-def test_with_the_switch_on_a_name_is_read_as_core_finds_it(dated_systems):
-    """Core finds a variable by a dictionary lookup of the name, and so does
-    the hook, so a name of another string type is read as the variable core
-    calculates, whatever else it compares equal to. With the switch on in
-    2029, an add of no years of ``age``, by a name that also compares equal
-    to the retirement amount's, is answered as without the hook; one of a
-    watched variable, by a name whose comparison with another variable that
-    reads the switch fails, is refused."""
-    from policyengine_us import Simulation
-
-    system = dated_systems["turns on January 1"]
-    hooked = stage1_hook("calculate_add")
-
-    def add(function, name):
-        return lambda simulation: function(simulation, name, "year:2029:0")
-
-    before = answer(add(hooked.__wrapped__, AgeName("age")), system=system)
-    assert before[0] == "array"
-    assert answer(add(hooked, AgeName("age")), system=system) == before
-    simulation = Simulation(situation=situation(PUBLIC_2029), tax_benefit_system=system)
-    try:
-        with pytest.raises(Stage1InputError, match="whole calendar months"):
-            hooked(simulation, blocked_name(), "year:2029:0")
-    finally:
-        del simulation
-        gc.collect()
-
-
-def test_each_hook_binds_a_call_as_the_method_it_wraps():
-    """Each hook binds a call with a function of the signature of the method
-    it wraps before reading it, so a call that method would not bind
-    reaches it unchecked: core's signature for the option methods, and for
-    ``_calculate`` the compound-period rule's wrapper's own."""
-    import inspect
-
-    from policyengine_us.tools.social_security_inputs import (
-        _as_calculate_binds,
-        _as_core_binds,
-    )
-
-    def shape(function, follow_wrapped=True):
-        signature = inspect.signature(function, follow_wrapped=follow_wrapped)
-        return [
-            (parameter.name, parameter.kind, parameter.default)
-            for parameter in signature.parameters.values()
+    """Compare off reads to the default tree, including Core's exact errors."""
+    result, _ = observed
+    _, years, july = SWITCH_DATES[change]
+    if entry_point == "two years added":
+        system = dated_system(change)
+        amounts = [
+            run(system, [BOTH_YEARS], lambda s: s.calculate(PREFIX, year))
+            for year in (2029, 2030)
         ]
+        assert result[0] == "array", result
+        np.testing.assert_array_equal(result[-1], sum(amounts))
+        if years:
+            return
+    on = 2029 in years
+    if entry_point == "rolling year":
+        on = july
+    if entry_point == "months added":
+        on = False
+    plain = (
+        "the year"
+        if entry_point in ("NumPy name", "enum name", "NumPy year")
+        else entry_point
+    )
+    assert result == reference(plain, on)
 
-    for method in ("calculate_divide", "calculate_add"):
-        assert shape(_as_core_binds) == shape(stage1_hook(method).__wrapped__)
-    beneath = stage1_hook("_calculate").__wrapped__
-    assert shape(_as_calculate_binds) == shape(beneath, follow_wrapped=False)
+
+class Unreadable:
+    def fail(self, *args):
+        raise AssertionError("the hook read an argument")
+
+    __getattribute__ = __hash__ = __eq__ = __ne__ = fail
+    __lt__ = __gt__ = __le__ = __ge__ = fail
+
+
+def test_default_tree_passes_the_call_untouched(monkeypatch):
+    """The inner method alone binds even a malformed call on the default tree."""
+    from policyengine_core.simulations import Simulation as CoreSimulation
+    from policyengine_us import Simulation
+    from policyengine_us.tools.social_security_inputs import _install_stage1_check
+
+    simulation = Simulation(situation=situation(PUBLIC_2029))
+    name, period = Unreadable(), Unreadable()
+    received = []
+
+    def inner(*args, **kwargs):
+        received.append((args, kwargs))
+        return received
+
+    monkeypatch.setattr(CoreSimulation, "_calculate", inner)
+    _install_stage1_check(CoreSimulation)
+    for args, kwargs in (
+        ((simulation, name, period), {}),
+        ((simulation,), {"variable_name": name, "period": period}),
+        ((simulation, name), {"period": period}),
+        ((simulation, name, period), {"period": period}),
+        ((Unreadable(), name, period), {}),
+        ((), {"simulation": simulation, "variable_name": name, "period": period}),
+    ):
+        assert CoreSimulation._calculate(*args, **kwargs) is received
+        assert len(received) == 1
+        actual_args, actual_kwargs = received.pop()
+        assert len(actual_args) == len(args)
+        assert all(a is b for a, b in zip(actual_args, args))
+        assert actual_kwargs.keys() == kwargs.keys()
+        assert all(actual_kwargs[k] is v for k, v in kwargs.items())
 
 
 def drawn_periods():
@@ -1277,152 +1074,6 @@ def drawn_periods():
     )
 
 
-# Special methods a spy leaves unrecorded: those that build, describe or
-# pickle it, and its class.
-UNSPIED = frozenset(
-    {
-        "__class__",
-        "__class_getitem__",
-        "__delattr__",
-        "__dir__",
-        "__getattribute__",
-        "__getnewargs__",
-        "__getstate__",
-        "__init__",
-        "__init_subclass__",
-        "__new__",
-        "__reduce__",
-        "__reduce_ex__",
-        "__setattr__",
-        "__sizeof__",
-        "__subclasshook__",
-    }
-)
-SPIED = []
-
-
-def spy(kind, base):
-    """A subclass of ``base`` whose instances record in ``SPIED`` each
-    attribute read and each special method run on them."""
-
-    def recorded(attribute):
-        method = getattr(base, attribute)
-
-        def record(self, *args, **kwargs):
-            SPIED.append((kind, attribute))
-            return method(self, *args, **kwargs)
-
-        return record
-
-    namespace = {
-        attribute: recorded(attribute)
-        for attribute in dir(base)
-        if attribute.startswith("__")
-        and attribute not in UNSPIED
-        and callable(getattr(base, attribute))
-    }
-
-    def getattribute(self, attribute):
-        SPIED.append((kind, attribute))
-        return base.__getattribute__(self, attribute)
-
-    namespace["__getattribute__"] = getattribute
-    return type(f"Spied{base.__name__}", (base,), namespace)
-
-
-class Whole:
-    """A whole number by its own ``__index__``, which reading it as one
-    runs."""
-
-    def __index__(self):
-        return 1
-
-
-@contextmanager
-def answered_by(hooked, stand_in):
-    """``hooked`` with ``stand_in`` as the method beneath it."""
-    cell = hooked.__closure__[hooked.__code__.co_freevars.index("inner")]
-    inner = cell.cell_contents
-    cell.cell_contents = stand_in
-    try:
-        yield
-    finally:
-        cell.cell_contents = inner
-
-
-@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
-def test_with_the_switch_off_on_every_date_a_hook_reads_nothing_of_a_call(method):
-    """With the switch off on every date, each hook passes a call to the
-    method beneath it without reading its name or period, and reads nothing
-    of an object other than a core simulation given as the simulation: spies
-    of the name, of the period built and as a string, and of that object
-    record no attribute read and no special method, and the method beneath
-    receives the very objects passed, positional or by keyword. The period's
-    size is a spy too, read as a whole number only through its own
-    ``__index__``."""
-    from policyengine_us import Simulation
-
-    spied_string = spy("name or period", str)
-    spied_period = spy("period", Period)
-    spied_object = spy("simulation", object)
-    spied_size = spy("size", Whole)
-    hooked = stage1_hook(method)
-    received = []
-
-    def stand_in(*args, **kwargs):
-        received.append((args, kwargs))
-        return received
-
-    simulation = Simulation(situation=situation(PUBLIC_2029))
-    try:
-        for given in (simulation, spied_object()):
-            for period in (
-                spied_period(("year", Instant((2029, 1, 1)), spied_size())),
-                spied_string("2029"),
-            ):
-                name = spied_string(PREFIX)
-                for args, kwargs in (
-                    ((given, name, period), {}),
-                    ((given,), {"variable_name": name, "period": period}),
-                ):
-                    SPIED.clear()
-                    received.clear()
-                    with answered_by(hooked, stand_in):
-                        result = hooked(*args, **kwargs)
-                    reads = list(SPIED)
-                    assert reads == []
-                    assert result is received and len(received) == 1
-                    passed_args, passed_kwargs = received[0]
-                    assert len(passed_args) == len(args)
-                    assert all(a is b for a, b in zip(passed_args, args))
-                    assert sorted(passed_kwargs) == sorted(kwargs)
-                    assert all(passed_kwargs[key] is kwargs[key] for key in kwargs)
-    finally:
-        SPIED.clear()
-        received.clear()
-        del simulation
-        gc.collect()
-
-
-# Calls as callers make them, each ``call(function, simulation, name,
-# period)``: to ``calculate_divide`` or ``calculate_add``, positional, by
-# keyword, unbound with ``self`` by keyword, with ``decode_enums``, by
-# keywords core does not take, with an argument given twice or one too
-# many, without a period or without a simulation; and to ``_calculate``,
-# the same where its signature allows.
-OPTION_CALLS = {
-    "positional": lambda f, s, n, p: f(s, n, p),
-    "by keyword": lambda f, s, n, p: f(s, variable_name=n, period=p),
-    "self by keyword": lambda f, s, n, p: f(self=s, variable_name=n, period=p),
-    "decode_enums": lambda f, s, n, p: f(s, n, p, True),
-    "decode_enums by keyword": lambda f, s, n, p: f(s, n, period=p, decode_enums=True),
-    "name by a keyword core does not take": lambda f, s, n, p: f(s, name=n, period=p),
-    "a keyword core does not take": lambda f, s, n, p: f(s, n, p, extra=1),
-    "period twice": lambda f, s, n, p: f(s, n, p, period=p),
-    "an argument too many": lambda f, s, n, p: f(s, n, p, False, None),
-    "no period": lambda f, s, n, p: f(s, n),
-    "no simulation": lambda f, s, n, p: f(n, p),
-}
 CALCULATE_CALLS = {
     "positional": lambda f, s, n, p: f(s, n, p),
     "by keyword": lambda f, s, n, p: f(s, variable_name=n, period=p),
@@ -1433,22 +1084,12 @@ CALCULATE_CALLS = {
         s, name=n, period=p
     ),
     "a keyword the method does not take": lambda f, s, n, p: f(s, n, p, extra=1),
+    "period twice": lambda f, s, n, p: f(s, n, p, period=p),
     "an argument too many": lambda f, s, n, p: f(s, n, p, None),
+    "no simulation": lambda f, s, n, p: f(n, p),
     "no period": lambda f, s, n, p: f(s, n),
 }
 
-
-CALLS = {
-    **{
-        (method, shape): call
-        for method in ("calculate_divide", "calculate_add")
-        for shape, call in OPTION_CALLS.items()
-    },
-    **{("_calculate", shape): call for shape, call in CALCULATE_CALLS.items()},
-}
-
-
-# The draws for each call shape, of 29 in all.
 DRAWS_PER_CALL = 5
 
 # Periods each call shape meets for a name that reads the switch, on top of
@@ -1472,7 +1113,7 @@ PINNED_PERIODS = (
 def pinned(test):
     """Each pinned period for a household with a public amount, and the
     calendar year for one with data-year inputs, as explicit examples, with
-    the switch on in 1990 only, where the hooks read the call."""
+    the switch on in 1990 only, where the hook reads the call."""
     examples = [("public amount", period) for period in PINNED_PERIODS]
     examples.append(("data-year inputs", PINNED_PERIODS[0]))
     for household, period in examples:
@@ -1504,7 +1145,7 @@ def kind(period):
     return f"{'an anchored' if anchored else 'a'} {unit} period"
 
 
-@pytest.mark.parametrize("method, shape", CALLS)
+@pytest.mark.parametrize("shape", CALCULATE_CALLS)
 @settings(
     max_examples=DRAWS_PER_CALL,
     deadline=None,
@@ -1516,12 +1157,12 @@ def kind(period):
 @given(
     name=st.sampled_from(
         (
-            *sorted(SWITCH_READERS),
+            *sorted(WATCHED),
+            PIA_FACTOR,
             None,
             1,
             ["social_security_retirement"],
             collections.UserString("social_security_retirement"),
-            UnhashableName("social_security_retirement"),
         )
     ),
     period=drawn_periods(),
@@ -1530,131 +1171,35 @@ def kind(period):
 )
 @pinned
 def test_with_the_switch_off_every_hooked_call_is_answered_as_before(
-    dated_systems, method, shape, name, period, household, tree_name
+    dated_system, shape, name, period, household, tree_name
 ):
-    """With the switch off at a call's start, each hook answers it as the
-    method it wraps does (core's, or for ``_calculate`` the compound-period
-    rule's wrapper, as on main): the same array, or an exception of the same
-    type and message. Each call shape is drawn with periods of every kind,
-    each name that reads the switch and names of other types, for a
-    household with a public amount or one with data-year inputs, with the
-    switch off on every date or on in 1990 only, and each shape meets the
-    pinned periods with it on in 1990 only, where the hooks read the call.
-    That tree is off at every drawn period's start and changes value only on
-    January 1, so nothing is refused; the hooks' own errors with the switch
-    off at a call's start go to core, so only core's answer can come back.
-    The statistics count, for each shape, the trees, the kinds of name and
-    period drawn, core's answers, and whether the hooks' checks ran for the
-    name asked; the wrapped method's own calculations pass back through the
-    hooks, so it is not hook-free (the two-tree differential compares
-    against a tree without them)."""
-    import policyengine_us.tools.social_security_inputs as hooks
-
-    call = CALLS[method, shape]
-    hooked = stage1_hook(method)
+    """Compare the hook and its wrapped method on fresh simulations."""
+    call = CALCULATE_CALLS[shape]
+    hooked = stage1_hook()
     people = PUBLIC_2029 if household == "public amount" else record()
-    system = tree(dated_systems, tree_name)
+    system = tree(dated_system, tree_name)
     before = answer(
         lambda simulation: call(hooked.__wrapped__, simulation, name, period),
         people,
         system,
     )
-    # Only the statistics read the hooks' shared check; the property needs no
-    # name from the hook module.
-    checked = getattr(hooks, "_check_or_pass", None)
-    asked = []
-
-    def check(simulation, checked_name, checked_period):
-        asked.append(checked_name == name)
-        return checked(simulation, checked_name, checked_period)
-
-    if checked is not None:
-        hooks._check_or_pass = check
-    try:
-        after = answer(
-            lambda simulation: call(hooked, simulation, name, period), people, system
-        )
-    finally:
-        if checked is not None:
-            hooks._check_or_pass = checked
-    reader = any(name == known for known in SWITCH_READERS)
+    after = answer(
+        lambda simulation: call(hooked, simulation, name, period), people, system
+    )
     event(f"tree: the switch {tree_name}")
-    event(f"name: {type(name).__name__}{', a switch reader' if reader else ''}")
+    event(f"name: {type(name).__name__}")
     event(f"period: {kind(period)}")
     event(f"answer: {'an array' if before[0] == 'array' else before[0].__name__}")
-    if checked is not None:
-        event(f"hook checks: {'ran' if any(asked) else 'not run'} for the name asked")
     assert after == before
 
 
-@pytest.mark.parametrize(
-    "read", ("switch_change_after_january_1", "projection_on_at_start")
-)
-@pytest.mark.parametrize("method", ("_calculate", "calculate_divide", "calculate_add"))
-def test_an_error_in_the_hooks_own_read_reaches_core_only_with_the_switch_off(
-    switched_system, dated_systems, monkeypatch, read, method
-):
-    """Each of the hook's reads of the switch made to fail. With the switch
-    off on every date, which the hook reads before any other, and with it
-    off in 2028 before it turns on July 1, 2029, core answers a request for
-    2028 as without the hook; with the switch on, the error leaves. The
-    PIA-ratio factor, which reads the switch but is not watched, reads the
-    switch's value at the start only when the date scan fails.
-    ``_calculate`` is given a built period, as ``calculate`` passes it:
-    core's method takes no other."""
-    import policyengine_us.tools.social_security_inputs as hooks
-    from policyengine_us import Simulation
-
-    def fails(*args, **kwargs):
-        raise RuntimeError("the hook's own read")
-
-    monkeypatch.setattr(hooks, read, fails)
-    hooked = stage1_hook(method)
-
-    def request(year):
-        return {
-            "_calculate": core_period(year),
-            "calculate_divide": f"{year}-07",
-        }.get(method, year)
-
-    period = request(2029)
-    names = [PREFIX]
-    if read == "switch_change_after_january_1":
-        names.append("social_security_retirement_pia_ratio_factor")
-    for name in names:
-        for system, year in ((None, 2029), (dated_systems["turns on July 1"], 2028)):
-            before = answer(
-                lambda simulation: hooked.__wrapped__(simulation, name, request(year)),
-                system=system,
-            )
-            assert before[0] == "array"
-            assert (
-                answer(
-                    lambda simulation: hooked(simulation, name, request(year)),
-                    system=system,
-                )
-                == before
-            )
-        simulation = Simulation(
-            situation=situation(record()), tax_benefit_system=switched_system
-        )
-        try:
-            with pytest.raises(RuntimeError, match="the hook's own read"):
-                hooked(simulation, name, period)
-        finally:
-            del simulation
-            gc.collect()
-
-
-# A request for 2028 and 2029, with the switch off in 2028 and on from
-# January 1, 2029: a record aged 70 in both years, in both forms.
 SPANNING = record(
     age={2028: 70, 2029: 70},
     social_security_retirement_reported={2024: 20_000},
 )
 
 
-def test_a_request_for_two_years_from_a_year_the_switch_is_off(dated_systems):
+def test_a_request_for_two_years_from_a_year_the_switch_is_off(dated_system):
     """With no input for the two years, core raises its error for a period
     longer than a year, as on main. With a reported amount stored for
     exactly the two years, the multi-year rule calculates each year's
@@ -1666,7 +1211,7 @@ def test_a_request_for_two_years_from_a_year_the_switch_is_off(dated_systems):
     main and 2029 projected."""
     from policyengine_us.system import system as main
 
-    on = dated_systems["turns on January 1"]
+    on = dated_system("turns on January 1")
 
     def two_years(simulation):
         return simulation.calculate(PREFIX, "year:2028:2")
