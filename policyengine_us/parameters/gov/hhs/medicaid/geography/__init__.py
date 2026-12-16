@@ -17,9 +17,8 @@ aca_rating_area_corrections = pd.read_csv(
     usecols=["county", "rating_area", "start_year"],
 )
 
-# County-wide adult EHB benchmarks, one row per year and county. A household can
-# give its county's name or its FIPS code, so each has an index. get_indexer
-# raises an error if either index repeats a key.
+# County-wide adult EHB benchmarks, one row per year and county. get_indexer
+# raises an error if the index repeats a key.
 aca_county_slcsp = pd.read_csv(
     FOLDER / "aca_county_slcsp.csv",
     dtype={
@@ -32,9 +31,6 @@ aca_county_slcsp = pd.read_csv(
         "age40_ehb_cents": "int64",
     },
 )
-aca_county_slcsp_by_name = pd.MultiIndex.from_frame(
+aca_county_slcsp_index = pd.MultiIndex.from_frame(
     aca_county_slcsp[["year", "state", "county"]]
-)
-aca_county_slcsp_by_fips = pd.MultiIndex.from_frame(
-    aca_county_slcsp[["year", "state", "county_fips"]]
 )

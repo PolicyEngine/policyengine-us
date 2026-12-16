@@ -5,9 +5,9 @@
 `slcsp_age_0` uses the monthly age-40 premium for essential health benefits
 (EHB) in `../hhs/medicaid/geography/aca_county_slcsp.csv`. Starting in 2026,
 a household outside dataset simulations gets this price when it supplies a
-covered county's name or FIPS code for the year and its other location inputs
-agree. Any other household keeps the rating-area parameter. Reforms to area
-cells affect only those households. A benchmark used to estimate spending can
+covered county's name or FIPS code for the year, unless it sets a different
+rating area. Any other household keeps the rating-area parameter. Reforms to
+area cells affect only those households. A benchmark used to estimate spending can
 omit charges for benefits outside EHB.
 
 To reproduce the table, put the original files listed in

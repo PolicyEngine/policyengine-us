@@ -1,1 +1,1 @@
-Use county-wide ACA silver benchmark premiums from 2026 when a household supplies a covered county's name or FIPS code for the year. Dataset simulations and households with conflicting location inputs keep rating-area premiums.
+Used each county's own ACA silver benchmark premium from 2026 when a household supplies a covered county's name or FIPS code for the year. Dataset simulations keep rating-area premiums. A household's FIPS code now sets its county when another household in the simulation gives a county name.

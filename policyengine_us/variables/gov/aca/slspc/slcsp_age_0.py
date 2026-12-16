@@ -1,76 +1,52 @@
 from policyengine_us.model_api import *
 from policyengine_us.parameters.gov.hhs.medicaid.geography import (
     aca_county_slcsp,
-    aca_county_slcsp_by_fips,
-    aca_county_slcsp_by_name,
+    aca_county_slcsp_index,
 )
-from policyengine_us.tools.geography.county_helpers import state_fips_by_state_code
 from policyengine_us.variables.gov.aca.slspc.slcsp_age_curve_multiplier import (
     age_curve_factor,
+)
+from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+    County,
 )
 
 
 def county_benchmark(household, year, source_year, state, area):
-    """Return a match mask and age-40 cents in household order."""
+    """Return which households get their county's price, and its age-40 cents."""
     simulation = household.simulation
     if simulation.is_over_dataset:
         return None
 
-    def supplied(variable, values, default):
+    def supplied(variable, missing):
         """Which households gave this variable a value for this year.
 
         Skip values the model calculated or carried from another year. When
         only some households supply a variable, Core gives the others its
-        default, so a supplied default counts as missing too.
+        default.
         """
         if not has_input_for_period(simulation, variable, year):
             return np.zeros(len(state), dtype=bool)
-        return values != default
+        return household(variable, year) != missing
 
-    county = household("county", year).decode_to_str()
-    fips = household("county_fips", year).astype(str)
-    named = supplied("county", county, "UNKNOWN")
-    coded = supplied("county_fips", fips, "")
+    named = supplied("county", County.UNKNOWN) | supplied("county_str", "")
+    coded = supplied("county_fips", "")
     if not (named | coded).any():
         return None
 
-    # Find the row by name or by FIPS code. A household that gives both must
-    # get the same row from each.
-    years = np.full(len(state), source_year)
-    by_name = aca_county_slcsp_by_name.get_indexer(
-        pd.MultiIndex.from_arrays([years, state, county])
+    # Look up the state and county that the model uses for the household
+    # everywhere else.
+    county = household("county_str", year)
+    row = aca_county_slcsp_index.get_indexer(
+        pd.MultiIndex.from_arrays([np.full(len(state), source_year), state, county])
     )
-    by_fips = aca_county_slcsp_by_fips.get_indexer(
-        pd.MultiIndex.from_arrays([years, state, fips])
-    )
-    row = np.where(named, by_name, by_fips)
-    hit = (named | coded) & (row >= 0)
-    hit &= ~(named & coded) | (by_name == by_fips)
     quote = aca_county_slcsp.iloc[row]
-
-    # The model prices the household by state_code and slcsp_rating_area, so
-    # the row must match both. If another household gives a county name and
-    # this one gives only a FIPS code, county is UNKNOWN here and the model's
-    # area is just the one it assigns to unknown counties. Check it only if
-    # the household supplied it.
-    area_supplied = supplied("slcsp_rating_area", area, 0)
-    hit &= (quote["rating_area"].to_numpy() == area.astype(str)) | (
-        (county == "UNKNOWN") & ~area_supplied
-    )
-
-    # Any other state or county field the household supplied must agree.
-    state_fips = state_fips_by_state_code().astype(int).reindex(state).to_numpy()
-    for variable, default, expected in (
-        ("state_fips", 6, state_fips),
-        ("state_name", "CA", state),
-        ("state_code_str", "", state),
-        ("county_str", "", quote["county"].to_numpy()),
-    ):
-        if has_input_for_period(simulation, variable, year):
-            values = household(variable, year)
-            if variable == "state_name":
-                values = values.decode_to_str()
-            hit &= (values == default) | (values == expected)
+    # The model uses the state's first county for a FIPS code it doesn't
+    # recognize, so a code without a name has to match the row's code.
+    fips = household("county_fips", year).astype(str)
+    coded &= quote["county_fips"].to_numpy() == fips
+    # A household can set its own rating area, which then sets its price.
+    same_area = quote["rating_area"].to_numpy() == area.astype(str)
+    hit = (row >= 0) & (named | coded) & same_area
     return hit, quote["age40_ehb_cents"].to_numpy()
 
 
@@ -87,9 +63,7 @@ class slcsp_age_0(Variable):
         "age-curve multipliers retain this normalization. From 2026, outside "
         "dataset simulations, use the county's age-40 EHB premium for a "
         "household that supplies a covered county's name or FIPS code for the "
-        "year. Keep the rating area's premium if its county, state or rating "
-        "area inputs disagree. A supplied value equal to the input's default, "
-        "such as state FIPS 6, counts as missing."
+        "year, unless it sets a different rating area."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t26/s36B/#b-3-B",

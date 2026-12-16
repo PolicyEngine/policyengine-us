@@ -16,7 +16,14 @@ class slcsp_age_curve_multiplier(Variable):
     )
 
     def formula(person, period, parameters):
-        state_code = person.household("state_code_str", period)
+        # When only some households supply state_code_str, it is empty for the
+        # others. Use their state_code.
+        state_str = person.household("state_code_str", period)
+        state_code = where(
+            state_str == "",
+            person.household("state_code", period).decode_to_str(),
+            state_str,
+        )
         age = person("monthly_age", period)
         p = parameters(period).gov.aca.age_curves
         return age_curve_factor(p, state_code, age)
