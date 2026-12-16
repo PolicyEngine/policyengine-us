@@ -43,11 +43,12 @@
 - name: Single person in CA above 200% of FPL is ineligible.
   period: 2022-01
   input:
-    # The monthly limit is $2,148 (200% of $1,074).
+    # The monthly limit is 200% of $12,880 / 12, or $2,146.67.
     employment_income:
-      2022: 2_149 * 12
+      2022: 2_147 * 12
     state_code_str: CA
   output:
+    meets_tanf_non_cash_gross_income_test: false
     is_snap_eligible: false
     snap: 0
 

@@ -67,7 +67,7 @@
       # Retired in 2024
   output:
     # Multi-year calculation with actual historical data
-    ss_aime: 2_303.1982   # The 9 entries from ages 22 to 62, indexed to age 60
+    ss_aime: 2_303.1982   # The 9 entries from ages 22 to 62: 8 indexed to age 60, and age 61 at face value
     ss_pia: 1_417.90      # Based on AIME calculation
 
 - name: High earner approaching retirement
