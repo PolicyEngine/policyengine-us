@@ -2,6 +2,10 @@ description: New Jersey uses these financial rules for family medically needy Me
 metadata:
   label: New Jersey family Medicaid spenddown
   reference:
+  - title: 'N.J.A.C. 10:69-10.3, support'
+    href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-69-10-3
+  - title: 'N.J.A.C. 10:69-10.13, employment disregards'
+    href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-69-10-13
   - title: New Jersey NJAC 10:70-4 and DMAHS Medically Needy fact sheet
     href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-70-4-1
   - title: New Jersey NJAC 10:70-4 and DMAHS Medically Needy fact sheet
@@ -52,3 +56,19 @@ resources:
     - 4000
     - 6000
     - 100
+
+earned_exclusion:
+  description: New Jersey disregards this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: NJ earned exclusion
+  values:
+    2026-01-01: 90
+
+support_exclusion:
+  description: New Jersey excludes up to this much monthly child support per family.
+  metadata:
+    unit: currency-USD
+    label: NJ support exclusion
+  values:
+    2026-01-01: 50

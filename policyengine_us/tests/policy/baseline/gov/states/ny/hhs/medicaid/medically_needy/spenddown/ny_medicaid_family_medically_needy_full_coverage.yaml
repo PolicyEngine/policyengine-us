@@ -74,3 +74,18 @@
   output:
     ny_medicaid_excess_income_six_month_test: {2026-01: false}
     ny_medicaid_family_medically_needy_full_coverage: {2026-06: false}
+
+- name: A March district credit used in a six-month election is unavailable in July.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    ny_medicaid_excess_income_reconciliation_credit: {2026-03: 15}
+    medicaid_family_medically_needy_expenses: {2026-01: 6_429, 2026-07: 1_059}
+  output:
+    # Six $1,074 liabilities use the full $15 credit.
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: true, 2026-07: false}
+    ny_medicaid_excess_income_amount_due: {2026-07: 1_074}
+    ny_medicaid_excess_income_monthly_test: {2026-07: false}

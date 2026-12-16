@@ -46,6 +46,14 @@ improved_min_wage_multiplier:
     label: Connecticut MED-Connect improved min wage multiplier
   values:
     2026-01-01: 40
+
+improved_age_limit:
+  description: Connecticut limits the medical improvement group to workers below this age.
+  metadata:
+    unit: year
+    label: CT improved age limit
+  values:
+    2026-01-01: 65
 premium_rate:
   description: Connecticut sets the following premium rate for working people with disabilities.
   metadata:
@@ -67,3 +75,19 @@ premium_floor_fpl:
     label: Connecticut MED-Connect premium floor fpl
   values:
     2026-01-01: 2
+
+premium_cap_min_fpl:
+  description: Connecticut begins its net family contribution cap at this poverty ratio.
+  metadata:
+    unit: /1
+    label: CT premium cap min fpl
+  values:
+    2026-01-01: 2.5
+
+premium_cap_max_fpl:
+  description: Connecticut ends its net family contribution cap at this poverty ratio.
+  metadata:
+    unit: /1
+    label: CT premium cap max fpl
+  values:
+    2026-01-01: 4.5

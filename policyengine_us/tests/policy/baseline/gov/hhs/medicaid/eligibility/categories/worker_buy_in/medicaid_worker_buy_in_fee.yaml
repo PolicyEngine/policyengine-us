@@ -31,3 +31,21 @@
     nc_medicaid_worker_annual_review: {2026-10: true}
   output:
     medicaid_worker_buy_in_fee: {2026-09: 0, 2026-10: 50}
+
+- name: North Carolina uses the single HCWD fee limit for a worker with one child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 53820
+        nc_medicaid_worker_annual_review: {2026-10: true}
+      child: {age: 10, is_tax_unit_dependent: true}
+    households:
+      home: {members: [worker, child], state_code: NC}
+    families:
+      family: {members: [worker, child]}
+  output:
+    medicaid_worker_buy_in_fee: {2026-10: [50, 0]}

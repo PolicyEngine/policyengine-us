@@ -15,4 +15,15 @@ class medicaid_worker_buy_in_earnings(Variable):
     reference = "https://www.medicaid.gov/medicaid/long-term-services-supports/medicaid-employment-initiatives/ticket-work"
 
     def formula(person, period, parameters):
-        return max_(person("ssi_earned_income", period), 0)
+        return max_(
+            add(
+                person,
+                period,
+                [
+                    "ssi_earned_income",
+                    "farm_operations_income",
+                    "partnership_self_employment_net_earnings",
+                ],
+            ),
+            0,
+        )

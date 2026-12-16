@@ -38,6 +38,8 @@ def family_total(person, period, parameters, values):
     state = person.household("state_code_str", year)
     child = person("monthly_age", period) < groups.child.age_limit[state]
     spouse = medicaid_established_spouse_indices(person, year)
+    # A married Tennessee applicant does not have a parental budget.
+    child = child & ~((state == "TN") & (spouse >= 0))
     first, second = co_resident_parent_indices(person, year)
     parents = np.where(first >= 0, values[first], 0) + np.where(
         second >= 0, values[second], 0
@@ -91,7 +93,21 @@ def standard(person, period, parameters, code, p, size):
                 rate = np.where(parent, p.parent_rate, rate)
             rate = np.where(person("is_pregnant", year), p.pregnancy_rate, rate)
         amount = poverty * rate
-        return np.floor(amount + 0.5) if code == "ND" else np.round(amount, 2)
+        if code == "ND":
+            # The published schedule rounds each additional person separately.
+            extra = np.maximum(size - p.table_size, 0)
+            increment = (
+                (
+                    fpg(2, "CONTIGUOUS_US", period, parameters, year_lag=lag)
+                    - fpg(1, "CONTIGUOUS_US", period, parameters, year_lag=lag)
+                )
+                * rate
+                / MONTHS_IN_YEAR
+            )
+            return np.ceil(np.round(amount - extra * increment, 6)) + extra * np.ceil(
+                increment
+            )
+        return np.round(amount, 2)
     extra = p.increment if "increment" in p else 0
     amount = listed(p.standard, size, extra)
     if code == "WA":

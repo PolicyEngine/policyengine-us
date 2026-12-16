@@ -591,3 +591,181 @@
   output:
     medicaid_worker_buy_in_eligible: {2026-10: true}
     medicaid_worker_buy_in_premium: {2026-10: 61}
+
+- name: North Carolina uses the prior chart through March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 64140
+    meets_ssi_disability_criteria: true
+  output:
+    medicaid_worker_buy_in_premium: {2026-03: 196, 2026-04: 0}
+
+- name: Missouri applies the new premium table in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MO
+    age: 40
+    employment_income: 33960
+    meets_ssi_disability_criteria: true
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-03: 1320, 2026-04: 1320}
+    medicaid_worker_buy_in_premium: {2026-03: 52, 2026-04: 0}
+
+- name: Indiana updates its premium table on March 1.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 23700
+    meets_ssi_disability_criteria: true
+  output:
+    medicaid_worker_buy_in_premium: {2026-02: 48, 2026-03: 0}
+
+- name: Indiana credits private insurance against a single invoice.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 48000
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_health_premiums: {2026-10: 100}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 61}
+
+- name: Wisconsin uses personal costs even below the eligibility deduction threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 26400
+    meets_ssi_disability_criteria: true
+    medicaid_ltss_impairment_related_work_expenses: {2026-10: 300}
+    wi_medicaid_worker_medical_costs: {2026-10: 150}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: 37}
+
+- name: Arizona excludes student earnings from the premium base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 20
+    employment_income: 24000
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+  output:
+    medicaid_worker_buy_in_premium: {2026-01: 0}
+
+- name: Connecticut considers spouse income and the spouse’s insurance instead of capping at the worker’s income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 6000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 48000
+        medicaid_worker_buy_in_health_premiums: {2026-10: 10}
+    households:
+      home: {members: [worker, spouse], state_code: CT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [79.33, 0]}
+
+- name: Connecticut excludes the child’s wages from the contribution.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36000
+      child: {age: 17, is_tax_unit_dependent: true, employment_income: 24000}
+    households:
+      home: {members: [worker, child], state_code: CT}
+    families:
+      family: {members: [worker, child]}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [0, 0]}
+
+- name: Minnesota counts a young worker’s parents and sibling across tax units.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 20
+        employment_income: 31920
+        meets_ssi_disability_criteria: true
+        parent_1_id: 1
+        parent_2_id: 2
+      a: {age: 45, person_id: 1}
+      b: {age: 45, person_id: 2}
+      sib: {age: 12, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [worker, a, b, sib], state_code: MN}
+    families:
+      family: {members: [worker, a, b, sib]}
+    tax_units:
+      worker: {members: [worker]}
+      family: {members: [a, b, sib]}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [35, 0, 0, 0]}
+
+- name: Minnesota includes the earnings of the parent of a 17-year-old worker.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 17
+        employment_income: 12000
+        meets_ssi_disability_criteria: true
+        parent_1_id: 1
+      parent: {age: 42, person_id: 1, employment_income: 60000}
+    households:
+      home: {members: [worker, parent], state_code: MN}
+    families:
+      family: {members: [worker, parent]}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [450, 0]}
+
+- name: Utah does not move up a tier at the rounded two-person boundary.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 37020
+      spouse: {age: 40, is_tax_unit_spouse: true, employment_income: 8316}
+    households:
+      home: {members: [worker, spouse], state_code: UT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [0, 0]}

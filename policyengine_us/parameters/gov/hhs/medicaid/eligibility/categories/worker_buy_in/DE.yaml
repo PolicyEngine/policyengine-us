@@ -36,3 +36,11 @@ unearned_dollars:
     label: Delaware Medicaid for Workers with Disabilities unearned dollars
   values:
     2026-01-01: 1416
+
+minor_age:
+  description: Delaware uses this upper age boundary for minor workers.
+  metadata:
+    unit: year
+    label: DE minor age
+  values:
+    2026-01-01: 18
