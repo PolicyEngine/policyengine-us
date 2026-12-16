@@ -28,7 +28,7 @@ def line_5a_sales_tax_elected(tax_unit, period):
     income_tax = add(
         tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
     )
-    sales_tax = add(tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+    sales_tax = tax_unit("state_and_local_sales_tax", period)
     distance_from_income_tax = np.abs(line_5a - income_tax)
     distance_from_sales_tax = np.abs(line_5a - sales_tax)
     return sales_tax_elected(

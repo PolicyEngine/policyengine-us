@@ -205,11 +205,14 @@
     local_sales_tax: 0
     state_code: IA
   output:
-    # Federal line 5a holds the larger sales tax, so line 2 is zero.
-    # Line 3: 32,000; line 5: 28,000; line 6: 22,400; line 11: 2,400;
-    # line 12 = line 21: 32,000 - 2,400 = 29,600.
+    # Federal line 5a holds the larger sales tax, so line 2 is zero and
+    # Schedule A line 4b is 25,000.
+    # Line 1: 4,000 + 25,000 + 8,000 + 14,000 + 6,000 = 57,000.
+    ia_itemized_deductions_pre_limitation: 57_000
+    # Line 3: 57,000; line 5: 53,000; line 6: 42,400; line 11: 2,400;
+    # line 12 = line 21: 57,000 - 2,400 = 54,600.
     ia_itemized_deductions_reduction: 2_400
-    ia_itemized_deductions_unit: 29_600
+    ia_itemized_deductions_unit: 54_600
 
 - name: 2018 cap of 80% of the limited deductions binds
   period: 2018
@@ -346,3 +349,62 @@
     # 0 and line 11 = min(80% x 28,000, 2,400) = 2,400.
     state_and_local_sales_or_income_tax: 0
     ia_itemized_deductions_reduction: 2_400
+
+- name: 2018 Iowa filer with no reported election keeps the larger federal sales tax
+  period: 2018
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    real_estate_taxes: 8_000
+    deductible_mortgage_interest: 14_000
+    charitable_deduction: 6_000
+    ia_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+  output:
+    # Federal line 5a holds the larger sales tax, and 30,000 of federal
+    # itemized deductions exceed the 12,000 standard deduction.
+    state_and_local_sales_or_income_tax: 3_000
+    tax_unit_itemizes: true
+    # Line 4b: 3,000; lines 5, 9a and 14: 8,000 + 14,000 + 6,000.
+    ia_itemized_deductions_pre_limitation: 31_000
+
+- name: 2022 Iowa Schedule A line 4b still takes the federal sales tax
+  period: 2022
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    real_estate_taxes: 8_000
+    deductible_mortgage_interest: 14_000
+    charitable_deduction: 6_000
+    ia_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+  output:
+    tax_unit_itemizes: true
+    # Line 4b: 3,000; lines 5, 9a and 14: 8,000 + 14,000 + 6,000.
+    ia_itemized_deductions_pre_limitation: 31_000
+
+- name: 2021 Iowa itemizer who takes the federal standard deduction has no line 4b
+  period: 2021
+  input:
+    state_code: IA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    real_estate_taxes: 2_000
+    deductible_mortgage_interest: 4_000
+    ia_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 3_000
+    local_sales_tax: 0
+  output:
+    # Federal itemized deductions of 9,000 fall below the 12,550 standard
+    # deduction. The 2021 instructions allow sales taxes only to filers who
+    # itemized and deducted them on the federal return.
+    tax_unit_itemizes: false
+    # Lines 5 and 9a: 2,000 + 4,000.
+    ia_itemized_deductions_pre_limitation: 6_000
