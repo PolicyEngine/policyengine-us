@@ -27,3 +27,77 @@
     filing_status: JOINT
   output:
     nm_eitc_eligible: true
+
+- name: 2020 ITIN-only filer below 65 passes age but fails identification
+  period: 2020
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 64.5
+    ssn_card_type: NONE
+    has_tin: true
+    employment_income: 5_000
+  output:
+    # 25 <= floor(64.5) = 64 < 65. The required SSN is absent.
+    # The failed identification check gives 0 * 17% * $382.50 = $0.
+    nm_eitc_demographic_eligible: true
+    filer_meets_eitc_identification_requirements: false
+    nm_eitc_eligible: false
+    nm_eitc: 0
+
+- name: 2020 filer below 65 with a qualifying SSN passes identification
+  period: 2020
+  absolute_error_margin: 0.00001
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 64.5
+    ssn_card_type: CITIZEN
+    has_tin: true
+    employment_income: 5_000
+  output:
+    # Completed age 64 and a qualifying SSN satisfy both checks.
+    # With no phaseout, the model's credit is $5,000 * 7.65% * 17% = $65.025.
+    filer_meets_eitc_identification_requirements: true
+    nm_eitc_eligible: true
+    nm_eitc: 65.025
+
+- name: 2021 ITIN-only filer qualifies in the first year of the waiver
+  period: 2021
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 64.5
+    ssn_card_type: NONE
+    has_tin: true
+    employment_income: 5_000
+  output:
+    # Age 64.5 >= 18 and the upper cap is suspended. HB 291 waives the SSN check.
+    filer_meets_eitc_identification_requirements: false
+    nm_eitc_eligible: true
+
+- name: 2022 ITIN-only filer below 65 qualifies under the identification waiver
+  period: 2022
+  input:
+    state_code: NM
+    filing_status: SINGLE
+    age: 64.5
+    ssn_card_type: NONE
+    has_tin: true
+    employment_income: 5_000
+  output:
+    # 18 <= floor(64.5) = 64 < 65. The 2021 SSN waiver still applies.
+    filer_meets_eitc_identification_requirements: false
+    nm_eitc_eligible: true
+
+- name: 2025 supplied filing statuses and the childless upper-age rule
+  period: 2025
+  input:
+    state_code: [NM, NM, NM, NM, NM]
+    age: [64.5, 64.5, 64.5, 64.5, 65]
+    filing_status: [SINGLE, SEPARATE, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE, HEAD_OF_HOUSEHOLD]
+  output:
+    # Completed ages [64, 64, 64, 64, 65] leave four age passes.
+    # The childless separate filer also fails the marital check.
+    nm_eitc_demographic_eligible: [true, true, true, true, false]
+    nm_eitc_eligible: [true, false, true, true, false]
