@@ -3133,12 +3133,12 @@ candidates:
 - id: us-ct:social-security-surviving-spouse-threshold
   program: income-tax
   years:
-    from: 2019
+    from: 2015
     type: tax
-  question: Is a qualifying surviving spouse's Social Security benefit adjustment reduced from $75,000 of federal adjusted gross income, as for an unmarried individual, or from $100,000, as for joint and head of household filers?
+  question: Is a qualifying surviving spouse's Social Security benefit adjustment reduced from the unmarried-individual threshold ($50,000 before 2019, $75,000 from 2019) or from the joint and head of household threshold ($60,000 before 2019, $100,000 from 2019)?
   sources:
   - kind: statute
-    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(x)(III) and (IV)
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(x)(I)-(IV)
     url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
   - kind: statute
     citation: Conn. Gen. Stat. § 12-700(a)(10)(C)
@@ -3165,7 +3165,7 @@ candidates:
     - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/social_security/reduction_threshold.yaml
     prs: []
   state: unreviewed
-  note: PE-US applies the instructions' $100,000 threshold, reading the statute as silent for a surviving spouse, whom
+  note: PE-US applies the joint threshold, as the instructions do, reading the statute as silent for a surviving spouse, whom
     Section 12-700(a) treats apart from unmarried individuals. The unmarried-individual reading needs a ruling before
     the model adopts it. Only the 2026 instructions were checked.
 - id: us-ct:ui-minimum-weekly-benefit-2024

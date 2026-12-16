@@ -128,3 +128,57 @@
     # AGI of $100,000 or more: Part D = min(20,000, 5,000) * 0.25 = 1,250
     # Part F: max(12,000 - 1,250, 0) = 10,750
     ct_social_security_benefit_adjustment: 10_750
+
+- name: Single filer at $55,000 AGI in 2018 uses the $50,000 threshold
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 55_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SINGLE
+  output:
+    # Sec. 12-701(a)(20)(B)(x)(II): AGI of $50,000 or more.
+    # 12,000 - min(20,000 * 0.25, 5,000 * 0.25) = 12,000 - 1,250 = 10,750
+    ct_social_security_benefit_adjustment: 10_750
+
+- name: Joint filers at $59,999 AGI in 2018 subtract all taxable benefits
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 59_999
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: JOINT
+  output:
+    # Clause (x)(I): joint AGI under $60,000.
+    ct_social_security_benefit_adjustment: 12_000
+
+- name: Joint filers at $60,000 AGI in 2018 use the reduction
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 60_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: JOINT
+  output:
+    # Clause (x)(II): joint AGI of $60,000 or more.
+    # 12,000 - 1,250 = 10,750
+    ct_social_security_benefit_adjustment: 10_750
+
+- name: Single filer at $55,000 AGI in 2019 is under the $75,000 threshold
+  period: 2019
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 55_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SINGLE
+  output:
+    # Clause (x)(III): unmarried individual under $75,000.
+    ct_social_security_benefit_adjustment: 12_000
