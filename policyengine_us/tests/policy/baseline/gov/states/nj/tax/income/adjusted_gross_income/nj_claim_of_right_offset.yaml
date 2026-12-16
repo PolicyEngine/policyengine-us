@@ -438,3 +438,55 @@
     nj_wages: 6_000
     nj_claim_of_right_wage_offset: 6_000
     nj_gross_income: 1_000
+
+# Line 24 is net gambling winnings: $4,000 - $1,000 of losses = $3,000. A
+# repaid $4,500 of gambling winnings offsets only the $3,000 left, so line 24
+# is reported as zero and gross income is the $30,000 of wages.
+- name: Case 19, a gambling repayment is capped at winnings net of gambling losses.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30_000
+        gambling_winnings: 4_000
+        gambling_losses: 1_000
+        claim_of_right_repayment: 4_500
+        nj_claim_of_right_repayment_category: GAMBLING_WINNINGS
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NJ
+  output:
+    nj_gambling_loss_offset: 1_000
+    nj_claim_of_right_offset: 3_000
+    nj_gross_income: 30_000
+
+# Line 16a is $2,000 of interest less a $500 early withdrawal penalty =
+# $1,500. A repaid $2,000 of interest offsets only that $1,500, so gross
+# income is the $30,000 of wages.
+- name: Case 20, an interest repayment is capped at interest net of the early withdrawal penalty.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30_000
+        taxable_interest_income: 2_000
+        early_withdrawal_penalty: 500
+        claim_of_right_repayment: 2_000
+        nj_claim_of_right_repayment_category: INTEREST
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NJ
+  output:
+    nj_early_withdrawal_penalty_offset: 500
+    nj_claim_of_right_offset: 1_500
+    nj_gross_income: 30_000

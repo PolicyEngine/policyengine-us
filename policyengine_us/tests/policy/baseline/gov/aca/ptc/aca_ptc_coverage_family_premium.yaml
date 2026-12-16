@@ -734,3 +734,131 @@
   output:
     selected_marketplace_plan_premium_proxy: 7_000
     aca_ptc_coverage_family_premium: 3_500
+
+- name: New York shared policy splits on a supplied coverage-family benchmark
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 41
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        # The coverage family's benchmark: 2,000 a month.
+        aca_ptc_slcsp: 24_000
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: NY
+        # One adult's benchmark: 1,000 a month.
+        slcsp_age_0: 12_000
+  output:
+    # 26 CFR 1.36B-3(h)(1): the supplied 2,000 benchmark against the other
+    # adult's 1,000, so the tax family gets 12,000 * 2 / 3 = 8,000 and uses
+    # 8,000 of the 9,000 credit.
+    aca_ptc_slcsp: 24_000
+    aca_ptc_coverage_family_premium: 8_000
+    used_aca_ptc: 8_000
+
+- name: Vermont shared policy splits on a supplied coverage-family benchmark without supplied payers
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 41
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        # The coverage family's benchmark: 2,000 a month.
+        aca_ptc_slcsp: 24_000
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        # One adult's benchmark: 1,000 a month.
+        slcsp_age_0: 12_000
+  output:
+    # 26 CFR 1.36B-3(h)(1): the supplied 2,000 benchmark against the other
+    # adult's 1,000, so the tax family gets 12,000 * 2 / 3 = 8,000 and uses
+    # 8,000 of the 9,000 credit.
+    aca_ptc_slcsp: 24_000
+    aca_ptc_coverage_family_premium: 8_000
+    used_aca_ptc: 8_000
+
+- name: Vermont child-only benchmark changes the shared split without supplied payers
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 10
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        # One adult's benchmark, and now one child-only benchmark: 1,000 a
+        # month each.
+        slcsp_age_0: 12_000
+  output:
+    # 26 CFR 1.36B-3(h)(1): the adult's 1,000 benchmark against the child's
+    # 1,000, so the tax family gets 12,000 / 2 = 6,000 and uses 6,000 of the
+    # 9,000 credit.
+    aca_ptc_coverage_family_premium: 6_000
+    used_aca_ptc: 6_000
+
+- name: Vermont keeps the whole premium when every enrollee is in the tax family and a benchmark is supplied
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+    tax_units:
+      tax_unit:
+        members: [covered]
+        aca_ptc_slcsp: 24_000
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered]
+        state_code: VT
+  output:
+    # No enrollee is outside the tax family, so it keeps the whole premium
+    # and uses the whole 9,000 credit.
+    aca_ptc_coverage_family_premium: 12_000
+    used_aca_ptc: 9_000

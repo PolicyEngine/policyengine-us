@@ -1,0 +1,36 @@
+- name: Case 1, payroll tax allowance below the OASDI base and additional Medicare threshold.
+  period: 2025
+  input:
+    tax_unit_earned_income: 60_000
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # 60,000 x 1.45% + 60,000 x 6.2% = 870 + 3,720
+    pell_grant_head_payroll_tax_allowance: 4_590
+
+- name: Case 2, joint return uses twice the OASDI base and the 250,000 Medicare threshold.
+  period: 2025
+  input:
+    tax_unit_earned_income: 300_000
+    filing_status: JOINT
+  output:
+    # HI: 300,000 x 1.45% + (300,000 - 250,000) x 0.9% = 4,350 + 450
+    # OASDI: min(300,000, 2 x 176,100) x 6.2% = 18,600
+    pell_grant_head_payroll_tax_allowance: 23_400
+
+- name: Case 3, single filer above the OASDI base and the 200,000 Medicare threshold.
+  period: 2025
+  input:
+    tax_unit_earned_income: 250_000
+    filing_status: SINGLE
+  output:
+    # HI: 250,000 x 1.45% + 50,000 x 0.9% = 3,625 + 450
+    # OASDI: 176,100 x 6.2% = 10,918.20
+    pell_grant_head_payroll_tax_allowance: 14_993.2
+
+- name: Case 4, negative earnings give no allowance.
+  period: 2025
+  input:
+    tax_unit_earned_income: -5_000
+    filing_status: SINGLE
+  output:
+    pell_grant_head_payroll_tax_allowance: 0

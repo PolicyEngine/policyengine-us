@@ -1,0 +1,50 @@
+description: New Jersey uses these federal completed phaseout amounts to determine eligibility for its age-expanded childless EITC. Infinity indicates that the amount is projected from the federal schedule.
+metadata:
+  type: single_amount
+  label: New Jersey age-expanded EITC federal table completed phaseout
+  threshold_unit: /1
+  amount_unit: currency-USD
+  reference:
+    - title: IRS Publication 596 (2020), EIC table
+      href: https://www.irs.gov/pub/irs-prior/p596--2020.pdf#page=33
+    - title: IRS Publication 596 (2021), EIC table
+      href: https://www.irs.gov/pub/irs-prior/p596--2021.pdf#page=36
+    - title: IRS Publication 596 (2022), EIC table
+      href: https://www.irs.gov/pub/irs-prior/p596--2022.pdf#page=29
+    - title: IRS Publication 596 (2023), EIC table
+      href: https://www.irs.gov/pub/irs-prior/p596--2023.pdf#page=29
+    - title: IRS Publication 596 (2024), EIC table
+      href: https://www.irs.gov/pub/irs-prior/p596--2024.pdf#page=31
+    - title: IRS Publication 596 (2025), EIC table
+      href: https://www.irs.gov/pub/irs-prior/p596--2025.pdf#page=32
+    - title: Revenue Procedure 2025-32, section 3.06
+      href: https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=15
+    - title: Revenue Procedure 2026-35, section 3.06
+      href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=10
+brackets:
+  - threshold:
+      2013-01-01: 0
+    amount:
+      2013-01-01: .inf
+      2020-01-01: 15_820
+      2021-01-01: 21_430
+      2022-01-01: 16_480
+      2023-01-01: 17_640
+      2024-01-01: 18_591
+      2025-01-01: 19_104
+      2026-01-01: 19_540
+      2027-01-01: 20_164
+      2028-01-01: .inf
+  - threshold:
+      2013-01-01: 1
+    amount:
+      2013-01-01: .inf
+      2020-01-01: 21_710
+      2021-01-01: 27_380
+      2022-01-01: 22_610
+      2023-01-01: 24_210
+      2024-01-01: 25_511
+      2025-01-01: 26_214
+      2026-01-01: 26_820
+      2027-01-01: 27_684
+      2028-01-01: .inf
