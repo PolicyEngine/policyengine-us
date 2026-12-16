@@ -51,3 +51,21 @@
     eitc_child_count: [0, 1, 2, 3]
   output:
     eitc_phase_out_start: [14_170, 24_350, 24_350, 24_350]
+
+- name: Case 7, 2021 phase-out thresholds for single filers.
+  # Rev. Proc. 2021-23, section 4.01(1).
+  period: 2021
+  input:
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [11_610, 19_520, 19_520, 19_520]
+
+- name: Case 8, 2021 phase-out thresholds for joint filers.
+  # Rev. Proc. 2021-23, section 4.01(1).
+  period: 2021
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 1, 2, 3]
+  output:
+    eitc_phase_out_start: [17_560, 25_470, 25_470, 25_470]
