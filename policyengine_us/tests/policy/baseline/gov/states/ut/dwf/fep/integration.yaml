@@ -80,7 +80,7 @@
     # After work expense = max(600 - 100, 0) = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250 + 0 (unearned) = 250
-    # Net limit = $568 (100% SNB), $250 < $568 -> PASS
+    # Net limit = $568 (100% SNB), $500 < $568 -> PASS
     # Resources = $1,000 <= $2,000 -> PASS
     # Eligible = true
     # Benefit = Payment standard ($662) - Countable income ($250) = $412
@@ -132,7 +132,7 @@
     # After work expense = max(400-100,0) + max(300-100,0) = 300 + 200 = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250 + 0 (unearned) = 250
-    # Net limit = $757 (100% SNB), $250 < $757 -> PASS
+    # Net limit = $757 (100% SNB), $500 < $757 -> PASS
     # Resources = $1,500 <= $2,000 -> PASS
     # Eligible = true
     # Benefit = Payment standard ($882) - Countable income ($250) = $632
@@ -240,7 +240,7 @@
     # After work expense = max(400 - 100, 0) = 300
     # Countable earned = 300 * 0.50 = 150
     # Countable income = 150 + 0 (unearned) = 150
-    # Net limit = $456, $150 < $456 -> PASS
+    # Net limit = $456, $300 < $456 -> PASS
     # Resources = $3,000 > $2,000 -> FAIL
     # Ineligible due to excess resources
     ut_fep_payment_standard: 531

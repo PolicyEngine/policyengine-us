@@ -7,12 +7,12 @@
 # After work expense = max(1000 - 100, 0) = 900
 # Countable earned = 900 * 0.50 = 450
 # Countable income = 450 + 0 (unearned) = 450
-# Net limit for 3 = $568 -> PASS net test (450 < 568)
+# Test 2 income for a new applicant is $900 > the $568 net limit.
 # Payment standard for 3 = $662/month
-# Benefit = $662 - $450 = $212/month
+# Failing Test 2 makes the benefit $0.
 # Annual values = monthly * 12
 
-- name: Utah TANF - eligible family of 3
+- name: Utah TANF - new family of 3 fails Test 2
   period: 2023
   input:
     people:
@@ -34,11 +34,11 @@
   output:
     ut_fep_countable_earned_income: 450 * 12  # $450/month * 12
     ut_fep_countable_income: 450 * 12  # $450/month * 12
-    ut_fep_income_eligible: true
+    ut_fep_income_eligible: false
     ut_fep_resources_eligible: true
-    ut_fep_eligible: true
+    ut_fep_eligible: false
     ut_fep_payment_standard: 662 * 12  # $662/month * 12
-    ut_fep: 212 * 12  # $212/month * 12
+    ut_fep: 0
 
 # Test case: Family over gross income limit
 # Gross income = $1,200/month (earned)

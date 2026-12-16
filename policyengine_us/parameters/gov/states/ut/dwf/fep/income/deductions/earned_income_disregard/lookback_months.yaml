@@ -1,0 +1,10 @@
+description: Utah looks for a prior financial assistance payment in this many preceding months for the Family Employment Program net income test.
+values:
+  2004-04-01: 4
+metadata:
+  unit: month
+  period: month
+  label: Utah FEP prior payment lookback for the net income test
+  reference:
+    - title: Utah Administrative Code R986-200-239(2)
+      href: https://rules.utah.gov/wp-content/uploads/uac04_04.pdf#page=152

@@ -11,7 +11,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 0
+    ut_fep_test_2_income: 0
   output:
     # Net limit for size 3 = $568
     # Net income = 0 < 568 - eligible
@@ -22,7 +22,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 400
+    ut_fep_test_2_income: 400
   output:
     # Net limit for size 3 = $568
     # Net income = 400 < 568 - eligible
@@ -33,7 +33,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 568
+    ut_fep_test_2_income: 568
   output:
     # Net limit for size 3 = $568
     # Net income = 568 NOT < 568 - ineligible (strict less than)
@@ -44,7 +44,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 600
+    ut_fep_test_2_income: 600
   output:
     # Net limit for size 3 = $568
     # Net income = 600 > 568 - ineligible
@@ -55,7 +55,7 @@
   input:
     state_code: UT
     spm_unit_size: 3
-    ut_fep_countable_income: 567
+    ut_fep_test_2_income: 567
   output:
     # Net limit for size 3 = $568
     # Net income = 567 < 568 - eligible
@@ -66,7 +66,7 @@
   input:
     state_code: UT
     spm_unit_size: 1
-    ut_fep_countable_income: 329
+    ut_fep_test_2_income: 329
   output:
     # Net limit for size 1 = $329
     # Net income = 329 NOT < 329 - ineligible (strict less than)
@@ -77,7 +77,7 @@
   input:
     state_code: UT
     spm_unit_size: 5
-    ut_fep_countable_income: 500
+    ut_fep_test_2_income: 500
   output:
     # Net limit for size 5 = $757
     # Net income = 500 < 757 - eligible
