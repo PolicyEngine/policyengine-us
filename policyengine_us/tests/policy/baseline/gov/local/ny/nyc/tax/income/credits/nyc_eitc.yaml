@@ -35,7 +35,7 @@
 
 - name: NYC EITC, fraction of federal EITC (NYAGI=21k)
   period: 2022
-  absolute_error_margin: 1
+  absolute_error_margin: 0.0001
   input:
     state_code: NY
     in_nyc: true
@@ -92,3 +92,117 @@
     # Recomputed federal AGI 41,800 is over the $41,756 one-child limit.
     ny_recomputed_federal_agi: 41_800
     nyc_eitc: 0
+
+- name: NYC EIC rounds the reduction for a parent earning $21,000 in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 21_000
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_agi: 21_000
+    eitc: 4_328
+    # (21,000 - 19,999) * .00002 = .02002; filers round to .0200.
+    # Line 6: .20 - .0200 = .1800; Worksheet C: 4,328 * .1800 = 779.04.
+    nyc_eitc: 779.04
+
+- name: NYC EIC rounds each reduction band's boundaries in 2022
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    in_nyc: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    eitc: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000]
+    ny_agi: [4999, 5000, 5001, 5002, 7498, 7499, 7500, 14999, 15000, 15001, 15002, 17498, 17499, 17500, 19999, 20000, 20001, 20002, 22498, 22499, 22500, 39999, 40000, 40001, 40002, 42498, 42499, 42500, 43000]
+  output:
+    # At each lower bound, filers round $1 * .00002 to .0000.
+    # For excesses of $2 and $3, filers round to .0000 and .0001.
+    # At the last two dollars, filers round .04998 and .05000 to .0500.
+    # In the next band, filers use its flat rate; at $43,000, they use .10.
+    nyc_eitc: [3000, 3000, 3000, 2999, 2500, 2500, 2500, 2500, 2500, 2500, 2499, 2000, 2000, 2000, 2000, 2000, 2000, 1999, 1500, 1500, 1500, 1500, 1500, 1500, 1499, 1000, 1000, 1000, 1000]
+
+- name: NYC EIC rounds each reduction band's boundaries in 2023
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    in_nyc: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    eitc: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000]
+    ny_agi: [4999, 5000, 5001, 5002, 7498, 7499, 7500, 14999, 15000, 15001, 15002, 17498, 17499, 17500, 19999, 20000, 20001, 20002, 22498, 22499, 22500, 39999, 40000, 40001, 40002, 42498, 42499, 42500, 43000]
+  output:
+    # At each lower bound, filers round $1 * .00002 to .0000.
+    # For excesses of $2 and $3, filers round to .0000 and .0001.
+    # At the last two dollars, filers round .04998 and .05000 to .0500.
+    # In the next band, filers use its flat rate; at $43,000, they use .10.
+    nyc_eitc: [3000, 3000, 3000, 2999, 2500, 2500, 2500, 2500, 2500, 2500, 2499, 2000, 2000, 2000, 2000, 2000, 2000, 1999, 1500, 1500, 1500, 1500, 1500, 1500, 1499, 1000, 1000, 1000, 1000]
+
+- name: NYC EIC rounds each reduction band's boundaries in 2024
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    in_nyc: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    eitc: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000]
+    ny_agi: [4999, 5000, 5001, 5002, 7498, 7499, 7500, 14999, 15000, 15001, 15002, 17498, 17499, 17500, 19999, 20000, 20001, 20002, 22498, 22499, 22500, 39999, 40000, 40001, 40002, 42498, 42499, 42500, 43000]
+  output:
+    # At each lower bound, filers round $1 * .00002 to .0000.
+    # For excesses of $2 and $3, filers round to .0000 and .0001.
+    # At the last two dollars, filers round .04998 and .05000 to .0500.
+    # In the next band, filers use its flat rate; at $43,000, they use .10.
+    nyc_eitc: [3000, 3000, 3000, 2999, 2500, 2500, 2500, 2500, 2500, 2500, 2499, 2000, 2000, 2000, 2000, 2000, 2000, 1999, 1500, 1500, 1500, 1500, 1500, 1500, 1499, 1000, 1000, 1000, 1000]
+
+- name: NYC EIC rounds each reduction band's boundaries in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY, NY]
+    in_nyc: [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+    eitc: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 10_000]
+    ny_agi: [4999, 5000, 5001, 5002, 7498, 7499, 7500, 14999, 15000, 15001, 15002, 17498, 17499, 17500, 19999, 20000, 20001, 20002, 22498, 22499, 22500, 39999, 40000, 40001, 40002, 42498, 42499, 42500, 43000]
+  output:
+    # At each lower bound, filers round $1 * .00002 to .0000.
+    # For excesses of $2 and $3, filers round to .0000 and .0001.
+    # At the last two dollars, filers round .04998 and .05000 to .0500.
+    # In the next band, filers use its flat rate; at $43,000, they use .10.
+    nyc_eitc: [3000, 3000, 3000, 2999, 2500, 2500, 2500, 2500, 2500, 2500, 2499, 2000, 2000, 2000, 2000, 2000, 2000, 1999, 1500, 1500, 1500, 1500, 1500, 1500, 1499, 1000, 1000, 1000, 1000]
+
+- name: NYC EIC rounds a fractional line 4 tie up
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NY, NY, NY]
+    in_nyc: [true, true, true]
+    eitc: [10_000, 10_000, 10_000]
+    ny_agi: [20_021.49, 20_021.50, 20_021.51]
+  output:
+    # At the tie, (20,021.50 - 19,999) * .00002 = .00045.
+    # Line 4 rounds to .0004 below the tie and .0005 at or above it.
+    # Worksheet C multiplies .20 minus that reduction by $10,000.
+    nyc_eitc: [1996, 1995, 1995]
+
+- name: NYC EIC uses the worksheet coefficient in the first reduction band
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NY, NY]
+    in_nyc: [true, true]
+    eitc: [1_000, 1_000]
+    ny_agi: [5_000, 7_499]
+  output:
+    # Line 4: (5,000 - 4,999) x .00002 = .00002 -> .0000.
+    #          (7,499 - 4,999) x .00002 = .05000 -> .0500.
+    # Worksheet C: 1,000 x (.30 - .0000) = 300.
+    #              1,000 x (.30 - .0500) = 250.
+    nyc_eitc: [300, 250]
