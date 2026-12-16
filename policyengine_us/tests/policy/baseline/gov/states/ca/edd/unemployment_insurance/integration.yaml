@@ -1,0 +1,132 @@
+# End-to-end California regular UI from wages through payable benefit.
+# UIC §§1252, 1253(d), 1276, 1279, 1280(c), 1281; EDD DE 2320, pp. 3, 5-6,
+# 9, 18-20 (PDF file pages).
+
+# EDD DE 4527, PDF page 52, example based on $19,728 HQW and $50,675 BPW:
+# https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de4527.pdf#page=52
+# $19,728 >= $1,300; WBA = $450 from the top bracket.
+# MBA = min(26 * $450, $50,675 / 2) = $11,700.
+# No weekly earnings: payable $450, 30 - 1 = 29 payable weeks,
+# min(29 * $450, $11,700) = $11,700.
+- name: Agency example - maximum benefit exhausted
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 35
+        ca_ui_high_quarter_wages: 19_728
+        ca_ui_base_period_wages: 50_675
+        ca_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 30
+    households:
+      household:
+        members: [worker]
+        state_code: CA
+  output:
+    people:
+      worker:
+        ca_ui_monetarily_eligible: true
+        ca_ui_weekly_benefit_amount: 450
+        ca_ui_maximum_benefit_amount: 11_700
+        ca_ui_weekly_payable: 450
+        ca_ui: 11_700
+
+# A $900 high-quarter wage and $1,125 base-period total qualifies under
+# the alternative wage test ($900 * 1.25 = $1,125).
+# WBA = $40; MBA = ceil(min(26 * $40, $1,125 / 2)) = $563.
+# $26 earnings minus $25 disregard = $1 reduction, payable $39.
+# Five claimed weeks minus one waiting week = 4 paid weeks.
+# min(4 * $39, $563) = $156. The other household member has no UI wages.
+- name: Minimum WBA and alternate wage test with partial earnings
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 28
+        ca_ui_high_quarter_wages: 900
+        ca_ui_base_period_wages: 1_125
+        ca_ui_gross_weekly_earnings: 26
+        weeks_unemployed: 5
+      child:
+        age: 8
+    households:
+      household:
+        members: [worker, child]
+        state_code: CA
+  output:
+    people:
+      worker:
+        ca_ui_monetarily_eligible: true
+        ca_ui_weekly_benefit_amount: 40
+        ca_ui_maximum_benefit_amount: 563
+        ca_ui_weekly_payable: 39
+        ca_ui: 156
+      child:
+        ca_ui_monetarily_eligible: false
+        ca_ui: 0
+
+# $1,300 HQW alone suffices; no requirement for more than one quarter.
+# WBA from $1,287–$1,312.99 bracket = $53.
+# MBA = min(26 * $53, $1,300 / 2) = $650. With 14 claimed weeks
+# (13 paid), the claimant receives 12 * $53 + final $14 = $650.
+- name: One-quarter claimant exhausts wage-limited award in 13 paid weeks
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        ca_ui_high_quarter_wages: 1_300
+        ca_ui_base_period_wages: 1_300
+        ca_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 14
+    households:
+      household:
+        members: [worker]
+        state_code: CA
+  output:
+    people:
+      worker:
+        ca_ui_monetarily_eligible: true
+        ca_ui_weekly_benefit_amount: 53
+        ca_ui_maximum_benefit_amount: 650
+        ca_ui_weekly_payable: 53
+        ca_ui: 650
+
+# Worker A: $2,600 HQW -> $100 WBA, $5,200 BPW -> $2,600 MBA.
+# $120 earnings, $30 disregard, $90 net, $10 payable.
+# 31 weeks minus one waiting = 30 weeks paid, 30 * $10 = $300.
+# Worker B: $899 < $900 and < $1,300, ineligible even with $2,000 BPW.
+- name: Two claimants with different eligibility in the same household
+  period: 2026
+  input:
+    people:
+      worker_a:
+        age: 35
+        ca_ui_high_quarter_wages: 2_600
+        ca_ui_base_period_wages: 5_200
+        ca_ui_gross_weekly_earnings: 120
+        weeks_unemployed: 31
+      worker_b:
+        age: 36
+        ca_ui_high_quarter_wages: 899
+        ca_ui_base_period_wages: 2_000
+        ca_ui_gross_weekly_earnings: 0
+        weeks_unemployed: 13
+    households:
+      household:
+        members: [worker_a, worker_b]
+        state_code: CA
+  output:
+    people:
+      worker_a:
+        ca_ui_monetarily_eligible: true
+        ca_ui_weekly_benefit_amount: 100
+        ca_ui_maximum_benefit_amount: 2_600
+        ca_ui_weekly_payable: 10
+        ca_ui: 300
+      worker_b:
+        ca_ui_monetarily_eligible: false
+        ca_ui_weekly_benefit_amount: 0
+        ca_ui_maximum_benefit_amount: 0
+        ca_ui_weekly_payable: 0
+        ca_ui: 0

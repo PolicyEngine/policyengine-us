@@ -574,3 +574,45 @@
     # 184.20 x 1 x 0.5 = 92.10.
     pa_income_tax_before_forgiveness: 184.2
     pa_tax_forgiveness_amount: 92.1
+
+- name: "2025 joint return with one spouse who can be claimed as a dependent: the eligible spouse's excluded Medicaid waiver pay counts in their share"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 3000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 30
+        employment_income: 3000
+        qualified_medicaid_waiver_payments: 3000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: PA
+  output:
+    # The spouse's 3,000 of waiver pay is out of federal gross income but
+    # taxable PA compensation (PA PIT Guide, Gross Compensation), so each
+    # spouse's PA taxable income is 3,000. Only the spouse can claim
+    # forgiveness: 3,000 / 6,000 = 0.5. Leaving the pay out would give
+    # 0 / 3,000 = 0.
+    pa_tax_forgiveness_eligible_share: 0.5
+    # Tax: 6,000 x 3.07% = 184.20. Eligibility income 6,000 is under the
+    # married base of 2 x 6,500 = 13,000, so the rate is 100%:
+    # 184.20 x 1 x 0.5 = 92.10.
+    pa_eligibility_income: 6_000
+    pa_income_tax_before_forgiveness: 184.2
+    pa_tax_forgiveness_amount: 92.1
