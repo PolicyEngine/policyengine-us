@@ -1,0 +1,46 @@
+# Florida DCF Family-Related Medicaid Program Fact Sheet, Medically Needy
+# Program. Meeting the share covers the rest of the month. The same bill
+# cannot be reused in a later month.
+- name: Case 1, Florida requires the full share for each month even with high SSI resources.
+  period: 2026
+  input:
+    state_code: FL
+    medicaid_household_size: 2
+    medicaid_household_income: 72_000
+    ssi_countable_resources: 100_000
+    medicaid_family_medically_needy_expenses:
+      2026-04: 5_612
+      2026-05: 5_613
+      2026-06: 0
+  output:
+    fl_medicaid_family_medically_needy_eligible:
+      2026-04: false
+      2026-05: true
+      2026-06: false
+
+- name: Case 2, a qualifying Florida budget does not apply in Georgia.
+  period: 2026
+  input:
+    people:
+      person1:
+        medicaid_household_size: 1
+        medicaid_household_income_monthly:
+          2026-07: 3_000
+        medicaid_family_medically_needy_expenses:
+          2026-07: 2_712
+      person2:
+        medicaid_household_size: 1
+        medicaid_household_income_monthly:
+          2026-07: 3_000
+        medicaid_family_medically_needy_expenses:
+          2026-07: 2_712
+    households:
+      household1:
+        members: [person1]
+        state_code: FL
+      household2:
+        members: [person2]
+        state_code: GA
+  output:
+    fl_medicaid_family_medically_needy_eligible:
+      2026-07: [true, false]

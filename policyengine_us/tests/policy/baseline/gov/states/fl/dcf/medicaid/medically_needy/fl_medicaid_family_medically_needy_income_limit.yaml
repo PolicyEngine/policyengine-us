@@ -1,0 +1,34 @@
+# Florida DCF Appendix A-7. The size-24 limit is $2,579 plus $100
+# per additional person. The family amount includes the standard disregard.
+- name: Case 1, Florida uses the family limits and extends the table beyond size 24.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        medicaid_household_size: 1
+      person2:
+        medicaid_household_size: 2
+      person3:
+        medicaid_household_size: 24
+      person4:
+        medicaid_household_size: 25
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: FL
+  output:
+    fl_medicaid_family_medically_needy_income_limit:
+      2026-04: [289, 387, 2_579, 2_679]
+
+- name: Case 2, Florida counts each of the two expected children once.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 31
+    current_pregnancies: 2
+  output:
+    medicaid_household_size: 3
+    fl_medicaid_family_medically_needy_income_limit:
+      2026-07: 486

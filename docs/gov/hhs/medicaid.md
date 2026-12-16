@@ -28,6 +28,14 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 The annual Buy-In category considers eligibility in any month. The model selects one Medicaid category for the year. An eligible worker taking up Medicaid purchases each eligible Buy-In month by default. Use the monthly `takes_up_medicaid_buy_in` input to exclude declined or unpurchased months and set it back to true when coverage starts. An ordinary Medicaid category takes priority. A quoted state premium can be positive even if the person declines the offer. The household pays only for purchased months in the selected Buy-In category.
 
+### Family medically needy coverage
+
+[Florida](https://www.myflfamilies.com/documents/Family-Related%20Medicaid%20Program%20Fact%20Sheet%20%28October%202025%29.pdf#page=5) covers qualifying pregnant applicants, children and caretakers. Its monthly budget uses the applicant's Medicaid household MAGI and the family income standard without another five-point disregard. Current income defaults to annual amounts spread evenly across months. Supply `medicaid_household_income_monthly` for Florida when current amounts differ.
+
+Enter `medicaid_family_medically_needy_expenses` separately for each applicant and budget month. Include only usable bills after third-party payments and previous use. A shared bill may count toward more than one applicant's budget if the state permits. Unspecified months get zero. For example, a two-person Florida family with $6,000 monthly countable income must meet a $5,613 share in that month. The model does not infer verified bills or service dates from annual medical spending.
+
+A qualifying month counts once, even if coverage starts partway through it. Pregnancy spenddown carries through the remaining months of the year under the annual pregnancy assumption. The calculation does not establish carryover from a prior year, determine the exact start day, or infer later changes in pregnancy status. The pre-existing SSI-based spenddown calculation remains an annual proxy.
+
 ## Value per enrollee
 
 Three variables carry the value:

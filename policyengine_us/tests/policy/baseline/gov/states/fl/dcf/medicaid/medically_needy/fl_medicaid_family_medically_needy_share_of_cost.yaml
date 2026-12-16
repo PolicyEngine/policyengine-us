@@ -1,0 +1,16 @@
+# Appendix A-7 gives $387 for two. No extra 5% disregard applies.
+- name: Case 1, Florida recalculates the share for each month and floors it at zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    medicaid_household_size: 2
+    medicaid_household_income_monthly:
+      2026-04: 6_000
+      2026-05: 387
+      2026-06: 280
+  output:
+    fl_medicaid_family_medically_needy_share_of_cost:
+      2026-04: 5_613
+      2026-05: 0
+      2026-06: 0
