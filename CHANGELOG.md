@@ -1,3 +1,14 @@
+## [2.234.0] - 2026-12-16
+
+### Added
+
+- Added the ALS (42 U.S.C. 426(h)) and end-stage renal disease (42 U.S.C. 426-1) routes to Medicare eligibility, with inputs has_als and meets_medicare_esrd_entitlement.
+
+### Fixed
+
+- Floored household income at zero in the premium tax credit from 2018 on, as Form 8962 directs, so a negative MAGI no longer raises the credit above the benchmark.
+
+
 ## [2.233.7] - 2026-12-16
 
 ### Fixed
