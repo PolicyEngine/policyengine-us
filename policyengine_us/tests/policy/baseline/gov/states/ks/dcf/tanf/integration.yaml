@@ -9,7 +9,7 @@
 #   (Kansas TANF State Plan FFY 2024-2026 p.29), +$61/person. Non-shared, no
 #   county (Group I): 1=$224, 2=$309, 3=$386, 4=$454, 5=$515. Group IV is the
 #   default tier; with no county a household resolves to a Group I county.
-#   is_shared_living (default false) selects the lower shared-living standard.
+#   Shared living or an excluded SSI recipient can trigger Table II.
 # - SSI recipients are excluded from the assistance-plan size (KEESM 4113).
 # - Assigned child support is excluded from the payment amount
 #   (KEESM 6220, Assigned Support Retained by CSS, TANF only).
@@ -428,17 +428,17 @@
         state_code: KS
   output:
     # SSI recipient (person2) excluded from the payment-standard size:
-    # counted size = 3 - 1 = 2; Group I rural: 217 + 92 = 309
+    # counted size = 3 - 1 = 2; Appendix F-5, column I, gives $263.
     spm_unit_size: 3
-    ks_tanf_maximum_benefit: 309
+    ks_tanf_maximum_benefit: 263
     # SSI is not counted as TANF income; only person1's earnings count:
     # $500 - $90 = $410, $410 * 0.40 = $164
     ks_tanf_countable_income: 164
     ks_tanf_gross_income_eligible: true
     ks_tanf_income_eligible: true
     ks_tanf_eligible: true
-    # Benefit: 309 - 164 = 145
-    ks_tanf: 145
+    # Benefit: 263 - 164 = 99
+    ks_tanf: 99
 
 - name: Case 12, assigned child support counted for eligibility, excluded from benefit.
   period: 2025-01
@@ -569,14 +569,14 @@
     # person2 is an SSI recipient, excluded from the assistance unit:
     # size = 3 - 1 = 2; their $600 earnings and $300 unearned are not counted.
     ks_tanf_assistance_unit_size: 2
-    ks_tanf_maximum_benefit: 309  # Group I, size 2: 217 + 92
+    ks_tanf_maximum_benefit: 263  # Appendix F-5, column I, size 2.
     # Only person1's earnings count: $500 - $90 = $410, * 0.40 = $164
     ks_tanf_countable_income: 164
     ks_tanf_gross_income_eligible: true
     ks_tanf_income_eligible: true
     ks_tanf_eligible: true
-    # Benefit: 309 - 164 = 145
-    ks_tanf: 145
+    # Benefit: 263 - 164 = 99
+    ks_tanf: 99
 
 - name: Case 16, shared living arrangement uses the reduced payment standard.
   period: 2025-01
