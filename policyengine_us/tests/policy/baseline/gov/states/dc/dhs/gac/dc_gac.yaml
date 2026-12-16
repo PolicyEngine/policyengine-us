@@ -84,3 +84,57 @@
     dc_gac_countable_income: 292.5
     dc_gac_eligible: true
     dc_gac: 157.5
+
+- name: GAC grant for an 18-year-old part-time secondary student
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Age 18 fails the ordinary age limit of under 18. With no eligible child, the grant is $0.
+    dc_gac_eligible_child: [false, false]
+    dc_gac: 0
+
+- name: GAC grant for an 18-year-old full-time secondary student
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Age 18 is under 19. The one-child standard of $504 minus $0 countable income is $504.
+    dc_gac_eligible_child: [false, true]
+    dc_gac: 504

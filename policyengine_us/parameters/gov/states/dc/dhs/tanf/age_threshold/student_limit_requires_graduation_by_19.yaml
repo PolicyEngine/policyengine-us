@@ -1,0 +1,16 @@
+description: The District of Columbia requires students to be expected to graduate by their 19th birthday for the higher public assistance child age limit when this is true.
+values:
+  1999-01-01: true
+  2013-10-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: DC public assistance student age limit requires graduation by 19
+  reference:
+    - title: District of Columbia Public Assistance Act of 1982, D.C. Law 4-101, § 515(a)(2)
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/4-101.pdf#page=10
+    - title: Self-Sufficiency Promotion Amendment Act of 1998, D.C. Law 12-241, § 2(a)(5)
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/12-241.pdf#page=4
+    - title: D.C. Code § 4-201.01, Effect of Amendments and Applicability of D.C. Law 20-61
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-201.01
