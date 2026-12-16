@@ -211,11 +211,11 @@
     adjusted_gross_income: 74_999
     taxable_pension_income: 10_000
   output:
-    # Sec. 12-701(a)(20)(B)(xxi) schedule, less than $75,000: 100%.
+    # Joint schedule (clause (xxii)), less than $100,000: 100%.
     # 10,000 * 1 = 10,000
     ct_pension_annuity_subtraction: 10_000
 
-- name: Qualifying surviving spouse with $75,000 AGI in 2026 uses the unmarried schedule
+- name: Qualifying surviving spouse with $75,000 AGI in 2026 uses the joint schedule
   period: 2026
   input:
     state_code: CT
@@ -224,11 +224,11 @@
     adjusted_gross_income: 75_000
     taxable_pension_income: 10_000
   output:
-    # Clause (xxi) schedule, $75,000 to $77,499: 85%.
-    # 10,000 * 0.85 = 8,500 (the joint schedule would give 100%)
-    ct_pension_annuity_subtraction: 8_500
+    # Joint schedule, less than $100,000: 100%.
+    # 10,000 * 1 = 10,000 (the clause (xxi) schedule would give 85%, 8,500)
+    ct_pension_annuity_subtraction: 10_000
 
-- name: Qualifying surviving spouse with $100,000 AGI in 2026 gets no subtraction
+- name: Qualifying surviving spouse with $100,000 AGI in 2026 gets the joint 85%
   period: 2026
   input:
     state_code: CT
@@ -237,9 +237,9 @@
     adjusted_gross_income: 100_000
     taxable_pension_income: 10_000
   output:
-    # Clause (xxi) schedule, $100,000 and over: 0%.
-    # 10,000 * 0 = 0 (the joint schedule would give 85%, 8,500)
-    ct_pension_annuity_subtraction: 0
+    # Joint schedule, $100,000 to $104,999: 85%.
+    # 10,000 * 0.85 = 8,500 (the clause (xxi) schedule would give 0%)
+    ct_pension_annuity_subtraction: 8_500
 
 - name: Joint filers with $100,000 AGI in 2026 use the joint schedule
   period: 2026

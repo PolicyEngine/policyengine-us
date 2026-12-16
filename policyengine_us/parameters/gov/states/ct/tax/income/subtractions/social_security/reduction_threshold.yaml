@@ -26,9 +26,10 @@ HEAD_OF_HOUSEHOLD:
   2015-01-01: 100_000
 JOINT:
   2015-01-01: 100_000
-# Sec. 12-701(a)(20)(B)(x)(III) and (IV) set $75,000 for an unmarried individual,
-# which includes a qualifying surviving spouse.
+# Sec. 12-701(a)(20)(B)(x)(III) and (IV) name unmarried individuals, separate,
+# joint and head of household filers but not a surviving spouse; the 2026
+# CT-1040 instructions (Line 41 and the page 24 worksheet) apply $100,000.
 SURVIVING_SPOUSE:
-  2015-01-01: 75_000
+  2015-01-01: 100_000
 SEPARATE:
   2015-01-01: 75_000

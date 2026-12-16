@@ -26,11 +26,13 @@ class ct_pension_annuity_subtraction(Variable):
 
         p = parameters(period).gov.states.ct.tax.income.subtractions.pensions_or_annuity
 
-        # Clause (xxii) applies only to married individuals filing jointly.
-        # Clause (xxi) covers unmarried individuals, which includes a
-        # qualifying surviving spouse, as well as separate and head of
-        # household filers.
-        is_joint = filing_status == status.JOINT
+        # Clauses (xxi) and (xxii) name unmarried individuals, separate,
+        # head of household and joint filers but not a surviving spouse,
+        # whom Sec. 12-700(a) taxes with joint filers; the joint schedule
+        # applies to a surviving spouse.
+        is_joint = (filing_status == status.JOINT) | (
+            filing_status == status.SURVIVING_SPOUSE
+        )
 
         rate = where(is_joint, p.joint.calc(agi), p.non_joint.calc(agi))
 
