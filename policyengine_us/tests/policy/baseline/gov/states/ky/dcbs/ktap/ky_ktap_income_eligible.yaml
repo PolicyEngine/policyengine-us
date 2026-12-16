@@ -70,7 +70,8 @@
         members: [person1, person2, person3]
         state_code: KY
   output:
-    # $1,167/mo gross < $1,169 limit for size 3
+    # $1,167/mo gross is below both the model's limit, 185% of $631 = $1,167.35,
+    # and Kentucky's table, $1,169 for size 3.
     ky_ktap_income_eligible: true
 
 - name: Case 4, non-KY state returns false.
@@ -93,4 +94,26 @@
         state_code: TX
   output:
     # Not in Kentucky
+    ky_ktap_income_eligible: false
+
+- name: Case 5, income just above the limit is not eligible.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 14_040  # $1,170/month annual
+      person2:
+        age: 10
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KY
+  output:
+    # $1,170/mo gross is above both limits in Case 3.
     ky_ktap_income_eligible: false

@@ -33,7 +33,7 @@
       2024-01-01: 30_000   # Age 67, part-time at FRA (no earnings test)
   output:
     # Multi-year calculation with actual historical data
-    ss_aime: 1_449.12      # Based on 11 years of provided earnings history, indexed to age 60
+    ss_aime: 1_449.12      # The 8 entries from ages 22 to 62, indexed to age 60
     ss_pia: 1_144.60       # PIA formula: 90% * 1,174 + 32% * (1,449.12-1,174) 
     ss_retirement_age_adjustment_factor: 1.04  # 4% delayed credit (6 months past FRA)  
     ss_covered_earnings_this_year: 30_000     # Current year earnings
@@ -67,7 +67,7 @@
       # Retired in 2024
   output:
     # Multi-year calculation with actual historical data
-    ss_aime: 2_303.1982   # Based on 10 years of provided earnings history
+    ss_aime: 2_303.1982   # The 9 entries from ages 22 to 62, indexed to age 60
     ss_pia: 1_417.90      # Based on AIME calculation
 
 - name: High earner approaching retirement
@@ -95,7 +95,8 @@
       1995-01-01: 65_000
       2005-01-01: 95_000
       2015-01-01: 125_000
-      # Retired, no current earnings
+      2016-01-01: 0         # Retired, no current earnings
   output:
-    # Delayed retirement with high lifetime earnings  
+    # Delayed retirement with high lifetime earnings
     ss_retirement_age_adjustment_factor: 1.32  # 32% delayed credit
+    ss_covered_earnings_this_year: 0

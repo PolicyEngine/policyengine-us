@@ -298,15 +298,20 @@ def _install_ltci_multidim_hook():
     if not getattr(orig_build, "_clears_ltci_multidim", False):
 
         @wraps(orig_build)
-        def wrapped_build_from_entities(self, *args, **kwargs):
-            raw_input = args[1] if len(args) > 1 else kwargs.get("input_dict")
+        def wrapped_build_from_entities(
+            self, tax_benefit_system, input_dict, simulation=None
+        ):
+            raw_input = input_dict
             tok_b = _IN_CSRA_BUILD.set(True)
             try:
-                sim = orig_build(self, *args, **kwargs)
+                sim = orig_build(self, tax_benefit_system, input_dict, simulation)
             finally:
                 _IN_CSRA_BUILD.reset(tok_b)
                 _PENDING_LTCI_MULTIDIM.set(None)
                 _CSRA_SENTINEL_PERIOD.set(None)
+            if simulation is not None:
+                people = input_dict.get(tax_benefit_system.person_entity.plural)
+                _forget_replaced_amounts(sim, (people or {}).values(), self)
             if sim is not None:
                 sim._ltss_init_done = True
                 if isinstance(raw_input, dict):
@@ -330,21 +335,24 @@ def _install_ltci_multidim_hook():
     ):
 
         @wraps(orig_build_vars)
-        def wrapped_build_from_variables(self, *args, **kwargs):
+        def wrapped_build_from_variables(
+            self, tax_benefit_system, input_dict, simulation=None
+        ):
+            # Flat input skips preprocess_situation, which does this for the rest.
+            renamed_input = _enter_flat_inputs_before_response(
+                input_dict, self.default_period, tax_benefit_system
+            )
             tok_bv = _IN_CSRA_BUILD.set(True)
             try:
-                sim = orig_build_vars(self, *args, **kwargs)
+                sim = orig_build_vars(
+                    self, tax_benefit_system, renamed_input, simulation
+                )
             finally:
                 _IN_CSRA_BUILD.reset(tok_bv)
                 _CSRA_SENTINEL_PERIOD.set(None)
+            if simulation is not None:
+                _forget_replaced_amounts(sim, [input_dict], self)
             if sim is not None:
-                # Flat input skips preprocess_situation, which does this for the rest.
-                # Other countries' systems share this builder and lack these names.
-                if (
-                    PRE_RESPONSE_INPUTS.keys()
-                    <= sim.tax_benefit_system.variables.keys()
-                ):
-                    _move_inputs_to_pre_response_variables(sim)
                 sim._ltss_init_done = True
                 # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
                 # as explicit so later Holder.set_input / delete_arrays on July
@@ -4053,6 +4061,57 @@ def _constructor_input_sources(columns):
     return sources
 
 
+def _response_inputs(system):
+    """List each US input that adds a response, with the input it adds it to.
+
+    Every country's system uses Core's builder, and the UK's has some of the
+    same names. A reform can also drop or neutralize one of these variables.
+    """
+    if not _is_us_system(system):
+        return []
+
+    def stores_inputs(name):
+        variable = system.variables.get(name)
+        return variable is not None and not variable.is_neutralized
+
+    return [
+        names
+        for names in PRE_RESPONSE_INPUTS.items()
+        if all(stores_inputs(name) for name in names)
+        and names[1] in (system.variables[names[0]].adds or ())
+    ]
+
+
+def _amounts_before_response(entries, names, default_period, system, *, skip_blanks):
+    """Combine the amounts ``entries`` holds under two names, by period.
+
+    ``names`` gives the public name first. For the same period its amount takes
+    precedence, including zero. Periods get the spelling Core stores them
+    under. Raise ValueError for a period or an amount that Core refuses.
+    """
+    import numpy as np
+    from policyengine_core.periods import ETERNITY, period
+
+    amounts = {}
+    for name in reversed(names):
+        if name not in entries:
+            continue
+        submitted = entries[name]
+        if not isinstance(submitted, dict):
+            submitted = {default_period: submitted}
+        for input_period, amount in submitted.items():
+            dated = period(input_period)
+            if amount is None and skip_blanks:
+                amounts.setdefault(str(dated), None)
+                continue
+            if dated.unit == ETERNITY:
+                raise ValueError(f"{name} needs a dated period.")
+            if np.isnan(system.get_variable(name).check_set_value(amount)).any():
+                raise ValueError(f"{name} needs a number.")
+            amounts[str(dated)] = amount
+    return amounts
+
+
 def _enter_inputs_before_response(people, axes, default_period, system):
     """Store each person's wages, hours and gains on the variables rules read.
 
@@ -4063,43 +4122,91 @@ def _enter_inputs_before_response(people, axes, default_period, system):
     Core fills omitted rows with zeros, so a later move erases an amount that
     someone else entered under the pre-response name. And a simulation that
     only ``SimulationBuilder`` builds, like a YAML test's, never gets the later
-    move. For the same person and period the public name takes precedence,
-    including zero. Core applies axes to the combined inputs.
+    move. Core then applies axes to the combined inputs.
     """
-    from policyengine_core.periods import ETERNITY, period
-
-    def dated_values(name, raw):
-        if not isinstance(raw, dict):
-            raw = {default_period: raw}
-        values = {}
-        for input_period, amount in raw.items():
-            if amount is None:
-                continue
-            dated = period(input_period)
-            if dated.unit == ETERNITY:
-                raise ValueError(f"{name} needs a dated period.")
-            system.get_variable(name).check_set_value(amount)
-            values[str(dated)] = amount
-        return values
-
-    for public_name, pre_response_name in PRE_RESPONSE_INPUTS.items():
-        for person in people.values():
-            if not isinstance(person, dict) or public_name not in person:
+    people = [person for person in people.values() if isinstance(person, dict)]
+    axes = [
+        axis
+        for dimension in (axes if isinstance(axes, (list, tuple)) else ())
+        if isinstance(dimension, (list, tuple))
+        for axis in dimension
+        if isinstance(axis, dict)
+    ]
+    for public_name, pre_response_name in _response_inputs(system):
+        public_axes = [axis for axis in axes if axis.get("name") == public_name]
+        if not public_axes and not any(public_name in person for person in people):
+            continue
+        for person in people:
+            if public_name not in person and pre_response_name not in person:
                 continue
             try:
-                amounts = dated_values(pre_response_name, person.get(pre_response_name))
-                amounts.update(dated_values(public_name, person[public_name]))
+                amounts = _amounts_before_response(
+                    person,
+                    (public_name, pre_response_name),
+                    default_period,
+                    system,
+                    skip_blanks=True,
+                )
             except ValueError:
                 # Core refuses these too. Leaving them lets its error name the
                 # input that was entered.
                 continue
+            person.pop(public_name, None)
             person[pre_response_name] = amounts
-            person.pop(public_name)
+        for axis in public_axes:
+            axis["name"] = pre_response_name
 
-        for dimension in axes if isinstance(axes, (list, tuple)) else ():
-            for axis in dimension if isinstance(dimension, (list, tuple)) else ():
-                if isinstance(axis, dict) and axis.get("name") == public_name:
-                    axis["name"] = pre_response_name
+
+def _enter_flat_inputs_before_response(inputs, default_period, system):
+    """Rename flat inputs to the variables rules read, as for each person above.
+
+    Return new inputs, in the same order because Core counts people from the
+    first. Renaming what was entered, not what the simulation holds, keeps a
+    calculated response out of the amount before the response.
+    """
+    if not isinstance(inputs, dict):
+        return inputs
+    for names in _response_inputs(system):
+        public_name, pre_response_name = names
+        if public_name not in inputs:
+            continue
+        try:
+            # Core skips one person's blank amount but refuses a blank array.
+            amounts = _amounts_before_response(
+                inputs, names, default_period, system, skip_blanks=False
+            )
+        except ValueError:
+            continue
+        inputs = {
+            (pre_response_name if name == public_name else name): (
+                amounts if name in names else value
+            )
+            for name, value in inputs.items()
+        }
+    return inputs
+
+
+def _forget_replaced_amounts(simulation, entries, builder):
+    """Drop what a simulation held under each public name just entered again.
+
+    A builder can add inputs to a simulation that has already calculated
+    ``employment_income``. The new amount is on ``employment_income_before_lsr``,
+    and Core keeps calculated values when an input changes.
+    """
+    from policyengine_core.periods import period
+
+    for public_name, _ in _response_inputs(simulation.tax_benefit_system):
+        if not simulation.get_holder(public_name).get_known_periods():
+            continue
+        for entry in entries:
+            if not isinstance(entry, dict) or public_name not in entry:
+                continue
+            submitted = entry[public_name]
+            if not isinstance(submitted, dict):
+                submitted = {builder.default_period: submitted}
+            for input_period, amount in submitted.items():
+                if amount is not None:
+                    simulation.delete_arrays(public_name, period(input_period))
 
 
 def _move_inputs_to_pre_response_variables(simulation):

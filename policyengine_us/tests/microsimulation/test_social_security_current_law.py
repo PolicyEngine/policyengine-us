@@ -428,6 +428,7 @@ def _probe():
     # Keep the people in order, so each array lines up with the constructor's.
     yaml_inputs = yaml.safe_load(yaml.safe_dump(situation(), sort_keys=False))
     simulation = SimulationBuilder().build_from_dict(system, yaml_inputs)
+    assert list(simulation.persons.ids) == list(situation()["people"])
     result["yaml_core_builder"] = _snapshot(simulation, (2024, 2026))
     result["yaml_core_downstream"] = _snapshot(simulation, (2026,), DOWNSTREAM)
     del simulation

@@ -1,1 +1,1 @@
-YAML tests now give every rule the wages, self-employment income, hours and capital gains entered under their public names. Before, rules that read earnings before labor supply responses, such as TANF, saw $0.
+Wages, self-employment income, weekly hours and long-term capital gains entered in a YAML test now reach programs such as TANF, which saw $0. A request that uses both names of one of these inputs, such as `self_employment_income` and `self_employment_income_before_lsr`, now keeps each person's amount.
