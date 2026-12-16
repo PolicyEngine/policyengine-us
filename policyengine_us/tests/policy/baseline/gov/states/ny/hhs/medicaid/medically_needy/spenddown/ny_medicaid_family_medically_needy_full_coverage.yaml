@@ -1,0 +1,91 @@
+- name: Case 1, a single bill at six times the monthly excess opens six months of full coverage.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    medicaid_family_medically_needy_expenses: {2026-01: 6_443, 2026-02: 6_444}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: false, 2026-02: true}
+    ny_medicaid_family_medically_needy_full_coverage:
+      2026-01: false
+      2026-02: true
+      2026-07: true
+      2026-08: false
+    ny_medicaid_family_medically_needy_eligible: {2026-01: true, 2026-07: true, 2026-08: false}
+
+- name: Case 2, an elected acute-care budget uses actual monthly liability and the admission month can be later.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    ny_medicaid_family_medically_needy_income: {2026-04: 3_010}
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    # Five months at $1,074 and one at $1,174.
+    medicaid_family_medically_needy_expenses: {2026-01: 100, 2026-04: 6_444}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: true}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-01: true, 2026-06: true, 2026-07: false}
+
+- name: Case 3, a December outpatient bill cannot buy a full period by assuming January income is zero.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    medicaid_family_medically_needy_expenses: {2026-12: 1_074}
+  output:
+    ny_medicaid_family_medically_needy_eligible: {2026-12: true}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-12: false}
+
+- name: Case 4, six-month coverage can cross the calendar year when both years are supplied.
+  period: 2026
+  input:
+    state_code: {2025: NY, 2026: NY}
+    age: {2025: 19, 2026: 20}
+    employment_income: {2025: 36_000, 2026: 36_000}
+    medicaid_family_medically_needy_expenses: {2025-10: 7_000}
+  output:
+    ny_medicaid_family_medically_needy_full_coverage: {2026-01: true, 2026-03: true, 2026-04: false}
+
+- name: Case 5, a hospital bill in the third month of a declared period cannot buy two extra months.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    medicaid_family_medically_needy_expenses: {2026-03: 6_444}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: true, 2026-03: false}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: true, 2026-07: false}
+
+- name: Case 6, one small reconciliation credit cannot be repeated in a pooled six-month budget.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 23_892
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    ny_medicaid_excess_income_reconciliation_credit: {2026-01: 15}
+    # Six times $65 leaves $375 due after the $15 credit.
+    medicaid_family_medically_needy_expenses: {2026-06: 374}
+  output:
+    ny_medicaid_excess_income_six_month_test: {2026-01: false}
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: false}
+
+- name: A March district credit used in a six-month election is unavailable in July.
+  period: 2026
+  input:
+    state_code: NY
+    age: 20
+    employment_income: 36_000
+    ny_medicaid_excess_income_budget_months: {2026-01: 6}
+    ny_medicaid_excess_income_reconciliation_credit: {2026-03: 15}
+    medicaid_family_medically_needy_expenses: {2026-01: 6_429, 2026-07: 1_059}
+  output:
+    # Six $1,074 liabilities use the full $15 credit.
+    ny_medicaid_family_medically_needy_full_coverage: {2026-06: true, 2026-07: false}
+    ny_medicaid_excess_income_amount_due: {2026-07: 1_074}
+    ny_medicaid_excess_income_monthly_test: {2026-07: false}

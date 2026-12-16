@@ -1,0 +1,15 @@
+description: New York uses this many consecutive months of excess income to determine full inpatient and outpatient coverage under the Medicaid Excess Income Program.
+values:
+  2023-01-01: 6
+
+metadata:
+  unit: month
+  period: month
+  label: New York Medicaid excess income full coverage period
+  reference:
+    - title: 18 NYCRR § 360-4.8(c)(2)(i)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.8
+    - title: New York DOH Medicaid Reference Guide, Income, six-month excess
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=202
+    - title: New York 96 ADM-15, pay-in periods
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/adm/96adm15.pdf#page=7
