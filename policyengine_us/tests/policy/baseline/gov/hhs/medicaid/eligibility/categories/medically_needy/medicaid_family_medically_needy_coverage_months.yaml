@@ -540,3 +540,16 @@
   output:
     # $1,016 less $525. Medical bills need $100 and a cash-only payment needs $491.
     medicaid_family_medically_needy_coverage_months: 2
+
+- name: Montana applies the household allowance once for a pregnant applicant in a three-person budget.
+  period: 2026
+  input:
+    state_code: MT
+    age: 30
+    is_pregnant: true
+    medicaid_family_medically_needy_budget_start_month: 11
+    medicaid_family_medically_needy_budget_size: {2026-11: 3, 2026-12: 3}
+    medicaid_family_medically_needy_income: {2026-11: 1_050, 2026-12: 1_049}
+  output:
+    # $658 for three plus one $391 allowance. The first month still requires $1.
+    medicaid_family_medically_needy_coverage_months: 1
