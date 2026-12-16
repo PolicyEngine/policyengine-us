@@ -13,11 +13,22 @@ class mn_exemptions(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_22.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf",
+        "https://www.revisor.mn.gov/statutes/cite/290.0121",
+        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        # 2026 Form M1 instructions, Line 5 and Worksheet for Line 5.
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=14",
     )
     defined_for = StateCode.MN
 
     def formula(tax_unit, period, parameters):
-        dependents = tax_unit("tax_unit_dependents", period)
+        # Minn. Stat. 290.0121, subd. 1 counts dependents as defined in IRC
+        # 151 and 152. Under IRC 152(b)(1), a filer whom another taxpayer can
+        # claim as a dependent is treated as having no dependents, so line 5
+        # of Form M1 stays blank.
+        claimable_filer = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        dependents = where(claimable_filer, 0, tax_unit("tax_unit_dependents", period))
         p = parameters(period).gov.states.mn.tax.income.exemptions
         exemptions = p.amount * dependents
         # limit exemptions if federal AGI is above a threshold

@@ -62,8 +62,10 @@ from policyengine_core.data_storage.store_history import (
     advance_sequence_past,
     next_sequence_number,
 )
+from policyengine_core.holders import holder as core_holder
 from policyengine_core.periods import Period
 from policyengine_core.simulations import simulation as core_simulation
+from policyengine_core.simulations import simulation_builder as core_builder
 
 
 as_period = periods.period
@@ -113,7 +115,8 @@ def execute(source, names, namespace, class_name=None):
 
 
 @lru_cache(maxsize=None)
-def compiled_hooks(source):
+def compiled_definitions(source):
+    """Every assignment, class and function of a module, without its imports."""
     tree = source_tree(source)
     body = [
         n
@@ -337,6 +340,12 @@ class Backend:
             default_role = "member"
             default_input_period = "2024"
             default_calculation_period = "2024"
+            # From Core 3.39.0 the selected bodies read Simulation.read_only.
+            # This fixture never makes a simulation read-only.
+            read_only = False
+            # From Core 3.41.0 clone and get_branch pass on the current-law
+            # values supplied for a simulation; this fixture supplies none.
+            _supplied_current_law = None
 
             def __init__(self, tax_benefit_system=None, populations=None, **kwargs):
                 self.tax_benefit_system = tax_benefit_system or system
@@ -538,7 +547,37 @@ class Backend:
             # Core 3.33.13's build_default_simulation checks its count with
             # operator.index.
             operator=operator,
+            # Core 3.39.0 adds read-only simulations: its write routes first
+            # call refuse_on_read_only, and its calculation routes call
+            # make_non_writable for a read-only simulation. Earlier releases
+            # have neither name and never look them up.
+            refuse_on_read_only=getattr(core_simulation, "refuse_on_read_only", None),
+            make_non_writable=getattr(core_simulation, "make_non_writable", None),
+            # Core 3.41.0 builds the current-law copy on demand: clone and
+            # get_branch read each simulation's record of where its current-law
+            # values come from, which _current_law_source makes on first use.
+            _CurrentLawSource=getattr(core_simulation, "_CurrentLawSource", None),
+            # Core 3.46.0 counts cache reads in a simulation that keeps
+            # calculation counts. The fixture keeps none, so _calculate never
+            # reads these labels.
+            STORED_VALUES=getattr(core_simulation, "STORED_VALUES", None),
+            RETRY_RESULTS=getattr(core_simulation, "RETRY_RESULTS", None),
+            # Core 3.48.0 records formula dependencies: _opens_recording_frame
+            # decorates _calculate and calculate_add, and clone reads how many
+            # recordings are open. The fixture opens none.
+            _opens_recording_frame=getattr(
+                core_simulation, "_opens_recording_frame", None
+            ),
+            _open_dependency_recordings=0,
+            _note_unrecorded_simulation=getattr(
+                core_simulation, "_note_unrecorded_simulation", None
+            ),
         )
+        # Later Core releases move parts of these routes into new functions.
+        # Take any the fixture doesn't replace from the installed Core.
+        for core_module in (core_holder, core_simulation, core_builder):
+            for name, value in vars(core_module).items():
+                namespace.setdefault(name, value)
         holder_methods = (
             "clone",
             "_get_array_from_storage",
@@ -571,6 +610,13 @@ class Backend:
             "_stored_keys",
             "_forget_deleted_inputs",
         )
+        # From Core 3.39.0 delete_arrays refuses a read-only simulation and
+        # then calls _delete_arrays, which holds the deletion itself.
+        holder_methods = holder_methods + tuple(
+            name
+            for name in ("_delete_arrays",)
+            if hasattr(core_simulation.Holder, name)
+        )
         for name, method in execute(
             core / "holders/holder.py", holder_methods, namespace, "Holder"
         ).items():
@@ -588,7 +634,8 @@ class Backend:
         helpers.__dict__.update(namespace)
         helpers.__dict__["__name__"] = helpers.__name__
         helpers.__dict__["__package__"] = "policyengine_core.holders"
-        core_helpers = execute(helper_source, helper_names, helpers.__dict__)
+        exec(compiled_definitions(helper_source), helpers.__dict__)
+        core_helpers = {name: helpers.__dict__[name] for name in helper_names}
         namespace.update(core_helpers)
         # Variable supplies this default handler for yearly FLOW variables.
         for variable in system.variables.values():
@@ -645,12 +692,14 @@ class Backend:
             "_input_set_meanwhile",
             "_drop_computed",
         )
-        sim_methods += tuple(
+        sim_methods = sim_methods + tuple(
             name
             for name in (
                 "_set_fallback_cache_status",
                 "_fallback_is_uncached",
                 "_uncached_fallback",
+                # From Core 3.41.0 clone and get_branch call it.
+                "_current_law_source",
             )
             if hasattr(core_simulation.Simulation, name)
         )
@@ -779,18 +828,14 @@ class Backend:
             get_stored_input=namespace["get_stored_input"],
             to_period=as_period,
             NpEncoder=core_simulation.NpEncoder,
-            ETERNITY="eternity",
         )
         self.stack.enter_context(
             patch.dict(sys.modules, {hook_module.__name__: hook_module})
         )
         hook_namespace = hook_module.__dict__
-        execute(
-            ROOT / "tools/period_branch.py", ("delete_input_values",), hook_namespace
-        )
         # Keep every assignment, class and function from the real hook module;
         # execute anew for each example so all mutable state stays private.
-        exec(compiled_hooks(hook_source), hook_namespace)
+        exec(compiled_definitions(hook_source), hook_namespace)
         hook_namespace["install_social_security_input_compatibility"]()
         self.Simulation = Simulation
         self.DelegatingSimulation = DelegatingSimulation

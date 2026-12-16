@@ -1,0 +1,33 @@
+description: North Carolina uses this average seasonally adjusted statewide unemployment rate to determine regular benefit duration under the Unemployment Insurance program.
+
+# Claim filing windows start January 1 and July 1. Use the preceding
+# July–September and January–March BLS releases, respectively, excluding
+# subsequent annual benchmarks. The published monthly rates are:
+# 2025 Jul–Sep: 3.7%, 3.7%, 3.7%.
+# 2026 Jan–Mar: 3.8%, 3.8%, 3.7%.
+# 2026 Jul–Sep: 3.6%, 3.5%, 3.4%.
+values:
+  2026-01-01: 0.037
+  2026-07-01: 0.03766666666666667
+  2027-01-01: 0.035
+
+metadata:
+  unit: /1
+  label: North Carolina UI average statewide unemployment rate for benefit duration
+  reference:
+    - title: N.C. Gen. Stat. § 96-14.3(a)
+      href: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_96/GS_96-14.3.html
+    - title: North Carolina DES Unemployment Benefits FAQs
+      href: https://www.des.nc.gov/need-help/faqs/ui
+    - title: North Carolina Commerce September 2025 employment release
+      href: https://www.commerce.nc.gov/news/press-releases/2025/12/11/north-carolinas-september-employment-figures-released
+    - title: North Carolina Commerce March 2026 statewide employment release
+      href: https://www.commerce.nc.gov/supplemental-release-march-2026-statewide-employment-numbers/open#page=1
+    - title: North Carolina Commerce October 2026 statewide employment release
+      href: https://www.commerce.nc.gov/supplemental-release-october-2026-statewide-employment-numbers/open#page=1
+    - title: BLS State Employment and Unemployment, September 2025, Table 1
+      href: https://www.bls.gov/news.release/archives/laus_12112025.pdf#page=10
+    - title: BLS State Employment and Unemployment, March 2026, Table 1
+      href: https://www.bls.gov/news.release/archives/laus_05062026.pdf#page=8
+    - title: BLS State Employment and Unemployment, September 2026, Table 1
+      href: https://www.bls.gov/news.release/archives/laus_10202026.pdf#page=8

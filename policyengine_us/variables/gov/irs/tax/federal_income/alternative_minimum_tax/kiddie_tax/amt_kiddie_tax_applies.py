@@ -9,7 +9,9 @@ class amt_kiddie_tax_applies(Variable):
     documentation = (
         "Whether IRC 1(g) applies to the filer, for the IRC 59(j) AMT child "
         "exemption limitation, which IRC 55(d)(4)(A)(iii) turns off for "
-        "taxable years beginning after 2017. The filer must be under 18, or "
+        "taxable years beginning after 2017. California's AMT still applies "
+        "the limitation (Schedule P (540) line 22) and reads this variable. "
+        "The filer must be under 18, or "
         "meet the IRC 152(c)(3) age test with earned income no more than "
         "half of their support (care_and_support_costs; the model treats the "
         "support test as met when nobody reports support), and must not file "

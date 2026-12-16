@@ -13,7 +13,6 @@
         social_security_retirement: 20_000
         taxable_interest_income: 18_000
         rental_income: -3_000
-        dependent_passive_loss_allowance: 3_000
     tax_units:
       tax_unit:
         members: [head, parent]

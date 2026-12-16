@@ -5,7 +5,7 @@ class ca_liheap_madera_priority_points(Variable):
     value_type = int
     entity = SPMUnit
     definition_period = YEAR
-    label = "California LIHEAP Madera priority points (zero without a burden group)"
+    label = "California LIHEAP Madera priority points (zero outside Madera or without a burden group)"
     defined_for = StateCode.CA
     # PDF pages 189,191,233-234
     reference = "https://maderacap.org/wp-content/uploads/2025/10/Agenda-and-Packet-for-October-9-2025-Updated.pdf#page=189"
@@ -28,4 +28,5 @@ class ca_liheap_madera_priority_points(Variable):
             + elderly_points
             + disabled * p.disability_points
         )
-        return where(supported_burden_group > 0, points, 0)
+        applies = spm_unit("ca_liheap_madera_plan_applies", period)
+        return where(applies & (supported_burden_group > 0), points, 0)

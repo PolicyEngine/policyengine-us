@@ -28,7 +28,9 @@ class ms_liheap_eligible(Variable):
         # guideline. The Rule 6.1 C limit and its printed 60% SMI table (manual
         # PDF pages 22 and 58) fall below that floor at sizes 11 to 20 in FY2026
         # (75,593 against 77,715 at size 11), and the modeled limit does so from
-        # size 11 in FY2026 and FY2027.
+        # size 11 in FY2026 and FY2027. The FY2027 benefit matrix prints a $0
+        # row above each size's 60% SMI top (state plan PDF pages 49-52); the
+        # floor still applies to those households.
         p_hhs = parameters(period).gov.hhs.liheap
         state_group = spm_unit.household("state_group_str", period)
         guideline = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)

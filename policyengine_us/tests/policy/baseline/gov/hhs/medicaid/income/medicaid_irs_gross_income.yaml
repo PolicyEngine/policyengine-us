@@ -1,17 +1,18 @@
-- name: Case 1, a single filer's gross income counts only their taxable benefits.
-  # Combined income is $20,000 of pension plus half of $40,000, $40,000. The
-  # taxable amount is the lesser of 85% of $40,000 or 85% of the $6,000
-  # excess over $34,000 plus the lesser of half the $15,000 excess over
-  # $25,000 ($7,500) or $4,500: $9,600 (IRC 86(a)(2)).
+- name: A single filer's gross income includes only taxable Social Security.
+  # Combined income = 20,000 + 40,000 / 2 = 40,000. Under IRC 86(a)(2),
+  # taxable benefits = min(0.85 * 40,000, 0.85 * (40,000 - 34,000) + 4,500)
+  # = 9,600. Gross income = 20,000 + 9,600 = 29,600.
   period: 2025
   input:
+    age: 68
     social_security_retirement: 40_000
     taxable_pension_income: 20_000
   output:
     taxable_social_security: 9_600
     medicaid_irs_gross_income: 29_600
 
-- name: Case 2, a dependent's untaxed benefits are not gross income.
+- name: A dependent's untaxed survivor benefits do not trigger filing.
+  # 20,000 / 2 = 10,000 is below 25,000. Gross income is zero, below 1,350.
   period: 2025
   input:
     people:
@@ -28,11 +29,10 @@
     medicaid_irs_gross_income: [40_000, 0]
     medicaid_person_is_required_to_file: [true, false]
 
-- name: Case 3, a dependent's taxable benefits, figured on their own return, are gross income.
-  # IRS Pub. 915 (2025), "Who is taxed": half of a child's benefits is added
-  # to the child's own income. $15,000 + $18,000 = $33,000 of combined income
-  # makes $4,000 taxable, so gross income is $19,000, more than the $15,450
-  # limit for a dependent with $15,000 of earned income.
+- name: A dependent's taxable Social Security can trigger filing.
+  # Combined income = 15,000 + 36,000 / 2 = 33,000. Under IRC 86(a)(1),
+  # taxable benefits = (33,000 - 25,000) / 2 = 4,000, above 1,350.
+  # Gross income = 15,000 + 4,000 = 19,000, above 15,000 + 450.
   period: 2025
   input:
     people:
@@ -53,10 +53,10 @@
     medicaid_irs_gross_income: [40_000, 19_000]
     medicaid_person_is_required_to_file: [true, true]
 
-- name: Removing taxable Social Security from gross income also removes a dependent's taxable benefits
-  # Combined income of 15,000 + 36,000 / 2 = 33,000 makes 4,000 taxable.
-  # The reformed source list excludes those benefits, leaving 15,000 of wages.
-  period: 2_025
+- name: A gross income reform that excludes Social Security also applies to dependents.
+  # (15,000 + 36,000 / 2 - 25,000) / 2 = 4,000 of taxable benefits.
+  # With only wages in the source list, the child has 15,000 of gross income.
+  period: 2025
   input:
     people:
       parent:
@@ -69,39 +69,30 @@
     tax_units:
       tax_unit:
         members: [parent, child]
-    households:
-      household:
-        members: [parent, child]
-        state_code: TX
     gov.irs.gross_income.sources:
       - irs_employment_income
-      - taxable_dependent_care_benefits
-      - taxable_strike_benefits
-      - self_employment_income
-      - sstb_self_employment_income
-      - partnership_s_corp_income
-      - farm_operations_income
-      - farm_rent_income
-      - other_net_gain_gross_income
-      - capital_gains
-      - non_sch_d_capital_gains
-      - taxable_interest_income
-      - rental_income
-      - dividend_income
-      - taxable_pension_income
-      - taxable_disability_benefits
-      - debt_relief
-      - estate_income
-      - taxable_unemployment_compensation
-      - illicit_income
-      - taxable_retirement_distributions
-      - taxable_roth_conversions
-      - miscellaneous_income
-      - gambling_winnings
-      - ak_permanent_fund_dividend
-      - taxable_alimony_income
-      - salt_refund_income
-      - military_retirement_income
   output:
     dependent_taxable_social_security: [0, 4_000]
     medicaid_irs_gross_income: [40_000, 15_000]
+
+- name: A dependent's filing test counts gains before losses while the filer keeps net gains.
+  # The parent's net gain is 3,000 - 2,000 = 1,000, for 41,000 gross income.
+  # The dependent has 3,000 of gains above 1,350 even though the net is 1,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+      child:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+  output:
+    medicaid_irs_gross_income: [41_000, 3_000]
+    medicaid_person_is_required_to_file: [true, true]

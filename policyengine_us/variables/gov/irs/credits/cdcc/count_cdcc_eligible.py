@@ -7,7 +7,7 @@ class count_cdcc_eligible(Variable):
     label = "CDCC qualifying individuals"
     unit = "person"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/21#b_1"
+    reference = "https://uscode.house.gov/us/usc/t26/s21/#b-1"
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members

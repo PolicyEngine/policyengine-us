@@ -1,0 +1,283 @@
+# Georgia DFCS TANF Policy Manual, Sections 1626 and 1630, Step 10.
+
+- name: Case 1, a $1 deficit qualifies the ineligible spouse for an allocation.
+  period: 2026-01
+  input: &married_parents
+    people: &parents_and_children
+      person1:
+        age: 35
+        person_id: 1
+        employment_income_before_lsr: 8_400  # $700/month
+      person2: &ineligible_parent
+        age: 33
+        person_id: 2
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 5_808  # $484/month
+      person3: {age: 9, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      person4: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      spm_unit:
+        members: &members [person1, person2, person3, person4]
+    households:
+      household: {members: *members, state_code: GA}
+    families:
+      family: {members: *members, is_married: true}
+    tax_units:
+      tax_unit: {members: *members}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+  output:
+    # Section 1626: $484 - $250 - $235 = -$1.
+    ga_tanf_responsibility_budget_balance: -1
+    ga_tanf_deemed_income: 0
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf: 209  # $424 - ($700 - $250 - $235)
+
+- name: Case 2, an ineligible spouse who exactly meets their needs gets no allocation.
+  period: 2026-01
+  input:
+    <<: *married_parents
+    people:
+      <<: *parents_and_children
+      person2:
+        <<: *ineligible_parent
+        employment_income_before_lsr: 5_820  # $485/month
+  output:
+    ga_tanf_responsibility_budget_balance: 0
+    ga_tanf_deemed_income: 0
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0  # $700 - $250 exceeds the $424 standard.
+
+- name: Case 3, an ineligible spouse's $1 surplus is deemed to the unit.
+  period: 2026-01
+  input:
+    <<: *married_parents
+    people:
+      <<: *parents_and_children
+      person2:
+        <<: *ineligible_parent
+        employment_income_before_lsr: 5_832  # $486/month
+  output:
+    ga_tanf_responsibility_budget_balance: 1
+    ga_tanf_deemed_income: 1
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0
+
+- name: Case 4, monthly earnings and support paid leave an exact balance after conversion.
+  period: 2026-01
+  input:
+    <<: *married_parents
+    people:
+      <<: *parents_and_children
+      person2:
+        <<: *ineligible_parent
+        employment_income_before_lsr: 7_021
+        child_support_expense: 1_201
+  output:
+    # $585.08 - $250 - $235 - $100.08 = $0.
+    ga_tanf_responsibility_budget_balance: 0
+    ga_tanf_deemed_income: 0
+    ga_tanf_ineligible_member_allocation: 0
+    ga_tanf: 0
+
+- name: Case 5, the unborn child stays in the ineligible mother's needs after leaving the assistance unit.
+  period: 2025
+  input:
+    people:
+      person1: {age: 48, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 21
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        is_pregnant: true
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 7_200
+      person3: {age: 3, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    ga_tanf_unborn_children_in_unit:
+      2025-01: 1
+      2025-02: 0
+    # Section 1626 still allows $356 for the mother and unborn child.
+    ga_tanf_responsibility_budget_balance:
+      2025-01: -6  # $600 - $250 - $356
+      2025-02: -6
+    ga_tanf_deemed_income:
+      2025-01: 0
+      2025-02: 0
+
+- name: Case 6, the unborn child stays out of the needs count when only an excluded student is outside the unit.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 40
+        person_id: 1
+        tax_unit_role_input: HEAD
+        is_pregnant: true
+        employment_income_before_lsr: 7_200  # $600/month
+      person2:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        tax_unit_role_input: HEAD
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 3_600  # $300/month
+    spm_units:
+      spm_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+    families:
+      family: {members: [person1, person2], is_married: false}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+  output:
+    ga_tanf_unborn_children_in_unit: 1
+    # No parent or spouse is budgeted, so Step 5 holds only the son's $235.
+    ga_tanf_responsibility_budget_balance: -235
+    ga_tanf_ineligible_member_allocation: 235
+    ga_tanf: 235  # $356 - ($600 - $250 - $235) = $241, limited to $235
+
+- name: Case 7, a 19-year-old who files his own return stays out of the ineligible father's needs.
+  period: 2026-01
+  input: &father_budget
+    people: &father_budget_people
+      person1: {age: 41, person_id: 1, tax_unit_role_input: HEAD}
+      person2:
+        age: 43
+        person_id: 2
+        tax_unit_role_input: SPOUSE
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 9_600  # $800/month
+      person3: &son_filer
+        age: 19
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 14_400
+      person4:
+        age: 10
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        tax_unit_role_input: DEPENDENT
+    spm_units:
+      spm_unit: {members: &family_of_four [person1, person2, person3, person4]}
+    households:
+      household: {members: *family_of_four, state_code: GA}
+    families:
+      family: {members: *family_of_four, is_married: true}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person4]}
+      tax_unit2: {members: [person3]}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+  output:
+    # He is 19 and not a student, and his $14,400 is above the $5,300
+    # gross income limit for a qualifying relative, so no return could
+    # claim him. Step 5 holds only the father: $800 - $250 - $235.
+    ga_tanf_responsibility_budget_balance: 315
+    ga_tanf_deemed_income: 315
+    ga_tanf: 41  # $356 - $315
+
+- name: Case 8, an 18-year-old out of school who files his own return counts in the ineligible father's needs.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      # He is past the Section 1305 age limit, so he is outside the unit.
+      person3: {<<: *son_filer, age: 18, employment_income_before_lsr: 3_600}
+  output:
+    # A parent could claim a son under 19, so Step 5 holds the father and
+    # the son: $800 - $250 - $356.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162  # $356 - $194
+
+- name: Case 9, a 20-year-old college student who files his own return counts in the ineligible father's needs.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        age: 20
+        is_full_time_college_student: true
+        employment_income_before_lsr: 3_600
+  output:
+    # A parent could claim a full-time student under 24.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162
+
+- name: Case 10, a 19-year-old claimed on his parents' return counts in the ineligible father's needs.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        tax_unit_role_input: DEPENDENT
+        employment_income_before_lsr: 3_000
+    tax_units:
+      tax_unit1: {members: *family_of_four}
+  output:
+    # He is past the federal age test, and Step 5 counts him because a
+    # return claims him.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162
+
+- name: Case 11, a 19-year-old filer counts when his parents could claim him.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        employment_income_before_lsr: 3_000
+        claimable_as_dependent_on_another_return: true
+  output:
+    # He is past the federal age test and files his own return. The
+    # household reports that another taxpayer could claim him.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162
+
+- name: Case 12, a permanently and totally disabled son counts in the ineligible father's needs at any age.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        age: 25
+        is_permanently_and_totally_disabled: true
+        employment_income_before_lsr: 0
+  output:
+    # The federal age test is treated as met for him.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162

@@ -25,12 +25,11 @@ DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
 }
 
 
-def positive_capital_gains(person, period):
-    # Count gains in either category without netting losses. Also preserve a
-    # positive net capital_gains amount supplied directly as an input.
-    long_term_gains = max_(0, person("long_term_capital_gains", period))
-    short_term_gains = max_(0, person("short_term_capital_gains", period))
-    return max_(long_term_gains + short_term_gains, person("capital_gains", period))
+def gross_capital_gains(person, period):
+    """Count gains before losses, preserving a directly supplied net gain."""
+    long_term = max_(0, person("long_term_capital_gains", period))
+    short_term = max_(0, person("short_term_capital_gains", period))
+    return max_(long_term + short_term, person("capital_gains", period))
 
 
 class dependent_gross_income(Variable):
@@ -39,11 +38,10 @@ class dependent_gross_income(Variable):
     label = "Gross income for dependents"
     unit = USD
     documentation = """
-    Gross income for dependents, used for the qualifying relative income test
-    under IRC 152(d)(1)(B). Mirrors irs_gross_income but calculates income for
-    dependents (not head or spouse) instead of non-dependents. Capital gains
-    are counted without netting losses, and Social Security counts only to
-    the extent it is taxable under IRC 86 on the dependent's own return.
+    The dependent's gross income for the qualifying relative income test
+    under IRC 152(d)(1)(B). Both this test and the Medicaid filing test
+    count capital gains before losses and only the Social Security taxable
+    under IRC 86 on the dependent's own return.
     """
     definition_period = YEAR
     reference = (
@@ -69,7 +67,7 @@ class dependent_gross_income(Variable):
                 gross_income += max_(0, add(person, period, [component]))
 
         if "capital_gains" in sources:
-            gross_income += positive_capital_gains(person, period)
+            gross_income += gross_capital_gains(person, period)
 
         if "taxable_social_security" in sources:
             gross_income += person("dependent_taxable_social_security", period)

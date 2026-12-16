@@ -29,10 +29,10 @@
     is_ca_medicaid_immigration_status_eligible: [true]
     is_medicaid_eligible: [true]
     medicaid_enrolled: [true]
-    # Computed CA per-capita cost under the SLCSP-index allocation (not injected).
-    # FY2024 spending $150,413,664,949 / January 2024 enrollment 13,836,944.
-    # Main had $9,236.48, FY2023 spending over October 2024 enrollment.
-    medicaid: [10_870.44]
+    # Computed CA ADULT_OTHER per-enrollee cost (MACPAC FY 2023 Exhibit 22 CA
+    # New adult group Full-Benefit $7,000.00 projected to 2026 by unwinding-
+    # bridged CMS NHE growth: (16,486 / 14,580) x (13,082 / 12,442) = $8,322.23).
+    medicaid: [8_322.23]
 
 - name: Case 2, undocumented adult in CA 2024 enrolled and eligible.
   period: 2024
@@ -174,3 +174,29 @@
   output:
     medicaid_enrolled: [true, false, false]
     chip_enrolled: [false, true, false]
+
+- name: Case 7, a Medicaid-eligible person whose Marketplace coverage got advance payments is not enrolled in Medicaid.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_medicaid_eligible: true
+        # 45 CFR 155.305(f)(1)(ii)(B): the Exchange found the person not
+        # eligible for Medicaid when it authorized advance payments.
+        aca_advance_ptc_paid_on_eligible_estimate: true
+      person2:
+        age: 40
+        is_medicaid_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    medicaid_enrolled: [false, true]

@@ -4,14 +4,14 @@ values:
     # Form 2555 lines 45 and 50 (Form 8962 Worksheet 1-1 line 3).
     - section_911_excluded_income
     - tax_exempt_interest_income
-    # Each person's own benefits, so a dependent's stay with the dependent.
-    - tax_exempt_social_security_person
+    - filer_tax_exempt_social_security
+    - dependent_tax_exempt_social_security
 metadata:
   unit: list
   label: Medicaid/CHIP/ACA-related MAGI additions over AGI
   reference:
     - title: 26 U.S. Code § 36B(d)(2) - Refundable credit for coverage under a qualified health plan
-      href: https://www.law.cornell.edu/uscode/text/26/36B#d_2
+      href: https://uscode.house.gov/us/usc/t26/s36B/#d-2
     - title: Modified Adjusted Gross Income (MAGI)
       href: https://www.healthcare.gov/glossary/modified-adjusted-gross-income-magi
     - title: 2024 Instructions for Form 8962, Worksheet 1-1, line 3
