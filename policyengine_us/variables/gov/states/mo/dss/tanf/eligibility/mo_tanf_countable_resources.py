@@ -12,6 +12,7 @@ class mo_tanf_countable_resources(Variable):
         "https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-310",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-10/",
         "https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-005-35/",
+        "https://revisor.mo.gov/main/OneSection.aspx?section=208.026",
     )
     defined_for = StateCode.MO
 
@@ -35,7 +36,8 @@ class mo_tanf_countable_resources(Variable):
         # their resources are excluded in every case.
         npcr_family = person("mo_tanf_non_parent_caretaker_budget_member", period)
         member = person("mo_tanf_is_assistance_unit_member", period)
-        excluded = is_ssi_recipient | (npcr_family & ~member)
+        disregard = person("mo_tanf_new_spouse_income_and_assets_disregarded", period)
+        excluded = is_ssi_recipient | disregard | (npcr_family & ~member)
         # This component list must mirror spm_unit_cash_assets.adds: the
         # subtraction below assumes the person-level components sum to the
         # unit aggregate, so a divergence would under- or over-subtract.

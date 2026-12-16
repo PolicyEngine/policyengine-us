@@ -48,8 +48,7 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # a stepparent from a parent when child parent ids are unknown.
         # Shared parent ids also include stepparents and cannot distinguish
         # parent type. When those ids name a stepparent, use the documented
-        # annual parent-flag override for children with known links. This
-        # does not implement the required stepparent income deeming.
+        # annual parent-flag override for children with known links.
         # The caretaker test looks for any dependent child in the home, not
         # only a payable one. Per DSS Manual 0210.005.05, "when the only
         # child in the EU receives SSI, explore Temporary Assistance (TA)
