@@ -63,3 +63,185 @@
         state_code: TX
   output:
     tx_ccs_income_eligible: true
+
+- name: Family of two qualifies at the October 2026 monthly income limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 64_872
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 20
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+        county: DALLAS_COUNTY_TX
+  output:
+    # $64,872 / 12 = $5,406. The BCY 2027 limit is $5,406
+    # ($112,239 x 0.68 x 0.85 / 12 = $5,406.1785 before rounding).
+    tx_ccs_countable_income:
+      2026-10: 5_406
+    tx_ccs_income_eligible:
+      2026-09: false
+      2026-10: true
+    tx_ccs_eligible:
+      2026-09: false
+      2026-10: true
+
+- name: Family of fifteen qualifies at the October 2026 annual income limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 151_691
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 4
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 20
+      older_child_1: &older_child
+        age: 14
+        is_citizen_or_legal_immigrant: true
+      older_child_2: *older_child
+      older_child_3: *older_child
+      older_child_4: *older_child
+      older_child_5: *older_child
+      older_child_6: *older_child
+      older_child_7: *older_child
+      older_child_8: *older_child
+      older_child_9: *older_child
+      older_child_10: *older_child
+      older_child_11: *older_child
+      older_child_12: *older_child
+      older_child_13: *older_child
+    spm_units:
+      spm_unit:
+        members: &family
+          - parent
+          - child
+          - older_child_1
+          - older_child_2
+          - older_child_3
+          - older_child_4
+          - older_child_5
+          - older_child_6
+          - older_child_7
+          - older_child_8
+          - older_child_9
+          - older_child_10
+          - older_child_11
+          - older_child_12
+          - older_child_13
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+        tx_ccs_countable_income:
+          2026-11: 12_641
+          2026-12: 12_641.01
+    households:
+      household:
+        members: *family
+        state_code: TX
+        county: DALLAS_COUNTY_TX
+  output:
+    # $151,691 / 12 = $12,640.9167. The BCY 2027 annual limit is $151,691
+    # ($112,239 x (0.52 + 5 x 0.16 + 9 x 0.03) x 0.85 before rounding).
+    tx_ccs_countable_income:
+      2026-10: 12_640.9167
+    # The size factor is 1.32 + 9 x 0.03 = 1.59. The unrounded limit
+    # is $112,239 x 1.59 x 0.85 / 12 = $12,640.917375. TWC publishes
+    # $12,641, which passes in November. December is one cent over.
+    tx_ccs_income_eligible:
+      2026-10: true
+      2026-11: true
+      2026-12: false
+    tx_ccs_eligible:
+      2026-10: true
+      2026-11: true
+      2026-12: false
+
+- name: A five-person family qualifies at the published monthly limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, is_citizen_or_legal_immigrant: true}
+      older1: {age: 14}
+      older2: {age: 14}
+      older3: {age: 14}
+    spm_units:
+      family:
+        members: &five [parent, child, older1, older2, older3]
+        tx_ccs_countable_income: {2026-10: 9_223, 2026-11: 9_224, 2026-12: 9_223.01}
+    households:
+      home: {members: *five, state_code: TX}
+  output:
+    # $112,239 x 1.16 x 0.85 / 12 = $9,222.3045. The published
+    # $9,223 passes. Adding a dollar or a cent exceeds the limit.
+    tx_ccs_income_eligible: {2026-10: true, 2026-11: false, 2026-12: false}
+    tx_ccs_eligible: {2026-10: true, 2026-11: false, 2026-12: false}
+
+- name: The published cutoff applies through September 2027
+  period: 2027
+  input:
+    people:
+      adult: {age: 40}
+      child: {age: 4}
+    spm_units:
+      family:
+        members: &two [adult, child]
+        tx_ccs_countable_income:
+          2027-01: 5_406
+          2027-08: 5_407
+          2027-09: 5_406
+          2027-10: 5_406.10
+    households:
+      home: {members: *two, state_code: TX}
+  output:
+    # $5,407 = $5,406 + $1, above the BCY 2027 limit. After September,
+    # the SMI formula yields at least $112,239 x 0.68 x 0.85 / 12
+    # = $5,406.1785 before any projected increase.
+    tx_ccs_income_eligible:
+      2027-01: true
+      2027-08: false
+      2027-09: true
+      2027-10: true
+
+- name: Zero and negative countable income both clear the income test
+  period: 2026
+  input:
+    state_code: TX
+    tx_ccs_countable_income: {2026-10: 0, 2026-11: -100}
+  output:
+    # The one-person limit is $4,134. Both $0 and -$100 are below it.
+    tx_ccs_income_eligible: {2026-10: true, 2026-11: true}
+
+- name: Separate SPM units in one household compare their own income and size
+  period: 2026
+  input:
+    people:
+      parent1: {age: 37, employment_income: 42_000}
+      parent2: {age: 38, employment_income: 24_000}
+      child1: {age: 4}
+      parent3: {age: 40, employment_income: 66_000}
+      child2: {age: 4}
+    spm_units:
+      family1: {members: [parent1, parent2, child1]}
+      family2: {members: [parent3, child2]}
+    households:
+      home: {members: [parent1, parent2, child1, parent3, child2], state_code: TX}
+  output:
+    # ($42,000 + $24,000) / 12 = $66,000 / 12 = $5,500 for each unit.
+    # $5,500 is below the three-person $6,678 limit and above the
+    # two-person $5,406 limit.
+    tx_ccs_countable_income: {2026-10: [5_500, 5_500]}
+    tx_ccs_income_eligible: {2026-10: [true, false]}
