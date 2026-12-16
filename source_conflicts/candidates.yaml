@@ -5897,7 +5897,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11144
   state: ruled
-  note: The two readings give the same result when the filer's limit isn't phased down.
+  note: The two readings give the same result when the filer's limit isn't phased down. The excerpts are in
+    source_conflicts/sources/us-id/idaho-code-63-3022-j-2.txt and
+    source_conflicts/sources/us-id/form40-instructions-2025-p8-line14.txt.
 - id: us-id:ui-base-period-wage-ratio
   program: unemployment-insurance
   years:
@@ -14949,6 +14951,41 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:salt-add-back-elected-sales-tax
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: When a New Mexico itemizer deducts general sales tax instead of income tax on federal Schedule A line 5a,
+    is that sales tax added back on PIT-1 line 10?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 7-2-2(N)(2), in 2023 HB 368, page 7
+    url: https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0368.pdf#page=7
+  - kind: instructions
+    citation: 2019 PIT-1 instructions, line 10 worksheet, line 1, page 22
+    url: https://realfile.tax.newmexico.gov/2019pit-1-ins.pdf#page=22
+  - kind: instructions
+    citation: 2025 PIT-1 instructions, line 10 worksheet, line 1, page 24
+    url: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=24
+  readings:
+    statute: Net income subtracts itemized deductions "less the amount of state and local income and sales taxes included
+      in the taxpayer's itemized deductions", so sales tax deducted on line 5a is added back.
+    other: The worksheet starts from "the amount of state and local income taxes claimed on federal Schedule A, line
+      5a", so a filer who deducts sales tax enters zero.
+  example: A single filer in 2025 deducts $8,000 of sales tax and $12,000 of real estate tax, and has no other itemized
+    deductions. The add-back is $4,250 under the statute, which is $20,000 less the $15,750 standard deduction, and $0
+    under the worksheet's words.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/tax/income/deductions/nm_salt_add_back.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11144
+    - https://github.com/PolicyEngine/policyengine-us/pull/12581
+  state: ruled
+  note: The excerpts are in source_conflicts/sources/us-nm/pit-1-instructions-2019-p22.txt and
+    source_conflicts/sources/us-nm/pit-1-instructions-2025-p24.txt.
 - id: us-nm:ui-minimum-weekly-benefit-amount
   program: unemployment-insurance
   years:
