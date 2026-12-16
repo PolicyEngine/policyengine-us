@@ -1,3 +1,10 @@
+## [2.231.2] - 2026-12-16
+
+### Fixed
+
+- Include miscellaneous_income in Alabama, Arkansas, and Mississippi gross income sources.
+
+
 ## [2.231.1] - 2026-12-15
 
 ### Changed
