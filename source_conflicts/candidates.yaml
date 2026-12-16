@@ -13515,7 +13515,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/nd/tax/income/credits/nd_mpc.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12573
   state: ruled
   note: PE-US floors the difference in tax at zero and applies neither worksheet amount, following CONTRIBUTING.md's
     statute-first rule. Only the 2025 worksheet was read for this item.
