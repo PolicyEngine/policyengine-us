@@ -14,8 +14,8 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
     label = "Asset-eligibility for State’s optional Medicaid pathway for seniors or people with disabilities"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
-        "https://www.law.cornell.edu/uscode/text/42/1396d#p",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
+        "https://uscode.house.gov/us/usc/t42/s1396d/#p",
         "https://revisor.mo.gov/main/OneSection.aspx?section=208.010",
         "https://www.law.cornell.edu/regulations/california/22-CCR-50420",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-020-00/0805-020-05/",

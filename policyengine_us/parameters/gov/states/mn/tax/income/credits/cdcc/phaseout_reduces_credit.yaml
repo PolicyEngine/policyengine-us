@@ -1,0 +1,14 @@
+description: Minnesota applies the dependent care credit phaseout to the calculated credit if this is true.
+values:
+  2021-01-01: false
+  2026-01-01: true
+
+metadata:
+  period: year
+  unit: bool
+  label: Minnesota dependent care credit phaseout reduces the calculated credit
+  reference:
+  - title: Laws of Minnesota 2026, chapter 128, article 1, section 26
+    href: https://www.revisor.mn.gov/laws/2026/0/128/#laws.1.26.0
+  - title: 2026 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
+    href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cd-26.pdf#page=7

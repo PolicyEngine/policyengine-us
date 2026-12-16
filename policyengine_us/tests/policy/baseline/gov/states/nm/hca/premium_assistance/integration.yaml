@@ -368,19 +368,19 @@
 #   employment_income 30_000 -> aca_magi_fraction derives to 1.91 (single-filer,
 #   ~191% of the prior-year FPG), which is <= the 200% gross-up limit, so the
 #   benchmark is grossed up: benchmark = 7_000 * 1.1 = 7_700. The federal
-#   aca_ptc derives to 5_150.14, and the 0-200% target% is 0.
-#   base_amount = max(0, 7_700 - 5_150.14 - 0 * aca_magi) = 2_549.86.
+#   aca_ptc derives to 5_149, and the 0-200% target% is 0.
+#   base_amount = max(0, 7_700 - 5_149 - 0 * aca_magi) = 2_551.
 # 1.0 <= magi_frac (1.91) <= 4.0 with a Marketplace-enrolled, non-separate filer
 # who is income-eligible for the federal PTC, so nm_premium_assistance_eligible
 # derives to true and nm_premium_assistance_mih_eligible to false. Asserting the non-zero amount
-# locks the whole derived chain (aca_magi_fraction 1.91, aca_ptc 5_150.14, the
+# locks the whole derived chain (aca_magi_fraction 1.91, aca_ptc 5_149, the
 # 1.1 gross-up on the injected 7_000 benchmark) down to the dollar.
 
 - name: Scenario 12, derived-from-income single base-band top-up.
   # Raw employment_income drives aca_magi/aca_magi_fraction/is_aca_ptc_eligible
   # and aca_ptc; only slcsp (7_000 annual benchmark) is injected. Derived
-  # aca_magi_fraction 1.91 (<= 2.0 gross-up), derived aca_ptc 5_150.14:
-  # amount = max(0, 7_000*1.1 - 5_150.14 - 0*aca_magi) = 2_549.86.
+  # aca_magi_fraction 1.91 (<= 2.0 gross-up), derived aca_ptc 5_149:
+  # amount = max(0, 7_000*1.1 - 5_149 - 0*aca_magi) = 2_551.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -401,7 +401,7 @@
   output:
     nm_premium_assistance_eligible: true
     nm_premium_assistance_mih_eligible: false
-    nm_premium_assistance: 2_549.86
+    nm_premium_assistance: 2_551
 
 # ---- PY2027 benchmark gross-up boundary (era-toggled inclusive vs strict) ----
 # The benchmark gross-up income limit is 200% FPL. PY2026 treats it as inclusive

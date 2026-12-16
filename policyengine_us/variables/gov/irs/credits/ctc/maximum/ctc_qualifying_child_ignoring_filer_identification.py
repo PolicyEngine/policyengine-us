@@ -17,9 +17,9 @@ class ctc_qualifying_child_ignoring_filer_identification(Variable):
     defined_for = "is_tax_unit_dependent"
     reference = (
         # Subsections (a) and (c).
-        "https://www.law.cornell.edu/uscode/text/26/24#c",
-        "https://www.law.cornell.edu/uscode/text/26/24#h_7",
-        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        "https://uscode.house.gov/us/usc/t26/s24/#c",
+        "https://uscode.house.gov/us/usc/t26/s24/#h-7",
+        "https://uscode.house.gov/us/usc/t26/s152/#b-1",
         # Publication 501, Dependent Taxpayer Test.
         "https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=11",
     )

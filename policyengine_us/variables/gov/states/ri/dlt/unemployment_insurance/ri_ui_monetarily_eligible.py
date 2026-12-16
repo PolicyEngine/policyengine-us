@@ -1,0 +1,45 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    ui_wage_record_fits,
+)
+
+
+class ri_ui_monetarily_eligible(Variable):
+    """Rhode Island UI monetary eligibility.
+
+    The formula also rejects wage inputs that no real four-quarter base period
+    could produce: base-period, high-quarter and second-highest quarter wages
+    must meet the necessary conditions listed in the _ui_wage_records module
+    docstring. This is an input-consistency check, not a statutory test.
+    High-quarter wages left at zero make the claimant ineligible.
+    Second-highest quarter wages left at zero while base-period wages exceed
+    high-quarter wages also make the claimant ineligible.
+    """
+
+    value_type = bool
+    entity = Person
+    label = "Rhode Island UI monetary eligibility"
+    definition_period = YEAR
+    reference = (
+        "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-11.htm"
+    )
+    defined_for = StateCode.RI
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ri.dlt.unemployment_insurance.eligibility
+        high_quarter = person("ri_ui_high_quarter_wages", period)
+        base_period = person("ri_ui_base_period_wages", period)
+        regular_test = (
+            (high_quarter >= p.high_quarter_multiplier * p.minimum_wage)
+            & (base_period >= p.base_period_high_quarter_multiplier * high_quarter)
+            & (base_period >= p.base_period_minimum_multiplier * p.minimum_wage)
+        )
+        alternate_test = (
+            base_period >= p.alternate_base_period_multiplier * p.minimum_wage
+        )
+        wage_record_fits = ui_wage_record_fits(
+            base_period,
+            high_quarter,
+            second_high_quarter_wages=person("ri_ui_second_high_quarter_wages", period),
+        )
+        return wage_record_fits & (regular_test | alternate_test)

@@ -8,7 +8,7 @@ class aca_ptc_before_filing_gate(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#b",
+        "https://uscode.house.gov/us/usc/t26/s36B/#b",
         "https://www.irs.gov/pub/irs-prior/i8962--2014.pdf#page=5",
         "https://www.irs.gov/pub/irs-prior/i8962--2015.pdf#page=7",
         "https://www.irs.gov/pub/irs-prior/i8962--2016.pdf#page=6",

@@ -1,0 +1,209 @@
+# Ohio Revised Code § 4141.30(E): qualifying minor or permanently disabled
+# children, qualifying dependent spouse, and no duplicate dependency class.
+
+- name: Ohio UI claimant with minor, adult, and permanently disabled adult children
+  # Age 17 < 18: one dependent. Age 18 = limit: no dependent unless permanently
+  # disabled. A permanently disabled 25-year-old counts, so 1 + 0 + 1 = 2.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 50
+        is_tax_unit_dependent: false
+      minor_child:
+        age: 17
+        is_tax_unit_dependent: true
+      adult_child:
+        age: 18
+        is_tax_unit_dependent: true
+      disabled_adult_child:
+        age: 25
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [parent, minor_child, adult_child, disabled_adult_child]
+    households:
+      household:
+        members: [parent, minor_child, adult_child, disabled_adult_child]
+        state_code: OH
+  output:
+    people:
+      parent:
+        oh_ui_dependents_count: 2
+      minor_child:
+        oh_ui_dependents_count: 0
+
+- name: Ohio UI spouse income at the dependency threshold
+  # AWW = $40,000 / 40 = $1,000. Spouse's income = $13,000 / 52
+  # = $250 = 25% * $1,000, so the spouse counts as one dependent.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        oh_ui_base_period_wages: 40_000
+        oh_ui_qualifying_weeks: 40
+      spouse:
+        age: 39
+        employment_income: 13_000
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse]
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_dependents_count: 1
+
+- name: Ohio UI spouse income over the dependency threshold
+  # AWW = $40,000 / 40 = $1,000. Spouse's income = $13,052 / 52
+  # = $251 > $250 (25% * $1,000), so no dependents.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        oh_ui_base_period_wages: 40_000
+        oh_ui_qualifying_weeks: 40
+      spouse:
+        age: 39
+        employment_income: 13_052
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse]
+    marital_units:
+      marital_unit:
+        members: [claimant, spouse]
+    households:
+      household:
+        members: [claimant, spouse]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_dependents_count: 0
+
+- name: Ohio UI one dependency class above A for spouses with overlapping claims
+  # Both eligible spouses have AWW above $624 / 0.5 = $1,248.
+  # Claimant 1: $60,000 / 40 = $1,500; claimant 2: $64,000 / 40 = $1,600.
+  # One minor child is a potential dependent of each. The higher AWW
+  # claimant receives the shared dependency preference; the other gets zero.
+  period: 2026
+  input:
+    people:
+      claimant1:
+        age: 40
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 40
+        weeks_unemployed: 10
+        employment_income: 60_000
+      claimant2:
+        age: 39
+        oh_ui_base_period_wages: 64_000
+        oh_ui_qualifying_weeks: 40
+        weeks_unemployed: 10
+        employment_income: 64_000
+      child:
+        age: 9
+    tax_units:
+      tax_unit:
+        members: [claimant1, claimant2, child]
+    marital_units:
+      couple:
+        members: [claimant1, claimant2]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [claimant1, claimant2, child]
+        state_code: OH
+  output:
+    people:
+      claimant1:
+        oh_ui_dependents_count: 0
+      claimant2:
+        oh_ui_dependents_count: 1
+
+- name: Ohio UI spouse alone claims and can count a child
+  # Only the spouse claims. They have AWW $64,000 / 40 = $1,600.
+  # The other adult has $60,000 / 52 > $400 weekly income and does not
+  # count; the child is under 18. Total dependents = 1.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 40
+        employment_income: 60_000
+      claimant:
+        age: 39
+        oh_ui_base_period_wages: 64_000
+        oh_ui_qualifying_weeks: 40
+        weeks_unemployed: 10
+        employment_income: 64_000
+      child:
+        age: 9
+    tax_units:
+      tax_unit:
+        members: [head, claimant, child]
+    marital_units:
+      couple:
+        members: [head, claimant]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [head, claimant, child]
+        state_code: OH
+  output:
+    people:
+      claimant:
+        oh_ui_dependents_count: 1
+
+- name: Ohio UI dependency preference for equal-wage overlapping claims
+  # Both claimants have $60,000 / 40 = $1,500 AWW, so each could receive
+  # more than the class A maximum with one child. The member-order
+  # tie-break assigns the preference to the first spouse only.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 40
+        weeks_unemployed: 10
+        employment_income: 60_000
+      second:
+        age: 39
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 40
+        weeks_unemployed: 10
+        employment_income: 60_000
+      child:
+        age: 9
+    tax_units:
+      tax_unit:
+        members: [first, second, child]
+    marital_units:
+      couple:
+        members: [first, second]
+      child:
+        members: [child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: OH
+  output:
+    people:
+      first:
+        oh_ui_dependents_count: 1
+      second:
+        oh_ui_dependents_count: 0

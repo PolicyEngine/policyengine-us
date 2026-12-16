@@ -1,0 +1,16 @@
+description: South Carolina requires at least this amount of insured wages in the base period for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  2011-01-01: 4_455
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: South Carolina UI minimum base period wages
+  reference:
+    - title: S.C. Code § 41-27-310
+      href: https://www.scstatehouse.gov/code/t41c027.php
+    - title: 2010 Act No. 234, Section 2
+      href: https://www.scstatehouse.gov/AdvanceSheets/2010/AdvanceSheetNumber3.pdf#page=92
+    - title: South Carolina DEW Claimant Handbook
+      href: https://dew.sc.gov/sites/dew/files/Documents/ClaimantHandbook_Asof9.3.2025.pdf#page=11

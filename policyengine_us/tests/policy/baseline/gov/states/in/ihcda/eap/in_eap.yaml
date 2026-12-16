@@ -365,3 +365,54 @@
     # single-family points + 1 natural gas point = 6 x $25 = $150, plus the
     # $50 higher-income electric allowance.
     in_eap: [200, 0]
+
+# Period 2027 reads the PY2027 rules in force on 2027-01-01. The PY2027 Intake and
+# Operations Program Manual keeps the FFY2026 matrix: 9, 5 or 2 income points
+# (Section 8.3), 3/2/1 dwelling points (8.4), 6 bulk-fuel and 1 gas or electric
+# fuel points (8.5), 2 vulnerability points (8.6), a $125/$100/$50 electric payment
+# (8.7) and $25 per point (8.11). The FFY2027 SMI is $111,012 for four people.
+# PDF pages 64-67 and 71:
+# https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=64
+- name: Case 18, PY2027 two-person household with a young child in the lowest income band.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: IN
+  output:
+    # Three-month income 20,000 x 3 / 12 = 5,000 is at most 5,661, the
+    # manual's 3-month 0% to 30% of SMI limit for two people
+    # (111,012 x 0.68 = 75,488; 75,488 x 0.3 x 3 / 12 = 5,661.6, truncated).
+    # 9 income points + 3 single-family + 1 natural gas + 2 vulnerable (child
+    # aged 5 or younger) = 15 points x $25 = $375, plus the $125 electric
+    # payment = $500.
+    in_eap: 500
+- name: Case 19, PY2027 elderly propane household in a mobile home in the middle income band.
+  period: 2027
+  input:
+    state_code: IN
+    age: 65
+    employment_income: 25_000
+    in_eap_dwelling_type: MOBILE_HOME
+    heating_type: PROPANE
+    bottled_gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    # Three-month income 25,000 x 3 / 12 = 6,250 is above 4,329 (3-month 30%
+    # of SMI for one person) and at most 6,494 (3-month 45% of SMI): 5 income
+    # points. 5 + 2 mobile home + 6 bulk fuel + 2 vulnerable (age 60 or over)
+    # = 15 points x $25 = $375, plus the $100 electric payment = $475.
+    in_eap: 475

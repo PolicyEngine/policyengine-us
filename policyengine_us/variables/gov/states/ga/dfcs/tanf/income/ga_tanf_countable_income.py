@@ -32,7 +32,7 @@ class ga_tanf_countable_income(Variable):
         # PAMMS 1605 Step 9: "Add the unearned income of all individuals
         # to the net earned income to determine the net countable income"
         # PAMMS 1605: "Deductions are not allowed to unearned income"
-        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        unearned = add(spm_unit, period, ["ga_tanf_gross_unearned_income"])
 
         # Net countable income = net earned + unearned
         return net_earned + unearned

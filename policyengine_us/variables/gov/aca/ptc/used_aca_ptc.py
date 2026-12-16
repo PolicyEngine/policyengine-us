@@ -6,11 +6,15 @@ class used_aca_ptc(Variable):
     entity = TaxUnit
     label = "Used ACA premium tax credit"
     documentation = (
-        "ACA premium tax credit applied to the coverage family's selected "
-        "Marketplace plan premiums (lesser of aca_ptc and "
-        "aca_ptc_coverage_family_premium). Zero when the tax unit does not "
-        "enroll in Marketplace coverage unless an enrollment premium is "
-        "explicitly supplied."
+        "The ACA premium tax credit the tax unit receives. In the baseline, "
+        "this is the lesser of aca_ptc and the coverage family's selected "
+        "Marketplace plan premium (aca_ptc_coverage_family_premium), modeling "
+        "the enrollment-premium cap in 26 CFR 1.36B-3(d)(1). The calculated "
+        "selected premium is zero without modeled Marketplace enrollment. "
+        "A supplied enrollment premium can still apply. Household net income "
+        "and household tax count this credit through premium_tax_credit_in_force. "
+        "Sum used_aca_ptc across tax units for total credits received and "
+        "their federal cost."
     )
     unit = USD
     definition_period = YEAR
