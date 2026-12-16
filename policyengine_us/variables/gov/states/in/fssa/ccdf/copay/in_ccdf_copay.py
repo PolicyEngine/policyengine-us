@@ -9,21 +9,21 @@ class in_ccdf_copay(Variable):
     definition_period = MONTH
     defined_for = "in_ccdf_eligible"
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=39",
-        "https://www.in.gov/fssa/carefinder/files/CCDFSlidingFeeSchedule_withCopays_2026.pdf#page=1",
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=44",
+        "https://secure.in.gov/fssa/carefinder/files/ACF-118CCDF-FFY2025-2027IndianaAmendment.pdf#page=41",
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states["in"].fssa.ccdf.copay
-        # Income is floored at zero so a self-employment loss cannot produce a
-        # negative copay.
-        countable_income = max_(spm_unit("in_ccdf_countable_income", period), 0)
-        fpg = spm_unit("spm_unit_fpg", period)
-        fpg_ratio = where(fpg > 0, countable_income / fpg, 0)
-        # The sliding fee schedule also varies by years on the program (Year
-        # 1-3 through Year 10+); we don't track program tenure at the moment,
-        # so the Year 1-3 (new enrollee) tier applies to all families.
-        fee_factor = p.fee_factor.calc(fpg_ratio)
-        # The schedule sets a weekly copay; convert it to a monthly amount.
-        weekly_copay = countable_income * fee_factor
-        return weekly_copay * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+        return spm_unit("in_ccdf_copay_at_assessment", period)
+
+    def formula_2026_04_05(spm_unit, period, parameters):
+        copay = spm_unit("in_ccdf_copay_at_assessment", period)
+        current_month = np.datetime64(period.start.date, "M")
+        assessment_months = spm_unit("in_ccdf_copay_assessment_date", period).astype(
+            "datetime64[M]"
+        )
+        # Use the income, family size and schedule from the last assessment.
+        for month in np.unique(assessment_months[assessment_months < current_month]):
+            assessed_copay = spm_unit("in_ccdf_copay_at_assessment", str(month))
+            copay = where(assessment_months == month, assessed_copay, copay)
+        return copay

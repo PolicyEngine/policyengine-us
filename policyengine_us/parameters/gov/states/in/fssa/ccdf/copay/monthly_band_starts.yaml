@@ -1,0 +1,33 @@
+description: Indiana CCDF monthly countable income band starts in dollars, with one row per family size starting at one person.
+# A null marks a band that does not apply to that family size.
+values:
+  2015-01-01: []
+  2026-04-05:
+    - [0, 1331, 1451, 1570, 1797, 1863, 1996, 2129, 2262, 2661, 2994]  # 1
+    - [0, 1804, 1967, 2129, 2436, 2526, 2706, 2886, 3067, 3608, 4058]  # 2
+    - [0, 2278, 2483, 2687, 3075, 3188, 3416, 3644, 3871, 4554, 5124]  # 3
+    - [0, 2751, 2999, 3246, 3714, 3851, 4126, 4401, 4676, 5501, 6189]  # 4
+    - [0, 3224, 3514, 3805, 4353, 4514, 4836, 5158, 5481, 6448, 7253]  # 5
+    - [0, 3698, 4030, 4363, 4992, 5176, 5546, 5916, 6285, 7394, 8319]  # 6
+    - [0, 4171, 4546, 4922, 5631, 5839, 6256, 6673, 7090, 8341, 9384]  # 7
+    - [0, 4644, 5062, 5480, 6270, 6502, 6966, 7430, 7895, 9288, 10449]  # 8
+    - [0, 5118, 5578, 6039, 6909, 7164, 7676, 8188, 8699, 10234, null]  # 9
+    - [0, 5591, 6094, 6597, 7548, 7827, 8386, 8945, 9504, null, null]  # 10
+    - [0, 6064, 6610, 7156, 8187, 8490, 9096, 9702, 10309, null, null]  # 11
+    - [0, 6538, 7126, 7714, 8826, 9152, 9806, 10460, 11113, null, null]  # 12
+    - [0, 7011, 7642, 8273, 9465, 9815, 10516, 11217, null, null, null]  # 13
+    - [0, 7484, 8158, 8831, 10104, 10478, 11226, null, null, null, null]  # 14
+    - [0, 7958, 8674, 9390, 10743, 11140, 11936, null, null, null, null]  # 15
+    - [0, 8431, 9190, 9948, 11382, 11803, null, null, null, null, null]  # 16
+    - [0, 8904, 9706, 10507, 12021, 12466, null, null, null, null, null]  # 17
+    - [0, 9378, 10222, 11065, 12660, null, null, null, null, null, null]  # 18
+    - [0, 9851, 10738, 11624, null, null, null, null, null, null, null]  # 19
+    - [0, 10324, 11253, 12183, null, null, null, null, null, null, null]  # 20
+
+metadata:
+  unit: list
+  period: month
+  label: Indiana CCDF monthly copayment band starts by family size
+  reference:
+    - title: "Indiana Child Care Income Eligibility Determination & Fee Schedule 2026 #page 1-2"
+      href: https://www.in.gov/fssa/carefinder/files/CCDFSlidingFeeSchedule_withCopays_2026.pdf#page=1
