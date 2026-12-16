@@ -1,0 +1,182 @@
+- name: Case 1, round the half deduction up before comparing net income with the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 40
+    meets_ssi_disability_criteria: true
+    ny_mbi_wpd_earned_income:
+      2026-01: 6_735
+      2026-02: 6_736
+      2026-03: 6_737
+  output:
+    # February has a $6,651 balance and a $3,326 deduction.
+    ny_mbi_wpd_countable_income:
+      2026-01: 3_325
+      2026-02: 3_325
+      2026-03: 3_326
+    ny_mbi_wpd_eligible:
+      2026-01: true
+      2026-02: true
+      2026-03: false
+
+- name: Case 2, general and work deductions precede the approved set-aside.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 36
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    ssi_unearned_income: 12_000
+    medicaid_ltss_impairment_related_work_expenses: 150
+    medicaid_eligibility_health_insurance_premiums: 1_200
+    ny_mbi_wpd_pass_income: 250
+  output:
+    # $980 unearned + ($2,785 - $1,393) earned - $100 premiums - $250 PASS.
+    ny_mbi_wpd_countable_income: 2_022
+
+- name: Case 3, blind expenses follow the half deduction.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 36
+    is_blind: true
+    employment_income: 36_000
+    medicaid_ltss_blind_work_expenses: 200
+  output:
+    # $2,915 - $1,458 - $200.
+    ny_mbi_wpd_countable_income: 1_257
+
+- name: Case 4, a non-SSI-related spouse must reach the New York allocation threshold to count for income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1:
+        age: 38
+        meets_ssi_disability_criteria: true
+        employment_income: 84_000
+        bank_account_assets: 30_000
+      spouse1:
+        age: 41
+        employment_income: 7_824
+        bank_account_assets: 14_797
+      worker2:
+        age: 38
+        meets_ssi_disability_criteria: true
+        employment_income: 84_000
+        bank_account_assets: 30_000
+      spouse2:
+        age: 41
+        employment_income: 7_836
+        bank_account_assets: 14_796
+    marital_units:
+      couple1:
+        members: [worker1, spouse1]
+      couple2:
+        members: [worker2, spouse2]
+    tax_units:
+      family1:
+        members: [worker1, spouse1]
+      family2:
+        members: [worker2, spouse2]
+    households:
+      home1:
+        members: [worker1, spouse1]
+        state_code: NY
+      home2:
+        members: [worker2, spouse2]
+        state_code: NY
+  output:
+    people:
+      worker1:
+        # Spousal income $652, just below the $2,489 - $1,836 threshold.
+        ny_mbi_wpd_allocation_standard: 653
+        ny_mbi_wpd_income_limit: 3_325
+        ny_mbi_wpd_countable_income: 3_457
+        ny_mbi_wpd_countable_resources: 44_797
+        ny_mbi_wpd_eligible: false
+      worker2:
+        # $653 meets the threshold. Both incomes share one set of disregards.
+        ny_mbi_wpd_income_limit: 4_509
+        ny_mbi_wpd_countable_income: 3_784
+        ny_mbi_wpd_countable_resources: 44_796
+        ny_mbi_wpd_eligible: true
+
+- name: Case 5, an SSI-related spouse counts even below the deeming threshold.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        is_blind: true
+        employment_income: 84_000
+      spouse:
+        age: 45
+        meets_ssi_disability_criteria: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    households:
+      home:
+        members: [worker, spouse]
+        state_code: NY
+  output:
+    people:
+      worker:
+        ny_mbi_wpd_income_limit: 4_509
+        ny_mbi_wpd_countable_income: 3_457
+        ny_mbi_wpd_eligible: true
+
+- name: Case 6, New York allocates a non-SSI-related child's unmet need before deeming a spouse's income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 39
+        meets_ssi_disability_criteria: true
+        employment_income: 84_000
+      spouse:
+        age: 41
+        employment_income: 12_000
+      child:
+        age: 10
+        ssi_unearned_income: 1_200
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      single:
+        members: [child]
+    households:
+      home:
+        members: [worker, spouse, child]
+        state_code: NY
+  output:
+    people:
+      child:
+        ny_mbi_wpd_child_allocation: 553
+      worker:
+        # $1,000 - $553 leaves only $447 for the spouse.
+        ny_mbi_wpd_income_limit: 3_325
+        ny_mbi_wpd_countable_income: 3_457
+        ny_mbi_wpd_eligible: false
+
+- name: Case 7, a working student uses the monthly exclusion until the calendar-year cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 20
+    is_full_time_student: true
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+  output:
+    # $2,410 of monthly earnings excluded through April. $90 remains for May.
+    ny_mbi_wpd_countable_income:
+      2026-04: 252
+      2026-05: 1_412
+      2026-06: 1_457

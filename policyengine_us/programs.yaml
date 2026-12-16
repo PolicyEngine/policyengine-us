@@ -2682,6 +2682,17 @@ programs:
     parameter_prefix: gov.states.tx.hhs.medicaid.mbi
     notes: Monthly eligibility before payment and the individual premium schedule
 
+  - id: ny_mbi_wpd
+    name: New York MBI-WPD
+    full_name: New York Medicaid Buy-In Program for Working People with Disabilities
+    category: Healthcare
+    agency: State
+    status: partial
+    coverage: NY
+    variable: ny_mbi_wpd_eligible
+    parameter_prefix: gov.states.ny.hhs.medicaid.mbi_wpd
+    notes: Working and medically improved groups under the current premium moratorium
+
   - id: il_ihwap
     name: Illinois IHWAP
     full_name: Illinois Home Weatherization Assistance Program
