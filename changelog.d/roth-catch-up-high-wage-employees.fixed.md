@@ -1,0 +1,1 @@
+Apply Roth catch-up by plan using prior-year sponsor wages and multiemployer relief. Preserve solo 401(k) room after 403(b) long-service deferrals, exclude required Roth catch-up from self-employed deductions, and update the 2027 deferral limits and wage threshold.
