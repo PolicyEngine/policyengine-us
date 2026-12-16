@@ -4,6 +4,7 @@
 # Unit tests - isolate core benefit calculation logic
 
 - name: Unit test - eligible household receives benefit
+  # $5,112 / 12 - $3,225.60 / 12 = $157.20, paid as $157 per month.
   period: 2025
   input:
     ia_fip_payment_standard: 5_112
@@ -11,7 +12,7 @@
     ia_fip_eligible: true
     state_code: IA
   output:
-    ia_fip: 1_886.40
+    ia_fip: 1_884
 
 - name: Unit test - countable income exceeds payment standard
   period: 2025
@@ -45,7 +46,8 @@
   # - 58% work incentive: $7,680 * 0.58 = $4,454.40
   # - Countable income: $7,680 - $4,454.40 = $3,225.60
   # - Payment standard for 3: $426/month * 12 = $5,112/year
-  # - Benefit: $5,112 - $3,225.60 = $1,886.40/year
+  # - Monthly grant: $426 - $268.80 = $157.20, rounded down to $157
+  # - Annual benefit: $157 * 12 = $1,884
   period: 2025
   absolute_error_margin: 0.1
   input:
@@ -79,7 +81,7 @@
     ia_fip_countable_income: 3_225.60
     ia_fip_income_eligible: true
     ia_fip_eligible: true
-    ia_fip: 1_886.40
+    ia_fip: 1_884
 
 - name: Integration test - family exceeds gross income limit
   # Family of 2 with $2,000/month earnings
@@ -255,7 +257,8 @@
   # Remaining earned: $7,200 - $1,440 = $5,760
   # 58% work incentive: $5,760 * 0.58 = $3,340.80
   # Countable income: $5,760 - $3,340.80 = $2,419.20 < $4,332 - PASS Test 3
-  # Benefit: $4,332 - $2,419.20 = $1,912.80/year
+  # Monthly grant: $361 - $201.60 = $159.40, rounded down to $159
+  # Annual benefit: $159 * 12 = $1,908
   period: 2025
   absolute_error_margin: 0.1
   input:
@@ -284,7 +287,7 @@
     ia_fip_countable_income: 2_419.20
     ia_fip_income_eligible: true
     ia_fip_eligible: true
-    ia_fip: 1_912.80
+    ia_fip: 1_908
 
 - name: Integration test - large family (over 10 members)
   # Family of 11 members (at max cap 10 + 1 additional)
@@ -377,3 +380,192 @@
         state_code: IL
   output:
     ia_fip: 0
+
+- name: Eligible recipients below and at the minimum payment
+  # $361 - ($4,224 / 12) = $9, below the $10 minimum, so the payment is $0.
+  # $361 - ($4,212 / 12) = $10, so the payment is $10.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 30
+        social_security: 4_224
+      child1:
+        age: 5
+      parent2:
+        age: 30
+        social_security: 4_212
+      child2:
+        age: 5
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+        is_tanf_enrolled: true
+      spm_unit2:
+        members: [parent2, child2]
+        is_tanf_enrolled: true
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: IA
+      household2:
+        members: [parent2, child2]
+        state_code: IA
+  output:
+    ia_fip_countable_income: [352, 351]
+    ia_fip_eligible: [true, true]
+    ia_fip: [0, 10]
+
+- name: Applicants receive grants rounded down to whole dollars
+  # $800 * 0.80 * 0.42 = $268.80. $361 - $268.80 = $92.20, paid as $92.
+  # $700 * 0.80 * 0.42 = $235.20. $361 - $235.20 = $125.80, paid as $125.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 9_600
+      child1:
+        age:
+          2026: 5
+      parent2:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 8_400
+      child2:
+        age:
+          2026: 5
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+        is_tanf_enrolled: false
+      spm_unit2:
+        members: [parent2, child2]
+        is_tanf_enrolled: false
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code:
+          2026: IA
+      household2:
+        members: [parent2, child2]
+        state_code:
+          2026: IA
+  output:
+    ia_fip_countable_income: [268.80, 235.20]
+    ia_fip_eligible: [true, true]
+    ia_fip: [92, 125]
+
+- name: Exact 10 dollar grant after earned and unearned income
+  # ($900 / 12) * 0.80 * 0.42 + $3,909.60 / 12 = $351. $361 - $351 = $10.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 900, social_security: 3_909.60}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_countable_income: 351
+    ia_fip: 10
+
+- name: Exact 100 dollar grant after earned and unearned income
+  # ($150 / 12) * 0.80 * 0.42 + $3,081.60 / 12 = $261. $361 - $261 = $100.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 150, social_security: 3_081.60}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_countable_income: 261
+    ia_fip: 100
+
+- name: A fraction of a cent below the minimum yields no grant
+  # ($0.36 / 12) * 0.80 * 0.42 + $4,211.88 / 12 = $351.00008.
+  # $361 - $351.00008 = $9.99992, below the $10 minimum.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 0.36, social_security: 4_211.88}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_countable_income: 351.00008
+    ia_fip: 0
+
+- name: Sum varying monthly FIP payments and pass the total to TANF
+  # $4,332 / 12 = $361. The first three months leave $9.99, $10.99 and $1.
+  # Income exceeds $361 in each later month. Only February pays $10.
+  period: 2026
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    takes_up_tanf_if_eligible: true
+    ia_fip_payment_standard: 4_332
+    ia_fip_countable_income:
+      2026: 4_673
+      2026-01: 351.01
+      2026-02: 350.01
+      2026-03: 360
+  output:
+    ia_fip: {2026-01: 0, 2026-02: 10, 2026-03: 0, 2026: 10}
+    tanf_if_takes_up: 10
+    tanf: 10
+
+- name: Apply the payment rules starting in October 1993
+  # The supplied annual amounts leave ($4,332 - $4,218) / 12 = $9.50 per month.
+  # September pays $9.50. October floors to $9 and pays $0.
+  period: 1993
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    ia_fip_payment_standard: 4_332
+    ia_fip_countable_income: 4_218
+  output:
+    ia_fip: {1993-09: 9.5, 1993-10: 0}
+
+- name: Countable income at the standard yields a zero grant
+  # $361 - $361 = $0.
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    ia_fip_payment_standard: 361
+    ia_fip_countable_income: 361
+  output:
+    ia_fip: 0
+
+- name: Negative countable income cannot increase the full grant
+  # $361 - (-$5) = $366, capped at the $361 standard.
+  period: 2026-01
+  input:
+    state_code: IA
+    ia_fip_eligible: true
+    ia_fip_payment_standard: 361
+    ia_fip_countable_income: -5
+  output:
+    ia_fip: 361
