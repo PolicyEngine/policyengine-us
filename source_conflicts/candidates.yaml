@@ -13553,6 +13553,36 @@ candidates:
     and the exclusion clause without the social security exception. The statute counts the income of the applicant and
     the applicant's dependents, but the model gives each member of an SPM unit an equal share of its TANF, so a renter
     who shares an SPM unit with a TANF family that is not the renter's dependent counts part of that family's TANF.
+- id: us-nd:marriage-penalty-credit-worksheet-screens
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the marriage penalty credit equal the statute's difference in tax whenever that is positive, or only
+    when joint taxable income and the lesser-earning spouse's qualified income exceed the worksheet's two amounts?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-38-01.28(1) and (2)
+    url: https://ndlegis.gov/cencode/t57c38.pdf#page=19
+  - kind: worksheet
+    citation: 2025 individual income tax booklet, Marriage Penalty Credit Worksheet, lines 2 and 5, PDF p. 16
+    url: https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=16
+  readings:
+    statute: The credit is the tax on joint taxable income at joint rates minus the tax at single rates on the two
+      amounts the section defines, up to the adjusted maximum. The section sets no minimum income.
+    other: A couple does not qualify unless joint taxable income is more than $81,036 and the smaller qualified income
+      is more than $47,550 in 2025.
+  example: In 2025, spouses with wages of $56,000 and $56,535 have joint taxable income of $81,035. They receive $1.17
+    under the statute and $0 under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/income/credits/nd_mpc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12573
+  state: ruled
+  note: PE-US floors the difference in tax at zero and applies neither worksheet amount, following CONTRIBUTING.md's
+    statute-first rule. Only the 2025 worksheet was read for this item.
 - id: us-nd:stillborn-subtraction-dependency-condition
   program: income-tax
   years:
