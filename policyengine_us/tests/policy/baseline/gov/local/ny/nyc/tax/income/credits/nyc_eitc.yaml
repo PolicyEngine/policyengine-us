@@ -120,8 +120,10 @@
     nyc_eitc: 22.64
 
 - name: 2021 NYC credit is zero where only ARPA's federal credit is positive
-  # ARPA: $1,502 - 15.3% x ($27,370 - $17,560) = $1.07. The pre-ARPA credit
-  # ends at $21,920 ($14,820 + $543 / 7.65%), so New York City pays nothing.
+  # ARPA: $1,502 - 15.3% x ($27,370 - $17,560) = $1.07.
+  # The continuous pre-ARPA formula reaches zero at $14,820 + $543 / 7.65%
+  # = $21,918.04. Rev. Proc. 2020-45 publishes $21,920. New York's 2021
+  # IT-215 table starts its zero row at $21,900 for joint filers.
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -144,4 +146,91 @@
         in_nyc: true
   output:
     eitc: 1.07
+    nyc_eitc: 0
+
+- name: 2021 NY and NYC exclude a dependent cousin who fails the EITC relationship test
+  # IRC 32(c)(3)(A) and 152(c)(2). A first cousin without a foster
+  # placement can be a dependent but fails the relationship test.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+      spouse:
+        age: 30
+      cousin:
+        age: 10
+        is_tax_unit_dependent: true
+        is_eitc_qualifying_child: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse, cousin]
+    households:
+      household:
+        members: [head, spouse, cousin]
+        state_code: NY
+        in_nyc: true
+  output:
+    # $30,000 exceeds the pre-ARPA joint limit without qualifying children.
+    nyc_eitc: 0
+    ny_eitc: 0
+
+- name: 2021 NY and NYC honor a supplied qualifying child when the fallback says no
+  # Same cousin with an eligible foster placement (IRC 152(f)(1)).
+  # Force the dependent age proxy to disagree so dropping true would fail.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+      spouse:
+        age: 30
+      cousin:
+        age: 10
+        is_tax_unit_dependent: true
+        is_qualifying_child_dependent: false
+        is_eitc_qualifying_child: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, cousin]
+    households:
+      household:
+        members: [head, spouse, cousin]
+        state_code: NY
+        in_nyc: true
+  output:
+    # $3,618 - 15.98% x ($30,000 - $25,470) = $2,894.106.
+    # NY matches 30% less a $30 household credit. NYC matches 5%.
+    ny_eitc: 838.23
+    nyc_eitc: 144.71
+
+- name: 2021 NY and NYC apply the pre-ARPA bar when the only child lacks a valid SSN
+  # ARPA section 9622 repealed IRC 32(c)(1)(F) for federal purposes.
+  # The child's identification status under IRC 32(c)(3)(D) is unchanged.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+        meets_eitc_identification_requirements: true
+      child:
+        age: 10
+        meets_eitc_identification_requirements: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc_eligible: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: NY
+        in_nyc: true
+  output:
+    # The federal zero-child amount is available only under ARPA.
+    eitc: 1_502
+    ny_eitc: 0
     nyc_eitc: 0

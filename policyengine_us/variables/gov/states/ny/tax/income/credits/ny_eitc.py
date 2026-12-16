@@ -12,10 +12,18 @@ def ny_pre_arpa_federal_eitc(tax_unit, period):
     simulation = tax_unit.simulation
     branch = get_branch_for_period(simulation, "ny_pre_arpa_eitc", period)
     branch.tax_benefit_system = get_pre_arpa_eitc_tbs(simulation.tax_benefit_system)
-    # Recalculate every EITC formula variable under the pinned rules,
-    # a supplied current-law eitc included; keep plain inputs such as
-    # takes_up_eitc.
-    drop_recomputed_values(branch, ["eitc"])
+    # ARPA section 9622 repealed the bar in IRC 32(c)(1)(F) without
+    # changing the qualifying-child or identification tests in 32(c)(3).
+    # Keep supplied person-level facts and recompute the count, eligibility
+    # and credit under the pre-ARPA rules.
+    drop_recomputed_values(
+        branch,
+        ["eitc"],
+        preserve_inputs=(
+            "is_eitc_qualifying_child",
+            "meets_eitc_identification_requirements",
+        ),
+    )
     return branch.tax_unit("eitc", period)
 
 
