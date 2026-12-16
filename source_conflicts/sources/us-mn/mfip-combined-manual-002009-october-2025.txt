@@ -1,0 +1,13 @@
+Source: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=160643
+Retrieved: 2026-11-30
+Source response SHA-256: 702938e56c0263e769a2b16c1eefda5723b52954403025a36da602bef2eacd7b
+Extraction: Official text excerpt with HTML markup omitted.
+
+MFIP/DWP ASSISTANCE STANDARDS
+ISSUE DATE: 10/2025
+
+# Eligible People | FAMILY WAGE LEVEL | Full Standard | Cash Portion | Food Portion
+2 | $1,225 | $1,114 | $661 | $453
+
+Use the Family Wage Level (FWL) standard for all applicants at the initial income test.
+When calculating the monthly benefit level, use the FWL only for units with earned income.

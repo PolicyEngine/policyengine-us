@@ -4,11 +4,12 @@ values:
     # Line 4, government assistance: Supplemental Security Income (Minn.
     # Stat. 290A.03, subd. 3(a)(2)(v)) and cash public assistance and relief
     # (subd. 3(a)(2)(iv)): Minnesota Supplemental Aid, General Assistance and
-    # MFIP, which tanf holds for Minnesota.
+    # MFIP cash from both funding sources.
     - ssi
     - mn_msa_person
     - general_assistance
     - tanf
+    - mn_mfip_state_cash
     # Line 6, additional nontaxable income.
     - workers_compensation # subd. 3(a)(2)(vii)
     - tax_exempt_interest_income # subd. 3(a)(2)(vi)

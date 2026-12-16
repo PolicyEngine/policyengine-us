@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dcyf.mfip.income._deductions import (
+    mfip_budget_members,
+)
 
 
 class mn_mfip_countable_earned_income(Variable):
@@ -21,7 +24,9 @@ class mn_mfip_countable_earned_income(Variable):
 
         # Get gross earned income per person and sum
         person = spm_unit.members
-        gross_earned_person = person("tanf_gross_earned_income", period)
+        gross_earned_person = person(
+            "tanf_gross_earned_income", period
+        ) * mfip_budget_members(person, period)
         gross_earned = spm_unit.sum(gross_earned_person)
 
         # Count wage earners (persons with earned income > 0)
