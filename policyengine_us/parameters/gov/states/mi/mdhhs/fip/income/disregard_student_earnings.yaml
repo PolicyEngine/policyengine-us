@@ -1,0 +1,15 @@
+description: Michigan excludes earnings of a child under age 18 who attends school and lives with a caregiver under the Family Independence Program.
+
+values:
+  0001-01-01: false
+  2017-01-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Michigan FIP student earnings exclusion
+  reference:
+    - title: Michigan DHHS Bridges Eligibility Manual 501 - Income From Employment, Student Earnings (p. 3)
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/501.pdf#page=3
+    - title: Michigan TANF State Plan, effective January 1, 2017
+      href: https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder1/Folder33/TANF_State_Plan_2017.pdf#page=6

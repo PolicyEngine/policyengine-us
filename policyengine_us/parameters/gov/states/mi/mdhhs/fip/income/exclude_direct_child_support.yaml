@@ -1,0 +1,15 @@
+description: Michigan excludes court-ordered direct child support for a child in the home from Family Independence Program budgets.
+
+values:
+  0001-01-01: false
+  2023-01-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Michigan FIP direct child support exclusion
+  reference:
+    - title: Michigan DHHS Bridges Policy Bulletin 2023-002 - FIP Child Support Income Test
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BPB/2023-002.pdf#page=1
+    - title: Michigan DHHS Bridges Eligibility Manual 503 - Income Unearned
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/503.pdf#page=10
