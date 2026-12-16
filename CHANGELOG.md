@@ -1,3 +1,10 @@
+## [2.233.0] - 2026-12-16
+
+### Added
+
+- Added tests of how Idaho and New Mexico adjust the federal state and local tax deduction, and recorded why New Mexico adds back deducted sales tax.
+
+
 ## [2.232.6] - 2026-12-16
 
 ### Fixed
