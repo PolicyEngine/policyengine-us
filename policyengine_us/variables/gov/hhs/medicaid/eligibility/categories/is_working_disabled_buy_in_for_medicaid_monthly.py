@@ -21,4 +21,5 @@ class is_working_disabled_buy_in_for_medicaid_monthly(Variable):
             | person("ms_wd_eligible", period)
             | person("tx_mbi_eligible", period)
             | person("ny_mbi_wpd_eligible", period)
+            | person("medicaid_worker_buy_in_eligible", period)
         )

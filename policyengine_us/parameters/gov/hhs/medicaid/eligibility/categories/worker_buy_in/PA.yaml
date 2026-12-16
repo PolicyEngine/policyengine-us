@@ -1,0 +1,106 @@
+description: Pennsylvania uses these standards for Medical Assistance for Workers with Disabilities.
+metadata:
+  label: Pennsylvania Medical Assistance for Workers with Disabilities
+  reference:
+  - title: Pennsylvania Act 77 section 1502, as amended by Act 69 of 2021
+    href: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?ActNum=0069.&SessInd=0&SessYr=2021&txtType=PDF#page=2
+  - title: Pennsylvania Medical Assistance for Workers with Disabilities — www.pa.gov
+    href: https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-workers-disabilities
+  - title: Pennsylvania Medical Assistance for Workers with Disabilities — www.pa.gov
+    href: https://www.pa.gov/services/dhs/apply-for-medical-assistance-for-workers-with-disabilities-mawd
+  - title: Pennsylvania Medical Assistance for Workers with Disabilities — www.pa.gov
+    href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/budget-information/2026-2027-dhs-blue-book.pdf#page=129
+min_age:
+  description: Pennsylvania allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Pennsylvania Medical Assistance for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Pennsylvania allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Pennsylvania Medical Assistance for Workers with Disabilities max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Pennsylvania limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Pennsylvania Medical Assistance for Workers with Disabilities resources
+  values:
+    2026-01-01:
+    - 10000
+    - 10000
+income_fpl:
+  description: Pennsylvania uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Pennsylvania Medical Assistance for Workers with Disabilities income fpl
+  values:
+    2026-01-01: 2.5
+strict_income:
+  description: Pennsylvania requires monthly income below the basic worker limit.
+  metadata:
+    unit: bool
+    label: Pennsylvania strict MAWD income ceiling
+  values:
+    2026-01-01: true
+wjs_full_annual_agi_min:
+  description: Pennsylvania sets the following wjs full annual agi min for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Pennsylvania Medical Assistance for Workers with Disabilities wjs full annual agi min
+  values:
+    2026-01-01: 148869.8
+wjs_full_premium:
+  description: Pennsylvania sets the following wjs full premium for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Pennsylvania Medical Assistance for Workers with Disabilities wjs full premium
+  values:
+    2026-01-01: 1151
+wjs_months:
+  description: Pennsylvania sets the following wjs months for working people with disabilities.
+  metadata:
+    unit: month
+    label: Pennsylvania Medical Assistance for Workers with Disabilities wjs months
+  values:
+    2026-01-01: 12
+wjs_over_fpl:
+  description: Pennsylvania sets the following wjs over fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Pennsylvania Medical Assistance for Workers with Disabilities wjs over fpl
+  values:
+    2026-01-01: 2.5
+wjs_max_fpl:
+  description: Pennsylvania sets the following wjs max fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Pennsylvania Medical Assistance for Workers with Disabilities wjs max fpl
+  values:
+    2026-01-01: 6
+wjs_full_over_fpl:
+  description: Pennsylvania sets the following wjs full over fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Pennsylvania Medical Assistance for Workers with Disabilities wjs full over fpl
+  values:
+    2026-01-01: 4.5
+wjs_rate:
+  description: Pennsylvania sets the following wjs rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Pennsylvania Medical Assistance for Workers with Disabilities wjs rate
+  values:
+    2026-01-01: 0.075
+
+improved_hours:
+  description: Pennsylvania uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: PA improved hours
+  values:
+    2026-01-01: 40

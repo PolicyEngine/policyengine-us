@@ -1,0 +1,42 @@
+description: Arizona uses these standards for AHCCCS Freedom to Work.
+metadata:
+  label: Arizona AHCCCS Freedom to Work
+  reference:
+  - title: Arizona AHCCCS Freedom to Work — epm.azahcccs.gov
+    href: https://epm.azahcccs.gov/epmplus/Policy/Chapter_400_AHCCCS_Medical_Assistance_Programs/MA0402.htm
+  - title: Arizona AHCCCS Freedom to Work — epm.azahcccs.gov
+    href: https://epm.azahcccs.gov/epmplus/Policy/Chapter_600_Income_Eligibility/MA0613.htm
+  - title: Arizona AHCCCS Freedom to Work — epm.azahcccs.gov
+    href: https://epm.azahcccs.gov/epmplus/Policy/Chapter_500_Non-Financial_Conditions_of_Eligibility/MA0510.htm
+  - title: Arizona AHCCCS Freedom to Work — epm.azahcccs.gov
+    href: https://epm.azahcccs.gov/EligibilityPolicyManual/Policy/Chapter_1200_Customer_Costs/1203_AHCCCS_Freedom_to_Work_%28FTW%29_Premiums/A_General_Information_About_FTW_Premiums.htm
+  - title: Arizona AHCCCS Freedom to Work — www.azahcccs.gov
+    href: https://www.azahcccs.gov/Members/GetCovered/Categories/workingdisabled.html
+min_age:
+  description: Arizona allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Arizona AHCCCS Freedom to Work min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Arizona allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Arizona AHCCCS Freedom to Work max age
+  values:
+    2026-01-01: 64
+income_fpl:
+  description: Arizona uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Arizona AHCCCS Freedom to Work income fpl
+  values:
+    2026-01-01: 2.5
+improved_hours_at_min_wage:
+  description: Arizona sets the following improved hours at min wage for working people with disabilities.
+  metadata:
+    unit: hour
+    label: Arizona AHCCCS Freedom to Work improved hours at min wage
+  values:
+    2026-01-01: 40

@@ -1,0 +1,73 @@
+description: Nevada uses these standards for Health Insurance for Work Advancement.
+metadata:
+  label: Nevada Health Insurance for Work Advancement
+  reference:
+  - title: Nevada Health Insurance for Work Advancement — www.dss.nv.gov
+    href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=14
+  - title: Nevada Health Insurance for Work Advancement — www.dss.nv.gov
+    href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/E-200_MAABD_Budget_Methodology_Nov_24_ADA.pdf#page=15
+min_age:
+  description: Nevada allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Nevada Health Insurance for Work Advancement min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Nevada allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Nevada Health Insurance for Work Advancement max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Nevada limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Nevada Health Insurance for Work Advancement resources
+  values:
+    2026-01-01:
+    - 15000
+    - 15000
+income_fpl:
+  description: Nevada uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Nevada Health Insurance for Work Advancement income fpl
+  values:
+    2026-01-01: 2.5
+strict_income:
+  description: Nevada excludes equality at the income limit.
+  metadata:
+    unit: bool
+    label: Nevada Health Insurance for Work Advancement strict income
+  values:
+    2026-01-01: true
+strict_assets:
+  description: Nevada excludes equality at the assets limit.
+  metadata:
+    unit: bool
+    label: Nevada Health Insurance for Work Advancement strict assets
+  values:
+    2026-01-01: true
+strict_unearned:
+  description: Nevada excludes equality at the unearned limit.
+  metadata:
+    unit: bool
+    label: Nevada Health Insurance for Work Advancement strict unearned
+  values:
+    2026-01-01: true
+unearned_dollars:
+  description: Nevada sets the following unearned dollars for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Nevada Health Insurance for Work Advancement unearned dollars
+  values:
+    2026-01-01: 699
+gross_earned_fpl:
+  description: Nevada sets the following gross earned fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Nevada Health Insurance for Work Advancement gross earned fpl
+  values:
+    2026-01-01: 4.5

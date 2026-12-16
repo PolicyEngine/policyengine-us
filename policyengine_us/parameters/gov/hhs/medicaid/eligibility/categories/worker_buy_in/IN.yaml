@@ -1,0 +1,55 @@
+description: Indiana uses these standards for M.E.D. Works.
+metadata:
+  label: Indiana M.E.D. Works
+  reference:
+  - title: 'Indiana FSSA prior M.E.D. Works financial standards'
+    href: https://secure.in.gov/fssa/ompp/files/3010.20.15SPECIAL-INCOME-LEVEL-USED-FOR-INSTITUTIONAL-RESIDENTS-PACEmembersWAIVER-SERVICES-MED1.pdf#page=2
+  - title: Indiana M.E.D. Works — www.in.gov
+    href: https://www.in.gov/fssa/ompp/files/MEDWorksFactsSheet.pdf#page=1
+  - title: 'Indiana Medicaid manual 3010.20.20 #page 11-12'
+    href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=11
+min_age:
+  description: Indiana allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Indiana M.E.D. Works min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Indiana allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Indiana M.E.D. Works max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Indiana limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Indiana M.E.D. Works resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+income_fpl:
+  description: Indiana uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Indiana M.E.D. Works income fpl
+  values:
+    2026-01-01: 3.5
+minimum_wage_multiplier:
+  description: Indiana sets the following minimum wage multiplier for working people with disabilities.
+  metadata:
+    unit: hour
+    label: Indiana M.E.D. Works minimum wage multiplier
+  values:
+    2026-01-01: 40
+
+fpl_month:
+  description: Indiana begins using the new poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: IN fpl month
+  values:
+    2026-01-01: 3

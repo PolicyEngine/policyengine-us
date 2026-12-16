@@ -1,0 +1,64 @@
+description: Virginia uses these standards for MEDICAID WORKS.
+metadata:
+  label: Virginia MEDICAID WORKS
+  reference:
+  - title: 'Virginia M0320.400 before October'
+    href: https://www.dmas.virginia.gov/media/h4zmrctu/m03-4-1-26.pdf#page=77
+  - title: 'Virginia DMAS M0320.400, transmittal 40 #page 66,102-106,108'
+    href: https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=66
+  - title: Virginia MEDICAID WORKS — coverva.dmas.virginia.gov
+    href: https://coverva.dmas.virginia.gov/media/3lxbjur3/medicaid-works-flyer-en-01-26-final.pdf#page=1
+min_age:
+  description: Virginia allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Virginia MEDICAID WORKS min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Virginia allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Virginia MEDICAID WORKS max age
+  values:
+    2026-01-01: 64
+    2026-10-01: null
+resources:
+  description: Virginia limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Virginia MEDICAID WORKS resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+income_dollars:
+  description: Virginia uses these published monthly income ceilings for a single worker and a couple.
+  metadata:
+    unit: currency-USD
+    label: Virginia MEDICAID WORKS income dollars
+  values:
+    2026-01-01:
+    - 1836
+    - 2489
+ongoing_earned_dollars:
+  description: Virginia sets the following ongoing earned dollars for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Virginia MEDICAID WORKS ongoing earned dollars
+  values:
+    2026-01-01: 6250
+ongoing_annual_win_disregard:
+  description: Virginia sets the following ongoing annual win disregard for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Virginia MEDICAID WORKS ongoing annual win disregard
+  values:
+    2026-01-01: 63537
+ongoing_unearned_fpl:
+  description: Virginia sets the following ongoing unearned fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Virginia MEDICAID WORKS ongoing unearned fpl
+  values:
+    2026-01-01: 1.38

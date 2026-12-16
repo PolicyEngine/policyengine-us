@@ -1,0 +1,53 @@
+description: Michigan uses these standards for Freedom to Work.
+metadata:
+  label: Michigan Freedom to Work
+  reference:
+  - title: 'Michigan BEM 174 and 400 #page 191,648-649'
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Mobile/BEM/BEM%20Mobile.pdf#page=191
+  - title: Michigan Freedom to Work — www.michigan.gov
+    href: https://www.michigan.gov/mdhhs/assistance-programs/medicaid/portalhome/beneficiaries/programs/freedom-to-work
+min_age:
+  description: Michigan allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Michigan Freedom to Work min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Michigan allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Michigan Freedom to Work max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Michigan limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Michigan Freedom to Work resources
+  values:
+    2026-01-01:
+    - 9950
+    - 9950
+income_fpl:
+  description: Michigan uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Michigan Freedom to Work income fpl
+  values:
+    2026-01-01: 2.5
+ongoing_unearned_fpl:
+  description: Michigan sets the following ongoing unearned fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Michigan Freedom to Work ongoing unearned fpl
+  values:
+    2026-01-01: 2.5
+
+continuing_resources:
+  description: Michigan allows this amount of savings after entry into Freedom to Work.
+  metadata:
+    unit: currency-USD
+    label: MI continuing resources
+  values:
+    2026-01-01: 75000

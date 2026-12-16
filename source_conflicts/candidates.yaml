@@ -31760,3 +31760,66 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12599
   state: ruled
   note: Use the promulgated rule for this exact table cell. A manual discrepancy does not change the rule.
+- id: us-ga:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Is a cash disability benefit in a narrow range required?
+  sources:
+  - kind: plan
+    citation: 'Georgia State Plan, basic insurance group and Supplement 8a #page 292,443-444,495'
+    url: https://medicaid.georgia.gov/document/document/posted-state-georgiamedicaid-state-plan-final0/download#page=292
+  - kind: manual
+    citation: Georgia Medicaid PAMMS 2149
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2149/
+  - kind: statute
+    citation: 42 USC 1396a(a)(10)(A)(ii)(XV)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#a_10_A_ii_XV
+  readings:
+    statute: The federal basic coverage option and Georgia plan test SSI eligibility except earnings. The state
+      applies an individual income limit below 300 percent of poverty for household size.
+    other: PAMMS 2149 lists disability income from $600 through $699 per month.
+  example: A worker without a cash disability payment may pass the state plan screen.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/GA.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+  state: ruled
+  note: The controlling plan specifies the personal income, resource and SSI tests without a separate cash-payment
+    band. Keep the SSI disability requirement and do not add a minimum monthly award.
+- id: us-pa:medicaid-worker-financial-rules
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does basic worker coverage include exact equality at 250 percent?
+  sources:
+  - kind: guidance
+    citation: Pennsylvania DHS 2026–2027 Blue Book
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/budget-information/2026-2027-dhs-blue-book.pdf#page=129
+  - kind: guidance
+    citation: Pennsylvania DHS, Medical Assistance for Workers with Disabilities
+    url: https://www.pa.gov/agencies/dhs/resources/medicaid/medicaid-workers-disabilities
+  - kind: statute
+    citation: 'Pennsylvania Act 69 of 2021, section 1 amending Act 77 section 1502 #page 1-2'
+    url: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?ActNum=0069.&SessInd=0&SessYr=2021&txtType=PDF#page=1
+  readings:
+    statute: Act 77 section 1502, as amended, requires income below 250 percent for basic and medically improved
+      workers. Workers with Job Success requires income above 250 and below 600 percent.
+    other: The DHS budget summary includes equality at 250 percent. Other DHS outreach describes income below
+      250 percent.
+  example: A single worker at $3,325 in October 2026 is outside both groups, even with twelve prior months.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/PA.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12600
+  state: ruled
+  note: Use the statutory definitions, including the minimum wage requirement for Workers with Job Success.
+    The separate basic resource test includes equality.

@@ -1,0 +1,53 @@
+description: Nebraska uses these standards for Medicaid Insurance for Workers with Disabilities.
+metadata:
+  label: Nebraska Medicaid Insurance for Workers with Disabilities
+  reference:
+  - title: Nebraska Medicaid Insurance for Workers with Disabilities — dhhs.ne.gov
+    href: https://dhhs.ne.gov/Pages/MIWD.aspx
+  - title: Nebraska Medicaid Insurance for Workers with Disabilities — dhhs.ne.gov
+    href: https://dhhs.ne.gov/Documents/2021%20MIWD%20Premium%20Calculations%20-%20Effective%2010.1.2021.pdf#page=1
+min_age:
+  description: Nebraska allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Nebraska Medicaid Insurance for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Nebraska allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Nebraska Medicaid Insurance for Workers with Disabilities max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Nebraska limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Nebraska Medicaid Insurance for Workers with Disabilities resources
+  values:
+    2026-01-01:
+    - 4000
+    - 6000
+income_fpl:
+  description: Nebraska uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Nebraska Medicaid Insurance for Workers with Disabilities income fpl
+  values:
+    2026-01-01: 2.5
+min_income_fpl:
+  description: Nebraska sets the following min income fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Nebraska Medicaid Insurance for Workers with Disabilities min income fpl
+  values:
+    2026-01-01: 1
+
+improved_hours:
+  description: Nebraska uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: NE improved hours
+  values:
+    2026-01-01: 40

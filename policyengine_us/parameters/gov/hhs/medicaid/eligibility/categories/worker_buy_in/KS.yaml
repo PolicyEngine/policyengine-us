@@ -1,0 +1,64 @@
+description: Kansas uses these standards for Working Healthy.
+metadata:
+  label: Kansas Working Healthy
+  reference:
+  - title: 'Kansas Working Healthy Medically Improved, 2665'
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2665-Working-Healthy-Medically-Improved.htm
+  - title: Kansas Working Healthy — khap.kdhe.ks.gov
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  - title: Kansas Working Healthy — www.kancare.ks.gov
+    href: https://www.kancare.ks.gov/home/showpublisheddocument/6682/639105564055700000#page=1
+  - title: Kansas Working Healthy — khap.kdhe.ks.gov
+    href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/5000/5000-Resources.htm
+min_age:
+  description: Kansas allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Kansas Working Healthy min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Kansas allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Kansas Working Healthy max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Kansas limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy resources
+  values:
+    2026-01-01:
+    - 15000
+    - 15000
+income_fpl:
+  description: Kansas uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Kansas Working Healthy income fpl
+  values:
+    2026-01-01: 3
+strict_min_earned:
+  description: Kansas excludes equality at the min earned limit.
+  metadata:
+    unit: bool
+    label: Kansas Working Healthy strict min earned
+  values:
+    2026-01-01: true
+min_earned:
+  description: Kansas sets the following min earned for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy min earned
+  values:
+    2026-01-01: 65
+
+improved_hours:
+  description: Kansas uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: KS improved hours
+  values:
+    2026-01-01: 40

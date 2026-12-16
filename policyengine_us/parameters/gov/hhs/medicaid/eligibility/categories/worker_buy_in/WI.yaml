@@ -1,0 +1,44 @@
+description: Wisconsin uses these standards for Medicaid Purchase Plan.
+metadata:
+  label: Wisconsin Medicaid Purchase Plan
+  reference:
+  - title: 'Wisconsin Medicaid Eligibility Handbook 15.7, deductions'
+    href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/15/15.7.htm
+  - title: Wisconsin Medicaid Purchase Plan — www.dhs.wisconsin.gov
+    href: https://www.dhs.wisconsin.gov/medicaid/medicaid-purchase-plan.htm
+  - title: Wisconsin Medicaid Purchase Plan — www.emhandbooks.wisconsin.gov
+    href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.3.htm
+  - title: Wisconsin Medicaid Purchase Plan — www.emhandbooks.wisconsin.gov
+    href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.5.htm
+  - title: Wisconsin Medicaid Purchase Plan — www.emhandbooks.wisconsin.gov
+    href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.4.htm
+min_age:
+  description: Wisconsin allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Wisconsin Medicaid Purchase Plan min age
+  values:
+    2026-01-01: 18
+resources:
+  description: Wisconsin limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Wisconsin Medicaid Purchase Plan resources
+  values:
+    2026-01-01:
+    - 15000
+    - 15000
+income_fpl:
+  description: Wisconsin uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Wisconsin Medicaid Purchase Plan income fpl
+  values:
+    2026-01-01: 2.5
+medical_threshold:
+  description: Wisconsin sets the following medical threshold for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Wisconsin Medicaid Purchase Plan medical threshold
+  values:
+    2026-01-01: 500

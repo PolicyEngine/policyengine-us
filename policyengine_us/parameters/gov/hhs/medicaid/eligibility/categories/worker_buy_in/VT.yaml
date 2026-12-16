@@ -1,0 +1,31 @@
+description: Vermont uses these standards for Medicaid for Working People with Disabilities.
+metadata:
+  label: Vermont Medicaid for Working People with Disabilities
+  reference:
+  - title: Vermont Medicaid for Working People with Disabilities — legislature.vermont.gov
+    href: https://legislature.vermont.gov/statutes/section/33/019/01902
+  - title: Vermont Medicaid for Working People with Disabilities — dvha.vermont.gov
+    href: https://dvha.vermont.gov/sites/dvha/files/documents/Standards-Change-for-Healthcare-20261001.pdf#page=1
+resources:
+  description: Vermont limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Vermont Medicaid for Working People with Disabilities resources
+  values:
+    2026-01-01:
+    - 10000
+    - 15000
+income_fpl:
+  description: Vermont uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Vermont Medicaid for Working People with Disabilities income fpl
+  values:
+    2026-01-01: 2.5
+strict_income:
+  description: Vermont excludes equality at the income limit.
+  metadata:
+    unit: bool
+    label: Vermont Medicaid for Working People with Disabilities strict income
+  values:
+    2026-01-01: true

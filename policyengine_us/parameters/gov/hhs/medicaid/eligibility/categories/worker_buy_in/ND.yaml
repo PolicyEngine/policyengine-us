@@ -1,0 +1,54 @@
+description: North Dakota uses these standards for Workers with Disabilities.
+metadata:
+  label: North Dakota Workers with Disabilities
+  reference:
+  - title: North Dakota Workers with Disabilities — www.hhs.nd.gov
+    href: https://www.hhs.nd.gov/healthcare/medicaid/eligibility
+  - title: North Dakota Workers with Disabilities — www.legis.nd.gov
+    href: https://www.legis.nd.gov/admcode/arc202201383.pdf#page=130
+  - title: North Dakota Workers with Disabilities — www.nd.gov
+    href: https://www.nd.gov/dhs/policymanuals/51005/Content/510_05_57_35.htm
+min_age:
+  description: North Dakota allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: North Dakota Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: North Dakota allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: North Dakota Workers with Disabilities max age
+  values:
+    2026-01-01: 64
+resources:
+  description: North Dakota limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: North Dakota Workers with Disabilities resources
+  values:
+    2026-01-01:
+    - 13000
+    - 16000
+income_fpl:
+  description: North Dakota uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: North Dakota Workers with Disabilities income fpl
+  values:
+    2026-01-01: 2.25
+fpl_month:
+  description: North Dakota first uses the current poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: North Dakota Workers with Disabilities fpl month
+  values:
+    2026-01-01: 4
+asset_increment_other_worker:
+  description: North Dakota sets the following asset increment other worker for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: North Dakota Workers with Disabilities asset increment other worker
+  values:
+    2026-01-01: 10000
