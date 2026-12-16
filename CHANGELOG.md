@@ -1,3 +1,10 @@
+## [2.232.4] - 2026-12-16
+
+### Fixed
+
+- Include cash alimony in Texas Commodity Supplemental Food Program countable income.
+
+
 ## [2.232.3] - 2026-12-16
 
 ### Fixed
