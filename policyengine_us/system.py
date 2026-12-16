@@ -338,6 +338,8 @@ def _install_ltci_multidim_hook():
                 _IN_CSRA_BUILD.reset(tok_bv)
                 _CSRA_SENTINEL_PERIOD.set(None)
             if sim is not None:
+                # Flat input skips preprocess_situation, which does this for the rest.
+                _move_inputs_to_pre_response_variables(sim)
                 sim._ltss_init_done = True
                 # Batch 6 R67 P1 #1: Mark every flat-builder LTCI input period
                 # as explicit so later Holder.set_input / delete_arrays on July
@@ -1466,7 +1468,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         norm_axes.append(ax_group)
                 situation["axes"] = norm_axes
 
-            _normalize_mixed_wage_inputs(people, situation.get("axes"), default_period)
+            _enter_inputs_before_response(people, situation.get("axes"), default_period)
 
             def _tag_omitted_sparse_zero_default_inputs(
                 var_name, omitted_sentinel=-0.0
@@ -4044,34 +4046,20 @@ def _constructor_input_sources(columns):
     return sources
 
 
-def _normalize_mixed_wage_inputs(people, axes, default_period):
-    """Combine wage aliases while each person's submitted values are known.
+def _enter_inputs_before_response(people, axes, default_period):
+    """Store each person's wages, hours and gains on the variables rules read.
 
-    Core fills omitted rows with zeros when it builds each input array.
-    Once that happens, moving the public wage array erases wages on rows
-    supplied only through the pre-response name. For fixed inputs on the
-    same person and period, the public wage amount takes precedence, including
-    zero. Core applies axes to the combined inputs.
+    ``employment_income`` adds any labor supply response to
+    ``employment_income_before_lsr``, and programs such as TANF read the second.
+    ``Simulation`` moves such inputs once Core has built its arrays. This runs
+    earlier, while each person's submitted values are known, for two reasons.
+    Core fills omitted rows with zeros, so a later move erases an amount that
+    someone else entered under the pre-response name. And a simulation that
+    only ``SimulationBuilder`` builds, like a YAML test's, never gets the later
+    move. For the same person and period the public name takes precedence,
+    including zero. Core applies axes to the combined inputs.
     """
     from policyengine_core.periods import period
-
-    public_name = "employment_income"
-    pre_response_name = PRE_RESPONSE_INPUTS[public_name]
-    people = [person for person in people.values() if isinstance(person, dict)]
-    wage_axes = [
-        axis
-        for dimension in (axes if isinstance(axes, (list, tuple)) else ())
-        if isinstance(dimension, (list, tuple))
-        for axis in dimension
-        if isinstance(axis, dict)
-        and axis.get("name") in (public_name, pre_response_name)
-    ]
-    axis_names = {axis["name"] for axis in wage_axes}
-    if not all(
-        name in axis_names or any(name in person for person in people)
-        for name in (public_name, pre_response_name)
-    ):
-        return
 
     def dated_values(raw):
         if not isinstance(raw, dict):
@@ -4082,20 +4070,23 @@ def _normalize_mixed_wage_inputs(people, axes, default_period):
             if amount is not None
         }
 
-    for person in people:
-        if public_name not in person and pre_response_name not in person:
-            continue
-        try:
-            wages = dated_values(person.get(pre_response_name))
-            wages.update(dated_values(person.get(public_name)))
-        except ValueError:
-            # Core reports invalid periods against the original input fields.
-            continue
-        person[pre_response_name] = wages
-        person.pop(public_name, None)
+    for public_name, pre_response_name in PRE_RESPONSE_INPUTS.items():
+        for person in people.values():
+            if not isinstance(person, dict) or public_name not in person:
+                continue
+            try:
+                amounts = dated_values(person.get(pre_response_name))
+                amounts.update(dated_values(person[public_name]))
+            except ValueError:
+                # Core reports invalid periods against the original input fields.
+                continue
+            person[pre_response_name] = amounts
+            person.pop(public_name)
 
-    for axis in wage_axes:
-        axis["name"] = pre_response_name
+        for dimension in axes if isinstance(axes, (list, tuple)) else ():
+            for axis in dimension if isinstance(dimension, (list, tuple)) else ():
+                if isinstance(axis, dict) and axis.get("name") == public_name:
+                    axis["name"] = pre_response_name
 
 
 def _move_inputs_to_pre_response_variables(simulation):

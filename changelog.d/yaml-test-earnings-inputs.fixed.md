@@ -1,0 +1,1 @@
+YAML tests now give every rule the wages, self-employment income, hours and capital gains entered under their public names. Before, rules that read earnings before labor supply responses, such as TANF, saw $0.

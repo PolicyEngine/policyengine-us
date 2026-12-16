@@ -1,0 +1,94 @@
+# Rules such as TANF read earnings before any labor supply response. These cases enter
+# each amount under its public name and check that both names give the amount entered.
+- name: One person's inputs reach the variables that rules read
+  period: 2026
+  input:
+    employment_income: 12_000
+    self_employment_income: 6_000
+    sstb_self_employment_income: 3_000
+    weekly_hours_worked: 20
+    long_term_capital_gains: 500
+  output:
+    employment_income_before_lsr: 12_000
+    self_employment_income_before_lsr: 6_000
+    sstb_self_employment_income_before_lsr: 3_000
+    weekly_hours_worked_before_lsr: 20
+    long_term_capital_gains_before_response: 500
+    employment_income: 12_000
+    self_employment_income: 6_000
+    sstb_self_employment_income: 3_000
+    weekly_hours_worked: 20
+    long_term_capital_gains: 500
+
+- name: A household's inputs reach the variables that rules read
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12_000
+        self_employment_income: 6_000
+        sstb_self_employment_income: 3_000
+        weekly_hours_worked: 20
+        long_term_capital_gains: 500
+      partner:
+        age: 40
+        employment_income_before_lsr: 9_000
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, partner, child]
+    households:
+      household:
+        members: [parent, partner, child]
+  output:
+    employment_income_before_lsr: [12_000, 9_000, 0]
+    self_employment_income_before_lsr: [6_000, 0, 0]
+    sstb_self_employment_income_before_lsr: [3_000, 0, 0]
+    weekly_hours_worked_before_lsr: [20, 0, 0]
+    long_term_capital_gains_before_response: [500, 0, 0]
+    employment_income: [12_000, 9_000, 0]
+    self_employment_income: [6_000, 0, 0]
+    sstb_self_employment_income: [3_000, 0, 0]
+    weekly_hours_worked: [20, 0, 0]
+    long_term_capital_gains: [500, 0, 0]
+
+- name: TANF counts a household's wages
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # $18,000 / 12 = $1,500
+    tanf_gross_earned_income: [1_500, 0]
+
+- name: The public amount is used when both are entered
+  period: 2026
+  input:
+    employment_income: 12_000
+    employment_income_before_lsr: 9_000
+  output:
+    employment_income_before_lsr: 12_000
+    employment_income: 12_000
+
+- name: A public amount of zero is used when both are entered
+  period: 2026
+  input:
+    people:
+      person:
+        employment_income: 0
+        employment_income_before_lsr: 9_000
+  output:
+    employment_income_before_lsr: 0
+    employment_income: 0
