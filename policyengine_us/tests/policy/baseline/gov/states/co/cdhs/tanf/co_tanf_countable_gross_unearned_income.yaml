@@ -107,6 +107,26 @@
   output:
     co_tanf_countable_gross_unearned_income: 0
 
+- name: Redetermination counts support only when all six payments average above $500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CO, CO, CO, CO]
+    is_tanf_enrolled: [true, true, true, true]
+    co_tanf_current_child_support_received:
+      2025-07: [400, 500, 1_000, 0]
+      2025-08: [450, 500, 1_000, 0]
+      2025-09: [500, 500, 1_000, 0]
+      2025-10: [550, 500, 1_000, 0]
+      2025-11: [600, 500, 1_000, 0]
+      2025-12: [506, 500, 0, 0]
+    child_support_received:
+      2025: [3_006, 3_000, 5_000, 12_000]
+  output:
+    # $3,006 ÷ 6 = $501 per month. Count all $501 × 12.
+    # Exclude an average of exactly $500, a gap, and an annual total alone.
+    co_tanf_countable_gross_unearned_income: [6_012, 0, 0, 0]
+
 - name: Case 8, mixed unearned income in 2025.
   period: 2025
   absolute_error_margin: 0.1
@@ -119,3 +139,57 @@
   output:
     # $2,400 + $3,600 + $1,200 (not enrolled, so child support counted) = $7,200
     co_tanf_countable_gross_unearned_income: 7_200
+
+- name: A July renewal uses the six months through June in a calendar-year budget.
+  period: 2026
+  input:
+    state_code: CO
+    co_tanf_redetermination_month: 7
+    is_tanf_enrolled: {2026-01: true, 2026-07: true}
+    co_tanf_current_child_support_received:
+      {2026-01: 501, 2026-02: 501, 2026-03: 501, 2026-04: 501, 2026-05: 501, 2026-06: 501}
+  output:
+    # Six $501 payments average $501. Annualized: $501 × 12 = $6,012.
+    co_tanf_countable_gross_unearned_income: 6012
+
+- name: A July-start rolling budget uses the six months through June.
+  period: "year:2026-07"
+  input:
+    state_code: CO
+    is_tanf_enrolled: {2026-01: true, 2026-07: true}
+    co_tanf_current_child_support_received:
+      {2026-01: 501, 2026-02: 501, 2026-03: 501, 2026-04: 501, 2026-05: 501, 2026-06: 501}
+  output:
+    # July is the first month. January–June average $501 × 12 = $6,012.
+    co_tanf_countable_gross_unearned_income: 6012
+
+- name: A signed entry representing zero receipts does not offset other income.
+  period: 2026
+  input:
+    state_code: CO
+    is_tanf_enrolled: false
+    child_support_received: -1200
+    interest_income: 600
+  output:
+    # $600 interest + $0 child support received = $600.
+    co_tanf_countable_gross_unearned_income: 600
+
+- name: An application uses the budget month's current support when reported.
+  period: 2026
+  input:
+    people:
+      reported: {child_support_received: 3_600}
+      unreported: {child_support_received: 3_600}
+    spm_units:
+      first:
+        members: [reported]
+        is_tanf_enrolled: false
+        co_tanf_current_child_support_received: {2026-01: 100, 2026-02: 200}
+      second:
+        members: [unreported]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [reported, unreported], state_code: CO}
+  output:
+    # First unit: $100 × 12 = $1,200. Second unit: $3,600 annual proxy.
+    co_tanf_countable_gross_unearned_income: [1_200, 3_600]

@@ -55,3 +55,16 @@
     co_tanf_countable_gross_unearned_income: 1_000
   output:
     co_tanf_income_eligible: true
+
+- name: Reported earnings still trigger the strict cutoff after a full disregard.
+  period: 2026
+  input:
+    state_code: CO
+    is_tanf_enrolled: false
+    co_tanf_need_standard: 5_052
+    co_tanf_countable_gross_earned_income: 900
+    co_tanf_countable_gross_unearned_income: 5_052
+  output:
+    # max($900 - $90 × 12, $0) = $0. $0 + $5,052 equals the need standard.
+    co_tanf_countable_earned_income_need: 0
+    co_tanf_income_eligible: false

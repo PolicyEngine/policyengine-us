@@ -1,0 +1,11 @@
+description: Colorado checks for consistent current child support payments over this many months before redetermining TANF eligibility.
+values:
+  2017-04-01: 6
+metadata:
+  unit: month
+  label: Colorado TANF child support lookback
+  reference:
+    - title: 9 CCR 2503-6, Section 3.605.3.E.3 and rule history (PDF pp. 54–55, 133)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=54
+    - title: 9 CCR 2503-6, Section 3.605.5.C.1 (July 2025, PDF p. 50)
+      href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=50
