@@ -32,4 +32,7 @@ class ct_tfa_payment_standard(Variable):
             )
 
         need_standard = spm_unit("ct_tfa_need_standard", period)
-        return p.payment_standard_rate * need_standard
+        payment_standard = p.payment_standard_rate * need_standard
+        if p.standards_update_month:
+            return np.ceil(payment_standard)
+        return payment_standard
