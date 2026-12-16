@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
+    medicaid_established_spouse_indices,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -22,9 +25,10 @@ class medicaid_in_parent_household(Variable):
         # Without links, use the same family proxy as the non-filer budget.
         # A young parent cannot count as their own parent.
         parent = unlinked_parent(person, period)
-        inferred = ~has_parent_ids(person, period) & (
-            person.family.sum(parent) > parent
-        )
+        spouse = medicaid_established_spouse_indices(person, period)
+        partner_parent = (spouse >= 0) & parent[spouse]
+        others = person.family.sum(parent) - parent - partner_parent
+        inferred = ~has_parent_ids(person, period) & (others > 0)
         return (
             (first >= 0)
             | (second >= 0)

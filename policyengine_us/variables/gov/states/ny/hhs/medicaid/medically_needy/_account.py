@@ -30,6 +30,11 @@ def monthly_account(person, period, parameters):
     reconciled = np.zeros(person.count)
     advance = np.zeros(person.count)
     term = np.zeros(person.count, dtype=int)
+    # Reconcile a six-month election once, after all its installments.
+    pooled = np.zeros(person.count, dtype=bool)
+    pooled_due = np.zeros(person.count)
+    pooled_bills = np.zeros(person.count)
+    pooled_deposits = np.zeros(person.count)
     active = False
     for month in months:
         new_paid = max_(person("ny_medicaid_excess_income_paid_credit", month), 0)
@@ -76,7 +81,21 @@ def monthly_account(person, period, parameters):
         if month == period:
             return due, satisfied, due + available, reconciled
         continuous = satisfied & person("ny_medicaid_excess_income_category", month)
-        reconciled = reconciled - where(continuous, available, 0)
+        used = where(continuous, available, 0)
+        reconciled = reconciled - used
+        pooled = where(election > 0, election == p.full_coverage_months, pooled)
+        if pooled.any():
+            # A bill can meet the pooled excess without satisfying each
+            # outpatient month. Only consume the balance still needed after
+            # credits already used in successful monthly tests.
+            first = election == p.full_coverage_months
+            pooled_due = where(first, 0, pooled_due) + due + available - used
+            pooled_bills = where(first, 0, pooled_bills) + bills
+            pooled_deposits = where(first, 0, pooled_deposits) + deposit
+            closing = pooled & (term == 1)
+            gap = max_(pooled_due - max_(pooled_bills, pooled_deposits), 0)
+            reconciled = reconciled - where(closing & (gap <= reconciled), gap, 0)
+            pooled = pooled & ~closing
         paid = [where(continuous, balance, 0) for balance in paid]
         unpaid = where(continuous, unpaid, 0)
         advance = max_(advance - due, 0)
