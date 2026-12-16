@@ -24,13 +24,34 @@
   output:
     snap_max_allotment: 306
 
-- name: FY2028 max allotment uprates the published FY2027 value using the CBO forecast.
+- name: FY2028 maximums are the FY2027 values uprated with the CBO forecast, then rounded down to a whole dollar.
   period: 2027-11
-  absolute_error_margin: 0.01
   input:
     snap_region_str:
-      2027: CONTIGUOUS_US
+      2027: [CONTIGUOUS_US, CONTIGUOUS_US, CONTIGUOUS_US, VI]
+    snap_unit_size: [1, 3, 4, 1]
+  output:
+    # The forecast raises each value by 342.578 / 333.952.
+    # 306 becomes 313.90, 808 becomes 828.87, 1,023 becomes 1,049.42 and 394 becomes 404.18.
+    snap_max_allotment: [313, 828, 1_049, 404]
+
+- name: FY2028 amounts for larger households are rounded down before they are added.
+  period: 2027-11
+  input:
+    snap_region_str:
+      2027: [CONTIGUOUS_US, CONTIGUOUS_US]
+    snap_unit_size: [9, 20]
+  output:
+    # Nine people: 1,841 becomes 1,888.55 and the 225 increment becomes 230.81, so 1,888 + 230.
+    # Twenty people: the 3,887 cap becomes 3,987.40.
+    snap_max_allotment: [2_118, 3_987]
+
+- name: A later projection starts from the published FY2027 value, not the FY2028 projection.
+  period: 2028-11
+  input:
+    snap_region_str:
+      2028: CONTIGUOUS_US
     snap_unit_size: 4
   output:
-    # 1023 * 342.578 / 333.952
-    snap_max_allotment: 1049.42
+    # 1,023 * 350.71 / 333.952 = 1,074.33. Rounding each year in turn would give 1,049 * 350.71 / 342.578 = 1,073.90.
+    snap_max_allotment: 1_074
