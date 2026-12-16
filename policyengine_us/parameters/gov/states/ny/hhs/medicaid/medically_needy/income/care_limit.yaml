@@ -6,6 +6,8 @@ metadata:
   period: month
   label: New York Medicaid excess income monthly care limit per dependent
   reference:
+    - title: 45 CFR 233.20(a)(11)(i)(D), dependent care for part-time workers
+      href: https://www.law.cornell.edu/cfr/text/45/233.20#a_11_i_D
     - title: 18 NYCRR § 360-4.6(a)(3)(iv)
       href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.6
     - title: New York DOH Medicaid Reference Guide, Income, child or incapacitated adult care cost
