@@ -53,5 +53,5 @@
       2028: CONTIGUOUS_US
     snap_unit_size: 4
   output:
-    # 1,023 * 350.71 / 333.952 = 1,074.33. Rounding each year in turn would give 1,049 * 350.71 / 342.578 = 1,073.90.
+    # 1,023 * 350.71 / 333.952 = 1,074.34. Rounding each year in turn would give 1,049 * 350.71 / 342.578 = 1,073.90.
     snap_max_allotment: 1_074
