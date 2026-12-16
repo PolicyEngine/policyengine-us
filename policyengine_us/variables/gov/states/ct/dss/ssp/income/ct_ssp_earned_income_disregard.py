@@ -9,7 +9,7 @@ class ct_ssp_earned_income_disregard(Variable):
     definition_period = MONTH
     defined_for = StateCode.CT
     reference = (
-        "https://www.ctdssmap.com/CTPortal/Information/Get/UPM#5030.10",
+        "https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Fair-Hearings/Other-Medicaid-Eligibility/Other-Medicaid-Eligibility-2018/OMEL_2018_15.pdf#page=5",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ct.html",
     )
 
@@ -34,4 +34,6 @@ class ct_ssp_earned_income_disregard(Variable):
 
         initial_disregard = min_(gross_earned, initial)
         remainder = max_(gross_earned - initial, 0)
-        return initial_disregard + remainder * rate
+        arrangement = person("ct_ssp_living_arrangement", period)
+        in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
+        return where(in_facility, 0, initial_disregard + remainder * rate)
