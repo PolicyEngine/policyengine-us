@@ -104,11 +104,15 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 24_000  # $2,000/month
       person2:
+        person_id: 2
         age: 32
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
       person4:
         age: 7
@@ -497,7 +501,7 @@
     wy_power: 615
     # max(1015 - 400, 0) = $615
 
-- name: Edge case 6, married couple without born child gets $1,200 disregard.
+- name: Edge case 6, married couple expecting their first child gets the individual disregard.
   period: 2026-01
   input:
     people:
@@ -517,29 +521,33 @@
         members: [person1, person2]
         state_code: WY
   output:
-    wy_power_earned_income_disregard: 1_200
-    # Married couple (2 heads/spouses) -> $1,200 disregard
-    wy_power_countable_income: 300
-    # max(1500 - 1200, 0) = $300
-    wy_power_income_eligible: true
-    # $300 < $847 payment standard for size 2 -> eligible
+    wy_power_earned_income_disregard: 600
+    # No common child in the unit, so the individual disregard is $600.
+    wy_power_countable_income: 900
+    # $1,500 - $600 = $900
+    wy_power_income_eligible: false
+    # $900 exceeds the $847 payment standard for size 2.
     wy_power_resources_eligible: true
-    wy_power_eligible: true
+    wy_power_eligible: false
     wy_power_payment_standard: 847
-    wy_power: 547
-    # max(847 - 300, 0) = $547
+    wy_power: 0
+    # The unit fails the income test, so the grant is $0.
 
 - name: Edge case 7, both parents working with combined income.
   period: 2026-01
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 12_000  # $1,000/month
       person2:
+        person_id: 2
         age: 33
         employment_income_before_lsr: 9_600  # $800/month
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 8
     spm_units:
       spm_unit:
@@ -665,11 +673,15 @@
   input:
     people:
       person1:
+        person_id: 1
         age: 35
         employment_income_before_lsr: 30_000  # $2,500/month
       person2:
+        person_id: 2
         age: 32
       person3:
+        parent_1_id: 1
+        parent_2_id: 2
         age: 10
     spm_units:
       spm_unit:

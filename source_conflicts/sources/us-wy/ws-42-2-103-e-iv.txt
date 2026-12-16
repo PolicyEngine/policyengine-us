@@ -1,0 +1,6 @@
+Source: https://wyoleg.gov/statutes/compress/title42.pdf#page=10
+Retrieved: 2026-11-30
+Native source SHA256: 16714fed41850ff82fcf9e9e789791894310fe3ade88371b7c7802946982e0b9
+Extraction: Poppler pdftotext -layout, file page 10, W.S. 42-2-103(e)(iv), with whitespace collapsed.
+
+(iv) Establish only one (1) earned income disregard for determining assistance payable under W.S. 42-2-104 at six hundred dollars ($600.00) per month for any one (1) recipient. For married couples the earned income disregard shall be one thousand two hundred dollars ($1,200.00) per month.
