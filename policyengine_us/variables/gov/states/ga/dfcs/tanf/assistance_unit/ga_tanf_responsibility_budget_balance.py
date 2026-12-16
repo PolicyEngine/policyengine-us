@@ -24,6 +24,7 @@ class ga_tanf_responsibility_budget_balance(Variable):
         # PDF pages 1,6
         "https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1",
         "https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=2",
+        "https://uscode.house.gov/us/usc/t26/s152/#c-3",
     )
     defined_for = StateCode.GA
 
@@ -45,13 +46,21 @@ class ga_tanf_responsibility_budget_balance(Variable):
         unearned = person("ga_tanf_gross_unearned_income", period)
         income = spm_unit.sum((earned + unearned) * ineligible_adult)
         # Steps 5-7: the standard of need for the parent or spouse and the
-        # tax dependents outside the unit.
+        # people outside the unit who "are or could be claimed as tax
+        # dependents".
         tax_dependent = person("is_tax_unit_dependent", period.this_year)
-        # Step 5 counts people who "are or could be claimed as tax
-        # dependents". A child who meets the age rule could be claimed
-        # even when filing a return, and Section 1635 allocates to that
-        # child whatever the filing choice.
-        could_be_claimed = is_child & person("ga_tanf_child_age_eligible", period)
+        # A person in the child role could be claimed, even when filing a
+        # return, on meeting the federal age test in 26 U.S.C. 152(c)(3).
+        # The caller reports anyone else whom another taxpayer could claim.
+        # Section 1305's age rule limits who receives a Section 1635
+        # allocation, not this count.
+        irs = parameters(period).gov.irs.dependent.ineligible_age
+        age = person("age", period.this_year)
+        student = person("is_full_time_student", period.this_year)
+        age_limit = where(student, irs.student, irs.non_student)
+        disabled = person("is_permanently_and_totally_disabled", period.this_year)
+        claimable = person("claimable_as_dependent_on_another_return", period.this_year)
+        could_be_claimed = (is_child & ((age < age_limit) | disabled)) | claimable
         needs_size = spm_unit.sum(
             ineligible_adult | (~member & (tax_dependent | could_be_claimed))
         )

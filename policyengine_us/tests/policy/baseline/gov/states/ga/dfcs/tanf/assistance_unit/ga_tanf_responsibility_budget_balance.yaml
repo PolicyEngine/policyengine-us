@@ -154,8 +154,8 @@
 
 - name: Case 7, a 19-year-old who files his own return stays out of the ineligible father's needs.
   period: 2026-01
-  input:
-    people:
+  input: &father_budget
+    people: &father_budget_people
       person1: {age: 41, person_id: 1, tax_unit_role_input: HEAD}
       person2:
         age: 43
@@ -163,7 +163,7 @@
         tax_unit_role_input: SPOUSE
         immigration_status: UNDOCUMENTED
         employment_income_before_lsr: 9_600  # $800/month
-      person3:
+      person3: &son_filer
         age: 19
         person_id: 3
         parent_1_id: 1
@@ -190,8 +190,94 @@
       marital_unit2: {members: [person3]}
       marital_unit3: {members: [person4]}
   output:
-    # He is past the age limit and cannot be claimed, so Step 5 holds
-    # only the father: $800 - $250 - $235.
+    # He is 19 and not a student, and his $14,400 is above the $5,300
+    # gross income limit for a qualifying relative, so no return could
+    # claim him. Step 5 holds only the father: $800 - $250 - $235.
     ga_tanf_responsibility_budget_balance: 315
     ga_tanf_deemed_income: 315
     ga_tanf: 41  # $356 - $315
+
+- name: Case 8, an 18-year-old out of school who files his own return counts in the ineligible father's needs.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      # He is past the Section 1305 age limit, so he is outside the unit.
+      person3: {<<: *son_filer, age: 18, employment_income_before_lsr: 3_600}
+  output:
+    # A parent could claim a son under 19, so Step 5 holds the father and
+    # the son: $800 - $250 - $356.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162  # $356 - $194
+
+- name: Case 9, a 20-year-old college student who files his own return counts in the ineligible father's needs.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        age: 20
+        is_full_time_college_student: true
+        employment_income_before_lsr: 3_600
+  output:
+    # A parent could claim a full-time student under 24.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162
+
+- name: Case 10, a 19-year-old claimed on his parents' return counts in the ineligible father's needs.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        tax_unit_role_input: DEPENDENT
+        employment_income_before_lsr: 3_000
+    tax_units:
+      tax_unit1: {members: *family_of_four}
+  output:
+    # He is past the federal age test, and Step 5 counts him because a
+    # return claims him.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162
+
+- name: Case 11, a 19-year-old filer counts when his parents could claim him.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        employment_income_before_lsr: 3_000
+        claimable_as_dependent_on_another_return: true
+  output:
+    # He is past the federal age test and files his own return. The
+    # household reports that another taxpayer could claim him.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162
+
+- name: Case 12, a permanently and totally disabled son counts in the ineligible father's needs at any age.
+  period: 2026-01
+  input:
+    <<: *father_budget
+    people:
+      <<: *father_budget_people
+      person3:
+        <<: *son_filer
+        age: 25
+        is_permanently_and_totally_disabled: true
+        employment_income_before_lsr: 0
+  output:
+    # The federal age test is treated as met for him.
+    ga_tanf_responsibility_budget_balance: 194
+    ga_tanf_deemed_income: 194
+    ga_tanf: 162
