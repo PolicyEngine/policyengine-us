@@ -11,5 +11,5 @@ class il_aabd_person(Variable):
 
     def formula(person, period, parameters):
         total_needs = person("il_aabd_need_standard_person", period)
-        countable_income = person("il_aabd_countable_income", period)
+        countable_income = person("il_aabd_budgeted_income", period)
         return max_(total_needs - countable_income, 0)

@@ -9,6 +9,8 @@ class il_aabd_non_financial_eligible_person(Variable):
     reference = (
         "https://www.law.cornell.edu/regulations/illinois/title-89/part-113/subpart-B",
         "https://www.dhs.state.il.us/page.aspx?item=15910",
+        "https://www.dhs.state.il.us/page.aspx?item=14428",
+        "https://www.dhs.state.il.us/page.aspx?item=14727",
     )
     defined_for = StateCode.IL
 
@@ -36,3 +38,15 @@ class il_aabd_non_financial_eligible_person(Variable):
         )
 
         return ssi_status_eligible & immigration_status_eligible
+
+    def formula_1997_03_01(person, period, parameters):
+        otherwise_eligible = il_aabd_non_financial_eligible_person.formula(
+            person, period, parameters
+        )
+        status = person.spm_unit("il_aabd_institutional_status", period)
+        # Status D identifies an individual only in a one-person unit.
+        only_member = person.spm_unit.nb_persons() == 1
+        reported_resident = only_member & (status == status.possible_values.D)
+        # Use the monthly incarceration flag for confinement through the fiscal month.
+        incarcerated = person("is_incarcerated", period) | reported_resident
+        return otherwise_eligible & ~incarcerated
