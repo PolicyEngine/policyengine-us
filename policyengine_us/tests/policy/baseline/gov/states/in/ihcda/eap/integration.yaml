@@ -186,20 +186,14 @@
     in_eap: 200
 
 - name: Case 7, elderly widow with Social Security retirement and a pension.
-  # Section 6.1 (page 55) counts the Social Security check net of the Medicare
-  # Part B premium. Social Security: $1,800 x 12 = $21,600 retirement. Pension:
-  # $5,000. The 2026 standard Part B premium is $202.90 x 12 = $2,434.80; her
-  # countable income ($26,600 / 12 - $20 = $2,196.67 a month) is above the
-  # Medicare Savings Program limit, so she pays it.
-  # Income: ($21,600 - $2,434.80) + $5,000 = $24,165.20.
-  # Computed SSI: $2,196.67 a month exceeds the $994 federal benefit rate, so SSI is $0.
-  # Size 1 SMI: floor($107,555 x 0.52) = $55,928; 60% limit floor($33,556.80) = $33,556.
-  # Three-month income: $24,165.20 x 3 / 12 = $6,041.30, above the band 1 ceiling
-  # floor($55,928 x 0.30 x 3 / 12) = $4,194 and within the band 2 ceiling
-  # floor($55,928 x 0.45 x 3 / 12) = $6,291, so band 2 (5 points, $100 electric).
-  # Counted gross, $26,600 x 3 / 12 = $6,650 would be band 3 (2 points, $50).
-  # Points: 5 income + 3 single-family + 6 wood + 2 vulnerable (age 60 or older) = 16.
-  # Heating 16 x $25 = $400; electric $100; total $500.
+  # Section 6.1 counts the Social Security check after premiums paid. MSP
+  # covers Part B because her monthly income of $26,600 / 12 - $20 =
+  # $2,196.67 is within Indiana's SLMB limit. EAP counts $21,600 in Social
+  # Security and $5,000 in pension income. Her income exceeds the SSI rate.
+  # Three-month income of $6,650 is above the 45% SMI ceiling of $6,291
+  # and below the 60% ceiling of $8,389. Band 3 gives 2 points and $50
+  # electric. Adding 3 housing, 6 wood and 2 vulnerability points gives
+  # 13 points for heating: 13 x $25 + $50 electric = $375.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -220,14 +214,14 @@
         state_code: IN
   output:
     social_security: 21_600
-    medicare_part_b_premium: 2_434.8
+    medicare_part_b_premium: 0
     ssi: 0
     heating_expense: 900
     in_eap_household_size: 1
     in_eap_smi: 55_928
-    in_eap_income: 24_165.2
+    in_eap_income: 26_600
     in_eap_eligible: true
-    in_eap: 500
+    in_eap: 375
 
 - name: Case 8, disabled part-time worker qualifies as vulnerable through computed SSI.
   # The adult meets the SSI disability criteria and earns $1,000 a month ($12,000),

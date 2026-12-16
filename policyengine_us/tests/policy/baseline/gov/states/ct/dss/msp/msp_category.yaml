@@ -1,0 +1,197 @@
+- name: Case 1, Connecticut ends each March 2026 tier just below the statute's exact share of the guideline.
+  period: 2026
+  input:
+    state_code: [CT, CT, CT, CT, CT, CT]
+    age: [68, 68, 68, 68, 68, 68]
+    pension_income: [33_675.48, 33_675.60, 36_867.48, 36_867.60, 39_261.48, 39_261.60]
+    is_medicaid_eligible: [false, false, false, false, false, false]
+    medicare_quarters_of_coverage: [40, 40, 40, 40, 40, 40]
+  output:
+    # C.G.S. 17b-256f: income less than 211, 231 and 246 percent of $15,960,
+    # $2,806.30, $3,072.30 and $3,271.80 a month. Each pair is one cent below
+    # a limit and at it.
+    msp_category: {2026-03: [QMB, SLMB, SLMB, QI, QI, NONE]}
+
+- name: Case 2, Connecticut combines a non-Medicare spouse's pension with the applicant's earnings.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, employment_income: 9_084, medicare_quarters_of_coverage: 40}
+      person2: {age: 55, pension_income: 41_520}
+    marital_units:
+      couple: {members: [person1, person2]}
+    tax_units:
+      unit: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: CT}
+  output:
+    # 3,460 + (757 - 65) / 2 = 3,806, not below the March couple QMB limit of
+    # 21,640 x 2.11 / 12 = 3,805.03.
+    msp_category: {2026-03: [SLMB, NONE]}
+
+- name: Case 3, Connecticut adopts the new guideline in March.
+  period: 2026
+  input:
+    state_code: CT
+    age: 70
+    medicare_quarters_of_coverage: 40
+    pension_income: 33_600
+  output:
+    msp_category: {2026-02: SLMB, 2026-03: QMB}
+
+- name: Case 4, Connecticut excludes an eligible VA pension beginning with July 2025 applications.
+  period: 2025
+  input:
+    state_code: CT
+    age: 68
+    medicare_quarters_of_coverage: 40
+    pension_income: 32_400
+    veterans_benefits: 3_600
+    ct_msp_va_non_service_connected_or_housebound_pension: {2025-06: 300, 2025-07: 300}
+  output:
+    msp_category: {2025-06: SLMB, 2025-07: QMB}
+
+- name: Case 5, Connecticut's March 2020 QMB limit is 211 percent of the 2020 guideline.
+  period: 2020
+  input:
+    age: [70, 70]
+    state_code: [CT, CT]
+    pension_income: [26_923.56, 26_940.48]
+    medicare_quarters_of_coverage: [40, 40]
+  output:
+    # 12,760 x 2.11 / 12 = $2,243.63, so a $2,245.04 pension is SLMB.
+    msp_category: {2020-03: [QMB, SLMB]}
+
+- name: Case 6, the July 2011 expansion opens QMB to a pension above the prior tier.
+  period: 2011
+  input:
+    age: 67
+    state_code: CT
+    medicare_quarters_of_coverage: 40
+    pension_income: 22_800
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+    msp_countable_income: {2011-06: 1_880, 2011-07: 1_880}
+    msp_tests_as_couple: {2011-06: false, 2011-07: false}
+  output:
+    msp_category: {2011-06: SLMB, 2011-07: QMB}
+
+- name: Case 7, Connecticut budgets a nonapplicant spouse's wages after allowable employment expenses.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, pension_income: 39_600, medicare_quarters_of_coverage: 40}
+      person2: {age: 55, employment_income: 8_400, ct_msp_nonapplicant_employment_expenses: {2026-03: 195}}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: CT}
+  output:
+    # The spouse contributes 700 - 195 = 505, so the couple budget of $3,805 is
+    # below the $3,805.03 QMB limit; without the expenses it would be $4,000.
+    msp_category: {2026-03: [QMB, NONE]}
+
+- name: Case 8, Connecticut counts service-connected VA compensation while excluding reported Aid and Attendance.
+  period: 2026
+  input:
+    age: 68
+    state_code: CT
+    medicare_quarters_of_coverage: 40
+    pension_income: 33_000
+    veterans_benefits: 3_600
+    medicaid_ltss_va_aid_and_attendance_income: {2026-03: 100}
+  output:
+    # $2,750 pension plus $200 service-connected compensation reaches SLMB.
+    msp_category: {2026-03: SLMB}
+
+- name: Case 9, a Medicare-eligible working spouse can apply separately or jointly.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 68
+        medicare_quarters_of_coverage: 40
+        pension_income: 24_000
+        is_medicaid_eligible: false
+      spouse:
+        age: 67
+        medicare_quarters_of_coverage: 40
+        employment_income: 31_200
+        ct_msp_is_applicant: {2026-04: false, 2026-05: true}
+        ct_msp_nonapplicant_employment_expenses: {2026-04: 300, 2026-05: 300}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: CT}
+  output:
+    people:
+      applicant:
+        # April: $2,000 + $2,600 - $300 = $4,300. May: $2,000 + ($2,600 - $65)/2.
+        is_qmb_eligible: {2026-04: false, 2026-05: true}
+        is_qi_eligible: {2026-04: true, 2026-05: false}
+
+- name: Case 10, Connecticut leaves the January Social Security increase out of February income but not March income.
+  period: 2026
+  input:
+    state_code: CT
+    age: 68
+    medicare_quarters_of_coverage: 40
+    social_security_retirement: 33_840
+  output:
+    # UPM 2540.94 D.4.a, until the March guideline. February:
+    # 2,820 - 2,820 x 0.028 / 1.028 (76.81) = 2,743.19, below
+    # 15,650 x 2.11 / 12 = 2,751.79. March: 2,820 is not below
+    # 15,960 x 2.11 / 12 = 2,806.30.
+    msp_category: {2026-02: QMB, 2026-03: SLMB}
+
+- name: Case 11, Connecticut's 2013 whole-dollar QMB limit excludes income at the limit until the statute's exact share applies in January 2014.
+  period: 2014
+  input:
+    state_code: {2013: [CT, CT], 2014: [CT, CT]}
+    age: {2013: [68, 68], 2014: [69, 69]}
+    medicare_quarters_of_coverage: {2013: [40, 40], 2014: [40, 40]}
+    pension_income: {2013: [24_256.44, 24_256.56], 2014: [24_256.44, 24_256.56]}
+    is_federal_medicaid_immigration_status_eligible: {2013: [true, true], 2014: [true, true]}
+    is_medicaid_eligible: {2013: [false, false], 2014: [false, false]}
+  output:
+    # December 2013: 11,490 / 12 = 957.50 rounds to 958, and 958 x 2.11 =
+    # $2,021.38; $2,021.37 is below it and $2,021.38 is not.
+    # January 2014, still on the 2013 guideline: 11,490 x 2.11 / 12 = $2,020.325.
+    msp_category:
+      2013-12: [QMB, SLMB]
+      2014-01: [SLMB, SLMB]
+
+- name: Case 12, before July 2011 Connecticut caps QI at the ConnPACE limit and keeps countable earnings within the federal tier.
+  period: 2011
+  input:
+    state_code: [CT, CT, CT]
+    age: [67, 67, 67]
+    medicare_quarters_of_coverage: [40, 40, 40]
+    pension_income: [25_100.04, 25_100.16, 0]
+    employment_income_before_lsr: [0, 0, 23_400]
+    is_federal_medicaid_immigration_status_eligible: [true, true, true]
+    is_medicaid_eligible: [false, false, false]
+  output:
+    # June 2011: 10,890 / 12 = 907.50 rounds up to 908. QI is
+    # 908 x 2.32 = $2,106.56, capped at the $2,091.67 ConnPACE limit, which
+    # $2,091.67 meets and $2,091.68 exceeds. Wages of $1,950 count
+    # (1,950 - 65) / 2 = $942.50: under the $1,788.76 QMB limit but above
+    # 908 x 1.0, and within 908 x 1.2 = $1,089.60, so SLMB.
+    msp_category: {2011-06: [QI, NONE, SLMB]}
+
+- name: Case 13, Connecticut excludes reported Aid and Attendance from July 2012.
+  period: 2012
+  input:
+    state_code: CT
+    age: 70
+    medicare_quarters_of_coverage: 40
+    pension_income: 20_400
+    veterans_benefits: 4_800
+    medicaid_ltss_va_aid_and_attendance_income: {2012-06: 150, 2012-07: 150}
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: false
+  output:
+    # 11,170 / 12 = 930.83 rounds up to 931: QMB 931 x 2.13 = $1,983.03 and
+    # SLMB 931 x 2.33 = $2,169.23. June: 1,700 + 400 = 2,100.
+    # July: 2,100 - 150 = 1,950.
+    msp_category: {2012-06: SLMB, 2012-07: QMB}

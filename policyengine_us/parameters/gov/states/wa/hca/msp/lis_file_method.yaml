@@ -1,0 +1,11 @@
+description: Washington compares income and household size in a transmitted Social Security Extra Help application against its Medicare Savings Program standards.
+values:
+  0000-01-01: false
+  2026-01-19: true
+metadata:
+  unit: bool
+  period: month
+  label: Washington MSP SSA Extra Help application method
+  reference:
+    - title: Washington State Register 26-01-043
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2026/01/26-01-043.htm

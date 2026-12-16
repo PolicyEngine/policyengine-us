@@ -1,0 +1,34 @@
+description: Connecticut uses these shares of the federal poverty guideline to determine Medicare Savings Program eligibility.
+qmb:
+  0000-01-01: 0
+  2009-10-01: 1.97
+  2011-07-01: 2.14
+  2012-03-01: 2.13
+  2013-03-01: 2.11
+slmb:
+  0000-01-01: 0
+  2009-10-01: 2.17
+  2011-07-01: 2.34
+  2012-03-01: 2.33
+  2013-03-01: 2.31
+qi:
+  0000-01-01: 0
+  2009-10-01: 2.32
+  2011-07-01: 2.49
+  2012-03-01: 2.48
+  2013-03-01: 2.46
+metadata:
+  unit: /1
+  period: month
+  label: Connecticut MSP income limits
+  reference:
+    - title: "Connecticut DSS Uniform Policy Manual 2540.94 and 2540.95"
+      href: https://www.cga.ct.gov/2011/rrdata/rr/2011RR-2011-0007-R00.pdf#page=2
+    - title: "CMS Connecticut State Plan Amendment 11-014"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-11-014.pdf#page=1
+    - title: "CMS Connecticut State Plan Amendment 12-017"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-12-017-ltr.pdf#page=1
+    - title: "CMS Connecticut State Plan Amendment 13-018"
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/CT/CT-13-018.pdf#page=2
+    - title: "Connecticut General Statutes section 17b-256f"
+      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-256f

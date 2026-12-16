@@ -168,26 +168,22 @@
 - name: Case 9, the Medicare Part B premium is deducted from Social Security only when the person pays it.
   # Section 6.1 (page 55) counts the net Social Security check after the Part B
   # deduction. The 2026 standard premium is $202.90 x 12 = $2,434.80.
-  # Household 1: age 70, $12,000 of Social Security; countable income of
-  # $1,000 - $20 a month is under 135% of the poverty guideline, so a Medicare
-  # Savings Program covers the premium and the full $12,000 is counted.
-  # Household 2: age 70, $2,000 of Social Security and a $24,000 private pension;
-  # the premium is paid and exceeds the benefit, which is floored at zero:
-  # $0 + $24,000.
-  # Household 3: age 40 with $12,000 of Social Security disability and no
-  # Medicare enrollment: no premium, $12,000.
+  # Households 1 and 2 qualify for MSP, so EAP counts their full checks.
+  # Household 3 has no Medicare enrollment. Household 4 exceeds Indiana’s
+  # 185% QI limit. Its $2,434.80 premium exceeds its $2,000 Social Security
+  # check, so EAP counts only its $36,000 pension.
   period: 2026
   absolute_error_margin: 0.01
   input:
-    state_code: [IN, IN, IN]
-    age: [70, 70, 40]
-    social_security_retirement: [12_000, 2_000, 0]
-    social_security_disability: [0, 0, 12_000]
-    taxable_private_pension_income: [0, 24_000, 0]
-    ssi: [0, 0, 0]
+    state_code: [IN, IN, IN, IN]
+    age: [70, 70, 40, 70]
+    social_security_retirement: [12_000, 2_000, 0, 2_000]
+    social_security_disability: [0, 0, 12_000, 0]
+    taxable_private_pension_income: [0, 24_000, 0, 36_000]
+    ssi: [0, 0, 0, 0]
   output:
-    medicare_part_b_premium: [0, 2_434.8, 0]
-    in_eap_income: [12_000, 24_000, 12_000]
+    medicare_part_b_premium: [0, 0, 0, 2_434.8]
+    in_eap_income: [12_000, 26_000, 12_000, 36_000]
 
 - name: Case 10, reported unemployment compensation counts as income.
   # The source list reads total_unemployment_compensation. Indiana has no

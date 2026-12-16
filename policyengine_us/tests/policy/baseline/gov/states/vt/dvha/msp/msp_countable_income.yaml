@@ -1,0 +1,13 @@
+- name: Vermont deducts legally mandated support from the MABD budget
+  period: 2026-04
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 71
+    ssi_unearned_income:
+      2026: 18_000
+    child_support_expense:
+      2026: 3_600
+  output:
+    msp_countable_income: 1_180

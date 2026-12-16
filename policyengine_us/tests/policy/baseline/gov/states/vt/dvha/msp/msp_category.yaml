@@ -1,0 +1,292 @@
+- name: Vermont retains the old SLMB tier in December 2025
+  period: 2025-12
+  input:
+    state_code:
+      2025: VT
+    age:
+      2025: 68
+    is_medicare_eligible:
+      2025: true
+    is_medicaid_eligible:
+      2025: false
+    msp_countable_income: 1500
+  output:
+    msp_category: SLMB
+
+- name: Vermont includes the first quarter QMB income maximum
+  period: 2026-01
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1994
+  output:
+    msp_category: QMB
+
+- name: Vermont tests the next dollar against QI through March
+  period: 2026-03
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1995
+  output:
+    msp_category: QI
+
+- name: Vermont raises the single QMB maximum in April
+  period: 2026-04
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 1995
+  output:
+    msp_category: QMB
+
+- name: Vermont applies its QI forecast before April
+  period: 2026-03
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2686
+  output:
+    msp_category: NONE
+
+- name: Vermont includes the last whole dollar below the updated QI income maximum in April
+  period: 2026-04
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2686
+  output:
+    # QI requires income below $15,960 x 2.02 / 12 = $2,686.60.
+    msp_category: QI
+
+- name: Vermont excludes income above the April QI maximum
+  period: 2026-04
+  input:
+    state_code:
+      2026: VT
+    age:
+      2026: 68
+    is_medicare_eligible:
+      2026: true
+    is_medicaid_eligible:
+      2026: false
+    msp_countable_income: 2687
+  output:
+    msp_category: NONE
+
+- name: Vermont keeps the higher couple forecast after April with a non-Medicare spouse
+  period: 2026-04
+  input:
+    people:
+      p1:
+        age:
+          2026: 68
+        is_medicare_eligible:
+          2026: true
+        ssi_unearned_income:
+          2026: 32724
+        is_medicaid_eligible:
+          2026: false
+      p2:
+        age:
+          2026: 50
+        is_medicare_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 0
+    tax_units:
+      tu:
+        members: [p1, p2]
+    marital_units:
+      spouses:
+        members: [p1, p2]
+    households:
+      household:
+        members: [p1, p2]
+        state_code:
+          2026: VT
+  output:
+    msp_category: [QMB, NONE]
+
+- name: Vermont tests a supported adult relative using the 2026-03 family-size rule
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age:
+          2026: 70
+        is_tax_unit_head:
+          2026: true
+        is_medicare_eligible:
+          2026: true
+        is_medicaid_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 31_440
+      relative:
+        age:
+          2026: 36
+        is_tax_unit_dependent:
+          2026: true
+    tax_units:
+      family:
+        members: [parent, relative]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      relative_unit:
+        members: [relative]
+    households:
+      household:
+        members: [parent, relative]
+        state_code:
+          2026: VT
+  output:
+    msp_category: [QI, NONE]
+
+- name: Vermont tests a supported adult relative using the 2026-04 family-size rule
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age:
+          2026: 70
+        is_tax_unit_head:
+          2026: true
+        is_medicare_eligible:
+          2026: true
+        is_medicaid_eligible:
+          2026: false
+        ssi_unearned_income:
+          2026: 31_440
+      relative:
+        age:
+          2026: 36
+        is_tax_unit_dependent:
+          2026: true
+    tax_units:
+      family:
+        members: [parent, relative]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      relative_unit:
+        members: [relative]
+    households:
+      household:
+        members: [parent, relative]
+        state_code:
+          2026: VT
+  output:
+    msp_category: [QMB, NONE]
+
+- name: Case 11, Vermont includes the last whole dollar below its QI forecast maximum in March.
+  period: 2026-03
+  input:
+    state_code: {2026: VT}
+    age: {2026: 68}
+    is_medicare_eligible: {2026: true}
+    is_medicaid_eligible: {2026: false}
+    msp_countable_income: 2684
+  output:
+    # QI requires income below the forecast $15,950 x 2.02 / 12 = $2,684.92.
+    msp_category: QI
+
+- name: Case 12, Vermont includes income at the December 2025 QMB ceiling.
+  period: 2025-12
+  input:
+    state_code: {2025: VT}
+    age: {2025: 68}
+    is_medicare_eligible: {2025: true}
+    is_medicaid_eligible: {2025: false}
+    msp_countable_income: 1305
+  output:
+    # $15,650 / 12 = $1,304.17, rounded up to $1,305.
+    msp_category: QMB
+
+- name: Case 13, Vermont places the dollar above the December 2025 QMB ceiling in SLMB.
+  period: 2025-12
+  input:
+    state_code: {2025: VT}
+    age: {2025: 68}
+    is_medicare_eligible: {2025: true}
+    is_medicaid_eligible: {2025: false}
+    msp_countable_income: 1306
+  output:
+    msp_category: SLMB
+
+- name: Case 14, Vermont includes the dollar below 120 percent in SLMB in December 2025.
+  period: 2025-12
+  input:
+    state_code: {2025: VT}
+    age: {2025: 68}
+    is_medicare_eligible: {2025: true}
+    is_medicaid_eligible: {2025: false}
+    msp_countable_income: 1564
+  output:
+    # SLMB requires income below $15,650 x 1.2 / 12 = $1,565.00.
+    msp_category: SLMB
+
+- name: Case 15, Vermont excludes exact 120 percent from SLMB in December 2025.
+  period: 2025-12
+  input:
+    state_code: {2025: VT}
+    age: {2025: 68}
+    is_medicare_eligible: {2025: true}
+    is_medicaid_eligible: {2025: false}
+    msp_countable_income: 1565
+  output:
+    msp_category: QI
+
+- name: Case 16, Vermont includes the last whole dollar below 135 percent in QI in December 2025.
+  period: 2025-12
+  input:
+    state_code: {2025: VT}
+    age: {2025: 68}
+    is_medicare_eligible: {2025: true}
+    is_medicaid_eligible: {2025: false}
+    msp_countable_income: 1760
+  output:
+    # QI requires income below $15,650 x 1.35 / 12 = $1,760.625.
+    msp_category: QI
+
+- name: Case 17, Vermont excludes the first whole dollar above 135 percent from QI in December 2025.
+  period: 2025-12
+  input:
+    state_code: {2025: VT}
+    age: {2025: 68}
+    is_medicare_eligible: {2025: true}
+    is_medicaid_eligible: {2025: false}
+    msp_countable_income: 1761
+  output:
+    msp_category: NONE

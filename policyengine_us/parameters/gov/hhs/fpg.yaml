@@ -2,7 +2,13 @@ description: Federal poverty guidelines published by the Department of Health an
 first_person:
   CONTIGUOUS_US:
     1992-01-01: 6_810
+    2005-01-01: 9_570
+    2006-01-01: 9_800
+    2007-01-01: 10_210
+    2008-01-01: 10_400
+    2009-01-01: 10_830
     2011-01-01: 10_890
+    2012-01-01: 11_170
     2013-01-01: 11_490
     2014-01-01: 11_670
     2015-01-01: 11_770
@@ -19,7 +25,13 @@ first_person:
     2026-01-01: 15_960
   AK:
     1992-01-01: 8_500
+    2005-01-01: 11_950
+    2006-01-01: 12_250
+    2007-01-01: 12_770
+    2008-01-01: 13_000
+    2009-01-01: 13_530
     2011-01-01: 13_600
+    2012-01-01: 13_970
     2013-01-01: 14_350
     2014-01-01: 14_580
     2015-01-01: 14_720
@@ -36,7 +48,13 @@ first_person:
     2026-01-01: 19_950
   HI:
     1992-01-01: 7_830
+    2005-01-01: 11_010
+    2006-01-01: 11_270
+    2007-01-01: 11_750
+    2008-01-01: 11_960
+    2009-01-01: 12_460
     2011-01-01: 12_540
+    2012-01-01: 12_860
     2013-01-01: 13_230
     2014-01-01: 13_420
     2015-01-01: 13_550
@@ -71,7 +89,13 @@ additional_person:
   # use fpg_table for sizes 1-8 and these amounts for each person beyond eight.
   CONTIGUOUS_US:
     1992-01-01: 2_380
+    2005-01-01: 3_260
+    2006-01-01: 3_400
+    2007-01-01: 3_480
+    2008-01-01: 3_600
+    2009-01-01: 3_740
     2011-01-01: 3_820
+    2012-01-01: 3_960
     2013-01-01: 4_020
     2014-01-01: 4_060
     2015-01-01: 4_160
@@ -88,7 +112,13 @@ additional_person:
     2026-01-01: 5_680
   AK:
     1992-01-01: 2_980
+    2005-01-01: 4_080
+    2006-01-01: 4_250
+    2007-01-01: 4_350
+    2008-01-01: 4_500
+    2009-01-01: 4_680
     2011-01-01: 4_780
+    2012-01-01: 4_950
     2013-01-01: 5_030
     2014-01-01: 5_080
     2015-01-01: 5_200
@@ -105,7 +135,13 @@ additional_person:
     2026-01-01: 7_100
   HI:
     1992-01-01: 2_740
+    2005-01-01: 3_750
+    2006-01-01: 3_910
+    2007-01-01: 4_000
+    2008-01-01: 4_140
+    2009-01-01: 4_300
     2011-01-01: 4_390
+    2012-01-01: 4_550
     2013-01-01: 4_620
     2014-01-01: 4_670
     2015-01-01: 4_780
@@ -134,6 +170,18 @@ additional_person:
 metadata:
   unit: currency-USD
   reference:
+    - title: HHS 2005 Annual Update of the Poverty Guidelines, 70 FR 8373
+      href: https://www.govinfo.gov/content/pkg/FR-2005-02-18/html/05-3144.htm
+    - title: HHS 2006 Annual Update of the Poverty Guidelines, 71 FR 3848
+      href: https://www.govinfo.gov/content/pkg/FR-2006-01-24/html/06-624.htm
+    - title: HHS 2007 Annual Update of the Poverty Guidelines, 72 FR 3147
+      href: https://www.govinfo.gov/content/pkg/FR-2007-01-24/html/07-268.htm
+    - title: HHS 2008 Annual Update of the Poverty Guidelines, 73 FR 3971
+      href: https://www.govinfo.gov/content/pkg/FR-2008-01-23/html/08-256.htm
+    - title: HHS 2009 Annual Update of the Poverty Guidelines, 74 FR 4199
+      href: https://www.govinfo.gov/content/pkg/FR-2009-01-23/html/E9-1510.htm
+    - title: HHS 2012 Annual Update of the Poverty Guidelines, 77 FR 4034
+      href: https://www.govinfo.gov/content/pkg/FR-2012-01-26/html/2012-1603.htm
     - title: HHS 2013 Annual Update of the Poverty Guidelines
       href: https://www.govinfo.gov/content/pkg/FR-2013-01-24/pdf/2013-01422.pdf#page=2
     - title: "HHS 2014 Annual Update of the Poverty Guidelines #page 1-2"

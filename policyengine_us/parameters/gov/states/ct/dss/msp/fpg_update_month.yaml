@@ -1,0 +1,10 @@
+description: Connecticut adopts the new federal poverty guideline in this month under the Medicare Savings Programs.
+values:
+  2009-10-01: 3
+metadata:
+  unit: month
+  period: month
+  label: Connecticut MSP guideline update month
+  reference:
+    - title: "Connecticut DSS Medicare Savings Program eligibility"
+      href: https://portal.ct.gov/dss/health-and-home-care/medicare-savings-program/medicare-savings-program/eligibility

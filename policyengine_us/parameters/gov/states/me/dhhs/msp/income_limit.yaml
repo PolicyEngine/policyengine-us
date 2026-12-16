@@ -1,0 +1,36 @@
+description: Maine sets these shares of the poverty guideline as its Medicare Savings Program income ceilings.
+qmb:
+  0000-01-01: 0
+  2007-04-01: 1.5
+  2013-03-01: 1.4
+  2020-02-01: 1.5
+  2024-07-01: 1.85
+slmb:
+  0000-01-01: 0
+  2007-04-01: 1.7
+  2013-03-01: 1.6
+  2020-02-01: 1.7
+  2024-07-01: 1.85
+qi:
+  0000-01-01: 0
+  2007-04-01: 1.85
+  2013-03-01: 1.75
+  2020-02-01: 1.85
+  2024-07-01: 2.5
+metadata:
+  unit: /1
+  period: month
+  label: Maine Medicare Savings Program income limits
+  reference:
+    - title: MedPAC March 2008 Report to Congress, Medicare Savings Program expansion in Maine
+      href: https://www.medpac.gov/wp-content/uploads/import_data/scrape_files/docs/default-source/reports/Mar08_Ch05.pdf#page=11
+    - title: CMS Maine State Plan Amendment 12-010(A)
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-12-010A.pdf#page=2
+    - title: CMS Maine State Plan Amendment 19-0001
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ME/ME-19-0001_0.pdf#page=3
+    - title: Maine Revised Statutes Title 22, section 3174-LLL(2)
+      href: https://legis.maine.gov/statutes/22/title22sec3174-LLL.html
+    - title: Maine DHHS rule MC 307A, Medicare Savings Program Income Eligibility Changes
+      href: https://www.maine.gov/dhhs/about/rulemaking/mc-307a-medicare-savings-program-income-eligibility-changes-2024-08-21
+    - title: Maine DHHS 2026 MaineCare eligibility guidelines
+      href: https://www.coverme.gov/sites/default/files/inline-files/2026%20MaineCare%20Eligibility%20Guidelines%206.23..26.pdf#page=3

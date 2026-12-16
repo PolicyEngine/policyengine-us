@@ -1,0 +1,10 @@
+description: Maine allocates this share of the individual federal SSI benefit for an ineligible spouse or child under the Medicare Savings Program.
+values:
+  2007-04-01: 0.5
+metadata:
+  unit: /1
+  period: month
+  label: Maine Medicare Savings Program ineligible spouse or child living allowance rate
+  reference:
+    - title: MaineCare Eligibility Manual, Part 7, section 2.2 and Appendix Charts 3.2 and 3.5
+      href: https://www.law.cornell.edu/regulations/maine/C-M-R-10-144-ch-332-144-332-3

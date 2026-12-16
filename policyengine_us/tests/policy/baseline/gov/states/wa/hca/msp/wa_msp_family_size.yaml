@@ -1,0 +1,166 @@
+- name: Washington counts the resident spouse, children linked to either spouse, and unborn twins.
+  period: 2026-04
+  input:
+    people:
+      applicant:
+        age: {2026: 67}
+        person_id: {2026: 101}
+      spouse:
+        age: {2026: 42}
+        person_id: {2026: 102}
+        current_pregnancies: {2026: 2}
+      child:
+        age: {2026: 10}
+        parent_1_id: {2026: 101}
+        parent_2_id: {2026: 102}
+      student:
+        age: {2026: 21}
+        parent_1_id: {2026: 102}
+        is_full_time_student: {2026: true}
+      adult:
+        age: {2026: 22}
+        parent_1_id: {2026: 101}
+        is_full_time_student: {2026: true}
+      ssi_child:
+        age: {2026: 11}
+        parent_1_id: {2026: 102}
+        receives_ssi: true
+      other:
+        age: {2026: 12}
+        parent_1_id: {2026: 999}
+    marital_units:
+      parents:
+        members: [applicant, spouse]
+      child_unit:
+        members: [child]
+      student_unit:
+        members: [student]
+      adult_unit:
+        members: [adult]
+      ssi_unit:
+        members: [ssi_child]
+      other_unit:
+        members: [other]
+    households:
+      home:
+        state_code: {2026: WA}
+        members: [applicant, spouse, child, student, adult, ssi_child, other]
+  output:
+    people:
+      applicant:
+        wa_msp_family_size: 6
+      spouse:
+        wa_msp_family_size: 6
+
+- name: Washington excludes a dependent living elsewhere and an unrelated child.
+  period: 2025-05
+  input:
+    people:
+      parent:
+        age: {2025: 65}
+        is_tax_unit_head: {2025: true}
+      resident:
+        age: {2025: 12}
+        is_tax_unit_dependent: {2025: true}
+      unrelated:
+        age: {2025: 13}
+        is_tax_unit_dependent: {2025: true}
+        is_related_to_head_or_spouse: {2025: false}
+      absent:
+        age: {2025: 14}
+        is_tax_unit_dependent: {2025: true}
+    tax_units:
+      filing:
+        members: [parent, resident, unrelated, absent]
+    households:
+      home:
+        state_code: {2025: WA}
+        members: [parent, resident, unrelated]
+      elsewhere:
+        state_code: {2025: WA}
+        members: [absent]
+  output:
+    people:
+      parent:
+        wa_msp_family_size: 2
+
+- name: Washington counts a part-time college student during months of qualifying attendance.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        person_id: 101
+        medicare_quarters_of_coverage: 40
+        pension_income: 21_120
+      student:
+        age: 20
+        parent_1_id: 101
+        is_part_time_college_student: true
+        is_full_time_student: false
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-04: true, 2026-05: false}
+        ssi: {2026-04: 0, 2026-05: 0}
+    marital_units:
+      single: {members: [applicant]}
+      student_single: {members: [student]}
+    spm_units:
+      family: {members: [applicant, student], is_tanf_enrolled: false}
+    households:
+      home: {members: [applicant, student], state_code: WA}
+  output:
+    people:
+      applicant:
+        wa_msp_family_size: {2026-04: 2, 2026-05: 1}
+        is_qmb_eligible: {2026-04: true, 2026-05: false}
+        is_qi_eligible: {2026-04: false, 2026-05: true}
+
+- name: Washington uses reported student nonattendance in a single month.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 67
+        person_id: 101
+      student:
+        age: 19
+        parent_1_id: 101
+        is_full_time_student: true
+        medicaid_ltss_is_ssi_regularly_attending_student: {2026-05: false}
+        ssi: {2026-04: 0, 2026-05: 0}
+    marital_units:
+      single: {members: [applicant]}
+      student_single: {members: [student]}
+    households:
+      home: {members: [applicant, student], state_code: WA}
+  output:
+    people:
+      applicant:
+        wa_msp_family_size: {2026-04: 2, 2026-05: 1}
+
+- name: Case 5, Washington counts a nonstudent until age 18 in the determination month.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        monthly_age: {2026-04: 67, 2026-05: 67}
+        person_id: 101
+        medicare_quarters_of_coverage: 40
+        pension_income: 21_120
+        is_medicaid_eligible: false
+      person2:
+        age: 18
+        monthly_age: {2026-04: 17, 2026-05: 18}
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+    marital_units:
+      parent: {members: [person1]}
+      child: {members: [person2]}
+    spm_units:
+      family: {members: [person1, person2], is_tanf_enrolled: false}
+    households:
+      home: {members: [person1, person2], state_code: WA}
+  output:
+    wa_msp_family_size: {2026-04: [2, 1], 2026-05: [1, 1]}
+    msp_category: {2026-04: [QMB, NONE], 2026-05: [QI, NONE]}
