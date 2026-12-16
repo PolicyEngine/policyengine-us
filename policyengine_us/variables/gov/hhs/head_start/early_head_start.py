@@ -1,7 +1,21 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.hhs.head_start.head_start_qualifying_months import (
     head_start_share_of_year,
 )
+
+
+def has_take_up_information(simulation, flag, period):
+    """Whether an input or a reform's formula sets the take-up flag for this
+    period. The model's own flag has no formula."""
+    variable = simulation.tax_benefit_system.get_variable(flag)
+    if variable.is_neutralized:
+        return False
+    return (
+        variable.adds is not None
+        or variable.get_formula(period) is not None
+        or has_input_or_carry_over(simulation, flag, period)
+    )
 
 
 class early_head_start(Variable):
@@ -28,10 +42,9 @@ class early_head_start(Variable):
         takes_up = person(flag, period)
         gov = parameters(period).gov
         if (
-            simulation.is_over_dataset
+            holds_dataset_inputs(simulation)
             and not gov.simulation.assume_full_early_head_start_take_up_if_missing
-            and not has_input_or_carry_over(simulation, flag, period)
-            and not reform_changed_variable(simulation.tax_benefit_system, flag, period)
+            and not has_take_up_information(simulation, flag, period)
         ):
             return 0
         if not takes_up.any():

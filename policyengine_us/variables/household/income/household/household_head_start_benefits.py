@@ -11,10 +11,11 @@ class household_head_start_benefits(Variable):
         "Annual Head Start and Early Head Start value included in "
         "household_benefits only when "
         "gov.simulation.include_head_start_benefits_in_net_income is "
-        "enabled. The programs are valued at per-enrollee cost and their "
-        "take-up flags default to true. A dataset without seeded enrollment "
-        "flags values every person eligible for Head Start at full cost and "
-        "leaves out Early Head Start (see early_head_start)."
+        "enabled. Each program is valued at its cost per enrollee, prorated "
+        "by qualifying months, and its take-up flag defaults to true. With no "
+        "take-up information, a dataset run counts every person eligible for "
+        "Head Start as enrolled and leaves out Early Head Start (see "
+        "early_head_start for what brings it back)."
     )
 
     def formula(household, period, parameters):

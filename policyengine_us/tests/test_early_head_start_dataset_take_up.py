@@ -6,20 +6,28 @@ import numpy as np
 import pandas as pd
 import pytest
 from policyengine_core.reforms import Reform
+from policyengine_core.tools.simulation_dumper import (
+    dump_simulation,
+    restore_simulation,
+)
+from policyengine_core.variables import get_neutralized_variable
 
 from policyengine_us import Microsimulation, Simulation
 from policyengine_us.data.dataset_schema import USSingleYearDataset
-from policyengine_us.model_api import Variable
+from policyengine_us.model_api import YEAR as ANNUAL
+from policyengine_us.model_api import Person, Variable
+from policyengine_us.tools.general import has_input_or_carry_over
 
 YEAR = 2025
 FLAG = "takes_up_early_head_start_if_eligible"
 SWITCH = "gov.simulation.assume_full_early_head_start_take_up_if_missing"
 SLOT = 22_519.80  # Georgia's 2025 spending of $93,682,370.01 / 4,160 slots.
+PRESCHOOL = 12_826.99  # The four-year-old's regular Head Start amount in Georgia.
 FULL = [SLOT, SLOT, 0]
 MIXED = [False, True, True]
 
 
-def dataset_run(year=YEAR, reform=None, **columns):
+def dataset_run(year=YEAR, reform=None, household=None, **columns):
     """One eligible pregnant parent, a toddler and a preschooler in Georgia."""
     ids = [1, 2, 3]
     dataset = USSingleYearDataset(
@@ -40,7 +48,12 @@ def dataset_run(year=YEAR, reform=None, **columns):
             }
         ),
         household=pd.DataFrame(
-            {"household_id": [1], "state_fips": [13], "household_weight": [1.0]}
+            {
+                "household_id": [1],
+                "state_fips": [13],
+                "household_weight": [1.0],
+                **(household or {}),
+            }
         ),
         tax_unit=pd.DataFrame({"tax_unit_id": [1]}),
         spm_unit=pd.DataFrame({"spm_unit_id": [1]}),
@@ -79,7 +92,7 @@ def test_missing_flag_preserves_household_values_and_dataset_eligibility():
     check_amount(dataset, [0, 0, 0])
     for name, expected in (
         ("is_early_head_start_eligible", [True, True, False]),
-        ("head_start", [0, 0, 12_826.99]),
+        ("head_start", [0, 0, PRESCHOOL]),
     ):
         values = household.calculate(name, YEAR)
         np.testing.assert_allclose(values, expected, atol=0.01)
@@ -148,17 +161,86 @@ def test_branch_set_input_invalidates_missing_take_up():
     check_amount(parent, [0, 0, 0])
 
 
+def test_restored_dataset_keeps_missing_take_up(tmp_path):
+    simulation = dataset_run()
+    check_amount(simulation, [0, 0, 0])
+    directory = str(tmp_path / "dump")
+    dump_simulation(simulation, directory)
+    restored = restore_simulation(directory, simulation.tax_benefit_system)
+    restored.drop_computed_arrays()
+    check_amount(restored, [0, 0, 0])
+
+
+def test_neutralized_flag_is_not_input(monkeypatch):
+    simulation = dataset_run(**{FLAG: MIXED})
+    assert has_input_or_carry_over(simulation, FLAG, YEAR)
+    assert has_input_or_carry_over(simulation, FLAG, YEAR + 1)
+    # Restore the variable afterward, since simulations can share a system.
+    variables = simulation.tax_benefit_system.variables
+    monkeypatch.setitem(variables, FLAG, get_neutralized_variable(variables[FLAG]))
+    assert not has_input_or_carry_over(simulation, FLAG, YEAR)
+
+
+@pytest.mark.parametrize(
+    "columns, expected",
+    [({}, PRESCHOOL), ({FLAG: [True] * 3}, 2 * SLOT + PRESCHOOL)],
+)
+def test_household_total(columns, expected):
+    switch = "gov.simulation.include_head_start_benefits_in_net_income"
+    reform = {switch: {"2025-01-01.2025-12-31": True}}
+    total = dataset_run(reform=reform, **columns).calculate(
+        "household_head_start_benefits", YEAR
+    )
+    np.testing.assert_allclose(np.asarray(total), [expected], atol=0.03)
+
+
+@pytest.mark.parametrize("columns, expected", [({}, False), ({FLAG: [True] * 3}, True)])
+def test_tribal_care_discount(columns, expected):
+    # Early Head Start is this household's only qualifying program.
+    simulation = dataset_run(
+        household={"state_fips": [6], "is_on_tribal_land": [True]},
+        employment_income=[500_000, 0, 0],
+        head_start=[0, 0, 0],
+        **columns,
+    )
+    eligible = simulation.calculate("ca_care_categorically_eligible", YEAR)
+    np.testing.assert_array_equal(np.asarray(eligible), [expected])
+
+
+class takes_up_early_head_start_if_eligible(Variable):
+    value_type = bool
+    entity = Person
+    label = "Whether an eligible person takes up Early Head Start"
+    definition_period = ANNUAL
+    default_value = True
+
+    def formula_2025(person, period, parameters):
+        return person("age", period) < 3
+
+
 class TakeUpForToddlers(Reform):
     def apply(self):
-        class takes_up_early_head_start_if_eligible(Variable):
-            def formula_2025(person, period, parameters):
-                return person("age", period) < 3
-
         self.update_variable(takes_up_early_head_start_if_eligible)
 
 
-def test_reform_formula_applies_only_when_active():
-    simulation = dataset_run(year=YEAR - 1, reform=TakeUpForToddlers)
+class ReplacedTakeUpForToddlers(Reform):
+    def apply(self):
+        self.replace_variable(takes_up_early_head_start_if_eligible)
+
+
+class NeutralizedTakeUp(Reform):
+    def apply(self):
+        self.update_variable(takes_up_early_head_start_if_eligible)
+        self.neutralize_variable(FLAG)
+
+
+def test_neutralized_formula_is_not_take_up():
+    check_amount(dataset_run(reform=NeutralizedTakeUp), [0, 0, 0])
+
+
+@pytest.mark.parametrize("reform", [TakeUpForToddlers, ReplacedTakeUpForToddlers])
+def test_reform_formula_applies_only_when_active(reform):
+    simulation = dataset_run(year=YEAR - 1, reform=reform)
     check_amount(simulation, [0, 0, 0], YEAR - 1)
     check_amount(simulation, [0, SLOT, 0])
 

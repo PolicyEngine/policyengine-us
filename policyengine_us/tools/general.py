@@ -42,10 +42,13 @@ def has_input_for_period(simulation, variable, period):
 def has_input_or_carry_over(simulation, variable, period):
     """Whether an input-only variable has a visible input for this period
     or one Core can carry forward. Core excludes calculated values, including
-    defaults and past carry-overs, from the holder's input periods.
+    defaults and past carry-overs, from the holder's input periods, and
+    never reads the inputs of a neutralized variable.
     """
     period = to_period(period)
     holder = simulation.get_holder(variable)
+    if holder.variable.is_neutralized:
+        return False
     inputs = holder.get_input_periods(simulation.branch_name)
     return period in inputs or (
         simulation.tax_benefit_system.auto_carry_over_input_variables
