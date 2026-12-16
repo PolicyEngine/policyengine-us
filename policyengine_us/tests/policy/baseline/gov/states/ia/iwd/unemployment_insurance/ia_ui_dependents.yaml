@@ -1,0 +1,129 @@
+- name: Baseline claimant
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        ia_ui_high_quarter_wages: 4_600
+        ia_ui_second_high_quarter_wages: 2_000
+        ia_ui_base_period_wages: 8_000
+    tax_units:
+      tax_unit:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: IA
+  output:
+    ia_ui_dependents: 0
+- name: Tax dependent and qualifying nonworking spouse
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        is_tax_unit_head: true
+        ia_ui_spouse_gross_weekly_wages: 120
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child]
+        tax_unit_married: true
+    households:
+      household:
+        members: [claimant, spouse, child]
+        state_code: IA
+  output:
+    people:
+      claimant:
+        ia_ui_dependents: 2
+- name: Working spouse is not a dependent
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 40
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 50_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, spouse, child]
+        tax_unit_married: true
+    households:
+      household:
+        members: [claimant, spouse, child]
+        state_code: IA
+  output:
+    people:
+      claimant:
+        # Spouse earns $50,000 / 52 = $961.54 a week, above $120; only the
+        # child counts.
+        ia_ui_dependents: 1
+- name: Claimant who is the tax-unit spouse counts the child and a nonworking head
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      claimant:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, claimant, child]
+        tax_unit_married: true
+    households:
+      household:
+        members: [head, claimant, child]
+        state_code: IA
+  output:
+    people:
+      claimant:
+        # Child plus the head, who earns $0 a week.
+        ia_ui_dependents: 2
+- name: Claimant who is the tax-unit spouse with a working head counts the child
+  period: 2026
+  input:
+    people:
+      head:
+        age: 42
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        employment_income: 50_000
+      claimant:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, claimant, child]
+        tax_unit_married: true
+    households:
+      household:
+        members: [head, claimant, child]
+        state_code: IA
+  output:
+    people:
+      claimant:
+        # Head earns $50,000 / 52 = $961.54 a week, above $120.
+        ia_ui_dependents: 1

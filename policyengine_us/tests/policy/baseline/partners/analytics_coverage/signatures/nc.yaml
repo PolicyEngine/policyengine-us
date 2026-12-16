@@ -160,7 +160,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -180,17 +180,17 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 1
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -341,7 +341,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -361,17 +361,17 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 1
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -525,7 +525,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -545,17 +545,17 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 1
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -710,7 +710,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -728,15 +728,15 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 2
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 1
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -890,7 +890,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11456.57
+        aca_ptc: 11_455.72
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -910,17 +910,17 @@
         wic_category: 5
       child1:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
         wic_category: 5
       child2:
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 8320.70
+        medicaid: 4315.45
         medicaid_category: 1
         ssi: 0.0
-        wic: 729.21
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:

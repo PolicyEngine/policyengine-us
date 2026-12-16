@@ -228,3 +228,51 @@
     # actual claim: $9,160 + $4,000 = $13,160 ($11,480 at the baseline rate).
     ks_exemptions: 13_160
     ks_eligible_dependents_count: 1
+
+- name: KS dependent exemption reform - 2026 single filer with a stillbirth keeps the stillbirth exemption
+  period: 2026
+  reforms: policyengine_us.reforms.states.ks.dependent_exemption.ks_dependent_exemption_reform.ks_dependent_exemption_reform
+  input:
+    gov.contrib.states.ks.dependent_exemption.in_effect: true
+    people:
+      parent: {age: 28, employment_income: 60_000}
+    tax_units: {tax_unit: {members: [parent], filing_status: SINGLE, tax_unit_stillborn_children: 1}}
+    households: {household: {members: [parent], state_name: KS}}
+  # $9,160 personal + $2,320 stillbirth (K.S.A. 79-32,121(a)(4)(B)) = $11,480,
+  # as in the baseline.
+  output: {ks_exemptions: 11_480}
+
+- name: KS dependent exemption reform - 2026 default amount reproduces the baseline for a joint return with a newborn
+  period: 2026
+  reforms: policyengine_us.reforms.states.ks.dependent_exemption.ks_dependent_exemption_reform.ks_dependent_exemption_reform
+  input:
+    gov.contrib.states.ks.dependent_exemption.in_effect: true
+    people:
+      parent1: {age: 30, employment_income: 60_000}
+      parent2: {age: 30}
+      newborn: {age: 0, is_tax_unit_dependent: true}
+      older_child: {age: 4, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [parent1, parent2, newborn, older_child], filing_status: JOINT}}
+    households: {household: {members: [parent1, parent2, newborn, older_child], state_name: KS}}
+  # $18,320 joint + 2 x $2,320 dependents + $2,320 newborn (K.S.A.
+  # 79-32,121(a)(4)(A)) = $25,280, as in the baseline.
+  output: {ks_exemptions: 25_280}
+
+- name: KS dependent exemption reform - 2026 amount zero reprices only the per-dependent exemption, not the newborn exemption
+  period: 2026
+  reforms: policyengine_us.reforms.states.ks.dependent_exemption.ks_dependent_exemption_reform.ks_dependent_exemption_reform
+  input:
+    gov.contrib.states.ks.dependent_exemption.in_effect: true
+    gov.contrib.states.ks.dependent_exemption.amount: 0
+    people:
+      parent1: {age: 30, employment_income: 60_000}
+      parent2: {age: 30}
+      newborn: {age: 0, is_tax_unit_dependent: true}
+      older_child: {age: 4, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [parent1, parent2, newborn, older_child], filing_status: JOINT}}
+    households: {household: {members: [parent1, parent2, newborn, older_child], state_name: KS}}
+  # $18,320 joint + 2 x $0 dependents + $2,320 newborn = $20,640.
+  output:
+    ks_dependent_exemptions: 0
+    ks_unborn_child_exemptions: 2_320
+    ks_exemptions: 20_640
