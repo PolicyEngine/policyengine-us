@@ -2671,6 +2671,17 @@ programs:
     parameter_prefix: gov.states.ms.dom.wd
     notes: Medicaid buy-in program for workers with disabilities
 
+  - id: tx_mbi
+    name: Texas Medicaid Buy-In
+    full_name: Texas Medicaid Buy-In for working people with disabilities
+    category: Healthcare
+    agency: State
+    status: partial
+    coverage: TX
+    variable: tx_mbi_eligible
+    parameter_prefix: gov.states.tx.hhs.medicaid.mbi
+    notes: Monthly eligibility before payment and the individual premium schedule
+
   - id: il_ihwap
     name: Illinois IHWAP
     full_name: Illinois Home Weatherization Assistance Program

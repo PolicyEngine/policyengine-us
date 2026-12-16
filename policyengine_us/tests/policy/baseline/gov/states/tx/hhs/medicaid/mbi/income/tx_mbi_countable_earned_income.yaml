@@ -1,0 +1,94 @@
+- name: Case 1, Texas deducts verified credits and work expenses in the M-6100 order.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+    social_security_disability: 18_000
+    tx_mbi_verified_tax_credits: 1_200
+    medicaid_ltss_impairment_related_work_expenses: 200
+    tx_mbi_pass_earned_income: 30
+  output:
+    # ($3,000 - $100 - $20 - $65 - $200) / 2 - $30.
+    # Unearned income does not consume the general exclusion here.
+    tx_mbi_countable_earned_income: 1_277.5
+
+- name: Case 2, the working student exclusion reaches the annual cap during May.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 20
+    is_full_time_student: true
+    meets_ssi_disability_criteria: true
+    employment_income: 36_000
+  output:
+    # Four $2,410 months use $9,640 of the $9,730 annual cap.
+    tx_mbi_countable_earned_income:
+      2026-04: 252.5
+      2026-05: 1_412.5
+      2026-06: 1_457.5
+
+- name: Case 3, irregular receipts share one SSI quarterly exclusion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 40
+    employment_income: 24_000
+    medicaid_ltss_infrequent_or_irregular_earned_income:
+      2026-02: 20
+      2026-03: 30
+      2026-04: 30
+  output:
+    tx_mbi_countable_earned_income:
+      2026-02: 947.5
+      2026-03: 952.5
+      2026-04: 942.5
+
+- name: Case 4, excluded or negative earnings cannot create negative countable income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 40
+    self_employment_income: -10_000
+  output:
+    tx_mbi_countable_earned_income: 0
+
+- name: Case 5, distinct expense rules apply before and after age 65 based on prior SSI status.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        is_blind: true
+        employment_income: 36_000
+        medicaid_ltss_blind_work_expenses: 80
+      person2:
+        age: 65
+        is_blind: true
+        employment_income: 36_000
+        medicaid_ltss_blind_work_expenses: 80
+      person3:
+        age: 65
+        is_blind: true
+        employment_income: 36_000
+        medicaid_ltss_blind_work_expenses: 80
+        medicaid_ltss_received_blind_payments_before_age_65: true
+      person4:
+        age: 65
+        meets_ssi_disability_criteria: true
+        employment_income: 36_000
+        medicaid_ltss_impairment_related_work_expenses: 80
+        medicaid_ltss_received_disability_payments_before_age_65: true
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    # Blind expenses come off after halving, impairment expenses before.
+    tx_mbi_countable_earned_income: [1_377.5, 1_457.5, 1_377.5, 1_417.5]

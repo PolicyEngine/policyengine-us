@@ -1,0 +1,11 @@
+description: Texas first uses the current year's poverty guideline in this calendar month under the Medicaid Buy-In program.
+values:
+  2010-03-01: 3
+
+metadata:
+  unit: month
+  period: year
+  label: Texas MBI poverty guideline update month
+  reference:
+    - title: Texas MEPD Handbook M-5200, Medicaid Buy-In Income Limits
+      href: https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/m-5200-medicaid-buy-income-limits
