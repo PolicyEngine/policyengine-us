@@ -80,7 +80,7 @@
     # 0 exemptions x $125 = $0.
     ks_fstc_potential: 0
 
-- name: 2022 single filer who cannot be claimed gets the food sales tax credit
+- name: 2022 single filer who cannot be claimed qualifies for the food sales tax credit
   period: 2022
   input:
     people:
@@ -101,7 +101,7 @@
     # Age 60 qualifies; AGI $1,000 <= $30,615; 1 x $125.
     ks_fstc_potential: 125
 
-- name: 2022 joint return with one claimable spouse gets the food sales tax credit for the other spouse only (the claimable spouse is the head)
+- name: 2022 joint return with one claimable spouse qualifies for the food sales tax credit for the other spouse only (the claimable spouse is the head)
   period: 2022
   input:
     people:
@@ -129,7 +129,7 @@
     # spouse has one (IRC 151(d)(2)). 1 x $125.
     ks_fstc_potential: 125
 
-- name: 2022 joint return with one claimable spouse gets the food sales tax credit for the other spouse only (the claimable spouse is the spouse)
+- name: 2022 joint return with one claimable spouse qualifies for the food sales tax credit for the other spouse only (the claimable spouse is the spouse)
   period: 2022
   input:
     people:
@@ -209,7 +209,7 @@
   output:
     ks_fstc_potential: 0
 
-- name: 2022 joint return with no claimable spouse gets the food sales tax credit for both spouses
+- name: 2022 joint return with no claimable spouse qualifies for the food sales tax credit for both spouses
   period: 2022
   input:
     people:
@@ -235,7 +235,7 @@
     # 2 x $125 = $250.
     ks_fstc_potential: 250
 
-- name: 2022 joint return with no claimable spouse gets the food sales tax credit for both spouses (older spouse is the spouse)
+- name: 2022 joint return with no claimable spouse qualifies for the food sales tax credit for both spouses (older spouse is the spouse)
   period: 2022
   input:
     people:
@@ -284,7 +284,7 @@
     # Kansas filing-status allowance does not count. 0 x $125.
     ks_fstc_potential: 0
 
-- name: 2024 joint return with one claimable spouse gets the food sales tax credit for the other spouse only (the claimable spouse is the head)
+- name: 2024 joint return with one claimable spouse qualifies for the food sales tax credit for the other spouse only (the claimable spouse is the head)
   period: 2024
   input:
     people:
@@ -311,7 +311,7 @@
     # Only the unclaimable spouse has a federal exemption: 1 x $125.
     ks_fstc_potential: 125
 
-- name: 2024 joint return with one claimable spouse gets the food sales tax credit for the other spouse only (the claimable spouse is the spouse)
+- name: 2024 joint return with one claimable spouse qualifies for the food sales tax credit for the other spouse only (the claimable spouse is the spouse)
   period: 2024
   input:
     people:
@@ -391,7 +391,7 @@
   output:
     ks_fstc_potential: 0
 
-- name: 2024 joint return with no claimable spouse gets the food sales tax credit for both spouses
+- name: 2024 joint return with no claimable spouse qualifies for the food sales tax credit for both spouses
   period: 2024
   input:
     people:
@@ -416,7 +416,7 @@
   output:
     ks_fstc_potential: 250
 
-- name: 2024 joint return with no claimable spouse gets the food sales tax credit for both spouses (older spouse is the spouse)
+- name: 2024 joint return with no claimable spouse qualifies for the food sales tax credit for both spouses (older spouse is the spouse)
   period: 2024
   input:
     people:
@@ -467,7 +467,7 @@
     # filer is 55 or older, so no route to the credit.
     ks_fstc_potential: 0
 
-- name: 2024 single filer who cannot be claimed with a child gets the food sales tax credit
+- name: 2024 single filer who cannot be claimed with a child qualifies for the food sales tax credit
   period: 2024
   input:
     people:
@@ -580,7 +580,7 @@
   output:
     ks_fstc_potential: 0
 
-- name: 2024 joint return with no claimable spouse and a child gets the food sales tax credit
+- name: 2024 joint return with no claimable spouse and a child qualifies for the food sales tax credit
   period: 2024
   input:
     people:
@@ -674,7 +674,7 @@
     # Kansas head-of-household exemption.
     ks_fstc_potential: 250
 
-- name: 2024 claimable single filer whose claimant meets the filing exception gets the credit for the child
+- name: 2024 claimable single filer whose claimant meets the filing exception qualifies for the credit for the child
   period: 2024
   input:
     people:

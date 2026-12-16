@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
-    applied_state_non_refundable_credit,
+from policyengine_us.variables.gov.states.ks.tax.income.credits.ks_non_refundable_credits import (
+    applied_ks_credit,
 )
 
 
@@ -19,13 +19,4 @@ class ks_cdcc(Variable):
     defined_for = StateCode.KS
 
     def formula(tax_unit, period, parameters):
-        # Form K-40 subtracts this credit (line 14) before the EITC (line 17).
-        p = parameters(period).gov.states.ks.tax.income.credits
-        return applied_state_non_refundable_credit(
-            tax_unit,
-            period,
-            p.nonrefundable_before_eitc,
-            "ks_income_tax_before_credits",
-            "ks_cdcc",
-            "ks_cdcc_potential",
-        )
+        return applied_ks_credit(tax_unit, period, parameters, "ks_cdcc")

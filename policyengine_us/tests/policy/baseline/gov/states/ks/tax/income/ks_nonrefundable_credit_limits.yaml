@@ -60,6 +60,20 @@
   output:
     ks_fstc: [50, 125]
 
+- name: The food sales tax credit ended after 2024, so it reduces no 2025 tax
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    state_code: {2025: KS}
+    ks_fstc_potential: 125
+    ks_cdcc_potential: 150
+    ks_total_eitc: 200
+    ks_income_tax_before_credits: 500
+  output:
+    ks_fstc: 0
+    ks_non_refundable_credits: 350
+    ks_income_tax_before_refundable_credits: 150
+
 - name: A retiree with no Kansas tax gets no food sales tax credit
   period: 2022
   input:
@@ -118,3 +132,22 @@
     ks_taxable_income: 30
     ks_income_tax_before_credits: 1.56
     ks_cdcc: 1.56
+
+- name: A reform that swaps the two credits also swaps their limits
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    gov.states.ks.tax.income.credits.nonrefundable_before_eitc: [ks_fstc]
+    gov.states.ks.tax.income.credits.nonrefundable_after_eitc: [ks_cdcc]
+    state_code: {2024: KS}
+    ks_fstc_potential: 125
+    ks_cdcc_potential: 300
+    ks_total_eitc: 200
+    ks_income_tax_before_credits: 500
+  output:
+    ks_fstc: 125
+    ks_nonrefundable_eitc: 200
+    # $500 - $125 - $200 = $175 of tax is left for the care credit.
+    ks_cdcc: 175
+    ks_non_refundable_credits: 500
+    ks_income_tax_before_refundable_credits: 0

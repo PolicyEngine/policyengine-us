@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
-    applied_state_non_refundable_credit,
+from policyengine_us.variables.gov.states.ks.tax.income.credits.ks_non_refundable_credits import (
+    applied_ks_credit,
 )
 
 
@@ -19,17 +19,4 @@ class ks_fstc(Variable):
     defined_for = StateCode.KS
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.ks.tax.income.credits
-        ordered_credits = (
-            p.nonrefundable_before_eitc
-            + ["ks_nonrefundable_eitc"]
-            + p.nonrefundable_after_eitc
-        )
-        return applied_state_non_refundable_credit(
-            tax_unit,
-            period,
-            ordered_credits,
-            "ks_income_tax_before_credits",
-            "ks_fstc",
-            "ks_fstc_potential",
-        )
+        return applied_ks_credit(tax_unit, period, parameters, "ks_fstc")

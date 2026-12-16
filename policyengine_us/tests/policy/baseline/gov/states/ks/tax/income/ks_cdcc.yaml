@@ -100,7 +100,7 @@
     # IRC 21(b)(1)(A) needs a dependent; IRC 152(b)(1) leaves none.
     ks_cdcc_potential: 0
 
-- name: 2024 single filer who cannot be claimed gets the Kansas child care credit
+- name: 2024 single filer who cannot be claimed qualifies for the Kansas child care credit
   period: 2024
   input:
     people:
@@ -221,7 +221,7 @@
   output:
     ks_cdcc_potential: 0
 
-- name: 2024 joint return with no claimable spouse gets the Kansas child care credit
+- name: 2024 joint return with no claimable spouse qualifies for the Kansas child care credit
   period: 2024
   input:
     people:
