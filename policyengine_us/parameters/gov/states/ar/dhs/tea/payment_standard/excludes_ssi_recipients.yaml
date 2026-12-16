@@ -1,0 +1,13 @@
+description: Arkansas excludes Supplemental Security Income recipients from the assistance unit under the Transitional Employment Assistance program.
+values:
+  1900-01-01: false
+  2018-08-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Arkansas TEA excludes SSI recipients from the payment size
+  reference:
+    - title: 20 CAR § 502-402(b) - TEA family/assistance unit defined
+      href: https://codeofarrules.arkansas.gov/Rules/Rule?chapterID=186&levelType=section&partID=792&sectionID=52628&subChapterID=230&subPartID=7992&titleID=20
+    - title: "Arkansas DHS Transitional Employment Assistance Policy Manual, sections 2201 and 2360 #page 40,91"
+      href: https://humanservices.arkansas.gov/wp-content/uploads/TEA_MANUAL-10.1.24.pdf#page=40

@@ -179,3 +179,29 @@
   output:
     ar_tea_maximum_benefit: 457
     # Family sizes 9+ all receive $457
+
+- name: A parent who reports receiving SSI is excluded from the payment size.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        own_children_in_household: 2
+      parent_with_ssi:
+        age: 34
+        own_children_in_household: 2
+        receives_ssi: true
+      child_1:
+        age: 10
+      child_2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, parent_with_ssi, child_1, child_2]
+    households:
+      household:
+        members: [parent, parent_with_ssi, child_1, child_2]
+        state_code: AR
+  output:
+    # Four members minus one SSI recipient gives the three-person maximum of $204.
+    ar_tea_maximum_benefit: 204
