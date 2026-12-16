@@ -14,6 +14,8 @@ metadata:
   label: Connecticut AGI additions
   period: year
   reference:
+    - title: Connecticut General Statutes, Chapter 229, Sec. 12-701(a)(20)(A)(iv), lump-sum distributions
+      href: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
     - title: Regs. Conn. State Agencies Sec. 12-701(a)(20)-2, Modifications increasing federal adjusted gross income
       href: https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_12Subtitle_12-740(a)Section_12-701(a)(20)-2/
     - title: 2021 Form CT-1040 Connecticut Resident Income Tax Return Instructions

@@ -80,3 +80,12 @@
   output:
     ct_refundable_credits: 0
     # The 2025 refundable credit list holds only the CT EITC.
+
+- name: One of two equal partners in a home claims half the credit in 2026
+  period: 2026
+  input:
+    state_code: CT
+    ct_licensed_family_child_care_homes: 0.5
+  output:
+    # Section 12-704j(a) allows $500 per home, shared by its owners.
+    ct_family_child_care_home_credit: 250

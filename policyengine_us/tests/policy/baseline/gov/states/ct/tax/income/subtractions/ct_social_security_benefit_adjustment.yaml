@@ -182,3 +182,122 @@
   output:
     # Clause (x)(III): unmarried individual under $75,000.
     ct_social_security_benefit_adjustment: 12_000
+
+- name: Single filer at $49,999 AGI in 2018 subtracts all taxable benefits
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 49_999
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SINGLE
+  output:
+    ct_social_security_benefit_adjustment: 12_000
+
+- name: Single filer at $50,000 AGI in 2018 uses the reduction
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 50_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SINGLE
+  output:
+    ct_social_security_benefit_adjustment: 10_750
+
+- name: Separate filer at $49,999 AGI in 2018 subtracts all taxable benefits
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 49_999
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SEPARATE
+  output:
+    ct_social_security_benefit_adjustment: 12_000
+
+- name: Separate filer at $50,000 AGI in 2018 uses the reduction
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 50_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SEPARATE
+  output:
+    ct_social_security_benefit_adjustment: 10_750
+
+- name: Head of household at $59,999 AGI in 2018 subtracts all taxable benefits
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 59_999
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    ct_social_security_benefit_adjustment: 12_000
+
+- name: Head of household at $60,000 AGI in 2018 uses the reduction
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 60_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    ct_social_security_benefit_adjustment: 10_750
+
+- name: Qualifying surviving spouse at $59,999 AGI in 2018 subtracts all taxable benefits
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 59_999
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SURVIVING_SPOUSE
+  output:
+    ct_social_security_benefit_adjustment: 12_000
+
+- name: Qualifying surviving spouse at $60,000 AGI in 2018 uses the reduction
+  period: 2018
+  input:
+    state_code: CT
+    tax_unit_taxable_social_security: 12_000
+    adjusted_gross_income: 60_000
+    tax_unit_ss_combined_income_excess: 5_000
+    tax_unit_social_security: 20_000
+    filing_status: SURVIVING_SPOUSE
+  output:
+    ct_social_security_benefit_adjustment: 10_750
+
+- name: Qualifying surviving spouse with $63,000 of wages and $20,000 of benefits in 2026
+  period: 2026
+  input:
+    people:
+      person:
+        age: 67
+        employment_income: 63_000
+        social_security_retirement: 20_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      household:
+        members: [person]
+        state_code: CT
+  output:
+    # Federal AGI is $80,000, of which $17,000 is taxable benefits. Under the
+    # joint $100,000 threshold all $17,000 is subtracted; the unmarried-individual
+    # reading would subtract 17,000 - 20,000 * 0.25 = 12,000.
+    adjusted_gross_income: 80_000
+    ct_social_security_benefit_adjustment: 17_000

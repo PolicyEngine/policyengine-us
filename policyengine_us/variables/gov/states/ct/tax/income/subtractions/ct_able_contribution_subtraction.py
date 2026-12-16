@@ -9,9 +9,11 @@ class ct_able_contribution_subtraction(Variable):
     definition_period = YEAR
     documentation = (
         "Clause (xxxiv) covers contributions to accounts in Connecticut's ABLE "
-        "program (Conn. Gen. Stat. 3-39k to 3-39q). The able_contributions "
+        "program (Conn. Gen. Stat. 3-39k to 3-39q). The able_contributions_person "
         "input does not record the program, so the model assumes every "
-        "contribution went to a Connecticut account."
+        "contribution went to a Connecticut account. A dependent's own "
+        "contributions belong on the dependent's return, so only the head's and "
+        "spouse's count."
     )
     reference = (
         # Sec. 12-701(a)(20)(B)(xxxiv)
@@ -23,6 +25,10 @@ class ct_able_contribution_subtraction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ct.tax.income.subtractions.able
-        contributions = tax_unit("able_contributions", period)
+        # The cap is "for each individual taxpayer", and Line 48d subtracts
+        # "your contributions", so a dependent's contributions do not count.
+        contributions = tax_unit_non_dep_sum(
+            "able_contributions_person", tax_unit, period
+        )
         filing_status = tax_unit("filing_status", period)
         return min_(contributions, p.cap[filing_status])
