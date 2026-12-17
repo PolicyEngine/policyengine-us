@@ -130,6 +130,23 @@
     # allotment even above the net standard (CDSS ACL 13-32, note).
     meets_tanf_non_cash_net_income_test: true
 
+- name: Hawaii removes the BBCE net income test for both household types in February 2025
+  period: 2025
+  input:
+    state_code: [HI, HI]
+    age: [35, 65]
+    snap_net_income:
+      2025-01: [1500, 1500]
+      2025-02: [1500, 1500]
+  output:
+    is_tanf_non_cash_hheod:
+      2025-02: [false, true]
+    # Both exceed the FY 2025 net limit by $1,500 - $1,443 = $57.
+    # Hawaii DHS removes the BBCE net test effective February 1, 2025.
+    meets_tanf_non_cash_net_income_test:
+      2025-01: [false, false]
+      2025-02: [true, true]
+
 - name: Rhode Island household of four above the FY 2026 net standard fails the net income test.
   period: 2026-01
   input:
@@ -497,30 +514,6 @@
   output:
     meets_tanf_non_cash_net_income_test: false
 
-- name: Hawaii BBCE elderly or disabled household above the FY 2025 net standard fails the net income test in January 2025.
-  period: 2025-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        # $157 above the one-person FY 2025 Hawaii net standard of $1,443
-        # ($17,310 / 12 = $1,442.50, rounded up).
-        snap_net_income: 1_600
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2025: HI
-  output:
-    # HAR 17-663-169(c)(2), effective 10/07/10, requires the net income of
-    # a TANF service household to be at or below 100% of the Hawaii
-    # poverty guideline.
-    meets_tanf_non_cash_net_income_test: false
-
 - name: Hawaii BBCE household at the FY 2025 net standard meets the net income test in January 2025.
   period: 2025-01
   input:
@@ -538,48 +531,9 @@
         state_code:
           2025: HI
   output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Hawaii BBCE household above the FY 2025 net standard meets the net income test from February 2025.
-  period: 2025-02
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_600
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2025: HI
-  output:
-    # The amendment of chapter 17-663 effective February 1, 2025 deleted
-    # the net income requirement from 17-663-169(c).
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Hawaii BBCE elderly or disabled household above the FY 2025 net standard meets the net income test from February 2025.
-  period: 2025-02
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        snap_net_income: 1_600
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2025: HI
-  output:
-    # The amendment of chapter 17-663 effective February 1, 2025 deleted
-    # the net income requirement from 17-663-169(c).
+    # The one-person FY 2025 Hawaii net standard is $1,443 ($17,310 / 12 =
+    # $1,442.50, rounded up). HAR 17-663-169(c)(2), effective 10/07/10,
+    # allows net income "at or below" 100% of the Hawaii poverty guideline.
     meets_tanf_non_cash_net_income_test: true
 
 - name: North Dakota BBCE household above the FY 2025 net standard fails the net income test in October 2024.

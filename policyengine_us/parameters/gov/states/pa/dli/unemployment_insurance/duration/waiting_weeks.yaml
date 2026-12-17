@@ -1,0 +1,18 @@
+description: Pennsylvania requires this many unpaid waiting weeks before benefits are payable under the Unemployment Insurance program.
+
+values:
+  # Section 401(e)(1): compensation is payable to an employe who "Has been
+  # unemployed for a waiting period of one week." Subsection (e) was last
+  # amended by Act 30 of 1983 (P.L.68, No.30). L&I: "Benefits are not payable
+  # for the waiting week". January 1, 2026 starts the model's coverage.
+  2026-01-01: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Pennsylvania UI waiting weeks
+  reference:
+    - title: Pennsylvania Unemployment Compensation Law § 401(e), 43 P.S. § 801(e) (L&I 2022 reprint, not an official copy)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=121
+    - title: PA L&I, Eligibility FAQs, What is the waiting week?
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/using-the-uc-system/claimant-faqs/eligibility-faqs.html

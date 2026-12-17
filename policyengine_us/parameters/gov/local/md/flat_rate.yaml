@@ -4,6 +4,12 @@ metadata:
   period: year
   label: Maryland county local income tax rate
   reference:
+    - title: Maryland Tax-General § 10-106(a)-(b)
+      href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-106&enactments=false
+    - title: Maryland Tax Alert (December 22, 2025), Section II.B - Local Rate Changes
+      href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf#page=2
+    - title: 2026 Maryland Withholding Tax Facts
+      href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/facts/withholding-tax-facts-2026.pdf#page=1
     - title: "Maryland 2025 Resident Tax Forms and Instructions - Local Tax Rate Chart"
       href: "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=25"
     - title: Maryland Local Income Tax Rates
@@ -22,6 +28,8 @@ FREDERICK_COUNTY_MD:
 ALLEGANY_COUNTY_MD:
   2021-01-01: 0.0305
   2023-01-01: 0.0303
+  # 2026 increase per the Comptroller's December 2025 Tax Alert, Section II.B.
+  2026-01-01: 0.032
 BALTIMORE_CITY_MD:
   2021-01-01: 0.032
 BALTIMORE_COUNTY_MD:
@@ -51,6 +59,8 @@ HOWARD_COUNTY_MD:
   2021-01-01: 0.032
 KENT_COUNTY_MD:
   2021-01-01: 0.032
+  # 2026 increase per the Comptroller's December 2025 Tax Alert, Section II.B.
+  2026-01-01: 0.033
 MONTGOMERY_COUNTY_MD:
   2021-01-01: 0.032
 PRINCE_GEORGE_S_COUNTY_MD:

@@ -1,0 +1,65 @@
+# 106 CMR 704.210(F)(1): the standard business expense is 25% of income from
+# roomers and 75% of income from boarders. The rest is gross earned income.
+
+- name: Case 1, roomer income of $500 a month.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    roomer_income: 6_000
+    state_code: MA
+  output:
+    # $500 - 25% x $500 = $375.
+    ma_tcap_roomer_and_boarder_income: 375
+
+- name: Case 2, boarder income of $1,000 a month.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    boarder_income: 12_000
+    state_code: MA
+  output:
+    # $1,000 - 75% x $1,000 = $250.
+    ma_tcap_roomer_and_boarder_income: 250
+
+- name: Case 3, roomer and boarder income together.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    roomer_income: 2_400
+    boarder_income: 4_800
+    state_code: MA
+  output:
+    # Roomer: $200 x 75% = $150. Boarder: $400 x 25% = $100.
+    ma_tcap_roomer_and_boarder_income: 250
+
+- name: Case 4, boarder income adds to wages in gross earned income.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    employment_income_before_lsr: 12_000
+    boarder_income: 12_000
+    state_code: MA
+  output:
+    ma_tcap_roomer_and_boarder_income: 250
+    # $1,000 in wages + $250 net boarder income.
+    ma_tcap_gross_earned_income: 1_250
+
+- name: Case 5, annual roomer income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    roomer_income: 6_000
+    state_code: MA
+  output:
+    # $6,000 x 75% = $4,500.
+    ma_tcap_roomer_and_boarder_income: 4_500
+
+- name: Case 6, outside Massachusetts.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    roomer_income: 6_000
+    boarder_income: 12_000
+    state_code: NY
+  output:
+    ma_tcap_roomer_and_boarder_income: 0

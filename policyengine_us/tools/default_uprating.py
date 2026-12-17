@@ -126,6 +126,12 @@ NO_DEFAULT_UPRATING_VARIABLES = {
 }
 
 
+# Data-year amounts are flows stated for one past year. The data-year
+# projection reads each as paid in its stated year, so no index may move it
+# when a file is extended or a later year is calculated.
+DATA_YEAR_AMOUNTS = {"social_security_retirement_data_year_reported"}
+
+
 def _is_float_dollar_input(variable) -> bool:
     return (
         variable.is_input_variable()
@@ -138,6 +144,7 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in DATA_YEAR_AMOUNTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
         )

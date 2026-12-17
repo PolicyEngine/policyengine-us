@@ -1,29 +1,39 @@
-description: Missouri allows filers to deduct this share of federal income taxes (before capping), by AGI. Thresholds are >=.
+description: Missouri allows filers to deduct this share of federal income taxes, before applying the cap, by Missouri adjusted gross income.
+# Missouri allowed all of the federal tax, up to the cap, through 2018. The shares
+# by income began in 2019.
 brackets:
   - amount:
-      2021-01-01: 0.35  
+      2015-01-01: 1
+      2019-01-01: 0.35
     threshold:
-      2021-01-01: 0
+      2015-01-01: 0
   - amount:
-      2021-01-01: 0.25  
+      2015-01-01: 1
+      2019-01-01: 0.25
     threshold:
-      2021-01-01: 25_000
+      # Each band starts $1 above the last one, so exactly $25,000 stays at 35%.
+      2015-01-01: 25_001
   - amount:
-      2021-01-01: 0.15
+      2015-01-01: 1
+      2019-01-01: 0.15
     threshold:
-      2021-01-01: 50_000
+      2015-01-01: 50_001
   - amount:
-      2021-01-01: 0.05
+      2015-01-01: 1
+      2019-01-01: 0.05
     threshold:
-      2021-01-01: 100_000
+      2015-01-01: 100_001
   - amount:
-      2021-01-01: 0.00
+      2015-01-01: 1
+      2019-01-01: 0.00
     threshold:
-      2021-01-01: 125_000
+      2015-01-01: 125_001
 metadata:
   reference:
+    - title: 2025 MO-1040 Book - Individual Income Tax Long Form, Line 12
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=8
     - title: 2021 Form MO-1040, Line 12
-      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2021.pdf
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2021.pdf#page=8
     - title: 2024 MO-1040 Book - Individual Income Tax Long Form, Line 12
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf#page=8
     - title: Revisor of Missouri, Title X TAXATION AND REVENUE, Chapter 143.171
