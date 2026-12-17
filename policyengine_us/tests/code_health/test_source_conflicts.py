@@ -907,6 +907,10 @@ def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
         "us-ky:snap-ece-net-income-test",
         "us-ne:snap-bbce-net-income-test",
         "us-ok:snap-bbce-net-income-test",
+        "us-ga:snap-bbce-net-income-test",
+        "us-la:snap-bbce-net-income-test",
+        "us-nm:snap-bbce-net-income-test",
+        "us-ri:snap-bbce-net-income-test",
     ],
 )
 def test_pending_snap_bbce_net_test_candidates_do_not_cite_their_entry(global_id):

@@ -8975,7 +8975,9 @@ candidates:
     it can stand beside a net test. Nor is it surplus under one. At FY 2026 amounts a three-person household at the
     $2,221 net standard gets $785 - $667 = $118, but at FY 2020 amounts one at the $1,778 standard had a $534
     contribution against a $509 maximum. The model is left unchanged for larger households until the department's
-    reading is confirmed.
+    reading is confirmed. The July 2022 rule is the first explicit exemption for one- and two-person BBCE households
+    found; DCFS called it a clarification that "does not change the intent nor substance of the rule", so the model's
+    July 1, 2022 start is uncertain.
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
@@ -15334,29 +15336,29 @@ candidates:
     citation: 8.139.520.8(C) NMAC (replacement effective November 21, 2023), archived August 2024
     url: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
   - kind: regulation
-    citation: 8.139.420.8 NMAC, Categorical Eligibility, archived March 2025
+    citation: "8.139.420.8 NMAC, Categorical Eligibility, archived March 2025 #page 1-2"
     url: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
   - kind: agency-practice
     citation: New Mexico HCA, ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), case 747
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-26-FFY-2022-SNAP-Performance-Report.pdf#page=23
   - kind: agency-practice
-    citation: New Mexico HCA, ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final, cases 899 and 900
+    citation: New Mexico HCA, ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final (September 2022 reviews), cases
+      899 and 900
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-04-FFY-2022-SNAP-Performance-Report-Final.pdf#page=19
   - kind: agency-practice
-    citation: New Mexico HSD, ISD-GI 21-10, FFY 2021 SNAP Performance Report (March 25, 2021), case 10061
-    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-21-10-FFY-2021-SNAP-Performance-Report-Final.pdf#page=9
+    citation: "New Mexico HSD, ISD-GI 21-10, FFY 2021 SNAP Performance Report (March 25, 2021), case 10061 #page 8-9"
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-21-10-FFY-2021-SNAP-Performance-Report-Final.pdf#page=8
   - kind: regulation
     citation: New Mexico Register, Vol. XXI, No. 6 (March 31, 2010), amendment to 8.139.520 NMAC section 8
     url: https://www.srca.nm.gov/nmac/nmregister/pdf/xxi06.pdf#page=86
   - kind: agency-practice
-    citation: "New Mexico HCA, ISD-GI 22-14, FFY 2022 SNAP Performance Report, Fifth (July 11, 2022), cases 344 and 357
-      #page 20-21"
+    citation: New Mexico HCA, ISD-GI 22-14, FFY 2022 SNAP Performance Report, Fifth (July 11, 2022), cases 344 and 357
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-14-FFY-2022-SNAP-Performance-Report-Fifth.pdf#page=20
   - kind: agency-practice
     citation: New Mexico HCA, ISD-GI 22-19, FFY 2022 SNAP Performance Report, Seventh, case 10678
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-19-FFY-2022-SNAP-Performance-Report-Seventh.pdf#page=10
   - kind: agency-practice
-    citation: New Mexico HCA, ISD-GI 23-13, FFY 2023 SNAP Performance Report, Third, case 10261
+    citation: "New Mexico HCA, ISD-GI 23-13, FFY 2023 SNAP Performance Report, Third, cases 10261 and 174 #page 10,20"
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-13-FFY-2023-SNAP-Performance-Report-Third.pdf#page=10
   - kind: regulation
     citation: 7 CFR 273.9(a), income eligibility standards
@@ -15369,7 +15371,10 @@ candidates:
       stamp benefit amount, except in an initial month if the prorated benefit is less than ten dollars." ISD-GI 22-26,
       case 747: "even though HH income exceeded the BBCE net limits, HH is entitled to minimum allotment as a 2 person
       HH". ISD-GI 23-04, case 899, an application that the notice "denied HH on net income": "QC determined HH qualified
-      under BBCE at time of certification and is therefore subject to minimum allotment of $20 as a 2 person HH."'
+      under BBCE at time of certification and is therefore subject to minimum allotment of $20 as a 2 person HH."
+      ISD-GI 23-13, case 174 (FFY 2023): "QC determined negative action closure due to Household Net Income exceeds the
+      limit invalid. QC determined HH qualified under BBCE at time of certification and is therefore subject to minimum
+      allotment of $23.00 as a 2 person HH."'
     no-net-test: '8.139.420.8(A)(2): "A food stamp household is considered to be a broad-based CE household for the month
       of application and the entire certification period when the household’s gross income is less than two hundred
       percent FPG and the household has received a non-cash TANF/MOE funded benefit or service." 7 CFR 273.9(a):
@@ -15394,10 +15399,12 @@ candidates:
     gives categorically eligible one- and two-person households the minimum allotment. The state's SNAP quality control
     applied the net test to July 2020 income of a one-person household under the BBCE gross limit (ISD-GI 21-10, case
     10061) and, without naming BBCE, to households of three or more under that limit in FFY 2022 and 2023 reviews
-    (ISD-GI 22-19, case 10678; ISD-GI 23-13, case 10261), and in FFY 2022 and 2023 reviews held one- and two-person BBCE
-    households over the net limit entitled to the minimum allotment (ISD-GI 22-14, case 344; ISD-GI 22-26; ISD-GI
-    23-04). ISD-GI 22-14 also upheld a net-income denial of a two-person household with an elderly or disabled member
-    (case 357) without stating whether it was BBCE. No dated directive shows when the minimum-allotment practice began.
+    (ISD-GI 22-19, case 10678; ISD-GI 23-13, case 10261). Its FFY 2022 reviews held one- and two-person BBCE households
+    over the net limit entitled to the minimum allotment (ISD-GI 22-14, case 344; ISD-GI 22-26, case 747; ISD-GI 23-04,
+    cases 899 and 900, September 2022 reviews), and an FFY 2023 review overturned a net-income closure of a two-person
+    BBCE household and granted the $23 minimum (ISD-GI 23-13, case 174). ISD-GI 22-14 also upheld a net-income denial
+    of a two-person household with an elderly or disabled member (case 357) without stating whether it was BBCE, so
+    that case does not support either reading. No dated directive shows when the minimum-allotment practice began.
     A state regulation's net test for households already categorically eligible awaits the cross-state ruling under 7
     CFR 273.9(a).
 - id: us-nm:salt-add-back-elected-sales-tax

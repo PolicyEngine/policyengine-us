@@ -28,7 +28,7 @@ class meets_tanf_non_cash_net_income_test(Variable):
         # small enough for the SNAP minimum allotment.
         min_allotment = parameters(period).gov.usda.snap.min_allotment
         size = spm_unit("snap_unit_size", period)
-        small = size <= min_allotment.maximum_household_size
+        small = (size > 0) & (size <= min_allotment.maximum_household_size)
         exempt_state = applies.minimum_allotment_size_exempt[state].astype(bool)
         net_limit_applies = net_limit_applies & ~(exempt_state & small)
         net_income = spm_unit("snap_net_income", period)

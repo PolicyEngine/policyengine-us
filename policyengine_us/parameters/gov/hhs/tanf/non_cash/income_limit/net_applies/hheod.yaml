@@ -49,7 +49,6 @@ GA:
   # 3210 and 3610 also close TCOS AUs of three or more whose income is above
   # the net income limit. The model applies no net test while that question
   # is open.
-  # Candidate: us-ga:snap-bbce-net-income-test until registered.
   2015-10-01: false
 GU:
   2015-10-01: false
@@ -168,7 +167,6 @@ NM:
   # the net income standard. 8.139.520.8(C) NMAC adds that such households
   # "must meet gross and net income eligibility". The model applies no net
   # test while that question is open.
-  # Candidate: us-nm:snap-bbce-net-income-test until registered.
   2015-10-01: false
 NV:
   2015-10-01: false
