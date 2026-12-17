@@ -14,7 +14,7 @@ resolution-markers = [
 ]
 
 [manifest]
-constraints = [{ name = "policyengine-core", specifier = "!=3.49.19" }]
+constraints = [{ name = "policyengine-core", specifier = "<3.49.19" }]
 
 [[package]]
 name = "accessible-pygments"
