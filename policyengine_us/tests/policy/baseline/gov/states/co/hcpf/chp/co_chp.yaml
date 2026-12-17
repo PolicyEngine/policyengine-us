@@ -70,6 +70,68 @@
   output:
     co_chp: 3395
 
+# State plan § 8.2.3 starts the $5 office-visit band at 156% of the poverty
+# line and the $10 band at 213%. Copays on these nine services total $13,
+# $111.50 and $205 in the three bands.
+- name: CHP+ copays follow the state plan's income bands from 2024
+  period: 2024
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    age: [10, 10, 10, 10, 10]
+    medicaid_income_level: [1.55, 1.565, 2.05, 2.12, 2.135]
+    ambulance_expense: [200, 200, 200, 200, 200]
+    er_visit_expense: [200, 200, 200, 200, 200]
+    imaging_expense: [200, 200, 200, 200, 200]
+    inpatient_expense: [200, 200, 200, 200, 200]
+    lab_expense: [200, 200, 200, 200, 200]
+    outpatient_expense: [200, 200, 200, 200, 200]
+    physician_services_expense: [200, 200, 200, 200, 200]
+    prescription_expense: [200, 200, 200, 200, 200]
+    urgent_care_expense: [200, 200, 200, 200, 200]
+    is_pregnant: [false, false, false, false, false]
+  output:
+    co_chp: [1787, 1688.5, 1688.5, 1688.5, 1595]
+
+# The state plan amendment takes effect July 1, 2023, and a yearly value is
+# read on January 1.
+- name: CHP+ copays keep the earlier income bands in 2023
+  period: 2023
+  input:
+    state_code: [CO, CO, CO, CO]
+    age: [10, 10, 10, 10]
+    medicaid_income_level: [1.565, 1.575, 2.005, 2.05]
+    ambulance_expense: [200, 200, 200, 200]
+    er_visit_expense: [200, 200, 200, 200]
+    imaging_expense: [200, 200, 200, 200]
+    inpatient_expense: [200, 200, 200, 200]
+    lab_expense: [200, 200, 200, 200]
+    outpatient_expense: [200, 200, 200, 200]
+    physician_services_expense: [200, 200, 200, 200]
+    prescription_expense: [200, 200, 200, 200]
+    urgent_care_expense: [200, 200, 200, 200]
+    is_pregnant: [false, false, false, false]
+  output:
+    co_chp: [1787, 1688.5, 1688.5, 1595]
+
+- name: CHP+ copays follow the state plan's income bands in 2026
+  period: 2026
+  input:
+    state_code: [CO, CO, CO]
+    age: [10, 10, 10]
+    medicaid_income_level: [1.565, 2.05, 2.135]
+    ambulance_expense: [200, 200, 200]
+    er_visit_expense: [200, 200, 200]
+    imaging_expense: [200, 200, 200]
+    inpatient_expense: [200, 200, 200]
+    lab_expense: [200, 200, 200]
+    outpatient_expense: [200, 200, 200]
+    physician_services_expense: [200, 200, 200]
+    prescription_expense: [200, 200, 200]
+    urgent_care_expense: [200, 200, 200]
+    is_pregnant: [false, false, false]
+  output:
+    co_chp: [1688.5, 1688.5, 1595]
+
 - name: Too much income
   period: 2023
   input:
