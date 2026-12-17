@@ -282,3 +282,198 @@
     eitc: 1_502
     ny_eitc: 0
     nyc_eitc: 0
+
+- name: 2021 NY and NYC keep supplied investment income for a couple with a dependent cousin
+  # The cousin fails the relationship test. The couple's $10,001 of
+  # tax-exempt interest exceeds the $3,650 limit (IT-215-I, line 2).
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 16_000
+      spouse:
+        age: 30
+      cousin:
+        age: 10
+        is_tax_unit_dependent: true
+        is_eitc_qualifying_child: false
+        ssn_card_type: OTHER_NON_CITIZEN
+    tax_units:
+      tax_unit:
+        members: [head, spouse, cousin]
+        eitc_relevant_investment_income: 10_001
+    households:
+      household:
+        members: [head, spouse, cousin]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_eitc: 0
+    ny_supplemental_eitc: 0
+    nyc_eitc: 0
+
+- name: 2021 NY and NYC keep a supplied zero child count for a dependent cousin
+  # IRC 152(c)(2) excludes a first cousin without a foster placement.
+  # $30,000 is above the pre-ARPA joint limit for zero children.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+      spouse:
+        age: 30
+      cousin:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, cousin]
+        eitc_child_count: 0
+    households:
+      household:
+        members: [head, spouse, cousin]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_eitc: 0
+    ny_supplemental_eitc: 0
+    nyc_eitc: 0
+
+- name: 2021 NY and NYC require identification for both filers even with a qualifying child
+  # IRC 32(c)(1)(E) applies to the head and spouse on a joint return.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+      spouse:
+        age: 30
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filer_meets_eitc_identification_requirements: false
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_eitc: 0
+    ny_supplemental_eitc: 0
+    nyc_eitc: 0
+
+- name: 2021 NY and NYC allow a supplied qualifying child count at the investment income limit
+  # An eligible foster placement under IRC 152(f)(1). The count overrides
+  # the dependent proxy, and $3,650 of tax-exempt interest is allowed.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 30_000
+      spouse:
+        age: 30
+      cousin:
+        age: 10
+        is_tax_unit_dependent: true
+        is_qualifying_child_dependent: false
+    tax_units:
+      tax_unit:
+        members: [head, spouse, cousin]
+        eitc_child_count: 1
+        eitc_relevant_investment_income: 3_650
+    households:
+      household:
+        members: [head, spouse, cousin]
+        state_code: NY
+        in_nyc: true
+  output:
+    # Continuous credit = $3,618 - 15.98% x ($30,000 - $25,470) = $2,894.106.
+    # NY pays 30% less a $30 household credit, the supplement pays 25%
+    # of that state credit, and NYC pays 5% of the federal amount.
+    ny_eitc: 838.23
+    ny_supplemental_eitc: 209.56
+    nyc_eitc: 144.71
+
+- name: 2021 NY and NYC retest federal investment eligibility one dollar above the state limit
+  # ARPA section 9624 raised the federal ceiling to $10,000.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 16_000
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        eitc_relevant_investment_income: 3_651
+        eitc_investment_income_eligible: true
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+        in_nyc: true
+  output:
+    eitc: 1_502
+    ny_eitc: 0
+    ny_supplemental_eitc: 0
+    nyc_eitc: 0
+
+- name: 2021 NY and NYC use supplied earned income at the pre-ARPA rate
+  # IT-215-I, lines 6 and 8. A couple with no 2021 wages supplies the
+  # $4,000 of 2019 earnings elected federally under ARPA section 9626.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        eitc_earned_income: 4_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+        in_nyc: true
+  output:
+    # 7.65% x $4,000 = $306. The 25% supplement is below $25.
+    ny_eitc: 91.80
+    ny_supplemental_eitc: 0
+    nyc_eitc: 15.30
+
+- name: 2021 NY and NYC keep a supplied Medicaid waiver exclusion
+  # IT-215-I, line 7. Excluding all $4,000 leaves no EITC earnings.
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 4_000
+        eitc_excluded_medicaid_waiver_payments: 4_000
+      spouse:
+        age: 30
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NY
+        in_nyc: true
+  output:
+    ny_eitc: 0
+    ny_supplemental_eitc: 0
+    nyc_eitc: 0
