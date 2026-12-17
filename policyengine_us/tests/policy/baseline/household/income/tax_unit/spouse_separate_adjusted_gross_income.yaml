@@ -12,3 +12,19 @@
     filing_status: SEPARATE
   output:
     spouse_separate_adjusted_gross_income: 1.3
+
+- name: The other spouse's own AGI if both spouses' returns are in the model.
+  period: 2025
+  input:
+    people:
+      person1: {age: 40, employment_income: 40_000}
+      person2: {age: 38, employment_income: 10_000}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    tax_units:
+      tax_unit1: {members: [person1], filing_status: SEPARATE}
+      tax_unit2: {members: [person2], filing_status: SEPARATE}
+    households:
+      household: {members: [person1, person2]}
+  output:
+    spouse_separate_adjusted_gross_income: [10_000, 40_000]

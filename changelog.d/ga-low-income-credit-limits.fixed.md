@@ -1,1 +1,1 @@
-Correct the dependents, SNAP and incarceration rules, separate-return income, and lowest income bracket for Georgia's low income credit.
+Base Georgia's low income credit on both spouses' income when they file separately, deny it to filers who report SNAP receipt or incarceration, and use the other spouse's actual income in the Minnesota, New York and New York City credits for separate filers when that spouse is in the household.

@@ -4190,6 +4190,38 @@ candidates:
   note: Read the 2010 amendment to reach claimable filers whom nobody claims; a claimed filer nearly always already
     could be claimed. DOR's 2025 IT-511 supports this reading. PE-US excludes the claimable filer and gives $0;
     the literal disjunction gives $26.
+- id: us-ga:low-income-credit-food-stamp-recipients
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Can a filer who received food stamps during the year claim Georgia's low-income credit?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7A-3(e)
+    url: https://law.justia.com/codes/georgia/title-48/chapter-7a/section-48-7a-3/
+  - kind: instructions
+    citation: 2025 IT-511, line 17 eligibility, page 17
+    url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17
+  - kind: guidance
+    citation: Georgia Department of Revenue, Low Income Tax Credit
+    url: https://dor.georgia.gov/low-income-tax-credit
+  readings:
+    statute: Anyone who receives a food stamp allotment for all or any part of the year cannot claim the credit.
+    other: The booklet and the DOR page list who cannot claim the credit, including inmates, and do not mention
+      food stamps, so a recipient who follows them claims it.
+  example: A single filer with $18,000 of federal AGI in 2025 who received food stamps in March gets $0 under the
+    statute versus $5 under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12415
+  state: ruled
+  note: PE-US reads reported receipt (`receives_snap`), not its own SNAP estimate, so a household that reports
+    nothing keeps the credit.
 - id: us-ga:child-credit-dependent-filer-child
   program: income-tax
   years:
