@@ -2262,6 +2262,56 @@ candidates:
     guideline (income_rate.yaml, marginal_rate.yaml, co_ccap_base_parent_fee.py). The rule and CDEC's tool for
     households above the guideline agree; only the At 100% FPG tool's branch for incomes above the guideline differs,
     by 1% of the income above the guideline. Ask CDEC which formula counties apply.
+- id: us-co:chp-plus-copay-income-bands
+  program: chip
+  years:
+    from: 2023
+    type: calendar
+  question: At what income do Colorado CHP+'s $5 and $10 office-visit copay bands start?
+  sources:
+  - kind: plan
+    citation: Colorado CHIP State Plan Amendment CO-23-0039, section 8.2.3, effective July 1, 2023, PDF pages 5 and 6
+    url: https://www.medicaid.gov/CHIP/Downloads/CO-23-0039.pdf#page=6
+  - kind: plan
+    citation: Colorado CHIP State Plan Amendment CO-25-0044, section 8.2.3, effective January 1, 2025, PDF page 8
+    url: https://www.medicaid.gov/CHIP/Downloads/CO-25-0044.pdf#page=8
+  - kind: regulation
+    citation: 10 CCR 2505-3 section 320.1(B) to (D), pages 22 to 24
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12687&fileName=10%20CCR%202505-3#page=23
+  - kind: guidance
+    citation: Denver Health CHP+ contract 23-176731A5, Exhibit H, Covered Services and Copayments, PDF page 168
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=168
+  - kind: regulation
+    citation: 42 CFR 457.505(a) and 457.515(b) and (c)
+    url: https://www.ecfr.gov/current/title-42/section-457.515
+  readings:
+    plan: The $5 band covers families "between 156% and 212% of federal poverty level" and the $10 band those "between
+      213% and 259%".
+    regulation: Section 320.1 sets the $5 band "between 151% and 200% of Federal Poverty Level (MAGI-equivalent)" and the
+      $10 band "between 201% and 260%". It doesn't say whether those figures are already converted to MAGI income.
+    other: Exhibit H sets the $5 band at 157-200% FPL and the $10 band at 201-260%.
+  example: In 2025 a family at 205% of the poverty line owes $5 for an office visit under the state plan, and $10 under
+    the contract or the regulation's printed percentages.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/ambulance.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/er_visit.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/imaging.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/inpatient.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/lab.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/outpatient.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/physician_services.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/prescription.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/urgent_care.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12656
+  state: ruled
+  note: 'Ruled in December 2026 to follow the approved state plan. 42 CFR 457.515 says that to impose copayments the state
+    plan must describe the amount and the groups who may owe it, and the regulation uses "(MAGI-equivalent)" without saying
+    whether its percentages are converted. The starts apply from July 1, 2023, so a yearly calculation first uses them for
+    2024. Section 8.2.3 also sets urgent care at $3 below 156% of the poverty line, where the regulation, Exhibit H and the
+    model use $1; that difference is not ruled.'
 - id: us-co:claim-of-right-subtraction-practice
   program: income-tax
   years:
