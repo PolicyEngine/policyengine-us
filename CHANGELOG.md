@@ -1,3 +1,10 @@
+## [2.235.3] - 2026-12-17
+
+### Fixed
+
+- SNAP, WIC and the Alaska, Kentucky and Massachusetts state supplements no longer read or write the macro cache. Their `exhaustive_parameter_dependencies` lists left out parameter trees they read, so a reform to one of those trees could reuse cached baseline values.
+
+
 ## [2.235.2] - 2026-12-17
 
 ### Fixed
