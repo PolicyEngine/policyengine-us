@@ -42,6 +42,25 @@ values:
     #   home energy assistance (I)(13), non-recurring lump sums (I)(24) — none
     #   are in the PolicyEngine income-source list, so nothing to exclude.
     #
+  2026-08-01:
+    - employment_income
+    - self_employment_income
+    - farm_operations_income
+    - rental_income
+    - social_security
+    - child_support_received
+    - alimony_income
+    - workers_compensation
+    - total_unemployment_compensation
+    - pension_income
+    - military_retirement_income
+    - dividend_income
+    - interest_income
+    - veterans_benefits
+    - railroad_benefits
+    - oh_ccap_owf_basic_assistance
+    - strike_benefits
+
 metadata:
   unit: list
   period: year
