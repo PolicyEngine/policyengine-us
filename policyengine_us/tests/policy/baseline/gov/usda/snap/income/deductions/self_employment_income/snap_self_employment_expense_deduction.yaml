@@ -63,3 +63,39 @@
     state_code: AK
   output:
     snap_self_employment_expense_deduction: 150
+
+- name: Georgia denies the 40% deduction without an allowable cost
+  period: 2026
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_has_allowable_cost: false
+    state_code: GA
+  output:
+    snap_self_employment_expense_deduction: 0
+
+- name: Georgia allows the 40% deduction with an allowable cost
+  period: 2026
+  input:
+    self_employment_income_before_lsr: 16_000
+    state_code: GA
+  output:
+    # 40% of $16,000.
+    snap_self_employment_expense_deduction: 6_400
+
+- name: Georgia allows actual costs above 40% on request
+  period: 2026
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_income_expense: 8_000
+    state_code: GA
+  output:
+    snap_self_employment_expense_deduction: 8_000
+
+- name: Iowa's 40% deduction needs no allowable cost
+  period: 2026
+  input:
+    self_employment_income_before_lsr: 3_000
+    snap_self_employment_has_allowable_cost: false
+    state_code: IA
+  output:
+    snap_self_employment_expense_deduction: 1_200
