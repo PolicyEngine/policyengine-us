@@ -47,6 +47,7 @@ def release(version, publish="success", status="completed", upload="skipped"):
         "id": run_id,
         "run_attempt": 1,
         "display_title": cadence.RELEASE_TITLE,
+        "created_at": (NOW - timedelta(hours=1)).isoformat(),
         "status": status,
         "head_sha": version,  # The stub reads the version back from the commit.
         "html_url": f"run {run_id}",
@@ -57,7 +58,9 @@ def release(version, publish="success", status="completed", upload="skipped"):
 
 
 class PublishLatestTests(unittest.TestCase):
-    def reruns(self, releases, pypi, immediately=False, upload="success"):
+    def reruns(
+        self, releases, pypi, immediately=False, upload="success", version="", stop=None
+    ):
         """Return the patch numbers of the releases whose Publish job is re-run.
 
         A re-run adds an attempt. The stub lists no job for it at first, then one
@@ -67,6 +70,7 @@ class PublishLatestTests(unittest.TestCase):
         """
         requested = []
         waits = []
+        self.pages = []
 
         def gh(*arguments):
             path = arguments[-1]
@@ -77,7 +81,10 @@ class PublishLatestTests(unittest.TestCase):
                 requested.append(job_id - 600)
                 return ""
             if "/workflows/push.yaml/runs?branch=main" in path:
-                return json.dumps({"workflow_runs": [run for run, _ in releases]})
+                page = int(re.search(r"&per_page=100&page=(\d+)$", path)[1])
+                self.pages.append(page)
+                listed = releases[100 * (page - 1) : 100 * page]
+                return json.dumps({"workflow_runs": [run for run, _ in listed]})
             if "/jobs?" in path:
                 self.assertEqual(arguments[:2], ("--paginate", "--slurp"))
                 run_id = int(re.search(r"runs/(\d+)/jobs", path)[1])
@@ -94,6 +101,7 @@ class PublishLatestTests(unittest.TestCase):
             return f'[project]\nversion = "{path.rpartition("=")[2]}"\n'
 
         with (
+            patch.dict(cadence.os.environ, {"VERSION": version}),
             patch.object(cadence, "gh", gh),
             patch.object(cadence, "read_releases", lambda: pypi),
             patch.object(cadence, "datetime", wraps=datetime) as clock,
@@ -101,7 +109,12 @@ class PublishLatestTests(unittest.TestCase):
             patch("builtins.print"),
         ):
             clock.now.return_value = NOW
-            cadence.publish_latest("owner/repo", immediately)
+            if stop:
+                with self.assertRaisesRegex(SystemExit, stop):
+                    cadence.publish_latest("owner/repo", immediately)
+                self.assertEqual(requested, [])
+            else:
+                cadence.publish_latest("owner/repo", immediately)
         # It returns only once the upload has a conclusion.
         self.assertEqual(len(waits), 3 if requested else 0)
         return requested
@@ -114,6 +127,116 @@ class PublishLatestTests(unittest.TestCase):
     def test_by_hand_it_does_not_wait(self):
         pypi = {"2.2.7": files(0)}
         self.assertEqual(self.reruns([release("2.2.8")], pypi, True), [8])
+
+    def test_empty_version_takes_the_newest_tested_release_now(self):
+        releases = [release("2.240.4", "skipped"), release("2.240.3")]
+        pypi = {"2.240.2": files(0)}
+        self.assertEqual(self.reruns(releases, pypi, True, version=""), [3])
+
+    def test_publishes_the_chosen_version_when_main_and_pypi_are_higher(self):
+        releases = [release("2.240.30"), release("2.240.3"), release("2.240.2")]
+        pypi = {"2.240.10": files(0)}
+        self.assertEqual(self.reruns(releases, pypi, True, version="2.240.3"), [3])
+
+    def test_chosen_version_must_match_a_release(self):
+        merge, job = release("2.240.3")
+        merge["display_title"] = "Fix a credit (#1)"
+        releases = [(merge, job), release("2.240.4")]
+        self.reruns(
+            releases, {}, True, version="2.240.3", stop="2.240.3.*last 1,000 runs"
+        )
+
+    def test_looks_back_past_the_first_100_runs_for_the_chosen_version(self):
+        run, job = release("2.240.9")
+        merges = [(run | {"display_title": "Fix a credit (#1)"}, job)] * 99
+        releases = [release("2.240.4"), *merges, release("2.240.3")]
+        self.assertEqual(self.reruns(releases, {}, True, version="2.240.3"), [3])
+        self.assertEqual(self.pages, [1, 2])
+
+    def test_stops_looking_at_a_lower_version(self):
+        run, job = release("2.240.9")
+        merges = [(run | {"display_title": "Fix a credit (#1)"}, job)] * 98
+        releases = [release("2.240.10"), release("2.240.8"), *merges]
+        self.reruns(
+            [*releases, release("2.240.9")],
+            {},
+            True,
+            version="2.240.9",
+            stop="No release of 2.240.9",
+        )
+        self.assertEqual(self.pages, [1])
+
+    def test_chosen_release_must_have_reached_publish(self):
+        for publish in ("skipped", None):
+            releases = [release("2.240.3", publish), release("2.240.2")]
+            self.reruns(
+                releases,
+                {},
+                True,
+                version="2.240.3",
+                stop="2.240.3.*tests failed or were cancelled",
+            )
+
+    def test_chosen_release_must_have_finished(self):
+        for publish in (None, "running", "success"):
+            releases = [release("2.240.3", publish, "in_progress"), release("2.240.2")]
+            self.reruns(
+                releases, {}, True, version="2.240.3", stop="2.240.3 is still running"
+            )
+
+    def test_leaves_the_chosen_version_if_pypi_has_both_files(self):
+        pypi = {"2.240.3": files(40), "2.240.4": files(1)}
+        self.assertEqual(
+            self.reruns([release("2.240.3")], pypi, True, version="2.240.3"), []
+        )
+
+    def test_retries_the_chosen_version_if_pypi_has_only_one_file(self):
+        failed = release("2.240.3", "failure", upload="failure")
+        for kind in ("bdist_wheel", "sdist"):
+            pypi = {"2.240.3": files(1, [kind]), "2.240.4": files(0)}
+            self.assertEqual(
+                self.reruns([failed], pypi, True, version="2.240.3"), [3], kind
+            )
+
+    def test_does_not_repeat_a_successful_chosen_upload(self):
+        uploaded = release("2.240.3", upload="success")
+        self.assertEqual(self.reruns([uploaded], {}, True, version="2.240.3"), [])
+
+    def test_fails_if_the_chosen_attempt_did_not_upload(self):
+        with self.assertRaisesRegex(SystemExit, "2.240.3 was not .*/attempts/2"):
+            self.reruns(
+                [release("2.240.3")], {}, True, upload="skipped", version="2.240.3"
+            )
+
+    def test_rejects_invalid_versions(self):
+        for version in ("2.240.3rc1", "--now", " ", ".3", "2..3", "2.3.", "2.3\n"):
+            self.reruns([], {}, True, version=version, stop="Invalid version")
+
+    def test_chosen_release_expires_30_days_after_the_initial_run(self):
+        run, job = release("2.240.3")
+        run["created_at"] = (NOW - timedelta(days=30, seconds=1)).isoformat()
+        run["updated_at"] = NOW.isoformat()
+        self.reruns(
+            [(run, job)],
+            {},
+            True,
+            version="2.240.3",
+            stop=r"30 days.*initial run.*\nhttps://docs.github.com/.*re-run-workflows-and-jobs",
+        )
+        run["created_at"] = (
+            NOW - timedelta(days=30) + timedelta(seconds=1)
+        ).isoformat()
+        self.assertEqual(self.reruns([(run, job)], {}, True, version="2.240.3"), [3])
+
+    def test_only_a_new_highest_version_resets_the_schedule(self):
+        releases = [release("2.240.5"), release("2.240.3")]
+        pypi = {"2.240.2": files(25)}
+        self.assertEqual(self.reruns(releases, pypi, True, version="2.240.3"), [3])
+        pypi["2.240.3"] = files(0)
+        self.assertEqual(self.reruns(releases, pypi), [])
+        # The same upload below PyPI's highest version leaves the check due.
+        pypi["2.240.4"] = files(25)
+        self.assertEqual(self.reruns(releases, pypi, version="2.240.3"), [5])
 
     def test_first_file_sets_the_clock(self):
         upload = files(23, ["bdist_wheel"]) + files(1, ["sdist"])
@@ -188,7 +311,7 @@ class PublishLatestTests(unittest.TestCase):
             self.assertEqual(self.reruns([uploaded], {"2.2.7": files(30)}, by_hand), [])
 
     def test_fails_when_no_release_has_passed(self):
-        with self.assertRaisesRegex(SystemExit, "100 runs"):
+        with self.assertRaisesRegex(SystemExit, "1,000 runs"):
             self.reruns([release("2.2.8", "skipped")], {})
 
 
@@ -216,6 +339,17 @@ class WorkflowTests(unittest.TestCase):
 
     def test_publish_latest_runs_only_on_main(self):
         self.assertIn("github.ref == 'refs/heads/main'", self.latest)
+
+    def test_publish_latest_passes_the_optional_version_through_env(self):
+        self.assertIn("workflow_dispatch:\n    inputs:\n      version:", self.latest)
+        self.assertIn("type: string\n        required: false", self.latest)
+        self.assertIn("VERSION: ${{ inputs.version || '' }}", self.latest)
+        self.assertIn(
+            "github.event_name == 'workflow_dispatch' && '--now' || '--if-due'",
+            self.latest,
+        )
+        self.assertIn('run: python .github/release_cadence.py "$WHEN"\n', self.latest)
+        self.assertNotRegex(self.latest, r"run:.*\$\{\{")
 
     def test_publish_latest_runs_one_at_a_time(self):
         # A check that outlives its time limit would leave an upload unwatched.

@@ -1,1 +1,1 @@
-Upload main's newest tested version to PyPI about once a day. Each upload includes every change since the last one, so some changelog versions won't be on PyPI.
+Upload main's newest tested version to PyPI about once a day and allow a specific tested version to be published on demand.
