@@ -400,6 +400,8 @@
         members: [spouse, child]
         state_code: CO
   output:
+    # 3.533(A)(2)(c): the declared spouses still split the $20 disregard.
+    co_oap_own_countable_income: [0, 23_880, 0]
     co_oap_deemed_income: [5_652, 0, 0]
     co_oap: [6_732, 0, 0]
 
@@ -433,6 +435,8 @@
         members: [spouse]
         state_code: NY
   output:
+    # (1,000 - 65 - 10) / 2 * 12 = $5,550 for the spouse.
+    co_oap_own_countable_income: [0, 5_550]
     co_oap_deeming_exempt: [false, true]
     co_oap_deemed_income: [0, 0]
     co_oap: [12_384, 0]
@@ -678,3 +682,40 @@
         state_code: NV
   output:
     co_oap_deemed_income: [319, 0]
+
+- name: Case 22, a child's interest reduces the child allocation.
+  # As Case 5, with $5,000 in the child's savings account earning the FDIC
+  # national savings rate of 0.37% (September 2026): $18.50 a year, or $1.54
+  # a month. The child's gross income counts, so the interest SSI excludes
+  # (20 CFR 416.1124(c)(22)) still counts here. The allocation is
+  # 497 - 1.54 = 495.46: 2,000 - 1,032 - 495.46 = 472.54.
+  period: 2026-01
+  input:
+    people:
+      head:
+        age: 62
+        is_tax_unit_head: true
+      spouse:
+        age: 50
+        pension_income: 24_000
+        takes_up_medicaid_if_eligible: false
+        is_tax_unit_spouse: true
+      child:
+        age: 10
+        bank_account_assets: 5_000
+        taxable_interest_income: 18.5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+      child_marital_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: CO
+  output:
+    co_oap_deemed_income: [472.54, 0, 0]

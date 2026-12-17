@@ -20,9 +20,7 @@ metadata:
   period: month
   label: Kansas Commodity Supplemental Food Program categorical income eligibility programs
   reference:
-    - title: Kansas CSFP State Plan - Categorical eligibility program list
-      href: https://www.dcf.ks.gov/services/ees/Documents/Food_Distribution_Programs/CSFPStatePlan.pdf#page=4
-    - title: Kansas CSFP State Plan - Effective date
+    - title: "Kansas CSFP State Plan - Effective date and categorical eligibility program list #page 2,4"
       href: https://www.dcf.ks.gov/services/ees/Documents/Food_Distribution_Programs/CSFPStatePlan.pdf#page=2
     - title: 7 CFR 247.9(b)(1) and (3) - Eligibility requirements
       href: https://www.law.cornell.edu/cfr/text/7/247.9#b

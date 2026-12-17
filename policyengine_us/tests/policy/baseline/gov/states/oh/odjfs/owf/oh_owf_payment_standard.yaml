@@ -1,91 +1,92 @@
+# January 2025 amounts: ODJFS ACT 295, page 1.
 - name: Family of 1
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 1
     state_code: OH
   output:
-    oh_owf_payment_standard: 371.89
+    oh_owf_payment_standard: 372
 - name: Family of 2
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 2
     state_code: OH
   output:
-    oh_owf_payment_standard: 508.56
+    oh_owf_payment_standard: 507
 - name: Family of 3
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 3
     state_code: OH
   output:
-    oh_owf_payment_standard: 622.88
+    oh_owf_payment_standard: 623
 - name: Family of 4
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 4
     state_code: OH
   output:
-    oh_owf_payment_standard: 767.43
+    oh_owf_payment_standard: 768
 - name: Family of 5
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 5
     state_code: OH
   output:
-    oh_owf_payment_standard: 898.84
+    oh_owf_payment_standard: 899
 - name: Family of 6
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 6
     state_code: OH
   output:
-    oh_owf_payment_standard: 1_000.03
+    oh_owf_payment_standard: 1_000
 - name: Family of 7
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 7
     state_code: OH
   output:
-    oh_owf_payment_standard: 1_118.30
+    oh_owf_payment_standard: 1_118
 - name: Family of 8
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 8
     state_code: OH
   output:
-    oh_owf_payment_standard: 1_239.20
+    oh_owf_payment_standard: 1_240
 - name: Family of 9
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 9
     state_code: OH
   output:
-    oh_owf_payment_standard: 1_362.72
+    oh_owf_payment_standard: 1_362
 - name: Family of 10
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 10
     state_code: OH
   output:
-    oh_owf_payment_standard: 1_484.93
+    oh_owf_payment_standard: 1_485
 - name: Family of 12
   period: 2025-01
-  absolute_error_margin: 0.5
+  absolute_error_margin: 0.01
   input:
     spm_unit_size: 12
     state_code: OH
   output:
-    oh_owf_payment_standard: 1_729.36
+    oh_owf_payment_standard: 1_729
 - name: Family of 4 in 2018
   period: 2018-01
   absolute_error_margin: 0.5
@@ -106,3 +107,88 @@
     # Base: $1,596 + (2 × $118) = $1,832
     # With COLA: $1,832 × 1.02 = $1,868.64
     oh_owf_payment_standard: 1_868.64
+
+- name: Case 14, January 2026 official payment table and additional persons.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    state_code: [OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH, OH]
+  output:
+    # ODJFS ACT 297, effective January 1, 2026: literal sizes 1-15;
+    # each additional person adds $159: $2,157 + $159 and + $318.
+    oh_owf_payment_standard: [382, 521, 640, 790, 924, 1_028, 1_149, 1_275, 1_400, 1_527, 1_650, 1_777, 1_904, 2_027, 2_157, 2_316, 2_475]
+
+- name: Case 15, December 2025 retains the January 2025 official payment table.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size:
+      2025: [3, 15, 17]
+    state_code:
+      2025: [OH, OH, OH]
+  output:
+    # ACT 295: $623, $2,098, and $2,098 + 2 x $155.
+    oh_owf_payment_standard: [623, 2_098, 2_408]
+
+- name: Case 16, 2017 payment components preserve the original base.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: [3, 15, 17]
+    state_code: [OH, OH, OH]
+  output:
+    # Existing base-and-multiplier preservation, not fresh historical certification.
+    oh_owf_payment_standard: [474, 1596, 1832]
+
+- name: Case 17, 2020 payment components preserve earlier COLA behavior.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: [3, 15, 17]
+    state_code: [OH, OH, OH]
+  output:
+    # Existing base-and-multiplier preservation, not fresh historical certification.
+    oh_owf_payment_standard: [504.9522, 1700.2188, 1951.6296]
+
+- name: Case 18, 2026 annual payment-standard component sums twelve monthly amounts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 3
+    state_code: OH
+  output:
+    # ACT 297 applies $640 monthly from January: 12 x $640 = $7,680.
+    # This is the standard component, not certification of twelve benefit payments.
+    oh_owf_payment_standard: 7_680
+
+- name: Case 19, December 2026 retains the January payment schedule.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size:
+      2026: [3, 17]
+    state_code:
+      2026: [OH, OH]
+  output:
+    oh_owf_payment_standard: [640, 2_475]
+
+- name: January 2025 official payment standard for sizes 11 and 13 through 17
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: [11, 13, 14, 15, 16, 17]
+    state_code: [OH, OH, OH, OH, OH, OH]
+  output:
+    # ACT 295 lists sizes 11 and 13-15; each person above 15 adds $155.
+    oh_owf_payment_standard: [1_605, 1_852, 1_972, 2_098, 2_253, 2_408]
+
+- name: 2025 annual payment standard sums twelve official monthly amounts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 2
+    state_code: OH
+  output:
+    # ACT 295: $507 a month x 12 = $6,084.
+    oh_owf_payment_standard: 6_084

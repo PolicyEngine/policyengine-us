@@ -243,14 +243,18 @@ def test_default_dataset_uses_its_supplied_tax_unit_roles():
     """Every tax-unit role on the certified default build is its own.
 
     `populace_us_2024` ships its tax-unit constructor's roles
-    (`tax_unit_role_input`). Without them, age ordering made the oldest adult
-    the head and the next-oldest the spouse, pairing adult students with their
-    parents as joint filers, heading couples by the older partner rather than
-    the reference person, and leaving lone minors with no head. This checks the
-    whole population, person by person, in the data year and in an extended
-    year, since the loader carries the column forward rather than the formulas.
-    Filing status is not checked against the build: the model computes it from
-    these roles and the filing rules.
+    (`tax_unit_role_input`). Without supplied roles, the oldest adult heads
+    the tax unit; when two candidates share a two-person marital unit in the
+    tax unit, the older of that couple heads instead. An adult outside the
+    head's marital unit who meets the qualifying child age test is not the
+    inferred spouse, so supplied marital units no longer pair an adult student
+    with a parent; when marital units are omitted, plain age order applies.
+    The fallback still heads couples by the older partner rather than the
+    reference person and leaves lone minors with no head.
+    This checks the whole population, person by person, in the data year and
+    in an extended year, since the loader carries the column forward rather
+    than the formulas. Filing status is not checked against the build: the
+    model computes it from these roles and the filing rules.
     """
     import numpy as np
     import pandas as pd
@@ -283,20 +287,21 @@ def test_default_dataset_uses_its_supplied_tax_unit_roles():
 def test_default_dataset_has_no_modeled_state_unemployment_compensation():
     """Modeled state unemployment insurance is zero on the certified default build.
 
-    `total_unemployment_compensation` falls back to the modeled state
-    unemployment insurance programs only when no unemployment compensation is
-    reported. Those programs need wage-history and claim inputs (base-period
-    wages, high-quarter wages, credit weeks, weeks claimed) that default to 0
-    and that `populace_us_2024` does not carry, so routing income flows through
-    the total leaves population results unchanged. 2025 is checked because its
-    modeled list holds every program (AL, NJ, NY, OK, PA, UT); earlier years
-    hold a subset.
+    `total_unemployment_compensation` uses any nonzero reported unemployment
+    compensation and falls back to the modeled state unemployment insurance
+    programs only when the reported amount is zero, so a nonzero modeled award
+    changes the income total only for people whose reported compensation is
+    zero. `populace_us_2024` imputes `weeks_unemployed` but carries no
+    qualifying wage history (base-period wages, high-quarter wages, credit
+    weeks); those inputs default to 0, so modeled benefits stay zero. 2026 is
+    checked because its modeled list holds every program (AL, NJ, NY, OK, PA
+    and UT, plus the states added from 2026); earlier years hold a subset.
 
     The whole population is checked, with no subsample, because a build that
-    gains those inputs for a few records would be missed by a sample. Only this
-    one variable and the person weights are computed. If this fails, the build
-    now feeds modeled UI into every program that counts unemployment
-    compensation, and that aggregate effect needs review.
+    gains wage-history inputs for a few records would be missed by a sample.
+    The assertion counts people with a nonzero modeled amount, unweighted. If
+    this assertion fails, check whether any affected person reports zero
+    unemployment compensation to determine the downstream impact.
     """
     import numpy as np
 
@@ -304,11 +309,11 @@ def test_default_dataset_has_no_modeled_state_unemployment_compensation():
 
     simulation = Microsimulation()  # populace_us_2024, full population.
     modeled = np.asarray(
-        simulation.calculate("modeled_state_unemployment_compensation", 2025)
+        simulation.calculate("modeled_state_unemployment_compensation", 2026)
     )
     nonzero = int((modeled != 0).sum())
     assert nonzero == 0, (
-        f"populace_us_2024 (certified default build), 2025: {nonzero} of "
+        f"populace_us_2024 (certified default build), 2026: {nonzero} of "
         f"{modeled.size} people have nonzero modeled state unemployment "
         f"compensation (unweighted total {modeled.sum():,.0f})."
     )

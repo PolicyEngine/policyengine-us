@@ -8,7 +8,7 @@ def create_limit_salt_deduction_to_property_taxes() -> Reform:
         parameters.gov.irs.deductions.itemized.salt_and_real_estate.sources.update(
             start=instant("2025-01-01"),
             stop=instant("2036-12-31"),
-            value=["real_estate_taxes"],
+            value=["real_estate_taxes", "personal_property_tax_deduction"],
         )
         return parameters
 
@@ -30,7 +30,7 @@ def create_limit_salt_deduction_to_property_taxes_reform(
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).limit_salt_deduction_to_property_taxes:
             reform_active = True
             break

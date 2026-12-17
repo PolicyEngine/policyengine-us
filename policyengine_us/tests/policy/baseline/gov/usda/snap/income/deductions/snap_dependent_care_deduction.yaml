@@ -68,3 +68,32 @@
         members: [person1, person2]
   output:
     snap_dependent_care_deduction: 0
+
+- name: A dependent care bill fully covered by a subsidy is not deductible.
+  # 7 CFR 273.9(d)(4) excludes costs paid by another source.
+  # https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-9.pdf#page=11
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 24_000
+      child:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 4_800
+        child_care_subsidies: 4_800
+        snap_expense_counted_share: 1
+    households:
+      household:
+        members: [parent, child]
+        state_code: TN
+  output:
+    # Annual bill and aid both $4,800; $400 - $400 = $0 each month.
+    childcare_expenses: 0
+    snap_dependent_care_deduction:
+      2024-01: 0
+      2024-10: 0

@@ -234,8 +234,8 @@ def test_state_frozen_switch_sets_only_when_the_exception_applies(year):
     )
 
 
-def nj_units(rows, marital_eligible):
-    """One-person New Jersey units with federal EITC results as inputs."""
+def nj_units(rows, marital_eligible, period):
+    """One row per New Jersey unit, with an identified, nonstudent filer."""
     (
         status,
         decree,
@@ -249,32 +249,52 @@ def nj_units(rows, marital_eligible):
     ) = map(np.asarray, zip(*rows))
     marital = np.asarray(marital_eligible, dtype=bool)
     eligible = other_federal.astype(bool) & marital
+    p = FEDERAL_EITC(period)
+    age_limits = p.eligibility.age
+    maximum = p.max.calc(child_count)
+    allowable = np.minimum(phased_in, np.maximum(0, maximum - reduction))
     zeros = np.zeros(len(rows))
+    no_one = np.zeros(len(rows), dtype=bool)
     values = {
         "filing_status": status.view(FilingStatuses),
         "eitc_marital_eligible": marital,
         "eitc_child_count": child_count,
+        "filer_meets_eitc_identification_requirements": np.ones(len(rows), dtype=bool),
+        "eitc_childless_age_eligible": (age >= age_limits.min)
+        & (age <= age_limits.max),
         "nj_eitc_income_eligible": income_eligible.astype(bool),
         "eitc_eligible": eligible,
+        "eitc_maximum": maximum,
+        "eitc_phase_in_rate": p.phase_in_rate.calc(child_count),
         "eitc_phased_in": phased_in,
         "eitc_reduction": reduction,
         "takes_up_eitc": takes_up.astype(bool),
-        "eitc": np.maximum(phased_in - reduction, 0) * eligible * takes_up,
+        "tax_unit_is_required_to_file": no_one,
+        "would_file_taxes_voluntarily": np.ones(len(rows), dtype=bool),
+        "would_file_if_eligible_for_refundable_credit": no_one,
+        "eitc": allowable * eligible * takes_up,
         "foreign_earned_income_exclusion": zeros,
+        "foreign_earned_income_exclusion_gross": zeros,
         "section_911_excluded_income": zeros,
         **{variable: zeros for variable in SECTION_911_LEAF_INPUTS},
+        # Each unit's only member files the return, and no other taxpayer can
+        # claim them, so the dependent-filer bar never applies.
+        "head_or_spouse_is_dependent_elsewhere_without_filing_exception": no_one,
     }
     person_values = {
         "age": age,
+        # The single proxy row carries the unit's answer to any(qualifying child).
+        "is_eitc_qualifying_child": child_count > 0,
         "is_tax_unit_head_or_spouse": np.ones(len(rows), dtype=bool),
+        "is_tax_unit_dependent": no_one,
         "is_separated_under_decree": decree.astype(bool),
     }
     return Units(np.arange(len(rows)), person_values, values)
 
 
 def nj_eitc_for(rows, marital_eligible, year):
-    units = nj_units(rows, marital_eligible)
     period = f"{year}-01-01"
+    units = nj_units(rows, marital_eligible, period)
     for variable in (nj_eitc_separate_filer_eligible, nj_childless_eitc_age_eligible):
         units.values[variable.__name__] = variable.formula(units, period, parameters)
     return nj_eitc.formula(units, period, parameters)
@@ -312,6 +332,9 @@ def test_nj_eitc_marital_invariants(rows, marital):
     relaxed_rows = [("JOINT", *row[1:]) for row in rows]
     for year in (2021, 2025):
         actual = nj_eitc_for(rows, marital, year)
+        # Both New Jersey routes require take-up even when everyone files.
+        takes_up = np.asarray([row[-1] for row in rows])
+        assert np.all(actual[~takes_up] == 0)
         # P.L.2021, c.130 waives only the federal ages, so a unit that fails
         # 32(d) gets nothing through the match or the age fallback.
         assert np.all(actual[~marital] == 0)

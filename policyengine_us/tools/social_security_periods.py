@@ -121,6 +121,14 @@ def _calculate_social_security_period(self, variable_name, period, original_calc
             annual_base_abolished = False
         if annual_base_abolished:
             factor = np.zeros_like(factor)
+        if variable_name in (
+            "social_security_dependents",
+            "social_security_survivors",
+        ) and np.any(CoreSimulation.calculate(self, "ss_gpo_amount", year)[nonzero]):
+            raise ValueError(
+                "The Government Pension Offset on a multi-year reported input "
+                "requires separately supplied annual source amounts"
+            )
         if (
             variable_name == "social_security_dependents"
             and self.tax_benefit_system.parameters(

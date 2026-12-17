@@ -17,6 +17,8 @@ class mn_itemized_deductions(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2024-12/m1sa-24.pdf#page=1",
         # Minn. Stat. § 290.0122, subd. 2(d) and subd. 8
         "https://www.revisor.mn.gov/statutes/cite/290.0122",
+        # 2026 Schedule M1SA, lines 1-4 (medical expenses)
+        "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1",
     )
     defined_for = StateCode.MN
 
@@ -38,17 +40,27 @@ class mn_itemized_deductions(Variable):
             itm_deds_less_salt = itm_deds_less_salt - add(
                 tax_unit, period, disallowed_interest
             )
-        capped_property_taxes = tax_unit("capped_property_taxes", period)
+        property_taxes = tax_unit("mn_property_tax_deduction", period)
+        charity_adjustment = tax_unit("mn_charitable_deduction", period) - tax_unit(
+            "charitable_deduction", period
+        )
         # Schedule M1SA line 19 takes Minnesota's own casualty and theft loss
         # (Schedule M1CAT) in place of the federal one, which is limited to
         # declared disasters from 2018.
         federal_casualty_loss = tax_unit("casualty_loss_deduction", period)
         mn_casualty_loss = tax_unit("mn_casualty_loss_deduction", period)
+        # Minn. Stat. 290.0122, subd. 6, and M1SA lines 1-4: the medical
+        # deduction uses Minnesota's own floor in place of the federal one.
+        federal_medical = tax_unit("medical_expense_deduction", period)
+        mn_medical = tax_unit("mn_medical_expense_deduction", period)
         mn_itm_deds = (
             itm_deds_less_salt
             - federal_casualty_loss
             + mn_casualty_loss
-            + capped_property_taxes
+            - federal_medical
+            + mn_medical
+            + property_taxes
+            + charity_adjustment
         )
         # ... calculate itemized deductions offset
         p = parameters(period).gov.states.mn.tax.income.deductions.itemized
@@ -56,13 +68,16 @@ class mn_itemized_deductions(Variable):
         # (step 2: lines 4, 13 and 19) leave medical expenses, investment
         # interest and casualty and theft losses out of the reduction. M1SA
         # line 13 is the investment interest that interest_deduction holds.
+        # Subd. 8 also leaves wagering losses out. The casualty amount is
+        # Minnesota's own.
         exempt_deds = add(
             tax_unit,
             period,
             [
-                "medical_expense_deduction",
+                "mn_medical_expense_deduction",
                 "investment_interest_expense",
                 "mn_casualty_loss_deduction",
+                "wagering_losses_deduction",
             ],
         )
         net_deds = max_(0, mn_itm_deds - exempt_deds)

@@ -238,3 +238,16 @@
     eitc_child_count: 0
     eitc_eligible: true
     eitc: 459
+
+- name: Form 2555 line 43 alone bars the credit for a qualified youth
+  # IRC 32(c)(1)(C) bars anyone claiming section 911 benefits.
+  period: 2021
+  input:
+    state_code: TX
+    age: 18
+    employment_income: 5_000
+    is_eitc_qualified_youth: true
+    foreign_earned_income_exclusion_gross: 1_000
+  output:
+    eitc_eligible: false
+    eitc: 0

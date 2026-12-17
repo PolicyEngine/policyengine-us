@@ -2,3 +2,91 @@
   period: 2022
   output:
     is_tanf_non_cash_eligible: true
+
+# Arkansas adopted BBCE by emergency rule effective April 4, 2025 (SNAP
+# Certification Manual 1919 and Appendix AA): a $5,500 resource limit and
+# gross income at or below 130% of the poverty guideline, with the net test
+# kept. The parameters apply from the first full month, May 2025. Annual
+# inputs are spread evenly over the months.
+- name: AR one-person household with $4,000 in assets is eligible from May 2025
+  period: 2025
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 40
+    state_code: AR
+    snap_assets: 4_000
+    snap_gross_test_income: 18_000  # 1,500 a month; the 130% standard is 1,631.50
+    snap_net_income: 12_000  # 1,000 a month; the net standard is 1,255
+  output:
+    is_tanf_non_cash_eligible:
+      2025-04: false
+      2025-05: true
+      2025-12: true
+
+# Minnesota elderly or disabled units above the BBCE gross limit are not
+# categorically eligible and must meet the asset limit ("Asset limit. See
+# 0015.81", Combined Manual 0013.06, 05/2025 issue). In January 2026 the
+# BBCE limit is 200% of the 2025 guideline: 2 * 15,650 / 12 = 2,608.33.
+# Gross income of 3,000 a month, all Social Security, exceeds it, so the unit
+# is not categorically eligible through BBCE. The same income leaves no SSI
+# (3,000 - 20 exceeds the 994 SSI federal benefit rate), so SSI confers no
+# categorical eligibility either. Under the regular SNAP tests the elderly
+# unit is exempt from the gross income test and passes the net income test
+# (1,000 is within the 1,305 net standard), but 10,000 in assets exceeds the
+# 4,500 limit for elderly or disabled units, so the unit is not eligible.
+- name: MN elderly one-person household above the 200% BBCE limit is not categorically eligible in January 2026
+  period: 2026-01
+  input:
+    age: 70
+    social_security_retirement: 36_000  # 3,000 a month
+    state_code: MN
+    snap_assets: 10_000
+    snap_gross_test_income: 3_000  # the 200% BBCE standard is 2,608.33
+    snap_net_income: 1_000  # the net standard is 1,305
+  output:
+    is_tanf_non_cash_eligible: false
+    meets_snap_asset_test: false
+    is_snap_eligible: false
+
+# Mississippi households with an elderly or disabled member that fail the
+# 130% gross income test are not BBCE: "Resources of all members of such
+# non-BBCE households must be verified and tested" (MDHS SNAP Manual, Volume
+# V, Chapter 2 Definitions). In January 2018 the BBCE limit is 130% of the
+# 2017 guideline: 1.3 * 12,060 / 12 = 1,306.50. Gross income of 1,500 a
+# month, all Social Security, exceeds it, so the unit is not categorically
+# eligible through BBCE. The same income leaves no SSI (1,500 - 20 exceeds
+# the 750 SSI federal benefit rate), so SSI confers no categorical
+# eligibility either. Under the regular SNAP tests the elderly unit is
+# exempt from the gross income test and passes the net income test (900 is
+# within the 1,005 net standard), but 10,000 in assets exceeds the 3,500
+# limit for elderly or disabled units, so the unit is not eligible.
+- name: MS elderly one-person household above the 130% BBCE limit is not categorically eligible in January 2018
+  period: 2018-01
+  input:
+    age: 70
+    social_security_retirement: 18_000  # 1,500 a month
+    state_code: MS
+    snap_assets: 10_000
+    snap_gross_test_income: 1_500  # the 130% BBCE standard is 1,306.50
+    snap_net_income: 900  # the net standard is 1,005
+  output:
+    is_tanf_non_cash_eligible: false
+    meets_snap_asset_test: false
+    is_snap_eligible: false
+
+# Idaho House Bill 730 ends BBCE from July 1, 2026 (Idaho Code 56-205A(6)
+# and (7)). A household that passes the BBCE gross, net and asset tests in
+# June 2026 is no longer categorically eligible in July 2026.
+- name: Idaho one-person household is BBCE eligible in June 2026 but not from July 2026.
+  period: 2026
+  input:
+    age: 30
+    state_code: ID
+    snap_assets: 1_000
+    snap_gross_test_income: 12_000  # 1,000 a month, below the 130% standard
+    snap_net_income: 6_000  # 500 a month, below the net standard
+  output:
+    is_tanf_non_cash_eligible:
+      2026-06: true
+      2026-07: false
+      2026-12: false

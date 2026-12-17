@@ -189,7 +189,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -238,7 +238,7 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 2
         msp: 0.0
         msp_category: 0
@@ -255,13 +255,13 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -448,7 +448,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -492,7 +492,7 @@
         il_hbwd_person: 0.0
         il_mpe_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 2
         msp: 0.0
         msp_category: 0
@@ -507,12 +507,12 @@
         il_hbwd_person: 0.0
         il_mpe_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
         msp_eligible: false
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -695,7 +695,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -744,7 +744,7 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 2
         msp: 0.0
         msp_category: 0
@@ -761,13 +761,13 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -945,7 +945,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -994,7 +994,7 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 2
         msp: 0.0
         msp_category: 0
@@ -1011,13 +1011,13 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1199,7 +1199,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1248,7 +1248,7 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 2
         msp: 0.0
         msp_category: 0
@@ -1265,13 +1265,13 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
         msp_eligible: false
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1457,7 +1457,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1501,7 +1501,7 @@
         il_hbwd_person: 0.0
         il_mpe_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 2
         msp: 0.0
         msp_category: 0
@@ -1516,12 +1516,12 @@
         il_hbwd_person: 0.0
         il_mpe_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
         msp_eligible: false
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1703,7 +1703,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 9482.61
+        aca_ptc: 9_481.76
         ctc_value: 3400.0
         eitc: 3769.5
         il_ctc: 301.56
@@ -1750,7 +1750,7 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 2
         msp: 0.0
         msp_category: 0
@@ -1766,12 +1766,12 @@
         il_mpe_eligible: false
         is_medicare_eligible: false
         is_optional_senior_or_disabled_for_medicaid: false
-        medicaid: 7710.68
+        medicaid: 4638.15
         medicaid_category: 1
         msp: 0.0
         msp_category: 0
         msp_eligible: false
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:

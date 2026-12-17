@@ -45,8 +45,8 @@
 # T1c: uprating. primary_residence_value carries uprating = gov.bls.cpi.cpi_u.
 # Enter a 2024 market value; read the derived assessed value in 2025. WA has a
 # 1.0 assessment ratio, isolating the CPI-U uprating factor.
-# CPI-U(2025-01-01) / CPI-U(2024-01-01) = 319.086 / 309.794 = 1.0299941.
-# 100_000 * 1.0299941 = 102_999.41, asserted with a $1 margin.
+# CPI-U(2025-01-01) / CPI-U(2024-01-01) = 317.671 / 308.417 = 1.0300048.
+# 100_000 * 1.0300048 = 103_000.48, asserted with a $1 margin.
 - name: Case 6, primary residence value uprates by CPI-U from prior year.
   period: 2025
   absolute_error_margin: 1
@@ -55,7 +55,7 @@
       2024: 100_000
     state_code: WA
   output:
-    assessed_property_value: 102_999
+    assessed_property_value: 103_000
 
 # T3: two-person household, both holding a share of the residence. The variable
 # is Person-level, so each share is assessed independently at the Michigan 0.5
@@ -105,3 +105,31 @@
       person1:
         assessed_property_value: 8_000
     sc_homestead_exemption: 2_000
+
+# A.R.S. 42-15003: 400,000 * 10% = 40,000, assuming limited valuation
+# equals market value for this class three (owner-occupied) residence.
+- name: Case 9, Arizona applies its class three assessment ratio.
+  period: 2026
+  input:
+    primary_residence_value: 400_000
+    state_code: AZ
+  output:
+    assessed_property_value: 40_000
+
+# 26 CAR 213-601(b)(1)(A)-(B): 400,000 * 20% = 80,000 full assessed value.
+- name: Case 10, Arkansas applies its 20% assessment ratio.
+  period: 2026
+  input:
+    primary_residence_value: 400_000
+    state_code: AR
+  output:
+    assessed_property_value: 80_000
+
+# C.G.S. 12-62a(b): 400,000 * 70% = 280,000 at the standard statewide rate.
+- name: Case 11, Connecticut applies its standard 70% assessment ratio.
+  period: 2026
+  input:
+    primary_residence_value: 400_000
+    state_code: CT
+  output:
+    assessed_property_value: 280_000

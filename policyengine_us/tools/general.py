@@ -2,12 +2,13 @@ from policyengine_core.model_api import *
 from policyengine_core.periods import period as to_period
 from policyengine_core.projectors import Projector
 from policyengine_us.entities import *
-from policyengine_us.tools.branched_simulation import BranchedSimulation
 from policyengine_us.tools.period_branch import (
     get_branch_for_period,
     get_override_branch,
 )
-from pathlib import Path
+import enum
+import sys
+import weakref
 import pandas as pd
 from policyengine_us.typing import Formula
 
@@ -21,9 +22,8 @@ def has_input_for_period(simulation, variable, period):
     branches or other periods do not apply. Only finite definition periods
     are supported.
 
-    Core versions before 3.32.27 can retain an input key after deletion. If
-    that value has already been recalculated, this read-only check cannot
-    distinguish it from a supplied value. Core 3.32.27 fixes this in #561.
+    A deleted input stops counting as one, so a value calculated later for
+    the same period is not taken for a supplied value.
     """
     period = to_period(period)
     holder = simulation.get_holder(variable)
@@ -37,6 +37,212 @@ def has_input_for_period(simulation, variable, period):
         if (branch_name, period) in stored_keys:
             return (variable, branch_name, period) in input_keys
     return False
+
+
+# The classes of the variables that a CountryTaxBenefitSystem loads from the
+# model's variables directory. Core loads each variable file as a module of
+# its own for each system, so each system adds its own classes here. A reload
+# of this module keeps the classes recorded before it.
+MODEL_VARIABLE_CLASSES = globals().setdefault(
+    "MODEL_VARIABLE_CLASSES", weakref.WeakSet()
+)
+
+# The model's package, whose variables modules declare the same classes.
+MODEL_VARIABLES_PACKAGE = "policyengine_us.variables."
+
+# Attributes that describe a variable without changing what Core calculates
+# for it, and those the check compares apart. It compares every other
+# attribute, so one it does not list here counts as a change.
+DESCRIPTIVE_ATTRIBUTES = frozenset(
+    {
+        "name",
+        "label",
+        "documentation",
+        "reference",
+        "unit",
+        "cerfa_field",
+        "metadata",
+        "category",
+        "module_name",
+        "index_in_module",
+        "hidden_input",
+        "_explicit_attribute_names",
+        # The check compares these apart, below.
+        "baseline_variable",
+        "is_neutralized",
+        "formulas",
+        "end",
+    }
+)
+
+
+def record_model_variable_classes(system):
+    """Record the classes of the variables a system loaded from the model's
+    variables directory. Call it before any reform changes the variables."""
+    MODEL_VARIABLE_CLASSES.update(
+        type(variable) for variable in system.variables.values()
+    )
+
+
+def _model_class(cls):
+    """Whether a class is the model's own declaration of a variable: one
+    that Core loaded from the model's variables directory, or the class the
+    package's own module declares."""
+    if cls in MODEL_VARIABLE_CLASSES:
+        return True
+    module_name = getattr(cls, "__module__", None)
+    return (
+        isinstance(module_name, str)
+        and module_name.startswith(MODEL_VARIABLES_PACKAGE)
+        and getattr(sys.modules.get(module_name), cls.__name__, None) is cls
+    )
+
+
+def _model_formula_owner(formula):
+    """The model declaration that declares a formula, or None."""
+    owner_name = getattr(formula, "__qualname__", "").partition(".")[0]
+    owner = getattr(
+        sys.modules.get(getattr(formula, "__module__", None)), owner_name, None
+    )
+    if not (isinstance(owner, type) and _model_class(owner)):
+        return None
+    # A copy of the declaration's function keeps its code and names but can
+    # read other globals.
+    return owner if vars(owner).get(formula.__name__) is formula else None
+
+
+def _same_formula(first, second):
+    if first is second:
+        return True
+    if first is None or second is None:
+        return False
+    # Core's copy of a variable file and the package's import of it declare
+    # the same formula as two functions with equal code.
+    first_owner = _model_formula_owner(first)
+    second_owner = _model_formula_owner(second)
+    return (
+        first_owner is not None
+        and second_owner is not None
+        and first_owner.__name__ == second_owner.__name__
+        and first.__name__ == second.__name__
+        and first.__code__ == second.__code__
+        and first.__defaults__ == second.__defaults__
+        and first.__closure__ is None
+        and second.__closure__ is None
+    )
+
+
+def reads_each_month(variable, period):
+    """Whether reading a variable in each month of a year requests nothing
+    beyond Core's read of it for the year.
+
+    A variable defined by year has no months to read. Core reads a flow
+    defined by month for a year as the sum of its months, so reading each
+    month requests the months Core reads. It reads a stock for a year as its
+    last month, so reading each month requests nothing more only where the
+    stock calculates nothing in any month of the year: it has no formula in
+    effect in any of them, no ``adds`` or ``subtracts`` and no
+    ``defined_for``, so each month holds an input, an earlier input that Core
+    carries forward, or the default.
+    """
+    if variable.definition_period != MONTH:
+        return False
+    if variable.quantity_type != STOCK:
+        return True
+    if not (
+        variable.defined_for is None
+        and variable.adds is None
+        and variable.subtracts is None
+    ):
+        return False
+    months = to_period(period).get_subperiods(MONTH)
+    return all(variable.get_formula(month) is None for month in months)
+
+
+def _ended(variable, period):
+    """Whether the variable's end date falls before the period, as Core
+    tests it."""
+    return variable.end is not None and to_period(period).start.date > variable.end
+
+
+def _same_attribute(first, second):
+    if first is second:
+        return True
+    # Core loads each variable file as a module of its own, so an enum that a
+    # reform imports is a copy of the model's. Compare enums by their names.
+    if all(
+        isinstance(value, type) and issubclass(value, enum.Enum)
+        for value in (first, second)
+    ):
+        return first.__name__ == second.__name__ and [
+            (member.name, member.value) for member in first
+        ] == [(member.name, member.value) for member in second]
+    if all(isinstance(value, enum.Enum) for value in (first, second)):
+        return (
+            type(first).__name__ == type(second).__name__ and first.name == second.name
+        )
+    key = getattr(first, "key", None)
+    if key is not None and key == getattr(second, "key", None):
+        return True
+    try:
+        return bool(first == second)
+    except (TypeError, ValueError):
+        return False
+
+
+def reform_changed_variable(system, variable, period):
+    """Whether a reform changed how the model calculates the variable in the
+    period.
+
+    Core marks a neutralized variable, and an abolition parameter that is
+    true for the period zeroes the variable. Otherwise the check follows the
+    variable's ``baseline_variable`` links back to the first class loaded
+    for it. That class must be the model's own declaration: one a
+    CountryTaxBenefitSystem loaded from the model's variables directory, or
+    the class the package's own module declares. A class that
+    ``replace_variable`` loads from anywhere else counts as changed in every
+    period, whatever module it declares. The variable then counts as changed
+    in a period whose formula differs from the declaration's, whose end date
+    falls before the period where the declaration's does not, or the
+    reverse, or in any period when an attribute other than its descriptive
+    ones differs. The check compares with a variable built afresh from the
+    declaration, so an update, or a change made to a loaded variable or a
+    copy of one, counts.
+
+    The check covers changes a reform makes through Core: replacing,
+    updating or neutralizing a variable, or changing parameters. It cannot
+    see a change to the declaration itself, such as a class attribute or a
+    global of the model's module that code patches after import.
+    """
+    variable = system.get_variable(variable)
+    if variable.is_neutralized:
+        return True
+    try:
+        if bool(system.parameters(period).gov.abolitions[variable.name]):
+            return True
+    except Exception:
+        pass
+    model = variable
+    while model.baseline_variable is not None:
+        model = model.baseline_variable
+    if not _model_class(type(model)):
+        return True
+    declared = type(model)()
+    # The system points some inputs' uprating at per-capita series after
+    # loading them, on a copy it registers in place of the loaded variable,
+    # so uprating compares with the loaded variable.
+    for name in ("uprating", "_uprating"):
+        if name in vars(model):
+            vars(declared)[name] = vars(model)[name]
+    if not _same_formula(variable.get_formula(period), declared.get_formula(period)):
+        return True
+    if _ended(variable, period) != _ended(declared, period):
+        return True
+    names = (set(vars(variable)) | set(vars(declared))) - DESCRIPTIVE_ATTRIBUTES
+    return not all(
+        _same_attribute(getattr(variable, name, None), getattr(declared, name, None))
+        for name in names
+    )
 
 
 def earliest_input_year(simulation):
@@ -62,11 +268,9 @@ def earliest_input_year(simulation):
     ``social_security_survivors_cola_override`` and
     ``social_security_dependents_cola_override`` are excluded by exact name
     for the same reason. Legacy ``social_security_*_cola_withheld`` inputs
-    still count, preserving their existing income-history behavior. As with
-    ``has_input_for_period``, core versions before 3.32.27 can keep
-    an input key after the input is deleted, and a value recalculated for
-    that period then still counts. Formulas that read this cache their
-    result, so inputs set after they have run do not change it.
+    still count, preserving their existing income-history behavior. Formulas
+    that read this cache their result, so inputs set after they have run do
+    not change it.
     """
     visible_branches = set(simulation._get_visible_branch_names())
     variables = simulation.tax_benefit_system.variables
@@ -186,6 +390,33 @@ def person_share_of_tax_unit_amount(
     return where(filer, filer_share, own)
 
 
+def person_non_dep_add(person, period, variables, include_dependents=()):
+    """
+    Add person-level variables for each person, leaving out dependents' own.
+
+    Like `add` over people, for per-person amounts that are later pooled into
+    the filer's return. A tax unit dependent's own items belong on their own
+    return, as irs_gross_income leaves their income off this one, so a
+    dependent gets zero for every variable except those named in
+    `include_dependents`: the filer's amounts even when recorded on a
+    dependent, such as medical expenses the filer paid for them. Variables
+    must be person-level; `add` rejects others.
+    """
+    if not person.entity.is_person:
+        raise ValueError(
+            f"person_non_dep_add needs a person, not a {person.entity.key}."
+        )
+    filer = ~person("is_tax_unit_dependent", period)
+    total = np.zeros(person.count, dtype=np.float32)
+    for variable in variables:
+        amount = add(person, period, [variable])
+        if variable in include_dependents:
+            total = total + amount
+        else:
+            total = total + filer * amount
+    return total
+
+
 def filer_share(person, period, amounts):
     """
     Each head's or spouse's share of the tax unit's total of `amounts`.
@@ -249,23 +480,6 @@ def sum_contained_tax_units(var, population, period):
 
 
 infinity = np.inf
-select = np.select
-where = np.where
-
-PERCENT = "/1"
-
-
-def variable_alias(name: str, variable_cls: type) -> type:
-    """
-    Copy a variable class and return a new class.
-    """
-    class_dict = dict(variable_cls.__dict__)
-    class_dict["formula"] = lambda entity, period: entity(variable_cls.__name__, period)
-    return type(
-        name,
-        variable_cls.__bases__,
-        class_dict,
-    )
 
 
 def sum_among_non_dependents(variable: str) -> Callable:
@@ -285,14 +499,6 @@ def in_state(state):
         return population("state_code_str", period) == state
 
     return is_eligible
-
-
-def get_next_threshold(values: ArrayLike, thresholds: ArrayLike) -> ArrayLike:
-    """
-    Return the next threshold in the sequence of thresholds.
-    """
-    t = np.array(thresholds)
-    return t[min_((t <= values.reshape((1, len(values))).T).sum(axis=1), len(t) - 1)]
 
 
 def get_previous_threshold(values: ArrayLike, thresholds: ArrayLike) -> ArrayLike:

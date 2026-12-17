@@ -49,22 +49,32 @@ def create_aca_ptc_simplified_bracket() -> Reform:
             # so that all minimum-essential-coverage exclusions encoded in
             # gov.aca.ineligible_coverage (Basic Health Program, Oregon
             # Healthier Oregon, VA/CHAMPVA/TRICARE, Medicaid work-requirement,
-            # etc.) continue to block the reform, and married-filing-separately
+            # etc.) continue to block the reform; an Exchange's determination
+            # lifts the Medicaid, CHIP and Basic Health Program bars as in
+            # baseline (26 CFR 1.36B-2(c)(2)(v)); and married-filing-separately
             # remains ineligible.
             fstatus = person.tax_unit("filing_status", period)
             separate = fstatus == fstatus.possible_values.SEPARATE
 
             # Override only income eligibility to use the reform's bracket,
-            # preserving the baseline below-FPL immigration exception.
+            # preserving the baseline below-FPL exceptions (26 CFR
+            # 1.36B-2(b)(5) and (b)(6)).
             p = parameters(period).gov.contrib.aca.ptc_simplified_bracket
             magi_frac = person.tax_unit("aca_magi_fraction", period)
             standard_income_eligible = p.income_eligibility.calc(magi_frac)
-            below_fpl_exception = person.tax_unit(
-                "aca_ptc_below_fpl_immigration_exception", period
-            )
+            below_fpl_exception = person.tax_unit("aca_ptc_below_fpl_exception", period)
             is_income_eligible = standard_income_eligible | below_fpl_exception
 
-            return person("pays_aca_premium", period) & ~separate & is_income_eligible
+            # The reform leaves 26 U.S.C. 36B(c)(1)(D) in place: someone
+            # another taxpayer can claim is outside the tax family.
+            tax_family_member = person("is_aca_tax_family_member", period)
+
+            return (
+                person("pays_aca_premium", period)
+                & tax_family_member
+                & ~separate
+                & is_income_eligible
+            )
 
     class reform(Reform):
         def apply(self):
@@ -81,11 +91,11 @@ def create_aca_ptc_simplified_bracket_reform(parameters, period, bypass: bool = 
     p = parameters.gov.contrib.aca.ptc_simplified_bracket
     current_period = period_(period)
 
-    # Check if reform is active within a 5-year lookahead window
+    # Check if reform is active within the lookahead window
     # This allows the reform to be selected in the web app interface
     # even if it's scheduled to start in a future year
     reform_active = False
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

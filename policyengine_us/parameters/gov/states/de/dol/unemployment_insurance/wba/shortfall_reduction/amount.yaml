@@ -1,0 +1,16 @@
+description: Delaware reduces the weekly benefit amount by this amount for each increment of base period wage shortfall under the Unemployment Insurance program.
+
+values:
+  # 55 Del. Laws c. 358, § 2 set the $1 reduction for new claims filed after
+  # October 1, 1966; 19 Del. C. § 3315(6)a. carries the same amount today.
+  1966-10-02: 1
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Delaware UI weekly benefit reduction per shortfall increment
+  reference:
+    - title: 19 Del. C. § 3315(6)a.
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 55 Del. Laws c. 358, §§ 2-3
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=29303

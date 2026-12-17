@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.hhs.ssa._ia_ssa_spouses import (
+    ia_ssa_spouse_value,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
+)
 from policyengine_us.variables.gov.states.ia.hhs.ssa._ia_ssa_smme_spouse_income import (
     ia_ssa_smme_spouse_is_sga_applicant,
 )
@@ -68,7 +74,9 @@ class ia_ssa(Variable):
         # living expenses from the previous living arrangement, but do not
         # disregard an amount that is over the SSI standard". The model follows
         # the rule's fixed amount (ia_ssa.yaml Cases 52-53).
-        has_spouse = person("ia_ssa_has_spouse", period)
+        has_spouse = person("ia_ssa_has_spouse", period) | person(
+            "ia_ssa_rcf_couple_budget", period
+        )
         entry = where(has_spouse, federal.amount.couple, federal.amount.individual)
         entry = where(
             person("ia_ssa_rcf_couple_budget", period), entry / 2, entry
@@ -86,19 +94,19 @@ class ia_ssa(Variable):
         # count as other income, and the eligible couple shares one $20.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         sources = federal.income.sources
-        # Interest and dividends are excluded from income as in
-        # ia_ssa_care_countable_income (20 CFR 416.1124(c)(22)), so they are
-        # not other income here (ia_ssa.yaml Case 63).
-        excluded = p.excluded_unearned_sources
+        # SSI's sources leave out interest and dividends (20 CFR
+        # 416.1124(c)(22)), so they are not other income here (ia_ssa.yaml
+        # Case 63).
         has_other_income = np.zeros(person.count, dtype=bool)
         for source in list(sources.earned) + list(sources.unearned):
-            if source not in excluded:
-                has_other_income = has_other_income | (person(source, period) > 0)
+            has_other_income = has_other_income | (person(source, period) > 0)
         has_other_income = where(
-            joint, person.marital_unit.any(has_other_income), has_other_income
+            joint,
+            has_other_income | ia_ssa_spouse_value(person, period, has_other_income),
+            has_other_income,
         )
         flh = category == c.FAMILY_LIFE_HOME
-        recipients = person.marital_unit.sum(flh)
+        recipients = _ssi_couple_total(person, period.this_year, flh.astype(int))
         top_up = (
             ~has_other_income
             * receives_ssi
@@ -128,7 +136,7 @@ class ia_ssa(Variable):
         # Medicaid-paid stay, which SSI separates).
         spouse_income = (
             joint
-            | person("is_ssi_spousal_deeming_applies", period.this_year)
+            | person("is_ssi_spousal_deeming_applies_monthly", period)
             | person("ia_ssa_smme_spousal_deeming_applies", period)
             | ia_ssa_smme_spouse_is_sga_applicant(person, period)
         )

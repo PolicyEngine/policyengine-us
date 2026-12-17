@@ -96,6 +96,7 @@ INPUT_VARIABLES = [
     "long_term_capital_gains",
     "traditional_401k_contributions_desired",
     "strike_benefits",
+    "tax_exempt_strike_benefits",
     "other_medical_expenses",
     "over_the_counter_health_expenses",
     "health_insurance_premiums_without_medicare_part_b",
@@ -110,7 +111,25 @@ NO_DEFAULT_UPRATING_VARIABLES = {
     "federal_student_loan_balance",
     "federal_parent_plus_loan_balance",
     "federal_ffel_loan_balance",
+    # EAEDC uses verified equity balances and approved facility rates.
+    "ma_eaedc_reported_non_home_equity",
+    "ma_eaedc_rest_home_daily_rate",
+    # 42 U.S.C. § 1396r-5(c)(1)(A): the institutionalization resource snapshot
+    # is legally fixed at the start of continuous institutionalization and must
+    # not be uprated by AGI across calendar years.
+    "medicaid_ltss_couple_countable_resources_at_first_institutionalization",
+    "medicaid_ltss_couple_countable_resources_at_first_institutionalization_precision_residual",
+    # 8.281.500.15(B) NMAC: an established New Mexico CSRA persists across
+    # calendar-year boundaries without AGI uprating absent a qualifying revision.
+    "nm_medicaid_ltss_prior_csra_award",
+    "nm_medicaid_ltss_prior_csra_award_precision_residual",
 }
+
+
+# Data-year amounts are flows stated for one past year. The data-year
+# projection reads each as paid in its stated year, so no index may move it
+# when a file is extended or a later year is calculated.
+DATA_YEAR_AMOUNTS = {"social_security_retirement_data_year_reported"}
 
 
 def _is_float_dollar_input(variable) -> bool:
@@ -125,6 +144,7 @@ def add_default_uprating(system):
     for variable in system.variables.values():
         should_default = (
             variable.name not in NO_DEFAULT_UPRATING_VARIABLES
+            and variable.name not in DATA_YEAR_AMOUNTS
             and variable.is_input_variable()
             and (variable.name in INPUT_VARIABLES or _is_float_dollar_input(variable))
         )

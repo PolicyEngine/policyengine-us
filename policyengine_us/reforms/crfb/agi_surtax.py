@@ -36,12 +36,7 @@ def agi_surtax_reform() -> Reform:
         definition_period = YEAR
         unit = USD
 
-        adds = [
-            "income_tax_main_rates",
-            "capital_gains_tax",
-            "alternative_minimum_tax",
-            "agi_surtax",
-        ]
+        adds = ["income_tax_before_surtax", "agi_surtax"]
 
     class reform(Reform):
         def apply(self):
@@ -65,9 +60,9 @@ def create_agi_surtax_reform(parameters, period, bypass: bool = False):
     current_period = period_(period)
     reform_active = False
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if parameter(current_period).in_effect:
-            # If in any of the next five years, the boolean is true,
+            # If in any year of the lookahead window, the boolean is true,
             # set the boolean reform_active to true, and stop the check,
             # i.e., assume the reform is active in all subsequent years.
             reform_active = True

@@ -1,0 +1,529 @@
+# Source: January 2017 7 CFR 273.10(e)(2)(ii)(C), PDF page 8.
+# https://www.govinfo.gov/content/pkg/CFR-2017-title7-vol4/pdf/CFR-2017-title7-vol4-sec273-10.pdf#page=8
+# 82 FR 2010, 2039 removes the $1/$3/$5 uplift effective March 7, 2017.
+# https://www.govinfo.gov/content/pkg/FR-2017-01-06/pdf/2016-30663.pdf#page=30
+# These component cases isolate allotment rounding with supplied intermediate
+# amounts. They do not assert a legal $8 maximum or a zero small-unit minimum.
+# MONTH parameters use the month start; March 1 precedes the March 7 repeal.
+- name: Case 1, January 2017 small allotments increase only for larger SNAP units.
+  period: 2017-01
+  input:
+    snap_max_allotment:
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    snap_expected_contribution:
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    snap_min_allotment:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    snap_unit_size:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+  output:
+    snap_allotment_before_eligibility:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 0
+    - 2
+    - 2
+    - 4
+    - 4
+    - 6
+    - 6
+    - 7
+    - 0
+    - 2
+    - 2
+    - 4
+    - 4
+    - 6
+    - 6
+    - 7
+- name: Case 2, April 2017 repeal preserves every unrounded allotment.
+  period: 2017-04
+  input:
+    snap_max_allotment:
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    - 8
+    snap_expected_contribution:
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    - 8
+    - 7
+    - 6
+    - 5
+    - 4
+    - 3
+    - 2
+    - 1
+    snap_min_allotment:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0
+    snap_unit_size:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 2
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 3
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+    - 4
+  output:
+    snap_allotment_before_eligibility:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+- name: Case 3, 2017-02 preserves the small-allotment rule at the monthly lookup date.
+  period: 2017-02
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 2
+- name: Case 4, 2017-03 preserves the small-allotment rule at the monthly lookup date.
+  period: 2017-03
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 2
+- name: Case 5, 2018-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2018-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 6, 2019-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2019-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 7, 2020-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2020-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 8, 2021-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2021-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 9, 2022-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2022-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 10, 2023-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2023-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 11, 2024-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2024-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 12, 2025-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2025-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+- name: Case 13, 2026-01 preserves the small-allotment rule at the monthly lookup date.
+  period: 2026-01
+  input:
+    snap_unit_size: 3
+    snap_max_allotment: 8
+    snap_expected_contribution: 7
+    snap_min_allotment: 0
+  output:
+    snap_allotment_before_eligibility: 1
+
+# D.C. Code 4-261.04(a) raises a participating household's federal benefit to
+# $30. N.J.S.A. 44:10-111, as amended by P.L.2023, c.13, raises a federal
+# benefit of at least $1 to $95. Outside the initial month, a household of three
+# or more with no federal benefit is denied or suspended (7 CFR
+# 273.10(e)(2)(iii)), so neither tops up $0.
+# https://code.dccouncil.gov/us/dc/council/code/sections/4-261.04
+# https://pub.njleg.state.nj.us/Bills/2022/PL23/13_.HTM
+# https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-10.pdf#page=8
+- name: New Jersey raises a federal benefit of $1 to $94 to $95 and leaves $0 alone.
+  period: 2026-12
+  input:
+    state_code:
+      2026: [NJ, NJ, NJ, NJ, NJ, NJ, NJ]
+    snap_unit_size: [3, 3, 3, 3, 3, 3, 3]
+    snap_max_allotment: [808, 808, 808, 808, 808, 808, 808]
+    snap_expected_contribution: [900, 808, 807, 714, 713, 712, 0]
+    snap_min_allotment: [0, 0, 0, 0, 0, 0, 0]
+  output:
+    # Federal benefits: $0, $0, $1, $94, $95, $96 and $808.
+    snap_allotment_before_eligibility: [0, 0, 95, 95, 95, 96, 808]
+
+- name: DC raises a federal benefit of $1 to $29 to $30 and leaves $0 alone.
+  period: 2026-12
+  input:
+    state_code:
+      2026: [DC, DC, DC, DC, DC, DC]
+    snap_unit_size: [3, 3, 3, 3, 3, 3]
+    snap_max_allotment: [808, 808, 808, 808, 808, 808]
+    snap_expected_contribution: [900, 808, 807, 779, 778, 777]
+    snap_min_allotment: [0, 0, 0, 0, 0, 0]
+  output:
+    # Federal benefits: $0, $0, $1, $29, $30 and $31.
+    snap_allotment_before_eligibility: [0, 0, 30, 30, 30, 31]
+
+- name: A maximum's leftover cents are not a federal benefit.
+  # A reform can set a maximum with cents. Benefits are paid in whole
+  # dollars, so a contribution of $828 leaves no benefit to top up.
+  period: 2027-12
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2027: [NJ, DC, NJ, DC]
+    snap_unit_size: [3, 3, 3, 3]
+    snap_max_allotment: [828.87, 828.87, 828.87, 828.87]
+    snap_expected_contribution: [828, 828, 827, 827]
+    snap_min_allotment: [0, 0, 0, 0]
+  output:
+    snap_allotment_before_eligibility: [0.87, 0.87, 95, 30]
+
+- name: Other states keep a $1 federal benefit.
+  period: 2026-12
+  input:
+    state_code:
+      2026: [PA, MD, CA]
+    snap_unit_size: [3, 3, 3]
+    snap_max_allotment: [808, 808, 808]
+    snap_expected_contribution: [807, 807, 807]
+    snap_min_allotment: [0, 0, 0]
+  output:
+    snap_allotment_before_eligibility: [1, 1, 1]
+
+- name: New Jersey raises a $1 federal benefit in March 2023.
+  period: 2023-03
+  input:
+    state_code:
+      2023: [NJ]
+    snap_unit_size: [3]
+    snap_max_allotment: [740]
+    snap_expected_contribution: [739]
+    snap_min_allotment: [0]
+  output:
+    snap_allotment_before_eligibility: [95]
+
+- name: DC raises a $1 federal benefit in January 2024.
+  period: 2024-01
+  input:
+    state_code:
+      2024: [DC]
+    snap_unit_size: [3]
+    snap_max_allotment: [766]
+    snap_expected_contribution: [765]
+    snap_min_allotment: [0]
+  output:
+    snap_allotment_before_eligibility: [30]

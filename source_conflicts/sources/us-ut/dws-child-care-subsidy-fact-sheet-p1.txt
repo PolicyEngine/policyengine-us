@@ -1,0 +1,10 @@
+Source: https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1
+Retrieved: 2026-12-01
+Source PDF SHA-256: 58ff4a65f27e4e27bab228ec0ba05f6b4dc1c8f64bf82ebd72bc11f06aeed7c6
+Extraction: pdftotext -layout, excerpt from PDF page 1.
+
+                         To qualify at             While receiving             To qualify
+   Household          application (50%             ongoing child               at annual
+     Size              of state median              care (85%                 review (65%
+                        income [SMI])                  SMI)*                      SMI)
+         10                   $7,344                     $12,486                  $9,548

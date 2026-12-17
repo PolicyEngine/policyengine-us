@@ -9,3 +9,155 @@
     has_snap_elderly_disabled_member: true
   output:
     is_tanf_non_cash_hheod: true
+
+- name: Arkansas household with one member aged 60 or over is an aged or disabled household.
+  # SNAP Certification Manual 1910: "at least one (1) member who is age
+  # sixty (60) or over or is disabled".
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+      person2:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AR
+  output:
+    is_tanf_non_cash_hheod: true
+
+- name: Georgia applies the higher gross income limit to a disabled parent with a nondisabled child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, is_usda_disabled: true}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        snap_gross_test_income: 2_700
+        snap_assets: 6_000
+    households:
+      household: {members: [parent, child], state_code: GA}
+  output:
+    is_tanf_non_cash_hheod: true
+    is_tanf_non_cash_eligible: true
+
+- name: In Georgia a nondisabled adult counts only if included in the SNAP unit.
+  period: 2026-01
+  input:
+    people:
+      senior_1: {age: 65}
+      adult_1: {age: 30, is_snap_excluded_member: true}
+      senior_2: {age: 65}
+      adult_2: {age: 30, is_snap_excluded_member: false}
+      child: {age: 7, is_usda_disabled: true}
+      parent: {age: 40, is_snap_excluded_member: false}
+    spm_units:
+      excluded: {members: [senior_1, adult_1]}
+      included: {members: [senior_2, adult_2]}
+      child_disabled: {members: [child, parent]}
+    households:
+      h1: {members: [senior_1, adult_1], state_code: GA}
+      h2: {members: [senior_2, adult_2], state_code: GA}
+      h3: {members: [child, parent], state_code: GA}
+  output:
+    is_tanf_non_cash_hheod: [true, false, false]
+
+- name: In Georgia a unit whose only adult is excluded still needs an elderly or disabled member.
+  period: 2026-01
+  input:
+    people:
+      # An excluded parent whose two children stay in the SNAP unit.
+      person1: {age: 35, is_usda_disabled: false, is_snap_excluded_member: true}
+      person2: {age: 8, is_usda_disabled: false, is_snap_excluded_member: false}
+      person3: {age: 5, is_usda_disabled: false, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: GA
+  output:
+    # The unit has no included nondisabled adult, but nobody in it is aged 60
+    # or over or disabled, so it has no elderly or disabled member.
+    is_tanf_non_cash_hheod: false
+
+- name: In Georgia a nondisabled member counts as an adult from age 18.
+  period: 2026-01
+  input:
+    people:
+      # A disabled parent with a nondisabled 17-year-old.
+      person1: {age: 45, is_usda_disabled: true, is_snap_excluded_member: false}
+      person2: {age: 17, is_usda_disabled: false, is_snap_excluded_member: false}
+      # A disabled parent with a nondisabled 18-year-old.
+      person3: {age: 45, is_usda_disabled: true, is_snap_excluded_member: false}
+      person4: {age: 18, is_usda_disabled: false, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: GA}
+      household2: {members: [person3, person4], state_code: GA}
+  output:
+    # At 17 the child is not an adult, so every adult member is disabled. At
+    # 18 the child is an included nondisabled adult.
+    is_tanf_non_cash_hheod: [true, false]
+
+- name: In Georgia a head of the unit under 18 counts as an adult.
+  period: 2026-01
+  input:
+    people:
+      # A nondisabled 17-year-old head with a disabled 15-year-old sibling.
+      person1: {age: 17, is_household_head: true, is_usda_disabled: false, is_snap_excluded_member: false}
+      person2: {age: 15, is_household_head: false, is_usda_disabled: true, is_snap_excluded_member: false}
+      # A disabled 17-year-old head with a nondisabled 15-year-old sibling.
+      person3: {age: 17, is_household_head: true, is_usda_disabled: true, is_snap_excluded_member: false}
+      person4: {age: 15, is_household_head: false, is_usda_disabled: false, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+        snap_gross_test_income: 2_700
+        snap_assets: 6_000
+      spm_unit2:
+        members: [person3, person4]
+        snap_gross_test_income: 2_700
+        snap_assets: 6_000
+    households:
+      household1: {members: [person1, person2], state_code: GA}
+      household2: {members: [person3, person4], state_code: GA}
+  output:
+    # The head is an adult at 17. In the first unit that adult is not
+    # disabled, so the 130% limit applies: $1,762.50 x 1.3 = $2,291.25, under
+    # the $2,700 of income. In the second unit the only adult is disabled, so
+    # the 200% limit of $3,525 applies.
+    is_tanf_non_cash_hheod: [false, true]
+    is_tanf_non_cash_eligible: [false, true]
+
+- name: In Georgia a household head under 18 is not an adult when the unit has a member aged 18 or over.
+  period: 2026-01
+  input:
+    people:
+      # A nondisabled 17-year-old listed as household head with a disabled
+      # 19-year-old.
+      person1: {age: 17, is_household_head: true, is_usda_disabled: false, is_snap_excluded_member: false}
+      person2: {age: 19, is_household_head: false, is_usda_disabled: true, is_snap_excluded_member: false}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_gross_test_income: 2_700
+        snap_assets: 6_000
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # The unit's one member aged 18 or over is its head, so the 17-year-old
+    # is not an adult. The only adult is disabled, so the 200% limit of
+    # $3,525 applies to the $2,700 of income.
+    is_tanf_non_cash_hheod: true
+    is_tanf_non_cash_eligible: true

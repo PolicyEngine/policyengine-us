@@ -1,13 +1,19 @@
-description: Income-Related Monthly Adjustment Amount (IRMAA) surcharges for Medicare Part B for married filing separately, based on modified adjusted gross income (MAGI) from two years prior.
+description: Medicare Part B income-related monthly adjustment amounts for married separate filers who lived with their spouse at any time during the tax year used for IRMAA.
 metadata:
   threshold_unit: currency-USD
   amount_unit: currency-USD
   period: month
   type: single_amount
-  label: Medicare Part B income brackets for married filing separately
+  label: Medicare Part B income brackets for separate filers who lived with their spouse
+  # After the last announced year, each income-related adjustment amount
+  # follows the Medicare Trustees' projected standard Part B premium: 42
+  # U.S.C. 1395r(i)(3)(A) makes each a fixed multiple of the same
+  # unsubsidized premium amount. The thresholds are indexed to CPI-U under
+  # 1395r(i)(5); see extend_medicare_irmaa_thresholds in
+  # uprating_extensions.py.
   reference:
-    - title: 42 U.S.C. § 1395r(i)
-      href: https://www.law.cornell.edu/uscode/text/42/1395r#i
+    - title: 42 U.S.C. § 1395r(i)(3)(C)(iii)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXVIII-partB-sec1395r.htm
     - title: Medicare Part B premium rates beginning January 1, 2015 (79 FR 61314, 61316)
       href: https://www.govinfo.gov/content/pkg/FR-2014-10-10/pdf/2014-24248.pdf#page=3
     - title: Medicare Part B premium rates beginning January 1, 2016 (80 FR 70811, 70814)
@@ -34,17 +40,21 @@ metadata:
       href: https://www.cms.gov/newsroom/fact-sheets/2025-medicare-parts-b-premiums-and-deductibles
     - title: 2026 Medicare Parts A & B Premiums and Deductibles
       href: https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles
+    - title: Medicare Part B premium rates, deductible and income-related monthly adjustment amounts beginning January 1, 2027 (91 FR 74570)
+      href: https://www.govinfo.gov/content/pkg/FR-2026-11-19/pdf/2026-23601.pdf#page=11
 brackets:
   - threshold:
       2015-01-01: 0
       2024-01-01: 0
       2025-01-01: 0
       2026-01-01: 0
+      2027-01-01: 0
     amount:
       2015-01-01: 0
       2024-01-01: 0
       2025-01-01: 0
       2026-01-01: 0
+      2027-01-01: 0
   - threshold:
       # The 65% tier before 2018 and the 80% tier from 2018.
       2015-01-01: 85_001
@@ -59,19 +69,28 @@ brackets:
       2024-01-01: 103_001
       2025-01-01: 106_001
       2026-01-01: 109_001
+      2027-01-01: 112_001
     amount:
-      2015-01-01: 167.80
-      2016-01-01: 194.90
-      2017-01-01: 214.30
-      2018-01-01: 294.60
-      2019-01-01: 297.90
-      2020-01-01: 318.10
-      2021-01-01: 326.70
-      2022-01-01: 374.20
-      2023-01-01: 362.60
-      2024-01-01: 384.30
-      2025-01-01: 406.9
-      2026-01-01: 446.30
+      values:
+        2015-01-01: 167.80
+        2016-01-01: 194.90
+        2017-01-01: 214.30
+        2018-01-01: 294.60
+        2019-01-01: 297.90
+        2020-01-01: 318.10
+        2021-01-01: 326.70
+        2022-01-01: 374.20
+        2023-01-01: 362.60
+        2024-01-01: 384.30
+        2025-01-01: 406.9
+        2026-01-01: 446.30
+        2027-01-01: 460.60
+      metadata:
+        uprating:
+          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          rounding:
+            type: nearest
+            interval: 0.1
   - threshold:
       # The 80% tier before 2018 and the 85% tier from 2019. Married filing
       # separately reduces each individual dollar amount by the $85,000
@@ -89,17 +108,26 @@ brackets:
       2024-01-01: 397_000
       2025-01-01: 394_000
       2026-01-01: 391_000
+      2027-01-01: 388_000
     amount:
-      # 2018 repeats the 80% tier amount; its threshold is unreachable.
-      2015-01-01: 230.80
-      2016-01-01: 268.00
-      2017-01-01: 294.60
-      2018-01-01: 294.60
-      2019-01-01: 325.00
-      2020-01-01: 347.00
-      2021-01-01: 356.40
-      2022-01-01: 408.20
-      2023-01-01: 395.60
-      2024-01-01: 419.30
-      2025-01-01: 443.9
-      2026-01-01: 487
+      values:
+        # 2018 repeats the 80% tier amount; its threshold is unreachable.
+        2015-01-01: 230.80
+        2016-01-01: 268.00
+        2017-01-01: 294.60
+        2018-01-01: 294.60
+        2019-01-01: 325.00
+        2020-01-01: 347.00
+        2021-01-01: 356.40
+        2022-01-01: 408.20
+        2023-01-01: 395.60
+        2024-01-01: 419.30
+        2025-01-01: 443.9
+        2026-01-01: 487
+        2027-01-01: 502.40
+      metadata:
+        uprating:
+          parameter: calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee
+          rounding:
+            type: nearest
+            interval: 0.1

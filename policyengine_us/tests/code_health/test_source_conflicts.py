@@ -43,6 +43,9 @@ checked on every run:
    .git or .github). The file is public: its raw text (comments and keys
    included) and every parsed value and key (escapes, binary, sets) carry no
    decision-queue ids, session ids, local paths or email addresses.
+6. No file under ``source_conflicts/sources/`` contains a bot-manager marker
+   in its raw bytes, or a base64 token that decodes to UUID + "$" + IPv4 in
+   its raw bytes or after one round of percent-decoding.
 
 These are structural checks: they tie markers, the register and the backlog
 together; they do not judge whether code follows a statute. rulespec-us's own
@@ -53,6 +56,8 @@ the entry.
 
 from __future__ import annotations
 
+import base64
+import binascii
 import functools
 import hashlib
 import io
@@ -60,7 +65,9 @@ import re
 import subprocess
 import tokenize
 from collections import Counter
+from ipaddress import IPv4Address
 from pathlib import Path
+from urllib.parse import quote, unquote_to_bytes
 
 import pytest
 import yaml
@@ -70,6 +77,7 @@ FOLDER = REPO_ROOT / "source_conflicts"
 REGISTER = FOLDER / "known-source-conflicts.yaml"
 PIN = FOLDER / "pin.yaml"
 CANDIDATES = FOLDER / "candidates.yaml"
+SOURCES = FOLDER / "sources"
 THIS_REPO = "PolicyEngine/policyengine-us"
 SCANNED = (
     "policyengine_us/variables",
@@ -120,6 +128,14 @@ CONFLICT_COMMENT_RE = re.compile(
 # or raise its line here in the same PR, and the line goes when the marker lands
 # (CONTRIBUTING.md, "Source conflicts"). A lower count must be recorded here too.
 KNOWN_UNMARKED: dict[str, int] = {
+    "policyengine_us/variables/gov/states/nd/tax/property/renters_refund/nd_renters_refund_income.py": 1,
+    "policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/income_limit.yaml": 1,
+    "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/main.yaml": 1,
+    "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/additional.yaml": 1,
+    "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group2/main.yaml": 1,
+    "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group2/additional.yaml": 1,
+    "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group3/main.yaml": 1,
+    "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group3/additional.yaml": 1,
     "policyengine_us/variables/gov/states/ar/tax/income/deductions/standard/ar_standard_deduction_indiv.py": 1,
     "policyengine_us/variables/gov/states/ar/tax/income/deductions/standard/ar_standard_deduction_joint.py": 1,
     "policyengine_us/variables/gov/states/ar/tax/income/low_income/ar_low_income_tax_joint.py": 1,
@@ -131,21 +147,24 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/irs/credits/residential_clean_energy/fuel_cell_cap_per_kw.yaml": 1,
     "policyengine_us/parameters/gov/irs/income/exemption/overtime/hce_salary_threshold.yaml": 1,
     "policyengine_us/parameters/gov/irs/income/exemption/overtime/salary_basis_threshold.yaml": 1,
-    "policyengine_us/parameters/gov/ssa/ssi/income/ism/food_counts.yaml": 1,
+    "policyengine_us/parameters/gov/irs/indexing/medical_care_c_cpi_u.yaml": 1,
     "policyengine_us/parameters/gov/states/ar/ade/oec/sra/rates/no_copay_smi_threshold.yaml": 1,
     "policyengine_us/parameters/gov/states/ca/cpuc/income_sources.yaml": 1,
     "policyengine_us/parameters/gov/states/ca/hbex/premium_subsidy/fpl_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/co/doi/premium_assistance/amount/additional_member.yaml": 1,
     "policyengine_us/parameters/gov/states/co/doi/premium_assistance/amount/first_member.yaml": 1,
     "policyengine_us/parameters/gov/states/fl/commerce/liheap/payment/base_amount.yaml": 1,
-    "policyengine_us/parameters/gov/states/hi/bessd/ccap/income/countable_income/sources.yaml": 1,
     "policyengine_us/parameters/gov/states/ma/hic/connector_care/fpl_floor.yaml": 1,
     "policyengine_us/parameters/gov/states/mo/tax/income/deductions/federal_income_tax/ignored_credits.yaml": 1,
     "policyengine_us/parameters/gov/states/mt/tax/income/subtractions/disability_income/cap.yaml": 1,
     "policyengine_us/parameters/gov/states/or/ohcs/liheap/payment/income_band.yaml": 1,
     "policyengine_us/parameters/gov/states/sd/dss/liheap/income/limits/table/in_effect.yaml": 1,
+    "policyengine_us/parameters/gov/states/tn/tax/property/elderly_property_tax_relief/nontaxable_income/sources.yaml": 1,
     "policyengine_us/parameters/gov/states/ut/dwf/ccap/copay/income_limits.yaml": 1,
+    "policyengine_us/parameters/gov/states/vt/tax/income/agi/student_loan_interest/income_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/wi/tax/income/credits/homestead/income/disqualified_loss_sources.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/max_amount.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/min_amount.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/min.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/separate_filer.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/phase_in_rate.yaml": 1,
@@ -153,7 +172,6 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/exemption_rate.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/threshold.yaml": 1,
     "policyengine_us/parameters/gov/usda/snap/eligibility/waiting_period/subject_immigration_statuses.yaml": 1,
-    "policyengine_us/reforms/states/az/dependent_credit/az_dependent_credit_reform.py": 1,
     "policyengine_us/reforms/states/mn/walz/mn_walz_hf1938.py": 1,
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,
@@ -170,18 +188,20 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/states/fl/commerce/liheap/fl_liheap.py": 1,
     "policyengine_us/variables/gov/states/hi/tax/income/credits/cdcc/hi_cdcc_qualifying_individuals.py": 1,
     "policyengine_us/variables/gov/states/hi/tax/income/subtractions/hi_student_loan_interest_adjustment.py": 1,
-    "policyengine_us/variables/gov/states/ks/tax/income/deductions/ks_itemized_deductions.py": 1,
     "policyengine_us/variables/gov/states/ky/dcbs/liheap/ky_liheap.py": 1,
-    "policyengine_us/variables/gov/states/md/tax/income/capital_gains/md_net_capital_gain.py": 1,
     "policyengine_us/variables/gov/states/mn/dcyf/mfip/income/earned/mn_mfip_dependent_care_deduction.py": 1,
+    "policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py": 1,
     "policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_itemized_deductions.py": 1,
     "policyengine_us/variables/gov/states/mo/dese/ccs/eligibility/mo_ccs_income_eligible.py": 1,
+    "policyengine_us/variables/gov/states/nd/tax/income/subtractions/nd_stillborn_subtraction.py": 1,
+    "policyengine_us/variables/gov/states/nj/tax/income/credits/eitc/nj_childless_eitc_age_eligible.py": 1,
     "policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_medical_expense_exemption.py": 1,
     "policyengine_us/variables/gov/states/ny/tax/income/credits/ny_household_credit_potential.py": 2,
+    "policyengine_us/variables/gov/states/pa/tax/income/forgiveness/pa_tax_forgiveness_eligible.py": 1,
     "policyengine_us/variables/gov/states/sc/tax/income/subtractions/retirement/sc_retirement_deduction_survivors.py": 1,
     "policyengine_us/variables/gov/states/vt/tax/income/credits/cdcc/vt_low_income_cdcc_eligible.py": 1,
-    "policyengine_us/variables/gov/states/wa/dor/property_tax_exemption/senior_disabled/wa_pte_categorical_eligible.py": 1,
     "policyengine_us/variables/gov/territories/pr/tax/income/pr_agi.py": 1,
+    "policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/adult/meets_medicaid_adult_group_child_coverage_requirement.py": 1,
 }
 
 
@@ -846,6 +866,76 @@ def test_candidates_are_not_yet_registered():
     )
 
 
+def test_nd_renters_refund_candidate_can_be_pinned_without_citing_entry():
+    global_id = "us-nd:renters-refund-medicare-part-b"
+    candidate = next((item for item in _candidates() if item["id"] == global_id), None)
+    if candidate is None:
+        return  # registered implementations are checked by the marker tests
+    for path in candidate["pe_us"]["code"]:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), (
+            f"{path}: the initial implementation pin uses cites_entry: false; "
+            "do not cite the id until the registered marker is added."
+        )
+
+
+@pytest.mark.parametrize(
+    "global_id",
+    [
+        "us-hi:ui-taxable-wage-base-2010-rounding",
+        "us-ok:ui-taxable-wage-base-2026",
+    ],
+)
+def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
+    # The initial register pin requires cites_entry: false. The external
+    # verifier reads raw file text, so even an informal candidate comment
+    # containing the ID counts. Registered entries use the marker guards.
+    _, entries = _load()
+    if global_id in entries:
+        return
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    paths = candidate["pe_us"]["code"]
+    assert paths
+    for path in paths:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
+
+
+def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():
+    # The annual benefit overview describes the same reading but does not
+    # hold a deciding line, so it is not in the candidate's pe_us.code list.
+    global_id = "us-ok:ui-taxable-wage-base-2026"
+    _, entries = _load()
+    if global_id in entries:
+        return
+    path = (
+        REPO_ROOT
+        / "policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui.py"
+    )
+    assert global_id not in path.read_text(encoding="utf-8"), path
+
+
+@pytest.mark.parametrize(
+    ("global_id", "path"),
+    [
+        (
+            "us:snap-bbce-income-chart-rounding",
+            "policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py",
+        ),
+        (
+            "us:snap-minimum-allotment-rounding-base",
+            "policyengine_us/variables/gov/usda/snap/snap_min_allotment.py",
+        ),
+    ],
+)
+def test_snap_rounding_candidates_are_not_cited_before_registration(global_id, path):
+    _, entries = _load()
+    if global_id in entries:
+        # The follow-up PR may now mark the deciding line.
+        return
+    # The initial implementation pin must say cites_entry: false. The
+    # rulespec-us verifier reads raw file text, not just formal markers.
+    assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8")
+
+
 def test_candidate_fields():
     problems = []
     for item in _candidates():
@@ -885,6 +975,65 @@ def test_candidate_fields():
                     f"{label}: prs must be PolicyEngine/policyengine-us pull request URLs: {pr}"
                 )
     assert not problems, "\n".join(problems)
+
+
+def test_co_amt_duplication_candidate_requires_a_ruling():
+    global_id = "us-co:dr0104amt-line-2-duplication-bar"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["state"] == "open"
+    assert candidate["pe_us"]["follows"] == "unknown"
+
+
+def test_hsa_limit_indexing_candidate_records_the_march_ruling():
+    global_id = "us:hsa-limit-indexing-windows"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["state"] == "ruled"
+    assert candidate["pe_us"]["follows"] == "statute"
+    # The first register pin uses cites_entry: false and checks the file text.
+    implementation = REPO_ROOT / "policyengine_us/parameters/uprating_extensions.py"
+    assert global_id not in implementation.read_text(encoding="utf-8")
+
+
+def test_co_amt_capture_preserves_the_instruction_and_page_context():
+    capture = (FOLDER / "sources/us-co/dr0104amt-instructions-2025-p1.txt").read_text(
+        encoding="utf-8"
+    )
+    assert capture.startswith(
+        "Source: https://tax.colorado.gov/sites/tax/files/documents/"
+        "DR0104AMT_2025.pdf#page=1\n"
+    )
+    text = " ".join(capture.split())
+    assert "Instructions for Alternative Minimum Tax" in text
+    assert re.search(
+        r"\bdo not enter\b[^.]*\bline 2 or line 4\b[^.]*\bduplicates\b"
+        r"[^.]*\bfederal alternative minimum taxable income\.",
+        text,
+    )
+    assert text.endswith("the DR 0104AMT.")
+
+
+def test_hi_ui_2010_capture_preserves_the_pre_amendment_wage_base():
+    capture = (
+        FOLDER / "sources/us-hi/dlir-ui-hb2169-2010-testimony-p5-excerpt.txt"
+    ).read_text(encoding="utf-8")
+    assert capture.startswith(
+        "Source: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/"
+        "HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=2\n"
+    )
+    text = " ".join(capture.split())
+    assert "DEPARTMENT OF LABOR AND INDUSTRIAL RELATIONS" in text
+    assert (
+        "Effective 1/1/2010, the taxable wage base is $38,800 "
+        "based on a lower than adequate reserve fund level." in text
+    )
 
 
 def _year_problems(years) -> list[str]:
@@ -965,6 +1114,243 @@ def test_candidates_are_public():
         CANDIDATES.read_text(encoding="utf-8"), "candidates.yaml"
     )
     assert not problems, "\n".join(problems)
+
+
+BOT_MANAGER_MARKERS = (
+    b"__uzdbm",
+    b"perfdrive",
+    b"radware",
+    b"shieldsquare",
+    b"stormcaster",
+    b"__cf_chl",
+    b"_cf_chl_opt",
+    b"cf_clearance",
+    b"incap_ses",
+    b"visid_incap",
+    b"datadome",
+    b"px-captcha",
+)
+# A UUID, dollar and IPv4 occupy 44 to 52 bytes, or 59 to 70 base64
+# characters before padding. Hex digits, "-", "$" and "." encode only to
+# letters and digits, so "+" and "/" end a token like any other byte. Match
+# whole tokens so longer data URIs stay out.
+CAPTURE_BASE64_RE = re.compile(
+    rb"(?<![A-Za-z0-9])[A-Za-z0-9]{59,70}={0,2}(?![A-Za-z0-9=])"
+)
+CAPTURE_VISITOR_RE = re.compile(
+    rb"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+    rb"\$([0-9]{1,3}(?:\.[0-9]{1,3}){3})",
+    re.IGNORECASE,
+)
+
+
+def _contains_visitor_token(text: bytes) -> bool:
+    for match in CAPTURE_BASE64_RE.finditer(text):
+        token = match.group()
+        try:
+            decoded = base64.b64decode(token + b"=" * (-len(token) % 4), validate=True)
+        except binascii.Error:
+            continue
+        visitor = CAPTURE_VISITOR_RE.fullmatch(decoded)
+        if visitor is None:
+            continue
+        try:
+            IPv4Address(visitor[1].decode("ascii"))
+        except ValueError:
+            continue
+        return True
+    return False
+
+
+def _source_capture_problems(raw: bytes, name: str) -> list[str]:
+    """Report match kinds without exposing captured tokens or addresses."""
+
+    problems = []
+    lowered = raw.lower()
+    if any(marker in lowered for marker in BOT_MANAGER_MARKERS):
+        problems.append(f"{name} contains a bot-manager marker")
+    # Decode percent escapes once, so an escaped "/" or "=" beside a token
+    # ends it as the plain character would.
+    texts = (raw, unquote_to_bytes(raw)) if b"%" in raw else (raw,)
+    if any(_contains_visitor_token(text) for text in texts):
+        problems.append(f"{name} contains a base64 UUID-dollar-IPv4 token")
+    return problems
+
+
+def test_source_captures_are_public():
+    problems = []
+    for path in sorted(SOURCES.rglob("*")):
+        if path.is_file():
+            problems.extend(
+                _source_capture_problems(path.read_bytes(), _relative(path))
+            )
+    if problems:
+        pytest.fail("\n".join(problems), pytrace=False)
+
+
+@pytest.mark.parametrize("marker", BOT_MANAGER_MARKERS)
+@pytest.mark.parametrize("uppercase", [False, True])
+def test_source_capture_bot_manager_markers(marker, uppercase):
+    raw = b"<script>" + (marker.upper() if uppercase else marker) + b"</script>"
+    assert _source_capture_problems(raw, "capture.html") == [
+        "capture.html contains a bot-manager marker"
+    ]
+
+
+@pytest.mark.parametrize("uppercase", [False, True])
+def test_source_capture_cloudflare_challenge_options(uppercase):
+    raw = b"window._cf_chl_opt = {};"
+    if uppercase:
+        raw = raw.upper()
+    assert _source_capture_problems(raw, "capture.html") == [
+        "capture.html contains a bot-manager marker"
+    ]
+
+
+# RFC 5737 reserves this address block for documentation.
+CAPTURE_EXAMPLE = b"00000000-0000-4000-8000-000000000001$203.0.113.42"
+# Page text that can surround a token, from quotes and scripts to query
+# strings, URL paths, JSON-escaped and percent-encoded URLs and either end of
+# a line.
+CAPTURE_CONTEXTS = {
+    "quoted": lambda token: b'"' + token + b'"',
+    "script": lambda token: b'<script>const value = "' + token + b'";</script>',
+    "url-path": lambda token: b"/a/" + token + b"/b",
+    "url-path-end": lambda token: b"/a/" + token,
+    "query-string": lambda token: b"/p?t=" + token + b"&x=1",
+    "after-plus": lambda token: b"+" + token,
+    "before-plus": lambda token: token + b"+",
+    "escaped-slash": lambda token: b'"\\/' + token + b'"',
+    "json-escaped-url": lambda token: (
+        b'"https:\\/\\/example.gov\\/a\\/' + token + b'\\/b"'
+    ),
+    # quote() escapes "/", ":", "?", "=" and "&", so "%2F" or "%3D" sits
+    # beside the token and any padding becomes "%3D".
+    "percent-encoded-url": lambda token: quote(
+        b"https://example.gov/a/" + token + b"/b", safe=""
+    ).encode("ascii"),
+    "percent-encoded-query": lambda token: quote(
+        b"https://example.gov/p?t=" + token + b"&x=1", safe=""
+    ).encode("ascii"),
+    "line-start": lambda token: b"first line\n" + token + b" rest\nlast line",
+    "line-end": lambda token: b"first line\nstart " + token + b"\nlast line",
+}
+
+
+def _capture_token(address: bytes, padded: bool) -> bytes:
+    encoded = base64.b64encode(CAPTURE_EXAMPLE.rsplit(b"$", 1)[0] + b"$" + address)
+    return encoded if padded else encoded.rstrip(b"=")
+
+
+def test_source_capture_radware_token():
+    encoded = base64.b64encode(CAPTURE_EXAMPLE)
+    raw = b'<script>window.__uzdbm_2 = "' + encoded + b'";</script>'
+    assert _source_capture_problems(raw, "capture.html") == [
+        "capture.html contains a bot-manager marker",
+        "capture.html contains a base64 UUID-dollar-IPv4 token",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("address", "unpadded_length", "padded_length"),
+    [
+        # IANA reserves the boundary addresses for special purposes:
+        # https://www.iana.org/assignments/iana-ipv4-special-registry/
+        # 36 + 1 + 7 = 44 bytes; 4 * ceil(44 / 3) = 60, minus one "=" = 59.
+        pytest.param(b"0.0.0.0", 59, 60, id="shortest"),
+        # 36 + 1 + 12 = 49 bytes; 4 * ceil(49 / 3) = 68, minus two "=" = 66.
+        pytest.param(b"203.0.113.42", 66, 68, id="documentation"),
+        # 36 + 1 + 15 = 52 bytes; 4 * ceil(52 / 3) = 72, minus two "=" = 70.
+        pytest.param(b"255.255.255.255", 70, 72, id="longest"),
+    ],
+)
+@pytest.mark.parametrize("padded", [False, True], ids=["unpadded", "padded"])
+@pytest.mark.parametrize("context", CAPTURE_CONTEXTS)
+def test_source_capture_encoded_visitor_without_marker(
+    address, unpadded_length, padded_length, padded, context
+):
+    encoded = _capture_token(address, padded)
+    assert len(encoded) == (padded_length if padded else unpadded_length)
+    raw = CAPTURE_CONTEXTS[context](encoded)
+    assert _source_capture_problems(raw, "capture.txt") == [
+        "capture.txt contains a base64 UUID-dollar-IPv4 token"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("address", "start", "stop", "length"),
+    [
+        # The shortest token loses its last character: 59 - 1 = 58, below
+        # the window.
+        pytest.param(b"0.0.0.0", 0, -1, 58, id="shortest-minus-last"),
+        # The longest token loses its first character: 70 - 1 = 69, and
+        # 69 mod 4 = 1 leaves no valid base64 length.
+        pytest.param(b"255.255.255.255", 1, None, 69, id="longest-minus-first"),
+    ],
+)
+@pytest.mark.parametrize("context", CAPTURE_CONTEXTS)
+def test_source_capture_near_miss_passes(address, start, stop, length, context):
+    near_miss = _capture_token(address, padded=False)[start:stop]
+    assert len(near_miss) == length
+    raw = CAPTURE_CONTEXTS[context](near_miss)
+    assert _source_capture_problems(raw, "capture.txt") == []
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"",
+        b'<link href="/styles.css?v=203.0.113.42">',
+        b"IDAPA 16.03.04.100; COMAR 10.09.24.08",
+        b"window.monsido = {token: 'public-site-id'};",
+        b"data:image/svg+xml;base64,"
+        + base64.b64encode(b'<svg><path d="M203.0.113.42"/></svg>'),
+        base64.b64encode(b"203.0.113.42"),
+        base64.b64encode(CAPTURE_EXAMPLE.replace(b"$", b":")),
+        base64.b64encode(CAPTURE_EXAMPLE.replace(b"4000", b"zzzz")),
+        base64.b64encode(CAPTURE_EXAMPLE.replace(b".42", b".256")),
+        base64.b64encode(b"prefix" + CAPTURE_EXAMPLE),
+        base64.b64encode(CAPTURE_EXAMPLE + b"suffix"),
+        base64.b64encode(b"\xff" * 45),
+        b"A" * 61,
+    ],
+    ids=[
+        "empty",
+        "css-version",
+        "citations",
+        "monsido-token",
+        "svg-data-uri",
+        "encoded-address-alone",
+        "wrong-delimiter",
+        "invalid-uuid",
+        "invalid-octet",
+        "decoded-prefix",
+        "decoded-suffix",
+        "non-ascii",
+        "invalid-padding",
+    ],
+)
+def test_source_capture_benign_content(raw):
+    assert _source_capture_problems(raw, "capture.html") == []
+
+
+def test_source_capture_guard_reports_only_path_and_kind(tmp_path, monkeypatch):
+    monkeypatch.setitem(globals(), "REPO_ROOT", tmp_path)
+    monkeypatch.setitem(globals(), "SOURCES", tmp_path / "sources")
+    path = tmp_path / "sources" / "nested" / "capture.bin"
+    path.parent.mkdir(parents=True)
+    encoded = base64.b64encode(CAPTURE_EXAMPLE)
+    path.write_bytes(b'\xff__uzdbm="' + encoded + b'"')
+    with pytest.raises(pytest.fail.Exception) as failure:
+        test_source_captures_are_public()
+    message = str(failure.value)
+    assert message == (
+        "sources/nested/capture.bin contains a bot-manager marker\n"
+        "sources/nested/capture.bin contains a base64 UUID-dollar-IPv4 token"
+    )
+    assert encoded.decode("ascii") not in message
+    assert CAPTURE_EXAMPLE.decode("ascii") not in message
+    assert CAPTURE_EXAMPLE.split(b"$")[1].decode("ascii") not in message
 
 
 @pytest.mark.parametrize(

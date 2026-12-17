@@ -170,7 +170,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 18447.99
+        aca_ptc: 18_447.14
         ctc_value: 3400.0
         eitc: 3769.5
         ma_child_and_family_credit: 880.0
@@ -219,7 +219,7 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
@@ -235,10 +235,10 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 1
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -403,7 +403,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 18447.99
+        aca_ptc: 18_447.14
         ctc_value: 3400.0
         eitc: 3769.5
         ma_child_and_family_credit: 880.0
@@ -452,7 +452,7 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
@@ -468,16 +468,16 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 1
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
         lifeline: 111.0
         ma_eaedc: 0.0
-        ma_liheap: 716.0
+        ma_liheap: 630.0
         ma_tafdc: 13516.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -633,7 +633,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 18447.99
+        aca_ptc: 18_447.14
         ctc_value: 3400.0
         eitc: 3769.5
         ma_child_and_family_credit: 880.0
@@ -682,7 +682,7 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
@@ -698,10 +698,10 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 1
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -866,7 +866,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 18447.99
+        aca_ptc: 18_447.14
         ctc_value: 3400.0
         eitc: 3769.5
         ma_child_and_family_credit: 880.0
@@ -915,7 +915,7 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
@@ -931,10 +931,10 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 1
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
@@ -1100,7 +1100,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 18447.99
+        aca_ptc: 18_447.14
         ctc_value: 3400.0
         eitc: 3769.5
         ma_child_and_family_credit: 880.0
@@ -1149,7 +1149,7 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 2
         ssi: 0.0
         wic: 0.0
@@ -1165,10 +1165,10 @@
         ma_mbta_senior_charlie_card_eligible: false
         ma_mbta_tap_charlie_card_eligible: false
         ma_state_supplement: 0.0
-        medicaid: 10126.03
+        medicaid: 6062.61
         medicaid_category: 1
         ssi: 0.0
-        wic: 723.73
+        wic: 728.91
         wic_category: 4
     spm_units:
       spm_unit:
