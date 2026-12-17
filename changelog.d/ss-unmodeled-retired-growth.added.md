@@ -1,0 +1,1 @@
+With `gov.simulation.project_reported_social_security_retirement` on, reported retirement records outside the projection now grow from a positive data-year amount by the average retired-worker benefit. The data year must be no later than the scoring year and have no survivor, dependent or disability amount. Growth applies even when the record also holds a public amount.
