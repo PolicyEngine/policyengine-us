@@ -21932,7 +21932,7 @@ candidates:
   program: liheap
   years:
     from: 2026
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is the Wisconsin WHEAP heating cost capped at twice a heat proxy equal to 75% of the table's average cost, as
     the manual describes, or at twice the table amount with a floor of 0.75 times it, as the HE+ calculator computes?
@@ -21958,8 +21958,10 @@ candidates:
     code: []
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10434
+    - https://github.com/PolicyEngine/policyengine-us/pull/12628
   state: ruled
-  note: 'Ruled 2026-10-21 by the user: calculator bounds. Code not yet on main: wi_wheap_heating_cost,
+  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; no FFY2027
+    calculator found; US + core hub applied the FFY2026 ruling, 2026-12-17. Code not yet on main: wi_wheap_heating_cost,
     gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
 - id: us-wi:married-couple-credit-self-employment-adjustments
   program: income-tax
