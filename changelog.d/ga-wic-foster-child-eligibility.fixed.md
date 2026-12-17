@@ -1,1 +1,1 @@
-Apply Georgia WIC's separate economic-unit and Medicaid eligibility rules for formally placed foster children.
+Apply Georgia WIC's separate economic-unit and Medicaid eligibility rules for formally placed foster children. In every state, a foster infant no longer makes the caregiver postpartum or breastfeeding for WIC.
