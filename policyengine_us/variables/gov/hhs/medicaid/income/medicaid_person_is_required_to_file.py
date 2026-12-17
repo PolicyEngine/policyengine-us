@@ -10,8 +10,9 @@ class medicaid_person_is_required_to_file(Variable):
     label = "Person is required to file for Medicaid MAGI child/dependent income rules"
     documentation = (
         "Test earned, unearned and gross income against the dependent filing "
-        "thresholds. Exclude qualified Medicaid waiver payments from wages "
-        "both for the earned income limit and when separating unearned income."
+        "thresholds. Only members other than the MAGI filers exclude qualified "
+        "Medicaid waiver payments from earned income and from the earned "
+        "part of gross income."
     )
     definition_period = YEAR
     reference = (
@@ -37,7 +38,8 @@ class medicaid_person_is_required_to_file(Variable):
         # against: W-2 box 1 wages (which leave out elective deferrals) plus
         # earned disability benefits and business and farm income, minus
         # deductible self-employment tax, and not below zero.
-        excluded = person("excluded_medicaid_waiver_payments", period)
+        dependent = ~person("is_aca_filer", period)
+        excluded = dependent * person("excluded_medicaid_waiver_payments", period)
         earned_income = max_(
             person("standard_deduction_worksheet_earned_income_person", period)
             - excluded,

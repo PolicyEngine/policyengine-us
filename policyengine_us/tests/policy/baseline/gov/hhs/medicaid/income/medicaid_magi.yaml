@@ -672,3 +672,174 @@
   output:
     medicaid_magi: 20_000
     aca_magi: 20_000
+
+- name: With computed AGI, an unflagged teen files on gross gains and contributes net gains.
+  # Only the sibling is marked dependent. The teen's 3,000 gain exceeds
+  # 1,350, but only 3,000 - 2,000 + 5,000 enters household MAGI.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+        tax_exempt_interest_income: 5_000
+      sibling: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [parent, teen, sibling]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household: {members: [parent, teen, sibling], state_code: TX}
+  output:
+    medicaid_magi: 46_000
+    aca_magi: 46_000
+    adjusted_gross_income: 41_000
+    medicaid_irs_gross_income: [40_000, 3_000, 0]
+    medicaid_person_is_required_to_file: [true, true, false]
+    medicaid_adjusted_gross_income_person: [40_000, 1_000, 0]
+    medicaid_magi_person: [40_000, 6_000, 0]
+
+- name: With supplied AGI, an unflagged teen files on gross gains and contributes net gains.
+  # Only the sibling is marked dependent. The teen's 3,000 gain exceeds
+  # 1,350, but only 3,000 - 2,000 + 5,000 enters household MAGI.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+        tax_exempt_interest_income: 5_000
+      sibling: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [parent, teen, sibling]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 40_000
+    households:
+      household: {members: [parent, teen, sibling], state_code: TX}
+  output:
+    medicaid_magi: 46_000
+    aca_magi: 46_000
+    adjusted_gross_income: 40_000
+    medicaid_irs_gross_income: [40_000, 3_000, 0]
+    medicaid_person_is_required_to_file: [true, true, false]
+    medicaid_adjusted_gross_income_person: [40_000, 1_000, 0]
+    medicaid_magi_person: [40_000, 6_000, 0]
+
+- name: Inferred joint filers net Social Security repayments on their return.
+  # Both spouses count. Their joint addition is max(0, 5,000 - 6,000).
+  period: 2025
+  input:
+    people:
+      older_spouse:
+        age: 17
+        claimable_as_dependent_on_another_return: true
+        employment_income: 10_000
+        social_security: 5_000
+      younger_spouse:
+        age: 16
+        employment_income: 10_000
+        social_security: -6_000
+      child: {age: 1}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, child]
+        filing_status: JOINT
+    households:
+      household: {members: [older_spouse, younger_spouse, child], state_code: TX}
+  output:
+    medicaid_magi: 20_000
+    aca_magi: 20_000
+    is_aca_filer: [true, true, false]
+
+- name: An inferred single filer's supplied Social Security addition counts once.
+  # Provisional income is 10,000 + 12,000 / 2. All 12,000 is exempt.
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 10_000
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 10_000
+        filer_tax_exempt_social_security: 12_000
+    households:
+      household: {members: [minor], state_code: TX}
+  output:
+    medicaid_magi: 22_000
+    aca_magi: 22_000
+
+- name: A dependent who must file contributes their supplied person MAGI.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+        medicaid_person_is_required_to_file: true
+        medicaid_magi_person: 40_000
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+        medicaid_person_is_required_to_file: true
+        medicaid_magi_person: 16_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+        adjusted_gross_income: 40_000
+    households:
+      household: {members: [parent, teen], state_code: TX}
+  output:
+    medicaid_magi: 56_000
+    aca_magi: 56_000
+    medicaid_household_income: [56_000, 56_000]
+
+- name: In 2025 a dependent's $4,000 of wages and interest trigger filing above $4,450.
+  # Only gross income can trigger filing here. Equality leaves the child
+  # out. One more dollar brings in the child's entire $4,451.
+  period: 2025
+  input:
+    people:
+      parent1: {age: 40, employment_income: 40_000}
+      teen1: {age: 17, employment_income: 4_000, taxable_interest_income: 450}
+      parent2: {age: 40, employment_income: 40_000}
+      teen2: {age: 17, employment_income: 4_000, taxable_interest_income: 451}
+    tax_units:
+      at: {members: [parent1, teen1]}
+      above: {members: [parent2, teen2]}
+    households:
+      at: {members: [parent1, teen1], state_code: TX}
+      above: {members: [parent2, teen2], state_code: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, false, true, true]
+    medicaid_magi: [40_000, 44_451]
+    aca_magi: [40_000, 44_451]
+
+- name: In 2026 a dependent's $4,000 of wages and interest trigger filing above $4,450.
+  # Only gross income can trigger filing here. Equality leaves the child
+  # out. One more dollar brings in the child's entire $4,451.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 40, employment_income: 40_000}
+      teen1: {age: 17, employment_income: 4_000, taxable_interest_income: 450}
+      parent2: {age: 40, employment_income: 40_000}
+      teen2: {age: 17, employment_income: 4_000, taxable_interest_income: 451}
+    tax_units:
+      at: {members: [parent1, teen1]}
+      above: {members: [parent2, teen2]}
+    households:
+      at: {members: [parent1, teen1], state_code: TX}
+      above: {members: [parent2, teen2], state_code: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, false, true, true]
+    medicaid_magi: [40_000, 44_451]
+    aca_magi: [40_000, 44_451]

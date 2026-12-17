@@ -33,7 +33,8 @@ eligibility and a civilian qualifying survivor in both test years.
    Michigan is an intended exception: a dependent's pension can lower the
    household's Family Independence Program grant, which counts in household
    resources, and so raise the claimant's refundable credit. In Oregon a
-   lower premium tax credit can increase the federal tax subtraction.
+   required dependent's income can change the premium tax credit and
+   move the federal tax subtraction in the opposite direction.
    Apart from that subtraction and STATES_COUNTING_DEPENDENT_INCOME,
    state AGI and taxable income stay fixed. (State income tax itself may still rise: credits
    keyed to household income, such as Oklahoma's sales tax relief credit,
@@ -432,9 +433,21 @@ def test_dependents_retirement_income_never_reduces_state_income_tax(year):
         )
 
     subtraction = oregon_change("or_federal_tax_liability_subtraction")
-    intended_exception[oregon] &= (subtraction > TOLERANCE) & (
-        oregon_change("assigned_aca_ptc") < -TOLERANCE
+    credit = oregon_change("assigned_aca_ptc")
+    required = with_income.populations["tax_unit"].any(
+        with_income.calculate("is_tax_unit_dependent", year)
+        & with_income.calculate("medicaid_person_is_required_to_file", year)
+    )[oregon]
+    # The floor and cap can reduce the effect of the credit on the subtraction.
+    material = np.abs(subtraction) > TOLERANCE
+    explained = (
+        required
+        & (np.abs(credit) > TOLERANCE)
+        & (np.sign(subtraction) == -np.sign(credit))
+        & (np.abs(subtraction) <= np.abs(credit) + TOLERANCE)
     )
+    assert not (material & ~explained).any(), np.flatnonzero(material & ~explained)
+    intended_exception[oregon] &= subtraction > TOLERANCE
     unexpectedly_lowered = lowered & ~intended_exception
     assert not unexpectedly_lowered.any(), sorted(set(states[unexpectedly_lowered]))
 
@@ -447,7 +460,8 @@ def test_dependents_retirement_income_never_reduces_state_income_tax(year):
             atol=TOLERANCE,
             err_msg=f"Oregon {variable} changed beyond the federal tax subtraction",
         )
-    changed &= ~(counts_dependents | oregon)
+    changed[oregon] &= ~material
+    changed &= ~counts_dependents
     assert not changed.any(), sorted(set(states[changed]))
 
     # Michigan's intended exception concerns refundable credits only; a

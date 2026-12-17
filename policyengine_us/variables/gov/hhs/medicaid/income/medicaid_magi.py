@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi_person import (
+    magi_additions,
+)
 
 
 def magi_household_income(tax_unit, period, parameters, family=None):
@@ -18,27 +21,23 @@ def magi_household_income(tax_unit, period, parameters, family=None):
             extra * person("adjusted_gross_income_person", period)
         )
 
+    # Inferred filers missing from AGI count even below the filing threshold.
+    missing = filer & ~on_return
+    if missing.any():
+        total = total + tax_unit.sum(
+            missing * person("medicaid_adjusted_gross_income_person", period)
+        )
+    total = total + tax_unit.sum(filer * magi_additions(person, period, parameters))
+
     dependents = ~filer
     if family is not None:
         dependents &= family
-    included = filer
     if dependents.any():
-        included = filer | (
-            dependents & person("medicaid_person_is_required_to_file", period)
-        )
-    # Inferred filers missing from AGI count even below the filing threshold.
-    own_return = included & ~(filer & on_return)
-    if own_return.any():
-        total = total + tax_unit.sum(
-            own_return * person("medicaid_adjusted_gross_income_person", period)
-        )
-    # Add each person's own adjustments and each return-level amount once.
-    for name in parameters(period).gov.hhs.medicaid.income.modification:
-        variable = tax_unit.entity.get_variable(name, check_existence=True)
-        if variable.entity.is_person:
-            total = total + tax_unit.sum(included * person(name, period))
-        else:
-            total = total + tax_unit(name, period)
+        required = dependents & person("medicaid_person_is_required_to_file", period)
+        if required.any():
+            total = total + tax_unit.sum(
+                required * person("medicaid_magi_person", period)
+            )
     return max_(0, total)
 
 
@@ -48,10 +47,10 @@ class medicaid_magi(Variable):
     label = "Medicaid/CHIP/ACA-related Modified AGI"
     unit = USD
     documentation = (
-        "The filers' modified AGI, including inferred filers, plus the modified "
-        "AGI of each other tax unit member required to file. Each person's "
-        "income counts once even with incomplete tax unit roles. The total "
-        "is floored at zero. "
+        "The filers' AGI and additions, including inferred filers, plus "
+        "each required dependent's signed medicaid_magi_person. A supplied "
+        "return AGI or untaxed Social Security addition counts once. Only "
+        "the combined total is floored at zero. "
         "Medicaid determines each applicant's household separately in "
         "medicaid_household_income under 42 CFR 435.603(d)."
     )

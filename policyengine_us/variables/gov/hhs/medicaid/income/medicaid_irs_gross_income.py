@@ -7,15 +7,31 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 )
 
 
+def with_magi_roles(person, period):
+    """Use the MAGI filers for IRS amounts defined only for dependents."""
+    filer = person("is_aca_filer", period)
+    if np.array_equal(~filer, person("is_tax_unit_dependent", period)):
+        return person
+    # Keep the original IRS roles for reconciling computed return AGI.
+    # Pin the filers selected from the original dependency hints.
+    return get_override_branch(
+        person.simulation,
+        "medicaid_magi_roles",
+        period,
+        {"is_tax_unit_dependent": ~filer, "is_aca_filer": filer},
+    ).populations["person"]
+
+
 class medicaid_irs_gross_income(Variable):
     value_type = float
     entity = Person
     label = "Gross income used for Medicaid MAGI filing-threshold checks"
     documentation = (
         "Gross income for the filing test under 42 CFR 435.603(d)(2). "
-        "Wages exclude qualified Medicaid waiver payments and include taxable "
-        "dependent care benefits. A dependent counts gains before losses and the Social Security "
-        "taxable on their own return. Filers use the amounts in their AGI."
+        "Filers, including inferred filers, keep their gross income sources. "
+        "Other members exclude qualified Medicaid waiver payments, include "
+        "taxable care benefits, count gains before losses and include the "
+        "Social Security taxable on their own return."
     )
     unit = USD
     definition_period = YEAR
@@ -27,16 +43,20 @@ class medicaid_irs_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
-        dependent = person("is_tax_unit_dependent", period)
+        dependent = ~person("is_aca_filer", period)
         total = 0
         for source in parameters(period).gov.irs.gross_income.sources:
             amount = add(person, period, [source])
             if source == "irs_employment_income":
-                amount = amount - person("excluded_medicaid_waiver_payments", period)
+                amount = amount - dependent * person(
+                    "excluded_medicaid_waiver_payments", period
+                )
             elif source == "capital_gains":
                 amount = where(dependent, gross_capital_gains(person, period), amount)
             elif source == "taxable_social_security":
-                _, taxable = dependent_magi_adjustments(person, period, parameters)
+                _, taxable = dependent_magi_adjustments(
+                    with_magi_roles(person, period), period, parameters
+                )
                 amount = where(dependent, taxable, amount)
             total += max_(0, amount)
         return total

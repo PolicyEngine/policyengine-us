@@ -96,3 +96,15 @@
   output:
     medicaid_irs_gross_income: [41_000, 3_000]
     medicaid_person_is_required_to_file: [true, true]
+
+- name: A single filer's gross income and person AGI retain qualified waiver pay.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    employment_income: 40_000
+    qualified_medicaid_waiver_payments: 10_000
+  output:
+    medicaid_irs_gross_income: 40_000
+    medicaid_adjusted_gross_income_person: 40_000
+    medicaid_person_is_required_to_file: true

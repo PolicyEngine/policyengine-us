@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    with_magi_roles,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_tax_exempt_social_security import (
     dependent_magi_adjustments,
 )
@@ -10,9 +13,9 @@ class medicaid_adjusted_gross_income_person(Variable):
     label = "Federal adjusted gross income for Medicaid MAGI household rules"
     unit = USD
     documentation = (
-        "Each filer's gross income less their share of above-the-line "
-        "deductions, plus any taxable basic income. The head's and spouse's "
-        "amounts sum to the return's AGI. A dependent uses their own AGI, "
+        "Each MAGI filer, including an inferred filer, counts gross income "
+        "less their share of above-the-line deductions, plus taxable basic "
+        "income. Every other member uses their own return's AGI, "
         "including taxable Social Security and basic income and allowing "
         "their own losses and deductions. Taxable care benefits enter income "
         "and qualified Medicaid waiver pay stays out before figuring taxable "
@@ -32,11 +35,12 @@ class medicaid_adjusted_gross_income_person(Variable):
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
             agi += person("basic_income_person", period)
 
-        adjustment, taxable = dependent_magi_adjustments(person, period, parameters)
+        own = with_magi_roles(person, period)
+        adjustment, taxable = dependent_magi_adjustments(own, period, parameters)
         # Replace the taxable share already in the dependent's AGI.
         dependent_agi = (
-            person("dependent_adjusted_gross_income", period)
+            own("dependent_adjusted_gross_income", period)
             + adjustment
-            + (taxable - person("dependent_taxable_social_security", period))
+            + (taxable - own("dependent_taxable_social_security", period))
         )
-        return where(person("is_tax_unit_dependent", period), dependent_agi, agi)
+        return where(person("is_aca_filer", period), agi, dependent_agi)
