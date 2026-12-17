@@ -188,9 +188,9 @@
   # the derivation chain, not just provided inputs.
   #   aca_magi_fraction derives to 1.91 (30k MAGI over the 2025 single FPG).
   #   is_aca_ptc_eligible derives to true -> ma_connector_care_member_eligible true.
-  #   aca_ptc derives to 6_150.14 (required contribution against the 8_000 benchmark).
+  #   aca_ptc derives to 6_149 (required contribution against the 8_000 benchmark).
   #   band 2B (1.91 in [1.5001, 2.0001)) -> per_person 53. contribution = 12*53 = 636.
-  #   subsidy = 8_000 - 6_150.14 - 636 = 1_213.86.
+  #   subsidy = 8_000 - 6_149 - 636 = 1_215.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -211,9 +211,9 @@
     aca_magi_fraction: 1.91
     is_aca_ptc_eligible: true
     ma_connector_care_member_eligible: true
-    aca_ptc: 6_150.14
+    aca_ptc: 6_149
     ma_connector_care_eligible: true
-    ma_connector_care: 1_213.86
+    ma_connector_care: 1_215
 
 - name: Scenario 7, non-Massachusetts household receives no wrap.
   # Identical income profile to Scenario 1 but state_code CA -> defined_for gates
@@ -296,12 +296,13 @@
   #   aca_magi = 40_000 (wage-only MFJ, AGI == employment_income).
   #   aca_magi_fraction = floor(100 * 40_000 / 21_150) / 100 = floor(189.12) / 100 = 1.89.
   #   applicable figure (2026 bracket [1.50, 2.00): initial 0.0419, final 0.066):
-  #     position = (1.89 - 1.50) / 0.50 = 0.78 -> 0.0419 + 0.78 * 0.0241 = 0.060698.
-  #   aca_ptc = 12_000 - 40_000 * 0.060698 = 12_000 - 2_427.92 = 9_572.08.
+  #     position = (1.89 - 1.50) / 0.50 = 0.78 -> 0.0419 + 0.78 * 0.0241 = 0.060698,
+  #     rounded to 0.0607 (26 CFR 1.36B-3(g)(1)).
+  #   aca_ptc = 12_000 - 40_000 * 0.0607 = 12_000 - 2_428 = 9_572.
   #   is_aca_ptc_eligible derives true for both spouses (in-band, not MFS, pays ACA premium)
   #     -> ma_connector_care_member_eligible true for each -> n_members = 2.
   #   band 2B (1.89 in [1.5001, 2.0001)) -> per_person 53. contribution = 12 * 53 * 2 = 1_272.
-  #   subsidy = max(0, 12_000 - 9_572.08 - 1_272) = 1_155.92 (positive residual, no floor).
+  #   subsidy = max(0, 12_000 - 9_572 - 1_272) = 1_156 (positive residual, no floor).
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -329,6 +330,6 @@
         is_aca_ptc_eligible: true
         ma_connector_care_member_eligible: true
     aca_magi_fraction: 1.89
-    aca_ptc: 9_572.08
+    aca_ptc: 9_572
     ma_connector_care_eligible: true
-    ma_connector_care: 1_155.92
+    ma_connector_care: 1_156

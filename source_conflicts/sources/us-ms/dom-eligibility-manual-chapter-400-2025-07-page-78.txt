@@ -1,0 +1,45 @@
+Source: https://www.medicaid.ms.gov/sites/dom/files/Eligibility%20Manual/Chapter%20400%20ABD%20and%20MAGI%20Eligibility%20Criteria%20and%20Budgeting.%20Revised%20July%202025.pdf#page=78
+Extracted: pdftotext -f 78 -l 78 -layout from the PDF downloaded on 2026-12-11. Page 78 of 96 in full, within section 400.19, CHIP - COE-099.
+
+MISSISSIPPI DIVISION OF MEDICAID
+                       Eligibility Policy and Procedures Manual
+CHAPTER 400 – ABD and MAGI Eligibility Criteria and Budgeting
+
+                                                                             Page |78
+
+   •   Prior to 12/01/2016, the CHIP start date was based on the date the case was
+       authorized by a supervisor. If a CHIP case was authorized by the 3 rd day of the
+       current month, eligibility could be established effective with the current month.
+   •   CHIP policy regarding pregnancy retains the following provisions:
+
+          o   The needs of an unborn are not counted in the CHIP household size for
+              any child qualifying for CHIP. This is a Medicaid provision only.
+          o   There is no deemed automatic coverage for an infant born to a CHIP-
+              eligible mother. An application for the newborn is needed.
+
+       However, since the income liberalization exists for pregnant minors that allow all
+       income of the pregnant minor to be disregarded, all pregnant minors are
+       Medicaid eligible as outlined in 400.17, Pregnant Women (COE-088).
+
+              An otherwise CHIP-eligible minor who is pregnant at the time of
+              application must be coded in MEDS as pregnant and MEDS will approve
+              the pregnant minor in Medicaid COE-088 for the expected duration of her
+              pregnancy and post-partum period.
+          o   A CHIP minor who is reported as pregnant by the CCO, self-reported or
+              otherwise discovered by the Regional Office must be handled as outlined
+              in Chapter 101 in 101.19.01, Transitioning the Pregnant CHIP Child to
+              Medicaid COE-088. NOTE: If the pregnancy is discovered in the month of
+              the expected birth or after, do not transition the CHIP child to Medicaid.
+              CHIP will cover the birth of the child in such an instance. There is no
+              deemed automatic coverage for the infant born to a CHIP eligible mother.
+              An application for the newborn is needed.
+
+400.20 FAMILY PLANNING WAIVER – COE-029
+Family planning services are provided under an 1115 waiver operated by the Division
+of Medicaid for women and men, ages 13 – 44, whose household income is below the
+MAGI-equivalent limit of 194% FPL. Exclusions to waiver coverage include the following:
+
+   •   Waiver participants may not be otherwise eligible for Medicaid, CHIP, Medicare
+       or other health insurance that includes coverage of family planning services.
+
+Effective Month: December 2017

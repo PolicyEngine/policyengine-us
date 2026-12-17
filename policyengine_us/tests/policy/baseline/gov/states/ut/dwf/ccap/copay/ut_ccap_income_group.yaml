@@ -435,3 +435,28 @@
         state_code: UT
   output:
     ut_ccap_income_group: 16
+
+- name: October 2026 size-ten group 16 begins one cent above the group 15 limit.
+  # Table 4, p. 7: $11,935 is in group 15 and $11,935 + $0.01 is in group 16.
+  period: 2026-10
+  input:
+    axes:
+      - - name: ut_ccap_countable_income
+          count: 2
+          min: 11_935
+          max: 11_935.01
+    people:
+      parent:
+        age: {2026: 30}
+      child:
+        age: {2026: 3}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_size: {2026: 10}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_income_group: [15, 16]

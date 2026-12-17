@@ -1,0 +1,16 @@
+description: The Wisconsin Form 1 standard deduction table gives a zero deduction for all statuses at or above this income.
+values:
+  2024-01-01: 151_344
+  2025-01-01: 155_169
+  2026-01-01: 159_690
+metadata:
+  unit: currency-USD
+  period: year
+  label: Wisconsin standard deduction zero table band start
+  reference:
+    - title: 2024 Form 1 Instructions, Wisconsin Income Tax
+      href: https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf#page=37
+    - title: 2025 Form 1 Instructions, Wisconsin Income Tax
+      href: https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf#page=37
+    - title: 2026 Form 1 Instructions, Wisconsin Income Tax
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf#page=37

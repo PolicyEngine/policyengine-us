@@ -1,0 +1,13 @@
+- name: Eligible full-benefit claimant
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, weeks_unemployed: 10}
+  output: {dc_ui_monetarily_eligible: true, dc_ui_weekly_benefit_amount: 200, dc_ui: 1_800}
+- name: Eligible partial claimant
+  # 10 claimed - 1 waiting = 9; 9 * $184 = $1,656.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, dc_ui_gross_weekly_earnings: 100, weeks_unemployed: 10}
+  output: {dc_ui_weekly_payable: 184, dc_ui: 1_656}
+- name: Ineligible claimant
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 1_299, dc_ui_base_period_wages: 1_950, dc_ui_quarters_with_wages: 2, weeks_unemployed: 10}
+  output: {dc_ui_monetarily_eligible: false, dc_ui: 0}
