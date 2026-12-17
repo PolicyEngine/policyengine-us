@@ -70,7 +70,7 @@
   output:
     il_cta_free_ride_eligible: false
 
-- name: Seven-year-old is no longer eligible for a child free ride
+- name: Case 7, seven-year-old is not eligible for a child free ride.
   period: 2026
   input:
     age: 7
