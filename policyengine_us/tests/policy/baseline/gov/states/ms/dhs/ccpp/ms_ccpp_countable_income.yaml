@@ -223,11 +223,20 @@
   input:
     people:
       person1:
-        age: 44
-        employment_income: 24_000
-        military_retirement_pay: 18_000
+        age:
+          2025: 44
+        employment_income:
+          2025: 24_000
+        military_retirement_pay:
+          2025: 18_000
       person2:
-        age: 4
+        age:
+          2025: 4
+        is_tax_unit_dependent:
+          2025: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
     spm_units:
       spm_unit:
         members: [person1, person2]
