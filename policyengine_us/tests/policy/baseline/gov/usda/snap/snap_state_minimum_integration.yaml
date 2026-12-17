@@ -1,0 +1,176 @@
+# Families of three in December 2026 (FY2027: $808 maximum allotment and $217
+# standard deduction for three people in the contiguous US). Broad-based
+# categorical eligibility waives the net income test, so a family can be
+# eligible with a federal benefit of $0. Neither DC nor New Jersey tops up a
+# $0 federal benefit. N.J.S.A. 44:10-111 covers a federal benefit of at least
+# $1. D.C. Code 4-261.04(a) covers households participating in SNAP, which we
+# read to exclude a household of three or more that 7 CFR 273.10(e)(2)(iii)
+# denies or suspends for having no benefit.
+# Wages are set as both employment_income and employment_income_before_lsr.
+# The YAML runner doesn't copy one to the other, and TANF reads the second;
+# without it, TANF sees no earnings and pays its maximum.
+# https://pub.njleg.state.nj.us/Bills/2022/PL23/13_.HTM
+# https://code.dccouncil.gov/us/dc/council/code/sections/4-261.04
+# https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-10.pdf#page=8
+- name: New Jersey family with no federal benefit gets no state minimum
+  period: 2026-12
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 48_000
+        employment_income_before_lsr:
+          2026: 48_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child_one:
+        age:
+          2026: 8
+      child_two:
+        age:
+          2026: 5
+    spm_units:
+      unit:
+        members: [parent, child_one, child_two]
+        housing_cost:
+          2026: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child_one, child_two]
+    households:
+      household:
+        members: [parent, child_one, child_two]
+        state_code:
+          2026: NJ
+  output:
+    # $4,000 - 20% x $4,000 - $217 = $2,983 net. 30% is $894.90, rounded up
+    # to $895, more than the $808 maximum, so the federal benefit is $0.
+    meets_snap_categorical_eligibility: true
+    snap_net_income: 2_983
+    snap_expected_contribution: 895
+    snap_allotment_before_eligibility: 0
+    snap: 0
+
+- name: New Jersey raises a $49 federal benefit to $95
+  period: 2026-12
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 41_160
+        employment_income_before_lsr:
+          2026: 41_160
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child_one:
+        age:
+          2026: 8
+      child_two:
+        age:
+          2026: 5
+    spm_units:
+      unit:
+        members: [parent, child_one, child_two]
+        housing_cost:
+          2026: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child_one, child_two]
+    households:
+      household:
+        members: [parent, child_one, child_two]
+        state_code:
+          2026: NJ
+  output:
+    # $3,430 - $686 - $217 = $2,527 net; 30% is $758.10, rounded up to $759.
+    # $808 - $759 = $49 federal, which New Jersey raises to $95.
+    meets_snap_categorical_eligibility: true
+    snap_net_income: 2_527
+    snap_expected_contribution: 759
+    snap_allotment_before_eligibility: 95
+    snap: 95
+
+- name: DC family with no federal benefit gets no District minimum
+  period: 2026-12
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 48_000
+        employment_income_before_lsr:
+          2026: 48_000
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child_one:
+        age:
+          2026: 8
+      child_two:
+        age:
+          2026: 5
+    spm_units:
+      unit:
+        members: [parent, child_one, child_two]
+        housing_cost:
+          2026: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child_one, child_two]
+    households:
+      household:
+        members: [parent, child_one, child_two]
+        state_code:
+          2026: DC
+  output:
+    # Same $0 federal benefit as the New Jersey family above.
+    meets_snap_categorical_eligibility: true
+    snap_net_income: 2_983
+    snap_expected_contribution: 895
+    snap_allotment_before_eligibility: 0
+    snap: 0
+
+- name: DC raises an $11 federal benefit to $30
+  period: 2026-12
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 43_080
+        employment_income_before_lsr:
+          2026: 43_080
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      child_one:
+        age:
+          2026: 8
+      child_two:
+        age:
+          2026: 5
+    spm_units:
+      unit:
+        members: [parent, child_one, child_two]
+        housing_cost:
+          2026: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child_one, child_two]
+    households:
+      household:
+        members: [parent, child_one, child_two]
+        state_code:
+          2026: DC
+  output:
+    # $3,590 - $718 - $217 = $2,655 net; 30% is $796.50, rounded up to $797.
+    # $808 - $797 = $11 federal, which DC raises to $30.
+    meets_snap_categorical_eligibility: true
+    snap_net_income: 2_655
+    snap_expected_contribution: 797
+    snap_allotment_before_eligibility: 30
+    snap: 30

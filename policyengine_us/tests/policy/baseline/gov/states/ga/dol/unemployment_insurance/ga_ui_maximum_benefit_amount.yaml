@@ -1,0 +1,51 @@
+# O.C.G.A. § 34-8-193(d)(1).
+
+# At $100 WBA and 14 weeks, min($1,400, $6,000 / 4) = $1,400.
+- name: Statewide duration limits the maximum amount
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_base_period_wages: 6_000
+  output:
+    ga_ui_maximum_benefit_amount: 1_400
+
+# min($1,400, $4,999 / 4) = $1,249.75, nearest $100 multiple is $1,200.
+- name: Wage cap below the rounding midpoint
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_base_period_wages: 4_999
+  output:
+    ga_ui_maximum_benefit_amount: 1_200
+
+# min($1,400, $5,001 / 4) = $1,250.25, nearest $100 multiple is $1,300.
+- name: Wage cap above the rounding midpoint
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_base_period_wages: 5_001
+  output:
+    ga_ui_maximum_benefit_amount: 1_300
+
+# $1,134 / 4 = $283.50, nearest $55 multiple is 5 * $55 = $275.
+- name: Statutory wage cap yields five weeks at minimum qualifying wages
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 600
+    ga_ui_second_high_quarter_wages: 534
+    ga_ui_base_period_wages: 1_134
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_maximum_benefit_amount: 275
+
+# With zero qualifying wages, WBA = $0 and there is no benefit balance.
+- name: No monetary entitlement
+  period: 2026
+  input:
+    state_code: GA
+  output:
+    ga_ui_maximum_benefit_amount: 0

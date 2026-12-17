@@ -1,0 +1,17 @@
+description: Colorado provides at least this heat or fuel expenses grant cap to eligible claimants under the Property Tax/Rent/Heat Rebate program.
+values:
+  2023-01-01: 92
+  2024-01-01: 95
+  # The Department of Revenue has not published the 2025 flat amount. This is
+  # the 2024 amount adjusted for inflation under (5)(a), using the factor
+  # implied by the published 2025 income limits.
+  2025-01-01: 97
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado PTC rebate heat flat grant amount
+  reference:
+    - title: "C.R.S. 39-31-101(2.1) and (5)(a), as amended by HB24-1268 #page 3-4"
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=3
+    - title: Colorado Department of Revenue, PTC updates to the Commission on Property Tax, March 7, 2025, 2024 PTC grant and income amounts
+      href: https://leg.colorado.gov/summary_attachments/67/download#page=9
