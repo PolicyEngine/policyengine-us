@@ -3,6 +3,9 @@ from policyengine_us.parameters.gov.hhs.medicaid.geography import (
     aca_rating_areas,
     aca_rating_area_corrections,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    household_county_str,
+)
 
 
 class slcsp_rating_area_default(Variable):
@@ -18,7 +21,7 @@ class slcsp_rating_area_default(Variable):
     )
 
     def formula(household, period, parameters):
-        county_str = household("county_str", period)
+        county_str = household_county_str(household, period)
 
         # Corrections in effect this year replace the base map's rows.
         corrections = aca_rating_area_corrections[

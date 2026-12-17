@@ -39,7 +39,7 @@ class snap_allotment_before_eligibility(Variable):
         # minimum. New Jersey's law covers a federal benefit of at least $1, and
         # a household of three or more with no federal benefit is generally
         # denied or suspended, so neither tops up a $0 benefit. Benefits are
-        # paid in whole dollars, so less than $1, which a projected maximum
+        # paid in whole dollars, so less than $1, which a reform's maximum
         # allotment with cents can leave, is no benefit either.
         state_code = spm_unit.household("state_code_str", period)
         gets_federal_benefit = allotment >= 1
