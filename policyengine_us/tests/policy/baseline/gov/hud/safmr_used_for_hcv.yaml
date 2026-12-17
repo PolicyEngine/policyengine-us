@@ -71,8 +71,9 @@
 - name: A Georgia ZIP cannot activate the metro schedule in a county outside that area
   period: 2026
   input:
-    zip_code: "30338"
-    county_fips: "13001"
+    # This ZIP crosses into Butts County, outside the designated area.
+    zip_code: "30233"
+    county_fips: "13035"
   output:
     safmr_used_for_hcv: false
 

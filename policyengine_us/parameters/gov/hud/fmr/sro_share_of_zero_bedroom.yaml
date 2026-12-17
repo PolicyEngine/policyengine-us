@@ -1,4 +1,4 @@
-description: HUD sets the fair market rent for a single-room occupancy unit at this share of the zero-bedroom rent.
+description: HUD sets the fair market rent and the voucher payment standard for a single-room occupancy unit at this share of the zero-bedroom amount.
 values:
   1995-09-14: 0.75
 metadata:
@@ -7,5 +7,7 @@ metadata:
   reference:
     - title: 24 CFR § 888.113(f)(2)
       href: https://www.ecfr.gov/current/title-24/section-888.113#p-888.113(f)(2)
+    - title: 24 CFR § 982.604(a), voucher payment standard
+      href: https://www.ecfr.gov/current/title-24/section-982.604#p-982.604(a)
     - title: 60 FR 42222 (August 15, 1995), effective September 14, 1995
       href: https://www.govinfo.gov/content/pkg/FR-1995-08-15/html/95-19834.htm

@@ -155,7 +155,10 @@ standard basis (only inside the mandatory-SAFMR metros bundled here).
   Beaumont-Port Arthur, Wichita, the Kansas side of Kansas City, Atlanta,
   Augusta (including South Carolina counties) and Chattanooga (including
   Tennessee counties). The Georgia metro lookup honors a supplied county.
-  The Georgia additions begin with the FY2025 ZIP schedule.
+  The Georgia additions begin with the FY2025 ZIP schedule. HUD has required
+  ZIP rents in the Atlanta area since April 1, 2018; the model uses county
+  rents there for 2018 through 2024. Augusta and Chattanooga began on
+  January 1, 2025.
 - The five published bedroom sizes use the raw Small Area Fair Market Rent.
   ZIPs absent from the selected fiscal year's workbook have no ZIP rent.
   For units larger than four bedrooms the model applies its existing
@@ -198,6 +201,13 @@ handles the county-FMR workbook only, not the SAFMR workbook.
 
 HUD's [county rent workbook](https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx)
 supplies the county values. HUD's [reevaluation notice](https://www.huduser.gov/portal/datasets/fmr/fmr2027/Reevaluation-Requests-FY27-FMRs.pdf#page=1)
-identifies where the prior rates remain in effect. The ZIP values use the
+identifies where the prior rates remain in effect. The 72 source areas held at
+FY2026 rents are exactly those whose five FY2027 values equal their FY2026
+values: 56 in New Hampshire (Portsmouth-Rochester 29, Merrimack County 27), five
+each in California (San Luis Obispo, Santa Maria, San Jose, Oxnard, Santa Ana)
+and Wisconsin (Milwaukee 4, Madison 1), four in the Davenport area (Illinois 3,
+Iowa 1), and one each for Pinehurst, North Carolina, and Erie, Pennsylvania.
+HUD's workbook lists new FY2027 values for all 72, so rerunning the converter on
+it would replace the held rents and reorder the file. The ZIP values use the
 [FY2027 SAFMR workbook](https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_safmrs.xlsx).
 The Georgia FY2026 rows use the [revised FY2026 workbook](https://www.huduser.gov/portal/datasets/fmr/fmr2026/fy2026_safmrs_revised.xlsx).

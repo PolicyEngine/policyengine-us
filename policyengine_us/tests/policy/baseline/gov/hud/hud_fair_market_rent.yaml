@@ -528,6 +528,15 @@
   output:
     hud_fair_market_rent: 1212 * 12
 
+- name: Merrimack County keeps its fiscal 2026 median during HUD reevaluation
+  period: 2027
+  input:
+    county_fips: "33013"
+    bedrooms: 2
+  output:
+    # HUD's new FY2027 rents, not yet in effect, have a median of $1,800.
+    hud_fair_market_rent: 1_974 * 12
+
 - name: Rockingham County median includes all sixteen subcounty rents held for reevaluation
   period: 2027
   input:
