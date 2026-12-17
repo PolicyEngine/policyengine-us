@@ -1,3 +1,10 @@
+## [2.234.6] - 2026-12-17
+
+### Fixed
+
+- Make the American Opportunity Credit nonrefundable for a filer who is a child to whom IRC 1(g) applies, as IRC 25A(i) requires.
+
+
 ## [2.234.5] - 2026-12-17
 
 ### Fixed
