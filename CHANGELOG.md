@@ -1,3 +1,10 @@
+## [2.237.7] - 2026-12-17
+
+### Fixed
+
+- Parameter descriptions for retirement income rules in ten states now match how the model applies them.
+
+
 ## [2.237.6] - 2026-12-17
 
 ### Fixed
