@@ -7,15 +7,15 @@ LA:
   # June 2022 rule, effective July 1, 2022, added to LAC 67:III.1987.E
   # that "One- and two-person households will receive a minimum benefit",
   # the first exemption for BBCE households found. Before that, 1987.E.4
-  # (October 2019; the September 2020 text is the same) required BBCE
-  # households to "meet all Supplemental Nutrition Assistance Program
-  # eligibility factors except as outlined above", and the only exception
-  # outlined was resources, while 1957.B based other households' income
-  # eligibility on gross income. DCFS told the Legislature on May 10, 2022
-  # that the added note "does not change the intent nor substance of the
-  # rule", so practice before July 2022 is uncertain; the model starts the
-  # exemption on July 1, 2022. Households of three or more keep the net
-  # test.
+  # (October 2019; the September 2020 version kept the requirement)
+  # required BBCE households to "meet all Supplemental Nutrition
+  # Assistance Program eligibility factors except as outlined above", and
+  # the only exception outlined was resources, while 1957.B based other
+  # households' income eligibility on gross income. DCFS told the
+  # Legislature on May 10, 2022 that the added note "does not change the
+  # intent nor substance of the rule", so practice before July 2022 is
+  # uncertain; the model starts the exemption on July 1, 2022. Households
+  # of three or more keep the net test.
   2015-01-01: false
   2022-07-01: true
 RI:
