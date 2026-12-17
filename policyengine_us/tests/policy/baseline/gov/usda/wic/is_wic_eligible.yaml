@@ -357,7 +357,6 @@
         members: [caregiver, child, foster_child]
         snap: 0
         tanf: 0
-        wic_countable_income: {2026: 51_000}
     households:
       household:
         members: [caregiver, child, foster_child]

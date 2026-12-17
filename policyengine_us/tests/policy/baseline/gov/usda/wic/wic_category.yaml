@@ -647,11 +647,49 @@
     households:
       home: {members: [caregiver, own_child, infant], state_code: GA}
   output:
+    # The month before the placement, the infant is matched to the caregiver.
     wic_category:
+      2026-05: [POSTPARTUM, CHILD, INFANT]
       2026-06: [NONE, CHILD, INFANT]
     wic_food_package:
+      2026-05: [POSTPARTUM_NON_BREASTFEEDING, CHILD_24_59_MONTHS, INFANT_AVERAGE]
       2026-06: [NONE, CHILD_24_59_MONTHS, INFANT_AVERAGE]
     is_wic_eligible:
+      2026-05: [true, true, true]
       2026-06: [false, true, true]
     wic:
+      2026-05: [76.76, 60.68, 187.45]
       2026-06: [0, 60.56, 186.79]
+
+- name: A foster infant cannot establish that a South Carolina caregiver recently gave birth
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 35, is_mother: true}
+      own_child: {age: 3}
+      foster_infant: {age: 0.2, is_in_foster_care: true}
+    tax_units:
+      tax_unit: {members: [caregiver, own_child, foster_infant]}
+    families:
+      family: {members: [caregiver, own_child, foster_infant]}
+    households:
+      household: {members: [caregiver, own_child, foster_infant], state_code: SC}
+  output:
+    # The federal definition turns on the woman's own pregnancy.
+    wic_category: [NONE, CHILD, INFANT]
+
+- name: A mother in foster care stays postpartum when her own infant is also in foster care
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 45, is_mother: true}
+      foster_mother: {age: 16, is_mother: true, is_in_foster_care: true}
+      foster_infant: {age: 0.2, is_in_foster_care: true}
+    tax_units:
+      tax_unit: {members: [caregiver, foster_mother, foster_infant]}
+    families:
+      family: {members: [caregiver, foster_mother, foster_infant]}
+    households:
+      household: {members: [caregiver, foster_mother, foster_infant], state_code: GA}
+  output:
+    wic_category: [NONE, POSTPARTUM, INFANT]

@@ -37,10 +37,13 @@ class wic_category(Variable):
         # infant makes only its mother postpartum or breastfeeding. Without
         # parent-child links, match each infant to at most one woman.
         is_infant = age < p.age_limit.infant
-        # A formal foster placement does not establish a recent pregnancy
-        # for the caregiver in the month of placement.
-        foster_child = person("ga_wic_foster_child", period)
-        infant = is_infant & ~foster_child
+        # A foster infant does not show that the caregiver was recently
+        # pregnant. Keep a foster infant in the match only when a mother in
+        # the family is herself in foster care; as the youngest mother, she
+        # is matched first.
+        foster_child = person("is_in_foster_care", period)
+        foster_mother = family.any(foster_child & mother)
+        infant = is_infant & (~foster_child | foster_mother)
         young_infant = infant & (age < p.postpartum_period / MONTHS_IN_YEAR)
         in_motherless_tax_unit = ~tax_unit.any(mother)
 
