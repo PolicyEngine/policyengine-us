@@ -1,0 +1,13 @@
+description: Tennessee disregards this share of the weekly benefit amount in gross weekly earnings when determining partial unemployment benefits under the Unemployment Insurance program, if greater than the minimum disregard.
+
+values:
+  1997-07-06: 0.25
+
+metadata:
+  unit: /1
+  label: Tennessee UI partial benefit earnings disregard rate
+  reference:
+    - title: Tennessee Code § 50-7-301(c)(1)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=291
+    - title: Tennessee Department of Labor and Workforce Development, Certify Weekly
+      href: https://www.tn.gov/content/tn/workforce/unemployment/manage-my-benefits-redirect/certify-weekly.html

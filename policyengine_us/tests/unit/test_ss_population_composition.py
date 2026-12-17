@@ -44,8 +44,6 @@ def parameters():
         "gov.ssa.cola_history",
         "gov.ssa.social_security.cola",
         "gov.ssa.social_security.pia",
-        # social_security_retirement reads the data-year projection switch.
-        "gov.simulation",
     ):
         parent = root
         parts = dotted.split(".")

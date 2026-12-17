@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.stage1_gate import projection_on
 from policyengine_us.tools.social_security.data_year_projection import (
     projection_basis,
 )
@@ -8,28 +9,17 @@ class social_security_retirement_grown_from_data_year(Variable):
     value_type = bool
     entity = Person
     definition_period = YEAR
-    label = "Social Security retirement benefit is grown from its data year by the average retired-worker benefit"
+    label = "Social Security retirement benefit grows from its data year"
     documentation = (
-        "Whether social_security_retirement starts from "
-        "social_security_retirement_grown: a record on the reported route "
-        "with a positive data-year amount from a data year no later than the "
-        "scoring year that the data-year projection does not project (a "
-        "survivor, dependent or disability benefit in the scoring year, an "
-        "age under 62 in the data year or the scoring year, "
-        "an eligibility year before 1983, a record linked to another worker "
-        "or with a supplied eligibility or computation year, or a supplied "
-        "claim age the projection cannot use). False for a record with a "
-        "survivor, dependent or disability benefit in the data year, which a "
-        "year file stores without a data-year amount, on the reported route. "
-        "False unless "
-        "gov.simulation.project_reported_social_security_retirement is true, "
-        "and for every record where a final override is stored for the "
-        "period. Neither a dataset nor a household situation may store it."
+        "Whether the retirement base uses social_security_retirement_grown. "
+        "With the switch on, a reported record outside the projection grows "
+        "if it has a positive data-year amount from the scoring year or "
+        "earlier and no survivor, dependent or disability amount in the "
+        "data year where the simulation holds it. The formula returns false "
+        "with the switch off."
     )
 
     def formula(person, period, parameters):
-        if not parameters(
-            period
-        ).gov.simulation.project_reported_social_security_retirement:
+        if not projection_on(parameters, period):
             return np.zeros(person.count, dtype=bool)
         return projection_basis(person, period)["grown"]

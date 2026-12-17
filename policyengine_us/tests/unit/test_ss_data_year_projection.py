@@ -1,48 +1,23 @@
 """Data-year projection of reported retirement benefits: what YAML cannot test.
 
 The YAML cases in tests/policy/baseline/gov/ssa/ss check projected amounts
-against an independent calculation, and
-tests/microsimulation/test_ss_data_year_projection_datasets.py checks the
-dataset routes. These household-situation tests check what neither can:
+against an independent calculation,
+tests/microsimulation/test_ss_stage1_contract.py checks the input contract,
+and tests/microsimulation/test_ss_data_year_projection_datasets.py checks
+the dataset routes. These tests check what none of those can:
 
 - Under current law, the forward claiming factor built from the full
   retirement age and delayed-credit parameters equals the statutory factor
   that converts the data-year amount. That equality makes the projection
-  return the reported amount in its data year for every cohort and claim age,
-  not just those the YAML cases cover. It reads two parameter files, not the
-  model.
-- The switch is off at every date, so no year projects by default, and a
-  model without data-year inputs reads none of them.
-- A record with inconsistent or incomplete data-year inputs, or one the
-  projection must pay and cannot, fails rather than paying zero or one of two
-  amounts, as does a fractional or negative data year or data-year age as
-  core stores it (a 32-bit float, so one within float rounding of a whole
-  number is that number), whether a situation or set_input stores it, and a
-  negative public amount on a record with a data year. So does a record from an
-  earlier data year whose cohort moves and that carries any calendar-year
-  input the Social Security levers read, each checked on its own. YAML cases
-  cannot expect an error.
-- No run projects or grows a record into a period that core does not store
-  as a calendar year, a household situation included, and a survivor base
-  stored for such a period mixes the record there.
-- A record's result does not depend on another person's inputs. A branch
-  that stores, after calculating, a data-year input or an input the checks
-  skipped checks it; a root keeps results already calculated, as core does
-  for every input, so these tests store on a branch. The checks count only
-  calendar years as years that hold an input, and each data-year input
-  refuses another period as it is stored, since core carries an input for
-  twelve months from another month, or for several years, into later
-  calendar years. The load check predicts the keys core stores an input
-  under. A masked entry counts as missing, for the reweighting marker and
-  for the data-year inputs, which raise as it is stored.
-- A multi-year retirement total, which Core pays without the retirement base
-  formula, is refused in any year it touches with the switch on, and beside
-  data-year inputs.
-- A record the projection does not cover grows from its data-year amount by
-  the average retired-worker benefit, reading SSA's December averages before
-  CBO's projected ones and from the parameter tree it is given, and raises
-  for a December neither series gives, though the tree backdates and carries
-  values past them. One mixed in its data year neither projects nor grows.
+  return the reported amount in its data year for every cohort and claim
+  age, not just those the YAML cases cover. It reads two parameter files,
+  not the model.
+- The switch is off at every date, so no year projects by default.
+- A record's result does not depend on another person's inputs.
+- The benefit levers read their inputs in one order with either switch
+  setting, so a reform's ``requires_computation_after`` holds as on main.
+- In every scoring year the switch accepts, the projection and the COLA
+  lever read the same COLA schedule.
 """
 
 from fractions import Fraction
@@ -53,12 +28,8 @@ import pytest
 from policyengine_core.parameters import load_parameter_file
 
 from policyengine_us.tools.social_security.data_year_projection import (
-    PROJECTION_OUTPUTS,
-    RETIRED_WORKER_AVERAGES,
-    check_reweighting_marker_input,
     data_year_claiming_factor,
     parameter_claiming_factor,
-    retired_worker_average,
 )
 
 PARAMETERS = Path(__file__).resolve().parents[2] / "parameters"
@@ -106,6 +77,95 @@ def test_the_projection_switch_is_off_at_every_date():
     assert not any(entry.value for entry in switch.values_list)
 
 
+def test_the_switch_is_not_read_where_no_date_can_hold_the_period():
+    """No parameter has a value on a day no date can hold, and main reads
+    none there, so the switch reads as off without a read."""
+    from types import SimpleNamespace
+
+    from policyengine_us.tools.social_security.stage1_gate import projection_on
+
+    def unreadable(period):
+        raise AssertionError(f"read the parameters for {period}")
+
+    assert not projection_on(unreadable, 10_000)
+    assert not projection_on(unreadable, 0)
+    switch = SimpleNamespace(project_reported_social_security_retirement=True)
+    tree = SimpleNamespace(gov=SimpleNamespace(simulation=switch))
+    assert projection_on(lambda period: tree, 9_999)
+    assert projection_on(lambda period: tree, "day:9999-12-31:2")
+
+
+def test_every_variable_that_reads_the_switch_is_watched():
+    """Outside the gate and the hook, only the variables in ``WATCHED`` and the
+    retirement PIA-ratio factor read the switch (through a gate function under
+    any name it is imported as, or by attribute, name or path), so the hook
+    checks the contract before every other formula that reads it. The factor
+    asks for a watched variable when the switch is on. In the gate, only its
+    two switch functions read it; in the hook, only the wrapped
+    ``calculate``; the projection names it in a module constant its messages
+    use."""
+    import ast
+
+    from policyengine_us.tools.social_security.stage1_gate import WATCHED
+
+    package = PARAMETERS.parent
+    name = "project_reported_social_security_retirement"
+    gate = ("projection_on", "switch_ever_on")
+    named = (name, f"gov.simulation.{name}")
+    variables, modules = set(), {}
+
+    def reads(tree, aliases):
+        """Each read, with the function it is in."""
+        stack = [(tree, "<module>")]
+        while stack:
+            node, function = stack.pop()
+            for child in ast.iter_child_nodes(node):
+                inner = (
+                    child.name
+                    if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    else function
+                )
+                callee = isinstance(child, ast.Call) and getattr(
+                    child.func, "id", getattr(child.func, "attr", None)
+                )
+                if (
+                    callee in aliases
+                    or (isinstance(child, ast.Attribute) and child.attr == name)
+                    or (isinstance(child, ast.Constant) and child.value in named)
+                ):
+                    yield inner
+                stack.append((child, inner))
+
+    for path in package.rglob("*.py"):
+        relative = path.relative_to(package)
+        if relative.parts[0] == "tests":
+            continue
+        text = path.read_text()
+        if not any(word in text for word in (*gate, name)):
+            continue
+        tree = ast.parse(text)
+        aliases = set(gate) | {
+            alias.asname
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+            if alias.name in gate and alias.asname
+        }
+        functions = set(reads(tree, aliases))
+        if not functions:
+            continue
+        if relative.parts[0] == "variables":
+            variables.add(path.stem)
+        else:
+            modules[relative.as_posix()] = functions
+    assert variables == WATCHED | {"social_security_retirement_pia_ratio_factor"}
+    assert modules == {
+        "tools/social_security/stage1_gate.py": set(gate),
+        "tools/social_security_inputs.py": {"calculate"},
+        "tools/social_security/data_year_projection.py": {"<module>"},
+    }
+
+
 def switch_on():
     from policyengine_core.reforms import Reform
 
@@ -129,912 +189,6 @@ def switched_system():
     if system.can_derive_reform_systems():
         return system.derive_reform_system(switch_on())
     return CountryTaxBenefitSystem(reform=switch_on())
-
-
-DATA_YEAR_ONLY = {
-    "social_security_retirement_data_year": {2029: 2024},
-    "social_security_retirement_data_year_reported": {2029: 20_000},
-}
-DIFFERENT_PUBLIC_AMOUNT = "and a different public amount for 2029"
-NOT_GROWN = "nor growth by the average retired-worker benefit covers them"
-WHOLE_NUMBERS = "data-year ages must be nonnegative whole numbers"
-NEGATIVE_PUBLIC_AMOUNT = "negative or non-finite social_security_retirement_reported"
-
-
-@pytest.mark.parametrize(
-    "people, switch, message",
-    [
-        (
-            # A year file holds no input for the data year, so a public
-            # amount beside the data-year amount cannot be checked against it.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_reported": {2029: 26_000},
-                }
-            },
-            True,
-            DIFFERENT_PUBLIC_AMOUNT,
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_reported": {2029: 26_000},
-                }
-            },
-            False,
-            DIFFERENT_PUBLIC_AMOUNT,
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_reported": {2024: 21_000},
-                }
-            },
-            False,
-            DIFFERENT_PUBLIC_AMOUNT,
-        ),
-        (
-            # One record's consistent forms do not clear its neighbour's.
-            {
-                "same": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_reported": {2024: 20_000},
-                },
-                "different": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_reported": {2024: 21_000},
-                },
-            },
-            True,
-            "^1 records hold .*" + DIFFERENT_PUBLIC_AMOUNT,
-        ),
-        (
-            {"p": {"social_security_retirement_data_year_reported": {2029: 20_000}}},
-            False,
-            "amount or age without social_security_retirement_data_year",
-        ),
-        (
-            # The amount reported in 2024 is one number in every year.
-            {
-                "p": {
-                    "age": {2029: 70},
-                    "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
-                    "social_security_retirement_data_year_reported": {
-                        2024: 20_000,
-                        2029: 21_000,
-                    },
-                }
-            },
-            False,
-            "data-year amount in 2029 that differs",
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_reported": {2029: -1},
-                }
-            },
-            False,
-            "data-year amounts must be finite",
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_reported": {
-                        2029: float("inf")
-                    },
-                }
-            },
-            False,
-            "data-year amounts must be finite",
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year": {2029: -1},
-                }
-            },
-            False,
-            WHOLE_NUMBERS,
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_age": {2029: -1},
-                }
-            },
-            False,
-            WHOLE_NUMBERS,
-        ),
-        ({"p": DATA_YEAR_ONLY}, False, "must be true to pay"),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year": {2029: 2030},
-                }
-            },
-            True,
-            NOT_GROWN,
-        ),
-        (
-            # A survivor amount in the data year mixes the 2024 retirement
-            # amount, which a year file would store without a data-year
-            # amount: it neither projects nor grows.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_survivors_reported": {2024: 5_000},
-                }
-            },
-            True,
-            NOT_GROWN,
-        ),
-        (
-            {"p": {"social_security_retirement_reported": {2024: 20_000}}},
-            True,
-            "covers but no social_security_retirement_data_year",
-        ),
-        (
-            # Age 70 in 2029 is the 1959 cohort; 1954 is the 2024 record's.
-            {"p": {**DATA_YEAR_ONLY, "birth_year": {2029: 1954}}},
-            False,
-            "calendar-year input in 2029",
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_entitlement_year": {2029: 2016},
-                }
-            },
-            True,
-            "calendar-year input in 2029",
-        ),
-        (
-            # Dropping the amount to zero in a later year is a change too.
-            {
-                "p": {
-                    "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
-                    "social_security_retirement_data_year_reported": {
-                        2024: 20_000,
-                        2029: 0,
-                    },
-                }
-            },
-            False,
-            "data-year amount in 2029 that differs",
-        ),
-        (
-            # Another person's input for 2024 fills a default zero for this
-            # record there, which is no public amount equal to one cent.
-            {
-                "p": {
-                    "social_security_retirement_data_year": {2029: 2024},
-                    "social_security_retirement_data_year_reported": {2029: 0.01},
-                    "social_security_retirement_reported": {2029: 26_000},
-                },
-                "q": {"social_security_retirement_reported": {2024: 20_000}},
-            },
-            False,
-            "^1 records hold .*" + DIFFERENT_PUBLIC_AMOUNT,
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_age": {2029: 71},
-                }
-            },
-            False,
-            "data-year age above their age in 2029",
-        ),
-        (
-            # Age 70 in 2029 with a 2024 data year allows ages 64 to 70 in d.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_age": {2029: 63},
-                }
-            },
-            False,
-            "below it by more than one year plus the years since their data year",
-        ),
-        (
-            # In the data year itself there is no birthday to allow for.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year": {2029: 2029},
-                    "social_security_retirement_data_year_age": {2029: 69},
-                }
-            },
-            False,
-            "for a data year of 2029, other than their age in 2029",
-        ),
-        (
-            {"p": {"social_security_retirement_data_year_age": {2029: 65}}},
-            False,
-            "amount or age without social_security_retirement_data_year",
-        ),
-        (
-            # 62 in 2024 and 63 in 2029: the cohort moves from 2024 to 2028,
-            # so a first COLA year from 2024's cohort belongs to d.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "age": {2029: 63},
-                    "social_security_retirement_data_year_age": {2029: 62},
-                    "social_security_retirement_first_cola_year": {2029: 2025},
-                }
-            },
-            True,
-            "calendar-year input in 2029",
-        ),
-        (
-            # Zero is the routing sentinel: no tolerance crosses it, either way.
-            {
-                "cent_dropped_to_zero": {
-                    "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
-                    "social_security_retirement_data_year_reported": {
-                        2024: 0.01,
-                        2029: 0,
-                    },
-                },
-                "zero_raised_to_a_cent": {
-                    "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
-                    "social_security_retirement_data_year_reported": {
-                        2024: 0,
-                        2029: 0.01,
-                    },
-                },
-            },
-            True,
-            "^2 records hold a Social Security retirement data-year amount in "
-            "2029 that differs",
-        ),
-        (
-            # Stored as an integer, -0.5 would become zero, which means not
-            # supplied, and the record would be projected at a fixed age.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_age": {2029: -0.5},
-                }
-            },
-            True,
-            WHOLE_NUMBERS,
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year": {2029: 2024.5},
-                }
-            },
-            True,
-            WHOLE_NUMBERS,
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_age": {2029: 69.5},
-                }
-            },
-            True,
-            WHOLE_NUMBERS,
-        ),
-        (
-            # A cast to int would saturate, or wrap to a negative number read
-            # as not supplied, depending on the platform.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_data_year_age": {2029: 1e19},
-                }
-            },
-            True,
-            WHOLE_NUMBERS,
-        ),
-        (
-            # A negative public amount compares as none in the both-forms
-            # check, which would leave the record in data-year form only and
-            # project it; a stored factor skips the factor formula's own sign
-            # check.
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_reported": {2029: -100},
-                    "social_security_retirement_pia_ratio_factor": {2029: 1},
-                }
-            },
-            True,
-            NEGATIVE_PUBLIC_AMOUNT,
-        ),
-        (
-            {
-                "p": {
-                    **DATA_YEAR_ONLY,
-                    "social_security_retirement_reported": {2029: float("-inf")},
-                    "social_security_retirement_pia_ratio_factor": {2029: 1},
-                }
-            },
-            True,
-            NEGATIVE_PUBLIC_AMOUNT,
-        ),
-    ],
-    ids=[
-        "both_forms_in_a_year_file",
-        "both_forms_in_a_year_file_switch_off",
-        "different_amount_in_the_data_year",
-        "neighbour_does_not_clear",
-        "amount_without_year",
-        "data_year_amount_changed",
-        "negative_amount",
-        "infinite_amount",
-        "negative_year",
-        "negative_data_year_age",
-        "switch_off",
-        "data_year_after_scoring_year",
-        "mixed_in_the_data_year",
-        "covered_without_data_year",
-        "birth_year_in_a_projected_year",
-        "entitlement_year_in_a_projected_year",
-        "data_year_amount_dropped_to_zero",
-        "default_zero_in_the_data_year",
-        "data_year_age_above_age",
-        "data_year_age_far_below_age",
-        "data_year_age_in_the_scoring_year",
-        "data_year_age_without_year",
-        "partially_aged_record_with_first_cola_year",
-        "data_year_amount_zero_status_changed",
-        "fractional_negative_data_year_age",
-        "fractional_data_year",
-        "fractional_data_year_age",
-        "too_large_data_year_age",
-        "negative_public_amount_with_a_stored_factor",
-        "negative_infinite_public_amount_with_a_stored_factor",
-    ],
-)
-def test_inconsistent_or_unpayable_data_year_inputs_fail(
-    people, switch, message, switched_system
-):
-    from policyengine_us import Simulation
-
-    situation = {
-        "people": {
-            name: {"age": {2029: 70}, **inputs} for name, inputs in people.items()
-        },
-        "households": {"h": {"members": list(people)}},
-    }
-    if switch:
-        simulation = Simulation(situation=situation, tax_benefit_system=switched_system)
-    else:
-        simulation = Simulation(situation=situation)
-    with pytest.raises(ValueError, match=message):
-        simulation.calculate("social_security_retirement", 2029)
-
-
-# SSA's average monthly retired-worker benefit for December 2023 and CBO's
-# projection for December 2028: a 2024 amount grows by their ratio into 2029.
-GROWN_2024_TO_2029 = 20_000 * 2_313 / 1_905.31
-GROWN = "social_security_retirement_grown_from_data_year"
-PROJECTED = "social_security_retirement_projected_from_data_year"
-
-
-@pytest.mark.parametrize(
-    "inputs",
-    [
-        {"age": {2029: 61}},
-        # Mixed in the scoring year: a survivor amount, a final survivor
-        # override with its reported twin at zero, a calculated survivor
-        # source, or a stored survivor base.
-        {"social_security_survivors_reported": {2029: 5_000}},
-        {
-            "social_security_survivors": {2029: 5_000},
-            "social_security_survivors_reported": {2029: 0},
-        },
-        {"social_security_survivors_source": {2029: "history"}},
-        {"social_security_survivors_base": {2029: 5_000}},
-        # Paid at 66 in 2024, it cannot have claimed at 70.
-        {
-            "age": {2029: 66},
-            "social_security_retirement_claim_age_months": {2029: 840},
-        },
-    ],
-    ids=[
-        "under_62",
-        "mixed_survivor_amount",
-        "final_survivor_override",
-        "calculated_survivor_source",
-        "stored_survivor_base",
-        "claim_age_after_data_year_age",
-    ],
-)
-def test_a_record_the_projection_does_not_cover_grows_by_the_average_benefit(
-    inputs, switched_system
-):
-    """Stored only in data-year form, a record outside Stage 1 grows from
-    its data-year amount by the average retired-worker benefit, from December
-    of the year before its data year to December of the year before the
-    scoring year, rather than raising."""
-    from policyengine_us import Simulation
-
-    people = {"p": {"age": {2029: 70}, **DATA_YEAR_ONLY, **inputs}}
-    simulation = Simulation(
-        situation=situation(people), tax_benefit_system=switched_system
-    )
-    assert simulation.calculate(PROJECTED, 2029).tolist() == [False]
-    assert simulation.calculate(GROWN, 2029).tolist() == [True]
-    for name in ("social_security_retirement_grown", "social_security_retirement"):
-        assert simulation.calculate(name, 2029)[0] == pytest.approx(
-            GROWN_2024_TO_2029, abs=0.01
-        )
-
-
-def _average_tree(cbo_december_2028=None):
-    """The two average series, cloned from the default tree, under a root
-    holding only them; optionally with CBO's December 2028 average changed."""
-    from types import SimpleNamespace
-
-    from policyengine_us.system import system
-
-    root = {}
-    for path in RETIRED_WORKER_AVERAGES:
-        series = system.parameters.get_child(path).clone()
-        if cbo_december_2028 is not None and ".cbo." in path:
-            series.update(period="year:2028", value=cbo_december_2028)
-        *nodes, leaf = path.split(".")
-        node = root
-        for name in nodes:
-            node = node.setdefault(name, {})
-        node[leaf] = series
-
-    def namespace(node):
-        if not isinstance(node, dict):
-            return node
-        return SimpleNamespace(**{k: namespace(v) for k, v in node.items()})
-
-    return namespace(root)
-
-
-def test_the_average_benefit_reads_ssa_then_cbo_from_the_tree_given():
-    """SSA's December 2025 average (2,071.30) takes precedence over CBO's
-    projection for that December (2,072); CBO's gives later Decembers, and a
-    changed value in the tree is the one read."""
-    tree = _average_tree()
-    assert retired_worker_average(tree, 2022) == 1_825.14
-    assert retired_worker_average(tree, 2025) == 2_071.30
-    assert retired_worker_average(tree, 2026) == 2_161
-    assert retired_worker_average(tree, 2036) == 3_047
-    assert retired_worker_average(_average_tree(2_400), 2028) == 2_400
-
-
-@pytest.mark.parametrize("year", [2015, 2021, 2037, 2050])
-def test_the_average_benefit_raises_for_a_december_neither_series_gives(year):
-    """The tree answers for these years too: core backdates a series' first
-    value to 2015 and carries its last value forward. Neither is a December
-    average, so the read raises."""
-    tree = _average_tree()
-    with pytest.raises(ValueError, match=f"not given for December {year}"):
-        retired_worker_average(tree, year)
-
-
-@pytest.mark.parametrize(
-    "period, data_year, expected",
-    [
-        # d = t reads no average, even past CBO's last December.
-        (2045, 2045, 20_000),
-        # SSA's December 2024 average (1,975.34) to CBO's December 2028
-        # (2,313).
-        (2029, 2025, 20_000 * 2_313 / 1_975.34),
-        # SSA's December 2023 (1,905.31) to SSA's December 2025 (2,071.30).
-        (2026, 2024, 20_000 * 2_071.30 / 1_905.31),
-        # To CBO's last December, 2036 (3,047).
-        (2037, 2024, 20_000 * 3_047 / 1_905.31),
-    ],
-    ids=["same_year_past_cbo", "from_2025", "into_2026", "into_2037"],
-)
-def test_a_record_grows_between_the_decembers_before_its_data_and_scoring_years(
-    period, data_year, expected, switched_system
-):
-    from policyengine_us import Simulation
-
-    record = {
-        "age": {period: 61},
-        "social_security_retirement_data_year": {period: data_year},
-        "social_security_retirement_data_year_reported": {period: 20_000},
-    }
-    simulation = Simulation(
-        situation={"people": {"p": record}, "households": {"h": {"members": ["p"]}}},
-        tax_benefit_system=switched_system,
-    )
-    assert simulation.calculate(GROWN, period).tolist() == [True]
-    assert simulation.calculate("social_security_retirement_grown", period)[
-        0
-    ] == pytest.approx(expected, abs=0.01)
-
-
-@pytest.mark.parametrize(
-    "period, data_year, december", [(2038, 2024, 2037), (2029, 2022, 2021)]
-)
-def test_growth_raises_for_a_december_neither_series_gives(
-    period, data_year, december, switched_system
-):
-    from policyengine_us import Simulation
-
-    record = {
-        "age": {period: 61},
-        "social_security_retirement_data_year": {period: data_year},
-        "social_security_retirement_data_year_reported": {period: 20_000},
-    }
-    simulation = Simulation(
-        situation={"people": {"p": record}, "households": {"h": {"members": ["p"]}}},
-        tax_benefit_system=switched_system,
-    )
-    with pytest.raises(ValueError, match=f"not given for December {december}"):
-        simulation.calculate("social_security_retirement", period)
-
-
-DATE_INPUTS = (
-    "ss_calculator_birth_date",
-    "ss_calculator_worker_birth_date",
-    "ss_calculator_entitlement_month",
-    "ss_calculator_death_date",
-)
-GUARDED_CALENDAR_INPUTS = (
-    *(
-        f"social_security_{component}_{field}"
-        for component in ("retirement", "survivors", "dependents", "disability")
-        for field in ("worker_eligibility_year", "entitlement_year", "first_cola_year")
-    ),
-    "social_security_worker_computation_year",
-    "ss_calculator_eligibility_year",
-    "ss_calculator_worker_birth_year",
-    "ss_calculator_death_year",
-    *DATE_INPUTS,
-)
-
-
-@pytest.mark.parametrize("name", GUARDED_CALENDAR_INPUTS)
-def test_every_calendar_year_input_is_guarded(name, switched_system):
-    """A fixed-age record from an earlier data year stands in for a later
-    cohort, so each calendar-year input the Social Security levers read
-    raises on its own. The household calculator's inputs are fixed for all
-    years."""
-    from policyengine_us import Simulation
-
-    value = "2016-01-02" if name in DATE_INPUTS else 2016
-    supplied = (
-        {"eternity": value} if name.startswith("ss_calculator_") else {2029: value}
-    )
-    simulation = Simulation(
-        situation={
-            "people": {"p": {"age": {2029: 70}, **DATA_YEAR_ONLY, name: supplied}},
-            "households": {"h": {"members": ["p"]}},
-        },
-        tax_benefit_system=switched_system,
-    )
-    with pytest.raises(ValueError, match="calendar-year input in 2029"):
-        simulation.calculate(
-            "social_security_retirement_projected_from_data_year", 2029
-        )
-
-
-def test_missing_dates_do_not_count_as_supplied():
-    from policyengine_us.tools.social_security.data_year_projection import (
-        _supplied_dates,
-    )
-
-    import pandas as pd
-    from datetime import date, datetime
-
-    values = np.array(
-        [
-            "1954-03-01",
-            "",
-            "  ",
-            None,
-            float("nan"),
-            b"",
-            b"1960-01-02",
-            date(1954, 3, 1),
-            datetime(1960, 1, 2),
-            np.datetime64("1954-03-01"),
-            np.datetime64("NaT"),
-            pd.NaT,
-        ],
-        dtype=object,
-    )
-    assert list(_supplied_dates(values)) == [
-        True,
-        False,
-        False,
-        False,
-        False,
-        False,
-        True,
-        True,
-        True,
-        True,
-        False,
-        False,
-    ]
-
-
-def test_a_date_object_counts_as_a_supplied_date(switched_system):
-    """Core keeps a date object set for the household calculator's birth
-    date, and the levers read it, so it guards a fixed-age record from an
-    earlier data year as a date string does."""
-    from datetime import date
-
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation={
-            "people": {"p": {"age": {2029: 70}, **DATA_YEAR_ONLY}},
-            "households": {"h": {"members": ["p"]}},
-        },
-        tax_benefit_system=switched_system,
-    )
-    simulation.set_input(
-        "ss_calculator_birth_date",
-        "eternity",
-        np.array([date(1954, 3, 1)], dtype=object),
-    )
-    with pytest.raises(ValueError, match="calendar-year input in 2029"):
-        simulation.calculate(
-            "social_security_retirement_projected_from_data_year", 2029
-        )
-
-
-def test_only_calendar_year_inputs_count_as_years_held():
-    """The checks' lookups of the years that hold an input count calendar
-    years only, not an input for a twelve-month period that starts in
-    another month or spans several years. Core carries such an input into
-    later calendar years, so the data-year inputs refuse one as it is stored
-    (next test), and for them these lookups count every input. A small Core
-    model is enough: the lookup reads only which periods the holder stores."""
-    from policyengine_core.country_template import CountryTaxBenefitSystem
-    from policyengine_core.simulations import SimulationBuilder
-
-    from policyengine_us.tools.social_security.data_year_projection import (
-        _input_years,
-    )
-
-    simulation = SimulationBuilder().build_from_entities(
-        CountryTaxBenefitSystem(),
-        {"persons": {"a": {}}, "households": {"h": {"parents": ["a"]}}},
-    )
-    for period in ("2025", "year:2026-07", "year:2027:2"):
-        simulation.set_input("household_weight", period, np.array([1.0]))
-    assert _input_years(simulation, "household_weight") == {2025}
-
-
-DATA_YEAR_VALUES = (
-    ("social_security_retirement_data_year", 2024),
-    ("social_security_retirement_data_year_reported", 20_000.0),
-    ("social_security_retirement_data_year_age", 65),
-)
-
-
-def test_data_year_inputs_are_stored_for_calendar_years_only():
-    """Core carries an input for twelve months from July, or for two years,
-    into later calendar years, where the history checks count calendar years
-    only, so each data-year input refuses such a period as it is stored,
-    whatever the switch. Core stores an input for twelve months from January
-    as the calendar year's, which passes."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(situation=situation({"p": {}}))
-    for name, value in DATA_YEAR_VALUES:
-        for period in ("year:2025-07", "month:2025-07:12", "year:2025:2"):
-            with pytest.raises(ValueError, match="which is not a calendar year"):
-                simulation.set_input(name, period, np.array([value]))
-        simulation.set_input(name, "month:2025-01:12", np.array([value]))
-
-
-@pytest.mark.parametrize("period", ("2025", "2025-01"))
-def test_a_masked_data_year_input_entry_raises_as_it_is_stored(period):
-    """Core stores a masked array as it is, and every read drops the mask
-    and returns the value under it, so a masked data year, amount or age
-    would project from a hidden value. Each raises as it is stored, whatever
-    the switch: for the year directly, and for its January through core's
-    set_input helper, which keeps the mask and stores the calendar year. A
-    masked array with no masked entry stores."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(situation=situation({"p": {}}))
-    for name, value in DATA_YEAR_VALUES:
-        with pytest.raises(ValueError, match="a masked entry is missing"):
-            simulation.set_input(name, period, np.ma.masked_array([value], mask=[True]))
-        simulation.set_input(name, period, np.ma.masked_array([value]))
-
-
-def test_a_situation_cannot_hide_a_changed_amount_in_rolling_years(
-    switched_system,
-):
-    """Two reports tagged 2024, for the twelve months from July 2024 and from
-    July 2025, differ. Stored, 2029 would read the later one, 30,000, carried
-    forward, while the amount-history check, which counts calendar years,
-    compared neither; each raises as the situation is built instead."""
-    from policyengine_us import Simulation
-
-    rolling = {"year:2024-07": 20_000, "year:2025-07": 30_000}
-    with pytest.raises(ValueError, match="which is not a calendar year"):
-        Simulation(
-            situation=situation(
-                {
-                    "p": {
-                        "social_security_retirement_data_year": {
-                            period: 2024 for period in rolling
-                        },
-                        "social_security_retirement_data_year_reported": rolling,
-                    }
-                }
-            ),
-            tax_benefit_system=switched_system,
-        )
-
-
-@pytest.mark.parametrize("period", ("2029", "2029-01"))
-def test_a_fractional_data_year_age_stored_by_set_input_raises(period, switched_system):
-    """A dataset loader stores each column with set_input, for its year or,
-    through core's set_input helper, for its January. A data-year age of
-    -0.5 reaches the check as it is, rather than truncated to zero, which
-    means not supplied and would project the record at a fixed age."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation=situation({"p": DATA_YEAR_ONLY}), tax_benefit_system=switched_system
-    )
-    simulation.set_input(
-        "social_security_retirement_data_year_age", period, np.array([-0.5])
-    )
-    with pytest.raises(ValueError, match=WHOLE_NUMBERS):
-        simulation.calculate("social_security_retirement", 2029)
-
-
-def test_stored_keys_are_the_keys_core_stores():
-    """The load check judges a pending store under the keys core will store
-    it under. Core runs a variable's set_input helper only when it has one
-    and the period's unit differs from its own: two years of a yearly
-    variable stay under year:2023:2, and six months from March of one
-    without a helper under their own key. A small Core model is enough: the
-    prediction reads only the holder's variable."""
-    from policyengine_core.country_template import CountryTaxBenefitSystem
-    from policyengine_core.country_template.entities import Person
-    from policyengine_core.periods import MONTH, YEAR
-    from policyengine_core.simulations import SimulationBuilder
-    from policyengine_core.variables import Variable
-
-    from policyengine_us.tools.social_security.data_year_projection import (
-        _stored_keys,
-    )
-
-    system = CountryTaxBenefitSystem()
-    probes = {
-        "yearly_with_helper": (YEAR, True),
-        "yearly_without_helper": (YEAR, False),
-        "monthly_with_helper": (MONTH, True),
-        "monthly_without_helper": (MONTH, False),
-    }
-    for name, (unit, helper) in probes.items():
-        attributes = dict(
-            value_type=float, entity=Person, definition_period=unit, label=name
-        )
-        if not helper:
-            attributes["set_input"] = None
-        system.add_variable(type(name, (Variable,), attributes))
-    for name in probes:
-        for period in (
-            "2023",
-            "year:2023:2",
-            "year:2023-07",
-            "year:2023-07:2",
-            "month:2023-01:12",
-            "month:2023-03:6",
-            "month:2023-01:24",
-            "month:2023-07:12",
-            "2023-03",
-        ):
-            simulation = SimulationBuilder().build_default_simulation(system, 2)
-            simulation.set_input(name, period, np.array([10.0, 20.0]))
-            holder = simulation.get_holder(name)
-            stored = set(holder.get_input_periods(simulation.branch_name))
-            assert _stored_keys(holder, period) == stored, (name, period)
-
-
-ROLLING = "year:2026-07"
-
-
-def stored_for_2026(**inputs):
-    """A record aged 70 whose inputs are stored for 2026 only: core carries
-    each into the twelve months from July 2026."""
-    return {
-        "age": {2026: 70},
-        "social_security_retirement_data_year": {2026: 2024},
-        "social_security_retirement_data_year_reported": {2026: 20_000},
-        **inputs,
-    }
-
-
-@pytest.mark.parametrize(
-    "inputs",
-    ({}, {"social_security_retirement_reported": {2024: 20_000}}),
-    ids=("data_year_form_only", "both_forms"),
-)
-def test_no_run_projects_into_a_period_that_is_not_a_calendar_year(
-    inputs, switched_system
-):
-    """Core answers a request for the twelve months from July 2026 from the
-    2026 inputs it carries into it. The projection is for calendar years and
-    its checks compare calendar-year inputs, so a household situation, as a
-    dataset does, raises before it projects a record into that period,
-    rather than paying the projection for 2026 to a record stored only in
-    data-year form or, instead of its reported amount, to one stored in both
-    forms."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation=situation({"p": stored_for_2026(**inputs)}),
-        tax_benefit_system=switched_system,
-    )
-    with pytest.raises(ValueError, match="which is not a calendar year"):
-        simulation.calculate("social_security_retirement", ROLLING)
-
-
-@pytest.mark.parametrize(
-    "inputs",
-    ({}, {"social_security_retirement_reported": {2024: 20_000}}),
-    ids=("data_year_form_only", "both_forms"),
-)
-def test_a_sibling_base_stored_for_a_rolling_year_mixes_the_record(
-    inputs, switched_system
-):
-    """Core pays a survivor base stored for the twelve months from July 2026
-    for that period, so the record is mixed there and Stage 1 does not
-    project it. Its data-year amount would grow by the average
-    retired-worker benefit instead, which is for calendar years too, so the
-    request raises, in either form."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation=situation(
-            {
-                "p": stored_for_2026(
-                    social_security_survivors_base={ROLLING: 5_000}, **inputs
-                )
-            }
-        ),
-        tax_benefit_system=switched_system,
-    )
-    with pytest.raises(ValueError, match="which is not a calendar year"):
-        simulation.calculate("social_security_retirement", ROLLING)
-
-
-@pytest.mark.parametrize(
-    "value",
-    (
-        np.ma.masked_array([True, True], mask=[True, False]),
-        np.ma.masked_array([1.0, 0.0], mask=[True, False]),
-    ),
-)
-def test_a_masked_reweighting_marker_entry_counts_as_missing(value):
-    """np.asarray drops a mask and would read a masked entry as the value
-    under it, so the marker check counts a masked entry as missing. An
-    unmasked masked array passes."""
-    with pytest.raises(ValueError, match="1 households have a missing"):
-        check_reweighting_marker_input(value, 2026)
-    check_reweighting_marker_input(np.ma.masked_array([True, False]), 2026)
 
 
 def situation(people):
@@ -1074,209 +228,9 @@ def test_another_persons_age_input_does_not_change_a_record(switched_system):
     assert amounts[1] == pytest.approx(amounts[0], abs=0.01)
 
 
-def test_without_data_year_inputs_the_checks_read_none(monkeypatch):
-    """Without any data-year input, the checks look up which inputs are
-    stored and return without reading a data-year array. The spy records
-    each variable a formula reads; none of the data-year inputs is among
-    them."""
-    from policyengine_us import Simulation
-    from policyengine_us.tools.social_security import data_year_projection
-
-    looked_up = []
-    has_inputs = data_year_projection._has_inputs
-
-    def counted(simulation, name):
-        looked_up.append(name)
-        return has_inputs(simulation, name)
-
-    monkeypatch.setattr(data_year_projection, "_has_inputs", counted)
-    simulation = Simulation(
-        situation=situation(
-            {"p": {"social_security_retirement_reported": {2029: 20_000}}}
-        )
-    )
-    read = []
-    calculate = simulation.calculate
-
-    def spy(variable_name, *args, **kwargs):
-        read.append(variable_name)
-        return calculate(variable_name, *args, **kwargs)
-
-    simulation.calculate = spy
-    assert simulation.calculate("social_security_retirement", 2029)[0] > 0
-    assert "social_security_retirement_data_year" in looked_up
-    assert "social_security_retirement_reported" in read
-    assert not set(read) & set(data_year_projection.DATA_YEAR_INPUTS)
-
-
-def test_a_branch_rechecks_after_storing_data_year_inputs():
-    """The checks' early return reads no data-year input, so it records those
-    reads as derived. A branch that then stores data-year inputs drops the
-    result and checks again, as it would after a read. The checks run with
-    the switch off too."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation=situation(
-            {"p": {"social_security_retirement_reported": {2029: 26_000}}}
-        )
-    )
-    branch = simulation.get_branch("data_year")
-    assert branch.calculate("social_security_retirement", 2029)[0] > 0
-    branch.set_input("social_security_retirement_data_year", 2029, np.array([2024]))
-    branch.set_input(
-        "social_security_retirement_data_year_reported", 2029, np.array([21_000.0])
-    )
-    with pytest.raises(ValueError, match=DIFFERENT_PUBLIC_AMOUNT):
-        branch.calculate("social_security_retirement", 2029)
-
-
-def test_a_branch_rechecks_inputs_the_checks_skipped(switched_system):
-    """The checks look up which years hold an input and skip the reads where
-    none does: a birth year in the scoring year, a benefit or the data-year
-    amount stored for the data year. Each lookup counts as a read, so a
-    branch that stores such an input after the projection was calculated,
-    here by the branch's parent, drops it and checks again. The survivor
-    amount is stored for 2029, as a dataset stores it every year, so reading
-    it there records nothing for 2024."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation=situation(
-            {"p": {**DATA_YEAR_ONLY, "social_security_survivors_reported": {2029: 0}}}
-        ),
-        tax_benefit_system=switched_system,
-    )
-    projected = "social_security_retirement_projected_from_data_year"
-    assert simulation.calculate(projected, 2029)[0]
-    # The projection read neither, so only the recorded lookups drop it.
-    assert not simulation.get_holder("birth_year").get_known_periods()
-    assert not simulation.get_holder("social_security_survivors").get_known_periods()
-
-    # Age 70 in 2029 is the 1959 cohort; 1954 is the 2024 record's.
-    birth = simulation.get_branch("birth")
-    birth.set_input("birth_year", 2029, np.array([1954]))
-    with pytest.raises(ValueError, match="calendar-year input in 2029"):
-        birth.calculate(projected, 2029)
-
-    # A final survivor override in the data year mixes the record there.
-    survivor = simulation.get_branch("survivor")
-    survivor.set_input("social_security_survivors", 2024, np.array([5_000.0]))
-    assert not survivor.calculate(projected, 2029)[0]
-    # Mixed in the data year, it does not grow either.
-    assert not survivor.calculate(GROWN, 2029)[0]
-    with pytest.raises(ValueError, match=NOT_GROWN):
-        survivor.calculate("social_security_retirement", 2029)
-
-    # The amount stored for the data year differs from the one for 2029.
-    amount = simulation.get_branch("amount")
-    amount.set_input("social_security_retirement_data_year", 2024, np.array([2024]))
-    amount.set_input(
-        "social_security_retirement_data_year_reported", 2024, np.array([25_000.0])
-    )
-    with pytest.raises(ValueError, match="data-year amount in 2029 that differs"):
-        amount.calculate(projected, 2029)
-
-
-MULTI_YEAR = "year:2029:2"
-MULTI_YEAR_MESSAGE = "multi-year social_security_retirement amount"
-
-
-@pytest.mark.parametrize(
-    "inputs, switch, period",
-    [
-        # Switch on and no data year: each annual read raises for this
-        # covered record, so the multi-year read must too.
-        ({"social_security_retirement": {MULTI_YEAR: 52_000}}, True, MULTI_YEAR),
-        (
-            {"social_security_retirement_reported": {MULTI_YEAR: 52_000}},
-            True,
-            MULTI_YEAR,
-        ),
-        # Data-year inputs: the checks hold whatever the switch.
-        (
-            {"social_security_retirement": {MULTI_YEAR: 52_000}, **DATA_YEAR_ONLY},
-            False,
-            MULTI_YEAR,
-        ),
-        # A zero total beside a data-year amount: annual reads project it.
-        (
-            {"social_security_retirement": {MULTI_YEAR: 0}, **DATA_YEAR_ONLY},
-            True,
-            MULTI_YEAR,
-        ),
-        # The switch is on from 2024, so a total for 2023 and 2024 reaches it.
-        (
-            {"social_security_retirement": {"year:2023:2": 52_000}},
-            True,
-            "year:2023:2",
-        ),
-        # An exact multi-year benefit base skips the base formula too.
-        (
-            {"social_security_retirement_base": {MULTI_YEAR: 52_000}},
-            True,
-            MULTI_YEAR,
-        ),
-        (
-            {
-                "social_security_retirement_base": {MULTI_YEAR: 52_000},
-                **DATA_YEAR_ONLY,
-            },
-            False,
-            MULTI_YEAR,
-        ),
-    ],
-    ids=[
-        "public_total_switch_on",
-        "reported_total_switch_on",
-        "total_beside_data_year_inputs",
-        "zero_total_beside_data_year_inputs",
-        "total_reaching_a_switched_year",
-        "base_total_switch_on",
-        "base_total_beside_data_year_inputs",
-    ],
-)
-def test_a_multi_year_retirement_total_cannot_skip_the_data_year_checks(
-    inputs, switch, period, switched_system
-):
-    """Core answers a multi-year request from an exact multi-year total, or
-    an exact multi-year base, times the annual levers, without the retirement
-    base formula that projects records and checks their data-year inputs.
-    Such a total is refused in any year it touches with the switch on, and
-    beside data-year inputs."""
-    from policyengine_us import Simulation
-
-    if switch:
-        simulation = Simulation(
-            situation=situation({"p": inputs}), tax_benefit_system=switched_system
-        )
-    else:
-        simulation = Simulation(situation=situation({"p": inputs}))
-    with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
-        simulation.calculate("social_security_retirement", period)
-
-
-def test_a_branch_rechecks_a_multi_year_total_after_storing_data_year_inputs():
-    """Switch off, no data-year input: the multi-year total pays as before.
-    A branch that then stores a data year drops that result and refuses it."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation=situation({"p": {"social_security_retirement": {MULTI_YEAR: 52_000}}})
-    )
-    branch = simulation.get_branch("multi_year_data_year")
-    assert branch.calculate("social_security_retirement", MULTI_YEAR)[0] == (
-        pytest.approx(52_000)
-    )
-    branch.set_input("social_security_retirement_data_year", 2029, np.array([2024]))
-    with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
-        branch.calculate("social_security_retirement", MULTI_YEAR)
-
-
 class _RecordingPerson:
     """Records the variables a formula reads, in order, and answers each with
-    an array for three records on the reported route: projected, grown and
-    neither."""
+    an array for two records on the reported route."""
 
     def __init__(self):
         self.reads = []
@@ -1288,12 +242,12 @@ class _RecordingPerson:
 
         self.reads.append(name)
         if name.endswith("_source"):
-            return np.array([SocialSecurityBenefitSource.reported] * 3, dtype=object)
+            return np.array([SocialSecurityBenefitSource.reported] * 2, dtype=object)
         if name.endswith("_projected_from_data_year"):
-            return np.array([True, False, False])
+            return np.array([True, False])
         if name.endswith("_grown_from_data_year"):
-            return np.array([False, True, False])
-        return np.full(3, 2.0)
+            return np.array([False, False])
+        return np.full(2, 2.0)
 
 
 def _switch_parameters(on):
@@ -1342,9 +296,9 @@ def test_the_benefit_levers_read_their_inputs_in_one_order(component):
 def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     """With the switch off, the retirement benefit reads what the others
     read, in the same order. With it on, it reads whether each record is
-    projected or grown right after the PIA-ratio factor, and applies the
-    factor only to records that are neither: 2 x 2 x 2 x 2 x 2 for the third
-    record, and one factor less for the first two."""
+    projected or grown right after the PIA-ratio factor, and applies it only
+    to records that are not: 2 x 2 x 2 x 2 x 2 for the second record, and one
+    factor less for the first."""
     from policyengine_us.variables.gov.ssa.ss.social_security_retirement import (
         social_security_retirement,
     )
@@ -1353,455 +307,88 @@ def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     benefit = social_security_retirement.formula(
         person, 2026, _switch_parameters(switch)
     )
-    extra = (
-        (
+    extra = ()
+    if switch:
+        extra = (
             "social_security_retirement_projected_from_data_year",
             "social_security_retirement_grown_from_data_year",
         )
-        if switch
-        else ()
-    )
     assert person.reads == _lever_reads("retirement", extra)
-    assert list(benefit) == ([16.0, 16.0, 32.0] if switch else [32.0] * 3)
+    assert list(benefit) == ([16.0, 32.0] if switch else [32.0, 32.0])
 
 
-def _household(people, switch, switched_system):
-    from policyengine_us import Simulation
+def test_growth_needs_a_readable_source_file(tmp_path):
+    from types import SimpleNamespace
 
-    if switch:
-        return Simulation(
-            situation=situation(people), tax_benefit_system=switched_system
-        )
-    return Simulation(situation=situation(people))
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _authored_years,
+    )
 
-
-BESIDE_DATA_YEAR = "beside data-year inputs"
-# A stored override for two years, or for twelve months from July, is stored
-# under that key and read only by a request for it.
-OVERRIDE_KEYS = ("2029", "year:2029:2", "year:2029-07")
-
-
-def _override(form, key, value):
-    if form == "public":
-        # Beside its reported twin the public amount stays visible: a final
-        # override.
-        return {
-            "social_security_retirement": {key: value},
-            "social_security_retirement_reported": {key: value},
-        }
-    return {"social_security_retirement_base": {key: value}}
+    series = SimpleNamespace(name="retired_workers", file_path=None)
+    with pytest.raises(ValueError, match="no source file"):
+        _authored_years(series)
+    series.file_path = tmp_path / "missing.yaml"
+    with pytest.raises(FileNotFoundError):
+        _authored_years(series)
 
 
-@pytest.mark.parametrize("switch", [False, True])
-@pytest.mark.parametrize("where", ["same_person", "other_person"])
-@pytest.mark.parametrize("value", [26_000, -100])
-@pytest.mark.parametrize("key", OVERRIDE_KEYS)
-@pytest.mark.parametrize("form", ["public", "base"])
-def test_a_household_final_override_beside_data_year_inputs_raises(
-    form, key, value, where, switch, switched_system
-):
-    """Core pays a stored override, and the zero it fills in for a person
-    who stores none, without the projection or its checks. Beside a
-    data-year input stored for any period, a stored override raises as it
-    is calculated, whatever its value, key or person, and whatever the
-    switch, and so does a direct read of a stored base. With the switch on,
-    the projection's indicator raises too."""
-    override = _override(form, key, value)
-    if where == "same_person":
-        people = {"p": {**override, **DATA_YEAR_ONLY}}
-    else:
-        people = {"p": override, "q": DATA_YEAR_ONLY}
-    simulation = _household(people, switch, switched_system)
-    with pytest.raises(ValueError, match=f"{BESIDE_DATA_YEAR}|{MULTI_YEAR_MESSAGE}"):
-        simulation.calculate("social_security_retirement", key)
-    if form == "base":
-        # A direct read of the stored base raises too.
-        simulation = _household(people, switch, switched_system)
-        with pytest.raises(ValueError, match=BESIDE_DATA_YEAR):
-            simulation.calculate("social_security_retirement_base", key)
-    if switch and key == "2029":
-        simulation = _household(people, switch, switched_system)
-        with pytest.raises(ValueError, match=BESIDE_DATA_YEAR):
-            simulation.calculate(
-                "social_security_retirement_projected_from_data_year", 2029
+def test_the_retired_worker_average_uses_ssa_then_cbo():
+    """SSA gives December 2025, where CBO projects $2,072."""
+    from policyengine_us.system import system
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _retired_worker_averages,
+    )
+
+    expected = {
+        2022: 1_825.14,
+        2023: 1_905.31,
+        2024: 1_975.34,
+        2025: 2_071.30,
+        2026: 2_161,
+        2036: 3_047,
+    }
+    assert _retired_worker_averages(system.parameters, set(expected)) == expected
+    with pytest.raises(ValueError, match="December 2021"):
+        _retired_worker_averages(system.parameters, {2021, 2024})
+
+
+def test_the_projection_and_the_cola_lever_read_one_schedule():
+    """For each scoring year t from 2001 through 2100, the COLAs paid from
+    1984 through t: the same payment months both ways, each at the rate the
+    projection values at December of t equal to the lever's rate. In 2000 the
+    projection values the December 1999 COLA at the 2.4 percent first paid
+    and the lever at the corrected 2.5 percent, which is why the scoring
+    years start in 2001."""
+    from policyengine_us.system import system
+    from policyengine_us.tools.social_security.cola import read_parameter_events
+    from policyengine_us.tools.social_security.data_year_projection import (
+        FIRST_SCORING_YEAR,
+        LAST_SCORING_YEAR,
+    )
+    from policyengine_us.tools.social_security_benefit_levers import cola_events
+
+    parameters = system.parameters
+
+    def schedules(t):
+        projection = {
+            (int(event.payment_month[:4]), int(event.payment_month[5:])): float(
+                event.rate_at_valuation(f"{t}-12")
             )
-
-
-@pytest.mark.parametrize("switch", [False, True])
-@pytest.mark.parametrize("key", OVERRIDE_KEYS)
-@pytest.mark.parametrize("form", ["public", "base"])
-def test_a_household_final_override_without_data_year_inputs_pays_as_before(
-    form, key, switch, switched_system
-):
-    """Without data-year inputs a stored override pays as before, the zero
-    core fills in for the other person included. With the switch on, one
-    for two years raises, since it pays without the projection in each year
-    it spans."""
-    people = {"p": _override(form, key, 26_000), "q": {}}
-    simulation = _household(people, switch, switched_system)
-    if switch and key == "year:2029:2":
-        with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
-            simulation.calculate("social_security_retirement", key)
-        return
-    paid = simulation.calculate("social_security_retirement", key)
-    assert paid.tolist() == pytest.approx([26_000, 0])
-
-
-def test_an_abolished_household_override_is_not_checked():
-    """Core pays an abolished variable's default before any stored value
-    (``Simulation._calculate``), so a base abolished for 2029 pays nothing
-    beside data-year inputs and raises nothing, as on main."""
-    from policyengine_core.reforms import Reform
-
-    from policyengine_us import Simulation
-
-    abolish_base = Reform.from_dict(
-        {
-            "gov.abolitions.social_security_retirement_base": {
-                "2029-01-01.2029-12-31": True
-            }
-        },
-        country_id="us",
-    )
-    people = {"p": {"social_security_retirement_base": {2029: 100}, **DATA_YEAR_ONLY}}
-    simulation = Simulation(situation=situation(people), reform=abolish_base)
-    assert simulation.calculate("social_security_retirement", 2029).tolist() == [0]
-
-
-def test_a_household_override_reaching_past_9999_pays_as_before():
-    """Core reads no parameter after 9999. A public amount and its twin
-    stored for 9999 and 10000 pay as on main with the switch off: the
-    multi-year check reads the switch up to 9999 only."""
-    from policyengine_us import Simulation
-
-    people = {"p": _override("public", "year:9999:2", 26_000)}
-    simulation = Simulation(situation=situation(people))
-    paid = simulation.calculate("social_security_retirement", "year:9999:2")
-    assert paid.tolist() == pytest.approx([26_000])
-
-
-def test_a_household_base_for_two_days_past_9999_pays_as_before():
-    """Core stores a base for the two days from December 31, 9999, whose end
-    is a date Python cannot build. With the switch off and no data-year
-    input, the base pays as stored, as on main."""
-    from policyengine_us import Simulation
-
-    key = "day:9999-12-31:2"
-    simulation = Simulation(situation=situation({"p": {}}))
-    simulation.set_input("social_security_retirement_base", key, np.array([26_000.0]))
-    paid = simulation.calculate("social_security_retirement_base", key)
-    assert paid.tolist() == pytest.approx([26_000])
-
-
-def test_an_abolished_multi_year_base_pays_the_default_with_the_switch_on(
-    switched_system,
-):
-    """Core pays an abolished base's default before its stored value, so a
-    base stored for 2029 and 2030 and abolished for them pays zero with the
-    switch on, as a direct read of the base does. Without the abolition the
-    same base raises."""
-    from policyengine_core.reforms import Reform
-
-    from policyengine_us import Simulation
-    from policyengine_us.system import CountryTaxBenefitSystem, system
-
-    switch = "gov.simulation.project_reported_social_security_retirement"
-    abolished = Reform.from_dict(
-        {
-            switch: {"2024-01-01.2100-12-31": True},
-            "gov.abolitions.social_security_retirement_base": {
-                "2029-01-01.2030-12-31": True
-            },
-        },
-        country_id="us",
-    )
-    # Derived from the shared default system where that gives the same
-    # result, as the module's switched-on system is.
-    if system.can_derive_reform_systems():
-        abolished_system = system.derive_reform_system(abolished)
-    else:
-        abolished_system = CountryTaxBenefitSystem(reform=abolished)
-    people = {"p": _override("base", "year:2029:2", 26_000)}
-    simulation = Simulation(
-        situation=situation(people), tax_benefit_system=abolished_system
-    )
-    paid = simulation.calculate("social_security_retirement", "year:2029:2")
-    assert paid.tolist() == pytest.approx([0])
-    simulation = _household(people, True, switched_system)
-    with pytest.raises(ValueError, match=MULTI_YEAR_MESSAGE):
-        simulation.calculate("social_security_retirement", "year:2029:2")
-
-
-def test_a_dataset_column_for_a_neutralized_base_is_no_override(monkeypatch):
-    """Core stores no input for a neutralized variable, so a dataset that
-    sets a base column beside data-year inputs, in a system that neutralizes
-    the base, raises nothing as it loads: core ignores the column and pays
-    the default. The base is marked neutralized for this test only, on the
-    variable core's holder and the checks read, rather than by building a
-    whole reformed system."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(situation=situation({"p": {}}))
-    base = simulation.tax_benefit_system.get_variable("social_security_retirement_base")
-    assert simulation.get_holder("social_security_retirement_base").variable is base
-    monkeypatch.setattr(base, "is_neutralized", True)
-    # Mark the simulation as running over a dataset, as policyengine.py does
-    # before it sets each column.
-    simulation.is_over_dataset = True
-    for name, value in (
-        ("social_security_retirement_data_year", 2024.0),
-        ("social_security_retirement_data_year_reported", 20_000.0),
-    ):
-        simulation.set_input(name, 2029, np.array([value]))
-    with pytest.warns(Warning, match="neutralized"):
-        simulation.set_input("social_security_retirement_base", 2029, np.array([100.0]))
-    assert simulation.calculate("social_security_retirement_base", 2029).tolist() == [0]
-
-
-@pytest.mark.parametrize("twin_state", ("stored", "neutralized", "ended"))
-@pytest.mark.parametrize("public_first", (True, False))
-def test_a_twin_core_ignores_forms_no_pair_as_a_dataset_loads(
-    twin_state, public_first, switched_system, monkeypatch
-):
-    """While a dataset loads, a public amount is a final override only beside
-    its reported twin. With the switch on the pair raises in either column
-    order. Core stores nothing for a neutralized twin, or for one set for a
-    period after the variable's end, so then neither order raises."""
-    from datetime import date
-
-    from policyengine_us import Simulation
-    from policyengine_us.tools.social_security_inputs import (
-        _initial_social_security_writes,
-    )
-
-    simulation = Simulation(
-        situation=situation({"p": {}}), tax_benefit_system=switched_system
-    )
-    name = "social_security_retirement_reported"
-    twin = simulation.tax_benefit_system.get_variable(name)
-    assert simulation.get_holder(name).variable is twin
-    if twin_state == "neutralized":
-        monkeypatch.setattr(twin, "is_neutralized", True)
-    elif twin_state == "ended":
-        monkeypatch.setattr(twin, "end", date(2028, 12, 31))
-    simulation.is_over_dataset = True
-    columns = ["social_security_retirement", name]
-    if not public_first:
-        columns.reverse()
-
-    def load():
-        for column in columns:
-            if column == name and twin_state == "neutralized":
-                with pytest.warns(Warning, match="neutralized"):
-                    simulation.set_input(column, 2029, np.array([20_000.0]))
-            else:
-                simulation.set_input(column, 2029, np.array([20_000.0]))
-
-    token = _initial_social_security_writes.set({})
-    try:
-        if twin_state == "stored":
-            with pytest.raises(ValueError, match="final override"):
-                load()
-        else:
-            load()
-    finally:
-        _initial_social_security_writes.reset(token)
-
-
-@pytest.mark.parametrize("claim_months, covered", [(755, True), (756, False)])
-def test_a_claim_up_to_the_last_month_of_the_year_of_age_is_covered(
-    claim_months, covered, switched_system
-):
-    """A record aged 62 in whole years is at most 62 years and 11 months
-    old, 755 months, so a supplied claim at 755 months can have been made
-    and the record is projected. One at 756 months cannot, so the record is
-    not covered and grows by the average retired-worker benefit instead."""
-    people = {
-        "p": {
-            **DATA_YEAR_ONLY,
-            "age": {2029: 62},
-            "social_security_retirement_claim_age_months": {2029: claim_months},
+            for event in read_parameter_events(parameters, t)
+            if 1984 <= int(event.payment_month[:4]) <= t
         }
-    }
-    simulation = _household(people, True, switched_system)
-    if covered:
-        assert simulation.calculate(
-            "social_security_retirement_projected_from_data_year", 2029
-        ).tolist() == [True]
-    else:
-        assert simulation.calculate(GROWN, 2029).tolist() == [True]
-        assert simulation.calculate("social_security_retirement", 2029)[
-            0
-        ] == pytest.approx(GROWN_2024_TO_2029, abs=0.01)
+        lever = {
+            (event["payment_year"], event["payment_month"]): event["rate"]
+            for event in cola_events(parameters, t)
+            if event["payment_year"] >= 1984
+        }
+        return projection, lever
 
-
-PROJECTION_OUTPUT = "an output of the Social Security"
-
-
-@pytest.mark.parametrize("name", sorted(PROJECTION_OUTPUTS))
-def test_a_household_may_not_store_a_projection_output(name, switched_system):
-    """A stored output would replace the formula that projects and checks
-    the record. It raises as it is calculated, whatever the switch."""
-    value = switched_system.variables[name].value_type(1)
-    for switch in (False, True):
-        simulation = _household(
-            {"p": {name: {2029: value}, **DATA_YEAR_ONLY}}, switch, switched_system
-        )
-        with pytest.raises(ValueError, match=PROJECTION_OUTPUT):
-            simulation.calculate(name, 2029)
-
-
-@pytest.mark.parametrize(
-    "people",
-    [
-        {"p": {**DATA_YEAR_ONLY, "social_security_retirement_projected": {2029: 0}}},
-        {
-            "p": {
-                "social_security_retirement_projected_from_data_year": {2029: True},
-                "social_security_retirement_base": {2029: 100},
-                "social_security_retirement_pia_ratio_factor": {2029: 1.25},
-            }
-        },
-    ],
-    ids=["projected_amount_of_zero", "projected_indicator_beside_a_stored_base"],
-)
-def test_a_stored_projection_output_cannot_change_what_a_household_pays(
-    people, switched_system
-):
-    """A projected amount of zero for a record the projection pays, or a
-    projected indicator that would set a stored base's PIA-ratio factor to
-    one, raises as the benefit reads it."""
-    simulation = _household(people, True, switched_system)
-    with pytest.raises(ValueError, match=PROJECTION_OUTPUT):
-        simulation.calculate("social_security_retirement", 2029)
-
-
-@pytest.mark.parametrize(
-    "stored_on_branch",
-    [
-        {"social_security_retirement_data_year": [0, 2024]},
-        {"social_security_retirement_data_year_reported": [0, 20_000]},
-        {
-            "social_security_retirement_data_year": [0, 2024],
-            "social_security_retirement_data_year_reported": [0, 20_000],
-        },
-    ],
-    ids=["data_year_on_the_branch", "amount_on_the_branch", "both_on_the_branch"],
-)
-def test_a_branch_rechecks_a_household_override_after_storing_data_year_inputs(
-    stored_on_branch,
-):
-    """A base stored for one person pays where no data-year input is stored.
-    A branch that then stores a data-year input for another person drops
-    that result and raises for the stored base."""
-    from policyengine_us import Simulation
-
-    simulation = Simulation(
-        situation=situation(
-            {
-                "override": {"social_security_retirement_base": {2029: 100}},
-                "other": {},
-            }
-        )
-    )
-    assert simulation.calculate("social_security_retirement", 2029).tolist() == (
-        pytest.approx([100, 0])
-    )
-    branch = simulation.get_branch("household_override")
-    for name, values in stored_on_branch.items():
-        branch.set_input(name, 2029, np.array(values, dtype=float))
-    with pytest.raises(ValueError, match=BESIDE_DATA_YEAR):
-        branch.calculate("social_security_retirement", 2029)
-
-
-CARRIED = "which core carries forward"
-
-
-@pytest.mark.parametrize(
-    "inputs",
-    [
-        {
-            "social_security_retirement_data_year": {2024: 2024, 2029: 2025},
-            "social_security_retirement_data_year_reported": {2024: 20_000},
-        },
-        {
-            "social_security_retirement_data_year": {2026: 2024, 2029: 2025},
-            "social_security_retirement_data_year_reported": {2026: 20_000},
-        },
-        {
-            "social_security_retirement_data_year": {2029: 2025},
-            "social_security_retirement_data_year_reported": {2029: 20_000},
-            "social_security_retirement_data_year_age": {2024: 66},
-        },
-        {
-            "social_security_retirement_data_year": {2026: 2024},
-            "social_security_retirement_data_year_reported": {2025: 20_000},
-        },
-        {
-            # A zero keeps the record on the reported route, so it belongs
-            # to its own year's report too.
-            "social_security_retirement_data_year": {2026: 2024, 2029: 2025},
-            "social_security_retirement_data_year_reported": {2026: 0},
-        },
-        {
-            "social_security_retirement_data_year": {2026: 2024},
-            "social_security_retirement_data_year_reported": {2026: 20_000},
-            "social_security_retirement_data_year_age": {2025: 66},
-        },
-    ],
-    ids=[
-        "amount_from_before_the_data_year",
-        "amount_from_a_year_with_another_data_year",
-        "age_from_before_the_data_year",
-        "amount_from_a_year_without_a_data_year",
-        "zero_amount_from_a_year_with_another_data_year",
-        "age_from_a_year_without_a_data_year",
-    ],
-)
-def test_a_carried_data_year_input_belongs_to_its_own_years_report(
-    inputs, switched_system
-):
-    """Core carries the latest earlier input of the data-year amount or age
-    into the scoring year. That input describes the report its own year
-    gives, so it cannot predate the data year, and its own year must give
-    the record the scoring year's data year: a year with no data year, or
-    another one, raises, for a zero amount too."""
-    simulation = _household({"p": inputs}, True, switched_system)
-    with pytest.raises(ValueError, match=CARRIED):
-        simulation.calculate("social_security_retirement", 2029)
-
-
-def test_a_data_year_amount_stored_for_its_data_year_is_carried(switched_system):
-    """The control: an amount and data year stored for the data year itself
-    are carried into the scoring year and projected."""
-    inputs = {
-        "social_security_retirement_data_year": {2024: 2024},
-        "social_security_retirement_data_year_reported": {2024: 20_000},
-    }
-    simulation = _household({"p": inputs}, True, switched_system)
-    assert simulation.calculate(
-        "social_security_retirement_projected_from_data_year", 2029
-    ).tolist() == [True]
-
-
-def test_a_filled_in_amount_carried_to_a_person_follows_their_data_year(
-    switched_system,
-):
-    """Core fills a person's entry with zero where another person stores an
-    input. A person whose data year is not stored for 2024 reads the zero
-    filled in for 2024 from a year that gives them no data year, and raises.
-    One whose data year is stored for 2024 too keeps that zero as their
-    data-year amount and stays on the reported route, as with any zero."""
-    reporter = {
-        "social_security_retirement_data_year": {2024: 2024, 2029: 2024},
-        "social_security_retirement_data_year_reported": {2024: 20_000},
-    }
-    later_tag = {"social_security_retirement_data_year": {2029: 2024}}
-    simulation = _household({"p": reporter, "q": later_tag}, True, switched_system)
-    with pytest.raises(ValueError, match=CARRIED):
-        simulation.calculate("social_security_retirement", 2029)
-    both_tags = {"social_security_retirement_data_year": {2024: 2024, 2029: 2024}}
-    simulation = _household({"p": reporter, "q": both_tags}, True, switched_system)
-    assert simulation.calculate(
-        "social_security_retirement_projected_from_data_year", 2029
-    ).tolist() == [True, False]
+    assert (FIRST_SCORING_YEAR, LAST_SCORING_YEAR) == (2001, 2100)
+    for t in range(FIRST_SCORING_YEAR, LAST_SCORING_YEAR + 1):
+        projection, lever = schedules(t)
+        assert projection.keys() == lever.keys(), t
+        for month, rate in projection.items():
+            assert rate == pytest.approx(lever[month], abs=1e-12), (t, month)
+    projection, lever = schedules(2000)
+    assert (projection[2000, 1], lever[2000, 1]) == pytest.approx((0.024, 0.025))

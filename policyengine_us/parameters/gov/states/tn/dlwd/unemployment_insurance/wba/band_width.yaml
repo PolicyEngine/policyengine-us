@@ -1,0 +1,12 @@
+description: Tennessee increases the weekly benefit amount by one dollar for each additional band of average wages of this width in the two highest base period quarters under the Unemployment Insurance program.
+
+values:
+  1992-07-05: 26
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Tennessee UI average wage band width
+  reference:
+    - title: "Tennessee Code § 50-7-301(b), Benefit Table #page 285-291"
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=285

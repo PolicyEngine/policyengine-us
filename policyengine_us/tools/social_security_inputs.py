@@ -10,7 +10,13 @@ still performs its own uprating, casting and derived-result caching.
 
 Explicit sources at or before a requested period take precedence. Snapshot
 adapters serialize independent public source values and accept older origin
-metadata for compatibility; they never serialize new sequence stamps.
+metadata for compatibility. They never serialize new sequence stamps.
+
+The Stage 1 hook checks watched requests before Core calculates them.
+For a month it reads the switch on January 1 of the calendar year Core
+uses. For every other period it reads the switch on the first day. With
+the switch on, it refuses a watched request made while a builder loads a
+simulation's inputs, as a custom input handler can make one.
 """
 
 import json
@@ -24,8 +30,16 @@ from policyengine_core.data_storage.store_history import (
     advance_sequence_past,
     next_sequence_number,
 )
+from policyengine_core.periods import MONTH
 from policyengine_core.periods import period as to_period
-from policyengine_core.simulations.simulation import NpEncoder
+from policyengine_core.simulations.simulation import NpEncoder, _untraced
+
+from policyengine_us.tools.social_security.stage1_gate import (
+    WATCHED,
+    projection_on,
+    read_tree,
+    switch_ever_on,
+)
 
 
 SOCIAL_SECURITY_COMPONENTS = (
@@ -41,6 +55,15 @@ _LEGACY_DUMP_FILE = "social_security_input_provenance.json"
 # Keep the established envelope key so existing complete-snapshot callers
 # need not change; version two contains actual source values, never stamps.
 _PROVENANCE = "_social_security_input_provenance"
+# A snapshot or extracted situation of a simulation over a dataset carries this
+# key as true, and this package's builders set the attribute below to the key's
+# value, so the simulation built from it still reads its inputs as a dataset's.
+_DATASET_INPUTS = "_dataset_inputs"
+_DATASET_INPUTS_ATTRIBUTE = "_inputs_from_dataset"
+# A dump of a simulation whose inputs came from a dataset holds this file, with
+# JSON true, in core's __entities__ directory, which core's restore reads only
+# by the names it knows.
+_DUMP_MARK_FILE = "dataset_inputs.json"
 
 _initial_social_security_ingress = ContextVar("initial_ss_ingress", default=False)
 _initial_social_security_writes = ContextVar("initial_ss_writes", default=None)
@@ -67,59 +90,44 @@ class _Value:
     registered: bool
 
 
+def holds_dataset_inputs(simulation):
+    """Whether a simulation's inputs came from a dataset: it runs over one, or
+    it was built from a snapshot (``export_source_inputs``) or an extracted
+    situation (``extract_person``) of a simulation that did, or core's
+    ``restore_simulation`` restored it from a dump of one. Core's ``clone``
+    copies the attribute, so a branch, a clone and a reform's baseline arm
+    give the same answer as the simulation they copy."""
+    return bool(
+        getattr(simulation, "is_over_dataset", False)
+        or getattr(simulation, _DATASET_INPUTS_ATTRIBUTE, False)
+    )
+
+
+def is_attached_baseline_arm(simulation):
+    parent = getattr(simulation, "parent_branch", None)
+    return getattr(parent, "baseline", None) is simulation
+
+
+def _dataset_mark(container, source):
+    """The dataset mark ``container`` carries: true or false, or false when it
+    has none. Any other value raises."""
+    if _DATASET_INPUTS not in container:
+        return False
+    mark = container[_DATASET_INPUTS]
+    if not isinstance(mark, bool):
+        raise ValueError(
+            f"{source} holds {_DATASET_INPUTS} = {mark!r}: the mark must be true or "
+            "false."
+        )
+    return mark
+
+
 def _enabled(simulation):
     return getattr(
         getattr(simulation, "tax_benefit_system", None),
         "_social_security_input_compatibility",
         False,
     )
-
-
-# A Stage 1 input. A system without it, as in the test fixtures that run these
-# hooks without the country package, has no data-year projection to check.
-_DATA_YEAR_INPUT = "social_security_retirement_data_year"
-
-
-# Stage 1's data-year inputs, which the store hook accepts for calendar years
-# only.
-_DATA_YEAR_INPUTS = (
-    _DATA_YEAR_INPUT,
-    "social_security_retirement_data_year_reported",
-    "social_security_retirement_data_year_age",
-)
-
-
-# Stage 1's household reweighting marker. Core casts a missing boolean input
-# to true, so the store hook checks its raw value.
-_REWEIGHTED_MARKER = "projected_year_reweighted"
-
-
-# The names ``check_stored_at_use`` checks and the check itself, as a
-# ``(names, check)`` pair loaded on first use: the projection module is not
-# needed to build the system, and the test fixtures without the country
-# package never load it. Concurrent first calls each bind an equal immutable
-# pair, so the result does not depend on how they interleave.
-_STORED_AT_USE = None
-
-
-def _check_stored_at_use(simulation, name, period):
-    """Run the data-year projection's check on a stored input as ``name`` is
-    calculated (``check_stored_at_use``), on a dataset or in a household
-    situation."""
-    global _STORED_AT_USE
-    if _DATA_YEAR_INPUT not in simulation.tax_benefit_system.variables:
-        return
-    stored = _STORED_AT_USE
-    if stored is None:
-        from policyengine_us.tools.social_security.data_year_projection import (
-            CHECKED_AT_USE,
-            check_stored_at_use,
-        )
-
-        stored = _STORED_AT_USE = (CHECKED_AT_USE, check_stored_at_use)
-    names, check = stored
-    if name in names:
-        check(simulation, name, period)
 
 
 def _holder(simulation, name):
@@ -774,6 +782,9 @@ def _purge_derived_arrays(simulation, public, period):
 
 
 def install_social_security_input_compatibility():
+    import inspect
+    from types import FunctionType
+
     from policyengine_core.holders import Holder
     from policyengine_core.holders import helpers
     from policyengine_core.simulations import Simulation as CoreSimulation
@@ -989,12 +1000,6 @@ def install_social_security_input_compatibility():
 
     @wraps(_PHYSICAL["calculate"])
     def calculate(simulation, name, period=None):
-        if period is not None and _enabled(simulation):
-            # SPMSimulationMixin.set_input checks each dataset store against
-            # the policy of that moment; core's own Simulation never calls it,
-            # and a reform can turn the switch on afterwards. Check a stored
-            # input again before it pays.
-            _check_stored_at_use(simulation, name, period)
         if (
             name not in _REPORTED_COMPONENTS
             or not _enabled(simulation)
@@ -1049,28 +1054,6 @@ def install_social_security_input_compatibility():
         sequence_number=None,
     ):
         simulation, name = holder.simulation, holder.variable.name
-        if name == _REWEIGHTED_MARKER and not derived and _enabled(simulation):
-            # Dataset loaders and set_input store the marker here with the raw
-            # value, for any period (it has no set_input helper): check it
-            # before core casts a missing value to true. A situation's builder
-            # casts each value first; situations do not read the marker.
-            from policyengine_us.tools.social_security.data_year_projection import (
-                check_reweighting_marker_input,
-            )
-
-            check_reweighting_marker_input(value, period)
-        elif name in _DATA_YEAR_INPUTS and not derived and _enabled(simulation):
-            # Every loader stores inputs here. Core carries an input for
-            # another period into later calendar years, where the data-year
-            # checks do not see it, and stores a masked entry whose hidden
-            # value every read returns.
-            from policyengine_us.tools.social_security.data_year_projection import (
-                check_data_year_input_period,
-                check_data_year_input_value,
-            )
-
-            check_data_year_input_period(holder, period)
-            check_data_year_input_value(holder, period, value)
         tracked = (
             not derived
             and name in (*SOCIAL_SECURITY_COMPONENTS, *_REPORTED_COMPONENTS)
@@ -1141,17 +1124,52 @@ def install_social_security_input_compatibility():
             if not getattr(system, "_social_security_input_compatibility", False):
                 return original(first, *args, **kwargs)
             metadata = None
-            if not dataset:
+            from_dataset = False
+            if dataset:
+                rebuilding = _subsampling_social_security_sources.get()
+                if (
+                    getattr(first, "baseline", None) is not None
+                    or is_attached_baseline_arm(first)
+                ) and (rebuilding is None or rebuilding[0] is not first):
+                    raise ValueError(
+                        "Cannot replace the dataset of either arm of a paired "
+                        "simulation. Build a new simulation with the replacement dataset."
+                    )
+            else:
                 input_dict = args[1] if len(args) > 1 else kwargs["input_dict"]
                 metadata = input_dict.get(_PROVENANCE)
-                if _PROVENANCE in input_dict:
+                from_dataset = _dataset_mark(input_dict, "The situation")
+                if _PROVENANCE in input_dict or _DATASET_INPUTS in input_dict:
                     input_dict = {
-                        k: v for k, v in input_dict.items() if k != _PROVENANCE
+                        k: v
+                        for k, v in input_dict.items()
+                        if k not in (_PROVENANCE, _DATASET_INPUTS)
                     }
                     if len(args) > 1:
                         args = (args[0], input_dict, *args[2:])
                     else:
                         kwargs = {**kwargs, "input_dict": input_dict}
+                # Core builds the arm afterward, so only an overwrite can
+                # already be part of a pair here.
+                overwritten = kwargs.get("simulation")
+                if overwritten is None and len(args) > 2:
+                    overwritten = args[2]
+                if (
+                    overwritten is not None
+                    and (
+                        getattr(overwritten, "baseline", None) is not None
+                        or is_attached_baseline_arm(overwritten)
+                    )
+                    and (from_dataset or holds_dataset_inputs(overwritten))
+                ):
+                    raise ValueError(
+                        "A replacement involving dataset inputs does not yet "
+                        "overwrite a simulation that holds a baseline arm "
+                        "or is that attached arm. "
+                        "Build a new simulation from the situation without "
+                        "reform=, or overwrite one built without reform=. "
+                        "See PolicyEngine/policyengine-us#11284."
+                    )
             outermost = not _initial_social_security_ingress.get()
             token = _initial_social_security_ingress.set(True)
             writes = _initial_social_security_writes.get()
@@ -1169,6 +1187,18 @@ def install_social_security_input_compatibility():
             result = None
             try:
                 result = original(first, *args, **kwargs)
+                if not dataset:
+                    # Set the situation's mark, true or false, so a builder
+                    # that overwrites an existing simulation replaces its
+                    # mark too. build_from_dict calls build_from_entities or
+                    # build_from_variables with the mark already stripped, and
+                    # this runs after they return, so the outermost call's
+                    # value wins. Inside core's __init__ the builder runs
+                    # before core builds a reform's baseline arm, which clones
+                    # this simulation and so keeps the mark too.
+                    # ``system._rebuild_baseline_branch`` then refuses a marked
+                    # simulation with an arm.
+                    setattr(result, _DATASET_INPUTS_ATTRIBUTE, from_dataset)
                 return result
             finally:
                 _initial_social_security_writes.reset(writes_token)
@@ -1264,9 +1294,80 @@ def install_social_security_input_compatibility():
         )
         if metadata is not None:
             payload[_PROVENANCE] = metadata
+        if holds_dataset_inputs(simulation):
+            payload[_DATASET_INPUTS] = True
         return payload
 
     CoreSimulation.extract_person = extract_person
+
+    def refuse_reform_dump(simulation):
+        if (
+            _enabled(simulation)
+            and holds_dataset_inputs(simulation)
+            and simulation.baseline is not None
+        ):
+            raise ValueError(
+                "dump_simulation does not yet dump a reform simulation whose "
+                "inputs came from a dataset. Dump simulation.baseline, or the "
+                "dataset simulation built without reform=. "
+                "See PolicyEngine/policyengine-us#11284."
+            )
+
+    original_dump_simulation = simulation_dumper.dump_simulation
+
+    # Replacing the module attribute cannot protect a function imported by
+    # name before US installs these hooks. Core has no entry-point preflight
+    # hook and creates directories before it calls _dump_entity. Keep the
+    # actual Core function's identity, but dispatch its calls through the
+    # same guard before running a copy of the original function body. Scope
+    # this to Core's known Python function shape, not arbitrary wrappers.
+    core_dump = inspect.unwrap(original_dump_simulation)
+    if (
+        isinstance(core_dump, FunctionType)
+        and core_dump.__globals__ is vars(simulation_dumper)
+        and core_dump.__closure__ is None
+        and tuple(inspect.signature(core_dump).parameters)
+        == ("simulation", "directory")
+        and all(
+            parameter.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+            for parameter in inspect.signature(core_dump).parameters.values()
+        )
+    ):
+        physical_dump = FunctionType(
+            core_dump.__code__,
+            core_dump.__globals__,
+            core_dump.__name__,
+            core_dump.__defaults__,
+        )
+        physical_dump.__kwdefaults__ = core_dump.__kwdefaults__
+
+        def guarded_core_dump(simulation, directory):
+            refuse_reform_dump(simulation)
+            return physical_dump(simulation, directory)
+
+        def dispatch_core_dump(simulation, directory):
+            # With its code installed below, globals() is Core's dumper
+            # namespace, not this module's. Do not patch filesystem APIs.
+            return globals()["_policyengine_us_guarded_dump"](simulation, directory)
+
+        simulation_dumper._policyengine_us_guarded_dump = guarded_core_dump
+        core_dump.__code__ = dispatch_core_dump.__code__
+
+    @wraps(original_dump_simulation)
+    def dump_simulation(simulation, directory):
+        refuse_reform_dump(simulation)
+        return original_dump_simulation(simulation, directory)
+
+    simulation_dumper.dump_simulation = dump_simulation
+    original_dump_entity = simulation_dumper._dump_entity
+
+    @wraps(original_dump_entity)
+    def dump_entity(population, directory):
+        # Last defense for dump paths other than Core's supported entry point.
+        refuse_reform_dump(population.simulation)
+        return original_dump_entity(population, directory)
+
+    simulation_dumper._dump_entity = dump_entity
 
     original_dump = simulation_dumper._dump_holder
 
@@ -1275,6 +1376,10 @@ def install_social_security_input_compatibility():
         result = original_dump(holder, directory)
         if not _enabled(holder.simulation):
             return result
+        mark_path = Path(directory) / "__entities__" / _DUMP_MARK_FILE
+        if holds_dataset_inputs(holder.simulation) and not mark_path.exists():
+            # Core makes __entities__ before it dumps any holder.
+            mark_path.write_text(json.dumps(True))
         if holder.variable.name in (*SOCIAL_SECURITY_COMPONENTS, *_REPORTED_COMPONENTS):
             # A virtual source need not have a physically visible array.
             # Core creates the directory before discovering that; leave no
@@ -1304,6 +1409,11 @@ def install_social_security_input_compatibility():
             return original_restore(
                 simulation, variable, directory, inputs, calculated_number
             )
+        mark_path = Path(directory) / "__entities__" / _DUMP_MARK_FILE
+        if mark_path.exists() and _dataset_mark(
+            {_DATASET_INPUTS: json.loads(mark_path.read_text())}, str(mark_path)
+        ):
+            setattr(simulation, _DATASET_INPUTS_ATTRIBUTE, True)
         if not inputs and not getattr(
             simulation, "_social_security_source_data_restored", False
         ):
@@ -1346,10 +1456,85 @@ def install_social_security_input_compatibility():
     )
 
     install_social_security_period_compatibility()
+    _install_stage1_check(CoreSimulation)
+
+
+def _install_stage1_check(CoreSimulation):
+    """Check watched requests before the compound-period rule runs."""
+    inner = CoreSimulation._calculate
+
+    @wraps(inner)
+    def calculate(*args, **kwargs):
+        if (
+            not args
+            or not issubclass(type(args[0]), CoreSimulation)
+            or not _enabled(args[0])
+            or not switch_ever_on(args[0])
+        ):
+            return inner(*args, **kwargs)
+
+        try:
+            watched = _watched_request(*args, **kwargs)
+        except (TypeError, ValueError):
+            # Leave binding, lookup and parsing errors to the wrapped method.
+            watched = None
+        if watched is not None:
+            simulation = args[0]
+            name, period = watched
+            tree = read_tree(simulation)
+            # Only the formula's own read belongs in its trace.
+            source = period.this_year if period.unit == MONTH else period
+            if projection_on(lambda p: _untraced(tree(p.start)), source):
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    Stage1InputError,
+                    check_stage1_contract,
+                )
+
+                if _initial_social_security_writes.get() is not None:
+                    # A loader routes public amounts to their sources only
+                    # after storing them, so the inputs are not yet the ones
+                    # the contract judges, and core would keep the result.
+                    raise Stage1InputError(
+                        "With gov.simulation.project_reported_social_security_"
+                        f"retirement on, Stage 1 does not calculate {name} "
+                        "while a simulation's inputs load, as an input handler "
+                        "asked it to. Calculate it once the simulation is "
+                        "built, or turn the switch off."
+                    )
+                check_stage1_contract(simulation, period, arrays=False)
+        return inner(*args, **kwargs)
+
+    CoreSimulation._calculate = calculate
+
+
+def _watched_request(simulation, variable_name, period=None):
+    """Bind as the compound-period rule does and resolve the name through
+    Core: the watched variable's own name and the period, or None."""
+    if period is None:
+        return None
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable is not None and variable.name in WATCHED:
+        return variable.name, to_period(period)
+    return None
 
 
 def export_source_inputs(simulation):
-    """Export all registered source periods and final overrides."""
+    """Export all registered source periods and final overrides, and mark a
+    snapshot of a simulation whose inputs came from a dataset.
+
+    Raise ``ValueError`` for such a simulation when it has a baseline arm:
+    a reform simulation over a dataset, its branches and its subsamples.
+    The arm itself, whose own ``baseline`` is None, exports, as does a
+    simulation with no arm.
+    """
+    if holds_dataset_inputs(simulation) and simulation.baseline is not None:
+        raise ValueError(
+            "export_source_inputs does not yet snapshot a reform simulation "
+            "whose inputs came from a dataset. Export simulation.baseline, or "
+            "the dataset simulation built without reform=. "
+            "See PolicyEngine/policyengine-us#11284."
+        )
+    marked = holds_dataset_inputs(simulation)
     names = {
         key: [str(name) for name in population.ids]
         for key, population in simulation.populations.items()
@@ -1376,35 +1561,41 @@ def export_source_inputs(simulation):
                     source.setdefault(name, {})[str(period)] = values[index]
             else:
                 overrides.setdefault(name, {})[str(period)] = values
-    return json.loads(
-        json.dumps(
-            {
-                "version": 1,
-                "sources": sources,
-                "overrides": overrides,
-                _PROVENANCE: _automatic_reported_metadata(simulation),
-                "default_input_period": str(simulation.default_input_period),
-                "default_calculation_period": str(
-                    simulation.default_calculation_period
-                ),
-            },
-            cls=NpEncoder,
-        )
-    )
+    payload = {
+        "version": 1,
+        "sources": sources,
+        "overrides": overrides,
+        _PROVENANCE: _automatic_reported_metadata(simulation),
+        "default_input_period": str(simulation.default_input_period),
+        "default_calculation_period": str(simulation.default_calculation_period),
+    }
+    if marked:
+        payload[_DATASET_INPUTS] = True
+    return json.loads(json.dumps(payload, cls=NpEncoder))
 
 
 def reload_source_inputs(payload, **simulation_kwargs):
-    """Reload complete snapshots, including legacy automatic projections."""
+    """Reload complete snapshots, including legacy automatic projections.
+
+    Set the snapshot's overrides on the simulation it builds. A snapshot
+    marked as a dataset's builds a simulation that reads its inputs as a
+    dataset's. Built with ``reform=``, such a simulation raises ``ValueError``
+    (``system._rebuild_baseline_branch``).
+    """
     from policyengine_us import Simulation
 
     if payload.get("version") != 1:
         raise ValueError("Unsupported source-input snapshot version")
+    marked = _dataset_mark(payload, "The snapshot")
     for period_name in ("default_input_period", "default_calculation_period"):
         simulation_kwargs.setdefault(period_name, payload[period_name])
     metadata = payload.get(_PROVENANCE)
     sources = payload["sources"]
     if metadata is not None:
         sources = {**sources, _PROVENANCE: metadata}
+    if marked:
+        # The key has the builder mark the simulation.
+        sources = {**sources, _DATASET_INPUTS: True}
     simulation = Simulation(situation=sources, **simulation_kwargs)
     for name, periods in payload["overrides"].items():
         for period, values in periods.items():

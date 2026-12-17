@@ -1,0 +1,14 @@
+- name: Eligible full-benefit household
+  period: 2026
+  input: {or_ui_base_period_wages: 41_600, or_ui_high_quarter_wages: 12_000, or_ui_base_period_hours: 500, weeks_unemployed: 27, state_code: OR}
+  # WBA=$520; MBA=$13,520; (27-1)*$520=$13,520.
+  output: {or_ui_monetarily_eligible: true, or_ui_weekly_benefit_amount: 520, or_ui_maximum_benefit_amount: 13_520, or_ui_weekly_payable: 520, or_ui: 13_520}
+- name: Eligible partial-benefit household
+  period: 2026
+  input: {or_ui_base_period_wages: 24_000, or_ui_high_quarter_wages: 8_000, or_ui_gross_weekly_earnings: 200, weeks_unemployed: 10, state_code: OR}
+  # WBA=$300; disregard=$163; payable=$263; MBA=$7,800; 9*$263=$2,367.
+  output: {or_ui_monetarily_eligible: true, or_ui_weekly_benefit_amount: 300, or_ui_weekly_payable: 263, or_ui: 2_367}
+- name: Ineligible household
+  period: 2026
+  input: {or_ui_base_period_wages: 999, or_ui_high_quarter_wages: 700, or_ui_base_period_hours: 499, weeks_unemployed: 10, state_code: OR}
+  output: {or_ui_monetarily_eligible: false, or_ui: 0}
