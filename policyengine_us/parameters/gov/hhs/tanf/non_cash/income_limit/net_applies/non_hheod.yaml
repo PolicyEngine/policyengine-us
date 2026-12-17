@@ -2,14 +2,15 @@ description: Whether the SNAP net income limit applies to non-elderly/disabled h
 # Non-BBCE states skipped.
 AL:
   # Households authorized to receive TANF non-cash services are expanded
-  # categorically eligible. Section 210 B of the Food Assistance Program
-  # Policy Manual, Chapter 2, denies "Categorically eligible households
+  # categorically eligible once BBCE "has been conferred", and "Conferring
+  # means that the household has been determined eligible to receive food
+  # assistance benefits" (Food Assistance Program Policy Manual, Chapter 2,
+  # section 210 B). Section 210 B denies "Categorically eligible households
   # whose net income exceeds the food assistance net income limits";
   # section 900 says households "which are categorically eligible do not
   # have to meet either the gross or net income eligibility standards", as
   # does 7 CFR 273.9(a). The model applies no net test to these households
   # while that question is open.
-  # Candidate: us-al:snap-bbce-net-income-test until registered.
   2015-10-01: false
 AZ:
   2015-10-01: false
@@ -69,7 +70,6 @@ HI:
   # chapter 17-663", as does 7 CFR 273.9(a). Before February 2025 the model
   # keeps the values it had before this audit, which start the test in July
   # 2022, while that question is open.
-  # Candidate: us-hi:snap-bbce-net-income-test until registered.
   2015-10-01: false
   2022-07-01: true
   # The amendment and compilation of chapter 17-663 deleted the net income
@@ -105,11 +105,13 @@ KY:
   # expanded categorically eligible (ECE) (921 KAR 3:030, Section 6(6)). The
   # 2023 TANF State Plan gives the sheet a gross income limit only, and 7 CFR
   # 273.9(a) frees categorically eligible households from the net income
-  # standard. Volume II MS 3160 (from June 5, 2023), MS 3175 (from November
-  # 1, 2024) and, from November 1, 2024 to September 30, 2025, MS 5200 and
-  # MS 5800 deny ECE households over the net standard. The model applies no
-  # net test while that question is open.
-  # Candidate: us-ky:snap-ece-net-income-test until registered.
+  # standard. Volume II denies ECE households over the net standard in MS
+  # 3160 from June 5, 2023 (revised 6/5/23 under Transmittal 626, which lists
+  # only a change from FAD to FAST; the May 2023 edition said in MS 3175 that
+  # ECE households "are not subject to the net income eligibility
+  # standard"), in MS 3175 from November 1, 2024, and in MS 5200 and MS 5800
+  # from November 1, 2024 to September 30, 2025. The model applies no net
+  # test while that question is open.
   2015-10-01: false
 LA:
   2020-04-01: true
@@ -143,14 +145,14 @@ ND:
   2024-11-01: false
 NE:
   # "Households which are ERP eligible must meet both the ERP gross and net
-  # income standards" (475 NAC 3-003.02, item 4, effective 7/17/2013). The
+  # income standards listed at 475-000-202" (475 NAC 3-003.02, item 4,
+  # effective 7/17/2013). The
   # rewritten chapter (editions of 09-17-2024 and 07-28-2026) keeps "must
   # meet the Expanded Resource Program income standards" (3-003.02(4)). The
   # ERP definition (475 NAC 2-004.10, formerly 2-004.11) sets no income
   # condition, and 7 CFR 273.9(a) frees categorically eligible households
   # from the net standard. The model applies no net test to these households
   # on the regulation alone while that question is open.
-  # Candidate: us-ne:snap-bbce-net-income-test until registered.
   2015-10-01: false
   # From May 26, 2021 (LB108, passed over the Governor's veto with an
   # emergency clause), Neb. Rev. Stat. 68-1017.02(3)(b)(ii) requires the
@@ -188,15 +190,20 @@ OK:
   # elderly or disabled member. 7 CFR 273.9(a) frees categorically eligible
   # households from the net standard. The model applies no net test to these
   # households before 10-2-23 while that question is open.
-  # Candidate: us-ok:snap-bbce-net-income-test until registered.
   2015-10-01: false
   # Since 10-2-23 a household is categorically eligible "upon certification"
   # (OAC 340:50-11-111(c)), and households categorically eligible through
   # 2-1-1 "obtain categorical eligibility when they receive the SNAP
-  # certification notice" (Appendix C-3), so applicants first meet both
-  # standards of OAC 340:50-9-1(b). The minimum allotment for one- and
-  # two-person households over the standards applies during the
-  # certification period only. Permanent rulemaking WF 26-50 amends
+  # certification notice" (Appendix C-3), so an applicant without an
+  # elderly or disabled member first meets both standards of OAC
+  # 340:50-9-1(b); one with such a member meets the net standard only.
+  # Households "remain categorically eligible until the next
+  # certification" (340:50-11-111(c)), and the minimum allotment for one-
+  # and two-person households over the standards applies during the
+  # certification period. The model has no certification state: it treats
+  # each month's income as the income at certification, so it applies the
+  # test at certification and does not follow a household whose income
+  # rises after it is certified. Permanent rulemaking WF 26-50 amends
   # 340:50-9-1 on that benefit; its rule impact statement says it "does not
   # expand or reduce SNAP eligibility". Its adopted text has not been
   # checked.
@@ -275,8 +282,8 @@ metadata:
       href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203858%20Effective%20October.1.2024.pdf#page=4
     - title: "North Dakota SNAP Manual Letter 3878, Broad Based Categorically Eligible Households #page 1,3"
       href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=1
-    - title: Nebraska 475 NAC 3-003.02, Income Eligibility Standards, item 4 (ERP), Manual Letter 20-2016
-      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+    - title: "Nebraska Title 475 (Manual Letter 20-2016), ERP definition, 475 NAC 2-004.11 and 3-003.02, item 4 (ERP income standards) #page 7,63,133"
+      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=7
     - title: "Nebraska 475 NAC 3-003.02(4), Income Eligibility Standards (09-17-2024), Axiom corpus archived copy #page 65-66"
       href: https://github.com/TheAxiomFoundation/axiom-corpus/blob/e5d6cc5a8dec0ec55be359b772ea6e3803d51dc6/data/corpus/sources/us-ne/regulation/2026-07-17-ne-snap-rules/official-documents/ne-dhhs-title-475-chapter-3.pdf#page=65
     - title: Nebraska 475 NAC 3-003.02(4), Income Eligibility Standards (07-28-2026)
@@ -319,6 +326,10 @@ metadata:
       href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
     - title: "Kentucky DCBS Operation Manual, Volume 9, transmittal index and Transmittal Letters 715, 681, 660 and 626 #page 3,19,59,85,125"
       href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=3
+    - title: "Kentucky DCBS Operation Manual, Volume II, archived May 2023 (before Transmittal 626), MS 3160 and MS 3175 #page 98-99"
+      href: https://web.archive.org/web/20230530163137/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+    - title: Kentucky DCBS Operation Manual, Volume II, archived July 2023 (MS 3160 revised 6/5/23 under Transmittal 626)
+      href: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
     - title: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200 and MS 5800 #page 160,234"
       href: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
     - title: 921 KAR 3:030, Section 6, categorical eligibility

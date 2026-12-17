@@ -703,8 +703,10 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $195 above the one-person FY 2026 net standard of $1,305.
-        snap_net_income: 1_500
+        # $95 above the one-person FY 2026 net standard of $1,305. Unearned
+        # income of $1,609 less the $209 standard deduction; under the $1,696
+        # gross standard (130%).
+        snap_net_income: 1_400
     households:
       household:
         members: [person1]
@@ -1040,6 +1042,30 @@
     # categorically eligible" (OAC 340:50-11-112, revised 6-1-11).
     meets_tanf_non_cash_net_income_test: true
 
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard meets the net income test in October 2023.
+  period: 2023-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $85 above the one-person FY 2024 net standard of $1,215, and below
+        # the $1,580 gross standard (130%).
+        snap_net_income: 1_300
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2023: OK
+  output:
+    # A monthly period reads the parameter on its first day. On October 1,
+    # 2023 the 10-2-23 rule was not yet in force, so October 2023 takes the
+    # earlier value.
+    meets_tanf_non_cash_net_income_test: true
+
 - name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard fails the net income test from October 2, 2023.
   period: 2023-11
   input:
@@ -1060,8 +1086,9 @@
           2023: OK
   output:
     # From 10-2-23 a household is categorically eligible "upon
-    # certification" (OAC 340:50-11-111(c)), so an applicant first meets
-    # both standards of OAC 340:50-9-1(b).
+    # certification" (OAC 340:50-11-111(c)), so an applicant without an
+    # elderly or disabled member first meets both standards of OAC
+    # 340:50-9-1(b).
     meets_tanf_non_cash_net_income_test: false
 
 - name: Oklahoma one-person 2-1-1 household above the FY 2026 net standard fails the net income test at certification.
@@ -1074,8 +1101,10 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $195 above the one-person FY 2026 net standard of $1,305.
-        snap_net_income: 1_500
+        # $95 above the one-person FY 2026 net standard of $1,305. Unearned
+        # income of $1,609 less the $209 standard deduction; under the $1,696
+        # gross standard (130%).
+        snap_net_income: 1_400
     households:
       household:
         members: [person1]
@@ -1127,8 +1156,9 @@
     # A household that receives the TANF information sheet is ECE (921 KAR
     # 3:030, Section 6(6)), and categorically eligible households "do not
     # have to meet either the gross or net income eligibility standards"
-    # (7 CFR 273.9(a)). Candidate us-ky:snap-ece-net-income-test records
-    # the Volume II net test of November 2024 to September 2025.
+    # (7 CFR 273.9(a)). An open source-conflict candidate records the
+    # Volume II net test (MS 3160 from June 5, 2023; MS 3175, 5200 and 5800
+    # as well from November 2024 to September 2025).
     meets_tanf_non_cash_net_income_test: true
 
 - name: Kentucky ECE elderly or disabled household above the FY 2025 net standard meets the net income test in September 2025.

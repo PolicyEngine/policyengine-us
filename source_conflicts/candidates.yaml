@@ -8612,8 +8612,16 @@ candidates:
     citation: "Kentucky DCBS Operation Manual, Volume II, archived October 2025 (Transmittal 681 text), MS 5200 and
       MS 5800 #page 160-161,233"
     url: https://web.archive.org/web/20251031003813/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived May 2023 (before Transmittal 626), MS 3160 and MS
+      3175(B) #page 98-99"
+    url: https://web.archive.org/web/20230530163137/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, archived July 2023, MS 3160(A)(3) (revised 6/5/23 under
+      Transmittal 626)
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
   - kind: plan
-    citation: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer (PDF page 36)
+    citation: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer
     url: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/Kentucky%20TANF%20State%20Plan%202023.pdf#page=36
   readings:
     net-test: 'MS 3160(A)(3): "ECE households must be under the net income for their household size." MS 3175(B): ECE
@@ -13989,8 +13997,9 @@ candidates:
     have net income under the net income standard, and does the answer change when LB108 took effect on May 26, 2021?
   sources:
   - kind: regulation
-    citation: Nebraska 475 NAC 3-003.02, Income Eligibility Standards, item 4 (ERP), Manual Letter 20-2016
-    url: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+    citation: "Nebraska Title 475 (Manual Letter 20-2016), ERP definition, 475 NAC 2-004.11 and 3-003.02, item 4 (ERP
+      income standards) #page 7,63,133"
+    url: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=7
   - kind: regulation
     citation: Nebraska 475 NAC 2-004.10, Expanded Resource Program eligible households (09-17-2024)
     url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%202%20%2809-17-2024%29.pdf#page=21
@@ -14008,11 +14017,14 @@ candidates:
     url: https://www.ecfr.gov/current/title-7/section-273.9
   readings:
     net-test: '475 NAC 3-003.02, item 4 (effective 7/17/2013): "Households which are ERP eligible must meet both the
-    ERP gross and net income standards." From May 26, 2021, 68-1017.02(3)(b)(ii) requires the TANF-funded program or
+    ERP gross and net income standards listed at 475-000-202." From May 26, 2021, 68-1017.02(3)(b)(ii) requires the
+    TANF-funded program or
     policy that establishes categorical eligibility to raise the gross limit "but shall not increase the net income
     eligibility limit".'
     no-net-test: '475 NAC 2-004.10 (formerly 2-004.11) makes households ERP eligible through ERP information and
-    referral services, with no income condition, and before LB108 the statute named no net limit. 7 CFR 273.9(a) frees
+    referral services, with no income condition: "Eligibility for the Expanded Resource Program is automatic if the
+    household has signed the electronic or paper application" (09-17-2024 edition). Before LB108 the statute named no
+    net limit, and LB108 governs the TANF-funded program rather than the ERP definition. 7 CFR 273.9(a) frees
     categorically eligible households from the net standard.'
   pe_us:
     follows: unknown
@@ -14024,7 +14036,8 @@ candidates:
   state: open
   note: PolicyEngine applies the net test to ERP households without an elderly or disabled member from May 26, 2021,
     when LB108 put a net limit into the statute on the TANF-funded program, and none before then on the regulation
-    alone. It keeps the test for households with an elderly or disabled member at every date, as before
+    alone. That value holds under the 7 CFR 273.9(a) reading only if a statute governing the program that confers
+    categorical eligibility counts as a condition of that eligibility. It keeps the test for households with an elderly or disabled member at every date, as before
     PolicyEngine/policyengine-us#11904. Whether a net test that a state applies to households already categorically
     eligible survives 7 CFR 273.9(a) is open for several states.
 - id: us-ne:ui-new-employer-rate-2022
@@ -17077,7 +17090,7 @@ candidates:
   program: snap
   years:
     from: 2016
-    to: 2023
+    to: 2024
     type: federal-fiscal
   question: Before October 2, 2023, must an Oklahoma SNAP household that is categorically eligible through the
     Oklahoma Marriage Initiative or 2-1-1 Oklahoma have net income under the net income standard?
@@ -17116,10 +17129,14 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
   state: open
   note: Before October 2, 2023, PolicyEngine applies no net test to Oklahoma BBCE households without an elderly or
-    disabled member and keeps it for households with one, as before PolicyEngine/policyengine-us#11904. From October
-    2, 2023 a household is categorically eligible only "upon certification" (OAC 340:50-11-111(c)), so an applicant
-    first meets both standards, and PolicyEngine applies the test to both household types. Whether a net test that a
-    state applies to households already categorically eligible survives 7 CFR 273.9(a) is open for several states.
+    disabled member and keeps it for households with one, as before PolicyEngine/policyengine-us#11904. October 1,
+    2023 falls in FY 2024 and before the rule, so the question covers that day. From October 2, 2023 a household is
+    categorically eligible only "upon certification" (OAC 340:50-11-111(c)), so an applicant without an elderly or
+    disabled member first meets both standards and one with such a member meets the net standard, and PolicyEngine
+    applies the test to both household types. Households "remain categorically eligible until the next
+    certification"; PolicyEngine has no certification state and applies the test as at certification. Whether a net
+    test that a state applies to households already categorically eligible survives 7 CFR 273.9(a) is open for
+    several states.
 - id: us-ok:medicaid-abd-income-at-schedule-vi-standard
   program: medicaid
   years:
@@ -26387,9 +26404,11 @@ candidates:
     citation: 7 CFR 273.9(a), income eligibility standards
     url: https://www.ecfr.gov/current/title-7/section-273.9
   readings:
-    net-test: 'Section 210 B, item 4: "Categorically eligible households whose net income exceeds the food assistance
-    net income limits must be denied." Section 210 exempts from the net standard only households in which all members
-    receive PA or SSI (A).'
+    net-test: 'Section 210 B: households authorized to receive TANF non-cash services are categorically eligible
+    "after Broad Based Categorical Eligibility has been conferred to the household. Conferring means that the
+    household has been determined eligible to receive food assistance benefits." Section 210 B, item 4:
+    "Categorically eligible households whose net income exceeds the food assistance net income limits must be
+    denied." Section 210 exempts from the net standard only households in which all members receive PA or SSI (A).'
     no-net-test: 'Section 900: "Households which are categorically eligible do not have to meet either the gross or
     net income eligibility standards." The section 210 B income test "To determine categorical eligibility based on
     receipt of TANF non-cash services" names a net limit only for households in which all members are elderly or
@@ -26401,10 +26420,12 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
   state: open
-  note: PolicyEngine applies no net income test to Alabama BBCE households without an elderly or disabled member, as
-    before PolicyEngine/policyengine-us#11904, and keeps the test for households with one, which the section 210 B
-    income test names for all-elderly or disabled households. Whether a net test that a state applies to households
-    already categorically eligible survives 7 CFR 273.9(a) is open for several states.
+  note: PolicyEngine applies no net income test to Alabama BBCE households unless every member is elderly or
+    disabled, as before PolicyEngine/policyengine-us#11904. Alabama counts a household as elderly or disabled for BBCE
+    only when all its members are (requires_all_for_hheod), so a household with one elderly or disabled member and
+    others who are not takes no net test. A household in which all members are elderly or disabled keeps the test,
+    which the section 210 B income test names for it. Whether a net test that a state applies to households already
+    categorically eligible survives 7 CFR 273.9(a) is open for several states.
 - id: us-or:medicaid-ltss-home-equity-dependent-relative
   program: medicaid-ltss
   years:
