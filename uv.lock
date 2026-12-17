@@ -13,6 +13,9 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
+[manifest]
+constraints = [{ name = "policyengine-core", specifier = "<3.49.19" }]
+
 [[package]]
 name = "accessible-pygments"
 version = "0.0.5"
@@ -1813,7 +1816,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-us"
-version = "2.233.0"
+version = "2.235.4"
 source = { editable = "." }
 dependencies = [
     { name = "microdf-python" },
