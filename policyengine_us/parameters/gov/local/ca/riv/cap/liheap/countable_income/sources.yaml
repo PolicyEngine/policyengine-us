@@ -7,6 +7,7 @@ values:
     - alimony_income
     - child_support_received
     - pension_income
+    - military_retirement_income
     - total_unemployment_compensation
     - social_security
     - ssi 
@@ -20,3 +21,5 @@ metadata:
   reference:
     - title: 2025 Riverside County LIHEAP Cap Application
       href: https://capriverside.org/sites/g/files/aldnop136/files/2024-12/2025%20LIHEAP%20CAP%20APPLICATION%20ENGLISH.pdf?archive-consent=true#page=3
+    - title: California Department of Community Services and Development, Final 2026 LIHEAP State Plan, Pensions/Retirement and Survivors’ Benefits (pp. 236, 243)
+      href: https://www.csd.ca.gov/Shared%20Documents/2026-Final-LIHEAP-State-Plan.pdf#page=236

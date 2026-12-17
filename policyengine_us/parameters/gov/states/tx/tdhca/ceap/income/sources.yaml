@@ -18,6 +18,7 @@ values:
     # Calculated SSI; API partners can override by sending ssi as an input
     - ssi
     - pension_income
+    - military_retirement_income
     - retirement_distributions
     - general_assistance
     # Royalties included in rental income

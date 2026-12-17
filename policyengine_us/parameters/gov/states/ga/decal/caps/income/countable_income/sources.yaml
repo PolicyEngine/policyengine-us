@@ -12,6 +12,7 @@ values:
     - rental_income
     - dividend_income
     - pension_income
+    - military_retirement_income
     - social_security_retirement
     - military_basic_pay
     # The following are counted per CAPS Policy Manual §8.4 but have

@@ -8,6 +8,7 @@ values:
     - alimony_income
     - veterans_benefits
     - pension_income  # retirement and pension
+    - military_retirement_income
     - rental_income
     - dividend_income  # dividends (regular and ongoing); interest is not on the manual's list
     - capital_gains
@@ -23,6 +24,7 @@ values:
     - alimony_income
     - veterans_benefits
     - pension_income  # retirement and pension
+    - military_retirement_income
     - rental_income
     - dividend_income  # dividends (regular and ongoing); interest is not on the manual's list
     - capital_gains

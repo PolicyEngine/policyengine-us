@@ -14,6 +14,7 @@ values:
     # 7 CFR 246.7(d)(2)(ii)(E) counts public assistance or welfare payments.
     - general_assistance
     - pension_income
+    - military_retirement_income
     - survivor_benefits
     - financial_assistance
     - miscellaneous_income

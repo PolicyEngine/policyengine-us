@@ -18,6 +18,7 @@ values:
     - dividend_income
     - rental_income  # The manual's mortgage-payment deduction is not modeled
     - pension_income  # Pensions, annuities, retirement, railroad retirement
+    - military_retirement_income
     - retirement_distributions
     - alimony_income
     - child_support_received  # From a non-assistance-unit member

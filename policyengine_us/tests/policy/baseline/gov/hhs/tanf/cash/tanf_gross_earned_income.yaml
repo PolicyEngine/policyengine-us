@@ -4,3 +4,12 @@
     sstb_self_employment_income_before_lsr: 12_000
   output:
     tanf_gross_earned_income: 1_000
+
+- name: Includes monthly military retirement pay in default TANF unearned income
+  period: 2024-01
+  input:
+    age: 45
+    military_retirement_pay: 18_000
+  output:
+    # 18,000 / 12 = 1,500 per month.
+    tanf_gross_unearned_income: 1_500

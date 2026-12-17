@@ -26,6 +26,7 @@ values:
     # disability (inside social_security) and workers' compensation, so the
     # sources do not double-count.
     - pension_income
+    - military_retirement_income
     - disability_benefits
     # Veterans' compensation, pensions, and military allotments
     # (OAC 340:40-7-11(c)(6)).

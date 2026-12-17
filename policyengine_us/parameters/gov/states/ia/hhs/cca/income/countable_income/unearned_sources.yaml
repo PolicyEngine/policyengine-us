@@ -4,6 +4,7 @@ values:
     - social_security  # includes retirement, survivors, and disability
     - ssi  # counted; excluded only in FIP-linked cases (see metadata note)
     - pension_income  # pensions and annuities
+    - military_retirement_income
     - dividend_income
     - interest_income  # includes taxable and tax-exempt interest
     - estate_income  # estate and trust income

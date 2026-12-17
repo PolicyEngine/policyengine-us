@@ -9,6 +9,7 @@ values:
     - social_security # SSA benefits: count the gross amount
     - total_unemployment_compensation # Reported, or modeled state UI
     - pension_income # Pension; annuities and endowment contracts
+    - military_retirement_income
     - retirement_distributions # IRA and 401(k) withdrawals: money received
     - railroad_benefits # Retirement Pay (Railroad Retirement)
     - survivor_benefits # Pension and retirement pay to survivors

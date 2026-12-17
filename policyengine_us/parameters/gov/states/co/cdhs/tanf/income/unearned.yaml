@@ -8,6 +8,7 @@ values:
     - interest_income
     - miscellaneous_income
     - pension_income
+    - military_retirement_income
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security

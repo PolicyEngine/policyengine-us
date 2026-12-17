@@ -216,3 +216,25 @@
   output:
     # Rule 5.4 counts income of parents and responsible adults.
     ms_ccpp_countable_income: 2_000
+
+- name: Military retirement pay counts alongside wages.
+  period: 2025-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 44
+        employment_income: 24_000
+        military_retirement_pay: 18_000
+      person2:
+        age: 4
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MS
+  output:
+    # 24,000 / 12 + 18,000 / 12 = 2,000 + 1,500 = 3,500.
+    ms_ccpp_countable_income: 3_500

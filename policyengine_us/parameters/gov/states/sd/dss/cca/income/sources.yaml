@@ -14,6 +14,7 @@ values:
     - workers_compensation
     - veterans_benefits        # "VA benefits"; VA disability is non-countable
     - pension_income           # "pensions" and "retirement"
+    - military_retirement_income
     - alimony_income
     - child_support_received   # "child support" and "back child support"
     - interest_income          # "interest income"

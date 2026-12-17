@@ -60,3 +60,18 @@
         members: [p1]
   output:
     wic_countable_income: 10_000
+
+- name: WIC countable income includes military retirement pay.
+  period: 2026
+  input:
+    people:
+      p1:
+        age: 45
+        military_retirement_pay: 24_000
+        short_term_capital_gains: 1_200
+    spm_units:
+      spm_unit:
+        members: [p1]
+  output:
+    # 24,000 retired pay + max(0, 1,200 capital gains) = 25,200.
+    wic_countable_income: 25_200

@@ -9,6 +9,7 @@ values:
     # Unearned income
     - social_security
     - pension_income
+    - military_retirement_income
     - retirement_distributions
     - total_unemployment_compensation
     - workers_compensation

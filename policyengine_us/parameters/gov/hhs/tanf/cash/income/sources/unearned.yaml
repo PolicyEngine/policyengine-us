@@ -11,6 +11,7 @@ values:
     - interest_income
     - miscellaneous_income
     - pension_income
+    - military_retirement_income
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
@@ -22,4 +23,6 @@ metadata:
   reference:
     - title: 42 U.S.C. § 602 - Eligible States; State plan
       href: https://uscode.house.gov/us/usc/t42/s602/
+    - title: IRS Publication 525 (2024), Military retirement pay (pension classification), p. 16
+      href: https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=16
   # TANF gives states flexibility to define unearned income in their state plans. This list serves as a general baseline that states may override with their own definitions.

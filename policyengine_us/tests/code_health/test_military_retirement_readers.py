@@ -17,6 +17,9 @@ Checked outside the tax side:
   SPLIT_YAML_FILES names for it, also lists
   `military_retirement_pay_survivors`. Comments are ignored, so commented-out
   entries and comments that name the input do not count.
+- Each dated parameter list that counts pension_income or taxable_pension_income
+  must include the military total or both components in that same list, unless
+  its policy is documented in PENSION_EXCEPTIONS.
 - Python in the package (tests excluded): a string constant exactly equal to
   "military_retirement_pay". That covers source lists, `adds`, `add()` and
   direct entity reads. Longer variable names and comments are not that
@@ -33,6 +36,7 @@ import ast
 import re
 from pathlib import Path
 
+import yaml
 
 PACKAGE = Path(__file__).resolve().parents[2]
 PARAMETERS = PACKAGE / "parameters"
@@ -54,6 +58,19 @@ ALLOWED_PYTHON_FILES = {
 SPLIT_YAML_FILES = {
     "gov/household/census_money_income_sources/pension_or_retirement_income.yaml": (
         "gov/household/census_money_income_sources/survivor_benefits.yaml"
+    ),
+}
+
+
+PENSION_EXCEPTIONS = {
+    "gov/local/ca/sbd/general_relief/income/sources/unearned.yaml": (
+        "San Bernardino General Relief handbook unavailable and brochure silent on pensions"
+    ),
+    "gov/states/az/hhs/ccap/income/countable_income/sources.yaml": (
+        "Arizona CCAP rule R6-5-4914(F) and CCDF plan unavailable"
+    ),
+    "gov/states/me/dhhs/tanf/income/sources/unearned.yaml": (
+        "Maine TANF manual unavailable and 22 MRS 3762 does not specify pensions"
     ),
 }
 
@@ -85,6 +102,33 @@ def raw_yaml_lines(text: str) -> list[int]:
         if YAML_SURVIVORS_ENTRY.search(code):
             lists_survivors = True
     return [] if lists_survivors else raw_lines
+
+
+def missing_military_retirement_dates(text: str) -> list[str]:
+    """Dated pension lists missing the military total or one of its inputs."""
+    if "pension_income" not in text:
+        return []
+    # Keep dates as strings, including 0000-01-01. Parse comments and both
+    # block and flow lists without importing the model.
+    parameter = yaml.load(text, Loader=yaml.BaseLoader)
+    if not isinstance(parameter, dict) or not isinstance(parameter.get("values"), dict):
+        return []
+    missing = []
+    for date, sources in parameter["values"].items():
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            continue
+        if isinstance(sources, dict):
+            sources = sources.get("value")
+        if not isinstance(sources, list):
+            continue
+        if "pension_income" not in sources and "taxable_pension_income" not in sources:
+            continue
+        if "military_retirement_income" in sources or (
+            RAW in sources and SURVIVORS in sources
+        ):
+            continue
+        missing.append(date)
+    return missing
 
 
 def raw_python_lines(source: str, filename: str = "<string>") -> list[int]:
@@ -228,4 +272,52 @@ def test_allowed_python_files_still_read_the_raw_input():
     assert not stale, (
         "These ALLOWED_PYTHON_FILES entries no longer read the raw "
         "military_retirement_pay input; remove them:\n" + "\n".join(stale)
+    )
+
+
+def test_pension_detector_checks_each_dated_list():
+    assert missing_military_retirement_dates(
+        "values:\n"
+        "  0000-01-01:\n"
+        "  - pension_income  # military_retirement_income\n"
+        "  # - military_retirement_income\n"
+        "  2023-01-01: [pension_income, military_retirement_income]\n"
+        "  2024-01-01: [taxable_pension_income, tax_exempt_pension_income]\n"
+        "  2025-01-01: [pension_income, military_retirement_pay]\n"
+        "  2026-01-01: [pension_income, military_retirement_pay_survivors]\n"
+        "  2027-01-01: [pension_income, military_retirement_pay, military_retirement_pay_survivors]\n"
+        "  2028-01-01: [retirement_distributions, tax_exempt_pension_income]\n"
+    ) == ["0000-01-01", "2024-01-01", "2025-01-01", "2026-01-01"]
+
+
+def test_benefit_pension_lists_count_military_retirement():
+    violations = []
+    for path in sorted(PARAMETERS.rglob("*.yaml")):
+        relative = path.relative_to(PARAMETERS)
+        if is_tax_side(relative) or relative.as_posix() in PENSION_EXCEPTIONS:
+            continue
+        for date in missing_military_retirement_dates(path.read_text(encoding="utf-8")):
+            violations.append(f"{path.relative_to(PACKAGE).as_posix()} ({date})")
+    assert not violations, (
+        "Add military_retirement_income after the pension entry in each "
+        "dated list below so both retired pay and survivor annuities count. "
+        "If the rule excludes military retirement, is unclear, or the list "
+        "is not income, add its parameter path and reason to PENSION_EXCEPTIONS.\n"
+        + "\n".join(violations)
+    )
+
+
+def test_pension_exceptions_still_need_an_exception():
+    stale = [
+        relative
+        for relative in PENSION_EXCEPTIONS
+        if is_tax_side(Path(relative))
+        or not (PARAMETERS / relative).exists()
+        or not missing_military_retirement_dates(
+            (PARAMETERS / relative).read_text(encoding="utf-8")
+        )
+    ]
+    assert not stale, (
+        "These PENSION_EXCEPTIONS entries no longer have a benefit pension "
+        "list missing military retirement income. Remove them:\n" + "\n".join(stale)
     )

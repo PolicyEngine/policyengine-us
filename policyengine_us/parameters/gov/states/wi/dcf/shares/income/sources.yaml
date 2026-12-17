@@ -33,6 +33,7 @@ values:
     - social_security
     # Pensions and annuities, including veteran pensions.
     - pension_income
+    - military_retirement_income
     - total_unemployment_compensation
     - workers_compensation
     # Alimony and other maintenance payments.

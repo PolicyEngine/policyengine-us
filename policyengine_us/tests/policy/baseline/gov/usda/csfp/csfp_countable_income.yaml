@@ -103,3 +103,14 @@
     csfp_countable_income: 50_042
     tx_dta_csfp_countable_income: 50_042
     ca_cvrp_countable_income: 50_042
+
+- name: Federal CSFP includes military retirement survivor annuities.
+  period: 2026
+  input:
+    age: 62
+    state_code: TN
+    employment_income_before_lsr: 18_000
+    military_retirement_pay_survivors: 9_600
+  output:
+    # 18,000 wages + 9,600 survivor annuity = 27,600.
+    csfp_countable_income: 27_600
