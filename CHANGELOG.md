@@ -1,3 +1,10 @@
+## [2.234.5] - 2026-12-17
+
+### Fixed
+
+- Index EITC phase-out start and joint filer bonus after 2035 so they uprate in 2036 and later.
+
+
 ## [2.234.4] - 2026-12-17
 
 ### Fixed
