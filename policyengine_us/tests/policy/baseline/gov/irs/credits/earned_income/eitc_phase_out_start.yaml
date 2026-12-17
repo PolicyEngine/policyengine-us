@@ -69,3 +69,22 @@
     eitc_child_count: [0, 1, 2, 3]
   output:
     eitc_phase_out_start: [17_560, 25_470, 25_470, 25_470]
+
+- name: Case 9, 2036 phase-out thresholds are indexed after the 2035 CBO forecast.
+  # IRC 32(j)(1)-(2): the phase-out amount and joint-return increase are indexed
+  # by the IRS uprating index and rounded to the nearest $10. 2036 is the first
+  # year after the last explicit CBO value (2035), so it must be uprated from it.
+  # Derivation with the gov.irs.uprating index (2035: 214.46596, 2036: 218.69458,
+  # ratio 1.019717), rounded to the nearest $10:
+  #   no children, single: 12,960 x 1.019717 = 13,215.5 -> 13,220
+  #   1 child, single:     28,490 x 1.019717 = 29,051.7 -> 29,050
+  #   no children, joint:  8,670 x 1.019717 = 8,840.9 -> 8,840, so 13,220 + 8,840 = 22,060
+  #   1 child, joint:      8,680 x 1.019717 = 8,851.1 -> 8,850, so 29,050 + 8,850 = 37,900
+  # The index is the one max.yaml uses. A flat 1.01964 (as in the issue text)
+  # would give 13,210 for the first value, so the index must be the parameter's.
+  period: 2036
+  input:
+    filing_status: [SINGLE, SINGLE, JOINT, JOINT]
+    eitc_child_count: [0, 1, 0, 1]
+  output:
+    eitc_phase_out_start: [13_220, 29_050, 22_060, 37_900]
