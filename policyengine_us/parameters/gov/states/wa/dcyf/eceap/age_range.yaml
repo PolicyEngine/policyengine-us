@@ -2,17 +2,17 @@ description: Washington limits Early Childhood Education and Assistance Program 
 
 brackets:
   - threshold:
-      2024-01-01: 0
+      2021-07-25: 0
     amount:
-      2024-01-01: false
+      2021-07-25: false
   - threshold:
-      2024-01-01: 3
+      2021-07-25: 3
     amount:
-      2024-01-01: true
+      2021-07-25: true
   - threshold:
-      2024-01-01: 6
+      2021-07-25: 6
     amount:
-      2024-01-01: false
+      2021-07-25: false
 
 metadata:
   type: single_amount
@@ -25,5 +25,7 @@ metadata:
       href: https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.505
     - title: WAC 110-425-0080 Children eligible for enrollment
       href: https://app.leg.wa.gov/WAC/default.aspx?cite=110-425-0080
+    - title: WSR 19-24-014 adopting WAC 110-425-0080 and 110-425-0083
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2019/24/19-24-014.htm
     - title: DCYF ECEAP and Head Start program page
       href: https://dcyf.wa.gov/services/early-learning-providers/eceap

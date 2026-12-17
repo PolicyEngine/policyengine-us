@@ -64,7 +64,7 @@ class medicaid_ltss_mmmna(Variable):
         "latest values, so projected years can raise only the maximum."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#d",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#d",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/cib05282025.pdf#page=2",
         "https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2",
         "https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-26-2.pdf#page=465",
@@ -110,15 +110,15 @@ class medicaid_ltss_mmmna(Variable):
             period,
         )
 
-        minimum = where(
-            state == states.WA,
-            p.wa.mmmna.minimum,
-            p.federal.mmmna.minimum,
+        minimum = select(
+            [state == states.WA, state == states.WI],
+            [p.wa.mmmna.minimum, p.wi.mmmna.base],
+            default=p.federal.mmmna.minimum,
         )
-        shelter_threshold = where(
-            state == states.WA,
-            p.wa.mmmna.shelter_threshold,
-            p.federal.mmmna.minimum * p.federal.mmmna.shelter_threshold_rate,
+        shelter_threshold = select(
+            [state == states.WA, state == states.WI],
+            [p.wa.mmmna.shelter_threshold, p.wi.mmmna.shelter_base],
+            default=p.federal.mmmna.minimum * p.federal.mmmna.shelter_threshold_rate,
         )
         excess_shelter_expenses = max_(shelter_expenses - shelter_threshold, 0)
         formula_mmmna = min_(
@@ -134,7 +134,8 @@ class medicaid_ltss_mmmna(Variable):
             | (state == states.OK)
             | (state == states.IA)
             | (state == states.NV)
-            | (state == states.SC),
+            | (state == states.SC)
+            | (state == states.WY),
             p.federal.mmmna.maximum,
             formula_mmmna,
         )

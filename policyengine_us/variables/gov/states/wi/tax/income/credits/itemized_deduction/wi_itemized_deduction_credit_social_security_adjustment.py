@@ -57,14 +57,15 @@ class wi_itemized_deduction_credit_social_security_adjustment(Variable):
                 default=tier_2,
             )
 
-        magi = tax_unit("taxable_ss_magi", period)
-        adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
         # Modified AGI has no floor at zero (26 U.S.C. 86(b)(2)), so neither
         # does the Wisconsin version.
-        wi_magi = magi + adjustment
-        # With no direct difference there is no change, even in rounding.
+        magi = tax_unit("taxable_ss_magi", period)
+        adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
+        # Both evaluations use the same signed MAGI, so the change stays
+        # continuous as MAGI crosses zero. A zero direct difference returns
+        # exactly zero even if rounding differs.
         return where(
             adjustment == 0,
             0,
-            taxable_social_security(wi_magi) - taxable_social_security(magi),
+            taxable_social_security(magi + adjustment) - taxable_social_security(magi),
         )

@@ -8,6 +8,15 @@ Hawaii sets it, and the additional exemption for age 65 or over, to zero
 federally (Va. Code 58.1-322.03(2)(a); IRC 151(d)(2)). Virginia's $800 aged or
 blind exemption (58.1-322.03(2)(b)) has no such bar.
 
+Virginia's $800 exemption also depends on the filer's election to give up
+the items Va. Code 58.1-339.8(D) bars for the low-income credit or the
+Virginia EITC (va_claims_eitc_or_low_income_credit). Removing dependents can
+change that election: a filer who keeps a federal EITC only through a
+dependent claims it and forgoes the exemption, while the same filer without
+dependents keeps the exemption. The checks hold the election at the
+baseline's choice in all three simulations, so they compare the exemptions
+alone.
+
 For single filers and couples, each filer not claimable, claimable but
 unclaimed, claimed, or within the claimant filing exception, with and without
 dependents (an exhaustive grid and Hypothesis batches):
@@ -176,7 +185,26 @@ def _describe(units, rows):
     )
 
 
+ELECTION = "va_claims_eitc_or_low_income_credit"
+
+
+def _hold_election(units, election):
+    return [
+        {
+            **unit,
+            "tax_unit_inputs": {
+                **unit.get("tax_unit_inputs", {}),
+                ELECTION: bool(claims),
+            },
+        }
+        for unit, claims in zip(units, election)
+    ]
+
+
 def check_repeal(units, year, system):
+    # The baseline's election, set as an input in every simulation.
+    election = _calc(Simulation(situation=_situation(units, year)), ELECTION, year)
+    units = _hold_election(units, election > 0)
     situation = _situation(units, year)
     repeal = Simulation(situation=situation, tax_benefit_system=system)
     baseline = Simulation(situation=situation)

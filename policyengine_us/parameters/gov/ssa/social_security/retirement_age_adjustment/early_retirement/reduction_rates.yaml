@@ -6,9 +6,9 @@ metadata:
   label: Early retirement reduction rates
   reference:
     - title: 42 U.S. Code § 402(q)(9) - Reduction of old-age insurance benefits
-      href: https://www.law.cornell.edu/uscode/text/42/402#q_9
+      href: https://uscode.house.gov/us/usc/t42/s402/#q-9
     - title: 20 CFR § 404.410 - How reduction factors are computed
-      href: https://www.law.cornell.edu/cfr/text/20/404.410
+      href: https://www.ecfr.gov/current/title-20/section-404.410
 brackets:
   - threshold:
       1900-01-01: 0
