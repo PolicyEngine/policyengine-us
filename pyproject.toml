@@ -1,6 +1,6 @@
 [project]
 name = "policyengine-us"
-version = "2.233.0"
+version = "2.235.4"
 description = "US federal and state tax-benefit microsimulation model."
 readme = "README.md"
 authors = [
@@ -70,6 +70,14 @@ exclude = [
     "/source_conflicts",
 ]
 
+
+[tool.uv]
+# Core 3.49.19 stopped giving a memberless group's true/false inputs to the
+# groups Core creates for its people, which fails two Pell grant baseline
+# cases. Core's next release may come before the fix (policyengine-core#816),
+# so this keeps Core below 3.49.19. Remove it once a Core release with that
+# fix is on PyPI and the rest-b baseline shard passes on it.
+constraint-dependencies = ["policyengine-core<3.49.19"]
 
 [tool.towncrier]
 package = "policyengine_us"
