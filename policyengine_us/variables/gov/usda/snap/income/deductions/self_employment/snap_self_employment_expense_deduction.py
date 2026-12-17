@@ -27,7 +27,8 @@ class snap_self_employment_expense_deduction(Variable):
         # Some states allow the percentage deduction only to households that
         # establish at least one allowable cost of doing business.
         has_cost = spm_unit("snap_self_employment_has_allowable_cost", period)
-        percentage_allowed = ~p.standard_deduction_requires_cost[state_code] | has_cost
+        requires_cost = p.standard_deduction_requires_cost[state_code].astype(bool)
+        percentage_allowed = ~requires_cost | has_cost
         percentage_based_amount = where(
             percentage_allowed, income_percentage * self_employment_income, 0
         )
