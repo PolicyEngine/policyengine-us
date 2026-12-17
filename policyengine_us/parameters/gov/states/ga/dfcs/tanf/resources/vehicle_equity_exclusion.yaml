@@ -1,0 +1,14 @@
+description: Georgia excludes up to this amount of equity in one ordinary vehicle from countable resources for the Temporary Assistance for Needy Families program.
+
+values:
+  1997-07-01: 1_500
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Georgia TANF ordinary vehicle equity exclusion
+  reference:
+    - title: Georgia Administrative Code Rule 290-2-28-.13(3) Basic Financial Eligibility Requirements
+      href: https://rules.sos.ga.gov/gac/290-2-28-.13
+    - title: "Georgia DFCS TANF Policy Manual, Section 1515 Vehicles #page 243-247"
+      href: https://pamms.dhs.ga.gov/dfcs/_exports/tanf-policy-manual.pdf#page=243
