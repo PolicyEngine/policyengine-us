@@ -3,6 +3,8 @@
 # only, so net income is gross income less the standard deduction. Minimum
 # allotments are 8% of the one-person maximum, rounded, as FNS publishes them:
 # $20 in FY 2022, $23 in FY 2025 and $24 in FY 2026.
+# Every member sets meets_snap_work_requirements_person, because setting it for
+# one person defaults the others to false, which excludes them from the unit.
 
 - name: North Dakota one-person BBCE household above the net standard gets no SNAP in October 2024.
   period: 2024-10
@@ -193,6 +195,7 @@
         state_code:
           2026: RI
   output:
+    snap_unit_size: 2
     snap_net_income: 1_891
     meets_tanf_non_cash_net_income_test: true
     is_snap_eligible: true
@@ -214,9 +217,11 @@
       child_one:
         age:
           2026: 8
+        meets_snap_work_requirements_person: true
       child_two:
         age:
           2026: 8
+        meets_snap_work_requirements_person: true
     spm_units:
       spm_unit:
         members: [adult, child_one, child_two]
@@ -226,6 +231,7 @@
         state_code:
           2026: RI
   output:
+    snap_unit_size: 3
     snap_net_income: 2_500
     meets_tanf_non_cash_net_income_test: false
     is_snap_eligible: false
