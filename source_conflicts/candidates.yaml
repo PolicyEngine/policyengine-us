@@ -2309,8 +2309,9 @@ candidates:
   state: ruled
   note: 'Ruled in December 2026 to follow the approved state plan. 42 CFR 457.515 says that to impose copayments the state
     plan must describe the amount and the groups who may owe it, and the regulation uses "(MAGI-equivalent)" without saying
-    whether its percentages are converted. The starts apply from July 1, 2023, so a yearly calculation first uses them for
-    2024. Section 8.2.3 also sets urgent care at $3 below 156% of the poverty line, where the regulation, Exhibit H and the
+    whether its percentages are converted. CO-23-0039 is the earliest state plan text found with these
+    starts, and it doesn''t say when they were first used. The model applies them from July 1, 2023, so a yearly calculation
+    first uses them for 2024. Section 8.2.3 also sets urgent care at $3 below 156% of the poverty line, where the regulation, Exhibit H and the
     model use $1; that difference is not ruled.'
 - id: us-co:claim-of-right-subtraction-practice
   program: income-tax
