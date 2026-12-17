@@ -12,6 +12,7 @@
       head:
         age: 45
         employment_income: 35_575
+        # The part Pennsylvania taxes, after recovering contributions
         taxable_ira_distributions: 14_734
       spouse:
         age: 45
@@ -30,7 +31,8 @@
         state_code: PA
   output:
     pa_unreimbursed_employee_business_expenses: [0, 1_074]
-    # 35,575 + 37,668 + 14,734 of early IRA distributions - 1,074 = 86,903
+    # 35,575 + 37,668 + 14,734 of taxable early IRA distributions - 1,074
+    # = 86,903
     pa_total_taxable_income: 86_903
     # 86,903 x 3.07% = 2,667.92
     pa_income_tax_before_forgiveness: 2_667.92
@@ -81,6 +83,23 @@
     # all 9,000 comes off.
     pa_unreimbursed_employee_business_expenses: 9_000
     pa_total_taxable_income: 1_000
+
+- name: Compensation leaves out pre-tax health premiums and cannot grow past wages.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    age: 40
+    employment_income: 10_000
+    pre_tax_health_insurance_premiums: 4_000
+    traditional_401k_contributions: 8_000
+    unreimbursed_business_employee_expenses: 9_000
+    taxable_interest_income: 5_000
+    state_code: PA
+  output:
+    # Pennsylvania compensation is 10,000 - 4,000 of premiums.
+    pa_unreimbursed_employee_business_expenses: 6_000
+    # Only the interest is left.
+    pa_total_taxable_income: 5_000
 
 - name: Without compensation there is nothing to deduct the expenses from.
   absolute_error_margin: 0.01

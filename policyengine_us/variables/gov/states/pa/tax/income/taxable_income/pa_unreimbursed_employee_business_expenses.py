@@ -37,9 +37,11 @@ class pa_unreimbursed_employee_business_expenses(Variable):
 
     def formula(person, period, parameters):
         expenses = person("unreimbursed_business_employee_expenses", period)
-        # Pennsylvania compensation is federal wages plus the elective
-        # deferrals that only Pennsylvania taxes. Federal wages here still
-        # include any Medicaid waiver pay, which Pennsylvania also taxes.
+        # The pay that can absorb these expenses: federal wages plus the
+        # elective deferrals that only Pennsylvania taxes. Federal wages here
+        # still include any Medicaid waiver pay, which Pennsylvania also taxes.
+        # Other line 1a compensation, such as taxable early retirement
+        # distributions, does not come from the employer the expenses are for.
         compensation = add(
             person,
             period,

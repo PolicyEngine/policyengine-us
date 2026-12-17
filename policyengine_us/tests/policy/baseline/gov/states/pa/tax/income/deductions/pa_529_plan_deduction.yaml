@@ -41,3 +41,136 @@
     count_529_contribution_beneficiaries: 0
   output:
     pa_529_plan_deduction: 0
+
+- name: Each spouse has a separate cap for the same beneficiary
+  period: 2025
+  input:
+    people:
+      head:
+        employment_income: 100_000
+        investment_in_529_plan_indv: 25_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        employment_income: 100_000
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The head's 25,000 stops at 19,000; the spouse's unused cap does not help.
+    pa_529_plan_deduction_person: [19_000, 3_000]
+    pa_529_plan_deduction: 22_000
+    pa_tax_deductions: 22_000
+
+- name: Each spouse's deduction stops at that spouse's own income after expenses
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 50_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 50
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_taxable_income_filed_separately: [50_000, 1_000]
+    pa_total_taxable_income: 51_000
+    # 19,000 + min(3,000, 1,000)
+    pa_tax_deductions: 20_000
+    pa_adjusted_taxable_income: 31_000
+    # 31,000 x 3.07%
+    pa_income_tax_before_forgiveness: 951.70
+
+- name: A spouse without income cannot deduct contributions from the other spouse's income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 80_000
+      spouse:
+        age: 50
+        investment_in_529_plan_indv: 10_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    pa_529_plan_deduction_person: [0, 10_000]
+    pa_tax_deductions: 0
+    pa_adjusted_taxable_income: 80_000
+
+- name: Income recorded only for the tax unit does not limit a spouse's deduction
+  period: 2025
+  input:
+    age: 50
+    state_code: PA
+    pa_other_additions: 10_000
+    investment_in_529_plan_indv: 4_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    pa_tax_deductions: 4_000
+    pa_adjusted_taxable_income: 6_000
+
+- name: A dependent's contributions do not lower the filer's tax
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 50_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 5_000
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      marital_unit1:
+        members: [parent]
+      marital_unit2:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    pa_529_plan_deduction: 0
+    pa_adjusted_taxable_income: 50_000

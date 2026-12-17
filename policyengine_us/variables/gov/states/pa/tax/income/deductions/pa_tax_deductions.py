@@ -17,10 +17,21 @@ class pa_tax_deductions(Variable):
     defined_for = StateCode.PA
 
     def formula(tax_unit, period, parameters):
-        deductions = add(
-            tax_unit, period, ["pa_529_plan_deduction", "pa_other_subtractions"]
+        # Each spouse's deduction cannot exceed the income that spouse would
+        # report on a separate return. Income recorded only for the tax unit
+        # could be either spouse's, so it does not limit either of them.
+        person = tax_unit.members
+        own_income = person("pa_taxable_income_filed_separately", period)
+        unassigned_income = tax_unit("pa_other_additions", period)
+        plan_529 = tax_unit.sum(
+            min_(
+                person("pa_529_plan_deduction_person", period),
+                own_income + tax_unit.project(unassigned_income),
+            )
         )
+        # The other subtractions are recorded only for the tax unit, so their
+        # separate limits are not modeled.
+        deductions = plan_529 + tax_unit("pa_other_subtractions", period)
         # PA-40 line 10 cannot exceed line 9, total PA taxable income.
-        # The separate per-spouse limit on joint returns is not modeled.
         total_taxable_income = tax_unit("pa_total_taxable_income", period)
         return min_(deductions, total_taxable_income)

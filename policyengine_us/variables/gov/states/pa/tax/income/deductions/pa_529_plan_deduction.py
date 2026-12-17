@@ -13,13 +13,4 @@ class pa_529_plan_deduction(Variable):
     )
     defined_for = StateCode.PA
 
-    def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
-        contributions = tax_unit("investment_in_529_plan", period)
-        beneficiaries = add(
-            tax_unit,
-            period,
-            ["count_529_contribution_beneficiaries"],
-        )
-        cap = p.cap * beneficiaries
-        return min_(contributions, cap)
+    adds = ["pa_529_plan_deduction_person"]
