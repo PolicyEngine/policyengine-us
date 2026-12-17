@@ -1,0 +1,251 @@
+Source: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=5
+Pages 5-5, fetched 2026-11-29, text extracted with pdftotext (poppler), reading order.
+
+MODIFICATIONS TO
+ADJUSTED GROSS INCOME
+
+Schedule
+M
+Form IT-140 W
+
+Modifications Decreasing Federal Adjusted Gross Income
+
+29.	Interest or dividends received on United States or West Virginia obligations, or
+allowance for government obligation income, included in federal adjusted gross income
+but exempt from state tax ..............................................................................................
+30.	Total amount of any benefit (including survivorship annuities) received from certain
+federal retirement systems by retired federal law enforcement officers ........................
+31.	Total amount of any benefit (including survivorship annuities) received from WV
+state or local police, deputy sheriffs’ or firemen’s retirement system, excluding PERS
+– see page 26 .................................................................................................................
+32.	Military Retirement Modification .....................................................................................
+Column A (You)
+
+33.	Other Retirement Modification
+
+2025
+
+Column A (You)
+
+Column B (Spouse)
+
+29
+
+.00
+
+.00
+
+30
+
+.00
+
+.00
+
+31
+
+.00
+
+.00
+
+32
+
+.00
+
+.00
+
+Column B (Spouse)
+
+(a) West Virginia Teachers’ and
+Public Employees’ Retirement
+
+.00
+
+.00
+
+(b) Federal Retirement Systems
+(Title 4 USC §111)
+
+.00
+
+.00 33
+
+Add lines 33 (a) and (b). If that sum is greater than
+$2,000, enter $2,000
+
+.00
+
+.00
+
+34.	Social Security Benefits
+(a) TOTAL Social Security Benefits
+
+.00
+
+.00
+
+(b) Benefits exempt for Federal tax
+purposes
+
+.00
+
+.00
+
+(c) Benefits taxable for Federal tax
+purposes (line a minus line b) ....
+
+.00
+
+.00 34
+
+.00
+
+.00
+
+35.	Certain assets held by subchapter S Corporation bank..................................................
+
+35
+
+.00
+
+.00
+
+36.	Certain Active Duty Military pay (See instructions on page 20) ......................................
+If not domiciled in WV, complete Part II of Schedule A instead.
+
+36
+
+.00
+
+.00
+
+37.	Active Military Separation (see instructions on page 20)
+Must enclose military orders and discharge papers .......................................................
+
+37
+
+.00
+
+.00
+
+38.	Refunds of state and local income taxes received and reported as income to the IRS ...
+
+38
+
+.00
+
+.00
+
+39.	Contributions to the West Virginia Prepaid Tuition/Savings Plan Trust Funds
+Annual Statement must be included ...............................................................................
+
+39
+
+.00
+
+.00
+
+40.	Railroad Retirement Board Income received ..................................................................
+
+40
+
+.00
+
+.00
+
+41.	Long-Term Care Insurance ............................................................................................
+
+41
+
+.00
+
+.00
+
+42.	IRC 1341 Repayments ...................................................................................................
+
+42
+
+.00
+
+.00
+
+43.	ABLE Act
+Annual Statement must be included ...............................................................................
+
+43
+
+.00
+
+.00
+
+44.	West Virginia Jumpstart Savings Program deposits made (not to exceed $25,000)
+Annual Statement must be included................................................................................
+
+44
+
+.00
+
+.00
+
+45.	PBGC Modification .....................
+(a) retirement benefits that would have been
+paid from your employer-provided plan
+(b) retirement benefits actually received
+from PBGC
+
+Multiply 34(c) by 0.65 if your Federal AGI exceeds
+$ 50,000 for SINGLE or MARRIED SEPARATE filers
+$100,000 for MARRIED JOINT filers
+Enter 34(c) on Line 34 below.
+
+.00
+
+.00
+
+.00
+
+.00 45
+
+46.	Gambling losses (cannot be greater than your gambling winnings) ................................
+This line is intentionally left blank. Do no use unless directed
+
+Subtract line 45 (b) from (a)
+
+46
+
+.00
+
+.00
+
+.00
+
+.00
+
+.00
+
+.00
+Continues on next page
+
+*P40202503W*
+P
+
+4
+
+0
+
+2
+
+0
+
+2
+
+5
+
+0
+
+3
+
+W
+
+–3–
+
+
