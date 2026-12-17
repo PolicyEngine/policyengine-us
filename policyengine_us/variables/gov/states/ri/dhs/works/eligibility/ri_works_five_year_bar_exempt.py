@@ -13,15 +13,23 @@ class ri_works_five_year_bar_exempt(Variable):
         # PDF pages 11-12, 45-46
         "https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=11",
         "https://rules.sos.ri.gov/Regulations/part/218-20-00-2",
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title8/pdf/USCODE-2024-title8-chap14-subchapI-sec1613.pdf",
+        "https://www.govinfo.gov/content/pkg/PLAW-117publ43/pdf/PLAW-117publ43.pdf#page=35",
+        "https://www.govinfo.gov/content/pkg/PLAW-117publ128/pdf/PLAW-117publ128.pdf#page=8",
     )
     documentation = (
         "For section 2.5.6(C)(2) and (5), set this directly for entry before "
         "August 22, 1996 when the duration records a later status grant, "
         "Amerasian entrants, and qualifying unremarried surviving spouses "
         "outside the disabled-veteran survivor input. "
-        "The federal TANF list approximates parole type. Set this false for "
-        "a parolee subject to (6)(b) without another exemption, or true for "
-        "an exempt parolee under (5)(j). Battered and T statuses approximate "
+        "From September 30, 2021 the federal TANF list treats everyone "
+        "paroled for at least one year as exempt. That is an approximation. "
+        "8 U.S.C. 1613(b) does not exempt parolees as a group. Public Law "
+        "117-43 section 2502 and Public Law 117-128 section 401 give certain "
+        "Afghan and Ukrainian parolees the benefits available to refugees, "
+        "and (5)(j) can cover them. Other parolees wait under (6)(b) unless "
+        "another exemption applies, so the default over-grants to them. Set "
+        "this false for them. Battered and T statuses approximate "
         "the petition and trafficking criteria. Veteran and military flags "
         "approximate honorable discharge and active duty. Marital units and "
         "tax dependents approximate family ties. Full-time secondary school "

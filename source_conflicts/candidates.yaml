@@ -18200,6 +18200,15 @@ candidates:
   - kind: statute
     citation: R.I. Gen. Laws section 40-5.2-10(a)(2)
     url: https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm
+  - kind: statute
+    citation: 8 U.S.C. 1613(a) and (b)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/pdf/USCODE-2024-title8-chap14-subchapI-sec1613.pdf
+  - kind: statute
+    citation: Public Law 117-43 section 2502(b)(1)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ43/pdf/PLAW-117publ43.pdf#page=35
+  - kind: statute
+    citation: Public Law 117-128 section 401(b)(1)
+    url: https://www.govinfo.gov/content/pkg/PLAW-117publ128/pdf/PLAW-117publ128.pdf#page=8
   - kind: regulation
     citation: 218-RICR-20-00-2 section 2.5.6(C)(5)(j), PDF page 46
     url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=46
@@ -18207,17 +18216,17 @@ candidates:
     citation: 218-RICR-20-00-2 section 2.5.6(C)(6)(b)
     url: https://rules.sos.ri.gov/Regulations/part/218-20-00-2
   readings:
-    statute: The statute incorporates PRWORA section 402(b). The rule's paragraph (5)(j) exempts qualified noncitizens granted parole by DHS for at least one year.
-    other: Paragraph (6)(b) subjects parolees for at least one year under INA section 212(d)(5) who entered on or after August 22, 1996 to the five-year wait.
-  example: In January 2026 a newly paroled parent meeting both descriptions lives with an undocumented child. Neither receives SSI or housing assistance. Paragraph (5)(j) counts one person for a $510 standard. Paragraph (6)(b) counts neither person for a $0 standard.
+    statute: Section 40-5.2-10(a)(2) bars a noncitizen who does not meet PRWORA's alienage requirements. Its section 402(b), 8 U.S.C. 1612(b), applies "except as provided in section 1613", which makes a qualified alien who entered on or after August 22, 1996 wait five years. Section 1613(b) has no exception for parolees as a group, so they wait, as the rule's paragraph (6)(b) says. Public Law 117-43 section 2502(b)(1) and Public Law 117-128 section 401(b)(1) give certain Afghan and Ukrainian parolees the benefits available to refugees, who do not wait, so paragraph (5)(j) can cover them.
+    other: Read alone, paragraph (5)(j) exempts every qualified noncitizen granted parole by DHS for at least one year, whatever law applies to the parolee.
+  example: In January 2026 a parent newly paroled for one year under INA section 212(d)(5), outside the Afghan and Ukrainian laws, lives with an undocumented child. Neither receives SSI or housing assistance. The statute counts neither person, for a $0 standard. Paragraph (5)(j) read alone counts the parent, for a $510 standard. A parent covered by either law counts under both readings.
   pe_us:
-    follows: unknown
+    follows: conflicting-source
     code:
     - policyengine_us/variables/gov/states/ri/dhs/works/eligibility/ri_works_five_year_bar_exempt.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11589
-  state: open
-  note: The PAROLED_ONE_YEAR input omits the authority for parole. The federal TANF list defaults to exempt in these years, as in Case 4 of ri_works_immigration_status_eligible.yaml. Case 8 supplies a nonexempt determination. Rhode Island DHS clarification is needed for overlapping cases.
+  state: ruled
+  note: "Ruled December 17, 2026: exempt by default. PAROLED_ONE_YEAR does not record which law applies, so the model cannot separate the two groups. From September 30, 2021 it exempts everyone with that status, as the federal TANF list does, and over-grants to parolees outside the two laws. Setting ri_works_five_year_bar_exempt to false makes them wait. Cases 4 and 8 of ri_works_immigration_status_eligible.yaml pin the default and that setting. Cuban and Haitian entrants have their own status."
 - id: us-ri:ssp-category-d-without-federal-ssi
   program: ssi-state-supplement
   years:
