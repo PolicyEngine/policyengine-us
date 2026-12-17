@@ -1,3 +1,10 @@
+## [2.238.1] - 2026-12-17
+
+### Fixed
+
+- Limit New York's employee disability benefits contribution to 60 cents for each week worked, rather than 52 weeks for everyone.
+
+
 ## [2.238.0] - 2026-12-17
 
 ### Added
