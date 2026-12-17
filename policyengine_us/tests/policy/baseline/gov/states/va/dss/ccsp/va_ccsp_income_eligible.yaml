@@ -366,16 +366,16 @@
       2026-10: [true, false]
 
 - name: Case 13, categorical eligibility includes equality across household sizes.
-  period: 2026-01
+  period: 2024-01
   input:
     state_code: [VA, VA, VA, VA]
     age: [30, 30, 30, 30]
     spm_unit_size: [1, 5, 6, 7]
     receives_medicaid: [true, true, true, true]
-    employment_income: [61_576.346, 137_362.618, 156_309.186, 159_861.6675]
+    employment_income: [53_539.46, 119_434.18, 135_907.86, 138_996.675]
   output:
-    # 45 CFR 96.85(b): $139,313 x (52%, 116%, 132%, 135%) x 85%
-    # = $61,576.346, $137,362.618, $156,309.186 and $159,861.6675.
+    # 45 CFR 96.85(b): $121,130 x (52%, 116%, 132%, 135%) x 85%
+    # = $53,539.46, $119,434.18, $135,907.86 and $138,996.675.
     va_ccsp_income_eligible: [true, true, true, true]
 
 - name: Case 14, zero and negative countable income meet the income limit.
