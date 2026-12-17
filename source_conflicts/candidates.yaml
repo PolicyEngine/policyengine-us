@@ -2928,6 +2928,65 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:able-account-program-scope
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the ABLE subtraction cover contributions to any ABLE account or only to accounts in Connecticut's ABLE program?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts "Contributions to an ABLE account established pursuant to sections 3-39k to
+      3-39q, inclusive", which set up Connecticut''s own ABLE program.'
+    other: 'The 2026 CT-1040 instructions allow the lesser of "the amount of contributions to all ABLE accounts during the
+      taxable year" or the cap, and name no program.'
+  example: A single filer who contributes $3,000 to another state's ABLE program in 2026 subtracts $0 under the statute
+    or $3,000 under the instructions.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/subtractions/ct_able_contribution_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: The able_contributions input does not record which program holds the account, so the model subtracts every
+    contribution it holds and assumes the account is in Connecticut's program. Only the 2026 instructions were checked.
+- id: us-ct:able-surviving-spouse-cap
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does a qualifying surviving spouse receive the individual or joint-return cap on the ABLE account contribution subtraction?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts ABLE contributions "not to exceed five thousand dollars for each individual
+      taxpayer or ten thousand dollars for taxpayers filing a joint return". A qualifying surviving spouse files an
+      individual return, even though they use joint tax rates.'
+    other: 'The 2026 CT-1040 instructions, Schedule 1 Line 48d, allow "$10,000 for individuals whose filing status on
+      their Connecticut income tax return is filing jointly or qualifying surviving spouse."'
+  example: A qualifying surviving spouse contributing $7,000 to an ABLE account in 2026 can subtract $5,000 under the
+    statute or $7,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/able/cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule, as us-ct:chet-surviving-spouse-cap does for the
+    parallel CHET cap; no case-specific ruling is claimed. Only the 2026 instructions were checked.
 - id: us-ct:chet-surviving-spouse-cap
   program: income-tax
   years:
@@ -2944,6 +3003,9 @@ candidates:
   - kind: instructions
     citation: 2025 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
     url: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=9
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=9
   - kind: guidance
     citation: IRS Publication 17 (2025), Qualifying Surviving Spouse
     url: https://www.irs.gov/publications/p17
@@ -2962,6 +3024,39 @@ candidates:
   state: unreviewed
   note: The CHET correction retains the existing $5,000 cap under the standing statute-first rule; no case-specific
     ruling is claimed. The 2022 and 2025 instructions establish the disagreement. Earlier instructions were not checked.
+    The 2026 instructions (Schedule 1 Line 48) keep the $10,000 cap for a qualifying surviving spouse, while Conn. Gen.
+    Stat. 12-701a is unchanged in the 2026 Supplement (https://www.cga.ct.gov/2026/sup/chap_229.htm does not include
+    section 12-701a).
+- id: us-ct:family-child-care-home-credit-per-home
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does an owner of more than one licensed family child care home receive $500 for each home or $500 in all?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-704j(a), added by Public Act 25-168, § 372
+    url: https://www.cga.ct.gov/2026/sup/chap_229.htm#sec_12-704j
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Line 20e, PDF page 4
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=4
+  readings:
+    statute: 'Section 12-704j(a) allows a credit "for a taxpayer who owns a family child care home ... in the amount of
+      five hundred dollars per family child care home".'
+    other: 'The 2026 CT-1040 instructions say "Enter $500 if you are an owner of a licensed family child care home", with
+      no amount for an owner of several homes.'
+  example: An owner of two licensed family child care homes in 2026 gets $1,000 under the statute or $500 under the
+    instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/credits/family_child_care_home/ct_family_child_care_home_credit.py
+    - policyengine_us/parameters/gov/states/ct/tax/income/credits/family_child_care_home/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule; the instructions may simply not address owners of
+    several homes. Only the 2026 instructions were checked.
 - id: us-ct:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -3059,6 +3154,109 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:pension-annuity-surviving-spouse-schedule
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does a qualifying surviving spouse use the joint or the unmarried-individual schedule for the pension and annuity subtraction?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxi) and (xxii), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=27
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-700(a)(10)(C)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(b), terms have their federal meaning
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: 26 U.S.C. § 1(c), unmarried individuals "(other than surviving spouses and heads of households)"
+    url: https://www.law.cornell.edu/uscode/text/26/1#c
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Pension and Annuity Worksheet and Phase-Out Table, PDF pages 24-25
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=24
+  - kind: calculator
+    citation: DRS Pension or Annuity Calculator (myconneCT, View Tax Calculators), which lists "Qualifying Surviving
+      Spouse"; for 2025, $100,000 on Line 1 and a $10,000 pension give $8,500, the joint schedule
+    url: https://drs.ct.gov/eservices/_/
+  readings:
+    statute: 'Clause (xxi) covers "a person who files a return under the federal income tax as an unmarried individual",
+      a married individual filing separately or a head of household, and clause (xxii) covers married individuals
+      filing jointly. Neither names a surviving spouse. Read as an unmarried individual, a qualifying surviving spouse
+      gets the clause (xxi) schedule.'
+    other: Section 12-700(a) lists a person who files as an unmarried individual and a person who files as a surviving
+      spouse as separate filers, and taxes the surviving spouse with joint filers, as IRC 1(c) excludes surviving
+      spouses from unmarried individuals. On that reading the clauses are silent for a surviving spouse. The 2026
+      worksheet and phase-out table name only single, separate, head of household and joint filers.
+  example: A qualifying surviving spouse in 2026 with $10,000 of pension income and federal AGI of $75,000 subtracts
+    $10,000 on the joint schedule or $8,500 on the clause (xxi) schedule; at $100,000 the figures are $8,500 and $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/subtractions/pension_annuity/ct_pension_annuity_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: ruled
+  note: Ruled in review of PR 12588. A qualifying surviving spouse is not an "unmarried individual" (Section 12-701(b)
+    gives the chapter's terms their federal meaning, and IRC 1(c) excludes surviving spouses), so clauses (xxi) and
+    (xxii) are silent for this filer and the model applies the joint schedule, as the DRS calculator does. The booklet
+    is silent. The calculator was checked for 2025.
+- id: us-ct:social-security-surviving-spouse-threshold
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Is a qualifying surviving spouse's Social Security benefit adjustment reduced from the unmarried-individual threshold ($50,000 before 2019, $75,000 from 2019) or from the joint and head of household threshold ($60,000 before 2019, $100,000 from 2019), and is the property tax credit reduced from the unmarried-individual $49,500 or the joint $70,500?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(x)(I)-(IV)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-704c(c)(1)(D), (2), (3) and (4), property tax credit reduction
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-704c
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-700(a)(10)(C)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(b), terms have their federal meaning
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: 26 U.S.C. § 1(c), unmarried individuals "(other than surviving spouses and heads of households)"
+    url: https://www.law.cornell.edu/uscode/text/26/1#c
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 41, PDF page 8, and Social Security Benefit Adjustment
+      Worksheet, PDF page 24
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=8
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 3 and Property Tax Credit Table, PDF pages 15 and 27
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=27
+  readings:
+    statute: 'Subclauses (III) and (IV) set $75,000 for "a person who files a return under the federal income tax as an
+      unmarried individual" or as a married individual filing separately, and $100,000 for married individuals filing
+      jointly or a head of household. Neither names a surviving spouse. Read as an unmarried individual, a qualifying
+      surviving spouse gets the $75,000 threshold. Section 12-704c(c) likewise reduces the property tax credit above
+      $49,500 for an unmarried individual and above $70,500 for joint filers, with no surviving spouse named.'
+    other: 'The 2026 CT-1040 instructions exempt benefits in full for "married filing jointly, qualifying surviving
+      spouse, or head of household" filers with Line 1 under $100,000, and the worksheet on page 24 applies the same
+      $100,000 test. Section 12-700(a) lists unmarried individuals and surviving spouses as separate filers, so on this
+      reading the instructions fill a gap in the statute. The property tax credit table on page 27 gives "married
+      filing jointly or qualifying surviving spouse" the $70,500 limit.'
+  example: A qualifying surviving spouse in 2026 with $63,000 of wages and $20,000 of Social Security benefits has
+    federal AGI of $80,000, of which $17,000 is taxable benefits. The joint threshold subtracts all $17,000; the
+    unmarried-individual reading subtracts $12,000 ($17,000 less 25% of benefits).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/social_security/reduction_threshold.yaml
+    - policyengine_us/parameters/gov/states/ct/tax/income/credits/property_tax/reduction/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: ruled
+  note: Ruled in review of PR 12588. A qualifying surviving spouse is not an "unmarried individual" (Section 12-701(b)
+    gives the chapter's terms their federal meaning, and IRC 1(c) excludes surviving spouses), so the statute is silent
+    for this filer and the model applies the joint amounts, as the instructions do for both the Social Security
+    adjustment and the property tax credit. Only the 2026 instructions were checked.
 - id: us-ct:ui-minimum-weekly-benefit-2024
   program: unemployment-insurance
   years:
