@@ -31692,7 +31692,7 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/asset_limit.yaml
     prs:
-    - https://github.com/PolicyEngine/policyengine-us/pull/PRNUM
+    - https://github.com/PolicyEngine/policyengine-us/pull/12654
   state: ruled
   note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
     source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
