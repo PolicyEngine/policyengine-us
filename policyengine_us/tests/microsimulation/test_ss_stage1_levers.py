@@ -261,10 +261,12 @@ def test_a_grown_record_skips_pia_inference(switched):
 
 
 def test_a_grown_record_runs_no_pia_inference():
-    """$1 a year read as claimed at 62 infers a monthly PIA under a dime, so
-    the PIA-ratio lever cannot form a ratio and raises, as the record on the
-    reported route shows. The grown record with the same public amount
-    pays, so the lever never ran for it."""
+    """$0.01 a year, read as claimed at 62 by a record eligible in 2025,
+    infers a monthly PIA of $0.001 in 2029 (0.01 / (12 x 0.70 x 1.1167, the
+    COLAs from December 2025 through December 2028)), which rounds down to
+    zero. Under an active PIA reform the lever cannot form a ratio and
+    raises, as the record on the reported route shows. The grown record with
+    the same public amount pays, so the lever never ran for it."""
     from policyengine_us import Simulation
 
     system = system_with(
@@ -277,7 +279,7 @@ def test_a_grown_record_runs_no_pia_inference():
             },
         }
     )
-    public = {f"{PREFIX}_reported": 1, AGE: 61}
+    public = {f"{PREFIX}_reported": 0.01, AGE: 61}
 
     def simulate(person):
         return Simulation(
