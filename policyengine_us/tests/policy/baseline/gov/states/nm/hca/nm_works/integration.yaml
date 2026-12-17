@@ -66,14 +66,14 @@
     # Net earned income: $875 - $437.50 = $437.50
     #
     # Payment Standard for size 3: $549
-    # Benefit = $549 - $437.50 = $111.50
+    # Benefit = $549 - $437 = $112 after dropping cents from $437.50
     nm_works_gross_income_eligible: true
     nm_works_earned_income_deduction_person: [562.5, 0, 0]
     # $1000 gross - $437.50 countable = $562.50 deduction
     nm_works_countable_income: 437.5
     nm_works_net_income_eligible: true
     nm_works_eligible: true
-    nm_works: 111.5
+    nm_works: 112
 
 - name: Case 3, single parent with three children and child care costs.
   period: 2024-01
@@ -122,13 +122,13 @@
     # Actual expense: $400, so deduction = min($550, $400) = $400
     # Countable income: $687.50 - $400 = $287.50
     # Payment Standard for size 4: $663
-    # Benefit = $663 - $287.50 = $375.50
+    # Benefit = $663 - $287 = $376 after dropping cents from $287.50
     nm_works_gross_income_eligible: true
     nm_works_net_income_eligible: true
     nm_works_eligible: true
     nm_works_childcare_deduction: 400
     nm_works_countable_income: 287.5
-    nm_works: 375.5
+    nm_works: 376
 
 - name: Case 4, two-parent household with two children.
   period: 2024-01
@@ -282,12 +282,12 @@
     #
     # Total countable income: $187.50 + $150 = $337.50
     # Payment Standard for size 2: $439
-    # Benefit = $439 - $337.50 = $101.50
+    # Benefit = $439 - $337 = $102 after dropping cents from $337.50
     nm_works_gross_income_eligible: true
     nm_works_countable_income: 337.5
     nm_works_net_income_eligible: true
     nm_works_eligible: true
-    nm_works: 101.5
+    nm_works: 102
 
 # Edge Case Integration Tests
 
@@ -323,13 +323,13 @@
     # After child care: $337.50 - $175 = $162.50
     #
     # Payment Standard: $439
-    # Benefit: $439 - $162.50 = $276.50
+    # Benefit: $439 - $162 = $277 after dropping cents from $162.50
     nm_works_childcare_deduction: 175
     nm_works_countable_income: 162.5
     nm_works_gross_income_eligible: true
     nm_works_net_income_eligible: true
     nm_works_eligible: true
-    nm_works: 276.5
+    nm_works: 277
 
 - name: Case 10, single parent with two children and child support.
   period: 2024-01
@@ -367,12 +367,12 @@
     #
     # Total countable: $137.50 + $150 = $287.50
     # Payment Standard for size 3: $549
-    # Benefit: $549 - $287.50 = $261.50
+    # Benefit: $549 - $287 = $262 after dropping cents from $287.50
     nm_works_countable_income: 287.5
     nm_works_gross_income_eligible: true
     nm_works_net_income_eligible: true
     nm_works_eligible: true
-    nm_works: 261.5
+    nm_works: 262
 
 - name: Case 11, infant and toddler with child care and child support.
   period: 2024-01
@@ -415,13 +415,13 @@
     #
     # Total countable: $12.50 + $0 = $12.50
     # Payment Standard for size 3: $549
-    # Benefit: $549 - $12.50 = $536.50
+    # Benefit: $549 - $12 = $537 after dropping cents from $12.50
     nm_works_childcare_deduction: 375
     nm_works_countable_income: 12.5
     nm_works_gross_income_eligible: true
     nm_works_net_income_eligible: true
     nm_works_eligible: true
-    nm_works: 536.5
+    nm_works: 537
 
 - name: Case 12, earnings exactly at single-parent flat deduction.
   period: 2024-01
@@ -508,10 +508,10 @@
     # Total deduction: $225 + $387.50 = $612.50
     # Countable: $387.50
     #
-    # Benefit: $1,134 - $387.50 = $746.50
+    # Benefit: $1,134 - $387 = $747 after dropping cents from $387.50
     nm_works_earned_income_deduction_person: [612.5, 0, 0, 0, 0, 0, 0, 0]
     nm_works_countable_income: 387.5
     nm_works_gross_income_eligible: true
     nm_works_net_income_eligible: true
     nm_works_eligible: true
-    nm_works: 746.5
+    nm_works: 747

@@ -1,0 +1,106 @@
+- name: Three-person payment standard rises in October 2026
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+      child_1:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+      child_2:
+        age: {2026: 7}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: &three_members [parent, child_1, child_2]
+    tax_units:
+      tax_unit:
+        members: *three_members
+    households:
+      household:
+        members: *three_members
+        state_code: {2026: NM}
+  output:
+    nm_works_maximum_benefit:
+      2026-09: 549
+      2026-10: 550
+    nm_works:
+      2026-09: 549 # $549 - $0 = $549
+      2026-10: 550 # $550 - $0 = $550
+
+- name: Nine-person payment standard includes the additional person amount
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_parent: {2026: true}
+      child_1:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+      child_2:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+      child_3:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+      child_4:
+        age: {2026: 5}
+        is_tax_unit_dependent: {2026: true}
+      child_5:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+      child_6:
+        age: {2026: 7}
+        is_tax_unit_dependent: {2026: true}
+      child_7:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+      child_8:
+        age: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      spm_unit:
+        members: &nine_members [parent, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+    tax_units:
+      tax_unit:
+        members: *nine_members
+    households:
+      household:
+        members: *nine_members
+        state_code: {2026: NM}
+  output:
+    nm_works_maximum_benefit: 1_246 # $1,134 + (9 - 8) × $112 = $1,246
+    nm_works: 1_246 # $1,246 - $0 = $1,246
+
+- name: Eight-person standard at the October 2025 transition
+  period: 2025-10
+  input:
+    state_code: {2025: NM}
+    spm_unit_size: {2025: 8}
+  output:
+    # $1,134 + 0 additional-person increments = $1,134 in both months.
+    nm_works_maximum_benefit: {2025-09: 1134, 2025-10: 1134}
+
+- name: Ten-person standard includes two increments after the October 2025 increase
+  period: 2025-10
+  input:
+    state_code: {2025: NM, 2026: NM}
+    spm_unit_size: {2025: 10, 2026: 10}
+  output:
+    nm_works_maximum_benefit:
+      2025-09: 1356 # $1,134 + 2 × $111 = $1,356
+      2025-10: 1358 # $1,134 + 2 × $112 = $1,358
+      2026-03: 1358
+      2026-04: 1358
+
+- name: Three-person standard reverts in the first month after emergency expiry
+  period: 2027-04
+  input:
+    state_code: {2027: NM}
+    spm_unit_size: {2027: 3}
+  output:
+    # October 1 plus 180 days is March 30. The $1 increase ends for April.
+    # The April standard is $550 - $1 = $549 if no permanent rule replaces it.
+    nm_works_maximum_benefit: {2027-03: 550, 2027-04: 549}
