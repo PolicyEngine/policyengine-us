@@ -1,23 +1,19 @@
-description: Whether BBCE households small enough for the SNAP minimum allotment (one or two persons) are exempt from the SNAP net income limit where the state otherwise applies it.
+description: Whether BBCE households small enough for the SNAP minimum allotment (one or two persons) are exempt from the SNAP net income limit where the state otherwise applies it. The household size follows the federal maximum for the minimum allotment (gov.usda.snap.min_allotment.maximum_household_size).
 # States without such an exemption skipped.
 LA:
   # A one- or two-person BBCE household "that is over the net income limit
   # is eligible to receive the minimum SNAP allotment" (DCFS Policy Manual
   # B-640-SNAP; E-281-SNAP-PR gives it the $24 minimum allotment). The
-  # June 2022 rule, effective July 1, 2022, added to LAC 67:III.1987.E
-  # that "One- and two-person households will receive a minimum benefit",
-  # the first exemption for BBCE households found. Before that, 1987.E.4
-  # (October 2019; the September 2020 version kept the requirement)
-  # required BBCE households to "meet all Supplemental Nutrition
-  # Assistance Program eligibility factors except as outlined above", and
-  # the only exception outlined was resources, while 1957.B based other
-  # households' income eligibility on gross income. DCFS told the
-  # Legislature on May 10, 2022 that the added note "does not change the
-  # intent nor substance of the rule", so practice before July 2022 is
-  # uncertain; the model starts the exemption on July 1, 2022. Households
+  # June 2022 rule, effective July 1, 2022, added a note to LAC
+  # 67:III.1987.E: "One- and two-person households will receive a minimum
+  # benefit". DCFS told the Legislature on May 10, 2022 that the note
+  # repeats 1987.A.10, the text for other categorically eligible
+  # households, is "needed to comply with federal regulations" and "does
+  # not change the intent nor substance of the rule". No earlier Louisiana
+  # text was found that denies these households over the net limit, so the
+  # exemption starts with the net income test, in April 2020. Households
   # of three or more keep the net test.
-  2015-01-01: false
-  2022-07-01: true
+  2020-04-01: true
 RI:
   # "One (1) and two (2) person households that are categorically eligible
   # do not have to meet the net income standard in order to be eligible for
@@ -25,7 +21,7 @@ RI:
   # 1008.05 had the same exception in the October 2010 revision and in the
   # October 2015 rules. Households of three or more keep the net test of
   # 1.15(E)(1)(b)(2) and (e)(2).
-  2015-01-01: true
+  2010-10-01: true
 metadata:
   unit: bool
   period: year
@@ -37,9 +33,9 @@ metadata:
       href: https://public.powerdms.com/LADCFS/documents/398402#page=4
     - title: Louisiana Register, Vol. 48, No. 6 (June 2022), SNAP Gross Income Limits, LAC 67:III.1987.E, effective July 1, 2022
       href: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
-    - title: Louisiana Register, Vol. 45, No. 10 (October 2019), LAC 67:III.1987.E.4
+    - title: Louisiana Register, Vol. 45, No. 10 (October 2019), LAC 67:III.1957.C and 1987.E.4
       href: https://www.doa.la.gov/media/4voaz0l1/1910.pdf#page=25
-    - title: "Louisiana Register, Vol. 46, No. 9 (September 2020), LAC 67:III.1987.E #page 27-28"
+    - title: "Louisiana Register, Vol. 46, No. 9 (September 2020), LAC 67:III.1987.A.10 and 1987.E #page 27-28"
       href: https://www.doa.la.gov/media/dzyfxgqd/2009.pdf#page=27
     - title: Louisiana DCFS, letter to the Senate and House Committees on Health and Welfare on SNAP Gross Income Limits (May 10, 2022)
       href: https://web.archive.org/web/20250306084857/https://www.dcfs.la.gov/assets/docs/searchable/Rulemaking/2022/SNAP_Gross_Income_Limits/Summary-Report.pdf#page=1

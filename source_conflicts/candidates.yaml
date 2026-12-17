@@ -4413,6 +4413,9 @@ candidates:
   - kind: manual
     citation: Georgia DFCS SNAP Manual, section 3810, Issuance (October 2021, MT-66), archived March 2022
     url: https://web.archive.org/web/20220307203354/http://odis.dhs.ga.gov/ViewDocument.aspx?docId=3006605&amp%3Bamp%3Bamp%3BverId=1#page=5
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: 7 CFR 273.9(a)
     url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.9
@@ -8942,7 +8945,7 @@ candidates:
 - id: us-la:snap-bbce-net-income-test
   program: snap
   years:
-    from: 2022
+    from: 2020
     type: federal-fiscal
   question: Must a Louisiana SNAP household of three or more that is broad-based categorically eligible have net income
     at or below the net income standard, or is it denied only when its allotment would be zero?
@@ -8950,6 +8953,10 @@ candidates:
   - kind: regulation
     citation: LAC 67:III.1987.E.5-6, as amended effective July 1, 2022 (Louisiana Register, Vol. 48, No. 6, page 1459)
     url: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
+  - kind: regulation
+    citation: "LAC 67:III.1987.A.10 and 1987.E.4-5, as amended September 2020 (Louisiana Register, Vol. 46, No. 9)
+      #page 27-28"
+    url: https://www.doa.la.gov/media/dzyfxgqd/2009.pdf#page=27
   - kind: rulemaking
     citation: Louisiana DCFS letter to the Senate and House Committees on Health and Welfare on the SNAP Gross Income
       Limits rule, May 10, 2022 (archived copy)
@@ -8962,9 +8969,9 @@ candidates:
       E-281-SNAP-PR (effective November 15, 2026) #page 3-4"
     url: https://public.powerdms.com/LADCFS/documents/398402#page=3
   readings:
-    net-test: '1987.E.5: "Broad-based categorically eligible households must meet all Supplemental Nutritional
-      Assistance Program eligibility factors except as outlined above", and only resources and the gross limit are
-      outlined. B-640-SNAP: "Three-person and above traditional categorically eligible households and BBCE households
+    net-test: '1987.E.5 (1987.E.4 before July 2022): "Broad-based categorically eligible households must meet all
+      Supplemental Nutritional Assistance Program eligibility factors except as outlined above", and only resources and
+      the gross limit are outlined. B-640-SNAP: "Three-person and above traditional categorically eligible households and BBCE households
       over the net income limit are not eligible to receive benefits." E-281-SNAP-PR, the procedure for a BBCE
       household whose reported gross income exceeds 130% but is below 200% of the poverty guideline, tells staff to
       "determine if the household’s gross monthly income exceeds the net income limit" and then: "If the income
@@ -8987,17 +8994,18 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
   state: open
-  note: PolicyEngine compares net income with the net limit for Louisiana BBCE households of three or more, as
-    B-640-SNAP does (it defines net income as "gross income minus allowable deductions"). E-281-SNAP-PR also ends SNAP
-    for larger households over the net limit, but its words compare gross income with that limit, a stricter test that
-    the model does not apply. From July 1, 2022 the model exempts one- and two-person households, which every Louisiana
-    source except the general 1987.E.5 gives the minimum allotment. The 1987.E.6 note names a ground for denial, not
-    the only one, so it can stand beside a net test. Nor is it surplus under one. At FY 2026 amounts a three-person
+  note: PolicyEngine compares net income with the net limit for Louisiana BBCE households of three or more from
+    April 2020, as B-640-SNAP does (it defines net income as "gross income minus allowable deductions").
+    E-281-SNAP-PR also ends SNAP for larger households over the net limit, but its words compare gross income with
+    that limit, a stricter test that the model does not apply. The 1987.E.6 note names a ground for denial, not the
+    only one, so it can stand beside a net test. Nor is it surplus under one. At FY 2026 amounts a three-person
     household at the $2,221 net standard gets $785 - $667 = $118, but at FY 2020 amounts one at the $1,778 standard
     had a $534 contribution against a $509 maximum. The model is left unchanged for larger households until the
-    department's reading is confirmed. The July 2022 rule is the first explicit exemption for one- and two-person
-    BBCE households found; DCFS called it a clarification that "does not change the intent nor substance of the
-    rule", so the model's July 1, 2022 start is uncertain.
+    department's reading is confirmed. One- and two-person households are exempt from April 2020, when the model's
+    test starts. The first explicit exemption found is the July 2022 note, but DCFS told the Legislature that it was
+    "needed to comply with federal regulations" and "does not change the intent nor substance of the rule", and no
+    earlier Louisiana text was found that denies them. The general 1987.E.5 clause is no such denial, since
+    it stands beside the exemption in the current rule.
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
@@ -15396,6 +15404,9 @@ candidates:
   - kind: agency-practice
     citation: "New Mexico HSD, ISD-GI 23-13, FFY 2023 SNAP Performance Report, Third, cases 10261 and 174 #page 10,20"
     url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-13-FFY-2023-SNAP-Performance-Report-Third.pdf#page=10
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: 7 CFR 273.9(a), income eligibility standards
     url: https://www.ecfr.gov/current/title-7/section-273.9

@@ -853,7 +853,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana two-person elderly or disabled BBCE household above the FY 2021 net standard fails the net income test before July 2022.
+- name: Louisiana two-person elderly or disabled BBCE household above the FY 2021 net standard meets the net income test.
   period: 2021-01
   input:
     people:
@@ -871,9 +871,9 @@
         state_code:
           2021: LA
   output:
-    meets_tanf_non_cash_net_income_test: false
+    meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard fails the net income test in June 2022.
+- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard meets the net income test in June 2022.
   period: 2022-06
   input:
     people:
@@ -891,9 +891,9 @@
         state_code:
           2022: LA
   output:
-    meets_tanf_non_cash_net_income_test: false
+    meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard meets the net income test from July 2022.
+- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard meets the net income test in July 2022.
   period: 2022-07
   input:
     people:
@@ -913,7 +913,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard fails the net income test in June 2022.
+- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard meets the net income test in June 2022.
   period: 2022-06
   input:
     people:
@@ -931,9 +931,9 @@
         state_code:
           2022: LA
   output:
-    meets_tanf_non_cash_net_income_test: false
+    meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard meets the net income test from July 2022.
+- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard meets the net income test in July 2022.
   period: 2022-07
   input:
     people:
