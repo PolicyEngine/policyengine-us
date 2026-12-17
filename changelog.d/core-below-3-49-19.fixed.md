@@ -1,1 +1,0 @@
-Require policyengine-core below 3.49.19. Versions 3.49.19 and 3.49.20 ignore true-or-false inputs on a tax unit, SPM unit or other group listed without members, so a new install could return wrong results.

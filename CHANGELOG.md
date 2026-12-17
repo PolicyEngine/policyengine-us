@@ -1,3 +1,13 @@
+## [2.237.5] - 2026-12-17
+
+### Fixed
+
+- Require policyengine-core below 3.49.19. Versions 3.49.19 and 3.49.20 ignore true-or-false inputs on a tax unit, SPM unit or other group listed without members, so a new install could return wrong results.
+- Start the 2021 EITC phase-out for joint filers without children at $17,560, per Rev. Proc. 2021-23. New York's decoupled 2021 credit keeps $14,820, and New York City's 2021 credit now starts from that pre-ARPA federal credit at a flat 5% (IT-215 Worksheet C).
+  Preserve supplied qualifying-child and identification facts when New York State and New York City recompute the 2021 earned income credit under pre-ARPA rules.
+  Honor supplied child counts, filer and spouse identification status, earnings, Medicaid waiver exclusions, and investment income when applying New York's 2021 EITC rules.
+
+
 ## [2.237.4] - 2026-12-17
 
 ### Fixed
