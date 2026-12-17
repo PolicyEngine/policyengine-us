@@ -8,7 +8,8 @@ class ri_works_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-10.htm",
-        "https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=45",
+        # PDF pages 32, 45-46
+        "https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13277_20250226153243922.pdf#page=32",
         "https://dhs.ri.gov/programs-and-services/ri-works-program/eligibility-how-apply",
     )
     defined_for = StateCode.RI
@@ -21,7 +22,5 @@ class ri_works_eligible(Variable):
 
     def formula_2008_10_01(spm_unit, period, parameters):
         otherwise_eligible = ri_works_eligible.formula(spm_unit, period, parameters)
-        immigration_eligible = spm_unit.any(
-            spm_unit.members("is_citizen_or_legal_immigrant", period.this_year)
-        )
-        return otherwise_eligible & immigration_eligible
+        member = spm_unit.members("ri_works_assistance_unit_member", period)
+        return otherwise_eligible & spm_unit.any(member)

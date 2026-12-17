@@ -16,6 +16,6 @@ class ri_works_assistance_unit_member(Variable):
     def formula_2008_10_01(person, period, parameters):
         # Section 2.18.3(A) applies the assistance-unit rules in section 2.4,
         # which exclude people who do not meet the immigration requirements.
-        immigration_eligible = person("is_citizen_or_legal_immigrant", period.this_year)
+        immigration_eligible = person("ri_works_immigration_status_eligible", period)
         excluded_for_ssi = person("ri_works_excluded_for_ssi", period)
         return immigration_eligible & ~excluded_for_ssi
