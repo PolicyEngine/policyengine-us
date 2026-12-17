@@ -250,7 +250,7 @@
     # would be the 1_000 cap.
     mt_elderly_homeowner_or_renter_credit: [535, 0]
 
-- name: Case 8, 2020 a dependent's excluded compensation counts once, through the add-back.
+- name: Case 8, 2020 a dependent's compensation counts once, in their own gross income.
   period: 2020
   absolute_error_margin: 0.01
   input:
@@ -274,11 +274,11 @@
         members: [person1, person2]
         state_name: MT
   output:
-    # The claimant's grandson, a student, is her dependent. IRC 85(c)
-    # excludes all of his 4_000 from his own gross income, so the add-back
-    # counts it once. Line 1 federal AGI 15_000; line 7 the recovery rebate
-    # credit 1_800; line 8 his 4_000; line 10 = 20_800.
-    mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback: [0, 4_000]
+    # The claimant's grandson, a student, is her dependent. All of his 4_000
+    # is excluded from federal AGI, and his own gross income counts it in
+    # full, so nothing more is added for it. Line 1 federal AGI 15_000; line
+    # 7 the recovery rebate credit 1_800; line 8 his 4_000; line 10 = 20_800.
+    mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback: [0, 0]
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [16_800, 4_000]
     # Line 12 = 14_500; line 13 = 0.05; line 14 = 725.
     mt_elderly_homeowner_or_renter_credit_net_household_income: [725, 0]

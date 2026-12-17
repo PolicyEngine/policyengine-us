@@ -131,7 +131,7 @@
     taxable_unemployment_compensation: [0, 1_800]
     mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback: [0, 10_200]
 
-- name: Case 7, 2020 a dependent's excluded compensation is added back once.
+- name: Case 7, 2020 a dependent's compensation is already in their own gross income.
   period: 2020
   absolute_error_margin: 0.01
   input:
@@ -150,7 +150,6 @@
         is_tax_unit_dependent: true
         unemployment_compensation: 4_000
         taxable_unemployment_compensation: 600
-        dependent_unemployment_compensation_exclusion: 3_400
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
@@ -162,11 +161,12 @@
     # The taxable allocation is an input, so the case does not depend on how
     # the federal exclusion is shared. With 1_200 of the spouse's 8_000 and
     # 600 of the dependent's 4_000 taxable, the spouse's 8_000 counts as
-    # 1_200 in federal AGI plus 6_800 here. The dependent's 4_000 counts
-    # as 600 of gross income plus the 3_400 excluded on their own return.
+    # 1_200 in federal AGI plus 6_800 here. The dependent's 4_000 counts in
+    # full in their own gross income (dependent_gross_income), so none of it
+    # is added here.
     adjusted_gross_income_person: [20_000, 1_200, 0]
-    dependent_gross_income: [0, 0, 600]
-    mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback: [0, 6_800, 3_400]
+    dependent_gross_income: [0, 0, 4_000]
+    mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback: [0, 6_800, 0]
     # Each person's compensation once. The head also carries the joint
     # return's 2020 recovery rebate credit, 1_200 x 2 + 600 x 2 = 3_600.
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [23_600, 8_000, 4_000]

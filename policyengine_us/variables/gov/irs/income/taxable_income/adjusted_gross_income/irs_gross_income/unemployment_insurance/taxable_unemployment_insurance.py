@@ -29,14 +29,21 @@ class taxable_unemployment_compensation(Variable):
         filing_status = person.tax_unit("filing_status", period)
         filer_agi = person.tax_unit("taxable_uc_agi", period)
         filer_eligible = filer_agi < p.cutoff[filing_status]
+        # A dependent's compensation is on the dependent's own return, filed
+        # separately if they live with their spouse and single otherwise
+        # (a dependent can't file jointly or claim dependents).
+        lives_with_spouse = person("dependent_lives_with_spouse", period)
+        dependent_cutoff = where(
+            lives_with_spouse, p.cutoff["SEPARATE"], p.cutoff["SINGLE"]
+        )
+        dependent_agi = person("dependent_taxable_uc_agi", period)
+        dependent_eligible = dependent_agi < dependent_cutoff
+        is_dependent = person("is_tax_unit_dependent", period)
+        eligible = where(is_dependent, dependent_eligible, filer_eligible)
         # Each person excludes up to the amount of the compensation they
         # received, so on a joint return each spouse does (worksheet lines 8
         # and 9).
-        excluded = where(
-            person("is_tax_unit_dependent", period),
-            person("dependent_unemployment_compensation_exclusion", period),
-            filer_eligible * min_(max_(0, received), p.amount),
-        )
+        excluded = eligible * min_(max_(0, received), p.amount)
         # A net repayment adds nothing to gross income (irs_gross_income
         # counts positive amounts only), so none of it is taxable;
         # tax_exempt_unemployment_compensation carries it.

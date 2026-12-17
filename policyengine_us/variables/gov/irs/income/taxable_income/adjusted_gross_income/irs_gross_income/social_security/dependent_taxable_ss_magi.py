@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
-    dependent_income_components,
+    DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
 )
 
 # Gross income sources whose losses loss_ald deducts from gross income.
@@ -30,9 +30,7 @@ PERSON_ABOVE_THE_LINE_DEDUCTIONS = {
 }
 
 
-def dependent_income_and_deductions(
-    person, period, parameters, *, include_care_benefits=True
-):
+def dependent_income_and_deductions(person, period, parameters):
     """A dependent's own-return income before above-the-line deductions, and
     the person-level above-the-line deductions to subtract from it.
 
@@ -60,9 +58,8 @@ def dependent_income_and_deductions(
     business_income = 0
     business_loss = 0
     for source in sources:
-        if not include_care_benefits and source == "taxable_dependent_care_benefits":
-            continue
-        for component in dependent_income_components(person, period, source):
+        components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
+        for component in components:
             if net_distributions and component == "non_sch_d_capital_gains":
                 continue
             amount = add(person, period, [component])

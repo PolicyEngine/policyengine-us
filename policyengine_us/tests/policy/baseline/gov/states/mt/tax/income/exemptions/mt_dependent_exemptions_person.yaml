@@ -872,3 +872,19 @@
         state_code: MT
   output:
     mt_dependent_exemptions_person: [0, 2_960, 0]
+
+- name: A filer identifying a disabled mother only by parent ID receives one Montana exemption and no EITC.
+  period: 2023
+  input:
+    people:
+      filer: {age: 50, person_id: 1, parent_1_id: 2, is_tax_unit_head: true, employment_income: 30_000}
+      mother: {age: 70, person_id: 2, is_tax_unit_dependent: true, is_disabled: true, is_permanently_and_totally_disabled: true}
+    tax_units:
+      unit: {members: [filer, mother]}
+    households:
+      home: {members: [filer, mother], state_code: MT}
+  output:
+    # IRC 152(c)(2) and 32(c)(3), 2023 Montana Form 2 instructions.
+    eitc_child_count: 0
+    eitc: 0
+    mt_dependent_exemptions_person: [0, 2_960]

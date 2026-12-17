@@ -8,9 +8,10 @@ compensation received during the year"; the 2014-2023 instructions list
 disability benefits. The original grid specifies fully nontaxable employment
 disability benefits. Additional cases split benefits between taxable and
 exempt amounts, exercising federal AGI and a dependent's own gross income.
-In 2020 IRC 85(c) excluded up to 10_200 of unemployment compensation on
-each recipient's return. Montana adds back the portion excluded from a
-filer's federal AGI or a dependent's own gross income.
+In 2020 IRC 85(c) excluded up to 10_200 of
+unemployment compensation from federal AGI. Federal AGI counts the taxable
+part of a filer's compensation and a dependent's own gross income all of a
+dependent's.
 
 For a claimant aged 66 (taxable pension, unemployment compensation,
 disability benefits, property tax) living with one other adult (unemployment

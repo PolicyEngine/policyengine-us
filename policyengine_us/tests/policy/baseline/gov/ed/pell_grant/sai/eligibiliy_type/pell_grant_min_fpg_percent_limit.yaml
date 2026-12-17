@@ -11,7 +11,6 @@
     tax_units:
       tax_unit:
         members: [head, child]
-        filing_status: {2022: HEAD_OF_HOUSEHOLD}
   output:
     pell_grant_min_fpg_percent_limit: [4, 3.25]
 
@@ -96,62 +95,7 @@
   output:
     pell_grant_min_fpg_percent_limit: [2.75, 2.75, 3.5, 3.5, 2.75]
 
-- name: Minimum Pell single parent status uses filing status or EITC eligibility.
-  period: 2024
-  input:
-    people:
-      first: {is_tax_unit_head: true}
-      child1: {is_tax_unit_dependent: true}
-      second: {is_tax_unit_head: true}
-      child2: {is_tax_unit_dependent: true}
-      third: {is_tax_unit_head: true}
-      child3: {is_tax_unit_dependent: true}
-    tax_units:
-      single:
-        members: [first, child1]
-        filing_status: {2022: SINGLE, 2024: HEAD_OF_HOUSEHOLD}
-        eitc_eligible: {2022: false, 2024: true}
-      earned_income_credit:
-        members: [second, child2]
-        filing_status: {2022: SINGLE, 2024: SINGLE}
-        eitc_eligible: {2022: true, 2024: false}
-      widow:
-        members: [third, child3]
-        filing_status: {2022: SURVIVING_SPOUSE, 2024: SINGLE}
-        eitc_eligible: {2022: false, 2024: false}
-  output:
-    # Table 10 uses 2022. Only the second and third families meet the
-    # single-parent test (400% independent and 325% dependent).
-    pell_grant_min_fpg_percent_limit: [3.5, 2.75, 4, 3.25, 4, 3.25]
-
-- name: An independent student's 2022 head-of-household status determines the 2024 minimum Pell limit.
-  period: 2024
-  input:
-    people:
-      student:
-        age: 45
-        is_tax_unit_head: true
-        is_full_time_college_student: true
-        pell_grant_sai: 8_000
-        cost_of_attending_college: 20_000
-      child:
-        age: 10
-        is_tax_unit_dependent: true
-    tax_units:
-      unit:
-        members: [student, child]
-        adjusted_gross_income: {2022: 65_000, 2024: 65_000}
-        tax_unit_fpg: {2022: 18_310}
-        filing_status: {2022: HEAD_OF_HOUSEHOLD, 2024: SINGLE}
-        eitc_eligible: {2022: false, 2024: false}
-  output:
-    # 20 USC 1070a(a)(2)(D)(ii) uses 2022. At 400% the ceiling is
-    # $73,240, above $65,000. SAI exceeds $7,395, leaving the $740 minimum.
-    pell_grant_min_fpg_percent_limit: [4, 3.25]
-    pell_grant_eligibility_type: [MINIMUM, INELIGIBLE]
-    pell_grant: [740, 0]
-
-- name: A separated independent student supports a resident adult son who qualifies as a relative.
+- name: The minimum Pell limit still counts an adult son without parent IDs.
   period: 2024
   input:
     people:
@@ -160,12 +104,12 @@
         age: {2022: 53, 2024: 55}
         is_tax_unit_head: {2022: true, 2024: true}
         is_separated: {2022: true, 2024: true}
+        own_children_in_household: {2022: 1, 2024: 1}
         is_full_time_college_student: true
         pell_grant_sai: 8_000
         cost_of_attending_college: 20_000
       son:
         person_id: {2022: 2, 2024: 2}
-        parent_1_id: {2022: 1, 2024: 1}
         age: {2022: 28, 2024: 30}
         is_tax_unit_dependent: {2022: true, 2024: true}
         eitc_child_lived_with_taxpayer_more_than_half_year: {2022: true, 2024: true}

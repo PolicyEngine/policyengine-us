@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 
 
 class oh_ui_dependents_count(Variable):
@@ -20,13 +23,12 @@ class oh_ui_dependents_count(Variable):
         # children receiving majority support at the start of a claim.
         # Disability waives the age limit only for a child.
         dependent = tax_unit.members("is_tax_unit_dependent", period)
-        ancestor = tax_unit.members(
-            "is_parent_or_grandparent_of_filer_or_spouse", period
-        )
         meets_age_test = (
             tax_unit.members("age", period) < p.dependents.child_age_limit
         ) | tax_unit.members("is_permanently_and_totally_disabled", period)
-        dependent_child = dependent & ~ancestor & meets_age_test
+        dependent_child = (
+            dependent & ~fails_child_relationship_test(person, period) & meets_age_test
+        )
         is_parent = person("is_tax_unit_head", period) | person(
             "is_tax_unit_spouse", period
         )

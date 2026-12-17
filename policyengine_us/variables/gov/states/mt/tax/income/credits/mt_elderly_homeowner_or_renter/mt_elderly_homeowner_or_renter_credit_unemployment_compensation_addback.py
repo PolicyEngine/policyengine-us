@@ -34,8 +34,8 @@ class mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback(Va
     )
 
     def formula(person, period, parameters):
-        # Federal AGI and dependent gross income each include only taxable
-        # compensation. Neither counts a dependent who is also a filer.
+        # Add back only compensation omitted from each income measure.
+        # Neither measure counts a dependent who is also a filer.
         received = max_(0, person("total_unemployment_compensation", period))
         is_dependent = person("is_tax_unit_dependent", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)

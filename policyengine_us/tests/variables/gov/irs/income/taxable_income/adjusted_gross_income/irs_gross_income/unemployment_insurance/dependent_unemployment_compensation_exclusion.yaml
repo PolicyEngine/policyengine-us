@@ -1,4 +1,4 @@
-- name: The 2020 exclusion uses each dependent's own AGI and compensation.
+- name: The 2020 exclusion uses each ancestor's own AGI and compensation.
   period: 2020
   input:
     people:
@@ -7,12 +7,14 @@
         is_tax_unit_head: true
         employment_income: 160_000
       below:
-        age: 17
+        age: 70
+        is_parent_of_filer_or_spouse: true
         is_tax_unit_dependent: true
         taxable_interest_income: 149_999
         unemployment_compensation: 12_000
       at_cutoff:
-        age: 16
+        age: 90
+        is_grandparent_of_filer_or_spouse: true
         is_tax_unit_dependent: true
         taxable_interest_income: 150_000
         unemployment_compensation: 5_000
@@ -30,7 +32,7 @@
   input:
     people:
       head: {age: 50, is_tax_unit_head: true}
-      parent: {age: 70, is_tax_unit_dependent: true, unemployment_compensation: 5_000}
+      parent: {age: 70, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, unemployment_compensation: 5_000}
     tax_units:
       unit:
         members: [head, parent]

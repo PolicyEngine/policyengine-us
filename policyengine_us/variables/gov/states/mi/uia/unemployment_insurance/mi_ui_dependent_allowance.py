@@ -25,16 +25,23 @@ class mi_ui_dependent_allowance(Variable):
         student = tax_unit.members("is_full_time_student", period)
         disabled = tax_unit.members("is_permanently_and_totally_disabled", period)
         is_dep = tax_unit.members("is_tax_unit_dependent", period)
-        parent = tax_unit.members("is_parent_of_filer_or_spouse", period)
         # § 27(b)(4)(c) covers parents separately. A grandparent cannot
         # qualify through the child provision in § 27(b)(4)(a).
         ancestor = tax_unit.members(
             "is_parent_or_grandparent_of_filer_or_spouse", period
         )
-        qualifies_as_child = ~ancestor & (
-            (age < p.child_age_limit)
-            | (student & (age < p.student_age_limit))
-            | disabled
+        parent = ancestor & ~tax_unit.members(
+            "is_grandparent_of_filer_or_spouse", period
+        )
+        related = tax_unit.members("is_related_to_head_or_spouse", period)
+        qualifies_as_child = (
+            related
+            & ~ancestor
+            & (
+                (age < p.child_age_limit)
+                | (student & (age < p.student_age_limit))
+                | disabled
+            )
         )
         qualifies_as_parent = (age > p.parent_min_age) | disabled
         dependents = tax_unit.sum(

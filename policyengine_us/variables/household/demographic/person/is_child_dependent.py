@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 
 
 class is_child_dependent(Variable):
@@ -21,6 +24,6 @@ class is_child_dependent(Variable):
     def formula(person, period, parameters):
         qualifying_child = person("is_irs_qualifying_child", period)
         qualifying_relative = person("is_qualifying_relative_dependent", period)
-        ancestor = person("is_parent_or_grandparent_of_filer_or_spouse", period)
-        related = person("is_related_to_head_or_spouse", period)
-        return qualifying_child | (qualifying_relative & related & ~ancestor)
+        return qualifying_child | (
+            qualifying_relative & ~fails_child_relationship_test(person, period)
+        )

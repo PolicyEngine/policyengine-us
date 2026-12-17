@@ -17,8 +17,7 @@ def create_ny_dependent_exemption() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.contrib.states.ny.dependent_exemption
-            age_limit = p.age_limit.threshold if p.age_limit.in_effect else None
-            count = ny_dependent_exemption_count(tax_unit, period, age_limit)
+            count = ny_dependent_exemption_count(tax_unit, period, reform=p)
             return count * p.amount
 
     class reform(Reform):

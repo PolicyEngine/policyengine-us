@@ -177,3 +177,16 @@
     people:
       claimant:
         ma_ui_dependent_allowance: 25
+
+- name: An unrelated disabled adult does not count as the claimant's child.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 45, is_tax_unit_head: true, ma_ui_monetarily_eligible: true}
+      adult: {age: 30, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_permanently_and_totally_disabled: true}
+    tax_units:
+      unit: {members: [claimant, adult]}
+    households:
+      home: {members: [claimant, adult], state_code: MA}
+  output:
+    ma_ui_dependent_allowance: [0, 0]

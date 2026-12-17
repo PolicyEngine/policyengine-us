@@ -249,3 +249,5 @@
     dependent_taxable_social_security: [0, 500]
     dependent_gross_income: [0, 2_300]
     mt_dependent_gross_income: [0, 500]
+    # The homeowner credit counts all unemployment once, including the excluded part.
+    mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback: [0, 10_200]

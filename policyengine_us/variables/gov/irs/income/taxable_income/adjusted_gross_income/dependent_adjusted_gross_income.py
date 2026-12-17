@@ -18,10 +18,10 @@ class dependent_adjusted_gross_income(Variable):
     Business losses count within the IRC 461(l) limit, as for the filers.
     It starts from dependent_taxable_ss_magi's income measure and takes out
     the unemployment compensation the dependent excludes under IRC 85(c),
-    which applied only in 2020. This measure leaves taxable dependent care
-    benefits to the separate student-loan addback. The model attributes
-    no above-the-line deduction recorded only for the tax unit, such as
-    health savings account contributions (denied under IRC 223(b)(6)).
+    which applied only in 2020. As in that measure, taxable dependent care
+    benefits stay out, and the model attributes no above-the-line deduction
+    it records only for the tax unit (health savings account contributions,
+    which IRC 223(b)(6) denies to dependents anyway).
     """
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
@@ -33,11 +33,7 @@ class dependent_adjusted_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
-        # Income-driven repayment adds taxable dependent care benefits
-        # separately. Preserve the existing AGI measure for its readers.
-        income, _ = dependent_income_and_deductions(
-            person, period, parameters, include_care_benefits=False
-        )
+        income, _ = dependent_income_and_deductions(person, period, parameters)
         deductions = [
             PERSON_ABOVE_THE_LINE_DEDUCTIONS[deduction]
             for deduction in parameters(period).gov.irs.ald.deductions

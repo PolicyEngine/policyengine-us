@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -55,7 +58,7 @@ class ma_ui_dependent_allowance(Variable):
         filer_age = tax_unit.max(where(is_head | is_spouse, age, 0))
         unlinked_count = tax_unit.sum(
             qualifying_child
-            & ~person("is_parent_or_grandparent_of_filer_or_spouse", period)
+            & ~fails_child_relationship_test(person, period)
             & (age < filer_age)
             & ~has_parent_ids(person, period)
             & person("is_tax_unit_dependent", period)

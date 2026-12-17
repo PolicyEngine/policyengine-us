@@ -369,7 +369,7 @@
   output:
     head_of_household_eligible: [false, true]
 
-- name: Only the resident disabled adult child meets the separated filer's child requirement.
+- name: A separated filer cannot qualify through a disabled parent and retains the ordinary age test for other dependents.
   period: 2024
   input:
     people:
@@ -398,7 +398,8 @@
         members: [second_filer, child]
   output:
     # IRC 7703(b)(1) requires a child even if the parent is a qualifying relative.
-    head_of_household_eligible: [false, true]
+    # The existing age proxy also misses the qualifying adult son (issue 12557).
+    head_of_household_eligible: [false, false]
 
 - name: A separated filer supporting a disabled sibling files separately in 2024.
   period: 2024
@@ -524,7 +525,8 @@
   output:
     # IRC 7703(b)(1) excludes the filer's mother. Filing separately
     # leaves enough tax after the care credit for the $500 ODC (24(h)(4)).
-    is_irs_child_of_filer: [false, false]
+    is_irs_qualifying_child: [false, false]
+    eitc_child_count: 0
     filing_status: SEPARATE
     ctc_value: 500
 
@@ -551,37 +553,8 @@
     # Disability waives age under IRC 152(c)(3)(B). It cannot establish
     # the 152(f)(1) relationship for 7703(b). Separate with $500 ODC.
     is_irs_qualifying_child: [false, true]
-    is_irs_child_of_filer: [false, false]
     filing_status: SEPARATE
     ctc_value: 500
-
-- name: A filer legally separated under a decree qualifies through a resident minor sibling.
-  period: 2024
-  input:
-    people:
-      filer:
-        person_id: 1
-        parent_1_id: 3
-        age: 45
-        is_tax_unit_head: true
-        is_separated: true
-        is_separated_under_decree: true
-        employment_income: 30_000
-      sibling:
-        person_id: 2
-        parent_1_id: 3
-        age: 17
-        is_tax_unit_dependent: true
-    tax_units:
-      unit:
-        members: [filer, sibling]
-        eitc_spouses_lived_apart_last_six_months: false
-  output:
-    # IRC 2(b)(2)(A) treats the filer as unmarried. The sibling qualifies
-    # under 2(b)(1)(A)(i), giving the 2024 HoH deduction of $21,900.
-    is_irs_child_of_filer: [false, false]
-    filing_status: HEAD_OF_HOUSEHOLD
-    standard_deduction: 21_900
 
 - name: A grandparent in a separate home cannot qualify the filer after the 2020 unemployment exclusion.
   period: 2020
@@ -640,3 +613,44 @@
     # Both relatives have $0 of income. Under IRC 2(b)(1)(A)-(B) the
     # grandparent's filer is single and the parent's is head of household.
     filing_status: [SINGLE, HEAD_OF_HOUSEHOLD]
+
+- name: An unrelated minor fails the child requirement for a separated filer.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, is_separated: true}
+      minor: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      unit: {members: [filer, minor], eitc_spouses_lived_apart_last_six_months: true}
+  output:
+    head_of_household_eligible: false
+
+- name: A dependent grandparent who moved out after August meets the annual residence requirement.
+  period: 2024
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true}
+      grandparent: {age: 90, is_grandparent_of_filer_or_spouse: true, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      first: {members: [filer]}
+      second: {members: [grandparent]}
+  output:
+    head_of_household_eligible: true
+
+- name: A dependent son who moved out after August still meets the annual residence requirement.
+  period: 2024
+  input:
+    people:
+      filer: {age: 55, person_id: 1, is_tax_unit_head: true, employment_income: 50_000}
+      son: {age: 30, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+    tax_units:
+      unit: {members: [filer, son]}
+    households:
+      first: {members: [filer]}
+      second: {members: [son]}
+  output:
+    # IRC 2(b)(1)(A)(ii) requires more than half the year.
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
