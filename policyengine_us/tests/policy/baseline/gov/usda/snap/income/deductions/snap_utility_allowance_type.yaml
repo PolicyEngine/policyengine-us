@@ -362,3 +362,21 @@
     snap_state_using_standard_utility_allowance: [true, true]
     snap_utility_allowance_type: [SUA, NONE]
     snap_utility_allowance: [857, 0]
+
+- name: California's telephone allowance increases on October 1, 2026 for a household paying only for phone service
+  period: 2026
+  input:
+    phone_expense: 600
+    snap_utility_region_str: CA
+    snap_state_using_standard_utility_allowance: false
+    has_heating_cooling_expense: false
+  output:
+    snap_utility_allowance_type:
+      2026-09: IUA
+      2026-10: IUA
+      2026-11: IUA
+    # CDSS ACIN I-40-26, PDF page 4
+    snap_individual_utility_allowance:
+      2026-09: 20
+      2026-10: 21
+      2026-11: 21
