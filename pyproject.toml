@@ -71,6 +71,13 @@ exclude = [
 ]
 
 
+[tool.uv]
+# Core 3.49.19 stopped giving a memberless group's true/false inputs to the
+# groups Core creates for its people (policyengine-core#816), which fails two
+# Pell grant baseline cases. Remove this once policyengine-core 3.49.20 is on
+# PyPI and the rest-b baseline shard passes on it.
+constraint-dependencies = ["policyengine-core!=3.49.19"]
+
 [tool.towncrier]
 package = "policyengine_us"
 directory = "changelog.d"
