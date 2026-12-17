@@ -1,0 +1,911 @@
+# For single dependents under 65 who are not blind, filing starts above
+# $15,750 earned, $1,350 unearned or the gross income limit, which is
+# earned income plus $450, bounded between $1,350 and $15,750.
+# https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=10
+
+- name: A sibling's explicit dependency flag does not change whether the teen's wages count.
+  # Only the youngest children have explicit dependency flags. Neither
+  # teen is a filer on the parent's return. Only the first must file.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 40_000
+      teen1:
+        age: 17
+        employment_income: 16_000
+      child1:
+        age: 12
+        is_tax_unit_dependent: true
+      parent2:
+        age: 40
+        employment_income: 40_000
+      teen2:
+        age: 17
+        employment_income: 15_000
+      child2:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      above:
+        members: [parent1, teen1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+      below:
+        members: [parent2, teen2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      above:
+        members: [parent1, teen1, child1]
+        state_code: TX
+      below:
+        members: [parent2, teen2, child2]
+        state_code: TX
+  output:
+    medicaid_magi: [56_000, 40_000]
+    aca_magi: [56_000, 40_000]
+
+- name: A single minor filer counts both the taxable and untaxed parts of survivor benefits.
+  # Provisional income of 15,000 + 30,000 / 2 makes 2,500 taxable.
+  # Include 2,500 + 27,500 + 15,000 even without an inferred IRS head.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        social_security_survivors: 30_000
+        tax_exempt_interest_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [minor]
+        state_code: TX
+  output:
+    medicaid_magi: 45_000
+    aca_magi: 45_000
+
+- name: Taxable dependent care benefits make enough survivor benefits taxable to require filing.
+  # (13,000 + 1,000 + 24,000 / 2 - 25,000) / 2 = 500 taxable.
+  # Gross income of 14,500 exceeds 14,000 + 450.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 13_000
+        taxable_dependent_care_benefits: 1_000
+        social_security_survivors: 24_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 78_000
+    aca_magi: 78_000
+    medicaid_irs_gross_income: [40_000, 14_500]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_adjusted_gross_income_person: [40_000, 14_500]
+    medicaid_magi_person: [40_000, 38_000]
+    dependent_tax_exempt_social_security: [0, 23_500]
+
+- name: A dependent student must file for interest but excludes live-in Medicaid waiver pay.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 40_000
+      student:
+        age: 22
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 10_000
+        qualified_medicaid_waiver_payments: 10_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    medicaid_magi: 42_000
+    aca_magi: 42_000
+    medicaid_irs_gross_income: [40_000, 2_000]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_adjusted_gross_income_person: [40_000, 2_000]
+
+- name: Without dependency flags, only wages left after the waiver exclusion can trigger filing.
+  # The first two households repeat the sibling cases with no explicit
+  # roles. In the third, 20,000 of excluded wages leaves only half of
+  # 20,000 in survivor benefits for the provisional income test.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent1: {age: 40, employment_income: 40_000}
+      teen1: {age: 17, employment_income: 16_000}
+      child1: {age: 12}
+      parent2: {age: 40, employment_income: 40_000}
+      teen2: {age: 17, employment_income: 15_000}
+      child2: {age: 12}
+      parent3: {age: 40, employment_income: 40_000}
+      teen3:
+        age: 17
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        social_security_survivors: 20_000
+    tax_units:
+      above: {members: [parent1, teen1, child1], filing_status: HEAD_OF_HOUSEHOLD}
+      below: {members: [parent2, teen2, child2], filing_status: HEAD_OF_HOUSEHOLD}
+      excluded: {members: [parent3, teen3], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      above: {members: [parent1, teen1, child1], state_code: TX}
+      below: {members: [parent2, teen2, child2], state_code: TX}
+      excluded: {members: [parent3, teen3], state_code: TX}
+  output:
+    medicaid_magi: [56_000, 40_000, 40_000]
+    aca_magi: [56_000, 40_000, 40_000]
+    medicaid_person_is_required_to_file: [true, true, false, true, false, false, true, false]
+    medicaid_irs_gross_income: [40_000, 16_000, 0, 40_000, 15_000, 0, 40_000, 0]
+    dependent_tax_exempt_social_security: [0, 0, 0, 0, 0, 0, 0, 20_000]
+
+- name: A child's survivor benefits below the filing threshold stay out of household income.
+  # Half the child's benefits, 6,000, is below 25,000. Gross income is
+  # zero, so household MAGI is just the parent's 40,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 12
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, false]
+    adjusted_gross_income: 40_000
+    medicaid_magi: 40_000
+
+- name: A child's survivor benefits above the $15,750 standard deduction still stay out, since none is taxable.
+  # 20,000 / 2 = 10,000 is below 25,000. No benefits are taxable,
+  # so household MAGI is 40,000 + 0 = 40,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 12
+        social_security_survivors: 20_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    dependent_taxable_social_security: [0, 0]
+    medicaid_irs_gross_income: [40_000, 0]
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi: 40_000
+
+- name: A child with survivor benefits and $2,000 of interest must file, so all their benefits count.
+  # 2,000 > 1,350. Combined income is 2,000 + 6,000 < 25,000,
+  # so MAGI = 40,000 + 2,000 AGI + 12,000 untaxed benefits = 54,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 12
+        social_security_survivors: 12_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    adjusted_gross_income: 40_000
+    medicaid_magi: 54_000
+
+- name: A child's tax-exempt interest stays out when the child need not file.
+  # Exempt interest contributes zero to gross income. The child need
+  # not file, leaving household MAGI of 40,000 + 0 = 40,000.
+  # Income level = 40,000 / (15,650 + 5,500) = 1.891253.
+  absolute_error_margin: 0.000001
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 12
+        tax_exempt_interest_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi: 40_000
+    tax_unit_medicaid_income_level: 1.891253
+
+- name: A child with tax-exempt interest and $2,000 of taxable interest must file, so both count.
+  # 2,000 > 1,350. MAGI = 40,000 + 2,000 taxable + 20,000 exempt = 62,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 12
+        tax_exempt_interest_income: 20_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 62_000
+
+- name: A teen whose wages are more than $15,750 must file, so their AGI counts.
+  # 16,000 > 15,750. MAGI = 40,000 + 16,000 = 56,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 16_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 56_000
+
+- name: A teen whose wages are $15,750 need not file, so their AGI stays out.
+  # 15,750 equals the threshold. MAGI = 40,000 + 0 = 40,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 15_750
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi: 40_000
+    aca_magi: 40_000
+
+- name: A dollar above the earned income threshold counts all the wages.
+  # 15,751 > 15,750. MAGI = 40,000 + 15,751 = 55,751.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 15_751
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 55_751
+    aca_magi: 55_751
+
+- name: A teen with $1,350 of taxable interest need not file.
+  # 1,350 equals the unearned income threshold. MAGI = 40,000 + 0.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        taxable_interest_income: 1_350
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi: 40_000
+    aca_magi: 40_000
+
+- name: A dollar above the unearned income threshold counts all the interest.
+  # 1,351 > 1,350. MAGI = 40,000 + 1,351 = 41,351.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        taxable_interest_income: 1_351
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 41_351
+    aca_magi: 41_351
+
+- name: Taxable benefits put a disabled adult child over the filing threshold, so all their income counts.
+  # (15,000 + 36,000 / 2 - 25,000) / 2 = 4,000 taxable benefits.
+  # Gross income = 19,000 > 15,000 + 450. MAGI = 40,000 + 19,000 AGI
+  # + (36,000 - 4,000) untaxed benefits = 91,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 60
+        employment_income: 40_000
+      adult_child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_disabled: true
+        employment_income: 15_000
+        social_security_dependents: 36_000
+    tax_units:
+      tax_unit:
+        members: [parent, adult_child]
+    households:
+      household:
+        members: [parent, adult_child]
+        state_code: TX
+  output:
+    dependent_taxable_social_security: [0, 4_000]
+    medicaid_irs_gross_income: [40_000, 19_000]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 91_000
+
+- name: Only the dependent who must file adds to household income.
+  # The teen earns 20,000 > 15,750. The younger child's 9,000 / 2
+  # + 500 is below 25,000, so that child's gross income is zero.
+  # MAGI = 30,000 + 10,000 + 1,000 + 20,000 = 61,000.
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 30_000
+      parent2:
+        age: 40
+        employment_income: 10_000
+        tax_exempt_interest_income: 1_000
+      child1:
+        age: 16
+        employment_income: 20_000
+      child2:
+        age: 10
+        social_security_survivors: 9_000
+        tax_exempt_interest_income: 500
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child1, child2]
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: TX
+  output:
+    medicaid_person_is_required_to_file: [true, false, true, false]
+    adjusted_gross_income: 40_000
+    medicaid_magi: 61_000
+
+- name: A dependent's Schedule D loss reduces their counted MAGI
+  # 20,000 > 15,750. Schedule D allows 3,000 of the 5,000 net loss.
+  # MAGI = 40,000 + 20,000 - 3,000 = 57,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 20_000
+        capital_gains: -5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 57_000
+    aca_magi: 57_000
+    medicaid_household_income: [57_000, 57_000]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A dependent's W-2 box 1 wages set the filing threshold
+  # Box 1 wages = 10,000 - 6,000 = 4,000. Gross income of 4,600
+  # exceeds 4,000 + 450. MAGI = 40,000 + 4,600 = 44,600.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 10_000
+        traditional_401k_contributions: 6_000
+        taxable_interest_income: 600
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 44_600
+    aca_magi: 44_600
+    medicaid_household_income: [44_600, 44_600]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A filer's negative AGI offsets a dependent's MAGI
+  # 20,000 > 15,750. Floor only the total, max(0, -5,000 + 20,000) = 15,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        self_employment_income: -5_000
+      teen:
+        age: 17
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 15_000
+    aca_magi: 15_000
+    medicaid_household_income: [15_000, 15_000]
+
+- name: A dependent's allowable rental loss reduces their counted MAGI
+  # 20,000 > 15,750. With a fully allowable rental loss of 5,000,
+  # MAGI = 40,000 + 20,000 - 5,000 = 55,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 20_000
+        rental_income: -5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 55_000
+    aca_magi: 55_000
+    medicaid_household_income: [55_000, 55_000]
+
+- name: Positive capital gains require filing before losses are netted for MAGI
+  # The 3,000 gain exceeds 1,350. AGI nets 3,000 - 4,000 = -1,000.
+  # MAGI = 40,000 - 1,000 + 5,000 exempt interest = 44,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -4_000
+        tax_exempt_interest_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 44_000
+    aca_magi: 44_000
+    medicaid_household_income: [44_000, 44_000]
+    medicaid_irs_gross_income: [40_000, 3_000]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A dependent's net Social Security repayments add zero to MAGI
+  # 20,000 > 15,750. The repayment adds max(0, -5,000) = 0.
+  # MAGI = 40,000 + 20,000 + 0 = 60,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 20_000
+        social_security: -5_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 60_000
+    aca_magi: 60_000
+    medicaid_household_income: [60_000, 60_000]
+
+- name: Taxable basic income and taxable dependent care benefits each enter MAGI once.
+  # 16,000 > 15,750. Parent AGI = 40,000 + 1,000 = 41,000.
+  # Teen AGI for Medicaid = 16,000 + 1,000 + 500 = 17,500.
+  # MAGI = 41,000 + 17,500 = 58,500.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+        basic_income_person: 1_000
+      teen:
+        age: 17
+        employment_income: 16_000
+        basic_income_person: 1_000
+        taxable_dependent_care_benefits: 500
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+    gov.contrib.ubi_center.basic_income.taxable: true
+  output:
+    medicaid_adjusted_gross_income_person: [41_000, 17_500]
+    medicaid_magi: 58_500
+    aca_magi: 58_500
+
+- name: Joint filers net Social Security repayments on their own return.
+  # The joint addition is max(0, 5,000 - 6,000) = 0.
+  # MAGI = 10,000 + 10,000 + 0 = 20,000.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10_000
+        social_security: 5_000
+      spouse:
+        age: 40
+        employment_income: 10_000
+        social_security: -6_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    medicaid_magi: 20_000
+    aca_magi: 20_000
+
+- name: With computed AGI, an unflagged teen files on gross gains and contributes net gains.
+  # Only the sibling is marked dependent. The teen's 3,000 gain exceeds
+  # 1,350, but only 3,000 - 2,000 + 5,000 enters household MAGI.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+        tax_exempt_interest_income: 5_000
+      sibling: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [parent, teen, sibling]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household: {members: [parent, teen, sibling], state_code: TX}
+  output:
+    medicaid_magi: 46_000
+    aca_magi: 46_000
+    adjusted_gross_income: 41_000
+    medicaid_irs_gross_income: [40_000, 3_000, 0]
+    medicaid_person_is_required_to_file: [true, true, false]
+    medicaid_adjusted_gross_income_person: [40_000, 1_000, 0]
+    medicaid_magi_person: [40_000, 6_000, 0]
+
+- name: With supplied AGI, an unflagged teen files on gross gains and contributes net gains.
+  # Only the sibling is marked dependent. The teen's 3,000 gain exceeds
+  # 1,350, but only 3,000 - 2,000 + 5,000 enters household MAGI.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      teen:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+        tax_exempt_interest_income: 5_000
+      sibling: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [parent, teen, sibling]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 40_000
+    households:
+      household: {members: [parent, teen, sibling], state_code: TX}
+  output:
+    medicaid_magi: 46_000
+    aca_magi: 46_000
+    adjusted_gross_income: 40_000
+    medicaid_irs_gross_income: [40_000, 3_000, 0]
+    medicaid_person_is_required_to_file: [true, true, false]
+    medicaid_adjusted_gross_income_person: [40_000, 1_000, 0]
+    medicaid_magi_person: [40_000, 6_000, 0]
+
+- name: Inferred joint filers net Social Security repayments on their return.
+  # Both spouses count. Their joint addition is max(0, 5,000 - 6,000).
+  period: 2025
+  input:
+    people:
+      older_spouse:
+        age: 17
+        claimable_as_dependent_on_another_return: true
+        employment_income: 10_000
+        social_security: 5_000
+      younger_spouse:
+        age: 16
+        employment_income: 10_000
+        social_security: -6_000
+      child: {age: 1}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, child]
+        filing_status: JOINT
+    households:
+      household: {members: [older_spouse, younger_spouse, child], state_code: TX}
+  output:
+    medicaid_magi: 20_000
+    aca_magi: 20_000
+    is_aca_filer: [true, true, false]
+
+- name: An inferred single filer's supplied Social Security addition counts once.
+  # Provisional income is 10,000 + 12,000 / 2. All 12,000 is exempt.
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 10_000
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 10_000
+        filer_tax_exempt_social_security: 12_000
+    households:
+      household: {members: [minor], state_code: TX}
+  output:
+    medicaid_magi: 22_000
+    aca_magi: 22_000
+
+- name: A dependent who must file contributes their supplied person MAGI.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+        medicaid_person_is_required_to_file: true
+        medicaid_magi_person: 40_000
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+        medicaid_person_is_required_to_file: true
+        medicaid_magi_person: 16_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+        adjusted_gross_income: 40_000
+    households:
+      household: {members: [parent, teen], state_code: TX}
+  output:
+    medicaid_magi: 56_000
+    aca_magi: 56_000
+    medicaid_household_income: [56_000, 56_000]
+
+- name: In 2025 a dependent's $4,000 of wages and interest trigger filing above $4,450.
+  # Only gross income can trigger filing here. Equality leaves the child
+  # out. One more dollar brings in the child's entire $4,451.
+  period: 2025
+  input:
+    people:
+      parent1: {age: 40, employment_income: 40_000}
+      teen1: {age: 17, employment_income: 4_000, taxable_interest_income: 450}
+      parent2: {age: 40, employment_income: 40_000}
+      teen2: {age: 17, employment_income: 4_000, taxable_interest_income: 451}
+    tax_units:
+      at: {members: [parent1, teen1]}
+      above: {members: [parent2, teen2]}
+    households:
+      at: {members: [parent1, teen1], state_code: TX}
+      above: {members: [parent2, teen2], state_code: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, false, true, true]
+    medicaid_magi: [40_000, 44_451]
+    aca_magi: [40_000, 44_451]
+
+- name: In 2026 a dependent's $4,000 of wages and interest trigger filing above $4,450.
+  # Only gross income can trigger filing here. Equality leaves the child
+  # out. One more dollar brings in the child's entire $4,451.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 40, employment_income: 40_000}
+      teen1: {age: 17, employment_income: 4_000, taxable_interest_income: 450}
+      parent2: {age: 40, employment_income: 40_000}
+      teen2: {age: 17, employment_income: 4_000, taxable_interest_income: 451}
+    tax_units:
+      at: {members: [parent1, teen1]}
+      above: {members: [parent2, teen2]}
+    households:
+      at: {members: [parent1, teen1], state_code: TX}
+      above: {members: [parent2, teen2], state_code: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, false, true, true]
+    medicaid_magi: [40_000, 44_451]
+    aca_magi: [40_000, 44_451]
+
+- name: Inferred joint filers deduct a business loss on their return.
+  # Wages of 10,000 + 10,000, less the 5,000 loss. Net benefits are negative.
+  period: 2025
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 10_000
+        self_employment_income: -5_000
+        social_security: 5_000
+      younger_spouse:
+        age: 16
+        employment_income: 10_000
+        social_security: -6_000
+      child: {age: 1}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, child]
+        filing_status: JOINT
+    households:
+      household: {members: [older_spouse, younger_spouse, child], state_code: TX}
+  output:
+    medicaid_magi: 15_000
+    aca_magi: 15_000
+
+- name: An inferred single filer's own untaxed Social Security amount counts with computed AGI.
+  # Neither the benefits nor a return amount is given: 10,000 + 12,000.
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 10_000
+        dependent_tax_exempt_social_security: 12_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+    households:
+      household: {members: [minor], state_code: TX}
+  output:
+    medicaid_magi: 22_000
+    aca_magi: 22_000
+    medicaid_magi_person: 22_000
+
+- name: An inferred single filer's taxable benefits count once when their person AGI is given.
+  # Provisional income of 15,000 + 30,000 / 2 makes 2,500 taxable.
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        social_security_survivors: 30_000
+        tax_exempt_interest_income: 15_000
+        medicaid_adjusted_gross_income_person: 2_500
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+    households:
+      household: {members: [minor], state_code: TX}
+  output:
+    medicaid_magi: 45_000
+    aca_magi: 45_000
+    medicaid_magi_person: 45_000

@@ -25,17 +25,23 @@ DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
 }
 
 
+def gross_capital_gains(person, period):
+    """Count gains before losses, preserving a directly supplied net gain."""
+    long_term = max_(0, person("long_term_capital_gains", period))
+    short_term = max_(0, person("short_term_capital_gains", period))
+    return max_(long_term + short_term, person("capital_gains", period))
+
+
 class dependent_gross_income(Variable):
     value_type = float
     entity = Person
     label = "Gross income for dependents"
     unit = USD
     documentation = """
-    Gross income for dependents, used for the qualifying relative income test
-    under IRC 152(d)(1)(B). Mirrors irs_gross_income but calculates income for
-    dependents (not head or spouse) instead of non-dependents. Capital gains
-    are counted without netting losses, and Social Security counts only to
-    the extent it is taxable under IRC 86 on the dependent's own return.
+    The dependent's gross income for the qualifying relative income test
+    under IRC 152(d)(1)(B). Both this test and the Medicaid filing test
+    count capital gains before losses and only the Social Security taxable
+    under IRC 86 on the dependent's own return.
     """
     definition_period = YEAR
     reference = (
@@ -47,8 +53,8 @@ class dependent_gross_income(Variable):
         "https://www.law.cornell.edu/cfr/text/26/1.61-6",
         # IRS Pub. 501 (2022): gross income "includes gains, but not losses",
         # and Social Security counts only when taxable.
+        # PDF pages 2, 19
         "https://www.irs.gov/pub/irs-prior/p501--2022.pdf#page=2",
-        "https://www.irs.gov/pub/irs-prior/p501--2022.pdf#page=19",
     )
 
     def formula(person, period, parameters):
@@ -61,15 +67,7 @@ class dependent_gross_income(Variable):
                 gross_income += max_(0, add(person, period, [component]))
 
         if "capital_gains" in sources:
-            # Long-term and short-term gains are each floored at zero instead
-            # of being netted. The floored parts never sum to less than their
-            # net, so taking the larger of the two changes nothing when
-            # capital_gains is computed from its parts, and keeps a net
-            # capital_gains value supplied directly as an input.
-            long_term_gains = max_(0, person("long_term_capital_gains", period))
-            short_term_gains = max_(0, person("short_term_capital_gains", period))
-            net_capital_gains = person("capital_gains", period)
-            gross_income += max_(long_term_gains + short_term_gains, net_capital_gains)
+            gross_income += gross_capital_gains(person, period)
 
         if "taxable_social_security" in sources:
             gross_income += person("dependent_taxable_social_security", period)

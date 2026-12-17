@@ -1,0 +1,110 @@
+- name: A single filer's gross income includes only taxable Social Security.
+  # Combined income = 20,000 + 40,000 / 2 = 40,000. Under IRC 86(a)(2),
+  # taxable benefits = min(0.85 * 40,000, 0.85 * (40,000 - 34,000) + 4,500)
+  # = 9,600. Gross income = 20,000 + 9,600 = 29,600.
+  period: 2025
+  input:
+    age: 68
+    social_security_retirement: 40_000
+    taxable_pension_income: 20_000
+  output:
+    taxable_social_security: 9_600
+    medicaid_irs_gross_income: 29_600
+
+- name: A dependent's untaxed survivor benefits do not trigger filing.
+  # 20,000 / 2 = 10,000 is below 25,000. Gross income is zero, below 1,350.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 12
+        social_security_survivors: 20_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+  output:
+    medicaid_irs_gross_income: [40_000, 0]
+    medicaid_person_is_required_to_file: [true, false]
+
+- name: A dependent's taxable Social Security can trigger filing.
+  # Combined income = 15,000 + 36,000 / 2 = 33,000. Under IRC 86(a)(1),
+  # taxable benefits = (33,000 - 25,000) / 2 = 4,000, above 1,350.
+  # Gross income = 15,000 + 4,000 = 19,000, above 15,000 + 450.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 60
+        employment_income: 40_000
+      adult_child:
+        age: 30
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_disabled: true
+        employment_income: 15_000
+        social_security_dependents: 36_000
+    tax_units:
+      tax_unit:
+        members: [parent, adult_child]
+  output:
+    medicaid_irs_gross_income: [40_000, 19_000]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A gross income reform that excludes Social Security also applies to dependents.
+  # (15,000 + 36,000 / 2 - 25,000) / 2 = 4,000 of taxable benefits.
+  # With only wages in the source list, the child has 15,000 of gross income.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 17
+        employment_income: 15_000
+        social_security: 36_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    gov.irs.gross_income.sources:
+      - irs_employment_income
+  output:
+    dependent_taxable_social_security: [0, 4_000]
+    medicaid_irs_gross_income: [40_000, 15_000]
+
+- name: A dependent's filing test counts gains before losses while the filer keeps net gains.
+  # The parent's net gain is 3,000 - 2,000 = 1,000, for 41,000 gross income.
+  # The dependent has 3,000 of gains above 1,350 even though the net is 1,000.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+      child:
+        age: 17
+        short_term_capital_gains: 3_000
+        long_term_capital_gains: -2_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+  output:
+    medicaid_irs_gross_income: [41_000, 3_000]
+    medicaid_person_is_required_to_file: [true, true]
+
+- name: A single filer's gross income and person AGI retain qualified waiver pay.
+  period: 2025
+  input:
+    age: 40
+    filing_status: SINGLE
+    employment_income: 40_000
+    qualified_medicaid_waiver_payments: 10_000
+  output:
+    medicaid_irs_gross_income: 40_000
+    medicaid_adjusted_gross_income_person: 40_000
+    medicaid_person_is_required_to_file: true
