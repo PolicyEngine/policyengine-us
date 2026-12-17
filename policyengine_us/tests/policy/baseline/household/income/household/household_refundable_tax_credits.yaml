@@ -43,9 +43,12 @@
 - name: Case 4, a marketplace enrollee's credit reaches the household's refundable credits.
   # A single 45-year-old in Lebanon County, PA, earning $40,000 (40,000 /
   # 15,650 = 2.5559 of the 2025 poverty guideline, which 2026 credits use,
-  # floored to 255%). The credit is the
-  # benchmark premium minus the required contribution; at this income there
-  # is no EITC, refundable CTC or Pennsylvania refundable credit.
+  # floored to 255%). The benchmark is the county's second-lowest silver
+  # plan in Pennie's 2026 table, $842.07 a month at age 40, scaled to age 45
+  # by the default age curve: 842.07 x 1.8876 / 1.6706 x 12 = $11,417.39 a
+  # year. The credit is the benchmark minus the $3,436 required
+  # contribution; at this income there is no EITC, refundable CTC or
+  # Pennsylvania refundable credit.
   period: 2026
   absolute_error_margin: 1
   input:
@@ -62,5 +65,5 @@
         state_code: PA
         county: LEBANON_COUNTY_PA
   output:
-    assigned_aca_ptc: 10_086
-    household_refundable_tax_credits: 10_086
+    assigned_aca_ptc: 7_981
+    household_refundable_tax_credits: 7_981
