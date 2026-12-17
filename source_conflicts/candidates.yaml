@@ -31663,3 +31663,36 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12308
   state: open
+- id: us-ia:snap-bbce-asset-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: Does Iowa apply a $15,000 asset limit to the TANF-funded program that confers SNAP broad-based categorical
+    eligibility from June 1, 2025, as Iowa Code 239.1 and 441 IAC 48.2(2) say, or no asset limit, as USDA's November
+    2026 BBCE chart lists?
+  sources:
+  - kind: statute
+    citation: Iowa Code 239.1(2) and (3) and 239.4(1) (2026)
+    url: https://www.legis.iowa.gov/docs/code/239.1.pdf#page=1
+  - kind: regulation
+    citation: 441 IAC 48.2(2), adopted by ARC 9065C, effective June 1, 2025
+    url: https://www.legis.iowa.gov/docs/aco/arc/9065C.pdf#page=2
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Iowa row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: Iowa Code 239.4(1) requires an asset test on all members of a SNAP applicant's household, and 239.1(3)
+      sets the limit at $15,000. 441 IAC 48.2(2) applies that limit to the program from June 1, 2025.
+    other: USDA's BBCE chart (November 2026) lists Iowa with no limit on assets.
+  example: In January 2026 a one-person Iowa household with $1,500 in monthly gross income and $16,000 in countable
+    assets is not categorically eligible under the state law and rule, and is under the chart.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/asset_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12654
+  state: ruled
+  note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
+    source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
