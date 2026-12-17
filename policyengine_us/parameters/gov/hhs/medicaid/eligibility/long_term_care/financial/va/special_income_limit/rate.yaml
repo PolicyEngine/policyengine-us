@@ -1,0 +1,12 @@
+description: Virginia Medicaid institutional long-term services and supports 300% of SSI special income limit as a multiple of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3.0
+metadata:
+  unit: /1
+  period: month
+  label: Virginia Medicaid LTSS special income limit rate
+  reference:
+    - title: Virginia DMAS Medical Assistance Eligibility Manual, M1460.611 (Countable Income for the 300% SSI Group) & M00 Charts p. 17, 20 (Eff. Jan. 1, 2026)
+      href: https://www.dmas.virginia.gov/media/6482/m14-long-term-care.pdf
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.law.cornell.edu/uscode/text/42/1396b#f_4_C

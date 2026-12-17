@@ -53,3 +53,15 @@
     filing_status: SINGLE
   output:
     ks_529_plan_subtraction: 0
+
+- name: Kansas 529 subtraction - surviving spouse uses the $3,000 head of household cap
+  period: 2026
+  input:
+    state_code: KS
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan_indv: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # A federal surviving spouse files as head of household in Kansas (2026
+    # booklet p.6), so the $6,000 married filing joint cap does not apply.
+    ks_529_plan_subtraction: 3_000

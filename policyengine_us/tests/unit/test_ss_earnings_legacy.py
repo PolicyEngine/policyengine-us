@@ -33,6 +33,9 @@ class AnnualPerson:
         self.calls.append((name, year))
         if name == "age":
             return self.ages
+        if name == "birth_year":
+            # Mirrors the birth_year formula: period year minus age.
+            return year - self.ages
         index = np.arange(self.count)
         if name == "employment_income":
             amount = 19_687.33 + (year % 17) * 1_234.567 + index * 217.039
@@ -146,8 +149,10 @@ def assert_exact_legacy_match(ages, dtype, lookback, additional=None, **policy):
     actual = _compute_aime(new_person, instant, parameters, additional)
     assert actual.dtype == expected.dtype
     np.testing.assert_array_equal(actual, expected)
-    # Sharing helpers must not expand the legacy earnings-input window.
-    assert new_person.calls == old_person.calls
+    # Sharing helpers must not expand the legacy earnings-input window. The
+    # helper reads the birth_year variable instead of deriving it from age.
+    new_calls = [call for call in new_person.calls if call[0] != "birth_year"]
+    assert new_calls == old_person.calls
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64, np.int32, np.int64])

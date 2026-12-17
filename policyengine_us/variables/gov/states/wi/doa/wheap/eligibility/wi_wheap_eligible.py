@@ -13,7 +13,7 @@ class wi_wheap_eligible(Variable):
         # Sections 3.2.1, 3.2.5, 3.3.1 and 4.4.28.3.
         # PDF pages 33, 41-43, 45-46, 87
         "https://web.archive.org/web/20260428215048/https://energyandhousing.wi.gov/Documents/WHEAP/WheapManual_PY26.pdf#page=33",
-        "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
     )
 
     def formula(spm_unit, period, parameters):
