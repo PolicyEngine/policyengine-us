@@ -28,9 +28,9 @@ class nj_ccap_eligible_child(Variable):
             person("is_under_court_supervision", period.this_year)
             & p.eligibility.court_supervision_extension
         )
-        enrolled = person.spm_unit("nj_ccap_enrolled", period)
+        authorized = person("nj_ccap_child_in_active_authorization", period)
         ordinary_age_threshold = where(
-            enrolled, p.age_threshold.continuing_child, p.age_threshold.child
+            authorized, p.age_threshold.continuing_child, p.age_threshold.child
         )
         age_eligible = where(
             is_disabled | court_supervision,
