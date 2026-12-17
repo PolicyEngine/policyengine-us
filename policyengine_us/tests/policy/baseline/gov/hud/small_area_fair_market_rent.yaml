@@ -154,6 +154,14 @@
   output:
     small_area_fair_market_rent: 33_960 # nearest_safmr_year(2024) = 2025
 
+- name: Dallas uses its published fiscal 2027 ZIP rent
+  period: 2027
+  input:
+    zip_code: "75201"
+    bedrooms: 2
+  output:
+    small_area_fair_market_rent: 32_520 # FY2027: $2,710 a month
+
 - name: Period 2028 carries forward the Dallas fiscal 2027 rent
   period: 2028
   input:

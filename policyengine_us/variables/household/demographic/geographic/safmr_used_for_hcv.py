@@ -41,6 +41,12 @@ GEORGIA_METRO_COUNTIES = {
     "Augusta, GA-SC": ("13033", "13073", "13189", "13245", "45003", "45037"),
     "Chattanooga, TN-GA": ("13047", "13083", "13295", "47065", "47115", "47153"),
 }
+# The rent file starts later than HUD's Atlanta designation (April 2018).
+# Before its first year for these metros, the county rent applies.
+FIRST_GEORGIA_METRO_YEAR = small_area_fair_market_rents.loc[
+    small_area_fair_market_rents["hud_area_name"].isin(list(GEORGIA_METRO_COUNTIES)),
+    "year",
+].min()
 METRO_BY_ZIP = (
     small_area_fair_market_rents[["zip_code", "hud_area_name"]]
     .drop_duplicates("zip_code")
@@ -69,9 +75,7 @@ class safmr_used_for_hcv(Variable):
         zips = pd.Series(np.asarray(zip_code).astype(str)).str.zfill(5)
         metro = zips.map(METRO_BY_ZIP)
         designated = metro.isin(DESIGNATED_METROS)
-        # The first bundled Georgia ZIP schedules are FY2025. Earlier
-        # periods continue to use the existing county rent reference.
-        if period.start.year >= 2025:
+        if period.start.year >= FIRST_GEORGIA_METRO_YEAR:
             county = pd.Series(household("county_fips", period)).astype(str)
             for area, counties in GEORGIA_METRO_COUNTIES.items():
                 designated = designated | (

@@ -139,6 +139,23 @@
   output:
     hud_fair_market_rent: 35_568
 
+- name: Period 2028 falls back to the nearest bundled FMR year (FY2027)
+  period: 2028
+  input:
+    county_fips: "06037"
+    bedrooms: 2
+  output:
+    hud_fair_market_rent: 35_568
+
+- name: A Columbus single room uses three quarters of the county efficiency rent
+  period: 2027
+  input:
+    county_fips: "13215"
+    bedrooms: 1
+    is_sro: true
+  output:
+    hud_fair_market_rent: 9_234  # FY2027: $1,026 * 0.75 * 12
+
 - name: Los Angeles FY2017 two-bedroom rent reference uses the published historical snapshot.
   period: 2017
   input:
