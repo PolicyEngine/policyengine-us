@@ -1,41 +1,17 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
-    presumed_parent,
+    child_parents,
 )
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     truncate_monthly_amount,
 )
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-    group_member_indices,
-    has_parent_ids,
-)
-
-
-def _child_meets_deprivation_test(person, year, qualifies):
-    """Section 1315 tests each child's own parents, including non-AU parents."""
-    unit = person.spm_unit.reference_entity.members_entity_id
-    first, second = co_resident_parent_indices(person, year)
-    both_home = (
-        (first >= 0) & (second >= 0) & (unit[first] == unit) & (unit[second] == unit)
-    )
-    linked_passes = ~both_home | qualifies[first] | qualifies[second]
-
-    proxy = presumed_parent(person, year)
-    count = np.zeros(person.count, dtype=int)
-    any_qualifies = np.zeros(person.count, dtype=bool)
-    for row in group_member_indices(person.tax_unit):
-        parent = (row >= 0) & (unit[row] == unit) & proxy[row]
-        count = count + parent
-        any_qualifies = any_qualifies | (parent & qualifies[row])
-    return where(
-        has_parent_ids(person, year), linked_passes, (count < 2) | any_qualifies
-    )
 
 
 def _recent_earnings(person, period, months):
     # Section 1319 includes the application month. Use current monthly
-    # earnings for earlier months without reported TANF earnings.
+    # earnings for earlier months without reported TANF earnings. Annual
+    # earnings from the prior year are not read, because a simulation with
+    # only current-year inputs would read them as zero.
     variable = "ga_tanf_gross_earned_income"
     current = person(variable, period)
     total = current
@@ -109,8 +85,14 @@ class ga_tanf_is_deprived_child(Variable):
         authorized = status != status.possible_values.UNDOCUMENTED
         connected = authorized & (works_enough | earned_enough | receives_benefits)
 
+        # Section 1315 tests each child's own parents, including parents
+        # outside the assistance unit.
+        qualifies = incapacitated | connected
+        parent_qualifies = np.zeros(person.count, dtype=bool)
+        for row, is_parent in child_parents(person, year):
+            parent_qualifies = parent_qualifies | (is_parent & qualifies[row])
+        both_home = person("ga_tanf_lives_with_both_parents", year)
+
         # Sections 1710 and 1740 require reassessment at renewal and when
         # an absent parent returns, even for an enrolled family.
-        return dependent_child & _child_meets_deprivation_test(
-            person, year, incapacitated | connected
-        )
+        return dependent_child & (~both_home | parent_qualifies)

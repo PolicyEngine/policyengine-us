@@ -153,3 +153,26 @@
     # The shared child is a citizen and is not deprived.
     ga_tanf_eligible: false
     ga_tanf: 0
+
+- name: Case 9, a deprived minor mother stays in when her baby lives with both parents.
+  period: 2026-01
+  input:
+    people:
+      person1: {age: 40, person_id: 1}
+      # Her father is absent.
+      person2: {age: 17, person_id: 2, parent_1_id: 1}
+      # He is the baby's father and has no work.
+      person3: {age: 19, person_id: 3}
+      person4: {age: 1, person_id: 4, parent_1_id: 2, parent_2_id: 3}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person4]}
+      tax_unit2: {members: [person3]}
+    spm_units:
+      spm_unit: {members: *four_people}
+    households:
+      household: {members: *four_people, state_code: GA}
+  output:
+    ga_tanf_is_deprived_child: [false, true, false, false]
+    ga_tanf_is_deprivation_excluded: [false, false, true, true]
+    ga_tanf_assistance_unit_size: 2
+    ga_tanf: 235
