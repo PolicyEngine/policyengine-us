@@ -51,7 +51,8 @@
   output:
     in_county_tax: 160  # 10,000 * 1.6% (Adams County 2024 rate)
 
-# 2026 rates from the Indiana State Budget Agency certified report and DOR Notice #1.
+# 2026 rates from the Indiana State Budget Agency certified report and Schedule CT-40.
+# 2027 rates from DOR Departmental Notice #1, effective January 1, 2027.
 - name: Boone County applies the month-weighted annual rate in 2026
   period: 2026
   input:
@@ -124,3 +125,38 @@
   output:
     in_county_tax: 2_750
 
+- name: LaPorte County uses its 2027 rate of 1.65 percent
+  period: 2027
+  input:
+    state_code_str: IN
+    county_str: LAPORTE_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 1_650  # 100,000 * 1.65%, changed from 1.45% in 2026
+
+- name: Miami County uses its 2027 rate of 2.40 percent
+  period: 2027
+  input:
+    state_code_str: IN
+    county_str: MIAMI_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 2_400  # 100,000 * 2.40%, changed from 2.54% in 2026
+
+- name: Monroe County uses its 2027 rate of 2.205 percent
+  period: 2027
+  input:
+    state_code_str: IN
+    county_str: MONROE_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 2_205  # 100,000 * 2.205%, changed from 2.14% in 2026
+
+- name: Tippecanoe County uses its 2027 rate of 1.38 percent
+  period: 2027
+  input:
+    state_code_str: IN
+    county_str: TIPPECANOE_COUNTY_IN
+    in_agi: 100_000
+  output:
+    in_county_tax: 1_380  # 100,000 * 1.38%, changed from 1.28% in 2026
