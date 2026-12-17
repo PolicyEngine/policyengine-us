@@ -175,6 +175,75 @@ def test_a_lever_equal_to_current_law_leaves_every_projected_amount(current_law,
     np.testing.assert_array_equal(paid, current_law)
 
 
+@pytest.mark.parametrize(
+    "series,period,value,expected",
+    [
+        (
+            "calibration.gov.ssa.social_security.average_monthly_benefit.retired_workers",
+            "2023-01-01.2023-12-31",
+            2_000,
+            20_000 * 2_313 / 2_000,
+        ),
+        (
+            "calibration.gov.cbo.oasdi.oasi.average_monthly_benefit.retired_workers",
+            "2028-01-01.2028-12-31",
+            2_500,
+            20_000 * 2_500 / 1_905.31,
+        ),
+    ],
+    ids=["ssa", "cbo"],
+)
+def test_growth_uses_the_reformed_average(switched, series, period, value, expected):
+    people = [reported_in_2024(age=61)]
+    before = retirement(switched, people)[0]
+    assert before == pytest.approx(20_000 * 2_313 / 1_905.31, abs=0.01)
+    reform = {SWITCH: {ON: True}, series: {period: value}}
+    after = retirement(system_with(reform), people)[0]
+    assert after == pytest.approx(expected, abs=0.01)
+    assert after != before
+
+
+def test_a_grown_record_skips_pia_inference(switched):
+    """Both records are 66 in t. Only the first has an amount from age 61
+    in d. The second takes the reported route under the same PIA reform."""
+    from policyengine_us import Simulation
+
+    reform = {
+        SWITCH: {ON: True},
+        "gov.contrib.ssa.pia.in_effect": {ON: True},
+        "gov.contrib.ssa.pia.factors.first": {ON: 0.95},
+        "gov.contrib.ssa.benefit_levers.pia_ratio.claiming_scenario": {ON: ["age_62"]},
+    }
+    public = {f"{PREFIX}_reported": 26_390.27, AGE: 61}
+    grown = reported_in_2024(age=66, **public)
+    reported = reported_in_2024(age=66, **public, **{AMOUNT: 0})
+    simulation = Simulation(
+        situation={
+            "people": {"p": grown, "q": reported},
+            "households": {"h": {"members": ["p", "q"]}},
+        },
+        tax_benefit_system=system_with(reform),
+    )
+    factors = simulation.calculate(f"{PREFIX}_pia_ratio_factor", 2029)
+    assert factors[0] == 1
+    assert factors[1] > 1
+    paid = simulation.calculate(PREFIX, 2029)
+    assert paid[0] == pytest.approx(retirement(switched, [grown])[0], abs=0.01)
+    assert paid[1] == pytest.approx(26_390.27 * factors[1], abs=0.01)
+
+
+def test_growth_skips_a_stored_pia_factor_and_keeps_the_payable_share():
+    """A stored factor of 2 does not reach the grown amount. The payable
+    share does."""
+    reform = {
+        SWITCH: {ON: True},
+        "gov.contrib.ssa.benefit_levers.payable.share": {ON: 0.8},
+    }
+    person = reported_in_2024(age=61, social_security_retirement_pia_ratio_factor=2)
+    paid = retirement(system_with(reform), [person])
+    assert list(paid) == pytest.approx([20_000 * 2_313 / 1_905.31 * 0.8], abs=0.01)
+
+
 def test_a_scoring_year_before_2001_raises_under_a_cola_lever():
     """Reported at $20,000 in 1999 at age 70 and scored in 2000 at 71, with
     the alternative COLA set to 0% from payment year 2000. The projection

@@ -245,6 +245,8 @@ class _RecordingPerson:
             return np.array([SocialSecurityBenefitSource.reported] * 2, dtype=object)
         if name.endswith("_projected_from_data_year"):
             return np.array([True, False])
+        if name.endswith("_grown_from_data_year"):
+            return np.array([False, False])
         return np.full(2, 2.0)
 
 
@@ -294,7 +296,7 @@ def test_the_benefit_levers_read_their_inputs_in_one_order(component):
 def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     """With the switch off, the retirement benefit reads what the others
     read, in the same order. With it on, it reads whether each record is
-    projected right after the PIA-ratio factor, and applies the factor only
+    projected or grown right after the PIA-ratio factor, and applies it only
     to records that are not: 2 x 2 x 2 x 2 x 2 for the second record, and one
     factor less for the first."""
     from policyengine_us.variables.gov.ssa.ss.social_security_retirement import (
@@ -305,9 +307,49 @@ def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
     benefit = social_security_retirement.formula(
         person, 2026, _switch_parameters(switch)
     )
-    extra = ("social_security_retirement_projected_from_data_year",) if switch else ()
+    extra = ()
+    if switch:
+        extra = (
+            "social_security_retirement_projected_from_data_year",
+            "social_security_retirement_grown_from_data_year",
+        )
     assert person.reads == _lever_reads("retirement", extra)
     assert list(benefit) == ([16.0, 32.0] if switch else [32.0, 32.0])
+
+
+def test_growth_needs_a_readable_source_file(tmp_path):
+    from types import SimpleNamespace
+
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _authored_years,
+    )
+
+    series = SimpleNamespace(name="retired_workers", file_path=None)
+    with pytest.raises(ValueError, match="no source file"):
+        _authored_years(series)
+    series.file_path = tmp_path / "missing.yaml"
+    with pytest.raises(FileNotFoundError):
+        _authored_years(series)
+
+
+def test_the_retired_worker_average_uses_ssa_then_cbo():
+    """SSA gives December 2025, where CBO projects $2,072."""
+    from policyengine_us.system import system
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _retired_worker_averages,
+    )
+
+    expected = {
+        2022: 1_825.14,
+        2023: 1_905.31,
+        2024: 1_975.34,
+        2025: 2_071.30,
+        2026: 2_161,
+        2036: 3_047,
+    }
+    assert _retired_worker_averages(system.parameters, set(expected)) == expected
+    with pytest.raises(ValueError, match="December 2021"):
+        _retired_worker_averages(system.parameters, {2021, 2024})
 
 
 def test_the_projection_and_the_cola_lever_read_one_schedule():

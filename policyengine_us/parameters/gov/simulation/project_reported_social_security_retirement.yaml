@@ -1,8 +1,12 @@
-description: PolicyEngine projects each covered reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, rather than growing it with total benefits per capita, if this is true.
+description: PolicyEngine projects each covered reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, and grows other reported retirement benefits with a data-year amount by the average retired-worker benefit, rather than growing them with total benefits per capita, if this is true.
 # With this switch on, the data-year projection accepts only the input shapes
 # its contract names
 # (policyengine_us/tools/social_security/data_year_projection.py)
-# and refuses any other with one error. With it off, a run is main's run,
+# and refuses any other with one error. A record it does not project grows
+# from a positive data-year amount by the change in the December average
+# retired-worker benefit (SSA's actuals, then CBO's projection), unless it
+# has a survivor, dependent or disability amount in the data year.
+# With the switch off, a run is main's run,
 # except where a data-year input is stored. Then each of these raises: a
 # data-year input stored other than for a calendar year as finite,
 # nonnegative floats (whole numbers for the data year and data-year age); a
@@ -14,7 +18,7 @@ description: PolicyEngine projects each covered reported Social Security retirem
 # January 1, because annual formulas read the switch on the first day of
 # their year. Keep this false by default.
 # In years without reweighting to population totals by age and sex,
-# projected records would grow by statute
+# projected and grown records would grow by statute or by the average benefit
 # while the population and the other components keep per-capita growth.
 # Without that reweighting, projected retired-worker benefits from 2024
 # would grow about 9 percent less than CBO's total Social Security benefits
