@@ -1,3 +1,43 @@
+## [2.235.4] - 2026-12-17
+
+### Fixed
+
+- Exempt American Indian and Alaska Native children from Georgia PeachCare for Kids premiums.
+- Start Georgia child tax credit eligibility in tax year 2026.
+- Keep policyengine-core below 3.49.19 in the lock, since 3.49.19 stopped giving a memberless group's true/false inputs to the groups Core creates, until a Core release with the fix ships.
+
+
+## [2.235.3] - 2026-12-17
+
+### Fixed
+
+- SNAP, WIC and the Alaska, Kentucky and Massachusetts state supplements no longer read or write the macro cache. Their `exhaustive_parameter_dependencies` lists left out parameter trees they read, so a reform to one of those trees could reuse cached baseline values.
+
+
+## [2.235.2] - 2026-12-17
+
+### Fixed
+
+- Apply Missouri's $175 monthly TANF child care deduction cap to eligible 18-year-old students.
+- Apply Vermont Premium Assistance to eligible households from 2015 through 2025.
+- Correct Seattle's 2025 payroll expense tax exemption threshold and employer payroll tiers for both compensation bands.
+- Updated Wisconsin's WHEAP maximum regular heating benefit from $2,580 to $2,784 effective October 1, 2026.
+
+
+## [2.235.1] - 2026-12-17
+
+### Fixed
+
+- Limit Kansas's child and dependent care credit, and its food sales tax credit (through 2024), to the Kansas tax left when each applies. Kansas tax and refunds stay the same to the cent.
+
+
+## [2.235.0] - 2026-12-17
+
+### Added
+
+- Add an opt-in projection of reported Social Security retirement benefits from the year a dataset reports them for (gov.simulation.project_reported_social_security_retirement, off by default). Each reported amount becomes a PIA equivalent for its eligibility cohort, which follows wage indexing, the PIA formula, COLAs and claiming factors in later years, instead of IRS SOI benefits per capita. New inputs social_security_retirement_data_year, social_security_retirement_data_year_reported and social_security_retirement_data_year_age store that year, the amount and the age in it, and projected_year_reweighted marks a projected year reweighted to population totals by age and sex. With the switch on, a request or input shape outside the contract stated in policyengine_us/tools/social_security/data_year_projection.py raises Stage1InputError, unless Core refuses the request first, when Core's own error stands, and the PIA-ratio lever's factor is one for projected records, since their amount already follows the PIA formula path. A change to the switch dated after January 1 applies to calendar years and to requests in months from the next January 1. With the switch off, runs are unchanged, except that a simulation that stores a data-year input raises where those inputs are malformed, where they leave a record with nothing to pay, or where birth_year or a calendar-year or date input the levers read is stored beside them.
+
+
 ## [2.234.7] - 2026-12-17
 
 ### Changed
