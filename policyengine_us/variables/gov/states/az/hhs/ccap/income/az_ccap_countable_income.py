@@ -27,9 +27,7 @@ class az_ccap_countable_income(Variable):
         person = spm_unit.members
         # R6-5-4914(C): count income only for people included in family size.
         included = ~excluded_foster_children(spm_unit, period)
-        countable = sum(
-            spm_unit.sum(person(source, period) * included) for source in p.sources
-        )
+        countable = spm_unit.sum(add(person, period, p.sources) * included)
         # R6-5-4914(G)(13): exclude the earnings of a child under 18 attending
         # high school / training who is not a minor parent. Minor parents are the
         # head/spouse of their own tax unit, so only non-head/spouse minor students
