@@ -1,3 +1,10 @@
+## [2.237.4] - 2026-12-17
+
+### Fixed
+
+- Corrected Virginia's FY2026 four-person state median income to $139,167.
+
+
 ## [2.237.3] - 2026-12-17
 
 ### Changed
