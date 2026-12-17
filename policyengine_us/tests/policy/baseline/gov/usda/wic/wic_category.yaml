@@ -693,3 +693,18 @@
       household: {members: [caregiver, foster_mother, foster_infant], state_code: GA}
   output:
     wic_category: [NONE, POSTPARTUM, INFANT]
+
+- name: An Oregon foster mother who breastfeeds her foster infant is breastfeeding
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 35, is_breastfeeding: true}
+      foster_infant: {age: 0.2, is_in_foster_care: true}
+    tax_units:
+      tax_unit: {members: [caregiver, foster_infant]}
+    families:
+      family: {members: [caregiver, foster_infant]}
+    households:
+      household: {members: [caregiver, foster_infant], state_code: OR}
+  output:
+    wic_category: [BREASTFEEDING, INFANT]
