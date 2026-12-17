@@ -1,0 +1,46 @@
+from policyengine_us.model_api import *
+
+
+class pa_unreimbursed_employee_business_expenses(Variable):
+    value_type = float
+    entity = Person
+    label = "Pennsylvania unreimbursed employee business expenses"
+    unit = USD
+    documentation = (
+        "Unreimbursed employee business expenses that Pennsylvania subtracts "
+        "from the same person's compensation (PA-40 line 1b, Schedule UE). "
+        "Pennsylvania allows 100% of them, without the federal percentage "
+        "floor or suspension. They cannot exceed the person's compensation, "
+        "and spouses may not use each other's. The limit applies to each "
+        "employer's compensation, but wages are one amount per person here. "
+        "Expenses that Pennsylvania disallows but federal law allowed, such "
+        "as professional society dues, are not separated in the input."
+    )
+    definition_period = YEAR
+    reference = (
+        # 61 Pa. Code 101.6(c)(5) leaves reimbursements of ordinary,
+        # reasonable and necessary business expenses out of compensation. Its
+        # Notes of Decisions cite Ritz v. Commonwealth, 432 A.2d 169 (Pa.
+        # 1981), which extends that to unreimbursed expenses.
+        "https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/061/chapter101/s101.6.html",
+        # PA PIT Guide, Gross Compensation: court rulings, the 100% rule, and
+        # the limit to each employer's and taxpayer's compensation.
+        # PDF pages 33-34, 36
+        "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/papersonalincometaxguide/documents/pitguide_grosscompensation.pdf#page=33",
+        # 2025 PA-40 Schedule UE and its instructions
+        # PDF pages 1, 3-4
+        "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf#page=1",
+    )
+    defined_for = StateCode.PA
+
+    def formula(person, period, parameters):
+        expenses = person("unreimbursed_business_employee_expenses", period)
+        # Pennsylvania compensation is federal wages plus the elective
+        # deferrals that only Pennsylvania taxes. Federal wages here still
+        # include any Medicaid waiver pay, which Pennsylvania also taxes.
+        compensation = add(
+            person,
+            period,
+            ["irs_employment_income", "pa_taxable_elective_deferrals"],
+        )
+        return min_(expenses, compensation)
