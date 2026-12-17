@@ -1,1 +1,0 @@
-Refresh traced simulations' cached parameter values after an in-place update through either the traced system or the system that shares its parameters. New simulations built on the traced system also see the updated values.

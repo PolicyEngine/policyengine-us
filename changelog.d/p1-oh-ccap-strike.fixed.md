@@ -1,1 +1,0 @@
-Ohio's Publicly Funded Child Care program now counts strike benefits as unearned income from February 27, 2022, and as earned income from August 1, 2026, when an SSI recipient's strike benefits stop counting.

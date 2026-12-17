@@ -1,3 +1,20 @@
+## [2.237.0] - 2026-12-17
+
+### Added
+
+- With `gov.simulation.project_reported_social_security_retirement` on, reported retirement records outside the projection now grow from a positive data-year amount by the average retired-worker benefit. The data year must be no later than the scoring year and have no survivor, dependent or disability amount. Growth applies even when the record also holds a public amount.
+
+### Fixed
+
+- Refresh traced simulations' cached parameter values after an in-place update through either the traced system or the system that shares its parameters. New simulations built on the traced system also see the updated values.
+- Calculate North Carolina consumer use tax estimates using North Carolina taxable income.
+- Apply Rhode Island’s published 2026 income limits for the taxable Social Security and pension subtractions.
+- Ohio's Publicly Funded Child Care program now counts strike benefits as unearned income from February 27, 2022, and as earned income from August 1, 2026, when an SSI recipient's strike benefits stop counting.
+- Corrected Pennsylvania's Child and Dependent Care Enhancement Tax Credit for 2026 onward by applying the 2022 federal rate schedule.
+- Apply Puerto Rico's $30,000 senior credit income limit to both spouses' combined income even when only one spouse qualifies.
+- Corrected Wisconsin BadgerCare Plus premiums for children at 231%, 251%, 261%, 281%, and 301% of the federal poverty level.
+
+
 ## [2.236.0] - 2026-12-17
 
 ### Added
