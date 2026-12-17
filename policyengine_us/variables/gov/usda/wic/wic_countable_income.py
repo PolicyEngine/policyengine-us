@@ -9,7 +9,7 @@ class wic_countable_income(Variable):
     unit = USD
     label = "WIC countable income"
     documentation = "SPM unit income counted for WIC direct income eligibility"
-    reference = "https://www.law.cornell.edu/cfr/text/7/246.7#d_2_ii"
+    reference = "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(d)(2)(ii)"
 
     def formula(spm_unit, period, parameters):
         personal, shared = wic_income_parts(spm_unit, period, parameters)
