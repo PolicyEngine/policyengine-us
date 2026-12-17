@@ -1,3 +1,10 @@
+## [2.238.3] - 2026-12-17
+
+### Fixed
+
+- Give Iowa LIHEAP's fixed-income point from October 2026 to households whose only other income is uncounted, such as child support, FIP or a child's wages.
+
+
 ## [2.238.2] - 2026-12-17
 
 ### Fixed
