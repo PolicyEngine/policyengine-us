@@ -17,6 +17,7 @@ from inspect import signature
 import numpy as np
 from policyengine_core import periods as periods_
 from policyengine_core.parameters import Parameter, ParameterScale
+from policyengine_core.parameters.parameter_node import change_counting_nodes
 from policyengine_core.simulations import Simulation as CoreSimulation
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from spm_calculator.errors import SPMInputError
@@ -826,6 +827,60 @@ def bind_private_entities(policy):
     return policy
 
 
+class _TracedParameterCache(dict):
+    """A traced system's dated parameter views, emptied after a shared update.
+
+    ``Parameter.update`` clears the at-instant caches on the updated leaf's
+    ``parent`` chain. A traced simulation's shallow copy of a shared root is
+    not on that chain, because the shared children still name the original
+    root as their parent, and core never clears a system's own cache of
+    views. Every update does raise ``_change_count`` on the nodes at the top
+    of that chain, which ``change_counting_nodes`` finds. So this cache keeps
+    those nodes' counts from when tracing started and empties itself on the
+    first lookup after one has moved. Core looks a view up with ``in`` on a
+    node's cache and with ``get`` on a system's.
+    """
+
+    def __init__(self, nodes, counts=None, views=()):
+        super().__init__(views)
+        self._nodes = tuple(nodes)
+        self._counts = (
+            [node._change_count for node in self._nodes]
+            if counts is None
+            else list(counts)
+        )
+
+    def _refresh(self):
+        counts = [node._change_count for node in self._nodes]
+        if counts != self._counts:
+            self.clear()
+            self._counts = counts
+
+    def __contains__(self, instant):
+        self._refresh()
+        return super().__contains__(instant)
+
+    def get(self, instant, default=None):
+        self._refresh()
+        return super().get(instant, default)
+
+    def __reduce_ex__(self, protocol):
+        # Take the views in one step, as core's own cache does, rather than
+        # walk the dictionary while another thread adds to it.
+        return (type(self), (self._nodes, self._counts, dict.copy(self)))
+
+    def __deepcopy__(self, memo):
+        # Record the copy before its contents, as core's own cache does, so a
+        # view that leads back to this cache finds the copy.
+        copied = type(self)(())
+        memo[id(self)] = copied
+        copied._nodes = deepcopy(self._nodes, memo)
+        copied._counts = list(self._counts)
+        for instant, view in dict.copy(self).items():
+            copied[deepcopy(instant, memo)] = deepcopy(view, memo)
+        return copied
+
+
 def isolate_parameter_tracing(system, tracer, branch_name):
     """Give ``system`` its own root parameter node, primed for ``tracer``.
 
@@ -844,6 +899,9 @@ def isolate_parameter_tracing(system, tracer, branch_name):
     fields - therefore isolates a request's parameter receipts completely, and
     costs microseconds rather than the seconds a full tree clone takes. The
     children stay shared, so a later reform still detaches the whole tree.
+    Core clears neither that copy's cache nor the system's cache of views
+    when a shared leaf is updated in place, so both are
+    ``_TracedParameterCache`` objects, which empty themselves after one.
 
     Prime the copy as traced rather than waiting for core to mark it. Core sets
     those fields in ``_run_formula``, but ``_calculate`` reads
@@ -854,23 +912,22 @@ def isolate_parameter_tracing(system, tracer, branch_name):
     root = system.parameters
     if root is None:
         return None
+    nodes = change_counting_nodes(root)
     if tree_is_shared(root):
-        private = copy(root)
-        private._at_instant_cache = {}
-        # The copy shares the original's children, and each child's parent
-        # still points at the original root, so an edit made through a child
-        # would clear the original's at-instant cache and leave this one
-        # stale. Mark the copy shared: any write detaches a real clone first.
-        mark_tree_shared(private)
-        system.parameters = private
-        system._parameters_at_instant_cache = {}
-        root = private
+        # The copy shares the original's children, whose ``parent`` is still
+        # the original root, so an update through either root clears the
+        # original's cache and not the copy's: the copy's cache checks the
+        # counts instead. Mark the copy shared, so a reform takes a clone
+        # before it writes.
+        root = mark_tree_shared(copy(root))
+        root._at_instant_cache = _TracedParameterCache(nodes)
+        system.parameters = root
     else:
         # Nobody else reads this tree, so it can be marked traced where it
         # stands - and leaving it in place keeps each parameter's parent
         # pointing at the root whose at-instant cache an edit has to clear.
         root._at_instant_cache = {}
-        system._parameters_at_instant_cache = {}
+    system._parameters_at_instant_cache = _TracedParameterCache(nodes)
     root.trace = True
     root.tracer = tracer
     root.branch_name = branch_name

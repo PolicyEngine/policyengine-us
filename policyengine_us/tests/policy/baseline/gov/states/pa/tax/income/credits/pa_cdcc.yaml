@@ -283,3 +283,18 @@
         state_code: PA
   output:
     pa_cdcc: 320
+
+- name: Case 13, Pennsylvania keeps the 2022 rate when the federal credit increases in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+    cdcc_relevant_expenses: 1_000
+  output:
+    # Under P.L. 119-21 sec. 70405, $1,000 x (50% - 3 percentage points) = $470.
+    cdcc_potential: 470
+    # At $20,000 AGI, 2022 Form 2441 line 8 gives 32%. PA matches 100%
+    # of $1,000 x 32% = $320.
+    pa_cdcc: 320
