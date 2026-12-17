@@ -899,6 +899,30 @@ def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
         assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
 
 
+@pytest.mark.parametrize(
+    "global_id",
+    [
+        "us-al:snap-bbce-net-income-test",
+        "us-hi:snap-bbce-net-income-test",
+        "us-ky:snap-ece-net-income-test",
+        "us-ne:snap-bbce-net-income-test",
+        "us-ok:snap-bbce-net-income-test",
+    ],
+)
+def test_pending_snap_bbce_net_test_candidates_do_not_cite_their_entry(global_id):
+    # The initial register pin requires cites_entry: false, and the external
+    # verifier reads raw file text, so the BBCE flag files name no candidate
+    # id until the registered marker is added.
+    _, entries = _load()
+    if global_id in entries:
+        return
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    paths = candidate["pe_us"]["code"]
+    assert paths
+    for path in paths:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
+
+
 def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():
     # The annual benefit overview describes the same reading but does not
     # hold a deciding line, so it is not in the candidate's pe_us.code list.
