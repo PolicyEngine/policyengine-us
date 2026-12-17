@@ -1,0 +1,155 @@
+- name: Case 1, a couple earning $600 a month qualifies with no hours reported.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, employment_income: 7_200}
+      person2: {age: 33}
+      person3: {age: 8}
+      person4: {age: 4}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    ga_medicaid_two_parent_deprivation: true
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD, YOUNG_CHILD]
+
+- name: Case 2, the principal earner works 23 hours a week, just under 100 a month.
+  period: 2026
+  input:
+    people:
+      # $7.25 an hour.
+      person1: {age: 35, employment_income: 8_671, weekly_hours_worked_before_lsr: 23}
+      person2: {age: 33}
+      person3: {age: 8}
+      person4: {age: 4}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD, YOUNG_CHILD]
+
+- name: Case 3, at 24 hours a week the principal earner is over 100 a month, and the other parent's lack of work does not count.
+  period: 2026
+  input:
+    people:
+      # $7.25 an hour, still under the income limit for four people.
+      person1: {age: 35, employment_income: 9_048, weekly_hours_worked_before_lsr: 24}
+      person2: {age: 33}
+      person3: {age: 8}
+      person4: {age: 4}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    ga_medicaid_two_parent_deprivation: false
+    is_parent_for_medicaid_nfc: [false, false, false, false]
+
+- name: Case 4, the parent with lower earnings can work over 100 hours a month.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, employment_income: 5_200, weekly_hours_worked_before_lsr: 10}
+      # A home business with a small profit.
+      person2: {age: 33, self_employment_income: 3_000, weekly_hours_worked_before_lsr: 30}
+      person3: {age: 8}
+      person4: {age: 4}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    medicaid_category: [PARENT, PARENT, OLDER_CHILD, YOUNG_CHILD]
+
+- name: Case 5, either parent can be the principal earner when their earnings are equal.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, self_employment_income: 4_000, weekly_hours_worked_before_lsr: 30}
+      person2: {age: 33, self_employment_income: 4_000, weekly_hours_worked_before_lsr: 20}
+      person3: {age: 8}
+      person4: {age: 4}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    ga_medicaid_two_parent_deprivation: true
+
+- name: Case 6, a disabled parent meets the test while the other parent works 30 hours a week.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, is_disabled: true}
+      person2: {age: 33, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person3: {age: 8}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Case 7, Social Security disability benefits alone show a parent's incapacity.
+  period: 2026
+  input:
+    people:
+      # $1,639 a month, about the average for disabled workers in October 2026.
+      person1: {age: 35, social_security_disability: 19_668}
+      person2: {age: 33, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person3: {age: 8}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Case 8, a child's disability does not meet the test.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person2: {age: 33}
+      person3: {age: 8, is_disabled: true}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Case 9, each family is tested on its own, and Florida has no such test.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person2: {age: 33}
+      person3: {age: 8}
+      person4: {age: 35, employment_income: 7_540, weekly_hours_worked_before_lsr: 20}
+      person5: {age: 33}
+      person6: {age: 8}
+      person7: {age: 35, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person8: {age: 33}
+      person9: {age: 8}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6]}
+      tax_unit3: {members: [person7, person8, person9]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3]}
+      spm_unit2: {members: [person4, person5, person6]}
+      spm_unit3: {members: [person7, person8, person9]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+      family3: {members: [person7, person8, person9]}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5, person6], state_code: GA}
+      household3: {members: [person7, person8, person9], state_code: FL}
+  output:
+    ga_medicaid_two_parent_deprivation: [false, true, false]
+    is_parent_for_medicaid_nfc: [false, false, false, true, true, false, true, true, false]

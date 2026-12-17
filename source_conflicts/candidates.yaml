@@ -6675,6 +6675,79 @@ candidates:
   note: 'PolicyEngine follows the manual: Georgia''s age limit is 19 from 2014 and its student option is off (age_limit.yaml,
     student_option.yaml). The S25 page was read for pull request 11889. Only the current manual was read, and the
     model applies 19 from 2014.'
+- id: us-ga:medicaid-parent-deprivation-requirement
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Must a child be deprived of parental support for Georgia's parent and caretaker relative group, as the statute
+    and the approved state plan read, when the DFCS manual section for the group does not list the requirement?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 1396u-1(b)(1)(A)(ii)
+    url: https://www.law.cornell.edu/uscode/text/42/1396u-1#b_1_A
+  - kind: plan
+    citation: Georgia approved state plan S25 (GA-13-0020-MM1), effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual, section 2162, Parent/Caretaker with Child(ren)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2162/
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual, section 2201, Basic Eligibility Criteria Overview
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2201/
+  readings:
+    statute: The statute applies "the eligibility requirements of such plan under subsections (a) through (c) of section
+      606 of this title and section 607(a) of this title, as in effect as of July 16, 1996". State plan page S25 selects
+      "The child must be deprived of parental support or care, but a less restrictive standard is used to measure
+      unemployment of the parent".
+    other: Section 2162 lists the group's basic eligibility criteria without deprivation. Section 2201 lists deprivation
+      for Family Medicaid and adds "Refer to the specific COA to determine if the criterion applies."
+  example: A Georgia couple with two children has one earner who works 24 hours a week at $7.25 an hour, $754 a month.
+    The parents are in the group under the manual and are not under the statute and S25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/requires_deprivation.yaml
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_two_parent_deprivation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12410
+  state: ruled
+  note: 'Ruled 2026-12-17: the requirement stays. The statute and the approved plan both keep it.'
+- id: us-ga:medicaid-parent-principal-earner-hours
+  program: medicaid
+  years:
+    from: 2014
+    type: calendar
+  question: Does Georgia's 100-hour unemployment test look at the parent who is the principal earner, as the statute and
+    the approved state plan read, or at either parent, as 42 CFR 435.4 reads?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. 607(a), 1994 edition
+    url: https://www.govinfo.gov/content/pkg/USCODE-1994-title42/pdf/USCODE-1994-title42-chap6-subchapIV_2-partA-sec607.pdf#page=1
+  - kind: plan
+    citation: Georgia approved state plan S25 (GA-13-0020-MM1), effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
+  - kind: regulation
+    citation: 42 CFR 435.4, dependent child, paragraph (2)
+    url: https://www.law.cornell.edu/cfr/text/42/435.4
+  readings:
+    statute: Section 607(a), which 42 U.S.C. 1396u-1(b)(1)(A)(ii) applies as of July 16, 1996, covers a child deprived "by
+      reason of the unemployment" of "the parent who is the principal earner". S25 says "The principal earner may work
+      100 or more hours per month and still qualify as unemployed" and enters 100 hours.
+    other: The regulation covers "unemployment of at least one parent" and counts a parent as unemployed "if he or she
+      is working less than 100 hours per month, or such higher number of hours as the State may elect in its State plan".
+  example: One parent works 30 hours a week and the other does not work. The child is deprived under the regulation and is
+    not under the statute and S25.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ga/dch/medicaid/parent/principal_earner_max_hours.yaml
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_two_parent_deprivation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12410
+  state: ruled
+  note: 'Ruled 2026-12-17: the principal earner only. The 1994 edition of the United States Code was read for section 607(a);
+    the text in effect on July 16, 1996 was not read separately.'
 - id: us-hi:medicaid-parent-dependent-child-age
   program: medicaid
   years:
