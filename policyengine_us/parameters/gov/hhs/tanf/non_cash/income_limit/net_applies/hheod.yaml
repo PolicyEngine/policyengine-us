@@ -86,13 +86,16 @@ KY:
   # expanded categorically eligible (ECE) (921 KAR 3:030, Section 6(6)). The
   # 2023 TANF State Plan gives the sheet a gross income limit only, and 7 CFR
   # 273.9(a) frees categorically eligible households from the net income
-  # standard. Volume II denies ECE households over the net standard in MS
-  # 3160 from June 5, 2023 (revised 6/5/23 under Transmittal 626, which lists
-  # only a change from FAD to FAST; the May 2023 edition said in MS 3175 that
-  # ECE households "are not subject to the net income eligibility
-  # standard"), in MS 3175 from November 1, 2024, and in MS 5200 and MS 5800
-  # from November 1, 2024 to September 30, 2025. The model applies no net
-  # test while that question is open.
+  # standard. Volume II differs by date. MS 3160 required ECE households to
+  # be under the net standard by June 1, 2018, dropped that on December 1,
+  # 2021 (Transmittal 587, when MS 3175 said ECE households "are not subject
+  # to the net income eligibility standard"), and has required it again since
+  # June 5, 2023 (Transmittal 626, which lists only a change from FAD to
+  # FAST). MS 3175 has required it since November 1, 2024. MS 5800(K), which
+  # MS 5810(A)(9) applies to households with an elderly or disabled member,
+  # did from November 1, 2024 to September 30, 2025; MS 5200(C) covered only
+  # households without one. The model applies no net test while that question
+  # is open.
   2015-10-01: false
 LA:
   2020-04-01: true
@@ -290,13 +293,15 @@ metadata:
       href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-3.pdf#page=1
     - title: "Kentucky DCBS Operation Manual, Volume II, MS 3160, 3175, 5200 and 5800 #page 100-101,164-165,236"
       href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
-    - title: "Kentucky DCBS Operation Manual, Volume 9, transmittal index and Transmittal Letters 715, 681, 660 and 626 #page 3,19,59,85,125"
+    - title: "Kentucky DCBS Operation Manual, Volume 9, transmittal index and Transmittal Letters 715, 681, 660, 626 and 587 #page 3,19,59,85,125,183-184"
       href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=3
+    - title: Kentucky DCBS Operation Manual, Volume II, archived July 2018 (MS 3160 revised 6/1/18 under Transmittal 530)
+      href: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=94
     - title: "Kentucky DCBS Operation Manual, Volume II, archived May 2023 (before Transmittal 626), MS 3160 and MS 3175 #page 98-99"
       href: https://web.archive.org/web/20230530163137/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
     - title: Kentucky DCBS Operation Manual, Volume II, archived July 2023 (MS 3160 revised 6/5/23 under Transmittal 626)
       href: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
-    - title: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200 and MS 5800 #page 160,234"
+    - title: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200, MS 5800 and MS 5810(A)(9) #page 160,234,236"
       href: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
     - title: 921 KAR 3:030, Section 6, categorical eligibility
       href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2

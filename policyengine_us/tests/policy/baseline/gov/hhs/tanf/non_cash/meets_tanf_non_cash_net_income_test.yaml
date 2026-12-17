@@ -702,8 +702,8 @@
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
         # $95 above the one-person FY 2026 net standard of $1,305. Unearned
-        # income of $1,609 less the $209 standard deduction; under the $1,696
-        # gross standard (130%).
+        # income of $1,609 less the $209 standard deduction; under the regular
+        # $1,696 gross standard (130%), and so under Nebraska's 165% ERP limit.
         snap_net_income: 1_400
     households:
       household:
@@ -874,8 +874,9 @@
     # 3:030, Section 6(6)), and categorically eligible households "do not
     # have to meet either the gross or net income eligibility standards"
     # (7 CFR 273.9(a)). An open source-conflict candidate records the
-    # Volume II net test (MS 3160 from June 5, 2023; MS 3175, 5200 and 5800
-    # as well from November 2024 to September 2025).
+    # Volume II net test (MS 3160 until December 2021 and again from June 5,
+    # 2023; MS 3175 from November 2024; MS 5200 and MS 5800 from November 2024
+    # to September 2025).
     meets_tanf_non_cash_net_income_test: true
 
 - name: Kentucky ECE elderly or disabled household above the FY 2025 net standard meets the net income test in September 2025.
