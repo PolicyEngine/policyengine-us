@@ -91,7 +91,7 @@
   output:
     snap_self_employment_expense_deduction: 8_000
 
-- name: Iowa's 40% deduction needs no allowable cost
+- name: The cost condition applies only in states where the parameter sets it, so Iowa keeps its 40%
   period: 2026
   input:
     self_employment_income_before_lsr: 3_000
