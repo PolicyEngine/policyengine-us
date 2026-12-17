@@ -76,9 +76,16 @@ from policyengine_core.tools import simulation_dumper as core_dumper_module
 as_period = periods.period
 
 CORE_PACKAGE = "policyengine_core"
+# Core's modules as this helper loads them. An open Backend replaces some of
+# them in sys.modules with fixture modules that have no source file, so a
+# Backend set up while another is open reads Core's own modules from here.
+CORE_MODULES_AT_IMPORT = {
+    module_name: module
+    for module_name, module in sys.modules.items()
+    if module_name.startswith(CORE_PACKAGE)
+}
 # The split of Core's simulation.py moves dependency recording into this
-# module. Looked up once here, before a Backend replaces Core's
-# simulations package in sys.modules.
+# module. Looked up once here, for the same reason.
 CORE_HAS_FRAMES_MODULE = (
     importlib.util.find_spec("policyengine_core.simulations._frames") is not None
 )
@@ -141,9 +148,17 @@ def walked_classes(core_class, module_prefix=CORE_PACKAGE):
     )
 
 
+def loaded_module(module_name):
+    """The module ``module_name``: one of Core's as loaded with this helper,
+    any other as loaded now."""
+    if module_name in CORE_MODULES_AT_IMPORT:
+        return CORE_MODULES_AT_IMPORT[module_name]
+    return sys.modules[module_name]
+
+
 def class_source(cls):
     """The file of the module that defines ``cls``."""
-    return Path(sys.modules[cls.__module__].__file__)
+    return Path(loaded_module(cls.__module__).__file__)
 
 
 def defined_method(cls, name):
@@ -208,7 +223,7 @@ def core_modules(core_classes, module_prefix=CORE_PACKAGE):
     method resolution order, each once."""
     return tuple(
         dict.fromkeys(
-            sys.modules[cls.__module__]
+            loaded_module(cls.__module__)
             for core_class in core_classes
             for cls in walked_classes(core_class, module_prefix)
         )
@@ -281,18 +296,7 @@ def compiled_definitions(source):
         for n in tree.body
         if isinstance(n, (ast.Assign, ast.AnnAssign, ast.ClassDef, ast.FunctionDef))
     ]
-    code = ast.fix_missing_locations(
-        ast.Module(
-            body=[
-                ast.ImportFrom(
-                    module="__future__", names=[ast.alias(name="annotations")], level=0
-                ),
-                *body,
-            ],
-            type_ignores=[],
-        )
-    )
-    return compile(code, str(source), "exec")
+    return compile_nodes(source, body)
 
 
 class Disk:
@@ -359,9 +363,9 @@ class Backend:
                         )
                     ),
                     *(
-                        sys.modules[
+                        loaded_module(
                             inspect.unwrap(getattr(core_simulation, name)).__module__
-                        ]
+                        )
                         for name in core_functions
                     ),
                     core_holder,
@@ -765,11 +769,12 @@ class Backend:
         )
         if CORE_HAS_FRAMES_MODULE:
             # From the split of Core's simulation.py, the selected bodies ask
-            # _frames whether a dependency recording is open, report each
-            # recorded change to it, and read whether macro-cache writes have
-            # stopped from _CachedCalculation. The fixture opens no recording,
-            # and its own Simulation stands in for _CachedCalculation, as it
-            # stands in for Simulation before the split.
+            # _frames whether a dependency recording is open, and read whether
+            # macro-cache writes have stopped from _CachedCalculation. The
+            # fixture opens no recording, and its own Simulation stands in for
+            # _CachedCalculation, as it stands in for Simulation before the
+            # split. Only an open recording counts changes, which no selected
+            # body does today; its stand-in counts nothing in case one does.
             namespace.update(
                 _dependency_recordings_open=lambda: False,
                 _count_dependency_recording=lambda *args, **kwargs: None,
