@@ -11,8 +11,8 @@ class va_subtractions(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.va.tax.income.subtractions
-        total_subtractions = add(tax_unit, period, p.subtractions) + tax_unit(
-            "va_other_subtractions", period
+        total_subtractions = add(tax_unit, period, p.subtractions) + add(
+            tax_unit, period, ["va_conformity_subtraction", "va_other_subtractions"]
         )
         # Prevent negative subtractions from acting as additions
         return max_(0, total_subtractions)

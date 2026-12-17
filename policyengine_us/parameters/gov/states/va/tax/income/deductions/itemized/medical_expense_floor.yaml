@@ -1,0 +1,18 @@
+description: Virginia allows itemized medical expenses above this share of federal adjusted gross income.
+values:
+  # Va. Code 58.1-301(B)(6) sets the 10% floor for 2017 and from 2019. For
+  # 2018 Virginia used the federal 7.5% floor.
+  2017-01-01: 0.1
+  2018-01-01: 0.075
+  2019-01-01: 0.1
+metadata:
+  unit: /1
+  period: year
+  label: Virginia itemized medical expense floor
+  reference:
+    - title: Va. Code § 58.1-301(B)(6)
+      href: https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-301/
+    - title: 2024 Virginia Schedule A instructions, line 4
+      href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-schedule-a-instructions.pdf#page=1
+    - title: 2025 Virginia Schedule A instructions, line 4
+      href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1

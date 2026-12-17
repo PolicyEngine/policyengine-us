@@ -19,7 +19,9 @@ relative to the applicable amount, so every filing status gets limited cases.
 Each draw becomes one simulation with four tax units per case: the drawn
 case; the case without miscellaneous expenses ("fixed"), whose Schedule A
 total does not depend on AGI; "fixed" with higher AGI; and "fixed" with more
-Iowa income tax. For every tax unit:
+Iowa income tax. More Iowa income tax changes the Schedule A total only by
+moving federal line 5a from sales tax to income tax, which empties line 4b.
+For every tax unit:
 
 1. Accounting: ia_itemized_deductions_unit is the pre-limitation total minus
    the reduction, because Schedule A line 26 takes IA 104 line 21.
@@ -101,6 +103,14 @@ def line_2(case, variant):
     return iowa_income_tax if iowa_income_tax >= case["sales_tax"] else 0
 
 
+def line_4b(case, variant, itemizes):
+    """Sales tax on Iowa Schedule A, for filers who deduct it federally."""
+    iowa_income_tax = case["iowa_income_tax"]
+    if variant == "more_iowa_tax":
+        iowa_income_tax += case["iowa_income_tax_increase"]
+    return case["sales_tax"] if itemizes and iowa_income_tax < case["sales_tax"] else 0
+
+
 def build_situation(cases):
     people, tax_units, households = {}, {}, {}
     for i, case in enumerate(cases):
@@ -148,6 +158,7 @@ def calculate(cases):
             "ia_itemized_deductions_pre_limitation",
             "ia_itemized_deductions_reduction",
             "ia_itemized_deductions_unit",
+            "tax_unit_itemizes",
         )
     }
 
@@ -165,6 +176,7 @@ def test_ia_itemized_deductions_reduction_invariants(cases):
     pre = values["ia_itemized_deductions_pre_limitation"]
     reduction = values["ia_itemized_deductions_reduction"]
     unit = values["ia_itemized_deductions_unit"]
+    itemizes = values["tax_unit_itemizes"]
     fixed, higher_agi, more_iowa_tax = (
         VARIANTS.index(variant) for variant in ("fixed", "higher_agi", "more_iowa_tax")
     )
@@ -200,11 +212,15 @@ def test_ia_itemized_deductions_reduction_invariants(cases):
             assert reduction[i, j] == pytest.approx(exact, abs=rounding + TOLERANCE), (
                 context
             )
-        # The fixed variants share one Schedule A total.
-        assert pre[i, higher_agi] == pytest.approx(pre[i, fixed], abs=TOLERANCE), case
-        assert pre[i, more_iowa_tax] == pytest.approx(pre[i, fixed], abs=TOLERANCE), (
-            case
-        )
+        # The fixed variants share one Schedule A total apart from line 4b.
+        other_lines = [
+            pre[i, j] - line_4b(case, variant, itemizes[i, j])
+            for j, variant in enumerate(VARIANTS)
+        ]
+        for j in (higher_agi, more_iowa_tax):
+            assert other_lines[j] == pytest.approx(other_lines[fixed], abs=TOLERANCE), (
+                case
+            )
         # 5. Monotone in AGI, apart from rounding at each of the two points.
         fixed_rounding = ROUNDING * line_2(case, "fixed")
         assert (
