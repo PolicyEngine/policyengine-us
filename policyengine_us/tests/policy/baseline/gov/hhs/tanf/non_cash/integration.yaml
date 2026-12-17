@@ -1,0 +1,167 @@
+# Broad-based categorical eligibility (BBCE) net income test, run from
+# household income through to the SNAP allotment. Each adult has alimony only,
+# so net income is gross income less the standard deduction. Minimum
+# allotments are 8% of the one-person maximum, rounded, as FNS publishes them:
+# $23 in FY 2025 and $24 in FY 2026.
+
+- name: North Dakota one-person BBCE household above the net standard gets no SNAP in October 2024.
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2024: 35
+        # $1,604 a month, less the $204 deduction, is $145 above the one-person
+        # FY 2025 net standard of $1,255.
+        alimony_income:
+          2024: 1_604 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2024: ND
+  output:
+    snap_net_income: 1_400
+    meets_tanf_non_cash_net_income_test: false
+    is_snap_eligible: false
+    snap: 0
+
+- name: North Dakota one-person BBCE household above the net standard gets the minimum allotment from November 2024.
+  period: 2024-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2024: 35
+        # $1,604 a month, less the $204 deduction, is $145 above the one-person
+        # FY 2025 net standard of $1,255.
+        alimony_income:
+          2024: 1_604 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2024: ND
+  output:
+    snap_net_income: 1_400
+    meets_tanf_non_cash_net_income_test: true
+    is_snap_eligible: true
+    snap: 23
+
+- name: Nebraska one-person BBCE applicant above the FY 2026 net standard gets no SNAP.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 35
+        # $1,609 a month, less the $209 deduction, is $95 above the one-person
+        # FY 2026 net standard of $1,305 and under the $1,696 gross standard.
+        alimony_income:
+          2026: 1_609 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: NE
+  output:
+    snap_net_income: 1_400
+    meets_tanf_non_cash_net_income_test: false
+    is_snap_eligible: false
+    snap: 0
+
+- name: Nebraska one-person BBCE applicant at the FY 2026 net standard gets the minimum allotment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 35
+        # $1,514 a month, less the $209 deduction, equals the one-person FY 2026
+        # net standard of $1,305.
+        alimony_income:
+          2026: 1_514 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: NE
+  output:
+    snap_net_income: 1_305
+    meets_tanf_non_cash_net_income_test: true
+    is_snap_eligible: true
+    snap: 24
+
+- name: Oklahoma one-person BBCE applicant above the FY 2026 net standard gets no SNAP.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 35
+        # $1,609 a month, less the $209 deduction, is $95 above the one-person
+        # FY 2026 net standard of $1,305 and under the $1,696 gross standard.
+        alimony_income:
+          2026: 1_609 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: OK
+  output:
+    snap_net_income: 1_400
+    meets_tanf_non_cash_net_income_test: false
+    is_snap_eligible: false
+    snap: 0
+
+- name: Oklahoma one-person BBCE applicant at the FY 2026 net standard gets the minimum allotment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 35
+        # $1,514 a month, less the $209 deduction, equals the one-person FY 2026
+        # net standard of $1,305.
+        alimony_income:
+          2026: 1_514 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: OK
+  output:
+    snap_net_income: 1_305
+    meets_tanf_non_cash_net_income_test: true
+    is_snap_eligible: true
+    snap: 24
