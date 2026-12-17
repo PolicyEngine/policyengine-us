@@ -1,0 +1,21 @@
+description: Utah requires this many unpaid waiting weeks under the Unemployment Insurance program.
+
+values:
+  # Utah Code § 35A-4-403(1)(d): "a waiting period of one week for each benefit
+  # year"; DWS: "you will not be paid for the first eligible week claimed." The
+  # date is the effective date of the cited version of § 35A-4-403 (amended by
+  # 2014 Laws ch. 371) and marks the start of parameter coverage, not the date
+  # the rule was enacted, which is unverified. The approved-training waiver in
+  # § 35A-4-403(2)(b)(i) and the emergency waiver in § 35A-4-403.5 are not
+  # modeled.
+  2014-05-13: 1
+
+metadata:
+  unit: week
+  period: year
+  label: Utah UI waiting weeks
+  reference:
+    - title: Utah Code § 35A-4-403(1)(d)
+      href: https://le.utah.gov/xcode/Title35A/Chapter4/C35A-4-S403_2014040320140513.html
+    - title: Utah DWS Claimant Guide, Unemployment Benefits, form 04-02-0926 (August 2026)
+      href: https://jobs.utah.gov/ui/jobseeker/claimantguide.pdf#page=18

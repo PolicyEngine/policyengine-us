@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_total,
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
+    medicaid_senior_or_disabled_marital_unearned_income,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
@@ -18,7 +21,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396a#m",
+        "https://uscode.house.gov/us/usc/t42/s1396a/#m",
         "https://www.law.cornell.edu/cfr/text/42/435.601",
         "https://www.kff.org/medicaid/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey/",
         # Missouri MHABD budgeting order and rounding
@@ -31,7 +34,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-24.pdf#page=3",
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-18.pdf#page=2",
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
-        "https://www.law.cornell.edu/uscode/text/42/1395r#i",
+        "https://uscode.house.gov/us/usc/t42/s1395r/#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
     )
 
@@ -51,11 +54,15 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             0,
         )
 
-        total_unearned_income = add(
+        # A couple's unearned income is combined as SSI combines it. It holds
+        # the interest and dividends SSI excludes where the state counts them.
+        # A supplied ssi_marital_unearned_income is used as given.
+        total_unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
+            person, period
+        ) + add(
             person,
             period,
             [
-                "ssi_marital_unearned_income",
                 "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
                 "ssi_in_kind_support_and_maintenance_monthly",
             ],

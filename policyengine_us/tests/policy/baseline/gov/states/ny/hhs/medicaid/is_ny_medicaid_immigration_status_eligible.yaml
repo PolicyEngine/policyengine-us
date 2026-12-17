@@ -94,8 +94,7 @@
     immigration_status: TPS
     state_code: NY
   output:
-    # The list holds DACA alone. New York's 2014 notice counts TPS as PRUCOL
-    # too, and the list does not hold it yet.
+    # This applicant falls below the age-65 threshold for the senior route.
     is_ny_medicaid_immigration_status_eligible: false
 
 - name: Case 9, undocumented 30-year-old fails the New York state-funded test in 2019.
@@ -105,7 +104,7 @@
     immigration_status: UNDOCUMENTED
     state_code: NY
   output:
-    # The list holds DACA alone.
+    # Undocumented residents have a separate route in the overall test.
     is_ny_medicaid_immigration_status_eligible: false
 
 - name: Case 10, DACA 30-year-old in New Jersey fails both immigration tests in 2019.
@@ -635,3 +634,76 @@
     medicaid_category: [NONE, NONE]
     is_medicaid_eligible: [false, false]
     is_emergency_medicaid_eligible: [false, false]
+
+# GIS 03 MA/011 recognizes TPS as PRUCOL. GIS 16 MA/004 directs local
+# districts to authorize Medicaid for Aliessa immigrants aging out of EP.
+- name: Case 33, a 67-year-old with TPS and no income qualifies for New York Medicaid in 2019.
+  period: 2019
+  input:
+    people:
+      person:
+        age: 67
+        immigration_status: TPS
+        employment_income: 0
+    households:
+      household:
+        members: [person]
+        state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+
+# NY Social Services Law § 366(1)(g)(4)(a) includes people at exactly age 65.
+- name: Case 34, a 65-year-old with TPS and no income qualifies for New York Medicaid in 2026.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 65
+        immigration_status: TPS
+        employment_income: 0
+    households:
+      household:
+        members: [person]
+        state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+
+# 04 OMM/ADM-7 (PDF pp. 3-4) explains the state-funded route during the
+# federal five-year bar. NY Social Services Law § 366(1)(g)(4)(a) covers seniors.
+- name: Case 35, a 67-year-old lawful permanent resident qualifies for New York Medicaid during the federal five-year bar.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 67
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        employment_income: 0
+    households:
+      household:
+        members: [person]
+        state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_ny_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+
+# The federal bar in 8 U.S.C. § 1613(a) ends after five years.
+- name: Case 36, a 67-year-old lawful permanent resident passes the federal immigration test at five years.
+  period: 2026
+  input:
+    age: 67
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 5
+    state_code: NY
+  output:
+    is_federal_medicaid_immigration_status_eligible: true
+    is_ny_medicaid_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: true

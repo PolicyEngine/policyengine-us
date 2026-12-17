@@ -191,3 +191,36 @@
     pa_liheap_income: [30_000, 26_000]
     pa_liheap_eligible: [false, false]
     pa_liheap: [0, 0]
+
+# Current DHS lookup (FY2027 season), Adams: 7,500 wages minus the 20%
+# disregard gives 6,000 table income. Fuel 8 Blended Fuel, 6,000-6,999, size 1
+# prints 906 (0.8727 * 1,038.40 = 906.20); fuel 2 Fuel Oil prints 885. The
+# household pays a fuel oil bill for its 50/50 fuel oil and kerosene blend.
+- name: Case 7, an Adams blended fuel household receives the Blended Fuel payment.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: false
+        employment_income: 7_500
+        ssi: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        pa_tanf: 0
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 1_800
+        pa_liheap_blended_fuel: true
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+        county: ADAMS_COUNTY_PA
+  output:
+    pa_liheap_benefit_income: 6_000
+    pa_liheap_matrix_amount: 906
+    pa_liheap_supplement: 0
+    pa_liheap: 906

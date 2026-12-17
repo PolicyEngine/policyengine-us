@@ -10,7 +10,7 @@
         state_code: MO
   output:
     mo_other_subtractions: 0
-    mo_agi_subtractions: 0
+    mo_subtractions: 0
     mo_adjusted_gross_income: 50_000
 
 - name: Case 2, mo_other_subtractions reduces MO AGI
@@ -26,5 +26,5 @@
         state_code: MO
   output:
     mo_other_subtractions: 2_000
-    mo_agi_subtractions: 2_000
+    mo_subtractions: 2_000
     mo_adjusted_gross_income: 48_000
