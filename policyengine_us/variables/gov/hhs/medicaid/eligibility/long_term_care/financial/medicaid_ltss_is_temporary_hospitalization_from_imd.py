@@ -25,7 +25,7 @@ class medicaid_ltss_is_temporary_hospitalization_from_imd(Variable):
     reference = (
         "https://epm.azahcccs.gov/epmplus/Policy/Chapter_500_Non-Financial_Conditions_of_Eligibility/521_Living_Arrangements/C_Hospitals.htm",
         "https://apps.azsos.gov/public_services/Title_09/9-28.pdf#page=23",
-        "https://www.law.cornell.edu/uscode/text/42/1396d",
+        "https://uscode.house.gov/us/usc/t42/s1396d/",
     )
 
     def formula(person, period, parameters):

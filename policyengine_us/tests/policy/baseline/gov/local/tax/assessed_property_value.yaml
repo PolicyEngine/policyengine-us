@@ -105,3 +105,31 @@
       person1:
         assessed_property_value: 8_000
     sc_homestead_exemption: 2_000
+
+# A.R.S. 42-15003: 400,000 * 10% = 40,000, assuming limited valuation
+# equals market value for this class three (owner-occupied) residence.
+- name: Case 9, Arizona applies its class three assessment ratio.
+  period: 2026
+  input:
+    primary_residence_value: 400_000
+    state_code: AZ
+  output:
+    assessed_property_value: 40_000
+
+# 26 CAR 213-601(b)(1)(A)-(B): 400,000 * 20% = 80,000 full assessed value.
+- name: Case 10, Arkansas applies its 20% assessment ratio.
+  period: 2026
+  input:
+    primary_residence_value: 400_000
+    state_code: AR
+  output:
+    assessed_property_value: 80_000
+
+# C.G.S. 12-62a(b): 400,000 * 70% = 280,000 at the standard statewide rate.
+- name: Case 11, Connecticut applies its standard 70% assessment ratio.
+  period: 2026
+  input:
+    primary_residence_value: 400_000
+    state_code: CT
+  output:
+    assessed_property_value: 280_000

@@ -17,11 +17,11 @@ class section_911_28_percent_rate_gain(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 911(f)(2)(A)(iii)",
-            href="https://www.law.cornell.edu/uscode/text/26/911#f_2_A_iii",
+            href="https://uscode.house.gov/us/usc/t26/s911/#f-2-A-iii",
         ),
         dict(
             title="26 U.S. Code § 1(h)(4)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_4",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-4",
         ),
         dict(
             title="2025 Form 1040 instructions, Foreign Earned Income Tax Worksheet—Line 16, footnote, modification 3",
