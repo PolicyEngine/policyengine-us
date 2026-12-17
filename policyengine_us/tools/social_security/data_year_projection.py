@@ -316,9 +316,9 @@ before 1983 by their age in either year.
 A(y) is the average monthly retired-worker benefit on December 31 of y.
 Use SSA's actual for each December it publishes, then CBO's February 2026
 projection. Year t pays at the December before it, since a COLA effective
-in December first pays in January. If neither series gives a December the
-record needs, the calculation raises. When d = t the record pays b_d and
-reads no average.
+in December first pays in January. The calculation raises if neither
+series gives a December the record needs, or if a reform sets one to zero
+or less. When d = t the record pays b_d and reads no average.
 
 Grown records keep the COLA, across-the-board and payable-share levers.
 The PIA-ratio lever infers from the public amount, which a record stored
@@ -1051,12 +1051,21 @@ def _authored_years(series):
 
 
 def _retired_worker_averages(parameters, years):
-    """December averages for the years needed, at the policy in force."""
+    """December averages for the years needed, at the policy in force.
+
+    A reform may change an average but must leave it finite and positive.
+    """
     averages = {}
     for path in RETIRED_WORKER_AVERAGES:
         series = reduce(getattr, path.split("."), parameters)
         for year in years & _authored_years(series):
-            averages[year] = float(series(f"{year}-01-01"))
+            average = float(series(f"{year}-01-01"))
+            if not np.isfinite(average) or average <= 0:
+                raise ValueError(
+                    f"{path} gives {average} for December {year}. Growth "
+                    "needs a finite, positive average."
+                )
+            averages[year] = average
         years = years.difference(averages)
         if not years:
             return averages

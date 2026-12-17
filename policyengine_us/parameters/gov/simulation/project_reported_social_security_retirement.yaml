@@ -1,11 +1,13 @@
-description: PolicyEngine projects each covered reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, and grows other reported retirement benefits with a data-year amount by the average retired-worker benefit, rather than growing them with total benefits per capita, if this is true.
+description: PolicyEngine projects each covered reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, and grows each other reported retirement benefit with a data-year amount from a year no later than the scoring year, and no survivor, dependent or disability amount in that year, by the average retired-worker benefit, rather than with total benefits per capita, if this is true.
 # With this switch on, the data-year projection accepts only the input shapes
 # its contract names
 # (policyengine_us/tools/social_security/data_year_projection.py)
 # and refuses any other with one error. A record it does not project grows
-# from a positive data-year amount by the change in the December average
-# retired-worker benefit (SSA's actuals, then CBO's projection), unless it
-# has a survivor, dependent or disability amount in the data year.
+# from a positive data-year amount, reported for a year no later than the
+# scoring year, by the change in the December average retired-worker benefit
+# (SSA's actuals, then CBO's projection). It does not grow if it has a
+# survivor, dependent or disability amount in the data year where the
+# simulation holds that year.
 # With the switch off, a run is main's run,
 # except where a data-year input is stored. Then each of these raises: a
 # data-year input stored other than for a calendar year as finite,

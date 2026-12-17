@@ -203,6 +203,34 @@ def test_growth_uses_the_reformed_average(switched, series, period, value, expec
     assert after != before
 
 
+@pytest.mark.parametrize(
+    "series,period,value,december",
+    [
+        (
+            "calibration.gov.ssa.social_security.average_monthly_benefit.retired_workers",
+            "2023-01-01.2023-12-31",
+            0,
+            2023,
+        ),
+        (
+            "calibration.gov.cbo.oasdi.oasi.average_monthly_benefit.retired_workers",
+            "2028-01-01.2028-12-31",
+            -2_500,
+            2028,
+        ),
+    ],
+    ids=["ssa zero", "cbo negative"],
+)
+def test_growth_refuses_an_average_that_is_not_positive(
+    series, period, value, december
+):
+    """A zero average would divide by zero and a negative one would pay a
+    negative benefit."""
+    reform = {SWITCH: {ON: True}, series: {period: value}}
+    with pytest.raises(ValueError, match=f"December {december}"):
+        retirement(system_with(reform), [reported_in_2024(age=61)])
+
+
 def test_a_grown_record_skips_pia_inference(switched):
     """Both records are 66 in t. Only the first has an amount from age 61
     in d. The second takes the reported route under the same PIA reform."""
@@ -230,6 +258,44 @@ def test_a_grown_record_skips_pia_inference(switched):
     paid = simulation.calculate(PREFIX, 2029)
     assert paid[0] == pytest.approx(retirement(switched, [grown])[0], abs=0.01)
     assert paid[1] == pytest.approx(26_390.27 * factors[1], abs=0.01)
+
+
+def test_a_grown_record_runs_no_pia_inference():
+    """$1 a year read as claimed at 62 infers a monthly PIA under a dime, so
+    the PIA-ratio lever cannot form a ratio and raises, as the record on the
+    reported route shows. The grown record with the same public amount
+    pays, so the lever never ran for it."""
+    from policyengine_us import Simulation
+
+    system = system_with(
+        {
+            SWITCH: {ON: True},
+            "gov.contrib.ssa.pia.in_effect": {ON: True},
+            "gov.contrib.ssa.pia.factors.first": {ON: 0.95},
+            "gov.contrib.ssa.benefit_levers.pia_ratio.claiming_scenario": {
+                ON: ["age_62"]
+            },
+        }
+    )
+    public = {f"{PREFIX}_reported": 1, AGE: 61}
+
+    def simulate(person):
+        return Simulation(
+            situation={
+                "people": {"p": person},
+                "households": {"h": {"members": ["p"]}},
+            },
+            tax_benefit_system=system,
+        )
+
+    reported = simulate(reported_in_2024(age=66, **public, **{AMOUNT: 0}))
+    with pytest.raises(ValueError, match="baseline PIA must be positive"):
+        reported.calculate(f"{PREFIX}_pia_ratio_factor", 2029)
+    grown = simulate(reported_in_2024(age=66, **public))
+    assert grown.calculate(f"{PREFIX}_pia_ratio_factor", 2029)[0] == 1
+    assert grown.calculate(PREFIX, 2029)[0] == pytest.approx(
+        20_000 * 2_313 / 1_905.31, abs=0.01
+    )
 
 
 def test_growth_skips_a_stored_pia_factor_and_keeps_the_payable_share():
