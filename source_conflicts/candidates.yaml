@@ -9683,6 +9683,8 @@ candidates:
     - policyengine_us/parameters/gov/states/md/dhs/meap/payment/prince_georges_supplement.yaml
     - policyengine_us/parameters/gov/states/md/dhs/meap/payment/amount/oil.yaml
     - policyengine_us/tests/policy/baseline/gov/states/md/dhs/meap/md_meap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12640
   state: ruled
   note: 'Ruled 2026-12-17: pay $1,052 and treat the printed $1,172 as a misprint. The $72 is read from the table; no source
     states it. Garrett County''s table has the same kind of cell (us-md:meap-garrett-oil-level-four), and both printed
