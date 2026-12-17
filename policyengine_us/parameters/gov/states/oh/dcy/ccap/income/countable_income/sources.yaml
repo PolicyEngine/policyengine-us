@@ -25,6 +25,10 @@ values:
     # benefits are countable unearned income.
     - railroad_benefits
     - oh_ccap_owf_basic_assistance
+    # 5180:2-16-03(C)(1) lists no strike pay among gross earnings, so (H)(2)
+    # counts it as gross unearned income until 5180:6-1-03(C)(1)(h) makes it
+    # earnings on 2026-08-01 (see earned_sources.yaml).
+    - strike_benefits
     #
     # Rule numbers: OAC 5180:6-1-03 (effective 2026-08-01) replaced OAC
     # 5180:2-16-03 (effective 2022-02-27). Paragraphs (F) and (H) keep their

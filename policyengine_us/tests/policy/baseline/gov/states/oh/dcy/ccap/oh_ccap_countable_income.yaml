@@ -180,7 +180,7 @@
     # person2's 6,000/month — not 6,000 - 5,000 = 1,000.
     oh_ccap_countable_income: 6_000
 
-- name: Case 9, strike benefits count as earnings for the parent without SSI starting in August 2026.
+- name: Case 9, strike benefits become earnings in August 2026, so the SSI recipient's stop counting.
   period: 2026
   input:
     people:
@@ -206,8 +206,7 @@
         state_code: OH
   output:
     oh_ccap_countable_income:
-      # Before the change, (24,000 wages + 6,000 Social Security) / 12 = 2,500.
-      2026-07: 2_500
-      # OAC 5180:6-1-03(C)(1)(h) adds 12,000 / 12 = 1,000 to 2,500.
-      # (F)(8) excludes the SSI recipient's 6,000 / 12 = 500.
+      # July: all strike pay is unearned under 5180:2-16-03(H)(2): (24,000 + 6,000 + 12,000 + 6,000) / 12 = 4,000.
+      2026-07: 4_000
+      # August: strike pay is earnings under 5180:6-1-03(C)(1)(h), so (F)(8) drops the SSI recipient's 6,000 / 12 = 500.
       2026-08: 3_500
