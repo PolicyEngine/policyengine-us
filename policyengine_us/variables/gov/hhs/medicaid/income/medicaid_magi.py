@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    with_magi_roles,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi_person import (
     magi_additions,
 )
@@ -8,26 +11,11 @@ def magi_household_income(tax_unit, period, parameters, family=None):
     """Add the MAGI of dependents who must file, restricting them to the ACA family when given."""
     person = tax_unit.members
     filer = person("is_aca_filer", period)
-    total = tax_unit("adjusted_gross_income", period)
-    # Computed AGI uses the IRS dependency flags. A partial set can put
-    # a child on the return or omit an inferred filer. A supplied AGI
-    # already represents the filers' return.
-    on_return = ~person("is_tax_unit_dependent", period)
-    if has_input_for_period(tax_unit.simulation, "adjusted_gross_income", period):
-        on_return = filer
-    extra = on_return & ~filer
-    if extra.any():
-        total = total - tax_unit.sum(
-            extra * person("adjusted_gross_income_person", period)
-        )
-
-    # Inferred filers missing from AGI count even below the filing threshold.
-    missing = filer & ~on_return
-    if missing.any():
-        total = total + tax_unit.sum(
-            missing * person("medicaid_adjusted_gross_income_person", period)
-        )
-    total = total + tax_unit.sum(filer * magi_additions(person, period, parameters))
+    # The filers' return, under the same roles as each member's MAGI. A
+    # supplied AGI or return addition already describes that return.
+    roles = with_magi_roles(person, period)
+    total = roles.tax_unit("adjusted_gross_income", period)
+    total = total + tax_unit.sum(filer * magi_additions(roles, period, parameters))
 
     dependents = ~filer
     if family is not None:

@@ -28,6 +28,7 @@ class medicaid_adjusted_gross_income_person(Variable):
     )
 
     def formula(person, period, parameters):
+        person = with_magi_roles(person, period)
         gross_income = person("medicaid_irs_gross_income", period)
         deductions = person("above_the_line_deductions_person", period)
         agi = gross_income - deductions
@@ -35,12 +36,11 @@ class medicaid_adjusted_gross_income_person(Variable):
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
             agi += person("basic_income_person", period)
 
-        own = with_magi_roles(person, period)
-        adjustment, taxable = dependent_magi_adjustments(own, period, parameters)
+        adjustment, taxable = dependent_magi_adjustments(person, period, parameters)
         # Replace the taxable share already in the dependent's AGI.
         dependent_agi = (
-            own("dependent_adjusted_gross_income", period)
+            person("dependent_adjusted_gross_income", period)
             + adjustment
-            + (taxable - own("dependent_taxable_social_security", period))
+            + (taxable - person("dependent_taxable_social_security", period))
         )
         return where(person("is_aca_filer", period), agi, dependent_agi)

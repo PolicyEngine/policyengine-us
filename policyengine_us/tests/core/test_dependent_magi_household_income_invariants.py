@@ -197,3 +197,123 @@ def test_dependent_magi_counts_only_when_required_to_file(year):
     assert (tax_route & has_dependent).any() and no_required.any()
     assert (~has_dependent).any() and (aca < expected).any()
     assert ((line_2b > 0) & claims_dependents).any()
+
+
+# Tax units of minors have no adult to infer as the head, so is_aca_filer
+# picks the filers. Each case gives their income, their return's AGI, each
+# member's share of it, and household MAGI.
+MINOR_FILERS = {
+    # Provisional income of 10,000 + 12,000 / 2 leaves all benefits untaxed.
+    "single, untaxed benefits": (
+        [{"employment_income": 10_000, "social_security_survivors": 12_000}],
+        [10_000],
+        22_000,
+    ),
+    "joint, untaxed benefits": (
+        [
+            {"employment_income": 10_000, "social_security_survivors": 12_000},
+            {"employment_income": 3_000},
+        ],
+        [10_000, 3_000],
+        25_000,
+    ),
+    # Provisional income of 15,000 + 30,000 / 2 exceeds 25,000 by 5,000.
+    "single, taxable benefits": (
+        [{"tax_exempt_interest_income": 15_000, "social_security_survivors": 30_000}],
+        [2_500],
+        45_000,
+    ),
+    # Provisional income of 20,000 + 40,000 / 2 exceeds 32,000 by 8,000.
+    "joint, taxable benefits": (
+        [
+            {"tax_exempt_interest_income": 20_000, "social_security_survivors": 40_000},
+            {},
+        ],
+        [4_000, 0],
+        60_000,
+    ),
+    "single, business loss": (
+        [{"employment_income": 10_000, "self_employment_income": -4_000}],
+        [6_000],
+        6_000,
+    ),
+    "joint, business loss": (
+        [
+            {"employment_income": 10_000, "self_employment_income": -5_000},
+            {"employment_income": 10_000},
+        ],
+        [5_000, 10_000],
+        15_000,
+    ),
+}
+
+
+def _minor_filers(rows, tax_unit, year=2025):
+    members = [f"minor_{i}" for i in range(len(rows))]
+    people = {
+        name: {"age": {year: 17 - i}, **{key: {year: v} for key, v in row.items()}}
+        for i, (name, row) in enumerate(zip(members, rows))
+    }
+    status = "JOINT" if len(rows) == 2 else "SINGLE"
+    return Simulation(
+        situation={
+            "people": people,
+            "marital_units": {"couple": {"members": members}},
+            "tax_units": {
+                "unit": {
+                    "members": members,
+                    "filing_status": {year: status},
+                    **{key: {year: value} for key, value in tax_unit.items()},
+                }
+            },
+            "households": {"home": {"members": members, "state_code": {year: "TX"}}},
+        }
+    )
+
+
+def _check_minor_filers(rows, tax_unit, expected):
+    sim = _minor_filers(rows, tax_unit)
+    assert sim.calculate("is_aca_filer", 2025).all()
+    np.testing.assert_allclose(sim.calculate("medicaid_magi", 2025), expected)
+    np.testing.assert_allclose(sim.calculate("aca_magi", 2025), expected)
+    person = np.asarray(sim.calculate("medicaid_magi_person", 2025))
+    np.testing.assert_allclose(person.sum(), expected)
+
+
+@pytest.mark.parametrize("give_person_agi", [False, True])
+@pytest.mark.parametrize("give_return_agi", [False, True])
+@pytest.mark.parametrize("case", MINOR_FILERS)
+def test_supplying_agi_does_not_change_inferred_filers_magi(
+    case, give_return_agi, give_person_agi
+):
+    rows, agi, expected = MINOR_FILERS[case]
+    if give_person_agi:
+        rows = [
+            {**row, "medicaid_adjusted_gross_income_person": share}
+            for row, share in zip(rows, agi)
+        ]
+    tax_unit = {"adjusted_gross_income": sum(agi)} if give_return_agi else {}
+    _check_minor_filers(rows, tax_unit, expected)
+
+
+@pytest.mark.parametrize("give_person_agi", [False, True])
+@pytest.mark.parametrize("give_return_agi", [False, True])
+@pytest.mark.parametrize("give", ["return addition", "personal addition", "both"])
+@pytest.mark.parametrize("filers", [1, 2])
+def test_inferred_filers_supplied_untaxed_benefits_count_once(
+    filers, give, give_return_agi, give_person_agi
+):
+    # The household reports untaxed benefits without the benefits themselves.
+    rows = [{"employment_income": 10_000}, {"employment_income": 3_000}][:filers]
+    agi = [10_000, 3_000][:filers]
+    if give_person_agi:
+        rows = [
+            {**row, "medicaid_adjusted_gross_income_person": share}
+            for row, share in zip(rows, agi)
+        ]
+    if give != "return addition":
+        rows[0] = {**rows[0], "dependent_tax_exempt_social_security": 12_000}
+    tax_unit = {"adjusted_gross_income": sum(agi)} if give_return_agi else {}
+    if give != "personal addition":
+        tax_unit["filer_tax_exempt_social_security"] = 12_000
+    _check_minor_filers(rows, tax_unit, sum(agi) + 12_000)

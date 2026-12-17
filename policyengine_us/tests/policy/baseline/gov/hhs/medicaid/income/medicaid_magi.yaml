@@ -843,3 +843,69 @@
     medicaid_person_is_required_to_file: [true, false, true, true]
     medicaid_magi: [40_000, 44_451]
     aca_magi: [40_000, 44_451]
+
+- name: Inferred joint filers deduct a business loss on their return.
+  # Wages of 10,000 + 10,000, less the 5,000 loss. Net benefits are negative.
+  period: 2025
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 10_000
+        self_employment_income: -5_000
+        social_security: 5_000
+      younger_spouse:
+        age: 16
+        employment_income: 10_000
+        social_security: -6_000
+      child: {age: 1}
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, child]
+        filing_status: JOINT
+    households:
+      household: {members: [older_spouse, younger_spouse, child], state_code: TX}
+  output:
+    medicaid_magi: 15_000
+    aca_magi: 15_000
+
+- name: An inferred single filer's own untaxed Social Security amount counts with computed AGI.
+  # Neither the benefits nor a return amount is given: 10,000 + 12,000.
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 10_000
+        dependent_tax_exempt_social_security: 12_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+    households:
+      household: {members: [minor], state_code: TX}
+  output:
+    medicaid_magi: 22_000
+    aca_magi: 22_000
+    medicaid_magi_person: 22_000
+
+- name: An inferred single filer's taxable benefits count once when their person AGI is given.
+  # Provisional income of 15,000 + 30,000 / 2 makes 2,500 taxable.
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        social_security_survivors: 30_000
+        tax_exempt_interest_income: 15_000
+        medicaid_adjusted_gross_income_person: 2_500
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+    households:
+      household: {members: [minor], state_code: TX}
+  output:
+    medicaid_magi: 45_000
+    aca_magi: 45_000
+    medicaid_magi_person: 45_000

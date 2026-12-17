@@ -8,17 +8,34 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 
 
 def with_magi_roles(person, period):
-    """Use the MAGI filers for IRS amounts defined only for dependents."""
+    """Return the members with the MAGI filers as the only head and spouse.
+
+    is_aca_filer completes an absent or partial head and spouse, as when every
+    member is a minor. The tax variables still treat an inferred filer as a
+    dependent, and a leftover non-dependent as a filer. Where the two differ,
+    calculate the return in a branch that gives every member one role. The
+    branch keeps every supplied input.
+    """
     filer = person("is_aca_filer", period)
     if np.array_equal(~filer, person("is_tax_unit_dependent", period)):
         return person
-    # Keep the original IRS roles for reconciling computed return AGI.
-    # Pin the filers selected from the original dependency hints.
+    # Keep a known head or spouse. Otherwise the older filer is the head.
+    order = (
+        person("is_tax_unit_spouse", period) * 1_000
+        - person("is_tax_unit_head", period) * 1_000
+        - person("age", period)
+    )
+    head = person.get_rank(person.tax_unit, order, filer) == 0
     return get_override_branch(
         person.simulation,
         "medicaid_magi_roles",
         period,
-        {"is_tax_unit_dependent": ~filer, "is_aca_filer": filer},
+        {
+            "is_aca_filer": filer,
+            "is_tax_unit_dependent": ~filer,
+            "is_tax_unit_head": head,
+            "is_tax_unit_spouse": filer & ~head,
+        },
     ).populations["person"]
 
 
@@ -43,6 +60,7 @@ class medicaid_irs_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
+        person = with_magi_roles(person, period)
         dependent = ~person("is_aca_filer", period)
         total = 0
         for source in parameters(period).gov.irs.gross_income.sources:
@@ -54,9 +72,7 @@ class medicaid_irs_gross_income(Variable):
             elif source == "capital_gains":
                 amount = where(dependent, gross_capital_gains(person, period), amount)
             elif source == "taxable_social_security":
-                _, taxable = dependent_magi_adjustments(
-                    with_magi_roles(person, period), period, parameters
-                )
+                _, taxable = dependent_magi_adjustments(person, period, parameters)
                 amount = where(dependent, taxable, amount)
             total += max_(0, amount)
         return total
