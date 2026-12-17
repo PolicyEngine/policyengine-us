@@ -1,3 +1,10 @@
+## [2.234.4] - 2026-12-17
+
+### Fixed
+
+- `household_income_decile` and `spm_unit_income_decile` now return 0 (or -1 for negative household income) when total weights are zero instead of dividing by zero in `decile_rank()`.
+
+
 ## [2.234.3] - 2026-12-16
 
 ### Fixed
