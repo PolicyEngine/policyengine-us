@@ -10,7 +10,13 @@ still performs its own uprating, casting and derived-result caching.
 
 Explicit sources at or before a requested period take precedence. Snapshot
 adapters serialize independent public source values and accept older origin
-metadata for compatibility; they never serialize new sequence stamps.
+metadata for compatibility. They never serialize new sequence stamps.
+
+The Stage 1 hook checks watched requests before Core calculates them.
+For a month it reads the switch on January 1 of the calendar year Core
+uses. For every other period it reads the switch on the first day. With
+the switch on, it refuses a watched request made while a builder loads a
+simulation's inputs, as a custom input handler can make one.
 """
 
 import json
@@ -24,8 +30,16 @@ from policyengine_core.data_storage.store_history import (
     advance_sequence_past,
     next_sequence_number,
 )
+from policyengine_core.periods import MONTH
 from policyengine_core.periods import period as to_period
-from policyengine_core.simulations.simulation import NpEncoder
+from policyengine_core.simulations.simulation import NpEncoder, _untraced
+
+from policyengine_us.tools.social_security.stage1_gate import (
+    WATCHED,
+    projection_on,
+    read_tree,
+    switch_ever_on,
+)
 
 
 SOCIAL_SECURITY_COMPONENTS = (
@@ -1442,6 +1456,66 @@ def install_social_security_input_compatibility():
     )
 
     install_social_security_period_compatibility()
+    _install_stage1_check(CoreSimulation)
+
+
+def _install_stage1_check(CoreSimulation):
+    """Check watched requests before the compound-period rule runs."""
+    inner = CoreSimulation._calculate
+
+    @wraps(inner)
+    def calculate(*args, **kwargs):
+        if (
+            not args
+            or not issubclass(type(args[0]), CoreSimulation)
+            or not _enabled(args[0])
+            or not switch_ever_on(args[0])
+        ):
+            return inner(*args, **kwargs)
+
+        try:
+            watched = _watched_request(*args, **kwargs)
+        except (TypeError, ValueError):
+            # Leave binding, lookup and parsing errors to the wrapped method.
+            watched = None
+        if watched is not None:
+            simulation = args[0]
+            name, period = watched
+            tree = read_tree(simulation)
+            # Only the formula's own read belongs in its trace.
+            source = period.this_year if period.unit == MONTH else period
+            if projection_on(lambda p: _untraced(tree(p.start)), source):
+                from policyengine_us.tools.social_security.data_year_projection import (
+                    Stage1InputError,
+                    check_stage1_contract,
+                )
+
+                if _initial_social_security_writes.get() is not None:
+                    # A loader routes public amounts to their sources only
+                    # after storing them, so the inputs are not yet the ones
+                    # the contract judges, and core would keep the result.
+                    raise Stage1InputError(
+                        "With gov.simulation.project_reported_social_security_"
+                        f"retirement on, Stage 1 does not calculate {name} "
+                        "while a simulation's inputs load, as an input handler "
+                        "asked it to. Calculate it once the simulation is "
+                        "built, or turn the switch off."
+                    )
+                check_stage1_contract(simulation, period, arrays=False)
+        return inner(*args, **kwargs)
+
+    CoreSimulation._calculate = calculate
+
+
+def _watched_request(simulation, variable_name, period=None):
+    """Bind as the compound-period rule does and resolve the name through
+    Core: the watched variable's own name and the period, or None."""
+    if period is None:
+        return None
+    variable = simulation.tax_benefit_system.get_variable(variable_name)
+    if variable is not None and variable.name in WATCHED:
+        return variable.name, to_period(period)
+    return None
 
 
 def export_source_inputs(simulation):
