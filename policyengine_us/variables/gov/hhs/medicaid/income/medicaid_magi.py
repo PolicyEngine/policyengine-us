@@ -14,7 +14,7 @@ def magi_household_income(tax_unit, period, parameters, family=None):
     # The filers' return, under the same roles as each member's MAGI. A
     # supplied AGI or return addition already describes that return.
     roles = with_magi_roles(person, period)
-    total = roles.tax_unit("adjusted_gross_income", period)
+    total = roles.simulation.populations["tax_unit"]("adjusted_gross_income", period)
     total = total + tax_unit.sum(filer * magi_additions(roles, period, parameters))
 
     dependents = ~filer
