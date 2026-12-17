@@ -4,9 +4,9 @@ The Social Security state-machine test compiles selected Core methods from
 Core's source files. A Core class may inherit a method from a base class in
 another module, and a module-level name that method reads may live in that
 other module too, so the backend follows each class's inheritance to the file
-that defines each method and name. These checks use two small modules written
-to a temporary folder, standing in for a split Core class, and then set up
-the backend with the installed Core.
+that defines each method and name. These checks use small modules written to
+a temporary folder, standing in for a split Core class, and then set up the
+backend with the installed Core.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import ast
 import importlib
 import importlib.util
 import sys
+import types
 from pathlib import Path
 from textwrap import dedent
 
@@ -35,43 +36,61 @@ def load_backend_module():
 
 backend_module = load_backend_module()
 
-BASE_MODULE_SOURCE = dedent(
-    """
-    def _helper():
-        return "from the base module"
+FIXTURE_MODULE_SOURCES = {
+    "fixture_core_base": dedent(
+        """
+        SHARED_LIMIT = "defined in the base module"
 
 
-    class Base:
-        def shared(self):
-            return _helper()
-    """
-)
-MAIN_MODULE_SOURCE = dedent(
-    """
-    from fixture_core_base import Base
+        def _helper():
+            return "from the base module"
 
 
-    class Main(Base):
-        def own(self):
-            return "from the main module"
-    """
-)
+        class Base:
+            def shared(self):
+                return _helper()
+        """
+    ),
+    "fixture_core_main": dedent(
+        """
+        from fixture_core_base import Base
+        from fixture_other_values import IMPORTED_ONLY, SHARED_LIMIT
+
+
+        class Main(Base):
+            def own(self):
+                return "from the main module"
+        """
+    ),
+    # Outside the walk: its name doesn't start with the prefix the tests pass.
+    "fixture_other_values": dedent(
+        """
+        SHARED_LIMIT = "defined outside the walk"
+        IMPORTED_ONLY = "defined outside the walk, imported by the main module"
+        """
+    ),
+}
 
 
 @pytest.fixture
 def fixture_core_modules(tmp_path, monkeypatch):
     """A class in one module that inherits a method from another module.
 
-    Each test imports its own copies, although both tests run in one process.
+    Each test imports its own copies, although the tests run in one process,
+    and the fixture removes them from ``sys.modules`` afterwards.
     """
-    (tmp_path / "fixture_core_base.py").write_text(BASE_MODULE_SOURCE)
-    (tmp_path / "fixture_core_main.py").write_text(MAIN_MODULE_SOURCE)
+    for module_name, source in FIXTURE_MODULE_SOURCES.items():
+        (tmp_path / f"{module_name}.py").write_text(source)
     monkeypatch.syspath_prepend(str(tmp_path))
-    for module_name in ("fixture_core_base", "fixture_core_main"):
+    for module_name in FIXTURE_MODULE_SOURCES:
         monkeypatch.delitem(sys.modules, module_name, raising=False)
-    main_module = importlib.import_module("fixture_core_main")
-    base_module = importlib.import_module("fixture_core_base")
-    return main_module, base_module
+    try:
+        main_module = importlib.import_module("fixture_core_main")
+        base_module = importlib.import_module("fixture_core_base")
+        yield main_module, base_module
+    finally:
+        for module_name in FIXTURE_MODULE_SOURCES:
+            sys.modules.pop(module_name, None)
 
 
 def test_finds_a_method_defined_on_a_base_class_in_another_module(
@@ -126,6 +145,35 @@ def test_reads_a_module_level_name_from_the_module_that_defines_it(
     )
 
 
+def test_prefers_the_defining_module_then_an_importing_one_then_the_fallback(
+    fixture_core_modules,
+):
+    main_module, base_module = fixture_core_modules
+    walked_modules = backend_module.core_modules(
+        (main_module.Main,), module_prefix="fixture_core_"
+    )
+    core_attribute = backend_module.core_attribute
+    fallback = types.SimpleNamespace(ONLY_ON_FALLBACK="from the fallback")
+
+    # The main module comes first in the walk but only imports SHARED_LIMIT.
+    assert main_module.SHARED_LIMIT == "defined outside the walk"
+    assert (
+        core_attribute("SHARED_LIMIT", walked_modules, fallback)
+        == "defined in the base module"
+    )
+    assert (
+        core_attribute("IMPORTED_ONLY", walked_modules, fallback)
+        == "defined outside the walk, imported by the main module"
+    )
+    assert (
+        core_attribute("ONLY_ON_FALLBACK", walked_modules, fallback)
+        == "from the fallback"
+    )
+    assert core_attribute("NOWHERE", walked_modules, fallback, None) is None
+    with pytest.raises(AttributeError):
+        core_attribute("NOWHERE", walked_modules, fallback)
+
+
 def test_the_backend_sets_up_and_closes_with_the_installed_core():
     core_package = Path(core_simulation.__file__).resolve().parents[1]
 
@@ -140,3 +188,38 @@ def test_the_backend_sets_up_and_closes_with_the_installed_core():
         backend.close()
 
     assert sys.modules["policyengine_core.simulations.simulation"] is core_simulation
+
+
+def test_a_backend_sets_up_while_another_is_open():
+    core_package = Path(core_simulation.__file__).resolve().parents[1]
+
+    first_backend = backend_module.Backend()
+    try:
+        second_backend = backend_module.Backend()
+        try:
+            compiled_from = Path(second_backend.Simulation.clone.__code__.co_filename)
+            assert compiled_from.resolve().is_relative_to(core_package)
+        finally:
+            second_backend.close()
+    finally:
+        first_backend.close()
+
+    assert sys.modules["policyengine_core.simulations.simulation"] is core_simulation
+
+
+def test_the_stand_ins_take_precedence_when_core_has_the_frames_module(monkeypatch):
+    # Core before the split of simulation.py has no _frames module; the
+    # stand-ins must still win over any value copied from Core's modules.
+    monkeypatch.setattr(backend_module, "CORE_HAS_FRAMES_MODULE", True)
+    monkeypatch.setattr(
+        core_simulation, "_CachedCalculation", "Core's own class", raising=False
+    )
+
+    backend = backend_module.Backend()
+    try:
+        compiled_globals = backend.Simulation.clone.__globals__
+        assert compiled_globals["_CachedCalculation"] is backend.Simulation
+        assert compiled_globals["_dependency_recordings_open"]() is False
+        assert compiled_globals["_count_dependency_recording"]("a change") is None
+    finally:
+        backend.close()
