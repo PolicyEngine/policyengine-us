@@ -20,9 +20,10 @@ class pr_regular_tax_before_credits(Variable):
             tax_unit, period, ["pr_normal_tax", "pr_gradual_adjustment_amount"]
         )
 
-        # The lower bracket includes both zero and its upper threshold.
+        # The lower bracket covers gross income at or below its upper
+        # threshold, including zero and losses.
         percentage = where(
-            gross_income == 0,
+            gross_income <= 0,
             p.percentage.calc(0),
             p.percentage.calc(gross_income, right=True),
         )
