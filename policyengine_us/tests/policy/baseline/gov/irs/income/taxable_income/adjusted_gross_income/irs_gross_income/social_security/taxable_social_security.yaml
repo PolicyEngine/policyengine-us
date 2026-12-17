@@ -49,3 +49,33 @@
     # $2,000 split 6,000 : 2,000.
     taxable_social_security: [1_500, 500]
     adjusted_gross_income: 34_000
+
+- name: Benefits that net to zero leave nothing taxable
+  period: 2024
+  input:
+    people:
+      head: {age: 67, is_tax_unit_head: true, employment_income: 30_000, social_security: 2_000}
+      spouse: {age: 65, is_tax_unit_spouse: true, employment_income: 30_000, social_security: -2_000}
+    tax_units:
+      tax_unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      household: {members: [head, spouse]}
+  output:
+    tax_unit_taxable_social_security: 0
+    taxable_social_security: [0, 0]
+    adjusted_gross_income: 60_000
+
+- name: Spouses who both repay more than they received have nothing taxable
+  period: 2024
+  input:
+    people:
+      head: {age: 67, is_tax_unit_head: true, employment_income: 30_000, social_security: -1_000}
+      spouse: {age: 65, is_tax_unit_spouse: true, employment_income: 30_000, social_security: -2_000}
+    tax_units:
+      tax_unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      household: {members: [head, spouse]}
+  output:
+    tax_unit_taxable_social_security: 0
+    taxable_social_security: [0, 0]
+    adjusted_gross_income: 60_000

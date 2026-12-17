@@ -22,7 +22,8 @@ class taxable_social_security(Variable):
         # A spouse whose repayments exceed their benefits has no share; one
         # whose benefits exceed the couple's net total has all of it. Shares
         # outside 0 to 1 would give one spouse a negative amount, which gross
-        # income then drops, losing part of the return's taxable benefits.
+        # income then drops while the other spouse keeps more than the whole,
+        # overstating the return's taxable benefits.
         spouse_frac = max_(0, min_(1, where(is_spouse, person_frac, 0)))
         unit_spouse_frac = person.tax_unit.sum(spouse_frac)
         is_head = person("is_tax_unit_head", period)
