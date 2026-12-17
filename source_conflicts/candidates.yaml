@@ -20281,6 +20281,44 @@ candidates:
   state: unreviewed
   note: The model keeps the SSI student exclusion for non-SSI applicants (NOTE in va_ag_countable_income.py). No
     test covers it.
+- id: us-va:ccsp-medicaid-wic-initial-limit
+  program: child-care-assistance
+  years:
+    from: 2026
+    to: 2026
+    type: calendar
+  question: At initial application, must a Virginia CCSP family receiving Medicaid or WIC with no child
+    age five or younger before kindergarten also meet a 250% federal poverty guideline limit?
+  sources:
+  - kind: statute
+    citation: Code of Virginia section 22.1-289.08:2
+    url: https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.08:2/
+  - kind: regulation
+    citation: 8VAC20-790-40(F)(1) and (3)
+    url: https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/
+  - kind: manual
+    citation: Proposed VDOE Child Care Subsidy Program guidance, Verifications for Recipients of Medicaid and WIC, PDF pages 72 and 74
+    url: https://townhall.virginia.gov/L/GetFile.cfm?File=C%3A%5CTownHall%5Cdocroot%5CGuidanceDocs_Proposed%5C201%5CGDoc_DOE_8298_20250805.pdf#page=72
+  - kind: guidance
+    citation: HHS 2026 poverty guidelines for the 48 contiguous states and the District of Columbia
+    url: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines
+  readings:
+    statute: Medicaid or WIC satisfies the state income test. The regulation also sets a maximum of 85% of state median income.
+    other: The proposed manual applies 250% of the federal poverty guideline at intake except for families
+      with a child age five or younger before kindergarten. It applies 85% of state median income to those
+      families and at redetermination.
+  example: In October 2026 a parent and a six-year-old receiving Medicaid have $82,952.248 in annual income.
+    This equals $143,516 x 68% x 85%, so they pass under the statute and regulation. They exceed the proposed
+    $21,640 x 250% = $54,100 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/va/dss/ccsp/eligibility/va_ccsp_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11572
+  state: ruled
+  note: The statute grants categorical income eligibility. The proposed manual cannot add a separate state
+    income test. Both readings retain the 85% ceiling. The example uses the model's October HHS table.
 - id: us-va:claim-of-right-credit-gap-fill
   program: income-tax
   years:
