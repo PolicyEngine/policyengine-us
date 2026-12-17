@@ -326,7 +326,7 @@
 
 - name: Case 13, the reform keeps the family child care home credit refundable in 2026.
   period: 2026
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.states.ct.refundable_ctc.ct_refundable_ctc.ct_refundable_ctc
   input:
     gov.contrib.states.ct.refundable_ctc.in_effect: true
@@ -357,7 +357,7 @@
 
 - name: Case 14, the list is unchanged before 2026.
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   reforms: policyengine_us.reforms.states.ct.refundable_ctc.ct_refundable_ctc.ct_refundable_ctc
   input:
     gov.contrib.states.ct.refundable_ctc.in_effect: true
