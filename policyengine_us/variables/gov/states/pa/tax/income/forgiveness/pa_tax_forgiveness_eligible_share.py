@@ -32,7 +32,13 @@ class pa_tax_forgiveness_eligible_share(Variable):
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
         eligible = person("pa_tax_forgiveness_eligible", period)
-        own = person("pa_taxable_income_filed_separately", period)
+        # Each spouse's tax comes from income after that spouse's own 529
+        # deduction (PA-40 Schedule SP starts from tax after deductions).
+        own = max_(
+            0,
+            person("pa_taxable_income_attributed", period)
+            - person("pa_529_plan_deduction_allowed", period),
+        )
         total = tax_unit.sum(own)
         eligible_income = tax_unit.sum(own * eligible)
         # With no taxable income there is no tax; split evenly.

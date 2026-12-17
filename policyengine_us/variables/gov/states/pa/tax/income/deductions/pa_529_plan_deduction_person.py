@@ -9,9 +9,13 @@ class pa_529_plan_deduction_person(Variable):
     documentation = (
         "Each taxpayer's 529 plan contributions, up to the limit for each "
         "beneficiary. Spouses each have their own limit, even for the same "
-        "beneficiary. A dependent's contributions belong on the dependent's "
-        "own return. The limit to the taxpayer's own income comes after this "
-        "amount, in pa_tax_deductions."
+        "beneficiary. The model records one total and a beneficiary count for "
+        "each taxpayer, so it applies the limit to the total: a taxpayer who "
+        "gives more than the limit to one beneficiary and less to another can "
+        "deduct more than the law allows. A tax-unit amount entered directly, "
+        "beyond what members' own entries add up to, is credited to the head. "
+        "A dependent's contributions belong on the dependent's own return. The "
+        "limit to the taxpayer's own income is in pa_529_plan_deduction_allowed."
     )
     definition_period = YEAR
     reference = (
@@ -25,7 +29,18 @@ class pa_529_plan_deduction_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
-        contributions = person("investment_in_529_plan_indv", period)
-        beneficiaries = person("count_529_contribution_beneficiaries", period)
         filer = person("is_tax_unit_head_or_spouse", period)
+        is_head = person("is_tax_unit_head", period)
+        contributions = person("investment_in_529_plan_indv", period)
+        unit_total = person.tax_unit("investment_in_529_plan", period)
+        members_total = person.tax_unit.project(person.tax_unit.sum(contributions))
+        unattributed = max_(0, unit_total - members_total)
+        beneficiaries = person("count_529_contribution_beneficiaries", period)
+        # Beneficiaries entered for a member who contributes nothing describe
+        # someone else's contributions; the head takes them, with any amount
+        # entered only for the tax unit.
+        spare = beneficiaries * (~filer & (contributions <= 0))
+        spare_total = person.tax_unit.project(person.tax_unit.sum(spare))
+        beneficiaries = beneficiaries + spare_total * is_head
+        contributions = contributions + unattributed * is_head
         return min_(contributions, p.cap * beneficiaries) * filer
