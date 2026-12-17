@@ -6,21 +6,39 @@ def magi_household_income(tax_unit, period, parameters, family=None):
     person = tax_unit.members
     filer = person("is_aca_filer", period)
     total = tax_unit("adjusted_gross_income", period)
-    for name in parameters(period).gov.hhs.medicaid.income.modification:
-        variable = tax_unit.entity.get_variable(name, check_existence=True)
-        if variable.entity.is_person:
-            total = total + tax_unit.sum(filer * person(name, period))
-        else:
-            total = total + tax_unit(name, period)
+    # Computed AGI uses the IRS dependency flags. A partial set can put
+    # a child on the return or omit an inferred filer. A supplied AGI
+    # already represents the filers' return.
+    on_return = ~person("is_tax_unit_dependent", period)
+    if has_input_for_period(tax_unit.simulation, "adjusted_gross_income", period):
+        on_return = filer
+    extra = on_return & ~filer
+    if extra.any():
+        total = total - tax_unit.sum(
+            extra * person("adjusted_gross_income_person", period)
+        )
+
     dependents = ~filer
     if family is not None:
         dependents &= family
+    included = filer
     if dependents.any():
-        required = dependents & person("medicaid_person_is_required_to_file", period)
-        if required.any():
-            total = total + tax_unit.sum(
-                required * person("medicaid_magi_person", period)
-            )
+        included = filer | (
+            dependents & person("medicaid_person_is_required_to_file", period)
+        )
+    # Inferred filers missing from AGI count even below the filing threshold.
+    own_return = included & ~(filer & on_return)
+    if own_return.any():
+        total = total + tax_unit.sum(
+            own_return * person("medicaid_adjusted_gross_income_person", period)
+        )
+    # Add each person's own adjustments and each return-level amount once.
+    for name in parameters(period).gov.hhs.medicaid.income.modification:
+        variable = tax_unit.entity.get_variable(name, check_existence=True)
+        if variable.entity.is_person:
+            total = total + tax_unit.sum(included * person(name, period))
+        else:
+            total = total + tax_unit(name, period)
     return max_(0, total)
 
 
@@ -30,8 +48,10 @@ class medicaid_magi(Variable):
     label = "Medicaid/CHIP/ACA-related Modified AGI"
     unit = USD
     documentation = (
-        "The head's and spouse's modified AGI plus the modified AGI of each "
-        "other tax unit member required to file. The total is floored at zero. "
+        "The filers' modified AGI, including inferred filers, plus the modified "
+        "AGI of each other tax unit member required to file. Each person's "
+        "income counts once even with incomplete tax unit roles. The total "
+        "is floored at zero. "
         "Medicaid determines each applicant's household separately in "
         "medicaid_household_income under 42 CFR 435.603(d)."
     )

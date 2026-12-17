@@ -10,6 +10,16 @@ import pytest
 
 from policyengine_us import Simulation
 
+# Single dependents under 65 who are not blind. Each row gives the regular
+# standard deduction, dependent minimum and addition to earned income.
+# Pub. 501, Table 2, and Rev. Proc. 2025-32, section 4.14.
+# https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=4
+# https://www.irs.gov/pub/irs-drop/rp-25-32.pdf#page=18
+FILING_THRESHOLDS = {
+    2025: (15_750, 1_350, 450),
+    2026: (16_100, 1_350, 450),
+}
+
 
 def _population(year):
     rng = np.random.default_rng(20261011)
@@ -87,7 +97,7 @@ def _taxable_benefits(other_income, benefits):
     return np.minimum(first + second, 0.85 * benefits)
 
 
-@pytest.mark.parametrize("year", [2025, 2026])
+@pytest.mark.parametrize("year", FILING_THRESHOLDS)
 def test_dependent_magi_counts_only_when_required_to_file(year):
     situation = _population(year)
 
@@ -113,22 +123,11 @@ def test_dependent_magi_counts_only_when_required_to_file(year):
     def calculate(name):
         return np.asarray(sim.calculate(name, year))
 
-    # Pub. 501 Table 2. Dependents here are single, under 65 and sighted.
-    standard = sim.tax_benefit_system.parameters(
-        f"{year}-01-01"
-    ).gov.irs.deductions.standard
+    standard, minimum, addition = FILING_THRESHOLDS[year]
     taxable = _taxable_benefits(wages + interest + exempt, benefits)
     unearned = interest + taxable
-    limit = np.clip(
-        wages + standard.dependent.additional_earned_income,
-        standard.dependent.amount,
-        standard.amount["SINGLE"],
-    )
-    required = (
-        (unearned > standard.dependent.amount)
-        | (wages > standard.amount["SINGLE"])
-        | (wages + unearned > limit)
-    )
+    limit = np.clip(wages + addition, minimum, standard)
+    required = (unearned > minimum) | (wages > standard) | (wages + unearned > limit)
 
     # These returns have no deductions or foreign income. Adding back the
     # untaxed portion of benefits puts the entire benefit in modified AGI.
@@ -198,3 +197,29 @@ def test_dependent_magi_counts_only_when_required_to_file(year):
     assert (tax_route & has_dependent).any() and no_required.any()
     assert (~has_dependent).any() and (aca < expected).any()
     assert ((line_2b > 0) & claims_dependents).any()
+
+
+@pytest.mark.parametrize("year", FILING_THRESHOLDS)
+def test_dependent_mixed_income_filing_boundary(year):
+    # Only the gross income test can require filing here. Equality at
+    # 4,000 + 450 leaves the child out. One more dollar brings in all 4,451.
+    people, units, households = {}, {}, {}
+    for interest in (450, 451):
+        parent, child = f"parent_{interest}", f"child_{interest}"
+        people[parent] = {"age": {year: 40}, "employment_income": {year: 40_000}}
+        people[child] = {
+            "age": {year: 17},
+            "employment_income": {year: 4_000},
+            "taxable_interest_income": {year: interest},
+        }
+        units[parent] = {"members": [parent, child]}
+        households[parent] = {"members": [parent, child], "state_code": {year: "TX"}}
+    sim = Simulation(
+        situation={"people": people, "tax_units": units, "households": households}
+    )
+    np.testing.assert_array_equal(
+        sim.calculate("medicaid_person_is_required_to_file", year),
+        [True, False, True, True],
+    )
+    for name in ("medicaid_magi", "aca_magi"):
+        np.testing.assert_array_equal(sim.calculate(name, year), [40_000, 44_451])

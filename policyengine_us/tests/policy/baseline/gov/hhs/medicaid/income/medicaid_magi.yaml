@@ -3,6 +3,167 @@
 # earned income plus $450, bounded between $1,350 and $15,750.
 # https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=10
 
+- name: A sibling's explicit dependency flag does not change whether the teen's wages count.
+  # Only the youngest children have explicit dependency flags. Neither
+  # teen is a filer on the parent's return. Only the first must file.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 40_000
+      teen1:
+        age: 17
+        employment_income: 16_000
+      child1:
+        age: 12
+        is_tax_unit_dependent: true
+      parent2:
+        age: 40
+        employment_income: 40_000
+      teen2:
+        age: 17
+        employment_income: 15_000
+      child2:
+        age: 12
+        is_tax_unit_dependent: true
+    tax_units:
+      above:
+        members: [parent1, teen1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+      below:
+        members: [parent2, teen2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      above:
+        members: [parent1, teen1, child1]
+        state_code: TX
+      below:
+        members: [parent2, teen2, child2]
+        state_code: TX
+  output:
+    medicaid_magi: [56_000, 40_000]
+    aca_magi: [56_000, 40_000]
+
+- name: A single minor filer counts both the taxable and untaxed parts of survivor benefits.
+  # Provisional income of 15,000 + 30,000 / 2 makes 2,500 taxable.
+  # Include 2,500 + 27,500 + 15,000 even without an inferred IRS head.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        social_security_survivors: 30_000
+        tax_exempt_interest_income: 15_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [minor]
+        state_code: TX
+  output:
+    medicaid_magi: 45_000
+    aca_magi: 45_000
+
+- name: Taxable dependent care benefits make enough survivor benefits taxable to require filing.
+  # (13,000 + 1,000 + 24,000 / 2 - 25,000) / 2 = 500 taxable.
+  # Gross income of 14,500 exceeds 14,000 + 450.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      teen:
+        age: 17
+        employment_income: 13_000
+        taxable_dependent_care_benefits: 1_000
+        social_security_survivors: 24_000
+    tax_units:
+      tax_unit:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: TX
+  output:
+    medicaid_magi: 78_000
+    aca_magi: 78_000
+    medicaid_irs_gross_income: [40_000, 14_500]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_adjusted_gross_income_person: [40_000, 14_500]
+    medicaid_magi_person: [40_000, 38_000]
+    dependent_tax_exempt_social_security: [0, 23_500]
+
+- name: A dependent student must file for interest but excludes live-in Medicaid waiver pay.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 40_000
+      student:
+        age: 22
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 10_000
+        qualified_medicaid_waiver_payments: 10_000
+        taxable_interest_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    medicaid_magi: 42_000
+    aca_magi: 42_000
+    medicaid_irs_gross_income: [40_000, 2_000]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_adjusted_gross_income_person: [40_000, 2_000]
+
+- name: Without dependency flags, only wages left after the waiver exclusion can trigger filing.
+  # The first two households repeat the sibling cases with no explicit
+  # roles. In the third, 20,000 of excluded wages leaves only half of
+  # 20,000 in survivor benefits for the provisional income test.
+  keywords: [dependent_magi]
+  period: 2025
+  input:
+    people:
+      parent1: {age: 40, employment_income: 40_000}
+      teen1: {age: 17, employment_income: 16_000}
+      child1: {age: 12}
+      parent2: {age: 40, employment_income: 40_000}
+      teen2: {age: 17, employment_income: 15_000}
+      child2: {age: 12}
+      parent3: {age: 40, employment_income: 40_000}
+      teen3:
+        age: 17
+        employment_income: 20_000
+        qualified_medicaid_waiver_payments: 20_000
+        social_security_survivors: 20_000
+    tax_units:
+      above: {members: [parent1, teen1, child1], filing_status: HEAD_OF_HOUSEHOLD}
+      below: {members: [parent2, teen2, child2], filing_status: HEAD_OF_HOUSEHOLD}
+      excluded: {members: [parent3, teen3], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      above: {members: [parent1, teen1, child1], state_code: TX}
+      below: {members: [parent2, teen2, child2], state_code: TX}
+      excluded: {members: [parent3, teen3], state_code: TX}
+  output:
+    medicaid_magi: [56_000, 40_000, 40_000]
+    aca_magi: [56_000, 40_000, 40_000]
+    medicaid_person_is_required_to_file: [true, true, false, true, false, false, true, false]
+    medicaid_irs_gross_income: [40_000, 16_000, 0, 40_000, 15_000, 0, 40_000, 0]
+    dependent_tax_exempt_social_security: [0, 0, 0, 0, 0, 0, 0, 20_000]
+
 - name: A child's survivor benefits below the filing threshold stay out of household income.
   # Half the child's benefits, 6,000, is below 25,000. Gross income is
   # zero, so household MAGI is just the parent's 40,000.

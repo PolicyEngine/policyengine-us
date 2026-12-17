@@ -32,9 +32,10 @@ eligibility and a civilian qualifying survivor in both test years.
    dependents retirement income never lowers the filer's state income tax.
    Michigan is an intended exception: a dependent's pension can lower the
    household's Family Independence Program grant, which counts in household
-   resources, and so raise the claimant's refundable credit. Outside
-   STATES_COUNTING_DEPENDENT_INCOME it changes neither the state AGI nor the
-   state taxable income. (State income tax itself may still rise: credits
+   resources, and so raise the claimant's refundable credit. In Oregon a
+   lower premium tax credit can increase the federal tax subtraction.
+   Apart from that subtraction and STATES_COUNTING_DEPENDENT_INCOME,
+   state AGI and taxable income stay fixed. (State income tax itself may still rise: credits
    keyed to household income, such as Oklahoma's sales tax relief credit,
    count every household member's income.) Michigan's pension benefits,
    subtractions and tax before refundable credits must remain unchanged.
@@ -379,7 +380,11 @@ STATES_COUNTING_DEPENDENT_INCOME = {"AL", "AR", "IA", "MS", "NJ"}
 # (MI-1040CR line 27). A dependent's pension can lower that grant, lower
 # household resources and raise the claimant's refundable credits, while the
 # claimant's pension subtractions and tax base stay fixed.
-STATES_WITH_INTENDED_RETIREMENT_TAX_DECREASES = {"MI"}
+# Oregon subtracts federal liability after the premium tax credit. A required
+# dependent's MAGI can lower that credit, increase the subtraction and reduce
+# Oregon AGI, taxable income and tax. OR-17, Part A, lines 8–12.
+# https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=72
+STATES_WITH_INTENDED_RETIREMENT_TAX_DECREASES = {"MI", "OR"}
 YEARS = [2025, 2026]
 
 
@@ -417,11 +422,32 @@ def test_dependents_retirement_income_never_reduces_state_income_tax(year):
     intended_exception = np.isin(
         states, list(STATES_WITH_INTENDED_RETIREMENT_TAX_DECREASES)
     )
+    # Allow only the Oregon change explained by the credit and subtraction.
+    oregon = states == "OR"
+
+    def oregon_change(name):
+        return (
+            with_income.calculate(name, year)[oregon]
+            - without_income.calculate(name, year)[oregon]
+        )
+
+    subtraction = oregon_change("or_federal_tax_liability_subtraction")
+    intended_exception[oregon] &= (subtraction > TOLERANCE) & (
+        oregon_change("assigned_aca_ptc") < -TOLERANCE
+    )
     unexpectedly_lowered = lowered & ~intended_exception
     assert not unexpectedly_lowered.any(), sorted(set(states[unexpectedly_lowered]))
 
     counts_dependents = np.isin(states, list(STATES_COUNTING_DEPENDENT_INCOME))
-    changed &= ~counts_dependents
+    for variable in ("state_agi", "state_taxable_income"):
+        np.testing.assert_allclose(
+            oregon_change(variable),
+            -subtraction,
+            rtol=0,
+            atol=TOLERANCE,
+            err_msg=f"Oregon {variable} changed beyond the federal tax subtraction",
+        )
+    changed &= ~(counts_dependents | oregon)
     assert not changed.any(), sorted(set(states[changed]))
 
     # Michigan's intended exception concerns refundable credits only; a

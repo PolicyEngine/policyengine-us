@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_tax_exempt_social_security import (
+    dependent_magi_adjustments,
+)
 
 
 class medicaid_adjusted_gross_income_person(Variable):
@@ -11,8 +14,9 @@ class medicaid_adjusted_gross_income_person(Variable):
         "deductions, plus any taxable basic income. The head's and spouse's "
         "amounts sum to the return's AGI. A dependent uses their own AGI, "
         "including taxable Social Security and basic income and allowing "
-        "their own losses and deductions, plus taxable dependent care "
-        "benefits. A loss can offset another household member's income."
+        "their own losses and deductions. Taxable care benefits enter income "
+        "and qualified Medicaid waiver pay stays out before figuring taxable "
+        "Social Security. A loss can offset another household member's income."
     )
     definition_period = YEAR
     reference = (
@@ -28,7 +32,11 @@ class medicaid_adjusted_gross_income_person(Variable):
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
             agi += person("basic_income_person", period)
 
-        dependent_agi = person("dependent_adjusted_gross_income", period) + person(
-            "taxable_dependent_care_benefits", period
+        adjustment, taxable = dependent_magi_adjustments(person, period, parameters)
+        # Replace the taxable share already in the dependent's AGI.
+        dependent_agi = (
+            person("dependent_adjusted_gross_income", period)
+            + adjustment
+            + (taxable - person("dependent_taxable_social_security", period))
         )
         return where(person("is_tax_unit_dependent", period), dependent_agi, agi)

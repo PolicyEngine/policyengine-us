@@ -11,7 +11,7 @@
         medicaid_irs_gross_income: 40_000
       person3:
         is_tax_unit_dependent: true
-        medicaid_irs_gross_income: 5_000
+        employment_income: 5_000
         educator_expense: 400
     tax_units:
       tax_unit:
@@ -38,7 +38,7 @@
         educator_expense: 200
       person3:
         is_tax_unit_dependent: true
-        medicaid_irs_gross_income: 5_000
+        employment_income: 5_000
         educator_expense: 400
     tax_units:
       tax_unit:

@@ -53,8 +53,8 @@ class dependent_gross_income(Variable):
         "https://www.law.cornell.edu/cfr/text/26/1.61-6",
         # IRS Pub. 501 (2022): gross income "includes gains, but not losses",
         # and Social Security counts only when taxable.
+        # PDF pages 2, 19
         "https://www.irs.gov/pub/irs-prior/p501--2022.pdf#page=2",
-        "https://www.irs.gov/pub/irs-prior/p501--2022.pdf#page=19",
     )
 
     def formula(person, period, parameters):
