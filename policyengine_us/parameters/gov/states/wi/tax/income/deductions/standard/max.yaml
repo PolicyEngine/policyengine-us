@@ -58,6 +58,8 @@ JOINT:
       base_year: 2015
 SURVIVING_SPOUSE:
   # Wis. Stat. 71.01(5m) includes qualifying surviving spouses in head of household.
+  # Keep these values and the indexing base equal to HEAD_OF_HOUSEHOLD. The formula
+  # reads the head-of-household phase-out and crossover for both statuses.
   values:
     2021-01-01: 14_470
     2022-01-01: 15_230
