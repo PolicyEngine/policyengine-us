@@ -5081,6 +5081,9 @@ candidates:
   - kind: regulation
     citation: HAR 17-680-26, net income eligibility standard
     url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=22
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: 7 CFR 273.2(j)(2), categorical eligibility
     url: https://www.ecfr.gov/current/title-7/section-273.2
@@ -8525,6 +8528,9 @@ candidates:
   - kind: regulation
     citation: "921 KAR 3:020, Section 4 and Section 7(4) (effective October 25, 2023) #page 4,6"
     url: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=4
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: 7 CFR 273.2(j)(2), categorical eligibility
     url: https://www.ecfr.gov/current/title-7/section-273.2
@@ -13898,14 +13904,23 @@ candidates:
       income standards) #page 7,63,133"
     url: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=7
   - kind: regulation
-    citation: Nebraska 475 NAC 2-004.10, Expanded Resource Program eligible households (09-17-2024)
-    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%202%20%2809-17-2024%29.pdf#page=21
+    citation: Nebraska 475 NAC 2-004.10, Expanded Resource Program eligible households (07-28-2026)
+    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%202%20%2807-28-2026%29.pdf#page=23
+  - kind: regulation
+    citation: Nebraska 475 NAC 3-003.02, Income Eligibility Standards (07-28-2026)
+    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=57
   - kind: statute
     citation: Neb. Rev. Stat. 68-1017.02(3)(b)(ii)
     url: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1017.02
   - kind: statute
     citation: "Nebraska LB108 (2021), passed over the Governor's veto May 26, 2021, with an emergency clause #page 1-3"
     url: https://nebraskalegislature.gov/FloorDocs/107/PDF/Slip/LB108.pdf#page=1
+  - kind: agency-practice
+    citation: Nebraska DHHS, Supplemental Nutrition Assistance Program Report, December 31, 2022
+    url: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: 7 CFR 273.2(j)(2), categorical eligibility
     url: https://www.ecfr.gov/current/title-7/section-273.2
@@ -13915,14 +13930,15 @@ candidates:
   readings:
     net-test: '475 NAC 3-003.02, item 4 (effective 7/17/2013): "Households which are ERP eligible must meet both the
     ERP gross and net income standards listed at 475-000-202." From May 26, 2021, 68-1017.02(3)(b)(ii) requires the
-    TANF-funded program or
-    policy that establishes categorical eligibility to raise the gross limit "but shall not increase the net income
-    eligibility limit".'
+    TANF-funded program or policy that establishes categorical eligibility to raise the gross limit "but shall not
+    increase the net income eligibility limit". DHHS reported in December 2022: "ERP households are subject to the
+    gross and net income tests".'
     no-net-test: '475 NAC 2-004.10 (formerly 2-004.11) makes households ERP eligible through ERP information and
     referral services, with no income condition: "Eligibility for the Expanded Resource Program is automatic if the
-    household has signed the electronic or paper application" (09-17-2024 edition). Before LB108 the statute named no
-    net limit, and LB108 governs the TANF-funded program rather than the ERP definition. 7 CFR 273.9(a) frees
-    categorically eligible households from the net standard.'
+    household has signed the electronic or paper application" (07-28-2026 edition). Before LB108 the statute named no
+    net limit. LB108''s clause bars an increase in the net limit without creating a net test, and it governs the
+    TANF-funded program rather than the ERP definition. 7 CFR 273.9(a) frees categorically eligible households from
+    the net standard.'
   pe_us:
     follows: unknown
     code:
@@ -13932,10 +13948,16 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
   state: open
   note: PolicyEngine applies the net test to ERP households without an elderly or disabled member from May 26, 2021,
-    when LB108 put a net limit into the statute on the TANF-funded program, and none before then on the regulation
-    alone. That value holds under the 7 CFR 273.9(a) reading only if a statute governing the program that confers
-    categorical eligibility counts as a condition of that eligibility. It keeps the test for households with an elderly or disabled member at every date, as before
-    PolicyEngine/policyengine-us#11904. Whether a net test that a state applies to households already categorically
+    when LB108 first referred to the net income eligibility limit in the statute on the TANF-funded program, barring an
+    increase, and none before then on the regulation alone. That value holds under the 7 CFR 273.9(a) reading only if a
+    statute governing the program that confers categorical eligibility counts as a condition of that eligibility. It
+    keeps the test for households with an elderly or disabled member at every date, as before
+    PolicyEngine/policyengine-us#11904. The 2013 regulation has one rule for both household types, so the ruling also
+    decides that earlier split. The 2016 edition (Manual Letter 20-2016) also said "There is no minimum allotment for a
+    one or two person household that is eligible for ERP only"; the 07-28-2026 edition does not repeat it. That edition
+    gives the minimum over the net limit to one- and two-person "categorically eligible" households (3-003.02(3) and
+    (B)), which 2-004.08 defines by cash assistance and a few services, and lists ERP households separately under the
+    ERP income standards (3-003.02(4)). Whether a net test that a state applies to households already categorically
     eligible survives 7 CFR 273.9(a) is open for several states.
 - id: us-ne:ui-new-employer-rate-2022
   program: unemployment-insurance
@@ -16923,6 +16945,9 @@ candidates:
   - kind: rulemaking
     citation: "OKDHS WF 24-50, SNAP permanent rulemaking circulation (December 15, 2023), rule impact statement, FNS quality control findings, OAC 340:50-11-111 as revised, and 340:50-11-112 and 113 as revoked #page 8-9,71-73"
     url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2024-perms/24-50%20snap%20circulation.pdf#page=8
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: 7 CFR 273.2(j)(2), categorical eligibility
     url: https://www.ecfr.gov/current/title-7/section-273.2
@@ -26165,6 +26190,9 @@ candidates:
   - kind: manual
     citation: "Alabama DHR SNAP Points of Eligibility Manual (April 2022), sections 210 and 900 #page 43,45,92"
     url: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-I-Food-Assistance-SNAP-Points-of-Eligibility-Manual.pdf#page=43
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
   - kind: regulation
     citation: 7 CFR 273.2(j)(2), categorical eligibility
     url: https://www.ecfr.gov/current/title-7/section-273.2
