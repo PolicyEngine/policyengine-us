@@ -203,17 +203,6 @@ Limits, stated here and handled nowhere:
   calculation made without any are checked only on a calculation, made after
   them, of a period not already calculated on that branch; once that check
   has run, its own lookups are recorded like the switch-on checks';
-- a parameter changed in place, through ``Parameter.update`` on another
-  system's root and outside a reform, after a traced simulation on a
-  shared tree has read it. A traced simulation reads parameters through
-  its own copy of the root, and the update doesn't clear that copy's
-  cache. The traced system, and any simulation later built on it, then
-  keeps the values from before the update, for every parameter, the
-  switch included, while the hook's test of whether the switch is on at
-  any date reads the dated values as they now stand. So the formula can
-  read the switch as on where the hook found it off at every date and
-  checked nothing. Apply such a change as a reform, or build a new
-  system;
 - row order: on a multi-year dataset core sets each year's arrays by row
   position, so such a dataset keeps one row order in every year;
 - a household situation whose inputs are keyed to one year and scored in a
