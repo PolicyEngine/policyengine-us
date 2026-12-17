@@ -4639,7 +4639,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. TCOS units are categorically eligible with no net condition (3210), and the 3210 and 3610 closures of units of three or more over the net limit bind units already categorically eligible, so PolicyEngine applies no net test. Those units get the formula benefit, which can be zero."
 - id: us-ga:ui-duration-at-ten-percent
@@ -5362,7 +5362,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. HAR 17-663-166(a) confers categorical eligibility on TANF service households by gross income alone. Until February 1, 2025, 17-663-169(c)(2) had the department verify the net income of those households, a check on households already categorically eligible, and HAR 17-680-26(a) exempts them from the net standard. PolicyEngine applies no net test at any date, which removes the July 2022 to January 2025 test that no source supported."
 - id: us-hi:snap-child-support-deduction
@@ -8857,7 +8857,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 921 KAR 3:030 Section 6(6) confers ECE through the information sheet with no income condition of its own, and the TANF State Plan limits the sheet by gross income only. The Volume II net sentences (MS 3160, MS 3175, MS 5200 and MS 5800) are manual text on households the regulation has already made ECE, so PolicyEngine applies no net test at any date."
 - id: us-la:blind-deaf-disabled-additional-exemption
@@ -9171,7 +9171,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. B-640-SNAP and E-281-SNAP-PR deny BBCE households of three or more over the net limit and give one- and two-person households over it the minimum allotment; both bind households already BBCE. LAC 67:III.1987.E.6 denies larger households only when income exceeds the level at which benefits are issued, which the benefit formula already gives. PolicyEngine applies no net test from April 2020."
 - id: us-la:snap-child-support-exclusion
@@ -14242,7 +14242,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. From May 26, 2021, LB108 made Neb. Rev. Stat. 68-1017.02(3)(b)(ii) bar the TANF-funded program that establishes categorical eligibility from raising the net income limit. That statute sets the BBCE policy's own limits, so PolicyEngine applies the net test to both household types from that date. Before then the ERP definition set no income condition, and 3-003.02 item 4 bound households already ERP eligible, so PolicyEngine applies no net test to either household type. In that period households with an elderly or disabled member take the ERP gross limit, which item 4 sets for all ERP households; above it they are not ERP eligible and face the regular net test."
 - id: us-ne:ui-new-employer-rate-2022
@@ -15599,7 +15599,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 8.139.420.8(A)(2) NMAC confers BBCE by gross income and receipt of a TANF-funded service. 8.139.520.8(C) NMAC's net standard binds households already BBCE, so PolicyEngine applies no net test; the quality-control decisions that applied it are agency practice under that rule."
 - id: us-nm:salt-add-back-elected-sales-tax
@@ -17333,7 +17333,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Until 10-1-23 households were immediately classified as categorically eligible, and the net limits of OAC 340:50-11-113 and later 340:50-9-1(b) bound households already categorically eligible, so PolicyEngine applies no net test to either household type before October 2, 2023. From that date a household is categorically eligible only upon certification (OAC 340:50-11-111(c)), after it meets 340:50-9-1(b), so PolicyEngine applies the net test to both household types. Households with an elderly or disabled member take the 130% gross standard of 2-1-1 Oklahoma; above it they are not BBCE and face the regular net test. PolicyEngine has no certification state and applies the test as at certification."
 - id: us-ok:medicaid-abd-income-at-schedule-vi-standard
@@ -18624,7 +18624,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11908
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 1.15(E)(1)(b)(1) and (e)(1) make a household categorically eligible on gross income, and the net comparison in (b)(2) and (e)(2) tests households already categorically eligible. 1.15(A)(6) uses the net standards to determine the benefit amount, which the benefit formula gives: households of three or more get the formula benefit, which can be zero, and one- and two-person households get at least the minimum allotment (1.15(A)(6)(a)). PolicyEngine applies no net test."
 - id: us-ri:property-tax-relief-september-cpi
@@ -26632,7 +26632,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_net_income_test.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11904
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. Section 210 B confers BBCE at or below 130% of the poverty level with no net condition, so those households take no net test, whatever their composition. On the 200% route for households whose members are all elderly or disabled, net income at or below 100% of the poverty level is a condition of becoming BBCE, so those households above the 130% limit take the net test. The later section 210 denial of categorically eligible households over the net limit binds households already BBCE and yields."
 - id: us-or:medicaid-ltss-home-equity-dependent-relative
@@ -32244,7 +32244,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test from April 4, 2025, when Arkansas began BBCE."
 - id: us-id:snap-bbce-net-income-test
@@ -32274,7 +32274,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     prs:
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test until BBCE ends on July 1, 2026. Households with an elderly or disabled member take the 130% BBCE gross limit; above it they are not BBCE and face the regular net test (IDAPA 16.03.04.532 and .549)."
 - id: us-in:snap-bbce-net-income-test
@@ -32303,7 +32303,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     prs:
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test from January 2018. Households with an elderly or disabled member take the 130% BBCE gross limit; above it they are not BBCE and face the regular net test."
 - id: us-ms:snap-bbce-net-income-test
@@ -32332,7 +32332,7 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test while Mississippi had BBCE."
 - id: us-nd:snap-bbce-net-income-test
@@ -32364,6 +32364,6 @@ candidates:
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
     prs:
-    - PR_PLACEHOLDER
+    - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. PolicyEngine applies no net test at any date."
