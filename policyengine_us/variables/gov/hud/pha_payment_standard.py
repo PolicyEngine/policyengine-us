@@ -8,7 +8,7 @@ class pha_payment_standard(Variable):
     unit = USD
     documentation = "Payment standard for HUD programs"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/24/982.503"
+    reference = "https://www.ecfr.gov/current/title-24/section-982.503"
 
     def formula(household, period, parameters):
         # Resolve the payment standard from most to least geographically

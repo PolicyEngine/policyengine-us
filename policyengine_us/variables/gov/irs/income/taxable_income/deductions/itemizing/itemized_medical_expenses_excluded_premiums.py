@@ -8,7 +8,7 @@ class itemized_medical_expenses_excluded_premiums(Variable):
     unit = USD
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/162#l_3",
+        "https://uscode.house.gov/us/usc/t26/s162/#l-3",
         "https://www.irs.gov/instructions/i1040sca",
     ]
     documentation = (

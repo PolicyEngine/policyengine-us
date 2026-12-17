@@ -1,0 +1,119 @@
+# MCL 421.46 and 421.27: $5,328 * 1.5 = $7,992 qualifies.
+# Floor($5,328 * 0.041) = $218. Duration floor to half week of
+# 0.43 * $7,992 / $218 = 15.76 is 15.5; MBA = 15.5 * $218 = $3,379.
+# One claimed week is paid in full; no unpaid waiting week.
+# UIA Eligibility Requirements: https://www.michigan.gov/leo/bureaus-agencies/uia/tools/publications/eligibility-requirements
+- name: Minimum wage eligibility and first payable week
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        mi_ui_high_quarter_wages: 5328
+        mi_ui_base_period_wages: 7992
+        mi_ui_quarters_with_wages: 2
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_monetarily_eligible: true
+        mi_ui_weekly_benefit_amount: 218
+        mi_ui_max_weeks: 15.5
+        mi_ui_maximum_benefit_amount: 3379
+        mi_ui_weekly_payable: 218
+        mi_ui: 218
+
+# $20,000 >= 1.5 * $10,000. With one dependent, WBA =
+# floor($10,000 * 0.041 + $19.33) = $429. Duration =
+# floor(2 * 0.43 * $20,000 / $429) / 2 = 20 weeks.
+# MBA = 20 * $429 = $8,580. Partial benefit =
+# min($429 - 0.50 * $450, 1.5 * $429 - $450) = $193.50.
+# 25 claimed weeks are limited to 20: $193.50 * 20 = $3,870.
+- name: Single parent receiving partial benefits
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 40
+        is_tax_unit_head: true
+        mi_ui_high_quarter_wages: 10000
+        mi_ui_base_period_wages: 20000
+        mi_ui_quarters_with_wages: 2
+        mi_ui_gross_weekly_earnings: 450
+        weeks_unemployed: 25
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child]
+    households:
+      household:
+        members: [claimant, child]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_monetarily_eligible: true
+        mi_ui_dependent_allowance: 19.33
+        mi_ui_weekly_benefit_amount: 429
+        mi_ui_max_weeks: 20
+        mi_ui_maximum_benefit_amount: 8580
+        mi_ui_weekly_payable: 193.5
+        mi_ui: 3870
+      child:
+        mi_ui: 0
+
+# $60,000 >= 1.5 * $30,000. Uncapped WBA = $1,230, capped at $530.
+# 0.43 * $60,000 / $530 = 48.68 weeks, capped at 26.
+# MBA and total payable = 26 * $530 = $13,780.
+- name: Maximum weekly and total benefits
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 45
+        mi_ui_high_quarter_wages: 30000
+        mi_ui_base_period_wages: 60000
+        mi_ui_quarters_with_wages: 2
+        weeks_unemployed: 35
+    households:
+      household:
+        members: [claimant]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_monetarily_eligible: true
+        mi_ui_weekly_benefit_amount: 530
+        mi_ui_max_weeks: 26
+        mi_ui_maximum_benefit_amount: 13780
+        mi_ui_weekly_payable: 530
+        mi_ui: 13780
+
+# $5,327 is below the $5,328 high-quarter threshold; $7,992 is below
+# the alternate earnings qualifier of $26,677.60. No entitlement.
+- name: Below high quarter wage threshold
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        mi_ui_high_quarter_wages: 5327
+        mi_ui_base_period_wages: 7992
+        mi_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members: [claimant]
+        state_code: MI
+  output:
+    people:
+      claimant:
+        mi_ui_monetarily_eligible: false
+        mi_ui: 0

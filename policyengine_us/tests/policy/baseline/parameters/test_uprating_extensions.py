@@ -622,8 +622,10 @@ CBO_2026_02_CBB = {
 
 # The latest actuals that each projection grows from.
 SSA_2026Q3_CPI_W = 328.746  # BLS CWUR0000SA0, July-September 2026 mean
-JUNE_2026_CPI_W = 327.075  # BLS CWUR0000SA0
 JUNE_2026_CPI_U = 333.952  # BLS CUUR0000SA0
+# November 2026 unadjusted BLS observations for the CPI-W projection ratio.
+NOVEMBER_2026_CPI_W = 328.896  # https://data.bls.gov/timeseries/CWUR0000SA0
+NOVEMBER_2026_CPI_U = 336.040  # https://data.bls.gov/timeseries/CUUR0000SA0
 NAWI_2025 = 72_800.33  # SSA AWI series
 HHS_2026 = 328.4  # CBO January 2025 calendar-2026 CPI-U (328.446)
 CALENDAR_2025_CPI_U = 321.943  # BLS CUUR0000SA0 annual average (11 months)
@@ -656,17 +658,17 @@ def _cbo_2026_02_projection_cases():
         cases.append(
             ("gov.hhs.fpg_uprating", f"{year}-01-01", CALENDAR_2025_CPI_U * growth, 3)
         )
-    # CPI-W: each CBO CPI-U quarter at the June 2026 CPI-W / CPI-U ratio, at
+    # CPI-W: each CBO CPI-U quarter at the November 2026 CPI-W / CPI-U ratio, at
     # the quarter's middle month.
     for quarter, cpi_u in quarterly.items():
-        if quarter < "2026Q3":
+        if quarter < "2027Q1":
             continue
         year, month = int(quarter[:4]), 3 * int(quarter[-1]) - 1
         cases.append(
             (
                 "gov.bls.cpi.cpi_w",
                 f"{year}-{month:02d}-01",
-                cpi_u * JUNE_2026_CPI_W / JUNE_2026_CPI_U,
+                cpi_u * NOVEMBER_2026_CPI_W / NOVEMBER_2026_CPI_U,
                 3,
             )
         )
@@ -707,10 +709,18 @@ def test_upraters_encode_cbo_february_2026_projections(path, date, expected, dec
     A monthly BLS refresh writes observed values over projection instants (see
     get_average_for_12_months_ending_august). When it does, start the CPI-W
     cases after the last observed quarter and the CPI-U and chained CPI-U cases
-    after the last observed February, and update JUNE_2026_CPI_W and
-    JUNE_2026_CPI_U if the projections are re-anchored.
+    after the last observed February, and update NOVEMBER_2026_CPI_W and
+    NOVEMBER_2026_CPI_U if the projections are re-anchored.
     """
     assert PARAMETERS.get_child(path)(date) == round(expected, decimals)
+
+
+@pytest.mark.parametrize(
+    "date, expected", [("2026-08-01", 328.481), ("2026-11-01", NOVEMBER_2026_CPI_W)]
+)
+def test_cpi_w_actuals_replace_2026_quarterly_projections(date, expected):
+    """The built series keeps the BLS CWUR0000SA0 observations after extension."""
+    assert PARAMETERS.gov.bls.cpi.cpi_w(date) == expected
 
 
 def test_projected_payroll_caps_follow_430b_through_2036():
@@ -772,6 +782,7 @@ def test_irs_uprating_grows_at_cbo_tax_year_chained_cpi_u_rates():
         ("gov.bls.cpi.cpi_u", 2036, "-02-01"),
         ("gov.bls.cpi.c_cpi_u", 2036, "-02-01"),
         ("gov.bls.cpi.cpi_w", 2036, "-02-01"),
+        ("gov.bls.cpi.cpi_u_less_food_and_energy", 2036, "-02-01"),
     ],
 )
 def test_upraters_extrapolate_only_after_cbo_projections(
@@ -799,6 +810,7 @@ EXTENDED_SERIES = [
     "gov.bls.cpi.cpi_u",
     "gov.bls.cpi.c_cpi_u",
     "gov.bls.cpi.cpi_w",
+    "gov.bls.cpi.cpi_u_less_food_and_energy",
 ]
 
 
