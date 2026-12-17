@@ -1,0 +1,91 @@
+- name: Case 1, 2026 owner of no licensed family child care home.
+  period: 2026
+  input:
+    state_code: CT
+    ct_licensed_family_child_care_homes: 0
+  output:
+    ct_family_child_care_home_credit: 0
+
+- name: Case 2, 2026 owner of one licensed family child care home.
+  period: 2026
+  input:
+    state_code: CT
+    ct_licensed_family_child_care_homes: 1
+  output:
+    ct_family_child_care_home_credit: 500
+    # 1 home * $500 = $500
+
+- name: Case 3, 2026 owner of two licensed family child care homes.
+  period: 2026
+  input:
+    state_code: CT
+    ct_licensed_family_child_care_homes: 2
+  output:
+    ct_family_child_care_home_credit: 1_000
+    # 2 homes * $500 = $1,000
+
+- name: Case 4, 2026 credit exceeds the tax and the excess is refunded.
+  period: 2026
+  input:
+    state_code: CT
+    ct_licensed_family_child_care_homes: 1
+    ct_eitc: 0
+    ct_income_tax_before_refundable_credits: 200
+  output:
+    ct_family_child_care_home_credit: 500
+    ct_refundable_credits: 500
+    # $0 CT EITC + $500 credit = $500
+    ct_income_tax: -300
+    # $200 tax - $500 refundable credits = -$300 (refund of $300)
+
+- name: Case 5, 2026 filer with no income gets the whole credit refunded.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+        ct_licensed_family_child_care_homes: 1
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    ct_income_tax_before_refundable_credits: 0
+    ct_refundable_credits: 500
+    ct_income_tax: -500
+    # $0 tax - $500 credit = -$500
+
+- name: Case 6, 2025 owner of a home gets no credit before taxable year 2026.
+  period: 2025
+  input:
+    state_code: CT
+    ct_licensed_family_child_care_homes: 1
+    ct_eitc: 0
+    ct_income_tax_before_refundable_credits: 200
+  output:
+    ct_family_child_care_home_credit: 0
+    ct_refundable_credits: 0
+    ct_income_tax: 200
+
+- name: Case 7, 2025 refundable credits exclude the family child care home credit.
+  period: 2025
+  input:
+    state_code: CT
+    ct_family_child_care_home_credit: 500
+    ct_eitc: 0
+  output:
+    ct_refundable_credits: 0
+    # The 2025 refundable credit list holds only the CT EITC.
+
+- name: One of two equal partners in a home claims half the credit in 2026
+  period: 2026
+  input:
+    state_code: CT
+    ct_licensed_family_child_care_homes: 0.5
+  output:
+    # Section 12-704j(a) allows $500 per home, shared by its owners.
+    ct_family_child_care_home_credit: 250

@@ -1,0 +1,16 @@
+description: Colorado subtracts these amounts from the income sources of the claimant and spouse under the Property Tax/Rent/Heat Rebate program.
+values:
+  2023-01-01:
+    # social_security and alimony_income count in full, so their taxable parts
+    # in irs_gross_income are removed to avoid counting them twice.
+    - taxable_social_security
+    - taxable_alimony_income
+    # Line 7 instructions: income tax refunds are not reported.
+    - salt_refund_income
+metadata:
+  unit: list
+  period: year
+  label: Colorado PTC rebate income subtractions
+  reference:
+    - title: "2025 Colorado Property Tax/Rent/Heat Rebate Filing Guide, Lines 2-7 #page 9-10"
+      href: https://tax.colorado.gov/sites/default/files/documents/Book104PTC_2025.pdf#page=9

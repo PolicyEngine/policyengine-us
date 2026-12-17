@@ -1,0 +1,10 @@
+description: Mississippi pays this amount per intake, up to the benefit matrix amount, to a household whose energy cost is included in the rent when the lease or landlord verification form states no energy amount, under the Low Income Home Energy Assistance Program.
+values:
+  2026-01-01: 100
+metadata:
+  unit: currency-USD
+  period: year
+  label: Mississippi LIHEAP energy-included-in-rent payment per intake
+  reference:
+    - title: Mississippi LIHEAP Policy Manual, Rule 6.4 B
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000693c.pdf#page=24

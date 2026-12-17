@@ -96,3 +96,62 @@
     # Total = $3,563.21, rounded down to nearest dime = $3,563.20
     ss_pia: 3_563.20
 
+
+- name: Windfall Elimination Provision with 20 years of substantial earnings
+  period: 2023
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_pension: 24_000
+  output:
+    # 2023 bend points: $1,115 and $6,721
+    # Regular PIA: 90% of $1,115 = $1,003.50
+    #   + 32% of ($3,001 - $1,115) = 32% of $1,886 = $603.52
+    #   = $1,607.02
+    # 20 or fewer years: first factor 40%, so the reduction is
+    #   (90% - 40%) x $1,115 = $557.50
+    # Half of the $2,000 monthly pension = $1,000, which does not bind
+    # PIA = $1,607.02 - $557.50 = $1,049.52, rounded down to $1,049.50
+    ss_wep_reduction: 557.5
+    ss_pia: 1_049.50
+
+- name: Windfall Elimination Provision with 25 years of substantial earnings
+  period: 2023
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 25
+    noncovered_pension: 24_000
+  output:
+    # 25 years: first factor 65%, so the reduction is
+    #   (90% - 65%) x $1,115 = $278.75
+    # PIA = $1,607.02 - $278.75 = $1,328.27, rounded down to $1,328.20
+    ss_wep_reduction: 278.75
+    ss_pia: 1_328.20
+
+- name: Windfall Elimination Provision reduction capped at half the noncovered pension
+  period: 2023
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_pension: 6_000
+  output:
+    # Factor reduction (90% - 40%) x $1,115 = $557.50
+    # Half of the $500 monthly pension = $250, which binds
+    # PIA = $1,607.02 - $250 = $1,357.02, rounded down to $1,357.00
+    ss_wep_reduction: 250
+    ss_pia: 1_357.00
+
+- name: No Windfall Elimination Provision reduction in 2024 after repeal
+  period: 2024
+  input:
+    ss_aime: 3_001
+    years_of_substantial_earnings: 20
+    noncovered_pension: 24_000
+  output:
+    # The Social Security Fairness Act repealed the provision for months
+    # after December 2023.
+    # 90% of $1,174 = $1,056.60
+    #   + 32% of ($3,001 - $1,174) = 32% of $1,827 = $584.64
+    #   = $1,641.24, rounded down to $1,641.20
+    ss_wep_reduction: 0
+    ss_pia: 1_641.20

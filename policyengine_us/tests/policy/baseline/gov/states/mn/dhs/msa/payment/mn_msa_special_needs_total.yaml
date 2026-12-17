@@ -63,8 +63,8 @@
         members: [person1]
         state_code: MN
   output:
-    # Representative payee $57 + guardian $100 + housing $497.
-    mn_msa_special_needs_total: 654
+    # Representative payee $57 + guardian $100 + housing ($967 / 2) = $640.50.
+    mn_msa_special_needs_total: 640.50
 
 - name: Case 3, no special needs returns zero.
   period: 2026-01
@@ -180,5 +180,5 @@
         members: [person1]
         state_code: MN
   output:
-    # 0.5 × $994 SSI individual FBR = $497.
-    mn_msa_special_needs_total: 497
+    # $967 (July 2025 individual SSI rate) / 2 = $483.50.
+    mn_msa_special_needs_total: 483.50
