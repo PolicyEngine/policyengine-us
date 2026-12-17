@@ -19,6 +19,8 @@ class ga_power_iqd(Variable):
         # carry over. Georgia Power limits the discount to the metered electric
         # service and fuel cost recovery parts of the bill, before sales tax.
         # The model has one electricity expense, so it caps the combined
-        # discount at the whole bill.
-        electricity_expense = household("ga_power_iqd_electricity_charge", period)
+        # discount at the whole bill. A bill that nets to a credit gets none.
+        electricity_expense = max_(
+            0, add(household, period, ["pre_subsidy_electricity_expense"])
+        )
         return min_(p.non_fuel + p.fuel, electricity_expense)
