@@ -4843,6 +4843,78 @@ candidates:
   note: The model follows the specific eligibility test and the state plan. The definition addresses potential
     eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
     ceiling fails" isolates the gross income test for a family that passes the net test.
+- id: us-ga:tanf-responsibility-budget-unborn-child
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does an unborn child in the TANF assistance unit also count toward the needs of an ineligible
+    parent or spouse when Georgia determines how much income to deem?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1626, Steps 5–7 (ineligible parent)
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1626/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1630, Steps 5–7 (ineligible spouse)
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1630/
+  - kind: guidance
+    citation: "Georgia DFCS TANF Manual Transmittal 72, pregnancy effective date and budget changes #page 1,6"
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1
+  - kind: guidance
+    citation: "Georgia DFCS TANF Manual Transmittal 79, spouse of a pregnant woman #page 1-2"
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=1
+  readings:
+    include: Step 5 specifically includes the unborn child of a pregnant person. Step 6 adds the parent
+      or spouse. Both count toward that adult's needs even when the unborn child is in the assistance unit.
+    exclude: The general exclusion of assistance unit members at the end of Step 5 also applies to unborn
+      children. Only an unborn child outside the unit would count toward the adult's needs.
+  example: In January 2026 a pregnant woman with no other children lives with her husband, who earns $700
+    per month. After the $250 work deduction, allowing $356 for him and the unborn child leaves $94 to
+    deem and a $235 grant. Allowing $235 for him alone leaves $215 to deem and a $141 grant.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/assistance_unit/ga_tanf_responsibility_budget_balance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12333
+  state: unreviewed
+  note: The model follows the specific inclusion. MT 72 added it to both budgets with the July 2023 pregnancy
+    changes. MT 79 extended Section 1630 to the spouse of a pregnant woman with no dependent children in
+    February 2025. The general exclusion would otherwise leave the rule with no effect for the couple in
+    ga_tanf_deemed_income.yaml Case 6.
+- id: us-ga:tanf-unborn-child-of-ssi-recipient
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: Does SSI receipt alone exclude the unborn child of a pregnant person who is not the head
+    of the Georgia TANF household?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1205, Ineligible Individuals and Individuals Receiving
+      Public Assistance Other than TANF
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1205/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1392, Hardship Waiver, Basic Considerations
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1392/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1740, AU Member Becomes SSI-Eligible, Step 3
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1740/
+  readings:
+    include: Sections 1205 and 1392 distinguish SSI recipients from ineligible individuals. The February
+      2025 exclusion of an unborn child applies when the pregnant person has a separate reason for ineligibility.
+    exclude: Section 1740 calls a member who starts receiving SSI ineligible. Extending that term to Section
+      1205 would also remove the unborn child when the recipient does not head the household.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/assistance_unit/ga_tanf_unborn_children_in_unit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12333
+  state: unreviewed
+  note: The model follows the membership categories in Section 1205. Section 1740 addresses removal of
+    the SSI recipient and does not address the unborn child. Case 5 in ga_tanf_unborn_children_in_unit.yaml
+    compares SSI alone with SSI and a separate citizenship exclusion.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:

@@ -17,7 +17,10 @@ from policyengine_core.parameters.operations.uprate_parameters import (
 from policyengine_core.variables.variable import QuantityType
 
 from policyengine_us.system import system
-from policyengine_us.tools.default_uprating import NO_DEFAULT_UPRATING_VARIABLES
+from policyengine_us.tools.default_uprating import (
+    DATA_YEAR_AMOUNTS,
+    NO_DEFAULT_UPRATING_VARIABLES,
+)
 from policyengine_us.tools.per_capita_uprating import per_capita_path
 from policyengine_us.parameters.uprating_extensions import (
     LONG_RUN_CBO_INCOME_BY_SOURCE_PARAMETERS,
@@ -351,7 +354,7 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 def test_float_dollar_inputs_have_long_run_upraters():
     """Every float USD input should have a resolvable non-flat 2100 uprater,
     except the stocks default_uprating.py deliberately holds at their dataset
-    value."""
+    value and the amounts stated for one data year."""
     missing = []
     unresolvable = []
     flat = []
@@ -363,7 +366,7 @@ def test_float_dollar_inputs_have_long_run_upraters():
             and variable.unit == "currency-USD"
         ):
             continue
-        if variable.name in NO_DEFAULT_UPRATING_VARIABLES:
+        if variable.name in NO_DEFAULT_UPRATING_VARIABLES | DATA_YEAR_AMOUNTS:
             continue
 
         if variable.uprating is None:
@@ -395,6 +398,15 @@ def test_held_balances_are_unuprated_stocks():
         variable = system.variables[name]
         assert variable.uprating is None, name
         assert variable.quantity_type == QuantityType.STOCK, name
+
+
+def test_data_year_amounts_are_unuprated_inputs():
+    """Each amount stated for one data year exists, is an input and declares
+    no uprater, so the exemption cannot go stale."""
+    for name in DATA_YEAR_AMOUNTS:
+        variable = system.variables[name]
+        assert variable.is_input_variable(), name
+        assert variable.uprating is None, name
 
 
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():
