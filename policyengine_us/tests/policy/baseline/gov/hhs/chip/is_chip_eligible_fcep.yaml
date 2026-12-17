@@ -625,3 +625,92 @@
     # 1.5 <= 2.05, Massachusetts's limit for pregnant people.
     is_medicaid_eligible: true
     is_chip_fcep_eligible_person: false
+
+# 1 Tex. Admin. Code 370.807(h) and Texas Works Handbook D-321 count the
+# expected children of every pregnant member in a CHIP perinatal applicant's
+# household. Texas's CHIP plan page CS15 counts another pregnant member as just
+# herself, and that count still applies to the other Texas CHIP tests, so each
+# of two pregnant members has a CHIP household of 3 and a perinatal household
+# of 4, the same as her Medicaid household. An undocumented pregnant mother,
+# listed first, earns $29 an hour for 2,080 hours and lives with her pregnant
+# 17-year-old citizen daughter. The 2025 guideline is $26,650 for 3 people and
+# $32,150 for 4. FCEP limit at 4: 32,150 x 2.07 / 12 = 5,545.875 -> $5,546 a
+# month ($66,552 a year). At 3 it would be 26,650 x 2.07 / 12 = 4,597.125 ->
+# $4,598 a month ($55,176 a year).
+- name: Case 23, an undocumented pregnant Texas mother beside a pregnant daughter is within the FCEP limit at a perinatal household of 4.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 38
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 60_320
+      person2:
+        age: 17
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    medicaid_household_size: [4, 4]
+    chip_household_size: [3, 3]
+    # Medicaid: 60,320 / 32,150 = 1.876, within the 2.03 pregnancy limit. The
+    # mother fails the Medicaid immigration test; the daughter gets Medicaid,
+    # so the unborn-child route does not apply to her.
+    is_medicaid_eligible: [false, true]
+    # Mother, perinatal household of 4: 60,320 / 32,150 = 1.876, within 2.07.
+    # At the CHIP household of 3 the level would be 60,320 / 26,650 = 2.263.
+    is_chip_fcep_eligible_person: [true, false]
+
+# Until November 20, 2016, 1 Tex. Admin. Code 370.807(h) included "an unborn
+# child" for a perinate applicant and named no other pregnant member, so the
+# perinatal household was the CHIP household under CS15. Texas Medicaid then
+# counted a pregnant member's expected children for a child under 19 in her
+# household and not for another adult (1 Tex. Admin. Code 366.1107(h)), so the
+# 17-year-old daughter has a Medicaid household of 4 and a CHIP household of 3.
+# Both are undocumented and neither has Medicaid. The mother, listed first,
+# earns $22 an hour for 2,080 hours. The 2016 guideline is $20,160 for 3 people
+# and $24,300 for 4. FCEP limit at 3: 20,160 x 2.07 / 12 = 3,477.6 -> $3,478 a
+# month ($41,736 a year). At 4 it would be 24,300 x 2.07 / 12 = 4,191.75 ->
+# $4,192 a month ($50,304 a year).
+- name: Case 24, in 2016 an undocumented pregnant Texas daughter beside a pregnant mother is over the FCEP limit at a CHIP household of 3.
+  period: 2016
+  input:
+    people:
+      person1:
+        age: 38
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: UNDOCUMENTED
+        is_medicaid_eligible: false
+        employment_income_before_lsr: 45_760
+      person2:
+        age: 17
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: UNDOCUMENTED
+        is_medicaid_eligible: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    medicaid_household_size: [3, 4]
+    chip_household_size: [3, 3]
+    # 45,760 / 20,160 = 2.270, above 2.07, for the mother and the daughter. At
+    # the daughter's Medicaid household of 4 the level would be 45,760 /
+    # 24,300 = 1.883, within 2.07.
+    is_chip_fcep_eligible_person: [false, false]

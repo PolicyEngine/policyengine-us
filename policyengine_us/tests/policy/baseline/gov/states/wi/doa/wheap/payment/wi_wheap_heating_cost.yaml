@@ -243,6 +243,11 @@
 # Period 2027 cases. FFY2026 proxy amounts carry into FFY2027 until Wisconsin
 # publishes a new proxy table. PY2027 WHEAP Manual 4.4.17 counts living rooms,
 # kitchens, dining rooms and bedrooms, up to nine rooms.
+# FFY2027 keeps the HE+ calculator's cap of 2 times the table amount. The PY27
+# manual, 2.3.1 item 3, repeats the PY26 wording (proxy at 75% of the average
+# cost, cap at two times the proxy), so the conflict is unchanged and
+# us-wi:liheap-proxy-cost-bounds applies its FFY2026 ruling to FFY2027. No
+# FFY2027 calculator was found.
 
 - name: Case 11, heat included in rent uses the reported room count, not bedrooms.
   period: 2027
@@ -386,3 +391,25 @@
   output:
     # Manual 4.4.17: one room. Propane: 751 + 51 x 1 = 802; cap 1,604 < 1,700.
     wi_wheap_heating_cost: 1_604
+
+- name: Case 17, the cap of twice the proxy carries into the program year starting October 1, 2026.
+  period: year:2026-10-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+    spm_units:
+      spm_unit:
+        members: [person1]
+        heating_type: PROPANE
+        heating_expense: 2_400
+        wi_wheap_dwelling_type: MOBILE_HOME
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+        bedrooms: 2
+  output:
+    # As in Case 3: mobile home, propane: 723 + 69 x 2 = 861; 2 x 861 = 1,722 < 2,400.
+    wi_wheap_heating_cost: 1_722

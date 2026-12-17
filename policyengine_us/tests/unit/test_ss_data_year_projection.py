@@ -1,0 +1,394 @@
+"""Data-year projection of reported retirement benefits: what YAML cannot test.
+
+The YAML cases in tests/policy/baseline/gov/ssa/ss check projected amounts
+against an independent calculation,
+tests/microsimulation/test_ss_stage1_contract.py checks the input contract,
+and tests/microsimulation/test_ss_data_year_projection_datasets.py checks
+the dataset routes. These tests check what none of those can:
+
+- Under current law, the forward claiming factor built from the full
+  retirement age and delayed-credit parameters equals the statutory factor
+  that converts the data-year amount. That equality makes the projection
+  return the reported amount in its data year for every cohort and claim
+  age, not just those the YAML cases cover. It reads two parameter files,
+  not the model.
+- The switch is off at every date, so no year projects by default.
+- A record's result does not depend on another person's inputs.
+- The benefit levers read their inputs in one order with either switch
+  setting, so a reform's ``requires_computation_after`` holds as on main.
+- In every scoring year the switch accepts, the projection and the COLA
+  lever read the same COLA schedule.
+"""
+
+from fractions import Fraction
+from pathlib import Path
+
+import numpy as np
+import pytest
+from policyengine_core.parameters import load_parameter_file
+
+from policyengine_us.tools.social_security.data_year_projection import (
+    data_year_claiming_factor,
+    parameter_claiming_factor,
+)
+
+PARAMETERS = Path(__file__).resolve().parents[2] / "parameters"
+SOCIAL_SECURITY = PARAMETERS / "gov" / "ssa" / "social_security"
+
+
+def test_parameter_claiming_factor_matches_the_statutory_factor():
+    fra = load_parameter_file(
+        str(SOCIAL_SECURITY / "full_retirement_age_by_birth_year.yaml"),
+        "full_retirement_age_by_birth_year",
+    )("2029-01-01")
+    credits = load_parameter_file(
+        str(
+            SOCIAL_SECURITY
+            / "retirement_age_adjustment"
+            / "delayed_retirement"
+            / "credit_rates.yaml"
+        ),
+        "credit_rates",
+    )("2029-01-01")
+    checked = 0
+    for cohort in range(1921, 1981):
+        for claim_months in range(744, 841):
+            expected = data_year_claiming_factor(cohort + 62, claim_months)
+            actual = parameter_claiming_factor(
+                fra.calc(cohort), credits.calc(cohort), claim_months
+            )
+            assert isinstance(actual, Fraction)
+            assert actual == expected, (cohort, claim_months)
+            checked += 1
+    assert checked == 60 * 97
+
+
+SWITCH_FILE = (
+    PARAMETERS
+    / "gov"
+    / "simulation"
+    / ("project_reported_social_security_retirement.yaml")
+)
+
+
+def test_the_projection_switch_is_off_at_every_date():
+    switch = load_parameter_file(str(SWITCH_FILE), "switch")
+    assert switch.values_list
+    assert not any(entry.value for entry in switch.values_list)
+
+
+def test_the_switch_is_not_read_where_no_date_can_hold_the_period():
+    """No parameter has a value on a day no date can hold, and main reads
+    none there, so the switch reads as off without a read."""
+    from types import SimpleNamespace
+
+    from policyengine_us.tools.social_security.stage1_gate import projection_on
+
+    def unreadable(period):
+        raise AssertionError(f"read the parameters for {period}")
+
+    assert not projection_on(unreadable, 10_000)
+    assert not projection_on(unreadable, 0)
+    switch = SimpleNamespace(project_reported_social_security_retirement=True)
+    tree = SimpleNamespace(gov=SimpleNamespace(simulation=switch))
+    assert projection_on(lambda period: tree, 9_999)
+    assert projection_on(lambda period: tree, "day:9999-12-31:2")
+
+
+def test_every_variable_that_reads_the_switch_is_watched():
+    """Outside the gate and the hook, only the variables in ``WATCHED`` and the
+    retirement PIA-ratio factor read the switch (through a gate function under
+    any name it is imported as, or by attribute, name or path), so the hook
+    checks the contract before every other formula that reads it. The factor
+    asks for a watched variable when the switch is on. In the gate, only its
+    two switch functions read it; in the hook, only the wrapped
+    ``calculate``; the projection names it in a module constant its messages
+    use."""
+    import ast
+
+    from policyengine_us.tools.social_security.stage1_gate import WATCHED
+
+    package = PARAMETERS.parent
+    name = "project_reported_social_security_retirement"
+    gate = ("projection_on", "switch_ever_on")
+    named = (name, f"gov.simulation.{name}")
+    variables, modules = set(), {}
+
+    def reads(tree, aliases):
+        """Each read, with the function it is in."""
+        stack = [(tree, "<module>")]
+        while stack:
+            node, function = stack.pop()
+            for child in ast.iter_child_nodes(node):
+                inner = (
+                    child.name
+                    if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    else function
+                )
+                callee = isinstance(child, ast.Call) and getattr(
+                    child.func, "id", getattr(child.func, "attr", None)
+                )
+                if (
+                    callee in aliases
+                    or (isinstance(child, ast.Attribute) and child.attr == name)
+                    or (isinstance(child, ast.Constant) and child.value in named)
+                ):
+                    yield inner
+                stack.append((child, inner))
+
+    for path in package.rglob("*.py"):
+        relative = path.relative_to(package)
+        if relative.parts[0] == "tests":
+            continue
+        text = path.read_text()
+        if not any(word in text for word in (*gate, name)):
+            continue
+        tree = ast.parse(text)
+        aliases = set(gate) | {
+            alias.asname
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+            if alias.name in gate and alias.asname
+        }
+        functions = set(reads(tree, aliases))
+        if not functions:
+            continue
+        if relative.parts[0] == "variables":
+            variables.add(path.stem)
+        else:
+            modules[relative.as_posix()] = functions
+    assert variables == WATCHED | {"social_security_retirement_pia_ratio_factor"}
+    assert modules == {
+        "tools/social_security/stage1_gate.py": set(gate),
+        "tools/social_security_inputs.py": {"calculate"},
+        "tools/social_security/data_year_projection.py": {"<module>"},
+    }
+
+
+def switch_on():
+    from policyengine_core.reforms import Reform
+
+    return Reform.from_dict(
+        {
+            "gov.simulation.project_reported_social_security_retirement": {
+                "2024-01-01.2100-12-31": True
+            }
+        },
+        country_id="us",
+    )
+
+
+@pytest.fixture(scope="module")
+def switched_system():
+    """One system with the switch on, shared by this file's household
+    situations and released after them. It is derived from the shared
+    default system when that gives the same result, as simulations do."""
+    from policyengine_us.system import CountryTaxBenefitSystem, system
+
+    if system.can_derive_reform_systems():
+        return system.derive_reform_system(switch_on())
+    return CountryTaxBenefitSystem(reform=switch_on())
+
+
+def situation(people):
+    return {
+        "people": {
+            name: {"age": {2029: 70}, **inputs} for name, inputs in people.items()
+        },
+        "households": {"h": {"members": list(people)}},
+    }
+
+
+def test_another_persons_age_input_does_not_change_a_record(switched_system):
+    """Ages in the data year come from the record's own data-year age, never
+    from age inputs for d: there, a person without one would read the default
+    age (40) that another person's input fills in, and 40 lies between 62 in
+    2045 and 21 years earlier."""
+    from policyengine_us import Simulation
+
+    record = {
+        "age": {2045: 62},
+        "social_security_retirement_data_year": {2045: 2024},
+        "social_security_retirement_data_year_reported": {2045: 20_000},
+    }
+    amounts = []
+    for people in (
+        {"p": record},
+        {"p": record, "q": {"age": {2024: 30, 2045: 51}}},
+    ):
+        simulation = Simulation(
+            situation=situation(people), tax_benefit_system=switched_system
+        )
+        assert simulation.calculate(
+            "social_security_retirement_projected_from_data_year", 2045
+        )[0]
+        amounts.append(simulation.calculate("social_security_retirement", 2045)[0])
+    assert amounts[0] > 0
+    assert amounts[1] == pytest.approx(amounts[0], abs=0.01)
+
+
+class _RecordingPerson:
+    """Records the variables a formula reads, in order, and answers each with
+    an array for two records on the reported route."""
+
+    def __init__(self):
+        self.reads = []
+
+    def __call__(self, name, period):
+        from policyengine_us.tools.social_security_benefit_levers import (
+            SocialSecurityBenefitSource,
+        )
+
+        self.reads.append(name)
+        if name.endswith("_source"):
+            return np.array([SocialSecurityBenefitSource.reported] * 2, dtype=object)
+        if name.endswith("_projected_from_data_year"):
+            return np.array([True, False])
+        if name.endswith("_grown_from_data_year"):
+            return np.array([False, False])
+        return np.full(2, 2.0)
+
+
+def _switch_parameters(on):
+    from types import SimpleNamespace
+
+    def parameters(period):
+        return SimpleNamespace(
+            gov=SimpleNamespace(
+                simulation=SimpleNamespace(
+                    project_reported_social_security_retirement=on
+                )
+            )
+        )
+
+    return parameters
+
+
+def _lever_reads(component, extra=()):
+    prefix = f"social_security_{component}"
+    return [
+        f"{prefix}_base",
+        f"{prefix}_source",
+        f"{prefix}_joint_cola_factor",
+        f"{prefix}_pia_ratio_factor",
+        *extra,
+        "social_security_across_the_board_factor",
+        f"{prefix}_payable_factor",
+    ]
+
+
+@pytest.mark.parametrize("component", ["survivors", "dependents", "disability"])
+def test_the_benefit_levers_read_their_inputs_in_one_order(component):
+    """Every benefit reads its base, source, joint COLA factor and PIA-ratio
+    factor in that order, so a reform's ``requires_computation_after`` on any
+    of them holds as it does without the data-year projection."""
+    from policyengine_us.tools.social_security_benefit_levers import (
+        benefit_with_levers,
+    )
+
+    person = _RecordingPerson()
+    benefit_with_levers(person, 2026, component)
+    assert person.reads == _lever_reads(component)
+
+
+@pytest.mark.parametrize("switch", [False, True])
+def test_the_retirement_benefit_reads_its_inputs_in_the_same_order(switch):
+    """With the switch off, the retirement benefit reads what the others
+    read, in the same order. With it on, it reads whether each record is
+    projected or grown right after the PIA-ratio factor, and applies it only
+    to records that are not: 2 x 2 x 2 x 2 x 2 for the second record, and one
+    factor less for the first."""
+    from policyengine_us.variables.gov.ssa.ss.social_security_retirement import (
+        social_security_retirement,
+    )
+
+    person = _RecordingPerson()
+    benefit = social_security_retirement.formula(
+        person, 2026, _switch_parameters(switch)
+    )
+    extra = ()
+    if switch:
+        extra = (
+            "social_security_retirement_projected_from_data_year",
+            "social_security_retirement_grown_from_data_year",
+        )
+    assert person.reads == _lever_reads("retirement", extra)
+    assert list(benefit) == ([16.0, 32.0] if switch else [32.0, 32.0])
+
+
+def test_growth_needs_a_readable_source_file(tmp_path):
+    from types import SimpleNamespace
+
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _authored_years,
+    )
+
+    series = SimpleNamespace(name="retired_workers", file_path=None)
+    with pytest.raises(ValueError, match="no source file"):
+        _authored_years(series)
+    series.file_path = tmp_path / "missing.yaml"
+    with pytest.raises(FileNotFoundError):
+        _authored_years(series)
+
+
+def test_the_retired_worker_average_uses_ssa_then_cbo():
+    """SSA gives December 2025, where CBO projects $2,072."""
+    from policyengine_us.system import system
+    from policyengine_us.tools.social_security.data_year_projection import (
+        _retired_worker_averages,
+    )
+
+    expected = {
+        2022: 1_825.14,
+        2023: 1_905.31,
+        2024: 1_975.34,
+        2025: 2_071.30,
+        2026: 2_161,
+        2036: 3_047,
+    }
+    assert _retired_worker_averages(system.parameters, set(expected)) == expected
+    with pytest.raises(ValueError, match="December 2021"):
+        _retired_worker_averages(system.parameters, {2021, 2024})
+
+
+def test_the_projection_and_the_cola_lever_read_one_schedule():
+    """For each scoring year t from 2001 through 2100, the COLAs paid from
+    1984 through t: the same payment months both ways, each at the rate the
+    projection values at December of t equal to the lever's rate. In 2000 the
+    projection values the December 1999 COLA at the 2.4 percent first paid
+    and the lever at the corrected 2.5 percent, which is why the scoring
+    years start in 2001."""
+    from policyengine_us.system import system
+    from policyengine_us.tools.social_security.cola import read_parameter_events
+    from policyengine_us.tools.social_security.data_year_projection import (
+        FIRST_SCORING_YEAR,
+        LAST_SCORING_YEAR,
+    )
+    from policyengine_us.tools.social_security_benefit_levers import cola_events
+
+    parameters = system.parameters
+
+    def schedules(t):
+        projection = {
+            (int(event.payment_month[:4]), int(event.payment_month[5:])): float(
+                event.rate_at_valuation(f"{t}-12")
+            )
+            for event in read_parameter_events(parameters, t)
+            if 1984 <= int(event.payment_month[:4]) <= t
+        }
+        lever = {
+            (event["payment_year"], event["payment_month"]): event["rate"]
+            for event in cola_events(parameters, t)
+            if event["payment_year"] >= 1984
+        }
+        return projection, lever
+
+    assert (FIRST_SCORING_YEAR, LAST_SCORING_YEAR) == (2001, 2100)
+    for t in range(FIRST_SCORING_YEAR, LAST_SCORING_YEAR + 1):
+        projection, lever = schedules(t)
+        assert projection.keys() == lever.keys(), t
+        for month, rate in projection.items():
+            assert rate == pytest.approx(lever[month], abs=1e-12), (t, month)
+    projection, lever = schedules(2000)
+    assert (projection[2000, 1], lever[2000, 1]) == pytest.approx((0.024, 0.025))
