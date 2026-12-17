@@ -283,3 +283,30 @@ def test_every_route_projects_the_same_amounts_from_the_data_year(switched_syste
     )
     del sim
     gc.collect()
+
+
+def test_growth_pays_the_same_amount_in_both_forms_on_a_dataset(switched_system):
+    """The first record has no public amount. The second has $22,000 in t.
+    Neither uses CBO's projection for December 2025, which SSA reports."""
+    from policyengine_us import Microsimulation
+
+    columns = {
+        **DATA_YEAR_COLUMNS,
+        "social_security_retirement": [0.0, 22_000.0, 22_000.0],
+    }
+    sim = Microsimulation(
+        dataset=single_year(2026, columns, reweighted=1.0, ages=[61, 61, 70]),
+        tax_benefit_system=switched_system,
+        dataset_end_year=2026,
+    )
+    grown = 20_000 * 2_071.30 / 1_905.31
+    assert list(values(sim, "social_security_retirement_reported", 2026)) == [
+        0,
+        22_000,
+        22_000,
+    ]
+    flag = values(sim, "social_security_retirement_grown_from_data_year", 2026)
+    assert list(flag) == [True, True, False]
+    assert values(sim, "social_security_retirement", 2026) == pytest.approx(
+        [grown, grown, EXPECTED_2026[1]], abs=0.01
+    )

@@ -124,6 +124,8 @@ NEW_NAMES = (
     "social_security_retirement_data_year_age",
     "social_security_retirement_projected_from_data_year",
     "social_security_retirement_data_year_pia",
+    "social_security_retirement_grown",
+    "social_security_retirement_grown_from_data_year",
 )
 SWITCH = "gov.simulation.project_reported_social_security_retirement"
 PUBLIC = {

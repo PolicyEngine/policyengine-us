@@ -12,9 +12,9 @@ class projected_year_reweighted(Variable):
         "each reweighted projected year; dataset extension drops it from the "
         "years it generates. With "
         "gov.simulation.project_reported_social_security_retirement on, a "
-        "dataset run that projects a reported retirement benefit from an "
-        "earlier data year needs it stored for the scoring year itself and "
-        "equal to 1 for every household."
+        "dataset run that projects or grows a reported retirement benefit "
+        "from an earlier data year needs it stored for the scoring year "
+        "itself and equal to 1 for every household."
     )
     definition_period = YEAR
     # An indicator: a month's value is the year's.
