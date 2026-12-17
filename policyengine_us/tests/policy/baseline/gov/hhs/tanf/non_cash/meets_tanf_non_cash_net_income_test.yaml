@@ -1,39 +1,43 @@
-# California's Modified Categorical Eligibility (MCE) has no net income
-# test (CDSS ACL 12-62, ACL 13-32, ACL 14-56, ACL 15-42), so the cases on the
-# mechanics of the net standard use North Dakota before November 2024 and
-# Rhode Island households of three or more, whose BBCE kept the net test
-# for both household types. Rhode Island exempts one- and two-person
-# households.
+# A state applies the net test to BBCE households only where its own text
+# makes net income a condition of becoming BBCE. Categorically eligible
+# households "do not have to meet either the gross or net income
+# eligibility standards" (7 CFR 273.9(a)), so a manual or rule that denies
+# households already BBCE over the net limit yields. California's
+# Modified Categorical Eligibility (MCE) has no net income test (CDSS
+# ACL 12-62, ACL 13-32, ACL 14-56, ACL 15-42). The cases on the mechanics
+# of the net standard use Nebraska, whose ERP policy has carried the net
+# test for both household types since LB108 took effect on May 26, 2021
+# (Neb. Rev. Stat. 68-1017.02(3)(b)(ii)).
 - name: Default California household meets the BBCE net income test because MCE has none.
   period: 2022
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: North Dakota household with net income exactly at the standard meets the net income test.
+- name: Nebraska household with net income exactly at the standard meets the net income test.
   period: 2022
   input:
     snap_fpg: 12_000
     snap_net_income: 12_000
-    state_code: ND
+    state_code: NE
   output:
     # Monthly standard is ceil(1.0 x 1,000) = 1,000; net income of 1,000
     # per month is exactly at it.
     meets_tanf_non_cash_net_income_test: true
 
-- name: North Dakota household with net income above the standard fails the net income test.
+- name: Nebraska household with net income above the standard fails the net income test.
   period: 2022
   input:
     snap_fpg: 12_000
     snap_net_income: 12_120
-    state_code: ND
+    state_code: NE
   output:
     # Net income of 1,010 per month exceeds the 1,000 standard.
     meets_tanf_non_cash_net_income_test: false
 
-- name: North Dakota household at the rounded-up whole-dollar standard meets the net income test.
+- name: Nebraska household at the rounded-up whole-dollar standard meets the net income test.
   period: 2022
   input:
-    state_code: ND
+    state_code: NE
     # Monthly poverty guideline of 2,220.83 yields a whole-dollar standard
     # of ceil(2,220.83) = 2,221, so a rounded net income of exactly 2,221
     # still passes; a raw ratio comparison (2,221 / 2,220.83 > 1) would
@@ -43,7 +47,7 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Rhode Island nine-person household at the published FY 2026 net standard meets the net income test.
+- name: Nebraska nine-person household at the published FY 2026 net standard meets the net income test.
   period: 2026-01
   input:
     people:
@@ -52,6 +56,7 @@
       spm_unit:
         members: [person1]
         snap_unit_size: 9
+        is_tanf_non_cash_hheod: false
         # The eight-person standard of $4,513 plus a rounded-up $459
         # increment gives $4,972 under 7 CFR 273.9(a)(3)(ii), not the $4,971
         # from rounding up the whole nine-person guideline.
@@ -59,11 +64,12 @@
     households:
       household:
         members: [person1]
-        state_code: RI
+        state_code:
+          2026: NE
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Rhode Island nine-person household just above the FY 2026 net standard fails the net income test.
+- name: Nebraska nine-person household just above the FY 2026 net standard fails the net income test.
   period: 2026-01
   input:
     people:
@@ -72,6 +78,7 @@
       spm_unit:
         members: [person1]
         snap_unit_size: 9
+        is_tanf_non_cash_hheod: false
         # FY 2026 uses the 2025 contiguous-state guidelines ($15,650 first
         # person, $5,500 each additional). The eight-person standard is
         # ($15,650 + 7 x $5,500) / 12 = $4,512.50, rounded up to $4,513;
@@ -82,7 +89,8 @@
     households:
       household:
         members: [person1]
-        state_code: RI
+        state_code:
+          2026: NE
   output:
     meets_tanf_non_cash_net_income_test: false
 
@@ -102,7 +110,8 @@
     households:
       household:
         members: [person1]
-        state_code: CA
+        state_code:
+          2026: CA
   output:
     # An MCE household of three or more gets the issuance-table allotment
     # "even if the household's net income exceeds the maximum amount
@@ -125,31 +134,22 @@
     households:
       household:
         members: [person1]
-        state_code: CA
+        state_code:
+          2026: CA
   output:
     # Elderly or disabled households at or below 200% of the poverty line
     # are conferred MCE, and MCE households of one or two get the minimum
     # allotment even above the net standard (CDSS ACL 13-32, note).
     meets_tanf_non_cash_net_income_test: true
 
-- name: Hawaii removes the BBCE net income test for both household types in February 2025
-  period: 2025
-  input:
-    state_code: [HI, HI]
-    age: [35, 65]
-    snap_net_income:
-      2025-01: [1500, 1500]
-      2025-02: [1500, 1500]
-  output:
-    is_tanf_non_cash_hheod:
-      2025-02: [false, true]
-    # Both exceed the FY 2025 net limit by $1,500 - $1,443 = $57.
-    # Hawaii DHS removes the BBCE net test effective February 1, 2025.
-    meets_tanf_non_cash_net_income_test:
-      2025-01: [false, false]
-      2025-02: [true, true]
-
-- name: Rhode Island household of four above the FY 2026 net standard fails the net income test.
+# Alabama confers BBCE on households at or below 130% of the poverty
+# level, or 200% "if all household members are elderly or disabled and the
+# net income limit is at or below 100% of FPL" (Food Assistance Program
+# Policy Manual, Chapter 2, section 210, B). Only the 200% route makes net
+# income a condition of becoming BBCE. FY 2026 uses the 2025 guidelines:
+# 130% of the monthly guideline is $1,695.42 for one person, $2,291.25 for
+# two and $2,887.08 for three.
+- name: Alabama BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test.
   period: 2026-01
   input:
     people:
@@ -157,23 +157,193 @@
     spm_units:
       spm_unit:
         members: [person1]
-        snap_unit_size: 4
+        snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        snap_net_income: 2_966
+        # Under the $1,695.42 gross limit (130%).
+        snap_gross_test_income: 1_600
+        # $95 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
     households:
       household:
         members: [person1]
-        state_code: RI
+        state_code:
+          2026: AL
   output:
-    # The same household fails where the state's BBCE keeps the net test:
-    # $2,966 exceeds the four-person FY 2026 standard of $2,680.
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Alabama all elderly or disabled one-person household at or below 130% gross income meets the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # Under the one-person 130% limit of $1,695.42.
+        snap_gross_test_income: 1_695
+        # Above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    # The household is BBCE on the 130% route, which has no net
+    # condition.
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Alabama all elderly or disabled one-person household above 130% gross income fails the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # Over the one-person 130% limit of $1,695.42.
+        snap_gross_test_income: 1_696
+        # Above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    # The 200% route requires net income at or below 100% of the
+    # poverty level.
     meets_tanf_non_cash_net_income_test: false
 
-# Arkansas BBCE raises only the resource limit: households "still need to
-# meet all other financial and non-financial eligibility rules" (SNAP
-# Certification Manual Appendix AA), so the net test stays for both
-# household types.
-- name: Arkansas BBCE household of three above the FY 2026 net standard fails the net income test.
+- name: Alabama all elderly or disabled two-person household at or below 130% gross income meets the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # Under the two-person 130% limit of $2,291.25.
+        snap_gross_test_income: 2_291
+        # Above the two-person FY 2026 net standard of $1,763.
+        snap_net_income: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    # The household is BBCE on the 130% route, which has no net
+    # condition.
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Alabama all elderly or disabled two-person household above 130% gross income fails the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # Over the two-person 130% limit of $2,291.25.
+        snap_gross_test_income: 2_292
+        # Above the two-person FY 2026 net standard of $1,763.
+        snap_net_income: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    # The 200% route requires net income at or below 100% of the
+    # poverty level.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Alabama all elderly or disabled three-person household at or below 130% gross income meets the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: true
+        # Under the three-person 130% limit of $2,887.08.
+        snap_gross_test_income: 2_887
+        # Above the three-person FY 2026 net standard of $2,221.
+        snap_net_income: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    # The household is BBCE on the 130% route, which has no net
+    # condition.
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Alabama all elderly or disabled three-person household above 130% gross income fails the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 3
+        is_tanf_non_cash_hheod: true
+        # Over the three-person 130% limit of $2,887.08.
+        snap_gross_test_income: 2_888
+        # Above the three-person FY 2026 net standard of $2,221.
+        snap_net_income: 2_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    # The 200% route requires net income at or below 100% of the
+    # poverty level.
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Alabama all elderly or disabled household above 130% gross income at the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # Over the $1,695.42 limit (130%) and under 200% ($2,608.33).
+        snap_gross_test_income: 2_000
+        snap_net_income: 1_305
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+# In these states the net-test text binds households already BBCE, so the
+# model applies no net test: Arkansas (SNAP Certification Manual Appendix
+# AA), Hawaii (HAR 17-663-169(c)(2) until February 2025), Idaho (IDAPA
+# 16.03.04.010.09), Indiana (Program Policy Manual 3445.40.00), Louisiana
+# (DCFS Policy Manual B-640-SNAP), Mississippi (MDHS SNAP Manual, Volume V,
+# pages 5000 and 6101), North Dakota (Manual Letter 3858, until November
+# 2024) and Rhode Island (218-RICR-20-00-1, 1.15(E)(1)).
+- name: Arkansas three-person BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test in 2026-01.
   period: 2026-01
   input:
     people:
@@ -183,16 +353,17 @@
         members: [person1]
         snap_unit_size: 3
         is_tanf_non_cash_hheod: false
+        # $79 above the three-person FY 2026 net standard of $2,221.
         snap_net_income: 2_300
     households:
       household:
         members: [person1]
-        state_code: AR
+        state_code:
+          2026: AR
   output:
-    # $2,300 exceeds the three-person FY 2026 standard of $2,221.
-    meets_tanf_non_cash_net_income_test: false
+    meets_tanf_non_cash_net_income_test: true
 
-- name: Arkansas BBCE aged or disabled household above the FY 2026 net standard fails the net income test.
+- name: Arkansas one-person elderly or disabled BBCE household above the FY 2026 net standard meets the net income test in 2026-01.
   period: 2026-01
   input:
     people:
@@ -202,217 +373,17 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: true
+        # $95 above the one-person FY 2026 net standard of $1,305.
         snap_net_income: 1_400
     households:
       household:
         members: [person1]
-        state_code: AR
-  output:
-    # $1,400 exceeds the one-person FY 2026 standard of $1,305.
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Idaho elderly or disabled household above the FY 2024 net standard fails the net income test.
-  period: 2024-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        # $285 above the one-person FY 2024 net standard of $1,215.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code: ID
-  output:
-    # Idaho exempts these households from the gross income limit but not
-    # from the net income limit (IDAPA 16.03.04.532 and 16.03.04.549).
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Idaho elderly or disabled household at the FY 2024 net standard meets the net income test.
-  period: 2024-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        snap_net_income: 1_215
-    households:
-      household:
-        members: [person1]
-        state_code: ID
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Colorado ECE household above the FY 2024 net standard meets the net income test in January 2024.
-  period: 2024-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $285 above the one-person FY 2024 net standard of $1,215.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code: CO
-  output:
-    # Expanded Categorical Eligibility households need only gross income
-    # within 200% of the poverty level (10 CCR 2506-1 4.401(A)(1)).
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Colorado ECE elderly or disabled household above the FY 2024 net standard meets the net income test in January 2024.
-  period: 2024-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code: CO
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Colorado household above the FY 2018 net standard fails the net income test in May 2018.
-  period: 2018-05
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
         state_code:
-          2018: CO
-  output:
-    # Before the emergency rules effective 2018-06-01 (10 CCR 2506-1,
-    # Editor's Notes), the net income standard still applied.
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Colorado ECE household above the FY 2018 net standard meets the net income test from June 2018.
-  period: 2018-06
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2018: CO
-  output:
-    # From 2018-06-01, Expanded Categorical Eligibility households need only
-    # gross income within 200% of the poverty level (4.401(A)(1)).
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Colorado elderly or disabled household above the FY 2018 net standard fails the net income test in May 2018.
-  period: 2018-05
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2018: CO
-  output:
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Colorado ECE elderly or disabled household above the FY 2018 net standard meets the net income test from June 2018.
-  period: 2018-06
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2018: CO
+          2026: AR
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Idaho BBCE household without an elderly or disabled member above the FY 2026 net standard fails the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $195 above the one-person FY 2026 net standard of $1,305.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code: ID
-  output:
-    # Broad-based categorically eligible households stay subject to the net
-    # income standard (IDAPA 16.03.04.010.09 and 16.03.04.549).
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Idaho BBCE household without an elderly or disabled member at the FY 2026 net standard meets the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_305
-    households:
-      household:
-        members: [person1]
-        state_code: ID
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Idaho BBCE household without an elderly or disabled member above the FY 2016 net standard fails the net income test.
+- name: Idaho one-person BBCE household without an elderly or disabled member above the FY 2016 net standard meets the net income test in 2016-01.
   period: 2016-01
   input:
     people:
@@ -430,410 +401,9 @@
         state_code:
           2016: ID
   output:
-    # The 2015 archived chapter of IDAPA 16.03.04 holds every household
-    # that is not categorically eligible to the net income limit (.549).
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Minnesota BBCE elderly or disabled household above the FY 2026 net standard meets the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        # $195 above the one-person FY 2026 net standard of $1,305.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code: MN
-  output:
-    # Units that meet BBCE are exempt from the net income test (Combined
-    # Manual 0013.06, 05/2025 issue).
     meets_tanf_non_cash_net_income_test: true
 
-- name: Mississippi BBCE household above the FY 2018 net standard fails the net income test.
-  period: 2018-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2018: MS
-  output:
-    # BBCE removed only the resource test, and all households except
-    # "regular" categorically eligible ones must meet the net income
-    # standard (MDHS SNAP Manual, Volume V, pages 5000 and 6101).
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Mississippi BBCE household at the FY 2018 net standard meets the net income test.
-  period: 2018-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_005
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2018: MS
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Mississippi BBCE elderly or disabled household above the FY 2018 net standard fails the net income test.
-  period: 2018-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        snap_net_income: 1_500
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2018: MS
-  output:
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Hawaii BBCE household at the FY 2025 net standard meets the net income test in January 2025.
-  period: 2025-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_443
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2025: HI
-  output:
-    # The one-person FY 2025 Hawaii net standard is $1,443 ($17,310 / 12 =
-    # $1,442.50, rounded up). HAR 17-663-169(c)(2), effective 10/07/10,
-    # allows net income "at or below" 100% of the Hawaii poverty guideline.
-    meets_tanf_non_cash_net_income_test: true
-
-- name: North Dakota BBCE household above the FY 2025 net standard fails the net income test in October 2024.
-  period: 2024-10
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $145 above the one-person FY 2025 net standard of $1,255 (Manual
-        # Letter 3858, 430-05-10-10).
-        snap_net_income: 1_400
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2024: ND
-  output:
-    # "TANF I & R households must pass the 200% gross income and 100% net
-    # income test" (Manual Letter 3858, 430-05-20-85, effective
-    # October 1, 2024).
-    meets_tanf_non_cash_net_income_test: false
-
-- name: North Dakota BBCE elderly or disabled household above the FY 2025 net standard fails the net income test in October 2024.
-  period: 2024-10
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        snap_net_income: 1_400
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2024: ND
-  output:
-    # "TANF I & R households must pass the 200% gross income and 100% net
-    # income test" (Manual Letter 3858, 430-05-20-85, effective
-    # October 1, 2024).
-    meets_tanf_non_cash_net_income_test: false
-
-- name: North Dakota BBCE household at the FY 2025 net standard meets the net income test in October 2024.
-  period: 2024-10
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_255
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2024: ND
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: North Dakota BBCE household above the FY 2025 net standard meets the net income test from November 2024.
-  period: 2024-11
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_400
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2024: ND
-  output:
-    # From November 1, 2024, BBCE (TANF I & R) households "are not
-    # required to pass ... the 100% Net Income Limit (NIL)" (Manual
-    # Letter 3878).
-    meets_tanf_non_cash_net_income_test: true
-
-- name: North Dakota BBCE elderly or disabled household above the FY 2025 net standard meets the net income test from November 2024.
-  period: 2024-11
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: true
-        snap_net_income: 1_400
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2024: ND
-  output:
-    # From November 1, 2024, BBCE (TANF I & R) households "are not
-    # required to pass ... the 100% Net Income Limit (NIL)" (Manual
-    # Letter 3878).
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Nebraska ERP household without an elderly or disabled member above the FY 2021 net standard meets the net income test in May 2021.
-  period: 2021-05
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $86 above the one-person FY 2021 net standard of $1,064, and below
-        # the $1,383 gross standard (130%), as a BBCE applicant's could be.
-        snap_net_income: 1_150
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2021: NE
-  output:
-    # Before LB108 took effect on May 26, 2021, the model applies no net
-    # test to these households on 475 NAC 3-003.02 alone.
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Nebraska ERP household without an elderly or disabled member above the FY 2021 net standard fails the net income test from June 2021.
-  period: 2021-06
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $86 above the one-person FY 2021 net standard of $1,064.
-        snap_net_income: 1_150
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2021: NE
-  output:
-    # Neb. Rev. Stat. 68-1017.02(3)(b)(ii), as amended by LB108 (May 26,
-    # 2021): the TANF-funded program or policy "shall not increase the net
-    # income eligibility limit".
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Nebraska ERP household without an elderly or disabled member above the FY 2026 net standard fails the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $95 above the one-person FY 2026 net standard of $1,305. Unearned
-        # income of $1,609 less the $209 standard deduction; under the regular
-        # $1,696 gross standard (130%), and so under Nebraska's 165% ERP limit.
-        snap_net_income: 1_400
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2026: NE
-  output:
-    # ERP households "must meet the Expanded Resource Program income
-    # standards" (475 NAC 3-003.02(4)), and Neb. Rev. Stat.
-    # 68-1017.02(3)(b)(ii) "shall not increase the net income eligibility
-    # limit".
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Nebraska ERP household without an elderly or disabled member at the FY 2026 net standard meets the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_305
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2026: NE
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-# Rhode Island exempts one- and two-person BBCE households from its net
-# test: they "do not have to meet the net income standard in order to be
-# eligible for the minimum monthly benefit" (218-RICR-20-00-1, 1.15(A)(6)(a);
-# section 1008.05 of the October 2010 and October 2015 rules). Households of
-# three or more keep it.
-- name: Rhode Island one-person BBCE household above the FY 2016 net standard meets the net income test.
-  period: 2016-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $119 above the one-person FY 2016 net standard of $981.
-        snap_net_income: 1_100
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2016: RI
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Rhode Island two-person elderly or disabled BBCE household above the FY 2026 net standard meets the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 2
-        is_tanf_non_cash_hheod: true
-        # $237 above the two-person FY 2026 net standard of $1,763.
-        snap_net_income: 2_000
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2026: RI
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Rhode Island three-person BBCE household above the FY 2026 net standard fails the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 3
-        is_tanf_non_cash_hheod: false
-        # $279 above the three-person FY 2026 net standard of $2,221.
-        snap_net_income: 2_500
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2026: RI
-  output:
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Rhode Island SNAP unit of size zero is not exempt as a minimum-allotment household.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        # Every member excluded. The exemption is for "One (1) and two (2)
-        # person households" (218-RICR-20-00-1, 1.15(A)(6)(a)), and the
-        # minimum allotment itself requires a size above zero.
-        snap_unit_size: 0
-        snap_fpg: 0
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 100
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2026: RI
-  output:
-    meets_tanf_non_cash_net_income_test: false
-
-# From July 1, 2022, Louisiana gives one- and two-person BBCE households
-# over the net income limit the minimum allotment (DCFS Policy Manual
-# B-640-SNAP and E-281-SNAP-PR; LAC 67:III.1987.E as amended in June 2022),
-# and denies larger households over it. The June 2022 rule is the first
-# explicit exemption found. Before then, 1987.E.4 required BBCE households to
-# meet every SNAP eligibility factor except resources; DCFS called the 2022
-# note a clarification, so earlier practice is uncertain.
-- name: Louisiana one-person BBCE household above the FY 2026 net standard meets the net income test.
+- name: Idaho one-person BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test in 2026-01.
   period: 2026-01
   input:
     people:
@@ -849,11 +419,71 @@
       household:
         members: [person1]
         state_code:
-          2026: LA
+          2026: ID
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana two-person elderly or disabled BBCE household above the FY 2021 net standard meets the net income test.
+- name: Idaho one-person elderly or disabled BBCE household above the FY 2024 net standard meets the net income test in 2024-01.
+  period: 2024-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $285 above the one-person FY 2024 net standard of $1,215.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ID
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Indiana one-person BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test in 2026-01.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $95 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: IN
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Indiana one-person elderly or disabled BBCE household above the FY 2026 net standard meets the net income test in 2026-01.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $95 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: IN
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Louisiana two-person elderly or disabled BBCE household above the FY 2021 net standard meets the net income test in 2021-01.
   period: 2021-01
   input:
     people:
@@ -873,48 +503,8 @@
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard meets the net income test in June 2022.
-  period: 2022-06
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 2
-        is_tanf_non_cash_hheod: true
-        # $148 above the two-person FY 2022 net standard of $1,452.
-        snap_net_income: 1_600
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2022: LA
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Louisiana two-person elderly or disabled BBCE household above the FY 2022 net standard meets the net income test in July 2022.
-  period: 2022-07
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 2
-        is_tanf_non_cash_hheod: true
-        # $148 above the two-person FY 2022 net standard of $1,452.
-        snap_net_income: 1_600
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2022: LA
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard meets the net income test in June 2022.
-  period: 2022-06
+- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test in 2026-01.
+  period: 2026-01
   input:
     people:
       person1: {}
@@ -923,37 +513,17 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $126 above the one-person FY 2022 net standard of $1,074.
-        snap_net_income: 1_200
+        # $195 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_500
     households:
       household:
         members: [person1]
         state_code:
-          2022: LA
+          2026: LA
   output:
     meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana one-person BBCE household without an elderly or disabled member above the FY 2022 net standard meets the net income test in July 2022.
-  period: 2022-07
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $126 above the one-person FY 2022 net standard of $1,074.
-        snap_net_income: 1_200
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2022: LA
-  output:
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Louisiana three-person BBCE household above the FY 2026 net standard fails the net income test.
+- name: Louisiana three-person BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test in 2026-01.
   period: 2026-01
   input:
     people:
@@ -971,11 +541,129 @@
         state_code:
           2026: LA
   output:
-    # "Three-person and above ... BBCE households over the net income limit
-    # are not eligible to receive benefits" (DCFS Policy Manual B-640-SNAP).
-    meets_tanf_non_cash_net_income_test: false
+    meets_tanf_non_cash_net_income_test: true
 
-- name: Louisiana three-person BBCE household at the FY 2026 net standard meets the net income test.
+- name: Mississippi one-person BBCE household without an elderly or disabled member above the FY 2018 net standard meets the net income test in 2018-01.
+  period: 2018-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: MS
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Mississippi one-person elderly or disabled BBCE household above the FY 2018 net standard meets the net income test in 2018-01.
+  period: 2018-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: MS
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: North Dakota one-person BBCE household without an elderly or disabled member above the FY 2025 net standard meets the net income test in 2024-10.
+  period: 2024-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $145 above the one-person FY 2025 net standard of $1,255.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: North Dakota one-person elderly or disabled BBCE household above the FY 2025 net standard meets the net income test in 2024-10.
+  period: 2024-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $145 above the one-person FY 2025 net standard of $1,255.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Rhode Island one-person BBCE household without an elderly or disabled member above the FY 2016 net standard meets the net income test in 2016-01.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $119 above the one-person FY 2016 net standard of $981.
+        snap_net_income: 1_100
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: RI
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Rhode Island two-person elderly or disabled BBCE household above the FY 2026 net standard meets the net income test in 2026-01.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # $237 above the two-person FY 2026 net standard of $1,763.
+        snap_net_income: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: RI
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Rhode Island three-person BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test in 2026-01.
   period: 2026-01
   input:
     people:
@@ -985,18 +673,57 @@
         members: [person1]
         snap_unit_size: 3
         is_tanf_non_cash_hheod: false
-        snap_net_income: 2_221
+        # $279 above the three-person FY 2026 net standard of $2,221.
+        snap_net_income: 2_500
     households:
       household:
         members: [person1]
         state_code:
-          2026: LA
+          2026: RI
   output:
     meets_tanf_non_cash_net_income_test: true
 
-# Georgia gives one- and two-member TCOS households over the net income
-# limit the minimum allotment, and larger ones "will not receive benefits"
-# (DFCS SNAP Policy Manual 3210 and 3610).
+- name: Hawaii applies no BBCE net income test before or after the February 2025 rule.
+  period: 2025
+  input:
+    state_code: [HI, HI]
+    age: [35, 65]
+    snap_net_income:
+      2025-01: [1500, 1500]
+      2025-02: [1500, 1500]
+  output:
+    is_tanf_non_cash_hheod:
+      2025-02: [false, true]
+    # Both exceed the FY 2025 net limit by $1,500 - $1,443 = $57. Until
+    # February 1, 2025 the department verified net income of households
+    # already categorically eligible (HAR 17-663-169(c)(2)); that rule
+    # yields to 7 CFR 273.9(a).
+    meets_tanf_non_cash_net_income_test:
+      2025-01: [true, true]
+      2025-02: [true, true]
+
+- name: Minnesota BBCE elderly or disabled household above the FY 2026 net standard meets the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $195 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: MN
+  output:
+    # Units that meet BBCE are exempt from the net income test (Combined
+    # Manual 0013.06, 05/2025 issue).
+    meets_tanf_non_cash_net_income_test: true
+
 - name: Georgia three-person TCOS household without an elderly or disabled member above the FY 2026 net standard meets the net income test.
   period: 2026-01
   input:
@@ -1016,8 +743,7 @@
           2026: GA
   output:
     # TCOS categorically eligible AUs "are not subject to gross or net
-    # income limits" (DFCS SNAP Policy Manual 3210). An open source-conflict
-    # candidate records the 3210 and 3610 closures.
+    # income limits" (DFCS SNAP Policy Manual 3210).
     meets_tanf_non_cash_net_income_test: true
 
 - name: New Mexico three-person BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test.
@@ -1041,123 +767,6 @@
     # 8.139.420.8(A)(2) NMAC sets broad-based categorical eligibility by
     # gross income and receipt of a TANF-funded service, and 7 CFR 273.9(a)
     # frees categorically eligible households from the net standard.
-    # An open source-conflict candidate records 8.139.520.8(C).
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2023 net standard meets the net income test in September 2023.
-  period: 2023-09
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $117 above the one-person FY 2023 net standard of $1,133, and below
-        # the $1,473 gross standard (130%).
-        snap_net_income: 1_250
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2023: OK
-  output:
-    # Until 10-1-23 households were "immediately classified as
-    # categorically eligible" (OAC 340:50-11-112, revised 6-1-11).
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard meets the net income test in October 2023.
-  period: 2023-10
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $85 above the one-person FY 2024 net standard of $1,215, and below
-        # the $1,580 gross standard (130%).
-        snap_net_income: 1_300
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2023: OK
-  output:
-    # A monthly period reads the parameter on its first day. On October 1,
-    # 2023 the 10-2-23 rule was not yet in force, so October 2023 takes the
-    # earlier value.
-    meets_tanf_non_cash_net_income_test: true
-
-- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard fails the net income test from October 2, 2023.
-  period: 2023-11
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $85 above the one-person FY 2024 net standard of $1,215, and below
-        # the $1,580 gross standard (130%).
-        snap_net_income: 1_300
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2023: OK
-  output:
-    # From 10-2-23 a household is categorically eligible "upon
-    # certification" (OAC 340:50-11-111(c)), so an applicant without an
-    # elderly or disabled member first meets both standards of OAC
-    # 340:50-9-1(b).
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Oklahoma one-person 2-1-1 household above the FY 2026 net standard fails the net income test at certification.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        # $95 above the one-person FY 2026 net standard of $1,305. Unearned
-        # income of $1,609 less the $209 standard deduction; under the $1,696
-        # gross standard (130%).
-        snap_net_income: 1_400
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2026: OK
-  output:
-    # A 2-1-1 household is categorically eligible only "upon certification"
-    # (OAC 340:50-11-111(c)); the minimum allotment for one- and two-person
-    # households over the standards applies during the certification period.
-    meets_tanf_non_cash_net_income_test: false
-
-- name: Oklahoma one-person 2-1-1 household at the FY 2026 net standard meets the net income test.
-  period: 2026-01
-  input:
-    people:
-      person1: {}
-    spm_units:
-      spm_unit:
-        members: [person1]
-        snap_unit_size: 1
-        is_tanf_non_cash_hheod: false
-        snap_net_income: 1_305
-    households:
-      household:
-        members: [person1]
-        state_code:
-          2026: OK
-  output:
     meets_tanf_non_cash_net_income_test: true
 
 - name: Kentucky ECE household without an elderly or disabled member above the FY 2025 net standard meets the net income test in November 2024.
@@ -1181,10 +790,7 @@
     # A household that receives the TANF information sheet is ECE (921 KAR
     # 3:030, Section 6(6)), and categorically eligible households "do not
     # have to meet either the gross or net income eligibility standards"
-    # (7 CFR 273.9(a)). An open source-conflict candidate records the
-    # Volume II net test (MS 3160 until December 2021 and again from June 5,
-    # 2023; MS 3175 from November 2024; MS 5200 and MS 5800 from November 2024
-    # to September 2025).
+    # (7 CFR 273.9(a)).
     meets_tanf_non_cash_net_income_test: true
 
 - name: Kentucky ECE elderly or disabled household above the FY 2025 net standard meets the net income test in September 2025.
@@ -1206,3 +812,362 @@
           2025: KY
   output:
     meets_tanf_non_cash_net_income_test: true
+
+# Until June 2018, Colorado's ECE criteria required net income "at or
+# below one hundred percent (100%) of the federal poverty level" (10 CCR
+# 2506-1 4.206(C)(1)(a), version effective 12/1/2014).
+- name: Colorado ECE household without an elderly or disabled member above the FY 2018 net standard fails the net income test in 2018-05.
+  period: 2018-05
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Colorado ECE household without an elderly or disabled member above the FY 2018 net standard meets the net income test in 2018-06.
+  period: 2018-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Colorado ECE elderly or disabled household above the FY 2018 net standard fails the net income test in 2018-05.
+  period: 2018-05
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Colorado ECE elderly or disabled household above the FY 2018 net standard meets the net income test in 2018-06.
+  period: 2018-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $495 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2018: CO
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Colorado ECE household without an elderly or disabled member above the FY 2024 net standard meets the net income test in 2024-01.
+  period: 2024-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $285 above the one-person FY 2024 net standard of $1,215.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: CO
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Colorado ECE elderly or disabled household above the FY 2024 net standard meets the net income test in 2024-01.
+  period: 2024-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $285 above the one-person FY 2024 net standard of $1,215.
+        snap_net_income: 1_500
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: CO
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+# Nebraska: from May 26, 2021 (LB108), the TANF-funded program that
+# establishes categorical eligibility "shall not increase the net income
+# eligibility limit" (Neb. Rev. Stat. 68-1017.02(3)(b)(ii)). Before then the
+# ERP definition set no income condition. A monthly period reads the
+# parameter on its first day, so May 2021 takes the earlier value.
+- name: Nebraska ERP household without an elderly or disabled member above the FY 2021 net standard meets the net income test in May 2021.
+  period: 2021-05
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $86 above the one-person FY 2021 net standard of $1,064, and below
+        # the $1,383 gross standard (130%).
+        snap_net_income: 1_150
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: NE
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Nebraska ERP household without an elderly or disabled member above the FY 2021 net standard fails the net income test in June 2021.
+  period: 2021-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $86 above the one-person FY 2021 net standard of $1,064.
+        snap_net_income: 1_150
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: NE
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Nebraska elderly or disabled ERP household above the FY 2021 net standard meets the net income test in May 2021.
+  period: 2021-05
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $86 above the one-person FY 2021 net standard of $1,064, and below
+        # the $1,383 gross standard (130%).
+        snap_net_income: 1_150
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: NE
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Nebraska elderly or disabled ERP household above the FY 2021 net standard fails the net income test in June 2021.
+  period: 2021-06
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $86 above the one-person FY 2021 net standard of $1,064.
+        snap_net_income: 1_150
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2021: NE
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Nebraska ERP household without an elderly or disabled member above the FY 2026 net standard fails the net income test.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $95 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: NE
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+# Oklahoma: since 10-2-23 a household is categorically eligible "upon
+# certification" (OAC 340:50-11-111(c)), after it meets the income limits
+# of OAC 340:50-9-1(b). Before then households were "immediately
+# classified as categorically eligible" (OAC 340:50-11-112, revised
+# 6-1-11). A monthly period reads the parameter on its first day, so
+# October 2023 takes the earlier value.
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2023 net standard meets the net income test in September 2023.
+  period: 2023-09
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $117 above the one-person FY 2023 net standard of $1,133, and below
+        # the $1,473 gross standard (130%).
+        snap_net_income: 1_250
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2023: OK
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard meets the net income test in October 2023.
+  period: 2023-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $85 above the one-person FY 2024 net standard of $1,215, and below
+        # the $1,580 gross standard (130%).
+        snap_net_income: 1_300
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2023: OK
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Oklahoma BBCE household without an elderly or disabled member above the FY 2024 net standard fails the net income test in November 2023.
+  period: 2023-11
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $85 above the one-person FY 2024 net standard of $1,215.
+        snap_net_income: 1_300
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2023: OK
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Oklahoma BBCE elderly or disabled household above the FY 2024 net standard meets the net income test in October 2023.
+  period: 2023-10
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $85 above the one-person FY 2024 net standard of $1,215, and below
+        # the $1,580 gross standard (130%).
+        snap_net_income: 1_300
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2023: OK
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Oklahoma BBCE elderly or disabled household above the FY 2024 net standard fails the net income test in November 2023.
+  period: 2023-11
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $85 above the one-person FY 2024 net standard of $1,215.
+        snap_net_income: 1_300
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2023: OK
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Oklahoma one-person 2-1-1 household above the FY 2026 net standard fails the net income test at certification.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $95 above the one-person FY 2026 net standard of $1,305.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: OK
+  output:
+    meets_tanf_non_cash_net_income_test: false

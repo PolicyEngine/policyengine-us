@@ -6,7 +6,7 @@
 # Every member sets meets_snap_work_requirements_person, because setting it for
 # one person defaults the others to false, which excludes them from the unit.
 
-- name: North Dakota one-person BBCE household above the net standard gets no SNAP in October 2024.
+- name: North Dakota one-person BBCE household above the net standard gets the minimum allotment in October 2024.
   period: 2024-10
   absolute_error_margin: 0.01
   input:
@@ -28,33 +28,8 @@
         state_code:
           2024: ND
   output:
-    snap_net_income: 1_400
-    meets_tanf_non_cash_net_income_test: false
-    is_snap_eligible: false
-    snap: 0
-
-- name: North Dakota one-person BBCE household above the net standard gets the minimum allotment from November 2024.
-  period: 2024-11
-  absolute_error_margin: 0.01
-  input:
-    people:
-      adult:
-        age:
-          2024: 35
-        # $1,604 a month, less the $204 deduction, is $145 above the one-person
-        # FY 2025 net standard of $1,255.
-        alimony_income:
-          2024: 1_604 * 12
-        meets_snap_work_requirements_person: true
-    spm_units:
-      spm_unit:
-        members: [adult]
-    households:
-      household:
-        members: [adult]
-        state_code:
-          2024: ND
-  output:
+    # North Dakota's net test bound households already TANF I & R, so the
+    # model applies none in either month.
     snap_net_income: 1_400
     meets_tanf_non_cash_net_income_test: true
     is_snap_eligible: true
@@ -201,7 +176,7 @@
     is_snap_eligible: true
     snap: 24
 
-- name: Rhode Island three-person BBCE household above the FY 2026 net standard gets no SNAP.
+- name: Rhode Island three-person BBCE household above the FY 2026 net standard gets the formula benefit.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -210,7 +185,8 @@
         age:
           2026: 35
         # $2,709 a month, less the $209 deduction, is $279 above the three-person
-        # FY 2026 net standard of $2,221.
+        # FY 2026 net standard of $2,221. The $785 three-person maximum less
+        # 30% of $2,500 ($750) leaves $35.
         alimony_income:
           2026: 2_709 * 12
         meets_snap_work_requirements_person: true
@@ -233,9 +209,9 @@
   output:
     snap_unit_size: 3
     snap_net_income: 2_500
-    meets_tanf_non_cash_net_income_test: false
-    is_snap_eligible: false
-    snap: 0
+    meets_tanf_non_cash_net_income_test: true
+    is_snap_eligible: true
+    snap: 35
 
 - name: Louisiana one-person BBCE household above the FY 2022 net standard gets the minimum allotment in June 2022.
   period: 2022-06
@@ -264,3 +240,118 @@
     meets_tanf_non_cash_net_income_test: true
     is_snap_eligible: true
     snap_normal_allotment: 20
+
+- name: Alabama elderly one-person household under 130% gross income above the net standard gets the minimum allotment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 65
+        # $1,695 a month is under 130% of the guideline ($1,695.42); less the
+        # $209 deduction it is $181 above the FY 2026 net standard of $1,305.
+        alimony_income:
+          2026: 1_695 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: AL
+  output:
+    # BBCE on the 130% route, which has no net condition (Food Assistance
+    # Program Policy Manual, Chapter 2, section 210, B).
+    snap_net_income: 1_486
+    meets_tanf_non_cash_net_income_test: true
+    is_snap_eligible: true
+    snap: 24
+
+- name: Alabama elderly one-person household over 130% gross income above the net standard gets no SNAP.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 65
+        # $1,700 a month is over 130% of the guideline ($1,695.42); less the
+        # $209 deduction it is $186 above the FY 2026 net standard of $1,305.
+        alimony_income:
+          2026: 1_700 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: AL
+  output:
+    # The 200% route requires net income at or below 100% of the poverty
+    # level, and under regular rules the household must meet the net limit.
+    snap_net_income: 1_491
+    meets_tanf_non_cash_net_income_test: false
+    is_snap_eligible: false
+    snap: 0
+
+- name: Idaho elderly one-person household under 130% gross income above the net standard gets the minimum allotment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 65
+        # $1,600 a month is under 130% of the guideline ($1,695.42); less the
+        # $209 deduction it is $86 above the FY 2026 net standard of $1,305.
+        alimony_income:
+          2026: 1_600 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: ID
+  output:
+    snap_net_income: 1_391
+    meets_tanf_non_cash_net_income_test: true
+    is_snap_eligible: true
+    snap: 24
+
+- name: Idaho elderly one-person household over 130% gross income above the net standard gets no SNAP.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 65
+        # $1,700 a month is over the 130% BBCE gross limit ($1,695.42); less the
+        # $209 deduction it is $186 above the FY 2026 net standard of $1,305.
+        alimony_income:
+          2026: 1_700 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2026: ID
+  output:
+    # Not BBCE above the gross limit, so the household takes the regular
+    # rules, under which it must meet the net limit (IDAPA 16.03.04.532 and
+    # .549). The BBCE net test itself does not apply in Idaho.
+    snap_net_income: 1_491
+    meets_tanf_non_cash_net_income_test: true
+    is_snap_eligible: false
+    snap: 0

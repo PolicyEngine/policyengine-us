@@ -909,6 +909,11 @@ PENDING_SNAP_BBCE_NET_TEST_CANDIDATES = (
     "us-la:snap-bbce-net-income-test",
     "us-nm:snap-bbce-net-income-test",
     "us-ri:snap-bbce-net-income-test",
+    "us-ar:snap-bbce-net-income-test",
+    "us-id:snap-bbce-net-income-test",
+    "us-in:snap-bbce-net-income-test",
+    "us-ms:snap-bbce-net-income-test",
+    "us-nd:snap-bbce-net-income-test",
 )
 
 

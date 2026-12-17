@@ -1,20 +1,35 @@
 description: Whether the SNAP net income limit applies to elderly/disabled households seeking BBCE.
 # Non-BBCE states skipped.
+# Categorically eligible households "do not have to meet either the gross or
+# net income eligibility standards" (7 CFR 273.9(a)), and 7 CFR
+# 273.2(j)(2)(xi)(B) exempts them from those standards. A state applies the
+# net test to BBCE households only where its own text makes net income a
+# condition of becoming BBCE: its BBCE definition or conferral rule, a statute
+# on the BBCE policy, or a test it applies at certification before it confers
+# BBCE. A manual or rule that denies households already BBCE over the net
+# limit yields to the federal rule. Such a household of three or more gets the
+# formula benefit, which can be zero; one of one or two gets the minimum
+# allotment (7 CFR 273.10(e)(2)(ii)(C)).
 AL:
   # "To determine categorical eligibility based on receipt of TANF non-cash
-  # services, households are subject to the following income test": 200% of
-  # the FPL "if all household members are elderly or disabled and the net
-  # income limit is at or below 100% of FPL" (Food Assistance Program Policy
-  # Manual, Chapter 2, section 210, B). The earliest copy found, archived
-  # February 2021, has the same text.
+  # services, households are subject to the following income test": "130%
+  # of the Federal Poverty Level (FPL), or" 200% of the FPL "if all
+  # household members are elderly or disabled and the net income limit is
+  # at or below 100% of FPL" (Food Assistance Program Policy Manual,
+  # Chapter 2, section 210, B). The net limit is a condition of becoming
+  # BBCE on the 200% route only, so these households face it only above
+  # the 130% limit (hheod_only_above_gross_limit.yaml). The earliest copy
+  # found, archived February 2021, has the same text.
   2015-10-01: true
 AZ:
   2015-10-01: false
 AR:
   # SNAP Certification Manual Appendix AA: "While households may meet the
   # BBCE resource limit, they will still need to meet all other financial
-  # and non-financial eligibility rules to receive SNAP benefits."
-  2025-04-04: true
+  # and non-financial eligibility rules to receive SNAP benefits." The
+  # sentence binds households already BBCE, which 7 CFR 273.9(a) frees from
+  # the net standard.
+  2025-04-04: false
 CA:
   # Elderly or disabled households with gross income at or below 200% of the
   # poverty line are conferred MCE like any other household, and MCE has no
@@ -27,7 +42,13 @@ CA:
   # this flag alone does not establish modeled eligibility in 2011.
   2015-10-01: false
 CO:
-  # Expanded Categorical Eligibility households need only gross income
+  # Until June 2018, 10 CCR 2506-1 4.206(C)(1)(a) said "Households having
+  # their eligibility reviewed under expanded categorical eligibility rules
+  # must meet one of the following criteria", and each criterion added
+  # "These households must have a net income amount at or below one hundred
+  # percent (100%) of the federal poverty level" (version effective
+  # 12/1/2014). Net income was part of becoming ECE, so the test applies.
+  # Expanded Categorical Eligibility households now need only gross income
   # within 200% of the poverty level (10 CCR 2506-1 4.401(A)(1)); the net
   # income standard applies under Standard Eligibility (4.401(A)(3)). That
   # is the text of the version effective 11/30/2022. Dated from the start
@@ -47,46 +68,48 @@ GA:
   # limits" (DFCS SNAP Policy Manual 3210, January 2025), and 7 CFR 273.9(a)
   # frees categorically eligible households from the net income standard.
   # 3210 and 3610 also close TCOS AUs of three or more whose income is above
-  # the net income limit. The model applies no net test while that question
-  # is open.
+  # the net income limit, which binds AUs already categorically eligible.
   2015-10-01: false
 GU:
   2015-10-01: false
 HI:
   # TANF service households are categorically eligible with gross income at
-  # or below 200% of poverty (HAR 17-663-166(a)). Only their assets go
-  # unverified (17-663-168(b)); until February 1, 2025 the department had to
-  # verify that their "Net monthly income is at or below 100 percent of the
-  # federal poverty limit for Hawaii" (17-663-169(c)(2), effective
-  # 10/07/10). HAR 17-680-26(a) applies the net standard to all households
-  # "except households which are categorically eligible as provided in
-  # chapter 17-663", as does 7 CFR 273.9(a). Before February 2025 the model
-  # keeps the values it had before this audit, which start the test in July
-  # 2022, while that question is open.
-  2015-10-01: false
-  2022-07-01: true
-  # The amendment and compilation of chapter 17-663 deleted the net income
-  # requirement, effective February 1, 2025 (Lieutenant Governor filing
-  # 3580). DHS: "In 2025, DHS implemented Broad Based Categorical
+  # or below 200% of poverty (HAR 17-663-166(a)), a rule with no net
+  # condition. Until February 1, 2025 the department also had to verify that
+  # their "Net monthly income is at or below 100 percent of the federal
+  # poverty limit for Hawaii" (17-663-169(c)(2), effective 10/07/10), a
+  # check on households already categorically eligible. HAR 17-680-26(a)
+  # applies the net standard to all households "except households which are
+  # categorically eligible as provided in chapter 17-663", as does 7 CFR
+  # 273.9(a). The amendment and compilation of chapter 17-663 deleted the net
+  # income requirement, effective February 1, 2025 (Lieutenant Governor
+  # filing 3580). DHS: "In 2025, DHS implemented Broad Based Categorical
   # Eligibility (BBCE) provisions and removed the net income limit for
   # eligible households" (January 2026).
-  2025-02-01: false
+  2015-10-01: false
 IA:
   2015-10-01: false
 ID:
   # Idaho exempts a household with an elderly or disabled member from the
   # gross income limit (IDAPA 16.03.04.532) and holds it to the net income
-  # limit (16.03.04.549); broad-based categorically eligible households
-  # stay subject to the net income standard (16.03.04.010). The archived
-  # 2017 and 2022 chapters carry the same text, so the test applies from
-  # the start of the series.
+  # limit (16.03.04.549). Broad-based categorically eligible households are
+  # "also subject to resource, gross, and net income eligibility standards"
+  # (16.03.04.010.09), a sentence that binds participants already BBCE,
+  # which 7 CFR 273.9(a) frees from the net standard. gross_hheod.yaml gives
+  # these households the general BBCE gross limit; above it they are not
+  # BBCE and face the regular net test.
   # House Bill 730 ends BBCE in Idaho from July 1, 2026 (see asset_limit),
   # so this value has no effect after that date.
-  2015-10-01: true
+  2015-10-01: false
 IL:
   2015-10-01: false
 IN:
-  2018-01-01: true
+  # Program Policy Manual 3445.40.00: "If the net income exceeds the limit
+  # the AG is denied benefits except for categorically eligible assistance
+  # groups (which will be suspended)." The sentence binds groups already
+  # categorically eligible, which 7 CFR 273.9(a) frees from the net
+  # standard.
+  2018-01-01: false
 KY:
   # A household that "receives a TANF information sheet at application" is
   # expanded categorically eligible (ECE) (921 KAR 3:030, Section 6(6)). The
@@ -100,11 +123,20 @@ KY:
   # FAST). MS 3175 has required it since November 1, 2024. MS 5800(K), which
   # MS 5810(A)(9) applies to households with an elderly or disabled member,
   # did from November 1, 2024 to September 30, 2025; MS 5200(C) covered only
-  # households without one. The model applies no net test while that question
-  # is open.
+  # households without one. These bind households already ECE, so the model
+  # applies no net test.
   2015-10-01: false
 LA:
-  2020-04-01: true
+  # A one- or two-person BBCE household "that is over the net income limit
+  # is eligible to receive the minimum SNAP allotment", and "BBCE households
+  # over the net income limit" of three persons or more "are not eligible to
+  # receive benefits" (DCFS Policy Manual B-640-SNAP; E-281-SNAP-PR has the
+  # same rules). Both bind households already BBCE, which 7 CFR 273.9(a)
+  # frees from the net standard. LAC 67:III.1987.E.6 and E-285-SNAP-PO deny
+  # BBCE households of three or more only if income "exceeds the level at
+  # which benefits are" issued or paid, and the June 2022 rule added to
+  # 1987.E: "One- and two-person households will receive a minimum benefit".
+  2020-04-01: false
 MA:
   2015-10-01: false
 MD:
@@ -125,12 +157,12 @@ MN:
   # section's revision log records no policy change in 2024.
   2015-10-01: false
 MS:
-  # BBCE removed only the resource test: "BBCE households are subject to
-  # meeting all other eligibility criteria" (MDHS SNAP Manual, Volume V,
-  # Chapter 5 page 5000), and all households except "regular" categorically
-  # eligible ones, where every member receives public assistance or SSI,
-  # must meet the net income standard (Chapter 6 page 6101).
-  2015-10-01: true
+  # The manual applies "all other eligibility criteria" to BBCE households
+  # (MDHS SNAP Manual, Volume V, Chapter 5 page 5000), including the net
+  # income standard that all households except "regular" categorically
+  # eligible ones must meet (Chapter 6 page 6101). These bind households
+  # already BBCE, which 7 CFR 273.9(a) frees from the net standard.
+  2015-10-01: false
 MT:
   2015-10-01: false
 NC:
@@ -138,26 +170,28 @@ NC:
 ND:
   # "TANF I & R households must pass the 200% gross income and 100% net
   # income test" (Manual 430-05-20-85, last in Manual Letter 3858, effective
-  # October 1, 2024). From Manual Letter 3878, effective November 1, 2024,
-  # BBCE (TANF I & R) households "are not required to pass ... the 100% Net
-  # Income Limit (NIL)".
-  2015-10-01: true
-  2024-11-01: false
+  # October 1, 2024). The sentence binds households already TANF I & R,
+  # which 7 CFR 273.9(a) frees from the net standard. From Manual Letter
+  # 3878, effective November 1, 2024, BBCE (TANF I & R) households "are not
+  # required to pass ... the 100% Net Income Limit (NIL)".
+  2015-10-01: false
 NE:
   # "Households which are ERP eligible must meet both the ERP gross and net
   # income standards listed at 475-000-202" (475 NAC 3-003.02, item 4,
   # effective 7/17/2013). The rewritten chapter (07-28-2026 edition) keeps
   # "must meet the Expanded Resource Program income standards"
-  # (3-003.02(4)), and from May 26, 2021 Neb. Rev. Stat.
-  # 68-1017.02(3)(b)(ii) requires the TANF-funded program or policy to
-  # raise the gross limit "but shall not increase the net income
-  # eligibility limit". DHHS applies the test; its December 2022 report:
-  # "ERP households are subject to the gross and net income tests". The ERP
-  # definition (475 NAC 2-004.10, formerly 2-004.11) sets no income
-  # condition, and 7 CFR 273.9(a) frees categorically eligible households
-  # from the net standard; the model keeps the test for these households
-  # while that question is open.
-  2015-10-01: true
+  # (3-003.02(4)). The ERP definition (475 NAC 2-004.10, formerly 2-004.11)
+  # sets no income condition, so item 4 binds households already ERP
+  # eligible, which 7 CFR 273.9(a) frees from the net standard.
+  2015-10-01: false
+  # From May 26, 2021 (LB108, passed over the Governor's veto with an
+  # emergency clause), Neb. Rev. Stat. 68-1017.02(3)(b)(ii) requires the
+  # TANF-funded program or policy that establishes categorical eligibility
+  # to raise the gross income limit "but shall not increase the net income
+  # eligibility limit". The statute sets the BBCE policy's own limits, for
+  # every household it covers. DHHS applies the test: "ERP households are
+  # subject to the gross and net income tests" (December 2022 report).
+  2021-05-26: true
 NH:
   2015-10-01: false
 NJ:
@@ -168,8 +202,8 @@ NM:
   # received a non-cash TANF/MOE funded benefit or service" (8.139.420.8(A)(2)
   # NMAC), and 7 CFR 273.9(a) frees categorically eligible households from
   # the net income standard. 8.139.520.8(C) NMAC adds that such households
-  # "must meet gross and net income eligibility". The model applies no net
-  # test while that question is open.
+  # "must meet gross and net income eligibility", which binds households
+  # already BBCE.
   2015-10-01: false
 NV:
   2015-10-01: false
@@ -178,22 +212,38 @@ NY:
 OH:
   2015-10-01: false
 OK:
-  # Households with an elderly or disabled member are subject to the
-  # "Maximum net income standards" (OAC 340:50-11-113(b), revised 6-1-11),
-  # and from 9-15-17 to the income limits of OAC 340:50-9-1(b), whose
-  # paragraph for these households compares net income only. Until 10-1-23
-  # households were "immediately classified as categorically eligible" (OAC
-  # 340:50-11-112), and 7 CFR 273.9(a) frees categorically eligible
-  # households from the net standard; the model keeps the test for these
-  # households while that question is open. See non_hheod.yaml for the
-  # 10-2-23 rules.
-  2015-10-01: true
+  # Until 10-1-23, households were "immediately classified as categorically
+  # eligible" (OAC 340:50-11-112, revised 6-1-11), and households with an
+  # elderly or disabled member were then subject to the "Maximum net income
+  # standards" (OAC 340:50-11-113(b), revised 6-1-11) and from 9-15-17 to
+  # the income limits of OAC 340:50-9-1(b), whose paragraph for these
+  # households compares net income only. Those limits bind households
+  # already categorically eligible, which 7 CFR 273.9(a) frees from the net
+  # standard.
+  2015-10-01: false
+  # Since 10-2-23 a household is categorically eligible "upon certification"
+  # (OAC 340:50-11-111(c)), and an applicant with an elderly or disabled
+  # member first meets the net standard of OAC 340:50-9-1(b). See
+  # non_hheod.yaml for these rules.
+  2023-10-02: true
 OR:
   2015-10-01: false
 PA:
   2015-10-01: false
 RI:
-  2015-10-01: true
+  # A household whose gross income is within the 185% limit of Table IV
+  # (200%, Table V, with an elderly or disabled member) "meets the criteria
+  # for categorical eligibility" (218-RICR-20-00-1, 1.15(E)(1)(b)(1) and
+  # (e)(1)). The agency then compares its net income with the net standard
+  # "to determine eligibility for SNAP benefits" ((b)(2) and (e)(2)), a test
+  # on households already categorically eligible, which 7 CFR 273.9(a) frees
+  # from the net standard. 1.15(A)(6) applies the gross standard "solely to
+  # determine eligibility for expanded categorical eligibility" and the net
+  # standards "in order to determine benefit amount", and "One (1) and two
+  # (2) person households that are categorically eligible do not have to
+  # meet the net income standard in order to be eligible for the minimum
+  # monthly benefit" (1.15(A)(6)(a)).
+  2015-10-01: false
 SC:
   2015-10-01: false
 TX:
@@ -326,5 +376,17 @@ metadata:
       href: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
     - title: 8.139.420.8 NMAC, Categorical Eligibility, archived March 2025
       href: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
+    - title: "Code of Colorado Regulations 10 CCR 2506-1, section 4.206(C)(1)(a), version effective 12/1/2014"
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=6003&fileName=10+CCR+2506-1#page=63
+    - title: Indiana FSSA SNAP/TANF Program Policy Manual, chapter 3400, section 3445.40.00
+      href: https://www.in.gov/fssa/dfr/files/3400.pdf#page=34
+    - title: Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (October 1, 2026)
+      href: https://public.powerdms.com/LADCFS/documents/399187#page=3
+    - title: "Louisiana DCFS Policy Manual, E-280-SNAP, Categorically Eligible Households, E-281-SNAP-PR and E-285-SNAP-PO (November 15, 2026) #page 3-4"
+      href: https://public.powerdms.com/LADCFS/documents/398402#page=3
+    - title: Louisiana Register, Vol. 48, No. 6 (June 2022), SNAP Gross Income Limits, LAC 67:III.1987.E, effective July 1, 2022
+      href: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
+    - title: "218-RICR-20-00-1, Supplemental Nutrition Assistance Program, 1.15(A)(6) and 1.15(E)(1) #page 204,208-209"
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=204
   breakdown:
   - state_code

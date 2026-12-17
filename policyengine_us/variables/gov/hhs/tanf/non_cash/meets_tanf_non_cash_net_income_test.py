@@ -13,24 +13,30 @@ class meets_tanf_non_cash_net_income_test(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/7/273.2#j_2",
         "https://www.law.cornell.edu/cfr/text/7/273.9#a_3_ii",
+        # PDF pages 29-31.
+        "https://apps.dhr.alabama.gov/POE/chapters/Chapter%202.pdf#page=29",
     )
 
     def formula(spm_unit, period, parameters):
         # Determine if the net income limit applies to the household.
-        applies = parameters(period).gov.hhs.tanf.non_cash.income_limit.net_applies
+        limits = parameters(period).gov.hhs.tanf.non_cash.income_limit
+        applies = limits.net_applies
         state = spm_unit.household("state_code_str", period)
         # Varies depending on if the household has elderly and disabled people.
         hheod = spm_unit("is_tanf_non_cash_hheod", period)
+        # Some states set a net condition only on the higher gross limit for
+        # elderly or disabled households, so those at or below the general
+        # gross limit face no net test.
+        gross_income = spm_unit("snap_gross_test_income", period)
+        fpg = spm_unit("tanf_non_cash_fpg", period)
+        within_general_gross_limit = gross_income <= limits.gross[state] * fpg
+        split_state = applies.hheod_only_above_gross_limit[state].astype(bool)
+        hheod_applies = applies.hheod[state].astype(bool) & ~(
+            split_state & within_general_gross_limit
+        )
         net_limit_applies = where(
-            hheod, applies.hheod[state], applies.non_hheod[state]
-        ).astype(bool)
-        # Some states that otherwise apply the net limit exempt households
-        # small enough for the SNAP minimum allotment.
-        min_allotment = parameters(period).gov.usda.snap.min_allotment
-        size = spm_unit("snap_unit_size", period)
-        small = (size > 0) & (size <= min_allotment.maximum_household_size)
-        exempt_state = applies.minimum_allotment_size_exempt[state].astype(bool)
-        net_limit_applies = net_limit_applies & ~(exempt_state & small)
+            hheod, hheod_applies, applies.non_hheod[state].astype(bool)
+        )
         net_income = spm_unit("snap_net_income", period)
         net_limit = parameters(period).gov.usda.snap.income.limit.net
         # The state's BBCE net test uses the federal SNAP net standard: the
