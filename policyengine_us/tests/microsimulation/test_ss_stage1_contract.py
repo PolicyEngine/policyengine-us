@@ -28,6 +28,7 @@ from policyengine_core.periods import period as core_period
 from policyengine_us.tools.social_security.data_year_projection import (
     ABSENT,
     CALENDAR_INPUTS,
+    PROJECTION_OUTPUTS,
     Stage1InputError,
 )
 from policyengine_us.tools.social_security.stage1_gate import WATCHED
@@ -37,6 +38,8 @@ DATA_YEAR = f"{PREFIX}_data_year"
 AMOUNT = f"{PREFIX}_data_year_reported"
 AGE = f"{PREFIX}_data_year_age"
 MARKER = "projected_year_reweighted"
+GROWN = f"{PREFIX}_grown"
+GROWN_FLAG = f"{PREFIX}_grown_from_data_year"
 # Fixed age 70 from 2024 to 2029, as in the YAML cases.
 EXPECTED_2029 = 24_613.62
 GROUP_ENTITIES = ("household", "tax_unit", "spm_unit", "family", "marital_unit")
@@ -119,6 +122,11 @@ def store(name, value=None, period=2029):
 # Each accepted household shape: inputs, request and the amount it pays.
 ACCEPTED = {
     "data-year form": ([record()], 2029, [EXPECTED_2029]),
+    "under 62, data-year form only": (
+        [record(age={2029: 61})],
+        2029,
+        [20_000 * 2_313 / 1_905.31],
+    ),
     "both forms, equal in the data year": (
         [record(social_security_retirement_reported={2024: 20_000})],
         2029,
@@ -216,8 +224,13 @@ REFUSED = {
         2029,
         None,
     ),
-    "data-year form only, not projected": (
-        [record(age={2029: 61})],
+    "data-year form only, mixed in the data year": (
+        [record(social_security_survivors_reported={2024: 5_000, 2029: 0})],
+        2029,
+        None,
+    ),
+    "data-year form only, future data year": (
+        [record(**{DATA_YEAR: {2029: 2030}})],
         2029,
         None,
     ),
@@ -239,6 +252,132 @@ def test_a_refused_household_shape_raises(case, switched_system):
     people, request, after = REFUSED[case]
     with pytest.raises(Stage1InputError):
         calculate(switched_system, people, request, after)
+
+
+def test_default_tree_skips_lookup_for_every_watched_name(monkeypatch):
+    """WATCHED grows by the two growth outputs alone, and the default hook
+    hands each watched call to Core before it looks the request up."""
+    from policyengine_us import Simulation
+    from policyengine_us.tools import social_security_inputs
+
+    before = {
+        PREFIX,
+        f"{PREFIX}_base",
+        f"{PREFIX}_projected",
+        f"{PREFIX}_projected_from_data_year",
+        f"{PREFIX}_data_year_pia",
+    }
+    assert WATCHED == before | {GROWN, GROWN_FLAG}
+    assert set(PROJECTION_OUTPUTS) == WATCHED - {PREFIX, f"{PREFIX}_base"}
+    assert set(PROJECTION_OUTPUTS) <= set(ABSENT)
+
+    def fail(*args, **kwargs):
+        pytest.fail("the default tree looked up a watched request")
+
+    simulation = Simulation(situation=situation(PUBLIC_2029))
+    monkeypatch.setattr(social_security_inputs, "_watched_request", fail)
+    for name in sorted(WATCHED):
+        simulation.calculate(name, 2029)
+
+
+def test_a_direct_request_for_growth_checks_the_arrays(switched_system):
+    """The hook checks presence. Only the full check reads the data year."""
+    from policyengine_us import Simulation
+
+    person = record(age={2029: 61}, **{DATA_YEAR: {2029: 2024.5}})
+    simulation = Simulation(
+        situation=situation(person), tax_benefit_system=switched_system
+    )
+    with pytest.raises(Stage1InputError, match=f"{DATA_YEAR} for 2029"):
+        simulation.calculate(GROWN, 2029)
+
+
+def test_growth_outputs_are_zero_with_the_switch_off():
+    from policyengine_us import Simulation
+
+    simulation = Simulation(situation=situation(record(age={2029: 61})))
+    assert simulation.calculate(GROWN, 2029).tolist() == [0.0]
+    assert simulation.calculate(GROWN_FLAG, 2029).tolist() == [False]
+
+
+def test_growth_pays_the_same_amount_in_both_forms(switched_system):
+    """Only the second record has a public amount in t. Neither takes the
+    stored PIA-ratio factor."""
+    from policyengine_us import Simulation
+
+    people = situation(
+        record(age={2029: 61}),
+        record(age={2029: 61}, social_security_retirement={2029: 26_390.27}),
+    )
+    simulation = Simulation(situation=people, tax_benefit_system=switched_system)
+    store(f"{PREFIX}_pia_ratio_factor", 2.0)(simulation)
+    expected = 20_000 * 2_313 / 1_905.31
+    public = simulation.calculate(f"{PREFIX}_reported", 2029)
+    assert list(public) == pytest.approx([0, 26_390.27], abs=0.01)
+    assert simulation.calculate(GROWN_FLAG, 2029).tolist() == [True, True]
+    for name in (GROWN, f"{PREFIX}_base", PREFIX):
+        paid = simulation.calculate(name, 2029)
+        assert list(paid) == pytest.approx([expected, expected], abs=0.01)
+
+
+def test_only_a_sibling_in_the_data_year_rules_out_growth(switched_system):
+    from policyengine_us import Simulation
+
+    people = situation(
+        record(social_security_survivors_reported={2024: 0, 2029: 5_000}),
+        record(social_security_survivors_reported={2024: 5_000, 2029: 0}),
+        record(
+            social_security_survivors_reported={2029: 5_000},
+            **{DATA_YEAR: {2029: 2029}},
+        ),
+        record(),
+    )
+    simulation = Simulation(situation=people, tax_benefit_system=switched_system)
+    flags = simulation.calculate(GROWN_FLAG, 2029)
+    assert flags.tolist() == [True, False, False, False]
+    assert list(simulation.calculate(GROWN, 2029)) == pytest.approx(
+        [20_000 * 2_313 / 1_905.31, 0, 0, 0], abs=0.01
+    )
+
+
+def test_growth_checks_a_sibling_amount_held_only_in_d(switched_system):
+    person = record(social_security_disability_reported={2024: -1, 2029: 0})
+    with pytest.raises(Stage1InputError, match="disability_reported for 2024"):
+        calculate(switched_system, [person])
+
+
+def test_growth_reads_each_data_year_and_both_ages(switched_system):
+    # Under 62 in d only, then eligibility before 1983 in d only, then
+    # eligibility before 1983 in t only (the extra year for a birthday).
+    people = [
+        record(age={2029: 66}, **{AGE: {2029: 61}}),
+        record(age={2029: 105}, **{DATA_YEAR: {2029: 2025}}),
+        record(age={2029: 109}, **{AGE: {2029: 103}}),
+        record(age={2029: 61}, **{DATA_YEAR: {2029: 2023}}),
+        record(age={2029: 61}, **{DATA_YEAR: {2029: 2027}}),
+    ]
+    averages = [1_905.31, 1_975.34, 1_905.31, 1_825.14, 2_161]
+    paid = calculate(switched_system, people)
+    expected = [20_000 * 2_313 / average for average in averages]
+    assert list(paid) == pytest.approx(expected, abs=0.01)
+
+
+def test_growth_in_the_data_year_needs_no_average(switched_system, monkeypatch):
+    from policyengine_us.tools.social_security import data_year_projection
+
+    def fail(*args):
+        pytest.fail("growth read an average in the data year")
+
+    monkeypatch.setattr(data_year_projection, "_retired_worker_averages", fail)
+    person = {"age": {2038: 61}, DATA_YEAR: {2038: 2038}, AMOUNT: {2038: 20_000}}
+    assert list(calculate(switched_system, [person], 2038)) == [20_000]
+
+
+@pytest.mark.parametrize("d,t,missing", [(2022, 2029, 2021), (2024, 2038, 2037)])
+def test_growth_refuses_an_unpublished_december(switched_system, d, t, missing):
+    person = {"age": {t: 61}, DATA_YEAR: {t: d}, AMOUNT: {t: 20_000}}
+    with pytest.raises(ValueError, match=f"December {missing}"):
+        calculate(switched_system, [person], t)
 
 
 def test_a_watched_calculation_while_inputs_load_is_refused(
@@ -391,6 +530,25 @@ def run_dataset(system, dataset, after, **kwargs):
         del simulation
         gc.collect()
         raise
+
+
+def test_a_grown_record_needs_the_reweighting_marker(switched_system):
+    """All three records grow. No projected record can trigger the check."""
+    columns = {**PUBLIC, **DATA_YEAR_COLUMNS}
+
+    def run(marker):
+        dataset = single_year(2026, columns, reweighted=marker, ages=[61] * 3)
+        return run_dataset(switched_system, dataset, unmarked, dataset_end_year=2026)
+
+    with pytest.raises(Stage1InputError, match="reweighted for every household"):
+        run(None)
+    with pytest.raises(Stage1InputError, match="reweighted for every household"):
+        run([1.0, 0.0, 1.0])
+    simulation, paid = run(1.0)
+    # SSA's December 2025 actual takes precedence over CBO's $2,072.
+    expected = 20_000 * 2_071.30 / 1_905.31
+    assert list(paid) == pytest.approx([expected] * 3, abs=0.01)
+    del simulation
 
 
 ACCEPTED_DATASETS = {
@@ -983,6 +1141,7 @@ def test_contract_precedes_each_watched_read(change, entry_point, observed):
         assert ((PREFIX, core_period("2029-07")) in checked) == (2029 in years)
     if entry_point == "PIA factor" and 2029 in years:
         assert (PROJECTED_FROM_DATA_YEAR, core_period(2029)) in checked
+        assert (GROWN_FLAG, core_period(2029)) in checked
 
 
 @pytest.fixture(scope="module")
