@@ -1,4 +1,9 @@
-description: Maryland caps the subtraction for 529 education savings plan contributions at this amount per beneficiary.
+description: >-
+  Maryland caps the 529 subtraction at $2,500 per contributor per beneficiary
+  under Section 10-208(o)(3)(i). When joint filers report a complete breakdown
+  of their contributions, the SINGLE cap applies separately to each spouse
+  under Section 10-208(o)(3)(ii). At current values, the JOINT cap applies
+  only to the estimate for joint returns without a complete breakdown by contributor.
 metadata:
   propagate_metadata_to_children: true
   label: Maryland 529 plan contribution subtraction cap

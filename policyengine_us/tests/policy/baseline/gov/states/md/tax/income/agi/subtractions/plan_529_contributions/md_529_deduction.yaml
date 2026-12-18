@@ -44,7 +44,7 @@
   output:
     md_529_deduction: 0
 
-- name: Maryland qualifying surviving spouse has one contributor cap
+- name: Case 5, a qualifying surviving spouse has one contributor cap.
   period: 2026
   input:
     state_code: MD
@@ -52,19 +52,21 @@
     investment_in_529_plan: 5_000
     count_529_contribution_beneficiaries: 1
   output:
+    # Section 10-208(o)(3)(i): min($5,000, $2,500) = $2,500.
     md_529_deduction: 2_500
 
-- name: Maryland qualifying surviving spouse has the cap at its 2021 start date
+- name: Case 6, a qualifying surviving spouse exceeds the cap in 2021.
   period: 2021
   input:
     state_code: MD
     filing_status: SURVIVING_SPOUSE
-    investment_in_529_plan: 2_500
+    investment_in_529_plan: 5_000
     count_529_contribution_beneficiaries: 1
   output:
+    # 2016 Chapter 197, Sections 1 and 2: min($5,000, $2,500) = $2,500.
     md_529_deduction: 2_500
 
-- name: Maryland joint filers with one contributor have one cap per beneficiary
+- name: Case 7, joint filers with one contributor have one cap per beneficiary.
   period: 2026
   input:
     people:
@@ -83,9 +85,10 @@
         members: [head, spouse]
         state_code: MD
   output:
+    # Section 10-208(o)(3): min($5,000, $2,500) + $0 = $2,500.
     md_529_deduction: 2_500
 
-- name: Maryland caps each spouse's contribution to the same beneficiary separately
+- name: Case 8, each spouse has a separate cap for the same beneficiary.
   period: 2026
   input:
     people:
@@ -109,7 +112,7 @@
     # Section 10-208(o)(3): $2,500 for the head plus $1,000 for the spouse.
     md_529_deduction: 3_500
 
-- name: Maryland joint filers can each use the full cap for the same beneficiary
+- name: Case 9, both spouses exceed the cap for the same beneficiary.
   period: 2026
   input:
     people:
@@ -130,15 +133,16 @@
         members: [head, spouse]
         state_code: MD
   output:
+    # Section 10-208(o)(3): $2,500 + $2,500 = $5,000.
     md_529_deduction: 5_000
 
-- name: Maryland incomplete large contributor breakdown uses aggregate estimate
+- name: Case 10, a two-step gap at $100 million triggers the joint estimate.
   period: 2026
   input:
     people:
       head:
         is_tax_unit_head: true
-        investment_in_529_plan_indv: 99_999_992
+        investment_in_529_plan_indv: 99_999_984
         count_529_contribution_beneficiaries: 1
       spouse:
         is_tax_unit_spouse: true
@@ -152,9 +156,10 @@
         members: [head, spouse]
         state_code: MD
   output:
+    # The $16 gap leaves one beneficiary at the joint estimate of 2 * $2,500.
     md_529_deduction: 5_000
 
-- name: Maryland one-cent incomplete contributor breakdown uses aggregate estimate
+- name: Case 11, a one-cent gap at $5,000 triggers the joint estimate.
   period: 2026
   input:
     people:
@@ -175,9 +180,10 @@
         members: [head, spouse]
         state_code: MD
   output:
+    # Joint estimate for one beneficiary: min($5,000, 2 * $2,500) = $5,000.
     md_529_deduction: 5_000
 
-- name: Maryland complete contributor breakdown uses per-contributor caps
+- name: Case 12, a matching return total preserves the separate caps.
   period: 2026
   input:
     people:
@@ -199,4 +205,101 @@
         members: [head, spouse]
         state_code: MD
   output:
+    # Section 10-208(o)(3): $2,500 + $1,000 = $3,500.
     md_529_deduction: 3_500
+
+- name: Case 13, a matching total above $65,536 preserves the separate caps.
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 82_293.66
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 809.36
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 83_103.02
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # Section 10-208(o)(3): $2,500 + $809.36 = $3,309.36.
+    md_529_deduction: 3_309.36
+
+- name: Case 14, both spouses contribute exactly the cap for one beneficiary.
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 2_500
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 2_500
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # COMAR 03.04.02.15(B)(2): $2,500 + $2,500 = $5,000.
+    md_529_deduction: 5_000
+
+- name: Case 15, one spouse contributes $6,000 for two beneficiaries.
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 6_000
+        count_529_contribution_beneficiaries: 2
+      spouse:
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # Section 10-208(o)(3)(i): 2 * min($3,000, $2,500) = $5,000.
+    md_529_deduction: 5_000
+
+- name: Case 16, a dependent's contribution does not complete the spouses' breakdown.
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+      child:
+        age: 12
+        investment_in_529_plan_indv: 5_000
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    # The spouses report $0 of $5,000. For one beneficiary, the joint estimate
+    # uses both caps under Section 10-208(o)(3), min($5,000, 2 * $2,500) = $5,000.
+    md_529_deduction: 5_000

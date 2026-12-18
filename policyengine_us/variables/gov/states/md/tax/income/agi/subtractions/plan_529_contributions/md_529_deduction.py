@@ -33,14 +33,14 @@ class md_529_deduction(Variable):
             where(is_filer, min_(member_contributions, member_cap), 0)
         )
 
-        # Use the aggregate estimate when the total lacks a complete contributor breakdown.
-        # A sub-half-cent tolerance absorbs float32 summation differences while rejecting a
-        # reported aggregate that differs from the member breakdown by a cent.
+        # Amounts are stored as float32, whose steps exceed half a cent from
+        # $65,536 onward. The filers' sum matches the total within $0.0049
+        # or one step at the total, whichever is larger.
         has_breakdown = np.isclose(
-            tax_unit.sum(member_contributions),
+            tax_unit.sum(where(is_filer, member_contributions, 0)),
             contributions,
             rtol=0,
-            atol=0.0049,
+            atol=max_(0.0049, np.spacing(contributions)),
         )
         is_joint = filing_status == filing_status.possible_values.JOINT
         return where(
