@@ -1,3 +1,11 @@
+## [2.238.5] - 2026-12-18
+
+### Fixed
+
+- Gave each spouse a share of taxable Social Security from 0 to 1, so a spouse whose repayments exceed their benefits no longer takes a negative share that drops out of AGI.
+- Count only the federally taxable part of survivor benefits in Colorado's pension and annuity subtraction for people under 55, as C.R.S. 39-22-104(4)(f)(II) requires.
+
+
 ## [2.238.4] - 2026-12-17
 
 ### Fixed
