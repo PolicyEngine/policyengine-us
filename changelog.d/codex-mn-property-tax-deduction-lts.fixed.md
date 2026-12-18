@@ -1,1 +1,1 @@
-Applied Minnesota’s cap to combined real estate and personal property taxes and prevented excess rebates from reducing other itemized deductions.
+Applied Minnesota’s cap to combined real estate and personal property taxes and prevented excess rebates from reducing other itemized deductions. Counted only the head’s and spouse’s personal property taxes, and kept the cap under the HF1938 repeal reform.
