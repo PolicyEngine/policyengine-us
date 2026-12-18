@@ -1596,8 +1596,19 @@ def reload_source_inputs(payload, **simulation_kwargs):
     metadata = payload.get(_PROVENANCE)
     sources = payload["sources"]
     if "entity_order" in payload:
+        order = payload["entity_order"]
+        # Overrides are positional, so they fit only the people and groups
+        # the snapshot was taken with.
+        if {key: sorted(names) for key, names in order.items()} != {
+            key: sorted(group) for key, group in sources.items()
+        }:
+            message = (
+                "The snapshot's people or groups differ from those it was "
+                "exported with, so its overrides no longer line up with them."
+            )
+            raise ValueError(message)
         sources = {
-            key: {name: group[name] for name in payload["entity_order"][key]}
+            key: {name: group[name] for name in order[key]}
             for key, group in sources.items()
         }
     if metadata is not None:

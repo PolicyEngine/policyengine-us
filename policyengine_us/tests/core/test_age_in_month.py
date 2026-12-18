@@ -155,6 +155,13 @@ def test_saved_inputs_keep_who_entered_an_age(sort_keys):
     assert reloaded.calculate("age_in_month", MONTH).tolist() == [60, 30, 0]
 
 
+def test_snapshot_with_an_added_person_is_refused(maryland_adults):
+    saved = export_source_inputs(maryland_adults)
+    saved["sources"]["people"]["added"] = {"age": {"2026": 5}}
+    with pytest.raises(ValueError, match="differ from those it was exported with"):
+        reload_source_inputs(saved)
+
+
 @pytest.mark.parametrize("legacy", [False, True])
 def test_sorted_snapshot_keeps_the_adults_ages(maryland_adults, legacy):
     saved = export_source_inputs(maryland_adults)
