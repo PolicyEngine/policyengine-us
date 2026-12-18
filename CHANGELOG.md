@@ -1,3 +1,10 @@
+## [2.238.16] - 2026-12-18
+
+### Changed
+
+- Cite the FY2027 documents that confirm the Arizona, Indiana, Iowa, Louisiana, Missouri and North Carolina energy assistance benefit amounts.
+
+
 ## [2.238.15] - 2026-12-18
 
 ### Fixed
