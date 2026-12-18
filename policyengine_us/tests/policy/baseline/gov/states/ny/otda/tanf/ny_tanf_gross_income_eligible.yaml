@@ -106,3 +106,31 @@
     # $1,000 would exceed $539.275.
     ny_tanf_gross_earned_income: [0, 0]
     ny_tanf_gross_income_eligible: true
+
+- name: Gross income equal to 185 percent of need to the cent passes.
+  period: 2015-06
+  input:
+    state_code:
+      2015: NY
+    spm_unit_size:
+      2015: 3
+    is_tanf_enrolled: true
+    ny_tanf_need_standard: 593.6
+    tanf_gross_earned_income: 1_098.16
+  output:
+    # Lines 25-26 of the budget form: $593.60 x 1.85 = $1,098.16.
+    ny_tanf_gross_income_eligible: true
+
+- name: Gross income a cent above 185 percent of need fails.
+  period: 2015-06
+  input:
+    state_code:
+      2015: NY
+    spm_unit_size:
+      2015: 3
+    is_tanf_enrolled: true
+    ny_tanf_need_standard: 593.6
+    tanf_gross_earned_income: 1_098.17
+  output:
+    # Lines 25-26 of the budget form: $593.60 x 1.85 = $1,098.16.
+    ny_tanf_gross_income_eligible: false
