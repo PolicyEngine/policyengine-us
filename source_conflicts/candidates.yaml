@@ -11,6 +11,37 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us-ak:ccap-january-2023-income-schedule
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2026
+    type: calendar
+  question: Which family income and contribution schedule applies to new Alaska CCAP determinations from January 2023 through November 2026?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 41.335(a), (b), and (e), PDF pages 907–908
+    url: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=907
+  - kind: form
+    citation: Alaska Family Income and Contribution Schedule revised February 21, 2022, PDF page 1
+    url: https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+  - kind: guidance
+    citation: Alaska DOH Child Care Forms index, January 2023 - Current
+    url: https://health.alaska.gov/en/topics/child-care/forms-guidance-publications/child-care-forms/
+  - kind: form
+    citation: Alaska Family Income and Contribution Schedule revised August 31, 2018, PDF page 1
+    url: https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1
+  readings:
+    statute: The January 2023 amendment adopts the February 2022 schedule. The income limit for a family of two is $5,012.
+    other: The forms index labels its link January 2023 - Current. That link opens the August 2018 schedule, which lists $4,825.
+  example: A family of two newly applying in January 2023 at $4,900 per month qualifies under the adopted schedule and is ineligible under the schedule linked by the forms index.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ak/dpa/ccap/income/fics_smi.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11508
+  state: ruled
 - id: us-ca:expectant-parent-payment-residential-rate
   program: foster-care
   years:

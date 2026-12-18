@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dpa.ccap._fics import fics_groups
 
 
 class ak_ccap_income_eligible(Variable):
@@ -9,15 +10,21 @@ class ak_ccap_income_eligible(Variable):
     defined_for = StateCode.AK
     reference = (
         "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=907",
-        "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=173",
+        # PDF pages 195, 250, 288, 290.
+        "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=195",
     )
 
     def formula(spm_unit, period, parameters):
+        smi_rate = parameters.gov.states.ak.dpa.ccap.income.smi_rate
         countable = spm_unit("ak_ccap_countable_income", period)
-        # Alaska CCAP "family" (Manual §4070-4 A.1) is parents + minor children — extended-family
-        # members co-residing are excluded. PolicyEngine uses spm_unit_size (via hhs_smi), which
-        # can include such adults, slightly overstating family size in those households. Accepted
-        # simplification.
-        smi = spm_unit("hhs_smi", period)
-        smi_rate = parameters(period).gov.states.ak.dpa.ccap.income.smi_rate
-        return countable <= smi * smi_rate
+        hhs_smi = spm_unit("hhs_smi", period)
+        eligible = np.empty(countable.shape, dtype=bool)
+        for instant, selected, fics_smi in fics_groups(spm_unit, period, parameters):
+            rate = smi_rate(instant)
+            limit = where(
+                fics_smi > 0,
+                np.floor(fics_smi * rate + 0.5),
+                hhs_smi[selected] * rate,
+            )
+            eligible[selected] = countable[selected] <= limit
+        return eligible

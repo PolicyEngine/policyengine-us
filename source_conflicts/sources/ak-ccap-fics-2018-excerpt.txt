@@ -1,0 +1,8 @@
+Source: https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf
+Retrieved: 2026-12-01
+Source SHA-256: 688e7a9c1c027183b9f3a68922b556b0d559457078a6bd171f0c04ad827a13a0
+Extraction: pdftotext -layout, PDF page 1, revision and first two-person columns.
+
+Revised August 31, 2018
+   0.73                 9%     $4,143     $373
+   0.85                 9%     $4,825     $434
