@@ -11,7 +11,6 @@ class sc_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.SC
     reference = (
-        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=86",
         "https://www.scchildcare.org/media/n3qmcb5u/sc-child-care-scholarship-program-fee-scale-2023-2024.pdf#page=1",
         "https://www.scchildcare.org/media/ih2mrjw5/fee-scale-2025-2026.pdf#page=1",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=108",
@@ -124,30 +123,14 @@ class sc_ccap_copay(Variable):
             p.weekly_amounts.calc(tier + 1),
         )
 
-        # Head Start children have no copay (Section 2.15); only count
-        # non-Head-Start eligible children for the copay calculation.
-        # Non-Head-Start children are only covered when the unit qualifies
-        # through the standard or protective pathway (income + activity
-        # or protective services).  Head Start-only units pay $0.
+        # Head Start children and copay-exempt families pay no copay.
         is_head_start = person("is_enrolled_in_head_start", period.this_year)
-        # Reported care days or hours establish participation independently
-        # of the missing-hours pricing fallback.
-        weekly_hours = person("childcare_hours_per_week", period.this_year)
-        daily_hours = person("childcare_hours_per_day", period.this_year)
-        monthly_days = person("childcare_attending_days_per_month", period.this_year)
-        weekly_days = person("childcare_days_per_week", period.this_year)
-        in_care = (
-            (weekly_hours > 0)
-            | (daily_hours > 0)
-            | (monthly_days > 0)
-            | (weekly_days > 0)
-        )
+        in_care = person("sc_ccap_in_care", period)
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
-        activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
-        covers_non_hs = (income_eligible & activity_eligible) | protective
+        activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
         num_paying = where(
-            covers_non_hs,
-            spm_unit.sum(is_eligible & ~is_head_start & in_care),
+            income_eligible,
+            spm_unit.sum(is_eligible & ~is_head_start & in_care & activity_and_care),
             0,
         )
         uncapped_monthly = (

@@ -1,0 +1,1 @@
+Applied South Carolina’s 15-hour weekly scholarship minimum per child throughout the modeled years, preserved TANF and protected awards, and excluded expenses for unauthorized care from reimbursement.

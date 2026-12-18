@@ -405,3 +405,60 @@
     # person3 (age 2) = child_index 2 -> discount: $205 * (1 - 0.15) = $174.25
     # person4 (age 0) = child_index 1 (youngest) -> no discount: $213
     sc_ccap_maximum_weekly_benefit: [0, 162.35, 174.25, 213]
+
+- name: The care minimum applies per child on the standard pathway.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      working_parent:
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 20}
+      older_child:
+        age: {2025: 3}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 30}
+      younger_child:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+      protective_parent:
+        age: {2025: 28}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked: {2025: 0}
+      protective_child:
+        age: {2025: 1}
+        is_tax_unit_dependent: {2025: true}
+        childcare_hours_per_week: {2025: 10}
+        receives_or_needs_protective_services: {2025: true}
+    tax_units:
+      standard:
+        members: [working_parent, older_child, younger_child]
+      protective:
+        members: [protective_parent, protective_child]
+    spm_units:
+      standard:
+        members: [working_parent, older_child, younger_child]
+      protective:
+        members: [protective_parent, protective_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        tanf: {2025: 0}
+    households:
+      standard:
+        members: [working_parent, older_child, younger_child]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+      protective:
+        members: [protective_parent, protective_child]
+        state_code: {2025: SC}
+        sc_ccap_geography: {2025: URBAN}
+  output:
+    # The 30-hour child qualifies for $195 per week at an urban Level C center.
+    # The 10-hour standard sibling is below 15 hours and gets $0.
+    # The 10-hour protective-services child keeps the $140 half-time rate.
+    sc_ccap_maximum_weekly_benefit: [0, 195, 0, 0, 140]
+    spm_units:
+      protective:
+        # min($12,000 / 12, $140 * 52 / 12) - $0 = $606.67.
+        sc_ccap: 606.67

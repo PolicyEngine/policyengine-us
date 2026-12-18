@@ -18,6 +18,8 @@ class sc_ccap_time_category(Variable):
 
     def formula(person, period, parameters):
         hours = person("childcare_hours_per_week", period.this_year)
+        protected_hours = person("sc_ccap_protected_care_hours", period)
+        hours = where(protected_hours > 0, max_(hours, protected_hours), hours)
         p = parameters(period).gov.states.sc.dss.ccap.time_category
         # Unknown hours retain full-time pricing, subject to Head Start below.
         standard_category = where(

@@ -8,20 +8,23 @@ class sc_ccap_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.SC
     reference = (
-        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=14",
+        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=89",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=65",
         "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=91",
     )
 
     def formula(spm_unit, period, parameters):
-        has_eligible_child = add(spm_unit, period, ["sc_ccap_eligible_child"]) > 0
+        person = spm_unit.members
+        eligible_child = person("sc_ccap_eligible_child", period)
+        has_eligible_child = spm_unit.any(eligible_child)
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
-        activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
-
-        # Standard non-welfare low-income pathway (Section 2.13).
-        standard = (
-            has_eligible_child & income_eligible & asset_eligible & activity_eligible
+        activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
+        has_child_with_qualifying_care = spm_unit.any(
+            eligible_child & activity_and_care
+        )
+        activity_and_care_path = (
+            has_child_with_qualifying_care & income_eligible & asset_eligible
         )
 
         # Protective services pathway (Section 2.4) — waives copay and
@@ -36,11 +39,10 @@ class sc_ccap_eligible(Variable):
         # and activity.  The Head Start child itself must be CCDF-eligible
         # (age + immigration); a sibling's eligibility cannot combine with
         # a different child's Head Start enrollment.
-        person = spm_unit.members
-        head_start_eligible_child = person("sc_ccap_eligible_child", period) & person(
+        head_start_eligible_child = eligible_child & person(
             "is_enrolled_in_head_start", period.this_year
         )
         has_head_start_eligible_child = spm_unit.any(head_start_eligible_child)
         head_start_path = has_head_start_eligible_child & asset_eligible
 
-        return standard | protective_path | head_start_path
+        return activity_and_care_path | protective_path | head_start_path
