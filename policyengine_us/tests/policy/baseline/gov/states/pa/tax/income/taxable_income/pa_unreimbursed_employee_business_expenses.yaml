@@ -69,6 +69,40 @@
     # 41,000 x 3.07%
     pa_income_tax_before_forgiveness: 1_258.70
 
+- name: Other taxable income of a spouse does not raise that spouse's compensation limit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 40_000
+      spouse:
+        age: 50
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 5_000
+        taxable_interest_income: 1_000
+        taxable_ira_distributions: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The early IRA distribution is taxable but is not compensation, so the
+    # spouse's 5,000 still stops at 3,000 of wages.
+    pa_unreimbursed_employee_business_expenses: [0, 3_000]
+    # 40,000 + 3,000 - 3,000 + 1,000 of interest + 1,000 of IRA distributions
+    pa_total_taxable_income: 42_000
+    # 42,000 x 3.07%
+    pa_income_tax_before_forgiveness: 1_289.40
+
 - name: Compensation includes the elective deferrals Pennsylvania taxes.
   absolute_error_margin: 0.01
   period: 2025
@@ -142,6 +176,46 @@
     # (8,000 - 7,000 + 2,000) x 3.07%
     pa_total_taxable_income: 3_000
     pa_income_tax_before_forgiveness: 92.10
+
+- name: Exempt dependent care benefits do not count toward the compensation limit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10_000
+        dependent_care_employer_benefits: 4_000
+        unreimbursed_business_employee_expenses: 9_000
+      spouse:
+        age: 40
+        employment_income: 2_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        dependent_care_assistance_qualified_expenses: 4_000
+    marital_units:
+      parents:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # The head's compensation is 6,000 of federal wages + 2,000 of taxable
+    # benefits. The 2,000 the IRC 129 exclusion covers is not compensation,
+    # so only 8,000 of the 9,000 comes off.
+    pa_unreimbursed_employee_business_expenses: [8_000, 0, 0]
+    # 8,000 - 8,000 + 2,000 of the spouse's wages
+    pa_total_taxable_income: 2_000
+    # 2,000 x 3.07%
+    pa_income_tax_before_forgiveness: 61.40
 
 - name: Without compensation there is nothing to deduct the expenses from.
   absolute_error_margin: 0.01
