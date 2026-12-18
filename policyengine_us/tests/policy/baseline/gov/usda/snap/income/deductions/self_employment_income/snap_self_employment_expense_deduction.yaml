@@ -119,3 +119,63 @@
   output:
     # The condition applies in 3 of 12 months: 40% x $16,000 x 9 / 12.
     snap_self_employment_expense_deduction: 4_800
+
+- name: Georgia allows the 40% deduction in September 2021, before its cost condition starts
+  period: 2021-09
+  input:
+    self_employment_income_before_lsr:
+      2021: 23_760
+    snap_self_employment_has_allowable_cost:
+      2021: false
+    state_code:
+      2021: GA
+  output:
+    # 40% x $1,980
+    snap_self_employment_expense_deduction: 792
+    snap_self_employment_income_after_expense_deduction: 1_188
+
+- name: Georgia denies the 40% deduction from October 2021 without an allowable cost
+  period: 2021-10
+  input:
+    self_employment_income_before_lsr:
+      2021: 23_760
+    snap_self_employment_has_allowable_cost:
+      2021: false
+    state_code:
+      2021: GA
+  output:
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 1_980
+
+- name: Georgia's 2021 deduction follows the months in which the income was earned
+  period: 2021
+  input:
+    snap_gross_self_employment_income_person:
+      2021-01: 1_000
+      2021-02: 1_000
+      2021-03: 1_000
+      2021-04: 1_000
+      2021-05: 1_000
+      2021-06: 1_000
+      2021-07: 1_000
+      2021-08: 1_000
+      2021-09: 1_000
+    snap_self_employment_has_allowable_cost: false
+    state_code: GA
+  output:
+    # All $9,000 is earned before October: 40% x $9,000.
+    snap_self_employment_expense_deduction: 3_600
+
+- name: Georgia allows actual costs in the months its cost condition denies the 40% deduction
+  period: 2021
+  absolute_error_margin: 0.1
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_has_allowable_cost: false
+    snap_self_employment_income_expense: 1_000
+    state_code: GA
+  output:
+    # January to September: 40% x $16,000 / 12 = $533.33 a month, 9 months.
+    # October to December: actual costs of $1,000 / 12 = $83.33 a month.
+    # $4,800 + $250
+    snap_self_employment_expense_deduction: 5_050
