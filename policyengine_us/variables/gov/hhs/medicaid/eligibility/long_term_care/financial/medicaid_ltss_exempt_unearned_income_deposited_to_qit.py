@@ -17,7 +17,7 @@ class medicaid_ltss_exempt_unearned_income_deposited_to_qit(Variable):
         "already-exempt income cannot be deducted twice."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#d_4_B",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#d-4-B",
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-65A-1-713",
         "https://www.sos.state.co.us/CCR/DisplayRule.do?action=ruleinfo&ruleId=2918",
     )

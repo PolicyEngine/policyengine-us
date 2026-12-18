@@ -147,7 +147,8 @@
   output:
     mn_cdcc: 0
 
-- name: Separate filers included 
+- name: Separate filer living apart from the spouse is treated as unmarried
+  # IRC 21(e)(4), applied through Minn. Stat. 290.067, subd. 1(a) in 2023.
   absolute_error_margin: 0.01
   period: 2023
   input:
@@ -156,6 +157,7 @@
         is_tax_unit_head: true
         age: 40
         employment_income: 70_000
+        is_separated: true
       person2:
         age: 9
       person3:
@@ -855,3 +857,150 @@
           count: 2
   output:
     mn_cdcc: [1_860, 1_800]
+
+- name: 2026 separate filer living apart from the spouse claims the credit
+  # Minn. Stat. 290.067, subd. 7 and IRC 21(e)(4).
+  # Line 1: min(4,000 expenses, 3,000 limit for one person) = 3,000.
+  # Line 4: min(3,000, 40,000 earned income) = 3,000.
+  # Line 6: AGI 40,000 exceeds 15,000 by 25,000 = 12.5 steps of 2,000,
+  # rounded up to 13 points: 35% - 13% = 22%.
+  # Line 7a: 3,000 * 0.22 = 660; AGI is below the 65,610 phaseout threshold.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        employment_income: 40_000
+        is_separated: true
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_childcare_expenses: 4_000
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc: 660
+
+- name: 2026 separate filer living with the spouse cannot claim the credit
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        employment_income: 40_000
+        is_separated: false
+      person2:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_childcare_expenses: 4_000
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    mn_cdcc: 0
+
+- name: 2026 excluded dependent care benefits reduce the expense limit and the expenses
+  # Minn. Stat. 290.067, subd. 1a(c); 2026 Schedule M1CD, lines 28-32.
+  # Excluded benefits: min(2,000 benefits, 5,000 expenses, 7,500 cap,
+  # 40,000 earnings) = 2,000.
+  # Line 30: 3,000 - 2,000 = 1,000. Line 31: 5,000 - 2,000 = 3,000.
+  # Line 32 and line 1: min(1,000, 3,000) = 1,000.
+  # AGI = 40,000 - 2,000 excluded = 38,000, which exceeds 15,000 by 23,000 =
+  # 11.5 steps, rounded up to 12 points: 35% - 12% = 23%.
+  # Credit: 1,000 * 0.23 = 230 (660 without the benefits).
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 2_000
+      person2:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_childcare_expenses: 5_000
+        dependent_care_assistance_qualified_expenses: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    dependent_care_assistance_exclusion: 2_000
+    mn_cdcc: 230
+
+- name: 2025 excluded dependent care benefits reduce the expense limit and the expenses
+  # IRC 21(c), applied through Minn. Stat. 290.067, subd. 1(a); 2025
+  # Schedule M1CD, lines 28-32.
+  # Excluded benefits: min(2,000 benefits, 5,000 expenses, 5,000 cap,
+  # 40,000 earnings) = 2,000.
+  # Expense limit: 3,000 - 2,000 = 1,000; expenses: 5,000 - 2,000 = 3,000.
+  # Eligible expenses: min(1,000, 3,000) = 1,000.
+  # AGI 38,000: 35% - 12 points = 23%. Credit: 1,000 * 0.23 = 230, below the
+  # 64,150 phaseout threshold.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 2_000
+      person2:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_childcare_expenses: 5_000
+        dependent_care_assistance_qualified_expenses: 5_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    dependent_care_assistance_exclusion: 2_000
+    mn_cdcc: 230
+
+- name: 2026 dependent care benefits that cover the whole limit leave no credit
+  # Excluded benefits: min(4,000 benefits, 6,000 expenses, 7,500 cap,
+  # 40,000 earnings) = 4,000. Line 30: 3,000 - 4,000 < 0, so no credit.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 4_000
+      person2:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        tax_unit_childcare_expenses: 6_000
+        dependent_care_assistance_qualified_expenses: 6_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    dependent_care_assistance_exclusion: 4_000
+    mn_cdcc: 0
