@@ -144,25 +144,3 @@
         state_code: LA
   output:
     la_ccap_countable_income: 0
-
-- name: Case 8, military retirement pay counts as recurring unearned income.
-  period: 2026-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 45
-        employment_income: 24_000
-        military_retirement_pay: 12_000
-      person2:
-        age: 4
-    spm_units:
-      spm_unit:
-        members: [person1, person2]
-    households:
-      household:
-        members: [person1, person2]
-        state_code: LA
-  output:
-    # ($24,000 wages + $12,000 retired pay) / 12 = $3,000/month.
-    la_ccap_countable_income: 3_000

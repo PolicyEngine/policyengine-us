@@ -12,7 +12,6 @@ values:
     # Section 901(J) excludes interest income; dividends remain countable.
     - miscellaneous_income
     - pension_income
-    - military_retirement_income
     - total_unemployment_compensation
     - workers_compensation
     - gi_cash_assistance

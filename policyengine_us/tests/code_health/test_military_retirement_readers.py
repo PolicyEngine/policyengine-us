@@ -112,6 +112,163 @@ PENSION_EXCEPTIONS = {
         "40 TAC 809.44(b)(10) excludes the income of children 14 to 19 in school, "
         "and 809.2 defines the family around parents; the formula counts both",
     ),
+    # These programs count military retired pay too, but their formulas sum the whole
+    # SPM unit, which can hold people the rule leaves out (#12675).
+    "gov/states/az/hhs/ccap/income/countable_income/sources.yaml": PensionException(
+        {"2025-10-01"},
+        "Arizona CCAP R6-5-4914(C), (D) and (I)(1) limit the family, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/ak/dpa/ccap/income/countable_income/unearned_sources.yaml": PensionException(
+        {"2022-01-01"},
+        "Alaska CCAP manual 4070-4 A.1 limits the family, excluding an independent "
+        "grandparent's pension, which the formula counts",
+    ),
+    "gov/states/al/dhr/ccsp/income/countable_income/sources.yaml": PensionException(
+        {"2024-01-01"},
+        "Alabama CCSP's family definition excludes an independent grandparent's "
+        "pension, which the formula counts",
+    ),
+    "gov/states/ct/oec/c4k/income/unearned_sources.yaml": PensionException(
+        {"2020-01-01"},
+        "Connecticut 17b-749-03 and 05 limit the family, excluding an independent "
+        "grandparent's pension, which the formula counts",
+    ),
+    "gov/states/ga/decal/caps/income/countable_income/sources.yaml": PensionException(
+        {"2026-03-02"},
+        "Georgia CAPS 5.4.3 limits multigenerational families, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/ia/hhs/cca/income/countable_income/unearned_sources.yaml": PensionException(
+        {"2024-07-01"},
+        "Iowa 441-170.2(1)(c) and (e) limit the family, excluding an independent "
+        "grandparent's pension, which the formula counts",
+    ),
+    "gov/states/la/ldoe/ccap/income/unearned_sources.yaml": PensionException(
+        {"2022-02-01", "2025-04-20"},
+        "Louisiana Bulletin 139 sections 103 and 509 limit the family, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/mt/dphhs/ccap/income/countable_income/sources.yaml": PensionException(
+        {"2016-11-01"},
+        "Montana ARM 37.80.202(6)-(8) limit the family, excluding an independent "
+        "grandparent's pension, which the formula counts",
+    ),
+    "gov/states/nc/ncdhhs/scca/income/sources.yaml": PensionException(
+        {"2024-08-01"},
+        "North Carolina SCCA chapter 7 III limits the family, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/nd/dhs/ccap/income/sources.yaml": PensionException(
+        {"2024-07-01"},
+        "North Dakota 400-28-35-05 limits the family, excluding an independent "
+        "grandparent's pension, which the formula counts",
+    ),
+    "gov/states/nj/njdhs/ccap/income/countable_income/unearned_sources.yaml": PensionException(
+        {"2024-01-01"},
+        "New Jersey NJAC 10:15-9.2(a)1 and 3 limit the family, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/ok/dhs/ccs/income/sources.yaml": PensionException(
+        {"2023-01-01"},
+        "Oklahoma OAC 340:40-7-6(b) limits the family, excluding an independent "
+        "grandparent's pension, which the formula counts",
+    ),
+    "gov/states/sd/dss/cca/income/sources.yaml": PensionException(
+        {"2026-08-01"},
+        "South Dakota CCA manual 6.2 and 8.3.5 limit the family, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/va/dss/ccsp/income/countable_income/unearned_sources.yaml": PensionException(
+        {"2023-01-01"},
+        "Virginia CCSP guidance 3.4 C-E limits the family, excluding an independent "
+        "grandparent's pension, which the formula counts",
+    ),
+    "gov/states/wi/dcf/shares/income/sources.yaml": PensionException(
+        {"2025-10-01"},
+        "Wisconsin Shares handbook 4.1 and 6.1 limit the family, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/wy/dfs/ccap/income/countable_income/sources.yaml": PensionException(
+        {"2024-04-01"},
+        "Wyoming child care chapter 1 8(e)(iii)-(iv) limit the family, excluding an "
+        "independent grandparent's pension, which the formula counts",
+    ),
+    "gov/states/ca/cdss/child_care/income/sources.yaml": PensionException(
+        {"2000-01-01"},
+        "California WIC 10271.5(d) and 10290(f) exclude an SSI/SSP recipient's "
+        "income, which the formula counts",
+    ),
+    "gov/states/ut/dwf/ccap/income/sources/unearned.yaml": PensionException(
+        {"2020-01-01"},
+        "Utah DWS 240-1D treats related adults without a child in common as separate "
+        "households; the formula counts both",
+    ),
+    "gov/states/co/cdhs/tanf/income/unearned.yaml": PensionException(
+        {"2010-01-01"},
+        "Colorado Works 3.605.4.B.27 excludes an SSI recipient's income, which the "
+        "formula counts",
+    ),
+    "gov/states/ma/dta/tcap/gross_income/unearned.yaml": PensionException(
+        {"2000-01-01"},
+        "Massachusetts 106 CMR 704.250(A)(1) excludes an SSI recipient's income, "
+        "which the formula counts",
+    ),
+    "gov/states/mn/dcyf/mfip/income/sources/unearned.yaml": PensionException(
+        {"2010-07-01"},
+        "Minnesota MFIP CM 0016.15 excludes an SSI recipient's income, which the "
+        "formula counts",
+    ),
+    "gov/states/mt/dhs/tanf/income/sources/unearned.yaml": PensionException(
+        {"1997-02-01"},
+        "Montana TANF 501-1 excludes an SSI recipient's income; the unit size leaves "
+        "them out but the income formula counts it",
+    ),
+    "gov/states/nd/dhs/tanf/income/sources/unearned.yaml": PensionException(
+        {"2010-07-01"},
+        "North Dakota 400-19-105-40-15 excludes an SSI recipient's income, which the "
+        "formula counts",
+    ),
+    "gov/states/wy/dfs/power/income/sources/unearned.yaml": PensionException(
+        {"2010-07-01"},
+        "Wyoming POWER manual 507.C and 901 exclude an SSI recipient's income, which "
+        "the formula counts",
+    ),
+    "gov/hhs/tanf/cash/income/sources/unearned.yaml": PensionException(
+        {"2010-07-01"},
+        "Virginia TANF reads this default, and its chapter 300 305.4 excludes an SSI "
+        "recipient's income, which the formula counts",
+    ),
+    "gov/states/nc/ncdhhs/tanf/income/unearned.yaml": PensionException(
+        {"1997-01-01"},
+        "North Carolina WF-114 I excludes a non-parent caretaker's income, which the "
+        "formula counts",
+    ),
+    "gov/states/sc/tanf/income/unearned/sources.yaml": PensionException(
+        {"1996-07-01"},
+        "South Carolina TANF 7.5 counts a caretaker's income only when the "
+        "caretaker's needs are included; the formula always counts it",
+    ),
+    "gov/states/dc/dhs/tanf/income/sources/unearned.yaml": PensionException(
+        {"2001-01-01"},
+        "DC Code 4-205.15 and 4-205.22(b)(1) count another adult's resources only as "
+        "actual support; the formula counts all of a grandparent's pension",
+    ),
+    "gov/local/ca/marin/general_relief/income_sources.yaml": PensionException(
+        {"2025-07-01"},
+        "Marin General Relief 4.6.3 evaluates unmarried cohabitants separately; the "
+        "formula sums both",
+    ),
+    "gov/usda/wic/income/sources.yaml": PensionException(
+        {"2009-01-01"},
+        "WIC allows separate economic units in one dwelling (Texas CS:10.0); the "
+        "formula sums the SPM unit",
+    ),
+    "gov/states/tx/dta/csfp/income/sources.yaml": PensionException(
+        {"2009-01-01"},
+        "Texas CSFP handbook 3 requires a common economic unit; the formula sums the "
+        "SPM unit",
+    ),
 }
 
 

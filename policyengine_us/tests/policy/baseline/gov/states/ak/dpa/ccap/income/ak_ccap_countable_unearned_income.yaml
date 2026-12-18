@@ -58,22 +58,3 @@
         state_code: AK
   output:
     ak_ccap_countable_unearned_income: 0
-
-- name: Case 4, military retirement pay counted as unearned.
-  period: 2022-01
-  absolute_error_margin: 0.01
-  input:
-    people:
-      person1:
-        age: 45
-        military_retirement_pay: 14_400  # /yr
-    spm_units:
-      spm_unit:
-        members: [person1]
-    households:
-      household:
-        members: [person1]
-        state_code: AK
-  output:
-    # 14_400 / 12 = 1_200/month
-    ak_ccap_countable_unearned_income: 1_200

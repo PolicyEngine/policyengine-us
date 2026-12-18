@@ -19,7 +19,6 @@ values:
     - alimony_income
     # Retirement and veterans
     - pension_income
-    - military_retirement_income
     - veterans_benefits
     # Investment income
     - interest_income

@@ -16,7 +16,6 @@ values:
     # Regular periodic withdrawals from annuities, pensions, and other
     # retirement plans are countable income (exclusion #8 exception).
     - pension_income
-    - military_retirement_income
     - alimony_income
     - child_support_received
 

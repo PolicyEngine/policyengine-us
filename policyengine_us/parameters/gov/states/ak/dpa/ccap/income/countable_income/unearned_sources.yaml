@@ -15,7 +15,6 @@ values:
     - veterans_benefits
     - rental_income
     - pension_income
-    - military_retirement_income
     - workers_compensation
     - interest_income
     - dividend_income

@@ -9,7 +9,6 @@ values:
     - interest_income
     - rental_income
     - pension_income
-    - military_retirement_income
     - total_unemployment_compensation
     - workers_compensation
     - alimony_income
