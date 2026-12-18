@@ -1,6 +1,8 @@
 # States in zero_benefit_denial_states.yaml deny a household of three or more
 # that is categorically eligible through BBCE and whose calculated allotment
-# is zero. Mississippi and Nebraska keep such a household eligible with no
+# is zero; North Dakota, from November 2024, only where 30 percent of net
+# income exceeds the maximum allotment (zero_benefit_denial_unrounded_states
+# .yaml). Mississippi and Nebraska keep such a household eligible with no
 # benefit when it is also categorically eligible through TANF cash or SSI
 # (zero_benefit_denial_cash_ssi_exempt_states.yaml). Other households, and
 # households in other states, are left to the rest of the SNAP rules. Each
@@ -100,18 +102,22 @@
   input:
     people:
       first:
+        ssi: 0
         receives_ssi: true
         is_snap_ineligible_student: false
         meets_snap_work_requirements_person: true
       second:
+        ssi: 0
         receives_ssi: true
         is_snap_ineligible_student: false
         meets_snap_work_requirements_person: true
       third:
+        ssi: 0
         receives_ssi: true
         is_snap_ineligible_student: false
         meets_snap_work_requirements_person: true
       student:
+        ssi: 0
         receives_ssi: false
         is_snap_ineligible_student: true
         meets_snap_work_requirements_person: true
@@ -256,7 +262,10 @@
   output:
     snap_meets_state_allotment_requirement: false
 
-- name: Mississippi three-person BBCE household with a zero allotment that also receives TANF cash meets the state allotment requirement in 2018.
+# Mississippi's 6194-6195 keeps "Pure TANF/SSI households" eligible with no
+# benefit. Either TANF signal alone counts: a positive TANF amount, or
+# reported TANF receipt.
+- name: Mississippi three-person BBCE household with a zero allotment and a TANF cash amount meets the state allotment requirement in 2018.
   period: 2018-01
   input:
     snap_unit_size: 3
@@ -264,12 +273,67 @@
     meets_snap_categorical_eligibility: true
     tanf:
       2018: 200
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2018: MS
+  output:
+    snap_meets_state_allotment_requirement: true
+
+- name: Mississippi three-person BBCE household with a zero allotment that reports TANF cash receipt meets the state allotment requirement in 2018.
+  period: 2018-01
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    tanf:
+      2018: 0
     receives_tanf: true
     snap_allotment_before_eligibility: 0
     state_code:
       2018: MS
   output:
     snap_meets_state_allotment_requirement: true
+
+# Two SSI recipients and a third member who gets no SSI and is a SNAP
+# household member: not all members receive SSI (7850), so the household is
+# categorically eligible only through BBCE and Mississippi denies it at zero.
+- name: Mississippi household of two SSI recipients and a member without SSI with a zero allotment fails the state allotment requirement in 2018.
+  period: 2018-01
+  input:
+    people:
+      first:
+        ssi: 0
+        receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      second:
+        ssi: 0
+        receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      third:
+        ssi: 0
+        receives_ssi: false
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [first, second, third]
+        is_tanf_non_cash_eligible: true
+        meets_snap_categorical_eligibility: true
+        tanf:
+          2018: 0
+        receives_tanf: false
+        snap_allotment_before_eligibility: 0
+    households:
+      household:
+        members: [first, second, third]
+        state_code:
+          2018: MS
+  output:
+    snap_unit_size: 3
+    snap_meets_state_allotment_requirement: false
 
 # An ineligible student is not a SNAP household member (7 CFR
 # 273.2(j)(2)(ix)(B)), and Mississippi keeps the household categorically
@@ -282,18 +346,22 @@
   input:
     people:
       first:
+        ssi: 0
         receives_ssi: true
         is_snap_ineligible_student: false
         meets_snap_work_requirements_person: true
       second:
+        ssi: 0
         receives_ssi: true
         is_snap_ineligible_student: false
         meets_snap_work_requirements_person: true
       third:
+        ssi: 0
         receives_ssi: true
         is_snap_ineligible_student: false
         meets_snap_work_requirements_person: true
       student:
+        ssi: 0
         receives_ssi: false
         is_snap_ineligible_student: true
         meets_snap_work_requirements_person: true

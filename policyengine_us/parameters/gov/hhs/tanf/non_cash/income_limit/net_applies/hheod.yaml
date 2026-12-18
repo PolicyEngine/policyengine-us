@@ -10,9 +10,10 @@ description: Whether the SNAP net income limit applies to elderly/disabled house
 # limit yields to the federal rule. Such a household gets the formula
 # benefit, which can be zero for three or more people; one of one or two gets
 # at least the minimum allotment except in an initial month (7 CFR
-# 273.10(e)(2)(ii)(A)-(C)). A household of three or more with a zero
-# allotment is denied in the states listed in
-# gov/usda/snap/eligibility/zero_benefit_denial_states.yaml.
+# 273.10(e)(2)(ii)(A)-(C)). The states listed in
+# gov/usda/snap/eligibility/zero_benefit_denial_states.yaml deny a household
+# of three or more with a zero allotment; North Dakota, from November 2024,
+# only where 30 percent of net income exceeds the maximum allotment.
 AL:
   # "To determine categorical eligibility based on receipt of TANF non-cash
   # services, households are subject to the following income test": "130%

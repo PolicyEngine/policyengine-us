@@ -7,8 +7,8 @@
 # $20 in FY 2022, $23 in FY 2025 and $24 in FY 2026.
 # Cases that list people set meets_snap_work_requirements_person for every
 # member, because setting it for one person defaults the others to false,
-# which excludes them from the unit; cases with gross and net income supplied
-# directly use the default single person.
+# which excludes them from the unit; cases without a people block use the
+# default single person.
 
 - name: North Dakota one-person BBCE household above the net standard gets the minimum allotment in October 2024.
   period: 2024-10
@@ -764,9 +764,10 @@
 # Hawaii, Idaho (from July 2024), Louisiana, Mississippi, Nebraska (to
 # September 2024), North Dakota and Rhode Island deny a household of three or
 # more that is categorically eligible through BBCE and whose calculated
-# allotment is zero (zero_benefit_denial_states.yaml). Without a net test such
-# a household is BBCE, and the denial, not the net standard, ends its
-# eligibility.
+# allotment is zero (zero_benefit_denial_states.yaml); North Dakota, from
+# November 2024, only where 30 percent of net income exceeds the maximum
+# allotment. Without a net test such a household is BBCE, and the denial, not
+# the net standard, ends its eligibility.
 
 - name: Rhode Island three-person BBCE household with a zero allotment is denied.
   period: 2026-01
