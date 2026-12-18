@@ -17,3 +17,36 @@
     pr_gradual_adjustment_amount: 500
   output:
     pr_regular_tax_before_credits: 1_425
+
+- name: Case 3, Gross income exceeds $100,000 by fifty cents.
+  period: 2025
+  input:
+    state_code: PR
+    pr_gross_income_person: 100_000.50
+    pr_normal_tax: 2_000
+    pr_gradual_adjustment_amount: 0
+  output:
+    # Line 17 above $100,000: ($2,000 + $0) * 95% = $1,900.
+    pr_regular_tax_before_credits: 1_900
+
+- name: Case 4, Zero gross income stays in the lower bracket.
+  period: 2025
+  input:
+    state_code: PR
+    pr_gross_income_person: 0
+    pr_normal_tax: 2_000
+    pr_gradual_adjustment_amount: 0
+  output:
+    # Hold normal tax fixed to check line 17 at zero: $2,000 * 92% = $1,840.
+    pr_regular_tax_before_credits: 1_840
+
+- name: Case 5, Negative gross income stays in the lower bracket.
+  period: 2025
+  input:
+    state_code: PR
+    pr_gross_income_person: -5_000
+    pr_normal_tax: 2_000
+    pr_gradual_adjustment_amount: 0
+  output:
+    # A $5,000 loss does not exceed $100,000, so line 17 applies 92%: $2,000 * 92% = $1,840.
+    pr_regular_tax_before_credits: 1_840

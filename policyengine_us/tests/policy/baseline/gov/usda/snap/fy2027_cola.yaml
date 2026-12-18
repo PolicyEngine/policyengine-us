@@ -144,7 +144,7 @@
   output:
     snap_min_allotment: [25, 25, 0]
 
-- name: FY2027 minimum allotment preserves state supplements
+- name: FY2027 minimum allotment keeps Maryland's supplement
   period: 2026-10
   input:
     state_code:
@@ -153,7 +153,18 @@
       2026: [false, false, true, false]
     snap_unit_size: [1, 1, 1, 1]
   output:
-    snap_min_allotment: [30, 95, 40, 25]
+    snap_min_allotment: [25, 25, 40, 25]
+
+- name: FY2027 DC and New Jersey raise the federal minimum to their own
+  period: 2026-10
+  input:
+    state_code:
+      2026: [DC, NJ, PA]
+    snap_unit_size: [1, 1, 1]
+    snap_expected_contribution: [900, 900, 900]
+  output:
+    snap_min_allotment: [25, 25, 25]
+    snap_allotment_before_eligibility: [30, 95, 25]
 
 - name: FY2027 CONTIGUOUS_US standard deductions by household size
   period: 2026-10
