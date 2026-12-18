@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.taxable_ss_magi import (
-    taxable_ss_magi_before_floor,
-)
 
 
 class wi_itemized_deduction_credit_social_security_adjustment(Variable):
@@ -60,15 +57,9 @@ class wi_itemized_deduction_credit_social_security_adjustment(Variable):
                 default=tier_2,
             )
 
-        # Section 86 adds half the benefits to signed modified AGI.
-        # taxable_ss_magi floors a computed MAGI at zero, so use the value
-        # before that floor; a supplied MAGI stays as supplied.
-        simulation = tax_unit.simulation
-        magi_holder = simulation.get_holder("taxable_ss_magi")
-        if period in magi_holder.get_input_periods(simulation.branch_name):
-            magi = tax_unit("taxable_ss_magi", period)
-        else:
-            magi = taxable_ss_magi_before_floor(tax_unit, period, parameters)
+        # Modified AGI has no floor at zero (26 U.S.C. 86(b)(2)), so neither
+        # does the Wisconsin version.
+        magi = tax_unit("taxable_ss_magi", period)
         adjustment = tax_unit("wi_itemized_deduction_credit_income_adjustment", period)
         # Both evaluations use the same signed MAGI, so the change stays
         # continuous as MAGI crosses zero. A zero direct difference returns

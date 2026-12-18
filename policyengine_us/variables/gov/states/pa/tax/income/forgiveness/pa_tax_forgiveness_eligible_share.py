@@ -26,18 +26,32 @@ class pa_tax_forgiveness_eligible_share(Variable):
         "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40sp.pdf#page=5",
         # "Each spouse's tax forgiveness, if any, must be determined separately."
         "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/tax-forgiveness",
+        # Medicaid waiver payments are always taxable as PA compensation.
+        "https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide/gross-compensation#IncomeItemsTaxablePA",
     )
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
         eligible = person("pa_tax_forgiveness_eligible", period)
-        # Each spouse's tax comes from income after that spouse's own 529
-        # deduction (PA-40 Schedule SP starts from tax after deductions).
-        own = max_(
-            0,
-            person("pa_taxable_income_attributed", period)
-            - person("pa_529_plan_deduction_allowed", period),
+        # Each filer's own Pennsylvania taxable income: federal gross income
+        # plus the elective deferrals and the excluded Medicaid waiver pay
+        # Pennsylvania taxes, less the person-level amounts Pennsylvania does
+        # not tax.
+        sources = parameters(period).gov.states.pa.tax.income.nontaxable_income_sources
+        person_sources = [
+            source
+            for source in sources
+            if tax_unit.entity.get_variable(
+                source, check_existence=True
+            ).entity.is_person
+        ]
+        nontaxable = add(person, period, person_sources)
+        gross_income = person("irs_gross_income", period)
+        taxable_deferrals = person("pa_taxable_elective_deferrals", period)
+        waiver_pay = person("excluded_medicaid_waiver_payments", period)
+        own = (
+            max_(0, gross_income + taxable_deferrals + waiver_pay - nontaxable) * filer
         )
         total = tax_unit.sum(own)
         eligible_income = tax_unit.sum(own * eligible)
