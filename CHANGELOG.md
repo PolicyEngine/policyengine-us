@@ -1,3 +1,11 @@
+## [2.238.11] - 2026-12-18
+
+### Fixed
+
+- SNAP broad-based categorical eligibility no longer applies the net income test in North Dakota from November 1, 2024. Nebraska applies it to households without an elderly or disabled member from May 26, 2021, and Oklahoma, at certification, from October 2, 2023.
+- SNAP broad-based categorical eligibility no longer applies the net income test to one- and two-person households in Rhode Island and Louisiana, which the states' rules give the minimum allotment.
+
+
 ## [2.238.10] - 2026-12-18
 
 ### Changed
