@@ -31695,3 +31695,65 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12308
   state: open
+- id: us-ia:snap-bbce-asset-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: Does Iowa apply a $15,000 asset limit to the TANF-funded program that confers SNAP broad-based categorical
+    eligibility from June 1, 2025, as Iowa Code 239.1 and 441 IAC 48.2(2) say, or no asset limit, as USDA's November
+    2026 BBCE chart lists?
+  sources:
+  - kind: statute
+    citation: Iowa Code 239.1(2) and (3) and 239.4(1) (2026)
+    url: https://www.legis.iowa.gov/docs/code/239.1.pdf#page=1
+  - kind: regulation
+    citation: 441 IAC 48.2(2), adopted by ARC 9065C, effective June 1, 2025
+    url: https://www.legis.iowa.gov/docs/aco/arc/9065C.pdf#page=2
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Iowa row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: Iowa Code 239.4(1) requires an asset test on all members of a SNAP applicant's household, and 239.1(3)
+      sets the limit at $15,000. 441 IAC 48.2(2) applies that limit to the program from June 1, 2025.
+    other: USDA's BBCE chart (November 2026) lists Iowa with no limit on assets.
+  example: In January 2026 a one-person Iowa household with $1,500 in monthly gross income and $16,000 in countable
+    assets is not categorically eligible under the state law and rule, and is under the chart.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/asset_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12654
+  state: ruled
+  note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
+    source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+- id: us-co:pension-subtraction-under-55-cap
+  program: income-tax
+  years:
+    from: 2024
+    type: calendar
+  question: Is Colorado's pension and annuity subtraction for a person under 55, who receives benefits because of the original beneficiary's death, capped at $20,000 after HB24-1142?
+  sources:
+  - kind: statute
+    citation: C.R.S. 39-22-104(4)(f)(II) and (III)(A), Colorado Revised Statutes 2024, pages 390 and 391
+    url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=390
+  - kind: statute
+    citation: House Bill 24-1142, section 1, amending C.R.S. 39-22-104(4)(f)(III)(A)
+    url: https://leg.colorado.gov/sites/default/files/2024a_1142_signed.pdf#page=1
+  - kind: instructions
+    citation: Colorado 2025 Individual Income Tax Filing Guide (Book 104), subtractions line 4
+    url: https://tax.colorado.gov/sites/tax/files/documents/Book104_2025.pdf#page=18
+  readings:
+    statute: Before HB24-1142, (III)(A) capped amounts subtracted under (4)(f) at $20,000 with no age range, apart from an exception the bill struck; (III)(B) sets a separate cap for people 65 and older. HB24-1142 limited the $20,000 cap to "any individual who is fifty-five years of age or older but less than sixty-five years of age at the close of the taxable year". (II) has no cap of its own, so read literally a person under 55 has none. The bill gives no tax year for the new age range.
+    other: The model's existing references cite Book 104 for a $20,000 limit on the under-55 subtraction. The page wasn't read for this entry, because the Department's site refused automated access on December 17, 2026.
+  example: In 2026 a 40-year-old with $30,000 of federally taxable survivor benefits subtracts $20,000 with the cap and $30,000 without it.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/subtractions/pension/cap/younger.yaml
+    - policyengine_us/variables/gov/states/co/tax/income/subtractions/pension/co_social_security_subtraction_indv.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12662
+  state: open
+  note: The model keeps the $20,000 cap for people under 55, as on main, pending the Department's current instructions and the year the amended age range applies.

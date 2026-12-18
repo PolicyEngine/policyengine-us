@@ -1,3 +1,46 @@
+## [2.238.4] - 2026-12-17
+
+### Fixed
+
+- Let modified adjusted gross income for taxing Social Security go below zero, as 26 U.S.C. 86(b)(2) and the Form 1040 Social Security Benefits Worksheet have it, so a net capital loss larger than other income lowers taxable benefits instead of being dropped. The same applies to the section 86 computation for the IRA deduction phase-out under section 219(g). Modified AGI now also includes the filers' taxable basic income, and disregards the section 222 tuition and fees deduction through 2020 and the section 199 domestic production deduction from 2010, where the model's deduction lists begin, through 2017.
+
+
+## [2.238.3] - 2026-12-17
+
+### Fixed
+
+- Give Iowa LIHEAP's fixed-income point from October 2026 to households whose only other income is uncounted, such as child support, FIP or a child's wages.
+
+
+## [2.238.2] - 2026-12-17
+
+### Fixed
+
+- SNAP broad-based categorical eligibility now applies Iowa's $15,000 asset limit from June 2025, and South Carolina's 130% income limit for elderly and disabled households from January 2021.
+
+
+## [2.238.1] - 2026-12-17
+
+### Fixed
+
+- Limit New York's employee disability benefits contribution to 60 cents for each week worked, rather than 52 weeks for everyone.
+
+
+## [2.238.0] - 2026-12-17
+
+### Added
+
+- Model Louisiana's $2,000 refundable stillborn child credit starting in tax year 2022.
+
+
+## [2.237.8] - 2026-12-17
+
+### Fixed
+
+- Apply the Georgia Power bill credit to the SPM units that incur electricity charges in shared households, and give no negative discount when the account has a credit balance.
+- Correct the notes on the opt-in Social Security retirement projection: which requests raise its own error, and which stored inputs it refuses when switched off.
+
+
 ## [2.237.7] - 2026-12-17
 
 ### Fixed
