@@ -52,7 +52,9 @@ metadata:
   period: year
   label: Hawaii CCAP countable income sources
   reference:
-    - title: "HAR 17-798.3-11(5)"
+    - title: "HAR 17-798.3-10(b)(2)(A) #page 25"
+      href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=25
+    - title: "HAR 17-798.3-11(5) #page 30"
       href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=30
     - title: "HAR 17-798.3-10(b)(11) and 17-798.3-11 #page 27,29"
       href: https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=27
