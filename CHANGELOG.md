@@ -1,3 +1,10 @@
+## [2.238.15] - 2026-12-18
+
+### Fixed
+
+- List Monroe County's enhanced informal child care rate as modeled in New York's program registry.
+
+
 ## [2.238.14] - 2026-12-18
 
 ### Fixed
