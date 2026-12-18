@@ -11,6 +11,12 @@
 # monthly market rates ($455 school-age + $1,256 preschool = $1,711) minus the
 # $300/mo parent fee = $1,411/mo x 12. Genuine NC (Wake County) amounts, previously
 # pinned $0 under the California default.
+# aca_ptc (every signature) = $11,441.35/yr: the parents' Wake County benchmark
+# less their contribution. The second-lowest silver plan's essential health
+# benefit premium is $590.76 a month at age 40 (CMS 2026 plan files), so
+# 12 x $590.76 x (1.5974 + 1.5660) / 1.6706 = $13,423.75 at ages 35 and 33.
+# $48,000 is 149% of the $32,150 poverty line for four; 4.13% (Rev. Proc.
+# 2025-25) of it is $1,982.40. The children have Medicaid.
 - name: signature_3 (54 reqs, +12 dupes)
   period: 2026
   absolute_error_margin: 0.1
@@ -160,7 +166,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11_455.72
+        aca_ptc: 11_441.35
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -341,7 +347,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11_455.72
+        aca_ptc: 11_441.35
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -525,7 +531,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11_455.72
+        aca_ptc: 11_441.35
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -710,7 +716,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11_455.72
+        aca_ptc: 11_441.35
         ctc_value: 3400.0
         eitc: 3769.5
     people:
@@ -890,7 +896,7 @@
   output:
     tax_units:
       tax_unit:
-        aca_ptc: 11_455.72
+        aca_ptc: 11_441.35
         ctc_value: 3400.0
         eitc: 3769.5
     people:

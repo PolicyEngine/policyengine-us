@@ -2262,6 +2262,70 @@ candidates:
     guideline (income_rate.yaml, marginal_rate.yaml, co_ccap_base_parent_fee.py). The rule and CDEC's tool for
     households above the guideline agree; only the At 100% FPG tool's branch for incomes above the guideline differs,
     by 1% of the income above the guideline. Ask CDEC which formula counties apply.
+- id: us-co:chp-plus-copay-income-bands
+  program: chip
+  years:
+    from: 2023
+    type: calendar
+  question: At what income do Colorado CHP+'s $5 and $10 office-visit copay bands start, and what does urgent care
+    cost below the $5 band?
+  sources:
+  - kind: plan
+    citation: Colorado CHIP State Plan (CO-CSPA-12, effective January 1, 2013), section 8.2.3, PDF pages 56 and
+      57
+    url: https://www.medicaid.gov/CHIP/Downloads/CO/CO-CSPA-12-CurrentStatePlan.pdf#page=56
+  - kind: plan
+    citation: Colorado CHIP State Plan Amendment CO-23-0039, section 8.2.3, effective July 1, 2023, PDF pages 5 and 6
+    url: https://www.medicaid.gov/CHIP/Downloads/CO-23-0039.pdf#page=6
+  - kind: plan
+    citation: Colorado CHIP State Plan Amendment CO-25-0044, section 8.2.3, effective January 1, 2025, PDF pages 8 and 9
+    url: https://www.medicaid.gov/CHIP/Downloads/CO-25-0044.pdf#page=8
+  - kind: regulation
+    citation: 10 CCR 2505-3 section 320.1(A) to (D), pages 22 to 25
+    url: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12687&fileName=10%20CCR%202505-3#page=22
+  - kind: guidance
+    citation: Denver Health CHP+ contract 23-176731A5, Exhibit H, Covered Services and Copayments, PDF page 168
+    url: https://web.archive.org/web/20260822054644id_/https://hcpf.colorado.gov/sites/hcpf/files/DH_Full%20Contract%20All%20Exhibits%20and%20Rates%202025.pdf#page=168
+  - kind: regulation
+    citation: 42 CFR 457.505(a) and 457.515(b) and (c)
+    url: https://www.ecfr.gov/current/title-42/section-457.515
+  readings:
+    plan: CO-23-0039 and CO-25-0044 set the $5 band for families "between 156% and 212% of federal poverty level" and the
+      $10 band for those "between 213% and 259%", and charge $3 for urgent care below 156%. The 2013 state plan set the
+      bands "between 151% and 200% of federal poverty level" and "between 201% and 250%".
+    regulation: Section 320.1 sets the $5 band "between 151% and 200% of Federal Poverty Level (MAGI-equivalent)" and the
+      $10 band "between 201% and 260%", and charges $1 for urgent care below 151%. It doesn't say whether those
+      figures are already converted to MAGI income.
+    other: Exhibit H sets the $5 band at 157-200% FPL and the $10 band at 201-260%.
+  example: In 2025 a family at 205% of the poverty line owes $5 for an office visit under the state plan, and $10 under
+    the contract or the regulation's printed percentages.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/ambulance.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/er_visit.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/imaging.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/inpatient.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/lab.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/outpatient.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/physician_services.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/prescription.yaml
+    - policyengine_us/parameters/gov/states/co/hcpf/chp/copays/urgent_care.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12656
+  state: ruled
+  note: 'Ruled in December 2026: each copayment is the lower of the state plan and section 320.1. 42 CFR 457.505 and
+    457.515 let Colorado charge only the cost sharing its state plan describes, so the plan caps each amount, and section
+    320.1 sets what the state charges within that cap. From July 1, 2023 that gives the state plan''s 156% and 213% band
+    starts, where section 320.1 would charge more. CO-23-0039 is the earliest state plan text found with those starts,
+    and it doesn''t say when they were first used; a yearly calculation first uses them for 2024. January to June 2023
+    keeps main''s 157% and 201% starts, from Exhibit H. Section 320.1 and the 2013 state plan print 151%, but the 2013
+    plan predates MAGI income and section 320.1 doesn''t say whether its percentages are converted; whether section
+    320.1''s 151% is pre-MAGI is not settled. Urgent care from 151% to 155% keeps main''s $1. Read as converted figures,
+    section 320.1''s 101% to 150% band gives $1, under the state plan''s $3 cap. Read at face value, its 151% to 200% band
+    gives $20, and the plan''s $3 caps it. Which reading applies is not settled. Below 101% the state plan waives the
+    emergency copayment when the child is admitted to the hospital and section 320.1 doesn''t, so an admitted child owes
+    nothing; the model has no admission input and charges the emergency copayment on every visit.'
 - id: us-co:claim-of-right-subtraction-practice
   program: income-tax
   years:
@@ -2928,6 +2992,65 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:able-account-program-scope
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the ABLE subtraction cover contributions to any ABLE account or only to accounts in Connecticut's ABLE program?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts "Contributions to an ABLE account established pursuant to sections 3-39k to
+      3-39q, inclusive", which set up Connecticut''s own ABLE program.'
+    other: 'The 2026 CT-1040 instructions allow the lesser of "the amount of contributions to all ABLE accounts during the
+      taxable year" or the cap, and name no program.'
+  example: A single filer who contributes $3,000 to another state's ABLE program in 2026 subtracts $0 under the statute
+    or $3,000 under the instructions.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/subtractions/ct_able_contribution_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: The able_contributions input does not record which program holds the account, so the model subtracts every
+    contribution it holds and assumes the account is in Connecticut's program. Only the 2026 instructions were checked.
+- id: us-ct:able-surviving-spouse-cap
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does a qualifying surviving spouse receive the individual or joint-return cap on the ABLE account contribution subtraction?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts ABLE contributions "not to exceed five thousand dollars for each individual
+      taxpayer or ten thousand dollars for taxpayers filing a joint return". A qualifying surviving spouse files an
+      individual return, even though they use joint tax rates.'
+    other: 'The 2026 CT-1040 instructions, Schedule 1 Line 48d, allow "$10,000 for individuals whose filing status on
+      their Connecticut income tax return is filing jointly or qualifying surviving spouse."'
+  example: A qualifying surviving spouse contributing $7,000 to an ABLE account in 2026 can subtract $5,000 under the
+    statute or $7,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/able/cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule, as us-ct:chet-surviving-spouse-cap does for the
+    parallel CHET cap; no case-specific ruling is claimed. Only the 2026 instructions were checked.
 - id: us-ct:chet-surviving-spouse-cap
   program: income-tax
   years:
@@ -2944,6 +3067,9 @@ candidates:
   - kind: instructions
     citation: 2025 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
     url: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=9
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=9
   - kind: guidance
     citation: IRS Publication 17 (2025), Qualifying Surviving Spouse
     url: https://www.irs.gov/publications/p17
@@ -2962,6 +3088,39 @@ candidates:
   state: unreviewed
   note: The CHET correction retains the existing $5,000 cap under the standing statute-first rule; no case-specific
     ruling is claimed. The 2022 and 2025 instructions establish the disagreement. Earlier instructions were not checked.
+    The 2026 instructions (Schedule 1 Line 48) keep the $10,000 cap for a qualifying surviving spouse, while Conn. Gen.
+    Stat. 12-701a is unchanged in the 2026 Supplement (https://www.cga.ct.gov/2026/sup/chap_229.htm does not include
+    section 12-701a).
+- id: us-ct:family-child-care-home-credit-per-home
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does an owner of more than one licensed family child care home receive $500 for each home or $500 in all?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-704j(a), added by Public Act 25-168, § 372
+    url: https://www.cga.ct.gov/2026/sup/chap_229.htm#sec_12-704j
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Line 20e, PDF page 4
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=4
+  readings:
+    statute: 'Section 12-704j(a) allows a credit "for a taxpayer who owns a family child care home ... in the amount of
+      five hundred dollars per family child care home".'
+    other: 'The 2026 CT-1040 instructions say "Enter $500 if you are an owner of a licensed family child care home", with
+      no amount for an owner of several homes.'
+  example: An owner of two licensed family child care homes in 2026 gets $1,000 under the statute or $500 under the
+    instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/credits/family_child_care_home/ct_family_child_care_home_credit.py
+    - policyengine_us/parameters/gov/states/ct/tax/income/credits/family_child_care_home/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule; the instructions may simply not address owners of
+    several homes. Only the 2026 instructions were checked.
 - id: us-ct:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -3059,6 +3218,109 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:pension-annuity-surviving-spouse-schedule
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does a qualifying surviving spouse use the joint or the unmarried-individual schedule for the pension and annuity subtraction?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxi) and (xxii), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=27
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-700(a)(10)(C)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(b), terms have their federal meaning
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: 26 U.S.C. § 1(c), unmarried individuals "(other than surviving spouses and heads of households)"
+    url: https://www.law.cornell.edu/uscode/text/26/1#c
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Pension and Annuity Worksheet and Phase-Out Table, PDF pages 24-25
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=24
+  - kind: calculator
+    citation: DRS Pension or Annuity Calculator (myconneCT, View Tax Calculators), which lists "Qualifying Surviving
+      Spouse"; for 2025, $100,000 on Line 1 and a $10,000 pension give $8,500, the joint schedule
+    url: https://drs.ct.gov/eservices/_/
+  readings:
+    statute: 'Clause (xxi) covers "a person who files a return under the federal income tax as an unmarried individual",
+      a married individual filing separately or a head of household, and clause (xxii) covers married individuals
+      filing jointly. Neither names a surviving spouse. Read as an unmarried individual, a qualifying surviving spouse
+      gets the clause (xxi) schedule.'
+    other: Section 12-700(a) lists a person who files as an unmarried individual and a person who files as a surviving
+      spouse as separate filers, and taxes the surviving spouse with joint filers, as IRC 1(c) excludes surviving
+      spouses from unmarried individuals. On that reading the clauses are silent for a surviving spouse. The 2026
+      worksheet and phase-out table name only single, separate, head of household and joint filers.
+  example: A qualifying surviving spouse in 2026 with $10,000 of pension income and federal AGI of $75,000 subtracts
+    $10,000 on the joint schedule or $8,500 on the clause (xxi) schedule; at $100,000 the figures are $8,500 and $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/subtractions/pension_annuity/ct_pension_annuity_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: ruled
+  note: Ruled in review of PR 12588. A qualifying surviving spouse is not an "unmarried individual" (Section 12-701(b)
+    gives the chapter's terms their federal meaning, and IRC 1(c) excludes surviving spouses), so clauses (xxi) and
+    (xxii) are silent for this filer and the model applies the joint schedule, as the DRS calculator does. The booklet
+    is silent. The calculator was checked for 2025.
+- id: us-ct:social-security-surviving-spouse-threshold
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Is a qualifying surviving spouse's Social Security benefit adjustment reduced from the unmarried-individual threshold ($50,000 before 2019, $75,000 from 2019) or from the joint and head of household threshold ($60,000 before 2019, $100,000 from 2019), and is the property tax credit reduced from the unmarried-individual $49,500 or the joint $70,500?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(x)(I)-(IV)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-704c(c)(1)(D), (2), (3) and (4), property tax credit reduction
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-704c
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-700(a)(10)(C)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(b), terms have their federal meaning
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: 26 U.S.C. § 1(c), unmarried individuals "(other than surviving spouses and heads of households)"
+    url: https://www.law.cornell.edu/uscode/text/26/1#c
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 41, PDF page 8, and Social Security Benefit Adjustment
+      Worksheet, PDF page 24
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=8
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 3 and Property Tax Credit Table, PDF pages 15 and 27
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=27
+  readings:
+    statute: 'Subclauses (III) and (IV) set $75,000 for "a person who files a return under the federal income tax as an
+      unmarried individual" or as a married individual filing separately, and $100,000 for married individuals filing
+      jointly or a head of household. Neither names a surviving spouse. Read as an unmarried individual, a qualifying
+      surviving spouse gets the $75,000 threshold. Section 12-704c(c) likewise reduces the property tax credit above
+      $49,500 for an unmarried individual and above $70,500 for joint filers, with no surviving spouse named.'
+    other: 'The 2026 CT-1040 instructions exempt benefits in full for "married filing jointly, qualifying surviving
+      spouse, or head of household" filers with Line 1 under $100,000, and the worksheet on page 24 applies the same
+      $100,000 test. Section 12-700(a) lists unmarried individuals and surviving spouses as separate filers, so on this
+      reading the instructions fill a gap in the statute. The property tax credit table on page 27 gives "married
+      filing jointly or qualifying surviving spouse" the $70,500 limit.'
+  example: A qualifying surviving spouse in 2026 with $63,000 of wages and $20,000 of Social Security benefits has
+    federal AGI of $80,000, of which $17,000 is taxable benefits. The joint threshold subtracts all $17,000; the
+    unmarried-individual reading subtracts $12,000 ($17,000 less 25% of benefits).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/social_security/reduction_threshold.yaml
+    - policyengine_us/parameters/gov/states/ct/tax/income/credits/property_tax/reduction/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: ruled
+  note: Ruled in review of PR 12588. A qualifying surviving spouse is not an "unmarried individual" (Section 12-701(b)
+    gives the chapter's terms their federal meaning, and IRC 1(c) excludes surviving spouses), so the statute is silent
+    for this filer and the model applies the joint amounts, as the instructions do for both the Social Security
+    adjustment and the property tax credit. Only the 2026 instructions were checked.
 - id: us-ct:ui-minimum-weekly-benefit-2024
   program: unemployment-insurance
   years:
@@ -4386,6 +4648,69 @@ candidates:
   note: Employers already covered before May 1 use the 2.7% rate assigned in January. The statute sets 2.64% for
     employers first covered on or after May 1. When the first coverage month is unknown, PE-US uses January's rate.
     The readings differ by at most 0.06% of the $9,500 base, $5.70 a worker.
+- id: us-ga:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must a Georgia SNAP assistance unit of three or more that is categorically eligible through TANF Community
+    Outreach Services (TCOS) have net income at or below the net income limit to receive benefits?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS SNAP Policy Manual, section 3210, Categorical Eligibility (effective January 2025, MT-80)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/3210/
+  - kind: manual
+    citation: Georgia DFCS SNAP Policy Manual, section 3610, SNAP Budgeting (effective January 2025, MT-80)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/3610/
+  - kind: manual
+    citation: "Georgia DFCS SNAP Manual, section 3210 (September 2019, MT-55), archived March 2022 #page 2-3"
+    url: https://web.archive.org/web/20220307203325/http://odis.dhs.state.ga.us/ViewDocument.aspx?docId=4000837&amp%3Bamp%3Bamp%3BverId=1#page=2
+  - kind: manual
+    citation: Georgia DFCS SNAP Policy Manual, section 3400, Financial Eligibility Criteria Overview (effective October
+      2024, MT-79)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/3400/
+  - kind: guidance
+    citation: Georgia DFCS SNAP Manual Transmittal MT-79, cover letter (October 1, 2024)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-79.pdf#page=2
+  - kind: manual
+    citation: Georgia DFCS SNAP Manual, section 3810, Issuance (October 2021, MT-66), archived March 2022
+    url: https://web.archive.org/web/20220307203354/http://odis.dhs.ga.gov/ViewDocument.aspx?docId=3006605&amp%3Bamp%3Bamp%3BverId=1#page=5
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
+  - kind: regulation
+    citation: 7 CFR 273.9(a)
+    url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.9
+  readings:
+    net-test: '3210, under "Benefit Allotment Levels TANF/SSI and TCOS": "Categorically eligible AUs of three or more
+      individuals whose income is above the net income limit will not receive benefits. The Gateway system will
+      automatically close these cases." 3610: "Categorically eligible AUs containing three or more members and whose net
+      monthly income exceeds the net income limit will have their cases denied or closed in the Gateway system." The
+      September 2019 text has the first sentence, closing with "These cases will be closed in the system."'
+    no-net-test: '3210, under the TCOS heading: "TCOS categorically eligible AUs must meet the non-financial eligibility
+      criteria but are not subject to gross or net income limits." 3400 (MT-79): "An AU in which all members receive
+      TANF, SSI or TCOS services is categorically eligible for SNAP benefits and has met the gross and net income
+      limits for the program." 7 CFR 273.9(a): "Households which are categorically
+      eligible as defined in § 273.2(j)(2) or 273.2(j)(4) do not have to meet either the gross or net income eligibility
+      standards."'
+  example: In January 2026 a three-person TCOS assistance unit without an elderly or disabled member, under the 130%
+    gross limit, with net income of $2,500 against the $2,221 net standard, gets nothing under the net-test reading and
+    $785 - 30% of $2,500 = $35 under the other.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine applies no net income test to Georgia TCOS assistance units, the 3210 TCOS passage, 3400 and 7 CFR
+    273.9(a) reading. The 3210 and 3610 passages on benefits deny or close TCOS units of three or more over the net
+    income limit; they key on the net limit rather than a zero benefit, which 3810 handles separately (archived MT-66
+    text, file page 5), and MT-79 (October 1, 2024) reworded the 3210 sentence to say the Gateway system closes these
+    cases. One- and two-member units get at least the minimum allotment under both readings. The question stays open
+    until the department or FNS confirms the reading and the cross-state question of net tests applied to households
+    already categorically eligible is ruled.
 - id: us-ga:ui-duration-at-ten-percent
   program: unemployment-insurance
   years:
@@ -4645,6 +4970,78 @@ candidates:
   note: The model follows the specific eligibility test and the state plan. The definition addresses potential
     eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
     ceiling fails" isolates the gross income test for a family that passes the net test.
+- id: us-ga:tanf-responsibility-budget-unborn-child
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does an unborn child in the TANF assistance unit also count toward the needs of an ineligible
+    parent or spouse when Georgia determines how much income to deem?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1626, Steps 5–7 (ineligible parent)
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1626/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1630, Steps 5–7 (ineligible spouse)
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1630/
+  - kind: guidance
+    citation: "Georgia DFCS TANF Manual Transmittal 72, pregnancy effective date and budget changes #page 1,6"
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1
+  - kind: guidance
+    citation: "Georgia DFCS TANF Manual Transmittal 79, spouse of a pregnant woman #page 1-2"
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=1
+  readings:
+    include: Step 5 specifically includes the unborn child of a pregnant person. Step 6 adds the parent
+      or spouse. Both count toward that adult's needs even when the unborn child is in the assistance unit.
+    exclude: The general exclusion of assistance unit members at the end of Step 5 also applies to unborn
+      children. Only an unborn child outside the unit would count toward the adult's needs.
+  example: In January 2026 a pregnant woman with no other children lives with her husband, who earns $700
+    per month. After the $250 work deduction, allowing $356 for him and the unborn child leaves $94 to
+    deem and a $235 grant. Allowing $235 for him alone leaves $215 to deem and a $141 grant.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/assistance_unit/ga_tanf_responsibility_budget_balance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12333
+  state: unreviewed
+  note: The model follows the specific inclusion. MT 72 added it to both budgets with the July 2023 pregnancy
+    changes. MT 79 extended Section 1630 to the spouse of a pregnant woman with no dependent children in
+    February 2025. The general exclusion would otherwise leave the rule with no effect for the couple in
+    ga_tanf_deemed_income.yaml Case 6.
+- id: us-ga:tanf-unborn-child-of-ssi-recipient
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: Does SSI receipt alone exclude the unborn child of a pregnant person who is not the head
+    of the Georgia TANF household?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1205, Ineligible Individuals and Individuals Receiving
+      Public Assistance Other than TANF
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1205/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1392, Hardship Waiver, Basic Considerations
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1392/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1740, AU Member Becomes SSI-Eligible, Step 3
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1740/
+  readings:
+    include: Sections 1205 and 1392 distinguish SSI recipients from ineligible individuals. The February
+      2025 exclusion of an unborn child applies when the pregnant person has a separate reason for ineligibility.
+    exclude: Section 1740 calls a member who starts receiving SSI ineligible. Extending that term to Section
+      1205 would also remove the unborn child when the recipient does not head the household.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/assistance_unit/ga_tanf_unborn_children_in_unit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12333
+  state: unreviewed
+  note: The model follows the membership categories in Section 1205. Section 1740 addresses removal of
+    the SSI recipient and does not address the unborn child. Case 5 in ga_tanf_unborn_children_in_unit.yaml
+    compares SSI alone with SSI and a separate citizenship exclusion.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -4994,6 +5391,51 @@ candidates:
     comment records DHS''s announced November 1, 2025 start and says no good-faith exemption covering July through
     October 2025 was found (hr1_in_effect.yaml, is_snap_abawd_hr1_in_effect.py). Hawaii''s Kauai and Maui area waiver
     ended June 30, 2025 (waived_counties/hi.yaml).'
+- id: us-hi:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    to: 2025
+    type: federal-fiscal
+  question: Before February 1, 2025, must a Hawaii SNAP household that is categorically eligible through a TANF
+    service have net income at or below 100 percent of the Hawaii poverty guideline?
+  sources:
+  - kind: regulation
+    citation: "HAR 17-663-166, 17-663-168 and 17-663-169, TANF service categorical eligibility and verification #page 85-88"
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/663.pdf#page=85
+  - kind: regulation
+    citation: HAR 17-680-26, net income eligibility standard
+    url: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=22
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: '17-663-169(c)(2) (effective 10/07/10; deleted effective February 1, 2025, Lieutenant Governor filing
+    3580): the department verifies that a TANF service household''s "Net monthly income is at or below 100 percent of
+    the federal poverty limit for Hawaii". 17-663-168(b): what such households need not verify "shall be limited to
+    assets".'
+    no-net-test: '17-680-26(a): "The net income eligibility standard shall be used to determine eligibility for all
+    households except households which are categorically eligible as provided in chapter 17-663." The conferral,
+    17-663-166(a), names gross income only, and 7 CFR 273.9(a) frees categorically eligible households from the net
+    standard.'
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11904
+  state: open
+  note: 'Before February 1, 2025, PolicyEngine keeps the values it had before PolicyEngine/policyengine-us#11904: no
+    net test until June 2022 and the test from July 1, 2022, a date no source found supports. Neither reading supports
+    that split. From February 1, 2025 it applies no net test, which both readings support. Whether a net test that a
+    state applies to households already categorically eligible survives 7 CFR 273.9(a) is open for several states.'
 - id: us-hi:snap-child-support-deduction
   program: snap
   years:
@@ -5866,6 +6308,40 @@ candidates:
     the same checklist. The ruling covers VA benefits, general assistance, minors'' earnings and id_aabd; Part B netting
     under plan 1.9 and miscellaneous_income, pfml_benefits, life_insurance_benefits, gi_cash_assistance and capital_gains,
     which stay uncounted, are unchanged and outside it.'
+- id: us-id:salt-phase-down-subtraction
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: When the federal state and local tax limit phases down for high incomes, how much state income tax does an
+    Idaho itemizer remove from federal itemized deductions?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022(j)(2)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
+  - kind: instructions
+    citation: 2025 Idaho individual income tax instructions, Form 40 line 14, PDF page 10 (Form 43 line 34 repeats the
+      test)
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=10
+  readings:
+    statute: Idaho allows itemized deductions as defined in Code section 63 except state or local taxes measured by net
+      income and general sales taxes. Only tax that is inside the federal deduction comes out, so federal Schedule A
+      line 5d is compared with the filer's own limit after the income phase-down.
+    other: Enter line 5a when line 5d is $40,000 or less ($20,000 if married filing separately). Subtract lines 5b and
+      5c from line 5e only above that. The instructions don't mention the phase-down.
+  example: A single filer in 2025 with $700,000 of income has a federal limit of $10,000. With $25,000 of state income
+    tax and $5,000 of real estate tax, the statute removes $5,000 and the instructions remove $25,000, although the
+    federal deduction holds $10,000 of state and local tax in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_salt_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11144
+  state: ruled
+  note: The two readings give the same result when the filer's limit isn't phased down. The excerpts are in
+    source_conflicts/sources/us-id/idaho-code-63-3022-j-2.txt and
+    source_conflicts/sources/us-id/form40-instructions-2025-p8-line14.txt.
 - id: us-id:ui-base-period-wage-ratio
   program: unemployment-insurance
   years:
@@ -8362,6 +8838,111 @@ candidates:
     30% rate to the household's own band is the model's reading; no source shows agency payments under it.
     FY2027 carries forward the FY2026 points as an estimate pending issue #11659, and years before FY2025 reuse
     them as estimates.
+- id: us-ky:snap-ece-net-income-test
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Must a Kentucky SNAP household that is expanded categorically eligible (ECE) through the TANF-funded
+    information sheet, with or without an elderly or disabled member, have net income under the net income standard?
+  sources:
+  - kind: regulation
+    citation: "921 KAR 3:030, Section 6(4)-(7) (effective February 13, 2025; 6(6)-(7) unchanged since February 3,
+      2017) #page 2-3"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15576/document.engrossed.pdf#page=2
+  - kind: regulation
+    citation: "921 KAR 3:020, Section 4 and Section 7(4) (effective October 25, 2023) #page 4,6"
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=4
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II (October 2026 edition), MS 3160(A)(3), MS 3175(B), MS 5200(A)
+      and (C)(4), and MS 5800(K) and (N)(1) #page 100-101,164-165,236,238"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=100
+  - kind: guidance
+    citation: "Kentucky DCBS Operation Manual, Volume 9, transmittal index and Transmittal Letters 715 (October 1,
+      2026), 681 (October 1, 2025), 660 (undated; effective November 1, 2024 per the index), 626 (June 5, 2023) and
+      587 (undated; effective December 1, 2021 per the index) #page 3,5,19,59,85,125,183-184"
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=3
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived June 2024 (before Transmittal 660), MS 3175(B) and
+      MS 5200 #page 101,148"
+    url: https://web.archive.org/web/20240624153757/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=101
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived February 2025 (Transmittal 660 text), MS 5200(C),
+      MS 5800(K) and MS 5810(A)(9) #page 160,234,236"
+    url: https://web.archive.org/web/20250211111544/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived October 2025 (Transmittal 681 text), MS 5200 and
+      MS 5800 #page 160-161,233"
+    url: https://web.archive.org/web/20251031003813/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=160
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, archived July 2018, MS 3160(A)(3) (revised 6/1/18 under
+      Transmittal 530)
+    url: https://web.archive.org/web/20180701200909/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=94
+  - kind: manual
+    citation: "Kentucky DCBS Operation Manual, Volume II, archived May 2023 (before Transmittal 626), MS 3160 and MS
+      3175(B) #page 98-99"
+    url: https://web.archive.org/web/20230530163137/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+  - kind: manual
+    citation: Kentucky DCBS Operation Manual, Volume II, archived July 2023, MS 3160(A)(3) (revised 6/5/23 under
+      Transmittal 626)
+    url: https://web.archive.org/web/20230713063722/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+  - kind: plan
+    citation: Kentucky TANF State Plan 2023-2026, TANF Informational Flyer
+    url: https://www.chfs.ky.gov/agencies/dcbs/dfs/fssb/Documents/Kentucky%20TANF%20State%20Plan%202023.pdf#page=36
+  readings:
+    net-test: 'MS 3160(A)(3) makes a household that receives the information sheet ECE "unless the household income is
+      over the following income limits", lists gross limits, and ends: "ECE households must be under the net income for
+      their household size." Read together, the net standard can be a condition of becoming ECE. MS 3175(B): ECE
+      households "must be under the net income eligibility standard for their household size". Transmittal 660 says
+      MS 5200 was revised "to remove expanded categorically eligible households as not subject to net income limits"
+      and MS 5800 "to update that when an ECE household exceeds the net income standard, the case is
+      denied/discontinued." From November 1, 2024 to September 30, 2025 all four sections carried the test; MS 5200(C)
+      read "must meet the gross and net income eligibility standards" for ECE households without an elderly or disabled
+      member, and MS 5810(A)(9) applied MS 5800(K) to households with one. 921 KAR 3:020 Section 4(2) ties categorical
+      eligibility for the income tests to 921 KAR 3:030 Section 6(4) alone, and Section 6(7), unlike 6(5)(b), does not
+      waive verification of "Gross and net income".'
+    no-net-test: 'MS 5200(A): "Do not impose a net income limit on households that are categorically eligible (CE) or
+      ECE." MS 5200(C)(4): "Net income limits may not be imposed on CE or ECE households". MS 5800(K): "ECE households
+      are denied only when 30 percent of the net monthly income is more than the monthly SNAP allotment for that
+      household size." Transmittal 681 (October 1, 2025) brought this text back and Transmittal 715 carried it forward.
+      921 KAR 3:030 Section 6(6) sets no income condition, 921 KAR 3:020 Section 4 adopts the standards of 7 CFR Part
+      273, and 7 CFR 273.9(a) frees households categorically eligible under 273.2(j)(2) from both income standards. The
+      TANF State Plan limits the information sheet by gross income only.'
+  example: In October 2026 a three-person household without an elderly or disabled member has gross unearned income of
+    $2,800, under the $2,960 gross limit, and net income of $2,400 ($2,800 less the $217 standard deduction and $183
+    of dependent care), above the $2,277 net standard. It is denied under MS 3160 and MS 3175, and receives $808 - $720
+    = $88 a month under MS 5200(C)(4) and MS 5800(K)-(L).
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11904
+  state: open
+  note: PolicyEngine applies no net income test to Kentucky ECE households at any date. 921 KAR 3:030 Section 6(6)
+    confers ECE through the information sheet with no income condition of its own, the 2023 TANF State Plan limits
+    the sheet by gross income only, and 7 CFR 273.9(a) frees categorically eligible households from the net
+    standard. MS 3160(A)(3) puts its net sentence in the same paragraph that makes a household ECE "unless the
+    household income is over" listed limits, so reading it as a test of households already ECE is an interpretation
+    that awaits the ruling. MS 3160 required ECE households to be under the net standard by June 1, 2018 (no earlier
+    edition was found), dropped that on December 1, 2021 (Transmittal 587), and has required it again since June 5,
+    2023. MS 3175 has required it since November 1, 2024, and from November 1, 2024 to September 30, 2025 MS 5200 and
+    MS 5800 did too. Transmittal 681
+    describes its MS 5200 and MS 5800 changes as cost-of-living updates, and Transmittal 715 describes FY 2027
+    cost-of-living changes and does not mention ECE or net income. The 2026-2029 TANF State Plan no longer mentions
+    the information sheet, so the TANF basis for ECE from October 2026 is unverified. DCBS has not said which rule
+    Worker Portal applies. Whether a net test that a state applies to households already categorically eligible
+    survives 7 CFR 273.9(a) is open for several states.
 - id: us-la:blind-deaf-disabled-additional-exemption
   program: income-tax
   years:
@@ -8623,6 +9204,75 @@ candidates:
     Louisiana's care credits, and la_refundable_cdcc matches the federal cdcc_potential, whose IRC 21(b)(1)(B)
     route keeps an incapable child; the eligible-child test adds no qualified-dependent gate. No YAML case yet
     pins the school readiness amount for this case.
+- id: us-la:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2020
+    type: federal-fiscal
+  question: Must a Louisiana SNAP household of three or more that is broad-based categorically eligible have net income
+    at or below the net income standard, or is it denied only when its allotment would be zero?
+  sources:
+  - kind: regulation
+    citation: LAC 67:III.1987.E.5-6, as amended effective July 1, 2022 (Louisiana Register, Vol. 48, No. 6, page 1459)
+    url: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
+  - kind: regulation
+    citation: "LAC 67:III.1987.A.10 and 1987.E.4-5, as amended September 2020 (Louisiana Register, Vol. 46, No. 9)
+      #page 27-28"
+    url: https://www.doa.la.gov/media/dzyfxgqd/2009.pdf#page=27
+  - kind: regulation
+    citation: LAC 67:III.1987.E.3-5, as amended October 2019 (Louisiana Register, Vol. 45, No. 10)
+    url: https://www.doa.la.gov/media/4voaz0l1/1910.pdf#page=25
+  - kind: rulemaking
+    citation: Louisiana DCFS letter to the Senate and House Committees on Health and Welfare on the SNAP Gross Income
+      Limits rule, May 10, 2022 (archived copy)
+    url: https://web.archive.org/web/20250306084857/https://www.dcfs.la.gov/assets/docs/searchable/Rulemaking/2022/SNAP_Gross_Income_Limits/Summary-Report.pdf#page=1
+  - kind: manual
+    citation: "Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (effective October 1, 2026) #page 2-3"
+    url: https://public.powerdms.com/LADCFS/documents/399187#page=2
+  - kind: manual
+    citation: "Louisiana DCFS Policy Manual, E-280-SNAP, Categorically Eligible Households, E-285-SNAP-PO and
+      E-281-SNAP-PR (effective November 15, 2026) #page 3-4"
+    url: https://public.powerdms.com/LADCFS/documents/398402#page=3
+  readings:
+    net-test: '1987.E.5 (1987.E.4 in the October 2019 and September 2020 texts): "Broad-based categorically eligible
+      households must meet all Supplemental Nutritional Assistance Program eligibility factors except as outlined
+      above". In the October 2019 and September 2020 texts the paragraph above it outlines only "the resource
+      eligibility factor" (1987.E.3); the 200% gross condition is in 1987.E.4 as revised effective July 1, 2022.
+      B-640-SNAP: "Three-person and above traditional categorically eligible households and BBCE households
+      over the net income limit are not eligible to receive benefits." E-281-SNAP-PR, the procedure for a BBCE
+      household whose reported gross income exceeds 130% but is below 200% of the poverty guideline, tells staff to
+      "determine if the household’s gross monthly income exceeds the net income limit" and then: "If the income
+      exceeds the net income limit and it is a three or more-person household, the income must be budgeted and the
+      household is no longer eligible for SNAP."'
+    zero-benefit-only: 'The 1987.E.6 note: "Households of three or more shall be denied if net income exceeds the level
+      at which benefits are issued." E-285-SNAP-PO: "Traditional categorically eligible and BBCE households of 3 or more
+      persons for which income exceeds the level at which benefits are paid shall be denied." DCFS told the Legislature
+      that the note ensures BBCE households "are treated the same as" categorically eligible ones and repeats the text
+      of 1987.A.10.'
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member, under the 200% gross
+    limit, with net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and receives
+    $785 - 30% of $2,500 = $35 under the zero-benefit reading.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine compares net income with the net limit for Louisiana BBCE households of three or more from
+    April 2020, as B-640-SNAP does (it defines net income as "gross income minus allowable deductions").
+    E-281-SNAP-PR also ends SNAP for larger households over the net limit, but its words compare gross income with
+    that limit, a stricter test that the model does not apply. The 1987.E.6 note names a ground for denial, not the
+    only one, so it can stand beside a net test. Nor is it surplus under one. At FY 2026 amounts a three-person
+    household at the $2,221 net standard gets $785 - $667 = $118, but at FY 2020 amounts one at the $1,778 standard
+    had a $534 contribution against a $509 maximum. The model is left unchanged for larger households until the
+    department's reading is confirmed. One- and two-person households are exempt from April 2020, when the model's
+    test starts. The first explicit exemption found is the July 2022 note, but DCFS told the Legislature that it was
+    "needed to comply with federal regulations" and "does not change the intent nor substance of the rule", and no
+    earlier Louisiana text was found that denies them. The general 1987.E.5 clause is no such denial, since
+    it stands beside the exemption in the current rule.
 - id: us-la:snap-child-support-exclusion
   program: snap
   years:
@@ -13553,6 +14203,36 @@ candidates:
     and the exclusion clause without the social security exception. The statute counts the income of the applicant and
     the applicant's dependents, but the model gives each member of an SPM unit an equal share of its TANF, so a renter
     who shares an SPM unit with a TANF family that is not the renter's dependent counts part of that family's TANF.
+- id: us-nd:marriage-penalty-credit-worksheet-screens
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the marriage penalty credit equal the statute's difference in tax whenever that is positive, or only
+    when joint taxable income and the lesser-earning spouse's qualified income exceed the worksheet's two amounts?
+  sources:
+  - kind: statute
+    citation: N.D.C.C. 57-38-01.28(1) and (2)
+    url: https://ndlegis.gov/cencode/t57c38.pdf#page=19
+  - kind: worksheet
+    citation: 2025 individual income tax booklet, Marriage Penalty Credit Worksheet, lines 2 and 5, PDF p. 16
+    url: https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf#page=16
+  readings:
+    statute: The credit is the tax on joint taxable income at joint rates minus the tax at single rates on the two
+      amounts the section defines, up to the adjusted maximum. The section sets no minimum income.
+    other: A couple does not qualify unless joint taxable income is more than $81,036 and the smaller qualified income
+      is more than $47,550 in 2025.
+  example: In 2025, spouses with wages of $56,000 and $56,535 have joint taxable income of $81,035. They receive $1.17
+    under the statute and $0 under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nd/tax/income/credits/nd_mpc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12573
+  state: ruled
+  note: PE-US floors the difference in tax at zero and applies neither worksheet amount, following CONTRIBUTING.md's
+    statute-first rule. Only the 2025 worksheet was read for this item.
 - id: us-nd:stillborn-subtraction-dependency-condition
   program: income-tax
   years:
@@ -13605,6 +14285,75 @@ candidates:
     prs: []
   state: unreviewed
   note: Verify whether the still-listed ruling applies during these years despite its obsolete tax base.
+- id: us-ne:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must a Nebraska SNAP household that is categorically eligible through the Expanded Resource Program (ERP)
+    have net income under the net income standard, and does the answer change when LB108 took effect on May 26, 2021?
+  sources:
+  - kind: regulation
+    citation: "Nebraska Title 475 (Manual Letter 20-2016), ERP definition, 475 NAC 2-004.11 and 3-003.02, item 4 (ERP
+      income standards) #page 7,63,133"
+    url: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=7
+  - kind: regulation
+    citation: "Nebraska 475 NAC 2-004.08 and 2-004.10, categorically eligible households and Expanded Resource Program
+      eligible households (07-28-2026) #page 21,23"
+    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%202%20%2807-28-2026%29.pdf#page=21
+  - kind: regulation
+    citation: "Nebraska 475 NAC 3-003.02, Income Eligibility Standards (07-28-2026) #page 56-57"
+    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=56
+  - kind: statute
+    citation: Neb. Rev. Stat. 68-1017.02(3)(b)(ii)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1017.02
+  - kind: statute
+    citation: "Nebraska LB108 (2021), passed over the Governor's veto May 26, 2021, with an emergency clause #page 1-3"
+    url: https://nebraskalegislature.gov/FloorDocs/107/PDF/Slip/LB108.pdf#page=1
+  - kind: agency-practice
+    citation: Nebraska DHHS, Supplemental Nutrition Assistance Program Report, December 31, 2022
+    url: https://nebraskalegislature.gov/FloorDocs/108/PDF/Agencies/Health_and_Human_Services__Department_of/803_20230127-093102.pdf#page=2
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: '475 NAC 3-003.02, item 4 (effective 7/17/2013): "Households which are ERP eligible must meet both the
+    ERP gross and net income standards listed at 475-000-202." From May 26, 2021, 68-1017.02(3)(b)(ii) requires the
+    TANF-funded program or policy that establishes categorical eligibility to raise the gross limit "but shall not
+    increase the net income eligibility limit". DHHS reported in December 2022: "ERP households are subject to the
+    gross and net income tests".'
+    no-net-test: '475 NAC 2-004.10 (formerly 2-004.11) makes households ERP eligible through ERP information and
+    referral services, with no income condition: "Eligibility for the Expanded Resource Program is automatic if the
+    household has signed the electronic or paper application" (07-28-2026 edition). Before LB108 the statute named no
+    net limit. LB108''s clause bars an increase in the net limit without creating a net test, and it governs the
+    TANF-funded program rather than the ERP definition. 7 CFR 273.9(a) frees categorically eligible households from
+    the net standard.'
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11904
+  state: open
+  note: PolicyEngine applies the net test to ERP households without an elderly or disabled member from May 26, 2021,
+    when LB108 first referred to the net income eligibility limit in the statute on the TANF-funded program, barring an
+    increase, and none before then on the regulation alone. That value holds under the 7 CFR 273.9(a) reading only if a
+    statute governing the program that confers categorical eligibility counts as a condition of that eligibility. It
+    keeps the test for households with an elderly or disabled member at every date, as before
+    PolicyEngine/policyengine-us#11904. The 2013 regulation has one rule for both household types, so the ruling also
+    decides that earlier split. The 2016 edition (Manual Letter 20-2016) also said "There is no minimum allotment for a
+    one or two person household that is eligible for ERP only"; the 07-28-2026 edition does not repeat it. That edition
+    gives the minimum over the net limit to one- and two-person "categorically eligible" households (3-003.02(3) and
+    (B)), which 2-004.08 defines by cash assistance and a few services, and lists ERP households separately under the
+    ERP income standards (3-003.02(4)). Whether a net test that a state applies to households already categorically
+    eligible survives 7 CFR 273.9(a) is open for several states.
 - id: us-ne:ui-new-employer-rate-2022
   program: unemployment-insurance
   years:
@@ -14887,6 +15636,135 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must a New Mexico SNAP household that is broad-based categorically eligible have net income at or below the
+    net income standard, and does a one- or two-person household over it get the minimum allotment?
+  sources:
+  - kind: regulation
+    citation: 8.139.520.8(C) NMAC (replacement effective November 21, 2023), archived August 2024
+    url: https://web.archive.org/web/20240804220404/https://www.srca.nm.gov/parts/title08/08.139.0520.pdf#page=1
+  - kind: regulation
+    citation: "8.139.420.8 NMAC, Categorical Eligibility, archived March 2025 #page 1-2"
+    url: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
+  - kind: agency-practice
+    citation: "New Mexico HSD, ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), cases 10927 and 747 #page
+      10,23"
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-26-FFY-2022-SNAP-Performance-Report.pdf#page=10
+  - kind: agency-practice
+    citation: New Mexico HSD, ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final (September 2022 reviews), cases
+      899 and 900
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-04-FFY-2022-SNAP-Performance-Report-Final.pdf#page=19
+  - kind: agency-practice
+    citation: "New Mexico HSD, ISD-GI 21-10, FFY 2021 SNAP Performance Report (March 25, 2021), case 10061 #page 8-9"
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-21-10-FFY-2021-SNAP-Performance-Report-Final.pdf#page=8
+  - kind: regulation
+    citation: New Mexico Register, Vol. XXI, No. 6 (March 31, 2010), amendment to 8.139.520 NMAC section 8
+    url: https://www.srca.nm.gov/nmac/nmregister/pdf/xxi06.pdf#page=86
+  - kind: agency-practice
+    citation: New Mexico HSD, ISD-GI 22-14, FFY 2022 SNAP Performance Report, Fifth (July 11, 2022), cases 344 and 357
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-14-FFY-2022-SNAP-Performance-Report-Fifth.pdf#page=20
+  - kind: agency-practice
+    citation: New Mexico HSD, ISD-GI 22-19, FFY 2022 SNAP Performance Report, Seventh, case 10678
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-19-FFY-2022-SNAP-Performance-Report-Seventh.pdf#page=10
+  - kind: agency-practice
+    citation: "New Mexico HSD, ISD-GI 23-13, FFY 2023 SNAP Performance Report, Third, cases 10261 and 174 #page 10,20"
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-23-13-FFY-2023-SNAP-Performance-Report-Third.pdf#page=10
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: '520.8(C): "Households that are entitled to broad/based categorically eligibility must meet gross and net
+      income eligibility." ISD-GI 21-10, case 10061 (gross $1,460, net $1,067): "HH exceeded net income standard of
+      $1041; determined ineligible."'
+    minimum: '520.8(C) ends: "All categorically eligible one/ and two/person households are entitled to the minimum food
+      stamp benefit amount, except in an initial month if the prorated benefit is less than ten dollars." ISD-GI 22-26,
+      case 10927, a one-person household ("the $1771 FPG limit for 1 HHM"): "QC determined the HH qualified under BBCE;
+      even though HH income exceeded the gross & net limits, HH is entitled to the minimum allotment." Case 747: "even
+      though HH income exceeded the BBCE net limits, HH is entitled to minimum allotment as a 2 person HH". ISD-GI 23-04, case 899, an application that the notice "denied HH on net income": "QC determined HH qualified
+      under BBCE at time of certification and is therefore subject to minimum allotment of $20 as a 2 person HH."
+      ISD-GI 23-13, case 174 (FFY 2023): "QC determined negative action closure due to Household Net Income exceeds the
+      limit invalid. QC determined HH qualified under BBCE at time of certification and is therefore subject to minimum
+      allotment of $23.00 as a 2 person HH."'
+    no-net-test: '8.139.420.8(A)(2): "A food stamp household is considered to be a broad-based CE household for the month
+      of application and the entire certification period when the household’s gross income is less than two hundred
+      percent FPG and the household has received a non-cash TANF/MOE funded benefit or service." 7 CFR 273.9(a):
+      "Households which are categorically eligible as defined in § 273.2(j)(2) or 273.2(j)(4) do not have to meet
+      either the gross or net income eligibility standards." 8.139.420.8(C)(3)(b): "Any household no longer entitled to
+      broad-based CE status may still participate in the food stamp program and are subject to all eligibility
+      requirements including resource and reduced income limits."'
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member with net income of $2,500
+    against the $2,221 net standard is denied under the net-test reading and gets $785 - 30% of $2,500 = $35 under the
+    no-net-test reading; a one-person household with net income of $1,500 against the $1,305 net standard is denied
+    under the net-test reading and gets the $24 minimum allotment under the minimum reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine applies no net income test to New Mexico BBCE households, the 8.139.420.8(A)(2) and 7 CFR 273.9(a)
+    reading. 8.139.520.8(C), since the April 1, 2010 amendment, makes broad-based households meet the net standard and
+    gives categorically eligible one- and two-person households the minimum allotment. The state's SNAP quality control
+    applied the net test to July 2020 income of a one-person household under the BBCE gross limit (ISD-GI 21-10, case
+    10061) and, without naming BBCE, to households of three or more under that limit in FFY 2022 and 2023 reviews
+    (ISD-GI 22-19, case 10678; ISD-GI 23-13, case 10261). The minimum-allotment rule covers one- and two-person
+    households (8.139.420.8 and 8.139.520.8(C)), and the reviews found apply it over the net limit to both sizes. FFY
+    2022 reviews found two two-person BBCE households entitled to the minimum with income over the net limit (ISD-GI
+    22-14, case 344; ISD-GI 22-26, case 747), and found a one-person BBCE household entitled to it with income over the
+    gross and net limits (ISD-GI 22-26, case 10927). Case 10927 reviewed an unreported income change under simplified
+    reporting, not an initial certification. In ISD-GI 23-04 (September 2022 reviews), case 899 faulted a notice that
+    denied a two-person household on net income, though its prorated first-month benefit was $0, and case 900 found
+    another two-person household subject to the $20 minimum without stating its income. An FFY 2023 review found a
+    net-income closure of a two-person BBCE household invalid and the household subject to the $23 minimum (ISD-GI
+    23-13, case 174). The reports state what quality control found, not whether the household was then paid. ISD-GI 22-14 also upheld a
+    net-income denial of a two-person household with an elderly or disabled member (case 357) without stating whether it
+    was BBCE, so that case does not support either reading. No dated directive shows when the minimum-allotment
+    practice began. A state regulation's net test for households already categorically eligible awaits the
+    cross-state ruling under 7 CFR 273.9(a).
+- id: us-nm:salt-add-back-elected-sales-tax
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: When a New Mexico itemizer deducts general sales tax instead of income tax on federal Schedule A line 5a,
+    is that sales tax added back on PIT-1 line 10?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 7-2-2(N)(2), in 2023 HB 368, page 7
+    url: https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0368.pdf#page=7
+  - kind: instructions
+    citation: 2019 PIT-1 instructions, line 10 worksheet, line 1, page 22
+    url: https://realfile.tax.newmexico.gov/2019pit-1-ins.pdf#page=22
+  - kind: instructions
+    citation: 2025 PIT-1 instructions, line 10 worksheet, line 1, page 24
+    url: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=24
+  readings:
+    statute: Net income subtracts itemized deductions "less the amount of state and local income and sales taxes included
+      in the taxpayer's itemized deductions", so sales tax deducted on line 5a is added back.
+    other: The worksheet starts from "the amount of state and local income taxes claimed on federal Schedule A, line
+      5a", so a filer who deducts sales tax enters zero.
+  example: A single filer in 2025 deducts $8,000 of sales tax and $12,000 of real estate tax, and has no other itemized
+    deductions. The add-back is $4,250 under the statute, which is $20,000 less the $15,750 standard deduction, and $0
+    under the worksheet's words.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/tax/income/deductions/nm_salt_add_back.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11144
+    - https://github.com/PolicyEngine/policyengine-us/pull/12581
+  state: ruled
+  note: The excerpts are in source_conflicts/sources/us-nm/pit-1-instructions-2019-p22.txt and
+    source_conflicts/sources/us-nm/pit-1-instructions-2025-p24.txt.
 - id: us-nm:ui-minimum-weekly-benefit-amount
   program: unemployment-insurance
   years:
@@ -16538,6 +17416,60 @@ candidates:
   note: PE-US applies no resource test to winter heating or summer cooling (ok_liheap_eligible.py,
     ok_liheap_cooling_eligible.py), and the heating comment records that the September 15, 2026 amendment removed
     both provisions. Verify agency practice while the rules were in force.
+- id: us-ok:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    to: 2024
+    type: federal-fiscal
+  question: Before October 2, 2023, must an Oklahoma SNAP household that is categorically eligible through the
+    Oklahoma Marriage Initiative or 2-1-1 Oklahoma have net income under the net income standard?
+  sources:
+  - kind: regulation
+    citation: Oklahoma Register, Vol. 28, No. 17 (May 16, 2011), OAC 340:50-11-112 and 340:50-11-113, permanent final adoption
+    url: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/415915/download#page=1
+  - kind: regulation
+    citation: OKDHS policy, OAC 340:50-11-113, Financial eligibility factors (revised 9-15-17), archived December 2023
+    url: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
+  - kind: rulemaking
+    citation: "OKDHS WF 24-50, SNAP permanent rulemaking circulation (December 15, 2023), rule impact statement, FNS quality control findings, OAC 340:50-11-111 as revised, and 340:50-11-112 and 113 as revoked #page 8-9,71-73"
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2024-perms/24-50%20snap%20circulation.pdf#page=8
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: '340:50-11-113(b), revised 6-1-11: households authorized to receive Oklahoma Marriage Initiative
+    services are subject to the income limits of Appendix C-3, "Maximum net income standards for households with
+    elderly/disabled members". From 9-15-17, 2-1-1 Oklahoma households are "subject to the income limits per OAC
+    340:50-9-1(b)", which compares gross income and then net income.'
+    no-net-test: '340:50-11-112 (revised 6-1-11, revoked 10-2-23): "Food benefit households are immediately classified
+    as categorically eligible households unless the households meet the criteria defined at OAC 340:50-11-111(d) for
+    ineligible households." FNS quality control letters of December 2022 to January 2023, quoted in WF 24-50: "It is
+    possible to be categorically eligible for SNAP but still have a net income that is too high to receive a benefit."
+    7 CFR 273.9(a) frees categorically eligible households from the net standard.'
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11904
+  state: open
+  note: Before October 2, 2023, PolicyEngine applies no net test to Oklahoma BBCE households without an elderly or
+    disabled member and keeps it for households with one, as before PolicyEngine/policyengine-us#11904. October 1,
+    2023 falls in FY 2024 and before the rule, so the question covers that day. From October 2, 2023 a household is
+    categorically eligible only "upon certification" (OAC 340:50-11-111(c)), so an applicant without an elderly or
+    disabled member first meets both standards and one with such a member meets the net standard, and PolicyEngine
+    applies the test to both household types. Households "remain categorically eligible until the next
+    certification"; PolicyEngine has no certification state and applies the test as at certification. Whether a net
+    test that a state applies to households already categorically eligible survives 7 CFR 273.9(a) is open for
+    several states.
 - id: us-ok:medicaid-abd-income-at-schedule-vi-standard
   program: medicaid
   years:
@@ -17722,25 +18654,33 @@ candidates:
   question: Does a filer whose federal AGI equals the threshold qualify for the pension and annuity modification?
   sources:
   - kind: statute
-    citation: R.I. Gen. Laws § 44-30-12(c), income test for the taxable retirement income modification
+    citation: R.I. Gen. Laws § 44-30-12(c)(9)(i)(A) and (B)
     url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm
+  - kind: guidance
+    citation: Rhode Island Division of Taxation ADV 2026-24, p. 4, Pension/401(K)/Annuity Modification
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=4
   - kind: worksheet
-    citation: RI-1040 instructions, line 1t worksheet
+    citation: 2025 RI-1040 instructions, line 1t worksheet
     url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf#page=10
+  - kind: instructions
+    citation: Draft 2026 RI-1040 instructions, line 1r, question 2
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/2026%201040R%20Instructions_112026_b.pdf#page=10
   readings:
     statute: Federal AGI must be less than the threshold; AGI equal to it does not qualify.
-    other: The worksheet allows AGI less than or equal to the threshold.
-  example: A 2025 single filer born in 1950 with AGI of exactly $107,000 gets no modification under the statute and
-    qualifies under the worksheet.
+    other: The 2025 and draft 2026 RI-1040 instructions allow AGI less than or equal to the threshold.
+  example: A 2026 single filer born in 1959 with AGI of exactly $110,500 fails the statutory income test and
+    passes the draft instructions' income test.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ri/tax/income/agi/subtractions/taxable_retirement_income/ri_retirement_income_subtraction_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10398
+    - https://github.com/PolicyEngine/policyengine-us/pull/11939
   state: ruled
-  note: The code already uses a strict comparison and the eligibility tests pin AGI equal to the threshold as
-    ineligible. Verify the statute's and the worksheet's wording before registering.
+  note: The Division's ADV 2026-24, p. 4, says federal AGI "is below a certain amount", consistent with the
+    statute. The eligibility tests cover AGI equal to the threshold in 2025 and 2026. The draft 2026 instructions'
+    line 1r questions and amounts appear in source_conflicts/sources/us-ri/ri-1040-instructions-2026-p10.txt.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:
@@ -17772,6 +18712,57 @@ candidates:
   note: 'PE-US requires a filer who is both aged 65 or older or disabled and not claimed (ri_property_tax_credit_eligible.py).
     Household members may choose the claimant between themselves, so either spouse may claim. Only the 2025 form was
     read; earlier editions are not checked.'
+- id: us-ri:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must a Rhode Island SNAP household of three or more that is categorically eligible through a TANF-funded
+    service have net income at or below the net income standard, or is it denied only when its benefit would be zero?
+  sources:
+  - kind: regulation
+    citation: "218-RICR-20-00-1, 1.5.1(A)(7)(b) and (E)(2)(b), Categorical Eligibility; 1.15(A)(6); 1.15(E)(1)(b)(2)
+      and (e)(2), Gross and Net Income Eligibility Standards #page 63,66,204,208,209"
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=63
+  - kind: regulation
+    citation: Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), section
+      1038.25
+    url: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=285
+  - kind: agency-practice
+    citation: Rhode Island EOHHS hearing decision, docket 24-0806 (hearing of July 31, 2024)
+    url: https://eohhsdocs.ri.gov/eohhs/docs/2024/24-806_Redacted.pdf#page=3
+  readings:
+    net-test: '1.15(E)(1)(b)(2): "The agency calculates the household''s total net monthly income and then compares the
+      total net monthly income of the household (after appropriate deductions) to the maximum net monthly income limit
+      for the appropriate household size in Table II below to determine eligibility for SNAP benefits." Paragraph
+      (e)(2) says the same for elderly or disabled households. The October 2015 rules, 1038.25(2), say the same for
+      households categorically eligible through a TANF-funded service and add: "If the household''s net income is at or
+      below the net income limit, the household receives a benefit as long as" the benefit calculation is positive.
+      Hearing decision 24-0806 (2024) says a household over the net standard "that was more three (3) members or more
+      would be ineligible for benefits", but the case concerned a one-person household.'
+    zero-benefit-only: '1.5.1(A)(7)(b): TANF-funded service households "must meet the Gross Monthly Income Standards
+      ... in order to be eligible for a TANF-funded service, and will receive a benefit as long as the normal benefit
+      calculation ... results in a positive benefit amount. (1) Households with three (3) or more members which would
+      not receive a benefit will be denied." 1.15(A)(6) says they "must meet the net income standards in order to
+      determine benefit amount". 1.5.1(E)(2) lists, among the factors "deemed for SNAP eligibility without the required
+      verification because of the household''s expanded categorical eligibility status due to receipt of a TANF-funded
+      service", "The gross and net income limits". The October 2015 rules: "Households that do not meet the net
+      eligibility standard and would not receive a benefit are denied."'
+  example: In January 2026 a three-person BBCE household without an elderly or disabled member, under the 185% gross
+    limit, with net income of $2,500 against the $2,221 net standard, is denied under the net-test reading and receives
+    $785 - 30% of $2,500 = $35 under the zero-benefit reading.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/hheod.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/minimum_allotment_size_exempt.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11908
+  state: open
+  note: PolicyEngine applies the net test to Rhode Island BBCE households of three or more (the reading of 1.15(E)) and
+    exempts one- and two-person households, which 1.15(A)(6)(a) expressly exempts. The model is left unchanged for
+    larger households until the department's reading is confirmed.
 - id: us-ri:property-tax-relief-september-cpi
   program: property-tax-relief
   years:
@@ -21555,7 +22546,7 @@ candidates:
   program: liheap
   years:
     from: 2026
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is the Wisconsin WHEAP heating cost capped at twice a heat proxy equal to 75% of the table's average cost, as
     the manual describes, or at twice the table amount with a floor of 0.75 times it, as the HE+ calculator computes?
@@ -21581,8 +22572,10 @@ candidates:
     code: []
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10434
+    - https://github.com/PolicyEngine/policyengine-us/pull/12628
   state: ruled
-  note: 'Ruled 2026-10-21 by the user: calculator bounds. Code not yet on main: wi_wheap_heating_cost,
+  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; no FFY2027
+    calculator found; US + core hub applied the FFY2026 ruling, 2026-12-17. Code not yet on main: wi_wheap_heating_cost,
     gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
 - id: us-wi:married-couple-credit-self-employment-adjustments
   program: income-tax
@@ -25733,6 +26726,52 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11740
   state: ruled
   note: Statute-first rule applies. Follow 42 U.S.C. section 1396r-5(c)(1)(A) and (f)(2) (matching .16(2)(h)'s definition of Spousal Share) for the federal floor and first-period snapshot.
+- id: us-al:snap-bbce-net-income-test
+  program: snap
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must an Alabama SNAP household that is categorically eligible through TANF non-cash services, and not made
+    up only of elderly or disabled members, have net income under the net income standard?
+  sources:
+  - kind: manual
+    citation: "Alabama DHR Food Assistance Program Policy Manual, Chapter 2, section 210 #page 29-31"
+    url: https://apps.dhr.alabama.gov/POE/chapters/Chapter%202.pdf#page=29
+  - kind: manual
+    citation: "Alabama DHR SNAP Points of Eligibility Manual (April 2022), sections 210 and 900 #page 43,45,92"
+    url: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-I-Food-Assistance-SNAP-Points-of-Eligibility-Manual.pdf#page=43
+  - kind: statute
+    citation: 7 U.S.C. 2014(a)-(c), eligible households
+    url: https://www.law.cornell.edu/uscode/text/7/2014
+  - kind: regulation
+    citation: 7 CFR 273.2(j)(2), categorical eligibility
+    url: https://www.ecfr.gov/current/title-7/section-273.2
+  - kind: regulation
+    citation: 7 CFR 273.9(a), income eligibility standards
+    url: https://www.ecfr.gov/current/title-7/section-273.9
+  readings:
+    net-test: 'Section 210 B: households authorized to receive TANF non-cash services are categorically eligible
+    "after Broad Based Categorical Eligibility has been conferred to the household. Conferring means that the
+    household has been determined eligible to receive food assistance benefits." Section 210 B, item 4:
+    "Categorically eligible households whose net income exceeds the food assistance net income limits must be
+    denied." Section 210 exempts from the net standard only households in which all members receive PA or SSI (A).'
+    no-net-test: 'Section 900: "Households which are categorically eligible do not have to meet either the gross or
+    net income eligibility standards." The section 210 B income test "To determine categorical eligibility based on
+    receipt of TANF non-cash services" names a net limit only for households in which all members are elderly or
+    disabled. 7 CFR 273.9(a) frees households categorically eligible under 273.2(j)(2) from both income standards.'
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/net_applies/non_hheod.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11904
+  state: open
+  note: PolicyEngine applies no net income test to Alabama BBCE households unless every member is elderly or
+    disabled, as before PolicyEngine/policyengine-us#11904. Alabama counts a household as elderly or disabled for BBCE
+    only when all its members are (requires_all_for_hheod), so a household with one elderly or disabled member and
+    others who are not takes no net test. A household in which all members are elderly or disabled keeps the test,
+    which the section 210 B income test names for it. Whether a net test that a state applies to households already
+    categorically eligible survives 7 CFR 273.9(a) is open for several states.
 - id: us-or:medicaid-ltss-home-equity-dependent-relative
   program: medicaid-ltss
   years:
@@ -31284,3 +32323,96 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12308
   state: open
+- id: us-ia:snap-bbce-asset-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: Does Iowa apply a $15,000 asset limit to the TANF-funded program that confers SNAP broad-based categorical
+    eligibility from June 1, 2025, as Iowa Code 239.1 and 441 IAC 48.2(2) say, or no asset limit, as USDA's November
+    2026 BBCE chart lists?
+  sources:
+  - kind: statute
+    citation: Iowa Code 239.1(2) and (3) and 239.4(1) (2026)
+    url: https://www.legis.iowa.gov/docs/code/239.1.pdf#page=1
+  - kind: regulation
+    citation: 441 IAC 48.2(2), adopted by ARC 9065C, effective June 1, 2025
+    url: https://www.legis.iowa.gov/docs/aco/arc/9065C.pdf#page=2
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Iowa row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: Iowa Code 239.4(1) requires an asset test on all members of a SNAP applicant's household, and 239.1(3)
+      sets the limit at $15,000. 441 IAC 48.2(2) applies that limit to the program from June 1, 2025.
+    other: USDA's BBCE chart (November 2026) lists Iowa with no limit on assets.
+  example: In January 2026 a one-person Iowa household with $1,500 in monthly gross income and $16,000 in countable
+    assets is not categorically eligible under the state law and rule, and is under the chart.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/asset_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12654
+  state: ruled
+  note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
+    source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+- id: us-co:pension-subtraction-under-55-cap
+  program: income-tax
+  years:
+    from: 2024
+    type: calendar
+  question: Is Colorado's pension and annuity subtraction for a person under 55, who receives benefits because of the original beneficiary's death, capped at $20,000 after HB24-1142?
+  sources:
+  - kind: statute
+    citation: C.R.S. 39-22-104(4)(f)(II) and (III)(A), Colorado Revised Statutes 2024, pages 390 and 391
+    url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=390
+  - kind: statute
+    citation: House Bill 24-1142, section 1, amending C.R.S. 39-22-104(4)(f)(III)(A)
+    url: https://leg.colorado.gov/sites/default/files/2024a_1142_signed.pdf#page=1
+  - kind: instructions
+    citation: Colorado 2025 Individual Income Tax Filing Guide (Book 104), subtractions line 4
+    url: https://tax.colorado.gov/sites/tax/files/documents/Book104_2025.pdf#page=18
+  readings:
+    statute: Before HB24-1142, (III)(A) capped amounts subtracted under (4)(f) at $20,000 with no age range, apart from an exception the bill struck; (III)(B) sets a separate cap for people 65 and older. HB24-1142 limited the $20,000 cap to "any individual who is fifty-five years of age or older but less than sixty-five years of age at the close of the taxable year". (II) has no cap of its own, so read literally a person under 55 has none. The bill gives no tax year for the new age range.
+    other: The model's existing references cite Book 104 for a $20,000 limit on the under-55 subtraction. The page wasn't read for this entry, because the Department's site refused automated access on December 17, 2026.
+  example: In 2026 a 40-year-old with $30,000 of federally taxable survivor benefits subtracts $20,000 with the cap and $30,000 without it.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/subtractions/pension/cap/younger.yaml
+    - policyengine_us/variables/gov/states/co/tax/income/subtractions/pension/co_social_security_subtraction_indv.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12662
+  state: open
+  note: The model keeps the $20,000 cap for people under 55, as on main, pending the Department's current instructions and the year the amended age range applies.
+- id: us-ny:tanf-need-rounding-current-cases
+  program: tanf
+  years:
+    from: 2015
+    type: calendar
+  question: Does New York round a current case's monthly need down to a whole dollar, as Social Services Law 131-a(2)(e)
+    requires, although HRA's 2015 budget worksheet keeps the cents of need for an active case?
+  sources:
+  - kind: statute
+    citation: NY Social Services Law 131-a(2)(e)
+    url: https://www.nysenate.gov/legislation/laws/SOS/131-A
+  - kind: guidance
+    citation: HRA Policy Directive 15-15-ELI, budget worksheet lines 40-41 and 50
+    url: https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=14
+  readings:
+    statute: Section 131-a(2)(e) says the standard of monthly need, when not a whole dollar amount, shall be rounded to
+      the next lower whole dollar amount. It makes no exception for current cases.
+    other: For active cases and cases closed less than four months, the worksheet subtracts income from unrounded
+      semimonthly need and rounds only the deficit down to the nearest 50 cents (lines 40-41). For new cases it rounds
+      semimonthly need down to the nearest 50 cents first (line 50).
+  example: In January 2026 a two-person current case with $291.50 of monthly need and $291.25 of unearned income fails
+    the needs test under the statute, against $291 of need, and passes under the worksheet, against $291.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/otda/tanf/ny_tanf_budgeted_need.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11336
+  state: ruled
+  note: PolicyEngine follows the statute over HRA's worksheet, which is guidance. The worksheet's rounding of the
+    semimonthly deficit to 50 cents matches the statute's whole-dollar grant for a monthly budget.
