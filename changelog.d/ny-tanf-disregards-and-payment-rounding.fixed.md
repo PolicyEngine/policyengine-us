@@ -1,1 +1,0 @@
-Corrected New York TANF's initial needs test, exempted a student child's earnings, applied the earned income disregard rates set each June from 2011 to 2021 and the 65% rate from June 2026, rounded need and grants down to whole dollars from budgets kept to the cent, withheld grants below $10, and compared gross income with 185% of need to the cent.
