@@ -1,3 +1,10 @@
+## [2.238.13] - 2026-12-18
+
+### Changed
+
+- Formulas that compare with current law read it through core's declared current-law calls, and four variables declare `current_law_read`, so current-law values supplied to a reform simulation are used for them. Results don't change.
+
+
 ## [2.238.12] - 2026-12-18
 
 ### Fixed
