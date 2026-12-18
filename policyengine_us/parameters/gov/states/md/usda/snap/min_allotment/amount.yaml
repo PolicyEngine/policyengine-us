@@ -1,5 +1,7 @@
 description: Maryland raises the federally funded Supplemental Nutrition Assistance Program benefit of a household with an older member to this monthly amount.
 values:
+  # Chapter 696 of 2016 takes effect on October 1, 2016, the date in_effect.yaml
+  # sets; the amount starts earlier so that earlier months still read a value.
   2016-01-01: 30
   2022-10-01: 40
   # Candidate: us-md:snap-minimum-state-supplement
