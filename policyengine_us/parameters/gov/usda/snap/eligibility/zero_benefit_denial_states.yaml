@@ -1,14 +1,18 @@
 description: These states deny Supplemental Nutrition Assistance Program eligibility to broad-based categorically eligible households of three or more whose calculated allotment is zero, under 7 CFR 273.10(e)(2)(iii)(A), rather than certifying them with no benefit.
-# snap_meets_state_allotment_requirement applies this list only to households
-# that are categorically eligible through broad-based categorical eligibility
-# alone, not through TANF cash or SSI. Federal rules keep one- and two-person
-# households at the minimum allotment outside the initial month. Not modeled:
-# - the general rule for households eligible under the regular income tests,
-#   which most of these states also deny at zero;
-# - Hawaii's denial of zero-benefit households categorically eligible through
-#   TANF cash or SSI (HAR 17-663-171(c) covers them too);
+# snap_meets_state_allotment_requirement applies this list to households of
+# three or more that are categorically eligible through broad-based
+# categorical eligibility, whether or not they also pass the regular income
+# tests, and not through TANF cash or SSI. Federal rules keep one- and
+# two-person households at the minimum allotment outside the initial month.
+# North Dakota's comparison from November 2024 is in
+# zero_benefit_denial_unrounded_states. Not modeled:
+# - the general rule for households eligible only under the regular income
+#   tests, which most of these states also deny at zero;
+# - the denial of zero-benefit households categorically eligible through TANF
+#   cash or SSI, which the texts below for Hawaii (HAR 17-663-171(c)), Idaho,
+#   Louisiana, North Dakota and Rhode Island also cover; only Mississippi's
+#   says these households "cannot be denied";
 # - Nebraska's denial of one- and two-person ERP-only households (see NE below);
-# - North Dakota's strict comparison from November 2024 (see ND below);
 # - the initial-month proration and under-$10 exceptions.
 # States checked that keep these households eligible with no benefit, so are
 # not listed:
@@ -46,10 +50,11 @@ values:
     # level at which benefits are provided, the worker must deny the
     # application". From November 1, 2024, Manual Letter 3878 makes BBCE
     # households of three or more ineligible "where 30% of the countable net
-    # income exceeds the SNAP Thrifty Food Plan for the household size". A
-    # household whose rounded 30 percent equals the maximum allotment gets no
-    # benefit but does not exceed it; the model denies it (net income of $2,614
-    # to $2,616 for three people in fiscal year 2026).
+    # income exceeds the SNAP Thrifty Food Plan for the household size"
+    # (zero_benefit_denial_unrounded_states). A household whose rounded 30
+    # percent equals the maximum allotment gets no benefit but does not
+    # exceed it, so it stays eligible (net income of $2,614 to $2,616 for
+    # three people in fiscal year 2026).
     - ND
     # 475 NAC 3-003.02, item 4 (effective 07/17/2013, Manual Letter 20-2016):
     # an ERP household "may meet the net income level but not be entitled to
@@ -65,9 +70,9 @@ values:
     # entitled to no benefits in months other than the initial month, the
     # agency representative denies the household's application". Later
     # filings keep it for TANF-funded service households (218-RICR-20-00-1,
-    # 1.5.1, August 2018: "Households with three (3) or more members which
-    # would not receive a benefit will be denied") and in general (1.15.1,
-    # March 2026).
+    # 1.5.1, August 2018: "Households with three or more members which would
+    # not receive a benefit will be denied") and in general (1.15.1, March
+    # 2026).
     - RI
   2020-04-01:
     - HI
@@ -98,9 +103,15 @@ values:
   2024-09-17:
     # The September 17, 2024 edition of 475 NAC 3 is the earliest found
     # without Nebraska's ERP denial sentence. From May 26, 2021, Nebraska BBCE
-    # households must meet the net income test (net_applies), and a household
-    # of three or more that meets it has a positive allotment, so the end date
-    # changes no result after fiscal year 2021.
+    # households must meet the net income test (net_applies). Through fiscal
+    # year 2025 a household of three or more that meets it has a positive
+    # allotment. From fiscal year 2026 the maximum-allotment cap leaves some
+    # households of 26 or more under the net standard with no benefit (26
+    # people in fiscal year 2026: a $12,775 net standard, 30% of it rounded up
+    # $3,833, above the $3,777 cap); households of three to 25 still have a
+    # positive allotment. So the end date changes no result after fiscal year
+    # 2021 except for those capped households, which stay eligible with no
+    # benefit; the rewritten chapter was not checked for a rule on them.
     - HI
     - ID
     - LA

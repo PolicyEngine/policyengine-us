@@ -148,8 +148,9 @@ OK:
   # limit.
   2015-10-01: .inf
   # OKDHS instructions to staff for OAC 340:50-11-111 (revised 10-02-23)
-  # say 2-1-1 Oklahoma "has a 130 percent gross income standard", words the
-  # 9-1-23 revision added (WF 23-02). USDA's BBCE chart lists one gross
+  # say 2-1-1 Oklahoma "has a 130 percent gross income standard", words WF
+  # 23-02 proposed as a 9-1-23 revision and OKDHS adopted on 10-2-23 (WF
+  # 24-50 shows "Revised 9-15-17 10-2-23"). USDA's BBCE chart lists one gross
   # income limit for all households in Oklahoma; it gives an elderly or
   # disabled limit only where a state sets one. Households above it are not
   # BBCE and take the regular rules, under which households with an elderly
@@ -199,7 +200,7 @@ metadata:
     - title: "Indiana Senate Enrolled Act 1 (2026), Section 5, amending IC 12-14-30-4 (effective July 1, 2026)"
       href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=3
     - title: "Indiana DFR SNAP/TANF Program Policy Manual Transmittal #11 (2026): April 2026 removal of BBCE from sections 2414.10.05 and 3005.05.00"
-      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf#page=3
     - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"

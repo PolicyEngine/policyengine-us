@@ -5,8 +5,10 @@
 # say so. Minimum
 # allotments are 8% of the one-person maximum, rounded, as FNS publishes them:
 # $20 in FY 2022, $23 in FY 2025 and $24 in FY 2026.
-# Every member sets meets_snap_work_requirements_person, because setting it for
-# one person defaults the others to false, which excludes them from the unit.
+# Cases that list people set meets_snap_work_requirements_person for every
+# member, because setting it for one person defaults the others to false,
+# which excludes them from the unit; cases with gross and net income supplied
+# directly use the default single person.
 
 - name: North Dakota one-person BBCE household above the net standard gets the minimum allotment in October 2024.
   period: 2024-10
@@ -727,8 +729,8 @@
       2026-07: false
       2026-12: false
 
-# Nebraska raised its ERP gross limit from 130% to 165% on June 1, 2021, and
-# from May 26, 2021 every ERP household must meet the net standard. In 2021
+# LB108 raised Nebraska's ERP gross limit from 130% to 165% from May 26, 2021,
+# and from then every ERP household must meet the net standard. In 2021
 # the 2020 guideline applies: 130% is 1,382.33 and 165% is 1,754.50 a month
 # for one person, and the net standard is 1,064. An elderly household with
 # 1,500 gross, 1,000 net and 10,000 in assets is above the 130% limit in May,
@@ -1072,6 +1074,46 @@
     snap_meets_state_allotment_requirement: false
     is_snap_eligible: false
     snap: 0
+
+- name: Idaho three-person BBCE household above the net standard with a positive allotment stays eligible in January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 35
+        # $2,700 a month is under the $2,887.08 BBCE gross limit (130%). Less
+        # the $209 deduction it is $2,491, above the $2,221 net standard, so
+        # the household is eligible only through BBCE. 30% is $747.30,
+        # rounded up to $748, leaving $37 of the $785 three-person maximum.
+        alimony_income:
+          2026: 2_700 * 12
+        meets_snap_work_requirements_person: true
+      child_one:
+        age:
+          2026: 8
+        meets_snap_work_requirements_person: true
+      child_two:
+        age:
+          2026: 6
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult, child_one, child_two]
+    households:
+      household:
+        members: [adult, child_one, child_two]
+        state_code:
+          2026: ID
+  output:
+    snap_net_income: 2_491
+    meets_snap_net_income_test: false
+    is_tanf_non_cash_eligible: true
+    snap_allotment_before_eligibility: 37
+    snap_meets_state_allotment_requirement: true
+    is_snap_eligible: true
+    snap: 37
 
 # Mississippi's manual (Volume V, 6194-6195) denies eligible households of
 # three or more entitled to no benefits, except regular categorically

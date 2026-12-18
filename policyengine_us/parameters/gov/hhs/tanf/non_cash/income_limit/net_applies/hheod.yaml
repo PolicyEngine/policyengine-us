@@ -200,12 +200,15 @@ NE:
   # (3-003.02(4)). The ERP definition (475 NAC 2-004.10, formerly 2-004.11)
   # sets no income condition, so item 4 binds households already ERP
   # eligible, which 7 CFR 273.9(a) frees from the net standard. The 2013
-  # chapter also said "There is no minimum allotment for a one or two person
-  # household that is eligible for ERP only" (3-003.02, item 4; 4-001.07 says
-  # the same). The rewritten chapter instead gives categorically eligible one-
-  # or two-person households "a minimum monthly benefit" even over the net
-  # limits (3-003.02(B)), as 7 CFR 273.10(e)(2)(ii)(C) requires for every
-  # eligible household of that size, and the model follows the federal rule.
+  # chapter gave categorically eligible one- or two-person households the
+  # minimum monthly benefit even over the net limits (3-003.02, item 3, and
+  # 3-003.02B), but item 4 added "There is no minimum allotment for a one or
+  # two person household that is eligible for ERP only" (4-001.07 says the
+  # same). The rewritten chapter keeps the general minimum (3-003.02(B)) and
+  # drops the ERP exception. The model follows 7 CFR 273.10(e)(2)(ii)(C),
+  # which gives the minimum to every eligible household of that size, so
+  # before May 26, 2021 a one- or two-person ERP-only household over the net
+  # standard gets the minimum allotment.
   2015-10-01: false
   # From May 26, 2021 (LB108, passed over the Governor's veto with an
   # emergency clause), Neb. Rev. Stat. 68-1017.02(3)(b)(ii) requires the
