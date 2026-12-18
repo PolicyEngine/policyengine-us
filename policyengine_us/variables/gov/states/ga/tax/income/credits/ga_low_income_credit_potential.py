@@ -43,11 +43,15 @@ class ga_low_income_credit_potential(Variable):
             "claimable_as_dependent_on_another_return", period
         )
         # Subsections (e) and (e.1) bar anyone who received SNAP or was
-        # incarcerated in any month of the year. Read reported SNAP receipt,
-        # not the model's estimate.
+        # incarcerated in any month of the year. SNAP counts when the model
+        # pays it or the household reports it.
+        snap = person.spm_unit("snap", period, options=[ADD])
         snap_months = person.spm_unit("receives_snap", period, options=[ADD])
         incarcerated_months = person("is_incarcerated", period, options=[ADD])
-        barred = (snap_months > 0) | (incarcerated_months > 0)
+        barred = (snap > 0) | (snap_months > 0) | (incarcerated_months > 0)
+        # Subsection (e.1) bars the inmate from claiming. Subsection (b)
+        # counts the units of the taxpayer who claims, so a spouse who can
+        # claim still counts both spouses on a joint return.
         eligible = tax_unit.any(filer & ~excluded & ~barred)
         p = parameters(period).gov.states.ga.tax.income.credits.low_income
         # age threshold

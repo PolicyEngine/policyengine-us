@@ -138,7 +138,8 @@
         members: [person_a, person_b, child]
         state_code: GA
   output:
-    ga_low_income_credit_potential: 52
+    # The model pays this family SNAP, which bars the credit.
+    ga_low_income_credit_potential: 0
 
 - name: 2025 joint return with one spouse who can be claimed as a dependent, low income credit only through a spouse who cannot be claimed, with no child units (the claimable spouse is the spouse)
   period: 2025
@@ -166,7 +167,8 @@
         members: [person_b, person_a, child]
         state_code: GA
   output:
-    ga_low_income_credit_potential: 52
+    # The model pays this family SNAP, which bars the credit.
+    ga_low_income_credit_potential: 0
 
 - name: 2025 joint return with both spouses claimable as dependents, low income credit only through a spouse who cannot be claimed, with no child units
   period: 2025
@@ -222,8 +224,8 @@
         members: [person_a, person_b, child]
         state_code: GA
   output:
-    # 3 units x 26
-    ga_low_income_credit_potential: 78
+    # The model pays this family SNAP, which bars the credit.
+    ga_low_income_credit_potential: 0
 
 
 - name: 2025 single filer who can be claimed but is not claimed gets no low income credit
@@ -313,11 +315,13 @@
     state_code: GA
     age: 35
     employment_income: 18_000
+    # The model pays no SNAP here, so only the reported receipt bars the credit.
+    takes_up_snap_if_eligible: false
     receives_snap: {2025-03: true, 2025-04: false}
   output:
     ga_low_income_credit_potential: 0
 
-- name: 2025 a worker whom the model estimates to get SNAP keeps the credit when no receipt is reported
+- name: 2025 SNAP the model pays bars the credit when no receipt is reported
   period: 2025
   input:
     state_code: GA
@@ -325,7 +329,7 @@
     employment_income: 18_000
     weekly_hours_worked_before_lsr: 30
   output:
-    ga_low_income_credit_potential: 5
+    ga_low_income_credit_potential: 0
 
 - name: 2025 incarceration in one month bars the credit for the year
   period: 2025
@@ -350,3 +354,112 @@
   output:
     # $14 for each of the two spouses.
     ga_low_income_credit_potential: 28
+
+- name: 2025 a spouse filing separately whose spouse is outside the household uses twice their own income
+  period: 2025
+  input:
+    state_code: GA
+    age: 35
+    employment_income: 16_000
+    filing_status: SEPARATE
+  output:
+    # The spouse's income is assumed equal: $16,000 x 2 = $32,000, over the
+    # $20,000 limit. Tax before credits is ($16,000 - $12,000) x 5.19% = $207.60.
+    ga_low_income_credit_potential: 0
+    ga_income_tax: 207.6
+
+- name: 2025 without SNAP, joint return with one spouse who can be claimed as a dependent, low income credit only through a spouse who cannot be claimed, with no child units (the claimable spouse is the head)
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 2_500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 30
+        employment_income: 2_500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [person_a, person_b, child]
+        takes_up_snap_if_eligible: false
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: GA
+  output:
+    ga_low_income_credit_potential: 52
+
+- name: 2025 without SNAP, joint return with one spouse who can be claimed as a dependent, low income credit only through a spouse who cannot be claimed, with no child units (the claimable spouse is the spouse)
+  period: 2025
+  input:
+    people:
+      person_b:
+        age: 30
+        employment_income: 2_500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_a:
+        age: 30
+        employment_income: 2_500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a, child]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [person_b, person_a, child]
+        takes_up_snap_if_eligible: false
+    households:
+      household:
+        members: [person_b, person_a, child]
+        state_code: GA
+  output:
+    ga_low_income_credit_potential: 52
+
+- name: 2025 without SNAP, joint return with neither spouse claimable, low income credit only through a spouse who cannot be claimed, with no child units
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 2_500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        employment_income: 2_500
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [person_a, person_b, child]
+        takes_up_snap_if_eligible: false
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: GA
+  output:
+    # 3 units x 26
+    ga_low_income_credit_potential: 78

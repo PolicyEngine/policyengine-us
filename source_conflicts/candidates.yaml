@@ -4470,8 +4470,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12415
   state: ruled
-  note: PE-US reads reported receipt (`receives_snap`), not its own SNAP estimate, so a household that reports
-    nothing keeps the credit.
+  note: PE-US bars the credit when it pays the household SNAP in any month of the year or the household reports
+    receipt (`receives_snap`).
 - id: us-ga:child-credit-dependent-filer-child
   program: income-tax
   years:
