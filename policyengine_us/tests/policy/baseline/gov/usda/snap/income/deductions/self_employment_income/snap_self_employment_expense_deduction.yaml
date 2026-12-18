@@ -99,3 +99,23 @@
     state_code: IA
   output:
     snap_self_employment_expense_deduction: 1_200
+
+- name: Georgia allows actual costs on request when it denies the 40% deduction
+  period: 2026
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_has_allowable_cost: false
+    snap_self_employment_income_expense: 1_000
+    state_code: GA
+  output:
+    snap_self_employment_expense_deduction: 1_000
+
+- name: Georgia's cost condition applies only from October 2021
+  period: 2021
+  input:
+    self_employment_income_before_lsr: 16_000
+    snap_self_employment_has_allowable_cost: false
+    state_code: GA
+  output:
+    # The condition applies in 3 of 12 months: 40% x $16,000 x 9 / 12.
+    snap_self_employment_expense_deduction: 4_800

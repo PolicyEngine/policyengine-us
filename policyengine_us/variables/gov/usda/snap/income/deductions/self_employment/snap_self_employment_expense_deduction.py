@@ -27,10 +27,23 @@ class snap_self_employment_expense_deduction(Variable):
         # Some states allow the percentage deduction only to households that
         # establish at least one allowable cost of doing business.
         has_cost = spm_unit("snap_self_employment_has_allowable_cost", period)
-        requires_cost = p.standard_deduction_requires_cost[state_code].astype(bool)
-        percentage_allowed = ~requires_cost | has_cost
-        percentage_based_amount = where(
-            percentage_allowed, income_percentage * self_employment_income, 0
+        # The condition can start mid-year (Georgia's in October 2021), so
+        # count the share of the year's months in which it applies.
+        months = [period.first_month.offset(i, MONTH) for i in range(MONTHS_IN_YEAR)]
+        monthly = [
+            parameters(month).gov.usda.snap.income.deductions.self_employment
+            for month in months
+        ]
+        requires_cost_share = (
+            sum(
+                p_month.standard_deduction_requires_cost[state_code].astype(float)
+                for p_month in monthly
+            )
+            / MONTHS_IN_YEAR
+        )
+        allowed_share = where(has_cost, 1, 1 - requires_cost_share)
+        percentage_based_amount = (
+            income_percentage * self_employment_income * allowed_share
         )
         # Take the larger of the income percentage and expenses assuming that the filer
         # will optimize for the larger deduction.
