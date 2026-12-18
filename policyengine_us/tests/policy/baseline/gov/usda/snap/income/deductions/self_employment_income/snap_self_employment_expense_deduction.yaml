@@ -75,6 +75,8 @@
 
 - name: Georgia allows the 40% deduction with an allowable cost
   period: 2026
+  # The year adds up twelve monthly amounts.
+  absolute_error_margin: 0.01
   input:
     self_employment_income_before_lsr: 16_000
     state_code: GA
@@ -84,6 +86,8 @@
 
 - name: Georgia allows actual costs above 40% on request
   period: 2026
+  # The year adds up twelve monthly amounts.
+  absolute_error_margin: 0.01
   input:
     self_employment_income_before_lsr: 16_000
     snap_self_employment_income_expense: 8_000
@@ -179,3 +183,26 @@
     # October to December: actual costs of $1,000 / 12 = $83.33 a month.
     # $4,800 + $250
     snap_self_employment_expense_deduction: 5_050
+
+- name: Costs fall in the months that carry the income, so a business that breaks even counts no income
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    snap_gross_self_employment_income_person:
+      2021-01: 1_000
+      2021-02: 1_000
+      2021-03: 1_000
+      2021-04: 1_000
+      2021-05: 1_000
+      2021-06: 1_000
+      2021-07: 1_000
+      2021-08: 1_000
+      2021-09: 1_000
+    snap_self_employment_has_allowable_cost: true
+    snap_self_employment_income_expense: 9_000
+    state_code: GA
+  output:
+    # January to September: $1,000 of costs a month, above 40% of $1,000.
+    # October to December: no income, so no costs.
+    snap_self_employment_expense_deduction: 9_000
+    snap_self_employment_income_after_expense_deduction: 0

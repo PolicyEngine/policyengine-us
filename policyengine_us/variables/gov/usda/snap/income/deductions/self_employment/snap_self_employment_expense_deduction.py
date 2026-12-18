@@ -13,6 +13,7 @@ class snap_self_employment_expense_deduction(Variable):
     unit = USD
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(c)(9)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(i)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(b)",
         "https://pamms.dhs.ga.gov/dfcs/snap/3425/",
     )
@@ -21,9 +22,22 @@ class snap_self_employment_expense_deduction(Variable):
         self_employment_income = add(
             spm_unit, period, ["snap_gross_self_employment_income_person"]
         )
+        # 7 CFR 273.11(a)(2)(i) takes a period's business costs off the same
+        # period's income, so the year's costs fall in the months that carry
+        # its income, in proportion to that income, or evenly when the year
+        # has none.
+        annual_income = add(
+            spm_unit, period.this_year, ["snap_gross_self_employment_income_person"]
+        )
+        has_income = annual_income > 0
+        income_share = where(
+            has_income,
+            self_employment_income / where(has_income, annual_income, 1),
+            1 / MONTHS_IN_YEAR,
+        )
         expenses = (
             spm_unit("snap_self_employment_income_expense", period.this_year)
-            / MONTHS_IN_YEAR
+            * income_share
         )
         p = parameters(period).gov.usda.snap.income.deductions.self_employment
         state_code = spm_unit.household("state_code", period.this_year)

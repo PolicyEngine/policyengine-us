@@ -1,1 +1,1 @@
-Allow Georgia's 40% SNAP self-employment deduction only to households that establish at least one allowable business cost, and figure the SNAP self-employment deduction each month.
+Allow Georgia's 40% SNAP self-employment deduction only to households that establish at least one allowable business cost, and figure the SNAP self-employment deduction each month, with the year's business costs falling in the months that carry its income.
