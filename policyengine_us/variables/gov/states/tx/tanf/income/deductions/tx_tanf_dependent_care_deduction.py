@@ -18,7 +18,10 @@ class tx_tanf_dependent_care_deduction(Variable):
         # Per § 372.409(a)(3): up to $200/month for children under 2,
         # $175/month for children 2+ or an incapacitated adult
 
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        # Count the bill only for a dependent child or an incapacitated person.
+        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
+            "cash_assistance_share_of_childcare_bill", period.this_year
+        )
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
 
         # Calculate maximum deduction for dependents (children or incapacitated adults)

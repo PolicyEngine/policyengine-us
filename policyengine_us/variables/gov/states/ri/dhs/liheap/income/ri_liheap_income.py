@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare._childcare_bill_share import (
+    childcare_bill_share,
+)
 
 
 class ri_liheap_income(Variable):
@@ -67,11 +70,19 @@ class ri_liheap_income(Variable):
         tanf = spm_unit("tanf", period)
         income = household_income + countable_interest + tanf
         deductions = add(spm_unit, period, p.deduction_sources)
-        childcare = spm_unit("childcare_expenses", period) * spm_unit(
-            "dependent_care_share_of_childcare_bill", period
+        # Manual III.H (page 21) deducts child day care that no subsidy pays
+        # for, and separately deducts handicapped or geriatric day care as
+        # documented by proof of payment. The bill of an 18-year-old who can't
+        # care for themselves is the second kind, net of any subsidy.
+        childcare = spm_unit("childcare_expenses", period)
+        child_share = childcare_bill_share(spm_unit, period, person("is_child", period))
+        adult_share = max_(
+            spm_unit("dependent_care_share_of_childcare_bill", period) - child_share, 0
         )
         subsidies = spm_unit("child_care_subsidies", period)
-        childcare_deduction = where(subsidies == 0, childcare, 0)
+        childcare_deduction = childcare * (
+            where(subsidies == 0, child_share, 0) + adult_share
+        )
         # Adult daycare/nursing-home attribution cannot be isolated reliably
         # from broader care inputs, and Medicare prescription costs have no
         # input.

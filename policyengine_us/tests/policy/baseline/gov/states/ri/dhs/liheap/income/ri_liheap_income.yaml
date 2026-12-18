@@ -936,6 +936,33 @@
     # 12_000 - 1_200
     ri_liheap_income: 10_800
 
+- name: A disabled 18-year-old's bill is deducted net of a subsidy.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 12_000
+      teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+    spm_units:
+      spm_unit:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 300
+        tanf: 0
+    households:
+      household:
+        members: [parent, teen]
+        state_code: RI
+  output:
+    childcare_expenses: 900
+    # 12_000 - 900. The subsidy rule for child day care doesn't apply.
+    ri_liheap_income: 11_100
+
 - name: The bill of an 18-year-old who is only under court supervision is not deducted.
   period: 2026
   absolute_error_margin: 0.01

@@ -23,6 +23,7 @@ import numpy as np
 import pytest
 
 from policyengine_us import Simulation
+from policyengine_us.tools.social_security_inputs import _DATASET_INPUTS_ATTRIBUTE
 from test_child_care_subsidy_needs_care import STATES
 
 hypothesis = pytest.importorskip("hypothesis")
@@ -192,7 +193,8 @@ def test_the_bill_goes_to_the_members_it_pays_for(units):
         assert shares[i] == pytest.approx([0, *reference], abs=TOLERANCE)
         # 2.
         bill = sum(reference)
-        assert bill == pytest.approx(unit["bill"] if any(reference) else 0)
+        expected_bill = unit["bill"] if any(reference) else 0
+        assert sum(shares[i]) == pytest.approx(expected_bill, abs=TOLERANCE)
         # 3.
         paid = max(bill - unit["subsidy"], 0)
         assert expenses[i] == pytest.approx(paid, abs=TOLERANCE)
@@ -224,4 +226,27 @@ def test_every_state_shows_an_18_year_olds_bill():
     for state, subsidy, expense in zip(STATES, subsidies, expenses):
         assert expense == pytest.approx(max(bill - subsidy, 0), abs=TOLERANCE), state
     # Where no program pays, the line above only restates the bill.
-    assert sum(subsidies > 0) >= 30
+    paying = {state for state, subsidy in zip(STATES, subsidies) if subsidy > 0}
+    assert PAYING_FOR_18_YEAR_OLDS <= paying, PAYING_FOR_18_YEAR_OLDS - paying
+
+
+# The states and DC whose own child care programs pay for this 18-year-old.
+PAYING_FOR_18_YEAR_OLDS = set(
+    "AL AR CA CO CT DC DE IA ID IL IN KS KY MD ME MI MO MS MT ND NE NJ NM NV NY "
+    "OK PA RI SC SD TN TX VT WA WI".split()
+)
+
+
+def test_a_dataset_keeps_the_reported_bill_of_an_18_year_old():
+    """Survey families report what they paid, so a modeled subsidy doesn't
+    reduce it. An 18-year-old who takes the bill keeps it, and a 19-year-old
+    takes none."""
+    units = [
+        pinned((18, COURT)),
+        pinned((18, ["is_disabled"])),
+        pinned((19, COURT)),
+    ]
+    simulation = Simulation(situation=build(units))
+    setattr(simulation, _DATASET_INPUTS_ATTRIBUTE, True)
+    expenses = simulation.calculate("childcare_expenses", YEAR)
+    assert expenses == pytest.approx([9_600, 9_600, 0], abs=TOLERANCE)

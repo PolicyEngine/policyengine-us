@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare._childcare_bill_share import (
+    childcare_bill_share,
+)
 
 
 class hud_adjusted_income(Variable):
@@ -25,15 +28,12 @@ class hud_adjusted_income(Variable):
         # childcare cannot exceed the employment income included in annual
         # income.
         earned_income = spm_unit("hud_countable_earned_income", period)
-        # 24 CFR 5.603 limits child care expenses to children under 13, so a
-        # bill for an 18-year-old does not count.
-        person = spm_unit.members
-        pays_for_adult = spm_unit.any(
-            person("shares_childcare_bill", period) & ~person("is_child", period)
+        # 24 CFR 5.603 limits child care expenses to children under 13, so the
+        # part of the bill for an 18-year-old does not count.
+        child_share = childcare_bill_share(
+            spm_unit, period, spm_unit.members("is_child", period)
         )
-        childcare_expenses = where(
-            pays_for_adult, 0, spm_unit("childcare_expenses", period)
-        )
+        childcare_expenses = spm_unit("childcare_expenses", period) * child_share
         childcare_ded = min_(childcare_expenses, max_(earned_income, 0))
         # Medical and disability assistance expenses per 24 CFR 5.611(a)(3):
         # the sum of unreimbursed medical expenses (elderly or disabled

@@ -153,6 +153,39 @@
     childcare_expenses: 100
     snap_dependent_care_deduction: 0
 
+- name: Charges entered for each 18-year-old set how much of the bill is deductible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 12_000
+      disabled_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        pre_subsidy_childcare_expenses: 300
+      supervised_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        pre_subsidy_childcare_expenses: 900
+    spm_units:
+      spm_unit:
+        members: [parent, disabled_teen, supervised_teen]
+        child_care_subsidies: 0
+        snap_expense_counted_share: 1
+    households:
+      household:
+        members: [parent, disabled_teen, supervised_teen]
+        state_code: TX
+  output:
+    childcare_expenses: 100
+    dependent_care_share_of_childcare_bill: 0.25
+    # 300 / 12
+    snap_dependent_care_deduction: 25
+
 - name: A child care expense supplied for a family with no one in care is deductible.
   period: 2026-01
   absolute_error_margin: 0.01

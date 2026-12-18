@@ -1,0 +1,164 @@
+# State cash assistance deducts the care of a dependent child (under 18, or 18
+# and in secondary school) or an incapacitated adult. Court supervision alone
+# makes an 18-year-old neither.
+- name: An 18-year-old who has left school and is only under court supervision takes the bill, and cash assistance counts none of it.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      supervised_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    spm_units:
+      unit:
+        members: [parent, student, supervised_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+  output:
+    pre_subsidy_childcare_expenses: [0, 0, 1_200]
+    cash_assistance_share_of_childcare_bill: 0
+    dependent_care_share_of_childcare_bill: 0
+
+- name: Cash assistance counts the bill of a student under court supervision.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_under_court_supervision: true
+    spm_units:
+      unit:
+        members: [parent, student]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+  output:
+    cash_assistance_share_of_childcare_bill: 1
+    # SNAP counts only a child under 18 or an incapacitated person.
+    dependent_care_share_of_childcare_bill: 0
+
+- name: Charges entered for each 18-year-old weight the share.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 45}
+      disabled_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        pre_subsidy_childcare_expenses: 900
+      supervised_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        pre_subsidy_childcare_expenses: 300
+    spm_units:
+      unit:
+        members: [parent, disabled_teen, supervised_teen]
+  output:
+    # 900 / (900 + 300)
+    cash_assistance_share_of_childcare_bill: 0.75
+
+- name: A family with a child under 18 keeps the whole bill.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      child: {age: 8}
+      supervised_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    spm_units:
+      unit:
+        members: [parent, child, supervised_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+  output:
+    cash_assistance_share_of_childcare_bill: 1
+    dependent_care_share_of_childcare_bill: 1
+
+- name: Alabama doesn't deduct the care of a court-supervised 18-year-old out of school.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income_before_lsr: 4_800
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      supervised_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    spm_units:
+      unit:
+        members: [parent, student, supervised_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+    households:
+      household:
+        members: [parent, student, supervised_teen]
+        state_code: AL
+  output:
+    # 4_800 / 12 * (1 - 0.3), with nothing deducted for care.
+    al_tanf_countable_earned_income: 280
+
+- name: Alabama deducts the care of a disabled 18-year-old student.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income_before_lsr: 4_800
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_disabled: true
+    spm_units:
+      unit:
+        members: [parent, student]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+    households:
+      household:
+        members: [parent, student]
+        state_code: AL
+  output:
+    # 4_800 / 12 * (1 - 0.3) - 1_200 / 12
+    al_tanf_countable_earned_income: 180
+
+- name: Virginia doesn't deduct the care of a court-supervised 18-year-old out of school.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income_before_lsr: 4_800
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      supervised_teen:
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+    spm_units:
+      unit:
+        members: [parent, student, supervised_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 1_200
+        child_care_subsidies: 0
+    households:
+      household:
+        members: [parent, student, supervised_teen]
+        state_code: VA
+  output:
+    va_tanf_childcare_deduction: 0

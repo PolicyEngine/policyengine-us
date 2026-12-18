@@ -30,7 +30,10 @@ class ky_ktap_dependent_care_disregard(Variable):
         # a unit total, so the children's caps are summed.
         is_child_care_recipient = is_dependent & ~incapacitated_adult
         child_caps = spm_unit.sum(p.dependent_care.calc(age) * is_child_care_recipient)
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        # Count the bill only for a dependent child or an incapacitated person.
+        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
+            "cash_assistance_share_of_childcare_bill", period.this_year
+        )
         child_care_disregard = min_(childcare_expenses, child_caps)
         # Per Section 5(3)(b)1.c and MS 2840 B.1, child care counts only for a
         # case that is otherwise ineligible without it; CCAP pays child care

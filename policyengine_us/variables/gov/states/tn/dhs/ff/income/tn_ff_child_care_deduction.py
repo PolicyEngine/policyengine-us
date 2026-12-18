@@ -15,7 +15,10 @@ class tn_ff_child_care_deduction(Variable):
         person = spm_unit.members
         dependent = person("is_tax_unit_dependent", period)
         age = person("monthly_age", period)
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        # Count the bill only for a dependent child or an incapacitated person.
+        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
+            "cash_assistance_share_of_childcare_bill", period.this_year
+        )
         childcare_deduction_person = p.child_care_deduction.calc(age) * dependent
         total_childcare_deduction = spm_unit.sum(childcare_deduction_person)
         return min_(childcare_expenses, total_childcare_deduction)

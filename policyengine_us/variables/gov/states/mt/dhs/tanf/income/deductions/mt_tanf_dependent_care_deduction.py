@@ -30,7 +30,10 @@ class mt_tanf_dependent_care_deduction(Variable):
 
         # Per TANF manual 602-1, the disregard covers care for each minor
         # child or incapacitated adult, so adult care expenses count too.
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        # Count the bill only for a dependent child or an incapacitated person.
+        childcare_expenses = spm_unit("childcare_expenses", period) * spm_unit(
+            "cash_assistance_share_of_childcare_bill", period.this_year
+        )
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         dependent_deduction_person = p.amount * is_eligible_person
         total_dependent_deduction = spm_unit.sum(dependent_deduction_person)
