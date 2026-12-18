@@ -317,6 +317,18 @@ PENSION_EXCEPTIONS = {
         "energy in common, excluding a separately renting sibling's pension, which the "
         "formula counts",
     ),
+    "gov/states/tx/fpp/income/sources/unearned.yaml": PensionException(
+        {"2016-07-01"},
+        "Texas FPP Policy Manual 4140 Step 2 counts an adult applicant's, a "
+        "spouse's and children's income, excluding a co-resident parent's "
+        "pension, which the formula counts",
+    ),
+    "gov/usda/csfp/income/sources.yaml": PensionException(
+        {"2009-01-01"},
+        "7 CFR 250.2 makes someone who buys and prepares food apart a separate "
+        "household, excluding a separately purchasing sibling's pension, which "
+        "the formula counts",
+    ),
 }
 
 

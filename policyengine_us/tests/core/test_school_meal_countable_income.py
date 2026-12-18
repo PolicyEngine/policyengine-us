@@ -216,7 +216,7 @@ def test_unchanged_sources_keep_the_income_sum_from_main(people, tanf):
     ),
     tanf=amounts,
 )
-def test_ancillary_income_measures_add_their_sources(people, tanf):
+def test_ancillary_income_measures_keep_the_original_source_sum(people, tanf):
     legacy_sum = (
         sum(
             sum(person[source] for source in LEGACY_PERSON_SOURCES)
@@ -226,16 +226,9 @@ def test_ancillary_income_measures_add_their_sources(people, tanf):
         + tanf
     )
     alimony = sum(person["alimony_income"] for person in people)
-    # Federal CSFP counts military retired pay and Survivor Benefit Plan
-    # annuities. Texas CSFP and California CVRP keep them out until their formulas
-    # count only the people their rules name (#12675).
-    military = sum(
-        person["military_retirement_pay"] + person["military_retirement_pay_survivors"]
-        for person in people
-    )
     simulation = _simulation([{"people": people, "tanf": tanf}])
     for variable, expected in (
-        ("csfp_countable_income", legacy_sum + military),
+        ("csfp_countable_income", legacy_sum),
         ("tx_dta_csfp_countable_income", legacy_sum + alimony),
         ("ca_cvrp_countable_income", legacy_sum),
     ):
