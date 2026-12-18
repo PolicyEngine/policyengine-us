@@ -763,7 +763,7 @@
 
 # Hawaii, Idaho (from July 2024), Louisiana, Mississippi, Nebraska (to
 # September 2024), North Dakota and Rhode Island deny a household of three or
-# more that is categorically eligible only through BBCE and whose calculated
+# more that is categorically eligible through BBCE and whose calculated
 # allotment is zero (zero_benefit_denial_states.yaml). Without a net test such
 # a household is BBCE, and the denial, not the net standard, ends its
 # eligibility.

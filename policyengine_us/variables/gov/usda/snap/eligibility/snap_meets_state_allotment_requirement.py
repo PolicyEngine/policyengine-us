@@ -8,16 +8,18 @@ class snap_meets_state_allotment_requirement(Variable):
     default_value = True
     label = "Meets state SNAP requirement of a positive allotment"
     documentation = (
-        "Some states deny broad-based categorically eligible households of "
-        "three or more whose calculated allotment is zero, under 7 CFR "
+        "Some states deny categorically eligible households of three or more "
+        "whose calculated allotment is zero, under 7 CFR "
         "273.10(e)(2)(iii)(A), rather than certifying them with no benefit. "
         "The screen covers households categorically eligible through "
         "broad-based categorical eligibility, whether or not they also pass "
-        "the regular income tests. It leaves out households eligible only "
-        "under the regular tests and households categorically eligible "
-        "through TANF cash or SSI; Hawaii, Idaho, Louisiana, North Dakota and "
-        "Rhode Island deny those too, and the model still certifies them with "
-        "no benefit. California's rule is ca_snap_meets_allotment_requirement. "
+        "the regular income tests or receive TANF cash or SSI. Mississippi and "
+        "Nebraska keep those categorically eligible through TANF cash or SSI "
+        "eligible with no benefit. The screen leaves out households eligible "
+        "only under the regular tests, and households categorically eligible "
+        "through TANF cash or SSI that are not also broad-based categorically "
+        "eligible. TANF cash receipt is read for the whole unit, not for each "
+        "member. California's rule is ca_snap_meets_allotment_requirement. "
         "Initial-month proration and issuance exceptions are not modeled."
     )
     reference = (
@@ -37,13 +39,15 @@ class snap_meets_state_allotment_requirement(Variable):
         bbce = spm_unit("is_tanf_non_cash_eligible", period) & spm_unit(
             "meets_snap_categorical_eligibility", period
         )
-        # Households categorically eligible through TANF cash or SSI are out
-        # of the screen's scope (see documentation). SSI receipt is tested
+        # Households categorically eligible through TANF cash or SSI, which
+        # some states keep eligible with no benefit. SSI receipt is tested
         # over SNAP household members: 7 CFR 273.2(j)(2)(ix) excludes
         # ineligible students, ineligible aliens and members failing the
         # work requirements, and Mississippi keeps such a household
         # categorically eligible where "the remaining members are authorized
-        # to receive TANF or SSI" (SNAP Manual, Volume V, 7850).
+        # to receive TANF or SSI" (SNAP Manual, Volume V, 7850). TANF cash is
+        # read for the whole unit (tanf and receives_tanf are unit-level), so
+        # a unit with any TANF cash counts.
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         excluded = person("is_snap_excluded_member", period)
@@ -55,16 +59,26 @@ class snap_meets_state_allotment_requirement(Variable):
             | (add(spm_unit, period, ["tanf"]) > 0)
             | spm_unit("receives_tanf", period)
         )
+        exempts_cash_or_ssi = np.isin(
+            state, p.eligibility.zero_benefit_denial_cash_ssi_exempt_states
+        )
         larger_unit = (
             spm_unit("snap_unit_size", period) > p.min_allotment.maximum_household_size
         )
-        screened = denies & bbce & ~cash_or_ssi_eligible & larger_unit
+        screened = (
+            denies & bbce & ~(cash_or_ssi_eligible & exempts_cash_or_ssi) & larger_unit
+        )
         allotment = spm_unit("snap_allotment_before_eligibility", period)
-        # Some states deny only where 30 percent of net income, before
-        # rounding up, exceeds the maximum allotment; a household whose
-        # rounded 30 percent equals the maximum stays eligible with no
-        # benefit.
-        unrounded = np.isin(state, p.eligibility.zero_benefit_denial_unrounded_states)
+        # Some states deny BBCE households only where 30 percent of net
+        # income, before rounding up, exceeds the maximum allotment; a
+        # household whose rounded 30 percent equals the maximum stays
+        # eligible with no benefit. North Dakota's rule for households
+        # categorically eligible through TANF cash or SSI denies at a zero
+        # allotment.
+        unrounded = (
+            np.isin(state, p.eligibility.zero_benefit_denial_unrounded_states)
+            & ~cash_or_ssi_eligible
+        )
         net_income = spm_unit("snap_net_income", period)
         contribution = np.round(net_income * p.expected_contribution, 2)
         within_maximum = contribution <= spm_unit("snap_max_allotment", period)

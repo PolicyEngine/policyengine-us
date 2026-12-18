@@ -247,7 +247,10 @@ OK:
   # these households the net standard instead, so net income is their BBCE
   # income limit, applied before the Oklahoma Marriage Initiative (from
   # 9-15-17, 2-1-1 Oklahoma) authorization that confers categorical
-  # eligibility (OAC 340:50-11-111(b)(1)(C)). From 9-15-17,
+  # eligibility (OAC 340:50-11-111(b)(1)(C)); the instructions to staff for
+  # 340:50-11-111, revised 6-1-11, require households to meet these income
+  # guidelines before "the certification notice advises households they are
+  # authorized to receive services". From 9-15-17,
   # 113(b) sends these households to OAC 340:50-9-1(b), whose paragraph for
   # households with an elderly or disabled member compares net income only.
   # Since 10-2-23 a household is categorically eligible "upon certification"
@@ -370,6 +373,8 @@ metadata:
       href: https://www.law.cornell.edu/cfr/text/7/273.9#a
     - title: Oklahoma Register, Vol. 28, No. 17 (May 16, 2011), OAC 340:50-11-112 and 340:50-11-113, permanent final adoption
       href: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/415915/download#page=1
+    - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household, and its instructions to staff (revised 6-1-11), archived October 2015
+      href: https://web.archive.org/web/20151029222141/http://www.okdhs.org/library/policy/oac340/050/11/0111000.htm
     - title: OKDHS policy, OAC 340:50-11-113, Financial eligibility factors (revised 9-15-17), archived December 2023
       href: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
     - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 7-1-12), archived October 2015

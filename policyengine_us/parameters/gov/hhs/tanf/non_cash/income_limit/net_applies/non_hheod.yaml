@@ -235,7 +235,12 @@ OK:
   # gross income standards without elderly/disabled members or Maximum net
   # income standards for households with elderly/disabled members". For
   # households without such a member the BBCE income limit is gross income
-  # only, so they have no net test.
+  # only, so they have no net test. The instructions to staff for OAC
+  # 340:50-11-111, revised 6-1-11, set the same order: households "are
+  # required to meet the income guidelines" of Appendix C-3, with the same
+  # gross and net standards (item 1), and "When approved for food benefits,
+  # the certification notice advises households they are authorized to
+  # receive services through the Oklahoma Marriage Initiative" (item 2).
   2015-10-01: false
   # From 9-15-17 the instructions to staff for OAC 340:50-11-111 require
   # households not all on SSI or TANF "to meet the income guidelines per ...
@@ -383,6 +388,8 @@ metadata:
       href: https://digitalprairie.ok.gov/digital/api/collection/stgovpub/id/415915/download#page=1
     - title: OKDHS policy, OAC 340:50-11-113, Financial eligibility factors (revised 9-15-17), archived December 2023
       href: https://web.archive.org/web/20231204034000/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/financial-eligibility-factors.html
+    - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household, and its instructions to staff (revised 6-1-11), archived October 2015
+      href: https://web.archive.org/web/20151029222141/http://www.okdhs.org/library/policy/oac340/050/11/0111000.htm
     - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household (revised 5-22-20), and its instructions to staff (revised 9-15-17), archived June 2022
       href: https://web.archive.org/web/20220630004018/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/parts-12/categorically-eligible-household.html
     - title: OKDHS policy, OAC 340:50-9-1, Determining the food benefit allotment (revised 7-1-12), archived October 2015

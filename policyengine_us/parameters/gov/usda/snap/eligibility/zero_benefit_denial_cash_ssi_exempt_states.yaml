@@ -1,0 +1,38 @@
+description: Of the states in zero_benefit_denial_states, these keep a broad-based categorically eligible household of three or more with a zero allotment eligible with no benefit when it is also categorically eligible through TANF cash assistance or SSI.
+# The other listed states' denial rules reach these households too: Hawaii's
+# HAR 17-663-171(c) covers "Categorically eligible households of three or
+# more members"; Idaho's IDAPA 16.03.04.564.02 "All Eligible Three or More
+# Person Households"; Louisiana's LAC 67:III.1957.C and Rhode Island's
+# 1010.30.15 and 1.15.1 all eligible households of three or more; and North
+# Dakota's 430-05-20-80, for households in which all members receive TANF or
+# SSI, says "When a household's net income exceeds the level at which
+# benefits are provided, the worker must deny the application" (Manual
+# Letter 3528 archive, revised 10/01/10; Manual Letter 3878, page 3).
+values:
+  2015-10-01:
+    # Mississippi SNAP Manual, Volume V, 6194-6195: "Regular categorically
+    # eligible households with three or more persons entitled to zero
+    # benefits will not receive an amount but cannot be denied." Section
+    # 7850 keeps a household categorically eligible "provided the remaining
+    # members are authorized to receive TANF or SSI".
+    - MS
+    # Nebraska's denial, 475 NAC 3-003.02 item 4, is a rule for ERP households
+    # (Nebraska's BBCE); no Nebraska text found denies households
+    # categorically eligible through TANF cash or SSI.
+    - NE
+  2024-09-17:
+    - MS
+
+metadata:
+  unit: list
+  period: month
+  label: States keeping zero-allotment SNAP households categorically eligible through TANF cash or SSI eligible
+  reference:
+    - title: "Mississippi SNAP Manual, Volume V, 6194-6195 and 7850 #page 318-319,390"
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/RevisedSNAPManual-16.pdf#page=318
+    - title: Nebraska Title 475 (Manual Letter 20-2016), 475 NAC 3-003.02, item 4
+      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+    - title: North Dakota SNAP Manual 430-05-20-80, Categorical Eligibility (Manual Letter 3528 archive)
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/Archive%20Documents/2018%20-%20ML3528/430_05_20_80%20ML3528.htm
+    - title: "North Dakota SNAP Manual Letter 3878, Categorical Eligibility and Broad Based Categorically Eligible Households #page 1-4"
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=1

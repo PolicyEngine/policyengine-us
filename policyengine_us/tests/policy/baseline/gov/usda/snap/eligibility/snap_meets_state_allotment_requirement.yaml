@@ -1,6 +1,8 @@
 # States in zero_benefit_denial_states.yaml deny a household of three or more
-# that is categorically eligible through BBCE, and not through TANF cash or
-# SSI, and whose calculated allotment is zero. Other households, and
+# that is categorically eligible through BBCE and whose calculated allotment
+# is zero. Mississippi and Nebraska keep such a household eligible with no
+# benefit when it is also categorically eligible through TANF cash or SSI
+# (zero_benefit_denial_cash_ssi_exempt_states.yaml). Other households, and
 # households in other states, are left to the rest of the SNAP rules. Each
 # case sets tanf and receives_tanf so that only the inputs named in it make
 # the household categorically eligible, and sets
@@ -71,11 +73,10 @@
   output:
     snap_meets_state_allotment_requirement: true
 
-# Scope control: Rhode Island's rules deny zero-benefit households of three or
-# more in general (1.15.1, March 2026), these included. The screen leaves
-# households categorically eligible through TANF cash or SSI out, as its
-# documentation says, so the model keeps this household eligible.
-- name: Rhode Island three-person BBCE household with a zero allotment that also receives TANF cash meets the state allotment requirement, which leaves TANF cash households out.
+# Rhode Island's rules deny every eligible household of three or more
+# entitled to no benefits outside the initial month (1010.30.15, October 2015;
+# 1.15.1, March 2026), so TANF cash does not keep this household eligible.
+- name: Rhode Island three-person BBCE household with a zero allotment that also receives TANF cash fails the state allotment requirement.
   period: 2026-01
   input:
     snap_unit_size: 3
@@ -88,7 +89,49 @@
     state_code:
       2026: RI
   output:
-    snap_meets_state_allotment_requirement: true
+    snap_meets_state_allotment_requirement: false
+
+# Rhode Island counterpart to the Mississippi case below: Rhode Island leaves
+# the ineligible student out of the household and treats the three SSI
+# recipients as categorically eligible (1.5.1, March 2026), but its general
+# rule (1.15.1) denies the household at a zero allotment.
+- name: Rhode Island household of three SSI recipients and an ineligible student with a zero allotment fails the state allotment requirement in April 2026.
+  period: 2026-04
+  input:
+    people:
+      first:
+        receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      second:
+        receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      third:
+        receives_ssi: true
+        is_snap_ineligible_student: false
+        meets_snap_work_requirements_person: true
+      student:
+        receives_ssi: false
+        is_snap_ineligible_student: true
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [first, second, third, student]
+        is_tanf_non_cash_eligible: true
+        meets_snap_categorical_eligibility: true
+        tanf:
+          2026: 0
+        receives_tanf: false
+        snap_allotment_before_eligibility: 0
+    households:
+      household:
+        members: [first, second, third, student]
+        state_code:
+          2026: RI
+  output:
+    snap_unit_size: 3
+    snap_meets_state_allotment_requirement: false
 
 # Isolated case: outside the initial month a one- or two-person household gets
 # at least the minimum allotment, so its allotment is not zero.
@@ -295,6 +338,24 @@
   output:
     snap_meets_state_allotment_requirement: false
 
+# Nebraska's denial is a rule for ERP households; no Nebraska text found
+# denies households categorically eligible through TANF cash or SSI, so TANF
+# cash keeps this household eligible with no benefit in the same month.
+- name: Nebraska three-person ERP household with a zero allotment that also receives TANF cash meets the state allotment requirement in September 2024.
+  period: 2024-09
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    tanf:
+      2024: 300
+    receives_tanf: true
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2024: NE
+  output:
+    snap_meets_state_allotment_requirement: true
+
 - name: Nebraska three-person ERP household with a zero allotment meets the state allotment requirement from October 2024.
   period: 2024-10
   input:
@@ -435,3 +496,59 @@
   output:
     snap_allotment_before_eligibility: 0
     snap_meets_state_allotment_requirement: true
+
+# Exact equality under North Dakota's "exceeds" from November 2024. Fiscal
+# year 2025, three people, $768 maximum: at $2,560 net, 30% is exactly $768,
+# which does not exceed the maximum, so the household stays eligible with a
+# zero allotment. At $2,561, 30% is $768.30, which exceeds it.
+- name: North Dakota three-person BBCE household with $2,560 net income has a zero allotment and meets the state allotment requirement in November 2024, as 30% of its net income equals the maximum.
+  period: 2024-11
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    tanf:
+      2024: 0
+    receives_tanf: false
+    snap_net_income: 2_560
+    state_code:
+      2024: ND
+  output:
+    snap_allotment_before_eligibility: 0
+    snap_meets_state_allotment_requirement: true
+
+- name: North Dakota three-person BBCE household with $2,561 net income has a zero allotment and fails the state allotment requirement in November 2024.
+  period: 2024-11
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    tanf:
+      2024: 0
+    receives_tanf: false
+    snap_net_income: 2_561
+    state_code:
+      2024: ND
+  output:
+    snap_allotment_before_eligibility: 0
+    snap_meets_state_allotment_requirement: false
+
+# Manual Letter 3878's rule for households in which all members receive TANF
+# or SSI (page 3) denies when "net income exceeds the level at which benefits
+# are provided", that is, at a zero allotment, so the $2,560 household is
+# denied when it also receives TANF cash.
+- name: North Dakota three-person BBCE household with $2,560 net income and a zero allotment that also receives TANF cash fails the state allotment requirement in November 2024.
+  period: 2024-11
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    tanf:
+      2024: 300
+    receives_tanf: true
+    snap_net_income: 2_560
+    state_code:
+      2024: ND
+  output:
+    snap_allotment_before_eligibility: 0
+    snap_meets_state_allotment_requirement: false

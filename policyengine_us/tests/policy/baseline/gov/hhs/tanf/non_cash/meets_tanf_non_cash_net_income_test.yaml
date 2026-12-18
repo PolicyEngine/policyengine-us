@@ -1177,7 +1177,8 @@
 # OAC 340:50-11-111 require households to meet the Appendix C-3 income
 # guidelines before the certification notice authorizes 2-1-1 Oklahoma
 # services, and 113(b) sends them to OAC 340:50-9-1(b), which tests gross
-# and then net income. Since 10-2-23 a household is categorically eligible
+# and then net income for households without an elderly or disabled member
+# and net income alone for households with one. Since 10-2-23 a household is categorically eligible
 # "upon certification" (OAC 340:50-11-111(c)), after those limits. A
 # monthly period reads the parameter on its first day, so September 2017
 # takes the earlier value.
