@@ -16,8 +16,8 @@ class pell_grant_dependent_payroll_tax_allowance(Variable):
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#g",
-        "https://www.law.cornell.edu/uscode/text/26/3101",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#g",
+        "https://uscode.house.gov/us/usc/t26/s3101/",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=11",
     )
 

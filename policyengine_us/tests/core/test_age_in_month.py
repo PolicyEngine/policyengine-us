@@ -1,7 +1,11 @@
 """A monthly age given for one person leaves everyone else at their yearly age."""
 
+import re
+from pathlib import Path
+
 import pytest
 
+import policyengine_us
 from policyengine_us import Simulation
 from policyengine_us.tools.social_security_inputs import (
     export_source_inputs,
@@ -11,14 +15,16 @@ from policyengine_us.tools.social_security_inputs import (
 MONTH = "2026-10"
 
 
-def simulate(people, axes=None):
+def simulate(people, axes=None, state="MD"):
     members = list(people)
     situation = {
         "people": people,
         "tax_units": {"tax_unit": {"members": members}},
         "spm_units": {"spm_unit": {"members": members}},
         "families": {"family": {"members": members}},
-        "households": {"household": {"members": members, "state_code": {"2026": "MD"}}},
+        "households": {
+            "household": {"members": members, "state_code": {"2026": state}}
+        },
     }
     if axes:
         situation["axes"] = axes
@@ -137,3 +143,36 @@ def test_one_persons_entry_for_the_whole_year(infant_first, monthly, total):
     ages = simulate(people).calculate("age_in_month", 2026).tolist()
     expected = [5, total]
     assert ages == pytest.approx(expected if infant_first else expected[::-1])
+
+
+def test_georgia_tanf_does_not_count_an_adult_without_a_monthly_age_as_a_child():
+    simulation = simulate(
+        {
+            "older": {"age": {"2026": 60}},
+            "younger": {"age": {"2026": 30}, "monthly_age": {MONTH: 30}},
+        },
+        state="GA",
+    )
+    eligible = simulation.calculate("ga_tanf_child_age_eligible", MONTH)
+    assert eligible.tolist() == [False, False]
+
+
+# Files that read monthly_age itself, with the number of reads. Each handles
+# the zero that people without a monthly age read there.
+DIRECT_MONTHLY_AGE_READS = {
+    "household/demographic/age/age_in_month.py": 1,
+    "gov/hhs/medicaid/eligibility/long_term_care/financial/"
+    "medicaid_ltss_financial_pathway.py": 6,
+}
+
+
+def test_rules_read_age_in_month():
+    # Once anyone has a monthly_age for a month, everyone without one reads 0
+    # there, so a rule that reads monthly_age treats adults as newborns.
+    root = Path(policyengine_us.__file__).parent / "variables"
+    reads = {}
+    for path in sorted(root.rglob("*.py")):
+        count = len(re.findall(r"\(\s*[\"']monthly_age[\"']", path.read_text()))
+        if count:
+            reads[path.relative_to(root).as_posix()] = count
+    assert reads == DIRECT_MONTHLY_AGE_READS

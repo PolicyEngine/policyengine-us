@@ -1,1 +1,1 @@
-Give people without a monthly age their yearly age instead of zero.
+Give people without a monthly age their yearly age instead of zero, in every rule that reads a monthly age, including Georgia TANF, the SNAP student parent exception and South Dakota's long-term care entry-month check.

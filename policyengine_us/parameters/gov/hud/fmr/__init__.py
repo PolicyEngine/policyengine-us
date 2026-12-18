@@ -95,13 +95,9 @@ def nearest_fmr_year(year: int) -> int:
 def _load_small_area_fair_market_rents() -> pd.DataFrame:
     """ZIP-level Small Area FMRs, indexed by (zip_code, year, bedrooms).
 
-    Scoped to the six metros where HUD mandates SAFMR use under the Housing
-    Choice Voucher program and PolicyEngine has ZIP coverage: Dallas, Fort
-    Worth-Arlington, and San Antonio-New Braunfels (2018 implementation) plus
-    Beaumont-Port Arthur, Kansas City (KS side), and Wichita (all implemented
-    1/1/2025). Houston is not a designated metro. Bundled for FY2025 and
-    FY2026; ``nearest_safmr_year`` maps each period to the matching fiscal
-    year. Outside these areas the model keeps the county FMR.
+    Includes designated metros in Georgia, Kansas and Texas, with the
+    adjoining portions of the Augusta and Chattanooga areas. The voucher
+    eligibility variable resolves whether a ZIP's rent applies.
     """
     raw = pd.read_csv(
         FOLDER / "small_area_fair_market_rents.csv",
