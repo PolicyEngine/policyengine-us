@@ -1,0 +1,1 @@
+Limit Arizona Child Care Assistance on covered income-tested routes to six children. Use the family's designation or the six youngest eligible children, exclude families receiving Transitional Child Care from the limit, and base capped reimbursement and copays on authorized care.
