@@ -148,13 +148,13 @@ metadata:
 #
 # Georgia, New Hampshire, North Dakota and Utah keep the requirement, as
 # Nebraska did until 2015-10-31, and count a two-parent household as
-# deprived when a parent works fewer than 100 hours a month (Georgia and
-# New Hampshire test only the principal earner). The model applies that
-# hours test for Georgia. Single-parent status cannot express it, so the
-# other states keep their earlier value, false, until the formula models
-# it. Alabama from January to June 2014 and Wyoming from 2014 to September
-# 2021 kept the requirement under the same 42 CFR 435.4 hours test, and
-# their true value has the same limit.
+# deprived when a parent works fewer than 100 hours a month (100 or fewer
+# in Georgia; Georgia and New Hampshire test only the principal earner).
+# The model applies that hours test for Georgia. Single-parent status
+# cannot express it, so the other states keep their earlier value, false,
+# until the formula models it. Alabama from January to June 2014 and
+# Wyoming from 2014 to September 2021 kept the requirement under the same
+# 42 CFR 435.4 hours test, and their true value has the same limit.
 AK:
   2014-01-01: false
 # AL 13-0021-MM1 (effective 2014-01-01) left the dependent child options

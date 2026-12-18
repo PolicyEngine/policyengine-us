@@ -8,10 +8,11 @@ class ga_medicaid_two_parent_deprivation(Variable):
     documentation = (
         "Whether a child living with both parents counts as deprived of "
         "parental support for Georgia's parent and caretaker relative group. "
-        "The tax filers stand for the child's parents, and the filer with the "
-        "higher earnings this year stands for the principal earner, whom the "
-        "rule identifies from the 24 months before the application. A filer "
-        "with no hours reported counts as working none."
+        "The tax filers stand for the child's parents, even when one is a "
+        "stepparent or both are other relatives, such as grandparents. The "
+        "filer with the higher earnings this year stands for the principal "
+        "earner, whom the rule identifies from the 24 months before the "
+        "application. A filer with no hours reported counts as working none."
     )
     definition_period = YEAR
     defined_for = StateCode.GA
@@ -23,7 +24,9 @@ class ga_medicaid_two_parent_deprivation(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-1994-title42/pdf/USCODE-1994-title42-chap6-subchapIV_2-partA-sec607.pdf#page=1",
         "https://www.law.cornell.edu/cfr/text/42/435.4",
         "https://www.law.cornell.edu/cfr/text/45/233.90#c_1_iv",
-        "https://www.law.cornell.edu/cfr/text/45/233.100#a_3_vi_A",
+        # Defines the principal earner. The section left the CFR on
+        # September 29, 2026, so this links the version before that.
+        "https://www.ecfr.gov/on/2026-07-30/title-45/section-233.100#p-233.100(a)(3)(vi)(A)",
     )
 
     def formula(tax_unit, period, parameters):

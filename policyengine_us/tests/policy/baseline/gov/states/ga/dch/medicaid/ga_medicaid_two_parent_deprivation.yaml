@@ -153,3 +153,64 @@
   output:
     ga_medicaid_two_parent_deprivation: [false, true, false]
     is_parent_for_medicaid_nfc: [false, false, false, true, true, false, true, true, false]
+
+- name: Case 10, Wyoming's earlier deprivation requirement does not use Georgia's test.
+  period: 2020
+  input:
+    people:
+      person1: {age: 35, employment_income: 7_200}
+      person2: {age: 33}
+      person3: {age: 8}
+      person4: {age: 4}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: WY}
+  output:
+    ga_medicaid_two_parent_deprivation: false
+    is_parent_for_medicaid_nfc: [false, false, false, false]
+
+- name: Case 11, a blind parent meets the test while the other parent works 30 hours a week.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, is_blind: true}
+      person2: {age: 33, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person3: {age: 8}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Case 12, a parent who meets SSI's disability criteria meets the test while the other parent works 30 hours a week.
+  period: 2026
+  input:
+    people:
+      person1: {age: 35, meets_ssi_disability_criteria: true}
+      person2: {age: 33, employment_income: 11_310, weekly_hours_worked_before_lsr: 30}
+      person3: {age: 8}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3]}
+    households:
+      household: {members: [person1, person2, person3], state_code: GA}
+  output:
+    is_parent_for_medicaid_nfc: [true, true, false]
+
+- name: Case 13, a principal earner who works exactly 100 hours a month qualifies.
+  period: 2026
+  input:
+    people:
+      # 1,200 hours a year at $7.25 an hour.
+      person1: {age: 35, employment_income: 8_700, weekly_hours_worked_before_lsr: 23.076923076923077}
+      person2: {age: 33}
+      person3: {age: 8}
+      person4: {age: 4}
+    tax_units:
+      tax_unit: {members: [person1, person2, person3, person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    ga_medicaid_two_parent_deprivation: true
+    is_parent_for_medicaid_nfc: [true, true, false, false]

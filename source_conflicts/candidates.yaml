@@ -7234,7 +7234,9 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12410
   state: ruled
-  note: 'Ruled 2026-12-17: the requirement stays. The statute and the approved plan both keep it.'
+  note: 'Ruled 2026-12-17 by the project lead for the Medicaid fixes; the ruling record is
+    https://github.com/PolicyEngine/policyengine-us/pull/12410#issuecomment-7845536354. The requirement stays. The statute and the approved
+    plan both keep it.'
 - id: us-ga:medicaid-parent-principal-earner-hours
   program: medicaid
   years:
@@ -7250,15 +7252,19 @@ candidates:
     citation: Georgia approved state plan S25 (GA-13-0020-MM1), effective 01/01/2014
     url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=17
   - kind: regulation
+    citation: 45 CFR 233.90(a)(1)
+    url: https://www.law.cornell.edu/cfr/text/45/233.90#a_1
+  - kind: regulation
     citation: 42 CFR 435.4, dependent child, paragraph (2)
     url: https://www.law.cornell.edu/cfr/text/42/435.4
   readings:
     statute: Section 607(a), which 42 U.S.C. 1396u-1(b)(1)(A)(ii) applies as of July 16, 1996, covers a child deprived "by
       reason of the unemployment" of "the parent who is the principal earner". S25 says "The principal earner may work
-      100 or more hours per month and still qualify as unemployed" and enters 100 hours.
-    other: The regulation covers "unemployment of at least one parent" and counts a parent as unemployed "if he or she
+      100 or more hours per month and still qualify as unemployed" and enters 100 hours. 45 CFR 233.90(a)(1) also reads
+      "the unemployment of his or her parent who is the principal earner".
+    other: 42 CFR 435.4 covers "unemployment of at least one parent" and counts a parent as unemployed "if he or she
       is working less than 100 hours per month, or such higher number of hours as the State may elect in its State plan".
-  example: One parent works 30 hours a week and the other does not work. The child is deprived under the regulation and is
+  example: One parent works 30 hours a week and the other does not work. The child is deprived under 42 CFR 435.4 and is
     not under the statute and S25.
   pe_us:
     follows: statute
@@ -7268,8 +7274,11 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12410
   state: ruled
-  note: 'Ruled 2026-12-17: the principal earner only. The 1994 edition of the United States Code was read for section 607(a);
-    the text in effect on July 16, 1996 was not read separately.'
+  note: 'Ruled 2026-12-17 by the project lead for the Medicaid fixes; the ruling record is
+    https://github.com/PolicyEngine/policyengine-us/pull/12410#issuecomment-7845536354. The principal earner only. The 1994 edition is the text
+    in effect on July 16, 1996: subsection (a) was last amended in 1981 (Pub. L. 97-35), and the repeal note under the
+    current section lists no amendment to the section after November 5, 1990. The text is captured in
+    source_conflicts/sources/us/usc-42-607-1994.txt.'
 - id: us-hi:medicaid-parent-dependent-child-age
   program: medicaid
   years:
