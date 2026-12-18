@@ -1,3 +1,10 @@
+## [2.238.9] - 2026-12-18
+
+### Fixed
+
+- Allow Georgia's 40% SNAP self-employment deduction only to households that establish at least one allowable business cost, from 2022.
+
+
 ## [2.238.8] - 2026-12-18
 
 ### Fixed
