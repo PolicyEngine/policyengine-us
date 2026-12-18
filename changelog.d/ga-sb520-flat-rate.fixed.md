@@ -1,0 +1,1 @@
+Under the contributed Georgia SB 520 reform, tax 2026 income at the flat rate, stop the refundable child tax credit from using up tax owed before the itemizer credit, and use current law's formulas wherever the bill is not in effect.
