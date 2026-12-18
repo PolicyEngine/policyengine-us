@@ -6,8 +6,7 @@ class snap_self_employment_income_after_expense_deduction(Variable):
     entity = SPMUnit
     label = "Self-employment income after the SNAP self-employment expense deduction"
     unit = USD
-    definition_period = MONTH
-    set_input = set_input_divide_by_period
+    definition_period = YEAR
 
     def formula(spm_unit, period, parameters):
         self_employment_income = add(
