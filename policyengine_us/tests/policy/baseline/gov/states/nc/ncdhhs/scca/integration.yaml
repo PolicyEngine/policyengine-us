@@ -84,6 +84,7 @@
       child1:
         age: 17
         is_disabled: true
+        nc_scca_has_documented_developmental_need: true
         is_tax_unit_dependent: true
     spm_units:
       spm_unit:
@@ -122,6 +123,7 @@
       spm_unit:
         nc_scca_countable_income: 5_199
         members: [person1, person2, child1, child2]
+        nc_scca_need_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 120_000
     households:
       household:
@@ -154,6 +156,7 @@
       spm_unit:
         nc_scca_countable_income: 5_199
         members: [person1, person2, child1, child2]
+        nc_scca_need_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 120_000
     households:
       household:
@@ -264,8 +267,9 @@
     nc_scca_entry_eligible: true
     nc_scca_parent_fee: 412
     nc_scca_maximum_payment: 2_390
-    # Expenses 4_000/mo - 412 fee = 3_588 > 2_390, so the market-rate cap binds.
-    nc_scca: 2_390
+    # The $4,000 pooled bill implies $4,000 / 3 per child. Only the twins' shares
+    # qualify, and each is below its $1,401 rate. $4,000 / 3 x 2 - $412 = $2,254.6667.
+    nc_scca: 2_254.6667
 
 - name: Wake family of three, disabled 9-year-old and non-disabled 7-year-old, income between 133% and 200% FPL, only the disabled child is served.
   period: 2026-01
@@ -277,6 +281,7 @@
       child1:
         age: 9
         is_disabled: true
+        nc_scca_has_documented_developmental_need: true
         is_tax_unit_dependent: true
       child2:
         age: 7
