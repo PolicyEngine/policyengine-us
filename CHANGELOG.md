@@ -1,3 +1,10 @@
+## [2.238.6] - 2026-12-18
+
+### Fixed
+
+- Update HUD fiscal 2027 Fair Market Rents, use ZIP-level voucher rents in the Atlanta, Augusta and Chattanooga areas, and set single-room occupancy rents at 75% of the zero-bedroom rent in every state.
+
+
 ## [2.238.5] - 2026-12-18
 
 ### Fixed
