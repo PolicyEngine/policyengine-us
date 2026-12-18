@@ -146,7 +146,7 @@
     # $119,000 + $1,000 = $120,000.
     state_sales_tax_income_bracket: 11
 
-- name: A separate return counts the spouse's nontaxable income, as its AGI counts the spouse's income, 2025
+- name: A separate return counts the spouse's workers' compensation, as its AGI counts the spouse's income, 2025
   period: 2025
   input:
     people:
@@ -172,10 +172,42 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # The model's AGI for a return marked separate includes both spouses'
-    # income, so the spouse's $2,000 of nontaxable income counts too:
-    # $119,000 + $2,000 = $121,000.
+    # Model compatibility case. The model's AGI for a return marked separate
+    # includes both spouses' income, so the spouse's $1,000 of workers'
+    # compensation counts, as on main: $119,000 + $1,000 = $120,000. The
+    # spouse's VA education cash counts only for the people on the return.
+    # The filer's own return would show $119,000, row 10.
     state_sales_tax_income_bracket: 11
+
+- name: A separate return leaves out the spouse's VA education cash, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        employment_income: 119_000
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        educational_assistance: 1_000
+        va_educational_assistance_cash: 1_000
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        filing_status: SEPARATE
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # The instructions add the nontaxable items of the people on the
+    # return, and the spouse files separately: $119,000 stays in row 10.
+    # Counting the spouse's $1,000 would reach $120,000, row 11.
+    state_sales_tax_income_bracket: 10
 
 - name: A minor who files alone keeps their own tax-exempt interest, 2025
   period: 2025
@@ -369,9 +401,12 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Whatever part of the $1,000 section 86 taxes, AGI and the untaxed rest
-    # add up to $19,100 + $1,000 = $20,100, and the spouse's $10,000 of
-    # interest makes $30,100. Without the interest the row would be 2.
+    # Model compatibility case. The model's AGI and section 86 amount for a
+    # return marked separate include the spouse, so the spouse's interest
+    # counts, as on main. Whatever part of the $1,000 section 86 taxes, AGI
+    # and the untaxed rest add up to $19,100 + $1,000 = $20,100, and the
+    # spouse's $10,000 of interest makes $30,100. The filer's own return
+    # would show $20,100, row 2.
     state_sales_tax_income_bracket: 3
 
 - name: A separate filer with a supplied AGI keeps main's row when the spouse has tax-exempt interest, 2025
@@ -402,11 +437,13 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Supplied AGI of $19,000, the spouse's $8,000 and the part of the
-    # $1,000 that section 86 leaves untaxed stay between $20,000 and $30,000.
+    # Model compatibility case. Supplied AGI of $19,000, the spouse's $8,000
+    # and the part of the $1,000 that section 86 leaves untaxed stay between
+    # $20,000 and $30,000, as on main. The filer's own return would show
+    # $19,000 + $1,000 = $20,000, also row 2.
     state_sales_tax_income_bracket: 2
 
-- name: A separate return's untaxed Social Security reaches a row's threshold exactly, 2025
+- name: A separate return with a supplied AGI adds the untaxed part of both spouses' Social Security, 2025
   period: 2025
   input:
     people:
@@ -432,10 +469,12 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Section 86 taxes 85% of the return's $60,000, or $51,000. The untaxed
-    # $9,000 lifts the supplied AGI of $113,625 to $122,625. Splitting the
-    # taxable amount between the spouses in single precision once put this
-    # return a fraction of a dollar below $120,000.
+    # Model compatibility case. Section 86 taxes 85% of the return's
+    # $60,000, or $51,000. The untaxed $9,000 lifts the supplied AGI of
+    # $113,625 to $122,625. Splitting the taxable amount between the
+    # spouses in single precision once put this return in row 10. The
+    # filer's own return would show $77,500 + $42,500 = $120,000, also
+    # row 11.
     state_sales_tax_income_bracket: 11
 
 - name: A separate return counts both spouses' untaxed Social Security, 2025
@@ -463,9 +502,10 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Section 86 taxes $21,250 of the return's $25,000. The untaxed $3,750
-    # lifts AGI of $98,000 to $101,750. The filer's untaxed $750 alone
-    # would leave it at $98,750.
+    # Model compatibility case. Section 86 taxes $21,250 of the return's
+    # $25,000. The untaxed $3,750 lifts AGI of $98,000 to $101,750. The
+    # filer's untaxed $750 alone would leave it at $98,750. The filer's own
+    # return would show $76,750 + $5,000 = $81,750.
     adjusted_gross_income: 98_000
     state_sales_tax_income_bracket: 10
 
@@ -476,7 +516,7 @@
       head:
         age: 67
         tax_unit_role_input: HEAD
-        employment_income: 50_000
+        employment_income: 46_000
         social_security_retirement: 10_000
         takes_up_ssi_if_eligible: false
       spouse:
@@ -501,8 +541,71 @@
         members: [head, spouse, other]
         state_code: TX
   output:
-    # Section 86 taxes 85% of the return's $22,000 of benefits, or $18,700,
-    # so AGI is $50,000 + $18,700 = $68,700. The row adds the other
-    # member's $5,000 of interest and the untaxed $3,300: $77,000.
-    adjusted_gross_income: 68_700
+    # Model compatibility case: the user overrides is_tax_unit_dependent,
+    # and the model's AGI then counts this member's income. Section 86
+    # taxes 85% of the return's $22,000 of benefits, or $18,700, so AGI is
+    # $46,000 + $18,700 = $64,700. The row adds the other member's $5,000
+    # of interest and the untaxed $3,300: $73,000. Without either addition
+    # the total would be $69,700 or $68,000, row 6.
+    adjusted_gross_income: 64_700
     state_sales_tax_income_bracket: 7
+
+- name: Joint filers' fractional Social Security reaches a row's threshold, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        social_security_retirement: 5000.90
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 14999.10
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Combined income of $10,000 leaves the benefits untaxed. They add up
+    # to $20,000, though single precision stores them as a fraction of a
+    # cent less.
+    adjusted_gross_income: 0
+    state_sales_tax_income_bracket: 2
+
+- name: Joint filers' fractional Social Security a cent below a row's threshold stays in the row below, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        social_security_retirement: 5000.90
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 14999.09
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # $5,000.90 + $14,999.09 = $19,999.99, a cent below the row.
+    adjusted_gross_income: 0
+    state_sales_tax_income_bracket: 1

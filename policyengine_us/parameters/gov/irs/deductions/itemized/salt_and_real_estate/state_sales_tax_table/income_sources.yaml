@@ -42,9 +42,6 @@ values:
     - adjusted_gross_income
     - tax_exempt_interest_income
     - veterans_benefits
-    # VA education cash recorded in educational_assistance. IRS Publication 525
-    # lists education, training and subsistence allowances as veterans' benefits.
-    - capped_va_educational_assistance_cash
     # Nontaxable combat pay - not available.
     - workers_compensation
     # Nontaxable part of social security and railroad retirement benefits:

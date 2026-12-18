@@ -1,0 +1,43 @@
+description: The IRS counts these sources as income for the optional state sales tax tables, and PolicyEngine counts them only for the people on the return.
+metadata:
+  period: year
+  unit: list
+  label: State sales tax table income sources of the people on the return
+  # The instructions add the nontaxable items to the AGI on the return, so
+  # a spouse filing separately is left out. state_sales_tax_income_bracket
+  # counts these for the head, a joint spouse, the member of a one-person
+  # unit and the oldest member of a larger unit with no head. income_sources
+  # also counts any other member whose income the model's AGI counts.
+  reference:
+    - title: 2015 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2015.pdf#page=4
+    - title: 2016 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2016.pdf#page=4
+    - title: 2017 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2017.pdf#page=4
+    - title: 2018 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2018.pdf#page=4
+    - title: 2018 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income (list continued)
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2018.pdf#page=5
+    - title: 2019 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2019.pdf#page=4
+    - title: 2019 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income (list continued)
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2019.pdf#page=6
+    - title: 2020 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2020.pdf#page=4
+    - title: 2021 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2021.pdf#page=4
+    - title: 2022 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2022.pdf#page=4
+    - title: 2023 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2023.pdf#page=4
+    - title: 2024 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf#page=5
+    - title: 2025 Instructions for Schedule A (Form 1040), Optional Sales Tax Tables, Income
+      href: https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf#page=5
+
+values:
+  2015-01-01:
+    # VA education cash recorded in educational_assistance. IRS Publication 525
+    # lists education, training and subsistence allowances as veterans' benefits.
+    - capped_va_educational_assistance_cash
