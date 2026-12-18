@@ -134,8 +134,9 @@
     pa_adjusted_taxable_income: 62_000
     pa_income_tax_before_forgiveness: 1_903.40
 
-- name: A dependent's contribution still counts toward the pooled limit.
+- name: A contributing dependent claims their own deduction on a separate return.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       parent:
@@ -156,6 +157,376 @@
         members: [parent, child]
         state_code: PA
   output:
-    # The parent's own cap is 19,000. The child's 4,000 still counts.
-    pa_529_plan_deduction: 23_000
-    pa_tax_deductions: 23_000
+    # Leave out the child's 4,000 and beneficiary. The parent's 25,000
+    # is limited to 1 x 19,000. (50,000 - 19,000) x 3.07%.
+    pa_529_counts_on_filers: true
+    pa_529_plan_deduction: 19_000
+    pa_tax_deductions: 19_000
+    pa_income_tax_before_forgiveness: 951.70
+
+- name: Each parent's contribution is subject to the pooled cap when the only count is on the child.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      spouse:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 25_000
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # Keep main's result because the model cannot tell whose beneficiary
+    # the child is. If both parents gave for this child, the correct
+    # deduction is 2 x 19,000 = 38,000 (#12666 case 12).
+    pa_529_counts_on_filers: false
+    # One pooled count caps 50,000 at 19,000. (100,000 - 19,000) x 3.07%.
+    pa_529_plan_deduction: 19_000
+    pa_income_tax_before_forgiveness: 2_486.70
+
+- name: A sole filer's contribution can use the count recorded on a child.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 4_000
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # The pooled cap is 19,000. (50,000 - 4,000) x 3.07%.
+    pa_529_plan_deduction: 4_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: Line 9 entered directly can cover either spouse's contribution.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        investment_in_529_plan_indv: 2_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        investment_in_529_plan_indv: 2_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_total_taxable_income: 50_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Either filer could have all 50,000. Both 2,000 contributions fit
+    # under their limits. (50,000 - 2 x 2,000) x 3.07%.
+    pa_529_plan_deduction: 4_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: Other additions can cover either spouse's contribution.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        investment_in_529_plan_indv: 2_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        investment_in_529_plan_indv: 2_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_other_additions: 50_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Either filer could have all 50,000. Both 2,000 contributions fit
+    # under their limits. (50,000 - 2 x 2,000) x 3.07%.
+    pa_529_plan_deduction: 4_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: Exempt Treasury interest cannot cover the spouse's 529 contribution.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+        taxable_interest_income: 2_000
+        us_govt_interest_person: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The spouse has 3,000 - 2,000 of expenses + 2,000 - 2,000 of interest.
+    pa_taxable_income_indiv: [50_000, 1_000]
+    pa_total_taxable_income: 51_000
+    # Line 10 is 19,000 + 1,000. (51,000 - 20,000) x 3.07%.
+    pa_529_plan_deduction: 20_000
+    pa_tax_deductions: 20_000
+    pa_income_tax_before_forgiveness: 951.70
+
+- name: The spouses' limits still apply when the tax unit reports more contributions.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 22_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The unit's 22,000 is limited to 19,000 + (3,000 - 2,000).
+    # (51,000 - 20,000) x 3.07%.
+    pa_529_contributions_by_person: false
+    pa_529_plan_deduction_indiv: [0, 0]
+    pa_529_plan_deduction: 20_000
+    pa_income_tax_before_forgiveness: 951.70
+
+- name: A dependent's contribution cannot reduce a parent's income after expenses.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 50_000
+        unreimbursed_business_employee_expenses: 4_000
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # The parent's only reduction is 4,000 of expenses.
+    # (50,000 - 4,000) x 3.07%.
+    pa_529_plan_deduction: 0
+    pa_total_taxable_income: 46_000
+    pa_income_tax_before_forgiveness: 1_412.20
+
+- name: An equal tax unit override leaves the contribution with the non-earning head.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        investment_in_529_plan_indv: 4_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        investment_in_529_plan: 4_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # The individual inputs decide who gave the 4,000. The head has
+    # zero income, so tax is (50,000 - 0) x 3.07%.
+    pa_529_contributions_by_person: true
+    pa_529_plan_deduction: 0
+    pa_income_tax_before_forgiveness: 1_535
+
+- name: The 2024 beneficiary cap and each spouse's income limit apply together.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 18_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Line 9 is 50,000 + (3,000 - 2,000). Deduct 18,000 + 1,000.
+    pa_total_taxable_income: 51_000
+    pa_529_plan_deduction: 19_000
+    # (51,000 - 19,000) x 3.07%.
+    pa_adjusted_taxable_income: 32_000
+    pa_income_tax_before_forgiveness: 982.40
+
+- name: An unassigned two dollars can increase the spouse's limit by only two dollars.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        pa_other_additions: 2
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Line 9 is 50,000 + (3,000 - 2,000) + 2. Either filer could own the 2.
+    pa_total_taxable_income: 51_002
+    pa_529_income_bound: [50_002, 1_002]
+    # Deduct 19,000 + 1,002. (51,002 - 20,002) x 3.07%.
+    pa_529_plan_deduction: 20_002
+    pa_adjusted_taxable_income: 31_000
+    pa_income_tax_before_forgiveness: 951.70
+
+- name: An extra count on a child leaves the spouses' income limits in place.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        investment_in_529_plan_indv: 19_000
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 2_000
+        investment_in_529_plan_indv: 3_000
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # The pooled cap is 3 x 19,000 = 57,000, but the spouse has only
+    # 3,000 - 2,000 of income. (51,000 - 19,000 - 1,000) x 3.07%.
+    pa_529_counts_on_filers: false
+    pa_529_plan_deduction: 20_000
+    pa_income_tax_before_forgiveness: 951.70

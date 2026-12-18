@@ -1,4 +1,4 @@
-from policyengine_us.model_api import *
+from policyengine_us.model_api import YEAR, StateCode, TaxUnit, Variable, add
 
 
 class pa_529_contributions_by_person(Variable):
@@ -12,4 +12,6 @@ class pa_529_contributions_by_person(Variable):
     def formula(tax_unit, period, parameters):
         contributions = tax_unit("investment_in_529_plan", period)
         individual = add(tax_unit, period, ["investment_in_529_plan_indv"])
+        # When the totals agree, the individual inputs decide who gave,
+        # even if the tax-unit amount was entered directly.
         return contributions == individual

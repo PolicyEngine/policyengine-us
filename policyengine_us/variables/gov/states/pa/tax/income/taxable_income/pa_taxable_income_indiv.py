@@ -1,4 +1,12 @@
-from policyengine_us.model_api import *
+from policyengine_us.model_api import (
+    USD,
+    YEAR,
+    Person,
+    StateCode,
+    Variable,
+    max_,
+    where,
+)
 
 
 class pa_taxable_income_indiv(Variable):
@@ -23,19 +31,14 @@ class pa_taxable_income_indiv(Variable):
 
     def formula(person, period, parameters):
         filer = person("is_tax_unit_head_or_spouse", period)
+        own = person("pa_income_before_tax_unit_exclusions", period)
+        # The tax-unit exclusion for Treasury interest is the sum of
+        # individual amounts, so we know which spouse received it.
         sources = parameters(period).gov.states.pa.tax.income.nontaxable_income_sources
-        person_sources = [
-            source
-            for source in sources
-            if person.entity.get_variable(source, check_existence=True).entity.is_person
-        ]
-        nontaxable = add(person, period, person_sources)
-        gross_income = person("irs_gross_income", period)
-        taxable_deferrals = person("pa_taxable_elective_deferrals", period)
-        waiver_pay = person("excluded_medicaid_waiver_payments", period)
-        own = max_(0, gross_income + taxable_deferrals + waiver_pay - nontaxable)
+        if "us_govt_interest" in sources:
+            own = own - person("us_govt_interest_person", period)
         # With just one filer, even amounts entered on line 9 directly
         # belong to that filer. Never split a tax-unit amount between spouses.
         sole_filer = person.tax_unit.sum(filer) == 1
         line_9 = person.tax_unit("pa_total_taxable_income", period)
-        return where(sole_filer, line_9, own) * filer
+        return where(sole_filer, line_9, max_(0, own)) * filer

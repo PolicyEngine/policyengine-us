@@ -1,4 +1,12 @@
-from policyengine_us.model_api import *
+from policyengine_us.model_api import (
+    USD,
+    YEAR,
+    StateCode,
+    TaxUnit,
+    Variable,
+    min_,
+    where,
+)
 
 
 class pa_529_plan_deduction(Variable):
@@ -17,21 +25,14 @@ class pa_529_plan_deduction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
-        contributions = tax_unit("investment_in_529_plan", period)
-        beneficiaries = add(
-            tax_unit,
-            period,
-            ["count_529_contribution_beneficiaries"],
-        )
-        cap = p.cap * beneficiaries
-        # Keep the pooled formula when a direct tax-unit input differs
-        # from the sum of the individual contributions.
-        pooled = min_(contributions, cap)
-        by_person = tax_unit("pa_529_contributions_by_person", period)
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
-        allowed = person("pa_529_plan_deduction_indiv", period)
-        # Other members' contributions remain subject to the pooled cap.
-        individual = person("investment_in_529_plan_indv", period)
-        separate = tax_unit.sum(where(filer, allowed, individual))
-        return where(by_person, min_(separate, cap), pooled)
+        pooled_cap = p.cap * tax_unit.sum(person("pa_529_beneficiary_count", period))
+        by_person = tax_unit("pa_529_contributions_by_person", period)
+        separate = tax_unit.sum(filer * person("pa_529_plan_deduction_indiv", period))
+        # Even when the contributions cannot be assigned, they cannot
+        # exceed the sum of the filers' separate deduction ceilings.
+        contributions = tax_unit("investment_in_529_plan", period)
+        ceilings = tax_unit.sum(filer * person("pa_529_deduction_ceiling", period))
+        pooled = min_(contributions, ceilings)
+        return min_(pooled_cap, where(by_person, separate, pooled))

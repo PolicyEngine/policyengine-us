@@ -1,4 +1,12 @@
-from policyengine_us.model_api import *
+from policyengine_us.model_api import (
+    USD,
+    YEAR,
+    Person,
+    StateCode,
+    Variable,
+    min_,
+    where,
+)
 
 
 class pa_529_plan_deduction_indiv(Variable):
@@ -13,11 +21,7 @@ class pa_529_plan_deduction_indiv(Variable):
     defined_for = StateCode.PA
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
         contributions = person("investment_in_529_plan_indv", period)
-        beneficiaries = person("count_529_contribution_beneficiaries", period)
-        income = person("pa_taxable_income_indiv", period)
+        ceiling = person("pa_529_deduction_ceiling", period)
         by_person = person.tax_unit("pa_529_contributions_by_person", period)
-        return where(
-            by_person, min_(contributions, min_(p.cap * beneficiaries, income)), 0
-        )
+        return where(by_person, min_(contributions, ceiling), 0)
