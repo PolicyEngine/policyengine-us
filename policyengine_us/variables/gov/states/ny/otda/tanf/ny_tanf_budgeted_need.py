@@ -23,7 +23,8 @@ class ny_tanf_budgeted_need(Variable):
     def formula_2015_06_01(spm_unit, period, parameters):
         # The statute rounds need down to a whole dollar for every case. The
         # 2015 budget form keeps cents for a case with recent assistance; the
-        # statute governs. Adding a tenth of a cent keeps float32 noise from
+        # statute governs. Need is taken to the cent first, as the budget
+        # runs in dollars and cents, which also keeps float32 noise from
         # moving a whole-dollar need down a dollar.
         need = spm_unit("ny_tanf_need_standard", period)
-        return np.floor(need + 0.001)
+        return np.floor(np.round(need, 2))

@@ -77,9 +77,9 @@
     employment_income_before_lsr:
       2026: 24_420
   output:
-    # $2,035 × 35% - $150 = $562.25. $574.50 - $562.25 = $12.25.
-    # Round the grant down to $12.
-    ny_tanf: 12
+    # $2,035 × 35% - $150 = $562.25. Need of $574.50 rounds down to $574.
+    # $574 - $562.25 = $11.75, rounded down to $11.
+    ny_tanf: 11
 
 - name: An otherwise eligible recipient gets no payment below ten dollars.
   period: 2026-01
@@ -152,7 +152,19 @@
     # $291 - $100.25 = $190.75, rounded down to $190.
     ny_tanf: 190
 
-- name: A deficit a fraction of a cent below ten dollars pays nothing.
+- name: A deficit a cent below ten dollars pays nothing.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    ny_tanf_eligible: true
+    ny_tanf_need_standard: 389
+    ny_tanf_countable_income: 379.01
+  output:
+    # $389 - $379.01 = $9.99, which rounds down to $9, below the minimum.
+    ny_tanf: 0
+
+- name: The budget takes income to the cent before rounding the deficit.
   period: 2026-01
   input:
     state_code:
@@ -161,17 +173,27 @@
     ny_tanf_need_standard: 389
     ny_tanf_countable_income: 379.004
   output:
-    # $389 - $379.004 = $9.996, which rounds down to $9, below the minimum.
-    ny_tanf: 0
+    # $379.004 is $379.00 to the cent, so the deficit is $10.00.
+    ny_tanf: 10
 
-- name: A fractional need rounds down even when cents would round it up.
+- name: A need with cents rounds down to a whole dollar.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    ny_tanf_need_standard: 490.99
+  output:
+    ny_tanf_budgeted_need: 490
+
+- name: The budget takes need to the cent before rounding it down.
   period: 2026-01
   input:
     state_code:
       2026: NY
     ny_tanf_need_standard: 490.996
   output:
-    ny_tanf_budgeted_need: 490
+    # $490.996 is $491.00 to the cent.
+    ny_tanf_budgeted_need: 491
 
 - name: Grants before June 2015 keep cents.
   period: 2015-05
