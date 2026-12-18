@@ -1,88 +1,4 @@
-- name: Appling County two-bedroom standard in 2025-01
-  period: 2025-01
-  input:
-    state_code:
-      2025: GA
-    county_fips:
-      2025: "13001"
-    zip_code:
-      2025: "31513"
-    bedrooms:
-      2025: 2
-  output:
-    ga_dca_payment_standard: 910
-
-- name: Appling County two-bedroom standard in 2026-08
-  period: 2026-08
-  input:
-    state_code:
-      2026: GA
-    county_fips:
-      2026: "13001"
-    zip_code:
-      2026: "31513"
-    bedrooms:
-      2026: 2
-  output:
-    ga_dca_payment_standard: 970
-
-- name: Appling County two-bedroom standard in 2026-09
-  period: 2026-09
-  input:
-    state_code:
-      2026: GA
-    county_fips:
-      2026: "13001"
-    zip_code:
-      2026: "31513"
-    bedrooms:
-      2026: 2
-  output:
-    ga_dca_payment_standard: 873
-
-- name: Appling County two-bedroom standard in 2027-01
-  period: 2027-01
-  input:
-    state_code:
-      2027: GA
-    county_fips:
-      2027: "13001"
-    zip_code:
-      2027: "31513"
-    bedrooms:
-      2027: 2
-  output:
-    ga_dca_payment_standard: 900
-
-- name: A special-voucher ZIP in Fulton County does not use DCA's ordinary schedule
-  period: 2026-09
-  input:
-    state_code:
-      2026: GA
-    county_fips:
-      2026: "13121"
-    zip_code:
-      2026: "30315"
-    bedrooms:
-      2026: 2
-  output:
-    ga_dca_payment_standard: 0
-
-- name: A single-room occupancy unit uses three quarters of the efficiency standard
-  period: 2026-09
-  input:
-    state_code:
-      2026: GA
-    county_fips:
-      2026: "13001"
-    zip_code:
-      2026: "31513"
-    is_sro:
-      2026: true
-  output:
-    ga_dca_payment_standard: 519.75
-
-- name: Georgia DCA uses eight months of the January and four months of the September schedule
+- name: Case 1, the September 2026 schedule replaces the January 2026 schedule.
   period: 2026
   input:
     state_code: GA
@@ -90,165 +6,178 @@
     zip_code: "31513"
     bedrooms: 2
   output:
+    ga_dca_payment_standard:
+      2026-01: 970
+      2026-08: 970
+      2026-09: 873
     pha_payment_standard: 970 * 8 + 873 * 4
 
-- name: A January contract keeps its family standard through the September decrease
+- name: Case 2, January 2025 schedule.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 910 * 12
+
+- name: Case 3, January 2027 schedule.
+  period: 2027
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 900 * 12
+
+- name: Case 4, no DCA rate before the first schedule in January 2025.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    zip_code_payment_standard: 0
+
+- name: Case 5, Fulton County is outside the DCA service area.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13121"
+    zip_code: "30315"
+    bedrooms: 2
+  output:
+    zip_code_payment_standard: 0
+
+- name: Case 6, a single room uses three quarters of the zero-bedroom rate.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31555"
+    bedrooms: 1
+    is_sro: true
+  output:
+    # $910 for zero bedrooms, against $920 for one.
+    pha_payment_standard: 910 * 0.75 * 12
+
+- name: Case 7, an eight-bedroom home uses the largest published size.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 8
+  output:
+    pha_payment_standard: 2_204 * 12
+
+- name: Case 8, a family with a voucher keeps the 2025 rate after two decreases.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13033"
+    zip_code: "30442"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    # $990 in January 2025, $970 in January 2026 and $873 in September 2026.
+    pha_payment_standard: 990 * 12
+
+- name: Case 9, the 2025 rate lasts through December 2027, two years after the first decrease.
+  period: 2027
+  input:
+    state_code: GA
+    county_fips: "13033"
+    zip_code: "30442"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    ga_dca_payment_standard:
+      2027-12: 990
+
+- name: Case 10, each later rate ends two years after its own decrease.
+  period: 2028
+  input:
+    state_code: GA
+    county_fips: "13033"
+    zip_code: "30442"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    ga_dca_payment_standard:
+      2028-01: 970
+      2028-08: 970
+      # The January 2027 rate.
+      2028-09: 900
+
+- name: Case 11, a family with a voucher receives an increase and then keeps it.
   period: 2026
   input:
     state_code: GA
     county_fips: "13001"
     zip_code: "31513"
     bedrooms: 2
-    ga_dca_hap_contract_start_date: 2026-01-01
+    receives_housing_assistance: true
   output:
-    ga_dca_payment_standard:
-      2026-08: 970
-      2026-09: 970
-      2026-12: 970
-    pha_payment_standard: 11640
+    # $910 in January 2025, $970 in January 2026 and $873 in September 2026.
+    pha_payment_standard: 970 * 12
 
-- name: A new September contract receives the September standard
+- name: Case 12, a ZIP code missing from the 2025 schedule has only its 2026 rate to keep.
   period: 2026
   input:
     state_code: GA
-    county_fips: "13001"
-    zip_code: "31513"
+    county_fips: "13013"
+    zip_code: "30517"
     bedrooms: 2
-    ga_dca_hap_contract_start_date: 2026-09-01
+    receives_housing_assistance: true
   output:
-    ga_dca_payment_standard:
-      2026-09: 873
+    pha_payment_standard: 1_850 * 12
 
-- name: The first January review after two years uses the later increased schedule
-  period: 2029
-  input:
-    state_code: GA
-    county_fips: "13001"
-    zip_code: "31513"
-    bedrooms: 2
-    ga_dca_hap_contract_start_date: 2026-01-01
-  output:
-    ga_dca_payment_standard:
-      2029-01: 900
-
-- name: The September rate decrease protects only a standard this contract actually used
+- name: Case 13, a ZIP code dropped after the 2025 schedule has no DCA rate.
   period: 2026
   input:
     state_code: GA
-    county_fips: "13001"
-    zip_code: "31513"
+    county_fips: "13005"
+    zip_code: "31518"
     bedrooms: 2
-    ga_dca_hap_contract_start_date: 2025-10-01
+    receives_housing_assistance: true
   output:
-    ga_dca_payment_standard:
-      2026-08: 910
-      2026-09: 910
-      2026-10: 910
+    zip_code_payment_standard: 0
 
-- name: An interim review applied the higher January schedule before the September decrease
-  period: 2026
-  input:
-    state_code: GA
-    county_fips: "13001"
-    zip_code: "31513"
-    bedrooms: 2
-    ga_dca_hap_contract_start_date: 2025-10-01
-    ga_dca_hap_redetermination_date: 2026-06-01
-  output:
-    ga_dca_payment_standard:
-      2026-09: 970
-
-- name: A one-bedroom voucher limits assistance in a two-bedroom apartment
-  period: 2026
-  input:
-    state_code: GA
-    county_fips: "13001"
-    zip_code: "31513"
-    bedrooms: 2
-    ga_dca_hap_contract_start_date: 2026-01-01
-    hud_voucher_bedrooms: 1
-    hud_gross_rent: 9660
-    hud_ttp: 3600
-  output:
-    ga_dca_payment_standard:
-      2026-01: 770
-    hud_hap: 5640
-
-- name: A studio voucher is an explicit size despite the two-bedroom dwelling
-  period: 2026
-  input:
-    state_code: GA
-    county_fips: "13001"
-    zip_code: "31513"
-    bedrooms: 2
-    hud_voucher_bedrooms: 0
-  output:
-    ga_dca_payment_standard:
-      2026-09: 693
-
-- name: A studio authorization does not reduce assistance for a neighbor with no voucher size reported
+- name: Case 14, only the household that reports a voucher keeps the earlier rate.
   period: 2026
   input:
     people:
-      renter1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
-      renter2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+      person1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+      person2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
     households:
-      studio:
-        members: [renter1]
+      household1:
+        members: [person1]
         state_code: GA
         county_fips: "13001"
         zip_code: "31513"
-        tenant_pays_utilities: true
-        ga_dca_hap_contract_start_date: 2026-01-01
         bedrooms: 2
-        hud_voucher_bedrooms: 0
-      unreported:
-        members: [renter2]
+        tenant_pays_utilities: true
+      household2:
+        members: [person2]
         state_code: GA
         county_fips: "13001"
         zip_code: "31513"
-        tenant_pays_utilities: true
-        ga_dca_hap_contract_start_date: 2026-01-01
         bedrooms: 2
+        tenant_pays_utilities: true
     spm_units:
-      studio: {members: [renter1]}
-      unreported: {members: [renter2]}
+      spm_unit1: {members: [person1], receives_housing_assistance: true}
+      spm_unit2: {members: [person2], receives_housing_assistance: false}
     tax_units:
-      studio: {members: [renter1]}
-      unreported: {members: [renter2]}
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
     families:
-      studio: {members: [renter1]}
-      unreported: {members: [renter2]}
+      family1: {members: [person1]}
+      family2: {members: [person2]}
   output:
-    hud_voucher_bedrooms: [0, 2]
-    hud_utility_allowance: [1_932, 2_628]
-    pha_payment_standard: [9_240, 11_640]
-    hud_hap: [5_640, 8_040]
-
-- name: A contract whose ZIP the 2025 schedule omits receives the current standard until its anniversary review
-  period: 2026
-  input:
-    state_code: GA
-    county_fips: "13013"
-    zip_code: "30517"
-    bedrooms: 2
-    ga_dca_hap_contract_start_date: 2023-11-01
-  output:
-    # No 2025 rate to protect: $1,850 January-August, then $1,665 from September,
-    # which the November 2026 review keeps.
-    pha_payment_standard: 1_850 * 8 + 1_665 * 4
-
-- name: An anniversary review under a schedule that lists the ZIP keeps its standard until the next review
-  period: 2026
-  input:
-    state_code: GA
-    county_fips: "13013"
-    zip_code: "30517"
-    bedrooms: 2
-    ga_dca_hap_contract_start_date: 2025-06-01
-  output:
-    # $1,850 current rate January-May; the June 2026 anniversary review under a
-    # schedule that lists the ZIP re-establishes the contract's history at $1,850,
-    # which stays until the next review in June 2027, so the September 2026
-    # decrease does not reach this year: 1,850 x 12.
-    pha_payment_standard: 1_850 * 12
+    pha_payment_standard: [11_640, 11_252]
+    # The tenant share is 30% of income, $3,600.
+    hud_hap: [8_040, 7_652]

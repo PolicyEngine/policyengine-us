@@ -31,6 +31,8 @@ class hud_utility_allowance(Variable):
         "https://www.lacda.org/docs/librariesprovider25/shared-content---documents/utility-allowance/lacda-utility-allowance-schedule-7-1-2025.pdf",
         # Texas (TDHCA service area), effective 2026-01-01.
         "https://www.tdhca.texas.gov/section-8-resources",
+        # Georgia Department of Community Affairs, effective 2025 and 2026.
+        "https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads",
         # Wichita Housing Authority (Sedgwick County), effective 2025-07-01.
         "https://www.wichita.gov/DocumentCenter/View/31965/2025-Utility-Allowances",
         # Topeka Housing Authority (Shawnee County), effective 2025.
@@ -50,12 +52,7 @@ class hud_utility_allowance(Variable):
         # decode to the first-in-state county), so this is the reliable key in
         # both the household and microsimulation paths.
         county_fips = household("county_fips", period)
-        dwelling_size = household("bedrooms", period)
-        voucher_size = household("hud_voucher_bedrooms", period)
-        accommodation = household("hud_has_larger_unit_accommodation", period)
-        bedrooms = where(
-            accommodation, dwelling_size, min_(dwelling_size, voucher_size)
-        )
+        bedrooms = household("bedrooms", period)
         is_sro = household("is_sro", period)
         # SRO units use a dedicated schedule row; other units clip to the
         # published bedroom range (larger units reuse the top bedroom value).

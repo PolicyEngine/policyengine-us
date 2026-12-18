@@ -20,6 +20,7 @@ class zip_code_payment_standard(Variable):
     )
     definition_period = YEAR
     reference = [
+        "https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads",
         "https://www.tdhca.texas.gov/programs/housing-choice-voucher-section8-housing",
         "https://web.archive.org/web/20251109130455/https://housingforhouston.com/residents/housing-choice-voucher/payment-standards/",
     ]
