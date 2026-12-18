@@ -279,7 +279,7 @@
     # Section 10-208(o)(3)(i): 2 * min($3,000, $2,500) = $5,000.
     md_529_deduction: 5_000
 
-- name: Case 16, a dependent's contribution does not complete the spouses' breakdown.
+- name: Case 16, a dependent's own contribution stays off the parents' return.
   period: 2026
   input:
     people:
@@ -300,6 +300,29 @@
         members: [head, spouse, child]
         state_code: MD
   output:
-    # The spouses report $0 of $5,000. For one beneficiary, the joint estimate
-    # uses both caps under Section 10-208(o)(3), min($5,000, 2 * $2,500) = $5,000.
-    md_529_deduction: 5_000
+    # Section 10-208(o)(2)(i): the subtraction belongs to the contributor, so a
+    # dependent's own $5,000 goes on the dependent's return.
+    md_529_deduction: 0
+
+- name: Case 17, a head of household's return leaves out a dependent's own contribution.
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 12
+        investment_in_529_plan_indv: 3_000
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # Section 10-208(o)(2)(i): only the parent's $1,000 counts, min($1,000, $2,500).
+    md_529_deduction: 1_000
