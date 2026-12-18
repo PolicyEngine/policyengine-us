@@ -1,0 +1,43 @@
+description: Georgia reduced-price school meal copays can be waived at schools with confirmed coverage during these school years.
+metadata:
+  label: Georgia reduced-price school meal copay waiver modeling window
+  unit: bool
+  period: year
+values:
+  0000-01-01: false
+  # The FY2024 accounting guide identifies ESSER meal reimbursement.
+  # The rollout and meals covered in SY2023-24 are unverified.
+  2024-07-01:
+    value: true
+    metadata:
+      reference:
+        - title: Signed Georgia HB 916, FY2025 Appropriations Act, fiscal-year dates
+          href: https://gov.georgia.gov/document/2024-signed-legislation/hb-916/download#page=7
+        - title: Signed Georgia HB 916, FY2025 Appropriations Act, program 24.13, line 1871
+          href: https://gov.georgia.gov/document/2024-signed-legislation/hb-916/download#page=64
+  2025-07-01:
+    value: true
+    metadata:
+      reference:
+        - title: Georgia HB 68, FY2026 Appropriations Act, item 155.4
+          href: https://opb.georgia.gov/document/appropriations-bills-prior-years/hb-68-fy-2026-appropriations-bill/download#page=106
+        - title: Georgia State Auditor fiscal note for LC 49 2461, January 9, 2026
+          href: https://opb.georgia.gov/document/fiscal-notes-2026/lc-49-2461/download#page=1
+  # HB 974 funds Nutrition generally. SY2026-27 district prices support
+  # modeling the waiver where a student's school confirms coverage.
+  2026-07-01:
+    value: true
+    metadata:
+      reference:
+        - title: Georgia HB 974, FY2027 Appropriations Act, program 24.13
+          href: https://opb.georgia.gov/document/appropriations-bills-current-year/hb-974-fy-2027-appropriations-bill/download#page=75
+        - title: Atlanta Public Schools, school year 2026-2027 meal prices
+          href: https://www.atlantapublicschools.us/about/departments/operations/nutrition
+  # June 30, 2027 is the modeling horizon based on the verified school
+  # years. HB 974 gives fiscal dates. A copay-specific sunset is unverified.
+  2027-07-01:
+    value: false
+    metadata:
+      reference:
+        - title: Georgia HB 974, FY2027 Appropriations Act, fiscal-year dates
+          href: https://opb.georgia.gov/document/appropriations-bills-current-year/hb-974-fy-2027-appropriations-bill/download#page=16

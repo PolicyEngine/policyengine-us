@@ -1,6 +1,6 @@
 description: States provide breakfast and lunch at no cost to students eligible for reduced-price meals under the National School Lunch Program and School Breakfast Program if this is true.
-# Every jurisdiction with a true entry below is verified against the cited law.
-# Georgia and Virginia are intentionally false (see their entries). North Dakota students in the
+# See each jurisdiction's references for coverage and modeling assumptions.
+# Virginia stays false as a modeling choice (see its entry). North Dakota students in the
 # reduced-price band are covered through state_free_income_limit from July 1,
 # 2023 to June 30, 2027, and Oregon students in that band are also covered
 # through it from July 1, 2021. Coverage of only one meal is in
@@ -208,12 +208,7 @@ DE:
 FL:
   0000-01-01: false
 GA:
-  # Georgia stays false for now, by reviewer decision. It has no statute and
-  # funds reduced-price breakfast and lunch at no charge only through annual
-  # budget items: FY2025 (HB 916, Act 709, program 24.13, line 1871,
-  # https://opb.georgia.gov/document/appropriations-bills/hb-916-fy-2025-appropriations-bill/download#page=66),
-  # FY2026 (HB 68, item 155.4) and FY2027 (HB 974, program 24.13). Encoding
-  # them would cover 2024-07-01 to 2027-06-30.
+  # School-specific coverage uses ga_reduced_price_copay_available.
   0000-01-01: false
 GU:
   0000-01-01: false

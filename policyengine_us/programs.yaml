@@ -161,6 +161,12 @@ programs:
         effective: 2024-07-01
         notes: Both-meal copay coverage at public district and charter schools from SY2024-25; free breakfast for all students at public schools in the School Breakfast Program from SY2025-26, excluding CEP and Provision 1-3 schools.
         reference: 84 Del. Laws c. 317 (14 Del. C. § 4137A); 85 Del. Laws c. 110 (14 Del. C. § 4137C); 85 Del. Laws c. 65, § 33
+      - state: GA
+        status: partial
+        name: Georgia reduced-price meal copay coverage
+        effective: 2024-07-01
+        notes: Waives each reduced-price copay when the student's school coverage is supplied for that meal. The annual model uses January eligibility and applies the waiver in 2025 through 2027. FY2027 Nutrition funding is general and district prices vary. June 30, 2027 is the modeling horizon. A copay-specific sunset is unverified.
+        reference: HB 916 (FY2025), program 24.13, line 1871; HB 68 (FY2026), item 155.4; HB 974 (FY2027), program 24.13; Atlanta Public Schools and Barrow County School System SY2026-27 meal prices
       - state: HI
         status: complete
         name: Hawaii reduced-price meal copay coverage and expanded free meals
