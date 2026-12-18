@@ -72,7 +72,9 @@
 
 # State plan § 8.2.3 starts the $5 office-visit band at 156% of the poverty
 # line and the $10 band at 213%. Copays on these nine services total $13,
-# $111.50 and $205 in the three bands.
+# $111.50 and $205 in the three bands. The totals use the model's mean
+# prescription copay ($6.50 and $10 in the upper bands), where the plan charges
+# generic and brand-name prescriptions separately.
 - name: CHP+ copays follow the state plan's income bands from 2024
   period: 2024
   input:
