@@ -1,4 +1,4 @@
-- name: Standard rate of 35.50 from 2024-04 onward (tested at 2025-01)
+- name: Standard rate of 35.50 in 2025 (effective 2024-04-01)
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -89,15 +89,43 @@
     # 2017-01 falls within the 2013-12-01 -> 2021-01-01 window -> STANDARD = 40.
     wa_ssp: 40
 
-- name: Standard rate of 35.50 still in effect in 2026 (no 2026 STANDARD entry, forward extrapolation from 2024-04-01)
+- name: Standard rate of 35.50 still in effect in January 2026
   period: 2026-01
   absolute_error_margin: 0.01
   input:
     wa_ssp_payment_category: STANDARD
     state_code: WA
   output:
-    # amount.yaml has no 2026 STANDARD entry -> most recent value (2024-04-01: 35.50) carries forward.
+    # WSR 26-11-010 does not take effect until July 1, 2026.
     wa_ssp: 35.50
+
+- name: Aged SSI recipient receives 35.50 in June 2026
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    age:
+      2026: 70
+    ssi: 30
+    state_code:
+      2026: WA
+  output:
+    # WSR 26-11-010 takes effect on July 1, 2026.
+    wa_ssp_payment_category: STANDARD
+    wa_ssp: 35.50
+
+- name: Aged SSI recipient receives 33.00 in July 2026
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    age:
+      2026: 70
+    ssi: 30
+    state_code:
+      2026: WA
+  output:
+    # WAC 388-478-0055(2)(a), as amended by WSR 26-11-010.
+    wa_ssp_payment_category: STANDARD
+    wa_ssp: 33.00
 
 - name: Washington historical ineligible-spouse category excludes a third aged adult.
   period: 2022-01

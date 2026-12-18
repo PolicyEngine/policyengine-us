@@ -1,0 +1,213 @@
+# Tests for the Connecticut UI weekly payable amount (before the dependency
+# allowance). Conn. Gen. Stat. §§ 31-228, 31-229: the rate is reduced by
+# two-thirds of the week's remuneration (remuneration rounded to the nearest
+# dollar, the two-thirds rounded up to the next dollar). No benefit is payable
+# when remuneration is at least 1.5 times the rate, rounded up to the next
+# dollar. The other third of earnings is in effect disregarded.
+# Cases 2-10 use a $500 rate: ($13,000 + $13,000) / 2 / 26 = $500; base-period
+# wages $30,000 >= 40 x $500 = $20,000, so the claimant is eligible. The
+# earnings limit is ceil(1.5 x $500) = $750.
+
+- name: Case 1, CT DOL Appendix C claimant working part time.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 4_000
+        ct_ui_second_high_quarter_wages: 3_908
+        ct_ui_base_period_wages: 10_000
+        ct_ui_gross_weekly_earnings: 100
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Rate $152 (CT DOL Appendix C). Limit ceil(1.5 x $152) = $228; $100 < $228.
+    # Reduction: 2/3 x $100 = $66.67 -> $67. Payable: $152 - $67 = $85.
+    ct_ui_weekly_payable: 85
+
+- name: Case 2, total unemployment pays the full rate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # No earnings: § 31-228 pays the $500 rate.
+    ct_ui_weekly_payable: 500
+
+- name: Case 3, one dollar of earnings reduces the benefit by one dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 1
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Reduction: 2/3 x $1 = $0.67 -> rounded up to $1. Payable: $500 - $1 = $499.
+    ct_ui_weekly_payable: 499
+
+- name: Case 4, earnings whose two-thirds is a whole dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 300
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Reduction: 2/3 x $300 = $200 exactly (no rounding up).
+    # Payable: $500 - $200 = $300.
+    ct_ui_weekly_payable: 300
+
+- name: Case 5, earnings ending in 49 cents round down before the reduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 300.49
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $300.49 -> nearest dollar $300; 2/3 x $300 = $200. Payable: $300.
+    ct_ui_weekly_payable: 300
+
+- name: Case 6, earnings ending in 50 cents round up before the reduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 300.5
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $300.50 -> nearest dollar $301; 2/3 x $301 = $200.67 -> $201.
+    # Payable: $500 - $201 = $299.
+    ct_ui_weekly_payable: 299
+
+- name: Case 7, earnings two dollars below the limit leave one dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 748
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $748 < $750 limit. Reduction: 2/3 x $748 = $498.67 -> $499.
+    # Payable: $500 - $499 = $1.
+    ct_ui_weekly_payable: 1
+
+- name: Case 8, earnings one dollar below the limit reduce the benefit to zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 749
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $749 < $750 limit. Reduction: 2/3 x $749 = $499.33 -> $500.
+    # Payable: max($500 - $500, 0) = $0.
+    ct_ui_weekly_payable: 0
+
+- name: Case 9, earnings at the limit end partial unemployment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 750
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $750 is not less than ceil(1.5 x $500) = $750: not partially unemployed,
+    # so nothing is payable.
+    ct_ui_weekly_payable: 0
+
+- name: Case 10, earnings above the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        ct_ui_gross_weekly_earnings: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # $1,000 >= $750 limit -> $0.
+    ct_ui_weekly_payable: 0
+
+- name: Case 11, a monetarily ineligible claimant has no payable amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ct_ui_high_quarter_wages: 1_000
+        ct_ui_second_high_quarter_wages: 759
+        ct_ui_base_period_wages: 1_759
+        ct_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    # Rate $44; $1,759 < 40 x $44 = $1,760 -> not eligible -> $0.
+    ct_ui_weekly_payable: 0

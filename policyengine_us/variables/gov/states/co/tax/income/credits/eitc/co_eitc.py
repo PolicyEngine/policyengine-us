@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_like_amount,
+    has_eitc_qualifying_child,
 )
 
 
@@ -36,24 +37,28 @@ class co_eitc(Variable):
         # ITIN accepted in place of a Social Security number.
         qualifying_child_with_tin = person("is_eitc_qualifying_child", period) & has_tin
         child_count_with_tin = tax_unit.sum(qualifying_child_with_tin)
-        federal_eitc_parameters = parameters(period).gov.irs.credits.eitc
-        student = person("is_full_time_student", period)
-        federal_childless_age_floor = where(
-            student,
-            federal_eitc_parameters.eligibility.age.min_student,
-            federal_eitc_parameters.eligibility.age.min,
+        # The federal demographic test with these children counted. A unit
+        # with none in the count falls back on eitc_demographic_eligible,
+        # which from 2021 passes a filer who has any qualifying child
+        # (IRC 32(c)(1)(A)(i)) and otherwise applies the childless age and
+        # dependency rules.
+        demographic_eligible = (child_count_with_tin > 0) | tax_unit(
+            "eitc_demographic_eligible", period
         )
-        childless_filer_age_eligible = tax_unit.any(
-            is_head_or_spouse
-            & (age >= federal_childless_age_floor)
-            & (age <= federal_eitc_parameters.eligibility.age.max)
-        )
+        # Former IRC 32(c)(1)(F) barred a parent if no qualifying child could
+        # be counted (through 2020).
+        eligibility = parameters(period).gov.irs.credits.eitc.eligibility
+        if eligibility.qualifying_child_without_identification_bar:
+            demographic_eligible &= ~(
+                has_eitc_qualifying_child(tax_unit, period)
+                & (child_count_with_tin == 0)
+            )
         itin_eitc = calculate_eitc_like_amount(
             tax_unit,
             period,
             parameters,
             child_count_with_tin,
-            (child_count_with_tin > 0) | childless_filer_age_eligible,
+            demographic_eligible,
             filer_has_tin,
         )
 

@@ -91,6 +91,67 @@
       2026-07: false
       2026-12: false
 
+# South Carolina excludes resources only for households at or below 130% of
+# the poverty line (SNAP Manual 4.1(D)). An elderly household above that must
+# meet the regular limits. It is exempt from the gross income test, its net
+# income of 1,000 is within the 1,305 standard, and the resource limit is 4,500.
+- name: SC elderly household above 130% with $10,000 in assets is not SNAP eligible
+  period: 2026-01
+  input:
+    age: 70
+    social_security_retirement: 24_000  # 2,000 a month
+    state_code: SC
+    snap_assets: 10_000
+    snap_gross_test_income: 2_000  # the 130% standard is 1,695.42
+    snap_net_income: 1_000
+  output:
+    is_tanf_non_cash_eligible: false
+    meets_snap_asset_test: false
+    is_snap_eligible: false
+
+- name: SC elderly household above 130% with $4,000 in assets is SNAP eligible under the regular limits
+  period: 2026-01
+  input:
+    age: 70
+    social_security_retirement: 24_000  # 2,000 a month
+    state_code: SC
+    snap_assets: 4_000
+    snap_gross_test_income: 2_000
+    snap_net_income: 1_000
+  output:
+    is_tanf_non_cash_eligible: false
+    meets_snap_asset_test: true
+    is_snap_eligible: true
+
+# Iowa's 160% standard is 2,086.67 in January 2026. A household over the
+# $15,000 limit falls back to the regular resource limit of 3,000.
+- name: IA household with $14,000 in assets is SNAP eligible
+  period: 2026-01
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 40
+    state_code: IA
+    snap_assets: 14_000
+    snap_gross_test_income: 1_500
+    snap_net_income: 1_000
+  output:
+    is_tanf_non_cash_eligible: true
+    is_snap_eligible: true
+
+- name: IA household with $16,000 in assets is not SNAP eligible
+  period: 2026-01
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 40
+    state_code: IA
+    snap_assets: 16_000
+    snap_gross_test_income: 1_500
+    snap_net_income: 1_000
+  output:
+    is_tanf_non_cash_eligible: false
+    meets_snap_asset_test: false
+    is_snap_eligible: false
+
 # Indiana Senate Enrolled Act 1 (2026), Section 5, ends BBCE from July 1, 2026
 # (IC 12-14-30-4). A household that passes the BBCE gross, net and asset tests
 # in June 2026 is no longer categorically eligible in July 2026.

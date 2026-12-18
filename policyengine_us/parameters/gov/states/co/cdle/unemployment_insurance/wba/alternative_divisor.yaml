@@ -1,0 +1,11 @@
+description: Colorado divides total base period wages by this number to determine average weekly wages for the alternative calculation under the Unemployment Insurance program.
+values:
+  1986-07-01: 52
+metadata:
+  unit: /1
+  label: Colorado UI alternative weekly benefit wage divisor
+  reference:
+    - title: C.R.S. § 8-73-102(2)
+      href: https://olls.info/crs/crs2026-title-08.pdf#page=1320
+    - title: CDLE Unemployment Insurance Benefits Estimator
+      href: https://uibestimator.coworkforce.com/

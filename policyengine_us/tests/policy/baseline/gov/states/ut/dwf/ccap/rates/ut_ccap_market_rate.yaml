@@ -223,3 +223,23 @@
     # Commercial Preschool; this pairs both provider types at the same
     # three-year-old band so a one-sided edit to either row fails.
     ut_ccap_market_rate: [437, 437]
+
+- name: A two-year-old with approved special-needs care uses their provider's infant cap.
+  # State Plan p. 61 and Table 3 p. 1: at age 2, approved care
+  # uses the licensed family home infant cap of $850 instead of $750.
+  period: 2026-10
+  input:
+    people:
+      approved_child:
+        age: {2026: 2}
+        ut_ccap_provider_type: LICENSED_FAMILY_HOME
+        ut_ccap_special_needs_approved: true
+      other_child:
+        age: {2026: 2}
+        ut_ccap_provider_type: LICENSED_FAMILY_HOME
+    households:
+      household:
+        members: [approved_child, other_child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap_market_rate: [850, 750]

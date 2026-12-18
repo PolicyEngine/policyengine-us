@@ -1,0 +1,12 @@
+Source: https://tax.colorado.gov/sites/default/files/2026-11/ITT_Child_Tax_Credit_Nov_2026.pdf#page=3
+Table rows transcribed from PDF page 3. Each row gives AGI and the credit per eligible child.
+
+Single filers
+$27,000 or less $1,200
+$27,001 to $52,000 $600
+$52,001 to $79,000 $200
+
+Joint filers
+$37,000 or less $1,200
+$37,001 to $62,000 $600
+$62,001 to $89,000 $200

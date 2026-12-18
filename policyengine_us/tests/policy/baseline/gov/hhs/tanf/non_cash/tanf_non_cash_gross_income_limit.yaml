@@ -6,10 +6,9 @@
 # re-base later in the year. Mid-year boundaries are asserted by keying
 # the output by month within a whole-year period.
 #
-# The limit is the exact percentage x guideline / 12, with no chart
-# rounding (see tanf_non_cash_gross_income_limit.py). The dollar
-# assertions carry a 0.01 margin, so re-introducing whole-dollar
-# rounding fails these tests.
+# The default BBCE limit is the exact percentage x guideline / 12.
+# Hawaii's October 2026 schedule applies its percentage after monthly
+# rounding. Assertions for fractional dollar amounts use a 0.01 margin.
 - name: WA re-bases to the new guidelines on April 1, 2026
   # WAC 388-414-0001(2)(a)(ii). March is still on the 2025 guidelines
   # (200% x 15,650 / 12 = 2,608.33); April moves to the 2026 ones
@@ -328,6 +327,25 @@
   output:
     tanf_non_cash_gross_income_limit: 1_306.5
 
+- name: Hawaii applies its published BBCE rounding from October 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [HI, HI, HI]
+    snap_unit_size:
+      2026-09: [2, 8, 9]
+      2026-10: [2, 8, 9]
+  output:
+    tanf_non_cash_gross_income_limit:
+      # 2025 HHS guideline, p. 1: 2 x [$24,320, $62,300, $68,630] / 12.
+      2026-09: [4_053.33, 10_383.33, 11_438.33]
+      # Hawaii DHS chart and 2026 HHS guideline, p. 2:
+      # Size 2: 2 x ceil($24,890 / 12) = 2 x $2,075 = $4,150.
+      # Size 8: 2 x ceil($64,070 / 12) = 2 x $5,340 = $10,680.
+      # Size 9: $10,680 + 2 x ceil($6,530 / 12) = $11,770.
+      2026-10: [4_150, 10_680, 11_770]
+
 - name: NY earned income limit rises from 130% to 150% FPL on July 1, 2016
   # 16-ADM-06 Sections IV and VIII: 150% for households with earned income
   # budgeted for SNAP from July 1, 2016. Before then 07-ADM-09's 130% limit
@@ -365,3 +383,37 @@
     tanf_non_cash_gross_income_limit:
       2016-06: 1_275.08
       2016-07: 1_275.08
+
+- name: South Carolina elderly household keeps the 200% limit through December 2020
+  # 200% x 12,760 / 12 = 2,126.67 on the 2020 guidelines.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: SC
+  output:
+    tanf_non_cash_gross_income_limit:
+      2020-12: 2_126.67
+
+- name: South Carolina elderly household has the 130% limit from January 2021
+  # 130% x 12,760 / 12 = 1,382.33 on the 2020 guidelines.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: SC
+  output:
+    tanf_non_cash_gross_income_limit:
+      2021-01: 1_382.33
+
+- name: South Carolina elderly household has the 130% limit in 2026
+  # 130% x 15,650 / 12 = 1,695.42, then 130% x 15,960 / 12 = 1,729 from October.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: SC
+  output:
+    tanf_non_cash_gross_income_limit:
+      2026-01: 1_695.42
+      2026-10: 1_729

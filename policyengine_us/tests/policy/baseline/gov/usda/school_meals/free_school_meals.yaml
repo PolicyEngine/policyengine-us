@@ -71,6 +71,8 @@
   period: 2021
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -86,6 +88,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: false
     state_code: MD
     school_meal_fpg_ratio: 1.8
     meets_school_meal_categorical_eligibility: false
@@ -103,6 +107,8 @@
   period: 2022
   absolute_error_margin: 0.01
   input:
+    # Turn off the federal pandemic waivers to test the rule they override.
+    federal_universal_free_school_meals: [false, false]
     state_code: [WA, NC]
     school_meal_fpg_ratio: [1.8, 1.8]
     meets_school_meal_categorical_eligibility: [false, false]
@@ -307,3 +313,250 @@
   output:
     school_meal_tier: [FREE, FREE]
     free_school_meals: [1_454.40, 1_454.40]
+
+# Part-year household categorical eligibility. Georgia, 2025, at the
+# January 2025 rates for the contiguous states (SY 2024-25): free breakfast
+# $2.37 and lunch $4.43, reduced price $2.07 and $4.03, paid $0.39 and
+# $0.42, over 180 school days. A child's free meals are worth
+# (6.80 - 0.81) * 180 = $1,078.20 a year above the paid rates, and
+# reduced-price meals (6.10 - 0.81) * 180 = $952.20.
+
+- name: A supplied daily subsidy keeps its value whatever the months.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        school_meal_daily_subsidy: 6.80
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    school_meal_net_subsidy: 1_078.20
+    free_school_meals: 1_078.20
+
+- name: Reported TANF receipt from October gives three months of free meals.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 8
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        school_meal_fpg_ratio: 3
+        receives_tanf:
+          2025-01: false
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: true
+          2025-11: true
+          2025-12: true
+        tanf: 0
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    school_meal_categorical_eligibility_months: 3
+    # 1,078.20 * 3 / 12
+    school_meal_net_subsidy: 269.55
+    free_school_meals: 269.55
+
+- name: A supplied net subsidy splits by each tier's share of the year's meal value.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child_0:
+        age: 10
+        is_in_k12_school: true
+      child_1:
+        age: 10
+        is_in_k12_school: true
+      child_2:
+        age: 10
+        is_in_k12_school: true
+    spm_units:
+      unit_0:
+        members: [child_0]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        school_meal_net_subsidy: 1_000
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      unit_1:
+        members: [child_1]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        school_meal_net_subsidy: 1_000
+        snap:
+          2025-01: 100
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      unit_2:
+        members: [child_2]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        school_meal_net_subsidy: 1_000
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      home_0:
+        members: [child_0]
+        state_code: GA
+      home_1:
+        members: [child_1]
+        state_code: GA
+      home_2:
+        members: [child_2]
+        state_code: GA
+  output:
+    # Without SNAP the reduced-price tier holds the year, and with SNAP from
+    # January the free tier. With SNAP from October, the year's free meals
+    # are worth 1,078.20 * 3 / 12 = 269.55 and its reduced-price meals
+    # 952.20 * 9 / 12 = 714.15, so the free tier's share of the supplied
+    # $1,000 is 1,000 * 269.55 / (269.55 + 714.15) = 274.02.
+    free_school_meals: [0, 1_000, 274.02]
+    reduced_price_school_meals: [1_000, 0, 725.98]
+
+- name: Supplied months outside zero to twelve weight the meal values as the nearer bound.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child_0:
+        age: 10
+        is_in_k12_school: true
+      child_1:
+        age: 10
+        is_in_k12_school: true
+    spm_units:
+      unit_0:
+        members: [child_0]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        school_meal_categorical_eligibility_months: -1
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+      unit_1:
+        members: [child_1]
+        school_meal_fpg_ratio: 1.6
+        tanf: 0
+        school_meal_categorical_eligibility_months: 13
+        snap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 100
+          2025-11: 0
+          2025-12: 0
+    households:
+      home_0:
+        members: [child_0]
+        state_code: GA
+      home_1:
+        members: [child_1]
+        state_code: GA
+  output:
+    # SNAP from October qualifies both households. Supplied months of -1
+    # count as zero, so the reduced-price tier holds the year; 13 count as
+    # twelve, so the free tier does.
+    school_meal_daily_subsidy: [6.10, 6.80]
+    free_school_meals: [0, 1_078.20]
+    reduced_price_school_meals: [952.20, 0]
+    school_meal_net_subsidy: [952.20, 1_078.20]

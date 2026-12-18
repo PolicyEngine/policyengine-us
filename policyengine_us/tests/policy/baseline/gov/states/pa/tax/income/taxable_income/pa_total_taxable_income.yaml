@@ -417,3 +417,26 @@
     pa_total_taxable_income: 6_000
     # 6,000 x 3.07%
     pa_income_tax_before_forgiveness: 184.20
+
+- name: Pennsylvania taxes live-in Medicaid waiver pay that federal gross income excludes, 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: PA
+    employment_income: 30_000
+    qualified_medicaid_waiver_payments: 30_000
+  output:
+    # IRS Notice 2014-7 excludes the pay (Schedule 1 line 8s).
+    excluded_medicaid_waiver_payments: 30_000
+    irs_gross_income: 0
+    # The PA PIT Guide lists "Medicare waiver payments or difficulty of care
+    # payments" as always taxable PA compensation: 0 + 30,000 = 30,000.
+    pa_total_taxable_income: 30_000
+    # Eligibility income of 30,000 is far above the single base of 6,500, so
+    # no tax forgiveness.
+    pa_eligibility_income: 30_000
+    pa_tax_forgiveness_amount: 0
+    # 30,000 x 3.07% = 921.
+    pa_income_tax_before_forgiveness: 921
+    pa_income_tax: 921

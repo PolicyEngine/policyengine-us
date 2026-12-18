@@ -347,6 +347,18 @@
       2025-04: false
       2025-05: true
 
+- name: Hawaii BBCE gross screen includes the published two-person cutoff
+  period: 2026-10
+  input:
+    state_code:
+      2026: [HI, HI]
+    snap_unit_size: [2, 2]
+    snap_gross_test_income: [4_150, 4_151]
+  output:
+    # Hawaii DHS publishes 2 x ceil($24,890 / 12) = $4,150.
+    # $4,150 meets the limit and $4,151 exceeds it by $1.
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
 - name: NY with earned income between 130% and 150% FPL fails in June 2016, before 16-ADM-06
   # One adult working 35 hours a week at New York's minimum wage of $9.00
   # (NY Labor Law 652(1): "on and after December 31, 2015, and until

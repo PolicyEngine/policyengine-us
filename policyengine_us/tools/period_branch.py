@@ -1,17 +1,14 @@
 """Formula branches that calculate one period, under overridden inputs.
 
 A policyengine-core branch starts from every array its parent has cached when
-the branch is created and never sees the parent's later calculations. Before
-policyengine-core 3.33, ``set_input`` on the branch stored the new value
-without clearing anything that was calculated from the old one, so a branch
-answered any variable its parent had already calculated with the parent's
-value, whatever the branch's inputs said. From 3.33 it drops the values stored
-after the overridden variable was first stored anywhere in the simulation,
-which can include a choice the caller wants the branch to keep; pass such a
-choice as an input (as ``get_itemization_branch`` does for the claim of right
-method). A branch kept from another period also answers this
-period from a copy taken before any of this period was calculated, unlike the
-branch a simulation calculating only this period would create, so a later
+the branch is created and never sees the parent's later calculations.
+``set_input`` on the branch drops calculated values that may depend on the
+overridden variable (core's ``Simulation._drop_values_that_may_depend_on``
+decides which), which can include a choice the caller wants the branch to
+keep; pass such a choice as an input (as ``get_itemization_branch`` does for
+the claim of right method). A branch kept from another period also answers
+this period from a copy taken before any of this period was calculated, unlike
+the branch a simulation calculating only this period would create, so a later
 year came out differently when an earlier year had been calculated first.
 
 ``get_override_branch`` makes the override reach every value the branch
@@ -104,36 +101,6 @@ def _input_keys(branch: Simulation) -> Set[Tuple[str, str, Period]]:
     }
 
 
-def delete_input_values(holder, period=None, branch_name="default") -> None:
-    """Delete arrays and forget the inputs whose storage no longer exists.
-
-    Core 3.32.8 keeps deleted inputs in its replay record, making a later
-    formula result at that key look like supplied input. Forget the missing
-    slots before a clone can inherit that stale classification.
-    """
-    holder.delete_arrays(period, branch_name)
-    simulation = holder.simulation
-    input_keys = getattr(simulation, "_user_input_keys", None)
-    if input_keys is None:
-        return
-    eternal_period = to_period(ETERNITY)
-
-    def still_stored(key):
-        name, input_branch, input_period = key
-        if name != holder.variable.name:
-            return True
-        storage_period = (
-            eternal_period if holder._memory_storage.is_eternal else input_period
-        )
-        return f"{input_branch}:{storage_period}" in holder._memory_storage._arrays or (
-            holder._disk_storage is not None
-            and f"{input_branch}_{storage_period}" in holder._disk_storage._files
-        )
-
-    # Older core clones share this set; leave the source's record untouched.
-    simulation._user_input_keys = {key for key in input_keys if still_stored(key)}
-
-
 def has_input(simulation: Simulation, variable: str, period: Period) -> bool:
     """Whether ``set_input`` stored ``variable`` for ``period``.
 
@@ -188,21 +155,32 @@ def drop_inherited_values(
     branch._fast_cache = {}
 
 
-def drop_recomputed_values(branch: Simulation, name_parts: Iterable[str]) -> None:
+def drop_recomputed_values(
+    branch: Simulation,
+    name_parts: Iterable[str],
+    *,
+    preserve_inputs: Iterable[str] = (),
+) -> None:
     """Drop the values of formula variables a pinned-rules branch recalculates.
 
     A branch that swaps in a pinned tax-benefit system recalculates every
-    formula variable whose name contains one of ``name_parts``, including one
-    the caller supplied: a supplied value is the current-law amount, which the
-    pinned rules replace. Plain inputs (no formula), such as ``takes_up_eitc``,
-    are facts the pinned rules don't change, so they are kept.
+    formula variable whose name contains one of ``name_parts``. By default this
+    also drops supplied current-law amounts. For exact variable names in
+    ``preserve_inputs``, keep only values supplied for that branch and period
+    or inherited as inputs. Plain inputs such as ``takes_up_eitc`` always stay.
     """
     name_parts = tuple(name_parts)
-    for name, variable in branch.tax_benefit_system.variables.items():
-        if any(part in name for part in name_parts) and (
-            variable.formulas or variable.adds or variable.subtracts
-        ):
-            branch.delete_arrays(name)
+    recomputed = {
+        name
+        for name, variable in branch.tax_benefit_system.variables.items()
+        if any(part in name for part in name_parts)
+        and (variable.formulas or variable.adds or variable.subtracts)
+    }
+    keep_inputs = recomputed.intersection(preserve_inputs)
+    if keep_inputs:
+        drop_inherited_values(branch, keep_inputs)
+    for name in recomputed - keep_inputs:
+        branch.delete_arrays(name)
 
 
 def get_override_branch(

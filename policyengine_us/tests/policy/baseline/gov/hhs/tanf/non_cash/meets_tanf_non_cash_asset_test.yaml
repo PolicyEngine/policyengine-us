@@ -163,6 +163,30 @@
       2026-01: true
       2026-07: false
 
+# 441 IAC 48.2(2), effective June 1, 2025: "The maximum allowed household
+# asset limit for the program is $15,000."
+- name: Iowa household with $15,000 in assets meets the asset test before and after June 2025
+  period: 2025
+  input:
+    state_code_str: IA
+    snap_assets: 15_000
+  output:
+    meets_tanf_non_cash_asset_test:
+      2025-05: true
+      2025-06: true
+      2025-12: true
+
+- name: Iowa household one dollar over $15,000 fails the asset test from June 2025
+  period: 2025
+  input:
+    state_code_str: IA
+    snap_assets: 15_001
+  output:
+    meets_tanf_non_cash_asset_test:
+      2025-05: true
+      2025-06: false
+      2025-12: false
+
 # Indiana Senate Enrolled Act 1 (2026), Section 5, ends BBCE from July 1, 2026
 # (IC 12-14-30-4). Before that date the BBCE resource limit is $5,000.
 - name: Indiana household with $4,000 in assets meets the BBCE asset test until June 2026, and fails it from July 2026, when BBCE ends.
