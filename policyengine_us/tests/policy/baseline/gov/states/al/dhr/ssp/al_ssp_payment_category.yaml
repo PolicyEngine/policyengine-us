@@ -7,14 +7,25 @@
   output:
     al_ssp_payment_category: IHC_LEVEL_A
 
-- name: IHC Level B from care setting
+- name: IHC Level B from a grandfathered care setting
   period: 2025-01
+  input:
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+    state_code: AL
+  output:
+    al_ssp_payment_category: IHC_LEVEL_B
+
+- name: Specialized private home care uses the Level A payment category
+  period: 2026-01
   input:
     al_ssp_care_setting: PRIVATE_HOME_IHC
     al_level_b_care: true
     state_code: AL
   output:
-    al_ssp_payment_category: IHC_LEVEL_B
+    # Specialized private home care uses the $60 rate, as does Level A.
+    al_ssp_payment_category: IHC_LEVEL_A
 
 - name: FCMP Nursing Care from nursing facility with Medicaid
   period: 2025-01

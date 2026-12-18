@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class al_ssp_grandfathered(Variable):
     value_type = bool
     entity = Person
-    label = "Alabama SSP grandfathered eligibility override"
+    label = "Alabama SSP grandfathered cohort membership"
     definition_period = MONTH
     defined_for = StateCode.AL
     default_value = False
@@ -12,9 +12,9 @@ class al_ssp_grandfathered(Variable):
         "https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=9",
         "https://admincode.legislature.state.al.us/api/rule/660-2-4-.26",
     )
-    documentation = """
-    Flags people who remain eligible for Alabama supplementation through the
-    grandfathered non-SSI or closed-cohort rules. This is required for
-    arrangements such as the cerebral palsy treatment center that are no
-    longer broadly open to new recipients.
-    """
+    documentation = (
+        "Indicates continued membership in the March 1986 non-SSI home care "
+        "or June 1981 cerebral palsy cohort. For a legacy Level B case this "
+        "input also identifies continuing September 1986 home care. Enter "
+        "the actual December 1973 program separately for mandatory nursing care."
+    )

@@ -112,7 +112,7 @@
     al_ssp_eligible: [false]
     al_ssp: [0]
 
-- name: Case 5b, grandfathered cerebral palsy case remains eligible.
+- name: Case 5b, cerebral palsy cohort flag without SSI or an income denial.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -129,8 +129,9 @@
         members: [person1]
         state_code: AL
   output:
-    al_ssp_eligible: [true]
-    al_ssp: [196]
+    # The cohort flag alone cannot establish the continuing SSI condition.
+    al_ssp_eligible: [false]
+    al_ssp: [0]
 
 - name: Case 6, mixed eligibility couple, one SSI eligible one not.
   period: 2025-01
@@ -189,30 +190,51 @@
         state_code: AL
   output:
     # person1: Foster Care = $110
-    # person2: Level B = $56
+    # person2: Specialized home care = $60
     al_ssp_eligible: [true, true]
-    al_ssp: [110, 56]
+    al_ssp: [110, 60]
 
-- name: Case 7b, FCMP nursing care uses the $100 payment amount.
-  period: 2025-01
-  absolute_error_margin: 0.01
+- name: Case 7b, permanent nursing home residents need the closed route.
+  period: 2026-01
   input:
     people:
-      person1:
+      medicaid:
         age: 70
-        is_ssi_eligible: true
-        uncapped_ssi: 1
-        al_ssp_payment_category: FCMP_NURSING_CARE
-    spm_units:
-      spm_unit:
-        members: [person1]
+        al_ssp_care_setting: NURSING_FACILITY
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      other_payer:
+        age: 70
+        al_ssp_care_setting: NURSING_FACILITY
+        ssi_lives_in_medical_treatment_facility: true
+      grandfathered:
+        age: 120
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_1973_nursing_program: OAP
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      medicaid_marital_unit:
+        members: [medicaid]
+      other_payer_marital_unit:
+        members: [other_payer]
+      grandfathered_marital_unit:
+        members: [grandfathered]
     households:
-      household:
-        members: [person1]
+      medicaid_household:
+        members: [medicaid]
+        state_code: AL
+      other_payer_household:
+        members: [other_payer]
+        state_code: AL
+      grandfathered_household:
+        members: [grandfathered]
         state_code: AL
   output:
-    al_ssp_eligible: [true]
-    al_ssp: [100]
+    ssi: [30, 994, 30]
+    # Only the 1973 OAP recipient qualifies. $30 is below $48, so the award is $23.
+    al_ssp_eligible: [false, false, true]
+    al_ssp: [0, 0, 23]
 
 - name: Case 8, wrong state receives zero.
   period: 2025-01
@@ -271,7 +293,7 @@
     al_ssp: [60]
     # Combined: $674 + $60 = $734/month
 
-- name: Case 10, 2010 IHC Level B individual combined $730/month.
+- name: Case 10, 2010 specialized home care with a Level B input combined $734/month.
   period: 2010-01
   absolute_error_margin: 0.01
   input:
@@ -298,9 +320,9 @@
   output:
     # Federal SSI: $674/month
     ssi: [674]
-    # State SSP: $56/month (Level B)
-    al_ssp: [56]
-    # Combined: $674 + $56 = $730/month
+    # State SSP: $60/month (specialized home care)
+    al_ssp: [60]
+    # Combined: $674 + $60 = $734/month
 
 - name: Case 11, 2010 Foster Care individual combined $784/month.
   period: 2010-01
@@ -465,30 +487,38 @@
     al_ssp_eligible: [true]
     al_ssp: [60]
 
-- name: Case 16, care_setting PRIVATE_HOME_IHC with level_b derives IHC_LEVEL_B.
-  period: 2025-01
-  absolute_error_margin: 0.01
+- name: Case 16, specialized and grandfathered private home care rates.
+  period: 2026-01
   input:
     people:
-      person1:
+      specialized:
         age: 70
-        is_ssi_eligible: true
-        uncapped_ssi: 1
         al_ssp_care_setting: PRIVATE_HOME_IHC
         al_level_b_care: true
         al_receives_elderly_disabled_medicaid_waiver: true
         al_meets_snf_criteria: true
-    spm_units:
-      spm_unit:
-        members: [person1]
+      grandfathered:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_level_b_care: true
+        al_ssp_grandfathered: true
+    marital_units:
+      specialized_marital_unit:
+        members: [specialized]
+      grandfathered_marital_unit:
+        members: [grandfathered]
     households:
-      household:
-        members: [person1]
+      specialized_household:
+        members: [specialized]
+        state_code: AL
+      grandfathered_household:
+        members: [grandfathered]
         state_code: AL
   output:
-    al_ssp_payment_category: IHC_LEVEL_B
-    al_ssp_eligible: [true]
-    al_ssp: [56]
+    ssi: [994, 994]
+    al_ssp_eligible: [true, true]
+    # Appendix I sets specialized private home care at $60 and Level B at $56.
+    al_ssp: [60, 56]
 
 - name: Case 17, care_setting FOSTER_HOME derives FOSTER_CARE.
   period: 2025-01
