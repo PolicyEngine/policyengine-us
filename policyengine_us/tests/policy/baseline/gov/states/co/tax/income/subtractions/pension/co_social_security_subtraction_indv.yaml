@@ -1,6 +1,7 @@
 - name: Case 1, age above older threshold.
   period: 2022
   input:
+    state_code: CO
     age: 65
     taxable_social_security: 23_000
     social_security_survivors: 5_000
@@ -12,6 +13,7 @@
 - name: Case 2, age between younger and older threshold, exceed cap amount.
   period: 2022
   input:
+    state_code: CO
     age: 64
     taxable_social_security: 23_000
     social_security_survivors: 5_000
@@ -23,6 +25,7 @@
 - name: Case 3, age between younger and older threshold, below cap amount.
   period: 2022
   input:
+    state_code: CO
     age: 64
     taxable_social_security: 18_000
     social_security_survivors: 5_000
@@ -31,20 +34,74 @@
     co_social_security_subtraction_indv: 18_000
     # co_social_security_subtraction_indv = min_(18_000, 20_000) = 18_000
   
-- name: Case 4, age below younger threshold.
+- name: Case 4, age below younger threshold, survivor benefits only.
   period: 2022
   input:
+    state_code: CO
     age: 54
-    taxable_social_security: 23_000
+    taxable_social_security: 4_250
     social_security_survivors: 5_000
     co_social_security_subtraction_indv_eligible: true
   output:
-    co_social_security_subtraction_indv: 5_000
-    # co_social_security_subtraction_indv = social_security_survivors = 5_000 
+    # Only the federally taxable part of survivor benefits counts under 55.
+    co_social_security_subtraction_indv: 4_250
+
+- name: Under 55, survivor benefits that aren't federally taxable give no subtraction.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    taxable_social_security: 0
+    social_security_survivors: 12_000
+    co_social_security_subtraction_indv_eligible: true
+  output:
+    co_social_security_subtraction_indv: 0
+
+- name: Under 55, taxable benefits are split between survivor and other benefits in proportion to gross benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 36
+    social_security_survivors: 13_195
+    social_security_retirement: 5_785
+    social_security_disability: 5_510
+    social_security_dependents: 4_889
+    # 85% of $29,379.
+    taxable_social_security: 24_972.15
+    co_social_security_subtraction_indv_eligible: true
+  output:
+    # $24,972.15 x $13,195 / $29,379 = $11,215.75.
+    co_social_security_subtraction_indv: 11_215.75
   
+- name: Under 55, the $20,000 cap binds on taxable survivor benefits.
+  period: 2026
+  input:
+    state_code: CO
+    age: 50
+    social_security_survivors: 30_000
+    # 85% of $30,000.
+    taxable_social_security: 25_500
+    co_social_security_subtraction_indv_eligible: true
+  output:
+    # All benefits are survivor benefits: min($25,500, $20,000).
+    co_social_security_subtraction_indv: 20_000
+
+- name: Under 55, a person with no Social Security benefits gets no subtraction.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    taxable_social_security: 0
+    co_social_security_subtraction_indv_eligible: true
+  output:
+    # The survivor share of zero gross benefits is zero, not 0 / 0.
+    co_social_security_subtraction_indv: 0
+
 - name: 0 in 2021
   period: 2021
   input:
+    state_code: CO
     age: 66
     taxable_social_security: 23_000
     social_security_survivors: 5_000
@@ -55,6 +112,7 @@
 - name: Ineligible
   period: 2022
   input:
+    state_code: CO
     age: 54
     taxable_social_security: 23_000
     social_security_survivors: 5_000

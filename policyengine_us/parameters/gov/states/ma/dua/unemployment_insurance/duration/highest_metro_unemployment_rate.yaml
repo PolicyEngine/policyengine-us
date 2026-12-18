@@ -1,0 +1,43 @@
+description: Massachusetts uses the highest twelve-month average local unemployment rate across its designated metropolitan statistical areas to determine the duration of regular Unemployment Insurance benefits.
+# Springfield had the highest rate among the seven currently published MSAs.
+# Its rate alone exceeds the statutory threshold in every listed observation.
+# The rate divides total unemployed by total labor force over the trailing
+# twelve months, using available observations during the October 2025 lapse,
+# and rounds to one decimal percentage point as in the Massachusetts table.
+# April 2025 uses DUA's announced effective date. Later observations use the
+# as-published BLS release vintage and the Sunday of its release week, applying
+# the same treatment as the documented April 2025 benefit week.
+values:
+  2025-04-20: 0.052 # March 2025 observation as originally reported
+  2025-12-14: 0.056 # September 2025 observation
+  2026-01-11: 0.058 # November 2025 observation
+  2026-02-01: 0.058 # December 2025 observation
+  2026-04-12: 0.059 # January 2026 observation
+  2026-04-26: 0.059 # February 2026 observation
+  2026-05-17: 0.056 # March 2026 observation
+  2026-05-31: 0.056 # April 2026 observation
+  2026-06-28: 0.056 # May 2026 observation
+  2026-07-26: 0.056 # June 2026 observation
+  2026-08-30: 0.056 # July 2026 observation
+  2026-09-27: 0.056 # August 2026 observation
+  2026-10-25: 0.055 # September 2026 observation
+  2026-11-29: 0.055 # October 2026 observation
+metadata:
+  label: Massachusetts UI highest metropolitan twelve-month unemployment rate
+  unit: /1
+  period: month
+  reference:
+    - title: Massachusetts General Laws, Chapter 151A, Section 30(a)
+      href: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter151A/Section30
+    - title: Massachusetts Department of Economic Research, Twelve-month average unemployment rates
+      href: https://lmi.dua.eol.mass.gov/LMI/Data/Index/12MonthAvg.xlsx
+    - title: Massachusetts DUA Advisory Council, May 2025 meeting minutes
+      href: https://www.mass.gov/doc/dua-advisory-council-meeting-minutes-may-2025/download#page=2
+    - title: BLS Local Area Unemployment Statistics, Springfield metropolitan unemployment level
+      href: https://alfred.stlouisfed.org/series?seid=LAUMT254414000000004
+    - title: BLS Local Area Unemployment Statistics, Springfield metropolitan labor force
+      href: https://alfred.stlouisfed.org/series?seid=LAUMT254414000000006
+    - title: BLS, Metropolitan Area Employment and Unemployment release archive
+      href: https://www.bls.gov/bls/news-release/metro.htm
+    - title: BLS Local Area Unemployment Statistics, Springfield observations as of August 27, 2025
+      href: https://alfred.stlouisfed.org/graph/alfredgraph.csv?id=LAUMT254414000000004,LAUMT254414000000006&cosd=2024-01-01&coed=2025-09-01&vintage_date=2025-08-27,2025-08-27

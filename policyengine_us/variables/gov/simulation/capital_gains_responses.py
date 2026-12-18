@@ -5,7 +5,7 @@ from policyengine_us.variables.gov.simulation.behavioral_response_measurements i
     get_behavioral_response_measurements,
 )
 from policyengine_us.variables.household.marginal_tax_rate_helpers import (
-    create_perturbed_branch,
+    perturbed_branch,
 )
 from policyengine_us.variables.gov.simulation.capital_gains_response_forms import (
     CAPITAL_GAINS_RESPONSE_FORM_VARIABLES,
@@ -79,7 +79,7 @@ class capital_gains_behavioral_response(Variable):
 
     def formula(person, period, parameters):
         simulation = person.simulation
-        if simulation.baseline is None:
+        if not simulation.compares_with_current_law:
             return 0
 
         form = selected_capital_gains_response_form(
@@ -202,19 +202,18 @@ class marginal_tax_rate_on_capital_gains(Variable):
             increments = {"long_term_capital_gains": mask * rise}
             if capital_gains_is_input:
                 increments["capital_gains"] = mask * rise
-            alt_simulation = create_perturbed_branch(
+            with perturbed_branch(
                 simulation, period, branch_name, increments
-            )
-            alt_person = alt_simulation.person
-            # Divide by the rise as stored, after rounding to float32.
-            stored_rise = (
-                alt_person("long_term_capital_gains", period) - long_term_capital_gains
-            )
-            household_net_income_higher_gains = alt_person.household(
-                "household_net_income", period
-            )
+            ) as alt_simulation:
+                alt_person = alt_simulation.person
+                # Divide by the rise as stored, after rounding to float32.
+                stored_rise = (
+                    alt_person("long_term_capital_gains", period)
+                    - long_term_capital_gains
+                )
+                household_net_income_higher_gains = alt_person.household(
+                    "household_net_income", period
+                )
             increase = household_net_income_higher_gains - household_net_income
             mtr_values += where(mask, 1 - increase / where(mask, stored_rise, 1), 0)
-
-            del simulation.branches[branch_name]
         return mtr_values

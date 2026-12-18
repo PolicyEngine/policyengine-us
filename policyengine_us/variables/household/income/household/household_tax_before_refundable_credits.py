@@ -12,6 +12,7 @@ class household_tax_before_refundable_credits(Variable):
         "employee_payroll_tax",
         "self_employment_tax",
         "income_tax_before_refundable_credits",
+        "dependent_income_tax",
         "flat_tax",
         "household_state_tax_before_refundable_credits",
         "local_income_tax_before_refundable_credits",

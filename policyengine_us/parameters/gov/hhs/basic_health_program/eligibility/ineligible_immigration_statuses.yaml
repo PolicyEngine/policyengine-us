@@ -19,9 +19,9 @@ metadata:
   unit: list
   reference:
     - title: 42 CFR § 600.305 - Eligible individuals
-      href: https://www.law.cornell.edu/cfr/text/42/600.305
+      href: https://www.ecfr.gov/current/title-42/section-600.305
     - title: 45 CFR § 155.20 - Lawfully present definition
-      href: https://www.law.cornell.edu/cfr/text/45/155.20
+      href: https://www.ecfr.gov/current/title-45/section-155.20
     - title: 89 FR 39392 - DACA Recipients Eligibility Final Rule (2024-11-01)
       href: https://www.federalregister.gov/documents/2024/05/08/2024-09661/clarifying-the-eligibility-of-deferred-action-for-childhood-arrivals-daca-recipients-and-certain
     - title: 90 FR 27220 - Marketplace Integrity and Affordability Final Rule (2025-08-25)

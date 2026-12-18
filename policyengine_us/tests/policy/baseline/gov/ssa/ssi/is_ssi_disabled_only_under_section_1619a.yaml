@@ -1,0 +1,65 @@
+# Section 1619(a) keeps a continuing recipient disabled for SSI while earning
+# above SGA (42 U.S.C. 1382h(a)(1); POMS SI 02302.010 B). States may decline to
+# supplement this group (POMS SI 02302.010 B.2).
+
+- name: Case 1, continuing recipient earning above SGA is disabled only under section 1619(a).
+  period: 2024
+  input:
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $24,000 / 12 = $2,000 per month, above the 2024 non-blind SGA amount of $1,550.
+    employment_income: 24_000
+    ssi_section_1619a_continuing_recipient: true
+  output:
+    is_ssi_disabled: true
+    is_ssi_disabled_only_under_section_1619a: true
+
+- name: Case 2, continuing recipient earning below SGA is disabled under the regular rules.
+  period: 2024
+  input:
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $12,000 / 12 = $1,000 per month, below the 2024 non-blind SGA amount of $1,550.
+    employment_income: 12_000
+    ssi_section_1619a_continuing_recipient: true
+  output:
+    is_ssi_disabled: true
+    is_ssi_disabled_only_under_section_1619a: false
+
+- name: Case 3, aged continuing recipient earning above SGA qualifies through age.
+  period: 2024
+  input:
+    age: 70
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    employment_income: 24_000
+    ssi_section_1619a_continuing_recipient: true
+  output:
+    is_ssi_disabled: true
+    is_ssi_disabled_only_under_section_1619a: false
+
+- name: Case 4, blind person earning above SGA is not subject to the SGA screen.
+  period: 2024
+  input:
+    age: 40
+    is_blind: true
+    meets_ssi_disability_criteria: true
+    employment_income: 24_000
+    ssi_section_1619a_continuing_recipient: true
+  output:
+    ssi_engaged_in_sga: false
+    is_ssi_disabled_only_under_section_1619a: false
+
+- name: Case 5, applicant earning above SGA is not SSI disabled.
+  period: 2024
+  input:
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    employment_income: 24_000
+    ssi_section_1619a_continuing_recipient: false
+  output:
+    is_ssi_disabled: false
+    is_ssi_disabled_only_under_section_1619a: false

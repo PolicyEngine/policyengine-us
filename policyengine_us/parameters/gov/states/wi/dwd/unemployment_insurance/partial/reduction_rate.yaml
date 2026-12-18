@@ -1,0 +1,16 @@
+description: Wisconsin reduces the weekly benefit by this share of earnings above the disregard under the Unemployment Insurance program.
+
+values:
+  1984-06-03: 0.67
+
+metadata:
+  unit: /1
+  period: week
+  label: Wisconsin UI partial benefit earnings reduction rate
+  reference:
+    - title: Wis. Stat. § 108.05(3)(a)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/108/05/3/a
+    - title: Wisconsin DWD 2026 Unemployment Insurance Employer Handbook
+      href: https://www.dwd.wi.gov/ui201/pdf/ucb201print.pdf#page=16
+    - title: "1983 Wis. Act 8 §§ 21, 55(3) #page 6,15"
+      href: https://docs.legis.wisconsin.gov/1983/related/acts/8.pdf#page=6

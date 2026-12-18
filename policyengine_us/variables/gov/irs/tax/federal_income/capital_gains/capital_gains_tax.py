@@ -69,11 +69,11 @@ class capital_gains_tax(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(1)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_1",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-1",
         ),
         dict(
             title="26 U.S. Code § 911(f)",
-            href="https://www.law.cornell.edu/uscode/text/26/911#f",
+            href="https://uscode.house.gov/us/usc/t26/s911/#f",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), Schedule D Tax Worksheet, line 47",
