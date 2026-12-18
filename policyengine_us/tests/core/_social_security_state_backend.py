@@ -261,6 +261,10 @@ class Backend:
                     self._holders[name] = Holder(self, name)
                 return self._holders[name]
 
+            def stored_definition(self, variable):
+                # The fixture never replaces a variable's definition.
+                return variable
+
             def clone(self, simulation, *args, **kwargs):
                 clone = Population(self.entity, simulation)
                 clone._holders = {
@@ -341,6 +345,10 @@ class Backend:
                 return types.SimpleNamespace(gov=types.SimpleNamespace(abolitions={}))
 
         system = System()
+        # From Core 3.49.22 build_from_entities checks each buffered input
+        # against the definition its population's entity gives, before it
+        # installs the population (policyengine-core PR 829).
+        person.get_variable = household.get_variable = system.get_variable
 
         class Simulation:
             _open_frames = None
@@ -462,6 +470,10 @@ class Backend:
 
             def explicit_singular_entities(self, system, values):
                 return values
+
+            def get_count(self, plural):
+                # Every fixture population has one member.
+                return 1
 
             def register_variable(self, *args):
                 pass

@@ -151,3 +151,32 @@
         state_code: RI
   output:
     ri_social_security_modification: 10_000
+
+- name: A spouse's net repayments don't raise the aged head's subtraction above the couple's taxable benefits
+  period: 2024
+  input:
+    people:
+      head:
+        age: 67
+        is_tax_unit_head: true
+        employment_income: 16_000
+        social_security: 10_000
+      spouse:
+        age: 65
+        is_tax_unit_spouse: true
+        employment_income: 16_000
+        social_security: -2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: RI
+  output:
+    # Only the head was born by 1958. The share is 10,000 / 8,000, held to 1,
+    # so the subtraction is the couple's $2,000 of taxable benefits.
+    ri_social_security_modification: 2_000
+    adjusted_gross_income: 34_000
+    ri_agi: 32_000
