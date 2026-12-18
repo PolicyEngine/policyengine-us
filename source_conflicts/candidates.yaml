@@ -5865,6 +5865,46 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12136
   state: ruled
   note: The statute names no tax year, so the model counts the tax unit's dependents in the year it computes. It therefore also counts a child born in the claim year before the claim, whom no preceding-year return could have claimed. The readings agree for a claimant who claimed the same dependents on the preceding year's return.
+- id: us-id:chip-premium-income-tiers
+  program: chip
+  years:
+    from: 2021
+    type: calendar
+  question: At what income levels do Idaho's $10 and $15 monthly CHIP premiums per child begin?
+  sources:
+  - kind: regulation
+    citation: IDAPA 16.03.18.200.01 and .02, 2024 archive, page 3, through June 30, 2025
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/2024%20Archive/16/160318.pdf#page=3
+  - kind: statute
+    citation: Idaho HB 345 (2025), section 2 (Idaho Code 56-2203(2)(c)), page 2, and section 10 (repeal of IDAPA 16.03.18), page 10
+    url: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0345.pdf#page=2
+  - kind: plan
+    citation: Idaho CHIP State Plan ID-21-0006, sections 8.2.1 and 8.2.3, PDF pages 114-115
+    url: https://www.medicaid.gov/CHIP/Downloads/ID/ID-21-0006.pdf#page=114
+  - kind: guidance
+    citation: Idaho DHW, Idaho Medicaid and CHIP Public Schedule of Premiums and Cost-sharing Requirements, October 28, 2025, SCHIP row, page 1
+    url: https://publicdocuments.dhw.idaho.gov/WebLink/ElectronicFile.aspx?docid=19934&dbid=0&repo=PUBLIC-DOCUMENTS#page=1
+  readings:
+    statute: IDAPA 16.03.18.200 and the DHW schedule charge $10 above 133% through 150% of the federal poverty
+      guideline and $15 above 150% through 185%. Idaho Code 56-2203(2)(c) refers to existing Medicaid cost-sharing
+      without specifying income bands.
+    other: CHIP State Plan section 8.2.1 charges $10 above 142% of the federal poverty level and adds $5 for dental
+      services at or above 150%, for a total of $15 at exactly 150%.
+  example: In 2026 an Idaho parent and one CHIP-eligible child with $30,296 of income are at 140% of the $21,640
+    poverty guideline. The DHW schedule charges $10 x 12 = $120 a year. The State Plan charges $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/id/hhs/chip/premium/per_child.yaml
+    - policyengine_us/variables/gov/states/id/hhs/chip/id_chip_premium.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12156
+  state: ruled
+  note: >-
+    The regulation governed until HB 345 section 10 voided it on July 1, 2025. Since then no statute or rule
+    specifies the bands, so the administering agency's published schedule breaks the tie. State Plan section
+    8.2.3 (PDF page 115) says, "The Department complies with the requirements of 42CFR 447.57 by posting a
+    public schedule on its website at healthandwelfare.idaho.gov."
 - id: us-id:grocery-credit-claimability-before-2023
   program: income-tax
   years:
