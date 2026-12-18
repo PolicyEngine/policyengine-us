@@ -1,5 +1,7 @@
-# DFA Subject 208 applied the same cap and 2% exemption before Act 155 of 2017
-# codified it from 2015, so the deduction is not limited to 2015 and later.
+# This standalone 2014 case guards the deduction formula against a year gate.
+# The 2014 regular tax table works when taxable income is supplied directly.
+# The full household calculation needs Arkansas gross income source lists,
+# which start in 2015.
 - name: 2014 gambling losses are deductible only to the extent of winnings
   period: 2014
   input:
@@ -91,4 +93,25 @@
     gambling_losses: 8_000
     state_code: TX
   output:
+    ar_gambling_loss_deduction: 0
+
+- name: A dependent's losses cannot offset the Arkansas filer's winnings
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        gambling_winnings: 5_000
+      child:
+        age: 17
+        gambling_losses: 5_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    # The filer has no losses. The deduction is min(0, 5,000) = 0.
     ar_gambling_loss_deduction: 0

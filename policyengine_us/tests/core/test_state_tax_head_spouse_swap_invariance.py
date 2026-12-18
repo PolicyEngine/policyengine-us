@@ -1,12 +1,14 @@
-"""State income taxes do not depend on which spouse is labelled head.
+"""Check how exchanging the head and spouse labels affects state income tax.
 
 Which spouse a married couple lists first on a return is a convention of the
 form. States tax "the taxpayer and spouse" alike, and spouses who file
 separately on one return each report their own income in their own column
 (Arkansas Filing Status 4, Delaware Filing Status 4, Iowa status 3,
-Mississippi's combined return, Montana Filing Status 2a). So exchanging the
-two adults' `is_tax_unit_head` and `is_tax_unit_spouse` labels, with every
-other input kept, must leave each state's income tax unchanged.
+Mississippi's combined return, Montana Filing Status 2a). Exchanging the
+two adults' `is_tax_unit_head` and `is_tax_unit_spouse` labels should leave
+tax unchanged except for Arkansas Status 4 itemizers at an exact half-percent
+AGI share. There the model rounds the primary filer's share up and gives the
+spouse the remainder, so exchanging labels can change the tax.
 
 On main these depended on the label:
 - Arkansas, Delaware, Iowa, Mississippi and Montana put the dependents' income
@@ -44,8 +46,8 @@ seeded couples in every state guard current law (2026) everywhere else. Each
 batch runs as one vectorized simulation that holds every couple twice, as
 drawn and with the head and spouse labels exchanged. For each couple:
 
-1. Swap invariance: state income tax, before and after refundable credits,
-   is finite and the same to the cent.
+1. State income tax before and after refundable credits is always finite
+   and agrees to the cent outside the Arkansas rounding ties above.
 2. The per-person columns (`ar_agi_indiv`, `de_agi_indiv`, `ia_net_income`,
    `ms_agi`, `mt_agi_indiv`) are the same for each person, to the cent.
 3. Differential: in Delaware the column equals an independent numpy
@@ -227,6 +229,16 @@ def _review_cases():
             "state": "AR",
             "adults": [adult(60_000.0), adult(10_000.0)],
             "dependents": [dependent],
+        },
+        # Half-up rounding on AR3 line 33 gives the primary 63% or 38%.
+        # ar_itemized_deductions_indiv.yaml checks both 2025 tax amounts.
+        {
+            "state": "AR",
+            "adults": [
+                {**adult(100_000.0), "real_estate_taxes": 100_000.0},
+                adult(60_000.0),
+            ],
+            "dependents": [],
         },
         {
             "state": "DE",
@@ -512,13 +524,27 @@ def _reference_allocation(own, unit, head, spouse, dependent):
 def _check(units, year):
     sim = Simulation(situation=_situation(units, year))
     states = np.array([u["state"] for u in units])
+    head = np.asarray(sim.calculate("is_tax_unit_head", year), dtype=bool)
+    spouse = np.asarray(sim.calculate("is_tax_unit_spouse", year), dtype=bool)
 
-    # 1. Swap invariance of each state's income tax.
+    # 1. AR3 line 33 rounds only the primary's share. At an exact tie the
+    # rounding can even change which filing method is cheaper, so check both copies.
+    agi = np.asarray(sim.calculate("ar_agi_indiv", year), dtype=float)
+    total = agi[head] + agi[spouse]
+    percent = np.divide(
+        100 * agi[head], total, out=np.zeros_like(total), where=total > 0
+    )
+    tie = (
+        (percent % 1 == 0.5)
+        & sim.calculate("ar_files_separately", year)
+        & sim.calculate("ar_tax_unit_itemizes", year)
+    )
+    ar_tie = (states == "AR") & (tie[::2] | tie[1::2])
     for name in TAX_UNIT_OUTPUTS:
         values = np.asarray(sim.calculate(name, year), dtype=float)
         assert np.isfinite(values).all(), f"{name} in {year} is not finite"
         drawn, swapped = values[0::2], values[1::2]
-        differs = ~(np.abs(swapped - drawn) <= TOLERANCE)
+        differs = (np.abs(swapped - drawn) > TOLERANCE) & ~ar_tie
         assert not differs.any(), (
             f"{name} in {year} changes when the head and spouse labels are "
             f"exchanged: "
@@ -531,8 +557,6 @@ def _check(units, year):
     # Tax units are numbered in the order _situation adds them: couple i's
     # first copy is unit 2i and its second copy is unit 2i + 1.
     unit = np.asarray(sim.populations["tax_unit"].members_entity_id)
-    head = np.asarray(sim.calculate("is_tax_unit_head", year), dtype=bool)
-    spouse = np.asarray(sim.calculate("is_tax_unit_spouse", year), dtype=bool)
     dependent = np.asarray(sim.calculate("is_tax_unit_dependent", year), dtype=bool)
     # People keep their order in both copies, so person k of a couple's first
     # copy is person k of its second.
