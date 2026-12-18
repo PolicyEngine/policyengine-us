@@ -136,3 +136,88 @@
     ms_wd_countable_earned_income: 0
     ms_wd_income_eligible: true
     ms_wd_eligible: true
+
+# Chapter 400, page 47: income a nonapplying (ineligible) spouse uses for
+# court-ordered support is excluded under liberalized budgeting, which Working
+# Disabled uses (400.10.05). Household from issue 12676, June 2026.
+
+- name: Court-ordered support a nonapplying spouse pays from military retired pay is excluded.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age:
+          2026: 45
+        is_disabled:
+          2026: true
+        meets_ssi_disability_criteria:
+          2026: true
+        social_security_disability:
+          2026: 20_400
+        employment_income:
+          2026: 9_600
+        monthly_hours_worked:
+          2026: 50
+        is_medicaid_immigration_status_eligible:
+          2026: true
+      spouse:
+        age:
+          2026: 45
+        military_retirement_pay:
+          2026: 10_800
+        child_support_expense:
+          2026: 10_800
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code:
+          2026: MS
+  output:
+    # The spouse's $900 a month of military retired pay counts (Chapter 200,
+    # 200A.07.08C) but all of it pays court-ordered support, so it is
+    # excluded: $1,700 of SSDI - $50 = $1,650. Counting it would give
+    # $2,550, above the couple limit.
+    ms_wd_countable_unearned_income: [1_650, 1_650]
+    ms_wd_unearned_income_eligible: [true, true]
+
+- name: The same spouse's military retired pay counts when no support is paid.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age:
+          2026: 45
+        is_disabled:
+          2026: true
+        meets_ssi_disability_criteria:
+          2026: true
+        social_security_disability:
+          2026: 20_400
+        employment_income:
+          2026: 9_600
+        monthly_hours_worked:
+          2026: 50
+        is_medicaid_immigration_status_eligible:
+          2026: true
+      spouse:
+        age:
+          2026: 45
+        military_retirement_pay:
+          2026: 10_800
+    marital_units:
+      couple:
+        members: [worker, spouse]
+    households:
+      household:
+        members: [worker, spouse]
+        state_code:
+          2026: MS
+  output:
+    # $1,700 + $900 - $50 = $2,550.
+    ms_wd_countable_unearned_income: [2_550, 2_550]
+    ms_wd_unearned_income_eligible: [false, false]
