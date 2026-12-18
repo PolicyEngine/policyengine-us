@@ -4,7 +4,7 @@
   input:
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
-    eitc: 3_000
+    md_federal_eitc_without_ssn_requirement: 3_000
     md_local_income_tax_before_credits: 2_000
   output:
     # 3,000 * 10 * 0.032 = 960
@@ -16,7 +16,7 @@
   input:
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
-    eitc: 3_000
+    md_federal_eitc_without_ssn_requirement: 3_000
     md_local_income_tax_before_credits: 500
   output:
     # min(3,000 * 10 * 0.032, 500) = 500
@@ -28,7 +28,7 @@
   input:
     state_code_str: MD
     county_str: ANNE_ARUNDEL_COUNTY_MD
-    eitc: 1_000
+    md_federal_eitc_without_ssn_requirement: 1_000
     md_local_income_tax_before_credits: 10_000
   output:
     # 1,000 * 10 * 0.027 = 270
@@ -40,7 +40,97 @@
   input:
     state_code_str: MD
     county_str: BALTIMORE_CITY_MD
-    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 0
     md_local_income_tax_before_credits: 2_000
   output:
     md_local_eitc: 0
+
+- name: Baltimore City ITIN filer aged 22 claims the local EITC (2020)
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). min($445.435 x 10 x 0.032, $169.60).
+    md_local_eitc: 142.54
+
+- name: Baltimore City ITIN filer aged 22 claims the local EITC (2022)
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). min($495.74 x 10 x 0.032, $166.40).
+    md_local_eitc: 158.64
+
+- name: Baltimore City ITIN filer aged 22 claims the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). min($649 x 10 x 0.032, $110.40).
+    md_local_eitc: 110.40
+
+- name: Baltimore City SSN filer aged 22 claims the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 22
+    employment_income: 10_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). min($649 x 10 x 0.032, $110.40).
+    md_local_eitc: 110.40
+
+- name: Baltimore City ITIN filer aged 30 declines the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 30
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: false
+  output:
+    # 10-704(c)(3)(i) and (d)(1). min($0 x 10 x 0.032, $110.40) without take-up.
+    md_local_eitc: 0.00
+
+- name: Baltimore City ITIN filer aged 30 claims the local EITC (2025)
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 30
+    employment_income: 10_000
+    ssn_card_type: NONE
+    has_tin: true
+    takes_up_eitc: true
+  output:
+    # 10-704(c)(3)(i) and (d)(1). min($649 x 10 x 0.032, $110.40).
+    md_local_eitc: 110.40

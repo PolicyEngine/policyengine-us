@@ -9454,6 +9454,79 @@ candidates:
     dependency condition in the section is (a)(2)(ii)'s, for a spouse on a separate return. COMAR 03.04.02.02B
     assigns the dependent taxpayer filing status and says nothing about the exemption. Main counted the filer, as
     the statute does. The booklet was read for 2025 only.
+- id: us-md:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: May an otherwise eligible unmarried Maryland resident with a work SSN claim the state and county EITCs
+    without filing a federal return?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(a)(3), (b), (c)(1)-(3) and (d)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instructions 18 and 19
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The claimant files a Maryland return. Both credits use the federal credit allowable under IRC 32,
+      so an unmarried resident may compute that amount even without claiming it on a federal return.
+    other: Instruction 18 gives the credit to a filer who "claimed an earned income credit on your federal return" or
+      would have been eligible but for an ITIN, and worksheet 19B takes the federal credit "from your federal return".
+      Read literally, a work SSN holder who files no federal return gets no state or county credit.
+  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $10,000 of wages and no
+    federal return receives $649 from the state and $110.40 from the city under the statute, or $0 from both
+    under the federal claim reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/federal_eitc_without_age_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The comparison covers the 2025 booklet. IRC 32(d)(1) allows the federal credit to a married person "only if a
+    joint return is filed", so a married couple needs one under either reading. A separated spouse who passes IRC
+    32(d)(2)(B) is not treated as married.
+- id: us-md:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2020
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maryland EITC when the filer and spouse have valid
+    SSNs, given that Instruction 18 speaks only of a filer or spouse without one?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(c)(1)(i), (c)(2)(iii), (d)(1)(i) and (e)(2)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instruction 18
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The state credit, the refund and the county credit start from the federal credit allowable "or that would
+      have been allowable but for the limitation under 32(m)". Section 32(m) defines the number that sections 32(c)(1)(E)
+      and 32(c)(3)(D) require, so a qualifying child with an ITIN or any Social Security number counts.
+    other: Instruction 18 lets a filer calculate the federal credit "disregarding the SSN requirement" when "you or your
+      spouse do not possess a valid SSN", so a filer and spouse with valid SSNs compute the federal credit as written,
+      and a child without a valid SSN drops out.
+  example: In 2025 an unmarried citizen parent with $10,000 of wages, no state tax and an only child who has an ITIN gets
+    a $1,530 refund (45% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $292.05
+    (45% of the zero-child federal amount, $649) under Instruction 18.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/local/credits/md_local_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: From 2020 PE-US counts a child with an ITIN or any Social Security number (federal_eitc_tax_unit in
+    state_eitc_helpers.py) and takes that federal credit as the basis for the state credit, the refund and the county
+    credit (md_federal_eitc_without_ssn_requirement.py, md_local_eitc.py). Page 11 of the same booklet requires "A valid SSN or
+    ITIN" for any dependent claim. Recheck if the Comptroller revises Instruction 18.
 - id: us-md:meap-garrett-oil-level-four
   program: liheap
   years:
@@ -9979,6 +10052,86 @@ candidates:
     invariant test's statutory oracle (test_me_childless_eitc_age_gate.py). Captures of the worksheet and the
     instructions page are in source_conflicts/sources/us-me/. Worksheets for 2020 to 2023 are unchecked, so the
     conflict may start earlier.
+- id: us-me:eitc-itin-qualifying-children
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a qualifying child identified by an ITIN count for the Maine EITC, when the worksheet changes the federal
+    identification answer only for the filer and spouse?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7)
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, instructions
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  readings:
+    statute: For an individual who files a federal income tax return, notwithstanding section 32(m), the number that
+      sections 32(c)(1)(E) and 32(c)(3)(D) require means an ITIN or a Social Security number issued by the federal
+      return due date, so a child with an ITIN is a qualifying child.
+    other: The worksheet has the filer answer "Yes" to the federal Step 1, question 2 when "you (or your spouse, if
+      married)" filed with an SSN or ITIN, and complete the other federal steps as written, so a child without a valid
+      SSN adds nothing to the amount.
+  example: In 2025 a parent who files a federal return, with $10,000 of wages and an only child who has an ITIN, gets
+    $850 (25% of the one-child federal amount, $3,400) under the statute, which PE-US follows, and $162.25 (25% of the
+    zero-child amount, $649) under the worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/me_eitc.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: 'Subsection 7 names 32(c)(3)(D), the qualifying child''s number, so from 2021 PE-US counts a child with an ITIN
+    or an SSN, either one issued by the federal return due date (state_eitc_helpers.py), and takes that federal credit
+    as the basis (me_federal_eitc_without_ssn_requirement.py). Both readings apply only to a filer who files a federal
+    return (me_eitc_ssn_limitation_waived.py); the worksheet asks whether "you (or your spouse, if married)" filed one.
+    Recheck if Maine Revenue Services revises the worksheet.'
+- id: us-me:eitc-number-issued-by-due-date
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does the return due date in 36 M.R.S. 5219-S(7) limit only a Social Security number, or an ITIN as well?
+  sources:
+  - kind: statute
+    citation: 36 M.R.S. 5219-S(7) ("a federal individual taxpayer identification number issued to an individual by the
+      Internal Revenue Service or a social security number issued to an individual by the Social Security Administration
+      on or before the due date for filing the return for the taxable year")
+    url: https://legislature.maine.gov/statutes/36/title36sec5219-S.html
+  - kind: worksheet
+    citation: Maine Revenue Services, Earned Income Tax Credit Worksheet for Tax Year 2024, special instructions for
+      line 1 ("using either a SSN or an ITIN issued by the IRS on or before the due date of the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf
+  - kind: instructions
+    citation: 2025 Form 1040ME instructions, Schedule A line 4, refundable earned income tax credit ("using an ITIN
+      assigned by the IRS on or before the due date for filing the return")
+    url: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf#page=10
+  readings:
+    statute: The words allow either reading. Under the last-antecedent rule the date modifies only the Social Security
+      number, so an ITIN counts whenever the IRS issued it. Read as closing two parallel phrases ("issued to an
+      individual by"), it modifies both numbers.
+    other: Maine Revenue Services applies the date to both. The worksheet asks for an SSN or an ITIN issued by the due
+      date, and the instructions ask for an ITIN assigned by it.
+  example: In 2025 a filer aged 35 with no children and $10,000 of wages, whose ITIN was issued after the due date, gets
+    $324.50 (50% of $649) if the date limits only a Social Security number. If it limits both, as PE-US has it, the
+    filer gets $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/me/tax/income/credits/eitc/me_eitc_tin_issued_by_due_date.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The statute's words and the canons leave a tie, and the agency breaks true ties. The input
+    me_eitc_tin_issued_by_due_date is true if the person had either number in time, and defaults to true. Both agency
+    pages describe the filer's and spouse's numbers. PE-US applies the date to a child's number too, because subsection
+    7 sets one rule for 32(c)(1)(E) and 32(c)(3)(D). Cases in me_eitc_itin.yaml pin a late ITIN for a filer and for a
+    child. Captures of both pages are in source_conflicts/sources/us-me/. Worksheets for 2021 to 2023 are unchecked.
 - id: us-me:fairness-credit-loss-add-backs
   program: income-tax
   years:
