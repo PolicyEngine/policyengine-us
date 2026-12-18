@@ -293,3 +293,31 @@
       unit:
         mn_property_tax_deduction: 10_000
         mn_itemized_deductions: 10_000
+
+# The head's 2_000 + 400 count. The dependent's own 300 car tax belongs on the
+# dependent's return: Schedule M1SA line 6 covers taxes the filer paid.
+- name: A dependent's own personal property tax stays off the filer's return in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        real_estate_taxes: 2_000
+        mn_personal_property_taxes: 400
+      dependent:
+        age: 17
+        mn_personal_property_taxes: 300
+    tax_units:
+      unit:
+        members: [head, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 50_000
+        itemized_deductions_less_salt: 0
+    households:
+      household:
+        members: [head, dependent]
+        state_code: MN
+  output:
+    tax_units:
+      unit:
+        mn_property_tax_deduction: 2_400
