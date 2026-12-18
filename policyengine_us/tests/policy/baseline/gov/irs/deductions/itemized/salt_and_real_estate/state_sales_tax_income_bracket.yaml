@@ -575,9 +575,9 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # Combined income of $10,000 leaves the benefits untaxed. They add up
-    # to $20,000, though single precision stores them as a fraction of a
-    # cent less.
+    # Combined income of $10,000 leaves the benefits untaxed. The sum of
+    # $5,000.90 and $14,999.10 in single precision is exactly $20,000,
+    # the lower bound of row 2.
     adjusted_gross_income: 0
     state_sales_tax_income_bracket: 2
 
@@ -606,6 +606,79 @@
         members: [filer, spouse]
         state_code: TX
   output:
-    # $5,000.90 + $14,999.09 = $19,999.99, a cent below the row.
+    # $5,000.90 + $14,999.09 = $19,999.99, a cent below row 2.
+    # The sum in single precision is still below $20,000.
     adjusted_gross_income: 0
     state_sales_tax_income_bracket: 1
+
+- name: Joint filers' nontaxable retirement distributions and interest a cent below a row's threshold stay in the row below, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        tax_exempt_ira_distributions: 70000.02
+        tax_exempt_interest_income: 39999.95
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        tax_exempt_ira_distributions: 70000.02
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Both IRA distributions and the interest are tax exempt, so AGI is $0.
+    # Table income is 2 × $70,000.02 + $39,999.95 = $179,999.99. The
+    # exact amount falls in row 13, a cent below row 14's $180,000 lower
+    # bound.
+    adjusted_gross_income: 0
+    state_sales_tax_income_bracket: 13
+
+- name: Joint filers' fractional Social Security reaches a row's threshold with a supplied AGI, 2025
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 67
+        tax_unit_role_input: HEAD
+        social_security_retirement: 66000.01
+        tax_exempt_interest_income: 3999.97
+        takes_up_ssi_if_eligible: false
+      spouse:
+        age: 67
+        tax_unit_role_input: SPOUSE
+        social_security_retirement: 66000.05
+        tax_exempt_public_pension_income: 3999.97
+        takes_up_ssi_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [filer, spouse]
+        adjusted_gross_income: 28_100
+    spm_units:
+      spm_unit:
+        members: [filer, spouse]
+    households:
+      household:
+        members: [filer, spouse]
+        state_code: TX
+  output:
+    # Benefits total $66,000.01 + $66,000.05 = $132,000.06.
+    # Combined income is $132,000.06 ÷ 2 + $3,999.97 = $70,000.
+    # Section 86 taxes 85% × ($70,000 − $44,000) + $6,000 = $28,100,
+    # below 85% of benefits. The supplied AGI equals the taxable amount.
+    # Adding untaxed benefits, interest and pension to AGI gives
+    # $28,100 + ($132,000.06 − $28,100) + 2 × $3,999.97 = $140,000.
+    # The exact amount sits on row 12's $140,000 lower bound.
+    adjusted_gross_income: 28_100
+    tax_unit_taxable_social_security: 28_100
+    state_sales_tax_income_bracket: 12

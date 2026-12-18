@@ -55,7 +55,13 @@ class state_sales_tax_income_bracket(Variable):
             where(agi_member, person("social_security", period), 0)
         )
         taxable_social_security = tax_unit("tax_unit_taxable_social_security", period)
-        income = income + max_(0, social_security - taxable_social_security)
-        # Benefits stored in single precision can add up to a fraction of a
-        # cent below a row's threshold, so compare the total in cents.
-        return p.income_bracket.calc(np.round(income, 2))
+        # Hold the benefits, and the part left out of AGI, in the single
+        # precision main stores tax_unit_social_security and
+        # tax_exempt_social_security in, so the row matches main's wherever
+        # this formula counts the same people.
+        social_security = social_security.astype(np.float32)
+        untaxed_social_security = (social_security - taxable_social_security).astype(
+            np.float32
+        )
+        income = income + max_(0, untaxed_social_security)
+        return p.income_bracket.calc(income)
