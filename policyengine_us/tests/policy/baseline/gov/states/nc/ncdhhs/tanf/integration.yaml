@@ -1,17 +1,25 @@
-- name: Single person household with no income receives $2178 per year
+- name: A child living with a grandmother on SSI is a one-person unit and receives $2,172 per year
+  # The grandmother receives SSI, so she is left out of the Work First
+  # household (WF 114), and the child is budgeted alone. The child lives
+  # with a relative, as 10A NCAC 71W .0404(a) requires; a child who lives
+  # alone gets nothing (issue 12613).
   period: 2024
   input:
     people:
       person1:
         age: 17
+      person2:
+        age: 70
+        receives_ssi: true
     spm_units:
       spm_unit:
-        members: [person1]
+        members: [person1, person2]
     households:
       household:
-        members: [person1]
+        members: [person1, person2]
         state_code: NC
   output:
+    nc_tanf_household_size: 1
     nc_tanf: (362 - 0) * 0.5 * 12
 
 - name: One adult and one child household with no income receives $2832 per year
@@ -597,3 +605,31 @@
     nc_tanf_resources_eligible: true
     # Need standard for 2: 472 a month; 0.5 * (472 - 0) = 236 a month
     nc_tanf: 236 * 12  # 2_832
+
+- name: A 17-year-old who lives alone and earns $10,000 a month gets no Work First and no SNAP.
+  # Issue 12613. Before the fix: Work First $181 a month, which made the
+  # household categorically eligible for SNAP ($24 a month). 10A NCAC 71W
+  # .0404(a) requires the child to live with a relative, so Work First is
+  # $0, and SNAP turns on its own income tests.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 17
+        employment_income:
+          2026: 120_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: NC
+  output:
+    nc_demographic_tanf_eligible: false
+    tanf: 0
+    is_snap_eligible: false
+    snap: 0
