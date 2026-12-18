@@ -50,7 +50,7 @@
 
 # Tollway qualifications permit nonresidents who pay Illinois income tax:
 # https://agency.illinoistollway.com/assist
-- name: Residents and nonresident taxpayers must meet an eligibility pathway.
+- name: Case 6, residents and nonresident taxpayers must meet an eligibility pathway.
   period: 2026
   input:
     # In order: resident with no IL tax, nonresident with IL tax,
@@ -62,6 +62,7 @@
     snap: [0, 0, 0, 0, 1]
     tanf: [0, 0, 0, 0, 0]
   output:
+    # $20,000 < $15,650 x 2.5 = $39,125 < $39,126. Only the last household gets SNAP.
     il_ipass_assist_residency_eligible: [true, true, false, true, true]
     il_ipass_assist_income_eligible: [true, true, false, false, false]
     il_ipass_assist_categorical_eligible: [false, false, false, false, true]

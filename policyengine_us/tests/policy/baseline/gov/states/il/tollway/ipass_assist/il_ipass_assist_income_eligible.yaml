@@ -1,20 +1,20 @@
 # Illinois I-PASS Assist income eligibility tests
 # Income limit: 250% of Federal Poverty Guidelines
 #
-# 2025 FPL for contiguous US (Illinois):
-# - 1 person: $15,650 * 2.5 = $39,125
-# - 2 person: $21,150 * 2.5 = $52,875
-# - 3 person: $26,650 * 2.5 = $66,625
-# - 4 person: $32,150 * 2.5 = $80,375
-# - 8 person: $48,650 * 2.5 = $121,625
+# 2025 Tollway limits using the 2023 contiguous US guidelines:
+# - 1 person: $14,580 * 2.5 = $36,450
+# - 2 person: $19,720 * 2.5 = $49,300
+# - 3 person: $24,860 * 2.5 = $62,150
+# - 4 person: $30,000 * 2.5 = $75,000
+# - 8 person: $50,560 * 2.5 = $126,400
 #
-# Source: https://agency.illinoistollway.com/assist
+# Source: https://web.archive.org/web/20250616153322/https://agency.illinoistollway.com/assist
 
 - name: Case 1, single person below 250% FPL.
   period: 2025-01
   input:
     state_code: IL
-    employment_income: 36_000  # $36,000/year < $39,125 limit
+    employment_income: 36_000  # $36,000/year < $36,450 limit
   output:
     il_ipass_assist_income_eligible: true
 
@@ -22,7 +22,7 @@
   period: 2025-01
   input:
     state_code: IL
-    employment_income: 48_000  # $48,000/year > $39,125 limit
+    employment_income: 48_000  # $48,000/year > $36,450 limit
   output:
     il_ipass_assist_income_eligible: false
 
@@ -30,7 +30,7 @@
   period: 2025-01
   input:
     state_code: IL
-    employment_income: 39_125  # Exactly at 250% FPL for 1 person
+    employment_income: 36_450  # Exactly at 250% FPL for 1 person
   output:
     il_ipass_assist_income_eligible: true
 
@@ -56,7 +56,7 @@
         members: [person1, person2, person3, person4]
         state_code: IL
   output:
-    # Total income: $72,000/year < $80,375 limit for 4-person household
+    # Total income: $72,000/year < $75,000 limit for 4-person household
     il_ipass_assist_income_eligible: true
 
 - name: Case 5, family of 4 above 250% FPL.
@@ -81,7 +81,7 @@
         members: [person1, person2, person3, person4]
         state_code: IL
   output:
-    # Total income: $90,000/year > $80,375 limit for 4-person household
+    # Total income: $90,000/year > $75,000 limit for 4-person household
     il_ipass_assist_income_eligible: false
 
 - name: Case 6, two-person household just below threshold.
@@ -90,7 +90,7 @@
     people:
       person1:
         age: 45
-        employment_income: 50_000
+        employment_income: 49_299
       person2:
         age: 42
     spm_units:
@@ -101,7 +101,7 @@
         members: [person1, person2]
         state_code: IL
   output:
-    # Total income: $50,000/year < $52,875 limit for 2-person household
+    # Total income: $49,299/year < $49,300 limit for 2-person household
     il_ipass_assist_income_eligible: true
 
 # ============================================================================
@@ -113,10 +113,10 @@
   period: 2025-01
   input:
     state_code: IL
-    employment_income: 39_126  # $39,125 + 1 = one dollar above 250% FPL
+    employment_income: 36_451  # $36,450 + 1 = one dollar above 250% FPL
   output:
-    # Threshold: $15,650 * 2.5 = $39,125
-    # Income $39,126 > $39,125 -> NOT eligible
+    # Threshold: $14,580 * 2.5 = $36,450
+    # Income $36,451 > $36,450 -> NOT eligible
     il_ipass_assist_income_eligible: false
 
 - name: Case 8, zero income household.
@@ -126,13 +126,13 @@
     state_code: IL
     employment_income: 0
   output:
-    # $0 <= $39,125 -> eligible
+    # $0 <= $36,450 -> eligible
     il_ipass_assist_income_eligible: true
 
 - name: Case 9, very large household 8 members at threshold.
   # Tests FPG scaling with large household at exact boundary
-  # 2025 FPL for 8 people: $15,650 + 7 * $5,500 = $54,150
-  # 250% FPL = $54,150 * 2.5 = $135,375
+  # 2023 guideline for 8 people: $14,580 + 7 * $5,140 = $50,560
+  # 250% FPL = $50,560 * 2.5 = $126,400
   period: 2025-01
   input:
     people:
@@ -141,7 +141,7 @@
         employment_income: 75_000
       person2:
         age: 43
-        employment_income: 60_375  # Total = $135,375 (exactly at threshold)
+        employment_income: 51_400  # Total = $126,400 (exactly at threshold)
       person3:
         age: 20
       person4:
@@ -162,14 +162,14 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8]
         state_code: IL
   output:
-    # 8-person 250% FPL = $135,375
-    # Total income: $75,000 + $60,375 = $135,375 (exactly at threshold)
+    # 8-person 250% FPL = $126,400
+    # Total income: $75,000 + $51,400 = $126,400 (exactly at threshold)
     il_ipass_assist_income_eligible: true
 
 - name: Case 10, very large household one dollar over.
   # Tests boundary for large household
-  # 2025 FPL for 8 people: $15,650 + 7 * $5,500 = $54,150
-  # 250% FPL = $54,150 * 2.5 = $135,375
+  # 2023 guideline for 8 people: $14,580 + 7 * $5,140 = $50,560
+  # 250% FPL = $50,560 * 2.5 = $126,400
   period: 2025-01
   input:
     people:
@@ -178,7 +178,7 @@
         employment_income: 75_000
       person2:
         age: 43
-        employment_income: 60_376  # Total = $135,376 (one dollar over)
+        employment_income: 51_401  # Total = $126,401 (one dollar over)
       person3:
         age: 20
       person4:
@@ -199,12 +199,11 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8]
         state_code: IL
   output:
-    # 8-person 250% FPL = $135,375
-    # Total income: $75,000 + $60,376 = $135,376 > $135,375
+    # 8-person 250% FPL = $126,400
+    # Total income: $75,000 + $51,401 = $126,401 > $126,400
     il_ipass_assist_income_eligible: false
 
 - name: Case 11, single person with non-employment income.
-  # Tests that net income includes various sources
   period: 2025-01
   input:
     people:
@@ -220,9 +219,7 @@
         members: [person1]
         state_code: IL
   output:
-    # Total income: $24,000 + $5,000 = $29,000
-    # 250% FPL for 1 person: $39,125
-    # $29,000 < $39,125 -> eligible
+    # Even counting all Social Security, $24,000 + $5,000 = $29,000 < $36,450.
     il_ipass_assist_income_eligible: true
 
 - name: Case 12, two-person at exact threshold.
@@ -232,7 +229,7 @@
     people:
       person1:
         age: 55
-        employment_income: 52_875  # Exactly at 2-person 250% FPL
+        employment_income: 49_300  # Exactly at 2-person 250% FPL
       person2:
         age: 52
     spm_units:
@@ -243,8 +240,8 @@
         members: [person1, person2]
         state_code: IL
   output:
-    # 2-person 250% FPL = $21,150 * 2.5 = $52,875
-    # Income $52,875 <= $52,875 -> eligible
+    # 2-person 250% FPL = $19,720 * 2.5 = $49,300
+    # Income $49,300 <= $49,300 -> eligible
     il_ipass_assist_income_eligible: true
 
 - name: Case 13, two-person one dollar above threshold.
@@ -253,7 +250,7 @@
     people:
       person1:
         age: 55
-        employment_income: 52_876  # One dollar above 2-person 250% FPL
+        employment_income: 49_301  # One dollar above 2-person 250% FPL
       person2:
         age: 52
     spm_units:
@@ -264,8 +261,8 @@
         members: [person1, person2]
         state_code: IL
   output:
-    # 2-person 250% FPL = $52,875
-    # Income $52,876 > $52,875 -> NOT eligible
+    # 2-person 250% FPL = $49,300
+    # Income $49,301 > $49,300 -> NOT eligible
     il_ipass_assist_income_eligible: false
 
 - name: Case 14, extremely high income.
@@ -275,7 +272,7 @@
     state_code: IL
     employment_income: 1_000_000  # $1 million income
   output:
-    # Obviously above 250% FPL ($39,125)
+    # Obviously above 250% FPL ($36,450)
     il_ipass_assist_income_eligible: false
 
 - name: Case 15, three-person at exact threshold.
@@ -284,7 +281,7 @@
     people:
       person1:
         age: 40
-        employment_income: 66_625  # Exactly at 3-person 250% FPL
+        employment_income: 62_150  # Exactly at 3-person 250% FPL
       person2:
         age: 38
       person3:
@@ -297,13 +294,13 @@
         members: [person1, person2, person3]
         state_code: IL
   output:
-    # 3-person 250% FPL = $26,650 * 2.5 = $66,625
-    # Income $66,625 <= $66,625 -> eligible
+    # 3-person 250% FPL = $24,860 * 2.5 = $62,150
+    # Income $62,150 <= $62,150 -> eligible
     il_ipass_assist_income_eligible: true
 
 # The Tollway's May 21, 2026 fact sheet still publishes the 2025 FPG:
 # https://agency.illinoistollway.com/documents/d/guest/2026-05_ipass-assist-one-pager-english#page=1
-- name: 2026 single person at the published income limit.
+- name: Case 16, 2026 single person at the published income limit.
   period: 2026
   input:
     state_code: IL
@@ -311,10 +308,11 @@
     snap: 0
     tanf: 0
   output:
+    # $15,650 x 2.5 = $39,125.
     il_ipass_assist_income_eligible: true
     il_ipass_assist_eligible: true
 
-- name: 2026 single person one dollar over the published income limit.
+- name: Case 17, 2026 single person one dollar over the published income limit.
   period: 2026
   input:
     state_code: IL
@@ -322,10 +320,11 @@
     snap: 0
     tanf: 0
   output:
+    # $39,126 > $15,650 x 2.5 = $39,125.
     il_ipass_assist_income_eligible: false
     il_ipass_assist_eligible: false
 
-- name: 2026 family of four at the published income limit.
+- name: Case 18, 2026 family of four at the published income limit.
   period: 2026
   input:
     people:
@@ -352,7 +351,7 @@
     il_ipass_assist_income_eligible: true
     il_ipass_assist_eligible: true
 
-- name: 2026 family of four one dollar over the published income limit.
+- name: Case 19, 2026 family of four one dollar over the published income limit.
   period: 2026
   input:
     people:
@@ -375,5 +374,125 @@
         members: [person1, person2, person3, person4]
         state_code: IL
   output:
+    # $80,376 > $32,150 x 2.5 = $80,375.
     il_ipass_assist_income_eligible: false
     il_ipass_assist_eligible: false
+
+- name: Case 20, 2026 family of six at 250% of the published guideline.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 107_875
+      person2:
+        age: 38
+      person3:
+        age: 15
+      person4:
+        age: 12
+      person5:
+        age: 8
+      person6:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6]
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: IL
+  output:
+    # The fact sheet prints $104,875 for six. Its 250% rule gives $43,150 x 2.5 = $107,875.
+    il_ipass_assist_income_eligible: true
+
+- name: Case 21, 2026 Alaska resident paying Illinois tax is over the Tollway limit.
+  period: 2026
+  input:
+    state_code: AK
+    il_income_tax: 500
+    employment_income: 39_126
+    snap: 0
+    tanf: 0
+  output:
+    # $500 > $0 meets the tax requirement. The same table applies to all applicants.
+    # $39,126 exceeds $15,650 x 2.5 = $39,125.
+    il_ipass_assist_residency_eligible: true
+    il_ipass_assist_income_eligible: false
+    il_ipass_assist_eligible: false
+
+# https://web.archive.org/web/20210613084044/https://illinoistollway.com/assist
+- name: Case 22, 2021 single person at the income limit.
+  period: 2021
+  input:
+    state_code: IL
+    employment_income: 31_900
+  output:
+    # $12,760 x 2.5 = $31,900.
+    il_ipass_assist_income_eligible: true
+
+- name: Case 23, 2021 single person one dollar over the income limit.
+  period: 2021
+  input:
+    state_code: IL
+    employment_income: 31_901
+  output:
+    # $31,900 + $1 = $31,901.
+    il_ipass_assist_income_eligible: false
+
+# https://web.archive.org/web/20220624012516/https://illinoistollway.com/assist
+- name: Case 24, 2022 single person at the income limit.
+  period: 2022
+  input:
+    state_code: IL
+    employment_income: 32_200
+  output:
+    # $12,880 x 2.5 = $32,200.
+    il_ipass_assist_income_eligible: true
+
+- name: Case 25, 2022 single person one dollar over the income limit.
+  period: 2022
+  input:
+    state_code: IL
+    employment_income: 32_201
+  output:
+    # $32,200 + $1 = $32,201.
+    il_ipass_assist_income_eligible: false
+
+# https://agency.illinoistollway.com/documents/20184/1344218/2023-06_IPASS%20Assist%20One%20Pager.pdf/11051bbf-1809-6d1b-de08-90ba3d931b23#page=1
+- name: Case 26, 2023 single person at the income limit.
+  period: 2023
+  input:
+    state_code: IL
+    employment_income: 33_975
+  output:
+    # $13,590 x 2.5 = $33,975.
+    il_ipass_assist_income_eligible: true
+
+- name: Case 27, 2023 single person one dollar over the income limit.
+  period: 2023
+  input:
+    state_code: IL
+    employment_income: 33_976
+  output:
+    # $33,975 + $1 = $33,976.
+    il_ipass_assist_income_eligible: false
+
+# https://web.archive.org/web/20240607004312/https://illinoistollway.com/assist
+- name: Case 28, 2024 single person at the income limit.
+  period: 2024
+  input:
+    state_code: IL
+    employment_income: 36_450
+  output:
+    # $14,580 x 2.5 = $36,450.
+    il_ipass_assist_income_eligible: true
+
+- name: Case 29, 2024 single person one dollar over the income limit.
+  period: 2024
+  input:
+    state_code: IL
+    employment_income: 36_451
+  output:
+    # $36,450 + $1 = $36,451.
+    il_ipass_assist_income_eligible: false

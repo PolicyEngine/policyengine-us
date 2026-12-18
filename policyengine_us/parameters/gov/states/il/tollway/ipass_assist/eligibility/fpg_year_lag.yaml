@@ -1,10 +1,12 @@
 description: Illinois I-PASS Assist uses federal poverty guidelines from this many years before the eligibility year.
-# The Tollway's May 2026 fact sheet publishes the 2025 guidelines ($15,650
-# for one person plus $5,500 per additional person). Earlier modeled years
-# retain their contemporaneous guidelines; the 2026 lag carries forward
-# pending an updated program table.
+# For 2023, use the June 10, 2023 summary, because the web page still showed
+# the 2021 amounts it had carried since 2022. For 2026, use the May 21, 2026
+# fact sheet: the page showed the 2023 guidelines until then, and the fact
+# sheet's table covers most of the year. The one-year lag carries forward
+# until the Tollway publishes a newer table.
 values:
-  2021-01-01: 0
+  2021-01-01: 1
+  2025-01-01: 2
   2026-01-01: 1
 
 metadata:
@@ -12,6 +14,18 @@ metadata:
   period: year
   label: Illinois I-PASS Assist federal poverty guideline year lag
   reference:
+    - title: Illinois Tollway I-PASS Assist qualifications (June 13, 2021)
+      href: https://web.archive.org/web/20210613084044/https://illinoistollway.com/assist
+    - title: Illinois Tollway I-PASS Assist qualifications (June 24, 2022)
+      href: https://web.archive.org/web/20220624012516/https://illinoistollway.com/assist
+    - title: Illinois Tollway I-PASS Assist summary (June 10, 2023)
+      href: https://agency.illinoistollway.com/documents/20184/1344218/2023-06_IPASS%20Assist%20One%20Pager.pdf/11051bbf-1809-6d1b-de08-90ba3d931b23#page=1
+    - title: Illinois Tollway I-PASS Assist qualifications (June 29, 2023)
+      href: https://web.archive.org/web/20230629133120/https://illinoistollway.com/assist
+    - title: Illinois Tollway I-PASS Assist qualifications (June 7, 2024)
+      href: https://web.archive.org/web/20240607004312/https://illinoistollway.com/assist
+    - title: Illinois Tollway I-PASS Assist qualifications (June 16, 2025)
+      href: https://web.archive.org/web/20250616153322/https://agency.illinoistollway.com/assist
     - title: Illinois Tollway I-PASS Assist fact sheet (May 21, 2026)
       href: https://agency.illinoistollway.com/documents/d/guest/2026-05_ipass-assist-one-pager-english#page=1
     - title: Illinois Tollway I-PASS Assist qualifications

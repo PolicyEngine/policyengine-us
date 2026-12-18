@@ -1,1 +1,1 @@
-Correct Illinois I-PASS Assist eligibility to use the published 2026 income limits and include qualifying nonresident Illinois taxpayers.
+Correct Illinois I-PASS Assist eligibility to use the Tollway's published income guidelines for 2021 through 2026 and include qualifying nonresident Illinois taxpayers.
