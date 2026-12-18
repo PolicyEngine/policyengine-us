@@ -577,6 +577,75 @@
     is_qualifying_relative_dependent: [false, true]
     filing_status: SINGLE
 
+- name: A grandparent who adopted the filer can live apart when both relationship flags are set.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 85
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_grandparent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      home: {members: [filer], state_code: NY}
+      other: {members: [grandparent], state_code: NY}
+  output:
+    # The filer maintains the adoptive parent's home under IRC 2(b)(1)(B)
+    # and 26 CFR 1.2-2(b)(4). Main and law give HoH and $21,900.
+    # The pre-fix head gave single and $14,600.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+
+- name: A grandparent who adopted the filer can live apart when identified by the filer's parent ID.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000, person_id: 11, parent_1_id: 12}
+      grandparent:
+        person_id: 12
+        age: 85
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      home: {members: [filer], state_code: NY}
+      other: {members: [grandparent], state_code: NY}
+  output:
+    # The same parent exception applies through the filer's parent link.
+    # Main and law give HoH and $21,900. The pre-fix head gave single and $14,600.
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+
+- name: A grandparent living apart cannot qualify the filer without a parent relationship.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      grandparent:
+        age: 85
+        is_tax_unit_dependent: true
+        is_grandparent_of_filer_or_spouse: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, grandparent]}
+    households:
+      home: {members: [filer], state_code: NY}
+      other: {members: [grandparent], state_code: NY}
+  output:
+    # IRC 2(b)(1)(A)(ii) requires shared residence here. Main gave HoH
+    # and $21,900. The pre-fix head and law give single and $14,600.
+    head_of_household_eligible: false
+    filing_status: SINGLE
+    standard_deduction: 14_600
+
 - name: A grandparent who moved out after August qualifies with the default annual residence input.
   period: 2024
   input:
