@@ -24,6 +24,9 @@ class snap_allotment_before_eligibility(Variable):
         # Md. Code, Hum. Servs. 5-501(d): Maryland raises the federally funded
         # benefit of a household with an older member to its minimum.
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-501&enactments=false",
+        # HB 456 (2022) fiscal note: Maryland last paid its supplement for March
+        # 2020, to 25,099 recipients.
+        "https://mgaleg.maryland.gov/2022RS/fnotes/bil_0006/hb0456.pdf#page=2",
         # SB 35 (2024) fiscal note: emergency allotments "effectively suspended"
         # Maryland's supplement from April 2020 through February 2023.
         "https://mgaleg.maryland.gov/2024RS/fnotes/bil_0005/sb0035.pdf#page=2",
@@ -55,11 +58,16 @@ class snap_allotment_before_eligibility(Variable):
         p_md = parameters(period).gov.states.md.usda.snap.min_allotment
         # While emergency allotments brought every participating household to
         # the maximum allotment, no federally funded benefit in Maryland was
-        # under its minimum, so Maryland paid no supplement. The emergency
-        # allotment is then the maximum minus the federal benefit alone.
+        # under its minimum, and Maryland paid no supplement from April 2020.
+        # The emergency allotment is then the maximum minus the federal
+        # benefit alone. Maryland paid the supplement for March 2020, the first
+        # emergency-allotment month.
         p_ea = parameters(period).gov.usda.snap.emergency_allotment
         md_ea_in_effect = bool(p_ea.allowed) and bool(p_ea.in_effect.MD)
-        md_supplement_paid = bool(p_md.in_effect) and not md_ea_in_effect
+        md_suspended = md_ea_in_effect and bool(
+            p_md.suspended_with_emergency_allotments
+        )
+        md_supplement_paid = bool(p_md.in_effect) and not md_suspended
         md_top_up = (
             md_supplement_paid
             & (state_code == "MD")

@@ -90,6 +90,43 @@
     # The $192 federal maximum minus $172 leaves $20. Maryland adds $10.
     snap_normal_allotment: 30
 
+- name: Maryland paid its supplement in March 2020, the first emergency-allotment month
+  period: 2020-03
+  input:
+    # Yearly inputs are keyed by year: a month test period other than January
+    # would store them for a year starting that month.
+    age:
+      2020: 62
+    state_code:
+      2020: MD
+    is_snap_eligible: true
+    snap_expected_contribution: 174
+  output:
+    # The $194 federal maximum minus $174 leaves $20. Maryland adds $10 to
+    # reach $30, and the emergency allotment raises the benefit to $194. The
+    # HB 456 (2022) fiscal note says Maryland last paid the supplement for
+    # March 2020.
+    # https://mgaleg.maryland.gov/2022RS/fnotes/bil_0006/hb0456.pdf#page=2
+    snap_normal_allotment: 30
+    snap_emergency_allotment: 164
+
+- name: Maryland suspended its supplement from April 2020 while emergency allotments brought benefits to the maximum
+  period: 2020-04
+  input:
+    age:
+      2020: 62
+    state_code:
+      2020: MD
+    is_snap_eligible: true
+    snap_expected_contribution: 174
+  output:
+    # The $194 federal maximum minus $174 leaves $20, and the emergency
+    # allotment raises the benefit to $194. The SB 35 (2024) fiscal note dates
+    # the suspension from April 2020.
+    # https://mgaleg.maryland.gov/2024RS/fnotes/bil_0005/sb0035.pdf#page=2
+    snap_normal_allotment: 20
+    snap_emergency_allotment: 174
+
 - name: Maryland paid no supplement while emergency allotments brought benefits to the maximum, January 2022
   period: 2022-01
   input:
