@@ -202,6 +202,37 @@
     pa_income_tax_before_forgiveness: 199.55
     pa_income_tax_after_forgiveness: 0
 
+- name: Expenses reduce the eligible spouse's share of tax when the head is claimable.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 3_000
+        claimable_as_dependent_on_another_return: true
+      spouse:
+        age: 40
+        employment_income: 3_000
+        unreimbursed_business_employee_expenses: 1_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: PA
+  output:
+    # Only the spouse qualifies. Expenses leave 3,000 - 1,000 = 2,000
+    # for the spouse, so the eligible share is 2,000 / (3,000 + 2,000).
+    pa_tax_forgiveness_eligible_share: 0.4
+    # At the 100% forgiveness rate, 5,000 x 3.07% x 0.4 = 61.40.
+    pa_tax_forgiveness_amount: 61.40
+
 - name: The deduction is Pennsylvania's only.
   period: 2025
   input:
