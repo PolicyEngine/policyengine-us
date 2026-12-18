@@ -295,11 +295,13 @@ def calculate(households, year, reform=None, federal_first=True):
         for i, h in enumerate(households)
     ]
     waived = [waiver_applies(h, year, f) for h, f in zip(households, files)]
-    # 10-704(c)-(d) uses the allowable credit. Give Maryland claimants
-    # a filing override in the independent reference without changing
-    # take-up or the original simulation's federal filing decision.
+    # 10-704(c)-(d) uses the allowable credit. Only unmarried Maryland
+    # claimants can bypass filing here. All couples live together, so
+    # IRC 32(d)(1) requires a joint federal return.
     voluntary = [
-        h["state"] == "MD" or h.get("files") == "voluntarily" for h in households
+        (h["state"] == "MD" and h["spouse_id"] is None)
+        or h.get("files") == "voluntarily"
+        for h in households
     ]
     relaxed = Simulation(
         situation=build_situation(
@@ -343,6 +345,8 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     state = np.array([h["state"] for h in households])
     md, me = state == "MD", state == "ME"
     files = reference["files"]
+    unmarried = np.array([h["spouse_id"] is None for h in households])
+    filing_met = files | (md & unmarried)
     # Whether the household's state waives 32(m) for it: Maryland from 2020;
     # Maine from 2021, for a filer who files a federal return.
     applies = np.array([waiver_applies(h, year, f) for h, f in zip(households, files)])
@@ -405,14 +409,16 @@ def assert_invariants(households, year, r, t, reference, reform=None):
         mask = state == s
         if reform is None:
             assert (r[basis][mask] >= r["eitc"][mask] - tol).all(), basis
-        # Maryland also changes the filing condition for nonfilers.
-        # The independent allowable-credit reference below covers them.
+        # Even where a federal reform pays a nonfiler, the ordinary
+        # state basis is zero unless the state allows the filing override.
         same = mask & (all_valid_ssn | ~applies) & (~md | files)
-        np.testing.assert_allclose(r[basis][same], r["eitc"][same], atol=tol)
+        np.testing.assert_allclose(
+            r[basis][same], np.where(filing_met, r["eitc"], 0)[same], atol=tol
+        )
 
     # The 32(m)-free variables are those of the reference, a fresh
     # simulation where the EITC's identification test accepts any TIN by
-    # input wherever the waiver applies, with filing enabled in Maryland
+    # input wherever the waiver applies, with filing enabled for unmarried Maryland claimants
     # and AGI as filed. This provides an independent check
     # of the branch. Where the waiver doesn't apply (before it starts, or a
     # Maine household that files no federal return), the reference's
@@ -434,7 +440,10 @@ def assert_invariants(households, year, r, t, reference, reform=None):
     ]:
         mask = state == s
         np.testing.assert_allclose(
-            r[basis][mask], reference["eitc"][mask], atol=tol, err_msg=basis
+            r[basis][mask],
+            np.where(filing_met, reference["eitc"], 0)[mask],
+            atol=tol,
+            err_msg=basis,
         )
         np.testing.assert_allclose(
             r[pro_forma][mask],
@@ -444,15 +453,15 @@ def assert_invariants(households, year, r, t, reference, reform=None):
         )
 
     # The childless pro formas are the final federal eitc, reforms included,
-    # with eitc_eligible set to their own conditions and no take-up or
-    # filing condition: the "pro_forma" reference, evaluated with those
+    # with eitc_eligible set to their own conditions and no take-up test.
+    # Maryland retains IRC 32(d)(1). The "pro_forma" reference uses the
     # conditions written out from each household's description. Maine's is
     # defined for its childless cohort only (me_childless_eitc_age_eligible,
     # whose own tests cover the ages).
     me_cohort = r["me_childless_eitc_age_eligible"]
     np.testing.assert_allclose(
         r["federal_eitc_without_age_minimum"][md],
-        reference["pro_forma"][md],
+        np.where(filing_met, reference["pro_forma"], 0)[md],
         atol=tol,
         err_msg="federal_eitc_without_age_minimum",
     )
@@ -546,8 +555,8 @@ def test_grid_invariants():
         assert (mask & itin_child & (r[basis] > r["eitc"] + 1)).any(), basis
     # And the households Maine's filing condition separates: an ITIN filer
     # with no federal return gets no Maine credit where the SSN twin, under
-    # the childless pro forma's own convention, gets one. Maryland, with no
-    # such condition, pays the same ITIN nonfiler as the twin.
+    # the childless pro forma's own convention, gets one. Maryland pays
+    # the same unmarried ITIN nonfiler as the twin.
     nonfiler = np.array([not h["files"] for h in GRID])
     me_cut = (state == "ME") & itin_filer & nonfiler & (r["me_eitc"] == 0)
     assert (me_cut & (t["me_eitc"] > 0)).any()

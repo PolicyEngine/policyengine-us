@@ -791,3 +791,238 @@
     md_federal_eitc_without_ssn_requirement: 0
     md_refundable_eitc: 0
     md_eitc: 0
+
+- name: Maryland counts an ITIN child in addition to the supplied federal child count
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: CITIZEN
+      first:
+        age: 4
+        ssn_card_type: CITIZEN
+      second:
+        age: 7
+        ssn_card_type: NONE
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+        eitc: 4_328
+        eitc_child_count: 1
+    households:
+      household:
+        members: [parent, first, second]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    eitc: 4_328
+    eitc_child_count: 1
+    # IRC 32(b) at $18,000 gives the two-child maximum with both IDs.
+    md_federal_eitc_without_ssn_requirement: 7_152
+    # 10-704(c)(1)-(2). $41 against tax + (45% x $7,152 - $41).
+    md_eitc: 3_218.40
+
+- name: Maryland SSN nonfiler with a supplied zero claims the childless credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: BALTIMORE_CITY_MD
+    age: 30
+    employment_income: 10_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    eitc: 0
+  output:
+    # 10-704(c)(3), (d)(1). 100% x $649 and min($649 x 0.32, $110.40).
+    md_eitc: 649
+    md_local_eitc: 110.40
+
+- name: Maryland SSN parent with a supplied zero claims the allowable credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 14_000
+        ssn_card_type: CITIZEN
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        takes_up_eitc: true
+        tax_unit_is_filer: false
+        eitc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # 10-704(c)(1)-(2), (d)(1). 45% x $4,328 and min($4,328 x 0.32, $28.80).
+    md_eitc: 1_947.60
+    md_local_eitc: 28.80
+
+- name: Maryland spouses filing jointly without a joint federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 14_000
+        ssn_card_type: CITIZEN
+      spouse:
+        age: 33
+        ssn_card_type: CITIZEN
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    marital_units:
+      couple:
+        members: [head, spouse]
+      dependent:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        takes_up_eitc: true
+        tax_unit_is_filer: false
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # IRC 32(d)(1) and 10-704(c)(2). No joint federal return, so 45% x $0.
+    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 0
+    federal_eitc_without_age_minimum: 0
+    md_eitc: 0
+    md_local_eitc: 0
+
+- name: Maryland spouses filing jointly with a joint federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 14_000
+        ssn_card_type: CITIZEN
+      spouse:
+        age: 33
+        ssn_card_type: CITIZEN
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    marital_units:
+      couple:
+        members: [head, spouse]
+      dependent:
+        members: [child]
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        takes_up_eitc: true
+        tax_unit_is_filer: true
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # IRC 32(d)(1) and 10-704(c)(2). The joint return allows 45% x $4,328.
+    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 4_328
+    federal_eitc_without_age_minimum: 4_328
+    md_eitc: 1_947.60
+    md_local_eitc: 0
+
+- name: Maryland separated parent filing as head of household without a federal return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 14_000
+        ssn_card_type: CITIZEN
+        is_separated: true
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        eitc_spouses_lived_apart_last_six_months: true
+        takes_up_eitc: true
+        tax_unit_is_filer: false
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # IRC 32(d)(2)(B) does not treat this parent as married, so 32(d)(1)
+    # requires no joint return. 45% x $4,328 and the $28.80 city tax.
+    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 4_328
+    md_eitc: 1_947.60
+    md_local_eitc: 28.80
+
+- name: Maryland separated parent whose spouse lived in the home during the last six months
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 14_000
+        ssn_card_type: CITIZEN
+        is_separated: true
+      child:
+        age: 4
+        ssn_card_type: CITIZEN
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: false
+        takes_up_eitc: true
+        tax_unit_is_filer: false
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+        county_str: BALTIMORE_CITY_MD
+  output:
+    # IRC 32(d)(2)(B) does not apply, so 32(d)(1) bars a separate filer.
+    eitc: 0
+    md_federal_eitc_without_ssn_requirement: 0
+    md_eitc: 0
+    md_local_eitc: 0

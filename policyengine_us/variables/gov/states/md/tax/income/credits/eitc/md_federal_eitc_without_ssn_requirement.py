@@ -7,7 +7,13 @@ class md_federal_eitc_without_ssn_requirement(Variable):
     entity = TaxUnit
     label = "Federal EITC without the SSN requirement for Maryland"
     unit = USD
-    documentation = "The federal earned income credit allowable, or that would have been allowable but for the IRC 32(m) Social Security number limitation. A Maryland claimant need not file a federal return. The minimum age, take-up, section 911 bar and federal credit reforms still apply."
+    documentation = (
+        "The federal earned income credit allowable, or that would have been "
+        "allowable but for the IRC 32(m) Social Security number limitation. "
+        "An unmarried Maryland claimant need not file a federal return. "
+        "The IRC 32(d) joint return requirement, minimum age, take-up, "
+        "section 911 bar and federal credit reforms still apply."
+    )
     definition_period = YEAR
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false",

@@ -46,7 +46,7 @@ class me_pro_forma_childless_eitc(Variable):
         # gate dropped, the investment-income and identification
         # requirements of § 32 kept. Apply § 5219-S(7) to federal filers
         # before the pro forma sets voluntary filing in its own branch.
-        federal, changed = federal_eitc_tax_unit(tax_unit, period)
+        federal, changed, _ = federal_eitc_tax_unit(tax_unit, period)
         # § 5219-S(6) also requires the qualifications of IRC
         # 32(c)(1)(A)(ii)(III): the filer may not be a dependent of another
         # taxpayer, and on a joint return neither spouse may be (Publication

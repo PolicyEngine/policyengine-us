@@ -197,3 +197,22 @@
     md_federal_eitc_without_ssn_requirement: 3_812
     # No Maryland income tax at these wages. $3,812 x 45% = $1,715.40.
     md_eitc: 1_715.40
+
+- name: Individual EITC, Maine, a nonfiler with a supplied zero receives no ordinary credit
+  period: 2025
+  reforms: policyengine_us.reforms.winship.winship_reform
+  input:
+    gov.contrib.individual_eitc.in_effect: true
+    state_code: ME
+    age: 35
+    employment_income: 10_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    eitc: 0
+  output:
+    # Maine EIC worksheet lines 1 and 3. No federal return or age exception.
+    # The individual earnings calculation still leaves 50% x $0.
+    me_federal_eitc_without_ssn_requirement: 0
+    me_eitc: 0

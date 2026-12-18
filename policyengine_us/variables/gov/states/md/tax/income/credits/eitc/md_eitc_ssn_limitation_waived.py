@@ -5,7 +5,12 @@ class md_eitc_ssn_limitation_waived(Variable):
     value_type = bool
     entity = TaxUnit
     label = "Maryland waives the EITC's Social Security number limitation"
-    documentation = "Whether Maryland computes the federal credit its earned income credits start from without the IRC 32(m) Social Security number limitation. From 2020 it does for every return; unlike Maine, Maryland sets no federal filing condition."
+    documentation = (
+        "Whether Maryland computes its earned income credits without the "
+        "IRC 32(m) Social Security number limitation. From 2020 the waiver "
+        "applies to every Maryland return. The separate IRC 32(d) joint "
+        "return requirement still applies."
+    )
     definition_period = YEAR
     reference = (
         # (c)(1)(i), (c)(2)(iii), (c)(3)(i)2 and (d) compute the § 32 credit

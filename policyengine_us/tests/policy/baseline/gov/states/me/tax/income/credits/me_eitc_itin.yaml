@@ -1107,3 +1107,97 @@
     # The federal simulation has no Maine timing test. 34% x $10,000.
     eitc_child_count: 1
     eitc: 3_400
+
+- name: Maine counts an ITIN child in addition to the supplied federal child count
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        ssn_card_type: CITIZEN
+      first:
+        age: 4
+        ssn_card_type: CITIZEN
+      second:
+        age: 7
+        ssn_card_type: NONE
+        has_tin: true
+    tax_units:
+      tax_unit:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_is_filer: true
+        takes_up_eitc: true
+        eitc: 4_328
+        eitc_child_count: 1
+    households:
+      household:
+        members: [parent, first, second]
+        state_code: ME
+  output:
+    eitc: 4_328
+    eitc_child_count: 1
+    # IRC 32(b) at $18,000 gives the two-child maximum with both IDs.
+    me_federal_eitc_without_ssn_requirement: 7_152
+    # 5219-S(1-A), (7). 25% x $7,152.
+    me_eitc: 1_788
+
+- name: A Maine nonfiler with a supplied zero federal EITC receives no ordinary credit
+  period: 2025
+  input:
+    state_code: ME
+    age: 35
+    employment_income: 10_000
+    ssn_card_type: CITIZEN
+    has_tin: true
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    eitc: 0
+  output:
+    # Maine EIC worksheet lines 1 and 3. No age exception, so 50% x $0.
+    me_federal_eitc_without_ssn_requirement: 0
+    me_eitc: 0
+
+- name: Before Maine's waiver a timely ITIN and a late work SSN do not qualify for the age expansion
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: NON_CITIZEN_VALID_EAD
+    has_tin: true
+    me_eitc_tin_issued_by_due_date: true
+    me_eitc_ssn_issued_by_due_date: false
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    # IRC 32(m) and 5219-S(1), (5)-(7). Only a timely work SSN counts.
+    # The late SSN leaves 25% x $0.
+    me_pro_forma_childless_eitc: 0
+    me_eitc: 0
+
+- name: Before Maine's waiver a timely ITIN and a timely work SSN qualify for the age expansion
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 20
+    employment_income: 10_000
+    ssn_card_type: NON_CITIZEN_VALID_EAD
+    has_tin: true
+    me_eitc_tin_issued_by_due_date: true
+    me_eitc_ssn_issued_by_due_date: true
+    takes_up_eitc: true
+    tax_unit_is_filer: false
+    would_file_taxes_voluntarily: false
+    would_file_if_eligible_for_refundable_credit: false
+  output:
+    # IRC 32(m) and 5219-S(1), (5)-(7). Only a timely work SSN counts.
+    # 25% x $445.435 = $111.36.
+    me_pro_forma_childless_eitc: 445.435
+    me_eitc: 111.36

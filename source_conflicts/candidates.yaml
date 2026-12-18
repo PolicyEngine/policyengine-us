@@ -9150,6 +9150,42 @@ candidates:
     dependency condition in the section is (a)(2)(ii)'s, for a spouse on a separate return. COMAR 03.04.02.02B
     assigns the dependent taxpayer filing status and says nothing about the exemption. Main counted the filer, as
     the statute does. The booklet was read for 2025 only.
+- id: us-md:eitc-federal-claim
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: May an otherwise eligible unmarried Maryland resident with a work SSN claim the state and county EITCs
+    without filing a federal return?
+  sources:
+  - kind: statute
+    citation: Md. Code, Tax-General 10-704(a)(3), (b), (c)(1)-(3) and (d)(1)
+    url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-704&enactments=false
+  - kind: instructions
+    citation: Comptroller of Maryland, 2025 Maryland Resident Tax Booklet, Instructions 18 and 19
+    url: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=22
+  readings:
+    statute: The claimant files a Maryland return. Both credits use the federal credit allowable under IRC 32,
+      so an unmarried resident may compute that amount even without claiming it on a federal return.
+    other: Instruction 18 gives the credit to a filer who "claimed an earned income credit on your federal return" or
+      would have been eligible but for an ITIN, and worksheet 19B takes the federal credit "from your federal return".
+      Read literally, a work SSN holder who files no federal return gets no state or county credit.
+  example: In 2025 a single Baltimore City resident aged 30 with a work SSN, no children, $10,000 of wages and no
+    federal return receives $649 from the state and $110.40 from the city under the statute, or $0 from both
+    under the federal claim reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/tools/state_eitc_helpers.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/md_federal_eitc_without_ssn_requirement.py
+    - policyengine_us/variables/gov/states/md/tax/income/credits/eitc/federal_eitc_without_age_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10527
+  state: ruled
+  note: The comparison covers the 2025 booklet. IRC 32(d)(1) allows the federal credit to a married person "only if a
+    joint return is filed", so a married couple needs one under either reading. A separated spouse who passes IRC
+    32(d)(2)(B) is not treated as married.
 - id: us-md:eitc-itin-qualifying-children
   program: income-tax
   years:

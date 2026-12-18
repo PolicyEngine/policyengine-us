@@ -6,10 +6,12 @@ class me_eitc_tin_issued_by_due_date(Variable):
     entity = Person
     label = "Taxpayer identification number issued by the federal return due date for the Maine EITC"
     documentation = (
-        "Whether the person's ITIN or Social Security number was issued on or "
-        "before the due date of the federal return for the tax year. It is "
-        "true if the person had either number in time. When issuance timing is "
-        "unknown, assume a number was issued by the due date."
+        "True if the person's ITIN or Social Security number was issued on "
+        "or before the federal return due date, including extensions. Either "
+        "number suffices under Maine's waiver. If the ITIN was timely but "
+        "the work SSN was late, set this to true and "
+        "me_eitc_ssn_issued_by_due_date to false. Assume timely issuance "
+        "when the date is unknown."
     )
     definition_period = YEAR
     default_value = True

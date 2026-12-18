@@ -18,8 +18,8 @@ class federal_eitc_without_age_minimum(Variable):
         "2020, without the IRC 32(m) SSN limitation. The maximum age, dependent "
         "filer, marital, investment income, section 911 and historical child "
         "identification rules still apply. The calculation uses the federal "
-        "credit under any applicable reform and the AGI as filed, without "
-        "requiring take-up or filing."
+        "credit under any applicable reform and the AGI as filed. It ignores "
+        "take-up but retains the IRC 32(d) joint return requirement."
     )
     definition_period = YEAR
     reference = (
@@ -38,7 +38,7 @@ class federal_eitc_without_age_minimum(Variable):
         # Md. Code Tax-Gen. § 10-704(c)(3)(i) waives the minimum age and
         # § 32(m) for "an individual without a qualifying child". The waiver
         # of § 32(m) starts in 2020.
-        federal, changed = federal_eitc_tax_unit(tax_unit, period)
+        federal, changed, files = federal_eitc_tax_unit(tax_unit, period)
         has_child = has_eitc_qualifying_child(federal, period)
         # Read by path so state reforms can branch on age limits.
         eligibility = parameters.gov.irs.credits.eitc.eligibility
@@ -66,6 +66,7 @@ class federal_eitc_without_age_minimum(Variable):
             & eitc_section_911_eligible(federal, period)
             & demographic_eligible
         )
-        return pro_forma_federal_eitc(
+        credit = pro_forma_federal_eitc(
             tax_unit, federal, period, "md_pro_forma_eitc", eligible, changed
         )
+        return where(files, credit, 0)
