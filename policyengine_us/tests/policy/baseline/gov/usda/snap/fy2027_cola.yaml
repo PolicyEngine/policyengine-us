@@ -151,6 +151,9 @@
       2026: [DC, NJ, MD, MD]
     age:
       2026: [40, 40, 60, 59]
+    # Working keeps each person in the SNAP unit under the work rules.
+    weekly_hours_worked_before_lsr:
+      2026: [40, 40, 40, 40]
     snap_unit_size: [1, 1, 1, 1]
     snap_expected_contribution: [900, 900, 900, 900]
   output:

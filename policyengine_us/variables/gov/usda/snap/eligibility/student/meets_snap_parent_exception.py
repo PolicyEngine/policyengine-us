@@ -25,7 +25,7 @@ class meets_snap_parent_exception(Variable):
         parent_count = spm_unit.sum(is_parent)
 
         p = parameters(period).gov.usda.snap.student
-        spm_unit_ages = spm_unit.members("monthly_age", period)
+        spm_unit_ages = spm_unit.members("age_in_month", period)
         young_child_limit = p.child_age_limit.two_parent
         young_child_count = spm_unit.sum(spm_unit_ages < young_child_limit)
         has_child_under_single_parent_limit = spm_unit.any(

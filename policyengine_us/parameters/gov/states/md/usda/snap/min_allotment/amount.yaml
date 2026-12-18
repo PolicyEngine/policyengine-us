@@ -1,4 +1,4 @@
-description: Maryland provides the following monthly SNAP minimum allotment amount.
+description: Maryland raises the federally funded Supplemental Nutrition Assistance Program benefit of a household with an older member to this monthly amount.
 values:
   2016-01-01: 30
   2022-10-01: 40
@@ -10,11 +10,15 @@ metadata:
   unit: currency-USD
   label: Maryland SNAP minimum allotment amount
   reference:
-    - title: House Bill 445 (2016 Legislation)
-      href: https://mgaleg.maryland.gov/2016RS/bills/hb/hb0445E.pdf#page=2
-    - title: House Bill 456 (2022 Legislation)
-      href: https://mgaleg.maryland.gov/2022RS/bills/hb/hb0456T.pdf#page=2
-    - title: Md. Code, Hum. Servs. § 5-501 (d)
+    - title: Chapter 696 of 2016 (SB 758), adding Md. Code, Hum. Servs. § 5-501(d)
+      href: https://mgaleg.maryland.gov/2016RS/Chapters_noln/CH_696_sb0758e.pdf#page=1
+    - title: Chapter 324 of 2022 (HB 456), amending Md. Code, Hum. Servs. § 5-501(d)
+      href: https://mgaleg.maryland.gov/2022RS/Chapters_noln/CH_324_hb0456t.pdf#page=2
+    - title: Chapter 374 of 2024 (SB 35), amending Md. Code, Hum. Servs. § 5-501(d)
+      href: https://mgaleg.maryland.gov/2024RS/Chapters_noln/CH_374_sb0035t.pdf#page=2
+    - title: Chapter 375 of 2024 (HB 666), amending Md. Code, Hum. Servs. § 5-501(d)
+      href: https://mgaleg.maryland.gov/2024RS/Chapters_noln/CH_375_hb0666t.pdf#page=2
+    - title: Md. Code, Hum. Servs. § 5-501(d)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-501&enactments=false
-    - title: 2024 Laws of Maryland, Chapter 374
-      href: https://mgaleg.maryland.gov/2024RS/chapters_noln/Ch_374_sb0035T.pdf#page=2
+    - title: Maryland DHS, FIA Information Memo 25-02, Minimum State Supplement
+      href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2025/25-02%20IM%20Minimum%20State%20Supplement%20MSS-1.pdf#page=2

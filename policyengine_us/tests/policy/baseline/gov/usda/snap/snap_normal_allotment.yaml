@@ -37,3 +37,142 @@
     snap_min_allotment: 1
   output:
     snap_normal_allotment: 1
+
+- name: Maryland, October 2024. A permanent resident aged 60 in the waiting period, with no monthly age, stays out of SNAP and brings in no Maryland supplement.
+  period: 2024-10
+  input:
+    people:
+      citizen:
+        age:
+          2024: 59
+        monthly_age:
+          2024-10: 59
+        weekly_hours_worked_before_lsr:
+          2024: 40
+      resident:
+        age:
+          2024: 60
+        immigration_status:
+          2024: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2024: 2
+        weekly_hours_worked_before_lsr:
+          2024: 40
+    spm_units:
+      spm_unit:
+        members: [citizen, resident]
+        snap_expected_contribution: 513
+    households:
+      household:
+        members: [citizen, resident]
+        state_code: MD
+  output:
+    # Once anyone has a monthly age, Core gives 0 to everyone without one.
+    # SNAP now reads the resident's yearly age, 60, so the resident is no
+    # child under the waiting-period exception and stays an excluded member
+    # (8 USC 1612(a)(2)(J), (L)). The citizen, 59, is under Maryland's age, so
+    # the federal one-person minimum of $23 stands.
+    age_in_month: [59, 60]
+    is_snap_excluded_member: [false, true]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 23
+
+- name: The same Maryland household with the resident's monthly age entered gets the same $23.
+  period: 2024-10
+  input:
+    people:
+      citizen:
+        age:
+          2024: 59
+        monthly_age:
+          2024-10: 59
+        weekly_hours_worked_before_lsr:
+          2024: 40
+      resident:
+        age:
+          2024: 60
+        monthly_age:
+          2024-10: 60
+        immigration_status:
+          2024: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry:
+          2024: 2
+        weekly_hours_worked_before_lsr:
+          2024: 40
+    spm_units:
+      spm_unit:
+        members: [citizen, resident]
+        snap_expected_contribution: 513
+    households:
+      household:
+        members: [citizen, resident]
+        state_code: MD
+  output:
+    is_snap_excluded_member: [false, true]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 23
+
+- name: Maryland, October 2026. An adult aged 60 with no monthly age who fails the time limit for adults without dependents stays out of SNAP and brings in no Maryland supplement.
+  period: 2026-10
+  input:
+    people:
+      older:
+        age:
+          2026: 60
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: false
+      younger:
+        age:
+          2026: 30
+        monthly_age:
+          2026-10: 30
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+        snap_expected_contribution: 537
+    households:
+      household:
+        members: [older, younger]
+        state_code: MD
+  output:
+    # SNAP now reads the older adult's yearly age, 60, so the household has no
+    # child and the older adult is subject to the time limit (7 USC 2015(o)).
+    # Failing it leaves the younger adult alone, with the $25 federal minimum.
+    age_in_month: [60, 30]
+    has_snap_abawd_household_child: [false, false]
+    is_snap_excluded_member: [true, false]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 25
+
+- name: The same Maryland household with the older adult's monthly age entered gets the same $25.
+  period: 2026-10
+  input:
+    people:
+      older:
+        age:
+          2026: 60
+        monthly_age:
+          2026-10: 60
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: false
+      younger:
+        age:
+          2026: 30
+        monthly_age:
+          2026-10: 30
+        meets_snap_general_work_requirements: true
+        meets_snap_abawd_work_requirements: true
+    spm_units:
+      spm_unit:
+        members: [older, younger]
+        snap_expected_contribution: 537
+    households:
+      household:
+        members: [older, younger]
+        state_code: MD
+  output:
+    is_snap_excluded_member: [true, false]
+    md_snap_elderly_present: false
+    snap_normal_allotment: 25
