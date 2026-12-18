@@ -1,0 +1,1 @@
+Require ordinary CalWORKs applicants to have countable income below the limit and preserve each worker’s deduction when combining wages and self-employment income. Apply recipient rules to qualifying families who reapply later in the month subsidized employment ends or in the next three calendar months.
