@@ -111,8 +111,10 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             #   itemized or standard deduction.
             # ... calculate pre-limitation itemized deductions
             itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
-            capped_property_taxes = tax_unit("capped_property_taxes", period)
-            mn_itm_deds = itm_deds_less_salt + capped_property_taxes
+            # HF1938 changed the phaseout in Minn. Stat. 290.0122, subd. 2.
+            # Repealing it leaves the property tax cap in subd. 3 in place.
+            property_taxes = tax_unit("mn_property_tax_deduction", period)
+            mn_itm_deds = itm_deds_less_salt + property_taxes
             # ... calculate itemized deductions offset
             p = parameters(period).gov.states.mn.tax.income.deductions.itemized
             exempt_deds = add(
