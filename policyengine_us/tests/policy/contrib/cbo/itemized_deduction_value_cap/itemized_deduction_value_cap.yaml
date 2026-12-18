@@ -1,0 +1,365 @@
+# CBO, Options for Reducing the Deficit: 2027 to 2036, Option 40, alternative 3:
+# limit the tax benefit of itemized deductions to 22 percent of their total value.
+#
+# The cases are split across three files so each stays within the per-file
+# reform-combo budget in tests/code_health/test_reform_combo_budget.py:
+#   itemized_deduction_value_cap.yaml: the add-on itself;
+#   itemized_deduction_value_cap_switch.yaml: the switch between itemizing
+#     and the standard deduction;
+#   itemized_deduction_value_cap_amt.yaml: the add-on under the AMT.
+#
+# Every case is a single filer aged 40 in Texas with wages and home mortgage
+# interest, except that Case 10 adds rental income that is qualified business
+# income and Case 11 adds long-term capital gains. salt_deduction is set to 0
+# so the sales tax table adds no deduction. In the other cases, with no
+# qualified business income, capital gains or personal exemption, taxable
+# income is wages less the deduction taken.
+#
+# 2027 single parameter values (top of each bracket, tax at that top):
+#   10% to 12,800 (1,280); 12% to 52,025 (5,987); 22% to 109,125 (18,549);
+#   24% to 208,325 (42,357); 32% to 264,550 (60,349);
+#   35% to 661,375 (199,237.75); 37% above.
+#   Standard deduction 16,600. Section 68 rate 2/37 of the lesser of the
+#   itemized deductions and taxable income before them above 661,375.
+#   AMT exemption 93,000 (phase-out starts at 515,950); 26% up to 252,500 of
+#   AMT income less the exemption, 28% above.
+#
+# Add-on = max(0, (regular tax + AMT) without itemized deductions
+#   - (regular tax + AMT) with them
+#   - 0.22 x itemized deductions before the section 68 reduction),
+#   added after the AMT, so the AMT is not reduced by it.
+#
+# In every case the AMT is 0 with and without itemized deductions, so the
+# benefit is the change in regular tax. Without them, AMT income is the
+# taxable income with no itemized deductions, and the tentative minimum tax
+# is below the regular tax: Case 1 (and 6 and 8) 0.26 x 167,000 = 43,420
+# against 58,893; Case 2 0.26 x 7,000 = 1,820 against 16,541.50; Case 3
+# 0.26 x 107,000 = 27,820 against 40,359; Case 4 (no exemption above
+# 701,950) 0.26 x 252,500 + 0.28 x 547,500 = 218,950 against 250,529;
+# Case 5 0.26 x 137,000 = 35,620 against 49,293; Case 9 AMT income 50,000
+# is below the exemption; Case 10 0.26 x 171,000 = 44,460 against 60,173;
+# Case 11 at most 0.26 x 252,500 + 0.28 x 296,525 = 148,677 (exemption
+# 93,000 - 0.5 x 84,050 = 50,975) against 159,596.50.
+#
+# Every case here itemizes, or not, under either setting of
+# gov.simulation.branch_to_determine_itemization: its itemized deductions are
+# well above or below the 16,600 standard deduction.
+#
+# Float values above 131,072 are stored to the nearest 0.016 dollars, so the
+# cases allow 0.1 dollars. Any margin below 1 still checks the booleans.
+
+- name: Case 1, deductions wholly in the 32 percent bracket pay an add-on of 10 percent of their value.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 260_000
+    home_mortgage_interest: 50_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # 260,000 - 50,000 = 210,000. Section 68 does not apply (260,000 < 661,375).
+    taxable_income: 210_000
+    # Without itemized deductions taxable income is 260,000, so all 50,000 of
+    # deductions fall in the 32% bracket (208,325 to 264,550).
+    # Benefit 0.32 x 50,000 = 16,000; cap 0.22 x 50,000 = 11,000.
+    # 16,000 - 11,000 = 5,000.
+    itemized_deduction_value_cap_tax: 5_000
+    # Itemizing: 47,893 (below). Standard deduction: taxable income 243,400,
+    # tax 42,357 + 0.32 x 35,075 = 53,581. Itemizing stays cheaper.
+    tax_unit_itemizes: true
+    # Tentative minimum tax 0.26 x (210,000 - 93,000) = 30,420 < regular tax.
+    alternative_minimum_tax: 0
+    # Tax on 210,000: 42,357 + 0.32 x 1,675 = 42,893. 42,893 + 5,000 = 47,893.
+    income_tax_before_credits: 47_893
+
+- name: Case 2, deductions wholly in the 22 percent bracket pay no add-on.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 100_000
+    home_mortgage_interest: 30_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # Taxable income 70,000 with deductions and 100,000 without, both in the
+    # 22% bracket (52,025 to 109,125).
+    # Benefit 0.22 x 30,000 = 6,600 equals the cap 0.22 x 30,000 = 6,600.
+    itemized_deduction_value_cap_tax: 0
+    # Itemizing: 9,941.50. Standard deduction: taxable income 83,400,
+    # tax 5,987 + 0.22 x 31,375 = 12,889.50.
+    tax_unit_itemizes: true
+    # Tax on 70,000: 5,987 + 0.22 x 17,975 = 9,941.50. AMT income 70,000 is
+    # below the 93,000 exemption.
+    income_tax_before_credits: 9_941.5
+
+- name: Case 3, deductions wholly in the 24 percent bracket pay an add-on of 2 percent of their value.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 200_000
+    home_mortgage_interest: 40_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # Taxable income 160,000 with deductions and 200,000 without, both in the
+    # 24% bracket (109,125 to 208,325).
+    # Benefit 0.24 x 40,000 = 9,600; cap 0.22 x 40,000 = 8,800.
+    # 9,600 - 8,800 = 800 = 0.02 x 40,000.
+    itemized_deduction_value_cap_tax: 800
+    # Itemizing: 31,559. Standard deduction: taxable income 183,400,
+    # tax 18,549 + 0.24 x 74,275 = 36,375.
+    tax_unit_itemizes: true
+    # Tax on 160,000: 18,549 + 0.24 x 50,875 = 30,759. 30,759 + 800 = 31,559.
+    # Tentative minimum tax 0.26 x (160,000 - 93,000) = 17,420 < regular tax.
+    alternative_minimum_tax: 0
+    income_tax_before_credits: 31_559
+
+- name: Case 4, in the 37 percent bracket section 68 leaves 35 percent and the add-on is 13 percent of the deductions before it.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 800_000
+    home_mortgage_interest: 37_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # Taxable income before itemized deductions 800,000 exceeds 661,375 by
+    # 138,625, more than the 37,000 of deductions.
+    # Section 68: 2/37 x 37,000 = 2,000, leaving 35,000.
+    itemized_taxable_income_deductions_reduction: 2_000
+    # 800,000 - 35,000 = 765,000, above 661,375, so all of it is in the 37% bracket.
+    taxable_income: 765_000
+    # Benefit 0.37 x 35,000 = 12,950 (35% of 37,000).
+    # Cap 0.22 x 37,000 = 8,140, on the total before the section 68 reduction.
+    # 12,950 - 8,140 = 4,810 = 0.13 x 37,000.
+    itemized_deduction_value_cap_tax: 4_810
+    # Itemizing: 242,389. Standard deduction: taxable income 783,400,
+    # tax 199,237.75 + 0.37 x 122,025 = 244,387.
+    tax_unit_itemizes: true
+    # AMT income 765,000 - 2,000 (section 68 does not apply to the AMT) =
+    # 763,000. Exemption 93,000 - 0.5 x (763,000 - 515,950) < 0, so 0.
+    # Tentative minimum tax 0.26 x 252,500 + 0.28 x 510,500 = 208,590 < regular tax.
+    alternative_minimum_tax: 0
+    # Tax on 765,000: 199,237.75 + 0.37 x 103,625 = 237,579.
+    # 237,579 + 4,810 = 242,389.
+    income_tax_before_credits: 242_389
+
+- name: Case 5, deductions straddling the 24 and 32 percent brackets pay an add-on on the blended benefit.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 230_000
+    home_mortgage_interest: 40_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # Taxable income 190,000 with deductions and 230,000 without.
+    # 230,000 - 208,325 = 21,675 of deductions at 32%: 6,936.
+    # 208,325 - 190,000 = 18,325 at 24%: 4,398.
+    # Benefit 6,936 + 4,398 = 11,334; cap 0.22 x 40,000 = 8,800.
+    # 11,334 - 8,800 = 2,534.
+    itemized_deduction_value_cap_tax: 2_534
+    # Itemizing: 40,493. Standard deduction: taxable income 213,400,
+    # tax 42,357 + 0.32 x 5,075 = 43,981.
+    tax_unit_itemizes: true
+    # Tax on 190,000: 18,549 + 0.24 x 80,875 = 37,959. 37,959 + 2,534 = 40,493.
+    # Tentative minimum tax 0.26 x (190,000 - 93,000) = 25,220 < regular tax.
+    alternative_minimum_tax: 0
+    income_tax_before_credits: 40_493
+
+- name: Case 6, a filer who takes the standard deduction pays no add-on.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 260_000
+    home_mortgage_interest: 5_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # 5,000 of mortgage interest is below the 16,600 standard deduction.
+    # Itemizing would cost tax on 255,000 = 42,357 + 0.32 x 46,675 = 57,293
+    # plus an add-on of (0.32 - 0.22) x 5,000 = 500. Standard deduction: 53,581.
+    tax_unit_itemizes: false
+    # A unit that does not itemize pays nothing, though its 5,000 of
+    # deductions in the 32% bracket would give 500 if it did.
+    itemized_deduction_value_cap_tax: 0
+    # Tax on 260,000 - 16,600 = 243,400: 42,357 + 0.32 x 35,075 = 53,581.
+    # AMT income 260,000; 0.26 x (260,000 - 93,000) = 43,420 < regular tax.
+    alternative_minimum_tax: 0
+    income_tax_before_credits: 53_581
+
+- name: Case 7, with the reform off the Case 1 filer pays no add-on and current-law tax.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: false
+    age: 40
+    employment_income: 260_000
+    home_mortgage_interest: 50_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    itemized_deduction_value_cap_tax: 0
+    tax_unit_itemizes: true
+    alternative_minimum_tax: 0
+    # Tax on 210,000: 42,357 + 0.32 x 1,675 = 42,893.
+    income_tax_before_credits: 42_893
+
+- name: Case 8, a 28 percent cap rate shrinks the Case 1 add-on to 4 percent of the deductions.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    gov.contrib.cbo.itemized_deduction_value_cap.rate: 0.28
+    age: 40
+    employment_income: 260_000
+    home_mortgage_interest: 50_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # Benefit 0.32 x 50,000 = 16,000; cap 0.28 x 50,000 = 14,000.
+    # 16,000 - 14,000 = 2,000.
+    itemized_deduction_value_cap_tax: 2_000
+    # Itemizing: 44,893. Standard deduction: 53,581.
+    tax_unit_itemizes: true
+    # 42,893 + 2,000 = 44,893.
+    income_tax_before_credits: 44_893
+
+- name: Case 9, deductions in the 12 percent bracket give a benefit below the cap and no negative add-on.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 50_000
+    home_mortgage_interest: 20_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # Taxable income 30,000 with deductions and 50,000 without, both in the
+    # 12% bracket (12,800 to 52,025).
+    # Benefit 0.12 x 20,000 = 2,400; cap 0.22 x 20,000 = 4,400.
+    # max(0, 2,400 - 4,400) = 0.
+    itemized_deduction_value_cap_tax: 0
+    # Itemizing: 3,344. Standard deduction: taxable income 33,400,
+    # tax 1,280 + 0.12 x 20,600 = 3,752.
+    tax_unit_itemizes: true
+    # Tax on 30,000: 1,280 + 0.12 x 17,200 = 3,344.
+    income_tax_before_credits: 3_344
+
+- name: Case 10, the QBI deduction recomputes without itemized deductions, so its taxable income limit shrinks the benefit.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    # Rental income is qualified business income with no self-employment tax.
+    rental_income: 330_000
+    # The UBIA limit 0.025 x 3,000,000 = 75,000 exceeds 20% of QBI (66,000), so
+    # the W-2 wage and UBIA limit never binds, above or below the 208,300 threshold.
+    unadjusted_basis_qualified_property: 3_000_000
+    home_mortgage_interest: 50_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # The QBI deduction is the lesser of 20% of QBI (0.2 x 330,000 = 66,000)
+    # and 20% of taxable income before it.
+    # With itemized deductions: 0.2 x (330,000 - 50,000) = 56,000 binds.
+    qualified_business_income_deduction: 56_000
+    # 330,000 - 50,000 - 56,000 = 224,000. Section 68 does not apply
+    # (330,000 - 56,000 = 274,000 < 661,375).
+    taxable_income: 224_000
+    # Tax with them: 42,357 + 0.32 x (224,000 - 208,325) = 47,373.
+    # Without itemized deductions the limit is 0.2 x 330,000 = 66,000, so the
+    # QBI deduction rises to 66,000 and taxable income is 264,000, still in
+    # the 32% bracket. Tax: 42,357 + 0.32 x (264,000 - 208,325) = 60,173.
+    # Benefit 60,173 - 47,373 = 12,800 (0.32 x 0.8 x 50,000); cap
+    # 0.22 x 50,000 = 11,000. 12,800 - 11,000 = 1,800.
+    # Holding the QBI deduction at 56,000 would give taxable income 274,000,
+    # tax 60,349 + 0.35 x 9,450 = 63,656.50 and an add-on of 5,283.50.
+    itemized_deduction_value_cap_tax: 1_800
+    # Itemizing: 49,173. Standard deduction: QBI deduction
+    # min(66,000, 0.2 x 313,400 = 62,680) = 62,680, taxable income 250,720,
+    # tax 42,357 + 0.32 x 42,395 = 55,923.40.
+    tax_unit_itemizes: true
+    # Tentative minimum tax 0.26 x (224,000 - 93,000) = 34,060 < regular tax.
+    alternative_minimum_tax: 0
+    # 47,373 + 1,800 = 49,173.
+    income_tax_before_credits: 49_173
+
+- name: Case 11, capital gains restack without itemized deductions, so part of the benefit is gains moving into the 20 percent rate.
+  period: 2027
+  absolute_error_margin: 0.1
+  reforms: policyengine_us.reforms.cbo.itemized_deduction_value_cap.itemized_deduction_value_cap.itemized_deduction_value_cap
+  input:
+    gov.contrib.cbo.itemized_deduction_value_cap.in_effect: true
+    age: 40
+    employment_income: 500_000
+    long_term_capital_gains: 100_000
+    home_mortgage_interest: 60_000
+    salt_deduction: 0
+    filing_status: SINGLE
+    state_code: TX
+  output:
+    # 2027 single capital gains rates: 0% to 51,050, 15% to 563,200, 20% above.
+    # With itemized deductions: taxable income 600,000 - 60,000 = 540,000.
+    # Section 68 does not apply (600,000 < 661,375).
+    taxable_income: 540_000
+    # Ordinary income 440,000: 60,349 + 0.35 x (440,000 - 264,550) = 121,756.50.
+    # Gains stack from 440,000 to 540,000, below 563,200: 0.15 x 100,000 = 15,000.
+    # Tax with: 121,756.50 + 15,000 = 136,756.50.
+    # Without them: taxable income 600,000 and ordinary income 500,000,
+    # 60,349 + 0.35 x (500,000 - 264,550) = 142,756.50. Gains stack from
+    # 500,000 to 600,000: 0.15 x (563,200 - 500,000) = 0.15 x 63,200 = 9,480
+    # and 0.20 x (600,000 - 563,200) = 0.20 x 36,800 = 7,360, so 16,840.
+    # Tax without: 142,756.50 + 16,840 = 159,596.50.
+    # Benefit 159,596.50 - 136,756.50 = 22,840 (0.35 x 60,000 = 21,000 plus
+    # 0.05 x 36,800 = 1,840). Cap 0.22 x 60,000 = 13,200.
+    # 22,840 - 13,200 = 9,640.
+    itemized_deduction_value_cap_tax: 9_640
+    # 60,000 of itemized deductions is well above the 16,600 standard
+    # deduction, so this holds with or without the tax comparison. Under it,
+    # itemizing costs 146,396.50 (below). The standard deduction gives
+    # taxable income 583,400: 60,349 + 0.35 x 218,850 = 136,946.50 on 483,400
+    # of ordinary income, plus 0.15 x 79,800 + 0.20 x 20,200 = 16,010 on the
+    # gains, so 152,956.50.
+    tax_unit_itemizes: true
+    # AMT income 540,000. Exemption 93,000 - 0.5 x (540,000 - 515,950) =
+    # 80,975. Even without the capital gains rates, tentative minimum tax is
+    # at most 0.26 x 252,500 + 0.28 x (459,025 - 252,500) = 123,477, which is
+    # below regular tax.
+    alternative_minimum_tax: 0
+    # 136,756.50 + 9,640 = 146,396.50.
+    income_tax_before_credits: 146_396.5

@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.usda.wic.wic_income_limit import (
+    wic_economic_unit_size,
+)
 
 
 class wic_fpg(Variable):
@@ -25,4 +29,12 @@ class wic_fpg(Variable):
         annual_pregnant_addition = additional * current_pregnancies
         # The additional amount is based on a yearly parameter, so we need to manually divide it by 12.
         monthly_pregnant_addition = annual_pregnant_addition / MONTHS_IN_YEAR
-        return normal_fpg + monthly_pregnant_addition
+        result = normal_fpg + monthly_pregnant_addition
+        has_foster_child = spm_unit.any(spm_unit.members("ga_wic_foster_child", period))
+        if np.any(has_foster_child):
+            size = wic_economic_unit_size(spm_unit, period)
+            economic_unit_fpg = (
+                fpg(size, state_group, period, parameters) / MONTHS_IN_YEAR
+            )
+            return where(has_foster_child, economic_unit_fpg, result)
+        return result
