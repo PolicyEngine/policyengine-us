@@ -1,0 +1,57 @@
+from policyengine_us.model_api import *
+
+# Each state program whose rules bar providers from collecting charges above
+# its rate, and the variable holding those charges.
+WRITE_OFFS = {"co_child_care_subsidies": "co_ccap_charges_above_rate"}
+
+
+def subsidy_in_effect(population, name, period, parameters):
+    """Whether a subsidy variable still pays: neither a reform's
+    neutralize_variable nor its gov.abolitions switch has turned it off.
+
+    A provider absorbs charges under a subsidy program's rules only while the
+    program pays, so a reform that repeals the subsidy removes the charges the
+    provider would have absorbed along with it. Repeal can come through either
+    route, and both leave the subsidy variable at zero.
+
+    Core reads a variable's switch at the start of the period it calculates,
+    so an annual subsidy follows January's switch all year, and this does the
+    same. A reform that clears a switch leaves the subsidy paying, as in Core.
+    """
+    variable = population.simulation.tax_benefit_system.get_variable(name)
+    if variable is None or variable.is_neutralized:
+        return False
+    if variable.definition_period == YEAR:
+        period = period.this_year
+    return not getattr(parameters(period).gov.abolitions, name, False)
+
+
+class child_care_charges_providers_absorb(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = YEAR
+    label = "Child care charges providers absorb under subsidy rules"
+    documentation = (
+        "Charges above a child care subsidy program's rate that the program's "
+        "rules bar the provider from collecting from the family. They count "
+        "for the programs child_care_subsidies counts, those in "
+        "gov.hhs.ccdf.child_care_subsidy_programs. A reform that repeals "
+        "child_care_subsidies, or a state program's own subsidy, removes "
+        "these charges with it."
+    )
+    unit = USD
+
+    def formula(spm_unit, period, parameters):
+        if not subsidy_in_effect(spm_unit, "child_care_subsidies", period, parameters):
+            return spm_unit.filled_array(0)
+        # child_care_subsidies credits only the listed programs, so a program
+        # left off the list leaves both its payment and its write-off out.
+        programs = parameters(period).gov.hhs.ccdf.child_care_subsidy_programs
+        listed = [
+            write_off
+            for program, write_off in WRITE_OFFS.items()
+            if program in programs
+        ]
+        if not listed:
+            return spm_unit.filled_array(0)
+        return add(spm_unit, period, listed)

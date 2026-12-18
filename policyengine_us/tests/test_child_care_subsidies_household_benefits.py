@@ -12,11 +12,15 @@ the one list of state programs.
    child care and after-school care. A payment above the bill goes to the
    provider, not the family.
 4. With a child care bill and no after-school care, the subsidy counted in
-   household benefits and the family's remaining expense add up to the bill. The
-   test sets the drawn program's amount as an input, so it checks the two
-   family-level formulas for any amount and runs no program's own formula. Those
-   formulas don't read the state, so the identity holds in every state; the four
-   pinned examples all draw the same program.
+   household benefits, the charges a program bars the provider from collecting
+   and the family's remaining expense add up to the bill, unless the subsidy and
+   those charges together exceed it, and then the family owes nothing. The test
+   sets the drawn program's amount as an input, so it checks the family-level
+   formulas for any amount. Only Colorado bars charges, those above its county
+   rate, and it sets them by its own formula whatever amount the input gives;
+   elsewhere they are zero, and the subsidy and the expense add up to the bill.
+   The four pinned examples all draw the same program, and a separate test pins
+   Colorado at a bill above its rate.
 5. For one child at a licensed center in 2026, under Vermont's $439 state rate,
    the family balance follows the department's sample invoices: the state pays
    the state rate less the family share, and the family owes tuition less that
@@ -189,7 +193,11 @@ def expense_and_counted_subsidy(state, year, program, amount, bill):
     simulation = Simulation(situation=situation)
     return [
         float(simulation.calculate(name, year)[0])
-        for name in ("childcare_expenses", "household_child_care_subsidies")
+        for name in (
+            "childcare_expenses",
+            "household_child_care_subsidies",
+            "child_care_charges_providers_absorb",
+        )
     ]
 
 
@@ -211,9 +219,30 @@ def test_counted_subsidy_and_family_expense_add_up_to_the_bill(
     programs = programs_in(year)
     program = programs[index % len(programs)]
     state = program[:2].upper()
-    expense, counted = expense_and_counted_subsidy(state, year, program, amount, bill)
+    expense, counted, absorbed = expense_and_counted_subsidy(
+        state, year, program, amount, bill
+    )
     assert expense >= 0
-    assert expense + counted == pytest.approx(bill, abs=TOLERANCE)
+    assert absorbed >= 0
+    if state != "CO":
+        assert absorbed == 0
+    assert expense == pytest.approx(max(bill - counted - absorbed, 0), abs=TOLERANCE)
+
+
+@pytest.mark.parametrize("amount", [0, 1_000])
+def test_colorado_bill_above_the_county_rate(amount):
+    # A household with no county reads Adams County's rate, which pays $44.24 a
+    # day for a 3-year-old's full-time center care in 2026: $11,502.40 for 260
+    # weekdays. The provider absorbs the rest of a $14,000 bill (8 CCR 1403-1
+    # 3.128(T)), so the subsidy, those charges and the family's expense add up
+    # to the bill. A payment of zero, as when the parent fee covers the rate,
+    # leaves the family the rate.
+    expense, counted, absorbed = expense_and_counted_subsidy(
+        "CO", 2026, "co_child_care_subsidies", amount, 14_000
+    )
+    assert absorbed == pytest.approx(2_497.60, abs=TOLERANCE)
+    assert counted == pytest.approx(amount, abs=TOLERANCE)
+    assert expense == pytest.approx(11_502.40 - amount, abs=TOLERANCE)
 
 
 # Full-time preschool at a licensed center, the case in the department's memo of

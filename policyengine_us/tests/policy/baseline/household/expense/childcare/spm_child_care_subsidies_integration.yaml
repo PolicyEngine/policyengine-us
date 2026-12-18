@@ -245,7 +245,7 @@
 - name: Colorado, a subsidy the SPM counted as a resource before
   period: 2026
   absolute_error_margin: 0.01
-  input:
+  input: &colorado_full_time
     people:
       parent:
         age: 30
@@ -274,9 +274,55 @@
         members: [parent, child]
         state_code: CO
   output:
-    child_care_subsidies: 12_482
-    # 14,000 - 12,482.
+    # Adams County, the first county listed, pays $44.24 a day for this
+    # 3-year-old's full-time care, or $11,502.40 for 260 weekdays. The
+    # subsidy covers that less the $1,518 parent fee, and the provider
+    # absorbs the other $2,497.60 of the $14,000 (8 CCR 1403-1 3.128(T)).
+    child_care_subsidies: 9_984.40
+    child_care_charges_providers_absorb: 2_497.60
+    # 14,000 - 9,984.40 - 2,497.60.
     spm_unit_capped_work_childcare_expenses: 1_518
+
+- name: Colorado repeal leaves no fiscal agreement, so the family pays the full bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *colorado_full_time
+    gov.abolitions.co_child_care_subsidies: true
+  output:
+    # 8 CCR 1403-1 3.128(T) bars charges above the rate only under a CCCAP
+    # fiscal agreement, so repeal ends the write-off with the payment.
+    child_care_subsidies: 0
+    child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
+    spm_unit_capped_work_childcare_expenses: 14_000
+    # 14,000 / 12.
+    snap_dependent_care_deduction:
+      2026-01: 1_166.67
+
+- name: Repealing the child care subsidy aggregate also ends Colorado's write-off
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *colorado_full_time
+    gov.abolitions.child_care_subsidies: true
+  output:
+    child_care_subsidies: 0
+    child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
+    spm_unit_capped_work_childcare_expenses: 14_000
+
+- name: Repealing Colorado's program payment also ends its write-off
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *colorado_full_time
+    gov.abolitions.co_ccap_subsidy: true
+  output:
+    child_care_subsidies: 0
+    child_care_charges_providers_absorb: 0
+    childcare_expenses: 14_000
+    spm_unit_capped_work_childcare_expenses: 14_000
 
 - name: District of Columbia, a program the 2024 list left out
   period: 2024
