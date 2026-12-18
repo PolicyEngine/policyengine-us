@@ -1,0 +1,14 @@
+description: Colorado Region I (Adams, Arapahoe, Boulder, Broomfield, Denver, and Jefferson counties) monthly average private-pay nursing facility cost ceiling for Medicaid Income Trusts (Qualified Income Trusts).
+values:
+  2025-01-01: 11_556.20
+  2026-01-01: 11_522.44
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Colorado Medicaid LTSS Region I Income Trust gross income ceiling
+  reference:
+    - title: C.R.S. § 15-14-412.7 - Income trusts
+      href: https://olls.info/crs/crs2026-title-15.htm
+    - title: Colorado HCPF Operational Memo OM 25-073, 2026 Social Security Cost of Living Adjustments (page 3)
+      href: https://hcpf.colorado.gov/sites/hcpf/files/HCPF%20OM%2025-073%202026%20Social%20Security%20Cost%20of%20Living%20Adjustments.pdf#page=3

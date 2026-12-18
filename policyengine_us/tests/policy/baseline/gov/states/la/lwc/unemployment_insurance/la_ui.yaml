@@ -1,0 +1,57 @@
+- name: Waiting week
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        weeks_unemployed: 1
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # max(1 - 1 waiting week, 0) * $35 = $0.
+        la_ui: 0
+
+- name: Two claimed weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        weeks_unemployed: 2
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # (2 - 1 waiting week) * $35 = $35.
+        la_ui: 35
+
+- name: Partial claimant beyond twelve weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 35
+        la_ui_high_quarter_wages: 800
+        la_ui_base_period_wages: 1200
+        la_ui_gross_weekly_earnings: 20
+        weeks_unemployed: 20
+    households:
+      household:
+        members: [claimant]
+        state_code: LA
+  output:
+    people:
+      claimant:
+        # weekly payable $32 * 19 payable weeks = $608, capped at 12 * $35 = $420; weeks are not separately capped.
+        la_ui: 420

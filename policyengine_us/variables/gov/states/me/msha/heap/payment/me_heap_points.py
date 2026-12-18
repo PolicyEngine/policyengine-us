@@ -30,12 +30,18 @@ class me_heap_points(Variable):
         listed_county = where(in_table, county, next(iter(p.county)))
         county_points = where(in_table, p.county[listed_county], 0)
         # WOOD is the cordwood row. SOLAR stands for a grid-tied home with
-        # electric heat. OTHER (pellets, corn, bio-fuel, biobricks) takes the
-        # lowest of those fuels' rows; NONE and UNSPECIFIED have no row.
+        # electric heat. A WOOD or OTHER household that heats with wood
+        # pellets takes the Wood Pellet row. Other OTHER fuels (corn,
+        # bio-fuel, biobricks) take the lowest of those fuels' rows; NONE and
+        # UNSPECIFIED have no row.
         fuel = spm_unit("heating_type", period)
         fuels = fuel.possible_values
+        pellets = spm_unit("me_heap_heats_with_wood_pellets", period) & (
+            (fuel == fuels.WOOD) | (fuel == fuels.OTHER)
+        )
         fuel_points = select(
             [
+                pellets,
                 (fuel == fuels.ELECTRICITY) | (fuel == fuels.SOLAR),
                 fuel == fuels.PROPANE,
                 fuel == fuels.KEROSENE,
@@ -46,6 +52,7 @@ class me_heap_points(Variable):
                 fuel == fuels.OTHER,
             ],
             [
+                p.fuel.wood_pellet,
                 p.fuel.electricity,
                 p.fuel.lp_gas,
                 p.fuel.kerosene,
