@@ -9833,7 +9833,9 @@ candidates:
   note: 'PE-US follows the plan''s multiplier: Garrett County, the one regional county, pays 1.1 times the statewide
     amount, rounded half up, so oil Level 4 is 1.1 times $980, or $1,078, and the documentation records the FY27
     table''s $1,210 in that one cell (md_meap.py, payment/garrett_multiplier.yaml, payment/amount/oil.yaml, payment/regional_counties.yaml).
-    Verify its FY27 applicability and clarify the printed cell.'
+    The same cell of the FY27 Prince George''s County table prints $1,172. Both county cells fit a statewide $1,100
+    ($1,100 x 1.1 and $1,100 + $72), not the published $980; see us-md:meap-prince-georges-oil-level-four. Verify its
+    FY27 applicability and clarify the printed cell.'
 - id: us-md:meap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -9994,6 +9996,46 @@ candidates:
   state: unreviewed
   note: 'PE-US follows the manual: children under 18 count in household size whatever their immigration status,
     while ineligible adults do not (md_meap_household_size.py). Determine the governing source.'
+- id: us-md:meap-prince-georges-oil-level-four
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: program
+    note: program year as the program defines it
+  question: Is Prince George's County's oil Level 4 payment the statewide $980 plus the county's $72 supplement, $1,052,
+    or the $1,172 the FY27 county table prints?
+  sources:
+  - kind: form
+    citation: FY27 MEAP Benefit Matrices, Prince George's County Supplement table
+    url: https://dhs.maryland.gov/documents/OHEP/FY27-MEAP-Benefit-Matrices.pdf#page=2
+  - kind: form
+    citation: FY27 MEAP Benefit Matrices, statewide table
+    url: https://dhs.maryland.gov/documents/OHEP/FY27-MEAP-Benefit-Matrices.pdf#page=1
+  - kind: regulation
+    citation: COMAR 07.03.21.07B(2)
+    url: https://regs.maryland.gov/us/md/exec/comar/07.03.21.07
+  readings:
+    statute: The regulation lets the Administration "authorize a supplemental benefit increase" and sets no amount. The
+      county table exceeds the statewide table by $72 in the other 29 cells at Levels 1 to 6, so oil Level 4 is $980 +
+      $72 = $1,052.
+    other: Pay the $1,172 the county table prints, $192 above the statewide cell.
+  example: An oil-heated household at 101% to 150% of the poverty guideline receives $1,052 under the $72 supplement and
+    $1,172 under the printed cell, $20 more than the $1,152 a Level 3 household with less income receives.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/md/dhs/meap/md_meap.py
+    - policyengine_us/parameters/gov/states/md/dhs/meap/payment/prince_georges_supplement.yaml
+    - policyengine_us/parameters/gov/states/md/dhs/meap/payment/amount/oil.yaml
+    - policyengine_us/tests/policy/baseline/gov/states/md/dhs/meap/md_meap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12640
+  state: ruled
+  note: 'Ruled 2026-12-17: pay $1,052 and treat the printed $1,172 as a misprint. The $72 is read from the table; no source
+    states it. Garrett County''s table has the same kind of cell (us-md:meap-garrett-oil-level-four), and both printed
+    cells fit a statewide $1,100. The published $980 is 80% of the Level 1 amount, as in the gas, propane and wood/coal
+    rows.'
 - id: us-md:meap-strike-pay
   program: liheap
   years:
