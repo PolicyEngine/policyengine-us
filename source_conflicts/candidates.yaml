@@ -9139,21 +9139,26 @@ candidates:
     citation: "LAC 67:III.1987.A.10 and 1987.E.4-5, as amended September 2020 (Louisiana Register, Vol. 46, No. 9)
       #page 27-28"
     url: https://www.doa.la.gov/media/dzyfxgqd/2009.pdf#page=27
+  - kind: regulation
+    citation: LAC 67:III.1987.E.3-5, as amended October 2019 (Louisiana Register, Vol. 45, No. 10)
+    url: https://www.doa.la.gov/media/4voaz0l1/1910.pdf#page=25
   - kind: rulemaking
     citation: Louisiana DCFS letter to the Senate and House Committees on Health and Welfare on the SNAP Gross Income
       Limits rule, May 10, 2022 (archived copy)
     url: https://web.archive.org/web/20250306084857/https://www.dcfs.la.gov/assets/docs/searchable/Rulemaking/2022/SNAP_Gross_Income_Limits/Summary-Report.pdf#page=1
   - kind: manual
-    citation: Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (effective October 1, 2026)
-    url: https://public.powerdms.com/LADCFS/documents/399187#page=3
+    citation: "Louisiana DCFS Policy Manual, B-640-SNAP, Income Limits (effective October 1, 2026) #page 2-3"
+    url: https://public.powerdms.com/LADCFS/documents/399187#page=2
   - kind: manual
     citation: "Louisiana DCFS Policy Manual, E-280-SNAP, Categorically Eligible Households, E-285-SNAP-PO and
       E-281-SNAP-PR (effective November 15, 2026) #page 3-4"
     url: https://public.powerdms.com/LADCFS/documents/398402#page=3
   readings:
-    net-test: '1987.E.5 (1987.E.4 before July 2022): "Broad-based categorically eligible households must meet all
-      Supplemental Nutritional Assistance Program eligibility factors except as outlined above", and only resources and
-      the gross limit are outlined. B-640-SNAP: "Three-person and above traditional categorically eligible households and BBCE households
+    net-test: '1987.E.5 (1987.E.4 in the October 2019 and September 2020 texts): "Broad-based categorically eligible
+      households must meet all Supplemental Nutritional Assistance Program eligibility factors except as outlined
+      above". In the October 2019 and September 2020 texts the paragraph above it outlines only "the resource
+      eligibility factor" (1987.E.3); the 200% gross condition is in 1987.E.4 as revised effective July 1, 2022.
+      B-640-SNAP: "Three-person and above traditional categorically eligible households and BBCE households
       over the net income limit are not eligible to receive benefits." E-281-SNAP-PR, the procedure for a BBCE
       household whose reported gross income exceeds 130% but is below 200% of the poverty guideline, tells staff to
       "determine if the household’s gross monthly income exceeds the net income limit" and then: "If the income
@@ -14204,11 +14209,12 @@ candidates:
       income standards) #page 7,63,133"
     url: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=7
   - kind: regulation
-    citation: Nebraska 475 NAC 2-004.10, Expanded Resource Program eligible households (07-28-2026)
-    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%202%20%2807-28-2026%29.pdf#page=23
+    citation: "Nebraska 475 NAC 2-004.08 and 2-004.10, categorically eligible households and Expanded Resource Program
+      eligible households (07-28-2026) #page 21,23"
+    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%202%20%2807-28-2026%29.pdf#page=21
   - kind: regulation
-    citation: Nebraska 475 NAC 3-003.02, Income Eligibility Standards (07-28-2026)
-    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=57
+    citation: "Nebraska 475 NAC 3-003.02, Income Eligibility Standards (07-28-2026) #page 56-57"
+    url: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=56
   - kind: statute
     citation: Neb. Rev. Stat. 68-1017.02(3)(b)(ii)
     url: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1017.02
@@ -15548,8 +15554,9 @@ candidates:
     citation: "8.139.420.8 NMAC, Categorical Eligibility, archived March 2025 #page 1-2"
     url: https://web.archive.org/web/20250324214649/https://www.srca.nm.gov/parts/title08/08.139.0420.pdf#page=1
   - kind: agency-practice
-    citation: New Mexico HSD, ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), case 747
-    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-26-FFY-2022-SNAP-Performance-Report.pdf#page=23
+    citation: "New Mexico HSD, ISD-GI 22-26, FFY 2022 SNAP Performance Report (December 8, 2022), cases 10927 and 747 #page
+      10,23"
+    url: https://www.hca.nm.gov/sites/default/files/wp/ISD-GI-22-26-FFY-2022-SNAP-Performance-Report.pdf#page=10
   - kind: agency-practice
     citation: New Mexico HSD, ISD-GI 23-04, FFY 2022 SNAP Performance Report, Final (September 2022 reviews), cases
       899 and 900
@@ -15581,8 +15588,9 @@ candidates:
       $1041; determined ineligible."'
     minimum: '520.8(C) ends: "All categorically eligible one/ and two/person households are entitled to the minimum food
       stamp benefit amount, except in an initial month if the prorated benefit is less than ten dollars." ISD-GI 22-26,
-      case 747: "even though HH income exceeded the BBCE net limits, HH is entitled to minimum allotment as a 2 person
-      HH". ISD-GI 23-04, case 899, an application that the notice "denied HH on net income": "QC determined HH qualified
+      case 10927, a one-person household ("the $1771 FPG limit for 1 HHM"): "QC determined the HH qualified under BBCE;
+      even though HH income exceeded the gross & net limits, HH is entitled to the minimum allotment." Case 747: "even
+      though HH income exceeded the BBCE net limits, HH is entitled to minimum allotment as a 2 person HH". ISD-GI 23-04, case 899, an application that the notice "denied HH on net income": "QC determined HH qualified
       under BBCE at time of certification and is therefore subject to minimum allotment of $20 as a 2 person HH."
       ISD-GI 23-13, case 174 (FFY 2023): "QC determined negative action closure due to Household Net Income exceeds the
       limit invalid. QC determined HH qualified under BBCE at time of certification and is therefore subject to minimum
