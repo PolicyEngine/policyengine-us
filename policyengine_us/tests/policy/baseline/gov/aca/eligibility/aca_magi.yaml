@@ -84,7 +84,9 @@
     # 26 CFR 1.36B-1(e)(1): household income counts other individuals only
     # if they are in the family; this return's child is not (IRC 152(b)(1)).
     adjusted_gross_income: 20_000
-    medicaid_magi: 40_000
+    # The child need not file: exempt interest isn't gross income (IRC 103),
+    # so 42 CFR 435.603(d)(2) leaves it out. MAGI = $10,000 + $10,000.
+    medicaid_magi: 20_000
     aca_magi: 20_000
 
 - name: 2025 joint return with a claimable spouse leaves the child's tax-exempt interest out of household income (the claimable spouse is the spouse)
@@ -127,7 +129,9 @@
         state_code: TX
   output:
     adjusted_gross_income: 20_000
-    medicaid_magi: 40_000
+    # The child need not file: exempt interest isn't gross income (IRC 103),
+    # so 42 CFR 435.603(d)(2) leaves it out. MAGI = $10,000 + $10,000.
+    medicaid_magi: 20_000
     aca_magi: 20_000
 
 - name: 2025 joint return with neither spouse claimable keeps household income as medicaid_magi
@@ -168,9 +172,11 @@
         members: [person_a, person_b, child]
         state_code: TX
   output:
-    aca_magi: 40_000
+    # The child is in the family but need not file: exempt interest isn't gross
+    # income (IRC 103), so 26 CFR 1.36B-1(e)(1) counts $10,000 + $10,000.
+    aca_magi: 20_000
 
-- name: 2025 refund-only exception keeps the child in the family and their income in household income (the claimable spouse is the head)
+- name: 2025 refund-only exception keeps the child in the family, but a child who need not file adds no income (the claimable spouse is the head)
   period: 2025
   input:
     people:
@@ -210,9 +216,11 @@
         members: [person_a, person_b, child]
         state_code: TX
   output:
-    aca_magi: 40_000
+    # 26 CFR 1.36B-1(e)(1) counts a family member's income only if they must
+    # file. Only $10,000 + $10,000 counts here.
+    aca_magi: 20_000
 
-- name: 2025 refund-only exception keeps the child in the family and their income in household income (the claimable spouse is the spouse)
+- name: 2025 refund-only exception keeps the child in the family, but a child who need not file adds no income (the claimable spouse is the spouse)
   period: 2025
   input:
     people:
@@ -252,9 +260,11 @@
         members: [person_b, person_a, child]
         state_code: TX
   output:
-    aca_magi: 40_000
+    # 26 CFR 1.36B-1(e)(1) counts a family member's income only if they must
+    # file. Only $10,000 + $10,000 counts here.
+    aca_magi: 20_000
 
-- name: 2025 an excluded dependent's negative Social Security is removed before the zero floor (the claimable spouse is the head)
+- name: A nonfiling child's Social Security repayment contributes zero when the head is claimable
   period: 2025
   input:
     people:
@@ -293,11 +303,11 @@
         members: [person_a, person_b, child]
         state_code: TX
   output:
-    # max(0, 20,000 - 30,000 - (-30,000)) = 20,000.
-    medicaid_magi: 0
+    # The child need not file. Both totals are $20,000 + $0 = $20,000.
+    medicaid_magi: 20_000
     aca_magi: 20_000
 
-- name: 2025 an excluded dependent's negative Social Security is removed before the zero floor (the claimable spouse is the spouse)
+- name: A nonfiling child's Social Security repayment contributes zero when the spouse is claimable
   period: 2025
   input:
     people:
@@ -412,3 +422,286 @@
     # the excluded child's additions leave ACA household income.
     medicaid_magi: 29_000
     aca_magi: 25_000
+
+- name: A child's untaxed survivor benefits stay out of premium tax credit income
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40_000}
+      child: {age: 12, social_security_survivors: 12_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: TX}
+  output:
+    # Half of $12,000 is below $25,000. Gross income is $0, so no filing.
+    # Form 8962 line 5 drops the fractional percent of $40,000 / $20,440.
+    aca_magi: 40_000
+    aca_magi_fraction: 1.95
+
+- name: Only the return with a required filer outside the ACA tax family drops the teen's income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 31
+        employment_income: 10_000
+        claimable_as_dependent_on_another_return: true
+      spouse: {age: 30, employment_income: 10_000}
+      excluded: {age: 17, employment_income: 16_000, social_security_survivors: 36_000}
+      parent: {age: 40, employment_income: 40_000}
+      included: {age: 17, employment_income: 16_000}
+    tax_units:
+      couple: {members: [head, spouse, excluded]}
+      single_parent: {members: [parent, included]}
+    households:
+      first: {members: [head, spouse, excluded], state_code: TX}
+      second: {members: [parent, included], state_code: TX}
+  output:
+    # Both teens earn more than $15,750. The first has $4,500 taxable
+    # benefits = ($16,000 + $36,000 / 2 - $25,000) / 2. Medicaid counts
+    # $20,000 + $16,000 + $4,500 + $31,500. ACA keeps just the couple's
+    # $10,000 + $10,000. The second return counts $40,000 + $16,000 in both.
+    is_aca_tax_family_member: [false, true, false, true, true]
+    medicaid_magi: [72_000, 56_000]
+    aca_magi: [20_000, 56_000]
+    # $20,000 / $15,060 and $56,000 / $20,440, truncated to whole percents.
+    aca_magi_fraction: [1.32, 2.73]
+
+- name: A child's exempt interest alone adds nothing with either spouse claimable or neither
+  period: 2025
+  input:
+    people:
+      head_a: {age: 31, employment_income: 10_000, claimable_as_dependent_on_another_return: true}
+      spouse_a: {age: 30, employment_income: 10_000}
+      child_a: {age: 10, tax_exempt_interest_income: 20_000}
+      head_b: {age: 31, employment_income: 10_000}
+      spouse_b: {age: 30, employment_income: 10_000, claimable_as_dependent_on_another_return: true}
+      child_b: {age: 10, tax_exempt_interest_income: 20_000}
+      head_c: {age: 31, employment_income: 10_000}
+      spouse_c: {age: 30, employment_income: 10_000}
+      child_c: {age: 10, tax_exempt_interest_income: 20_000}
+    tax_units:
+      a: {members: [head_a, spouse_a, child_a]}
+      b: {members: [head_b, spouse_b, child_b]}
+      c: {members: [head_c, spouse_c, child_c]}
+    households:
+      a: {members: [head_a, spouse_a, child_a], state_code: TX}
+      b: {members: [head_b, spouse_b, child_b], state_code: TX}
+      c: {members: [head_c, spouse_c, child_c], state_code: TX}
+  output:
+    # $0 taxable interest is below $1,350. Only $10,000 + $10,000 counts.
+    medicaid_magi: [20_000, 20_000, 20_000]
+    aca_magi: [20_000, 20_000, 20_000]
+
+- name: The refund-only exception keeps a child who must file in either spouse's ACA family
+  period: 2025
+  input:
+    people:
+      head_a:
+        age: 31
+        employment_income: 10_000
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      spouse_a: {age: 30, employment_income: 10_000}
+      child_a: {age: 10, tax_exempt_interest_income: 20_000, taxable_interest_income: 2_000}
+      head_b: {age: 31, employment_income: 10_000}
+      spouse_b:
+        age: 30
+        employment_income: 10_000
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child_b: {age: 10, tax_exempt_interest_income: 20_000, taxable_interest_income: 2_000}
+    tax_units:
+      a: {members: [head_a, spouse_a, child_a]}
+      b: {members: [head_b, spouse_b, child_b]}
+    households:
+      a: {members: [head_a, spouse_a, child_a], state_code: TX}
+      b: {members: [head_b, spouse_b, child_b], state_code: TX}
+  output:
+    # $2,000 taxable interest exceeds $1,350. Both families count
+    # $10,000 + $10,000 + $2,000 taxable + $20,000 exempt interest.
+    is_aca_tax_family_member: [false, true, true, true, false, true]
+    aca_magi: [42_000, 42_000]
+
+- name: ACA excludes the child's business loss before flooring income with either spouse claimable
+  period: 2025
+  input:
+    people:
+      head_a: {age: 31, employment_income: 10_000, claimable_as_dependent_on_another_return: true}
+      spouse_a: {age: 30, employment_income: 10_000}
+      child_a: {age: 17, self_employment_income: -32_000, taxable_interest_income: 2_000}
+      head_b: {age: 31, employment_income: 10_000}
+      spouse_b: {age: 30, employment_income: 10_000, claimable_as_dependent_on_another_return: true}
+      child_b: {age: 17, self_employment_income: -32_000, taxable_interest_income: 2_000}
+    tax_units:
+      a: {members: [head_a, spouse_a, child_a]}
+      b: {members: [head_b, spouse_b, child_b]}
+    households:
+      a: {members: [head_a, spouse_a, child_a], state_code: TX}
+      b: {members: [head_b, spouse_b, child_b], state_code: TX}
+  output:
+    # $2,000 > $1,350 requires filing. Medicaid takes max(0, $20,000 +
+    # $2,000 - $32,000). ACA counts the spouses' $10,000 + $10,000.
+    medicaid_magi: [0, 0]
+    aca_magi: [20_000, 20_000]
+
+- name: ACA preserves supplied Medicaid MAGI on the return with no excluded dependent
+  period: 2025
+  input:
+    people:
+      head: {age: 31, employment_income: 10_000, claimable_as_dependent_on_another_return: true}
+      spouse: {age: 30, employment_income: 10_000}
+      teen: {age: 17, employment_income: 16_000}
+      single: {age: 40}
+    tax_units:
+      joint: {members: [head, spouse, teen], medicaid_magi: 36_000}
+      other: {members: [single], medicaid_magi: 30_000}
+    households:
+      first: {members: [head, spouse, teen], state_code: TX}
+      second: {members: [single], state_code: TX}
+  output:
+    # The teen's $16,000 exceeds $15,750 but falls outside the tax family.
+    # Rebuild $10,000 + $10,000 on the joint return and keep the other $30,000.
+    aca_magi: [20_000, 30_000]
+
+- name: Social Security supplied on the return still counts for a single filer
+  period: 2025
+  input:
+    age: 60
+    state_code: TX
+    employment_income: 10_000
+    tax_unit_social_security: 12_000
+  output:
+    # $10,000 + $12,000 / 2 < $25,000, so add all $12,000 to $10,000.
+    # $22,000 / $15,060 truncates to 146%, above the 100% floor.
+    aca_magi: 22_000
+    medicaid_magi: 22_000
+    medicaid_household_income: 22_000
+    aca_magi_fraction: 1.46
+    aca_ptc_income_eligible: true
+
+# Form 8962 instructions, Table 2 (applicable figures for both Nevada cases).
+# https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=11
+- name: Nevada parent and teen at the 2025 wage filing threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_000}
+      teen: {age: 17, employment_income: 15_750}
+    tax_units:
+      unit: {members: [parent, teen]}
+    households:
+      household:
+        members: [parent, teen]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # $15,750 equals the threshold. Only $50,000 counts, or 244% of $20,440.
+    # Clark County benchmark = 12 x $228 x (1.6706 + 1.1569) = $7,736.04.
+    # Rate = 2% + 44/50 x 2% = 3.76%. Credit = $7,736.04 - $50,000 x 3.76%.
+    aca_magi: 50_000
+    aca_magi_fraction: 2.44
+    aca_ptc: 5_856.04
+
+- name: Nevada parent and teen above the wage filing threshold receive a smaller credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_000}
+      teen: {age: 17, employment_income: 16_500}
+    tax_units:
+      unit: {members: [parent, teen]}
+    households:
+      household:
+        members: [parent, teen]
+        state_code: NV
+        county: CLARK_COUNTY_NV
+  output:
+    # $16,500 > $15,750. $50,000 + $16,500 = $66,500, or 325% of $20,440.
+    # Rate = 6% + 25/100 x 2.5% = 6.625%, rounded to 6.63%.
+    # Credit = 12 x $228 x (1.6706 + 1.1569) - $66,500 x 6.63%.
+    aca_magi: 66_500
+    aca_magi_fraction: 3.25
+    aca_ptc: 3_327.09
+
+- name: Nevada student earning $20,000 with an unmarried parent in 2026
+  # $20,000 > $16,100. The parent's $1 profit is below the SE tax minimum.
+  # ACA and Medicaid MAGI = $40,000 + $1 + $20,000 = $60,001.
+  period: 2026
+  input:
+    people:
+      parent: {age: 48, employment_income: 40_000, self_employment_income: 1}
+      student: {age: 23, is_full_time_student: true, employment_income: 20_000}
+    tax_units:
+      unit: {members: [parent, student]}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: NV, zip_code: "89110"}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    is_aca_filer: [true, false]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 60_001
+    aca_magi: 60_001
+
+- name: Nevada student earning $20,027 with an unmarried parent in 2026
+  # $20,027 > $16,100. The parent's $1 profit is below the SE tax minimum.
+  # ACA and Medicaid MAGI = $40,000 + $1 + $20,027 = $60,028.
+  period: 2026
+  input:
+    people:
+      parent: {age: 48, employment_income: 40_000, self_employment_income: 1}
+      student: {age: 23, is_full_time_student: true, employment_income: 20_027}
+    tax_units:
+      unit: {members: [parent, student]}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: NV, zip_code: "89110"}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    is_aca_filer: [true, false]
+    medicaid_person_is_required_to_file: [true, true]
+    medicaid_magi: 60_028
+    aca_magi: 60_028
+
+- name: New Jersey parent with three children and only one required to file in 2026
+  # $26,000 > $16,100, while $15,000 and $0 are below the filing line.
+  # ACA and Medicaid MAGI = $40,000 + $26,000 + $0 + $0 = $66,000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 38, employment_income: 40_000}
+      oldest: {age: 18, employment_income: 26_000}
+      middle: {age: 16, employment_income: 15_000}
+      youngest: {age: 15, employment_income: 0}
+    tax_units:
+      unit: {members: [parent, oldest, middle, youngest]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [oldest]}
+      second: {members: [middle]}
+      third: {members: [youngest]}
+    households:
+      home:
+        members: [parent, oldest, middle, youngest]
+        state_code: NJ
+        zip_code: "08701"
+  output:
+    is_tax_unit_head: [true, false, false, false]
+    is_tax_unit_spouse: [false, false, false, false]
+    is_tax_unit_dependent: [false, true, true, true]
+    is_aca_filer: [true, false, false, false]
+    medicaid_person_is_required_to_file: [true, true, false, false]
+    medicaid_magi: 66_000
+    aca_magi: 66_000
