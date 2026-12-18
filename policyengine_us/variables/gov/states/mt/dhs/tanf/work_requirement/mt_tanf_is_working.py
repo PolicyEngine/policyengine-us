@@ -12,7 +12,7 @@ class mt_tanf_is_working(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mt.dhs.tanf.work_requirement.required_hours
         weekly_hours_worked = person("weekly_hours_worked", period.this_year)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         spm_unit = person.spm_unit

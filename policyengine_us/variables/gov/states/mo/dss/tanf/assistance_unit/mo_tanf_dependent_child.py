@@ -19,7 +19,7 @@ class mo_tanf_dependent_child(Variable):
         # training). This matches the federal minor-child definition in
         # 45 CFR 260.30, so we reuse the federal age limits. Full-time
         # enrollment is approximated by secondary-school attendance.
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         student = person("is_in_secondary_school", period.this_year)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         age_eligible = age < where(student, p.student, p.non_student)

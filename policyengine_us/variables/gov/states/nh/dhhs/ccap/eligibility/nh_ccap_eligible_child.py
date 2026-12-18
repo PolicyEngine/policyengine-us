@@ -14,7 +14,7 @@ class nh_ccap_eligible_child(Variable):
         # The separate DCYF pathway in He-C 6912.09 requires an open case
         # and approved protective/special needs, not just court status.
         p = parameters(period).gov.states.nh.dhhs.ccap.eligibility
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_disabled = person("is_disabled", period.this_year)
         age_limit = where(is_disabled, p.disabled_child_age_limit, p.child_age_limit)
         age_eligible = age < age_limit

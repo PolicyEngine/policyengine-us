@@ -13,7 +13,7 @@ class il_tanf_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.dhs.tanf.age_threshold
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         dependent = person("is_tax_unit_dependent", period)
         secondary_school_student = person("is_in_secondary_school", period)
         age_eligible = where(

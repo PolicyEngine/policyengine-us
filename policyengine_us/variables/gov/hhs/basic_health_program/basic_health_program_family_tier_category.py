@@ -24,7 +24,7 @@ class basic_health_program_family_tier_category(Variable):
         anchored_child_count = tax_unit.sum(dependent_child)
 
         under_child_only_age = (
-            person("monthly_age", period)
+            person("age_in_month", period)
             <= parameters(period).gov.aca.slcsp.max_child_age
         )
         child_only_child = enrolled & under_child_only_age

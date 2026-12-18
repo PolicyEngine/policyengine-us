@@ -12,7 +12,7 @@ class basic_health_program_ny_age_29_dependent_child(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.aca
         state_code = person.household("state_code", period)
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         return (
             (state_code == state_code.possible_values.NY)
             & (age >= p.family_tier_dependent_child_age_threshold)

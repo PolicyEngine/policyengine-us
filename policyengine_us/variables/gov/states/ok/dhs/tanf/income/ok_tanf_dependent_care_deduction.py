@@ -36,7 +36,7 @@ class ok_tanf_dependent_care_deduction(Variable):
         incapacitated_adult = person("is_adult", period.this_year) & person(
             "is_incapable_of_self_care", period.this_year
         )
-        age = person("monthly_age", period)  # Returns true age in years
+        age = person("age_in_month", period)  # Returns true age in years
 
         # Calculate maximum deduction per care recipient based on age
         care_recipient = member & (dependent | incapacitated_adult)

@@ -315,7 +315,15 @@ def _should_invalidate_ltss(var_name, sim=None):
         "_explicit_marker"
     ):
         return False
-    if sim is None or not _has_cached_ltss(sim):
+    # On the root simulation even a non-Medicaid calculation (e.g. SNAP)
+    # can depend on a previously read monthly or yearly age. Core already
+    # invalidates dependencies on branches.
+    root_age_change = (
+        var_name in (AGE_VAR, MONTHLY_AGE_VAR)
+        and getattr(sim, "_ltss_init_done", False)
+        and getattr(sim, "parent_branch", None) is None
+    )
+    if not root_age_change and not _has_cached_ltss(sim):
         return False
     if getattr(sim, "_calculations_in_flight", 0) > 0:
         return False

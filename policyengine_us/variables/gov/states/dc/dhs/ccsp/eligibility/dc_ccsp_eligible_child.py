@@ -14,7 +14,7 @@ class dc_ccsp_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.ccsp
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_disabled = person("is_disabled", period)
         # The court-supervision route follows the CCDF plan elections, which
         # start in FFY 2025-2027.

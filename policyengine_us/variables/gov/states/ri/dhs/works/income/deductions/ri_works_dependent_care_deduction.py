@@ -25,7 +25,7 @@ class ri_works_dependent_care_deduction(Variable):
         incapacitated_adult = person("is_adult", period.this_year) & person(
             "is_incapable_of_self_care", period.this_year
         )
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
 
         care_recipient = is_dependent | incapacitated_adult
         max_per_person = p.amount.calc(age)
