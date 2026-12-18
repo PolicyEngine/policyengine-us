@@ -4,10 +4,10 @@ metadata:
   label: EITC minimum non-student childless age
   reference:
     - title: 26 U.S. Code § 32(c)(1)(A)(ii)(II) - Earned income credit
-      href: https://www.law.cornell.edu/uscode/text/26/32#c_1_A_ii_II
+      href: https://uscode.house.gov/us/usc/t26/s32/#c-1-A-ii-II
     # ARPA reduced it to those with the minimum applicable age.
     - title: 26 U.S. Code § 32(n)(1)(A) - Earned income credit
-      href: https://www.law.cornell.edu/uscode/text/26/32#n_1_A
+      href: https://uscode.house.gov/us/usc/t26/s32/#n-1-A
 values:
   2013-01-01: 25
   2021-01-01: 19
