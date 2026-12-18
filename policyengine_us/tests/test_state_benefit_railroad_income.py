@@ -446,6 +446,12 @@ NH_CCAP = (
     "for parent links that join both relationship inputs. "
     "PolicyEngine/policyengine-us#11287 tracks it."
 )
+GA_TANF = (
+    "The policy manual counts railroad retirement as unearned income (Chart "
+    "1530.1) and railroad disability benefits as evidence of incapacity (section "
+    "1318). These lists reached main after this pull request's last review "
+    "round, so a follow-up adds railroad benefits to them."
+)
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
 _STATE_CODE = "variables/gov/states/"
@@ -473,6 +479,9 @@ NO_RAILROAD_INCOME = {
     _STATES + "co/ccap/income/countable_income/sources.yaml": CO_CCAP,
     _STATES + "co/cdhs/tanf/income/unearned.yaml": SSI_RECEIPT,
     _STATES + "dc/dhs/tanf/income/sources/unearned.yaml": DC_TANF,
+    _STATES + "ga/dfcs/tanf/deprivation/incapacity/benefits.yaml": GA_TANF,
+    _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
+    _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
     _STATES + "me/dhhs/tanf/income/sources/unearned.yaml": ME_TANF,
