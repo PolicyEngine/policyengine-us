@@ -101,6 +101,48 @@
     # Only the interest is left.
     pa_total_taxable_income: 5_000
 
+- name: Taxable dependent care benefits count toward the employee's compensation limit.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 10_000
+        dependent_care_employer_benefits: 4_000
+        unreimbursed_business_employee_expenses: 7_000
+      spouse:
+        age: 40
+        employment_income: 2_000
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        dependent_care_assistance_qualified_expenses: 4_000
+    marital_units:
+      parents:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: PA
+  output:
+    # Box 1 leaves out all 4,000. The spouse's 2,000 of earnings limits
+    # the IRC 129 exclusion, so 4,000 - 2,000 is taxable.
+    irs_employment_income: [6_000, 2_000, 0]
+    dependent_care_assistance_exclusion: 2_000
+    taxable_dependent_care_benefits: [2_000, 0, 0]
+    # The head's 6,000 + 2,000 of compensation covers all 7,000.
+    pa_unreimbursed_employee_business_expenses: [7_000, 0, 0]
+    # (8,000 - 7,000 + 2,000) x 3.07%
+    pa_total_taxable_income: 3_000
+    pa_income_tax_before_forgiveness: 92.10
+
 - name: Without compensation there is nothing to deduct the expenses from.
   absolute_error_margin: 0.01
   period: 2025

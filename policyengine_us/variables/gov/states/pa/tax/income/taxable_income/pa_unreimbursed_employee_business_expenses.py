@@ -32,19 +32,28 @@ class pa_unreimbursed_employee_business_expenses(Variable):
         # 2025 PA-40 Schedule UE and its instructions
         # PDF pages 1, 3-4
         "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf#page=1",
+        # PA-40 IN, income not taxable for PA PIT purposes: dependent care
+        # assistance to the extent excludable under IRC 129.
+        "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf#page=8",
+        "https://uscode.house.gov/us/usc/t26/s129/#b",
     )
     defined_for = StateCode.PA
 
     def formula(person, period, parameters):
         expenses = person("unreimbursed_business_employee_expenses", period)
-        # The pay that can absorb these expenses: federal wages plus the
-        # elective deferrals that only Pennsylvania taxes. Federal wages here
-        # still include any Medicaid waiver pay, which Pennsylvania also taxes.
+        # Federal wages leave out all dependent care benefits. The part
+        # above the IRC 129 exclusion is taxable employer compensation,
+        # reported separately in federal gross income. Federal wages here
+        # still include Medicaid waiver pay, which Pennsylvania also taxes.
         # Other line 1a compensation, such as taxable early retirement
         # distributions, does not come from the employer the expenses are for.
         compensation = add(
             person,
             period,
-            ["irs_employment_income", "pa_taxable_elective_deferrals"],
+            [
+                "irs_employment_income",
+                "pa_taxable_elective_deferrals",
+                "taxable_dependent_care_benefits",
+            ],
         )
         return min_(expenses, compensation)

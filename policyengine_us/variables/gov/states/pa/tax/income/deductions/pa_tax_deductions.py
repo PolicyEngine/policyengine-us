@@ -21,6 +21,7 @@ class pa_tax_deductions(Variable):
             tax_unit, period, ["pa_529_plan_deduction", "pa_other_subtractions"]
         )
         # PA-40 line 10 cannot exceed line 9, total PA taxable income.
-        # The separate per-spouse limit on joint returns is not modeled.
+        # The 529 deduction already limits each filer's own contributions.
+        # Other subtractions are recorded only for the tax unit.
         total_taxable_income = tax_unit("pa_total_taxable_income", period)
         return min_(deductions, total_taxable_income)

@@ -62,6 +62,51 @@
     pa_tax_forgiveness_eligible_share: 0.5
     pa_tax_forgiveness_amount: 92.1
 
+- name: "2025 joint return with a claimable head: forgiveness uses each spouse's tax after 529 deductions"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        employment_income: 3000
+        investment_in_529_plan_indv: 1000
+        count_529_contribution_beneficiaries: 1
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 30
+        employment_income: 3000
+        unreimbursed_business_employee_expenses: 1000
+        investment_in_529_plan_indv: 1000
+        count_529_contribution_beneficiaries: 1
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: false
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: PA
+  output:
+    # Schedule SP uses combined line 9 income of 3,000 + (3,000 - 1,000).
+    pa_eligibility_income: 5_000
+    pa_tax_forgiveness_rate: 1
+    # After each 1,000 deduction the head has 2,000 and the spouse 1,000.
+    pa_adjusted_taxable_income_indiv: [2_000, 1_000]
+    pa_adjusted_taxable_income: 3_000
+    pa_income_tax_before_forgiveness: 92.10
+    # Only the spouse's 1,000 x 3.07% is forgiven, leaving 92.10 - 30.70.
+    pa_tax_forgiveness_eligible_share: 0.333333
+    pa_tax_forgiveness_amount: 30.70
+    pa_income_tax_after_forgiveness: 61.40
+
 - name: "2025 joint return with one spouse who can be claimed as a dependent: Pennsylvania tax forgiveness (the claimable spouse is the spouse)"
   period: 2025
   absolute_error_margin: 0.01
