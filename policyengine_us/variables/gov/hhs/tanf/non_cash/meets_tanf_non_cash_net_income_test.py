@@ -24,15 +24,16 @@ class meets_tanf_non_cash_net_income_test(Variable):
         state = spm_unit.household("state_code_str", period)
         # Varies depending on if the household has elderly and disabled people.
         hheod = spm_unit("is_tanf_non_cash_hheod", period)
-        # Some states set a net condition only on the higher gross limit for
-        # elderly or disabled households, so those at or below the general
-        # gross limit face no net test.
+        # Alabama sets a net condition only on the higher gross limit for
+        # households whose members are all elderly or disabled, so those at
+        # or below its general gross limit face no net test. The line uses
+        # the same unrounded product of rate and guideline as the gross test.
         gross_income = spm_unit("snap_gross_test_income", period)
         fpg = spm_unit("tanf_non_cash_fpg", period)
         within_general_gross_limit = gross_income <= limits.gross[state] * fpg
-        split_state = applies.hheod_only_above_gross_limit[state].astype(bool)
+        al_split = (state == "AL") & limits.al.net_test_only_above_gross_limit
         hheod_applies = applies.hheod[state].astype(bool) & ~(
-            split_state & within_general_gross_limit
+            al_split & within_general_gross_limit
         )
         net_limit_applies = where(
             hheod, hheod_applies, applies.non_hheod[state].astype(bool)

@@ -148,7 +148,10 @@
 # Policy Manual, Chapter 2, section 210, B). Only the 200% route makes net
 # income a condition of becoming BBCE. FY 2026 uses the 2025 guidelines:
 # 130% of the monthly guideline is $1,695.42 for one person, $2,291.25 for
-# two and $2,887.08 for three.
+# two and $2,887.08 for three. The model compares income with these
+# unrounded products, as the gross test does; published standards round
+# up to $1,696, $2,292 and $2,888, and which to use is an open question,
+# so the cases above the line sit above both.
 - name: Alabama BBCE household without an elderly or disabled member above the FY 2026 net standard meets the net income test.
   period: 2026-01
   input:
@@ -205,8 +208,9 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: true
-        # Over the one-person 130% limit of $1,695.42.
-        snap_gross_test_income: 1_696
+        # Over the one-person 130% limit of $1,695.42 and the
+        # published standard of $1,696.
+        snap_gross_test_income: 1_697
         # Above the one-person FY 2026 net standard of $1,305.
         snap_net_income: 1_400
     households:
@@ -253,8 +257,9 @@
         members: [person1]
         snap_unit_size: 2
         is_tanf_non_cash_hheod: true
-        # Over the two-person 130% limit of $2,291.25.
-        snap_gross_test_income: 2_292
+        # Over the two-person 130% limit of $2,291.25 and the
+        # published standard of $2,292.
+        snap_gross_test_income: 2_293
         # Above the two-person FY 2026 net standard of $1,763.
         snap_net_income: 2_000
     households:
@@ -301,8 +306,9 @@
         members: [person1]
         snap_unit_size: 3
         is_tanf_non_cash_hheod: true
-        # Over the three-person 130% limit of $2,887.08.
-        snap_gross_test_income: 2_888
+        # Over the three-person 130% limit of $2,887.08 and the
+        # published standard of $2,888.
+        snap_gross_test_income: 2_889
         # Above the three-person FY 2026 net standard of $2,221.
         snap_net_income: 2_500
     households:
@@ -335,6 +341,83 @@
           2026: AL
   output:
     meets_tanf_non_cash_net_income_test: true
+
+- name: Alabama all elderly or disabled two-person household exactly at 130% gross income meets the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # Exactly at the two-person 130% limit of $2,291.25.
+        snap_gross_test_income: 2291.25
+        # Above the two-person FY 2026 net standard of $1,763.
+        snap_net_income: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: Alabama all elderly or disabled two-person household a cent above 130% gross income fails the net income test above the net standard.
+  period: 2026-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 2
+        is_tanf_non_cash_hheod: true
+        # A cent above the two-person 130% limit of $2,291.25.
+        snap_gross_test_income: 2291.26
+        # Above the two-person FY 2026 net standard of $1,763.
+        snap_net_income: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2026: AL
+  output:
+    meets_tanf_non_cash_net_income_test: false
+
+# A household with members who are not all elderly or disabled has only
+# the 130% route in Alabama, which sets no net condition; above 130% it
+# fails the BBCE gross test instead.
+- name: Alabama two-person household with one elderly member above 130% gross income fails the BBCE gross test but faces no net test.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age:
+          2026: 70
+        meets_snap_work_requirements_person: true
+      person2:
+        age:
+          2026: 30
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # Over the two-person 130% limit of $2,291.25 and under 200%.
+        snap_gross_test_income: 2_300
+        # Above the two-person FY 2026 net standard of $1,763.
+        snap_net_income: 2_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: AL
+  output:
+    is_tanf_non_cash_hheod: false
+    meets_tanf_non_cash_net_income_test: true
+    meets_tanf_non_cash_gross_income_test: false
+    is_tanf_non_cash_eligible: false
 
 # In these states the net-test text binds households already BBCE, so the
 # model applies no net test: Arkansas (SNAP Certification Manual Appendix
@@ -393,8 +476,8 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $519 above the one-person FY 2016 net standard of $981.
-        snap_net_income: 1_500
+        # $119 above the one-person FY 2016 net standard of $981, and attainable under the $1,275.08 gross limit (130%) less the $155 standard deduction.
+        snap_net_income: 1_100
     households:
       household:
         members: [person1]
@@ -413,8 +496,8 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $195 above the one-person FY 2026 net standard of $1,305.
-        snap_net_income: 1_500
+        # $95 above the one-person FY 2026 net standard of $1,305, and attainable under the $1,695.42 gross limit (130%) less the $209 standard deduction.
+        snap_net_income: 1_400
     households:
       household:
         members: [person1]
@@ -433,8 +516,8 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: true
-        # $285 above the one-person FY 2024 net standard of $1,215.
-        snap_net_income: 1_500
+        # $85 above the one-person FY 2024 net standard of $1,215, and attainable under the $1,579.50 gross limit (130%) less the $198 standard deduction.
+        snap_net_income: 1_300
     households:
       household:
         members: [person1]
@@ -553,8 +636,8 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
+        # $95 above the one-person FY 2018 net standard of $1,005, and attainable under the $1,306.50 gross limit (130%) less the $160 standard deduction.
+        snap_net_income: 1_100
     households:
       household:
         members: [person1]
@@ -573,8 +656,8 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: true
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
+        # $95 above the one-person FY 2018 net standard of $1,005, and attainable under the $1,306.50 gross limit (130%) less the $160 standard deduction.
+        snap_net_income: 1_100
     households:
       household:
         members: [person1]
@@ -614,6 +697,46 @@
         snap_unit_size: 1
         is_tanf_non_cash_hheod: true
         # $145 above the one-person FY 2025 net standard of $1,255.
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: North Dakota one-person BBCE household without an elderly or disabled member above the FY 2025 net standard meets the net income test in 2024-11.
+  period: 2024-11
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: false
+        # $145 above the one-person FY 2025 net standard of $1,255; from November 2024 TANF I & R households "are not required to pass" the net limit (Manual Letter 3878).
+        snap_net_income: 1_400
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2024: ND
+  output:
+    meets_tanf_non_cash_net_income_test: true
+
+- name: North Dakota one-person elderly or disabled BBCE household above the FY 2025 net standard meets the net income test in 2024-11.
+  period: 2024-11
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $145 above the one-person FY 2025 net standard of $1,255; from November 2024 TANF I & R households "are not required to pass" the net limit (Manual Letter 3878).
         snap_net_income: 1_400
     households:
       household:

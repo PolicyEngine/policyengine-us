@@ -39,10 +39,13 @@ HI:
   2015-10-01: 2
 ID:
   # USDA's BBCE chart lists one gross income limit for all households in
-  # Idaho; it gives an elderly or disabled limit only where a state sets
-  # one. Households above it are not BBCE and take the regular rules, under
-  # which households with an elderly or disabled member face only the net
-  # test (7 CFR 273.9(a)).
+  # Idaho, and the model applies it to households with an elderly or
+  # disabled member too. That is an inference: no Idaho text found sets
+  # their BBCE gross limit, and the chart's single rows also leave out
+  # elderly or disabled routes that Alabama and Georgia document. Households
+  # above the limit are not BBCE and take the regular rules, under which
+  # households with an elderly or disabled member face only the net test (7
+  # CFR 273.9(a)).
   2015-10-01: 1.3
   # House Bill 730 adds Idaho Code 56-205A(6) and (7), effective July 1,
   # 2026, which end BBCE in Idaho (see asset_limit).
@@ -52,11 +55,17 @@ IL:
 IN:
   2015-10-01: -.inf
   # USDA's BBCE chart lists one gross income limit for all households in
-  # Indiana; it gives an elderly or disabled limit only where a state sets
-  # one. Households above it are not BBCE and take the regular rules, under
-  # which households with an elderly or disabled member face only the net
-  # test (7 CFR 273.9(a)).
+  # Indiana, and the model applies it to households with an elderly or
+  # disabled member too. That is an inference: no Indiana text found sets
+  # their BBCE gross limit, and the chart's single rows also leave out
+  # elderly or disabled routes that Alabama and Georgia document. Households
+  # above the limit are not BBCE and take the regular rules, under which
+  # households with an elderly or disabled member face only the net test (7
+  # CFR 273.9(a)).
   2018-01-01: 1.3
+  # Senate Enrolled Act 1 (2026) amends IC 12-14-30-4 effective July 1,
+  # 2026, which ends BBCE in Indiana (see asset_limit).
+  2026-07-01: -.inf # Non-BBCE.
 IA:
   2015-10-01: 1.6
 KS:
@@ -102,13 +111,16 @@ MO:
 MT:
   2015-10-01: 2
 NE:
-  # USDA's BBCE chart lists one gross income limit for all households in
-  # Nebraska; it gives an elderly or disabled limit only where a state sets
-  # one. Households above it are not BBCE and take the regular rules, under
-  # which households with an elderly or disabled member face only the net
-  # test (7 CFR 273.9(a)).
   # "Households which are ERP eligible must meet both the ERP gross and net
-  # income standards" (475 NAC 3-003.02, item 4, effective 7/17/2013).
+  # income standards listed at 475-000-202. One or two person households who
+  # contain an elderly/disabled member and are over the gross income levels
+  # must go through the regular SNAP eligibility criteria" (475 NAC
+  # 3-003.02, item 4, effective 7/17/2013). The rewritten chapter (07-28-2026
+  # edition) keeps "must meet the Expanded Resource Program income
+  # standards" (3-003.02(4)). USDA's BBCE chart lists one gross income limit
+  # for all households in Nebraska. Households above it are not BBCE and
+  # take the regular rules, under which households with an elderly or
+  # disabled member face only the net test (7 CFR 273.9(a)).
   2015-10-01: 1.3
   2021-06-01: 1.65
 NV:
@@ -179,6 +191,10 @@ metadata:
   period: year
   label: SNAP BBCE elderly or disabled household gross income limit
   reference:
+    - title: "Indiana Senate Enrolled Act 1 (2026), Section 5, amending IC 12-14-30-4 (effective July 1, 2026)"
+      href: https://iga.in.gov/pdf-documents/124/2026/senate/bills/SB0001/SB0001.05.ENRH.pdf#page=3
+    - title: "Indiana DFR SNAP/TANF Program Policy Manual Transmittal #11 (2026): April 2026 removal of BBCE from sections 2414.10.05 and 3005.05.00"
+      href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2026.pdf
     - title: "Idaho Code 56-205A(6) and (7), added by House Bill 730 (2026)"
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
@@ -187,7 +203,7 @@ metadata:
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
     - title: Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
-    - title: USDA BBCE States Chart, June 2026
+    - title: "USDA BBCE States Chart, June 2026 #page 1-3"
       href: https://www.fns.usda.gov/sites/default/files/resource-files/BBCE-States-Chart-June2026.pdf#page=1
     - title: Minnesota Statutes 142F.101, SNAP gross income limit
       href: https://www.revisor.mn.gov/statutes/cite/142F.101
@@ -210,7 +226,9 @@ metadata:
     - title: USDA ERS SNAP Policy Database (bbce_elddisinclmt column, Jan 1996 - Dec 2020)
       href: https://www.ers.usda.gov/data-products/snap-policy-data-sets
     - title: "Nebraska Title 475 (Manual Letter 20-2016), 475 NAC 3-003.02, item 4 (ERP income standards)"
-      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=63
+      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+    - title: Nebraska 475 NAC 3-003.02(4), Income Eligibility Standards (07-28-2026)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=57
     - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household (revised 10-02-23), archived June 2025
       href: https://web.archive.org/web/20250616182837/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/parts-12/categorically-eligible-household.html
   breakdown:

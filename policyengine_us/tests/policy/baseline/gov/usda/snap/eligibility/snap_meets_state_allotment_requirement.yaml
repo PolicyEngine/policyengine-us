@@ -1,0 +1,46 @@
+# States in zero_benefit_denial_states.yaml deny a household whose calculated
+# allotment is zero; other states leave it to the rest of the SNAP rules.
+- name: Rhode Island household with a zero allotment fails the state allotment requirement.
+  period: 2026-01
+  input:
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2026: RI
+  output:
+    snap_meets_state_allotment_requirement: false
+
+- name: Rhode Island household with a positive allotment meets the state allotment requirement.
+  period: 2026-01
+  input:
+    snap_allotment_before_eligibility: 35
+    state_code:
+      2026: RI
+  output:
+    snap_meets_state_allotment_requirement: true
+
+- name: Colorado household with a zero allotment meets the state allotment requirement, which Colorado does not set.
+  period: 2026-01
+  input:
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2026: CO
+  output:
+    snap_meets_state_allotment_requirement: true
+
+- name: Louisiana household with a zero allotment meets the state allotment requirement before April 2020.
+  period: 2020-03
+  input:
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2020: LA
+  output:
+    snap_meets_state_allotment_requirement: true
+
+- name: Louisiana household with a zero allotment fails the state allotment requirement from April 2020.
+  period: 2020-04
+  input:
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2020: LA
+  output:
+    snap_meets_state_allotment_requirement: false

@@ -149,10 +149,13 @@
         members: [person_1]
         state_code: ID
   output:
-    # Idaho exempts a household with an elderly or disabled member from the
-    # gross income limit but not from the net income limit (IDAPA
-    # 16.03.04.532 and 16.03.04.549), so this household is not conferred
-    # categorical eligibility and does not receive the minimum allotment.
+    # Gross income of $2,000 a month is above Idaho's 130% BBCE limit of
+    # $1,579.50 (2023 guideline), so the household is not BBCE. Under the
+    # regular rules Idaho exempts a household with an elderly or disabled
+    # member from the gross income limit but not from the net income limit
+    # (IDAPA 16.03.04.532 and 16.03.04.549), and net income above the net
+    # standard leaves it ineligible.
+    is_tanf_non_cash_eligible: false
     is_snap_eligible: false
     snap: 0
 
@@ -202,7 +205,7 @@
     is_snap_eligible: true
     snap: 23
 
-- name: Idaho parent and child with unemployment compensation above the net income limit are ineligible.
+- name: Idaho parent and child with unemployment compensation above the net income limit get the minimum allotment.
   period: 2026-01
   input:
     people:
@@ -220,13 +223,17 @@
         members: [parent, child]
         state_code: ID
   output:
-    # Gross income of $2,200 a month is within Idaho's 130% BBCE limit, but
-    # net income of $1,991 is above the two-person FY 2026 net standard of
-    # $1,763. Broad-based categorically eligible households stay subject to
-    # the net income standard (IDAPA 16.03.04.010.09 and 16.03.04.549), so
-    # this household does not receive the minimum allotment.
-    is_snap_eligible: false
-    snap: 0
+    # Gross income of $2,200 a month is within Idaho's 130% BBCE limit of
+    # $2,291.25, so the household is BBCE. Net income of $1,991 is above the
+    # two-person FY 2026 net standard of $1,763, but IDAPA 16.03.04.010.09's
+    # statement that BBCE participants stay subject to the net standard
+    # binds households already BBCE, which 7 CFR 273.9(a) frees from it.
+    # The $546 two-person maximum less 30% of $1,991 ($598) is below zero,
+    # so the household gets the FY 2026 minimum allotment of $24.
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
+    snap: 24
 
 - name: Minnesota person aged 70 under 200% of the poverty level with net income above the limit is eligible in January 2026.
   period: 2026-01
@@ -297,7 +304,7 @@
     is_snap_eligible: false
     snap: 0
 
-- name: Mississippi parent and child with unemployment compensation above the net income limit are ineligible in January 2018.
+- name: Mississippi parent and child with unemployment compensation above the net income limit get the minimum allotment in January 2018.
   period: 2018-01
   input:
     people:
@@ -316,9 +323,15 @@
         state_code:
           2018: MS
   output:
-    # Gross income of $1,700 a month is within the 130% BBCE limit, but net
-    # income of $1,540 is above the two-person FY 2018 net standard of
-    # $1,354, which BBCE households still had to meet (MDHS SNAP Manual,
-    # Volume V, pages 5000 and 6101).
-    is_snap_eligible: false
-    snap: 0
+    # Gross income of $1,700 a month is within the 130% BBCE limit of
+    # $1,759.33, so the household is BBCE. Net income of $1,540 ($1,700 less
+    # the $160 deduction) is above the two-person FY 2018 net standard of
+    # $1,354, but the manual's net standard (MDHS SNAP Manual, Volume V,
+    # pages 5000 and 6101) binds households already BBCE, which 7 CFR
+    # 273.9(a) frees from it. The $352 two-person maximum less 30% of $1,540
+    # ($462) is below zero, so the household gets the FY 2018 minimum
+    # allotment of $15.
+    is_tanf_non_cash_eligible: true
+    meets_snap_categorical_eligibility: true
+    is_snap_eligible: true
+    snap: 15
