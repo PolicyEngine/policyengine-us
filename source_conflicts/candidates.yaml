@@ -2928,6 +2928,65 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10640
   state: ruled
   note: "Follows the manual: Connecticut is a 209(b) state. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10640#issuecomment-6591157776"
+- id: us-ct:able-account-program-scope
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does the ABLE subtraction cover contributions to any ABLE account or only to accounts in Connecticut's ABLE program?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts "Contributions to an ABLE account established pursuant to sections 3-39k to
+      3-39q, inclusive", which set up Connecticut''s own ABLE program.'
+    other: 'The 2026 CT-1040 instructions allow the lesser of "the amount of contributions to all ABLE accounts during the
+      taxable year" or the cap, and name no program.'
+  example: A single filer who contributes $3,000 to another state's ABLE program in 2026 subtracts $0 under the statute
+    or $3,000 under the instructions.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/subtractions/ct_able_contribution_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: The able_contributions input does not record which program holds the account, so the model subtracts every
+    contribution it holds and assumes the account is in Connecticut's program. Only the 2026 instructions were checked.
+- id: us-ct:able-surviving-spouse-cap
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Does a qualifying surviving spouse receive the individual or joint-return cap on the ABLE account contribution subtraction?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxxiv), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=32
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48d, PDF page 10
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=10
+  readings:
+    statute: 'Clause (xxxiv) subtracts ABLE contributions "not to exceed five thousand dollars for each individual
+      taxpayer or ten thousand dollars for taxpayers filing a joint return". A qualifying surviving spouse files an
+      individual return, even though they use joint tax rates.'
+    other: 'The 2026 CT-1040 instructions, Schedule 1 Line 48d, allow "$10,000 for individuals whose filing status on
+      their Connecticut income tax return is filing jointly or qualifying surviving spouse."'
+  example: A qualifying surviving spouse contributing $7,000 to an ABLE account in 2026 can subtract $5,000 under the
+    statute or $7,000 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/able/cap.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule, as us-ct:chet-surviving-spouse-cap does for the
+    parallel CHET cap; no case-specific ruling is claimed. Only the 2026 instructions were checked.
 - id: us-ct:chet-surviving-spouse-cap
   program: income-tax
   years:
@@ -2944,6 +3003,9 @@ candidates:
   - kind: instructions
     citation: 2025 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
     url: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=9
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 48, PDF page 9
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=9
   - kind: guidance
     citation: IRS Publication 17 (2025), Qualifying Surviving Spouse
     url: https://www.irs.gov/publications/p17
@@ -2962,6 +3024,39 @@ candidates:
   state: unreviewed
   note: The CHET correction retains the existing $5,000 cap under the standing statute-first rule; no case-specific
     ruling is claimed. The 2022 and 2025 instructions establish the disagreement. Earlier instructions were not checked.
+    The 2026 instructions (Schedule 1 Line 48) keep the $10,000 cap for a qualifying surviving spouse, while Conn. Gen.
+    Stat. 12-701a is unchanged in the 2026 Supplement (https://www.cga.ct.gov/2026/sup/chap_229.htm does not include
+    section 12-701a).
+- id: us-ct:family-child-care-home-credit-per-home
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Does an owner of more than one licensed family child care home receive $500 for each home or $500 in all?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-704j(a), added by Public Act 25-168, § 372
+    url: https://www.cga.ct.gov/2026/sup/chap_229.htm#sec_12-704j
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Line 20e, PDF page 4
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=4
+  readings:
+    statute: 'Section 12-704j(a) allows a credit "for a taxpayer who owns a family child care home ... in the amount of
+      five hundred dollars per family child care home".'
+    other: 'The 2026 CT-1040 instructions say "Enter $500 if you are an owner of a licensed family child care home", with
+      no amount for an owner of several homes.'
+  example: An owner of two licensed family child care homes in 2026 gets $1,000 under the statute or $500 under the
+    instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/credits/family_child_care_home/ct_family_child_care_home_credit.py
+    - policyengine_us/parameters/gov/states/ct/tax/income/credits/family_child_care_home/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: unreviewed
+  note: Follows the statute under the standing statute-first rule; the instructions may simply not address owners of
+    several homes. Only the 2026 instructions were checked.
 - id: us-ct:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -3059,6 +3154,109 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-02 by the PR author in the pre-filing review of this PR, item CT-S3: keep the State Supplement out
     of countable income. Neither document names it, and plan 1.9 is the specific list.'
+- id: us-ct:pension-annuity-surviving-spouse-schedule
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: Does a qualifying surviving spouse use the joint or the unmarried-individual schedule for the pension and annuity subtraction?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(xxi) and (xxii), as amended by Public Act 26-35, § 18
+    url: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=27
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-700(a)(10)(C)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(b), terms have their federal meaning
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: 26 U.S.C. § 1(c), unmarried individuals "(other than surviving spouses and heads of households)"
+    url: https://www.law.cornell.edu/uscode/text/26/1#c
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Pension and Annuity Worksheet and Phase-Out Table, PDF pages 24-25
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=24
+  - kind: calculator
+    citation: DRS Pension or Annuity Calculator (myconneCT, View Tax Calculators), which lists "Qualifying Surviving
+      Spouse"; for 2025, $100,000 on Line 1 and a $10,000 pension give $8,500, the joint schedule
+    url: https://drs.ct.gov/eservices/_/
+  readings:
+    statute: 'Clause (xxi) covers "a person who files a return under the federal income tax as an unmarried individual",
+      a married individual filing separately or a head of household, and clause (xxii) covers married individuals
+      filing jointly. Neither names a surviving spouse. Read as an unmarried individual, a qualifying surviving spouse
+      gets the clause (xxi) schedule.'
+    other: Section 12-700(a) lists a person who files as an unmarried individual and a person who files as a surviving
+      spouse as separate filers, and taxes the surviving spouse with joint filers, as IRC 1(c) excludes surviving
+      spouses from unmarried individuals. On that reading the clauses are silent for a surviving spouse. The 2026
+      worksheet and phase-out table name only single, separate, head of household and joint filers.
+  example: A qualifying surviving spouse in 2026 with $10,000 of pension income and federal AGI of $75,000 subtracts
+    $10,000 on the joint schedule or $8,500 on the clause (xxi) schedule; at $100,000 the figures are $8,500 and $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ct/tax/income/subtractions/pension_annuity/ct_pension_annuity_subtraction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: ruled
+  note: Ruled in review of PR 12588. A qualifying surviving spouse is not an "unmarried individual" (Section 12-701(b)
+    gives the chapter's terms their federal meaning, and IRC 1(c) excludes surviving spouses), so clauses (xxi) and
+    (xxii) are silent for this filer and the model applies the joint schedule, as the DRS calculator does. The booklet
+    is silent. The calculator was checked for 2025.
+- id: us-ct:social-security-surviving-spouse-threshold
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Is a qualifying surviving spouse's Social Security benefit adjustment reduced from the unmarried-individual threshold ($50,000 before 2019, $75,000 from 2019) or from the joint and head of household threshold ($60,000 before 2019, $100,000 from 2019), and is the property tax credit reduced from the unmarried-individual $49,500 or the joint $70,500?
+  sources:
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(a)(20)(B)(x)(I)-(IV)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-704c(c)(1)(D), (2), (3) and (4), property tax credit reduction
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-704c
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-700(a)(10)(C)
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-700
+  - kind: statute
+    citation: Conn. Gen. Stat. § 12-701(b), terms have their federal meaning
+    url: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+  - kind: statute
+    citation: 26 U.S.C. § 1(c), unmarried individuals "(other than surviving spouses and heads of households)"
+    url: https://www.law.cornell.edu/uscode/text/26/1#c
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 1 Line 41, PDF page 8, and Social Security Benefit Adjustment
+      Worksheet, PDF page 24
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=8
+  - kind: instructions
+    citation: 2026 Form CT-1040 Instructions, Schedule 3 and Property Tax Credit Table, PDF pages 15 and 27
+    url: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=27
+  readings:
+    statute: 'Subclauses (III) and (IV) set $75,000 for "a person who files a return under the federal income tax as an
+      unmarried individual" or as a married individual filing separately, and $100,000 for married individuals filing
+      jointly or a head of household. Neither names a surviving spouse. Read as an unmarried individual, a qualifying
+      surviving spouse gets the $75,000 threshold. Section 12-704c(c) likewise reduces the property tax credit above
+      $49,500 for an unmarried individual and above $70,500 for joint filers, with no surviving spouse named.'
+    other: 'The 2026 CT-1040 instructions exempt benefits in full for "married filing jointly, qualifying surviving
+      spouse, or head of household" filers with Line 1 under $100,000, and the worksheet on page 24 applies the same
+      $100,000 test. Section 12-700(a) lists unmarried individuals and surviving spouses as separate filers, so on this
+      reading the instructions fill a gap in the statute. The property tax credit table on page 27 gives "married
+      filing jointly or qualifying surviving spouse" the $70,500 limit.'
+  example: A qualifying surviving spouse in 2026 with $63,000 of wages and $20,000 of Social Security benefits has
+    federal AGI of $80,000, of which $17,000 is taxable benefits. The joint threshold subtracts all $17,000; the
+    unmarried-individual reading subtracts $12,000 ($17,000 less 25% of benefits).
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/ct/tax/income/subtractions/social_security/reduction_threshold.yaml
+    - policyengine_us/parameters/gov/states/ct/tax/income/credits/property_tax/reduction/start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12588
+  state: ruled
+  note: Ruled in review of PR 12588. A qualifying surviving spouse is not an "unmarried individual" (Section 12-701(b)
+    gives the chapter's terms their federal meaning, and IRC 1(c) excludes surviving spouses), so the statute is silent
+    for this filer and the model applies the joint amounts, as the instructions do for both the Social Security
+    adjustment and the property tax credit. Only the 2026 instructions were checked.
 - id: us-ct:ui-minimum-weekly-benefit-2024
   program: unemployment-insurance
   years:
@@ -4645,6 +4843,78 @@ candidates:
   note: The model follows the specific eligibility test and the state plan. The definition addresses potential
     eligibility only. The ga_tanf_income_eligible.yaml test "Ceiling boundary, gross income equal to the $784
     ceiling fails" isolates the gross income test for a family that passes the net test.
+- id: us-ga:tanf-responsibility-budget-unborn-child
+  program: tanf
+  years:
+    from: 2023
+    type: calendar
+  question: Does an unborn child in the TANF assistance unit also count toward the needs of an ineligible
+    parent or spouse when Georgia determines how much income to deem?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1626, Steps 5–7 (ineligible parent)
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1626/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1630, Steps 5–7 (ineligible spouse)
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1630/
+  - kind: guidance
+    citation: "Georgia DFCS TANF Manual Transmittal 72, pregnancy effective date and budget changes #page 1,6"
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-72.pdf#page=1
+  - kind: guidance
+    citation: "Georgia DFCS TANF Manual Transmittal 79, spouse of a pregnant woman #page 1-2"
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/_attachments/cover-letter-mt-79.pdf#page=1
+  readings:
+    include: Step 5 specifically includes the unborn child of a pregnant person. Step 6 adds the parent
+      or spouse. Both count toward that adult's needs even when the unborn child is in the assistance unit.
+    exclude: The general exclusion of assistance unit members at the end of Step 5 also applies to unborn
+      children. Only an unborn child outside the unit would count toward the adult's needs.
+  example: In January 2026 a pregnant woman with no other children lives with her husband, who earns $700
+    per month. After the $250 work deduction, allowing $356 for him and the unborn child leaves $94 to
+    deem and a $235 grant. Allowing $235 for him alone leaves $215 to deem and a $141 grant.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/assistance_unit/ga_tanf_responsibility_budget_balance.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12333
+  state: unreviewed
+  note: The model follows the specific inclusion. MT 72 added it to both budgets with the July 2023 pregnancy
+    changes. MT 79 extended Section 1630 to the spouse of a pregnant woman with no dependent children in
+    February 2025. The general exclusion would otherwise leave the rule with no effect for the couple in
+    ga_tanf_deemed_income.yaml Case 6.
+- id: us-ga:tanf-unborn-child-of-ssi-recipient
+  program: tanf
+  years:
+    from: 2025
+    type: calendar
+  question: Does SSI receipt alone exclude the unborn child of a pregnant person who is not the head
+    of the Georgia TANF household?
+  sources:
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1205, Ineligible Individuals and Individuals Receiving
+      Public Assistance Other than TANF
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1205/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1392, Hardship Waiver, Basic Considerations
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1392/
+  - kind: manual
+    citation: Georgia DFCS TANF Policy Manual, Section 1740, AU Member Becomes SSI-Eligible, Step 3
+    url: https://pamms.dhs.ga.gov/dfcs/tanf/1740/
+  readings:
+    include: Sections 1205 and 1392 distinguish SSI recipients from ineligible individuals. The February
+      2025 exclusion of an unborn child applies when the pregnant person has a separate reason for ineligibility.
+    exclude: Section 1740 calls a member who starts receiving SSI ineligible. Extending that term to Section
+      1205 would also remove the unborn child when the recipient does not head the household.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ga/dfcs/tanf/assistance_unit/ga_tanf_unborn_children_in_unit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12333
+  state: unreviewed
+  note: The model follows the membership categories in Section 1205. Section 1740 addresses removal of
+    the SSI recipient and does not address the unborn child. Case 5 in ga_tanf_unborn_children_in_unit.yaml
+    compares SSI alone with SSI and a separate citizenship exclusion.
 - id: us-hi:abd-spouse-income-household-size
   program: medicaid
   years:
@@ -5866,6 +6136,40 @@ candidates:
     the same checklist. The ruling covers VA benefits, general assistance, minors'' earnings and id_aabd; Part B netting
     under plan 1.9 and miscellaneous_income, pfml_benefits, life_insurance_benefits, gi_cash_assistance and capital_gains,
     which stay uncounted, are unchanged and outside it.'
+- id: us-id:salt-phase-down-subtraction
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: When the federal state and local tax limit phases down for high incomes, how much state income tax does an
+    Idaho itemizer remove from federal itemized deductions?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022(j)(2)
+    url: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/
+  - kind: instructions
+    citation: 2025 Idaho individual income tax instructions, Form 40 line 14, PDF page 10 (Form 43 line 34 repeats the
+      test)
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=10
+  readings:
+    statute: Idaho allows itemized deductions as defined in Code section 63 except state or local taxes measured by net
+      income and general sales taxes. Only tax that is inside the federal deduction comes out, so federal Schedule A
+      line 5d is compared with the filer's own limit after the income phase-down.
+    other: Enter line 5a when line 5d is $40,000 or less ($20,000 if married filing separately). Subtract lines 5b and
+      5c from line 5e only above that. The instructions don't mention the phase-down.
+  example: A single filer in 2025 with $700,000 of income has a federal limit of $10,000. With $25,000 of state income
+    tax and $5,000 of real estate tax, the statute removes $5,000 and the instructions remove $25,000, although the
+    federal deduction holds $10,000 of state and local tax in all.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/id_salt_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11144
+  state: ruled
+  note: The two readings give the same result when the filer's limit isn't phased down. The excerpts are in
+    source_conflicts/sources/us-id/idaho-code-63-3022-j-2.txt and
+    source_conflicts/sources/us-id/form40-instructions-2025-p8-line14.txt.
 - id: us-id:ui-base-period-wage-ratio
   program: unemployment-insurance
   years:
@@ -15070,6 +15374,41 @@ candidates:
     nm_additional_2021_income_rebate.py, nm_supplemental_2021_income_rebate.py, nm_deduction_for_certain_dependents_eligible.py,
     nm_cdcc_eligible.py, nm_medical_expense_credit.py). Ruled in October 2026 to follow the per-spouse gap-fill;
     verify which listed credits and rebates share that treatment.'
+- id: us-nm:salt-add-back-elected-sales-tax
+  program: income-tax
+  years:
+    from: 2019
+    type: tax
+  question: When a New Mexico itemizer deducts general sales tax instead of income tax on federal Schedule A line 5a,
+    is that sales tax added back on PIT-1 line 10?
+  sources:
+  - kind: statute
+    citation: NMSA 1978 7-2-2(N)(2), in 2023 HB 368, page 7
+    url: https://www.nmlegis.gov/Sessions/23%20Regular/final/HB0368.pdf#page=7
+  - kind: instructions
+    citation: 2019 PIT-1 instructions, line 10 worksheet, line 1, page 22
+    url: https://realfile.tax.newmexico.gov/2019pit-1-ins.pdf#page=22
+  - kind: instructions
+    citation: 2025 PIT-1 instructions, line 10 worksheet, line 1, page 24
+    url: https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf#page=24
+  readings:
+    statute: Net income subtracts itemized deductions "less the amount of state and local income and sales taxes included
+      in the taxpayer's itemized deductions", so sales tax deducted on line 5a is added back.
+    other: The worksheet starts from "the amount of state and local income taxes claimed on federal Schedule A, line
+      5a", so a filer who deducts sales tax enters zero.
+  example: A single filer in 2025 deducts $8,000 of sales tax and $12,000 of real estate tax, and has no other itemized
+    deductions. The add-back is $4,250 under the statute, which is $20,000 less the $15,750 standard deduction, and $0
+    under the worksheet's words.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/tax/income/deductions/nm_salt_add_back.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11144
+    - https://github.com/PolicyEngine/policyengine-us/pull/12581
+  state: ruled
+  note: The excerpts are in source_conflicts/sources/us-nm/pit-1-instructions-2019-p22.txt and
+    source_conflicts/sources/us-nm/pit-1-instructions-2025-p24.txt.
 - id: us-nm:ui-minimum-weekly-benefit-amount
   program: unemployment-insurance
   years:
@@ -17905,25 +18244,33 @@ candidates:
   question: Does a filer whose federal AGI equals the threshold qualify for the pension and annuity modification?
   sources:
   - kind: statute
-    citation: R.I. Gen. Laws § 44-30-12(c), income test for the taxable retirement income modification
+    citation: R.I. Gen. Laws § 44-30-12(c)(9)(i)(A) and (B)
     url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-30/44-II/44-30-12.htm
+  - kind: guidance
+    citation: Rhode Island Division of Taxation ADV 2026-24, p. 4, Pension/401(K)/Annuity Modification
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/ADV_2026_24_Inflation_Adjustments.pdf#page=4
   - kind: worksheet
-    citation: RI-1040 instructions, line 1t worksheet
+    citation: 2025 RI-1040 instructions, line 1t worksheet
     url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf#page=10
+  - kind: instructions
+    citation: Draft 2026 RI-1040 instructions, line 1r, question 2
+    url: https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/2026%201040R%20Instructions_112026_b.pdf#page=10
   readings:
     statute: Federal AGI must be less than the threshold; AGI equal to it does not qualify.
-    other: The worksheet allows AGI less than or equal to the threshold.
-  example: A 2025 single filer born in 1950 with AGI of exactly $107,000 gets no modification under the statute and
-    qualifies under the worksheet.
+    other: The 2025 and draft 2026 RI-1040 instructions allow AGI less than or equal to the threshold.
+  example: A 2026 single filer born in 1959 with AGI of exactly $110,500 fails the statutory income test and
+    passes the draft instructions' income test.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ri/tax/income/agi/subtractions/taxable_retirement_income/ri_retirement_income_subtraction_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10398
+    - https://github.com/PolicyEngine/policyengine-us/pull/11939
   state: ruled
-  note: The code already uses a strict comparison and the eligibility tests pin AGI equal to the threshold as
-    ineligible. Verify the statute's and the worksheet's wording before registering.
+  note: The Division's ADV 2026-24, p. 4, says federal AGI "is below a certain amount", consistent with the
+    statute. The eligibility tests cover AGI equal to the threshold in 2025 and 2026. The draft 2026 instructions'
+    line 1r questions and amounts appear in source_conflicts/sources/us-ri/ri-1040-instructions-2026-p10.txt.
 - id: us-ri:property-tax-relief-claimant-same-person
   program: property-tax-relief
   years:
@@ -21738,7 +22085,7 @@ candidates:
   program: liheap
   years:
     from: 2026
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is the Wisconsin WHEAP heating cost capped at twice a heat proxy equal to 75% of the table's average cost, as
     the manual describes, or at twice the table amount with a floor of 0.75 times it, as the HE+ calculator computes?
@@ -21764,8 +22111,10 @@ candidates:
     code: []
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10434
+    - https://github.com/PolicyEngine/policyengine-us/pull/12628
   state: ruled
-  note: 'Ruled 2026-10-21 by the user: calculator bounds. Code not yet on main: wi_wheap_heating_cost,
+  note: 'Ruled 2026-10-21 by the user: calculator bounds. FFY2027: PY27 manual 2.3.1 item 3 unchanged; no FFY2027
+    calculator found; US + core hub applied the FFY2026 ruling, 2026-12-17. Code not yet on main: wi_wheap_heating_cost,
     gov.states.wi.doa.wheap.payment.proxy.cap_rate.'
 - id: us-wi:married-couple-credit-self-employment-adjustments
   program: income-tax
@@ -31467,3 +31816,96 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12308
   state: open
+- id: us-ia:snap-bbce-asset-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: Does Iowa apply a $15,000 asset limit to the TANF-funded program that confers SNAP broad-based categorical
+    eligibility from June 1, 2025, as Iowa Code 239.1 and 441 IAC 48.2(2) say, or no asset limit, as USDA's November
+    2026 BBCE chart lists?
+  sources:
+  - kind: statute
+    citation: Iowa Code 239.1(2) and (3) and 239.4(1) (2026)
+    url: https://www.legis.iowa.gov/docs/code/239.1.pdf#page=1
+  - kind: regulation
+    citation: 441 IAC 48.2(2), adopted by ARC 9065C, effective June 1, 2025
+    url: https://www.legis.iowa.gov/docs/aco/arc/9065C.pdf#page=2
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Iowa row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: Iowa Code 239.4(1) requires an asset test on all members of a SNAP applicant's household, and 239.1(3)
+      sets the limit at $15,000. 441 IAC 48.2(2) applies that limit to the program from June 1, 2025.
+    other: USDA's BBCE chart (November 2026) lists Iowa with no limit on assets.
+  example: In January 2026 a one-person Iowa household with $1,500 in monthly gross income and $16,000 in countable
+    assets is not categorically eligible under the state law and rule, and is under the chart.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/asset_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12654
+  state: ruled
+  note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
+    source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+- id: us-co:pension-subtraction-under-55-cap
+  program: income-tax
+  years:
+    from: 2024
+    type: calendar
+  question: Is Colorado's pension and annuity subtraction for a person under 55, who receives benefits because of the original beneficiary's death, capped at $20,000 after HB24-1142?
+  sources:
+  - kind: statute
+    citation: C.R.S. 39-22-104(4)(f)(II) and (III)(A), Colorado Revised Statutes 2024, pages 390 and 391
+    url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf#page=390
+  - kind: statute
+    citation: House Bill 24-1142, section 1, amending C.R.S. 39-22-104(4)(f)(III)(A)
+    url: https://leg.colorado.gov/sites/default/files/2024a_1142_signed.pdf#page=1
+  - kind: instructions
+    citation: Colorado 2025 Individual Income Tax Filing Guide (Book 104), subtractions line 4
+    url: https://tax.colorado.gov/sites/tax/files/documents/Book104_2025.pdf#page=18
+  readings:
+    statute: Before HB24-1142, (III)(A) capped amounts subtracted under (4)(f) at $20,000 with no age range, apart from an exception the bill struck; (III)(B) sets a separate cap for people 65 and older. HB24-1142 limited the $20,000 cap to "any individual who is fifty-five years of age or older but less than sixty-five years of age at the close of the taxable year". (II) has no cap of its own, so read literally a person under 55 has none. The bill gives no tax year for the new age range.
+    other: The model's existing references cite Book 104 for a $20,000 limit on the under-55 subtraction. The page wasn't read for this entry, because the Department's site refused automated access on December 17, 2026.
+  example: In 2026 a 40-year-old with $30,000 of federally taxable survivor benefits subtracts $20,000 with the cap and $30,000 without it.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/co/tax/income/subtractions/pension/cap/younger.yaml
+    - policyengine_us/variables/gov/states/co/tax/income/subtractions/pension/co_social_security_subtraction_indv.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12662
+  state: open
+  note: The model keeps the $20,000 cap for people under 55, as on main, pending the Department's current instructions and the year the amended age range applies.
+- id: us-ny:tanf-need-rounding-current-cases
+  program: tanf
+  years:
+    from: 2015
+    type: calendar
+  question: Does New York round a current case's monthly need down to a whole dollar, as Social Services Law 131-a(2)(e)
+    requires, although HRA's 2015 budget worksheet keeps the cents of need for an active case?
+  sources:
+  - kind: statute
+    citation: NY Social Services Law 131-a(2)(e)
+    url: https://www.nysenate.gov/legislation/laws/SOS/131-A
+  - kind: guidance
+    citation: HRA Policy Directive 15-15-ELI, budget worksheet lines 40-41 and 50
+    url: https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=14
+  readings:
+    statute: Section 131-a(2)(e) says the standard of monthly need, when not a whole dollar amount, shall be rounded to
+      the next lower whole dollar amount. It makes no exception for current cases.
+    other: For active cases and cases closed less than four months, the worksheet subtracts income from unrounded
+      semimonthly need and rounds only the deficit down to the nearest 50 cents (lines 40-41). For new cases it rounds
+      semimonthly need down to the nearest 50 cents first (line 50).
+  example: In January 2026 a two-person current case with $291.50 of monthly need and $291.25 of unearned income fails
+    the needs test under the statute, against $291 of need, and passes under the worksheet, against $291.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/otda/tanf/ny_tanf_budgeted_need.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11336
+  state: ruled
+  note: PolicyEngine follows the statute over HRA's worksheet, which is guidance. The worksheet's rounding of the
+    semimonthly deficit to 50 cents matches the statute's whole-dollar grant for a monthly budget.

@@ -383,3 +383,37 @@
     tanf_non_cash_gross_income_limit:
       2016-06: 1_275.08
       2016-07: 1_275.08
+
+- name: South Carolina elderly household keeps the 200% limit through December 2020
+  # 200% x 12,760 / 12 = 2,126.67 on the 2020 guidelines.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: SC
+  output:
+    tanf_non_cash_gross_income_limit:
+      2020-12: 2_126.67
+
+- name: South Carolina elderly household has the 130% limit from January 2021
+  # 130% x 12,760 / 12 = 1,382.33 on the 2020 guidelines.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: SC
+  output:
+    tanf_non_cash_gross_income_limit:
+      2021-01: 1_382.33
+
+- name: South Carolina elderly household has the 130% limit in 2026
+  # 130% x 15,650 / 12 = 1,695.42, then 130% x 15,960 / 12 = 1,729 from October.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: SC
+  output:
+    tanf_non_cash_gross_income_limit:
+      2026-01: 1_695.42
+      2026-10: 1_729

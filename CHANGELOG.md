@@ -1,3 +1,353 @@
+## [2.238.10] - 2026-12-18
+
+### Changed
+
+- Added tests for Colorado's under-55 Social Security subtraction at the cap and with no benefits, and for Rhode Island's Social Security modification when an aged head repays benefits.
+
+
+## [2.238.9] - 2026-12-18
+
+### Fixed
+
+- Allow Georgia's 40% SNAP self-employment deduction only to households that establish at least one allowable business cost, from 2022.
+
+
+## [2.238.8] - 2026-12-18
+
+### Fixed
+
+- Corrected New York TANF's initial needs test, exempted a student child's earnings, applied the earned income disregard rates set each June from 2011 to 2021 and the 65% rate from June 2026, rounded need and grants down to whole dollars from budgets kept to the cent, withheld grants below $10, and compared gross income with 185% of need to the cent.
+
+
+## [2.238.7] - 2026-12-18
+
+### Changed
+
+- Allowed policyengine-core 3.49.22, which keeps true/false inputs on a group listed without members, and excluded 3.49.19 to 3.49.21.
+
+### Fixed
+
+- Apply Georgia WIC's separate economic-unit and Medicaid eligibility rules for formally placed foster children. In every state, a foster infant no longer makes the caregiver postpartum for WIC, unless a mother in foster care lives in the same family.
+
+
+## [2.238.6] - 2026-12-18
+
+### Fixed
+
+- Update HUD fiscal 2027 Fair Market Rents, use ZIP-level voucher rents in the Atlanta, Augusta and Chattanooga areas, and set single-room occupancy rents at 75% of the zero-bedroom rent in every state.
+
+
+## [2.238.5] - 2026-12-18
+
+### Fixed
+
+- Gave each spouse a share of taxable Social Security from 0 to 1, so a spouse whose repayments exceed their benefits no longer takes a negative share that drops out of AGI.
+- Count only the federally taxable part of survivor benefits in Colorado's pension and annuity subtraction for people under 55, as C.R.S. 39-22-104(4)(f)(II) requires.
+
+
+## [2.238.4] - 2026-12-17
+
+### Fixed
+
+- Let modified adjusted gross income for taxing Social Security go below zero, as 26 U.S.C. 86(b)(2) and the Form 1040 Social Security Benefits Worksheet have it, so a net capital loss larger than other income lowers taxable benefits instead of being dropped. The same applies to the section 86 computation for the IRA deduction phase-out under section 219(g). Modified AGI now also includes the filers' taxable basic income, and disregards the section 222 tuition and fees deduction through 2020 and the section 199 domestic production deduction from 2010, where the model's deduction lists begin, through 2017.
+
+
+## [2.238.3] - 2026-12-17
+
+### Fixed
+
+- Give Iowa LIHEAP's fixed-income point from October 2026 to households whose only other income is uncounted, such as child support, FIP or a child's wages.
+
+
+## [2.238.2] - 2026-12-17
+
+### Fixed
+
+- SNAP broad-based categorical eligibility now applies Iowa's $15,000 asset limit from June 2025, and South Carolina's 130% income limit for elderly and disabled households from January 2021.
+
+
+## [2.238.1] - 2026-12-17
+
+### Fixed
+
+- Limit New York's employee disability benefits contribution to 60 cents for each week worked, rather than 52 weeks for everyone.
+
+
+## [2.238.0] - 2026-12-17
+
+### Added
+
+- Model Louisiana's $2,000 refundable stillborn child credit starting in tax year 2022.
+
+
+## [2.237.8] - 2026-12-17
+
+### Fixed
+
+- Apply the Georgia Power bill credit to the SPM units that incur electricity charges in shared households, and give no negative discount when the account has a credit balance.
+- Correct the notes on the opt-in Social Security retirement projection: which requests raise its own error, and which stored inputs it refuses when switched off.
+
+
+## [2.237.7] - 2026-12-17
+
+### Fixed
+
+- Parameter descriptions for retirement income rules in ten states now match how the model applies them.
+
+
+## [2.237.6] - 2026-12-17
+
+### Fixed
+
+- Recognize qualifying children age 18 or older when applying Minnesota's Working Family Credit filer age limits.
+
+
+## [2.237.5] - 2026-12-17
+
+### Fixed
+
+- Require policyengine-core below 3.49.19. Versions 3.49.19 and 3.49.20 ignore true-or-false inputs on a tax unit, SPM unit or other group listed without members, so a new install could return wrong results.
+- Start the 2021 EITC phase-out for joint filers without children at $17,560, per Rev. Proc. 2021-23. New York's decoupled 2021 credit keeps $14,820, and New York City's 2021 credit now starts from that pre-ARPA federal credit at a flat 5% (IT-215 Worksheet C).
+  Preserve supplied qualifying-child and identification facts when New York State and New York City recompute the 2021 earned income credit under pre-ARPA rules.
+  Honor supplied child counts, filer and spouse identification status, earnings, Medicaid waiver exclusions, and investment income when applying New York's 2021 EITC rules.
+
+
+## [2.237.4] - 2026-12-17
+
+### Fixed
+
+- Corrected Virginia's FY2026 four-person state median income to $139,167.
+
+
+## [2.237.3] - 2026-12-17
+
+### Changed
+
+- Upload main's newest tested version to PyPI about once a day and allow a specific tested version to be published on demand.
+
+### Fixed
+
+- Fix Puerto Rico's regular tax before credits for gross income that exceeds $100,000 by less than a dollar or is negative.
+- Test that Wisconsin WHEAP's heating cost cap stays at twice the heat proxy from October 1, 2026.
+
+
+## [2.237.2] - 2026-12-17
+
+### Fixed
+
+- Stopped subtracting the federal student loan interest deduction from Hawaii adjusted gross income a second time for 2021-2024; those years now use the Form N-11 Student Loan Interest Deduction Worksheet adjustment, as 2025 does.
+
+
+## [2.237.1] - 2026-12-17
+
+### Fixed
+
+- Georgia TANF now checks each dependent child's parents for incapacity or a recent connection to the workforce when both parents live in the home. A child who fails is left out when another child passes. The check also applies at renewal. Pregnancy alone does not trigger it.
+
+
+## [2.237.0] - 2026-12-17
+
+### Added
+
+- With `gov.simulation.project_reported_social_security_retirement` on, reported retirement records outside the projection now grow from a positive data-year amount by the average retired-worker benefit. The data year must be no later than the scoring year and have no survivor, dependent or disability amount. Growth applies even when the record also holds a public amount.
+
+### Fixed
+
+- Refresh traced simulations' cached parameter values after an in-place update through either the traced system or the system that shares its parameters. New simulations built on the traced system also see the updated values.
+- Calculate North Carolina consumer use tax estimates using North Carolina taxable income.
+- Apply Rhode Island’s published 2026 income limits for the taxable Social Security and pension subtractions.
+- Ohio's Publicly Funded Child Care program now counts strike benefits as unearned income from February 27, 2022, and as earned income from August 1, 2026, when an SSI recipient's strike benefits stop counting.
+- Corrected Pennsylvania's Child and Dependent Care Enhancement Tax Credit for 2026 onward by applying the 2022 federal rate schedule.
+- Apply Puerto Rico's $30,000 senior credit income limit to both spouses' combined income even when only one spouse qualifies.
+- Corrected Wisconsin BadgerCare Plus premiums for children at 231%, 251%, 261%, 281%, and 301% of the federal poverty level.
+
+
+## [2.236.0] - 2026-12-17
+
+### Added
+
+- Update Connecticut income tax for 2026: add the licensed family child care home credit, the ABLE account contribution subtraction and the Form 4972 lump-sum addition, apply the statute's lower Social Security thresholds ($50,000 and $60,000) for 2015-2018, cite the 2026 CT-1040 instructions, and fix stale references.
+
+
+## [2.235.4] - 2026-12-17
+
+### Fixed
+
+- Exempt American Indian and Alaska Native children from Georgia PeachCare for Kids premiums.
+- Start Georgia child tax credit eligibility in tax year 2026.
+- Keep policyengine-core below 3.49.19 in the lock, since 3.49.19 stopped giving a memberless group's true/false inputs to the groups Core creates, until a Core release with the fix ships.
+
+
+## [2.235.3] - 2026-12-17
+
+### Fixed
+
+- SNAP, WIC and the Alaska, Kentucky and Massachusetts state supplements no longer read or write the macro cache. Their `exhaustive_parameter_dependencies` lists left out parameter trees they read, so a reform to one of those trees could reuse cached baseline values.
+
+
+## [2.235.2] - 2026-12-17
+
+### Fixed
+
+- Apply Missouri's $175 monthly TANF child care deduction cap to eligible 18-year-old students.
+- Apply Vermont Premium Assistance to eligible households from 2015 through 2025.
+- Correct Seattle's 2025 payroll expense tax exemption threshold and employer payroll tiers for both compensation bands.
+- Updated Wisconsin's WHEAP maximum regular heating benefit from $2,580 to $2,784 effective October 1, 2026.
+
+
+## [2.235.1] - 2026-12-17
+
+### Fixed
+
+- Limit Kansas's child and dependent care credit, and its food sales tax credit (through 2024), to the Kansas tax left when each applies. Kansas tax and refunds stay the same to the cent.
+
+
+## [2.235.0] - 2026-12-17
+
+### Added
+
+- Add an opt-in projection of reported Social Security retirement benefits from the year a dataset reports them for (gov.simulation.project_reported_social_security_retirement, off by default). Each reported amount becomes a PIA equivalent for its eligibility cohort, which follows wage indexing, the PIA formula, COLAs and claiming factors in later years, instead of IRS SOI benefits per capita. New inputs social_security_retirement_data_year, social_security_retirement_data_year_reported and social_security_retirement_data_year_age store that year, the amount and the age in it, and projected_year_reweighted marks a projected year reweighted to population totals by age and sex. With the switch on, a request or input shape outside the contract stated in policyengine_us/tools/social_security/data_year_projection.py raises Stage1InputError, unless Core refuses the request first, when Core's own error stands, and the PIA-ratio lever's factor is one for projected records, since their amount already follows the PIA formula path. A change to the switch dated after January 1 applies to calendar years and to requests in months from the next January 1. With the switch off, runs are unchanged, except that a simulation that stores a data-year input raises where those inputs are malformed, where they leave a record with nothing to pay, or where birth_year or a calendar-year or date input the levers read is stored beside them.
+
+
+## [2.234.7] - 2026-12-17
+
+### Changed
+
+- Used each county's own ACA silver benchmark premium from 2026 when a household supplies a covered county's name or FIPS code for the year, unless it sets a different rating area. Dataset simulations keep rating-area premiums. A household's FIPS code now sets its county when another household in the simulation gives a county name.
+
+
+## [2.234.6] - 2026-12-17
+
+### Fixed
+
+- Make the American Opportunity Credit nonrefundable for a filer who is a child to whom IRC 1(g) applies, as IRC 25A(i) requires.
+
+
+## [2.234.5] - 2026-12-17
+
+### Fixed
+
+- Index EITC phase-out start and joint filer bonus after 2035 so they uprate in 2036 and later.
+
+
+## [2.234.4] - 2026-12-17
+
+### Fixed
+
+- `household_income_decile` and `spm_unit_income_decile` now return 0 (or -1 for negative household income) when total weights are zero instead of dividing by zero in `decile_rank()`.
+
+
+## [2.234.3] - 2026-12-16
+
+### Fixed
+
+- Added CMS's published 2027 Medicare Part A deductible and premiums, Part B premium, and Part B and Part D income-related monthly adjustment amounts and income brackets, which replace the projected values.
+
+
+## [2.234.2] - 2026-12-16
+
+### Fixed
+
+- Applied the SSI student earned income exclusion once to an eligible couple's combined earnings, for both spouses' halves, instead of to the student spouse's half only.
+
+
+## [2.234.1] - 2026-12-16
+
+### Fixed
+
+- Left the child support and alimony an ineligible spouse pays out of the income SSI deems from that spouse, as 20 CFR 416.1161(a)(10) requires.
+
+
+## [2.234.0] - 2026-12-16
+
+### Added
+
+- Added the ALS (42 U.S.C. 426(h)) and end-stage renal disease (42 U.S.C. 426-1) routes to Medicare eligibility, with inputs has_als and meets_medicare_esrd_entitlement.
+
+### Fixed
+
+- Floored household income at zero in the premium tax credit from 2018 on, as Form 8962 directs, so a negative MAGI no longer raises the credit above the benchmark.
+
+
+## [2.233.7] - 2026-12-16
+
+### Fixed
+
+- Tested a person against the Medicare Savings Program couple resource limit only when they are married, not whenever their SPM unit holds a married couple.
+
+
+## [2.233.6] - 2026-12-16
+
+### Fixed
+
+- Georgia TANF now uses family relationships, full-time enrollment at age 18 and monthly immigration rules to determine who qualifies. A qualifying child must live with a caretaker. Pregnancy alone can establish eligibility from July 2023. From February 2025, the unit excludes a pregnant woman's spouse when he has no dependent children in the unit and excludes the unborn child of an ineligible pregnant person who does not head the household. SSI recipients stay outside the unit, but SSI alone does not exclude an unborn child. The model includes unborn children in an ineligible parent’s or spouse’s needs when calculating surplus income, counts child support paid through an excluded parent and limits allocations to the responsible adult’s available income.
+- Counted the earnings of a school student under 18 for SNAP when no adult lives in their household, since 7 CFR 273.9(c)(7) excludes them only for a student who lives with a parent or under another member's parental control.
+
+
+## [2.233.5] - 2026-12-16
+
+### Fixed
+
+- Apply Georgia's higher SNAP categorical eligibility income limit when all adult assistance unit members are elderly or disabled.
+
+
+## [2.233.4] - 2026-12-16
+
+### Fixed
+
+- Restore Georgia's SNAP standard medical expense deduction from its October 2015 launch and its April 2020 rate change.
+- Limit the Georgia SNAP student exemption for caring for a child under six to one parent per assistance unit. In Georgia and Missouri, a student parent excluded for immigration status no longer takes that single claim from an eligible parent.
+
+
+## [2.233.3] - 2026-12-16
+
+### Fixed
+
+- Added DC child care subsidy rates for Quality and High-Quality providers and the Quality Improvement Network's minimum rates.
+
+
+## [2.233.2] - 2026-12-16
+
+### Fixed
+
+- Round projected SNAP maximum allotments down to whole dollars, as USDA does each October.
+
+
+## [2.233.1] - 2026-12-16
+
+### Fixed
+
+- Corrected the DC Child Care Subsidy Program's copayment for a first child in part-time care at 351–360% of the poverty guideline to $7.30 a day.
+
+
+## [2.233.0] - 2026-12-16
+
+### Added
+
+- Added tests of how Idaho and New Mexico adjust the federal state and local tax deduction, and recorded why New Mexico adds back deducted sales tax.
+
+
+## [2.232.6] - 2026-12-16
+
+### Fixed
+
+- Exclude care by noncertified relatives from Arizona Child Care Assistance payments for children in foster care and for every child in a family referred by protective services.
+
+
+## [2.232.5] - 2026-12-16
+
+### Fixed
+
+- Count deductible personal property tax in the federal SALT deduction, and in how Colorado, Idaho, Maine, Missouri, Montana, New Mexico, South Carolina and Utah split that deduction between property and income tax. Apply South Carolina's $10,000 SALT limit ($5,000 for separate filers) to 2025 resident returns. Use the federal limit after its income phase-down in Idaho and New Mexico, and count local earnings tax in Missouri's worksheet.
+
+
+## [2.232.4] - 2026-12-16
+
+### Fixed
+
+- Include cash alimony in Texas Commodity Supplemental Food Program countable income.
+
+
 ## [2.232.3] - 2026-12-16
 
 ### Fixed
