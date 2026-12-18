@@ -20804,12 +20804,12 @@ candidates:
     url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
   - kind: statute
     citation: Utah Code 59-10-103(1)(z)(i)(B)
-    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10_1800010118000101.pdf#page=3
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10_1800010118000101.pdf#page=4
   - kind: statute
     citation: Utah Code 59-10-115(2)
     url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S115_2016051020160510.pdf
   - kind: worksheet
-    citation: 2026 draft TC-40 instructions dated October 20, 2026, line 19 worksheet step 1 and lines 3, 6 and 7
+    citation: 2026 draft TC-40 instructions dated December 1, 2026, line 19 worksheet step 1 and lines 3, 6 and 7
     url: https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
   readings:
     statute: Section 59-10-104.1 limits modifications for the exemption to additions and subtractions required by
@@ -20823,9 +20823,51 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ut/tax/income/ut_income_tax_exempt.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11913
   state: ruled
-  note: The model backs out separately reported equitable adjustments from Utah taxable income for the exemption.
+  note: The December 1, 2026 draft keeps the October 20 draft's instruction to use line 7 in step 1.
+    The model applies section 59-10-115 adjustments to taxable income only. The exemption uses federal AGI
+    modified by section 59-10-114 additions and subtractions.
+- id: us-ut:qualified-exempt-senior-deduction
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does the federal enhanced deduction for seniors increase Utah's qualified taxpayer exemption threshold?
+  sources:
+  - kind: statute
+    citation: Utah Code 59-10-104.1, text before January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_1800010118000101.pdf
+  - kind: statute
+    citation: Utah Code 59-10-104.1(1)(b), (1)(c) and (2), effective January 1, 2026
+    url: https://le.utah.gov/xcode/Title59/Chapter10/C59-10-S104.1_2026010120250507.pdf
+  - kind: statute
+    citation: 26 U.S.C. 151(d)(5)(A) and (C)
+    url: https://uscode.house.gov/us/usc/t26/s151/#d-5-A
+  - kind: worksheet
+    citation: 2025 TC-40 instructions, line 21 Qualified Exempt Taxpayer Worksheet, steps 2-5
+    url: https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf
+  - kind: worksheet
+    citation: December 1, 2026 draft TC-40 instructions, line 19 Qualified Exempt Taxpayer Worksheet, steps 2-5
+    url: https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
+  readings:
+    statute: Utah refers to the total exemption amount allowed under section 151. Reading that term narrowly
+      gives zero under section 151(d)(5)(A), leaving only the basic standard deduction.
+    other: Section 151(d)(5)(C) also allows a senior deduction. Both worksheets include it on line 3 from
+      federal Schedule 1-A, line 37, and add it to the basic standard deduction on line 4.
+  example: In 2026 a single 66-year-old with $22,100 in taxable pension income exceeds $16,100 alone but
+    qualifies at $16,100 + $6,000 = $22,100. At $22,101 the filer exceeds both thresholds.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ut/tax/income/ut_income_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11913
+  state: ruled
+  note: Utah's reference to section 151 permits both readings. The Tax Commission's worksheets resolve the
+    ambiguity by including the senior deduction. The additional amounts for age or blindness under section
+    63(f) remain excluded.
 - id: us-ut:taxpayer-credit-income-tax-paid-and-reported
   program: income-tax
   years:

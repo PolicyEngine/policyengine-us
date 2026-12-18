@@ -59,9 +59,9 @@
     age: 40
     state_code: UT
     employment_income: 16_100
-    ut_other_additions: 10_000
     ut_equitable_adjustment: 10_000
   output:
+    # $16,100 qualifies at the limit. Only taxable income adds $10,000.
     ut_taxable_income: 26_100
     ut_income_tax_exempt: true
     ut_income_tax_before_non_refundable_credits: 0
@@ -72,8 +72,111 @@
     age: 40
     state_code: UT
     employment_income: 16_101
+    ut_equitable_adjustment: -1_000
+  output:
+    # $16,101 exceeds the limit. Only taxable income subtracts $1,000.
+    ut_taxable_income: 15_101
+    ut_income_tax_exempt: false
+
+# 2026 TC-40 instructions, line 19 and equitable adjustments AD014PT and SU004PT.
+# https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
+# https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=26
+- name: Case 7, a standalone equitable addition leaves modified AGI above the limit.
+  period: 2026
+  input:
+    state_code: UT
+    adjusted_gross_income: 17_000
+    ut_equitable_adjustment: 1_000
+  output:
+    # No section 59-10-114 adjustments. $17,000 > $16,100.
+    ut_income_tax_exempt: false
+
+- name: Case 8, a standalone equitable subtraction leaves modified AGI below the limit.
+  period: 2026
+  input:
+    state_code: UT
+    adjusted_gross_income: 16_000
+    ut_equitable_adjustment: -1_000
+  output:
+    # No section 59-10-114 adjustments. $16,000 < $16,100.
+    ut_income_tax_exempt: true
+
+- name: Case 9, only the municipal bond addition increases modified AGI.
+  period: 2026
+  input:
+    state_code: UT
+    adjusted_gross_income: 16_000
+    ut_other_additions: 6_000
+    ut_equitable_adjustment: 10_000
+  output:
+    # $16,000 + $6,000 = $22,000 > $16,100. Taxable income also adds $10,000.
+    ut_income_tax_exempt: false
+    ut_taxable_income: 32_000
+
+- name: Case 10, only the section 59-10-114 subtraction reduces modified AGI.
+  period: 2026
+  input:
+    state_code: UT
+    adjusted_gross_income: 17_100
     ut_other_subtractions: 1_000
     ut_equitable_adjustment: -1_000
   output:
-    ut_taxable_income: 15_101
+    # $17,100 - $1,000 = $16,100 qualifies. Taxable income subtracts another $1,000.
+    ut_income_tax_exempt: true
+    ut_taxable_income: 15_100
+
+- name: Case 11, a single equitable addition increases taxable income without creating an exemption.
+  period: 2026
+  input:
+    age: 40
+    state_code: UT
+    employment_income: 30_000
+    ut_equitable_adjustment: 15_000
+  output:
+    # Taxable income is $30,000 + $15,000. Modified AGI stays $30,000 > $16,100.
+    ut_taxable_income: 45_000
+    ut_income_tax_exempt: false
+
+# TC-40 Qualified Exempt Taxpayer Worksheet, lines 2-5. Line 3 uses Schedule 1-A, line 37.
+# https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf#page=11
+# https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf
+# https://www.congress.gov/119/bills/hr1/BILLS-119hr1enr.pdf#page=88
+- name: Case 12, a single senior qualifies at the 2026 exemption limit.
+  period: 2026
+  input:
+    age: 66
+    state_code: UT
+    taxable_pension_income: 22_100
+  output:
+    # $22,100 = $16,100 + $6,000.
+    ut_income_tax_exempt: true
+
+- name: Case 13, a single senior exceeds the 2026 exemption limit by one dollar.
+  period: 2026
+  input:
+    age: 66
+    state_code: UT
+    taxable_pension_income: 22_101
+  output:
+    # $22,101 > $16,100 + $6,000.
+    ut_income_tax_exempt: false
+
+- name: Case 14, a single senior qualifies at the 2025 exemption limit.
+  period: 2025
+  input:
+    age: 66
+    state_code: UT
+    taxable_pension_income: 21_750
+  output:
+    # $21,750 = $15,750 + $6,000.
+    ut_income_tax_exempt: true
+
+- name: Case 15, a single senior exceeds the 2025 exemption limit by one dollar.
+  period: 2025
+  input:
+    age: 66
+    state_code: UT
+    taxable_pension_income: 21_751
+  output:
+    # $21,751 > $15,750 + $6,000.
     ut_income_tax_exempt: false
