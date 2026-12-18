@@ -1,0 +1,20 @@
+description: The Congressional Budget Office projects this average chained CPI-U over the 12 months ending the August before each tax year.
+values:
+  2027-01-01: 181.654
+  2028-01-01: 185.881
+  2029-01-01: 189.775
+  2030-01-01: 193.600
+  2031-01-01: 197.440
+  2032-01-01: 201.335
+  2033-01-01: 205.302
+  2034-01-01: 209.346
+  2035-01-01: 213.471
+  2036-01-01: 217.680
+metadata:
+  unit: /1
+  period: year
+  label: CBO tax-year chained CPI-U projection
+  economy: false
+  reference:
+    - title: CBO | Tax Parameters and Effective Marginal Tax Rates | February 2026 | 1. Tax Parameters, row 153
+      href: https://www.cbo.gov/system/files/2026-02/53724-2026-02-Tax-Parameters.xlsx

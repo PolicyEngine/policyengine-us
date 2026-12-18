@@ -1,3 +1,25 @@
+## [2.2.4] - 2026-12-15
+
+### Fixed
+
+- Corrected the 2024 Arkansas low-income table threshold and added a check for duplicate scale thresholds (#9599, 38d67750f8), and dated the deduplicated IRS SOI AGI amounts to tax year 2020 (#9604, 0865b61260).
+- Added Colorado's 2026 CollegeInvest limits, indexed filing-status thresholds for CollegeInvest and the federal exemption and capital-gains proposal, corrected the 2032 head-of-household exemption threshold (#10825, 870bd46ce0), and rounded up partial phase-out steps for restored exemptions (#10854, 249996814a).
+- Applied SNAP's $4,750 asset limit from October 2026 for households with an eligible elderly or disabled member (#9623, d27d6c3cc3).
+- Updated Arizona's standard deductions for 2026 (#9928, 4419d14a9c) and 2027 (#10683, 3cc31c8078), and projected later increases from the 2025 statutory amounts (#10783, 74676f6078) using a 2.2 adaptation of the September–August CBO tax-year projection splice (#9621, 524d588864).
+
+
+## [2.2.3] - 2026-12-10
+
+### Changed
+
+- Build a reform's tax-benefit system from the already-built default system instead of reloading every parameter and variable file, and require policyengine-core 3.43.0 or later. Backported from policyengine-us#11129. With policyengine-core 3.43.0, a reform simulation's baseline is built the first time current-law values are needed, from the inputs the simulation holds then, rather than during construction; traces no longer record reads of `gov.abolitions` switches; branches copy arrays the first time they read them; an input set on a branch drops the values the branch holds that may have been calculated from the value it replaces, so the tax liability worked out in the `itemizing` branch, and the itemization choice made from it (`tax_unit_itemizes`), can change for some tax units (with policyengine-core 3.30.2 the branch kept every value it was created with, and its result for a household could depend on which other households were simulated with it); and `Reform.from_api`, `Reform.api_id` and `policyengine_core.charts.api` no longer exist. policyengine-core's changelog from 3.30.2 to 3.43.0 lists its other changes.
+
+### Fixed
+
+- Reforms to a parameter first dated after 2015 no longer change years outside the reform's period. Parameters are now backdated to 2015 before the reform is applied (and parameters a reform adds or replaces are backdated afterwards, as before), so a reform starting on or before a parameter's first dated value is no longer copied back to 2015, and a reform ending before that value no longer leaves the years in between undefined. CountryTaxBenefitSystem and Simulation(reform=...) also build with any start_instant from 2015 through 2023. Backported from policyengine-us#9628.
+- County and has_tin read stored values with the asking branch's name, so a branch reused for a later year keeps the household's county instead of falling to County.UNKNOWN, and a branch's own has_itin input reaches has_tin.
+
+
 ## [2.2.2] - 2026-11-09
 
 ### Changed
