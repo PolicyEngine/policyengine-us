@@ -4,7 +4,7 @@ from policyengine_us.tools.railroad_benefits import (
 )
 
 
-class railroad_benefits_excluding_retroactive_lump_sum(Variable):
+class railroad_benefits_excluding_lump_sums(Variable):
     value_type = float
     entity = Person
     label = "Railroad Retirement benefits excluding retroactive and other lump sums"

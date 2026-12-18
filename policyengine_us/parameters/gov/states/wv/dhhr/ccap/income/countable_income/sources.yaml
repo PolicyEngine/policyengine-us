@@ -7,7 +7,7 @@ values:
     - social_security
     # Manual 5.3.2.1 spreads irregular income over the months it covers, which
     # is not modeled (PolicyEngine/policyengine-us#11287).
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - ssi
     - total_unemployment_compensation
     - workers_compensation

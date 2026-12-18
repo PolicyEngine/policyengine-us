@@ -15,6 +15,6 @@ class mi_ccap_countable_railroad_benefits(Variable):
     )
 
     def formula(person, period, parameters):
-        recurring = person("railroad_benefits_excluding_retroactive_lump_sum", period)
+        recurring = person("railroad_benefits_excluding_lump_sums", period)
         withheld = person("railroad_benefits_overpayment_withheld", period)
         return max_(recurring - max_(withheld, 0), 0)

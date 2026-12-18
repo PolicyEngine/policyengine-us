@@ -7,7 +7,7 @@ values:
     - pension_income
     # LAC 28:CLXV.509.A.3.b counts recurring "retirement benefits" (iv) and
     # "disability benefits" (v), which railroad retirement annuities are.
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - disability_benefits
     - total_unemployment_compensation
     - workers_compensation
@@ -23,7 +23,7 @@ values:
     - pension_income
     # LAC 28:CLXV.509.A.3.b counts recurring "retirement benefits" (iv) and
     # "disability benefits" (v), which railroad retirement annuities are.
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - disability_benefits
     - total_unemployment_compensation
     - workers_compensation

@@ -13,5 +13,5 @@ class ca_cvrp_countable_railroad_benefits(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.calepa.carb.cvrp.income
         counted = person("age", period) >= p.age_threshold
-        railroad = person("railroad_benefits_excluding_retroactive_lump_sum", period)
+        railroad = person("railroad_benefits_excluding_lump_sums", period)
         return counted * railroad

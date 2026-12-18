@@ -15,7 +15,7 @@ values:
     # Counted excluding the Medicare deduction; we don't track
     # Medicare premium withholding at the moment
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     # Calculated SSI; API partners can override by sending ssi as an input
     - ssi
     - pension_income

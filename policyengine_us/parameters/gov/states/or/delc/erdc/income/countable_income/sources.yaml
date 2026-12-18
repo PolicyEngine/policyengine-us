@@ -12,7 +12,7 @@ values:
     # including awards recipients receive in installments.
     # PolicyEngine subtracts the reported retroactive and nonretroactive
     # railroad lump sums.
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - retirement_distributions
     - military_retirement_income
     - total_unemployment_compensation

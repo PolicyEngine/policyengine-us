@@ -335,7 +335,7 @@ RETROACTIVE = "railroad_benefits_retroactive_lump_sum"
 NONRETROACTIVE = "railroad_benefits_nonretroactive_lump_sum"
 DC_NONRECURRENT = "dc_ccsp_nonrecurrent_railroad_benefits"
 RECEIPT_MONTH_LUMP_SUM = "railroad_benefits_lump_sum_received"
-WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_retroactive_lump_sum"
+WITHOUT_LUMP_SUMS = "railroad_benefits_excluding_lump_sums"
 RAILROAD_DOLLARS = {
     "railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},
     "tx_ccs_countable_railroad_benefits": TIER_1 | {REST_TAXABLE, REST_TAX_FREE},

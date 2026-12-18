@@ -2,7 +2,7 @@ description: New Jersey counts these unearned income sources under the Child Car
 values:
   2024-01-01:
     - social_security_retirement
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - social_security_disability
     - social_security_survivors
     - ssi

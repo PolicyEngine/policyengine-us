@@ -21,7 +21,7 @@ values:
     # Rules Appendix B counts railroad retirement. A lump sum instead makes the
     # family ineligible for a number of months (§8(e)(iv)(F)(VII)), which is
     # not modeled (PolicyEngine/policyengine-us#11287).
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - retirement_distributions
     - alimony_income
     - child_support_received  # From a non-assistance-unit member

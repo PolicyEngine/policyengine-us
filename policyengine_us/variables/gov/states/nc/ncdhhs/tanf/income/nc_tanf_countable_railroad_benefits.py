@@ -21,7 +21,7 @@ class nc_tanf_countable_railroad_benefits(Variable):
         # income. A new case's counts only in its application month, which an
         # annual amount can't show, so it is left out too
         # (PolicyEngine/policyengine-us#11287).
-        recurring = person("railroad_benefits_excluding_retroactive_lump_sum", period)
+        recurring = person("railroad_benefits_excluding_lump_sums", period)
         # WF-114 page 1 counts unearned income "actually received". It adds a
         # withheld Medicare premium back for Social Security and doesn't say
         # for railroad annuities, so the premium stays out.

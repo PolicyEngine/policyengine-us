@@ -9,7 +9,7 @@ values:
     - disability_benefits
     - ca_state_disability_insurance
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - veterans_benefits
     - pension_income
     - military_retirement_income

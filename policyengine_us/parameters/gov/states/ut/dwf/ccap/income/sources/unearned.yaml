@@ -31,7 +31,7 @@ description: Utah counts these unearned income sources as countable income under
 values:
   2020-01-01:
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - pension_income
     - total_unemployment_compensation
     - workers_compensation

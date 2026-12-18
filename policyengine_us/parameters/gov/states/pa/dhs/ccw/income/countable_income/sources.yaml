@@ -9,7 +9,7 @@ values:
     - social_security
     # Part I.F counts railroad retirement, disability and survivors' benefits
     # before deductions of health insurance premiums.
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - ssi
     - pension_income
     - military_retirement_income

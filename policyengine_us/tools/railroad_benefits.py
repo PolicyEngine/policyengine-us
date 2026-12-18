@@ -104,5 +104,5 @@ def railroad_benefits_by_receipt_month(person, period):
     dated_awards = min_(dated_total, awards)
     dated_month = max_(person("railroad_benefits_lump_sum_received", period), 0)
     received = dated_month * dated_awards / where(dated_total > 0, dated_total, 1)
-    recurring = person("railroad_benefits_excluding_retroactive_lump_sum", year) / 12
+    recurring = person("railroad_benefits_excluding_lump_sums", year) / 12
     return recurring, dated_awards / 12, received

@@ -9,7 +9,7 @@ values:
     - rental_income
     # Unearned income (Rule §2.C.4)
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - pension_income
     - retirement_distributions
     - disability_benefits

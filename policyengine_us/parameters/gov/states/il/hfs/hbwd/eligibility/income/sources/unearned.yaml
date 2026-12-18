@@ -2,7 +2,7 @@ description: Illinois counts these income sources as unearned income under the H
 values:
   2022-04-01:
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - disability_benefits
     - workers_compensation
     - total_unemployment_compensation

@@ -3,7 +3,7 @@ values:
   2016-07-01:
     # Retirement, survivors and disability insurance (RSDI and SSDI)
     - social_security
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - pension_income
     # Employment-based disability insurance benefits
     - disability_benefits

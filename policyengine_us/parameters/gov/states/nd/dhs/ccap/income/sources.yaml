@@ -18,7 +18,7 @@ values:
     - pension_income
     # PolicyEngine subtracts the reported retroactive and nonretroactive
     # railroad lump sums.
-    - railroad_benefits_excluding_retroactive_lump_sum
+    - railroad_benefits_excluding_lump_sums
     - alimony_income
     - child_support_received
 

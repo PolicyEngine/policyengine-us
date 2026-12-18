@@ -31,5 +31,5 @@ class tx_ccs_countable_railroad_benefits(Variable):
             | (parent_2 >= 0)
         )
         excluded = child & school & (age >= 14) & (age <= 19)
-        railroad = person("railroad_benefits_excluding_retroactive_lump_sum", period)
+        railroad = person("railroad_benefits_excluding_lump_sums", period)
         return where(excluded, 0, railroad)
