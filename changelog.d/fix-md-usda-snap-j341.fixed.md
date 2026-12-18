@@ -1,1 +1,1 @@
-Raise small Maryland SNAP benefits to $50 a month from age 60, starting October 2024.
+Raise small Maryland SNAP benefits to $50 a month from age 60, starting October 2024. SNAP's age rules now use the yearly age of anyone without a monthly age when someone else in the simulation has one, so an adult is no longer treated as a newborn.
