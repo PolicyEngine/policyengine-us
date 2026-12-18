@@ -74,6 +74,30 @@
     # $24,972.15 x $13,195 / $29,379 = $11,215.75.
     co_social_security_subtraction_indv: 11_215.75
   
+- name: Under 55, the $20,000 cap binds on taxable survivor benefits.
+  period: 2026
+  input:
+    state_code: CO
+    age: 50
+    social_security_survivors: 30_000
+    # 85% of $30,000.
+    taxable_social_security: 25_500
+    co_social_security_subtraction_indv_eligible: true
+  output:
+    # All benefits are survivor benefits: min($25,500, $20,000).
+    co_social_security_subtraction_indv: 20_000
+
+- name: Under 55, a person with no Social Security benefits gets no subtraction.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    taxable_social_security: 0
+    co_social_security_subtraction_indv_eligible: true
+  output:
+    # The survivor share of zero gross benefits is zero, not 0 / 0.
+    co_social_security_subtraction_indv: 0
+
 - name: 0 in 2021
   period: 2021
   input:
