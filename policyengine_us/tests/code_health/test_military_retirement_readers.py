@@ -313,8 +313,9 @@ PENSION_EXCEPTIONS = {
     ),
     "gov/states/tx/tdhca/ceap/income/sources.yaml": PensionException(
         {"2023-10-01"},
-        "TDHCA's CEAP FAQ uses a room renter's own household income, excluding a "
-        "separately renting sibling's pension, which the formula counts",
+        "42 U.S.C. 8622(5) defines the LIHEAP household as one economic unit that buys "
+        "energy in common, excluding a separately renting sibling's pension, which the "
+        "formula counts",
     ),
 }
 
