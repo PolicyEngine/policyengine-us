@@ -11,6 +11,7 @@ values:
     - alimony_income
     - veterans_benefits
     - pension_income
+    - military_retirement_income
     - retirement_distributions
     - social_security
     - ssi

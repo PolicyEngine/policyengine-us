@@ -216,7 +216,7 @@ def test_unchanged_sources_keep_the_income_sum_from_main(people, tanf):
     ),
     tanf=amounts,
 )
-def test_ancillary_income_measures_keep_the_original_source_sum(people, tanf):
+def test_ancillary_income_measures_add_their_sources(people, tanf):
     legacy_sum = (
         sum(
             sum(person[source] for source in LEGACY_PERSON_SOURCES)
@@ -226,11 +226,16 @@ def test_ancillary_income_measures_keep_the_original_source_sum(people, tanf):
         + tanf
     )
     alimony = sum(person["alimony_income"] for person in people)
+    # All three count military retired pay and Survivor Benefit Plan annuities.
+    military = sum(
+        person["military_retirement_pay"] + person["military_retirement_pay_survivors"]
+        for person in people
+    )
     simulation = _simulation([{"people": people, "tanf": tanf}])
     for variable, expected in (
-        ("csfp_countable_income", legacy_sum),
-        ("tx_dta_csfp_countable_income", legacy_sum + alimony),
-        ("ca_cvrp_countable_income", legacy_sum),
+        ("csfp_countable_income", legacy_sum + military),
+        ("tx_dta_csfp_countable_income", legacy_sum + alimony + military),
+        ("ca_cvrp_countable_income", legacy_sum + military),
     ):
         actual = np.asarray(simulation.calculate(variable, YEAR), dtype=float)
         np.testing.assert_allclose(actual, [expected], atol=0.01)

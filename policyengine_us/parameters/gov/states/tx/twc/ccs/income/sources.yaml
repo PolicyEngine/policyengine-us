@@ -8,7 +8,6 @@ values:
     - interest_income 
     - rental_income
     - pension_income
-    - military_retirement_income
     - alimony_income
     # The statute defines excluded sources rather than included sources:
     # Medicare, Medicaid, SNAP, school meals, housing assistance

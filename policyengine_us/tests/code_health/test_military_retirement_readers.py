@@ -19,7 +19,9 @@ Checked outside the tax side:
   entries and comments that name the input do not count.
 - Each dated parameter list that counts pension_income or taxable_pension_income
   must include the military total or both components in that same list, unless
-  its policy is documented in PENSION_EXCEPTIONS.
+  its policy is documented in PENSION_EXCEPTIONS. A list SPLIT_YAML_FILES names
+  may hold the retiree's pay alone while its partner's list in effect on the
+  same date holds the survivor annuities.
 - Python in the package (tests excluded): a string constant exactly equal to
   "military_retirement_pay". That covers source lists, `adds`, `add()` and
   direct entity reads. Longer variable names and comments are not that
@@ -66,11 +68,30 @@ PENSION_EXCEPTIONS = {
     "gov/local/ca/sbd/general_relief/income/sources/unearned.yaml": (
         "San Bernardino General Relief handbook unavailable and brochure silent on pensions"
     ),
-    "gov/states/az/hhs/ccap/income/countable_income/sources.yaml": (
-        "Arizona CCAP rule R6-5-4914(F) and CCDF plan unavailable"
-    ),
     "gov/states/me/dhhs/tanf/income/sources/unearned.yaml": (
         "Maine TANF manual unavailable and 22 MRS 3762 does not specify pensions"
+    ),
+    # These programs count military retired pay, but their formulas sum the
+    # whole SPM unit, so the total would also count income the rule excludes.
+    "gov/states/il/dhs/ccap/income/countable_income/sources.yaml": (
+        "Illinois CCAP 01.02.03 item 27 exempts federal survivor benefits, which "
+        "military_retirement_income includes"
+    ),
+    "gov/states/ms/dhs/ccpp/income/countable_income/unearned_sources.yaml": (
+        "Mississippi CCPP Rule 5.4 counts parents' and responsible adults' receipts, "
+        "and the formula would count a child's own Survivor Benefit Plan annuity"
+    ),
+    "gov/states/nh/dhhs/ccap/income/countable_income/sources.yaml": (
+        "New Hampshire He-C 6910.06(c)(1) excludes grandparents' income in "
+        "three-generation households, which the formula counts"
+    ),
+    "gov/states/sc/dss/ccap/income/countable_income/sources.yaml": (
+        "South Carolina's policy manual 2.1.8 counts an adult applicant apart from "
+        "the applicant's parents, whose income the formula counts"
+    ),
+    "gov/states/tx/twc/ccs/income/sources.yaml": (
+        "40 TAC 809.44(b)(10) excludes the income of children 14 to 19 in school, "
+        "and 809.2 defines the family around parents; the formula counts both"
     ),
 }
 
@@ -104,28 +125,46 @@ def raw_yaml_lines(text: str) -> list[int]:
     return [] if lists_survivors else raw_lines
 
 
-def missing_military_retirement_dates(text: str) -> list[str]:
-    """Dated pension lists missing the military total or one of its inputs."""
-    if "pension_income" not in text:
-        return []
+def dated_lists(text: str) -> dict[str, list]:
+    """Each dated list in a parameter file, keyed by its date string."""
     # Keep dates as strings, including 0000-01-01. Parse comments and both
     # block and flow lists without importing the model.
     parameter = yaml.load(text, Loader=yaml.BaseLoader)
     if not isinstance(parameter, dict) or not isinstance(parameter.get("values"), dict):
-        return []
-    missing = []
+        return {}
+    lists = {}
     for date, sources in parameter["values"].items():
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
             continue
         if isinstance(sources, dict):
             sources = sources.get("value")
-        if not isinstance(sources, list):
-            continue
+        if isinstance(sources, list):
+            lists[date] = sources
+    return lists
+
+
+def missing_military_retirement_dates(text: str, partner_text: str = "") -> list[str]:
+    """Dated pension lists missing the military total or one of its inputs.
+
+    With a partner list's text, a date also passes when it lists the retiree's
+    pay and the partner's list in effect on that date lists the survivor
+    annuities.
+    """
+    if "pension_income" not in text:
+        return []
+    partner_lists = dated_lists(partner_text) if partner_text else {}
+    missing = []
+    for date, sources in dated_lists(text).items():
         if "pension_income" not in sources and "taxable_pension_income" not in sources:
             continue
         if "military_retirement_income" in sources or (
             RAW in sources and SURVIVORS in sources
         ):
+            continue
+        # ISO date strings sort in date order.
+        in_effect = [start for start in partner_lists if start <= date]
+        partner_sources = partner_lists[max(in_effect)] if in_effect else []
+        if RAW in sources and SURVIVORS in partner_sources:
             continue
         missing.append(date)
     return missing
@@ -288,6 +327,16 @@ def test_pension_detector_checks_each_dated_list():
         "  2027-01-01: [pension_income, military_retirement_pay, military_retirement_pay_survivors]\n"
         "  2028-01-01: [retirement_distributions, tax_exempt_pension_income]\n"
     ) == ["0000-01-01", "2024-01-01", "2025-01-01", "2026-01-01"]
+    # A split list passes only on dates its partner holds the survivor annuities.
+    assert missing_military_retirement_dates(
+        "values:\n"
+        "  2020-01-01: [pension_income, military_retirement_pay]\n"
+        "  2024-01-01: [pension_income, military_retirement_pay]\n"
+        "  2026-01-01: [pension_income, military_retirement_pay]\n",
+        "values:\n"
+        "  2022-01-01: [survivor_benefits, military_retirement_pay_survivors]\n"
+        "  2025-01-01: [survivor_benefits]\n",
+    ) == ["2020-01-01", "2026-01-01"]
 
 
 def test_benefit_pension_lists_count_military_retirement():
@@ -296,7 +345,13 @@ def test_benefit_pension_lists_count_military_retirement():
         relative = path.relative_to(PARAMETERS)
         if is_tax_side(relative) or relative.as_posix() in PENSION_EXCEPTIONS:
             continue
-        for date in missing_military_retirement_dates(path.read_text(encoding="utf-8")):
+        partner = SPLIT_YAML_FILES.get(relative.as_posix())
+        partner_text = (
+            (PARAMETERS / partner).read_text(encoding="utf-8") if partner else ""
+        )
+        for date in missing_military_retirement_dates(
+            path.read_text(encoding="utf-8"), partner_text
+        ):
             violations.append(f"{path.relative_to(PACKAGE).as_posix()} ({date})")
     assert not violations, (
         "Add military_retirement_income after the pension entry in each "
