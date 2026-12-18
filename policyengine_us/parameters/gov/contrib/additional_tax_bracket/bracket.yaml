@@ -37,7 +37,7 @@ rates:
     2018-01-01: 0.37
     2026-01-01: 0.396
 thresholds:
-  description: The upper threshold for each income tax bracket, for each tax filer type.
+  description: The additional tax bracket reform ends each income tax bracket at this threshold for each filing status. It ignores the eighth threshold, because its top bracket has no upper limit.
   metadata:
     unit: currency-USD
     label: Individual income tax rate thresholds

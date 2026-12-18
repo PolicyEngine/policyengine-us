@@ -206,3 +206,114 @@
     # (10,765 - 8,060) x 8.785% = 237.63425 phase-out;
     # (1,000 - 237.63425) x 80% = 609.8926.
     wi_homestead_credit: 609.8926
+
+- name: Case 10, a credit above zero but below $10 is raised to $10.
+  # Wis. Stat. 71.54(3); 2026 Schedule H instructions, PDF page 26, Table B:
+  # a line 18 amount of .01 to 10 gives a credit of 10.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 21_700
+    wi_homestead_property_tax: 1_200
+  output:
+    # (21,700 - 8,060) x 8.785% = 1,198.274 phase-out; line 18:
+    # 1,200 - 1,198.274 = 1.726; 1.726 x 80% = 1.3808, raised to 10.
+    wi_homestead_credit: 10
+
+- name: Case 11, a credit just under $10 is raised to $10.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 8_060
+    wi_homestead_property_tax: 12
+  output:
+    # No phase-out: 12 x 80% = 9.60, raised to 10.
+    wi_homestead_credit: 10
+
+- name: Case 12, a credit of $10 or more is not changed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 8_060
+    wi_homestead_property_tax: 13
+  output:
+    # No phase-out: 13 x 80% = 10.40.
+    wi_homestead_credit: 10.4
+
+- name: Case 13, a zero credit stays zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 24_000
+    wi_homestead_property_tax: 1_200
+  output:
+    # (24,000 - 8,060) x 8.785% = 1,400.329 phase-out, above 1,200: 0.
+    wi_homestead_credit: 0
+
+- name: Case 14, 2026 renter age 65 with a $5,280 college savings account contribution
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 65
+        taxable_pension_income: 20_000
+        rent: 6_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1]
+        investment_in_529_plan: 5_280
+    households:
+      household:
+        members: [person1]
+        state_code: WI
+  output:
+    # 20,000 - 5,280 = 14,720
+    wi_homestead_income: 14_720
+    # Rent with heat: 6,000 * 20% = 1,200
+    wi_homestead_property_tax: 1_200
+    # (14,720 - 8,060) * 8.785% = 585.081; (1,200 - 585.081) * 80% = 491.94
+    wi_homestead_credit: 491.94
+
+- name: Case 15, 2021 renter whose child and dependent care expense subtraction lowers household income
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+        rent: 9_600
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 5_000
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        # Leaves out a simulated Wisconsin Works payment.
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: WI
+  output:
+    # 18,000 - 3,000 subtraction - 500 for the dependent = 14,500
+    wi_homestead_income: 14_500
+    # Rent with heat: 9,600 * 20% = 1,920, limited to 1,460 in the credit.
+    # (14,500 - 8,060) * 8.785% = 565.754; (1,460 - 565.754) * 80% = 715.40
+    # Without the subtraction, household income of 17,500 gives 504.56.
+    wi_homestead_credit: 715.40
+

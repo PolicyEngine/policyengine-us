@@ -1,0 +1,48 @@
+# Schedule 511-B line 3 (2026 Form 511 packet p.18): lump-sum distributions
+# not included in federal AGI are added to federal AGI.
+
+- name: Form 4972 lump-sum distribution is added back
+  period: 2026
+  input:
+    state_code: OK
+    form_4972_lumpsum_distributions: 20_000
+  output:
+    ok_additions: 20_000
+
+- name: Lump-sum add-back and other additions are summed
+  period: 2026
+  input:
+    state_code: OK
+    form_4972_lumpsum_distributions: 20_000
+    ok_other_additions: 1_500
+  output:
+    # 20,000 + 1,500
+    ok_additions: 21_500
+
+- name: No lump-sum distribution, no add-back
+  period: 2026
+  input:
+    state_code: OK
+    form_4972_lumpsum_distributions: 0
+  output:
+    ok_additions: 0
+
+- name: Worked example, single filer with wages and a Form 4972 distribution
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        form_4972_lumpsum_distributions: 20_000
+    households:
+      household:
+        members: [person1]
+        state_code: OK
+  output:
+    # Before: OK AGI = 30,000 federal AGI
+    # After: 30,000 + 20,000 lump sum = 50,000
+    ok_agi: 50_000
