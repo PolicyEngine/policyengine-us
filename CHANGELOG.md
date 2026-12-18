@@ -1,3 +1,29 @@
+## [2.238.7] - 2026-12-18
+
+### Changed
+
+- Allowed policyengine-core 3.49.22, which keeps true/false inputs on a group listed without members, and excluded 3.49.19 to 3.49.21.
+
+### Fixed
+
+- Apply Georgia WIC's separate economic-unit and Medicaid eligibility rules for formally placed foster children. In every state, a foster infant no longer makes the caregiver postpartum for WIC, unless a mother in foster care lives in the same family.
+
+
+## [2.238.6] - 2026-12-18
+
+### Fixed
+
+- Update HUD fiscal 2027 Fair Market Rents, use ZIP-level voucher rents in the Atlanta, Augusta and Chattanooga areas, and set single-room occupancy rents at 75% of the zero-bedroom rent in every state.
+
+
+## [2.238.5] - 2026-12-18
+
+### Fixed
+
+- Gave each spouse a share of taxable Social Security from 0 to 1, so a spouse whose repayments exceed their benefits no longer takes a negative share that drops out of AGI.
+- Count only the federally taxable part of survivor benefits in Colorado's pension and annuity subtraction for people under 55, as C.R.S. 39-22-104(4)(f)(II) requires.
+
+
 ## [2.238.4] - 2026-12-17
 
 ### Fixed
