@@ -1,0 +1,44 @@
+Source: https://web.archive.org/web/20240624153757/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=101
+Pages 101-101, fetched 2026-12-08, text extracted with pdftotext (poppler), reading order.
+
+Volume II
+Supplemental Nutrition Assistance Program
+MS 3175
+A.
+
+VERIFICATION AT APPLICATION
+
+OMTL-587
+R. 12/1/2021
+(1)
+
+[Categorically eligible members have certain eligibility factors that are
+considered met for SNAP.
+These eligibility factors are:
+1. Resources, except for some lottery winnings (see MS 5000 for more
+details);
+2. Social Security Number (SSN) information;
+3. Residency; and
+4. Sponsored alien information.
+The gross and net income limits do not apply to categorically eligible
+households, but income must be verified.
+All other factors of eligibility apply.
+
+B.
+
+Expanded categorically eligible household members only have resource,
+residency, and sponsored alien information factors met. Expanded
+categorically eligible households may not have income in excess of the 200%
+Federal Poverty Level (FPL) income limit but are not subject to the net income
+eligibility standard. All other factors of eligibility must be met.
+
+C.
+
+During an interview, if an individual states they have resources, the worker
+must enter the amounts on the system as reported by the individual. It is
+very important that reported resources are entered on the system as they
+could become countable resources in the event that the member loses their
+categorical eligibility.
+Client statement is accepted as verification of resources.]
+
+

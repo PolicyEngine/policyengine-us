@@ -1,0 +1,125 @@
+Source: https://web.archive.org/web/20230530163137/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=98
+Pages 98-99, fetched 2026-12-08, text extracted with pdftotext (poppler), reading order.
+
+Volume II
+Supplemental Nutrition Assistance Program
+MS 3160
+A.
+
+OMTL-587
+R. 12/1/2021
+
+CATEGORICAL ELIGIBILITY
+
+(1)
+
+[Households that receive one of the following benefits are categorically
+eligible for Supplemental Nutrition Assistance Program (SNAP):
+1.
+
+All household members are authorized to receive, or currently receive
+TANF cash benefits or in-kind TANF benefits such as KTAP, Kinship Care,
+Work Incentive Reimbursement (WIN), or Family Alternatives Diversion
+(FAD).
+
+2.
+
+All household members are SSI recipients.
+Note: If income or resources for an SSI recipient that have not been
+reported to the Social Security Administration (SSA) are discovered,
+contact the SSA office and provide them with all appropriate
+information. These members remain categorically eligible for SNAP as
+long as they continue to receive SSI.
+
+3.
+
+Households in which all members receive a combination of the TANF
+benefits listed above and SSI
+
+B.
+
+Expanded categorical eligibility is considered an extension of the categorical
+eligibility status and uses the same eligibility criteria. Households who receive
+the TANF funded information sheet generated at application, informing them
+of other programs for which they may qualify are expanded categorically
+eligible for SNAP.
+Unless otherwise stated, references to categorical
+eligibility includes expanded categorically eligible households.
+
+C.
+
+The following households are
+categorically eligible for SNAP:
+
+not
+
+1.
+
+Households
+
+members
+
+2.
+
+Households that contain any member(s) with a current Intentional
+Program Violation (IPV) disqualification for SNAP, or a work
+disqualification on the head of household. ]
+
+where
+
+all
+
+categorically
+reside
+
+eligible
+in
+
+or
+
+an
+
+expanded
+institution.
+
+Volume II
+Supplemental Nutrition Assistance Program
+MS 3175
+A.
+
+VERIFICATION AT APPLICATION
+
+OMTL-587
+R. 12/1/2021
+(1)
+
+[Categorically eligible members have certain eligibility factors that are
+considered met for SNAP.
+These eligibility factors are:
+1. Resources, except for some lottery winnings (see MS 5000 for more
+details);
+2. Social Security Number (SSN) information;
+3. Residency; and
+4. Sponsored alien information.
+The gross and net income limits do not apply to categorically eligible
+households, but income must be verified.
+All other factors of eligibility apply.
+
+B.
+
+Expanded categorically eligible household members only have resource,
+residency, and sponsored alien information factors met. Expanded
+categorically eligible households may not have income in excess of the 200%
+Federal Poverty Level (FPL) income limit but are not subject to the net income
+eligibility standard. All other factors of eligibility must be met.
+
+C.
+
+During an interview, if an individual states they have resources, the worker
+must enter the amounts on the system as reported by the individual. It is
+very important that reported resources are entered on the system as they
+could become countable resources in the event that the member loses their
+categorical eligibility.
+Client statement is accepted as verification of resources.]
+
+

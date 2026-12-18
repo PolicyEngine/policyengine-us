@@ -1,0 +1,37 @@
+Source: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=125
+Pages 125-125, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+Division of Family Support
+Operation Manual
+Transmittal Letter No. 626
+June 5, 2023
+Subject: Family Assistance Short Term (FAST) Program
+This OMTL introduces the Family Assistance Short Term (FAST) program. This program
+replaces the Family Assistance Diversion (FAD) program. FAST is a separate program
+that can help with short-term needs of a FAST eligible family without the family
+needing to apply for and be eligible for KTAP.
+Volume I
+MS 0001, Family Support Manuals and Program Instructions, is revised to remove FAD
+and add FAST. In addition, Child Care Assistance Program (CCAP) and OM Transmittal
+Letters, are included as volumes in the Operation Manual.
+MS 0020, General Case Processing, is revised to remove FAD and add FAST.
+MS 0100, Returned Checks, is revised to add FAST as a payment type.
+MS 0110, Report of Nonreceipt of Benefits issued by Check, is revised to include FAST
+as a payment type.
+MS 0140, Acronyms, is revised to add Family Assistance Short Term (FAST).
+MS 0240, Civil Rights Complaints, is revised to remove FAD and add FAST.
+MS 0475, Hearing Time Frames, is revised to change the reference from FAD to FAST.
+MS 0910, Referral of Claims to the Office of Inspector General, is revised to add FAST.
+MS 1200, Cash Assistance and Other Related Program Claims, is revised to add FAST.
+MS 1210, How to Calculate a Case Assistance and Other Related Program Claim, is
+revised to add FAST.
+Volume II
+MS 3160, Categorical Eligibility, is revised to change FAD to FAST.
+MS 5000, Resource Maximums, is revised to remove FAD and add FAST.
+Volume III
+The Table of Contents is revised to remove the FAD sections, MS 2200, 2206, and 2208
+and add the new FAST sections, MS 4000, 4010, 4020 and 4030. In addition, MS 2110,
+Standard of Promptness, is renumbered to MS 2163, and MS 2105, Cash Assistance
+Screening Process is added.
+
+

@@ -1,0 +1,46 @@
+Source: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOL9.pdf#page=59
+Pages 59-59, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+Division of Family Support
+
+Subject:
+
+Operation Manual
+Transmittal Letter No. 681
+10/1/25
+
+Revisions for Fiscal Year (FY) 2026 Cost of Living Adjustments (COLA).
+VOLUME II
+
+MS 5200, INCOME ELIGIBILITY SCALE, is revised to reflect new income eligibility
+standards for FY 2026.
+MS 5400, DEDUCTIONS-GENERAL, is revised to reflect the new Standard
+Deduction, Maximum Shelter Deduction, and Homeless Standard Deduction for FY
+2026. Revised to reflect that the Standard Medical Deduction is now given per
+household instead of per each eligible member.
+MS 5485, TREATMENT OF HOMELESS HOUSEHOLDS WITH SHELTER COSTS, is
+revised to reflect the new Homeless Standard allowance for FY 2026. Also revised
+to include new Worker Portal rules for calculating the Homeless Standard and other
+reported shelter expenses.
+MS 5490, HEATING AND COOLING COSTS/STANDARD UTILITY ALLOWANCE (SUA),
+is revised to reflect the new SUA amount for FY 2026. Also revised to state SUA
+given based on assistance from the Low-Income Home Energy Assistance Program
+(LIHEAP) or other utility assistance payments only when the household includes an
+elderly or disabled member. All references to the Internet Standard deduction have
+been removed.
+MS 5498, NON-HEATING AND NON-COOLING COSTS/BASIC UTILITY ALLOWANCE
+(BUA), is revised to reflect the new BUA and Telephone Standard for FY 2026.
+MS 5500, TREATMENT OF UTILITY EXPENSES, is revised to reflect the new
+Telephone Standard deduction for FY 2026. Also revised to state SUA given based
+on assistance from the LIHEAP program only when the household includes an
+elderly or disabled member. All references to the Internet Standard deduction have
+been removed.
+MS 5800, CALCULATION OF ALLOTMENT, is revised to reflect new maximum and
+minimum benefit amounts and maximum shelter deduction amount for FY 2026.
+MS 5810, SPECIAL PROCEDURES FOR CALCULATION, is revised to reflect the new
+homeless standard deduction for FY 2026, and additional information is added for
+Homeless Standard allowance computations.
+MS 9010, DSNAP INCOME LIMITS, is revised to reflect the new standard deduction,
+maximum shelter deduction, and maximum allotment for a 4-person household.
+
+
