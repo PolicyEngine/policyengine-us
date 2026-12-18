@@ -1,0 +1,1 @@
+Formulas that compare with current law read it through core's declared current-law calls, and four variables declare `current_law_read`, so current-law values supplied to a reform simulation are used for them. Results don't change.

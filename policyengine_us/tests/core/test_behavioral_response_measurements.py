@@ -436,10 +436,10 @@ def test_labor_supply_behavioral_response_formula_covers_guards_and_success(
     monkeypatch,
 ):
     parameters = make_parameters()
-    person = FakePerson(simulation=SimpleNamespace(baseline=None))
+    person = FakePerson(simulation=SimpleNamespace(compares_with_current_law=False))
     assert labor_supply_behavioral_response.formula(person, 2026, parameters) == 0
 
-    person.simulation.baseline = object()
+    person.simulation.compares_with_current_law = True
     zero_parameters = make_parameters(
         lsr_income_elasticity=0.0,
         lsr_substitution_elasticity=0.0,
@@ -474,11 +474,11 @@ def test_labor_supply_behavioral_response_formula_covers_guards_and_success(
 
 
 def test_capital_gains_response_returns_zero_without_baseline_or_elasticity():
-    person = FakePerson(simulation=SimpleNamespace(baseline=None))
+    person = FakePerson(simulation=SimpleNamespace(compares_with_current_law=False))
     parameters = make_parameters(capital_gains_elasticity=-0.62)
     assert capital_gains_behavioral_response.formula(person, 2026, parameters) == 0
 
-    person.simulation.baseline = object()
+    person.simulation.compares_with_current_law = True
     zero_elasticity_parameters = make_parameters(capital_gains_elasticity=0.0)
     assert (
         capital_gains_behavioral_response.formula(
@@ -511,7 +511,7 @@ def test_capital_gains_response_and_relative_mtr_change_use_shared_measurements(
         "baseline_capital_gains_mtr": np.array([0.2, 0.4]),
         "reform_capital_gains_mtr": np.array([0.4, 0.2]),
     }
-    person = FakePerson(simulation=SimpleNamespace(baseline=object()))
+    person = FakePerson(simulation=SimpleNamespace(compares_with_current_law=True))
     person.values.update(
         {
             "long_term_capital_gains_before_response": np.array([100.0, 200.0]),
