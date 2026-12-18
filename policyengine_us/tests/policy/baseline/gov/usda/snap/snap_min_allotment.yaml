@@ -113,13 +113,13 @@
     age: 62
     state_code: MD
     is_snap_eligible: true
-    snap_expected_contribution: 259
+    snap_expected_contribution: 251
   output:
-    # The $281 federal maximum minus $259 leaves $22, the federal minimum. The
-    # emergency allotment brings the federally funded benefit to $281, so
-    # Maryland adds nothing to reach its $40.
-    snap_normal_allotment: 22
-    snap_emergency_allotment: 259
+    # The $281 federal maximum minus $251 leaves $30. The emergency allotment
+    # brings the federally funded benefit to $281, so Maryland adds nothing to
+    # reach its $40.
+    snap_normal_allotment: 30
+    snap_emergency_allotment: 251
 
 - name: Maryland raised small federal allotments to $40 once the emergency allotments ended
   period: 2023-03
@@ -131,10 +131,10 @@
     state_code:
       2023: MD
     is_snap_eligible: true
-    snap_expected_contribution: 259
+    snap_expected_contribution: 251
   output:
-    # The $22 federal benefit stands without an emergency allotment, so
-    # Maryland adds $18 to reach $40.
+    # The $281 federal maximum minus $251 leaves $30, with no emergency
+    # allotment, so Maryland adds $10 to reach $40.
     snap_normal_allotment: 40
     snap_emergency_allotment: 0
 
