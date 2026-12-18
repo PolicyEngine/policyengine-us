@@ -21,7 +21,7 @@
     receives_housing_assistance: [false, false, false, false, false, false]
   output:
     ky_liheap: [117, 167, 184, 184, 184, 184]
-- name: Case 3, the subsidized matrix increases across income bands.
+- name: Case 3, subsidized electric benefits decrease across income bands.
   period: 2026
   input:
     state_code: [KY, KY, KY, KY]
@@ -31,7 +31,11 @@
     ky_liheap_income: [0.0, 11_748.12, 15_660.12, 19_572.12]
     receives_housing_assistance: [true, true, true, true]
   output:
-    ky_liheap: [41, 45, 51, 56]
+    # One person and electric heat give 1 + 6 points. Adding 4, 3, 2, 1
+    # income points gives 11, 10, 9, 8 points from lowest to highest income.
+    # At $16.66 each, round 183.26, 166.60, 149.94, 133.28 up to 184, 167, 150, 134.
+    # Round 30% of each amount (55.20, 50.10, 45, 40.20) up to whole dollars.
+    ky_liheap: [56, 51, 45, 41]
 - name: Case 4, the unsubsidized matrix decreases across income bands.
   period: 2026
   input:
@@ -75,26 +79,13 @@
     receives_housing_assistance: [true, true, false, false]
     is_in_public_housing: [false, false, true, true]
   output:
-    # Each published subsidized cell is 30% of an unsubsidized cell, rounded
-    # up. These four have a whole-dollar product, so rounding must not add a
-    # dollar.
-    # Household 1: one person, wood, 0-75% (900 <= 979).
-    # 1 + 1 + 1 = 3 points; ceil(3 * 16.66 = 49.98) = 50; 50 * 0.3 = 15.
-    # Workbook subsidized cell = 15; unsubsidized one-person, 126.01-150%,
-    # wood cell = 50.
-    # Household 2: two people, natural gas, 0-75% (1_200 <= 1_322).
-    # 2 + 1 + 3 = 6 points; ceil(6 * 16.66 = 99.96) = 100; 100 * 0.3 = 30.
-    # Workbook subsidized cell = 30; unsubsidized two-person, 126.01-150%,
-    # natural gas cell = 100.
-    # Household 3: five people, electricity, 0-75% (2_000 <= 2_354).
-    # 5 + 1 + 6 = 12 points; ceil(12 * 16.66 = 199.92) = 200; 200 * 0.3 = 60.
-    # Workbook subsidized cell = 60; unsubsidized five-person, 126.01-150%,
-    # electricity cell = 200.
-    # Household 4: five people, electricity, 126.01-150% (4_300 > 3_922).
-    # 5 + 4 + 6 = 15 points; ceil(15 * 16.66 = 249.9) = 250; 250 * 0.3 = 75.
-    # Workbook subsidized cell = 75; unsubsidized five-person, 0-75%,
-    # electricity cell = 250.
-    ky_liheap: [15, 30, 60, 75]
+    # The first three households fall in the lowest band (4 points).
+    # The fourth falls in the highest band (1 point). Each 30% share is exact.
+    # Wood, 1 + 4 + 1 = 6 points. ceil(6 * 16.66) = 100, 30% = 30.
+    # Gas, 2 + 4 + 3 = 9 points. ceil(9 * 16.66) = 150, 30% = 45.
+    # Electric, 5 + 4 + 6 = 15 points. ceil(15 * 16.66) = 250, 30% = 75.
+    # Electric, 5 + 1 + 6 = 12 points. ceil(12 * 16.66) = 200, 30% = 60.
+    ky_liheap: [30, 45, 75, 60]
 - name: Case 8, the coal adjustment ends at three people and carries into the subsidized schedule.
   period: 2026
   input:
@@ -110,10 +101,9 @@
     # ceil(9 * 16.66 = 149.94) = 150, the workbook cell (rev benefit income
     # range H15).
     # Household 2: two people, coal, 0-75%, subsidized.
-    # 2 (size) + 1 (income) + 2 (coal) - 1 (two-person coal adjustment) = 4
-    # points; ceil(4 * 16.66 = 66.64) = 67; ceil(67 * 0.3 = 20.1) = 21, the
-    # workbook cell (rev benefit income range H57).
-    ky_liheap: [150, 21]
+    # 2 (size) + 4 (income) + 2 (coal) - 1 (two-person adjustment) = 7 points.
+    # ceil(7 * 16.66) = 117. Round 117 * 0.30 = 35.10 up to 36.
+    ky_liheap: [150, 36]
 # FY2027 (period 2027). Kentucky has published no FY2027 benefit workbook,
 # so the FY2026 point schedule (KY_BenefitMatrix_Heat-Cool_2026.xlsx, sheet
 # "rev benefit income range") is the latest published schedule; the income
@@ -138,3 +128,18 @@
     # Household 2: 4_835 > 4_030, top band, 5 + 1 + 6 = 12 points;
     # ceil(12 * 16.66 = 199.92) = 200, within the plan's $184-$250 range.
     ky_liheap: [250, 200]
+- name: Case 10, FY2025 subsidized gas heating at and just above the first band limit.
+  period: 2025
+  input:
+    state_code: [KY, KY]
+    ky_liheap_eligible: [true, true]
+    spm_unit_size: [1, 1]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    ky_liheap_income: [11_304, 11_316]
+    receives_housing_assistance: [true, true]
+  output:
+    # FY2025 subsidy benefits D3 and C4 give $942 and $943 a month.
+    # The first band includes ceil(15_060 * 0.75 / 12) = 942.
+    # At 942, 1 + 4 + 3 = 8 points. ceil(8 * 16.66) = 134 and ceil(134 * 0.30) = 41.
+    # At 943, 1 + 3 + 3 = 7 points. ceil(7 * 16.66) = 117 and ceil(117 * 0.30) = 36.
+    ky_liheap: [41, 36]

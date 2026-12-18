@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-def taxable_ss_magi_before_floor(tax_unit, period, parameters):
+def taxable_ss_magi_amount(tax_unit, period, parameters):
     irs = parameters(period).gov.irs
     gross_income_sources = irs.gross_income.sources
     ss_magi = irs.social_security.taxability.income
@@ -28,6 +28,11 @@ def taxable_ss_magi_before_floor(tax_unit, period, parameters):
     # inputs are net of the section 911 amounts; add them back in full
     # (Form 2555 lines 45 and 50).
     gross_income += tax_unit("section_911_excluded_income", period)
+    # Taxable basic income is in adjusted gross income, so it is in MAGI too.
+    # Only the filers' share counts, as in adjusted_gross_income. A tax unit
+    # dependent's basic income is on their own return.
+    if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+        gross_income += add(tax_unit, period, ["filer_basic_income"])
     above_the_line_deductions = irs.ald.deductions
     revoked_deductions = ss_magi.revoked_deductions
     deductions = [
@@ -52,7 +57,15 @@ class taxable_ss_magi(Variable):
     unit = USD
     documentation = "Income used to determine taxability of Social Security."
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/86"
+    reference = (
+        "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partII-sec86.pdf#page=2",
+        "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=32",
+    )
 
     def formula(tax_unit, period, parameters):
-        return max_(0, taxable_ss_magi_before_floor(tax_unit, period, parameters))
+        # 26 U.S.C. 86(b)(2) defines this as adjusted gross income with
+        # certain items added back, with no floor at zero, and the Social
+        # Security Benefits Worksheet in the Form 1040 instructions combines
+        # the income lines (capital loss on line 7a included) without one.
+        # Income below zero therefore lowers combined income.
+        return taxable_ss_magi_amount(tax_unit, period, parameters)

@@ -16,7 +16,7 @@ class pell_grant_dependent_other_allowances(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#g",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#g",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=13",
     )
 
