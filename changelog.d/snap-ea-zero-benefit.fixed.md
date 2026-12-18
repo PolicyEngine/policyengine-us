@@ -1,1 +1,1 @@
-SNAP emergency allotments no longer go to households whose regular SNAP allotment is zero. FNS did not count those households as participating, so they received no emergency allotment.
+SNAP emergency allotments no longer go to households with no federal SNAP benefit because of their income. FNS did not count those households as participating, and a state supplement such as Maryland's minimum for households with an older member does not count as a federal benefit.

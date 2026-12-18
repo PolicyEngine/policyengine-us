@@ -2,8 +2,8 @@
   period: 2022
   input:
     is_snap_eligible: true
-    snap_max_allotment: 3
-    snap_normal_allotment: 1
+    snap_max_allotment: 3 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 95 * 12
@@ -12,8 +12,8 @@
   period: 2022
   input:
     is_snap_eligible: false
-    snap_max_allotment: 3
-    snap_normal_allotment: 1
+    snap_max_allotment: 3 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 0
@@ -22,8 +22,8 @@
   period: 2022
   input:
     is_snap_eligible: true
-    snap_max_allotment: 2
-    snap_normal_allotment: 1
+    snap_max_allotment: 2 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 95 * 12
@@ -42,8 +42,8 @@
   period: 2024
   input:
     is_snap_eligible: true
-    snap_max_allotment: 3
-    snap_normal_allotment: 1
+    snap_max_allotment: 3 * 12
+    snap_normal_allotment: 1 * 12
     state_code: CA
   output:
     snap_emergency_allotment: 0
@@ -249,8 +249,9 @@
     # net test. Net income = 3,000 - 600 - 177 = 2,223, above the $1,830 net
     # standard; contribution ceil(2,223 * 0.3) = 667, more than the $658
     # maximum, so the normal allotment is zero. WAC 388-437-0005(3) (WSR
-    # 22-06-084): "AUs receiving zero benefits due to income do not qualify
-    # for an emergency allotment", so the household gets nothing.
+    # 22-01-035, effective December 10, 2021): "AUs receiving zero benefits
+    # due to income do not qualify for an emergency allotment", so the
+    # household gets nothing.
     snap_gross_income:
       2022-01: 3_000
     snap_net_income:
@@ -264,4 +265,99 @@
     snap_emergency_allotment:
       2022-01: 0
     snap:
+      2022-01: 0
+
+- name: Case 12, a Maryland household of three with no federal benefit gets no emergency allotment, though Maryland's minimum makes its normal allotment positive.
+  period: 2022-01
+  input:
+    is_snap_eligible: true
+    snap_unit_size: 3
+    snap_max_allotment: 658
+    snap_expected_contribution: 704
+    snap_normal_allotment: 30
+    state_code: MD
+  output:
+    # The federal benefit is max(0, 658 - 704) = 0. FNS's EA question 15: "the
+    # base benefit does not include any State-provided supplement", so the
+    # $30 Maryland minimum does not make the household participate.
+    snap_emergency_allotment: 0
+
+- name: Case 13, a Maryland household of one on the federal minimum with Maryland's supplement gets the maximum in total.
+  period: 2022-01
+  input:
+    is_snap_eligible: true
+    snap_unit_size: 1
+    snap_max_allotment: 250
+    snap_expected_contribution: 240
+    snap_normal_allotment: 30
+    state_code: MD
+  output:
+    # The federal minimum ($20) is a federal benefit, so the household
+    # participates. 250 - 30 = 220; with the $30 normal allotment the total is
+    # the $250 maximum. Md. Code, Hum. Servs. 5-501(d) pays the supplement
+    # only where the federally funded benefit is under the state minimum.
+    snap_emergency_allotment: 220
+
+- name: Case 14, a household of three whose federal benefit is under $1 gets no emergency allotment.
+  period: 2022-01
+  input:
+    is_snap_eligible: true
+    snap_unit_size: 3
+    snap_max_allotment: 658.87
+    snap_expected_contribution: 658
+    snap_normal_allotment: 0.87
+    state_code: CA
+  output:
+    # A maximum with cents, as a reform can set, leaves $0.87. Benefits are
+    # paid in whole dollars, so this is no benefit.
+    snap_emergency_allotment: 0
+
+- name: Case 15, a household of three whose federal benefit is $1 gets an emergency allotment.
+  period: 2022-01
+  input:
+    is_snap_eligible: true
+    snap_unit_size: 3
+    snap_max_allotment: 659
+    snap_expected_contribution: 658
+    snap_normal_allotment: 1
+    state_code: CA
+  output:
+    # 659 - 1 = 658, above the $95 floor.
+    snap_emergency_allotment: 658
+
+- name: Case 16, a Maryland household of three on SSI with a 63-year-old member and no federal benefit gets no emergency allotment.
+  period: 2022
+  input:
+    people:
+      person1:
+        age: 63
+        ssi: 10_092
+      person2:
+        age: 40
+        ssi: 10_092
+      person3:
+        age: 20
+        ssi: 10_092
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: MD
+  output:
+    # Every member receives SSI, so the household is categorically eligible
+    # with no income test (7 CFR 273.2(j)(2)). Gross income is 3 * 841 =
+    # 2,523; net income is 2,523 - 177 = 2,346; the contribution
+    # ceil(2,346 * 0.3) = 704 exceeds the $658 maximum, so the federal benefit
+    # is zero and the household gets no emergency allotment.
+    is_snap_eligible:
+      2022-01: true
+    snap_gross_income:
+      2022-01: 2_523
+    snap_net_income:
+      2022-01: 2_346
+    snap_expected_contribution:
+      2022-01: 704
+    snap_emergency_allotment:
       2022-01: 0
