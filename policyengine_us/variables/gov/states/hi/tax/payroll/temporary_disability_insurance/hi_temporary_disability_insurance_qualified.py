@@ -1,19 +1,45 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.hi.tax.payroll.temporary_disability_insurance.hi_temporary_disability_insurance_covered_employment import (
+    HawaiiTDIEmploymentCoverage,
+)
+
+
+ELECTIVE_DEFERRALS = (
+    "traditional_401k_contributions",
+    "traditional_403b_contributions",
+    "roth_401k_contributions",
+    "roth_403b_contributions",
+)
+
+
+def has_input(simulation, variable, period):
+    holder = simulation.get_holder(variable)
+    return period in holder.get_input_periods(simulation.branch_name)
+
+
+def previous_year_covered_employment(person, last_year):
+    simulation = person.simulation
+    covered = True
+    if any(
+        has_input(simulation, variable, last_year)
+        for variable in ("state_code", "state_name", "state_fips")
+    ):
+        covered = person.household("state_code", last_year) == StateCode.HI
+
+    variable = "hi_temporary_disability_insurance_covered_employment"
+    if has_input(simulation, variable, last_year):
+        reported = person(variable, last_year)
+        covered = where(
+            reported == HawaiiTDIEmploymentCoverage.UNKNOWN,
+            covered,
+            reported == HawaiiTDIEmploymentCoverage.COVERED,
+        )
+    return covered
 
 
 def previous_year_wages(person, period, parameters):
-    """Hawaii TDI wages in the year before ``period``.
-
-    These follow hi_temporary_disability_insurance_wages without its state
-    test, since households often enter a state for the simulation year alone.
-    Pay comes from employment_income_before_lsr, where situations and datasets
-    store employment income, so the earlier year calculates no labor supply
-    response. Before the first modeled year, only inputs for that year count:
-    nothing is calculated or cached for an unmodeled year, and a value the
-    simulation calculated for it earlier stays out, so the order of
-    calculation doesn't change the answer.
-    """
+    """Net prior pay before labor supply responses, regardless of residency."""
     last_year = period.last_year
     excluded = parameters(
         last_year
@@ -24,14 +50,17 @@ def previous_year_wages(person, period, parameters):
     else:
         simulation = person.simulation
 
-        def provided(variable):
-            holder = simulation.get_holder(variable)
-            if last_year not in holder.get_input_periods(simulation.branch_name):
-                return person.empty_array()
-            return holder.get_array(last_year, simulation.branch_name)
+        def historical_payment(variable):
+            if has_input(simulation, variable, last_year):
+                return person(variable, last_year)
+            if variable in ELECTIVE_DEFERRALS and has_input(
+                simulation, f"{variable}_desired", last_year
+            ):
+                return person(variable, last_year)
+            return person.empty_array()
 
-        pay = provided("employment_income_before_lsr")
-        excluded_pay = sum(provided(variable) for variable in excluded)
+        pay = historical_payment("employment_income_before_lsr")
+        excluded_pay = sum(historical_payment(variable) for variable in excluded)
     return max_(pay - excluded_pay, 0)
 
 
@@ -50,23 +79,22 @@ class hi_temporary_disability_insurance_qualified(Variable):
         "needs all three on file. A single year of inputs leaves the previous "
         "year at zero, so a worker with a short year and no history on file "
         "does not pass. The previous year's wages leave out what the wage "
-        "definition leaves out, such as military basic pay, but skip its "
-        "state test, so a worker new to Hawaii can pass on wages earned "
-        "elsewhere. They come from employment_income_before_lsr. Simulation "
-        "moves situation inputs of employment_income there, but pay set on "
-        "employment_income with set_input after the simulation is built stays "
-        "out of the previous year's wages, so enter it on "
-        "employment_income_before_lsr. Before 2015, the first year the model "
-        "covers, only inputs for that year count, so a deferral counts only "
-        "when entered as the contribution itself, such as "
-        "traditional_401k_contributions, not as the desired amount. Weeks and "
-        "hours count all work, self-employment included. Usual weekly hours "
+        "definition leaves out, such as military basic pay. The previous-year "
+        "test uses reported covered employment or the household's reported state "
+        "for that year. With neither input, the model assumes Hawaii employment. "
+        "Previous pay comes from employment_income_before_lsr, where Simulation "
+        "stores scenario employment_income inputs. Before 2015, the calculation "
+        "uses that year's supplied pay and exclusions and also calculates "
+        "elective deferrals from that year's supplied requests. Supplied actual "
+        "contributions take precedence. Weeks and hours count all work, "
+        "self-employment included. Usual weekly hours "
         "stand in for each week's hours, so a worker whose usual hours fall "
         "under the minimum does not pass even with enough qualifying weeks."
     )
     definition_period = YEAR
     defined_for = StateCode.HI
     reference = (
+        "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0392/HRS_0392-0004.htm",
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0392/HRS_0392-0043.htm",
         "https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0392/HRS_0392-0043_0005.htm",
     )
@@ -91,7 +119,8 @@ class hi_temporary_disability_insurance_qualified(Variable):
         hours_last_year = person("weekly_hours_worked_before_lsr", last_year)
         wages_last_year = previous_year_wages(person, period, parameters)
         passes_last_year = (
-            (wages_last_year >= p.minimum_wages)
+            previous_year_covered_employment(person, last_year)
+            & (wages_last_year >= p.minimum_wages)
             & (weeks_last_year >= p.minimum_weeks)
             & (hours_last_year >= p.minimum_weekly_hours)
         )

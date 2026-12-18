@@ -261,3 +261,60 @@
     age: 64
   output:
     k401_catch_up_limit: 6_000
+
+- name: Historical case, age 55 in 2001 receives no catch-up, which began in 2002.
+  period: 2001
+  input:
+    age: 55
+  output:
+    k401_catch_up_eligible: false
+    k401_catch_up_limit: 0
+
+- name: Historical case, age 49 in 2002 receives no catch-up.
+  period: 2002
+  input:
+    age: 49
+  output:
+    k401_catch_up_limit: 0
+
+- name: Historical case, ages 50, 60, and 64 receive the 2002 catch-up.
+  period: 2002
+  input:
+    people:
+      person1:
+        age: 50
+      person2:
+        age: 60
+      person3:
+        age: 64
+  output:
+    # The 2002 catch-up is 1,000 for each person age 50 or older.
+    k401_catch_up_limit: [1_000, 1_000, 1_000]
+
+- name: Historical case, age 49 in 2003 receives no catch-up.
+  period: 2003
+  input:
+    age: 49
+  output:
+    k401_catch_up_limit: 0
+
+- name: Historical case, age 50 in 2003 receives 2003 standard limit.
+  period: 2003
+  input:
+    age: 50
+  output:
+    k401_catch_up_limit: 2_000
+
+- name: Historical case, age 62 in 2003 receives 2003 standard limit.
+  period: 2003
+  input:
+    age: 62
+  output:
+    k401_catch_up_limit: 2_000
+
+- name: Historical case, age 70 in 2003 receives 2003 standard limit.
+  period: 2003
+  input:
+    age: 70
+  output:
+    k401_catch_up_limit: 2_000

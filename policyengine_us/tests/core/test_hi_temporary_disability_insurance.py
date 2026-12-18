@@ -5,9 +5,13 @@ state:
 
 1. Code against published figures. The wage base parameter follows HRS
    392-43(b)(2) from each DLIR notice's average annual wage, rounded to $100 as
-   HRS 383-61(b) computes it; each notice's own base follows from the same
-   average before rounding; each notice's maximum weekly deduction is 0.5% of
-   its base; and the two bases stay within the gap that rounding can open.
+   HRS 383-61(b) computes it, and for 2000-2002, when no notice survives, from
+   the unemployment insurance taxable wage base, which 383-61(b) sets at that
+   rounded average. Each notice's own base follows from the same average
+   before rounding; each notice's maximum weekly deduction is 0.5% of its base;
+   the two bases stay within the gap that rounding can open; and in each year
+   with both figures, the unemployment insurance base equals the notice's
+   average rounded to $100.
 2. The annual formula against the weekly statute. The law caps wages week by
    week. For any wages spread over a worker's weeks, the annual amount is at
    least the weekly sum, and the two match when wages are even.
@@ -16,8 +20,8 @@ state:
 4. Qualification. Previous-year history can only add workers, and exactly the
    workers whose history clears the wages, weeks and hours minimums, when the
    simulation year's pay, excluded payments, weeks and hours are on file.
-   Before the first modeled year the history comes from inputs alone,
-   whatever the simulation calculated first.
+   Before 2015 the history uses supplied values and calculates deferrals from
+   supplied requests. Calculation order leaves qualification unchanged.
 5. Net income. Removing the contribution raises household net income by exactly
    the contribution.
 
@@ -30,7 +34,7 @@ Intended differences from the published figures:
   (us-hi:tdi-wage-base-rounded-average in source_conflicts/candidates.yaml).
 - The parameter rounds the base once, to the cent. The 2010 notice does the
   same; every other notice rounds the weekly wage to the cent first, which
-  would move 14 of the 23 parameter values by a cent.
+  would move 16 of the 27 parameter values by a cent.
 - A full-year worker over the cap pays 52 * 0.5% * base here. DLIR rounds each
   week's maximum deduction to the cent, so 52 weeks of it differ by at most 26
   cents.
@@ -40,7 +44,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from policyengine_us import Simulation
@@ -55,7 +59,9 @@ FACTOR = Decimal("1.21")  # HRS 392-43(b)(2)
 
 # Transcribed from each year's DLIR notice, independent of the parameter file:
 # state average annual wage, maximum weekly wage base, maximum weekly deduction.
+# The 2003 notice survives only as a scan, so its figures come from the image.
 NOTICES = {
+    2003: ("30184.73", "702.38", "3.51"),  # Reported transcription.
     2004: ("30972.13", "720.70", "3.60"),
     2005: ("32336.24", "752.44", "3.76"),
     2006: ("34023.65", "791.70", "3.96"),
@@ -80,7 +86,37 @@ NOTICES = {
     2025: ("61958.21", "1441.72", "7.21"),
     2026: ("64471.82", "1500.21", "7.50"),
 }
-YEARS = sorted(NOTICES)
+# DLIR's unemployment insurance taxable wage base, from its December 2019 trust
+# fund evaluation (Appendix B) for 2000-2020 and its tax rate schedule page for
+# 2021-2026. HRS 383-61(b) sets that base at the rounded average annual wage.
+# HRS 383-61(c) set it in 2008-2011, so those years stay out. No TDI notice
+# survives for 2000-2002, so the parameter takes those years' averages from here.
+UI_BASES = {
+    2000: 27_500,
+    2001: 28_400,
+    2002: 29_300,
+    2003: 30_200,
+    2004: 31_000,
+    2005: 32_300,
+    2006: 34_000,
+    2007: 35_300,
+    2012: 38_800,
+    2013: 39_600,
+    2014: 40_400,
+    2015: 40_900,
+    2016: 42_200,
+    2017: 44_000,
+    2018: 45_900,
+    2019: 46_800,
+    2020: 48_100,
+    2021: 47_400,
+    2022: 51_600,
+    2023: 56_700,
+    2024: 59_100,
+    2025: 62_000,
+    2026: 64_500,
+}
+YEARS = sorted(set(NOTICES) | set(UI_BASES))
 # HRS 383-11(1)(A) and (4)(A).
 DEFERRALS = (
     "traditional_401k_contributions",
@@ -111,12 +147,18 @@ def cents(amount):
     return amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
+def to_hundreds(amount):
+    return (amount / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * 100
+
+
 def statutory_base(year):
     # HRS 383-61(b) rounds the average to the nearest hundred dollars, and HRS
     # 392-43(b)(2) takes one fifty-second of it times 1.21.
-    average = Decimal(NOTICES[year][0])
-    hundreds = (average / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP) * 100
-    return cents(hundreds * FACTOR / 52)
+    if year in NOTICES:
+        average = Decimal(NOTICES[year][0])
+    else:
+        average = Decimal(UI_BASES[year])
+    return cents(to_hundreds(average) * FACTOR / 52)
 
 
 def base_for(year):
@@ -167,7 +209,7 @@ def simulate(year, workers, **overrides):
 
 
 @pytest.mark.parametrize("year", YEARS)
-def test_parameters_follow_the_statute_from_each_notice_average(year):
+def test_parameters_follow_the_statute_from_each_average(year):
     instant = f"{year}-01-01"
     assert TDI.maximum_weekly_wage_base(instant) == pytest.approx(
         base_for(year), abs=1e-9
@@ -175,7 +217,23 @@ def test_parameters_follow_the_statute_from_each_notice_average(year):
     assert TDI.employee_rate(instant) == float(RATE)
 
 
-@pytest.mark.parametrize("year", YEARS)
+def test_2003_wage_base_references_the_ui_table_and_historical_notice():
+    urls = {
+        source["href"] for source in TDI.maximum_weekly_wage_base.metadata["reference"]
+    }
+    assert (
+        "https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29"
+        in urls
+    )
+    assert "http://dlir.state.hi.us:80/dcd/WC%20weekly%20wage%20base.pdf#page=1" in urls
+
+
+@pytest.mark.parametrize("year", sorted(set(NOTICES) & set(UI_BASES)))
+def test_unemployment_base_is_the_notice_average_rounded(year):
+    assert to_hundreds(Decimal(NOTICES[year][0])) == UI_BASES[year]
+
+
+@pytest.mark.parametrize("year", sorted(NOTICES))
 def test_notice_applies_the_formula_to_the_average_before_rounding(year):
     annual_wage, base, deduction = (Decimal(value) for value in NOTICES[year])
     rounded_once = cents(annual_wage / 52 * FACTOR)
@@ -206,11 +264,51 @@ workers = st.fixed_dictionaries(
 )
 
 
+def pinned_worker(wages, weeks=52, hours=40, state="HI", **amounts):
+    return {
+        "state": state,
+        "wages": wages,
+        "premiums": amounts.get("premiums", 0),
+        "military": amounts.get("military", 0),
+        "deferral": amounts.get("deferral", 0),
+        "deferral_kind": amounts.get("deferral_kind", DEFERRALS[0]),
+        "dependent_care": amounts.get("dependent_care", 0),
+        "weeks": weeks,
+        "hours": hours,
+    }
+
+
 @settings(**SETTINGS)
 @given(
     year=st.sampled_from(YEARS),
     batch=st.lists(workers, min_size=5, max_size=30),
     bump=st.integers(1, 20_000),
+)
+# Pin batches that reach the cap in 2000, the first modeled year, and in 2003,
+# the year of the oldest notice.
+@example(
+    year=2000,
+    batch=[
+        pinned_worker(1_000_000),
+        pinned_worker(33_275),  # Just over 52 * 639.90 = 33,274.80.
+        pinned_worker(200_000, weeks=14, hours=20, premiums=5_000, deferral=10_000),
+        pinned_worker(399, weeks=13, hours=19),
+        pinned_worker(1_000_000, state="TX"),
+    ],
+    bump=1,
+)
+@example(
+    year=2003,
+    batch=[
+        pinned_worker(1_000_000),
+        pinned_worker(36_542),  # Just over 52 * 702.73 = 36,541.96.
+        pinned_worker(200_000, weeks=14, hours=20, premiums=5_000, deferral=10_000),
+        pinned_worker(399, weeks=13, hours=19),
+        pinned_worker(5_000, deferral=1_000, deferral_kind="roth_401k_contributions"),
+        pinned_worker(5_000, deferral=1_000, deferral_kind="roth_403b_contributions"),
+        pinned_worker(1_000_000, state="TX"),
+    ],
+    bump=1,
 )
 def test_contribution_properties(year, batch, bump):
     period = str(year)
@@ -228,7 +326,12 @@ def test_contribution_properties(year, batch, bump):
                 worker["wages"]
                 - worker["premiums"]
                 - worker["military"]
-                - worker["deferral"],
+                - (
+                    worker["deferral"]
+                    if year >= 2006
+                    or worker["deferral_kind"].startswith("traditional_")
+                    else 0
+                ),
             )
             for worker in batch
         ],
@@ -331,10 +434,8 @@ def test_history_before_the_first_modeled_year_is_read_not_calculated():
     }
 
 
-def test_history_before_the_first_modeled_year_ignores_calculated_values():
-    # Before 2015 the previous year counts inputs only. Calculating the 2014
-    # 401(k) contribution from a desired deferral first must not let that
-    # deferral reach the 2015 test: 10,000 of 2014 pay passes in either order.
+def test_historical_deferral_reduces_prior_wages_in_either_calculation_order():
+    # The 2014 request generates the same deferral before or during qualification.
     year = FIRST_MODELED_YEAR
     previous = str(year - 1)
     worker = {
@@ -361,10 +462,10 @@ def test_history_before_the_first_modeled_year_ignores_calculated_values():
                 sim.calculate(CONTRIBUTION, str(year)).tolist(),
             )
         )
-    # 900 falls under the 951.71 cap for one week: 0.5% * 900 = 4.50.
+    # 10,000 - 9,700 = 300 in 2014, below 400. One week in 2015 is below 14.
     for qualified, contribution in results:
-        assert qualified == [True]
-        assert contribution == pytest.approx([4.50], abs=TOLERANCE)
+        assert qualified == [False]
+        assert contribution == [0]
 
 
 # At least 14 weeks of at least 30 dollars clears the $400 and 14-week test.

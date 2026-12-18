@@ -18,4 +18,4 @@ class traditional_401k_contributions(Variable):
     def formula(person, period, parameters):
         desired = person("traditional_401k_contributions_desired", period)
         scale = person("elective_deferral_contribution_scale", period)
-        return desired * scale
+        return max_(desired, 0) * scale

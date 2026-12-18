@@ -385,3 +385,118 @@
     - 24_500
     - 32_500
     - 35_750
+
+- name: Case 24, the 1999 limit applies at any age.
+  period: 1999
+  input:
+    age: 55
+    traditional_401k_contributions_desired: 20_000
+  output:
+    elective_deferral_limit: 10_000
+    traditional_401k_contributions: 10_000
+
+- name: Case 25, the 2000 limit applies at any age.
+  period: 2000
+  input:
+    age: 55
+    traditional_401k_contributions_desired: 20_000
+  output:
+    elective_deferral_limit: 10_500
+    traditional_401k_contributions: 10_500
+
+- name: Case 26, the 2002 limit adds the 2002 catch-up.
+  period: 2002
+  input:
+    age: 55
+    traditional_401k_contributions_desired: 20_000
+  output:
+    # 11,000 + 1,000 = 12,000.
+    elective_deferral_limit: 12_000
+    traditional_401k_contributions: 12_000
+
+- name: Case 27, the 2003 limit applies.
+  period: 2003
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 20_000
+  output:
+    elective_deferral_limit: 12_000
+    traditional_401k_contributions: 12_000
+
+- name: Case 28, the 2003 limit adds the 2003 catch-up.
+  period: 2003
+  input:
+    age: 55
+    traditional_401k_contributions_desired: 20_000
+  output:
+    # 12,000 + 2,000 = 14,000.
+    elective_deferral_limit: 14_000
+    traditional_401k_contributions: 14_000
+
+- name: Designated Roth requests do not reduce the 2003 traditional deferral.
+  period: 2003
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 14_000
+    roth_401k_contributions_desired: 4_000
+    roth_403b_contributions_desired: 4_000
+  output:
+    # Only 14,000 is eligible. 14,000 * (12,000 / 14,000) = 12,000.
+    traditional_401k_contributions: 12_000
+    roth_401k_contributions: 0
+    roth_403b_contributions: 0
+
+- name: Designated Roth requests do not reduce the 2005 traditional deferral.
+  period: 2005
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 15_000
+    roth_401k_contributions_desired: 5_000
+    roth_403b_contributions_desired: 5_000
+  output:
+    # Only 15,000 is eligible. 15,000 * (14,000 / 15,000) = 14,000.
+    traditional_401k_contributions: 14_000
+    roth_401k_contributions: 0
+    roth_403b_contributions: 0
+
+- name: Designated Roth requests share the elective deferral limit from 2006.
+  period: 2006
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 15_000
+    roth_401k_contributions_desired: 5_000
+    roth_403b_contributions_desired: 5_000
+  output:
+    # 15,000 / (15,000 + 5,000 + 5,000) = 0.6 for all three plans.
+    traditional_401k_contributions: 9_000
+    roth_401k_contributions: 3_000
+    roth_403b_contributions: 3_000
+
+- name: A negative 401(k) request leaves no extra room for a 403(b) deferral in 2003.
+  period: 2003
+  input:
+    age: 40
+    traditional_401k_contributions_desired: -1_000
+    traditional_403b_contributions_desired: 13_000
+  output:
+    # Floor -1,000 to zero, then cap the remaining 13,000 at 12,000.
+    traditional_401k_contributions: 0
+    traditional_403b_contributions: 12_000
+
+- name: Negative requests leave no extra room for designated Roth deferrals in 2006.
+  period: 2006
+  input:
+    age: 40
+    traditional_401k_contributions_desired: 12_000
+    roth_401k_contributions_desired: -1_000
+    traditional_403b_contributions_desired: -1_000
+    roth_403b_contributions_desired: 6_000
+  output:
+    # 15,000 / (12,000 + 6,000) = 5/6. Negative requests contribute zero.
+    traditional_401k_contributions: 10_000
+    roth_401k_contributions: 0
+    traditional_403b_contributions: 0
+    roth_403b_contributions: 5_000
