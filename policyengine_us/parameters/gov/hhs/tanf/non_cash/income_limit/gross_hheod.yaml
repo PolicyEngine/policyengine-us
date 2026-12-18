@@ -15,7 +15,7 @@ AZ:
 AR:
   2015-10-01: -.inf
   # SNAP Certification Manual Appendix AA sets 165% for aged/disabled
-  # households from the 2025-04-04 emergency rule; see the note under AR in
+  # households from the April 2025 emergency rule; see the note under AR in
   # gross.yaml. Households above it keep the regular rules.
   2025-04-04: 1.65
 CA:
@@ -142,14 +142,19 @@ ND:
 OH:
   2015-10-01: 2
 OK:
-  # USDA's BBCE chart lists one gross income limit for all households in
-  # Oklahoma; it gives an elderly or disabled limit only where a state sets
-  # one. Households above it are not BBCE and take the regular rules, under
-  # which households with an elderly or disabled member face only the net
-  # test (7 CFR 273.9(a)).
+  # Before 10-2-23, OAC 340:50-11-113(b) gave households with an elderly or
+  # disabled member the net standard, not a gross standard (see
+  # net_applies/hheod.yaml), and no earlier Oklahoma text gives them a gross
+  # limit.
+  2015-10-01: .inf
   # OKDHS instructions to staff for OAC 340:50-11-111 (revised 10-02-23)
-  # say 2-1-1 Oklahoma "has a 130 percent gross income standard".
-  2015-10-01: 1.3
+  # say 2-1-1 Oklahoma "has a 130 percent gross income standard", words the
+  # 9-1-23 revision added (WF 23-02). USDA's BBCE chart lists one gross
+  # income limit for all households in Oklahoma; it gives an elderly or
+  # disabled limit only where a state sets one. Households above it are not
+  # BBCE and take the regular rules, under which households with an elderly
+  # or disabled member face only the net test (7 CFR 273.9(a)).
+  2023-10-02: 1.3
 OR:
   2015-10-01: 1.85
   2022-01-01: 2
@@ -199,7 +204,7 @@ metadata:
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
       href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0730E1.pdf#page=4
-    - title: Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 4, 2025), SNAP Certification Manual 1919
+    - title: Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 5, 2025), SNAP Certification Manual 1919
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
     - title: Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
@@ -231,5 +236,7 @@ metadata:
       href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=57
     - title: OKDHS policy, OAC 340:50-11-111, Categorically eligible household (revised 10-02-23), archived June 2025
       href: https://web.archive.org/web/20250616182837/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-50/subchapter-11/parts-12/categorically-eligible-household.html
+    - title: OKDHS WF 23-02, proposed emergency rule amendments to OAC 340:50-11-111 (instructions to staff, 9-1-23 revision)
+      href: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2023/23-02%20circulation.pdf#page=37
   breakdown:
   - state_code

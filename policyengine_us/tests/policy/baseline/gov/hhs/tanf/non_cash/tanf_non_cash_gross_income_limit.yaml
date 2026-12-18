@@ -417,3 +417,26 @@
     tanf_non_cash_gross_income_limit:
       2026-01: 1_695.42
       2026-10: 1_729
+
+- name: OK elderly person has no BBCE gross limit until October 2023 and the 130% standard from November 2023
+  # Before 10-2-23, OAC 340:50-11-113(b) gave households with an elderly or
+  # disabled member the net standard, not a gross standard. The 10-02-23
+  # instructions to staff give 2-1-1 Oklahoma "a 130 percent gross income
+  # standard"; a monthly period reads the 2023-10-02 value from November.
+  # 130% x 14,580 / 12 = 1,579.50 for November 2023, on the 2023 guideline.
+  # A household with 3,000 a month of gross income is within the limit in
+  # October and above it in November.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: OK
+    snap_gross_test_income: 36_000
+  output:
+    is_tanf_non_cash_hheod:
+      2023-10: true
+    tanf_non_cash_gross_income_limit:
+      2023-11: 1_579.50
+    meets_tanf_non_cash_gross_income_test:
+      2023-10: true
+      2023-11: false

@@ -21,7 +21,10 @@ AZ:
   2026-03-01: 2
 AR:
   2015-10-01: -.inf # Non-BBCE.
-  # Arkansas adopted BBCE by emergency rule effective 2025-04-04. SNAP
+  # Arkansas adopted BBCE by emergency rule: the May 2025 Arkansas Register
+  # lists docket 016.28.25-002E with an effective date of 04/05/2025. The
+  # model keys the change at 2025-04-04; either date first applies in May
+  # 2025, since a monthly formula reads the first day of the month. SNAP
   # Certification Manual Appendix AA: BBCE "applies to all SNAP households
   # who fall under the TANF BBCE income limits which are 130% FPL for
   # regular households and 165% FPL for aged/disabled households."
@@ -174,8 +177,10 @@ metadata:
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
       href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0730E1.pdf#page=4
-    - title: Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 4, 2025), SNAP Certification Manual 1919
+    - title: Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 5, 2025), SNAP Certification Manual 1919
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
+    - title: Arkansas Register, Vol. 50, No. 5 (May 2025), adopted rules, DHS docket 016.28.25-002E
+      href: https://www.sos.arkansas.gov/uploads/May_2025_Register_Report.pdf#page=3
     - title: Arkansas SNAP Certification Manual, Appendix AA, Broad Based Categorical Eligibility
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=80
     - title: USDA BBCE States Chart, June 2026

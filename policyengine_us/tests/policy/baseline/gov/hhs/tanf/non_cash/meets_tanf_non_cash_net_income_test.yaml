@@ -162,8 +162,9 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # Under the $1,695.42 gross limit (130%).
-        snap_gross_test_income: 1_600
+        # Under the $1,695.42 gross limit (130%), and at least the $209
+        # standard deduction above net income.
+        snap_gross_test_income: 1_609
         # $95 above the one-person FY 2026 net standard of $1,305.
         snap_net_income: 1_400
     households:
@@ -949,8 +950,11 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: false
-        # $495 above the one-person FY 2018 net standard of $1,005.
-        snap_net_income: 1_500
+        # Under the $1,306.50 ECE gross limit (130%) in May 2018, and the
+        # $160 standard deduction above net income.
+        snap_gross_test_income: 1_260
+        # $95 above the one-person FY 2018 net standard of $1,005.
+        snap_net_income: 1_100
     households:
       household:
         members: [person1]
@@ -1170,8 +1174,10 @@
 # certification" (OAC 340:50-11-111(c)), after it meets the income limits
 # of OAC 340:50-9-1(b). Before then households were "immediately
 # classified as categorically eligible" (OAC 340:50-11-112, revised
-# 6-1-11). A monthly period reads the parameter on its first day, so
-# October 2023 takes the earlier value.
+# 6-1-11), except that OAC 340:50-11-113(b) gave households with an
+# elderly or disabled member the net standard as their income limit, so
+# they face the net test throughout. A monthly period reads the parameter
+# on its first day, so October 2023 takes the earlier value.
 - name: Oklahoma BBCE household without an elderly or disabled member above the FY 2023 net standard meets the net income test in September 2023.
   period: 2023-09
   input:
@@ -1234,7 +1240,7 @@
   output:
     meets_tanf_non_cash_net_income_test: false
 
-- name: Oklahoma BBCE elderly or disabled household above the FY 2024 net standard meets the net income test in October 2023.
+- name: Oklahoma elderly or disabled household above the FY 2024 net standard fails the net income test in October 2023, before the October 2023 rules.
   period: 2023-10
   input:
     people:
@@ -1244,8 +1250,7 @@
         members: [person1]
         snap_unit_size: 1
         is_tanf_non_cash_hheod: true
-        # $85 above the one-person FY 2024 net standard of $1,215, and below
-        # the $1,580 gross standard (130%).
+        # $85 above the one-person FY 2024 net standard of $1,215.
         snap_net_income: 1_300
     households:
       household:
@@ -1253,7 +1258,27 @@
         state_code:
           2023: OK
   output:
-    meets_tanf_non_cash_net_income_test: true
+    meets_tanf_non_cash_net_income_test: false
+
+- name: Oklahoma elderly or disabled household above the FY 2016 net standard fails the net income test in January 2016.
+  period: 2016-01
+  input:
+    people:
+      person1: {}
+    spm_units:
+      spm_unit:
+        members: [person1]
+        snap_unit_size: 1
+        is_tanf_non_cash_hheod: true
+        # $50 above the one-person FY 2016 net standard of $981.
+        snap_net_income: 1_031
+    households:
+      household:
+        members: [person1]
+        state_code:
+          2016: OK
+  output:
+    meets_tanf_non_cash_net_income_test: false
 
 - name: Oklahoma BBCE elderly or disabled household above the FY 2024 net standard fails the net income test in November 2023.
   period: 2023-11

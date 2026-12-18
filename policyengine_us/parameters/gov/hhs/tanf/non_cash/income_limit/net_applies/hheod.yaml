@@ -235,20 +235,21 @@ NY:
 OH:
   2015-10-01: false
 OK:
-  # Until 10-1-23, households were "immediately classified as categorically
-  # eligible" (OAC 340:50-11-112, revised 6-1-11), and households with an
-  # elderly or disabled member were then subject to the "Maximum net income
-  # standards" (OAC 340:50-11-113(b), revised 6-1-11) and from 9-15-17 to
-  # the income limits of OAC 340:50-9-1(b), whose paragraph for these
-  # households compares net income only. Those limits bind households
-  # already categorically eligible, which 7 CFR 273.9(a) frees from the net
-  # standard.
-  2015-10-01: false
+  # OAC 340:50-11-113(b) (28 Ok Reg 850, effective 6-1-11) makes households
+  # categorically eligible through other means "subject to the income
+  # limits" of Appendix C-3: "Maximum gross income standards without
+  # elderly/disabled members or Maximum net income standards for households
+  # with elderly/disabled members". The sentence that gives households
+  # without an elderly or disabled member their BBCE gross standard gives
+  # these households the net standard instead, so net income is their BBCE
+  # income limit, applied before the 2-1-1 authorization that confers
+  # categorical eligibility (OAC 340:50-11-111(b)(1)(C)). From 9-15-17,
+  # 113(b) sends these households to OAC 340:50-9-1(b), whose paragraph for
+  # households with an elderly or disabled member compares net income only.
   # Since 10-2-23 a household is categorically eligible "upon certification"
-  # (OAC 340:50-11-111(c)), and an applicant with an elderly or disabled
-  # member first meets the net standard of OAC 340:50-9-1(b). See
-  # non_hheod.yaml for these rules.
-  2023-10-02: true
+  # (OAC 340:50-11-111(c)), after it meets the net standard of
+  # OAC 340:50-9-1(b). See non_hheod.yaml for these rules.
+  2015-10-01: true
 OR:
   2015-10-01: false
 PA:
@@ -413,7 +414,17 @@ metadata:
       href: https://public.powerdms.com/LADCFS/documents/398402#page=3
     - title: Louisiana Register, Vol. 48, No. 6 (June 2022), SNAP Gross Income Limits, LAC 67:III.1987.E, effective July 1, 2022
       href: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
+    - title: Louisiana Register, Vol. 45, No. 10 (October 2019), LAC 67:III.1957.C and 1987.E.4
+      href: https://www.doa.la.gov/media/4voaz0l1/1910.pdf#page=25
+    - title: "Louisiana Register, Vol. 46, No. 9 (September 2020), LAC 67:III.1987.A.10 and 1987.E #page 27-28"
+      href: https://www.doa.la.gov/media/dzyfxgqd/2009.pdf#page=27
+    - title: Louisiana DCFS, letter to the Senate and House Committees on Health and Welfare on SNAP Gross Income Limits (May 10, 2022)
+      href: https://web.archive.org/web/20250306084857/https://www.dcfs.la.gov/assets/docs/searchable/Rulemaking/2022/SNAP_Gross_Income_Limits/Summary-Report.pdf#page=1
     - title: "218-RICR-20-00-1, Supplemental Nutrition Assistance Program, 1.15(A)(6) and 1.15(E)(1) #page 204,208-209"
       href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13456_20260316083651496.pdf#page=204
+    - title: Rhode Island SNAP Rules and Regulations, section 1008.05, Income (revised October 2010)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/6192.pdf#page=1
+    - title: Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), section 1008.05
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=108
   breakdown:
   - state_code

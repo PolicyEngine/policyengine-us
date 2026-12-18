@@ -1,6 +1,8 @@
 # Broad-based categorical eligibility (BBCE) net income test, run from
-# household income through to the SNAP allotment. Each household has alimony
-# only, so net income is gross income less the standard deduction. Minimum
+# household income through to the SNAP allotment. Most households have
+# alimony only, so net income is gross income less the standard deduction;
+# cases with Social Security, or with gross and net income supplied directly,
+# say so. Minimum
 # allotments are 8% of the one-person maximum, rounded, as FNS publishes them:
 # $20 in FY 2022, $23 in FY 2025 and $24 in FY 2026.
 # Every member sets meets_snap_work_requirements_person, because setting it for
@@ -703,8 +705,9 @@
       2026-07: false
 
 # Idaho House Bill 730 ends BBCE from July 1, 2026. Idaho's BBCE held an
-# elderly household to the same 130% gross limit (1,695.42 a month in 2026). Its net income of 1,400
-# a month is above the 1,305 standard, which BBCE did not apply.
+# elderly household to the same 130% gross limit (1,695.42 a month in 2026).
+# Its net income of 1,391 a month (1,600 less the 209 standard deduction) is
+# above the 1,305 standard, which BBCE did not apply.
 - name: Idaho elderly one-person household is BBCE eligible in June 2026 but not from July 2026.
   period: 2026
   input:
@@ -712,7 +715,7 @@
     state_code: ID
     snap_assets: 1_000
     snap_gross_test_income: 19_200  # 1,600 a month, below the 130% standard
-    snap_net_income: 16_800  # 1,400 a month, above the net standard
+    snap_net_income: 16_692  # 1,391 a month, above the net standard
   output:
     is_tanf_non_cash_eligible:
       2026-06: true
@@ -726,24 +729,37 @@
 # 1,500 gross, 1,000 net and 10,000 in assets is above the 130% limit in May,
 # so it is not BBCE and fails the regular 3,500 resource limit; in June it is
 # within 165% and passes the net standard, so it is BBCE under the 25,000
-# ERP limit.
+# ERP limit. LB108 took effect on May 26, 2021, and monthly formulas read the
+# first day of the month, so the model's change comes in June; DHHS reports
+# the increase "fully implemented as of July 2021".
 - name: Nebraska elderly household above 130% is BBCE only once the ERP gross limit rises to 165% in June 2021.
   period: 2021
   input:
     age: 70
+    # No SSI, so categorical eligibility can come only from ERP.
+    ssi: 0
     state_code: NE
     snap_assets: 10_000
     snap_gross_test_income: 18_000  # 1,500 a month
     snap_net_income: 12_000  # 1,000 a month
   output:
+    meets_snap_asset_test:
+      2021-05: false
     is_tanf_non_cash_eligible:
       2021-05: false
       2021-06: true
+      2021-07: true
+    is_snap_eligible:
+      2021-05: false
+      2021-06: true
+      2021-07: true
 
-# Hawaii, Louisiana, North Dakota and Rhode Island deny a categorically
-# eligible household of three or more whose calculated allotment is zero
-# (zero_benefit_denial_states.yaml). Without a net test such a household is
-# BBCE, and the denial, not the net standard, ends its eligibility.
+# Hawaii, Idaho (from July 2024), Louisiana, Mississippi, Nebraska (to
+# September 2024), North Dakota and Rhode Island deny a household of three or
+# more that is categorically eligible only through BBCE and whose calculated
+# allotment is zero (zero_benefit_denial_states.yaml). Without a net test such
+# a household is BBCE, and the denial, not the net standard, ends its
+# eligibility.
 
 - name: Rhode Island three-person BBCE household with a zero allotment is denied.
   period: 2026-01
@@ -1010,3 +1026,202 @@
     snap_meets_state_allotment_requirement: false
     is_snap_eligible: false
     snap: 0
+
+# IDAPA 16.03.04.564.02 (effective 7-1-24) denies eligible households of
+# three or more with a zero benefit. Idaho's BBCE ends in July 2026.
+
+- name: Idaho three-person BBCE household with a zero allotment is denied in January 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2026: 35
+        # $2,850 a month is under the $2,887.08 BBCE gross limit (130%). Less
+        # the $209 deduction it is $2,641; 30% is $792.30, rounded up to $793,
+        # above the $785 three-person maximum.
+        alimony_income:
+          2026: 2_850 * 12
+        meets_snap_work_requirements_person: true
+      child_one:
+        age:
+          2026: 8
+        meets_snap_work_requirements_person: true
+      child_two:
+        age:
+          2026: 6
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult, child_one, child_two]
+    households:
+      household:
+        members: [adult, child_one, child_two]
+        state_code:
+          2026: ID
+  output:
+    snap_net_income: 2_641
+    is_tanf_non_cash_eligible: true
+    snap_allotment_before_eligibility: 0
+    snap_meets_state_allotment_requirement: false
+    is_snap_eligible: false
+    snap: 0
+
+# Mississippi's manual (Volume V, 6194-6195) denies eligible households of
+# three or more entitled to no benefits, except regular categorically
+# eligible households.
+
+- name: Mississippi three-person BBCE household with a zero allotment is denied in January 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2018: 35
+        # $1,960 a month is under the $2,212.17 BBCE gross limit (130% of the
+        # 2017 guideline). Less the $160 deduction it is $1,800; 30% is $540,
+        # above the $504 three-person maximum.
+        alimony_income:
+          2018: 1_960 * 12
+        meets_snap_work_requirements_person: true
+      child_one:
+        age:
+          2018: 8
+        meets_snap_work_requirements_person: true
+      child_two:
+        age:
+          2018: 6
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult, child_one, child_two]
+    households:
+      household:
+        members: [adult, child_one, child_two]
+        state_code:
+          2018: MS
+  output:
+    snap_net_income: 1_800
+    is_tanf_non_cash_eligible: true
+    snap_allotment_before_eligibility: 0
+    snap_meets_state_allotment_requirement: false
+    is_snap_eligible: false
+    snap: 0
+
+# 475 NAC 3-003.02, item 4 (effective 07/17/2013): ERP households "not
+# entitled to benefits" are "denied by the automated system".
+
+- name: Nebraska three-person ERP household with a zero allotment is denied in January 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2018: 35
+        # $1,860 a month is under the $2,212.17 ERP gross limit (130%). Less
+        # the $160 deduction it is $1,700, under the $1,702 net standard; 30%
+        # is $510, above the $504 three-person maximum. $10,000 in assets is
+        # under the $25,000 ERP limit and over the $2,250 regular limit.
+        alimony_income:
+          2018: 1_860 * 12
+        meets_snap_work_requirements_person: true
+      child_one:
+        age:
+          2018: 8
+        meets_snap_work_requirements_person: true
+      child_two:
+        age:
+          2018: 6
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult, child_one, child_two]
+        snap_assets:
+          2018: 10_000
+    households:
+      household:
+        members: [adult, child_one, child_two]
+        state_code:
+          2018: NE
+  output:
+    snap_net_income: 1_700
+    meets_snap_asset_test: false
+    is_tanf_non_cash_eligible: true
+    snap_allotment_before_eligibility: 0
+    snap_meets_state_allotment_requirement: false
+    is_snap_eligible: false
+    snap: 0
+
+# Emergency allotments raised participating households to the maximum. A
+# household denied for a zero allotment gets none.
+
+- name: Rhode Island three-person BBCE household with a zero allotment gets no emergency allotment in March 2020.
+  period: 2020-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2020: 35
+        # $1,867 a month, less the $167 deduction, is $1,700; 30% is $510,
+        # above the $509 three-person maximum.
+        alimony_income:
+          2020: 1_867 * 12
+        meets_snap_work_requirements_person: true
+      child_one:
+        age:
+          2020: 8
+        meets_snap_work_requirements_person: true
+      child_two:
+        age:
+          2020: 6
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult, child_one, child_two]
+    households:
+      household:
+        members: [adult, child_one, child_two]
+        state_code:
+          2020: RI
+  output:
+    snap_net_income: 1_700
+    is_tanf_non_cash_eligible: true
+    snap_allotment_before_eligibility: 0
+    is_snap_eligible: false
+    snap_emergency_allotment: 0
+    snap: 0
+
+# 475 NAC 3-003.02, item 4 (effective 07/17/2013) gave "no minimum allotment
+# for a one or two person household that is eligible for ERP only". 7 CFR
+# 273.10(e)(2)(ii)(C) gives every eligible one- or two-person household the
+# minimum outside an initial month, and the model follows it.
+- name: Nebraska one-person ERP household above the net standard gets the federal minimum allotment in January 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age:
+          2018: 35
+        # $1,300 a month is under the $1,306.50 ERP gross limit (130%). Less
+        # the $160 deduction it is $1,140, above the $1,005 net standard.
+        alimony_income:
+          2018: 1_300 * 12
+        meets_snap_work_requirements_person: true
+    spm_units:
+      spm_unit:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+        state_code:
+          2018: NE
+  output:
+    snap_net_income: 1_140
+    is_tanf_non_cash_eligible: true
+    is_snap_eligible: true
+    snap: 15

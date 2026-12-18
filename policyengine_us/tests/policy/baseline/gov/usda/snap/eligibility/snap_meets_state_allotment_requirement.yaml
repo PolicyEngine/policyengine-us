@@ -1,46 +1,248 @@
-# States in zero_benefit_denial_states.yaml deny a household whose calculated
-# allotment is zero; other states leave it to the rest of the SNAP rules.
-- name: Rhode Island household with a zero allotment fails the state allotment requirement.
+# States in zero_benefit_denial_states.yaml deny a household of three or more
+# that is categorically eligible only through BBCE and whose calculated
+# allotment is zero. Other households, and households in other states, are
+# left to the rest of the SNAP rules. Each case sets tanf and receives_tanf so
+# that only the inputs named in it make the household categorically eligible.
+
+- name: Rhode Island three-person BBCE household with a zero allotment fails the state allotment requirement.
   period: 2026-01
   input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2026: 0
+    receives_tanf: false
     snap_allotment_before_eligibility: 0
     state_code:
       2026: RI
   output:
     snap_meets_state_allotment_requirement: false
 
-- name: Rhode Island household with a positive allotment meets the state allotment requirement.
+- name: Rhode Island three-person BBCE household with a positive allotment meets the state allotment requirement.
   period: 2026-01
   input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2026: 0
+    receives_tanf: false
     snap_allotment_before_eligibility: 35
     state_code:
       2026: RI
   output:
     snap_meets_state_allotment_requirement: true
 
-- name: Colorado household with a zero allotment meets the state allotment requirement, which Colorado does not set.
+- name: Rhode Island three-person household with a zero allotment that is not BBCE meets the state allotment requirement, which covers only BBCE households.
   period: 2026-01
   input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: false
+    tanf:
+      2026: 0
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2026: RI
+  output:
+    snap_meets_state_allotment_requirement: true
+
+- name: Rhode Island three-person BBCE household with a zero allotment that also receives TANF cash meets the state allotment requirement.
+  period: 2026-01
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2026: 300
+    receives_tanf: true
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2026: RI
+  output:
+    snap_meets_state_allotment_requirement: true
+
+# Isolated case: outside the initial month a one- or two-person household gets
+# at least the minimum allotment, so its allotment is not zero.
+- name: Rhode Island two-person BBCE household with a zero allotment meets the state allotment requirement, which covers households of three or more.
+  period: 2026-01
+  input:
+    snap_unit_size: 2
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2026: 0
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2026: RI
+  output:
+    snap_meets_state_allotment_requirement: true
+
+# 10 CCR 2506-1 4.207.3(B) denies zero-benefit households of three or more
+# "Except for households that are eligible under BCE or ECE".
+- name: Colorado three-person ECE household with a zero allotment meets the state allotment requirement.
+  period: 2026-01
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2026: 0
+    receives_tanf: false
     snap_allotment_before_eligibility: 0
     state_code:
       2026: CO
   output:
     snap_meets_state_allotment_requirement: true
 
-- name: Louisiana household with a zero allotment meets the state allotment requirement before April 2020.
+# The list starts Louisiana with the model's Louisiana BBCE (April 2020).
+- name: Louisiana three-person BBCE household with a zero allotment meets the state allotment requirement before April 2020.
   period: 2020-03
   input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2020: 0
+    receives_tanf: false
     snap_allotment_before_eligibility: 0
     state_code:
       2020: LA
   output:
     snap_meets_state_allotment_requirement: true
 
-- name: Louisiana household with a zero allotment fails the state allotment requirement from April 2020.
+- name: Louisiana three-person BBCE household with a zero allotment fails the state allotment requirement from April 2020.
   period: 2020-04
   input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2020: 0
+    receives_tanf: false
     snap_allotment_before_eligibility: 0
     state_code:
       2020: LA
   output:
+    snap_meets_state_allotment_requirement: false
+
+# IDAPA 16.03.04.564.02 (effective 7-1-24) denies eligible households of three
+# or more with a zero benefit; the earlier 565 kept categorically eligible
+# households eligible without benefits.
+- name: Idaho three-person BBCE household with a zero allotment meets the state allotment requirement in June 2024.
+  period: 2024-06
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2024: 0
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2024: ID
+  output:
+    snap_meets_state_allotment_requirement: true
+
+- name: Idaho three-person BBCE household with a zero allotment fails the state allotment requirement from July 2024.
+  period: 2024-07
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2024: 0
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2024: ID
+  output:
+    snap_meets_state_allotment_requirement: false
+
+# Mississippi's manual (6194-6195) denies these households but says regular
+# categorically eligible households "cannot be denied".
+- name: Mississippi three-person BBCE household with a zero allotment fails the state allotment requirement in 2018.
+  period: 2018-01
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2018: 0
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2018: MS
+  output:
+    snap_meets_state_allotment_requirement: false
+
+- name: Mississippi three-person BBCE household with a zero allotment that also receives TANF cash meets the state allotment requirement in 2018.
+  period: 2018-01
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2018: 200
+    receives_tanf: true
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2018: MS
+  output:
+    snap_meets_state_allotment_requirement: true
+
+# Nebraska's ERP denial (475 NAC 3-003.02, item 4) is absent from the
+# September 17, 2024 edition; a monthly period reads its first day, so
+# September 2024 is the last month listed.
+- name: Nebraska three-person ERP household with a zero allotment fails the state allotment requirement in September 2024.
+  period: 2024-09
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2024: 0
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2024: NE
+  output:
+    snap_meets_state_allotment_requirement: false
+
+- name: Nebraska three-person ERP household with a zero allotment meets the state allotment requirement from October 2024.
+  period: 2024-10
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2024: 0
+    receives_tanf: false
+    snap_allotment_before_eligibility: 0
+    state_code:
+      2024: NE
+  output:
+    snap_meets_state_allotment_requirement: true
+
+# North Dakota, fiscal year 2026, three people: the $785 maximum less 30% of
+# net income, rounded up. At $2,613 net the contribution is $784 and the
+# allotment $1. At $2,617 it is $786, and 30% of net income ($785.10) exceeds
+# the maximum, as Manual Letter 3878 requires for ineligibility.
+- name: North Dakota three-person BBCE household with $2,613 net income has a $1 allotment and meets the state allotment requirement.
+  period: 2026-01
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2026: 0
+    receives_tanf: false
+    snap_net_income: 2_613
+    state_code:
+      2026: ND
+  output:
+    snap_allotment_before_eligibility: 1
+    snap_meets_state_allotment_requirement: true
+
+- name: North Dakota three-person BBCE household with $2,617 net income has a zero allotment and fails the state allotment requirement.
+  period: 2026-01
+  input:
+    snap_unit_size: 3
+    is_tanf_non_cash_eligible: true
+    tanf:
+      2026: 0
+    receives_tanf: false
+    snap_net_income: 2_617
+    state_code:
+      2026: ND
+  output:
+    snap_allotment_before_eligibility: 0
     snap_meets_state_allotment_requirement: false

@@ -1,53 +1,146 @@
-description: These states deny Supplemental Nutrition Assistance Program eligibility to categorically eligible households of three or more whose calculated allotment is zero, under 7 CFR 273.10(e)(2)(iii)(A), rather than certifying them with participation suspended.
-# One- and two-person households get at least the minimum allotment outside
-# the initial month, so the rule binds only larger households. California's
-# version of this rule is ca_snap_meets_allotment_requirement. The
-# initial-month proration and under-$10 exceptions are not modeled.
+description: These states deny Supplemental Nutrition Assistance Program eligibility to broad-based categorically eligible households of three or more whose calculated allotment is zero, under 7 CFR 273.10(e)(2)(iii)(A), rather than certifying them with no benefit.
+# snap_meets_state_allotment_requirement applies this list only to households
+# that are categorically eligible through broad-based categorical eligibility
+# alone, not through TANF cash or SSI. Federal rules keep one- and two-person
+# households at the minimum allotment outside the initial month. Not modeled:
+# - the general rule for households eligible under the regular income tests,
+#   which most of these states also deny at zero;
+# - Hawaii's denial of zero-benefit households categorically eligible through
+#   TANF cash or SSI (HAR 17-663-171(c) covers them too);
+# - Nebraska's denial of one- and two-person ERP-only households (see NE below);
+# - North Dakota's strict comparison from November 2024 (see ND below);
+# - the initial-month proration and under-$10 exceptions.
+# States checked that keep these households eligible with no benefit, so are
+# not listed:
+# - Alabama (Food Assistance Points of Eligibility Manual: households "eligible
+#   but entitled to no benefits on an ongoing basis (except for categorically
+#   eligible households) shall be denied");
+# - Arkansas (SNAP Certification Manual 8641: the benefit amount "will be
+#   zero");
+# - Idaho before July 2024 (IDAPA 16.03.04.565, March 2022: categorically
+#   eligible households of three or more "are eligible for Food Stamps, but do
+#   not get Food Stamps if the net income is too high");
+# - Indiana;
+# - Oklahoma (OAC 340:50-9-1(c)(2)(B), October 2023: categorically eligible
+#   households of three or more "are entitled to have the case remain open
+#   with no benefits issued").
+# California's own rule is ca_snap_meets_allotment_requirement.
 values:
   2015-10-01:
     # HAR 17-663-171(c): "Categorically eligible households of three or more
     # members who are eligible for zero benefits shall have their application
     # denied or their case closed as their income exceeds the level at which
-    # benefits are issued." The 2025 amendment of chapter 17-663 keeps it.
+    # benefits are issued." The October 2024 Ramseyer draft of chapter 17-663
+    # keeps it. Households not categorically eligible are denied under
+    # chapter 17-680.
     - HI
-    # Manual 430-05-20-85 (revised 05/01/13 under Manual Letter 3365; archived
+    # Mississippi SNAP Manual, Volume V, 6194-6195 (revised 10-01-10):
+    # "There may be instances when households of three or more persons are
+    # eligible but entitled to no benefits. The household's application should
+    # be denied". The exception is for "Regular categorically eligible
+    # households", which "cannot be denied". Mississippi's BBCE ends in July
+    # 2019 (gross.yaml).
+    - MS
+    # Manual 430-05-20-85, TANF Information and Referral Services (archived
     # with Manual Letter 3528): "When a household's net income exceeds the
     # level at which benefits are provided, the worker must deny the
-    # application". Manual Letter 3878 (November 1, 2024): BBCE households of
-    # three or more "where 30% of the countable net income exceeds the SNAP
-    # Thrifty Food Plan for the household size are not eligible."
+    # application". From November 1, 2024, Manual Letter 3878 makes BBCE
+    # households of three or more ineligible "where 30% of the countable net
+    # income exceeds the SNAP Thrifty Food Plan for the household size". A
+    # household whose rounded 30 percent equals the maximum allotment gets no
+    # benefit but does not exceed it; the model denies it (net income of $2,614
+    # to $2,616 for three people in fiscal year 2026).
     - ND
-    # 218-RICR-20-00-1, 1.5.1 (TANF-funded service households): "Households with
-    # three (3) or more members which would not receive a benefit will be
-    # denied." The August 2018 filing is the earliest text found; the March
-    # 2026 filing keeps the sentence, and its 1.15.1 says that for a household
-    # of three or more entitled to no benefits "the agency shall deny the
-    # household's application".
+    # 475 NAC 3-003.02, item 4 (effective 07/17/2013, Manual Letter 20-2016):
+    # an ERP household "may meet the net income level but not be entitled to
+    # benefits because their income is above the income level for which SNAP
+    # benefits are issued. These households will be denied by the automated
+    # system." The same item gives "no minimum allotment for a one or two
+    # person household that is eligible for ERP only"; the model follows the
+    # federal minimum, 7 CFR 273.10(e)(2)(ii)(C), so the screen binds only
+    # households of three or more.
+    - NE
+    # Rhode Island SNAP Rules 1010.30.15 (October 2015 rules, revised 08/1986):
+    # for an eligible household "with three (3) or more members that is
+    # entitled to no benefits in months other than the initial month, the
+    # agency representative denies the household's application". Later
+    # filings keep it for TANF-funded service households (218-RICR-20-00-1,
+    # 1.5.1, August 2018: "Households with three (3) or more members which
+    # would not receive a benefit will be denied") and in general (1.15.1,
+    # March 2026).
     - RI
   2020-04-01:
     - HI
-    # LAC 67:III.1987.E.6, note: "Households of three or more shall be denied
-    # if net income exceeds the level at which benefits are issued." Dated
-    # from the model's Louisiana BBCE start (gross.yaml).
+    # LAC 67:III.1957.C (effective November 1, 2019): for eligible households
+    # of three or more "entitled to no benefits except for the initial month
+    # due to proration, the eligibility worker shall deny the household's
+    # participation". The June 2022 rule added to the BBCE section, 1987.E,
+    # "Households of three or more shall be denied if net income exceeds the
+    # level at which benefits are issued." Listed from the model's Louisiana
+    # BBCE start (gross.yaml).
     - LA
+    - MS
+    - ND
+    - NE
+    - RI
+  2024-07-01:
+    - HI
+    # IDAPA 16.03.04.564.02 (effective 7-1-24): "All Eligible Three or More
+    # Person Households. When the calculation of benefits would yield a zero
+    # benefit, the Department will deny the household's application". It
+    # replaced 565, which kept these households eligible without benefits.
+    - ID
+    - LA
+    - MS
+    - ND
+    - NE
+    - RI
+  2024-09-17:
+    # The September 17, 2024 edition of 475 NAC 3 is the earliest found
+    # without Nebraska's ERP denial sentence. From May 26, 2021, Nebraska BBCE
+    # households must meet the net income test (net_applies), and a household
+    # of three or more that meets it has a positive allotment, so the end date
+    # changes no result after fiscal year 2021.
+    - HI
+    - ID
+    - LA
+    - MS
     - ND
     - RI
 
 metadata:
   unit: list
   period: month
-  label: States denying SNAP to households of three or more with a zero allotment
+  label: States denying SNAP to BBCE households of three or more with a zero allotment
   reference:
     - title: 7 CFR 273.10(e)(2)(iii), households of three or more entitled to no benefits
       href: https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(2)(iii)
     - title: Hawaii Administrative Rules 17-663-171, Eligibility and benefit determination
       href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/663.pdf#page=89
+    - title: Hawaii Administrative Rules chapter 17-663, Ramseyer draft (revised October 1, 2024), 17-663-171(c)
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2024/11/HAR-17-663-SNAP-Special-Households-RAMSEYER-sn093024-aao-rev-10-01-24.pdf#page=102
+    - title: "Hawaii Administrative Rules chapter 17-680, benefit determination for households not categorically eligible #page 24-25"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=24
+    - title: Idaho IDAPA 16.03.04.564, Benefits (2024 archive)
+      href: https://adminrules.idaho.gov/rules/2024%20Archive/16/160304.pdf#page=51
+    - title: Idaho IDAPA 16.03.04.565, Food Stamp Benefits for Categorically Eligible Household (2022 archive)
+      href: https://adminrules.idaho.gov/rules/2022%20Archive/16/160304.pdf#page=61
+    - title: "Louisiana Register, Vol. 45, No. 10 (October 2019), LAC 67:III.1957.C, effective November 1, 2019 #page 23,25"
+      href: https://www.doa.la.gov/media/4voaz0l1/1910.pdf#page=23
     - title: "Louisiana Register, June 2022, LAC 67:III.1987, Broad-Based Categorical Eligibility"
       href: https://www.doa.la.gov/media/iunn2jhl/2206.pdf#page=18
+    - title: "Mississippi SNAP Manual, Volume V, 6194-6195, Zero benefits #page 318-319"
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2018/02/RevisedSNAPManual-16.pdf#page=318
+    - title: Nebraska Title 475 (Manual Letter 20-2016), 475 NAC 3-003.02, item 4
+      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=133
+    - title: Nebraska 475 NAC 3 (September 17, 2024 edition), 3-003.02
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/historical-chapter-pdfs/475%20NAC%203%20(09-17-2024)-202607280000.pdf#page=66
     - title: North Dakota SNAP Manual 430-05-20-85, TANF Information and Referral Services (Manual Letter 3528 archive)
       href: https://www.nd.gov/dhs/policymanuals/43005/Content/Archive%20Documents/2018%20-%20ML3528/430_05_20_85%20ML3528.htm
     - title: North Dakota SNAP Manual Letter 3878, Broad Based Categorically Eligible Households
-      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=3
+      href: https://www.nd.gov/dhs/policymanuals/43005/Content/MLs/2024/SNAP%20ML%203878%20Effective%20November.1.2024.pdf#page=4
+    - title: "Rhode Island SNAP Rules and Regulations, sections 1000 through 1083 (effective October 1, 2015), 1010.30.15 #page 1,149"
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=1
     - title: Rhode Island 218-RICR-20-00-1, 1.5.1, Categorical Eligibility, August 2018 filing
       href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_8755_20180806191739.pdf#page=66
     - title: "Rhode Island 218-RICR-20-00-1, 1.5.1 and 1.15.1, March 2026 filing #page 63,218"

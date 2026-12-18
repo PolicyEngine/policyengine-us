@@ -16,8 +16,9 @@ AZ:
   2015-10-01: .inf
 AR:
   2015-10-01: -.inf # Non-BBCE.
-  # Arkansas adopted BBCE by emergency rule effective 2025-04-04 (SNAP
-  # Certification Manual 1919 and Appendix AA), made permanent on
+  # Arkansas adopted BBCE by emergency rule effective April 5, 2025 (SNAP
+  # Certification Manual 1919 and Appendix AA; see the note under AR in
+  # income_limit/gross.yaml on the April 4 key), made permanent on
   # 2025-07-01. Appendix D: "All Households five thousand five hundred
   # ($5,500) for twelve (12) months".
   # The $5,500 limit lasts 12 consecutive months and can be granted once
@@ -155,7 +156,7 @@ metadata:
       href: https://legislature.idaho.gov/statutesrules/idstat/title56/t56ch2/sect56-205a/
     - title: "Idaho House Bill 730 (2026), engrossed, Section 3 (effective July 1, 2026)"
       href: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/H0730E1.pdf#page=4
-    - title: "Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 4, 2025), SNAP Certification Manual 1919, Appendix D and Act 675 #page 12,20,23"
+    - title: "Arkansas DHS emergency rule, SNAP updates pursuant to Act 675 of 2023 (effective April 5, 2025), SNAP Certification Manual 1919, Appendix D and Act 675 #page 12,20,23"
       href: https://arkleg.state.ar.us/Home/FTPDocument?path=/Assembly/Meeting+Attachments/045/27347/Exhibit+B.01+-+DHS+DCO+Emergency+Rule+-+Supplemental+Nutrition+Assistance+Program+updates+pursuant+to+Act+675+of+2023+3.31.2025.pdf#page=12
     - title: "Arkansas SNAP Certification Manual, Appendix D (resource limits) and Appendix AA (Broad Based Categorical Eligibility) #page 42,80"
       href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Appendices-10.01.2026.pdf#page=42
