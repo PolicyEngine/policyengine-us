@@ -5,6 +5,10 @@ metadata:
   period: month
   label: New York TANF earned income disregard rate
   reference:
+    - title: NY Social Services Law 131-a(8)(a)(ii), the disregard and its June adjustment
+      href: https://www.nysenate.gov/legislation/laws/SOS/131-A
+    - title: HRA Policy Directive 15-15-ELI, Change in the Earned Income Disregard (49% to 50%, effective 2015-06-01)
+      href: https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=2
     - title: 97-ADM-23 Family Assistance/Safety Net Assistance Changes
       href: https://otda.ny.gov/policy/directives/1997/ADM/97_ADM-23.pdf#page=3
     - title: GIS 22TA/DC052 Earned Income Disregard Changes
@@ -22,6 +26,12 @@ metadata:
 
 values:
   1998-01-01: 0.42
+  # 49% was in effect before June 2015 (PD 15-15-ELI). The statute adjusts the
+  # rate each June, so this assumes it started in June 2014; earlier values
+  # aren't checked.
+  2014-06-01: 0.49
+  # The June 2016 to June 2021 adjustments aren't checked; 50% carries forward.
+  2015-06-01: 0.50
   2022-06-01: 0.55
   2022-10-01: 0.50
   2023-06-01: 0.62

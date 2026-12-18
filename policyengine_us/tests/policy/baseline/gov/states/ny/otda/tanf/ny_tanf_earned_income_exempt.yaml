@@ -135,3 +135,39 @@
           2026: NY
   output:
     ny_tanf_earned_income_exempt: [false, false]
+
+- name: An 18-year-old secondary school student's wages are exempt without the tax-dependent flag.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age:
+          2026: 45
+        pre_subsidy_rent:
+          2026: 12_000
+      student:
+        age:
+          2026: 18
+        is_tax_unit_dependent:
+          2026: false
+        is_in_secondary_school:
+          2026: true
+        employment_income_before_lsr:
+          2026: 12_000
+    tax_units:
+      parent_unit:
+        members: [parent]
+      student_unit:
+        members: [student]
+    spm_units:
+      spm_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code:
+          2026: NY
+  output:
+    ny_tanf_earned_income_exempt: [false, true]
+    ny_tanf_gross_earned_income: [0, 0]
+    ny_tanf_income_eligible: true

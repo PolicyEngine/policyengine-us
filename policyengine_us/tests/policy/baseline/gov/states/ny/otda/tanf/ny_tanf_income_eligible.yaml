@@ -209,7 +209,7 @@
     ny_tanf_income_eligible: true
     ny_tanf: 374
 
-- name: A new case compares income with rounded need and a current case with unrounded need.
+- name: New and current cases both compare income with need rounded down.
   period: 2026-01
   input:
     state_code:
@@ -219,10 +219,44 @@
     is_tanf_enrolled: [false, true]
     tanf_gross_unearned_income: [291.25, 291.25]
   output:
-    # Need is $252 + $22.50 + $17 = $291.50, or $291 for a new case.
+    # Need is $252 + $22.50 + $17 = $291.50. SSL 131-a(2)(e) rounds it down to
+    # $291 for every case, so $291.25 of income is too much for both.
     ny_tanf_need_standard: [291.50, 291.50]
-    ny_tanf_budgeted_need: [291, 291.50]
-    ny_tanf_income_eligible: [false, true]
+    ny_tanf_budgeted_need: [291, 291]
+    ny_tanf_income_eligible: [false, false]
+
+- name: Wages whose deductions leave income equal to need fail the needs test.
+  period: 2026-11
+  input:
+    people:
+      parent1:
+        age:
+          2026: 35
+        employment_income_before_lsr:
+          2026: 6_247.20
+      parent2:
+        age:
+          2026: 33
+        employment_income_before_lsr:
+          2026: 2_020.80
+      child:
+        age:
+          2026: 4
+    tax_units:
+      tax_unit:
+        members: [parent1, parent2, child]
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code:
+          2026: NY
+  output:
+    # $520.60 - $150 + $168.40 - $150 = $389, equal to $389 of need.
+    ny_tanf_budgeted_need: 389
+    ny_tanf_income_eligible: false
 
 - name: Each of two earners receives the work expense disregard.
   period: 2026-11
@@ -270,6 +304,7 @@
     is_tanf_enrolled: false
     tanf_gross_earned_income: 500
   output:
-    # ($500 - $90) x 58% = $237.80, below $291.50. $500 is below $539.275.
-    ny_tanf_countable_income: 237.80
+    # The disregard is 49% before June 2015, so ($500 - $90) x 51% = $209.10,
+    # below $291.50. $500 is below $539.275.
+    ny_tanf_countable_income: 209.10
     ny_tanf_income_eligible: true

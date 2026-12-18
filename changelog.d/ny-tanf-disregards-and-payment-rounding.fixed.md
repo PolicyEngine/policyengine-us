@@ -1,1 +1,1 @@
-Corrected New York TANF's initial needs test, exempted a dependent student's earnings, applied the 65% earned income disregard from June 2026, rounded grants down to whole dollars, and withheld grants below $10.
+Corrected New York TANF's initial needs test, exempted a student child's earnings, applied the 49% and 50% earned income disregards of 2014 and 2015 and the 65% disregard from June 2026, rounded need and grants down to whole dollars, and withheld grants below $10.

@@ -137,7 +137,7 @@
     # $17,125 / 12 x 36% - $150 = $363.75. $390 - $363.75 - $16.25 = $10.
     ny_tanf: 10
 
-- name: A current case rounds its June 2015 deficit, not its need.
+- name: A current case rounds its June 2015 need down, as the statute requires.
   period: 2015-06
   input:
     state_code:
@@ -148,9 +148,30 @@
     is_demographic_tanf_eligible: true
     tanf_gross_unearned_income: 100.25
   output:
-    # Half-month deficit: $145.75 - $50.125 = $95.625, rounded down to $95.50.
-    # 2 x $95.50 = $191. Rounding need first would give $190.
-    ny_tanf: 191
+    # SSL 131-a(2)(e) rounds need of $291.50 down to $291, for every case.
+    # $291 - $100.25 = $190.75, rounded down to $190.
+    ny_tanf: 190
+
+- name: A deficit a fraction of a cent below ten dollars pays nothing.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    ny_tanf_eligible: true
+    ny_tanf_need_standard: 389
+    ny_tanf_countable_income: 379.004
+  output:
+    # $389 - $379.004 = $9.996, which rounds down to $9, below the minimum.
+    ny_tanf: 0
+
+- name: A fractional need rounds down even when cents would round it up.
+  period: 2026-01
+  input:
+    state_code:
+      2026: NY
+    ny_tanf_need_standard: 490.996
+  output:
+    ny_tanf_budgeted_need: 490
 
 - name: Grants before June 2015 keep cents.
   period: 2015-05

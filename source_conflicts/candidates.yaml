@@ -31696,3 +31696,34 @@ candidates:
   state: ruled
   note: PolicyEngine follows the Iowa statute and rule over USDA's chart, which is guidance. Captures of the texts are in
     source_conflicts/sources/us-ia/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.
+- id: us-ny:tanf-need-rounding-current-cases
+  program: tanf
+  years:
+    from: 2015
+    type: calendar
+  question: Does New York round a current case's monthly need down to a whole dollar, as Social Services Law 131-a(2)(e)
+    requires, although HRA's 2015 budget worksheet keeps the cents of need for an active case?
+  sources:
+  - kind: statute
+    citation: NY Social Services Law 131-a(2)(e)
+    url: https://www.nysenate.gov/legislation/laws/SOS/131-A
+  - kind: guidance
+    citation: HRA Policy Directive 15-15-ELI, budget worksheet lines 40-41 and 50
+    url: https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=14
+  readings:
+    statute: Section 131-a(2)(e) says the standard of monthly need, when not a whole dollar amount, shall be rounded to
+      the next lower whole dollar amount. It makes no exception for current cases.
+    other: For active cases and cases closed less than four months, the worksheet subtracts income from unrounded
+      semimonthly need and rounds only the deficit down to the nearest 50 cents (lines 40-41). For new cases it rounds
+      semimonthly need down to the nearest 50 cents first (line 50).
+  example: In January 2026 a two-person current case with $291.50 of monthly need and $291.25 of unearned income fails
+    the needs test under the statute, against $291 of need, and passes under the worksheet, against $291.50.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ny/otda/tanf/ny_tanf_budgeted_need.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11336
+  state: ruled
+  note: PolicyEngine follows the statute over HRA's worksheet, which is guidance. The worksheet's rounding of the
+    semimonthly deficit to 50 cents matches the statute's whole-dollar grant for a monthly budget.

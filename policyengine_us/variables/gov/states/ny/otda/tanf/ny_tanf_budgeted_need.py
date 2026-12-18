@@ -9,6 +9,9 @@ class ny_tanf_budgeted_need(Variable):
     definition_period = MONTH
     defined_for = StateCode.NY
     reference = (
+        # SSL 131-a(2)(e): need "shall be rounded to the next lower whole
+        # dollar amount".
+        "https://www.nysenate.gov/legislation/laws/SOS/131-A",
         # Lines 38-41 for cases with recent assistance, lines 50-59 for others.
         "https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=14",
         "https://www.nyc.gov/assets/hra/downloads/pdf/about/procedures/PD%2015-15-ELI.pdf#page=16",
@@ -18,8 +21,9 @@ class ny_tanf_budgeted_need(Variable):
         return spm_unit("ny_tanf_need_standard", period)
 
     def formula_2015_06_01(spm_unit, period, parameters):
-        # The budget form rounds need down only for a new case or one closed for
-        # more than four months. Rounding to cents first removes float32 noise.
+        # The statute rounds need down to a whole dollar for every case. The
+        # 2015 budget form keeps cents for a case with recent assistance; the
+        # statute governs. Adding a tenth of a cent keeps float32 noise from
+        # moving a whole-dollar need down a dollar.
         need = spm_unit("ny_tanf_need_standard", period)
-        recent = spm_unit("ny_tanf_has_recent_assistance", period)
-        return where(recent, need, np.floor(np.round(need, 2)))
+        return np.floor(need + 0.001)

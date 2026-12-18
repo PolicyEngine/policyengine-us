@@ -27,8 +27,9 @@ class ny_tanf(Variable):
         need = spm_unit("ny_tanf_budgeted_need", period)
         income = spm_unit("ny_tanf_countable_income", period)
         deficit = min_(max_(need - income, 0), need)
-        # The budget form carries cents. Rounding to cents first keeps float32
-        # noise from moving an exact-dollar deficit down a dollar.
-        grant = np.floor(np.round(deficit, 2))
+        # The grant rounds down to a whole dollar (SSL 131-a(3)(c)). Adding a
+        # tenth of a cent keeps float32 noise from moving an exact-dollar
+        # deficit down a dollar, without lifting a deficit like $9.996.
+        grant = np.floor(deficit + 0.001)
         p = parameters(period).gov.states.ny.otda.tanf
         return where(grant >= p.minimum_payment, grant, 0)

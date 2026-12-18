@@ -47,7 +47,10 @@ class ny_tanf_income_eligible(Variable):
             spm_unit("ny_tanf_countable_income", period),
             earned_after_work_expense + unearned_income,
         )
-        needs_test_eligible = income < spm_unit("ny_tanf_budgeted_need", period)
+        # Income equal to need fails the test. Comparing with a tenth of a cent
+        # to spare keeps float32 noise from passing income that equals need.
+        need = spm_unit("ny_tanf_budgeted_need", period)
+        needs_test_eligible = income < need - 0.001
 
         # Gross income test (only applies pre-October 2022)
         gross_income_eligible = spm_unit("ny_tanf_gross_income_eligible", period)
