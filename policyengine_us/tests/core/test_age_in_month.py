@@ -1,9 +1,12 @@
 """A monthly age given for one person leaves everyone else at their yearly age."""
 
+import json
 import re
 from pathlib import Path
 
+import pandas as pd
 import pytest
+import yaml
 
 import policyengine_us
 from policyengine_us import Simulation
@@ -13,6 +16,8 @@ from policyengine_us.tools.social_security_inputs import (
 )
 
 MONTH = "2026-10"
+MARKER = "medicaid_ltss_monthly_age_explicit_marker"
+SNAP_CHILD = "has_snap_abawd_household_child"
 
 
 def simulate(people, axes=None, state="MD"):
@@ -31,17 +36,21 @@ def simulate(people, axes=None, state="MD"):
     return Simulation(situation=situation)
 
 
-def test_an_adult_without_a_monthly_age_is_not_a_newborn():
-    simulation = simulate(
+@pytest.fixture
+def maryland_adults():
+    return simulate(
         {
             "older": {"age": {"2026": 60}},
             "younger": {"age": {"2026": 30}, "monthly_age": {MONTH: 30}},
         }
     )
-    assert simulation.calculate("age_in_month", MONTH).tolist() == [60, 30]
+
+
+def test_an_adult_without_a_monthly_age_is_not_a_newborn(maryland_adults):
+    assert maryland_adults.calculate("age_in_month", MONTH).tolist() == [60, 30]
     # Nobody is a child, so neither adult is exempt from the SNAP time limit
     # for living with one.
-    child_present = simulation.calculate("has_snap_abawd_household_child", MONTH)
+    child_present = maryland_adults.calculate(SNAP_CHILD, MONTH)
     assert child_present.tolist() == [False, False]
 
 
@@ -78,6 +87,19 @@ def test_the_age_used(older, younger, month, expected):
     assert simulation.calculate("age_in_month", month).tolist() == expected
 
 
+@pytest.mark.parametrize("january", ["2026-1", "month:2026-01", "2026-01-01"])
+@pytest.mark.parametrize("older_first", [True, False])
+def test_both_people_keep_their_january_age(january, older_first):
+    people = {
+        "older": {"monthly_age": {"2026-01": 60}},
+        "younger": {"monthly_age": {january: 30}},
+    }
+    if not older_first:
+        people = dict(reversed(people.items()))
+    ages = simulate(people).calculate("age_in_month", "2026-01")
+    assert ages.tolist() == ([60, 30] if older_first else [30, 60])
+
+
 def test_a_newborns_monthly_age_of_zero_stays():
     simulation = simulate({"parent": {}, "newborn": {"monthly_age": {MONTH: 0}}})
     # Neither gives a yearly age, so both have the model's default of 40.
@@ -101,29 +123,95 @@ def test_a_swept_monthly_age():
     assert ages == [0, 35, 1, 35, 2, 35]
 
 
-def test_changing_an_age_later():
-    simulation = simulate(
-        {
-            "older": {"age": {"2026": 60}},
-            "younger": {"age": {"2026": 30}, "monthly_age": {MONTH: 30}},
-        }
-    )
+def test_changing_an_age_later(maryland_adults):
+    simulation = maryland_adults
+    assert simulation.calculate("age_in_month", MONTH).tolist() == [60, 30]
+    assert simulation.calculate(SNAP_CHILD, MONTH).tolist() == [False, False]
+    simulation.get_holder("age").set_input("2026", [13, 30])
+    assert simulation.calculate("age_in_month", MONTH).tolist() == [13, 30]
+    assert simulation.calculate(SNAP_CHILD, MONTH).tolist() == [True, True]
+    simulation.get_holder("monthly_age").set_input(MONTH, [62, 32])
+    assert simulation.calculate(SNAP_CHILD, MONTH).tolist() == [False, False]
+    assert simulation.calculate("age_in_month", MONTH).tolist() == [62, 32]
+
+
+def test_changing_a_yearly_age_keeps_a_monthly_override(maryland_adults):
+    simulation = maryland_adults
     assert simulation.calculate("age_in_month", MONTH).tolist() == [60, 30]
     simulation.get_holder("age").set_input("2026", [61, 31])
     # The younger person's monthly age was entered, so it stays.
     assert simulation.calculate("age_in_month", MONTH).tolist() == [61, 30]
-    simulation.get_holder("monthly_age").set_input(MONTH, [62, 32])
-    assert simulation.calculate("age_in_month", MONTH).tolist() == [62, 32]
 
 
-def test_saved_inputs_keep_who_entered_an_age():
+@pytest.mark.parametrize("sort_keys", [False, True])
+def test_saved_inputs_keep_who_entered_an_age(sort_keys):
     people = {
         "older": {"age": {"2026": 60}},
         "younger": {"age": {"2026": 30}, "monthly_age": {MONTH: 30}},
         "newborn": {"age": {"2026": 1}, "monthly_age": {MONTH: 0}},
     }
-    reloaded = reload_source_inputs(export_source_inputs(simulate(people)))
+    saved = export_source_inputs(simulate(people))
+    reloaded = reload_source_inputs(json.loads(json.dumps(saved, sort_keys=sort_keys)))
     assert reloaded.calculate("age_in_month", MONTH).tolist() == [60, 30, 0]
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_sorted_snapshot_keeps_the_adults_ages(maryland_adults, legacy):
+    saved = export_source_inputs(maryland_adults)
+    if legacy:
+        # Earlier version-1 snapshots stored the marker with each person's inputs.
+        saved.pop("entity_order", None)
+        saved["overrides"].pop(MARKER)
+        saved["sources"]["people"]["older"][MARKER] = {MONTH: False}
+        saved["sources"]["people"]["younger"][MARKER] = {MONTH: True}
+    reloaded = reload_source_inputs(json.loads(json.dumps(saved, sort_keys=True)))
+    assert reloaded.calculate("age_in_month", MONTH).tolist() == [60, 30]
+    assert reloaded.calculate(SNAP_CHILD, MONTH).tolist() == [False, False]
+
+
+@pytest.mark.parametrize("marker_first", [False, True])
+def test_dataset_column_order_keeps_the_adults_ages(marker_first):
+    columns = {
+        "person_id": [1, 2],
+        "age__2026": [60, 30],
+        "state_code__2026": ["MD", "MD"],
+    }
+    for entity in ("household", "tax_unit", "spm_unit", "family", "marital_unit"):
+        columns[f"person_{entity}_id"] = columns[f"{entity}_id"] = [1, 1]
+    columns[f"{MARKER}__{MONTH}"] = [False, True]
+    columns[f"monthly_age__{MONTH}"] = [0, 30]
+    if not marker_first:
+        columns = dict(reversed(columns.items()))
+    simulation = Simulation(dataset=pd.DataFrame(columns))
+    assert simulation.calculate("age_in_month", MONTH).tolist() == [60, 30]
+    assert simulation.calculate(SNAP_CHILD, MONTH).tolist() == [False, False]
+
+
+def test_saved_inputs_keep_arizona_medicaid_pathways():
+    # Reuse the July IMD transfer case, including its independent expected pathways.
+    path = (
+        Path(policyengine_us.__file__).parent
+        / "tests/policy/baseline/gov/hhs/medicaid/eligibility/long_term_care"
+        / "financial/medicaid_ltss_financial_pathway.yaml"
+    )
+    case = next(
+        case
+        for case in yaml.safe_load(path.read_text())
+        if "az_imd_21_explicit_ma_pass" in case["input"].get("people", {})
+    )
+    simulation = Simulation(
+        situation=case["input"], default_input_period=case["period"]
+    )
+    pathway = "medicaid_ltss_financial_pathway"
+    expected = case["output"][pathway]
+    assert (
+        simulation.calculate(pathway, case["period"]).decode_to_str().tolist()
+        == expected
+    )
+    reloaded = reload_source_inputs(export_source_inputs(simulation))
+    assert (
+        reloaded.calculate(pathway, case["period"]).decode_to_str().tolist() == expected
+    )
 
 
 @pytest.mark.parametrize("infant_first", [True, False])

@@ -73,6 +73,13 @@ def ltss_monthly_age_explicit_mask(sim, holder, period):
         if not prior:
             return None
         target_p = max(prior, key=lambda p: (p.start, p.stop))
+    # Replaying a padded monthly_age array temporarily marks every row.
+    # The saved input marker reflects which people actually entered an age.
+    marker = "medicaid_ltss_monthly_age_explicit_marker"
+    if marker in sim.tax_benefit_system.variables:
+        mask = sim._get_recorded_input_array(marker, target_p)
+        if mask is not None:
+            return np.asarray(mask, dtype=bool)
     ma_map = getattr(holder, "_ltss_monthly_age_explicit", None)
     if isinstance(ma_map, dict) and ma_map:
         cur = sim
@@ -287,6 +294,43 @@ def _compute_residual_f32(value):
         arr64 - arr64.astype(np.float32).astype(np.float64),
         0.0,
     ).astype(np.float32)
+
+
+def _monthly_age_inputs(values, default_period):
+    """Allocate totals before Core pads missing rows in a shared month."""
+    if not isinstance(values, dict):
+        if values is None or default_period is None:
+            return values
+        values = {default_period: values}
+    ages = {}
+    totals = {}
+    for key, value in values.items():
+        if value is None:
+            continue
+        period = pe_periods.period(str(key))
+        if period.unit == pe_periods.DAY and period.size == 1 and period.start.day == 1:
+            period = period.first_month
+        if period.unit == pe_periods.YEAR:
+            totals[period] = value
+        else:
+            ages[str(period)] = value
+
+    # As in Core's set_input_divide_by_period, subtract this person's
+    # shorter inputs first, then divide the balance over their other months.
+    for period in sorted(totals, key=lambda p: p.size):
+        remaining = _eval_numeric_value(totals[period])
+        missing = []
+        for month in period.get_subperiods(pe_periods.MONTH):
+            key = str(month)
+            if key in ages:
+                remaining -= _eval_numeric_value(ages[key])
+            else:
+                missing.append(key)
+        if missing:
+            ages.update(dict.fromkeys(missing, remaining / len(missing)))
+        elif remaining != 0:
+            raise ValueError(f"Monthly ages do not add up to the total for {period}")
+    return ages
 
 
 def install_ltss_input_sync():
@@ -613,6 +657,13 @@ def install_ltss_input_sync():
                     continue
                 _new_pd = None
                 for _vk_c, _vv_c in _pd_c.items():
+                    if _vk_c == "monthly_age" and getattr(
+                        tax_benefit_system, "_ltss_input_sync", False
+                    ):
+                        if _new_pd is None:
+                            _new_pd = dict(_pd_c)
+                        _new_pd[_vk_c] = _monthly_age_inputs(_vv_c, self.default_period)
+                        continue
                     if "1989" not in str(_vk_c) or not isinstance(_vv_c, dict):
                         continue
                     _needs_norm = False
@@ -741,7 +792,7 @@ def install_ltss_input_sync():
                 and "people" in input_dict
                 and isinstance(input_dict["people"], dict)
             ):
-                people_dict = input_dict["people"]
+                people_dict = _load_dict["people"]
                 n_base = len(people_dict)
                 axes_spec = input_dict.get("axes")
                 has_ma_axis = False

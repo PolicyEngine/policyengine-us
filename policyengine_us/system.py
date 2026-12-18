@@ -7272,11 +7272,24 @@ def _install_ltss_core_delete_hook():
             _is_noop = (not _is_ignored) and _is_noop_ltss_sim_set_input(
                 self, variable_name, period, value
             )
+            # A flat dataset or variable map may load the explicit mask
+            # before the padded ages. Only live writes replace that mask.
+            saved_mask = None
+            if variable_name == "monthly_age" and _IN_CSRA_BUILD.get():
+                from policyengine_core import periods
+
+                marker = _LTSS_EXPLICIT_MARKER_MAP[variable_name]
+                if marker in self.tax_benefit_system.variables:
+                    saved_mask = self._get_recorded_input_array(
+                        marker, periods.period(period)
+                    )
             result = orig_set(self, variable_name, period, value)
             if not _is_ignored and not _is_noop:
                 _sync_ltss_marital_separation_set_input(
                     self, variable_name, period, value, raw_set_input=orig_set
                 )
+                if saved_mask is not None:
+                    orig_set(self, marker, period, saved_mask)
             return result
 
         _set_input_with_ltss_sync._syncs_ltss_marital_sep = True
