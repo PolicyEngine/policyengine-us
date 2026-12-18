@@ -346,7 +346,8 @@
         members: [person_b, person_a, child]
         state_code: TX
   output:
-    medicaid_magi: 0
+    # The child need not file. Both totals are $20,000 + $0 = $20,000.
+    medicaid_magi: 20_000
     aca_magi: 20_000
 
 - name: Supplied Medicaid MAGI remains ACA MAGI without excluded dependents
